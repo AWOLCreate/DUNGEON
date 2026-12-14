@@ -21,3 +21,6 @@ Observed, not run by Phase X: the Phase IX session's standalone build (`Logs/IXb
 
 Not run: any manual play, any internet session, any performance capture, the other suites (Clash, Finish, Wear, Meet, QA walk).
 | X04b-Profile | `PhaseXWorld.Check` with Hollowdeep profile checks | 40 checks, 0 failures |
+| X03-KitSizes | `PhaseXWorld.Measure` | 19 Kista pieces measured |
+| X03-ImportKit | `PhaseXWorld.ImportKit` (slot coverage, sizes against Kista, materials) | 13 checks, 0 failures |
+| X03-WorldAfterKit | `PhaseXWorld.Check` with the kit assigned | 40 checks, 0 failures |

@@ -138,6 +138,67 @@ public static class PhaseXWorld
         }
         if(Application.isBatchMode)EditorApplication.Exit(0);
     }
+    // Milestone 3: bring the Blender kit in as one prefab per slot. Does not chart the destination.
+    const string KitDir="Assets/Resources/World/Hollowdeep/";
+    static Bounds Extent(GameObject o)
+    {
+        var parts=o.GetComponentsInChildren<Renderer>(true);
+        var b=parts[0].bounds;foreach(var p in parts)b.Encapsulate(p.bounds);return b;
+    }
+    public static void ImportKit()
+    {
+        int errors=0,count=0;
+        void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
+        var source=new[]{"Art/PhaseX/Hollowdeep/Hollowdeep.fbx","../Art/PhaseX/Hollowdeep/Hollowdeep.fbx"}.FirstOrDefault(System.IO.File.Exists);
+        if(source==null){Debug.LogError("X FAIL no Hollowdeep.fbx: run Art/PhaseX/Hollowdeep/kit.py");if(Application.isBatchMode)EditorApplication.Exit(1);return;}
+        if(!AssetDatabase.IsValidFolder("Assets/Resources/World/Hollowdeep"))AssetDatabase.CreateFolder("Assets/Resources/World","Hollowdeep");
+        System.IO.File.Copy(source,KitDir+"Kit.fbx",true);
+        AssetDatabase.ImportAsset(KitDir+"Kit.fbx",ImportAssetOptions.ForceUpdate);
+        var importer=(ModelImporter)AssetImporter.GetAtPath(KitDir+"Kit.fbx");
+        if(!importer.isReadable){importer.isReadable=true;importer.SaveAndReimport();}
+        var lit=Shader.Find("Universal Render Pipeline/Lit");
+        Material Paint(Material from)
+        {
+            var path=KitDir+from.name+".mat";
+            var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!m){m=new Material(lit);AssetDatabase.CreateAsset(m,path);}
+            var c=from.HasProperty("_BaseColor")?from.GetColor("_BaseColor"):from.color;c.a=1;
+            m.SetColor("_BaseColor",c);m.SetFloat("_Smoothness",from.name=="Wrought" || from.name=="Copper"?.45f:.12f);
+            m.SetFloat("_Metallic",from.name=="Wrought" || from.name=="Copper"?.7f:0);
+            if(from.name=="LampGlow"){m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",c*2);m.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;}
+            EditorUtility.SetDirty(m);return m;
+        }
+        var model=AssetDatabase.LoadAssetAtPath<GameObject>(KitDir+"Kit.fbx");
+        var pieces=new List<GameObject>();
+        foreach(var mesh in model.GetComponentsInChildren<MeshFilter>())
+        {
+            var o=new GameObject(mesh.name);
+            o.AddComponent<MeshFilter>().sharedMesh=mesh.sharedMesh;
+            o.AddComponent<MeshRenderer>().sharedMaterials=mesh.GetComponent<MeshRenderer>().sharedMaterials.Select(Paint).ToArray();
+            pieces.Add(PrefabUtility.SaveAsPrefabAsset(o,KitDir+o.name+".prefab"));
+            Object.DestroyImmediate(o);
+        }
+        var biome=AssetDatabase.LoadAssetAtPath<BiomeDefinition>(Dir+"HollowdeepBiome.asset");
+        biome.kit=pieces.OrderBy(p=>p.name).ToArray();
+        EditorUtility.SetDirty(biome);AssetDatabase.SaveAssets();
+        var kista=AssetDatabase.LoadAssetAtPath<DestinationDefinition>("Assets/Resources/Kista/Ruins.asset").biome.kit.Where(k=>k).ToDictionary(k=>k.name);
+        var mine=biome.kit.ToDictionary(k=>k.name);
+        Ok(kista.Keys.All(mine.ContainsKey),"the Hollowdeep kit fills every slot the builder asks for ("+string.Join(",",kista.Keys.Where(k=>!mine.ContainsKey(k)))+")");
+        foreach(var slot in new[]{"Court","Vault","Moss","Flags","Crypt","Rib","Crown","Pier","Ruin","Seal"})
+        {
+            if(!mine.ContainsKey(slot) || !kista.ContainsKey(slot)){Ok(false,slot+" missing");continue;}
+            var a=Extent(kista[slot]);var b=Extent(mine[slot]);
+            var size=a.size-b.size;var min=a.min-b.min;
+            float worst=Mathf.Max(Mathf.Abs(size.x),Mathf.Abs(size.y),Mathf.Abs(size.z),Mathf.Abs(min.x),Mathf.Abs(min.y),Mathf.Abs(min.z));
+            Ok(worst<=.06f,$"{slot} matches the Kista slot within 6 cm (size {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00}, worst difference {worst:0.000})");
+        }
+        Ok(biome.kit.All(k=>k.GetComponent<MeshFilter>().sharedMesh.isReadable && k.GetComponent<MeshRenderer>().sharedMaterials.All(m=>m && m.shader==lit)),
+            "every Hollowdeep piece has a readable mesh and URP Lit materials");
+        var place=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset");
+        Ok(!place.Built,"importing the kit does not chart Hollowdeep");
+        Debug.Log($"X results {count} checks, {errors} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
+    }
     public static void Check()
     {
         int count=0,errors=0;

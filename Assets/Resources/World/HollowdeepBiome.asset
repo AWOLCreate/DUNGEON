@@ -12,7 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f1b0891754bdb1b8791ff79a4d6f57d, type: 3}
   m_Name: HollowdeepBiome
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
-  kit: []
+  kit:
+  - {fileID: 9074167351470405669, guid: 64d7463365be36940a8cd37162641421, type: 3}
+  - {fileID: 6561837917253506483, guid: aa3e16aa2cc93ed429459a13d5cc3608, type: 3}
+  - {fileID: 614310108663154723, guid: 805910f0801cbc3459dce8ed2149f4da, type: 3}
+  - {fileID: 6981394720896817999, guid: 627f5b4fcb3fb4b4a9a1fc4f72ccba5b, type: 3}
+  - {fileID: 7057650669096118206, guid: 1f017abd158756b4fa34ad82f74fc157, type: 3}
+  - {fileID: 1900021224070886908, guid: 432c2ff8bd3f0ba46b016c80e606605e, type: 3}
+  - {fileID: 95706347758340668, guid: ff3e8bba7adad4a42a001d78ea86594b, type: 3}
+  - {fileID: 7788324315421244928, guid: dd56a3babb8082c479698447b54841a0, type: 3}
+  - {fileID: 8798306127341597590, guid: 00a1d3ee54f640740a0cfc0b0e771ceb, type: 3}
+  - {fileID: 5455490140525044751, guid: a2c06619eed772e4796ed0f5fe33d9b0, type: 3}
+  - {fileID: 4880512415549869692, guid: e1683ed8f57818547b13bddd73bd6554, type: 3}
+  - {fileID: 7285616427410313295, guid: 9431c6ad66ca9c748a9dbddfcee3bdde, type: 3}
+  - {fileID: 6342973363404274894, guid: 91a3416bde4beb141a4de4b23b2700e2, type: 3}
+  - {fileID: 6024578313634756797, guid: d7429937d2ba42a4abde52ccc71dcff2, type: 3}
+  - {fileID: 4053094157185132517, guid: eed3b3d27a9e4f940b77db4e37ed3e50, type: 3}
+  - {fileID: 1762966918418820937, guid: c99e70fd32890a5438135630c7f6add1, type: 3}
+  - {fileID: 4468478492927231532, guid: dae4a0ead8cc64c46a15e57b51179c3f, type: 3}
+  - {fileID: 2638100602828899787, guid: 3e71e6d1da6372e4e8d228df119da7fe, type: 3}
+  - {fileID: 3567991388364469435, guid: d2d6863ca0ceb39449e505a564c62bf1, type: 3}
   spoils: []
   residents: []
   generation: {fileID: 11400000, guid: bb63abf675b90014ba52cd4470c46783, type: 2}
