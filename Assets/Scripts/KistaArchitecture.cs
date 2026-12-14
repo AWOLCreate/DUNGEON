@@ -35,10 +35,13 @@ public sealed partial class KistaWorld
     void Build(KistaPlan.Room r,int index)
     {
         var rng=plan.Stream(1200+index);
-        bool court=r.depth<.3f,deep=r.depth>.45f,royal=r.azure,throne=r.theme=="Throne";
+        // A biome with its own architecture key is underground throughout: no roofless courts, and its walls follow the room's module.
+        bool own=!string.IsNullOrEmpty(biome.architecture);
+        bool court=!own && r.depth<.3f,deep=r.depth>.45f,royal=r.azure,throne=r.theme=="Throne";
         float x=r.width/2,z=r.length/2,h=r.height;
         int hue=royal?2:deep?1:0;
-        var wall=deep?"Vault":court?"Moss":"Court";
+        bool seam=own && (r.module=="Seam" || r.module=="CrystalSeam"),damp=own && (r.module=="Grotto" || r.module=="Cavern");
+        var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):deep?"Vault":court?"Moss":"Court";
         if(r.theme=="Gallery")Undercroft(x,z,deep);
         else Floor(r.width,r.length,0,0,0,deep);
         if(!court)Piece("Crypt",new(0,h+.25f,0),0,x/2,1,z/2);
@@ -61,8 +64,8 @@ public sealed partial class KistaWorld
                     float top=court?4.1f+(float)rng.NextDouble()*3:h;
                     int rows=Mathf.CeilToInt(top/6);
                     for(int k=0;k<rows;k++)Piece(wall,At(u,k*top/rows),angle,step/4,top/(5*rows));
-                    if(!deep && rng.NextDouble()<.82)Piece("Vines",At(u,0,-.47f),angle,step/4,Mathf.Min(1.3f,top/5));
-                    if(court || r.theme=="Den")
+                    if(!deep && rng.NextDouble()<(own?.2:.82))Piece("Vines",At(u,0,-.47f),angle,step/4,Mathf.Min(1.3f,top/5));
+                    if(court || damp || !own && r.theme=="Den")
                     {
                         Piece("Sedge",At(u,.01f,-1.15f),angle,1.65f,1.4f,1);
                         if(j==parts-1)Piece("Talus",At(u,0,-1.4f),angle,1.45f,2.1f,1.4f);

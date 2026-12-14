@@ -26,3 +26,7 @@ Not run: any manual play, any internet session, any performance capture, the oth
 | X03-WorldAfterKit | `PhaseXWorld.Check` with the kit assigned | 40 checks, 0 failures |
 | X03-ImportKit (rerun) | Kit import after the colour fix | 14 checks, 0 failures |
 | X03-Tour | `PhaseXTour.Hollow`: Play Mode, seed 7, Hollowdeep kit and profile through `KistaWorld` on a test-only destination copy borrowing Kista's residents, spoils and boss | 7 checks, 0 failures; 17 / 22 / 31 rooms over three days, 0 unreachable. Four captures looked at (two closely). Proves the kit stands and is walkable by NavMesh, not that it looks like a mine or plays well |
+| X04c-Tour | Tour after roofing and wall-by-module change in `KistaArchitecture` | 7 checks, 0 failures |
+| X04c-Expedition | Kista Play Mode regression after the same change | 23 checks, 0 failures |
+
+Not done after the last three commits: standalone rebuild, two-process rehearsal, QA walk suite, any hand play.
