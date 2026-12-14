@@ -1,22 +1,24 @@
-# Phase X | Progress
+﻿# Phase X | Progress
 
 States: Not started / In progress / Implemented / Awaiting validation / Validated / Blocked.
-"Validated" means a named test was actually run and passed. Nothing in Phase X is validated yet.
+"Validated" means a named test was actually run and passed; the log is named beside it.
 
-Last updated: 2026-12-13 22:45 (session start; inspection only, no game code changed).
+Last updated: 2026-12-14 02:45 (milestones 1-2 validated; milestone 4 first step committed).
 
 ## Recovery note (read first after compaction)
 
 - Phase X specification was pasted into the session on 2026-12-13. Sections 1-213, Parts A-AN, complete (not truncated). A verbatim copy is NOT yet on disk: see PHASE_X_KNOWN_ISSUES.md item 1.
-- A second Claude Code session ("S-Dungeon", Phase IX work) was live and editing this same folder when Phase X began. No git. Phase X has written only inside `Art/PhaseX/`.
-- Phase X game-code work has not begun. It is waiting on the user's decision about how to coordinate with that session (see Known issues item 2).
+- Three sessions share this folder (S-Dungeon: Phase VIII+/IX; S-DungeonQA1: QA; this one: Phase X). Git now exists: baseline `8ffa272`, milestone 2 `a281b16`. Never reset, clean or rewrite history.
+- Phase X runs every Unity job in its own mirror `.PhaseXTest` through `Art/PhaseX/x-mirror.ps1` (sync / run / crew). Generated assets are copied back from the mirror with `robocopy .PhaseXTest\Assets Assets /E /XO`.
+- Editor methods run without `-quit`: each must call `EditorApplication.Exit` itself or Unity hangs (the first gate build did, for two hours).
+- Next: milestone 3 (author the Hollowdeep kit in Blender through Python: one prefab per module name listed in `Resources/World/HollowdeepBiome.asset`), then finish milestone 4 by making `KistaWorld.Stage`/`KistaArchitecture` build from `room.module` when `biome.architecture` is set, give Hollowdeep a `GenerationProfile`, rebuild and rehearse, and only then set `playable=true`.
 
 ## Environment found
 
 | Item | Finding |
 |---|---|
 | Engine | Unity 6000.4.1f1, URP 17.4, Input System, AI Navigation 2.0.11, Cinemachine 3.1.6 |
-| Version control | None. Checkpoints are zips in `Art/PhaseVIII` (M01-M08) made by the Phase IX session |
+| Version control | Git, created by Phase X on 2026-12-14 (baseline `8ffa272`). Older checkpoints are zips in `Art/PhaseVIII` |
 | CLAUDE.md | None |
 | Unity / Blender MCP | None connected. Blender is installed (Steam) and a GUI instance was open on `Art/PhaseIX/Hands/DungeonHands.blend`; Unity runs in batch mode only |
 | Test project | `.MotionTest` mirror (real copy, not a junction), used by the Phase IX session for every Play Mode suite |
@@ -56,18 +58,18 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 
 | Gate item | State |
 |---|---|
-| Compiles | Yes as of the other session's 22:27 standalone build |
-| One complete Kista expedition | A two-process rehearsal (join, enter, grow overnight, challenge, return, sell) ran at 22:28 in the other session and ended "rehearsal done". Not run by Phase X |
+| Compiles | **Validated.** Phase X standalone development build of the baseline, `Logs/X00-Build.log`: "Build Finished, Result: Success" |
+| One complete Kista expedition | **Validated** in editor Play Mode: `PhaseIIITest.Expedition`, 23 checks, 0 failures (`Logs/X02-Expedition.log`, run on milestone 2 code) |
 | Save-state behaviour | Not applicable: nothing is saved |
-| Standalone multiplayer expedition by Phase X | Not started |
+| Standalone multiplayer expedition by Phase X | **Validated, two local processes, 30 ms simulated latency** (`Logs/X00-Crew-P0.log`, `-P1.log`): joined, entered (same seed 268810451, 12 rooms, same hash), grew overnight (17 rooms, same hash), challenge, returned, guild, sale (quota 135 on both); both exit 0. Baseline code. Not an internet test |
 
 ## Requirements
 
-| § | Requirement | State | Note |
+| Â§ | Requirement | State | Note |
 |---|---|---|---|
 | 1-3 | Role, operating instructions, tracking | In progress | trackers created; specification copy pending |
-| 6-7 | Audit and gate | In progress | read-only audit done; own gate run blocked on coordination |
-| 8-13 | Destination framework and roadmap | Not started | can start now; touches `DestinationDefinition`, `BiomeDefinition`, `TravelButton`, `DungeonGenerationDirector` |
+| 6-7 | Audit and gate | Validated | see gate table; save-state item not applicable (no save system) |
+| 8-13 | Destination framework and roadmap | Validated (data and table gating) | `PhaseXWorld.Check` 30/0 (`Logs/X02-World.log`). Six definitions in `Resources/World` + Kista; four future destinations uncharted and hidden; rank/contract gate hooks exist but reputation itself is milestone 19. Generation does not yet read `architecture` (milestone 4) |
 | 14-23 | Hollowdeep biome, modules, ladders, lifts, expansion | Not started | needs 8-9 |
 | 24-29 | Mining | Not started | needs `Inventory`/`ItemDefinition` (present) |
 | 30-33 | Minecarts | Not started | |
@@ -94,4 +96,10 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 
 ## Milestones
 
-None of the 37 is complete. Milestone 1 (audit) is in progress.
+| # | Milestone | State | Evidence |
+|---|---|---|---|
+| 1 | Audit, gate, standalone slice | Validated | X00-Build, X00-Crew (2 processes), X02-Expedition 23/0 |
+| 2 | Multi-biome destination architecture | Validated (edit mode, Kista Play Mode regression, two-process rehearsal on this code) | X02-World 30/0, X02-Expedition 23/0, X02-Build, X02-Crew-P0/P1 (seed -337536608, 13 then 18 rooms, hashes equal on both, both exit 0) |
+| 3 | Hollowdeep modules and assets | Not started | no meshes, materials or prefabs exist yet |
+| 4 | Randomized Hollowdeep generation | In progress | Step a done and validated: `KistaPlan.Extend(profile,force,biome)` now dresses each room with `region` and `module` from the biome's depth regions on its own stream (7); layout proven identical with and without a biome. X04a-Dress 37/0, X04a-Expedition 25/0, X04a-Stress (110 seeds x 3 days x 2, no exception; that method does not exit by itself and was stopped after its result line). **Nothing builds Hollowdeep geometry yet**: `KistaWorld`/`KistaArchitecture` still ignore `module` and `architecture`, and Hollowdeep stays `playable=false`. Not rehearsed over the network after this step |
+| 5-37 | | Not started | |

@@ -19,6 +19,8 @@ public class KistaPlan
     public class Room
     {
         public string id,theme;
+        // Biome dressing: the depth region this room belongs to and the module chosen from it. Empty where a biome has no architecture key.
+        public string region,module;
         public Vector3 center;
         public float width,length,height,yaw,depth;
         public int day;
@@ -161,9 +163,37 @@ public class KistaPlan
         rooms.RemoveRange(rc,rooms.Count-rc);ways.RemoveRange(wc,ways.Count-wc);cells.RemoveRange(cc,cells.Count-cc);
     }
     // force: -1 natural, 0 never, 1..3 exact day, 4 simulate a blocked throne.
-    public void Extend(GenerationProfile profile,int force=-1)
+    public void Extend(GenerationProfile profile,int force=-1,BiomeDefinition biome=null)
     {
         if(day>=3)return;
+        int first=rooms.Count;
+        Layout(profile,force);
+        Dress(biome,first);
+    }
+    // Structure stays in 'theme' (Gate, Gallery, Treasury, Vigil, Throne ...); what a biome builds there is 'module'.
+    // Its own stream, run after layout, so dressing never moves a room.
+    void Dress(BiomeDefinition biome,int first)
+    {
+        if(!biome || string.IsNullOrEmpty(biome.architecture))return;
+        var pick=Stream(7);
+        for(int i=first;i<rooms.Count;i++)
+        {
+            var r=rooms[i];
+            // The boss arena and its approach always come from the deepest region, at whatever depth the site was found.
+            bool court=r.theme=="Throne" || r.theme=="Vigil";
+            var region=court && biome.regions.Length>0?biome.regions[^1]:biome.Region(r.band);
+            if(region==null || region.themes==null || region.themes.Length==0)continue;
+            r.region=region.id;
+            int n=region.themes.Length;
+            // The entrance is the first module of the first region. The arena and approach are the last two
+            // of the deepest region, and ordinary rooms of that region never take those two.
+            bool deepest=region==biome.regions[^1] && n>2;
+            r.module=i==0?region.themes[0]:r.theme=="Throne"?region.themes[n-1]:r.theme=="Vigil"?region.themes[Mathf.Max(0,n-2)]:
+                region.themes[pick.Next(deepest?n-2:n)];
+        }
+    }
+    void Layout(GenerationProfile profile,int force)
+    {
         day++;
         int count=Mathf.Max(2,Mathf.RoundToInt(profile.spine*profile.additions[day-1]));
         var rng=Stream(1);var side=Stream(2);

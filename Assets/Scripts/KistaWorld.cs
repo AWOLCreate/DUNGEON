@@ -119,7 +119,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(DungeonParty.ForceThrone)force=2;
 #endif
         if(DungeonParty.Guest)plan=DungeonParty.Accepted;
-        else plan.Extend(biome.generation,force);
+        else plan.Extend(biome.generation,force,biome);
         if(!plan.ValidLayout(out var fault))throw new System.InvalidOperationException(fault);
         if(plan.boss>=0 && prior.boss<0)
         {

@@ -163,6 +163,43 @@ public static class PhaseXWorld
         var fortress=all[0].biome;
         Ok(fortress.boss && fortress.boss.title.Contains("Sovereign"),"Kista's boss comes from its biome definition");
         Ok(Enumerable.Range(0,6).All(band=>fortress.Region(band)!=null),"every Kista depth band belongs to a region");
+        // Generation dressing: structure is unchanged by a biome, modules come from the region of each room's band.
+        var strata=Resources.Load<GenerationProfile>("Kista/Strata");
+        bool same=true,inRegion=true,repeat=true,bare=true,entrance=true,arena=true;int dressed=0,thrones=0;
+        var used=new System.Collections.Generic.HashSet<string>();
+        for(int seed=0;seed<40;seed++)
+        {
+            int force=seed%4==0?2:-1;
+            var plain=new KistaPlan(seed,"kista");
+            var mine=new KistaPlan(seed,"hollowdeep"){expedition=plain.expedition};
+            var again=new KistaPlan(seed,"hollowdeep"){expedition=plain.expedition};
+            for(int day=1;day<=3;day++)
+            {
+                plain.Extend(strata,force,fortress);mine.Extend(strata,force,mines.biome);again.Extend(strata,force,mines.biome);
+            }
+            repeat&=JsonUtility.ToJson(mine)==JsonUtility.ToJson(again);
+            same&=plain.rooms.Count==mine.rooms.Count && plain.ways.Count==mine.ways.Count && plain.boss==mine.boss &&
+                plain.rooms.Zip(mine.rooms,(a,b)=>a.center==b.center && a.theme==b.theme && a.band==b.band).All(x=>x);
+            bare&=plain.rooms.All(r=>string.IsNullOrEmpty(r.module) && string.IsNullOrEmpty(r.region));
+            entrance&=mine.rooms[0].module=="Adit";
+            foreach(var r in mine.rooms)
+            {
+                bool court=r.theme=="Throne" || r.theme=="Vigil";
+                var region=court?mines.biome.regions[^1]:mines.biome.Region(r.band);
+                inRegion&=region!=null && r.region==region.id && region.themes.Contains(r.module);
+                dressed++;used.Add(r.module);
+                if(r.theme=="Throne"){thrones++;arena&=r.module=="EternalFoundry";}
+                else if(r.theme=="Vigil")arena&=r.module=="Approach";
+                else arena&=r.module!="EternalFoundry" && r.module!="Approach";
+            }
+        }
+        Ok(same,"a biome's dressing never changes the generated layout (40 seeds, 3 days)");
+        Ok(repeat,"the same seed dresses the same way twice");
+        Ok(bare,"Kista rooms carry no biome module");
+        Ok(entrance,"every Hollowdeep expedition starts at the adit");
+        Ok(inRegion && dressed>0,$"every Hollowdeep room takes a module from its own depth region ({dressed} rooms)");
+        Ok(arena && thrones>0,$"the boss arena takes its region's arena module and nothing else does ({thrones} arenas)");
+        Ok(used.Count>=12,$"generation uses a spread of Hollowdeep modules ({used.Count} distinct)");
         Debug.Log($"X results {count} checks, {errors} failures");
         if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
     }
