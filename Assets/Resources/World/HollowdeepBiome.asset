@@ -15,7 +15,7 @@ MonoBehaviour:
   kit: []
   spoils: []
   residents: []
-  generation: {fileID: 0}
+  generation: {fileID: 11400000, guid: bb63abf675b90014ba52cd4470c46783, type: 2}
   responses:
   - decay: 0.12
     early: -4800

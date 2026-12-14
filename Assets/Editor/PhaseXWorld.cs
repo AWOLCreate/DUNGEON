@@ -65,6 +65,10 @@ public static class PhaseXWorld
                 Region("below","The Excavation Below",5,5,"e8f4ff","The dig that found something. Monumental machinery over exposed ancient structure.","Dig","Exposure","Pit","Approach","EternalFoundry")},
             "Machinery running white-hot amber and a furnace rumble through the rock",
             new[]{"Cave-in","Gas pocket","Machinery waking","Burrower hunt"});
+        // Deeper and longer than Kista: one more spine room on the first day and larger overnight additions.
+        var depths=Asset<GenerationProfile>(Dir+"HollowdeepDepths.asset");
+        depths.spine=9;depths.additions=new[]{1,.35f,.45f};depths.opportunity=new[]{.04f,.12f,.28f,.50f};
+        AssetDatabase.LoadAssetAtPath<BiomeDefinition>(Dir+"HollowdeepBiome.asset").generation=depths;
 
         Place("Cathedral","cathedral","The Drowned Cathedral",2,3,5,GuildRank.C,
             "A sanctuary the sea took room by room. Its glass still holds colour under the water.",
@@ -193,6 +197,19 @@ public static class PhaseXWorld
                 else arena&=r.module!="EternalFoundry" && r.module!="Approach";
             }
         }
+        // Hollowdeep's own profile: every seed must lay out, validate and grow for three days.
+        bool sound=mines.biome.generation && mines.biome.generation!=strata;int most=0,least=int.MaxValue,deep=0;
+        for(int seed=100;sound && seed<160;seed++)
+        {
+            var dig=new KistaPlan(seed,"hollowdeep");
+            try{for(int day=1;day<=3;day++){dig.Extend(mines.biome.generation,-1,mines.biome);sound&=dig.ValidLayout(out _);}}
+            catch(System.Exception){sound=false;}
+            most=Mathf.Max(most,dig.rooms.Count);least=Mathf.Min(least,dig.rooms.Count);
+            if(dig.rooms.Any(r=>r.region=="foundry" || r.region=="below"))deep++;
+        }
+        Ok(sound,$"Hollowdeep's generation profile lays out and validates for 60 seeds over 3 days ({least} to {most} rooms)");
+        Ok(deep>=30,$"most three-day Hollowdeep expeditions reach the foundry or below ({deep} of 60)");
+        Ok(!mines.Built && !DestinationDefinition.Charted().Contains(mines),"Hollowdeep stays off the expedition table until its kit exists");
         Ok(same,"a biome's dressing never changes the generated layout (40 seeds, 3 days)");
         Ok(repeat,"the same seed dresses the same way twice");
         Ok(bare,"Kista rooms carry no biome module");
