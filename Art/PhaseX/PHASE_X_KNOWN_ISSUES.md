@@ -16,3 +16,8 @@
 
 
 8. **The machine clock is not a reliable stopwatch.** File times and process start times disagreed by about two hours during the first gate build. Do not derive durations or performance figures from timestamps across that run.
+
+
+9. **Hollowdeep in engine (first look, 2026-12-14).** Roofless outer rooms under open sky; Moss slot (copper seam) used as the common wall; Sedge slot (fungus) over-scattered; rooms dressed by Kista themes. First import had every material the same pale grey because the FBX carries no colours; fixed by repeating the palette in `PhaseXWorld.ImportKit` (the palette now lives in two places: `kit.py` and that method).
+
+10. **`PhaseVIBuild.Stress` and any editor method without an Exit call hang batch mode** under `x-mirror.ps1 run` (no `-quit`). Wrap such runs in a timeout, as the trackers' commands do.

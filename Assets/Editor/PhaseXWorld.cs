@@ -162,7 +162,9 @@ public static class PhaseXWorld
             var path=KitDir+from.name+".mat";
             var m=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!m){m=new Material(lit);AssetDatabase.CreateAsset(m,path);}
-            var c=from.HasProperty("_BaseColor")?from.GetColor("_BaseColor"):from.color;c.a=1;
+            // The FBX does not carry Blender's viewport colours: the palette is repeated here, as kit.py has it.
+            var hex=from.name switch{"Shale"=>"4a4640","Gritstone"=>"6b6257","Rubble"=>"8a8072","Soot"=>"26231f","Pitprop"=>"6e4a2a","Greywood"=>"584c3e","Wrought"=>"3b3d42","Copper"=>"b5673a","LampGlow"=>"ffb04a",_=>"ff00ff"};
+            ColorUtility.TryParseHtmlString("#"+hex,out var c);
             m.SetColor("_BaseColor",c);m.SetFloat("_Smoothness",from.name=="Wrought" || from.name=="Copper"?.45f:.12f);
             m.SetFloat("_Metallic",from.name=="Wrought" || from.name=="Copper"?.7f:0);
             if(from.name=="LampGlow"){m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",c*2);m.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;}
@@ -192,6 +194,8 @@ public static class PhaseXWorld
             float worst=Mathf.Max(Mathf.Abs(size.x),Mathf.Abs(size.y),Mathf.Abs(size.z),Mathf.Abs(min.x),Mathf.Abs(min.y),Mathf.Abs(min.z));
             Ok(worst<=.06f,$"{slot} matches the Kista slot within 6 cm (size {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00}, worst difference {worst:0.000})");
         }
+        var paints=biome.kit.SelectMany(k=>k.GetComponent<MeshRenderer>().sharedMaterials).Distinct().ToArray();
+        Ok(paints.Length==9 && paints.Select(m=>m.GetColor("_BaseColor")).Distinct().Count()==9 && !paints.Any(m=>m.GetColor("_BaseColor")==Color.magenta),$"the nine kit materials carry nine distinct palette colours ({paints.Length})");
         Ok(biome.kit.All(k=>k.GetComponent<MeshFilter>().sharedMesh.isReadable && k.GetComponent<MeshRenderer>().sharedMaterials.All(m=>m && m.shader==lit)),
             "every Hollowdeep piece has a readable mesh and URP Lit materials");
         var place=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset");

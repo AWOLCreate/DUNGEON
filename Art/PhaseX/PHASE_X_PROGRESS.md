@@ -3,7 +3,7 @@
 States: Not started / In progress / Implemented / Awaiting validation / Validated / Blocked.
 "Validated" means a named test was actually run and passed; the log is named beside it.
 
-Last updated: 2026-12-14 02:50 (milestones 1-2 validated; 3 and 4 in progress; session stopped by the user's 27-minute limit).
+Last updated: 2026-12-14 02:52 (milestones 1-2 validated; 3 and 4 in progress; session ended at the user's 27-minute limit, nothing left running).
 
 ## Recovery note (read first after compaction)
 
@@ -100,6 +100,6 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 |---|---|---|---|
 | 1 | Audit, gate, standalone slice | Validated | X00-Build, X00-Crew (2 processes), X02-Expedition 23/0 |
 | 2 | Multi-biome destination architecture | Validated (edit mode, Kista Play Mode regression, two-process rehearsal on this code) | X02-World 30/0, X02-Expedition 23/0, X02-Build, X02-Crew-P0/P1 (seed -337536608, 13 then 18 rooms, hashes equal on both, both exit 0) |
-| 3 | Hollowdeep modules and assets | In progress | Kista kit measured (X03-KitSizes). Blockout shell kit, all 19 slots, authored in Blender and imported as prefabs in `Resources/World/Hollowdeep` (X03-ImportKit 13/0: every shell slot within 6 cm of its Kista counterpart; X03-WorldAfterKit 40/0). Never seen in engine. No module dressing, no residents, no spoils. See PHASE_X_ASSET_MANIFEST.md |
+| 3 | Hollowdeep modules and assets | In progress | Blockout shell kit, all 19 builder slots, authored in Blender, imported as prefabs (`X03-ImportKit` 14/0). **Seen in engine once**: `PhaseXTour.Hollow` built a three-day Hollowdeep-skinned level through the shared generator from a test-only copy of the destination (17, 22, 31 rooms; 0 unreachable on the NavMesh each day; `X03-Tour` 7/0; captures `Art/PhaseX/Hollowdeep/Engine*.png`). What the captures show is wrong for a mine and is milestone 4 work: outer rooms are roofless under open sky (Kista's court rule), the copper-seam wall is used as the ordinary wall, fungus is scattered as densely as Kista's grass, and all rooms are still dressed by Kista's theme switch, not by `module`. No residents, spoils, boss or sound of its own |
 | 4 | Randomized Hollowdeep generation | In progress | Step a done and validated: `KistaPlan.Extend(profile,force,biome)` now dresses each room with `region` and `module` from the biome's depth regions on its own stream (7); layout proven identical with and without a biome. X04a-Dress 37/0, X04a-Expedition 25/0, X04a-Stress (110 seeds x 3 days x 2, no exception; that method does not exit by itself and was stopped after its result line). **Nothing builds Hollowdeep geometry yet**: `KistaWorld`/`KistaArchitecture` still ignore `module` and `architecture`, and Hollowdeep stays `playable=false`. Step b: Hollowdeep has its own profile `HollowdeepDepths`; 60 seeds lay out and validate over 3 days (24-30 rooms, all reach the foundry or below), X04b-Profile 40/0. Not built into a player or rehearsed after steps a-b |
 | 5-37 | | Not started | |
