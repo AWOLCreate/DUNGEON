@@ -29,4 +29,6 @@ Not run: any manual play, any internet session, any performance capture, the oth
 | X04c-Tour | Tour after roofing and wall-by-module change in `KistaArchitecture` | 7 checks, 0 failures |
 | X04c-Expedition | Kista Play Mode regression after the same change | 23 checks, 0 failures |
 
-Not done after the last three commits: standalone rebuild, two-process rehearsal, QA walk suite, any hand play.
+| X04c-Build / X04c-Crew-P0/P1 | Standalone rebuild and two-process rehearsal (30 ms latency) on commit 0d087b1 | Build success; all stages on both processes; seed 21469111, 14 then 19 rooms, hashes -429935352 and 340684344 equal on host and client; sale quota 135 on both |
+
+Still not done: the QA walk suite, a network run that enters Hollowdeep (it is not charted), any hand play, any internet session, any performance capture, listening to any sound.
