@@ -123,6 +123,21 @@ public static class PhaseXWorld
     }
 
     // Edit mode. Rebuilds the definitions, then checks what a player can be shown and can enter.
+    // Sizes of the shell and dressing pieces the builder asks for by name, so another biome's kit can match them.
+    public static void Measure()
+    {
+        var fortress=AssetDatabase.LoadAssetAtPath<DestinationDefinition>("Assets/Resources/Kista/Ruins.asset").biome;
+        foreach(var o in fortress.kit)
+        {
+            if(!o)continue;
+            var parts=o.GetComponentsInChildren<Renderer>(true);
+            if(parts.Length==0){Debug.Log("X kit "+o.name+" no renderer");continue;}
+            var b=parts[0].bounds;foreach(var p in parts)b.Encapsulate(p.bounds);
+            int tris=o.GetComponentsInChildren<MeshFilter>(true).Where(m=>m.sharedMesh).Sum(m=>m.sharedMesh.triangles.Length/3);
+            Debug.Log($"X kit {o.name} | size {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00} | min {b.min.x:0.00} {b.min.y:0.00} {b.min.z:0.00} | tris {tris} | colliders {o.GetComponentsInChildren<Collider>(true).Length} | materials {string.Join(",",parts.SelectMany(p=>p.sharedMaterials).Where(m=>m).Select(m=>m.name).Distinct())}");
+        }
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
     public static void Check()
     {
         int count=0,errors=0;
