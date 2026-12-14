@@ -89,3 +89,90 @@ MonoBehaviour:
   - {r: 1, g: 0.39, b: 0.055, a: 1}
   - {r: 1, g: 0.048, b: 0.022, a: 1}
   - {r: 0.05, g: 0.46, b: 1, a: 1}
+  architecture: 
+  regions:
+  - id: gate
+    title: The Gatehouse
+    identity: Open, overgrown entrance court.
+    fromBand: 0
+    toBand: 0
+    themes:
+    - Gate
+    light: {r: 1, g: 0.3882353, b: 0.05490196, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: outer
+    title: The Outer Ruins
+    identity: Roofless halls taken back by fern and ivy.
+    fromBand: 1
+    toBand: 1
+    themes:
+    - Gallery
+    - Den
+    - Barracks
+    - Shrine
+    - Guard
+    - Cloister
+    light: {r: 1, g: 0.3882353, b: 0.05490196, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: buried
+    title: The Buried Halls
+    identity: Intact halls under the earth.
+    fromBand: 2
+    toBand: 2
+    themes:
+    - Guard
+    - Cloister
+    - Prison
+    - Shrine
+    - Barracks
+    - Ossuary
+    - Chapel
+    - Den
+    - Treasury
+    light: {r: 1, g: 0.3882353, b: 0.05490196, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: crimson
+    title: The Crimson Depths
+    identity: Red-lit lower halls.
+    fromBand: 3
+    toBand: 4
+    themes:
+    - Prison
+    - Ossuary
+    - Chapel
+    - Den
+    - Treasury
+    - Barracks
+    light: {r: 1, g: 0.047058824, b: 0.023529412, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: abyss
+    title: The Royal Abyss
+    identity: The deepest halls, where the sovereign may wait.
+    fromBand: 5
+    toBand: 5
+    themes:
+    - Ossuary
+    - Chapel
+    - Treasury
+    - Vigil
+    - Throne
+    light: {r: 0.050980393, g: 0.45882353, b: 1, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  boss: {fileID: 11400000, guid: 80054b270a0663847bd118bf7b39dac7, type: 2}
+  bossSignal: Azure flame
+  events: []

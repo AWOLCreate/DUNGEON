@@ -123,7 +123,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(!plan.ValidLayout(out var fault))throw new System.InvalidOperationException(fault);
         if(plan.boss>=0 && prior.boss<0)
         {
-            var def=Resources.Load<MonsterDefinition>("Kista/Regent");
+            var def=biome.boss?biome.boss:Resources.Load<MonsterDefinition>("Kista/Regent");
             if(!def || !def.prefab || def.clips.Length==0 || def.attacks.Length<4 || biome.flames.Length<3 ||
                biome.responses.Length<=(int)SpaceTone.Throne)
                 throw new System.InvalidOperationException("Incomplete throne configuration");

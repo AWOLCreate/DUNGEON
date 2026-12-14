@@ -24,7 +24,7 @@ public sealed class ExpeditionTable : MonoBehaviour
         var obj=Instantiate(map,pos,player.transform.rotation*Quaternion.Euler(0,24,0));
         var box=obj.AddComponent<BoxCollider>();box.center=Vector3.up*.49f;box.size=new(2,.99f,1.16f);
         Current=obj.AddComponent<ExpeditionTable>();
-        Current.maps=Resources.LoadAll<DestinationDefinition>("Kista");
+        Current.maps=DestinationDefinition.Charted();
     }
     public void Open()
     {
@@ -41,7 +41,7 @@ public sealed class ExpeditionTable : MonoBehaviour
     void Update(){if(panel && (!combat || !combat.MenuOpen))panel=false;}
     public void Confirm()
     {
-        if(!Reading || !maps[page].unlocked || maps[page].travelCost!=0)return;
+        if(!Reading || !maps[page].Available(out _))return;
         DestinationDefinition.Selected=maps[page];
         inventory.Close();panel=false;
         RunManager.Instance.GoToDungeon();
@@ -62,11 +62,12 @@ public sealed class ExpeditionTable : MonoBehaviour
         GUI.Label(new(360,54,390,44),map.title,new GUIStyle(GUI.skin.label){fontSize=27,fontStyle=FontStyle.Bold});
         var body=new GUIStyle(GUI.skin.label){fontSize=16,wordWrap=true};
         GUI.Label(new(360,107,369,189),map.description,body);
-        GUI.Label(new(360,292,380,95),"Danger   "+map.danger+"\nLoot       "+map.loot+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
+        GUI.Label(new(360,286,380,108),"Danger   "+map.danger+"\nLoot       "+map.loot+"\nDifficulty   "+map.Difficulty+
+            (map.requiredRank>GuildRank.F?"   /   Guild rank "+map.requiredRank:"")+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
         if(GUI.Button(new(24,399,140,39),"Cancel"))inventory.Close();
         if(maps.Length>1 && GUI.Button(new(178,399,156,39),"Next destination"))page=(page+1)%maps.Length;
-        GUI.enabled=map.unlocked && map.travelCost==0;
-        bool depart=GUI.Button(new(360,399,370,39),GUI.enabled?"Confirm expedition":"Unavailable");
+        GUI.enabled=map.Available(out var why);
+        bool depart=GUI.Button(new(360,399,370,39),GUI.enabled?"Confirm expedition":why);
         GUI.enabled=true;GUI.matrix=prev;
         if(depart)Confirm();
     }

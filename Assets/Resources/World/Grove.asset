@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8ea017e0ad8d74a205bb185454a58aa, type: 3}
+  m_Name: Grove
+  m_EditorClassIdentifier: Assembly-CSharp::DestinationDefinition
+  id: grove
+  title: The Weeping Grove
+  description: A forest that grew down instead of up. Its roots hold the ceiling,
+    and some of what glows there is watching.
+  danger: High. Much of it is alive
+  loot: Spores, heartwood, luminous resins and natural catalysts
+  travelCost: 0
+  days: 3
+  unlocked: 1
+  preview: {fileID: 0}
+  biome: {fileID: 11400000, guid: 977e3c6d75ca91648aa9a5764b58702b, type: 2}
+  order: 3
+  playable: 0
+  difficultyMin: 3
+  difficultyMax: 5
+  requiredRank: 3
+  unlockContract: 
+  identity: 'Corrupted underground forest: giant roots, bioluminescent growth, spore
+    clouds and organic interlinked passages.'
+  mechanics:
+  - Poisonous spores
+  - Living hazards
+  - Deceptive plants
+  - Camouflaged creatures
+  - Natural magical resources
+  modifiers: []
+  contracts: []
