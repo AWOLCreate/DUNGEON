@@ -1,0 +1,205 @@
+# Phase VIII+ | Implementation ledger
+
+Baseline findings, not acceptance. A checked item needs evidence. See Evidence.md for subsequent work. Master text preserved in Master.md.
+
+## Milestones
+- [x] M1: Audit the existing project, identify dependencies, establish checkpoints, and document current defects.
+- [x] M2: Verify randomized dungeon generation and repair invalid vertical connections. | SeedA and Bands; NavMesh validation, not a manual traversal of all seeds
+- [x] M3: Guarantee persistent overnight expansion and validate multi-day generation. | Stay, Throne, Bands and two local network rehearsals
+- [x] M4: Implement depth-dependent boss placement and verify environmental lighting rules. | Bands; see M04.csv
+- [ ] M5: Establish the shared advanced combat architecture, stamina, player posture, and accurate damage resolution. | Resource checks passed; damage extensions in progress
+- [x] M6: Replace dedicated parrying with guard-based perfect timing. | ReDefenseLab, Tour, two- and four-player runs
+- [x] M7: Implement directional attacks, contextual attacks, and momentum calculations. | M07a rush + M07b: five standing lines per weapon, crouch, slide, air, backpedal and strafe strikes; ContextBox 63/63, ContextBlade 60/60. Cross-process replication of the new strikes not yet rehearsed (M21)
+- [x] M8: Implement dodging, perfect dodges, evasive attacks, feints, morphing, cancellations, and charged attacks. | Quickstep with i-frames, perfect dodge, four strikes out of a step and one counter per weapon, feint, one morph per sequence, two-level charged heavy, cancel windows per strike; Evasion 50/50, EvasionBlade 50/50, Commit 42/42, CommitBlade 44/44; two-process run Step30. Audio not auditioned
+- [x] M9: Implement attack clashes, localized hit-stop, hyperarmor, weak points, ripostes, executions, and durability. | Clash, local hit-stop, Brute hyperarmor, weak points on three creatures, riposte, execution, durability and repair; Clash 22, ClashBlade 23, Finish 9, FinishBlade 10, Wear 15, Meet 10, MeetBlade 12; guest finishing strike across two processes (M09b). Sovereign weak points and armor not done; audio not auditioned
+- [ ] M10: Create expressive full-body animations and correct hand anatomy.
+- [ ] M11: Complete and validate advanced unarmed and sword combat.
+- [ ] M12: Create the camp ready-up hub and functional preset selection.
+- [ ] M13: Create Knight, Mage, and Priest equipment models and their starting abilities.
+- [ ] M14: Implement the universal skill system, mana, magic targeting, casting, and ability HUD.
+- [ ] M15: Implement the broader ability library.
+- [ ] M16: Implement guild skill purchases, physical Skill Shards, and skill redemption.
+- [ ] M17: Implement character statistics, campaign rewards, stat allocation, and persistent progression.
+- [ ] M18: Complete the Sovereign's Phase I model, animations, attacks, and encounter behavior.
+- [ ] M19: Create the cinematic phase transition and complete Phase II ability library.
+- [ ] M20: Integrate environmental feedback, clean sound effects, tile-based acoustics, and visual effects.
+- [ ] M21: Complete multiplayer synchronization and authoritative transactions.
+- [ ] M22: Run automated generation, combat, progression, and multiplayer tests.
+- [ ] M23: Perform manual gameplay and animation validation.
+- [ ] M24: Correct discovered defects and repeat affected tests.
+- [ ] M25: Produce final documentation and validation evidence.
+
+## Sections
+- [ ] 1. Agent Role | Ongoing
+- [ ] 2. Core Game Identity | Ongoing
+- [ ] 3. Creative References | Ongoing
+- [x] 4. Existing Project Audit | Audited
+- [ ] 5. Complete Combat Expansion | All combat rules of M7-M9 done; equipment presets, abilities and resources that feed them outstanding
+- [ ] 6. Shared Combat Framework | Partial
+- [ ] 7. Data-Driven Attack Definitions | AttackDefinition also carries clash strength; creature strikes carry clash, armor and armor start. Hit-stop is one table by strike weight, not per strike
+- [x] 8. Combat State Management | Phases include Dodge, Feint, Charging and Recoil; riposte and execution run as strikes with their own context; explicit entry and exit
+- [x] 9. Directional Attack Selection | CombatTuning + CombatContext: line captured when the press is accepted; modifier keys (default), optional mouse flick and gamepad stick, dead zone and hysteresis, minimal indicator. Tested through the sector function and the scripted Aim path; physical key, mouse and gamepad input cannot be driven in batch mode
+- [x] 10. Contextual Attack Resolution | Configurable priority list in CombatTuning; context read once at acceptance and held; stationary sprint and overloaded sprint earn no rush (ContextBox)
+- [x] 11. Initial Complete Attack Library | 20 strikes per weapon including riposte and finisher, plus recoil clips; all authored and tested for both weapons
+- [ ] 12. Rush Attacks | Four moves tested in Play Mode; remote Superman confirmed
+- [x] 13. Crouched, Sliding, and Aerial Attacks | Dedicated clips; headroom rule for rising strikes; slide and low collider preserved; one aerial strike per airtime, gravity untouched, landing recovery (ContextBox/ContextBlade)
+- [x] 14. Directional Movement Attacks | RetreatJab/RetreatCut, StepHookL/R, StepSweepL/R with stepping feet; sword stays in the right hand; diagonals resolved by sector
+- [x] 15. Combo Continuity | Standing lines and sprint lights chain; a press during a step or a feint is held and becomes the next strike; dodge and guard leave a strike only inside its windows; low/slide/air strikes recover into their own stance
+- [x] 16. Attack Commitment | Commit point per strike; before it a strike can be withdrawn, turned, stepped or guarded out of only if its flags allow; after it nothing but damage, and late recovery, ends it (Commit suites)
+- [x] 17. Feints | Q during an uncommitted wind-up: costs the strike plus 4, 0.24 s recovery, nothing lands, returns to guard, a held press becomes the next strike; refused after commitment and without stamina; monsters with caution react and learn
+- [x] 18. Attack Morphing | Direction press before commitment turns a strike into another listed strike on a new line, resumes at 35% of the new wind-up, one per sequence, costs 4 plus any difference; never after commitment, never to the same line or an unlisted strike
+- [x] 19. Charged Attacks | Standing heavy held at its charge point: slows the feet, drains 7/s, levels at 0.4 s (x1.2 health, x1.25 posture) and 1.0 s (x1.5, x1.75), releases itself at 1.8 s or when stamina runs out; a hit breaks it; never with momentum
+- [x] 20. Attack Cancellation | Per-strike flags and windows (Damage, Block, Dodge, Feint, Morph); lights by all four, standing heavy only by feint or morph, rush/slide/air by nothing; guarding out of a wind-up costs what a feint costs
+- [x] 21. Attack Clash System | Strike against strike within 0.05 m and 80 degrees; strength from weapon, strike, charge, momentum, armor; Meet 10, MeetBlade 12
+- [x] 22. Clash Outcomes | Equal: both recoil; unequal: weaker recoils and takes posture, stronger carries on at half damage; fists 0.8; statistics do not feed it yet
+- [x] 23. Clash Feedback | Recoil clips, sparks, ClashSteel/Wood/Fist cues, no camera motion; cues not auditioned
+- [x] 24. Replace Dedicated Parry Input | RMB only; host checks at collision
+- [x] 25. Perfect Guard Timing | Edge, hold, timing, cost and the riposte that follows
+- [ ] 26. Directional Guarding | Front and four selectable directions; additional weapon styles pending
+- [ ] 27. Guard Outcomes | Separate impact outcomes implemented; telegraphs pending
+- [x] 28. Player Posture | Resources: pressure and independent regeneration
+- [ ] 29. Player Posture Break | Resources: timed break and lock tested; visual review pending
+- [ ] 30. Enemy Posture | Partial
+- [x] 31. Directional Dodge System | Left Alt plus held direction (none = back): 2.5 m in 0.30 s (2.2 m back), 0.14 s recovery, 0.30 s before the next, 14 stamina; moved through the character controller so walls and bodies stop it; refused in the air, crouched, broken or without stamina
+- [x] 32. Dodge Invulnerability | Hits pass 0.02-0.16 s into the step only (measured 0.13 s of a 0.47 s action at 30 fps); late hits land and interrupt; traps pass but earn nothing; the strike after a step has no protection
+- [x] 33. Perfect Dodge System | A real monster strike that would have connected inside the window, within 0.15 s of the step, once per step; a real Scavenger swing was stepped into in Play Mode and passed through
+- [x] 34. Perfect Dodge Rewards | 0.6 s counter window, cue, flecks and a label; Counterpunch / PunishCut cost less and hit harder (x1.6 posture); offered, never thrown automatically; no time slowing
+- [x] 35. Evasive Attacks | SlipHookL/R, BackCross, StepInUppercut; SideCutL/R, BackSlash, LungeThrust chosen by the step line, available from 60% of the step until 0.18 s after it, each charged once and landing one contact
+- [x] 36. Ripostes | RiposteCross and RiposteCut within 0.8 s of a perfect guard, starting at 35% of the wind-up; one per guard; Clash suites
+- [x] 37. Execution Eligibility | Broken, at or under 30% health, executable, 1.5 m and 80 degrees, one executioner; bosses excluded; Finish 9, FinishBlade 10
+- [x] 38. Execution Presentation | BoxFinisher and SwordFinisher; no teleport, no camera, no protection; break held once; captures viewed for both weapons
+- [x] 39. Actual Momentum-Based Damage | Forward, travel and descent axes; contact speed can only fall below entry speed except in a fall; wall, stationary, reverse and overloaded cases tested
+- [x] 40. Initial Momentum Limits | Limits read from CombatTuning by context: 25/35, 40/60, 15/30, 25/40; measured damage stayed inside each range
+- [x] 41. Stamina | Resources: sprint, attack and recovery
+- [x] 42. Attack-Specific Stamina Costs | Every strike, step, feint, morph, charge, riposte and finisher carries its own cost, charged once
+- [x] 43. Carrying Weight Integration | Rush eligibility and momentum depend only on measured speed; overloaded sprint at 2.2 m/s earned no rush (ContextBox)
+- [x] 44. Localized Hit-Stop | Striker's pose and the struck creature only, 0.03-0.075 s, cap 0.09; Time.timeScale untouched
+- [ ] 45. Enemy Hyperarmor | Brute Smash: 34 armor from 35% of the wind-up, worn by damage, broken by posture break or clash loss. Sovereign not done
+- [ ] 46. Monster Weak Points | Parts and multipliers for Scavenger, Hound and Brute, deepest volume decides. Sovereign not done
+- [x] 47. Weapon Contact Quality | Blade sampled tip-first; forte hits x0.85 and say so
+- [x] 48. Weapon Durability | Wear by use, worn/failing/broken states, broken gear kept at half effect, Smith's Anvil repair, global switch; Wear 15. Not verified between processes
+- [ ] 49. Advanced Moveset Architecture | Partial
+- [ ] 50. Required Initial Weapon Families | Partial
+- [ ] 51. Future Weapons | Partial
+- [ ] 52. Animation Art Direction | Partial
+- [ ] 53. Traditional Animation Principles | Partial
+- [ ] 54. Full-Body Animation | Partial
+- [ ] 55. Manual Key-Pose Authoring | Partial
+- [ ] 56. Character Hand Corrections | Partial
+- [x] 57. Camera Independence | No camera motion from step, perfect dodge, charge, counter, clash, hit-stop or execution
+- [ ] 58. Weapon Hit Detection | Swept blade, hand, shoulder and now foot volumes follow the animated bones; shield, staff, mace and magic outstanding
+- [ ] 59. Vertical Attack Adaptation | Partial
+- [ ] 60. Environmental Collision | Partial
+- [x] 61. Damage Deduplication | One contact per strike for all 40 strikes, morphed, charged, riposte and finisher included; a clash consumes the strike
+- [x] 62. Critical Procedural Generation Audit | See M01 audit and M02 geometry
+- [ ] 63. Seed Architecture | Existing; retest
+- [ ] 64. Procedural Stress Testing | M04.csv: 300 generated states, 100 seeds; additional validation pending
+- [ ] 65. Preserve Organic Architectural Modules | Partial
+- [ ] 66. Functional Staircases | Bidirectional paths tested, three views inspected
+- [ ] 67. Vertical Connection Sockets | Pair, grade and occupancy checks implemented
+- [ ] 68. Navigation Validation | Bidirectional and per-segment checks implemented
+- [x] 69. Depth Classification | Weighted depth, exclusions and configurable chances
+- [x] 70. Mandatory Overnight Expansion | Three-day generation plus rejected-growth retry tested locally
+- [ ] 71. Expansion Rules | Transactional growth and matching local overnight states
+- [ ] 72. Persistent State | Local tour: loot, boss persistence; multiplayer pending
+- [ ] 73. Natural Expansion Presentation | Existing; retest
+- [ ] 74. Boss Placement Philosophy | Eligible rooms weighted by depth
+- [x] 75. Initial Probability Configuration | Strata: 5/15/30/50 percent conditional roll
+- [ ] 76. Boss Generation Validation | M04.csv records placement, excluded bands and blue lights
+- [ ] 77. Torch Color Language | Partial
+- [ ] 78. Boss Identity | Partial
+- [ ] 79. Boss Chamber | Partial
+- [ ] 80. Cinematic Encounter Introduction | Partial
+- [ ] 81. Phase I Combat Identity | Partial
+- [ ] 82. Sovereign's Descent | Missing
+- [ ] 83. Royal Decree | Partial
+- [ ] 84. King's Advance | Missing
+- [ ] 85. Thronebreaker | Missing
+- [ ] 86. Royal Reprisal | Missing
+- [ ] 87. Crownfall Combination | Partial
+- [ ] 88. Phase I Balance | Partial
+- [ ] 89. The King's Awakening | Missing
+- [ ] 90. Phase II Combat Identity | Missing
+- [ ] 91. Falling Kingdom | Missing
+- [ ] 92. Azure Judgment | Missing
+- [ ] 93. Blades of the Fallen | Missing
+- [ ] 94. Phantom Procession | Missing
+- [ ] 95. The Final Coronation | Missing
+- [ ] 96. Echoes of Kista | Missing
+- [ ] 97. Shattered Throne | Missing
+- [ ] 98. Phase II Encounter Director | Missing
+- [ ] 99. Boss Posture and Hyperarmor | Boss posture exists; boss hyperarmor and weak points outstanding
+- [ ] 100. Boss Death and Rewards | Partial
+- [ ] 101. Camp Redesign | Partial. Found: the camp is a bare 10 m platform a player can walk off; a body that falls out of any level is now put back where it last stood (solo test and two-process run). Walls and stations belong to M12
+- [ ] 102. Physical Camp Stations | Partial
+- [ ] 103. Ready-Up Rules | Partial
+- [ ] 104. Preset Philosophy | Missing
+- [ ] 105. Preset Selection Rules | Missing
+- [ ] 106. Knight Preset | Missing
+- [ ] 107. Mage Preset | Missing
+- [ ] 108. Priest Preset | Missing
+- [ ] 109. Starting Gear Production | Missing
+- [ ] 110. Skill Architecture | Missing
+- [ ] 111. Initial Ability Library | Missing
+- [ ] 112. Mana | Missing
+- [ ] 113. Magic Casting | Missing
+- [ ] 114. Magical Targeting | Missing
+- [ ] 115. Skill Balance | Missing
+- [ ] 116. Guild Skill Merchant | Missing
+- [ ] 117. Physical Skill Shards | Missing
+- [ ] 118. Skill Shard Redemption | Missing
+- [ ] 119. Permanent Learned Skills | Missing
+- [ ] 120. Skill Equipment Interface | Missing
+- [ ] 121. Ability Input | Missing
+- [ ] 122. Skill Loadout Restrictions | Missing
+- [ ] 123. Combat Ability HUD | Missing
+- [ ] 124. Primary Attributes | Missing
+- [ ] 125. Attribute Scaling | Missing
+- [ ] 126. Campaign Definition | Partial
+- [ ] 127. Campaign Completion Rewards | Missing
+- [ ] 128. Character Statistics Menu | Missing
+- [ ] 129. Respecialization | Missing
+- [ ] 130. Persistent Character Progression | Partial
+- [ ] 131. Campaign and Personal Progression | Partial
+- [ ] 132. Functional Guild Services | Partial
+- [ ] 133. Economy Balance | Partial
+- [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted
+- [ ] 135. Cooperative Enemy Targeting | Partial
+- [ ] 136. Complete Action Feedback | Partial
+- [ ] 137. Sound Quality | Partial
+- [ ] 138. Source-Tile Environmental Acoustics | Existing; retest
+- [ ] 139. Boss Presentation | Partial
+- [ ] 140. Extraction Tension | Partial
+- [ ] 141. Authoritative Gameplay | Partial; step, feint, morph and charge are decided by the host from guest orders; a guest predicts only its own step displacement and is corrected if the host refuses
+- [ ] 142. Multiplayer Procedural Generation | Existing; retest
+- [ ] 143. Networked Magic | Missing
+- [ ] 144. Networked Boss Encounters | Partial
+- [ ] 145. Latency and Defensive Timing | Partial
+- [ ] 146. Multiplayer Testing | Existing; retest
+- [ ] 147. Combat HUD | Partial
+- [ ] 148. Boss HUD | Partial
+- [ ] 149. Required Menus | Partial
+- [ ] 150. Combat Debugging | Partial
+- [ ] 151. Dungeon Debugging | Partial
+- [ ] 152. Boss Debugging | Partial
+- [ ] 153. Skill and Progression Debugging | Missing
+- [ ] 154. Combat Validation | Partial
+- [ ] 155. Animation Validation | Partial
+- [ ] 156. Dungeon Generation Validation | Partial
+- [ ] 157. Overnight Validation | Partial
+- [ ] 158. Boss Probability Validation | Partial
+- [ ] 159. Boss Combat Validation | Partial
+- [ ] 160. Preset Validation | Missing
+- [ ] 161. Skill and Magic Validation | Missing
+- [ ] 162. Campaign Progression Validation | Missing
+- [ ] 163. Complete Cooperative Acceptance Scenario | Partial
+- [ ] 164. Required Milestones | Ongoing
+- [ ] 165. Checkpoint Discipline | Audited
+- [ ] 166. Mandatory Triple-Pass Quality Assurance | Ongoing
+- [ ] 167. Combat Deliverables | Partial
+- [ ] 168. Dungeon Deliverables | Partial
+- [ ] 169. Boss Deliverables | Partial
+- [ ] 170. Camp and RPG Deliverables | Partial
+- [ ] 171. Documentation and Evidence | Partial
+- [ ] 172. Restrictions | Ongoing
+- [ ] 173. Ultimate Objective | Ongoing

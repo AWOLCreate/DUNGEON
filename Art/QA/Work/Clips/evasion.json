@@ -1,0 +1,134 @@
+{
+ "BoxDodgeF": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordDodgeF": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxDodgeB": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordDodgeB": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxDodgeL": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordDodgeL": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxDodgeR": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordDodgeR": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": true
+ },
+ "SlipHookL": {
+  "frames": 16,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "SlipHookR": {
+  "frames": 16,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "BackCross": {
+  "frames": 15,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "StepInUppercut": {
+  "frames": 17,
+  "prep": 0.23,
+  "mode": "stand",
+  "sword": false
+ },
+ "Counterpunch": {
+  "frames": 14,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "SideCutL": {
+  "frames": 18,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "SideCutR": {
+  "frames": 18,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "BackSlash": {
+  "frames": 18,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": true
+ },
+ "LungeThrust": {
+  "frames": 16,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "PunishCut": {
+  "frames": 17,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxFeint": {
+  "frames": 9,
+  "prep": 0.05,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordFeint": {
+  "frames": 9,
+  "prep": 0.05,
+  "mode": "stand",
+  "sword": true
+ },
+ "HaymakerCharge": {
+  "frames": 24,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "CleaveCharge": {
+  "frames": 24,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": true
+ }
+}

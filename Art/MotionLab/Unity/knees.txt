@@ -1,0 +1,1 @@
+Live knee samples: 8186; inverted: 0; minimum anterior projection: 12.312 mm.

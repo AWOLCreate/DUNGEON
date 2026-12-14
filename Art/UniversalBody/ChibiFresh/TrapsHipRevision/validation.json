@@ -1,0 +1,20 @@
+{
+  "stage": "Automatically skinned humanoid prototype; not production validated",
+  "components": 1,
+  "component_sizes": [
+    76040
+  ],
+  "nonmanifold_edges": 0,
+  "vertices": 76040,
+  "faces": 76038,
+  "remaining": [
+    "Manual deformation topology",
+    "Detailed weight refinement",
+    "IK/FK controls",
+    "Unity Avatar validation",
+    "Reference match review"
+  ],
+  "bones": 52,
+  "unweighted_vertices": 0,
+  "max_influences": 4
+}

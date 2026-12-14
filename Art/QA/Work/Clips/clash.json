@@ -1,0 +1,38 @@
+{
+ "RiposteCross": {
+  "frames": 13,
+  "prep": 0.16,
+  "mode": "stand",
+  "sword": false
+ },
+ "RiposteCut": {
+  "frames": 15,
+  "prep": 0.18,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxFinisher": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordFinisher": {
+  "frames": 28,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ },
+ "BoxRecoil": {
+  "frames": 12,
+  "prep": 0.05,
+  "mode": "stand",
+  "sword": false
+ },
+ "SwordRecoil": {
+  "frames": 12,
+  "prep": 0.05,
+  "mode": "stand",
+  "sword": true
+ }
+}

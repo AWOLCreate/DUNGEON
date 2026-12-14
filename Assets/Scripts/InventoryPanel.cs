@@ -1,0 +1,171 @@
+using UnityEngine;
+
+[DefaultExecutionOrder(-150)]
+public sealed class InventoryPanel : MonoBehaviour
+{
+    Inventory bag;
+    CombatController combat;
+    CursorLockMode savedLock;
+    bool savedVisible;
+    Rect hovered;
+    int drag=-1;
+    Vector2 down;
+    bool dragging;
+    int selected,moveFrom=-1;
+    string notice="";
+    GUIStyle title,label,small;
+    static readonly Color Brass=new(.98f,.78f,.44f);
+    static readonly Color Slate=new(.11f,.16f,.19f);
+    static void Fill(Rect r,Color c)
+    {
+        var old=GUI.color;
+        GUI.color=c;
+        GUI.DrawTexture(r,Texture2D.whiteTexture);
+        GUI.color=old;
+    }
+    void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
+    void OnDisable(){Close();}
+    public void Close()
+    {
+        if(!combat || !combat.MenuOpen)return;
+        combat.MenuOpen=false;
+        drag=-1;dragging=false;
+        AudioCuePlayer.UI("PackClose");
+        moveFrom=-1;
+        Cursor.lockState=savedLock;
+        Cursor.visible=savedVisible;
+    }
+    public void Toggle()
+    {
+        if(combat.MenuOpen){Close();return;}
+        if(!combat.TryOpenMenu())return;
+        savedLock=Cursor.lockState;
+        savedVisible=Cursor.visible;
+        combat.MenuOpen=true;
+        AudioCuePlayer.UI("PackOpen");
+        Cursor.lockState=CursorLockMode.None;
+        Cursor.visible=true;
+        notice="";
+    }
+    void Update()
+    {
+        if(DungeonParty.Menu)return;
+        if(combat.Phase==CombatPhase.Disabled){Close();return;}
+        if(Input.GetKeyDown(KeyCode.I))Toggle();
+        if(Input.GetKeyDown(KeyCode.Escape))Close();
+    }
+    bool Button(Rect rect,string text,bool active=false)
+    {
+        Fill(rect,active?new Color(.26f,.29f,.23f):rect.Contains(Event.current.mousePosition)?new Color(.18f,.26f,.3f):Slate);
+        GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,label);
+        if(Event.current.type==EventType.Repaint && rect.Contains(Event.current.mousePosition) && hovered!=rect)
+        {
+            hovered=rect;
+            AudioCuePlayer.UI("Hover",.075f);
+        }
+        bool clicked=GUI.Button(rect,"",GUIStyle.none);
+        if(clicked && text.Length==0 && moveFrom<0)AudioCuePlayer.UI("Select",.18f);
+        return clicked;
+    }
+    void Result(bool ok){if(!ok)AudioCuePlayer.UI("Denied");notice=ok?"":"Can't do that now. Check space, load or equipment.";}
+    void OnGUI()
+    {
+        if(!combat || !bag)return;
+        if(combat.DebugView)
+        {
+            var a=combat.Attack;
+            GUI.Box(new Rect(12,Screen.height-186,560,115),
+                $"{GetComponent<LiveCharacterAnimation>()?.DebugPose}   {combat.Weapon?.weapon.ToString()??"Boxing"}   {GetComponent<StarterAssets.FirstPersonController>()?.PostureName}\n"+
+                $"{combat.Phase}    {combat.Weapon?.displayName??"Unarmed"}    {a?.id}   #{combat.ComboIndex+1}  {combat.Progress:P0}\n"+
+                $"Active {a?.active}   Buffer {a?.buffer}   Queued {combat.Buffered}   Targets {combat.Contact?.Count}\n"+
+                $"Bag {bag.items.Count}   {bag.currentWeight:0.#}/{bag.MaxWeight} lb    Gear +{bag.DamageBonus} damage  {bag.Defense:P0} defense\n"+
+                "Scene: velocity blue / request green / trajectory yellow / contact cyan");
+        }
+        if(!combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
+        title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
+        label??=new GUIStyle(GUI.skin.label){fontSize=14,clipping=TextClipping.Clip,normal={textColor=Color.white}};
+        small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
+        GUI.depth=-200;
+        Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.01f,.018f,.028f,.78f));
+        var matrix=GUI.matrix;
+        float scale=Mathf.Min(Screen.width/920f,Screen.height/610f,1.35f);
+        GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width/2f-442*scale,Screen.height/2f-282*scale,0),Quaternion.identity,Vector3.one*scale);
+        Fill(new Rect(0,0,884,564),new Color(.044f,.074f,.094f));
+        Fill(new Rect(0,0,884,3),Brass);
+        GUI.Label(new Rect(24,17,350,40),"Expedition pack",title);
+        GUI.Label(new Rect(300,26,400,24),$"{bag.currentWeight:0.#} / {bag.MaxWeight:0.#} lb     {bag.gold} gold     {bag.items.Count}/{bag.capacity} slots",label);
+        if(Button(new Rect(763,19,96,32),"Close   [I]"))Close();
+        selected=Mathf.Clamp(selected,0,Mathf.Max(0,bag.items.Count-1));
+        int page=selected/24;
+        for(int k=0;k<24;k++)
+        {
+            int i=k+page*24;
+            var rect=new Rect(24+k%6*90,82+k/6*95,84,89);
+            var item=i<bag.items.Count?bag.items[i]:null;
+            var evt=Event.current;
+            if(item!=null && evt.type==EventType.MouseDown && evt.button==0 && rect.Contains(evt.mousePosition))
+            {
+                drag=i;down=evt.mousePosition;dragging=false;
+            }
+            if(drag==i && evt.type==EventType.MouseDrag && (down-evt.mousePosition).sqrMagnitude>36)dragging=true;
+            if(Button(rect,"",item!=null && selected==i) && item!=null)
+            {
+                if(moveFrom>=0){Result(bag.Move(moveFrom,i));moveFrom=-1;}
+                selected=i;
+            }
+            if(dragging && rect.Contains(evt.mousePosition))Fill(rect,new Color(.92f,.73f,.34f,.21f));
+            if(item==null)continue;
+            if(item.definition && item.definition.icon)
+                GUI.DrawTexture(new Rect(rect.x+17,rect.y+4,48,48),item.definition.icon);
+            else GUI.Label(new Rect(rect.x+30,rect.y+10,30,40),item.itemName.Substring(0,1),title);
+            GUI.Label(new Rect(rect.x+5,rect.y+48,75,20),item.itemName,small);
+            GUI.Label(new Rect(rect.x+6,rect.y+66,73,20),bag.Tag(item),label);
+        }
+        if(page>0 && Button(new Rect(24,465,88,30),"Previous"))selected-=24;
+        if(bag.items.Count>(page+1)*24 && Button(new Rect(125,465,88,30),"Next"))selected=(page+1)*24;
+        GUI.Label(new Rect(24,509,540,28),moveFrom>=0?"Select another stack to swap or merge.":notice,small);
+        GUI.Label(new Rect(581,78,250,22),"EQUIPMENT",small);
+        foreach(var slot in new[]{GearSlot.MainHand,GearSlot.OffHand})
+        {
+            var item=bag.Gear(slot);
+            int source=dragging?drag:selected;
+            bool fits=source>=0 && source<bag.items.Count && bag.items[source].definition && bag.items[source].definition.slot==slot;
+            if(Button(new Rect(581,104+((int)slot-1)*40,278,35),slot+"    "+(item?.itemName??"Empty")+(item?.sheathed==true?" (stowed)":""),fits) && item!=null)
+                selected=bag.items.IndexOf(item);
+        }
+        if(selected<bag.items.Count)
+        {
+            var item=bag.items[selected];
+            var def=item.definition;
+            GUI.Label(new Rect(581,203,278,36),item.itemName,title);
+            GUI.Label(new Rect(581,245,278,25),$"{item.quantity} units     {item.TotalWeight:0.#} lb     {item.TotalValue} gold",label);
+            GUI.Label(new Rect(581,274,278,80),def?def.description+(def.damage>0?"\n"+def.damage+" base damage":""):"Dungeon salvage",label);
+            if(def && def.slot!=GearSlot.None && Button(new Rect(581,363,278,36),item.equipped?"Unequip":"Equip",true))
+                Result(item.equipped?bag.Unequip(selected):bag.Equip(selected,def.slot));
+            if(item.quantity>1 && Button(new Rect(581,404,134,36),"Split half"))Result(bag.Split(selected,item.quantity/2));
+            if(Button(new Rect(721,404,138,36),moveFrom<0?"Move / merge":"Cancel"))moveFrom=moveFrom<0?selected:-1;
+            if(!item.equipped && Button(new Rect(581,445,278,36),"Drop stack"))
+            {
+                moveFrom=-1;
+                Result(bag.Drop(selected,item.quantity,transform.position+Vector3.up*.72f+transform.forward*1.05f));
+            }
+        }
+        GUI.Label(new Rect(581,510,280,25),"Q   Draw / sheathe     G   Drop one",small);
+        if(dragging && drag>=0 && drag<bag.items.Count)
+        {
+            var mouse=Event.current.mousePosition;
+            GUI.Box(new Rect(mouse.x+12,mouse.y+7,146,28),bag.items[drag].itemName);
+            if(Event.current.rawType==EventType.MouseUp)
+            {
+                moveFrom=-1;
+                for(int k=0;k<24;k++)
+                    if(new Rect(24+k%6*90,82+k/6*95,84,89).Contains(mouse) && k+page*24!=drag)
+                        Result(bag.Move(drag,k+page*24));
+                foreach(var slot in new[]{GearSlot.MainHand,GearSlot.OffHand})
+                    if(new Rect(581,104+((int)slot-1)*40,278,35).Contains(mouse))Result(bag.Equip(drag,slot));
+            }
+        }
+        if(Event.current.rawType==EventType.MouseUp){drag=-1;dragging=false;}
+        GUI.matrix=matrix;
+    }
+}

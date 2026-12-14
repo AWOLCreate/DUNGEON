@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f1b0891754bdb1b8791ff79a4d6f57d, type: 3}
+  m_Name: Fortress
+  m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
+  kit:
+  - {fileID: 677724898730119551, guid: ac0ec1b9e5178f046afd639906c5a872, type: 3}
+  - {fileID: 147822295524036599, guid: 32ef9ece223935c46a24b8c599e0a481, type: 3}
+  - {fileID: 4378458585742669805, guid: c5e20dffbdda73f4da1bbe298a888736, type: 3}
+  - {fileID: 5231851671157137331, guid: 86bd236e5dcc7314a9ed90537758b3d8, type: 3}
+  - {fileID: 1475263367608236240, guid: 9a1eb669ba809f947aeba1a8d160ed5c, type: 3}
+  - {fileID: 6378222345442866376, guid: fd340e489b920a6419daf136e22a6fac, type: 3}
+  - {fileID: 5820779144948186915, guid: aad5303f32885c449bf28184905537ba, type: 3}
+  - {fileID: 1327541463208271860, guid: 4454b88514ea9d84787ca13c2ac21005, type: 3}
+  - {fileID: 2294100429760544517, guid: 37e5610188234f24eb982a2644a5b1c4, type: 3}
+  - {fileID: 2663001243815006723, guid: c78f11578cf192f46b1ce2b51806e109, type: 3}
+  - {fileID: 2763173395807700615, guid: d6cf6cd70979c2d40a2cf0443354442f, type: 3}
+  - {fileID: 8075384274661323253, guid: bbf9f22ef8a94ba46ba3fd16d2a1498d, type: 3}
+  - {fileID: 228923659313902051, guid: 6203d7391907ea846a3f71794bf985e9, type: 3}
+  - {fileID: 2021060345198750988, guid: ba7faa6cc3653944b91794038c83eb09, type: 3}
+  - {fileID: 7849798356527267956, guid: f4f99aa9fdf0cbf4ebfb8ca188161766, type: 3}
+  - {fileID: 5698035522712349655, guid: 20be377e4f1113545b6ca397fd52de72, type: 3}
+  - {fileID: 1416837826658685586, guid: 0fe19b01c5f1d534392c3a6a654f110f, type: 3}
+  - {fileID: 1663335167001921176, guid: 362f07bc86c65ab4bac84ab6da58b278, type: 3}
+  - {fileID: 4275344930811195886, guid: 953281ca66c37bd4382ee4b1fbd256c1, type: 3}
+  spoils:
+  - {fileID: 11400000, guid: e2cb3e7e2f2a35048a7ecf6eca03fe0f, type: 2}
+  - {fileID: 11400000, guid: 872d9894598037b4ba8cc4df687e6e65, type: 2}
+  - {fileID: 11400000, guid: 1cec0bd2b5c7bfa42bc8eba9829b7d9c, type: 2}
+  - {fileID: 11400000, guid: 51e96169359af824c9fc8d934287aaf4, type: 2}
+  - {fileID: 11400000, guid: ca4f051c96eb82f4d844573be58e0459, type: 2}
+  - {fileID: 11400000, guid: 7604259d3c05c2248b0f7e1b8bb13388, type: 2}
+  residents:
+  - {fileID: 11400000, guid: be63ea66392aa504ca0be5909c3bd5ae, type: 2}
+  - {fileID: 11400000, guid: c667d4f473af39145bade0134da57357, type: 2}
+  - {fileID: 11400000, guid: 7ef0886dfec4e924281dd96ffc2a1883, type: 2}
+  generation: {fileID: 11400000, guid: bde0be551b7367c4280586847dea04ba, type: 2}
+  responses:
+  - decay: 0.12
+    early: -4800
+    tail: -5600
+    damping: 0.5
+    delay: 0.009
+  - decay: 0.36
+    early: -1840
+    tail: -2450
+    damping: 0.74
+    delay: 0.011
+  - decay: 0.53
+    early: -2210
+    tail: -2690
+    damping: 0.55
+    delay: 0.021
+  - decay: 1.05
+    early: -1720
+    tail: -2210
+    damping: 0.57
+    delay: 0.044
+  - decay: 0.92
+    early: -1590
+    tail: -2080
+    damping: 0.79
+    delay: 0.025
+  - decay: 0.26
+    early: -2370
+    tail: -3020
+    damping: 0.46
+    delay: 0.013
+  - decay: 1.14
+    early: -1630
+    tail: -2100
+    damping: 0.72
+    delay: 0.033
+  - decay: 1.88
+    early: -1460
+    tail: -1910
+    damping: 0.78
+    delay: 0.06
+  flames:
+  - {r: 1, g: 0.39, b: 0.055, a: 1}
+  - {r: 1, g: 0.048, b: 0.022, a: 1}
+  - {r: 0.05, g: 0.46, b: 1, a: 1}

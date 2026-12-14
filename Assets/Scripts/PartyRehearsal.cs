@@ -1,0 +1,410 @@
+#if DEVELOPMENT_BUILD
+using System;
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+public sealed partial class DungeonParty
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void TestBoot()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int i=Array.IndexOf(args,"-crewTest");
+        if(i<0 || !live)return;
+        Application.runInBackground=true;
+        QualitySettings.vSyncCount=0;
+        Application.targetFrameRate=40;
+        int delay=Array.IndexOf(args,"-crewLatency");
+        if(delay>=0)PartyLink.simulatedHalfTrip=Mathf.Clamp(int.Parse(args[delay+1]),0,500)/2000f;
+        Debug.Log("CREW added round trip ms="+(PartyLink.simulatedHalfTrip*2000));
+        live.StartCoroutine(live.TimeoutTest());
+        live.StartCoroutine(live.Rehearse(int.Parse(args[i+1]),int.Parse(args[i+2])));
+    }
+    internal static bool ForceThrone;
+    IEnumerator TimeoutTest()
+    {
+        yield return new WaitForSecondsRealtime(140);
+        Debug.LogError($"CREW timeout {status} {scene} epoch {epoch} freeze {frozen} id {own} {roster}");
+        Application.Quit(2);
+    }
+    void LogState(string stage)
+    {
+        var w=KistaWorld.Live;
+        int hash=0;
+        if(w)foreach(var r in w.plan.rooms)hash=unchecked(hash*31+Mathf.RoundToInt(Vector3.Dot(r.center,new Vector3(31,17,13))*100));
+        Debug.Log($"CREW {stage} {scene} count={FindObjectsByType<PlayerAttack>().Length} listeners={FindObjectsByType<AudioListener>().Count(a=>a.enabled)} id={own} tick={serial} seed={w?.plan.seed} rooms={w?.Rooms.Length} hash={hash} day={RunManager.Instance.currentDay} quota={RunManager.Instance.CurrentQuotaValue} items={local.GetComponent<Inventory>().items.Count} hp={local.GetComponent<Health>().CurrentHealth} echo={rtt:0}");
+        StartCoroutine(CaptureView(stage));
+    }
+    IEnumerator CaptureView(string stage)
+    {
+        var cam=local.playerCamera;
+        if((stage=="joined" || stage=="spar") && Host)
+        {
+            cam=new GameObject("Party review").AddComponent<Camera>();cam.enabled=false;
+            cam.transform.position=local.transform.position+new Vector3(.7f,1.35f,3.6f);
+            cam.transform.LookAt(local.transform.position+new Vector3(.7f,.88f,0));
+            if(stage=="spar")
+            {
+                var center=KistaWorld.Live.Rooms[0].position+Vector3.up*.84f;
+                cam.transform.position=center+new Vector3(2.7f,.62f,-1.7f);
+                cam.transform.LookAt(center);
+            }
+        }
+        if(!cam)yield break;
+        var texture=RenderTexture.GetTemporary(760,480,24);
+        var prev=cam.targetTexture;
+        cam.targetTexture=texture;
+        cam.Render();
+        // Read back in the same frame. The host's "returned" stage starts a scene load straight after this,
+        // and a frame later the temporary texture came back black (QA-006).
+        if(cam)cam.targetTexture=prev;
+        var old=RenderTexture.active;
+        RenderTexture.active=texture;
+        var snap=new Texture2D(760,480,TextureFormat.RGB24,false);
+        snap.ReadPixels(new Rect(0,0,760,480),0,0);
+        System.IO.File.WriteAllBytes(Application.dataPath+"/../crew-"+display+"-"+stage+".png",snap.EncodeToPNG());
+        RenderTexture.active=old;
+        Destroy(snap);
+        if(cam && cam!=local.playerCamera)Destroy(cam.gameObject);
+        RenderTexture.ReleaseTemporary(texture);
+    }
+    IEnumerator Rehearse(int index,int count)
+    {
+        display="P"+index;
+        while(!local)yield return null;
+        if(index!=0)
+        {
+            yield return new WaitForSecondsRealtime(2);
+            Join();
+            while(!ack || replicas.Count<count-1)yield return null;
+            ready=true;
+            LogState("joined");
+            var cc=local.GetComponent<CharacterController>();
+            var keys=local.GetComponent<StarterAssets.StarterAssetsInputs>();
+            var combat=local.GetComponent<CombatController>();
+            // Run along a line with nothing standing in it; camp furniture otherwise decides how far the run-up gets.
+            foreach(float turn in new[]{180f,135,225,90,270,45,315,0})
+            {
+                var line=Quaternion.Euler(0,turn,0)*local.transform.forward;
+                var foot=local.transform.position;
+                if(Physics.CapsuleCast(foot+Vector3.up*.3f,foot+Vector3.up*1.6f,.3f,line,4.8f,~0,QueryTriggerInteraction.Ignore))continue;
+                local.transform.Rotate(0,turn,0);
+                Debug.Log("CREW guest run-up heading "+turn);
+                break;
+            }
+            // Let both processes settle before the timed run-up, so the sprint is the same length every rehearsal.
+            yield return new WaitForSecondsRealtime(1.5f);
+            keys.MoveInput(Vector2.up);
+            keys.SprintInput(true);
+            var began=local.transform.position;
+            yield return new WaitForSecondsRealtime(.77f);
+            Debug.Log($"CREW guest sprinted {Vector3.Distance(began,local.transform.position):F2} m in 0.77 s, airborne={combat.Airborne}");
+            Order("down");Order("up");
+            yield return new WaitForSecondsRealtime(.34f);
+            Debug.Log($"CREW predicted view id={own} authoritative move={combat.Attack?.clip} rushing={combat.Rushing}");
+            keys.MoveInput(Vector2.zero);
+            keys.SprintInput(false);
+            // The rush carries the guest off the camp platform. The host puts the pawn back and the guest follows.
+            float lowest=local.transform.position.y,fallUntil=Time.realtimeSinceStartup+7;
+            yield return new WaitForSecondsRealtime(.6f);
+            while(Time.realtimeSinceStartup<fallUntil && local.transform.position.y<-.5f)
+            {
+                lowest=Mathf.Min(lowest,local.transform.position.y);
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(.5f);
+            Debug.Log($"CREW guest left the floor, lowest {lowest:F1}, now at {local.transform.position} grounded={local.GetComponent<CharacterController>().isGrounded}");
+            local.transform.Rotate(0,180,0);
+            // Footwork and commitment: ordered by the guest, decided by the host, read back from the snapshots.
+            yield return new WaitForSecondsRealtime(.6f);
+            var stood=local.transform.position;
+            bool predicted=combat.PredictDodge(Vector2.left);
+            if(predicted)Order("dodge",270);
+            yield return new WaitForSecondsRealtime(.2f);
+            var mid=combat.Phase;
+            string stepPose=combat.ExtraPose;
+            yield return new WaitForSecondsRealtime(.7f);
+            Debug.Log($"CREW guest step predicted={predicted} phase={mid} pose={stepPose} moved={Vector3.Distance(stood,local.transform.position):F2} of {CombatTuning.Live.dodgeDistance} stamina={combat.Stamina:F0}");
+            Order("down");
+            yield return new WaitForSecondsRealtime(.7f);
+            var gathering=combat.Phase;
+            Order("feint");
+            yield return new WaitForSecondsRealtime(.22f);
+            Debug.Log($"CREW guest feint before={gathering} phase={combat.Phase} pose={combat.ExtraPose} strike={combat.Attack?.clip}");
+            Order("up");
+            yield return new WaitForSecondsRealtime(.8f);
+            Order("down");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Debug.Log($"CREW guest charge phase={combat.Phase} move={combat.Attack?.clip} shown={combat.ChargeShown:F2}");
+            Order("up");
+            while(scene!=Dungeon || !ack || frozen || !local)yield return null;
+            cc=local.GetComponent<CharacterController>();
+            LogState("entered");
+            float nextPunch=0,nextFinish=0;
+            int seenHP=-1;
+            while(!KistaWorld.Live || KistaWorld.Live.plan.day<2 || frozen)
+            {
+                var foe=objects.Values.FirstOrDefault(x=>x.motion!=null && x.obj && Vector3.Distance(x.obj.transform.position,local.transform.position)<3);
+                if(foe!=null && seenHP!=foe.state.hp)
+                {
+                    seenHP=foe.state.hp;
+                    Debug.Log($"CREW replica hp={seenHP} posture={foe.state.posture}");
+                }
+                // The finishing strike is only ever asked for; the host decides whether anything can be finished.
+                if(foe!=null && Time.unscaledTime>nextFinish){nextFinish=Time.unscaledTime+.15f;Order("finish");}
+                // A staggered creature is left alone so the hands are free for the finishing strike.
+                if(foe!=null && own==1 && Now>nextPunch && foe.state.state!="Stagger" && Vector3.Distance(foe.obj.transform.position,local.transform.position)<2)
+                {
+                    var toward=Vector3.ProjectOnPlane(foe.obj.transform.position-local.transform.position,Vector3.up);
+                    local.transform.rotation=Quaternion.LookRotation(toward);
+                    if(toward.magnitude>.78f)cc.Move(toward.normalized*.1f);
+                    Order("down");Order("up");nextPunch=Now+.26f;
+                }
+                yield return null;
+            }
+            LogState("grew");
+            while(KistaWorld.Live && !KistaWorld.Live.plan.awake && !KistaWorld.Live.plan.defeated)yield return null;
+            if(KistaWorld.Live)LogState("challenge");
+            string attempted=null;
+            while(KistaWorld.Live && !KistaWorld.Live.plan.defeated)
+            {
+                var boss=objects.Values.FirstOrDefault(x=>x.state.monster=="@king")?.state;
+                if(own==1 && boss!=null)
+                {
+                    var delta=Vector3.ProjectOnPlane(boss.pos-local.transform.position,Vector3.up);
+                    if(delta.sqrMagnitude>.01f)local.transform.rotation=Quaternion.LookRotation(delta);
+                    if(delta.magnitude>2.42f && delta.magnitude<3.4f)
+                        cc.Move(delta.normalized*Mathf.Min(delta.magnitude-2.42f,Time.deltaTime*3));
+                    float length=boss.clip=="Judgment"?2.27f:boss.clip=="Reap"?1.63f:0;
+                    if(boss.clip!=attempted)attempted=null;
+                    // React to the received animation, not the server clock or its hit events.
+                    if(length>0 && attempted==null && boss.progress*length>=length*.55f-.11f-rtt*.001f)
+                    {
+                        testGuardUntil=Now+.34f;attempted=boss.clip;
+                        Debug.Log($"CREW requested parry {attempted} progress={boss.progress} echo={rtt}");
+                    }
+                }
+                yield return null;
+            }
+            Debug.Log($"CREW observed parries={parried}");
+            yield return new WaitForSecondsRealtime(2.55f);
+            Debug.Log("CREW synced royal drops="+objects.Values.Count(x=>x.obj && x.obj.TryGetComponent<LootItem>(out var loot) && loot.definition && loot.definition.id.StartsWith("kista.")));
+            bool requested=false;
+            while(scene==Dungeon && local)
+            {
+                var gem=objects.Values.FirstOrDefault(x=>x.state.item?.key=="RoyalHeart")?.state;
+                if(!requested && gem!=null && (gem.pos-local.transform.position).sqrMagnitude<5)
+                {
+                    requested=Order("take",gem.id);
+                    Debug.Log($"CREW request heart={gem.id} queued={requested}");
+                }
+                yield return null;
+            }
+            while(scene!=Camp || !ack || frozen || !local)yield return null;
+            LogState("returned");
+            while(scene!=Guild || !ack || frozen || !local)yield return null;
+            LogState("guild");
+            while(RunManager.Instance.CurrentQuotaValue==0)yield return null;
+            LogState("sale");
+            yield return new WaitForSecondsRealtime(1);
+            Application.Quit();
+            yield break;
+        }
+        ForceThrone=true;
+        StartHost();ready=true;
+        while(peers.Count!=count-1 || !CanDepart())yield return null;
+        LogState("joined");
+        foreach(var link in peers)
+        {
+            var pawn=link.pawn;
+            pawn.fight.Started+=attack=>Debug.Log($"CREW server opener id={pawn.slot} move={attack.clip} speed={pawn.velocity.magnitude} context={attack.context} airborne={pawn.fight.Airborne} floor={pawn.grounded}");
+        }
+        float watchUntil=Time.realtimeSinceStartup+16;
+        var walker=peers.First(p=>p.id==1).pawn;
+        int level=0;
+        bool held=false,stepping=false,withdrawn=false;
+        var from=walker.transform.position;
+        float stepped=0;
+        while(Time.realtimeSinceStartup<watchUntil)
+        {
+            level=Mathf.Max(level,walker.fight.ChargeLevel);
+            held|=walker.fight.Phase==CombatPhase.Charging;
+            withdrawn|=walker.fight.Phase==CombatPhase.Feint;
+            if(walker.fight.Phase==CombatPhase.Dodge && !stepping){stepping=true;from=walker.transform.position;}
+            if(stepping && walker.fight.Phase==CombatPhase.Dodge)stepped=Vector3.Distance(from,walker.transform.position);
+            yield return null;
+        }
+        Debug.Log($"CREW server footwork id=1 steps={walker.fight.Dodges} moved={stepped:F2} feints={walker.fight.Feints} sawFeint={withdrawn} charging={held} level={level} stamina={walker.fight.Stamina:F0}");
+        foreach(var p in peers)Debug.Log($"CREW traveller {p.id} pos={p.pawn.transform.position} attack={p.pawn.fight.Sequence} camera={p.pawn.GetComponentInChildren<Camera>()!=null}");
+        ExpeditionTable.Current.Open();
+        yield return null;
+        ExpeditionTable.Current.Confirm();
+        while(scene!=Dungeon || !local || frozen || !KistaWorld.Live)yield return null;
+        yield return new WaitForSecondsRealtime(2);
+        LogState("entered");
+        var run=RunManager.Instance;
+        var at=KistaWorld.Live.Rooms[0].position;
+        var specimen=Instantiate(KistaWorld.Live.biomeResidents[0].prefab,at,Quaternion.identity).GetComponent<MonsterBrain>();
+        var guest=peers.First(p=>p.id==1).pawn;
+        var fighter=local.GetComponent<CombatController>();
+        void Stage(CharacterController c,float side)
+        {
+            c.enabled=false;
+            c.transform.SetPositionAndRotation(at+new Vector3(side,.10f,-.72f),Quaternion.LookRotation(new Vector3(-side,0,.72f)));
+            c.enabled=true;
+        }
+        Stage(local.GetComponent<CharacterController>(),-.38f);Stage(guest.motor,.24f);guest.teleport++;
+        fighter.Hit+=(hp,dmg)=>Debug.Log("CREW host confirmed "+dmg);
+        guest.fight.Hit+=(hp,dmg)=>Debug.Log("CREW guest confirmed "+dmg);
+        specimen.Life.Impact+=hit=>Debug.Log($"CREW contact from={hit.source.name} hp={specimen.Life.CurrentHealth} posture={specimen.posture.Value}");
+        yield return new WaitForSecondsRealtime(.42f);
+        LogState("spar");
+        // Nearly dead and one touch from breaking: the host's next hit opens it, and only the guest's order may end it.
+        int refused=guest.fight.Executions;
+        specimen.Life.ConfigureState(specimen.Life.maxHealth,Mathf.FloorToInt(specimen.Life.maxHealth*CombatTuning.Live.executeHealth)+30,false);
+        specimen.posture.Add(specimen.posture.maximum-specimen.posture.Value-1,specimen.transform.position);
+        for(int i=0;i<16 && !specimen.Life.IsDead;i++)
+        {
+            if(specimen.posture.Broken)
+            {
+                // Far more health than any ordinary blow removes, and still under the finishing share: only a finishing strike can end it here.
+                specimen.Life.ConfigureState(50000,10000,false);
+                // The rig stands the staggered specimen where a fist finisher is on offer to the guest (a 0.45 m gap, straight ahead).
+                // The guest's own position is the guest's to decide, so it is the host's creature that is placed. The strike still has to reach.
+                var ahead=Vector3.ProjectOnPlane(guest.transform.forward,Vector3.up).normalized;
+                var perch=guest.transform.position+ahead*(specimen.Size+.45f);
+                perch.y=specimen.transform.position.y;
+                if(specimen.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out var legs) && legs.enabled && legs.isOnNavMesh)legs.Warp(perch);
+                else specimen.transform.position=perch;
+                specimen.transform.rotation=Quaternion.LookRotation(-ahead);
+                Physics.SyncTransforms();
+                float wait=Time.unscaledTime+5;
+                bool claimed=false,told=false;
+                while(Time.unscaledTime<wait && !specimen.Life.IsDead && specimen.posture.Broken)
+                {
+                    claimed|=guest.fight.Victim==specimen;
+                    if(!told && Time.unscaledTime>wait-4)
+                    {
+                        told=true;
+                        var gap=Vector3.ProjectOnPlane(specimen.transform.position-guest.transform.position,Vector3.up);
+                        Debug.Log($"CREW finish state can={guest.fight.CanExecute} offered={guest.fight.Finishable()==specimen} mine={specimen.Finishable(guest.fight)} gap={gap.magnitude-specimen.Size:F2} of {guest.fight.ExecuteReach:F2} angle={Vector3.Angle(guest.transform.forward,gap):F0} stamina={guest.fight.Stamina:F0} busy={guest.fight.Attack?.clip} phase={guest.fight.Phase} dy={specimen.transform.position.y-guest.transform.position.y:F2}");
+                    }
+                    yield return null;
+                }
+                Debug.Log($"CREW finish claimed={claimed} dead={specimen.Life.IsDead} hp={specimen.Life.CurrentHealth} guest executions={guest.fight.Executions-refused} move={guest.fight.Attack?.clip} reason={guest.fight.Contact.Reason} host executions={fighter.Executions}");
+                if(!specimen.Life.IsDead)specimen.Life.ConfigureState(specimen.Life.maxHealth,1,false);
+                continue;
+            }
+            if(i%3==0)Debug.Log($"CREW distance={Vector3.Distance(guest.transform.position,specimen.transform.position)} angle={guest.yaw} pitch={guest.pitch} guest result={guest.fight.Contact.Reason} hp={guest.life.CurrentHealth}");
+            var delta=Vector3.ProjectOnPlane(specimen.transform.position-local.transform.position,Vector3.up);
+            if(delta.sqrMagnitude>.01f)local.transform.rotation=Quaternion.LookRotation(delta);
+            if(delta.magnitude>.79f)local.GetComponent<CharacterController>().Move(delta.normalized*.14f);
+            fighter.Request(false);
+            yield return new WaitForSecondsRealtime(.26f);
+        }
+        Debug.Log($"CREW spar hp={specimen.Life.CurrentHealth} posture={specimen.posture.Value} guest sequence={guest.fight.Sequence}");
+        if(specimen.Life.IsDead)
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            var corpse=specimen.GetComponent<Carvable>();
+            Debug.Log($"CREW carve first={corpse.Begin(local)} second={corpse.Begin(guest.GetComponent<PlayerAttack>())}");
+            yield return new WaitForSecondsRealtime(3);
+            Debug.Log("CREW harvested="+!specimen);
+        }
+        var zone=FindAnyObjectByType<CaravanZone>().GetComponent<Collider>().bounds.center;
+        void Gather()
+        {
+            foreach(var a in FindObjectsByType<PlayerAttack>())
+            {
+                var c=a.GetComponent<CharacterController>();
+                c.enabled=false;a.transform.position=zone;
+                c.enabled=true;
+                if(a.TryGetComponent<NetworkTraveller>(out var n))n.teleport++;
+            }
+            Physics.SyncTransforms();
+        }
+        Gather();
+        yield return new WaitForSecondsRealtime(.5f);
+        run.SelectCaravanDecision(CaravanDecisionAction.StayOvernight);
+        if(!run.ExecuteSelectedCaravanDecision(out var issue))Debug.LogError("CREW "+issue);
+        yield return new WaitForSecondsRealtime(3);
+        LogState("grew");
+        var world=KistaWorld.Live;
+        var king=world.King;
+        if(king)
+        {
+            var hall=world.Rooms[world.plan.boss];
+            var c=guest.motor;
+            c.enabled=false;
+            guest.transform.SetPositionAndRotation(hall.TransformPoint(0,.18f,8),Quaternion.LookRotation(hall.forward));
+            c.enabled=true;
+            guest.teleport++;
+            yield return new WaitForSecondsRealtime(.45f);
+            king.Invite(guest.GetComponent<PlayerAttack>());
+            LogState("challenge");
+            float stop=Time.time+13;
+            string phase="";
+            while(Time.time<stop)
+            {
+                if(king.Phase!=phase)
+                {
+                    phase=king.Phase;
+                    Debug.Log($"CREW boss phase {phase} distance={Vector3.Distance(guest.transform.position,king.transform.position)} hp={guest.life.CurrentHealth}");
+                }
+                yield return null;
+            }
+            Debug.Log($"CREW boss active={world.plan.awake} guest parries={guest.fight.Deflections} posture={king.posture.Value}");
+            king.Life.TakeDamage(2000);
+            yield return new WaitForSecondsRealtime(3.4f);
+            Debug.Log("CREW royal drops="+FindObjectsByType<LootItem>().Count(x=>x.definition && x.definition.id.StartsWith("kista.")));
+        }
+        var reward=FindObjectsByType<LootItem>().OrderByDescending(l=>l.value).First();
+        var bag=local.GetComponent<Inventory>();
+        bool first=bag.Collect(reward),second=peers[0].pawn.bag.Collect(reward);
+        Debug.Log($"CREW same frame claim {first} then {second}");
+        // Put one real reward at eye level for all clients to claim from the same snapshot.
+        var heart=FindObjectsByType<LootItem>().First(x=>x.definition && x.definition.id=="kista.Heart");
+        var stand=world.Rooms[world.plan.boss].TransformPoint(0,.1f,6);
+        foreach(var peer in peers)
+        {
+            var pawn=peer.pawn;
+            pawn.motor.enabled=false;
+            pawn.transform.SetPositionAndRotation(stand,Quaternion.identity);
+            pawn.motor.enabled=true;
+            pawn.teleport++;
+        }
+        if(heart.TryGetComponent<Rigidbody>(out var body))body.isKinematic=true;
+        heart.transform.rotation=Quaternion.identity;
+        heart.transform.position=stand+Vector3.up*eyeHeight+Vector3.forward*1.2f
+            -heart.transform.TransformVector(heart.GetComponent<BoxCollider>().center);
+        Physics.SyncTransforms();
+        yield return new WaitForSecondsRealtime(2);
+        Debug.Log("CREW network heart owners="+peers.Count(p=>p.pawn.bag.items.Any(x=>x.definition && x.definition.id=="kista.Heart")));
+        Gather();
+        yield return new WaitForSecondsRealtime(.5f);
+        run.SelectCaravanDecision(CaravanDecisionAction.ReturnToCamp);
+        if(!run.ExecuteSelectedCaravanDecision(out issue))Debug.LogError("CREW "+issue);
+        while(scene!=Camp || !local || frozen)yield return null;
+        yield return new WaitForSecondsRealtime(2);
+        LogState("returned");
+        run.GoToGuild();
+        while(scene!=Guild || !local || frozen)yield return null;
+        yield return new WaitForSecondsRealtime(2);
+        LogState("guild");
+        var tray=FindAnyObjectByType<SellZone>().GetComponent<Collider>().bounds.center;
+        bag=local.GetComponent<Inventory>();
+        var motor=local.GetComponent<CharacterController>();
+        motor.enabled=false;local.transform.position=tray-Vector3.forward*1.4f-Vector3.up*.47f;motor.enabled=true;
+        Physics.SyncTransforms();
+        Debug.Log("CREW drop "+bag.Drop(0,1,tray+Vector3.up*.34f));
+        yield return new WaitForSecondsRealtime(1);
+        Debug.Log("CREW sell "+FindAnyObjectByType<SellButton>().Press(bag));
+        LogState("sale");
+        foreach(var stream in peers)Debug.Log($"CREW sent={stream.Bytes} clock={Now} ticks={serial}");
+        yield return new WaitForSecondsRealtime(4);
+        Debug.Log("CREW left="+peers.Count);
+        Application.Quit();
+    }
+}
+#endif

@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class HuntSpawner : MonoBehaviour
+{
+    public MonsterDefinition monster;
+    [Min(1)] public int count=1,maximum=3;
+    public float delay,triggerDistance;
+    public bool respawn;
+    public float resetAfter=12;
+    readonly List<MonsterBrain> actors=new();
+    float next;
+    int sent;
+    public bool Complete=>sent>=count && actors.Count==0;
+    void Start(){next=Time.time+delay;}
+    void Update()
+    {
+        actors.RemoveAll(a=>!a || a.Life.IsDead);
+        if(!monster || !monster.prefab || Time.time<next || actors.Count>=maximum)return;
+        if(Complete)
+        {
+            if(!respawn){enabled=false;return;}
+            sent=0;next=Time.time+resetAfter;return;
+        }
+        if(sent>=count || RunManager.Instance && RunManager.Instance.EnemiesTemporarilyDisabled)return;
+        if(DungeonParty.Guest)return;
+        var player=DungeonParty.Nearest(transform.position);
+        if(triggerDistance>0 && (!player || Vector3.Distance(player.transform.position,transform.position)>triggerDistance))return;
+        if(!Space(transform.position,monster.radius,monster.height,out var spot)){next=Time.time+1;return;}
+        var rot=transform.rotation;
+        if(player)
+        {
+            var dir=Vector3.ProjectOnPlane(player.transform.position-spot,Vector3.up);
+            if(dir.magnitude>.1f)rot=Quaternion.LookRotation(dir);
+        }
+        var actor=Instantiate(monster.prefab,spot,rot,transform).GetComponent<MonsterBrain>();
+        actors.Add(actor);sent++;
+        next=Time.time+delay;
+    }
+    public static bool Space(Vector3 center,float radius,float height,out Vector3 spot)
+    {
+        for(int i=0;i<60;i++)
+        {
+            var probe=center+Vector3.up*.6f+Quaternion.Euler(0,i*137,0)*Vector3.forward*(.092f*i);
+            if(!Physics.Raycast(probe,Vector3.down,out var h,1.65f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
+               h.normal.y<.83f || h.collider.GetComponentInParent<Health>() || h.collider.GetComponentInParent<LootItem>() ||
+               h.collider.GetComponentInParent<DungeonTrap>())continue;
+            spot=h.point;
+            if(!Physics.CheckCapsule(spot+Vector3.up*(radius+.06f),spot+Vector3.up*(height-radius),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return true;
+        }
+        spot=center;return false;
+    }
+    public static HuntSpawner Place(Tribe tribe,Vector3 position,Transform parent)
+    {
+        var spawner=new GameObject(tribe+" den").AddComponent<HuntSpawner>();
+        spawner.transform.SetParent(parent,false);
+        spawner.transform.position=position;
+        spawner.monster=Resources.Load<MonsterDefinition>("Hunt/"+tribe);
+        return spawner;
+    }
+}

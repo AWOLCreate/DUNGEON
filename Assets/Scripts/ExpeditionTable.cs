@@ -1,0 +1,73 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public sealed class ExpeditionTable : MonoBehaviour
+{
+    public static ExpeditionTable Current {get;private set;}
+    public static bool Reading => Current && Current.panel && Current.combat && Current.combat.MenuOpen;
+    CombatController combat;
+    InventoryPanel inventory;
+    bool panel;
+    DestinationDefinition[] maps;
+    int page;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Install(){SceneManager.sceneLoaded-=Place;SceneManager.sceneLoaded+=Place;}
+    static void Place(Scene scene,LoadSceneMode mode)
+    {
+        if(scene.name!="CampScene" || Current)return;
+        var map=Resources.Load<GameObject>("Kista/MapTable");
+        var player=DungeonParty.Local<PlayerAttack>();
+        if(!map || !player)return;
+        var pos=player.transform.TransformPoint(1.65f,0,2.6f);
+        if(Physics.Raycast(pos+Vector3.up*2,Vector3.down,out var ground,12,~0,QueryTriggerInteraction.Ignore))pos=ground.point;
+        var obj=Instantiate(map,pos,player.transform.rotation*Quaternion.Euler(0,24,0));
+        var box=obj.AddComponent<BoxCollider>();box.center=Vector3.up*.49f;box.size=new(2,.99f,1.16f);
+        Current=obj.AddComponent<ExpeditionTable>();
+        Current.maps=Resources.LoadAll<DestinationDefinition>("Kista");
+    }
+    public void Open()
+    {
+        if(!inventory)
+        {
+            var owner=DungeonParty.Local<PlayerAttack>();
+            if(!owner)return;
+            combat=owner.GetComponent<CombatController>();
+            inventory=owner.GetComponent<InventoryPanel>();
+        }
+        if(!inventory || combat.MenuOpen || maps.Length==0)return;
+        inventory.Toggle();panel=combat.MenuOpen;
+    }
+    void Update(){if(panel && (!combat || !combat.MenuOpen))panel=false;}
+    public void Confirm()
+    {
+        if(!Reading || !maps[page].unlocked || maps[page].travelCost!=0)return;
+        DestinationDefinition.Selected=maps[page];
+        inventory.Close();panel=false;
+        RunManager.Instance.GoToDungeon();
+    }
+    void OnGUI()
+    {
+        if(!Reading)return;
+        var prev=GUI.matrix;
+        float scale=Mathf.Min(Screen.width/800f,Screen.height/510f,1.3f);
+        GUI.matrix=Matrix4x4.TRS(new(Screen.width*.5f-380*scale,Screen.height*.5f-230*scale,0),Quaternion.identity,Vector3.one*scale);
+        var map=maps[page];
+        var old=GUI.color;
+        GUI.color=new(.065f,.096f,.11f,.985f);GUI.DrawTexture(new(0,0,760,460),Texture2D.whiteTexture);
+        GUI.color=new(.91f,.73f,.43f);GUI.DrawTexture(new(0,0,760,3),Texture2D.whiteTexture);
+        GUI.Label(new(26,20,410,30),"C A R A V A N    /    EXPEDITION   "+(page+1)+"   OF   "+maps.Length);
+        GUI.color=old;
+        if(map.preview)GUI.DrawTexture(new(24,61,310,312),map.preview,ScaleMode.ScaleAndCrop);
+        GUI.Label(new(360,54,390,44),map.title,new GUIStyle(GUI.skin.label){fontSize=27,fontStyle=FontStyle.Bold});
+        var body=new GUIStyle(GUI.skin.label){fontSize=16,wordWrap=true};
+        GUI.Label(new(360,107,369,189),map.description,body);
+        GUI.Label(new(360,292,380,95),"Danger   "+map.danger+"\nLoot       "+map.loot+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
+        if(GUI.Button(new(24,399,140,39),"Cancel"))inventory.Close();
+        if(maps.Length>1 && GUI.Button(new(178,399,156,39),"Next destination"))page=(page+1)%maps.Length;
+        GUI.enabled=map.unlocked && map.travelCost==0;
+        bool depart=GUI.Button(new(360,399,370,39),GUI.enabled?"Confirm expedition":"Unavailable");
+        GUI.enabled=true;GUI.matrix=prev;
+        if(depart)Confirm();
+    }
+}

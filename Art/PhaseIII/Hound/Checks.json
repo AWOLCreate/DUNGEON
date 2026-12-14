@@ -1,0 +1,144 @@
+{
+  "vertices": 7559,
+  "triangles": 14986,
+  "bones": 23,
+  "uv": 1,
+  "unused": 0,
+  "weightError": 1.564621925354004e-07,
+  "maxWeights": 4,
+  "actions": {
+    "Alert": {
+      "frames": 31,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.089,
+      "peak": 1.405
+    },
+    "Bite": {
+      "frames": 25,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.105,
+      "peak": 1.792
+    },
+    "Dead": {
+      "frames": 3,
+      "lowest": 0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.345,
+      "peak": 3.996
+    },
+    "Death": {
+      "frames": 30,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.345,
+      "peak": 3.996
+    },
+    "Flinch": {
+      "frames": 11,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.166,
+      "peak": 1.63
+    },
+    "Guard": {
+      "frames": 35,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.057,
+      "peak": 1.56
+    },
+    "HeavyHit": {
+      "frames": 17,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.166,
+      "peak": 1.63
+    },
+    "Idle": {
+      "frames": 61,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.043,
+      "peak": 1.46
+    },
+    "Lunge": {
+      "frames": 37,
+      "lowest": -0.0,
+      "highestFloor": 0.3189,
+      "stretch99": 1.695,
+      "peak": 3.266
+    },
+    "Parried": {
+      "frames": 13,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.166,
+      "peak": 1.63
+    },
+    "Recover": {
+      "frames": 17,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.136,
+      "peak": 1.498
+    },
+    "Run": {
+      "frames": 14,
+      "lowest": 0.0,
+      "highestFloor": 0.0591,
+      "stretch99": 1.656,
+      "peak": 10.185
+    },
+    "Start": {
+      "frames": 10,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.09,
+      "peak": 1.257
+    },
+    "Stop": {
+      "frames": 13,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.062,
+      "peak": 1.418
+    },
+    "Stunned": {
+      "frames": 25,
+      "lowest": 0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.136,
+      "peak": 1.498
+    },
+    "Swipe": {
+      "frames": 30,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.788,
+      "peak": 12.031
+    },
+    "TurnLeft": {
+      "frames": 15,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.173,
+      "peak": 1.704
+    },
+    "TurnRight": {
+      "frames": 15,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.166,
+      "peak": 1.604
+    },
+    "Walk": {
+      "frames": 25,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.4,
+      "peak": 6.924
+    }
+  }
+}

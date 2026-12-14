@@ -1,0 +1,17 @@
+{
+    "avatarValid": true,
+    "avatarHuman": true,
+    "mappedBones": 51,
+    "vertices": 82571,
+    "triangles": 153172,
+    "maxInfluences": 4,
+    "height": 1.7549737691879273,
+    "maxWeightError": 1.4528632164001466e-7,
+    "tests": [
+        "Neutral: finite skinned vertices and bounded mesh",
+        "Arms: finite skinned vertices and bounded mesh",
+        "Legs: finite skinned vertices and bounded mesh",
+        "Fingers: finite skinned vertices and bounded mesh"
+    ],
+    "limitation": "Automated import and pose smoke tests; not final artistic deformation approval or gameplay integration."
+}

@@ -1,0 +1,16 @@
+00:00.360  blend            | Read blend: "C:\Users\Titan\Documents\Dungeon\Art\PhaseVII\DungeonVII.blend"
+Bind L 0 R 0 []
+Open L 0 R 0 []
+Rest L 0 R 0 []
+Boxing L 0 R 0 []
+Grip L 0 R 0 []
+Parry L 0 R 0 []
+Carry L 0 R 0 []
+Support L 0 R 0 []
+Loose L 0 R 0 []
+Defend L 0 R 0 []
+Pickup L 0 R 0 []
+Interact L 0 R 0 []
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

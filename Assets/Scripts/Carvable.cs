@@ -1,0 +1,151 @@
+using UnityEngine;
+
+public class Carvable : MonoBehaviour
+{
+    public int maxCarves = 1;
+    public GameObject lootPrefab;
+    public Transform lootSpawnPoint;
+
+    private int remainingCarves;
+    private bool canCarve = false;
+    public bool CanCarve => canCarve && remainingCarves > 0;
+    public int RemainingCarves => remainingCarves;
+    public float Progress {get;private set;}
+    AudioSource scrape;
+    bool hold;
+    PlayerAttack owner;
+    Health life;
+    Vector3 origin;
+    MonsterBrain monster;
+    public bool Begin(PlayerAttack actor,bool requireHold=false)
+    {
+        if(owner || !CanCarve || !actor || !TryGetComponent(out monster) || !monster.Life.IsDead ||
+            !actor.TryGetComponent(out life) || life.IsDead || !actor.GetComponent<CombatController>().CanInteract ||
+            !InReach(actor))return false;
+        hold=requireHold;
+        AudioCuePlayer.Play("CarveStart",transform.position);
+        scrape=AudioCuePlayer.Play("Scrape",transform.position,Bus.World,.21f,true);
+        owner=actor;origin=owner.transform.position;
+        life.DamageTaken+=Cancel;
+        return true;
+    }
+    bool InReach(PlayerAttack actor)=>Vector3.Distance(transform.position,actor.transform.position)<=actor.attackRange &&
+        monster.Clear(actor.transform.position+Vector3.up*.78f,actor.transform);
+    void Cancel(int damage=0)
+    {
+        if(life)life.DamageTaken-=Cancel;
+        if(scrape)scrape.Stop();
+        scrape=null;
+        if(owner && Progress<1)AudioCuePlayer.Play("Cancel",transform.position,Bus.World,.22f);
+        owner=null;life=null;Progress=0;
+    }
+    void OnDisable()=>Cancel();
+    void Update()
+    {
+        if(!owner){if(life)Cancel();return;}
+        var combat=owner.GetComponent<CombatController>();
+        if((hold && !(owner.TryGetComponent<NetworkTraveller>(out var peer)?peer.holding:Input.GetKey(KeyCode.E))) || !owner.isActiveAndEnabled || life.IsDead || combat.MenuOpen || !combat.CanInteract ||
+           (owner.transform.position-origin).magnitude>.38f || !InReach(owner)){Cancel();return;}
+        Progress+=Time.deltaTime/Mathf.Max(.1f,monster.data.carveSeconds);
+        if(scrape)scrape.pitch=.85f+.27f*Progress;
+        if(Progress<1)return;
+        Cancel();
+        if(!CanCarve || !HarvestItems()){AudioCuePlayer.UI("Denied");return;}
+        remainingCarves=0;canCarve=false;
+        AudioCuePlayer.PlayCarve(transform.position);
+        Destroy(gameObject);
+    }
+    System.Collections.Generic.List<LootItemData> results;
+    bool HarvestItems()
+    {
+        if(results==null)
+        {
+            results=new();
+            foreach(var row in monster.data.harvest)
+                if(row.item && row.item.worldPrefab && (RunManager.Instance?RunManager.Instance.cycleNumber:1)>=row.firstCycle &&
+                    (row.guaranteed || Random.value<row.chance))
+                    results.Add(row.item.Create(Random.Range(row.min,Mathf.Max(row.min,row.max)+1)));
+        }
+        if(results.Count==0)return false;
+        var locations=new System.Collections.Generic.List<Vector3>();
+        foreach(var item in results)
+        {
+            var extent=item.definition.worldPrefab.GetComponent<BoxCollider>().size*.51f;
+            bool placed=false;
+            for(int i=0;i<48;i++)
+            {
+                var offset=Quaternion.Euler(0,(i*137)%360,0)*transform.forward*(monster.data.radius+.51f+.025f*i);
+                var probe=transform.position+offset+Vector3.up*.52f;
+                if(!Physics.Raycast(probe,Vector3.down,out var ground,1.15f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                   || ground.normal.y<.72f || ground.collider.GetComponentInParent<Health>() || ground.collider.GetComponentInParent<LootItem>())continue;
+                var at=ground.point+Vector3.up*(extent.y+.04f);
+                if(Physics.CheckBox(at,extent,Quaternion.identity,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                    || locations.Exists(a=>(a-at).magnitude<.68f) ||
+                    !monster.Clear(at,transform))continue;
+                locations.Add(at);placed=true;break;
+            }
+            if(!placed)return false;
+        }
+        for(int i=0;i<results.Count;i++)
+        {
+            var drop=Instantiate(results[i].definition.worldPrefab,locations[i],Quaternion.identity);
+            var loot=drop.GetComponent<LootItem>();
+            loot.SetData(results[i]);
+            loot.Feedback(false);
+            if(Debug.isDebugBuild)Debug.Log($"Harvest {results[i].itemName} x{results[i].quantity}");
+        }
+        return true;
+    }
+    void OnGUI()
+    {
+        if(owner)GUI.Box(new Rect(Screen.width*.5f-105,Screen.height*.65f,210,28),"Carving   "+Progress.ToString("P0"));
+    }
+
+    void Start()
+    {
+        remainingCarves = maxCarves;
+    }
+
+    public void EnableCarving()
+    {
+        canCarve = true;
+        Debug.Log("Carving enabled on " + gameObject.name);
+    }
+
+    public void Carve()
+    {
+        if(GetComponent<MonsterBrain>())return;
+        if (!canCarve)
+        {
+            Debug.Log("Cannot carve yet.");
+            return;
+        }
+
+        if (remainingCarves <= 0) return;
+
+        remainingCarves--;
+
+        Debug.Log("Carved! Loot gained.");
+        AudioCuePlayer.PlayCarve(transform.position);
+
+        if (lootPrefab != null)
+        {
+            Vector3 spawnPosition = lootSpawnPoint != null
+     ? lootSpawnPoint.position
+     : transform.position + new Vector3(0, 2f, 0);
+
+            GameObject loot = Instantiate(lootPrefab, spawnPosition, Quaternion.identity);
+
+            Rigidbody rb = loot.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.AddForce(new Vector3(Random.Range(-1.2f, 1.2f), 2.5f, Random.Range(-1.2f, 1.2f)), ForceMode.Impulse);
+            }
+        }
+
+        if (remainingCarves <= 0)
+        {
+            Destroy(gameObject);
+        }
+    }
+}

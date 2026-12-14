@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Bone-space volumes, independent of the upright navigation capsule and trigger queries.
+public sealed class MonsterVolumes : MonoBehaviour
+{
+    public static readonly List<MonsterVolumes> Active=new();
+    struct Region
+    {
+        public string from,to;
+        public float t,r;
+        public Vector3 center;
+        public BodyPart part;
+    }
+    readonly List<Region> regions=new();
+    MonsterMotion pose;
+    public Health Life {get;private set;}
+    public MonsterBrain Brain {get;private set;}
+    int sampled=-1;
+    void OnEnable()=>Active.Add(this);
+    void OnDisable()=>Active.Remove(this);
+    public void Bind(MonsterBrain brain,MonsterMotion motion)
+    {
+        Life=brain.Life;pose=motion;Brain=brain;
+        void Add(string a,string b,float t,float radius,BodyPart part=BodyPart.Body)=>regions.Add(new Region{from=a,to=b,t=t,r=radius,part=part});
+        if(brain.data.tribe==Tribe.Hound)
+        {
+            Add("Skull","Muzzle",.26f,.174f,BodyPart.Head);
+            Add("Muzzle","Skull",.16f,.085f,BodyPart.Head);
+            Add("Nape","Withers",.28f,.212f,BodyPart.Shoulder);
+            Add("Withers","Spine",.12f,.17f,BodyPart.Shoulder);
+            Add("Spine","Croup",.08f,.135f);
+            Add("Croup","Spine",0,.17f,BodyPart.Hind);
+            foreach(string s in new[]{"L","R"})
+            {
+                Add("Shoulder"+s,"Fore"+s,.52f,.09f,BodyPart.Limb);
+                Add("Fore"+s,"Paw"+s,.52f,.064f,BodyPart.Limb);
+                Add("Haunch"+s,"Calf"+s,.34f,.109f,BodyPart.Hind);
+                Add("Calf"+s,"Hock"+s,.52f,.069f,BodyPart.Limb);
+            }
+            return;
+        }
+        bool big=brain.data.tribe==Tribe.Brute;
+        if(big)
+        {
+            // The Brute's upper chest is considerably wider than its abdomen.
+            // Slabs over the upper chest, shoulders and fists turn blows; elbows and knees are bare.
+            Add("Chest","Neck",.86f,.373f,BodyPart.Plate);
+            foreach(string side in new[]{"L","R"})
+            {
+                Add("Neck","Arm"+side,.54f,.31f,BodyPart.Plate);
+                Add("Chest","Arm"+side,.48f,.282f,BodyPart.Plate);
+                Add("Elbow"+side,"Palm"+side,.31f,.227f,BodyPart.Joint);
+                Add("Palm"+side,"Knuckle"+side+"1",.84f,.203f,BodyPart.Plate);
+                Add("Hip","Thigh"+side,.82f,.19f);
+            }
+        }
+        Add("Head","Neck",big?-.26f:-.72f,big?.287f:.197f,BodyPart.Head);
+        Add("Neck","Head",.6f,big?.256f:.135f,BodyPart.Head);
+        Add("Chest","Neck",.55f,big?.39f:.16f);
+        Add("Hip","Chest",.85f,big?.33f:.135f);
+        Add("Hip","Chest",0,big?.338f:.147f);
+        foreach(string side in new[]{"L","R"})
+        {
+            Add("Arm"+side,"Elbow"+side,.28f,big?.238f:.09f,BodyPart.Limb);
+            Add("Elbow"+side,"Palm"+side,.55f,big?.195f:.076f,BodyPart.Limb);
+            Add("Thigh"+side,"Shin"+side,.4f,big?.209f:.093f,big?BodyPart.Joint:BodyPart.Limb);
+            Add("Shin"+side,"Foot"+side,.4f,big?.155f:.07f,BodyPart.Limb);
+        }
+    }
+    void Sample()
+    {
+        if(sampled==Time.frameCount)return;
+        sampled=Time.frameCount;
+        for(int i=0;i<regions.Count;i++)
+        {
+            var v=regions[i];
+            v.center=Vector3.LerpUnclamped(pose.Point(v.from),pose.Point(v.to),v.t);
+            regions[i]=v;
+        }
+    }
+    public bool Touch(Vector3 start,Vector3 end,float r,out Vector3 point)=>Touch(start,end,r,out point,out _);
+    // One answer per sweep however many regions it crosses: the one entered deepest.
+    public bool Touch(Vector3 start,Vector3 end,float r,out Vector3 point,out BodyPart part)
+    {
+        point=default;part=BodyPart.Body;
+        if((transform.position-end).sqrMagnitude>25)return false;
+        Sample();
+        var line=end-start;
+        float d=Mathf.Max(line.sqrMagnitude,1e-8f),deepest=0;
+        bool any=false;
+        foreach(var v in regions)
+        {
+            var near=start+line*Mathf.Clamp01(Vector3.Dot(v.center-start,line)/d);
+            var diff=near-v.center;
+            float depth=r+v.r-diff.magnitude;
+            if(depth<0 || any && depth<=deepest)continue;
+            any=true;deepest=depth;part=v.part;
+            point=v.center+Vector3.ClampMagnitude(diff,v.r);
+        }
+        return any;
+    }
+    public BodyPart PartAt(int region)=>regions[region].part;
+    public int Regions=>regions.Count;
+    public Vector3 Center(int region){Sample();return regions[region].center;}
+    public float Radius(int region)=>regions[region].r;
+    public void Draw()
+    {
+        Sample();
+        Gizmos.color=Color.green;
+        foreach(var v in regions)Gizmos.DrawWireSphere(v.center,v.r);
+    }
+}

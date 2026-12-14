@@ -1,0 +1,949 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-14T04:48:10.5644113Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-14T04:48:10Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.QAMirror
+-executeMethod
+QAGeneration.Plans
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\QA\Logs\01-Plans.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.QAMirror
+C:/Users/Titan/Documents/Dungeon/.QAMirror
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [23020]  Target information:
+
+Player connection [23020]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 3853852952 [EditorId] 3853852952 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [23020] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [23020] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              9a7b20df3d6c4c3da640c92680a3dba3
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 4336464241731722145
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-14T04:48:10.6586294Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.10s
+[Package Manager] Connected to IPC stream "Upm-40800" after 0.4 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.QAMirror/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56800
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002587 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.335 seconds
+Domain Reload Profiling: 719ms
+	BeginReloadAssembly (126ms)
+		CreateAndSetChildDomain (18ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (57ms)
+	LoadAllAssembliesAndSetupDomain (161ms)
+		LoadAssemblies (103ms)
+		AnalyzeDomain (154ms)
+			TypeCache.Refresh (152ms)
+				TypeCache.ScanAssembly (142ms)
+	FinalizeReload (337ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (41ms)
+			BeforeProcessingInitializeOnLoad (68ms)
+			ProcessInitializeOnLoadAttributes (83ms)
+			ProcessInitializeOnLoadMethodAttributes (86ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.accessibility/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.adaptiveperformance/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ai/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.androidjni/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.animation/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.assetbundle/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.audio/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.cloth/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.director/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imageconversion/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.imgui/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.jsonserialize/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.particlesystem/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.physics2d/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.screencapture/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrain/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.terrainphysics/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.tilemap/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.ui/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.uielements/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.umbra/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unityanalytics/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequest/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestassetbundle/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestaudio/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequesttexture/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.unitywebrequestwww/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vectorgraphics/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vehicles/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.video/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.vr/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.wind/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.xr/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.subsystems/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.modules.hierarchycore/6ab0d236faac/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Contexts/TargetSetupContext.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Processors/ShaderSpliceUtil.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInCanvasSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInLitSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/Editor/ShaderGraph/Targets/BuiltInTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/CustomRenderTexture/CustomRenderTextureTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/CustomRenderTexture/CustomTextureSubTarget.cs.
+[Package Manager] Could not restore immutable package asset: Packages/com.unity.shadergraph/Editor/Generation/Targets/Fullscreen/FullscreenSubTarget.cs.
+[Package Manager] Done registering packages in 0.12 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.QAMirror
+DisplayProgressbar: Compiling Scripts
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.QAMirror
+ExitCode: 4 Duration: 2s328ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (2.28 seconds), 2 items updated, 790 evaluated
+ExitCode: 0 Duration: 1s148ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.QAMirror
+ExitCode: 0 Duration: 7s451ms
+Finished compiling graph: 1020 nodes, 19419 flattened edges (16053 ToBuild, 160 ToUse), maximum node priority 1123
+[ 494/1016  0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[ 551/1016  0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1008/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GameplaySceneLighting.cs(53,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(53,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\PartyActions.cs(190,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(100,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(123,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\MonsterBrain.cs(103,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\MonsterBrain.cs(152,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+[1009/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 140 defines and 331 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1010/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1011/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1012/1016  3s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (7.42 seconds), 11 items updated, 1016 evaluated
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GameplaySceneLighting.cs(53,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(53,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\PartyActions.cs(190,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(100,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(123,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\MonsterBrain.cs(103,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\MonsterBrain.cs(152,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+AssetDatabase: script compilation time: 11.335989s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Start importing Assets/Editor/QA using Guid(968ff06332f64f049a0c8817ee11cec0) (DefaultImporter) -> (Import Result ID: 'ad85b6dc8817cddc3238a3e519547d94') in 0.0164287 seconds [static dependencies only]. Details - ImportResultOutputID=8ae6926a7d98e6f20d7fa227bdd6b42d DependenciesID=a0c87150f9f5164c82d3221742c6d4f3 StaticDependenciesID=13aee65a24e88a4f8033b1c7aeceb285 
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.553 seconds
+Domain Reload Profiling: 5362ms
+	BeginReloadAssembly (568ms)
+		DisableScriptedObjects (10ms)
+		CreateAndSetChildDomain (217ms)
+	RebuildCommonClasses (59ms)
+	RebuildNativeTypeToScriptingClass (17ms)
+	initialDomainReloadingComplete (486ms)
+	LoadAllAssembliesAndSetupDomain (676ms)
+		LoadAssemblies (651ms)
+		AnalyzeDomain (320ms)
+			TypeCache.Refresh (230ms)
+				TypeCache.ScanAssembly (218ms)
+			BuildScriptInfoCaches (77ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (3556ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (52ms)
+			BeforeProcessingInitializeOnLoad (207ms)
+			ProcessInitializeOnLoadAttributes (2675ms)
+			ProcessInitializeOnLoadMethodAttributes (211ms)
+			AfterProcessingInitializeOnLoad (20ms)
+		AwakeInstancesAfterBackupRestoration (22ms)
+Start importing Assets/Resources/Hunt/Hound.asset using Guid(c667d4f473af39145bade0134da57357) (NativeFormatImporter) -> (Import Result ID: 'de04a2f5d60c691cf32bdf8fae0e03bd') in 0.0199525 seconds [static dependencies only]. Details - ImportResultOutputID=74fed22b518e6eed7e22aa0e32cd94cb DependenciesID=92475805e204c9c785d4161ca6e32c58 StaticDependenciesID=a4cd65cefe55ead404ee63aa867b7ba5 
+Start importing Assets/Resources/Hunt/Brute.asset using Guid(7ef0886dfec4e924281dd96ffc2a1883) (NativeFormatImporter) -> (Import Result ID: '694e699459e9c98f578fcc46542b1593') in 0.0132239 seconds [static dependencies only]. Details - ImportResultOutputID=a08d4e501e91f9ed00cad16420436b48 DependenciesID=0e1a208db6118fdfe98ab2e830b13c6b StaticDependenciesID=82431b157a3e0a7611731cd957237f13 
+Start importing Assets/Resources/Hunt/Scavenger.asset using Guid(be63ea66392aa504ca0be5909c3bd5ae) (NativeFormatImporter) -> (Import Result ID: '183f339bf8655b4771577fff7737a39d') in 0.0162118 seconds [static dependencies only]. Details - ImportResultOutputID=dac6945a6a654764bef7e7da5ce2c96a DependenciesID=3e8b49940948d3cb9d1a2b089620abe1 StaticDependenciesID=75da896b5e7f143af00c4e611dd7495a 
+Start importing Assets/Resources/DungeonClash.bytes using Guid(339b039e9e7d9784cb8fce3cb0fce53b) (TextScriptImporter) -> (Import Result ID: 'e577970085bca91d8ddb127f6751575a') in 0.0173471 seconds [static dependencies only]. Details - ImportResultOutputID=681544fb247c637f70f2039153829ce7 DependenciesID=6ba1db5b21c84e97d2553362b016af70 StaticDependenciesID=5bdd22cc3cf4ec9246a38b3dda08966c 
+Start importing Assets/Resources/Resonance/Combat/Execute_0.wav using Guid(808382d840cbc644984adb2624acc067) (AudioImporter) -> (Import Result ID: '3514528a03658a6f592b4f1a436b6be8') in 0.0562661 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7ad18490aeef2c55c5c07b1ea0584aeb DependenciesID=62847e19eb4a4d2d254c99f6b7d5f4af StaticDependenciesID=d1731062b5f8b3f31dcf4c5bd7a6cbb2 
+Start importing Assets/Resources/Resonance/Combat/Armor_1.wav using Guid(8076c073f3deaf748a1b6d8e03f3fb36) (AudioImporter) -> (Import Result ID: 'bb4a5e3fb8a5a28548e318c6069edb46') in 0.0566634 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=38d1359ad8550666c8b7843e8fee0aa0 DependenciesID=74033badcf18e38c38505117395619c3 StaticDependenciesID=be5cabeb90d7bc840a4ac4869d856503 
+Start importing Assets/Resources/Resonance/Combat/ClashFist_2.wav using Guid(32d4914bb0b0d3648a553379b1dca602) (AudioImporter) -> (Import Result ID: '098361a395f97cdd72a1af2f071a86db') in 0.0560347 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=424690b73e823228f31f43631cebea68 DependenciesID=d83b05b5f6f39609fdf095566ebac535 StaticDependenciesID=3dedac05f61f63b99174a443f401c675 
+Start importing Assets/Resources/Resonance/Combat/ClashFist_0.wav using Guid(421e7b6d4d140214d86adc84ec509529) (AudioImporter) -> (Import Result ID: 'dd75d6dff87bd2f549f33d7c57353a8b') in 0.0604299 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c2e7ec5e230e32d587ef6d0316799186 DependenciesID=32fb58862bd144cceba8b2a7d7a437aa StaticDependenciesID=43965fc808e87e1b92bb3e84be1d053a 
+Start importing Assets/Resources/Resonance/Combat/ClashSteel_2.wav using Guid(e2b05c047238c284696768151f454d4e) (AudioImporter) -> (Import Result ID: 'c82ee023ea1dea646330ef460695d059') in 0.0708787 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=164440b2f2c97891ad2e2800628443bd DependenciesID=ab87fb63d7f881e909964d187ae7beb1 StaticDependenciesID=41e9cc3ee78c57b727297e9cbd38a3ee 
+Start importing Assets/Resources/Resonance/Combat/ClashWood_2.wav using Guid(34cc35adf585ea949999438d87198e21) (AudioImporter) -> (Import Result ID: 'a5586c1f3176c3a4ff889f19e7144639') in 0.0587101 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=94382188a19c55690568ec0d009ed0e3 DependenciesID=ffd0c5f618f4dd83a15259582a2f3576 StaticDependenciesID=4ff32f72f02edf0b5cb51022f867a943 
+Start importing Assets/Resources/Resonance/Combat/Execute_2.wav using Guid(c5ea14824669e554e8b2756f28456ab7) (AudioImporter) -> (Import Result ID: 'df14764db3380fd2a75e3845ffcf1e0f') in 0.0775185 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aeaf5b3339be6f545309fae10e2ba6a6 DependenciesID=510682fe95f4141255cc77576b71f7db StaticDependenciesID=d95ac34ac988f28e0fb1b8985ae0ddc4 
+Start importing Assets/Resources/Resonance/Combat/Glance_1.wav using Guid(c57f129f2dc12c94f82a86613770fa26) (AudioImporter) -> (Import Result ID: '6ad0c74aa4099c199149b8fa66b11b9a') in 0.096523 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=024b730123b3d40059c68eb98f905816 DependenciesID=a18f3ea76f5d46a8b342be6706b41e65 StaticDependenciesID=b213e8a9951f74047841234c2cd967b3 
+Start importing Assets/Resources/Resonance/Combat/Weak_2.wav using Guid(17a2b8e0fce5e244ebd6319a19547826) (AudioImporter) -> (Import Result ID: '2f2685e99d35bf4b5debf65593cf0366') in 0.061239 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1c6f6b8dc7f3ad4e728c0a6aa0a14415 DependenciesID=45e17a319f257334d4d200f120df8397 StaticDependenciesID=b532828894f2eb8b3adba377e57911c7 
+Start importing Assets/Resources/Resonance/Combat/ClashSteel_0.wav using Guid(17fa667699ad1e74baad1a3f5c2b135c) (AudioImporter) -> (Import Result ID: '8e1866d584993c014e4f62c39acd1e3f') in 0.1062219 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=67f5dc89643a2836b45a4887ef44593d DependenciesID=9483c0fa6b35edd2c75c9f6a75ecb5a8 StaticDependenciesID=7f316cbf05dbe069755c9425885f56c6 
+Start importing Assets/Resources/Resonance/Combat/Weak_0.wav using Guid(785531051a58e2d43b5e711545449b05) (AudioImporter) -> (Import Result ID: '948af427fa20c523d34810ae4b341896') in 0.1052351 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=afeed923694b3d2dca728ac7342e409b DependenciesID=39bea14c1e872597dee12816b0305b8a StaticDependenciesID=c907d144b0bb05c57cb67ed364a77f55 
+Start importing Assets/Resources/Resonance/Combat/Weak_1.wav using Guid(4967dffaa9d781a4b978279fcee7754e) (AudioImporter) -> (Import Result ID: '50dad917a815a9e6d0c690c94bb23e68') in 0.0496736 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4f691bcb3373b47b20faa563640ea321 DependenciesID=a196771a7720b2a37dc00491c24cdae5 StaticDependenciesID=8d87fcee7283f32e25d44fa7d6fca2a6 
+Start importing Assets/Resources/Resonance/Combat/Armor_0.wav using Guid(691d98dfe1de35d488610dc6e0e5a3ab) (AudioImporter) -> (Import Result ID: '6a38f59c2edf6780cf0b9a7f4886d716') in 0.0460144 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e957e4135457711dc3d9ba1f33b1f25d DependenciesID=de162f34f5e9e870721e6e3fe62c1407 StaticDependenciesID=ae078432ac8db42c56b4acd0c47c6c32 
+Start importing Assets/Resources/Resonance/Combat/Glance_2.wav using Guid(7acf218dd7832664db47e020951f65dd) (AudioImporter) -> (Import Result ID: '56bd54984b80208f3bf4b71e124c56b0') in 0.051751 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3ac7f51f7ea8d0a3d01e49f08c0e49e8 DependenciesID=1eb51f908f4583b50af992b4bd50b3c4 StaticDependenciesID=1f683ad2cb29269bc9a35b4615f3c97d 
+Start importing Assets/Resources/Resonance/Combat/ClashSteel_1.wav using Guid(0be52ca241f30f94d9eb9a7d8d307807) (AudioImporter) -> (Import Result ID: '7131bc64917a385337804d5c6f12a498') in 0.0488296 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=283a19c8919b6983d2bd29492f4f2ee7 DependenciesID=fb7e8a7176de6ca0980abe527d9c206f StaticDependenciesID=b94fe729f3220641f93ccc542b1d2283 
+Start importing Assets/Resources/Resonance/Combat/ClashWood_1.wav using Guid(4c5f922c4b3b67c43b6b1fbb0c1a612e) (AudioImporter) -> (Import Result ID: '92574e224396bd7b11b898f9eea8917e') in 0.0497683 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4d7af5384b8695d9958d8d93da995562 DependenciesID=1d95ecc87513df521660b202c068371e StaticDependenciesID=ea31eea26d2fe0d3997e36748ee16745 
+Start importing Assets/Resources/Resonance/Combat/Armor_2.wav using Guid(5c666d7849b0ac7458dc45b875caab36) (AudioImporter) -> (Import Result ID: '8a61367eb2d808e28d9423ecdd1b3a34') in 0.0462249 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a9621d07903d7321ec20ef01c61618b DependenciesID=14807c6272c0a67b2dfbc7b26c80b53c StaticDependenciesID=d5a9e92d4bf377bceb290f4f2fa1bb8b 
+Start importing Assets/Resources/Resonance/Combat/Glance_0.wav using Guid(ccb30bde292bdf845af70a2228e2d0ad) (AudioImporter) -> (Import Result ID: '4658e808f0a90f9922e1d05c19a01b98') in 0.0873894 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=626ca68f935ec1c7b02a7aafa3a9c781 DependenciesID=138e5d4c426d0c91e982e91fb198316a StaticDependenciesID=e90a38cd51415d93e648f69f4fe08070 
+Start importing Assets/Resources/Resonance/Combat/ClashFist_1.wav using Guid(3d2e23169d0456e48a470c05facfd997) (AudioImporter) -> (Import Result ID: '6e752e63076bef3f03e56c64ccd1b93b') in 0.1210534 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c651e3ae5ec9d8088f8587796a5de7e3 DependenciesID=f651d86579bb7f7df21bb903a4c05014 StaticDependenciesID=0f5628987f657399f45f0720f54ab53a 
+Start importing Assets/Resources/Resonance/Combat/Execute_1.wav using Guid(6d7ec2ef56523104a835b02c027452fa) (AudioImporter) -> (Import Result ID: '569a202c330b09649af8eef7b6bbce2e') in 0.0592551 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c3906c472959292438dfeb3da3da8a92 DependenciesID=50379674af2fef13473f977727d5eaef StaticDependenciesID=2435d3405e565e072c617f617315843f 
+Start importing Assets/Resources/Resonance/Combat/ClashWood_0.wav using Guid(ee034f1d99b8a5241a556ac4f669a133) (AudioImporter) -> (Import Result ID: '1259d46dbd51a400add08d88b5ceba9f') in 0.0560186 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=97a7d815bcdff90338058f2162d75e50 DependenciesID=d88325fd0e296f22266be0da1554dfd5 StaticDependenciesID=b9eaffa3d7986a42db15e69ee41c4e84 
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=113620ede2b928d4caac1f6b82e6d6e4): Total: 20.304 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=23 (actual=23, local cache=0, cache server=0)
+		Asset DB Process Time: managed=10 ms, native=6212 ms
+		Asset DB Callback time: managed=722 ms, native=130 ms
+		Scripting: domain reloads=1, domain reload time=1816 ms, compile time=11339 ms, other=72 ms
+		Project Asset Count: scripts=1440, non-scripts=3248
+		Asset File Changes: new=3, changed=42, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 127.141ms
+	ApplyChangesToAssetFolders: 0.831ms
+	Scan: 746.580ms
+	OnSourceAssetsModified: 1.214ms
+	CategorizeScriptCompilationAssets: 56.126ms
+	ProcessAssetsWithTransientArtifactChanges: 68.804ms
+	CategorizeAssets: 68.193ms
+	CompileScripts: 11339.168ms
+	ImportOutOfDateAssets: 5098.629ms (3564.672ms without children)
+		ImportManagerImport: 1529.948ms (7.544ms without children)
+			UpdateCategorizedAssets: 0.137ms
+		ReloadNativeAssets: 0.056ms
+		UnloadImportedAssets: 2.461ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.046ms
+		OnDemandSchedulerStart: 0.426ms
+	PostProcessAllAssets: 723.261ms
+		XRBuildSystem.XRAssetImported 0.423ms
+		PostProcessCallbackCreateDeferredMaterials 0.194ms
+		VersionControlSettings.HiddenFilePostprocess 0.137ms
+		ShaderAssetModifiedCallback 0.087ms
+		MonoPostProcessAllAssets: 720.084ms
+			SyncVS.PostprocessSyncProject 267.493ms
+			AssetPostprocessor.OnPostprocessAllAssets 220.014ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 131.043ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 24.174ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 13.400ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 4.438ms
+			AssetChangedListener.OnPostprocessAllAssets 3.664ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 3.258ms
+			AssetEvents.OnPostprocessAllAssets 3.162ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.657ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.578ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 1.566ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 1.256ms
+			PostProcessor.OnPostprocessAllAssets 1.235ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.859ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.851ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.754ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.750ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.724ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.553ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.500ms
+			CinemachineSettings.OnPostprocessAllAssets 0.495ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.483ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.468ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.455ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.324ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.299ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.293ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.273ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.208ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.131ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.118ms
+	PostAssetChangesProfiler: 5.149ms
+	UnloadStreamsBegin: 2.058ms
+	PersistCurrentRevisions: 0.364ms
+	GenerateScriptTypeHashes: 8.717ms
+	GenerateScriptTypeSerializationHashes: 17.472ms
+	Untracked: 2062.854ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 19.495ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 87 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7040 unused Assets / (16.9 MB). Loaded Objects now: 7771.
+Memory consumption went from 239.6 MB to 222.6 MB.
+Total: 13.733700 ms (FindLiveObjects: 0.536100 ms CreateObjectMapping: 0.214100 ms MarkObjects: 5.549000 ms  DeleteObjects: 7.431700 ms)
+
+QA PASS plans: 0 of 10004 seeds threw during generation
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Pass (string) (at Assets/Editor/QA/QARunner.cs:37)
+QARunner:Check (bool,string) (at Assets/Editor/QA/QARunner.cs:39)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:94)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 37)
+
+QA PASS plans: 0 of 10004 seeds produced a layout ValidLayout rejects
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Pass (string) (at Assets/Editor/QA/QARunner.cs:37)
+QARunner:Check (bool,string) (at Assets/Editor/QA/QARunner.cs:39)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:95)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 37)
+
+QA PASS plans: 0 seed-days differed between two builds of the same seed
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Pass (string) (at Assets/Editor/QA/QARunner.cs:37)
+QARunner:Check (bool,string) (at Assets/Editor/QA/QARunner.cs:39)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:96)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 37)
+
+QA PASS plans: 0 nights moved or resized an existing room
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Pass (string) (at Assets/Editor/QA/QARunner.cs:37)
+QARunner:Check (bool,string) (at Assets/Editor/QA/QARunner.cs:39)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:97)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 37)
+
+QA PASS plans: 0 nights added no room joined to the existing dungeon
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Pass (string) (at Assets/Editor/QA/QARunner.cs:37)
+QARunner:Check (bool,string) (at Assets/Editor/QA/QARunner.cs:39)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:98)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 37)
+
+QA INFO plans: 10004 complete three-day plans in 147034 ms; rooms mean 22.219 min 19 max 25; fewest rooms added by a night 3
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:101)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: passages mean 24.686, with a height change 20.213, loops mean 3.467; deepest floor -46 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:102)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: passage styles Arcade 25965, Bridge 18785, Grade 69385, Stairs 132822
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:103)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: room themes Barracks 22985, Chapel 12827, Cloister 17982, Den 23001, Gallery 18094, Gate 10004, Guard 12802, Ossuary 12789, Prison 12792, Shrine 23004, Throne 7093, Treasury 41810, Vigil 7093
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:104)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: room yaw values 0deg 149174, 90deg 33340, 180deg 19954, 270deg 19808
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:105)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: spine rooms stay within x = +/-10 m; side-room x positions -41 m: 78038
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:106)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: distinct footprints 10004 of 10004; distinct connection graphs 308 of 10004
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:107)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA INFO plans: sovereign appears never/day1/day2/day3 = 2911/2054/2985/2054
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Info (string) (at Assets/Editor/QA/QARunner.cs:40)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:108)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 40)
+
+QA RESULT 5 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+QARunner:Finish () (at Assets/Editor/QA/QARunner.cs:43)
+QAGeneration:Plans () (at Assets/Editor/QA/QAGeneration.cs:112)
+
+(Filename: Assets/Editor/QA/QARunner.cs Line: 43)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797223861362,"processId":40800,"allocatedMemory":15583618,"memoryLabels":[{"Default":211204},{"Permanent":15276},{"NewDelete":65379},{"Thread":4230384},{"Manager":32717},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850226},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":20743},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":10400},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":106263},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4948320},{"EditorGi":328},{"UnityConnect":37800},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

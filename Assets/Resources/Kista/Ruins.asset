@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8ea017e0ad8d74a205bb185454a58aa, type: 3}
+  m_Name: Ruins
+  m_EditorClassIdentifier: Assembly-CSharp::DestinationDefinition
+  id: kista
+  title: The Ruins of Kista
+  description: An ancient fortress swallowed by the earth. Its outer structures have
+    been reclaimed by nature, but explorers report that its underground halls remain
+    strangely intact. Those who spend the night nearby claim to discover passages
+    that were previously inaccessible. Few have returned from its deepest chambers.
+  danger: Low to moderate, rising with depth
+  loot: Hides, old silver and forgotten relics
+  travelCost: 0
+  days: 3
+  unlocked: 1
+  preview: {fileID: 2800000, guid: 23d1726a6590cda459de66cdc67e8bd0, type: 3}
+  biome: {fileID: 11400000, guid: 2009a1eea4d75fc4998b95751b4551db, type: 2}

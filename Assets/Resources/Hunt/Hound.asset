@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Hound
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 1
+  title: Hollow Hound
+  prefab: {fileID: 2655887675934490400, guid: 5d937738f93af974baf98dcf72354c1e, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -7322089339177721069, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -7264356326966739861, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -5181486892397411127, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -2948247361090931657, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -2280664048464269527, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -717810754512203155, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -429512112410174799, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -315209460805757711, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: -192858967908568869, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 532234448478737171, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 577985762338180775, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 3070409317834707196, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 4066770695162203370, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 5240965303524659051, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 5853113653780947187, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 7456477738032007237, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 8258680117737976322, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  - {fileID: 8970766327858971168, guid: e54a9f66d30cc4148835804947657669, type: 3}
+  hp: 85
+  concurrent: 1
+  height: 1.08
+  radius: 0.37
+  speed: 5
+  poise: 21
+  poiseDecay: 6
+  resist: 0
+  carveSeconds: 2
+  sight: 15
+  hearing: 1.7
+  darkSight: 0.85
+  peripheral: 50
+  reachOut: 1.3
+  finishGap: 1
+  finishUnarmed: 1
+  lightCuriosity: 0
+  lightShy: 0.7
+  stalk: 6.5
+  stalkSeconds: 5
+  callRange: 12
+  fov: 135
+  memory: 4
+  leash: 26
+  patrol: 3
+  turnSpeed: 325
+  showHealth: 1
+  caution: 0.6
+  attacks:
+  - id: Bite
+    socket: Muzzle
+    damage: 12
+    minimum: 0
+    reach: 1.35
+    startup: 0.319
+    active: 0.17
+    recovery: 0.31
+    cooldown: 0.56
+    advance: 0
+    turn: 35
+    radius: 0.155
+    stagger: 0.35
+    push: 0.636
+    opening: 1.2
+    weight: 1.3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 1
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Lunge
+    socket: Muzzle
+    damage: 20
+    minimum: 1.58
+    reach: 2.95
+    startup: 0.5
+    active: 0.276
+    recovery: 0.424
+    cooldown: 2.4
+    advance: 1.91
+    turn: 35
+    radius: 0.19
+    stagger: 1
+    push: 1.06
+    opening: 1.2
+    weight: 2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Swipe
+    socket: PawR
+    damage: 12
+    minimum: 0
+    reach: 1.33
+    startup: 0.401
+    active: 0.217
+    recovery: 0.35
+    cooldown: 0.6
+    advance: 0
+    turn: 35
+    radius: 0.201
+    stagger: 0.35
+    push: 0.636
+    opening: 1.2
+    weight: 1.52
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 0993f99fd31ee9c45a606b5b2f1d078a, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 887b9d1fc010e3e42a614be55a99cc95, type: 2}
+    min: 1
+    max: 1
+    chance: 0.75
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: 10dafa4a91677b64dafafd3a694c1375, type: 2}
+    min: 1
+    max: 2
+    chance: 0.45
+    firstCycle: 0
+    guaranteed: 0

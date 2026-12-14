@@ -1,0 +1,18 @@
+{
+  "LeftArm": {
+    "rest_joint_error_at_IK": 0.00026341852474614597,
+    "pole_angle": 2.0071287155151367
+  },
+  "LeftLeg": {
+    "rest_joint_error_at_IK": 0.0004948318772470483,
+    "pole_angle": -1.3089969158172607
+  },
+  "RightArm": {
+    "rest_joint_error_at_IK": 0.00026341671074450897,
+    "pole_angle": 1.1344640254974365
+  },
+  "RightLeg": {
+    "rest_joint_error_at_IK": 0.0004948318772470483,
+    "pole_angle": -1.832595705986023
+  }
+}

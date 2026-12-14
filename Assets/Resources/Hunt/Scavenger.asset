@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Scavenger
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 0
+  title: Dungeon Scavenger
+  prefab: {fileID: 1326332929830990494, guid: 883de7a430accbc43ba9343cba46c1c4, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -8060417792691637806, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -7491794770351888338, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -7322089339177721069, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -7265323363686227118, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -7264356326966739861, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -5181486892397411127, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -717810754512203155, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -429512112410174799, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -315209460805757711, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: -192858967908568869, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 532234448478737171, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 577985762338180775, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 3070409317834707196, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 4066770695162203370, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 5240965303524659051, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 5853113653780947187, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 7456477738032007237, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  - {fileID: 8258680117737976322, guid: 99a5370160144ca48b1ce267cc376977, type: 3}
+  hp: 60
+  concurrent: 1
+  height: 1.38
+  radius: 0.285
+  speed: 3.5
+  poise: 13
+  poiseDecay: 6
+  resist: 0
+  carveSeconds: 1.55
+  sight: 15
+  hearing: 1
+  darkSight: 0.6
+  peripheral: 35
+  reachOut: 1
+  finishGap: 1
+  finishUnarmed: 1
+  lightCuriosity: 0.5
+  lightShy: 0
+  thief: 1
+  greed: 9
+  callRange: 14
+  fleeAt: 0.3
+  fleeSeconds: 5
+  fov: 135
+  memory: 4
+  leash: 26
+  patrol: 3
+  turnSpeed: 240
+  showHealth: 1
+  caution: 0.45
+  attacks:
+  - id: Swing
+    socket: Tip
+    damage: 10
+    minimum: 0
+    reach: 1.36
+    startup: 0.445
+    active: 0.22
+    recovery: 0.4
+    cooldown: 0.65
+    advance: 0
+    turn: 35
+    radius: 0.185
+    stagger: 0.35
+    push: 0.53
+    opening: 1.2
+    weight: 2
+    clash: 1.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Reverse
+    socket: Tip
+    damage: 10
+    minimum: 0
+    reach: 1.35
+    startup: 0.38
+    active: 0.23
+    recovery: 0.39
+    cooldown: 0.64
+    advance: 0
+    turn: 35
+    radius: 0.18
+    stagger: 0.35
+    push: 0.53
+    opening: 1.2
+    weight: 1.6
+    clash: 1.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Overhead
+    socket: Tip
+    damage: 18
+    minimum: 0
+    reach: 1.24
+    startup: 0.77
+    active: 0.24
+    recovery: 0.52
+    cooldown: 0.77
+    advance: 0
+    turn: 35
+    radius: 0.2
+    stagger: 1
+    push: 0.954
+    opening: 1.2
+    weight: 0.72
+    clash: 2.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 1
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 3b795114a2995fb4c984a87152bcb845, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: d340b48e61be6764488e05faa4886f3c, type: 2}
+    min: 1
+    max: 2
+    chance: 0.65
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: e2cb3e7e2f2a35048a7ecf6eca03fe0f, type: 2}
+    min: 1
+    max: 1
+    chance: 0.45
+    firstCycle: 0
+    guaranteed: 0

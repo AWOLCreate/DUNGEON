@@ -1,0 +1,252 @@
+using UnityEngine;
+
+public sealed partial class KistaWorld
+{
+    public void Gatehouse(Vector3 at)
+    {
+        var facade=new GameObject("The Processional Gate").transform;
+        facade.SetParent(transform.parent,false);facade.position=at;group=facade;
+        Piece("Rib",Vector3.zero,0,1.18f,1.24f,1.7f);
+        Piece("Seal",new(0,0,.26f),0,1.17f,1.25f);
+        foreach(int s in new[]{-1,1})
+        {
+            for(int j=0;j<3;j++)
+            {
+                var spot=new Vector3(s*(4.45f+j*4),0,j*.62f);
+                Piece("Moss",spot,-s*8,1.06f,1.6f-j*.38f,2);
+                Piece("Vines",spot-Vector3.forward,-s*8,1,1.6f-j*.38f);
+                Piece("Talus",spot-Vector3.forward*1.8f,0,1.35f,1.6f);
+                Piece("Sedge",spot-Vector3.forward*2.9f,0,1.68f,1.5f,2);
+                Box(spot+Vector3.up*2,new(4,4,1.2f),-s*8);
+            }
+            Piece("Pier",new(s*3.36f,0,-.46f),0,1.24f,1.4f,1.2f);
+            Piece("Saint",new(s*5.1f,0,-2.8f),180+s*21,1,1.4f);
+            Fire(new(s*2.65f,0,-2.6f),0);
+        }
+    }
+    void Floor(float width,float length,float y,float x,float z,bool deep)
+    {
+        int nx=Mathf.CeilToInt(width/5),nz=Mathf.CeilToInt(length/5);
+        float dx=width/nx,dz=length/nz;
+        for(int i=0;i<nx;i++)for(int j=0;j<nz;j++)
+            Piece(deep?"Crypt":"Flags",new(x-width/2+dx*(i+.5f),y,z-length/2+dz*(j+.5f)),0,dx/4,1,dz/4);
+        Box(new(x,y-.15f,z),new(width,.3f,length));
+    }
+    void Build(KistaPlan.Room r,int index)
+    {
+        var rng=plan.Stream(1200+index);
+        bool court=r.depth<.3f,deep=r.depth>.45f,royal=r.azure,throne=r.theme=="Throne";
+        float x=r.width/2,z=r.length/2,h=r.height;
+        int hue=royal?2:deep?1:0;
+        var wall=deep?"Vault":court?"Moss":"Court";
+        if(r.theme=="Gallery")Undercroft(x,z,deep);
+        else Floor(r.width,r.length,0,0,0,deep);
+        if(!court)Piece("Crypt",new(0,h+.25f,0),0,x/2,1,z/2);
+        for(int i=0;i<4;i++)
+        {
+            float angle=90*i,span=i%2==0?x:z,dist=i%2==0?z:x;
+            var rot=Quaternion.Euler(0,angle,0);
+            Vector3 At(float u,float y,float v=0)=>rot*new Vector3(u,y,dist+v);
+            bool seal=index==plan.last && i==0 && plan.day<3;
+            bool opening=!string.IsNullOrEmpty(r.ports[i].link) || seal || index==0 && i==2;
+            float gap=opening?(throne?4:2.3f):0;
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                float len=span-gap;
+                int parts=Mathf.CeilToInt(len/4.6f);
+                float step=len/parts;
+                for(int j=0;j<parts;j++)
+                {
+                    float u=sign*(gap+(j+.5f)*step);
+                    float top=court?4.1f+(float)rng.NextDouble()*3:h;
+                    int rows=Mathf.CeilToInt(top/6);
+                    for(int k=0;k<rows;k++)Piece(wall,At(u,k*top/rows),angle,step/4,top/(5*rows));
+                    if(!deep && rng.NextDouble()<.82)Piece("Vines",At(u,0,-.47f),angle,step/4,Mathf.Min(1.3f,top/5));
+                    if(court || r.theme=="Den")
+                    {
+                        Piece("Sedge",At(u,.01f,-1.15f),angle,1.65f,1.4f,1);
+                        if(j==parts-1)Piece("Talus",At(u,0,-1.4f),angle,1.45f,2.1f,1.4f);
+                    }
+                    if(deep && j%2==1)Piece("Pier",At(u,0,-.32f),angle,1,h/6);
+                }
+                Box(At(sign*(span+gap)/2,h/2),new(len,h,.69f),angle);
+            }
+            if(!opening)continue;
+            float scale=throne?1.8f:1;
+            Piece(royal?"Crown":"Rib",At(0,0),angle,scale,scale,scale);
+            if(!court)Piece(wall,At(0,5.34f*scale),angle,gap/2,(h-5.34f*scale)/5);
+            if(index==0 && i==2)Piece("Seal",At(0,0,.26f),angle,1.16f,1);
+            if(seal)
+            {
+                frontier=Piece("Seal",At(0,0),angle,1.17f);
+                var gate=frontier.AddComponent<BoxCollider>();gate.center=Vector3.up*2.75f;gate.size=new(4,5.5f,.5f);
+            }
+            if(throne)foreach(int s in new[]{-1,1})
+            {
+                var leaf=Piece("Seal",At(s*2,0,-.58f),angle,1,1.6f);
+                leaves.Add(leaf.transform);
+            }
+        }
+        foreach(int s in new[]{-1,1})
+        {
+            Fire(new(3.6f*s,0,-z+1.68f),hue);
+            if(!throne && r.theme!="Gallery")Fire(new(3.6f*s,0,z-1.65f),hue);
+            if(throne)
+            {
+                for(int k=-2;k<=2;k++)
+                {
+                    Piece("Pier",new(s*13,0,k*10),0,2.25f,4,2.25f);
+                    Box(new(s*13,12,k*10),new(3.45f,24,3.45f));
+                    Piece("Saint",new(s*18,0,k*10+4),-90*s,2,2.4f,2);
+                    Fire(new(s*10,0,k*10),2);
+                }
+                Fire(new(s*4.25f,2,24),2);
+                Piece("Saint",new(s*7,2,26),180+s*18,2,2.75f,2);
+                continue;
+            }
+            float a=s*(x-2.65f);
+            foreach(int end in new[]{-1,1})
+            {
+                if(r.theme=="Gallery" && s<0 && end>0)continue;
+                float v=end*(z-3);
+                bool broken=court && s==end;
+                Piece(broken?"Ruin":"Pier",new(a,0,v),0,1,broken?1:h/6);
+                Box(new(a,1,v),new(1.24f,2,1.24f));
+            }
+            switch(r.theme)
+            {
+                case "Prison":case "Ossuary":
+                    for(int k=0;k<2;k++)
+                    {
+                        float v=(k==1?1:-1)*4.9f;
+                        Piece("Bars",new(s*(x-3.5f),0,v),90);Box(new(s*(x-3.5f),1.7f,v),new(.16f,3.4f,4));
+                        Piece("Bunks",new(s*(x-1.4f),0,v),90);
+                    }
+                    break;
+                case "Barracks":case "Guard":
+                    for(int k=0;k<3;k++)Piece("Bunks",new(s*(x-1.15f),0,-4-k*1.75f),90);
+                    Box(new(s*(x-1.15f),1,-5.7f),new(1.15f,2,6));
+                    Piece("MapTable",new(s*4.6f,0,3),90);Box(new(s*4.6f,.47f,3),new(1.13f,.94f,2));
+                    break;
+                case "Den":case "Gate":
+                    Piece("Talus",new(a,0,4),45,1.8f,2,1.7f);
+                    Piece("Sedge",new(a,0,2),8,2,1.8f,1.6f);break;
+                case "Gallery":break;
+                default:
+                    Piece("Saint",new(s*4.8f,0,4.5f),180+s*32,1,royal?1.7f:1);
+                    Box(new(s*4.8f,2,4.5f),new(1.5f,4,1.5f));
+                    if(r.theme=="Treasury")Piece("MapTable",new(a,0,-3));
+                    else Fire(new(s*4,0,3),hue);break;
+            }
+        }
+        if(throne)
+        {
+            Floor(20,10,2,0,25,true);
+            for(int i=0;i<12;i++)Floor(12,.5f,(i+1)/6f,0,14.25f+i*.5f,true);
+            Piece("Seat",new(0,2,25),180,1.45f,.71f,1.45f);
+            Box(new(0,3,25),new(3,2,2));
+            for(int i=-3;i<=3;i++)Piece("Crown",new(0,0,i*7),0,5.55f,3.82f,1.7f);
+            var beacon=new GameObject("High window").AddComponent<Light>();
+            beacon.transform.SetParent(group,false);beacon.transform.localPosition=new(0,8,20);
+            beacon.range=19;beacon.intensity=21;beacon.color=new(.83f,.89f,1);
+        }
+        if(r.theme=="Gallery")
+        {
+            Floor(3.6f,r.length-2,4.2f,0,0,true);
+            // Keep a clear landing between the west wall and the first tread.
+            float tread=(x-3.45f)/24;
+            for(int i=0;i<24;i++)Floor(tread,2.6f,(i+1)*.175f,-1.8f-(23.5f-i)*tread,z-3.6f,true);
+            Piece("Rib",new(0,0,-2),0,1,.7f);
+            Piece("Rib",new(0,0,3),0,1,.7f);
+            Piece("Saint",new(0,4.2f,-z+2));
+        }
+        if(!court && !throne)
+            for(int k=-1;k<=1;k++)Piece(royal?"Crown":"Rib",new(0,0,k*z*.57f),0,(x-2.4f)/2,h/6);
+    }
+    void Undercroft(float x,float z,bool deep)
+    {
+        // Cut the shaft out of the floor instead of covering the stairs with a collider.
+        Floor(x+2,2*z,0,1-x*.5f,0,deep);
+        Floor(x-10,2*z,0,(10+x)*.5f,0,deep);
+        foreach(int sign in new[]{-1,1})Floor(8,z-4,0,6,sign*(z+4)*.5f,deep);
+        Floor(8,8,-3.6f,6,0,true);
+        Vector3 axis=Vector3.right*6;
+        for(int i=0;i<4;i++)
+        {
+            float yaw=i*90;
+            var side=axis+Quaternion.Euler(0,yaw,0)*Vector3.forward*4.23f;
+            Piece("Vault",side-Vector3.up*3.6f,yaw,2.18f,.72f);
+            Box(side-Vector3.up*1.8f,new(8.4f,3.6f,.45f),yaw);
+            if(i==0)continue;
+            Piece("Court",side,yaw,2.1f,.19f);
+            Box(side+Vector3.up*.45f,new(8.4f,.9f,.45f),yaw);
+        }
+        // A landing at floor level beside the first tread. The stair used to meet the floor along one tread's
+        // width, which a NavMesh that climbs only what the player can (0.25 m) could not pass through.
+        Floor(1.7f,2.9f,0,4.7f,2.6f,deep);
+        Piece("Pier",axis-Vector3.up*3.6f,0,.74f,.83f,.74f);
+        Box(axis-Vector3.up*1.15f,new(.94f,4.9f,.94f));
+        for(int i=0;i<21;i++)
+        {
+            float yaw=i*13.5f;
+            var tread=axis+Quaternion.Euler(0,yaw,0)*Vector3.forward*2.55f-Vector3.up*(i+1)*3.6f/22;
+            Piece("Crypt",tread,yaw,.242f,1,.74f);
+            Box(tread-Vector3.up*.13f,new(.974f,.26f,2.96f),yaw);
+        }
+        Fire(new(8.85f,-3.6f,-2.85f),deep?1:0);
+    }
+    // Shear strips across the socket width. Collision uses a continuous grade beneath stair treads.
+    void Passage(KistaPlan.Way w)
+    {
+        var a=plan.rooms[w.a];var b=plan.rooms[w.b];
+        var port=System.Array.Find(a.ports,p=>p.link==w.id);
+        Begin(w.id+" "+w.style,port.floor,port.yaw);
+        bool deep=b.depth>.45f,bridge=w.style=="Bridge";
+        var inv=Quaternion.Inverse(group.localRotation);
+        for(int i=1;i<w.steps.Length;i++)
+        {
+            var start=inv*(w.steps[i-1]-port.floor);var end=inv*(w.steps[i]-port.floor);
+            var v=end-start;var mid=(start+end)*.5f;
+            var flat=Vector3.ProjectOnPlane(v,Vector3.up);
+            var yaw=Vector3.SignedAngle(Vector3.forward,flat,Vector3.up);
+            var deck=new Mesh{name="Passage hull"};
+            Vector3 wide=Vector3.right*3.18f;
+            deck.vertices=new[]{start-wide,start+wide,end-wide,end+wide};
+            deck.triangles=new[]{0,2,1,1,2,3};deck.RecalculateNormals();generated.Add(deck);
+            group.gameObject.AddComponent<MeshCollider>().sharedMesh=deck;
+            int cuts=w.style=="Stairs"?Mathf.CeilToInt(Mathf.Abs(v.y)/.17f):1;
+            for(int j=0;j<cuts;j++)
+            {
+                var at=start+v*((j+.5f)/cuts);
+                var o=Piece(deep?"Crypt":"Flags",at,0,1.61f,1,v.z/(4*cuts)+.003f);
+                var mesh=o.GetComponent<MeshFilter>().mesh;generated.Add(mesh);
+                var pts=mesh.vertices;
+                for(int k=0;k<pts.Length;k++)
+                {
+                    float t=pts[k].z/(4*cuts);
+                    pts[k].x+=v.x*t/1.61f;
+                    if(cuts==1)pts[k].y+=v.y*t;
+                }
+                mesh.vertices=pts;mesh.RecalculateBounds();mesh.RecalculateNormals();
+            }
+            foreach(int s in new[]{-1,1})
+            {
+                var pos=mid+Vector3.right*(3*s);
+                float height=bridge?1:6.7f+Mathf.Abs(v.y);
+                Piece(deep?"Vault":"Court",pos-Vector3.up*(Mathf.Abs(v.y)/2+.24f),yaw+90,(flat.magnitude+.27f)/4,height/5);
+                Box(pos+Vector3.up*(bridge?.38f:3),new(.62f,height,flat.magnitude+.22f),yaw);
+                if(i%4==2 && !bridge)Fire(pos-Vector3.right*s*.96f,w.azure?2:deep?1:0);
+            }
+            if(!bridge)
+            {
+                var roof=Piece("Crypt",mid+Vector3.up*6.1f,0,1.61f,1,(v.z+.06f)/4);
+                var lid=roof.GetComponent<MeshFilter>().mesh;generated.Add(lid);
+                var vp=lid.vertices;
+                for(int k=0;k<vp.Length;k++){vp[k].x+=v.x*vp[k].z/6.44f;vp[k].y+=v.y*vp[k].z/4;}
+                lid.vertices=vp;lid.RecalculateNormals();lid.RecalculateBounds();
+                if(i%3==2)Piece(w.azure?"Crown":"Rib",mid,0,1.18f,.98f);
+            }
+        }
+        Finish();
+    }
+}

@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Regent
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 0
+  title: The Last Sovereign of Kista
+  prefab: {fileID: 6946046643008774319, guid: acbc240dc6f913c458e18ed698fdf6ec, type: 3}
+  clips:
+  - {fileID: -855800099696857348, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -1027702235336927631, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 5853113653780947187, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -6529597437902725111, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 3341008991451901215, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -429512112410174799, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 2411223000589290274, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -3132830315100952919, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -5120517069710851957, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 1918856909414505491, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 4066770695162203370, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -641650471697275347, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 7825796768227543485, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -3932843994322877300, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 3150762924014940869, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -2902106919990333142, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  hp: 520
+  concurrent: 1
+  height: 0
+  radius: 0
+  speed: 0
+  poise: 0
+  poiseDecay: 6
+  resist: 0
+  carveSeconds: 0
+  sight: 15
+  fov: 135
+  memory: 4
+  leash: 26
+  patrol: 3
+  turnSpeed: 240
+  showHealth: 1
+  attacks:
+  - id: Reap
+    socket: 
+    damage: 20
+    minimum: 0
+    reach: 4.1
+    startup: 0.7335
+    active: 0.39119998
+    recovery: 0.5053
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Judgment
+    socket: 
+    damage: 32
+    minimum: 0
+    reach: 4.1
+    startup: 1.0215
+    active: 0.5448
+    recovery: 0.7037
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Return
+    socket: 
+    damage: 16
+    minimum: 0
+    reach: 4.1
+    startup: 0.585
+    active: 0.31199998
+    recovery: 0.403
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Edict
+    socket: 
+    damage: 29
+    minimum: 0
+    reach: 5.6
+    startup: 1.1835
+    active: 0.6312
+    recovery: 0.81530005
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest: []

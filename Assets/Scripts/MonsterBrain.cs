@@ -1,0 +1,648 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using Random=UnityEngine.Random;
+
+public enum HuntState { Idle, Patrol, Alert, Pursue, Investigate, Position, Prepare, Active, Recovery, Flinch, Stagger, Retreat, Return, Dead, Listen, Search, Forage, Carry, Flee, Stalk, Warn }
+
+[RequireComponent(typeof(Health),typeof(CapsuleCollider),typeof(Carvable))]
+public sealed partial class MonsterBrain : MonoBehaviour
+{
+    static readonly List<MonsterBrain> group=new();
+    public MonsterDefinition data;
+    public EnemyPosture posture;
+    void LateUpdate(){if(!Life.IsDead)posture.Tick();}
+    public GameObject visual;
+    public HuntState State {get;private set;}
+    public MonsterStrike Strike {get;private set;}
+    public Health Target {get;private set;}
+    public Health Life {get;private set;}
+    public float Age=>Time.time-entered;
+    public float AttackTime=>Time.time-began;
+    public bool Committed=>Strike!=null;
+    public bool Seen {get;private set;}
+    public int contacts,attempts,parries;
+    public int Clashes {get;private set;}
+    public int Shrugged {get;private set;}
+    // Committed blows that carry armour shrug off anything lighter than the armour once the wind-up is under way.
+    public bool Armored=>Strike!=null && Strike.armor>0 && State!=HuntState.Recovery && AttackTime>=Strike.startup*Strike.armorFrom;
+    public Vector3 StrikeFrom=>previous;
+    public Vector3 StrikeAt=>Strike!=null?motion.Point(Strike.socket):previous;
+    public bool Struck(Health who)=>resolved.Contains(who);
+    float heldPose,heldBreak;
+    bool armorShown;
+    CombatController executioner;
+    Health overpowered;
+    float carry=1;
+    // Presentation only: the pose holds for a moment. Attacks in progress are never held, so their timing is untouched.
+    public void Stun(float seconds)
+    {
+        if(CombatTuning.Live.hitStop && seconds>0)heldPose=Mathf.Max(heldPose,Time.time+Mathf.Min(seconds,CombatTuning.Live.stopLimit));
+    }
+    public bool Posing=>Time.time<heldPose;
+    // A blow thrown off its line by a weapon: its damage window closes and it costs some balance.
+    public void Deflected(float seconds,float pressure,Vector3 point)
+    {
+        if(State!=HuntState.Active)return;
+        Clashes++;
+        poise=0;
+        if(posture.Add(pressure,point))
+        {
+            parried=true;resume=posture.Until;immune=resume+.55f;
+            Enter(HuntState.Stagger);
+            return;
+        }
+        parried=heavy=false;
+        resume=Time.time+seconds;immune=resume+.3f;
+        Enter(HuntState.Flinch);
+    }
+    // The blow went through a weaker one: it carries on, with only part of its weight left for that target.
+    public void Overpower(Health who,float share){Clashes++;overpowered=who;carry=share;}
+    public bool Finishable(CombatController by)=>data.executable && !Life.IsDead && posture.Broken &&
+        Life.CurrentHealth<=Life.maxHealth*CombatTuning.Live.executeHealth && (!executioner || executioner==by);
+    // One finisher at a time, and the break is kept open for it once: no chain of holds.
+    public bool Claim(CombatController by,float seconds)
+    {
+        if(!Finishable(by))return false;
+        executioner=by;
+        if(heldBreak!=posture.Until)
+        {
+            float until=Mathf.Max(posture.Until,Time.time+Mathf.Min(seconds,CombatTuning.Live.executeHold));
+            posture.Extend(until);
+            heldBreak=posture.Until;
+            resume=Mathf.Max(resume,posture.Until);immune=resume+.55f;
+        }
+        return true;
+    }
+    public void Release(CombatController by){if(executioner==by)executioner=null;}
+    public Vector3 Origin {get;private set;}
+    public Vector3 Goal {get;private set;}
+    public Vector3 Velocity {get;private set;}
+    public Vector3 Desired {get;private set;}
+    Vector3 Pos=>transform.position;
+    Vector3 Eye=>Pos+Vector3.up*data.height*.73f;
+    Vector3 last,prior,previous,knock;
+    float entered,began,lost,delay,poise,immune,nextScan,nextPath,side,stuck,resume,stop;
+    bool parried,heavy,walking;
+    internal MonsterMotion Motion=>motion;
+    MonsterMotion motion;
+    string[] feet;
+    string footKey;
+    float[] lastHeight,trend;
+    float nextFoot,nextVoice;
+    AudioSource warning;
+    void StopWarning()
+    {
+        if(warning && warning.isPlaying && Strike!=null &&
+            (warning.clip==Strike.cue || warning.clip.name.StartsWith(Strike.id+"_")))warning.Stop();
+        warning=null;
+    }
+    void Voice(string cue,float gain=.4f)
+    {
+        AudioCuePlayer.Play(data.tribe.ToString()+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
+        nextVoice=Time.time+6+Mathf.Repeat(GetInstanceID()*.73f,4);
+    }
+    void Steps()
+    {
+        if(State==HuntState.Idle && Time.time>nextVoice)Voice("Idle",.17f);
+        if(Committed || Life.IsDead || Velocity.sqrMagnitude<.09f)return;
+        for(int i=0;i<feet.Length;i++)
+        {
+            Vector3 foot=motion.Point(feet[i]);
+            float height=foot.y-Pos.y;
+            float dy=height-lastHeight[i];
+            if(height<.29f && trend[i]<0 && dy>=0 && Time.time>nextFoot)
+            {
+                float gain=data.tribe==Tribe.Brute?.56f:data.tribe==Tribe.Hound?.29f:.23f;
+                AudioCuePlayer.Play(footKey,foot,Bus.Footfalls,gain,false,164);
+                nextFoot=Time.time+(feet.Length>2?.09f:.135f);
+            }
+            lastHeight[i]=height;trend[i]=dy;
+        }
+    }
+    MonsterStrike priorMove;
+    readonly Dictionary<MonsterStrike,float> reuse=new();
+    readonly HashSet<Health> resolved=new();
+    readonly Collider[] hits=new Collider[32];
+    readonly RaycastHit[] groundHits=new RaycastHit[12];
+    readonly RaycastHit[] obstacles=new RaycastHit[32];
+    NavMeshPath path;
+    Vector3[] corners;
+    int corner;
+    CapsuleCollider shape;
+    public float Size=>data.radius;
+    static Vector3 Flat(Vector3 v){v.y=0;return v;}
+    void Awake()
+    {
+        Life=GetComponent<Health>();
+        if(posture==null || posture.maximum<=0)posture=new EnemyPosture(data?(int)data.tribe:0);
+        Life.Died+=Die;
+        Life.Impact+=React;
+        shape=GetComponent<CapsuleCollider>();
+        path=new NavMeshPath();
+    }
+    void OnEnable(){group.Add(this);Listening(true);}
+    void OnDisable(){StopWarning();group.Remove(this);Strike=null;Listening(false);}
+    void Start()
+    {
+        Origin=prior=Goal=Pos;
+        feet=data.tribe==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
+        lastHeight=new float[feet.Length];trend=new float[feet.Length];
+        footKey=data.tribe+"Step";
+        nextVoice=Time.time+2+Mathf.Repeat(GetInstanceID()*.73f,5);
+        motion=new MonsterMotion(visual,data);
+        gameObject.AddComponent<MonsterVolumes>().Bind(this,motion);
+        side=Random.value<.5f?-1:1;
+        if(Life.IsDead){Die();return;}
+        Enter(HuntState.Idle);
+    }
+    void Enter(HuntState state)
+    {
+        if(State==state && state!=HuntState.Idle)return;
+        if(State==HuntState.Prepare)StopWarning();
+        if(state==HuntState.Prepare){armorShown=false;overpowered=null;carry=1;}
+        State=state;entered=Time.time;
+        if(state==HuntState.Alert)Voice("Alert",.53f);
+        if(state==HuntState.Dead)Voice("Death",.61f);
+        if(state==HuntState.Stagger)Voice("Stun",.44f);
+        if((state==HuntState.Stagger || state==HuntState.Dead || state==HuntState.Alert || state==HuntState.Pursue) && Carrying)Fumble();
+        if(state!=HuntState.Forage && state!=HuntState.Carry)wanted=null;
+        if(state==HuntState.Active && Strike!=null)
+        {
+            AudioCuePlayer.Play(data.tribe==Tribe.Hound?"Hook":data.tribe==Tribe.Brute?"Haymaker":"Sweep",Eye,Bus.Attacks,.43f);
+        }
+        if(state==HuntState.Recovery && Strike?.id=="Smash")
+        {
+            var at=motion.Point(Strike.socket);
+            AudioCuePlayer.Play("Heavy",at,Bus.Attacks,.61f);
+            HuntCue.Burst(at,Color.gray,9);
+        }
+        if(state!=HuntState.Active && state!=HuntState.Prepare && state!=HuntState.Recovery)Strike=null;
+        if(state==HuntState.Retreat || state==HuntState.Position)side=-side;
+        nextPath=0;stuck=0;
+    }
+    void Die()
+    {
+        Enter(HuntState.Dead);
+        Target=null;knock=Vector3.zero;
+        shape.height=Size*2;shape.center=Vector3.up*Size;
+    }
+    public void Parried(MonsterStrike move)
+    {
+        if(move!=Strike || State!=HuntState.Active)return;
+        parries++;
+        parried=true;
+        resume=posture.Add(posture.parry,Eye)?posture.Until:Time.time+move.opening;
+        immune=resume+.55f;
+        Enter(HuntState.Stagger);
+    }
+    public int Wary {get;private set;}
+    public int Fooled {get;private set;}
+    int watched,seenFeints;
+    float reactedAt=float.NegativeInfinity,steadyUntil;
+    // A wary beast gives ground when it sees a strike being wound up in reach.
+    // One that backed away from a strike that never came trusts the next wind-up less.
+    bool Watch(float range,Vector3 dir)
+    {
+        if(data.caution<=0 || !Target.TryGetComponent<CombatController>(out var foe))return false;
+        if(foe.Feints!=seenFeints)
+        {
+            // One lesson per reaction, however many feints follow it.
+            if(Time.time-reactedAt<.8f){Fooled++;reactedAt=float.NegativeInfinity;}
+            seenFeints=foe.Feints;
+        }
+        if(State==HuntState.Retreat || foe.Sequence==watched || foe.Attack==null ||
+            foe.Phase!=CombatPhase.Startup && foe.Phase!=CombatPhase.Charging)return false;
+        watched=foe.Sequence;
+        if(Time.time<steadyUntil || range>Size+2.4f || Vector3.Angle(foe.transform.forward,-dir)>45 || Random.value>=data.caution/(1+Fooled))return false;
+        Wary++;
+        reactedAt=Time.time;
+        steadyUntil=Time.time+data.nerve;
+        delay=Mathf.Max(delay,Time.time+.5f);
+        Enter(HuntState.Retreat);
+        return true;
+    }
+    float threatUntil;
+    void React(CombatImpact hit)
+    {
+        if(hit.source.TryGetComponent<PlayerAttack>(out _) && (!DungeonParty.Host || !Target || Target.IsDead || (!Committed && Time.time>=threatUntil)))
+        {
+            threatUntil=Time.time+1.1f;
+            Target=hit.source.GetComponent<Health>();last=hit.source.position;lost=Time.time+data.memory;
+        }
+        hit.source.TryGetComponent<CombatController>(out var striker);
+        if(posture.Hit(hit))
+        {
+            parried=true;poise=0;resume=posture.Until;immune=resume+.55f;
+            Enter(HuntState.Stagger);entered=Time.time;
+            Stun(CombatTuning.Live.stopBreak);
+            if(striker)striker.Stop(CombatTuning.Live.stopBreak);
+            return;
+        }
+        // Armour resists flinch, stagger and shove. Health and posture were already taken above; a break still stops the blow.
+        if(Armored && hit.damage+hit.stagger*10<Strike.armor)
+        {
+            Shrugged++;
+            AudioCuePlayer.Play("Armor",hit.point,Bus.Combat,.5f,false,40);
+            HuntCue.Burst(hit.point,new Color(.72f,.76f,.84f),7);
+            if(striker)striker.Notice("Armored");
+            return;
+        }
+        if(poise+hit.damage+hit.stagger*10<=data.poise*1.9f && hit.stagger<1)Voice("Hurt");
+        knock=Flat(hit.direction).normalized*hit.push*(1-data.resist);
+        if(Time.time<immune || State==HuntState.Stagger)return;
+        poise+=hit.damage+hit.stagger*10;
+        if(poise<data.poise)return;
+        heavy=poise>data.poise*1.9f || hit.stagger>=1;
+        poise=0;parried=false;
+        resume=Time.time+(heavy?.6f:.31f);
+        immune=resume+.72f;
+        Enter(heavy?HuntState.Stagger:HuntState.Flinch);
+    }
+    public bool Clear(Vector3 end,Transform other)
+    {
+        int n=Physics.RaycastNonAlloc(Eye,end-Eye,obstacles,(end-Eye).magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        if(n==obstacles.Length)return false;
+        for(int i=0;i<n;i++)
+        {
+            var h=obstacles[i];
+            if(!h.transform.IsChildOf(transform) && !h.transform.IsChildOf(other) && !h.collider.GetComponentInParent<LootItem>())return false;
+        }
+        return true;
+    }
+    bool Visible(Health h,bool known)
+    {
+        if(!h || h.IsDead || !h.gameObject.activeInHierarchy)return false;
+        var diff=h.transform.position-Pos;
+        float angle=Vector3.Angle(transform.forward,Flat(diff));
+        // Anything within arm's reach is noticed whatever the light; beyond that, only what the eyes can make out.
+        return (diff.magnitude<2 || diff.magnitude<SightFor(h,known,angle) && (known || angle<data.fov/2+data.peripheral)) &&
+            Clear(h.transform.position+Vector3.up*.84f,h.transform);
+    }
+    void Scan()
+    {
+        nextScan=Time.time+.14f;
+        Seen=Visible(Target,true);
+        if(!Target)
+        {
+            float best=float.MaxValue;
+            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            {
+                float d=(p.transform.position-Pos).sqrMagnitude;
+                if(d>=best || !p.TryGetComponent<Health>(out var h) || !Visible(h,false))continue;
+                best=d;Target=h;Seen=true;
+            }
+            if(Seen){Enter(HuntState.Alert);Call();}
+        }
+        if(Seen){last=Target.transform.position;lost=Time.time+data.memory;}
+    }
+    void Turn(Vector3 dir,float speed)
+    {
+        if(dir.sqrMagnitude>.0001f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(dir),Time.deltaTime*speed);
+    }
+    bool Free(Vector3 dir,float distance)
+    {
+        if(distance<=0)return true;
+        float radius=Size*.96f;
+        // Check neighbours against their current transforms, not stale physics poses.
+        foreach(var peer in group)
+        {
+            if(peer==this || peer.Life.IsDead || Mathf.Abs(Pos.y-peer.Pos.y)>data.height)continue;
+            var gap=Flat(Pos-peer.Pos);
+            float limit=Size+peer.Size+.045f;
+            if((gap+dir*distance).sqrMagnitude<Mathf.Min(limit*limit,gap.sqrMagnitude))return false;
+        }
+        int n=Physics.CapsuleCastNonAlloc(Pos+Vector3.up*(radius+.07f),Pos+Vector3.up*(data.height-radius),
+            radius,dir,obstacles,distance+.015f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        if(n==obstacles.Length)return false;
+        for(int i=0;i<n;i++)
+        {
+            var hit=obstacles[i];
+            if(!hit.collider.GetComponentInParent<MonsterBrain>() && !hit.collider.GetComponentInParent<LootItem>() && hit.normal.y<.64f)return false;
+        }
+        return true;
+    }
+    void Step(Vector3 v)
+    {
+        float d=Mathf.Min(.32f,v.magnitude*Time.deltaTime);
+        if(d<.00001f || !Free(v.normalized,d))return;
+        var at=Pos+v.normalized*d;
+        // A loose pickup is not a stair, nor a gap in the floor beneath it.
+        int n=Physics.RaycastNonAlloc(at+Vector3.up*.27f,Vector3.down,groundHits,.65f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float best=float.MaxValue;
+        for(int i=0;i<n;i++)
+        {
+            var ground=groundHits[i];
+            if(ground.distance>=best || ground.normal.y<=.65f || ground.collider.GetComponentInParent<Health>() || ground.collider.GetComponentInParent<LootItem>())continue;
+            best=ground.distance;
+            at=ground.point;
+        }
+        if(best<float.MaxValue)transform.position=at;
+    }
+    void Go(Vector3 goal,float speed,bool face=true)
+    {
+        Goal=goal;
+        if(Time.time>=nextPath)
+        {
+            nextPath=Time.time+.32f;
+            corners=null;corner=1;
+            if(NavMesh.SamplePosition(Pos,out var a,1,NavMesh.AllAreas) && NavMesh.SamplePosition(goal,out var b,1.2f,NavMesh.AllAreas)
+               && NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path))corners=path.corners;
+        }
+        while(corners!=null && corner<corners.Length-1 && Flat(corners[corner]-Pos).magnitude<.32f)corner++;
+        Vector3 dir=Flat((corners!=null && corner<corners.Length?corners[corner]:goal)-Pos);
+        if(dir.magnitude<.075f)return;
+        dir.Normalize();
+        foreach(var peer in group)
+        {
+            if(peer==this || peer.Life.IsDead)continue;
+            var gap=Pos-peer.Pos;
+            float near=Size+peer.Size+.48f;
+            if(gap.sqrMagnitude<near*near)dir+=Flat(gap).normalized*((near-gap.magnitude)*1.8f);
+        }
+        dir.Normalize();
+        if(!Free(dir,.13f))
+        {
+            stuck+=Time.deltaTime;
+            for(int i=1;i<=4;i++)
+            {
+                var alt=Quaternion.Euler(0,side*35*i,0)*dir;
+                if(Free(alt,.18f)){dir=alt;break;}
+                alt=Quaternion.Euler(0,-side*35*i,0)*dir;
+                if(Free(alt,.18f)){dir=alt;break;}
+            }
+            if(stuck>1.5f){side=-side;stuck=0;nextPath=0;}
+        }
+        else stuck=0;
+        if(face)Turn(dir,data.turnSpeed);
+        Desired=dir*speed;
+        Step(Desired);
+    }
+    bool Token()
+    {
+        int n=0;
+        foreach(var other in group)
+            if(other!=this && other.Target==Target && other.Committed && ++n>=data.concurrent)return false;
+        return true;
+    }
+    MonsterStrike Pick(float range)
+    {
+        MonsterStrike choice=null;
+        float total=0;
+        foreach(var move in data.attacks)
+        {
+            if(range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
+            if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
+            float w=move.weight*(move==priorMove?.14f:1);
+            if(w>0 && Random.value*(total+=w)<w)choice=move;
+        }
+        return choice;
+    }
+    void Hunt()
+    {
+        if(State==HuntState.Return)
+        {
+            if(Flat(Origin-Pos).magnitude<.42f || Age>12){Enter(HuntState.Idle);nextScan=Time.time+.7f;}
+            else Go(Origin,data.speed*.65f);
+            return;
+        }
+        if(Time.time>=nextScan)Scan();
+        if(Target && (Target.IsDead || (Pos-Origin).magnitude>data.leash || Time.time>lost))
+        {
+            Target=null;Seen=false;Calm();Enter(HuntState.Return);return;
+        }
+        if(!Target)
+        {
+            if(Sense())return;
+            if(Forage())return;
+            if(State!=HuntState.Patrol && State!=HuntState.Idle)Enter(HuntState.Idle);
+            // A restless dungeon wanders sooner and further; a resting one stays put longer. Nothing else about the creature changes.
+            float restless=DungeonDirector.Activity;
+            if(State==HuntState.Idle && Age>1.7f/restless && data.patrol>0)
+            {
+                var p=Random.insideUnitCircle*data.patrol*Mathf.Max(1,restless);
+                if(p.magnitude<.72f)p=(p.sqrMagnitude>.0001f?p.normalized:Vector2.right)*Mathf.Min(.72f,data.patrol);
+                Goal=Origin+new Vector3(p.x,0,p.y);
+                if(Flat(Goal-Pos).magnitude<.34f)Goal=Origin-(Goal-Origin);
+                Enter(HuntState.Patrol);
+            }
+            if(State==HuntState.Patrol)
+            {
+                if(Age>4 || Flat(Goal-Pos).magnitude<.3f)Enter(HuntState.Idle);
+                else Go(Goal,data.speed*.37f);
+            }
+            return;
+        }
+        if(!Seen)
+        {
+            Trail();
+            return;
+        }
+        Vector3 diff=Flat(Target.transform.position-Pos),dir=diff.normalized;
+        float range=diff.magnitude;
+        bool hound=data.tribe==Tribe.Hound;
+        if(State==HuntState.Alert && Age<.35f){Turn(dir,data.turnSpeed);return;}
+        if(Flee(diff,range))return;
+        if(Guard(diff,range))return;
+        if(Stalk(diff,range))return;
+        Watch(range,dir);
+        if(State==HuntState.Retreat && Age<(hound?.67f:.38f))
+        {
+            Turn(dir,data.turnSpeed);Go(Pos+transform.right*side-dir*1.4f,data.speed*.57f,false);return;
+        }
+        float preferred=Size+(hound?2.4f:data.tribe==Tribe.Brute?1.04f:.83f);
+        float available=0;
+        foreach(var candidate in data.attacks)
+            if(candidate.weight>0 && (!reuse.TryGetValue(candidate,out var when) || Time.time>=when))
+                available=Mathf.Max(available,candidate.reach);
+        if(range>preferred+.23f || available>0 && range>available && Token() && State!=HuntState.Position)
+        {
+            Enter(HuntState.Pursue);Go(Target.transform.position,data.speed);return;
+        }
+        Turn(dir,data.turnSpeed);
+        Enter(HuntState.Position);
+        if(Time.time>=delay && Age>(hound?.36f:.06f) && Vector3.Angle(transform.forward,dir)<24 && Token()
+            && Clear(Target.transform.position+Vector3.up*.84f,Target.transform))
+        {
+            var attack=Pick(range);
+            if(attack!=null)
+            {
+                Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
+                began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+                warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
+                if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
+                return;
+            }
+        }
+        if(available>0 && Token() && range>available-.14f)
+            Go(Target.transform.position,data.speed*.48f,false);
+        else if(range>Size+.66f && Age>.29f && Token())Go(Target.transform.position,data.speed*.62f,false);
+        else if(range<preferred || !Token() || hound)Go(Pos+transform.right*side*1.3f-dir*.16f,data.speed*.36f,false);
+    }
+    void Attack()
+    {
+        var m=Strike;
+        float t=AttackTime;
+        if(!armorShown && Armored)
+        {
+            // The moment the blow can no longer be flinched out of is announced, not hidden.
+            armorShown=true;
+            AudioCuePlayer.Play("Armor",Eye,Bus.Attacks,.46f,false,26);
+            HuntCue.Burst(Eye,new Color(.72f,.76f,.84f),12,Vector3.up*.3f);
+        }
+        if(t<m.startup)
+        {
+            if(Target)Turn(Flat(Target.transform.position-Pos),m.turn);
+            if(t>m.startup*.57f)Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+        }
+        else if(t<=m.startup+m.active || State==HuntState.Prepare)
+        {
+            Enter(HuntState.Active);
+            Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+        }
+        else if(t<m.Duration)Enter(HuntState.Recovery);
+        else
+        {
+            bool retreat=data.tribe==Tribe.Hound || data.tribe==Tribe.Scavenger && attempts%2==0;
+            delay=Time.time+(retreat?.71f:data.tribe==Tribe.Brute?.58f:.1f);
+            Enter(retreat?HuntState.Retreat:HuntState.Position);
+        }
+    }
+    void Update()
+    {
+        if(!Life.IsDead)
+        {
+            Desired=Vector3.zero;
+            poise=Mathf.Max(0,poise-Time.deltaTime*data.poiseDecay);
+            Step(knock);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
+            if(Committed)Attack();
+            else if(State==HuntState.Flinch || State==HuntState.Stagger)
+            {
+                if(Time.time>=resume)Enter(HuntState.Position);
+            }
+            else Hunt();
+        }
+        Velocity=Flat(Pos-prior)/Mathf.Max(Time.deltaTime,.0001f);prior=Pos;
+        Pose();
+        Steps();
+    }
+    void Pose()
+    {
+        if(Committed)
+        {
+            motion.Play(Strike.id,AttackTime/Strike.Duration);
+            var at=motion.Point(Strike.socket);
+            if(State==HuntState.Active && Target && Target.TryGetComponent<CombatController>(out var foe))
+            {
+                CombatController.Meet(foe,this);
+                if(Strike==null){previous=at;return;}
+            }
+            if(State==HuntState.Active)Sweep(at);
+            previous=at;
+            return;
+        }
+        if(Posing && State!=HuntState.Dead)return;
+        if(State==HuntState.Dead)
+        {
+            if(Age<motion.Length("Death"))motion.Play("Death",Age/motion.Length("Death"));
+            else if(!shape.isTrigger)
+            {
+                motion.Play("Dead",1);
+                shape.isTrigger=true;
+                GetComponent<Carvable>().EnableCarving();
+            }
+            return;
+        }
+        if(State==HuntState.Flinch){motion.Play("Flinch",Age/.31f);return;}
+        if(State==HuntState.Stagger)
+        {
+            float left=resume-Time.time;
+            if(!parried)motion.Play("HeavyHit",Age/.6f);
+            else if(Age<.34f)motion.Play("Parried",Age/.34f);
+            else if(left<.26f)motion.Play("Recover",1-left/.26f);
+            else motion.Play("Stunned");
+            return;
+        }
+        bool moving=Velocity.magnitude>.1f;
+        if(walking!=moving){stop=Time.time;walking=moving;}
+        if(State==HuntState.Alert || State==HuntState.Listen || State==HuntState.Warn && !moving)motion.Play("Alert");
+        else if(Time.time-stop<.135f)motion.Play(moving?"Start":"Stop",(Time.time-stop)/.135f);
+        else if(moving)
+        {
+            float ratio=Velocity.magnitude/data.speed;
+            motion.Play(ratio>.58f?"Run":"Walk",-1,Mathf.Clamp(ratio>.58f?ratio*1.25f:ratio*2.75f,.65f,1.65f));
+        }
+        else if(Target && Vector3.Angle(transform.forward,Flat(last-Pos))>38)
+            motion.Play(Vector3.Dot(transform.right,last-Pos)>0?"TurnRight":"TurnLeft");
+        else motion.Play(Target?"Guard":"Idle");
+    }
+    bool debug;
+    void OnGUI()
+    {
+        if(!Target || !Seen || Life.IsDead || !Target.TryGetComponent<CombatController>(out var player))return;
+        debug=player.DebugView;
+        var cam=player.GetComponent<PlayerAttack>().playerCamera;
+        if(!cam || !cam.enabled)return;
+        var screen=cam.WorldToScreenPoint(Pos+Vector3.up*(data.height+.16f));
+        if(screen.z<.1f)return;
+        float x=screen.x-78,y=Mathf.Max(50,Screen.height-screen.y);
+        var saved=GUI.color;
+        if(data.showHealth)
+        {
+            GUI.Box(new Rect(x,y,156,24),data.title);
+            GUI.color=new Color(.95f,.38f,.22f);
+            GUI.DrawTexture(new Rect(x+4,y+21,148*Life.HealthPercent,3),Texture2D.whiteTexture);
+        }
+        GUI.color=saved;
+        posture.Meter(x+4,y+26,148,debug);
+        if(Armored)
+        {
+            GUI.color=new Color(.8f,.84f,.92f);
+            GUI.Label(new Rect(x+5,y-18,160,22),"ARMORED");
+            GUI.color=saved;
+        }
+        if(State==HuntState.Stagger && !posture.Broken)GUI.Label(new Rect(x+5,y+33,160,22),"Opening   "+Mathf.Max(0,resume-Time.time).ToString("F1")+"s");
+        if(State==HuntState.Prepare || State==HuntState.Active)
+        {
+            bool can=Strike.Eligible(player.Weapon) && player.Style.allowParry;
+            GUI.color=can?new Color(.51f,1,1):new Color(1,.42f,.15f);
+            string hint=can?"RMB  Perfect guard":Strike.blockable?"Block or move":"Move";
+            GUI.Box(new Rect(x,y+34,156,23),hint);
+            GUI.DrawTexture(new Rect(x,y+56,156*Mathf.Clamp01(AttackTime/Strike.startup),3),Texture2D.whiteTexture);
+        }
+        GUI.color=saved;
+        if(debug)
+        {
+            var info=$"{State} > {Target.name}   HP {Life.CurrentHealth}  poise {poise:F0}/{data.poise}\n"+
+                $"{Strike?.id} {AttackTime:F2}   active {Strike?.startup:F2} +{Strike?.active:F2}   CD {Mathf.Max(0,delay-Time.time):F2}\n"+
+                $"v {Velocity.magnitude:F1}/{Desired.magnitude:F1}   {player.Phase} active {player.Deflecting} +{player.Deflections} -{player.Misses}";
+            GUI.Box(new Rect(x-88,y+50,332,62),info);
+        }
+    }
+    void OnDrawGizmos()
+    {
+        if(!data || !debug)return;
+        Gizmos.color=Color.cyan;
+        Gizmos.DrawWireSphere(Eye,data.sight);
+        foreach(int sign in new[]{-1,1})Gizmos.DrawRay(Eye,Quaternion.Euler(0,sign*data.fov/2,0)*transform.forward*data.sight);
+        var start=Pos;
+        if(corners!=null)foreach(var at in corners){Gizmos.DrawLine(start,at);start=at;}
+        if(Strike!=null){Gizmos.color=Color.red;Gizmos.DrawWireSphere(previous,Strike.radius);}
+    }
+    void Sweep(Vector3 end)
+    {
+        var m=Strike;
+        int count=Physics.OverlapCapsuleNonAlloc(previous,end,m.radius,hits,m.targets,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<count && Strike==m;i++)
+        {
+            var h=hits[i].GetComponentInParent<Health>();
+            if(!h || h.IsDead || !h.TryGetComponent<PlayerAttack>(out _) || resolved.Contains(h))continue;
+            Vector3 p=hits[i].ClosestPoint(end);
+            if(!Clear(p,h.transform) || !Clear(h.transform.position+Vector3.up*.8f,h.transform))continue;
+            resolved.Add(h);contacts++;
+            if(AudioCuePlayer.Enabled(0) && m.effect)Destroy(Instantiate(m.effect,p,Quaternion.identity),2);
+            int weight=h==overpowered?Mathf.Max(1,Mathf.RoundToInt(m.damage*carry)):m.damage;
+            h.ReceiveHit(new CombatImpact(transform,p,m.id,data.tribe.ToString(),weight,m.stagger,m.push,m,end-previous));
+        }
+    }
+}

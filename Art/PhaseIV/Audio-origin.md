@@ -1,0 +1,7 @@
+# DUNGEON | sound provenance
+
+The 289 WAV files under Assets/Resources/Resonance were synthesized for this project using Art/PhaseIV/foley.py with NumPy and the Python standard library. No third-party samples, voice recordings, external sound packs, online downloads or game rips were used. No external sample attribution, license fee or purchase is required. This note concerns the audio data, not redistribution of the production tools. No music was added.
+
+Source: original signal generation, fixed RNG seed 415. Mono 24 kHz PCM16. Band-filtered noise, granular envelopes, sweep contours, inharmonic resonators and pitched harmonic banks; not captured real-world Foley. The Camp, Guild and Dungeon beds are 12-second loops. Creature sounds are synthesized, not actor performances. Feedback.wav and Expedition.wav are stereo Unity test recordings of these sources, not extra runtime imports.
+
+Rebuild from the project root with Blender's Python interpreter and Art/PhaseIV/foley.py. Regenerating overwrites the generated WAVs; do not overwrite hand-edited replacements. A bank key is the part before the final underscore. Keep replacement keys and a numeric take suffix, e.g. Stone_0.wav. Add multiple takes under the same key for variation. Keep provenance for any future replacement assets. Species attack keys correspond to MonsterStrike.id and player swings to AttackDefinition.clip. Assign an explicit clip on a custom definition if it has no generated key.

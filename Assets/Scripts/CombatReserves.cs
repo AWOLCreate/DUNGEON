@@ -1,0 +1,80 @@
+using UnityEngine;
+
+public sealed partial class CombatController
+{
+    public float Stamina {get; private set;}=100;
+    public float Posture {get; private set;}
+    public bool CanSprint=>!winded && Stamina>0;
+    bool winded;
+    float restAt, steadyAt, brokenUntil;
+    public bool Broken=>Time.time<brokenUntil;
+    void ResetReserves()
+    {
+        Stamina=100;Posture=restAt=steadyAt=brokenUntil=0;
+        winded=false;
+    }
+    internal void ReceiveReserves(float stamina,float posture,bool broken,GuardSector sector)
+    {
+        if(!DungeonParty.Guest)return;
+        Stamina=stamina;Posture=posture;Sector=sector;
+        brokenUntil=broken?Time.time+.25f:0;
+        winded=stamina<=0 || winded && stamina<15;
+    }
+    bool Spend(float cost)
+    {
+        if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Stamina)return false;
+        Stamina-=cost;
+        winded|=Stamina<=0;
+        restAt=Mathf.Max(restAt,Time.time+.8f);
+        return true;
+    }
+    public void SprintStep(float dt)
+    {
+        if(DungeonParty.Guest || dt<=0 || !CanSprint)return;
+        Spend(Mathf.Min(Stamina,8*dt));
+        restAt=Time.time+1;
+    }
+    void RecoverReserves()
+    {
+        if(Time.time>=restAt)Stamina=Mathf.Min(100,Stamina+18*Time.deltaTime);
+        if(Stamina>=15)winded=false;
+        if(Time.time>=steadyAt)Posture=Mathf.Max(0,Posture-15*Time.deltaTime);
+    }
+    bool StrainGuard(int damage,float stagger)
+    {
+        if(Broken)return true;
+        float cost=Mathf.Max(1,damage*Style.blockEffort);
+        bool paid=Spend(cost);
+        if(!paid)Spend(Stamina);
+        Posture=Mathf.Min(100,Posture+damage*Style.blockPressure+8*Mathf.Max(0,stagger));
+        steadyAt=Time.time+2;
+        if(paid && Posture<100)return false;
+        bool fracture=Posture>=100;
+        if(fracture)Posture=0;
+        blocking=false;
+        float seconds=fracture?1:.6f;
+        brokenUntil=Time.time+seconds;
+        Timed(CombatPhase.Stagger,seconds,"Stagger");
+        Signal(fracture?"Posture broken":"Exhausted");
+        AudioCuePlayer.Play("Fracture",transform.position+Vector3.up,Bus.Combat,.7f);
+        return true;
+    }
+    void DrawReserves()
+    {
+        if(MenuOpen || Phase==CombatPhase.Disabled || DungeonParty.Menu)return;
+        var saved=GUI.color;
+        void Meter(float value,string label,int y,Color ink)
+        {
+            float x=Screen.width*.5f-98;
+            GUI.color=new Color(.09f,.075f,.06f,.88f);
+            GUI.DrawTexture(new Rect(x,y,196,20),Texture2D.whiteTexture);
+            GUI.color=ink;
+            GUI.DrawTexture(new Rect(x+2,y+16,192*value/100,3),Texture2D.whiteTexture);
+            GUI.color=Color.white;
+            GUI.Label(new Rect(x+8,y-3,180,22),label+"   "+Mathf.CeilToInt(value));
+        }
+        if(Stamina<100)Meter(Stamina,"Stamina",Screen.height-49,new Color(.55f,.94f,.65f));
+        if(Posture>0 || Broken)Meter(Posture,Broken?"Guard broken":"Posture",Screen.height-72,new Color(1,.7f,.24f));
+        GUI.color=saved;
+    }
+}

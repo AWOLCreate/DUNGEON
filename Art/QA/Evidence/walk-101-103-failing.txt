@@ -1,0 +1,5 @@
+101 day 1: gallery r1: no NavMesh route to the vault; [0>1: not joined, heights 0.03 and -0.11] [22: no mesh within 0.45 m]
+101 day 1: gallery r11: no NavMesh route to the vault; [0>1: not joined, heights 0.07 and -0.14] [22: no mesh within 0.45 m]
+101 day 3: gallery r22: no NavMesh route to the vault; [0>1: not joined, heights 0.03 and -0.11] [22: no mesh within 0.45 m]
+102 day 1: gallery r1: no NavMesh route to the vault; [0>1: not joined, heights 0.03 and -0.11] [22: no mesh within 0.45 m]
+103 day 1: gallery r1: no NavMesh route to the vault; [0>1: not joined, heights 0.06 and -0.15] [22: no mesh within 0.45 m]

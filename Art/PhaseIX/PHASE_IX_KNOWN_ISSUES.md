@@ -1,0 +1,27 @@
+# Phase IX | Known issues
+
+- The specification text received stops inside section 88. Everything after it is unknown.
+- No voice package is installed and none may be purchased; internet voice cannot be tested from this machine.
+- No Unity or Blender MCP connection exists. All engine work is batch mode; models and animation are authored through Blender's Python and inspected as rendered sheets and in-engine captures, not through the graphical interfaces the specification asks for.
+- Audio has never been listened to. Cues are synthesised and confirmed to load; their sound is unverified.
+- The combat lab has no NavMesh, so "sound goes round the corner by the walked route" has only been exercised through its fallback (solid stone). It needs a suite in a generated dungeon.
+- Listening and searching creatures reuse the Alert pose. Creature-specific listening, sniffing and searching clips (sections 14-15) are not authored.
+- A fist cannot reach a wound-up Grave Brute's body from outside its collision capsule at punch height; boxers hit its arms, hands and what aiming reaches. Found while testing hyperarmor. Not yet decided whether to slim the Brute's capsule.
+- The Grave Brute fight is longer since plated regions (x0.6). The arena test fighter had to aim low to win inside its time; a player who swings at the chest only will find it slow. Balance to be reviewed with the threat director.
+- Phase VIII+ carry-over: fists show open or clawed fingers in several clips (M10); the feint pose is close to the guard pose; the camp is a bare platform with no edge (a fall is recovered, the hub itself is M12).
+- Executions: two players claiming the same creature is guarded in code and untested. Wear replication between processes relies on one snapshot field and is untested.
+- The main project open in the user's editor has never been run with this code; every test used the mirror project.
+- A carried item has no carry pose: it is held at a point in front of the Scavenger's chest and the creature plays its ordinary walk. On guests the item's position while carried is not replicated specially and is unverified.
+- New creature states (Forage, Carry, Flee, Stalk, Warn) have no clips of their own. Warn and Listen reuse Alert; the rest use Walk or Run.
+- The Brute's ground and the Hound's stalk are tuned in an open lab. In corridors the stalking ring (6.5 m) may not fit; the Hound then simply commits when its patience runs out. Untested in a generated dungeon.
+- Blender's interface accepts only real mouse and keyboard input, which takes the screen. The one attempt collided with the mouse being in use, so interface work is waiting on a live link into the open Blender window (needs approval) or a time when the screen is free.
+- Bare hands cannot finish a Grave Brute: the finishing blow does not reach its body from where a player can stand (same cause as the earlier fist-reach issue). The strike is therefore not offered. The Brute's footprint against its hurt volumes needs a review.
+- A held torch or lantern has no holding, equip or unequip animation. The off hand keeps whatever pose the current clip gives it and the light is kept upright on top of that; in a left-hand punch the torch travels with the fist.
+- Every generated room is still lit. Darkness matters to creatures, and players have lights, but nothing yet requires a light.
+- The rehearsal's finishing strike depends on where the live specimen happens to stand; run M09b landed it, run IX01 missed (which exposed the reach defect).
+- (Resolved 2026-12-13) No holding pose for torch and lantern: now authored and applied. Remaining: with the blade drawn the torch hand sits close to the sword hand; the pose is untested in first person and during evasions.
+- The mirror sync does not carry Assets/CharacterValidation or ProjectSettings; changes there must be copied to .MotionTest by hand before a regression.
+- (Resolved 2026-12-14) First-person lantern: was below the screen, raised; viewed in Kit_LanternEyes.png.
+- The first-person copy of a carried light is darkened by a fixed factor rather than lit correctly; in a very dark or very bright room it may read too dark or too bright.
+- (Resolved 2026-12-14, found by the QA session) Seven scripts written in the test mirror had no .meta file in the main project (LightSource, DungeonDirector, CombatClash, CreatureSenses, MonsterSenses, MonsterScavenge, MonsterTemper). The torch, lantern and glowstone prefabs point at LightSource by the mirror's identifier, so in the main project, and in any other copy, the light component would have been a missing script: a held torch with no light and no flame. The mirror's .meta files are now in the main project. Rule from now on: a new script's .meta is copied to the main project together with any asset built against it. Not verified in the main project's own editor.
+- (Resolved 2026-12-14) QA verified the light fix in its own mirror (QA-014): torch lit, first-person copy lit, 13 particles. The remaining files without a .meta in the main project (test scripts, 21 combat cues, DungeonClash.bytes, DungeonHold.txt) now have the mirror's.

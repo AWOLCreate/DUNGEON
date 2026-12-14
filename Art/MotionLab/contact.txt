@@ -1,0 +1,11 @@
+verts 76588, UV 1, max weights 4, normalization 5.21540642e-08
+Idle loop 0.0002mm; contact samples 182; height error 0.12..0.24 mm
+Walk loop 0.0002mm; contact samples 36; height error -0.34..1.98 mm
+Jog loop 0.0002mm; contact samples 13; height error -0.28..2.10 mm
+Run loop 0.0002mm; contact samples 9; height error -0.34..1.72 mm
+Back loop 0.0002mm; contact samples 17; height error -0.21..2.00 mm
+StrafeLeft loop 0.0002mm; contact samples 9; height error 0.12..0.12 mm
+StrafeRight loop 0.0002mm; contact samples 9; height error 0.12..0.12 mm
+Jump loop 0.0001mm; contact samples 0; height error 0.00..0.00 mm
+Land loop 0.0002mm; contact samples 26; height error 0.12..0.12 mm
+Reach loop 0.0002mm; contact samples 0; height error 0.00..0.00 mm

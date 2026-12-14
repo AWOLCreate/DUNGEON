@@ -1,0 +1,318 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.AI;
+using Unity.AI.Navigation;
+
+public sealed partial class KistaWorld : MonoBehaviour
+{
+    public static KistaWorld Live {get;private set;}
+    public KistaPlan plan;
+    public Transform[] Rooms=>rooms.ToArray();
+    readonly List<Transform> rooms=new();
+    readonly Dictionary<string,GameObject> kit=new();
+    readonly List<Mesh> generated=new();
+    readonly List<(Transform root,Renderer[] surfaces)> sectors=new();
+    readonly HashSet<Transform> hidden=new();
+    readonly List<(Light lamp,ParticleSystem plume,int hue)> fires=new();
+    readonly Material[] sparks=new Material[3];
+    BiomeDefinition biome;
+    Transform shell,group;
+    GameObject frontier;
+    readonly List<Transform> leaves=new();
+    internal MonsterDefinition[] biomeResidents=>biome.residents;
+    internal bool GateOpen {get=>opened;set=>opened=value;}
+    bool opened;
+    float slide;
+    void Portal(Vector3 pos)
+    {
+        if(leaves.Count!=2)return;
+        if(!opened && !DungeonParty.Guest && ((leaves[0].position-pos).sqrMagnitude<100 || DungeonParty.Host && FindObjectsByType<NetworkTraveller>().Any(x=>(x.transform.position-leaves[0].position).sqrMagnitude<100)))
+        {
+            opened=true;
+            AudioCuePlayer.Play("Portcullis",leaves[0].position,Bus.Environment,.85f);
+        }
+        if(!opened || slide>=1)return;
+        slide=Mathf.Min(1,slide+Time.deltaTime*.69f);
+        for(int i=0;i<2;i++)
+        {
+            var t=leaves[i];var v=t.localPosition;
+            v.x=(1-2*i)*(2+Mathf.SmoothStep(0,4.1f,slide));t.localPosition=v;
+        }
+    }
+    NavMeshSurface surface;
+    PlayerAttack player;
+    float tick;
+    bool debug;
+    public int Unreachable {get;private set;}
+    public static KistaWorld Create(Transform root,Vector3 at,DestinationDefinition destination)
+    {
+        var obj=new GameObject(destination.title);
+        obj.transform.SetParent(root,false);obj.transform.position=at;
+        var w=Live=obj.AddComponent<KistaWorld>();
+        w.biome=destination.biome;
+        foreach(var o in w.biome.kit)w.kit[o.name]=o;
+        int seed=w.biome.generation.seedOverride;
+#if UNITY_EDITOR
+        seed=UnityEditor.SessionState.GetInt("Kista.Seed",seed);
+#endif
+        w.plan=new(seed==0?System.Guid.NewGuid().GetHashCode():seed,destination.id);
+        w.shell=new GameObject("Architecture").transform;w.shell.SetParent(w.transform,false);
+        w.surface=w.shell.gameObject.AddComponent<NavMeshSurface>();
+        w.surface.collectObjects=CollectObjects.Children;w.surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders;
+        w.surface.overrideVoxelSize=true;w.surface.voxelSize=.14f;
+        if(!w.Grow())throw new System.InvalidOperationException("Kista entrance could not be built");
+        return w;
+    }
+    // Stage the next day without mutating the accepted graph or spending a night.
+    public bool Grow()
+    {
+        if(plan.day>=3)return false;
+        var prior=plan;
+        var oldGate=frontier;
+        var oldKing=King;
+        int sc=sectors.Count,fc=fires.Count,lc=leaves.Count,mc=generated.Count;
+        int geometry=shell.childCount,objects=transform.childCount,roomCount=rooms.Count;
+        int previousErrors=Unreachable;
+        try
+        {
+            plan=JsonUtility.FromJson<KistaPlan>(JsonUtility.ToJson(prior));
+            Stage(prior);
+            if(oldGate)Destroy(oldGate);
+            return true;
+        }
+        catch(System.Exception e)
+        {
+            // Destruction is deferred until frame end. Disable failed geometry before rebaking.
+            void Discard(Transform parent,int start)
+            {
+                for(int i=start;i<parent.childCount;i++)
+                {
+                    var child=parent.GetChild(i).gameObject;
+                    child.SetActive(false);
+                    Destroy(child);
+                }
+            }
+            Discard(shell,geometry);
+            Discard(transform,objects);
+            for(int i=mc;i<generated.Count;i++)Destroy(generated[i]);
+            generated.RemoveRange(mc,generated.Count-mc);
+            rooms.RemoveRange(roomCount,rooms.Count-roomCount);
+            sectors.RemoveRange(sc,sectors.Count-sc);
+            fires.RemoveRange(fc,fires.Count-fc);
+            leaves.RemoveRange(lc,leaves.Count-lc);
+            King=oldKing;plan=prior;frontier=oldGate;Unreachable=previousErrors;
+            if(frontier)frontier.SetActive(true);
+            Physics.SyncTransforms();
+            if(roomCount>0)surface.BuildNavMesh();
+            Debug.LogWarning($"Kista growth rolled back: {e}");
+            return false;
+        }
+    }
+    void Stage(KistaPlan prior)
+    {
+        int rc=plan.rooms.Count,wc=plan.ways.Count,force=-1;
+#if UNITY_EDITOR
+        force=UnityEditor.SessionState.GetInt("Kista.Force",-1);
+#endif
+        #if DEVELOPMENT_BUILD
+        if(DungeonParty.ForceThrone)force=2;
+#endif
+        if(DungeonParty.Guest)plan=DungeonParty.Accepted;
+        else plan.Extend(biome.generation,force);
+        if(!plan.ValidLayout(out var fault))throw new System.InvalidOperationException(fault);
+        if(plan.boss>=0 && prior.boss<0)
+        {
+            var def=Resources.Load<MonsterDefinition>("Kista/Regent");
+            if(!def || !def.prefab || def.clips.Length==0 || def.attacks.Length<4 || biome.flames.Length<3 ||
+               biome.responses.Length<=(int)SpaceTone.Throne)
+                throw new System.InvalidOperationException("Incomplete throne configuration");
+        }
+        if(plan.day!=prior.day+1 || plan.rooms.Count<=rc || plan.ways.Count<=wc ||
+            rc>0 && plan.expedition!=prior.expedition)
+            throw new System.InvalidOperationException("No connected growth for this expedition");
+        if(frontier)frontier.SetActive(false);
+        frontier=null;
+        for(int i=rc;i<plan.rooms.Count;i++)
+        {
+            var r=plan.rooms[i];Begin(r.id+" "+r.theme,r.center,r.yaw);
+            rooms.Add(group);Build(r,i);Finish();
+        }
+        for(int i=wc;i<plan.ways.Count;i++)Passage(plan.ways[i]);
+        Physics.SyncTransforms();
+        surface.BuildNavMesh();
+        Unreachable=0;
+        for(int i=1;i<rooms.Count;i++)
+        {
+            if(!Route(rooms[0].position,rooms[i].position) || !Route(rooms[i].position,rooms[0].position))
+            {Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");}
+        }
+        for(int i=wc;i<plan.ways.Count;i++)
+        {
+            var way=plan.ways[i];
+            if(way.steps[0].y==way.steps[^1].y)continue;
+            for(int j=1;j<way.steps.Length;j++)
+            {
+                var a=transform.TransformPoint(way.steps[j-1]);
+                var b=transform.TransformPoint(way.steps[j]);
+                if(Route(a,b,true) && Route(b,a,true))continue;
+                Unreachable++;
+                Debug.LogWarning($"Kista blocked grade {plan.seed} {way.id} segment {j}");
+                break;
+            }
+        }
+#if UNITY_EDITOR
+        if(UnityEditor.SessionState.GetBool("Kista.TestReject",false))Unreachable++;
+#endif
+        if(Unreachable>0)throw new System.InvalidOperationException("Unreachable Kista section");
+        if(!DungeonParty.Guest)for(int i=rc;i<rooms.Count;i++)Populate(i);
+        Debug.Log($"VI seed {plan.seed} day {plan.day} rooms {rooms.Count} passages {plan.ways.Count} inaccessible {Unreachable}");
+    }
+    static bool Route(Vector3 a,Vector3 b,bool direct=false)
+    {
+        var path=new NavMeshPath();
+        if(!NavMesh.CalculatePath(a,b,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)return false;
+        if(!direct)return true;
+        float length=0;
+        var points=path.corners;
+        for(int i=1;i<points.Length;i++)length+=Vector3.Distance(points[i-1],points[i]);
+        return length<=Vector3.Distance(a,b)+1.5f;
+    }
+    void Begin(string label,Vector3 pos,float yaw)
+    {
+        group=new GameObject(label).transform;group.SetParent(shell,false);group.localPosition=pos;group.localRotation=Quaternion.Euler(0,yaw,0);
+    }
+    void Finish()=>sectors.Add((group,group.GetComponentsInChildren<Renderer>()));
+    GameObject Piece(string key,Vector3 at,float yaw=0,float x=1,float y=1,float z=1)
+    {
+        var o=Instantiate(kit[key],group,false);
+        o.transform.localPosition=at;o.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        o.transform.localScale=new(x,y,z);return o;
+    }
+    BoxCollider Box(Vector3 at,Vector3 size,float yaw=0)
+    {
+        var o=new GameObject("Hull").transform;o.SetParent(group,false);o.localPosition=at;
+        o.localRotation=Quaternion.Euler(0,yaw,0);
+        var box=o.gameObject.AddComponent<BoxCollider>();box.size=size;return box;
+    }
+    void Fire(Vector3 at,int hue)
+    {
+        var cup=Piece("FireCup",at);
+        Box(at+Vector3.up*.69f,new(.94f,1.38f,.94f));
+        var source=new GameObject("Embers");source.transform.SetParent(cup.transform,false);
+        source.transform.localPosition=Vector3.up*1.58f;
+        var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;
+        lamp.color=biome.flames[hue];lamp.range=10;lamp.shadows=LightShadows.None;
+        var ps=source.AddComponent<ParticleSystem>();ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main=ps.main;main.startLifetime=.66f;main.startSpeed=1.43f;main.startSize=.44f;main.maxParticles=40;
+        var emission=ps.emission;emission.rateOverTime=34;
+        var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.21f;shape.angle=6;
+        var render=ps.GetComponent<ParticleSystemRenderer>();
+        render.renderMode=ParticleSystemRenderMode.Mesh;
+        render.mesh=Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        main.startSize3D=true;main.startSizeX=.27f;main.startSizeY=.54f;main.startSizeZ=.25f;
+        main.startRotation=new ParticleSystem.MinMaxCurve(-.4f,.4f);
+        source.transform.localRotation=Quaternion.Euler(-90,0,0);
+        var size=ps.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,0));
+        if(!sparks[hue])
+        {
+            var m=sparks[hue]=new Material(Resources.Load<Material>("ExpeditionUnlit"));
+            m.color=lamp.color*3;
+        }
+        ps.GetComponent<Renderer>().sharedMaterial=sparks[hue];
+        ps.Play();fires.Add((lamp,ps,hue));
+    }
+    public int AzureSources=>fires.Count(f=>f.hue==2);
+    void Populate(int i)
+    {
+        var r=plan.rooms[i];var pos=rooms[i].position;
+        if(i==0)
+        {
+            var sword=Resources.Load<GameObject>("Loadout/WayfarerPickup");
+            if(sword)Instantiate(sword,pos+new Vector3(1,.45f,-2),Quaternion.identity,transform);
+            // The entrance hall is lit; beyond it a party brings its own light.
+            string[] kit={"Torch","Lantern","Glowstone"};
+            for(int k=0;k<kit.Length;k++)
+                if(Resources.Load<GameObject>("Loadout/"+kit[k]+"Pickup") is GameObject lamp)
+                {
+                    var placed=Instantiate(lamp,pos+new Vector3(-1-k*.6f,.45f,-2),Quaternion.identity,transform);
+                    if(kit[k]=="Glowstone")placed.GetComponent<LootItem>().quantity=3;
+                }
+            return;
+        }
+        if(r.azure){if(i==plan.boss)CreateKing(rooms[i]);return;}
+        var rng=plan.Stream(i+888);
+        int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
+        var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos,transform);
+        spawner.monster=biome.residents[rank];spawner.name=r.id+" Watch";spawner.triggerDistance=32;
+        int count=r.theme=="Treasury"?3:2;
+        for(int j=0;j<count;j++)
+        {
+            int index=rng.Next(Mathf.Min(3,(int)(r.depth*4)),Mathf.Min(6,3+(int)(r.depth*4)));
+            var item=biome.spoils[index];
+            var offset=new Vector3(-3+j*3,.4f,3);
+            if(r.theme=="Gallery" && j==1)
+            {
+                offset=new Vector3(4.25f,-3.2f,-1.45f);
+                item=biome.spoils[r.depth>.5f?5:2];
+            }
+            var drop=Instantiate(item.worldPrefab,pos+offset,Quaternion.identity,transform);
+            drop.name=r.id+".loot"+j+" "+item.displayName;
+            drop.GetComponent<LootItem>().SetData(item.Create());
+        }
+    }
+    partial void CreateKing(Transform hall);
+    void Update()
+    {
+        if(!player)player=DungeonParty.Local<PlayerAttack>();
+        if(!player)return;
+        Portal(player.transform.position);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if(Input.GetKeyDown(KeyCode.F11))debug=!debug;
+        if(debug && Input.GetKeyDown(KeyCode.F12))Dry=!Dry;
+#endif
+        if(Time.time<tick)return;
+        tick=Time.time+.12f;
+        Vector3 p=player.transform.position;
+        Air(p);
+        for(int i=0;i<rooms.Count;i++)
+        {
+            var r=plan.rooms[i];var pt=rooms[i].InverseTransformPoint(p);
+            if(Mathf.Abs(pt.z)<r.length/2 && Mathf.Abs(pt.x)<r.width/2 && pt.y>=-.5f && pt.y<r.height)r.seen=true;
+        }
+        foreach(var sector in sectors)
+        {
+            bool off=(sector.root.position-p).sqrMagnitude>110*110;
+            if(off?!hidden.Add(sector.root):!hidden.Remove(sector.root))continue;
+            foreach(var ren in sector.surfaces)if(ren)ren.forceRenderingOff=off;
+        }
+        foreach(var f in fires)
+        {
+            float d=(f.lamp.transform.position-p).sqrMagnitude;
+            bool lit=f.hue!=2 || !plan.defeated;
+            f.lamp.enabled=d<33*33;
+            f.lamp.intensity=lit?5+.76f*Mathf.Sin(Time.time*12+f.lamp.transform.position.z):.45f;
+            if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
+            else if(f.plume.isPlaying)f.plume.Stop();
+        }
+    }
+    void OnGUI()
+    {
+        if(debug)GUI.Box(new(15,Screen.height-139,456,30),$"{cue}  {sourceTone} to {listenerTone}  wall {blocked}  F12 dry {Dry}");
+        if(debug)GUI.Box(new(15,Screen.height-108,456,70),$"Kista   {plan.seed} / {plan.day}   {rooms.Count} rooms   {plan.ways.Count} links\n{plan.cells.Count} volumes   {plan.rejected} rejected   {Unreachable} unreachable\nThrone {plan.boss}   Active {plan.awake}   Fallen {plan.defeated}");
+    }
+    void OnDrawGizmos()
+    {
+        if(!debug)return;
+        Gizmos.matrix=transform.localToWorldMatrix;
+        foreach(var cell in plan.cells){Gizmos.color=Color.green;Gizmos.DrawWireCube(cell.center,cell.size);}
+        foreach(var r in plan.rooms)foreach(var port in r.ports){Gizmos.color=port.link==null?Color.red:Color.cyan;Gizmos.DrawSphere(port.floor,.34f);}
+        Gizmos.matrix=Matrix4x4.identity;
+    }
+    void OnDestroy()
+    {
+        foreach(var m in generated)Destroy(m);
+        foreach(var m in sparks)if(m)Destroy(m);
+        if(Live==this)Live=null;
+    }
+}

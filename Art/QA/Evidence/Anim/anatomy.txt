@@ -1,0 +1,49 @@
+skinned meshes: 1, vertices 82571, triangles 153172
+standing height at bind: 1.671 m
+head (vertices weighted mostly to Head): 0.437 m tall, 0.431 m wide -> 3.82 heads tall
+upper arm 0.172, forearm 0.237, thigh 0.285, shin 0.337, shoulder width 0.426, hip width 0.246 (m)
+
+Left hand (mm):
+  Thumb   segments 55/32/23 = 110 long; thickness 49/35/30 (samples 259/211/163); length to thickness 2.9
+  Index   segments 33/22/19 = 75 long; thickness 35/33/28 (samples 140/105/89); length to thickness 2.3
+  Middle  segments 38/26/30 = 94 long; thickness 49/35/31 (samples 187/96/117); length to thickness 2.4
+  Ring    segments 35/24/22 = 81 long; thickness 44/34/31 (samples 163/108/98); length to thickness 2.2
+  Little  segments 26/18/10 = 55 long; thickness 29/29/21 (samples 108/84/86); length to thickness 2.0
+  palm wrist-to-knuckle 101, knuckle row index-to-little 143, hand length (wrist to middle tip) 195 = 11.7% of height
+
+Right hand (mm):
+  Thumb   segments 55/32/23 = 110 long; thickness 49/35/30 (samples 275/209/162); length to thickness 2.9
+  Index   segments 33/22/19 = 75 long; thickness 35/33/28 (samples 142/100/87); length to thickness 2.3
+  Middle  segments 38/26/30 = 94 long; thickness 49/35/32 (samples 188/100/113); length to thickness 2.4
+  Ring    segments 35/24/22 = 81 long; thickness 44/34/31 (samples 166/112/99); length to thickness 2.2
+  Little  segments 26/18/10 = 55 long; thickness 29/29/22 (samples 110/82/88); length to thickness 2.0
+  palm wrist-to-knuckle 101, knuckle row index-to-little 143, hand length (wrist to middle tip) 195 = 11.7% of height
+
+Reference for an adult hand: hand length about 10.8% of height; index finger about 4.2 to 4.8 times as long as it is thick; thumb about 2.8 to 3.3.
+
+floor: lowest idle vertex y=0.0176, lowest idle sole probe y=0.0180
+
+Hands.png rows, top to bottom; columns are views along +z, +x, -z, -x, from above, from below:
+row 1: Bind (Right hand)
+row 2: Rest (Right hand)
+row 3: Open (Right hand)
+row 4: Boxing (Right hand)
+row 5: JabImpactLeft (Left hand)
+row 6: CrossImpactRight (Right hand)
+row 7: GripNoBlade (Right hand)
+row 8: GripBlade (Right hand)
+row 9: CutImpact (Right hand)
+row 10: Carry (Right hand)
+
+Hand shapes: largest finger-joint angle from Hand_Open (deg), left / right, and fist closure (1 = open at bind):
+  Hand_Open        0.0 /   0.0   closure 0.99 / 0.99
+  Hand_Rest        8.1 /   8.1   closure 0.99 / 0.99
+  Hand_Loose      47.0 /  47.0   closure 0.82 / 0.82
+  Hand_Boxing     83.0 /  83.0   closure 0.65 / 0.65
+  Hand_Grip       73.0 /  73.0   closure 0.69 / 0.69
+  Hand_Support    67.0 /  67.0   closure 0.71 / 0.71
+  Hand_Defend     22.8 /  22.8   closure 0.97 / 0.97
+  Hand_Parry      34.3 /  34.3   closure 0.91 / 0.91
+  Hand_Pickup     49.2 /  49.2   closure 0.88 / 0.88
+  Hand_Carry      67.5 /  67.5   closure 0.80 / 0.80
+  Hand_Interact   26.0 /  26.0   closure 0.94 / 0.94

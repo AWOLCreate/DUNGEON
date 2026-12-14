@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Brute
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 2
+  title: Grave Brute
+  prefab: {fileID: 6777210838617509606, guid: 83560067dffce3044bd181340faad6cb, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -8272749121868757216, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -7322089339177721069, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -7264356326966739861, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -6603775475770567982, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -5181486892397411127, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -813953830313618132, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -717810754512203155, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -429512112410174799, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -315209460805757711, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: -192858967908568869, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 532234448478737171, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 577985762338180775, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 3070409317834707196, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 4066770695162203370, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 5240965303524659051, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 5853113653780947187, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 7456477738032007237, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 8258680117737976322, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  - {fileID: 8302836632135379415, guid: 2e275fdd1e0aa57418e3652bd6b99bca, type: 3}
+  hp: 220
+  concurrent: 1
+  height: 3.07
+  radius: 0.86
+  speed: 2.2
+  poise: 54
+  poiseDecay: 6
+  resist: 0.78
+  carveSeconds: 2.8
+  sight: 15
+  hearing: 0.7
+  darkSight: 0.5
+  peripheral: 20
+  reachOut: 0.8
+  finishGap: 0.75
+  finishUnarmed: 0
+  lightCuriosity: 0
+  lightShy: 0
+  territory: 10
+  warnSeconds: 2.5
+  warnRange: 7
+  fov: 135
+  memory: 4
+  leash: 26
+  patrol: 3
+  turnSpeed: 117
+  showHealth: 1
+  caution: 0
+  attacks:
+  - id: Crush
+    socket: KnuckleR1
+    damage: 25
+    minimum: 0
+    reach: 1.966
+    startup: 0.746
+    active: 0.304
+    recovery: 0.65
+    cooldown: 0.9
+    advance: 0
+    turn: 21
+    radius: 0.31
+    stagger: 1
+    push: 1.3249999
+    opening: 0.7
+    weight: 1.5
+    clash: 2.6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 1
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Backhand
+    socket: KnuckleR1
+    damage: 25
+    minimum: 0
+    reach: 1.936
+    startup: 0.65
+    active: 0.31
+    recovery: 0.573
+    cooldown: 0.823
+    advance: 0
+    turn: 21
+    radius: 0.31
+    stagger: 1
+    push: 1.3249999
+    opening: 0.7
+    weight: 1.3
+    clash: 2.6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 1
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Smash
+    socket: KnuckleR1
+    damage: 40
+    minimum: 0
+    reach: 1.83
+    startup: 1.253
+    active: 0.33
+    recovery: 0.75
+    cooldown: 1
+    advance: 0
+    turn: 21
+    radius: 0.424
+    stagger: 1
+    push: 2.12
+    opening: 0.7
+    weight: 1
+    clash: 4
+    armor: 34
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Drive
+    socket: KnuckleR1
+    damage: 32
+    minimum: 0
+    reach: 2.32
+    startup: 0.79
+    active: 0.304
+    recovery: 0.67
+    cooldown: 0.92
+    advance: 0.48
+    turn: 21
+    radius: 0.31
+    stagger: 1
+    push: 1.696
+    opening: 0.7
+    weight: 1
+    clash: 3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 1
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 0e8c54e6d84831c4e91f33a4b5d23299, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: b4102bcdd60770b409c67ed7664d211c, type: 2}
+    min: 1
+    max: 1
+    chance: 0.85
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: 9eaaa82fd5f01634ca97ec1b25344fb7, type: 2}
+    min: 1
+    max: 2
+    chance: 0.7
+    firstCycle: 0
+    guaranteed: 0

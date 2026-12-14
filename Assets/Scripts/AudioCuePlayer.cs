@@ -1,0 +1,236 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+
+public enum Bus { Master,SFX,Monsters,Ambience,UI,Movement,Combat,World,Environment,Footfalls,Attacks,Voices }
+
+public sealed class AudioCuePlayer : MonoBehaviour
+{
+    sealed class Bank
+    {
+        public readonly List<AudioClip> clips=new();
+        public int last=-1;
+    }
+    sealed class Voice
+    {
+        public AudioSource source;
+        public AudioLowPassFilter filter;
+        public AudioReverbFilter reflection;
+        public string key;
+        public float start;
+    }
+    static AudioCuePlayer live;
+    readonly Dictionary<string,Bank> bank=new();
+    readonly Voice[] pool=new Voice[32];
+    readonly System.Random random=new();
+    readonly AudioMixerGroup[] routes=new AudioMixerGroup[12];
+    readonly float[] levels=new float[12];
+    readonly string[] labels=System.Enum.GetNames(typeof(Bus));
+    readonly string[] options={"Particles","Hit markers","Damage edges","Trails"};
+    readonly bool[] flags=new bool[4];
+    AudioMixer mixer;
+    readonly RaycastHit[] surfaces=new RaycastHit[24];
+    AudioSource bed,old;
+    Transform listener;
+    bool panel;
+    int row,index;
+    string[] keys;
+    public static bool Enabled(int i)=>!live || live.flags[i];
+    public static int Peak {get;private set;}
+    public static int Count=>live?live.bank.Count:0;
+    public static event System.Action<string,Bus,AudioSource> Played;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Boot()
+    {
+        Peak=0;
+        Played=null;
+        if(!live)new GameObject("Dungeon | Soundstage").AddComponent<AudioCuePlayer>();
+    }
+    void Awake()
+    {
+        live=this;
+        DontDestroyOnLoad(gameObject);
+        mixer=Resources.Load<AudioMixer>("Resonance/Dungeon");
+        if(!mixer){Debug.LogError("Missing Dungeon mixer");enabled=false;return;}
+        foreach(var group in mixer.FindMatchingGroups(""))
+            if(System.Enum.TryParse<Bus>(group.name,out var bus))routes[(int)bus]=group;
+        for(int i=0;i<labels.Length;i++)
+        {
+            levels[i]=PlayerPrefs.GetFloat("Mix."+labels[i],i==0?.8f:1);
+            if(!routes[i])Debug.LogError("Missing bus "+labels[i]);
+        }
+        for(int i=0;i<flags.Length;i++)flags[i]=PlayerPrefs.GetInt("FX."+options[i],1)==1;
+        foreach(var clip in Resources.LoadAll<AudioClip>("Resonance"))
+        {
+            int cut=clip.name.LastIndexOf('_');
+            string name=cut>0?clip.name.Substring(0,cut):clip.name;
+            if(!bank.TryGetValue(name,out var b))bank[name]=b=new Bank();
+            if(clip.loadState==AudioDataLoadState.Unloaded && !clip.LoadAudioData())Debug.LogError("Could not preload "+clip.name);
+            b.clips.Add(clip);
+        }
+        keys=new string[bank.Count];
+        bank.Keys.CopyTo(keys,0);
+        System.Array.Sort(keys);
+        for(int i=0;i<pool.Length;i++)
+        {
+            var t=new GameObject("Voice "+i).transform;
+            t.SetParent(transform,false);
+            t.gameObject.SetActive(false);
+            var s=t.gameObject.AddComponent<AudioSource>();
+            s.playOnAwake=false;s.dopplerLevel=0;s.minDistance=2.6f;s.maxDistance=24;
+            s.rolloffMode=AudioRolloffMode.Linear;
+            var f=t.gameObject.AddComponent<AudioLowPassFilter>();
+            f.enabled=false;
+            t.gameObject.SetActive(true);
+            var reflection=t.gameObject.AddComponent<AudioReverbFilter>();
+            reflection.enabled=false;
+            pool[i]=new Voice{source=s,filter=f,reflection=reflection};
+        }
+
+    }
+    void Start()
+    {
+        for(int i=0;i<labels.Length;i++)Set(i);
+        SceneManager.activeSceneChanged+=Scene;
+        Scene(default,SceneManager.GetActiveScene());
+    }
+    void OnDestroy(){SceneManager.activeSceneChanged-=Scene;if(live==this)live=null;}
+    void Set(int i)
+    {
+        if(!mixer.SetFloat(labels[i],20*Mathf.Log10(Mathf.Max(.0001f,levels[i]))))Debug.LogError("Missing fader "+labels[i]);
+    }
+    void Scene(Scene previous,Scene current)
+    {
+        foreach(var v in pool)if(v.source.loop && v.source!=bed)v.source.Stop();
+        listener=null;
+        old=bed;
+        var key=current.name.Contains("Guild")?"Guild":current.name.Contains("Camp")?"Camp":"Dungeon";
+        bed=Play(key,default,Bus.Ambience,0,true,32);
+    }
+    public static AudioSource Play(string key,Vector3 point,Bus bus=Bus.World,float gain=.48f,bool loop=false,int priority=128,AudioClip custom=null)
+    {
+        if(!live || !live.enabled)return null;
+        if(!loop)DungeonParty.Broadcast(key,point,bus,gain);
+        return live.Emit(key,point,bus,gain,loop,priority,custom);
+    }
+    public static void UI(string key,float gain=.32f)=>Play(key,default,Bus.UI,gain,false,key=="Hover"?203:68);
+    public static void PlayClip(AudioClip clip,Vector3 at,float volume=.22f){if(clip)Play(clip.name,at,Bus.World,volume,false,110,clip);}
+    public static void PlayTelegraph(Vector3 p)=>Play("Warning",p,Bus.Environment);
+    public static void PlayHit(Vector3 p)=>Play("Trap",p,Bus.Environment);
+    public static void PlayHurt(Vector3 p)=>Play("Hurt",p,Bus.Combat);
+    public static void PlayCarve(Vector3 p)=>Play("Harvest",p);
+    public static void PlayStationUse(Vector3 p)=>Play("Buy",p);
+    public static void PlayStationLocked(Vector3 p)=>UI("Denied");
+
+    AudioSource Emit(string key,Vector3 p,Bus bus,float gain,bool loop,int rank,AudioClip clip)
+    {
+        bool spatial=bus!=Bus.UI && bus!=Bus.Ambience;
+        if(!listener && Camera.main)listener=Camera.main.transform;
+        if(spatial && listener && (listener.position-p).sqrMagnitude>=576)return null;
+        Voice free=null,replace=null;
+        int running=0,same=0;
+        float now=Time.unscaledTime;
+        foreach(var v in pool)
+        {
+            var a=v.source;
+            if(!a.isPlaying && a!=bed && a!=old){free??=v;continue;}
+            running++;
+            if(!loop && v.key==key && !a.loop)
+            {
+                if(++same>4 || now-v.start<.048f && (a.transform.position-p).sqrMagnitude<.16f)return null;
+            }
+            if(!a.loop && a.priority>rank && (replace==null || replace.source.priority<a.priority))replace=v;
+        }
+        var voice=free??replace;
+        if(voice==null)return null;
+        if(!clip)
+        {
+            if(!bank.TryGetValue(key,out var b)){Debug.LogError("Unknown sound: "+key);return null;}
+            int n=b.clips.Count;
+            int pick=n<2?0:(b.last+1+random.Next(b.last<0?n:n-1))%n;
+            clip=b.clips[pick];b.last=pick;
+        }
+        Peak=Mathf.Max(Peak,Mathf.Min(32,running+1));
+        var s=voice.source;
+        s.Stop();
+        voice.key=key;voice.start=now;
+        s.transform.position=p;
+        s.clip=clip;s.loop=loop;
+        s.outputAudioMixerGroup=routes[(int)bus];
+        s.spatialBlend=spatial?1:0;
+        s.priority=rank;
+        s.pitch=loop?1:.956f+(float)random.NextDouble()*.088f;
+        s.reverbZoneMix=0;
+        bool muted=false;
+        voice.reflection.enabled=false;
+        if(spatial && listener)
+        {
+            var dir=p-listener.position;
+            int count=dir.magnitude<1.6f?0:Physics.RaycastNonAlloc(listener.position,dir,surfaces,dir.magnitude-.28f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+            {
+                var hit=surfaces[i].collider;
+                if(hit.GetComponentInParent<Health>() || hit.GetComponentInParent<LootItem>() || hit.attachedRigidbody)continue;
+                muted=true;break;
+            }
+            if(KistaWorld.Live)KistaWorld.Live.Reflections(voice.reflection,p,listener.position,key,muted);
+        }
+        voice.filter.enabled=muted;
+        if(muted)voice.filter.cutoffFrequency=7500;
+        s.volume=gain*(.91f+.09f*(float)random.NextDouble())*(muted?.72f:1);
+        s.Play();
+        Played?.Invoke(key,bus,s);
+        return s;
+    }
+    void Update()
+    {
+        if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
+        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,.116f,Time.unscaledDeltaTime*.126f);
+        if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
+        if(Input.GetKeyDown(KeyCode.F9))panel=!panel;
+        if(!panel)return;
+        int n=labels.Length+flags.Length+1;
+        if(Input.GetKeyDown(KeyCode.DownArrow))row=(row+1)%n;
+        if(Input.GetKeyDown(KeyCode.UpArrow))row=(row+n-1)%n;
+        int delta=Input.GetKeyDown(KeyCode.LeftArrow)?-1:Input.GetKeyDown(KeyCode.RightArrow)?1:0;
+        if(delta!=0)
+        {
+            if(row<labels.Length)
+            {
+                levels[row]=Mathf.Clamp01(levels[row]+delta*.05f);
+                Set(row);PlayerPrefs.SetFloat("Mix."+labels[row],levels[row]);
+            }
+            else if(row<n-1)
+            {
+                int i=row-labels.Length;
+                flags[i]=!flags[i];PlayerPrefs.SetInt("FX."+options[i],flags[i]?1:0);
+            }
+            else index=(index+keys.Length+delta)%keys.Length;
+            PlayerPrefs.Save();
+            UI("Select",.16f);
+        }
+        if(Input.GetKeyDown(KeyCode.F10))
+        {
+            UI(keys[index]);
+            if(listener)HuntCue.Burst(listener.position+listener.forward*2,Color.yellow,9);
+        }
+    }
+    void OnGUI()
+    {
+        if(!panel)return;
+        GUI.depth=-500;
+        var before=GUI.matrix;
+        GUI.matrix=Matrix4x4.Scale(Vector3.one*Mathf.Min(1,Screen.height/490f));
+        GUI.Box(new Rect(12,12,334,466),"F9   /   Sound & feedback    |    Arrow keys");
+        for(int i=0;i<labels.Length+flags.Length+1;i++)
+        {
+            int j=i-labels.Length;
+            string line=j<0?labels[i]+"    "+levels[i].ToString("P0"):j<flags.Length?options[j]+(flags[j]?"    On":"    Off"):"F10 preview    "+keys[index];
+            GUI.Label(new Rect(30,46+i*23,290,23),(row==i?">   ":"     ")+line);
+        }
+        GUI.Label(new Rect(30,448,290,22),"Voices   /   high water "+Peak+" of 32");
+        GUI.matrix=before;
+    }
+}

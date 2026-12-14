@@ -1,0 +1,21 @@
+Blender evaluated pose, 4 samples per frame, 30 fps. Positive = knee in front of hip-to-ankle axis.
+AN_Back L samples 89 min forward offset 12.32 mm, flexion 4.61 to 72.39 deg, inverted 0
+AN_Back R samples 89 min forward offset 12.32 mm, flexion 4.61 to 72.39 deg, inverted 0
+AN_Idle L samples 361 min forward offset 12.34 mm, flexion 4.61 to 14.22 deg, inverted 0
+AN_Idle R samples 361 min forward offset 12.34 mm, flexion 4.61 to 14.22 deg, inverted 0
+AN_Jog L samples 73 min forward offset 12.32 mm, flexion 4.61 to 116.79 deg, inverted 0
+AN_Jog R samples 73 min forward offset 12.32 mm, flexion 4.61 to 116.79 deg, inverted 0
+AN_Jump L samples 97 min forward offset 52.45 mm, flexion 19.70 to 92.46 deg, inverted 0
+AN_Jump R samples 97 min forward offset 52.45 mm, flexion 19.70 to 92.86 deg, inverted 0
+AN_Land L samples 49 min forward offset 52.45 mm, flexion 19.70 to 85.50 deg, inverted 0
+AN_Land R samples 49 min forward offset 52.45 mm, flexion 19.70 to 85.50 deg, inverted 0
+AN_Reach L samples 97 min forward offset 52.45 mm, flexion 19.70 to 19.70 deg, inverted 0
+AN_Reach R samples 97 min forward offset 52.45 mm, flexion 19.70 to 19.70 deg, inverted 0
+AN_Run L samples 61 min forward offset 12.31 mm, flexion 4.61 to 131.21 deg, inverted 0
+AN_Run R samples 61 min forward offset 12.31 mm, flexion 4.61 to 131.21 deg, inverted 0
+AN_StrafeLeft L samples 81 min forward offset 12.36 mm, flexion 4.61 to 74.67 deg, inverted 0
+AN_StrafeLeft R samples 81 min forward offset 57.24 mm, flexion 21.50 to 74.06 deg, inverted 0
+AN_StrafeRight L samples 81 min forward offset 57.24 mm, flexion 21.50 to 74.06 deg, inverted 0
+AN_StrafeRight R samples 81 min forward offset 12.36 mm, flexion 4.61 to 74.67 deg, inverted 0
+AN_Walk L samples 121 min forward offset 20.84 mm, flexion 7.81 to 69.91 deg, inverted 0
+AN_Walk R samples 121 min forward offset 20.84 mm, flexion 7.81 to 69.91 deg, inverted 0

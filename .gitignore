@@ -1,0 +1,24 @@
+# Unity generated
+/Library/
+/Temp/
+/obj/
+/Logs/
+/UserSettings/
+/.vs/
+/Build/
+/Builds/
+*.csproj
+*.sln
+/.MotionTest/
+/.PhaseXTest/
+
+# Standalone test builds, checkpoints and bulky review output kept beside the art
+/Art/**/Test/
+/Art/**/Before/
+/Art/**/Before*/
+/Art/**/Frames/
+*.zip
+*.blend1
+*.mp4
+*.bak
+/.QAMirror/

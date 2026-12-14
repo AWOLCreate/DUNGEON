@@ -1,0 +1,97 @@
+DUNGEON | Phase III | Selected Unity Play Mode log lines
+Passing runs for each feature after corrections, not one continuous run.
+Full editor logs in Logs/. See Review.md for limitations.
+
+Logs/IIILow.log:REVIEW failures 0
+Logs/IIIStrikes3.log:III PASS Swing Recovery hits 1 HP 90 separation 1.20
+Logs/IIIStrikes3.log:III PASS Reverse Recovery hits 1 HP 90 separation 1.20
+Logs/IIIStrikes3.log:III PASS Overhead Recovery hits 1 HP 82 separation 1.11
+Logs/IIIStrikes3.log:III PASS Bite Recovery hits 1 HP 88 separation 0.94
+Logs/IIIStrikes3.log:III PASS Lunge Recovery hits 1 HP 80 separation 0.97
+Logs/IIIStrikes3.log:III PASS Swipe Recovery hits 1 HP 88 separation 1.33
+Logs/IIIStrikes3.log:III PASS Crush Recovery hits 1 HP 75 separation 1.97
+Logs/IIIStrikes3.log:III PASS Backhand Recovery hits 1 HP 75 separation 1.90
+Logs/IIIStrikes3.log:III PASS Smash Recovery hits 1 HP 60 separation 1.95
+Logs/IIIStrikes3.log:III PASS Drive Recovery hits 1 HP 68 separation 1.77
+Logs/IIIStrikes3.log:III PASS caravan stack restored once
+Logs/IIIStrikes3.log:III results 11 checks, 0 failures
+Logs/IIIRules4.log:III PASS walked patrol without seeing through wall
+Logs/IIIRules4.log:III PASS acquire
+Logs/IIIRules4.log:III PASS lost sight
+Logs/IIIRules4.log:III PASS leash after occlusion Return
+Logs/IIIRules4.log:III PASS empty hand
+Logs/IIIRules4.log:III PASS too late
+Logs/IIIRules4.log:III PASS too early
+Logs/IIIRules4.log:III PASS rear hit
+Logs/IIIRules4.log:III PASS unparryable
+Logs/IIIRules4.log:III PASS empty hands vs weapon only
+Logs/IIIRules4.log:III PASS draw lock
+Logs/IIIRules4.log:III PASS moving sword defense and stable camera
+Logs/IIIRules4.log:III PASS one attack consumed
+Logs/IIIRules4.log:III PASS unequip
+Logs/IIIRules4.log:III PASS back to boxing
+Logs/IIIRules4.log:III PASS attack recovery
+Logs/IIIRules4.log:III PASS stagger lock
+Logs/IIIRules4.log:III PASS low lock
+Logs/IIIRules4.log:III PASS slide lock
+Logs/IIIRules4.log:III PASS weight rejection
+Logs/IIIRules4.log:III PASS material stack
+Logs/IIIRules4.log:III results 21 checks, 0 failures
+Logs/IIIRegression.log:COMBAT checks 147, failures 0
+Logs/IIIArena5.log:III PASS sandbox
+Logs/IIIArena5.log:III PASS equip
+Logs/IIIArena5.log:III PASS pack 1
+Logs/IIIArena5.log:III PASS contact round 1, HP 90 Active Reverse at (0.00, 0.00, -4.83)
+Logs/IIIArena5.log:III PASS kill Dungeon Scavenger hits 3 left 0
+Logs/IIIArena5.log:III PASS begin Scavenger Ear
+Logs/IIIArena5.log:III PASS collect Scavenger Ear
+Logs/IIIArena5.log:III PASS pack 2
+Logs/IIIArena5.log:III PASS contact round 2, HP 90 Active Reverse at (0.00, 0.00, -4.83)
+Logs/IIIArena5.log:III PASS pack 3
+Logs/IIIArena5.log:III PASS contact round 3, HP 80 Active Lunge at (0.00, 0.00, -4.84)
+Logs/IIIArena5.log:III PASS kill Hollow Hound hits 4 left 0
+Logs/IIIArena5.log:III PASS begin Hollow Fang
+Logs/IIIArena5.log:III PASS collect Hollow Fang
+Logs/IIIArena5.log:III PASS pack 4
+Logs/IIIArena5.log:III PASS contact round 4, HP 80 Active Lunge at (0.08, 0.00, -4.82)
+Logs/IIIArena5.log:III PASS pack 5
+Logs/IIIArena5.log:III PASS contact round 5, HP 68 Active Drive at (0.00, 0.00, -4.33)
+Logs/IIIArena5.log:III PASS kill Grave Brute hits 10 left 0
+Logs/IIIArena5.log:III PASS begin Brute Horn
+Logs/IIIArena5.log:III PASS collect Brute Horn
+Logs/IIIArena5.log:III PASS pack 6
+Logs/IIIArena5.log:III PASS contact round 6, HP 90 Position  at (0.20, 0.00, -5.15)
+Logs/IIIArena5.log:III PASS treasure
+Logs/IIIArena5.log:III PASS tray 154/154 bag 4
+Logs/IIIArena5.log:III PASS quota and payout 154 69 predicted 69
+Logs/IIIArena5.log:III results 26 checks, 0 failures
+Logs/IIITravel.log:III PASS spawned Scavenger
+Logs/IIITravel.log:III PASS spawned Hound
+Logs/IIITravel.log:III PASS spawned Brute
+Logs/IIITravel.log:III PASS no legacy actors
+Logs/IIITravel.log:III PASS dungeon sword
+Logs/IIITravel.log:III PASS treasure
+Logs/IIITravel.log:III PASS toggle off
+Logs/IIITravel.log:III PASS toggle on
+Logs/IIITravel.log:III PASS dungeon pickup Gold Coin Pouch
+Logs/IIITravel.log:III PASS camp persistence
+Logs/IIITravel.log:III PASS guild persistence
+Logs/IIITravel.log:III PASS drop at guild
+Logs/IIITravel.log:III PASS guild scene sale 15 expected 15
+Logs/IIITravel.log:III results 13 checks, 0 failures
+Logs/IIIReplay.log:III PASS pickup
+Logs/IIIReplay.log:III PASS HP
+Logs/IIIReplay.log:III PASS repeat rejected
+Logs/IIIReplay.log:III PASS parry 1
+Logs/IIIReplay.log:III PASS repeat rejected
+Logs/IIIReplay.log:III PASS parry 2
+Logs/IIIReplay.log:III PASS both defensive styles
+Logs/IIIReplay.log:III PASS live kill
+Logs/IIIReplay.log:III PASS corpse
+Logs/IIIReplay.log:III PASS claim
+Logs/IIIReplay.log:III PASS interrupt
+Logs/IIIReplay.log:III PASS restart
+Logs/IIIReplay.log:III PASS physical ear
+Logs/IIIReplay.log:III PASS drop
+Logs/IIIReplay.log:III PASS guild
+Logs/IIIReplay.log:III results 15 checks, 0 failures

@@ -1,0 +1,15 @@
+{
+  "vertices": 76588,
+  "faces": 76586,
+  "components": 1,
+  "nonmanifold_edges": 0,
+  "uv_layers": 1,
+  "max_influences": 4,
+  "remaining": [
+    "Hand and foot visual matching approval",
+    "Purpose-built deformation topology",
+    "Updated pose and weight checks",
+    "Unity Humanoid Avatar validation"
+  ],
+  "notes": "Selected Chibi08 hand proportion pass and Feet01-inspired toe contour pass. Not an exact concept reconstruction or production-ready certification."
+}

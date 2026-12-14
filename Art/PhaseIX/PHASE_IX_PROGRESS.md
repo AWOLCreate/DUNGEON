@@ -1,0 +1,80 @@
+# Phase IX | Progress
+
+States: Not started / In progress / Implemented / Awaiting validation / Validated / Blocked. "Validated" means the named test was actually run and passed.
+
+## Phase VIII+ audit (Phase IX section 6)
+
+Read from Art/PhaseVIII/Checklist.md and Evidence.md, which record what was run. 26 of 173 sections are checked.
+
+| System | State | Basis |
+|---|---|---|
+| Solo gameplay, first person, third-person test view | Working | every Play Mode suite drives it |
+| Multiplayer host-and-join | Working for 2 and 4 local processes | Phase VII/VIII rehearsals; internet play never tested |
+| Camp ready-up, Knight / Mage / Priest presets | Missing | M12-13 not started; the camp is a bare platform |
+| Classless abilities, mana, Skill Shards, statistics, campaign rewards | Missing | M14-17 not started |
+| Inventory, equipment, carrying weight, physical loot, guild economy | Working | Expedition suite 23/23, rehearsals |
+| Stamina, player posture, enemy posture | Working | Reserves, DefenseLab suites |
+| Perfect guard, perfect dodge, directional and contextual attacks, feints, morphs, charged attacks | Working | M6-M8 suites |
+| Clashes, hyperarmor, weak points, hit-stop, ripostes, executions, durability | Implemented, validated in the lab | M9 suites (below); network run pending |
+| Hand anatomy, expressive animation | Incomplete | M10 not started; open hands on fists seen in captures |
+| Stable camera | Working | checked in every combat suite |
+| Monster carving | Working | rehearsal carve step |
+| Random dungeon generation, stairs, overnight expansion, depth-dependent boss, flame colours | Working | M2-M4 (NavMesh validation, not a manual walk of every seed) |
+| Last Sovereign, both phases | Incomplete | a boss exists and is fought in the rehearsal; M18-19 (model, phase II, transition) not started |
+| Source-region acoustics | Partly | KistaAcoustics regions exist; M20 audio pass not started; no audio was ever listened to |
+
+## Requirements
+
+| § | Requirement | State | Note |
+|---|---|---|---|
+| 1-3 | Role, instructions, tracking files | In progress | five files created; no git, no MCP, no CLAUDE.md found |
+| 4-5 | Philosophy, references | Ongoing | design study only |
+| 6 | Phase VIII+ audit | Implemented | table above |
+| 7 | Preserve working features | Ongoing | full regression after each milestone |
+| 8 | Shared perception architecture | Validated | Senses suite 9/9 |
+| 9 | Monster vision | Validated (lab) | field of view, periphery, line of sight, light, crouch / still / running; doors block sight as colliders. Not yet tried in a generated dungeon |
+| 10 | Monster hearing | Validated (lab) | table values, distance, stone, door, per-creature ears. Corner routing uses the NavMesh and the lab has none, so that branch is untested; elevation untested |
+| 11 | Creature memory | Validated (lab) | last seen, last heard, decay, giving up. Attack direction is kept as the attacker (pre-existing) |
+| 12 | Investigation | Validated (lab) | turn, listen, walk, look around, go home. Uses the existing Alert pose: no listening or sniffing clips yet |
+| 13 | Behavioural architecture | Validated (lab) | One state machine per creature, extended with Listen, Search, Forage, Carry, Flee, Stalk and Warn; each behaviour is data on the creature definition. Ambush and den defence not yet |
+| 14 | Dungeon Scavenger | In progress | Validated in the lab: steals only what a player put down, carries it to its den, drops it when staggered or killed, calls kin to the place it saw an intruder, breaks off once at 30% health. Not done: ambush, trap use, taunts, group roles. No carry pose: the item floats at chest height |
+| 15 | Hollow Hound | In progress | Validated in the lab: shadows at 6.5 m, circles, commits after 5 s, early on a turned back, at once when swung at; calls its pack. Not done: flanking roles, scent trail, howls, retreat to regroup |
+| 16 | Grave Brute | In progress | Validated in the lab: holds 10 m of ground, warns once (2.5 s) before charging, watches an intruder outside it, comes out only when hurt. Not done: environmental destruction, guarding a specific object, rage |
+| 17-18 | Factions, migration | Not started | |
+| 19-23 | Proximity voice | Not started | no voice package installed; Whisper / Voice / Shout noise kinds are reserved |
+| 24 | Lighting philosophy | In progress | Darkness already shortens creature sight (IX-M1). No generated room is dark by design yet: the dungeon generator still lights every room |
+| 25 | Handheld torch | Implemented (lab) | Blender model, mesh, icon, definition, off-hand attachment kept upright, flame particles, emissive wrap, point light, burns where dropped. Holding pose authored in the Blender window (AN_HoldTorch): the arm rises into it in 0.2 s on equip and sinks out on unequip, loosened to 45% during a strike. Not done: torch sound, two-handed weapon conflict (no two-handed weapon exists yet; the rule is in Equip) |
+| 26 | Lantern | Implemented (lab) | Model, icon, definition, off hand, hangs upright, set down it stays a lit world object, picked up again. Holding pose AN_HoldLantern (fist held forward at the waist). Not done: belt attachment |
+| 27 | Magical illumination | In progress | Glowstone done: model, icon, stack of 5, thrown 3 m+, lit 90 s, fades, goes out. Mage's Light and Divine Light have rules (colour, range, time) and no ability yet: the ability system (Phase VIII+ M16-19) does not exist |
+| 28 | Equipment trade-offs | In progress | A light takes the off hand, so it excludes the Ward. Mana cost waits for mana |
+| 29 | Creature reactions to light | Validated (lab) | Scavenger: curious, walks to a light that appears in view. Hound: keeps 2 m further off once lit and will not use a turned back while inside a lantern's reach; it still attacks. Brute: indifferent |
+| 30 | Light duration | Validated (lab) | Fuel switch, off by default: torch and lantern unlimited; glowstone and conjured lights timed |
+| 31 | Flame language | Validated (rule) | No player light colour reads as the boss blue (checked by rule on the five colours). Not compared by eye inside a boss hall |
+| 32-39 | Dynamic events | Not started | |
+| 40-42 | Director, threat calculation, pacing | Validated (lab) | DungeonDirector: threat 0-100 from depth, day, time, recent noise and separation, each capped; moods Calm, Uneasy, Active, Hunting, Intense, Relief; relief after a real fight. Fed with supplied inputs in the test; reading a live generated dungeon is untested |
+| 43 | Legitimate threat responses | In progress | The only response so far: undisturbed creatures wander sooner and further, and hear slightly better, as threat rises. Health, damage and speed are never touched. No reinforcement, patrol routing or event triggering yet |
+| 44 | Overnight escalation | Not started | the day number already feeds the threat |
+| 45-54 | Cooperative survival | Not started | |
+| 55-61 | Environmental interaction | Not started | SoundBarrier marker ready for doors |
+| 62-67 | Status effects | Not started | |
+| 68-75 | Weapon families | Not started | waits for Phase VIII+ M10-11 |
+| 76-78 | Rare equipment, enchantments | Not started | |
+| 79-85 | Variants | Not started | |
+| 86-88 | Mimic | Not started | specification text ends inside 88 |
+| 89+ | not received | Blocked | paste was cut off |
+
+## Milestones
+
+- [x] IX-M1 Shared perception (2026-12-13)
+- [ ] IX-M2 Creature behaviour (first pass 2026-12-13: theft, den, calls, flight, stalking, territory)
+- [ ] IX-M3 Threat director (core 2026-12-13: score, moods, relief; responses 43-44 open)
+- [ ] IX-M4 Interaction framework
+- [ ] IX-M5 Darkness and light (items and creature reactions 2026-12-13; dark rooms, animations, spells open)
+- [ ] IX-M6 Dynamic events
+- [ ] IX-M7 Cooperative survival
+- [ ] IX-M8 Status effects
+- [ ] IX-M9 Weapon families
+- [ ] IX-M10 Rare equipment
+- [ ] IX-M11 Variants
+- [ ] IX-M12 Mimic
+- [ ] IX-M13 Voice

@@ -1,0 +1,17 @@
+{
+  "stage": "Sculpt base; not production rigged",
+  "components": 1,
+  "component_sizes": [
+    83586
+  ],
+  "nonmanifold_edges": 0,
+  "vertices": 83586,
+  "faces": 83584,
+  "remaining": [
+    "Visual approval",
+    "Deformation retopology",
+    "UVs",
+    "Full humanoid rig and skinning",
+    "Unity import validation"
+  ]
+}

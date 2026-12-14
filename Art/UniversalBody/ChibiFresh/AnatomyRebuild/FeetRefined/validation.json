@@ -1,0 +1,7 @@
+{
+  "vertices": 76532,
+  "nonmanifold_edges": 0,
+  "max_influences": 4,
+  "uv_layers": 1,
+  "notes": "Existing vertex topology, UVs and rig retained; minor foot shaping and smoothing only."
+}

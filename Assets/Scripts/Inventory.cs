@@ -1,0 +1,431 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Inventory : MonoBehaviour
+{
+    public List<LootItemData> items = new List<LootItemData>();
+
+    public float baseMaxWeight = 50f;
+    public float bonusMaxWeight = 0f;
+    public float currentWeight = 0f;
+    public int gold = 0;
+
+    public float MaxWeight
+    {
+        get { return baseMaxWeight + bonusMaxWeight; }
+    }
+
+    private void Start()
+    {
+        LoadFromRunManager();
+    }
+
+    private void OnDisable()
+    {
+        SaveToRunManager();
+    }
+
+
+    [Min(1)] public int capacity=24;
+    public bool persistRun=true;
+    public event System.Action Changed;
+    public LootItemData Gear(GearSlot slot) => items.Find(i=>i.equipped && i.definition && i.definition.slot==slot);
+    public ItemDefinition ActiveWeapon
+    {
+        get
+        {
+            var hand=Gear(GearSlot.MainHand);
+            return hand!=null && !hand.sheathed?hand.definition:null;
+        }
+    }
+    public int DamageBonus { get; private set; }
+    public float Defense { get; private set; }
+    public float BlockBonus { get; private set; }
+    public int Revision {get;private set;}
+    void Refresh()
+    {
+        currentWeight=0;
+        DamageBonus=0;
+        Defense=BlockBonus=0;
+        foreach(var entry in items)
+        {
+            currentWeight+=entry.TotalWeight;
+            if(!entry.equipped || entry.sheathed || !entry.definition)continue;
+            float sound=Condition(entry)>0?1:CombatTuning.Live.brokenScale;
+            DamageBonus+=entry.definition.bonusDamage;
+            Defense+=entry.definition.defense*sound;
+            BlockBonus+=entry.definition.blockBonus*sound;
+        }
+        Revision++;
+        Changed?.Invoke();
+    }
+    bool Commit(string sound=null)
+    {
+        float before=currentWeight;
+        Refresh();
+        SaveToRunManager();
+        if(sound!=null)AudioCuePlayer.UI(sound);
+        if(before<MaxWeight*.9f && currentWeight>=MaxWeight*.9f || before<MaxWeight && currentWeight>=MaxWeight)
+        {
+            AudioCuePlayer.UI("Threshold");
+            PostInventoryNotice(currentWeight>=MaxWeight?"At carry limit.":"Nearly at carry limit.");
+        }
+        return true;
+    }
+    public bool CanAddItem(LootItemData item)
+    {
+        if(item==null || item.quantity<1 || !float.IsFinite(item.weight) || item.weight<0 ||
+           currentWeight+item.TotalWeight>MaxWeight+.0001f)return false;
+        long room=(long)Mathf.Max(0,capacity-items.Count)*item.Limit;
+        foreach(var i in items)if(i.Matches(item))room+=i.Limit-i.quantity;
+        return room>=item.quantity;
+    }
+    public bool AddItem(LootItemData item)
+    {
+        if(!CanAddItem(item))
+        {
+            bool heavy=item!=null && currentWeight+item.TotalWeight>MaxWeight;
+            AudioCuePlayer.UI(heavy?"Full":"Denied");
+            PostInventoryNotice(heavy?"Too heavy. Drop some weight first.":"No free slots. Merge or drop a stack.");
+            return false;
+        }
+        int left=item.quantity;
+        foreach(var i in items)
+        {
+            if(!i.Matches(item))continue;
+            int add=Mathf.Min(left,i.Limit-i.quantity);
+            i.quantity+=add;
+            left-=add;
+        }
+        while(left>0)
+        {
+            var stack=item.Clone();
+            stack.equipped=stack.sheathed=stack.hasLocalTransform=false;
+            stack.quantity=Mathf.Min(left,stack.Limit);
+            items.Add(stack);
+            left-=stack.quantity;
+        }
+        return Commit();
+    }
+    public bool Collect(LootItem loot)
+    {
+        if(DungeonParty.Guest || !loot || loot.Claimed || !loot.gameObject.activeInHierarchy || !AddItem(loot.GetData()))return false;
+        loot.Feedback(true);
+        loot.Pickup();
+        return true;
+    }
+    bool Valid(int i)=>i>=0 && i<items.Count;
+    public bool Split(int index,int quantity)
+    {
+        if(DungeonParty.Guest)return DungeonParty.Order("split",index,quantity);
+        if(!Valid(index)||items.Count>=capacity||quantity<1||quantity>=items[index].quantity)return false;
+        var part=items[index].Clone();
+        part.quantity=quantity;
+        items[index].quantity-=quantity;
+        items.Add(part);
+        return Commit("Split");
+    }
+    public bool Move(int from,int to)
+    {
+        if(DungeonParty.Guest)return DungeonParty.Order("move",from,to);
+        if(!Valid(from)||!Valid(to)||from==to)return false;
+        var a=items[from];var b=items[to];
+        bool merging=a.Matches(b)&&b.quantity<b.Limit;
+        if(merging)
+        {
+            int n=Mathf.Min(a.quantity,b.Limit-b.quantity);
+            b.quantity+=n;
+            a.quantity-=n;
+            if(a.quantity==0)items.RemoveAt(from);
+        }
+        else (items[from],items[to])=(b,a);
+        return Commit(merging?"Merge":"Move");
+    }
+    bool CanSwitch()=>!TryGetComponent<CombatController>(out var c)||c.CanChangeGear;
+    public bool Equip(int index,GearSlot slot)
+    {
+        if(DungeonParty.Guest)return DungeonParty.Order("equip",index,(int)slot);
+        if(!Valid(index)||slot==GearSlot.None||!CanSwitch())return false;
+        var item=items[index];
+        var def=item.definition;
+        if(!def||def.slot!=slot||item.equipped||item.quantity!=1)return false;
+        // A light is carried in the off hand, where a shield would be: one or the other.
+        bool lamp=slot==GearSlot.OffHand && def.light!=LightKind.None && def.equippedModel;
+        if(slot!=GearSlot.MainHand && def.category!=ItemKind.Armor && !lamp)return false;
+        if(slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon||!def.moveset||!def.moveset.Valid||!def.equippedModel))return false;
+        if(def.twoHanded && (slot!=GearSlot.MainHand||Gear(GearSlot.OffHand)!=null))return false;
+        if(slot==GearSlot.OffHand && Gear(GearSlot.MainHand)?.definition.twoHanded==true)return false;
+        var previous=Gear(slot);
+        if(previous!=null)previous.equipped=previous.sheathed=false;
+        item.equipped=true;
+        item.sheathed=false;
+        return Commit("Equip");
+    }
+    public bool Unequip(int index)
+    {
+        if(DungeonParty.Guest)return DungeonParty.Order("off",index);
+        if(!Valid(index)||!items[index].equipped||!CanSwitch())return false;
+        items[index].equipped=items[index].sheathed=false;
+        return Commit("Unequip");
+    }
+    public bool ToggleDraw()
+    {
+        var hand=Gear(GearSlot.MainHand);
+        if(DungeonParty.Guest)return DungeonParty.Order("draw");
+        if(hand==null||!CanSwitch())return false;
+        hand.sheathed=!hand.sheathed;
+        return Commit(hand.sheathed?"Sheathe":"Draw");
+    }
+    public bool Remove(int index,int count)
+    {
+        if(!Valid(index)||count<1||items[index].quantity<count||items[index].equipped)return false;
+        items[index].quantity-=count;
+        if(items[index].quantity==0)items.RemoveAt(index);
+        return Commit();
+    }
+
+    public void IncreaseWeightLimit(float amount)
+    {
+        bonusMaxWeight += amount;
+        Debug.Log("Weight limit increased. New max: " + MaxWeight);
+        PostInventoryNotice($"Carry limit increased by {amount:0.#}. New max {MaxWeight:0.#}.");
+
+        SaveToRunManager();
+    }
+
+    public void AddGold(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        gold += amount;
+        if(Debug.isDebugBuild)Debug.Log("Gold added: " + amount + ", total " + gold);
+
+        SaveToRunManager();
+    }
+
+    public bool SpendGold(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (gold < amount)
+        {
+            PostInventoryNotice($"Need {amount - gold} more gold.");
+            return false;
+        }
+
+        gold -= amount;
+        if(Debug.isDebugBuild)Debug.Log("Gold spent: " + amount + ", total " + gold);
+        SaveToRunManager();
+        return true;
+    }
+
+    public void ClearItems()
+    {
+        items.Clear();
+        Commit();
+    }
+
+
+    public GameObject lootPrefab; // assign in Inspector
+
+
+    public void DropLastItem(Vector3 position)=>Drop(items.FindLastIndex(item=>!item.equipped),1,position);
+    public bool Drop(int index,int count,Vector3 position)
+    {
+        if(DungeonParty.Guest)return DungeonParty.Order("drop",index,count);
+        return DropHost(index,count,position);
+    }
+    bool DropHost(int index,int count,Vector3 position)
+    {
+        if(!Valid(index)||count<1||items[index].quantity<count||items[index].equipped)return false;
+        var data=items[index].Clone();
+        data.quantity=count;
+        var prefab=data.definition && data.definition.worldPrefab?data.definition.worldPrefab:lootPrefab;
+        if(!prefab||!prefab.TryGetComponent<LootItem>(out _)||!prefab.TryGetComponent<Collider>(out _))return false;
+        Vector3 origin=transform.position+Vector3.up*.95f;
+        Vector3 delta=position-origin;
+        if(delta.magnitude>2.5f)return false;
+        foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
+            if(!hit.transform.IsChildOf(transform))return false;
+        var obj=Instantiate(prefab,position,Quaternion.identity);
+        var box=obj.GetComponent<Collider>().bounds;
+        foreach(var c in Physics.OverlapBox(box.center,box.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(c.transform.IsChildOf(obj.transform))continue;
+            obj.SetActive(false);
+            Destroy(obj);
+            PostInventoryNotice("Make room to drop this item.");
+            return false;
+        }
+        obj.GetComponent<LootItem>().SetData(data);
+        obj.GetComponent<LootItem>().Loose=true;
+        // A light a player puts down burns where it lies.
+        if(obj.TryGetComponent<LightSource>(out var glow))glow.Set(true);
+        var rb=obj.GetComponent<Rigidbody>()??obj.AddComponent<Rigidbody>();
+        rb.isKinematic=false;
+        rb.useGravity=true;
+        rb.linearVelocity=Vector3.zero;
+        rb.angularVelocity=Vector3.zero;
+        if(!Remove(index,count))return false;
+        if(data.definition && data.definition.thrown)
+        {
+            var aim=TryGetComponent<PlayerAttack>(out var body) && body.playerCamera?body.playerCamera.transform.forward:transform.forward;
+            rb.linearVelocity=aim*7.5f+Vector3.up*2;
+        }
+        AudioCuePlayer.Play("Drop",position);
+        // Heavy things land loudly; a coin does not.
+        Stimulus.Emit(position,transform,NoiseKind.Drop,Mathf.Clamp(12+data.weight*5,12,SenseTuning.Live.loudness[(int)NoiseKind.Drop]));
+        return true;
+    }
+
+    // --- Condition ---------------------------------------------------------------
+    public float Condition(LootItemData item)=>item!=null && item.definition && item.definition.durability>0 && CombatTuning.Live.durability?
+        Mathf.Clamp01(1-item.wear/item.definition.durability):1;
+    public bool Broken(GearSlot slot)=>Condition(Gear(slot))<=0;
+    public string Tag(LootItemData item)
+    {
+        string state=item.equipped?"Equipped":"x"+item.quantity;
+        if(!item.definition || item.definition.durability<=0 || !CombatTuning.Live.durability || item.wear<=0)return state;
+        float c=Condition(item);
+        return c<=0?"BROKEN":(item.equipped?"Eq. ":"")+Mathf.CeilToInt(c*100)+"%";
+    }
+    public bool Wear(GearSlot slot,float points)=>Wear(Gear(slot),points);
+    // Armour shares what gets through between the pieces worn.
+    public void WearArmor(float points)
+    {
+        int pieces=0;
+        foreach(var i in items)if(i.equipped && i.definition && i.definition.category==ItemKind.Armor && i.definition.durability>0)pieces++;
+        if(pieces==0)return;
+        foreach(var i in items.ToArray())
+            if(i.equipped && i.definition && i.definition.category==ItemKind.Armor)Wear(i,points/pieces);
+    }
+    bool Wear(LootItemData item,float points)
+    {
+        var rules=CombatTuning.Live;
+        if(!rules.durability || DungeonParty.Guest || item==null || !item.definition || item.definition.durability<=0 || !(points>0))return false;
+        float before=Condition(item);
+        if(before<=0)return false;
+        item.wear=Mathf.Min(item.definition.durability,item.wear+points);
+        float after=Condition(item);
+        bool mine=!GetComponent<NetworkTraveller>();
+        // Guests and the saved run hear of it a whole percent at a time, not every swing.
+        if(Mathf.CeilToInt(before*100)!=Mathf.CeilToInt(after*100)){Revision++;SaveToRunManager();}
+        if(after<=0)
+        {
+            // Never removed, never dropped: it stays equipped at reduced strength until a smith sees it.
+            Refresh();
+            SaveToRunManager();
+            if(mine){PostInventoryNotice(item.itemName+" is broken. It still works at half strength. The guild smith can mend it.");AudioCuePlayer.UI("Denied");}
+        }
+        else if(mine && before>rules.failingAt && after<=rules.failingAt)
+        {
+            PostInventoryNotice($"{item.itemName} is close to breaking ({Mathf.CeilToInt(after*100)}%).");
+            AudioCuePlayer.UI("Threshold");
+        }
+        else if(mine && before>rules.wornAt && after<=rules.wornAt)
+        {
+            PostInventoryNotice($"{item.itemName} is worn ({Mathf.CeilToInt(after*100)}%). The guild smith can mend it.");
+            AudioCuePlayer.UI("Threshold");
+        }
+        return true;
+    }
+    public int RepairCost(LootItemData item)=>item==null || !item.definition || item.definition.durability<=0 || item.wear<=0?0:
+        Mathf.Max(1,Mathf.CeilToInt(item.definition.value*CombatTuning.Live.repairRate*Mathf.Clamp01(item.wear/item.definition.durability)));
+    public int RepairCost()
+    {
+        int total=0;
+        foreach(var i in items)total+=RepairCost(i);
+        return total;
+    }
+    // Everything carried is mended in one visit, or nothing is.
+    public bool Repair(out string message)
+    {
+        int cost=RepairCost();
+        if(cost<=0){message="Nothing here needs mending.";return false;}
+        if(gold<cost){message=$"Mending costs {cost}g. You have {gold}g.";return false;}
+        if(!SpendGold(cost)){message=$"Mending costs {cost}g.";return false;}
+        int mended=0;
+        foreach(var i in items)if(RepairCost(i)>0 || i.wear>0){i.wear=0;mended++;}
+        Commit("Equip");
+        message=$"Mended {mended} item{(mended==1?"":"s")} for {cost}g.";
+        return true;
+    }
+    public void DrawCondition()
+    {
+        var hand=Gear(GearSlot.MainHand);
+        if(hand==null || hand.wear<=0 || !hand.definition || hand.definition.durability<=0 || !CombatTuning.Live.durability)return;
+        float c=Condition(hand);
+        var rules=CombatTuning.Live;
+        var saved=GUI.color;
+        GUI.color=c<=0?new Color(1,.35f,.25f):c<=rules.wornAt?new Color(1,.7f,.24f):new Color(.82f,.82f,.78f);
+        GUI.Label(new Rect(22,Screen.height-34,320,22),c<=0?hand.itemName+"   BROKEN":$"{hand.itemName}   {Mathf.CeilToInt(c*100)}%");
+        GUI.color=saved;
+    }
+
+    public List<LootItemData> CreateSnapshot()
+    {
+        List<LootItemData> snapshot = new List<LootItemData>(items.Count);
+
+        foreach (LootItemData item in items)
+        {
+            snapshot.Add(item.Clone());
+        }
+
+        return snapshot;
+    }
+
+    public void LoadSnapshot(List<LootItemData> savedItems, int savedGold, float savedBonusMaxWeight)
+    {
+        items.Clear();
+
+        if (savedItems != null)
+        {
+            foreach (LootItemData item in savedItems)
+            {
+                var copy=item.Clone();
+                copy.quantity=Mathf.Max(1,copy.quantity);
+                items.Add(copy);
+            }
+        }
+
+        gold = savedGold;
+        bonusMaxWeight = savedBonusMaxWeight;
+        Refresh();
+    }
+
+    private void LoadFromRunManager()
+    {
+        if (!persistRun || !Application.isPlaying)
+        {
+            return;
+        }
+
+        RunManager.Instance.LoadInventory(this);
+    }
+
+    private void SaveToRunManager()
+    {
+        if (!persistRun || !Application.isPlaying)
+        {
+            return;
+        }
+
+        RunManager.Instance.SaveInventory(this);
+    }
+
+    private void PostInventoryNotice(string message)
+    {
+        if (!Application.isPlaying || string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        RunManager.Instance.PostNotice(message);
+    }
+}

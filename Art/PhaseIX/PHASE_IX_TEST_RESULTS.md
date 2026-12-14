@@ -1,0 +1,132 @@
+# Phase IX | Test results
+
+Only tests that were actually run are listed. All Play Mode suites run in batch mode in the mirror project `.MotionTest` (Unity 6000.4.1f1), on the combat lab scene unless stated. Logs are in `Logs/`.
+
+## IX-M1 Shared perception | 2026-12-13
+
+`PhaseIIITest.Senses` (Assets/Editor/PhaseIXSenses.cs), log `Logs/IXaSenses.log`: **9 checks, 0 failures.**
+
+| Check | Result |
+|---|---|
+| Noise table holds the specified values (5, 15, 20, 35, 45, 55, 70, 75, 90) | pass |
+| Ears differ: Hound 1.7, Scavenger 1, Brute 0.7 | pass |
+| Carry in open air: walking about 3 m, creeping 1 m, a fight 15 m; Hound hears steps a Scavenger cannot; Brute misses a fight a Scavenger hears | pass |
+| Same fight 8 m away: 0.47 open, 0.00 behind stone with no walkable route, 0.13 through a shut door, 0.47 through an open one; talk at 8 m not heard | pass |
+| Player's feet: silent standing, footsteps walking (4 in 1.7 s), louder sprinting, quietest creeping | pass |
+| One faint step out of earshot is not heard; one nearby turns the head (85 to 0 degrees) and nothing more | pass |
+| A fight nearby: listens, walks to within 0.4 m of where it placed the sound, looks around, goes home, never has a target | pass |
+| Hidden: sees nothing. Uncovered: sees the player. Covered again while the player slips away: works from the last seen place, never within 9.9 m of the real position, gives up | pass |
+| Light 1.00 by day, 0.00 lights out, bright beside a torch; at 11 m the Scavenger sees 7.9 m in the dark and misses the player, then finds the one holding a light | pass |
+
+Not covered: sound routed round a corner by the NavMesh (the lab has none), different floors, a generated dungeon, guests (creature logic runs on the host only, by construction), any animation or audio for listening.
+
+Captures: the two taken in this run showed only floor and wall and were discarded; they are reframed for the next run.
+
+## Regression with IX-M1 in place
+
+See the entry appended below when the run completes.
+
+## IX-M2 / IX-M3 first pass | 2026-12-13
+
+Play Mode, batch, mirror project, combat lab. Logs `Logs/IXd*.log`, `Logs/IXe*.log`.
+
+| Suite | File | Result |
+|---|---|---|
+| Director | Assets/Editor/PhaseIXDirector.cs | 7 checks, 0 failures |
+| Scavenge | Assets/Editor/PhaseIXScavenge.cs | 7 checks, 0 failures |
+| Temper | Assets/Editor/PhaseIXTemper.cs | 10 checks, 0 failures |
+| Senses (rerun) | Assets/Editor/PhaseIXSenses.cs | 9 checks, 0 failures |
+
+What the checks establish:
+- Director: threat is the capped sum of its inputs and clamps at 100; it rises over time (not at once) and falls more slowly; a one-second sighting earns nothing, a four-second fight is followed by 40 s of relief; relief ends by itself and is interrupted by a new fight; at full threat an undisturbed Scavenger wanders more often while its health and walking pace are unchanged.
+- Scavenge: only the Scavenger steals, calls and runs. A goblet dropped 4 m away is walked to, picked up, carried and set down at the den as the same solid object; it does not steal from its own den; the goblet can be picked up again; killed while carrying, it drops the one object where it fell; the one that sees an intruder calls once and its kin goes to look without a target of its own; at 30% health it breaks off once and comes back.
+- Temper: the Hound shadows at 6.6-8.7 m, circles 74 degrees, commits after 5.0 s; 2.2 s when the quarry turns its back at 1.5 s; 1.1 s when swung at; never stalks the same quarry twice. The Brute watches an intruder 12 m away from its den without moving, warns once and charges 2.5 s later when its ground is entered, stops inside its ground when the intruder leaves, gives no warning at arm's length, and comes out when hurt from outside.
+
+First run failures and their causes (all fixed before the passing run):
+- Thieving Scavengers carried off the lab's own display loot, which broke three suites. Theft is now limited to items a player has put down (`LootItem.Loose`).
+- A calm dungeon multiplied hearing by 0.8, so a nearby footstep went unheard. The director may now only sharpen hearing, never dull it.
+- The kin was told the caller's stale "last seen" point (the origin) instead of where the intruder stood.
+- The Brute's ground (12 m) was wider than a standing player can be seen (15 m x 0.88), so "watching from outside" could not happen; ground is now 10 m.
+- Watching from outside and warning shared one state and one clock, so stepping onto its ground skipped the warning.
+
+Captures viewed (Art/PhaseIX/Views): Scavenge_Carry (Scavenger walking with its club, carried goblet hidden by the body), Temper_Stalk (Hound side-on, circling), Temper_Warn (Brute at the moment it sets off), Senses_Torch (dark scene, Scavenger and the lit player). Scavenge_Flee and Senses_Search were saved and not looked at.
+
+Not covered: anything in a generated dungeon; guests (creature logic is host-only by construction; creature states Forage, Carry, Flee, Stalk and Warn reach guests only as position and the existing state field); a carried item's position on a guest; audio.
+
+## IX-M5 first pass and the finisher reach defect | 2026-12-13
+
+| Suite | File | Result | Log |
+|---|---|---|---|
+| Lights | Assets/Editor/PhaseIXLight.cs | 10 checks, 0 failures | Logs/IXmLights.log |
+| Kit | Assets/Editor/PhaseIXKit.cs | 8 checks, 0 failures | Logs/IXmKit.log |
+| KitBlade | same | 9 checks, 0 failures | Logs/IXmKitBlade.log |
+| Reach | Assets/Editor/PhaseIXReach.cs | 5 checks, 0 failures | Logs/IXiReach.log |
+| ReachBlade | same | 6 checks, 0 failures | Logs/IXiReachBlade.log |
+| Volumes (changed) | Assets/Editor/PhaseIIITrials.cs | 11 checks, 0 failures | Logs/IXgVolumes.log |
+
+Lights: five light rules; none reads as boss blue; a lit torch in the dark gives 1.0 beside it and nothing past its range, wavers, and is dark again when put out; fuel switch works both ways; a glowstone fades and goes out on time; the Scavenger walks to a lantern lit 7 m away in view while the Brute stays; a light behind its back is not noticed; a Hound invited by a turned back in dim light stays away from the same turned back holding a lantern, keeps further off, and still commits when its patience ends.
+
+Kit (fists and blade): the three items exist with model, icon, pickup and light; a torch lying unlit is collected and equipped to the off hand, burns, lights two metres ahead; its flame is live particles at its head; a strike neither drops nor douses it; unequipping removes model and light; the lantern replaces the torch (one off-hand light); set down it lights its spot after the player walks 14 m away; picked up again nothing is left burning; one of three glowstones is thrown more than 3 m, lights, and goes out.
+
+Reach: found by the two-process rehearsal (run IX01: the guest's finishing strike was accepted, started, and missed). The strike was offered out to a 1.5 m gap whatever the weapon. It is now offered only as far as it lands: 0.70 m for fists, 0.86 m for the blade, 0.75 of that against the Brute, and not at all bare-handed against the Brute. The suite stands each creature at 50%, 80% and 97% of the offered gap and requires the kill, then checks that 0.12 m further nothing is offered and the key costs nothing.
+
+Defects found by looking at captures, fixed:
+- Lantern panes rendered magenta: imported materials did not use the project's shader. Every imported surface now gets a project material with the Blender colour.
+- The torch pointed head-down from a hanging arm. A carried light is now kept upright after the bones are posed.
+- The flame burned at the bearer's feet: the engine moves particles before the hand has its final pose. The flame is now fed by hand after the pose.
+- Lights at arm's length washed the bearer out; intensities lowered (torch 1.5, lantern 1.3).
+- Flame particles were flat opaque squares; replaced by a soft additive mote (viewed).
+
+Changed expectation: the forced-attack trial (Volumes) allowed 6 s for a creature to strike; a Hound now shadows for up to 5 s and a Brute warns for 2.5 s first, so the window is extended by those times.
+
+Captures viewed: Kit_Torch, Kit_TorchClose (before and after each fix), Kit_TorchSideBlade, Kit_TorchEyes, Kit_Lantern, Kit_LanternClose; model renders Torch_1, Lantern_0, Glowstone_0. Not viewed: Kit_Glowstone, Lights_Torch, Lights_Hound, Reach_Fist, Reach_Blade, the other model renders.
+
+Not covered: lights on a guest's screen (the lit state of a dropped light rides one snapshot field; unverified between processes); first-person view of a held light; any light in a generated dungeon; sound.
+
+## Regression IXn and rehearsals IX02-IX06 | 2026-12-13
+
+Full regression on the code with lights, off-hand attachment, finisher reach and protocol 808 (logs Logs/IXn*.log, summary Logs/IXn-regress.txt): 34 suites, 0 failures. Clash 22, ClashBlade 23, Finish 9, FinishBlade 10, Reach 5, ReachBlade 6, Wear 15, Meet 10, MeetBlade 12, Senses 9, Director 7, Scavenge 7, Temper 10, Lights 10, Kit 8, KitBlade 9, Evasion 50, EvasionBlade 51, Commit 42, CommitBlade 44, Context 63, ContextBlade 60, Rush 32, Reserves 9, DefenseLab 33, Proof 15, Angles 38, Elevation 6, Volumes 11, Sound 32, Expedition 25, Arena 26, AimedArena 26, Dungeon 11. Combat lab check 147 of 147.
+
+Two-process rehearsal (built player, host and guest on this machine, 30 ms added latency), logs in Art/PhaseVIII/Test:
+- IX02, IX03, IX04: run completed, no exceptions, finishing strike not started. Causes were in the rehearsal script, not the game: the guest kept punching through the stagger, and it stood 0.77 m from the creature where fists are offered to 0.70 m (IX05 logged this: can=True offered=False gap=0.77 of 0.70).
+- IX06: the script now leaves a staggered creature alone and stands the host's specimen 0.45 m in front of the guest. Result: `CREW finish claimed=True dead=True hp=0 guest executions=1 move=BoxFinisher reason=Contact`. No exceptions in either log.
+
+After IX06 only the flame's look changed (mote size and texture); Kit 8, KitBlade 9, Lights 10 were rerun on that (Logs/IXp*.log). The final flame was looked at in Kit_TorchClose.png: a soft orange glow at the torch head.
+
+Not rerun after the flame change: the rest of the regression and the rehearsal.
+
+## After the QA session's fixes, and the holding poses | 2026-12-13
+
+The QA session (Art/QA/QA_BUG_REGISTER.md) changed LootItem, RunManager, KistaPlan, KistaArchitecture, DungeonGait, FirstPersonViewModel, PartyRehearsal, the nav-mesh climb height, all six Dungeon*.bytes animation sets (closed fist and sword grips) and DungeonMotion.fbx (shoulder weights). Those were copied into the test mirror (the FBX and NavMeshAreas.asset by hand: the sync list does not cover them).
+
+Regression IXr on that (Logs/IXr-regress.txt): 34 suites, 0 failures; combat lab 147 of 147; rehearsal IX07 `CREW finish claimed=True dead=True hp=0 guest executions=1 move=BoxFinisher reason=Contact`, no exceptions. FirstPersonViewModel.cs and the DungeonGait finger block were edited by QA while this run was in progress, so early suites ran without them; run IXt below covers everything together.
+
+Holding poses. Authored in the open Blender window through a live link (Art/PhaseIX/Hands/bridge.py runs scripts inside the visible session; Art/PhaseIX/Hands/hold_pose.py is the posing script; file DungeonHands.blend, actions AN_HoldTorch, AN_HoldLantern). The poses were looked at in the Blender viewport three times and corrected twice (finger curl axis, thumb direction, palm facing). Exported as local rotations to Assets/Resources/DungeonHold.txt and applied to the left arm after the frame's pose (MeleeContact.Carry).
+- Kit 10 checks, 0 failures; KitBlade 11 checks, 0 failures (Logs/IXsKit*.log). New checks: the arm reaches full pose weight with the hand more than 0.8 m above the feet; after unequipping the weight returns to 0.
+- Captures viewed: Kit_TorchClose (torch upright in a closed fist at shoulder height, flame at the head), Kit_LanternClose (lantern hanging from a fist held forward), Kit_TorchSideBlade (with the blade drawn the torch hand sits close to the sword hand; reads acceptably, not ideal).
+- Not covered: first-person view of the held light, the pose on a guest's screen, the pose while running, sprinting, dodging or climbing, an authored equip flourish (the rise is a blend, not a keyed animation).
+
+## Combined regression IXt and the first-person light view | 2026-12-13
+
+Regression IXt (everything from QA plus the holding poses; Logs/IXt-regress.txt): 34 suites, 0 failures; combat lab 147 of 147; rehearsal IX08 `CREW finish claimed=True dead=True hp=0 guest executions=1 move=BoxFinisher reason=Contact`.
+
+Defect found by looking: in the bearer's own view a carried torch was drawn at the body's hand with no arm attached, because the first-person arms are a separate pair. Fixed: the body's off-hand model is hidden from its bearer; the first-person view shows its own copy in the left hand (object and flame only: it casts no light and is no light to any creature), the left arm is raised while a light is carried, including with a blade drawn.
+- New check in Kit and KitBlade: in first person the copy is lit, its flame is inside the screen, the real light is still the only registered light. Kit 11 checks, KitBlade 12 checks, 0 failures (Logs/IXxKit*.log).
+- Looked at four times and corrected three: flame off the top of the screen with fists (lowered); with a blade the torch lay pointing at the viewer (kept raised and upright); surfaces blown out white by the flame beside them (darkened). Final captures viewed: Kit_TorchEyes, Kit_TorchEyesBlade.
+- Not covered: the lantern in first person (no capture taken), either light in first person while running, striking or evading, and a guest's own first-person view.
+
+## Final regression IXy and the first-person lantern | 2026-12-14
+
+Regression IXy (with the first-person torch view; Logs/IXy-regress.txt): 34 suites, 0 failures; combat lab 147 of 147; rehearsal IX09 `CREW finish claimed=True dead=True hp=0 guest executions=1 move=BoxFinisher reason=Contact`, no exceptions.
+
+The QA session then captured both lights in first person (Art/QA/Evidence/FirstPerson/carry-torch.png, carry-lantern.png; QA suite 32, 10/10): torch good standing and through a run; lantern almost entirely below the screen. Fixed: a lantern hand is held higher and further out than a torch hand. New check in Kit and KitBlade (the lantern's body is inside the first-person view): Kit 12 checks, KitBlade 13 checks, 0 failures (Logs/IXzKit*.log). Capture viewed: Kit_LanternEyes.png (lantern hanging from the left fist, lower left of the view, panes lit).
+
+Not rerun after the lantern-hand change (one constant in FirstPersonViewModel.Frame, one accessor in MeleeContact): the other 32 suites, the lab check, the rehearsal. Not covered: either light in first person during a strike or an evasion; QA's capture has not been repeated on the lantern fix.
+
+## First-person carried lights, second correction | 2026-12-14
+
+QA's repeat capture (suite 33) still showed the lantern below the frame when standing and the hand bobbing with the stride. Cause: the carried hand was still placed from the body's wrist, which differs between a guard stance (my lab) and an unarmed walk (QA's setup). Fixed: a carried light is placed as a fraction of the view (torch low-left with its whole length below the top edge, lantern hand above centre-left with the lamp hanging below it), independent of the body's stride and of field of view.
+- Kit 14 checks, KitBlade 15 checks, 0 failures (Logs/IX1Kit*.log). New checks: flame and lantern body on screen at a 40 degree field of view, with live flame particles counted on the first-person copy (13). The lab camera's usual field of view turned out to be 40 already.
+- Captures viewed: Kit_TorchEyes.png, Kit_LanternEyes.png.
+- Open: QA reports no flame on the first-person torch in its own capture (unarmed, motor disabled, rendered at 480x300). Not reproduced here: this suite counts live particles on the copy and the capture shows the flame. Undiagnosed.
+- Not rerun after this change: the other 32 suites, lab check, rehearsal; QA's capture.

@@ -1,0 +1,144 @@
+{
+  "vertices": 8288,
+  "triangles": 16484,
+  "bones": 23,
+  "uv": 1,
+  "unused": 0,
+  "weightError": 1.7881393432617188e-07,
+  "maxWeights": 4,
+  "actions": {
+    "Alert": {
+      "frames": 38,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.16,
+      "peak": 1.639
+    },
+    "Dead": {
+      "frames": 3,
+      "lowest": 0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.344,
+      "peak": 2.633
+    },
+    "Death": {
+      "frames": 30,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.344,
+      "peak": 2.633
+    },
+    "Flinch": {
+      "frames": 12,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.176,
+      "peak": 1.923
+    },
+    "Guard": {
+      "frames": 47,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.157,
+      "peak": 1.707
+    },
+    "HeavyHit": {
+      "frames": 21,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.393,
+      "peak": 2.889
+    },
+    "Idle": {
+      "frames": 61,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.037,
+      "peak": 1.161
+    },
+    "Overhead": {
+      "frames": 47,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.825,
+      "peak": 4.646
+    },
+    "Parried": {
+      "frames": 14,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.393,
+      "peak": 2.889
+    },
+    "Recover": {
+      "frames": 16,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.23,
+      "peak": 2.038
+    },
+    "Reverse": {
+      "frames": 31,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.522,
+      "peak": 3.237
+    },
+    "Run": {
+      "frames": 18,
+      "lowest": 0.0022,
+      "highestFloor": 0.0892,
+      "stretch99": 1.355,
+      "peak": 2.202
+    },
+    "Start": {
+      "frames": 11,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.189,
+      "peak": 2.02
+    },
+    "Stop": {
+      "frames": 13,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.155,
+      "peak": 1.631
+    },
+    "Stunned": {
+      "frames": 23,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.275,
+      "peak": 2.038
+    },
+    "Swing": {
+      "frames": 33,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.534,
+      "peak": 3.319
+    },
+    "TurnLeft": {
+      "frames": 20,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.164,
+      "peak": 1.455
+    },
+    "TurnRight": {
+      "frames": 20,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.138,
+      "peak": 1.448
+    },
+    "Walk": {
+      "frames": 27,
+      "lowest": -0.0,
+      "highestFloor": 0.0,
+      "stretch99": 1.2,
+      "peak": 1.658
+    }
+  }
+}

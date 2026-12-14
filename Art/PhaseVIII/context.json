@@ -1,0 +1,158 @@
+{
+ "RightHook": {
+  "frames": 18,
+  "prep": 0.21,
+  "mode": "stand",
+  "sword": false
+ },
+ "Overhand": {
+  "frames": 20,
+  "prep": 0.25,
+  "mode": "stand",
+  "sword": false
+ },
+ "BodyShot": {
+  "frames": 17,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": false
+ },
+ "RetreatJab": {
+  "frames": 13,
+  "prep": 0.14,
+  "mode": "stand",
+  "sword": false
+ },
+ "StepHookL": {
+  "frames": 18,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "StepHookR": {
+  "frames": 18,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": false
+ },
+ "RisingUppercut": {
+  "frames": 20,
+  "prep": 0.26,
+  "mode": "crouch",
+  "sword": false
+ },
+ "RisingPower": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "crouch",
+  "sword": false
+ },
+ "SlideKick": {
+  "frames": 20,
+  "prep": 0.3,
+  "mode": "slide",
+  "sword": false
+ },
+ "DivePunch": {
+  "frames": 20,
+  "prep": 0.24,
+  "mode": "air",
+  "sword": false
+ },
+ "AirSmash": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "air",
+  "sword": false
+ },
+ "BoxLand": {
+  "frames": 12,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "SlashR": {
+  "frames": 19,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "SlashL": {
+  "frames": 20,
+  "prep": 0.24,
+  "mode": "stand",
+  "sword": true
+ },
+ "Chop": {
+  "frames": 20,
+  "prep": 0.25,
+  "mode": "stand",
+  "sword": true
+ },
+ "Undercut": {
+  "frames": 21,
+  "prep": 0.25,
+  "mode": "stand",
+  "sword": true
+ },
+ "Stab": {
+  "frames": 17,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "RetreatCut": {
+  "frames": 20,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": true
+ },
+ "StepSweepL": {
+  "frames": 22,
+  "prep": 0.24,
+  "mode": "stand",
+  "sword": true
+ },
+ "StepSweepR": {
+  "frames": 22,
+  "prep": 0.25,
+  "mode": "stand",
+  "sword": true
+ },
+ "LowSweep": {
+  "frames": 20,
+  "prep": 0.24,
+  "mode": "crouch",
+  "sword": true
+ },
+ "RisingCut": {
+  "frames": 28,
+  "prep": 0.3,
+  "mode": "crouch",
+  "sword": true
+ },
+ "SlideCut": {
+  "frames": 22,
+  "prep": 0.24,
+  "mode": "slide",
+  "sword": true
+ },
+ "DownStrike": {
+  "frames": 21,
+  "prep": 0.25,
+  "mode": "air",
+  "sword": true
+ },
+ "AirCleave": {
+  "frames": 28,
+  "prep": 0.3,
+  "mode": "air",
+  "sword": true
+ },
+ "SwordLand": {
+  "frames": 12,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ }
+}
