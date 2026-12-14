@@ -37,3 +37,19 @@ Creatures (10-13) and the Colossus (14-16) follow once `MonsterBrain` and `Creat
 1. User decision on coordination (item 2) and on scope order (item 3).
 2. Checkpoint the current tree (git init, or a zip) before the first edit.
 3. Milestone 2: destination framework.
+
+## Milestones 3-4: route found on 2026-12-14 (read before starting the kit)
+
+`KistaWorld` loads `biome.kit` into a dictionary by prefab name (`KistaWorld.cs:54`) and `KistaArchitecture` builds every room and passage by asking for pieces by name. The names it asks for today:
+
+- Shell: `Flags` / `Crypt` (floor, ceiling, stair tread, 4 m tiles), `Court` / `Vault` (passage side walls), the per-room wall piece, `Rib` / `Crown` (door and vault arches), `Pier`, `Seal` (door leaf and the frontier seal), `Ruin`.
+- Dressing: `Moss`, `Vines`, `Talus`, `Sedge`, `Saint`, `Bars`, `Bunks`, `MapTable`, `Seat`, `FireCup`.
+
+So one generator can serve Hollowdeep without a second builder:
+
+1. Author a Hollowdeep kit whose prefabs fill the **same shell slots at the same module sizes** (timber-and-stone tunnel lining for `Court`/`Vault`, timber sets for `Rib`, iron gate for `Seal`, rock for `Talus`, and so on). Measure each Kista prefab's bounds first and match them; the layout, port width (4 m) and clearance (5 m) depend on it.
+2. In `KistaArchitecture`, where the `switch(r.theme)` dressing block is (line 116), branch on `biome.architecture`: empty keeps the Kista cases untouched; otherwise dress from `r.module` (23 names, listed in `PHASE_X_ASSET_MANIFEST.md`).
+3. Region light: `Fire` uses `biome.flames[hue]`; give Hollowdeep its region colours through `biome.flames` or `DepthRegion.light`.
+4. `KistaWorld.Populate` indexes `biome.spoils` by fixed positions (`[5]`, `[2]`) and `biome.residents` by rank: Hollowdeep must supply arrays of at least the same length, or those lines must read from the region.
+5. `rooms[0].theme` must stay `Gate` and the arena `Throne` (`ValidLayout`, `PartySnapshots`, `KistaSovereign` test them); only `module` changes per biome.
+6. Only after a build, a two-process rehearsal entering Hollowdeep, and the QA walk suite pass: set `playable=true` in `PhaseXWorld.Place` for Hollowdeep.

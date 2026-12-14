@@ -20,3 +20,4 @@ Observed, not run by Phase X: the Phase IX session's standalone build (`Logs/IXb
 | X04a-Stress | `PhaseVIBuild.Stress` | Logged its result line with no exception (17/21/37/25 boss days, 36 rejections); process stopped by hand because the method never exits |
 
 Not run: any manual play, any internet session, any performance capture, the other suites (Clash, Finish, Wear, Meet, QA walk).
+| X04b-Profile | `PhaseXWorld.Check` with Hollowdeep profile checks | 40 checks, 0 failures |
