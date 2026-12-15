@@ -301,6 +301,28 @@ public static class SkillsCheck
             for(float end=Time.time+.4f;Time.time<end;)yield return null;
         }
 
+        // A whirlwind that reaches nobody sounds like a miss, never like a hit; one that connects sounds once per creature.
+        var heard=new System.Collections.Generic.List<string>();
+        void Listen(string key)=>heard.Add(key);
+        AbilityCaster.Cued+=Listen;
+        var whirl=AbilityLibrary.Get("whirlwind");
+        CharacterSkills.Equip(0,"whirlwind",out _);
+        for(int round=0;round<2;round++)
+        {
+            Home();combat.RefillReserves();caster.ResetCooldowns();
+            MonsterBrain near=round==1?Object.Instantiate(scavenger,home+new Vector3(0,-.14f,1.6f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>():null;
+            yield return null;
+            heard.Clear();
+            int done=caster.Casts;
+            for(float end=Time.time+6;Time.time<end && caster.Casts==done;){if(caster.Pending==null)caster.TryCast(0);yield return null;}
+            for(float end=Time.time+.3f;Time.time<end;)yield return null;
+            int hitSounds=heard.Count(k=>k==whirl.impactCue),swipes=heard.Count(k=>k=="Swipe");
+            if(round==0)Ok(caster.Casts>done && hitSounds==0 && swipes==1,$"a whirlwind into empty air sounds like a miss ({string.Join(",",heard)})");
+            else Ok(caster.Casts>done && hitSounds==1 && swipes==0,$"a whirlwind that connects sounds one hit ({string.Join(",",heard)})");
+            if(near)Object.Destroy(near.gameObject);
+        }
+        AbilityCaster.Cued-=Listen;
+
         // Attribute scaling: the same Arcane Bolt hits harder with Intelligence.
         int Bolt(out MonsterBrain m)
         {

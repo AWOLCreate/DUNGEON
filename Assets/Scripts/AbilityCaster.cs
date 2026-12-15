@@ -10,6 +10,9 @@ public sealed class AbilityCaster : MonoBehaviour
 {
     // Tests cast in the combat lab; in the game abilities work only in the dungeon.
     public static bool AnyScene;
+    // Every sound an ability asks for, as decided by the game rules (the mixer may still drop a voice).
+    public static event System.Action<string> Cued;
+    void Cue(string key,Vector3 at,Bus bus,float gain){Cued?.Invoke(key);AudioCuePlayer.Play(key,at,bus,gain);}
     public KeyCode[] keys={KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4};
     CombatController combat;
     Health health;
@@ -140,7 +143,7 @@ public sealed class AbilityCaster : MonoBehaviour
         bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(a.cost):combat.SpendStamina(a.cost);
         if(!paid){combat.ClearCast();Tell("Not enough "+a.resource.ToString().ToLower());return false;}
         pending=a;pendingTarget=target;releaseAt=Time.time+a.castTime;
-        AudioCuePlayer.Play(a.castCue,Chest,Bus.Combat,.4f);
+        Cue(a.castCue,Chest,Bus.Combat,.4f);
         if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,a.castTime+.1f);
         return true;
     }
@@ -243,7 +246,7 @@ public sealed class AbilityCaster : MonoBehaviour
         float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
         HuntCue.Burst(point,a.tint,8,-dir);
-        AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.5f);
+        Cue(a.impactCue,point,Bus.Attacks,.5f);
     }
     void Mend(Health h,AbilityDefinition a,int amount)
     {
@@ -294,7 +297,7 @@ public sealed class AbilityCaster : MonoBehaviour
                     Hurt(m,a,dmg,m.Center-to*m.Size,to);
                     struck++;
                 }
-                if(struck==0)AudioCuePlayer.Play("Swipe",Chest,Bus.Combat,.35f);
+                if(struck==0)Cue("Swipe",Chest,Bus.Combat,.35f);
                 else if(a.id=="shield_bash" && bag)bag.Wear(GearSlot.OffHand,1);
                 combat.Announce(struck>0?a.displayName:"Missed");
                 break;
@@ -324,13 +327,13 @@ public sealed class AbilityCaster : MonoBehaviour
                     point=floor.point;
                 }
                 SpellEffect.Area(this,a,point);
-                AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.5f);
+                Cue(a.impactCue,point,Bus.Attacks,.5f);
                 break;
             }
             case AbilityTargeting.Self:
                 if(a.id=="iron_guard")combat.Fortify(.33f,a.duration);
                 else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
-                AudioCuePlayer.Play(a.impactCue,Chest,Bus.Combat,.45f);
+                Cue(a.impactCue,Chest,Bus.Combat,.45f);
                 HuntCue.Burst(Chest,a.tint,12,Vector3.up);
                 combat.Announce(a.displayName);
                 break;
@@ -338,7 +341,7 @@ public sealed class AbilityCaster : MonoBehaviour
                 var target=pendingTarget?pendingTarget:health;
                 if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Tell("Lost the target");return;}
                 Mend(target,a,a.amount);
-                AudioCuePlayer.Play(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.45f);
+                Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.45f);
                 combat.Announce(target==health?"Healed":"Healed companion");
                 break;
             case AbilityTargeting.Movement:
@@ -356,13 +359,17 @@ public sealed class AbilityCaster : MonoBehaviour
     void Around(AbilityDefinition a)
     {
         var at=transform.position;
+        // Strikes sound on each creature they reach (in Hurt). A swing that reaches nobody sounds like a miss, never a hit.
+        int struck=-1;
         switch(a.id)
         {
             case "whirlwind":
-                foreach(var m in Foes(at,a.radius))Hurt(m,a,a.amount+(bag?bag.DamageBonus:0),m.Center,Flat(m.transform.position-at));
+                struck=0;
+                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount+(bag?bag.DamageBonus:0),m.Center,Flat(m.transform.position-at));struck++;}
                 break;
             case "frost_nova":
-                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));m.Slow(.5f,a.duration);}
+                struck=0;
+                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));m.Slow(.5f,a.duration);struck++;}
                 SpellEffect.Flash(a,Chest,a.radius*1.5f,.4f);
                 break;
             case "consecration":
@@ -376,8 +383,9 @@ public sealed class AbilityCaster : MonoBehaviour
                     if(h.TryGetComponent<WeightMovement>(out var w))w.ResetEnvironmentalMoveMultiplier();
                 break;
         }
-        AudioCuePlayer.Play(a.impactCue,Chest,Bus.Attacks,.45f);
-        combat.Announce(a.displayName);
+        if(struck<0)Cue(a.impactCue,Chest,Bus.Attacks,.45f);
+        else if(struck==0 && a.id=="whirlwind")Cue("Swipe",Chest,Bus.Combat,.35f);
+        combat.Announce(struck==0 && a.id=="whirlwind"?"Missed":a.displayName);
     }
     void Chain(AbilityDefinition a)
     {
@@ -440,13 +448,13 @@ public sealed class AbilityCaster : MonoBehaviour
         if(a.radius<=0)
         {
             if(direct)Hurt(direct,a,a.amount,point,dir);
-            else{HuntCue.Burst(point,a.tint,6,normal);AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.35f);}
+            else{HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
             return;
         }
         var origin=point+normal*.25f;
         foreach(var m in Foes(origin,a.radius,a.radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
         HuntCue.Burst(point,a.tint,16,normal);
-        AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.6f);
+        Cue(a.impactCue,point,Bus.Attacks,.6f);
     }
 
     // A guest's pawn uses the attributes that guest reported; until then, none.
