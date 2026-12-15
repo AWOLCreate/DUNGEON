@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -170,7 +171,15 @@ public sealed partial class KistaWorld
     void Platform(int index,float rise=3)
     {
         float size=1,lx=0;
-        var w=Wall(2.3f,2.0f,true);
+        // Spec 192: the ladder's foot, where a climber steps off, must be clear of props placed before the platform.
+        // A wall slot whose foot is taken is given back and another tried.
+        bool FootClear(Vector2 c,float yaw,float side,float sz){var f=c+(Vector2)(Quaternion.Euler(0,0,-yaw)*new Vector2(side,2*sz+1.05f));foreach(var t in taken)if((t.at-f).sqrMagnitude<(t.r+.75f)*(t.r+.75f) && (t.at-c).sqrMagnitude>.01f)return false;return true;}
+        (Vector3 at,float yaw)? w=null;
+        for(int attempt=0;attempt<6 && w==null;attempt++)
+        {
+            w=Wall(2.3f,2.0f,true);
+            if(w!=null && !FootClear(new Vector2(w.Value.at.x,w.Value.at.z),w.Value.yaw,0,1)){taken.RemoveAt(taken.Count-1);w=null;}
+        }
         if(w==null)
         {
             // A small room has no clear wall run: build into a corner instead, round the corner pier and clear of the braziers.
@@ -184,16 +193,19 @@ public sealed partial class KistaWorld
                 if(gallery && (c.x>-1 || c.y>hz-5.5f))continue;
                 bool clear=true;foreach(var t in taken)if((t.at-c).sqrMagnitude<(t.r+2.4f)*(t.r+2.4f))clear=false;
                 if(!clear)continue;
+                float yaw=sz>0?180:0;float side=sx*.8f*(sz>0?-1:1);
+                if(!FootClear(c,yaw,side,size))continue;
                 taken.Add((c,2.4f));
-                float yaw=sz>0?180:0;
                 w=(new Vector3(c.x,0,c.y),yaw);
-                lx=sx*.8f*(sz>0?-1:1);
+                lx=side;
                 if(!(gallery && sx<0 && sz>0))Box(new(sx*(hx-2.65f),rise+1,sz*(hz-3)),new(1.24f,2,1.24f));
             }
             if(w==null)return;
         }
         var (at,ay)=w.Value;
         var rot=Quaternion.Euler(0,ay,0);
+        // Props placed after the platform keep off the ladder's foot too.
+        var foot=at+rot*new Vector3(lx,0,2*size+1.05f);taken.Add((new Vector2(foot.x,foot.z),.75f));
         Piece("Scaffold",at,ay,size,rise/3,size);
         Box(at+Vector3.up*(rise/2),new(4*size,rise,4*size),ay);
         Ladder(index,at+rot*new Vector3(lx,0,2*size+.06f),ay,rise,new Vector3(0,rise,-1.4f));
@@ -231,7 +243,10 @@ public sealed partial class KistaWorld
             var c=new Vector2(cagePos.x,cagePos.z);
             var deckSpot=taken[^1];taken.RemoveAt(taken.Count-1);
             if(Mathf.Abs(c.x)+1.5f>hx-.1f || Mathf.Abs(c.y)+1.5f>hz-.1f || !Free(c,1.7f,true))continue;
-            taken.Add(deckSpot);taken.Add((c,1.7f));
+            // Spec 192: the ladder's foot is kept clear of props, as on a plain platform.
+            var foot3=at+rot*new Vector3(0,0,3.11f);var foot=new Vector2(foot3.x,foot3.z);
+            if(taken.Any(t=>(t.at-foot).sqrMagnitude<(t.r+.75f)*(t.r+.75f)) || (c-foot).sqrMagnitude<(1.7f+.75f)*(1.7f+.75f))continue;
+            taken.Add(deckSpot);taken.Add((c,1.7f));taken.Add((foot,.75f));
             Piece("Scaffold",at,yaw,1,rise/3,1);
             Box(at+Vector3.up*(rise/2),new(4,rise,4),yaw);
             Ladder(index,at+rot*new Vector3(0,0,2.06f),yaw,rise,new Vector3(0,rise,-1.4f));

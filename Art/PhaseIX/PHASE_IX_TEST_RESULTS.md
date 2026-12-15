@@ -269,3 +269,17 @@ Regression (KB246): CaravanCheck 15/0, SaveCheck 22/0, EconomyCheck 8/0, CampWor
 
 - Hands: a fresh AnimAudit Unarmed sheet (KB247) shows the fist still curling at the fingertips with gaps and the thumb standing out, in third and first person. Passed to phase-x, who owns the hands and re-authors the fist.
 - Boss: a fresh BossSheet of all 17 Sovereign moves (KB247). The falling spectral swords of Blades of the Fallen read as 12 cm light bars. They are now broad pointed swords with guard, grip, pommel and a point light, and they turn more slowly. Checked on a new sheet (KB248): PhaseIIITest.Unbound 91/0, Sovereign 82/0, BossAudit 22/0.
+
+## Phase X section 192: procedural generation sweep (phase-ix, 2026-12-15)
+
+GenerationQA.Run -seeds 100: 18/0 (KB258).
+- As plans, 100 Hollowdeep and 40 Kista seeds over three nights all validate: an entrance, every room joined, no volumes intersecting, every grade climbable.
+- Real variety, not just different seeds. All 140 layouts are distinct. On average 2% of room placements are shared between two layouts, and 5-6% at most. Hollowdeep has 26-41 rooms, 9-19 kinds of room and 21-68 m of drop. 91 of 100 seeds have climbing passages and vertical rooms. All 100 reach the lower regions. The boss hall appears in 84 of 100 seeds and is always the sealed Eternal Foundry.
+- Built and grown in Play Mode: 100 Hollowdeep seeds (300 nights) and 20 Kista seeds (60 nights).
+  - The builder refused no night; it refuses any night with a room not walkable to and from the entrance.
+  - Ladders 839/839, lifts 28/28, carts 1221/1221, deposits on a floor inside their room 2513/2513, creature dens on the navigation mesh 3082 + 528.
+  - The boss stands in its hall in 84/84 Hollowdeep and 11/11 Kista seeds.
+- Found and fixed:
+  1. The Iron Colossus could never appear in an ordinary game. HollowdeepDepths' boss odds were still at zero from before milestone 14, because PhaseXWorld.Colossus was never switched on. They are now .04 / .12 / .28 / .50 by band, as planned.
+  2. Props could be placed at the foot of a platform or lift ladder, blocking the step off it (10 of 86 ladders on 10 seeds). HollowdeepDressing now keeps each foot clear.
+- Regression (KB258-259): PhaseXWorld.Check 43/0, Vertical 12/0, Expansion 23/0, Carts 22/0, Machinery 23/0, Mining 23/0, Colossus 29/0.

@@ -18,8 +18,8 @@ MonoBehaviour:
   - 0.35
   - 0.45
   opportunity:
-  - 0
-  - 0
-  - 0
-  - 0
+  - 0.04
+  - 0.12
+  - 0.28
+  - 0.5
   seedOverride: 0

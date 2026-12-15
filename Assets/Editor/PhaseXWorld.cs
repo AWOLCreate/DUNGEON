@@ -34,8 +34,8 @@ public static class PhaseXWorld
     }
     // Hollowdeep goes on the expedition table once milestone 4 has validated it (tour, build and two-process rehearsal).
     public const bool Charted=true;
-    // Hollowdeep has no boss sites until the Iron Colossus exists (milestone 14).
-    public const bool Colossus=false;
+    // Hollowdeep had no boss sites until the Iron Colossus existed (milestone 14); it does now.
+    public const bool Colossus=true;
     public static void Build()
     {
         if(!AssetDatabase.IsValidFolder("Assets/Resources/World"))AssetDatabase.CreateFolder("Assets/Resources","World");
