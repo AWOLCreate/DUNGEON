@@ -1,21 +1,21 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T00:55:19.5141896Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T01:18:45.6734132Z"
 OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-15T00:55:19Z
+Date: 2026-12-15T01:18:45Z
 [Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              466af81b1c464ebc9a176c110f2c41e3
+  Session Id:              7a07d6f12314428a8b302718e1e706f1
   Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
-  External correlation Id: 2840339431377436662
+  External correlation Id: 4270363517430807974
   Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T00:55:19.581244Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T01:18:45.73887Z"
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -73,16 +73,16 @@ C:/Users/Titan/Documents/Dungeon/.PhaseXTest
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Player connection [12548]  Target information:
+Player connection [9520]  Target information:
 
-Player connection [12548]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 1778779023 [EditorId] 1778779023 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [9520]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 564586026 [EditorId] 564586026 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [12548] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [12548] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [9520] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [9520] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-7304" after 0.2 seconds.
+[Package Manager] Connected to IPC stream "Upm-12520" after 0.2 seconds.
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -105,7 +105,7 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56304
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56520
 CodeReloadManager initialized
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
@@ -115,30 +115,30 @@ Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.002255 seconds.
+Registered in 0.003301 seconds.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.260 seconds
-Domain Reload Profiling: 559ms
-	BeginReloadAssembly (85ms)
-		CreateAndSetChildDomain (8ms)
-	RebuildCommonClasses (22ms)
-	RebuildNativeTypeToScriptingClass (7ms)
-	initialDomainReloadingComplete (43ms)
-	LoadAllAssembliesAndSetupDomain (140ms)
-		LoadAssemblies (74ms)
-		AnalyzeDomain (133ms)
-			TypeCache.Refresh (132ms)
-				TypeCache.ScanAssembly (123ms)
+- Finished resetting the current domain, in  0.261 seconds
+Domain Reload Profiling: 578ms
+	BeginReloadAssembly (97ms)
+		CreateAndSetChildDomain (14ms)
+	RebuildCommonClasses (24ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (53ms)
+	LoadAllAssembliesAndSetupDomain (133ms)
+		LoadAssemblies (80ms)
+		AnalyzeDomain (126ms)
+			TypeCache.Refresh (125ms)
+				TypeCache.ScanAssembly (115ms)
 	FinalizeReload (262ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (31ms)
-			BeforeProcessingInitializeOnLoad (49ms)
-			ProcessInitializeOnLoadAttributes (61ms)
-			ProcessInitializeOnLoadMethodAttributes (71ms)
+			BeforeProcessingInitializeOnLoad (52ms)
+			ProcessInitializeOnLoadAttributes (68ms)
+			ProcessInitializeOnLoadMethodAttributes (63ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -217,10 +217,10 @@ Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInter
 Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s265ms
+ExitCode: 0 Duration: 0s256ms
 [ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-*** Tundra build success (0.24 seconds), 1 items updated, 1016 evaluated
-AssetDatabase: script compilation time: 0.547518s
+*** Tundra build success (0.23 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.543883s
 Begin MonoManager ReloadAssembly
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
 Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
@@ -261,107 +261,107 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  2.099 seconds
-Domain Reload Profiling: 2807ms
-	BeginReloadAssembly (263ms)
-		DisableScriptedObjects (41ms)
-		CreateAndSetChildDomain (129ms)
-	RebuildCommonClasses (24ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (44ms)
-	LoadAllAssembliesAndSetupDomain (370ms)
-		LoadAssemblies (247ms)
-		AnalyzeDomain (186ms)
-			TypeCache.Refresh (131ms)
-				TypeCache.ScanAssembly (124ms)
-			BuildScriptInfoCaches (45ms)
+- Finished resetting the current domain, in  2.185 seconds
+Domain Reload Profiling: 2909ms
+	BeginReloadAssembly (239ms)
+		DisableScriptedObjects (7ms)
+		CreateAndSetChildDomain (142ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (54ms)
+	LoadAllAssembliesAndSetupDomain (396ms)
+		LoadAssemblies (264ms)
+		AnalyzeDomain (194ms)
+			TypeCache.Refresh (135ms)
+				TypeCache.ScanAssembly (128ms)
+			BuildScriptInfoCaches (48ms)
 			ResolveRequiredComponents (8ms)
-	FinalizeReload (2100ms)
+	FinalizeReload (2185ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (17ms)
-			BeforeProcessingInitializeOnLoad (124ms)
-			ProcessInitializeOnLoadAttributes (1696ms)
-			ProcessInitializeOnLoadMethodAttributes (49ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			BeforeProcessingInitializeOnLoad (118ms)
+			ProcessInitializeOnLoadAttributes (1753ms)
+			ProcessInitializeOnLoadMethodAttributes (89ms)
 			AfterProcessingInitializeOnLoad (7ms)
-		AwakeInstancesAfterBackupRestoration (7ms)
+		AwakeInstancesAfterBackupRestoration (8ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=4ec04fc285ab91b46990ef18692bcf7e): Total: 3.835 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=c2e9a9184de33914585a89fc4e4eb054): Total: 3.934 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=2490 ms
-		Asset DB Callback time: managed=18 ms, native=18 ms
-		Scripting: domain reloads=1, domain reload time=713 ms, compile time=548 ms, other=45 ms
+		Asset DB Process Time: managed=0 ms, native=2563 ms
+		Asset DB Callback time: managed=23 ms, native=24 ms
+		Scripting: domain reloads=1, domain reload time=731 ms, compile time=545 ms, other=46 ms
 		Project Asset Count: scripts=1442, non-scripts=3330
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 20.466ms
-	ApplyChangesToAssetFolders: 0.568ms
-	Scan: 129.862ms
-	CategorizeScriptCompilationAssets: 50.078ms
-	ProcessAssetsWithTransientArtifactChanges: 46.870ms
-	CategorizeAssets: 35.062ms
-	CompileScripts: 548.404ms
-	ImportOutOfDateAssets: 2105.974ms (2104.471ms without children)
-		UnloadImportedAssets: 0.856ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.438ms
-		OnDemandSchedulerStart: 0.190ms
-	PostProcessAllAssets: 18.093ms
-		MonoPostProcessAllAssets: 18.052ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.905ms
-			SyncVS.PostprocessSyncProject 2.307ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.167ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.143ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.507ms
-			CinemachineSettings.OnPostprocessAllAssets 0.241ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.200ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.160ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.158ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.132ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.106ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.092ms
-	UnloadStreamsBegin: 1.040ms
+	InvokePackagesCallback: 25.932ms
+	ApplyChangesToAssetFolders: 0.518ms
+	Scan: 133.140ms
+	CategorizeScriptCompilationAssets: 39.483ms
+	ProcessAssetsWithTransientArtifactChanges: 52.335ms
+	CategorizeAssets: 41.286ms
+	CompileScripts: 544.965ms
+	ImportOutOfDateAssets: 2192.113ms (2190.470ms without children)
+		UnloadImportedAssets: 0.898ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.477ms
+		OnDemandSchedulerStart: 0.244ms
+	PostProcessAllAssets: 23.212ms
+		MonoPostProcessAllAssets: 23.170ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.947ms
+			SyncVS.PostprocessSyncProject 5.628ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.237ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.199ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.636ms
+			CinemachineSettings.OnPostprocessAllAssets 0.312ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.279ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.199ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.152ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.148ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.132ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.112ms
+	UnloadStreamsBegin: 1.157ms
 	PersistCurrentRevisions: 0.091ms
-	GenerateScriptTypeHashes: 2.279ms
-	GenerateScriptTypeSerializationHashes: 4.046ms
-	Untracked: 876.133ms
+	GenerateScriptTypeHashes: 2.607ms
+	GenerateScriptTypeSerializationHashes: 4.561ms
+	Untracked: 876.250ms
 
 Application.AssetDatabase Initial Refresh End
 Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Scanning for USB devices : 20.343ms
+Scanning for USB devices : 2016.368ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Dungeon
 Unloading 86 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 7053 unused Assets / (14.5 MB). Loaded Objects now: 7786.
-Memory consumption went from 221.0 MB to 206.5 MB.
-Total: 9.224600 ms (FindLiveObjects: 0.547700 ms CreateObjectMapping: 0.270100 ms MarkObjects: 3.939200 ms  DeleteObjects: 4.466000 ms)
+Unloading 7056 unused Assets / (15.2 MB). Loaded Objects now: 7789.
+Memory consumption went from 229.2 MB to 214.0 MB.
+Total: 9.289100 ms (FindLiveObjects: 0.491300 ms CreateObjectMapping: 0.208600 ms MarkObjects: 4.453000 ms  DeleteObjects: 4.134600 ms)
 
 Opening scene 'Assets/Scenes/CampScene.unity'
 Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Assets/Scenes/CampScene.unity'
-	Deserialize:            7.786 ms
-	Integration:            234.098 ms
-	Integration of assets:  0.021 ms
-	Thread Wait Time:       0.005 ms
-	Total Operation Time:   241.911 ms
-Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8000.
-Memory consumption went from 193.2 MB to 193.2 MB.
-Total: 4.505500 ms (FindLiveObjects: 0.305200 ms CreateObjectMapping: 0.079300 ms MarkObjects: 4.103600 ms  DeleteObjects: 0.016600 ms)
+	Deserialize:            3.458 ms
+	Integration:            239.631 ms
+	Integration of assets:  0.017 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   243.116 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8003.
+Memory consumption went from 195.2 MB to 195.2 MB.
+Total: 4.826400 ms (FindLiveObjects: 0.324000 ms CreateObjectMapping: 0.086400 ms MarkObjects: 4.397900 ms  DeleteObjects: 0.017000 ms)
 
 D3D11 device created for Microsoft Media Foundation video decoding.
-[Project] Loading completed in 5.914 seconds
-	Project init time: 				5.180 seconds
+[Project] Loading completed in 7.904 seconds
+	Project init time: 				7.298 seconds
 		Template init time: 		0.000 seconds
-		Package Manager init time: 		0.191 seconds
-		Asset Database init time: 		0.130 seconds
+		Package Manager init time: 		0.212 seconds
+		Asset Database init time: 		0.133 seconds
 		Global illumination init time: 	0.002 seconds
-		Assemblies load time: 			0.592 seconds
-		Unity extensions init time: 	0.025 seconds
-		Asset Database refresh time: 	3.836 seconds
-	Scene opening time: 			0.546 seconds
-##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797296125414,"processId":7304,"projectLoad":5.9139074,"projectInit":5.1802108,"templateInit":0.0,"packageManagerInit":0.1914426,"assetDatabaseInit":0.1303672,"globalIlluminationInit":0.0021128,"assembliesLoad":0.5917488,"unityExtensionsInit":0.0250161,"assetDatabaseRefresh":3.835704,"sceneOpening":0.5461444}
-##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797296125414,"processId":7304,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+		Assemblies load time: 			0.612 seconds
+		Unity extensions init time: 	0.023 seconds
+		Asset Database refresh time: 	3.934 seconds
+	Scene opening time: 			0.408 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797297533543,"processId":12520,"projectLoad":7.9041238,"projectInit":7.2975927,"templateInit":0.0,"packageManagerInit":0.2116581,"assetDatabaseInit":0.1332833,"globalIlluminationInit":0.002084,"assembliesLoad":0.6115145,"unityExtensionsInit":0.023416,"assetDatabaseRefresh":3.9338704,"sceneOpening":0.4080209}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797297533543,"processId":12520,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
 Reloading assemblies for play mode.
 Reloading assemblies after forced synchronous recompile.
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
@@ -434,76 +434,76 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.641 seconds
-Domain Reload Profiling: 1320ms
-	BeginReloadAssembly (402ms)
-		DisableScriptedObjects (73ms)
-		CreateAndSetChildDomain (224ms)
-	RebuildCommonClasses (31ms)
-	RebuildNativeTypeToScriptingClass (11ms)
-	initialDomainReloadingComplete (55ms)
-	LoadAllAssembliesAndSetupDomain (180ms)
-		LoadAssemblies (112ms)
-		AnalyzeDomain (141ms)
+- Finished resetting the current domain, in  0.679 seconds
+Domain Reload Profiling: 1322ms
+	BeginReloadAssembly (376ms)
+		DisableScriptedObjects (47ms)
+		CreateAndSetChildDomain (231ms)
+	RebuildCommonClasses (26ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (47ms)
+	LoadAllAssembliesAndSetupDomain (184ms)
+		LoadAssemblies (95ms)
+		AnalyzeDomain (151ms)
 			TypeCache.Refresh (4ms)
-			BuildScriptInfoCaches (127ms)
-			ResolveRequiredComponents (8ms)
-	FinalizeReload (641ms)
+			BuildScriptInfoCaches (136ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (679ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (16ms)
-			BeforeProcessingInitializeOnLoad (97ms)
-			ProcessInitializeOnLoadAttributes (228ms)
-			ProcessInitializeOnLoadMethodAttributes (64ms)
+			BeforeProcessingInitializeOnLoad (106ms)
+			ProcessInitializeOnLoadAttributes (248ms)
+			ProcessInitializeOnLoadMethodAttributes (68ms)
 			AfterProcessingInitializeOnLoad (9ms)
-		AwakeInstancesAfterBackupRestoration (44ms)
+		AwakeInstancesAfterBackupRestoration (42ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=8ca86a13e7b9839479962e43ba42e712): Total: 1.482 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+Asset Pipeline Refresh (id=04ec841c6b8bfcc44b4952caaa55c1aa): Total: 1.467 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=712 ms
-		Asset DB Callback time: managed=18 ms, native=0 ms
-		Scripting: domain reloads=1, domain reload time=749 ms, compile time=1 ms, other=0 ms
+		Asset DB Process Time: managed=0 ms, native=753 ms
+		Asset DB Callback time: managed=19 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=692 ms, compile time=1 ms, other=0 ms
 		Project Asset Count: scripts=1442, non-scripts=3330
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 2.168ms
-	ApplyChangesToAssetFolders: 0.243ms
-	ProcessAssetsWithTransientArtifactChanges: 3.123ms
-	CategorizeAssets: 38.918ms
-	CompileScripts: 0.830ms
-	ImportOutOfDateAssets: 647.400ms (645.952ms without children)
-		CollectScriptTypesHashes: 1.196ms
-		ReloadNativeAssets: 0.786ms
-		UnloadImportedAssets: 0.054ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.380ms
-		OnDemandSchedulerStart: 0.206ms
-	PostProcessAllAssets: 18.038ms
-		MonoPostProcessAllAssets: 18.034ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.656ms
-			SyncVS.PostprocessSyncProject 1.860ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.493ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.362ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.492ms
-			CinemachineSettings.OnPostprocessAllAssets 0.254ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.188ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.174ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.152ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.129ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.128ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.096ms
-	GatherAllCurrentPrimaryImportResultRevisions: 0.093ms
-	UnloadStreamsBegin: 0.234ms
-	PersistCurrentRevisions: 0.087ms
-	GenerateScriptTypeHashes: 4.207ms
-	GenerateScriptTypeSerializationHashes: 6.946ms
-	Untracked: 761.784ms
+	InvokePackagesCallback: 1.642ms
+	ApplyChangesToAssetFolders: 0.239ms
+	ProcessAssetsWithTransientArtifactChanges: 3.308ms
+	CategorizeAssets: 38.380ms
+	CompileScripts: 0.702ms
+	ImportOutOfDateAssets: 685.634ms (684.120ms without children)
+		CollectScriptTypesHashes: 1.291ms
+		ReloadNativeAssets: 0.883ms
+		UnloadImportedAssets: 0.051ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.377ms
+		OnDemandSchedulerStart: 0.182ms
+	PostProcessAllAssets: 19.606ms
+		MonoPostProcessAllAssets: 19.602ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.939ms
+			SyncVS.PostprocessSyncProject 2.257ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.340ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.087ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.571ms
+			CinemachineSettings.OnPostprocessAllAssets 0.297ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.267ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.199ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.153ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.151ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.140ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.095ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.083ms
+	UnloadStreamsBegin: 0.219ms
+	PersistCurrentRevisions: 0.089ms
+	GenerateScriptTypeHashes: 3.940ms
+	GenerateScriptTypeSerializationHashes: 6.513ms
+	Untracked: 707.012ms
 
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            2.669 ms
-	Integration:            1402.592 ms
+	Deserialize:            3.037 ms
+	Integration:            640.315 ms
 	Integration of assets:  0.018 ms
-	Thread Wait Time:       0.006 ms
-	Total Operation Time:   1405.285 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   643.379 ms
 Loading caravan cargo count: 0 into scene CampScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -529,7 +529,7 @@ CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:36)
 
 (Filename: Assets/Scripts/CaravanZone.cs Line: 165)
 
-Asset Pipeline Refresh (id=51821ddd7ec8b1244a7791329197fb52): Total: 0.033 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=6ca4045fb8c98aa4f8a48fe678ec8cd1): Total: 0.038 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 Couldn't find a readme
@@ -547,7 +547,7 @@ UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
 
 Start Indexing on Editor startup
 [Indexing] Starting Initial Indexing for Assets
-Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.017s, timestamps: [9.203 - 9.220]
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.025s, timestamps: [10.442 - 10.467]
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
@@ -573,7 +573,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:GoToDungeon () (at Assets/Scripts/RunManager.cs:259)
 ExpeditionTable:Confirm () (at Assets/Scripts/ExpeditionTable.cs:47)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:26)
@@ -581,7 +581,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 CaravanZone snapshot created with 0 item(s) in scene CampScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -625,8 +625,8 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 (Filename: Assets/Scripts/RunManager.cs Line: 1122)
 
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 5.800200 ms
-VI seed 452297253 day 1 rooms 14 passages 14 inaccessible 0
+UnloadTime: 6.348000 ms
+VI seed -215804852 day 1 rooms 12 passages 11 inaccessible 0
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -638,7 +638,7 @@ KistaWorld:Grow () (at Assets/Scripts/KistaWorld.cs:80)
 KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at Assets/Scripts/KistaWorld.cs:64)
 DungeonGenerationDirector:GenerateDungeonInternal () (at Assets/Scripts/DungeonGenerationDirector.cs:220)
 DungeonGenerationDirector:RegenerateDungeon () (at Assets/Scripts/DungeonGenerationDirector.cs:162)
-RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1684)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1685)
 UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode)
 
 (Filename: Assets/Scripts/KistaWorld.cs Line: 169)
@@ -650,22 +650,22 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1687)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1688)
 UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Loaded scene 'Assets/Scenes/DungeonScene.unity'
-	Deserialize:            2.001 ms
-	Integration:            302.247 ms
-	Integration of assets:  1.245 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   305.502 ms
-Unloading 3245 unused Assets / (23.9 MB). Loaded Objects now: 25821.
-Memory consumption went from 343.7 MB to 319.9 MB.
-Total: 9.098100 ms (FindLiveObjects: 1.379600 ms CreateObjectMapping: 0.250300 ms MarkObjects: 4.935300 ms  DeleteObjects: 2.532100 ms)
+	Deserialize:            1.941 ms
+	Integration:            298.449 ms
+	Integration of assets:  1.318 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   301.716 ms
+Unloading 3245 unused Assets / (17.2 MB). Loaded Objects now: 22514.
+Memory consumption went from 334.3 MB to 317.1 MB.
+Total: 10.041800 ms (FindLiveObjects: 1.174200 ms CreateObjectMapping: 0.229900 ms MarkObjects: 5.382200 ms  DeleteObjects: 3.254800 ms)
 
 Loading caravan cargo count: 0 into scene DungeonScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -699,7 +699,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 DungeonDoorInteractable:Use (UnityEngine.GameObject) (at Assets/Scripts/DungeonDoorInteractable.cs:77)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:30)
@@ -707,7 +707,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 IV loops Voice 0 Camp_0 True Voice 6 Dungeon_0 True
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -769,7 +769,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-IV approach (13.52, 254.21, 473.23) to (13.52, 254.07, 475.10)
+IV approach (-1.49, 256.21, 467.23) to (-1.49, 256.07, 469.10)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -824,7 +824,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:Die () (at Assets/Scripts/Health.cs:180)
+Health:Die () (at Assets/Scripts/Health.cs:181)
 Health:TakeDamage (int) (at Assets/Scripts/Health.cs:85)
 Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
 CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:514)
@@ -833,7 +833,7 @@ MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health
 CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:494)
 LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:313)
 
-(Filename: Assets/Scripts/Health.cs Line: 180)
+(Filename: Assets/Scripts/Health.cs Line: 181)
 
 III PASS production kill; parries 1
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -858,8 +858,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 Carvable:EnableCarving () (at Assets/Scripts/Carvable.cs:112)
-MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:552)
-MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:526)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:569)
 
 (Filename: Assets/Scripts/Carvable.cs Line: 112)
 
@@ -990,6 +990,37 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
+Picked up: Ornate Relic
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+LootItem:Pickup () (at Assets/Scripts/LootItem.cs:70)
+Inventory:Collect (LootItem) (at Assets/Scripts/Inventory.cs:116)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:93)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/LootItem.cs Line: 70)
+
+III PASS loot Ornate Relic
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:93)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
 Picked up: Ancient Idol
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -1021,7 +1052,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-Picked up: Rough Gemstone
+Picked up: Ancient Idol
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1037,38 +1068,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/LootItem.cs Line: 70)
 
-III PASS loot Rough Gemstone
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:93)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
-
-Picked up: Rough Gemstone
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-LootItem:Pickup () (at Assets/Scripts/LootItem.cs:70)
-Inventory:Collect (LootItem) (at Assets/Scripts/Inventory.cs:116)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:93)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/LootItem.cs Line: 70)
-
-III PASS loot Rough Gemstone
+III PASS loot Ancient Idol
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1090,7 +1090,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 DungeonDoorInteractable:Use (UnityEngine.GameObject) (at Assets/Scripts/DungeonDoorInteractable.cs:77)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:100)
@@ -1098,7 +1098,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS return via gate
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1115,6 +1115,20 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
+Load burdened. Movement speed is reduced.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
+WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:88)
+WeightMovement:Update () (at Assets/Scripts/WeightMovement.cs:64)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
+
 Caravan choice set: Stay Overnight. Push one more day. You recover, but the dungeon gets harsher.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -1122,16 +1136,16 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:SelectCaravanDecision (CaravanDecisionAction) (at Assets/Scripts/RunManager.cs:434)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:105)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
-VI seed 452297253 day 2 rooms 17 passages 17 inaccessible 0
+VI seed -215804852 day 2 rooms 15 passages 14 inaccessible 0
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1149,14 +1163,14 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/KistaWorld.cs Line: 169)
 
-Stayed overnight in the caravan. Day 2/3. Danger level 1. Loose loot gained +154 total value across 34 item(s).
+Stayed overnight in the caravan. Day 2/3. Danger level 1. Loose loot gained +166 total value across 32 item(s).
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:StayOvernightAtCaravan () (at Assets/Scripts/RunManager.cs:361)
 RunManager:ExecuteSelectedCaravanDecision (string&) (at Assets/Scripts/RunManager.cs:490)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:106)
@@ -1164,7 +1178,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS overnight 
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1188,14 +1202,14 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:SelectCaravanDecision (CaravanDecisionAction) (at Assets/Scripts/RunManager.cs:434)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:113)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Traveling to Camp
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1204,7 +1218,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:GoToCamp () (at Assets/Scripts/RunManager.cs:270)
 RunManager:ExecuteSelectedCaravanDecision (string&) (at Assets/Scripts/RunManager.cs:495)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:114)
@@ -1212,7 +1226,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 CaravanZone snapshot created with 0 item(s) in scene DungeonScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1262,7 +1276,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:LoadLocalScene (string) (at Assets/Scripts/RunManager.cs:1251)
 RunManager:LoadScene (string) (at Assets/Scripts/RunManager.cs:1206)
 RunManager:GoToCamp () (at Assets/Scripts/RunManager.cs:271)
@@ -1272,7 +1286,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Returned to camp. Day advanced to: 3/3
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1308,8 +1322,8 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-Unloading 36 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 9.521800 ms
+Unloading 37 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 8.685000 ms
 Returned to camp and recovered some health.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -1317,22 +1331,22 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1676)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1677)
 UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            3.037 ms
-	Integration:            247.751 ms
-	Integration of assets:  0.326 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   251.124 ms
-Unloading 3844 unused Assets / (51.4 MB). Loaded Objects now: 9404.
-Memory consumption went from 361.4 MB to 310.0 MB.
-Total: 9.611900 ms (FindLiveObjects: 0.701000 ms CreateObjectMapping: 0.236700 ms MarkObjects: 4.616500 ms  DeleteObjects: 4.057100 ms)
+	Deserialize:            2.896 ms
+	Integration:            330.127 ms
+	Integration of assets:  0.303 ms
+	Thread Wait Time:       0.007 ms
+	Total Operation Time:   333.333 ms
+Unloading 3715 unused Assets / (36.2 MB). Loaded Objects now: 9407.
+Memory consumption went from 355.6 MB to 319.5 MB.
+Total: 10.927000 ms (FindLiveObjects: 0.734700 ms CreateObjectMapping: 0.156300 ms MarkObjects: 5.635500 ms  DeleteObjects: 4.399700 ms)
 
 Loading caravan cargo count: 0 into scene CampScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1359,19 +1373,19 @@ CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:36)
 
 (Filename: Assets/Scripts/CaravanZone.cs Line: 165)
 
-Load light again. Full movement speed restored.
+Load burdened. Movement speed is reduced.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:96)
+WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:88)
 WeightMovement:Update () (at Assets/Scripts/WeightMovement.cs:64)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS camp
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1395,14 +1409,14 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:GoToGuild () (at Assets/Scripts/RunManager.cs:282)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:117)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 CaravanZone snapshot created with 0 item(s) in scene CampScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1443,8 +1457,8 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/RunManager.cs Line: 1122)
 
-Unloading 371 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.896600 ms
+Unloading 370 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.185200 ms
 Guild flow: drop loot on the tray, turn it in, buy from the stations you want, then leave for camp. Quartermaster: Broker's Cut | Surgeon: Broker's Cut
 Broker: Caravan Tonic | Provisioner: Vitality Training
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1453,22 +1467,22 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1672)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at Assets/Scripts/RunManager.cs:1673)
 UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Loaded scene 'Assets/Scenes/GuildScene.unity'
-	Deserialize:            4.161 ms
-	Integration:            169.912 ms
-	Integration of assets:  2.251 ms
-	Thread Wait Time:       0.007 ms
-	Total Operation Time:   176.330 ms
-Unloading 402 unused Assets / (102.6 KB). Loaded Objects now: 9722.
-Memory consumption went from 295.6 MB to 295.5 MB.
-Total: 5.424000 ms (FindLiveObjects: 0.293500 ms CreateObjectMapping: 0.113300 ms MarkObjects: 4.744400 ms  DeleteObjects: 0.272200 ms)
+	Deserialize:            5.169 ms
+	Integration:            189.367 ms
+	Integration of assets:  2.683 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   197.227 ms
+Unloading 402 unused Assets / (102.5 KB). Loaded Objects now: 9765.
+Memory consumption went from 297.9 MB to 297.8 MB.
+Total: 5.605300 ms (FindLiveObjects: 0.289300 ms CreateObjectMapping: 0.102000 ms MarkObjects: 4.920300 ms  DeleteObjects: 0.293000 ms)
 
 Loading caravan cargo count: 0 into scene GuildScene
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1495,19 +1509,19 @@ CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:36)
 
 (Filename: Assets/Scripts/CaravanZone.cs Line: 165)
 
-Load light again. Full movement speed restored.
+Load burdened. Movement speed is reduced.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:96)
+WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:88)
 WeightMovement:Update () (at Assets/Scripts/WeightMovement.cs:64)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS guild
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1518,134 +1532,6 @@ UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:119)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
-
-III PASS drop Rough Gemstone
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:133)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
-
-Rough Gemstone added to guild tray. Tray 1 item(s), 70 value. Need 30 after sale.
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
-RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-SellZone:PostZoneNotice (string) (at Assets/Scripts/SellZone.cs:126)
-SellZone:OnTriggerEnter (UnityEngine.Collider) (at Assets/Scripts/SellZone.cs:26)
-
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
-
-Picked up: Rough Gemstone
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-LootItem:Pickup () (at Assets/Scripts/LootItem.cs:70)
-SellZone:SellLootInZone () (at Assets/Scripts/SellZone.cs:67)
-SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:33)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/LootItem.cs Line: 70)
-
-Prepared loot on zone for turn-in: 70 gold
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-SellZone:SellLootInZone () (at Assets/Scripts/SellZone.cs:70)
-SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:33)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/SellZone.cs Line: 70)
-
-Gold added: 32, total 32
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-Inventory:AddGold (int) (at Assets/Scripts/Inventory.cs:206)
-RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1008)
-SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/Inventory.cs Line: 206)
-
-Turned in 70. Payout: 32 gold. Current quota progress: 70/100.
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
-RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1013)
-SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
-
-Turned in 70 value. Guild payout: 32g.
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
-RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:37)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
-PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
-PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
-
-III PASS turn in
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:Log (object)
-PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
-PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
@@ -1667,19 +1553,33 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-Ancient Idol added to guild tray. Tray 1 item(s), 60 value. Need 0 after sale.
+Ancient Idol added to guild tray. Tray 1 item(s), 120 value. Need 0 after sale.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 SellZone:PostZoneNotice (string) (at Assets/Scripts/SellZone.cs:126)
 SellZone:OnTriggerEnter (UnityEngine.Collider) (at Assets/Scripts/SellZone.cs:26)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
+
+Load light again. Full movement speed restored.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
+WeightMovement:PostLoadTierNotice (WeightMovement/LoadTier) (at Assets/Scripts/WeightMovement.cs:96)
+WeightMovement:Update () (at Assets/Scripts/WeightMovement.cs:64)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Picked up: Ancient Idol
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1698,7 +1598,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/LootItem.cs Line: 70)
 
-Prepared loot on zone for turn-in: 60 gold
+Prepared loot on zone for turn-in: 120 gold
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1714,7 +1614,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/SellZone.cs Line: 70)
 
-Gold added: 27, total 59
+Gold added: 54, total 54
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1731,14 +1631,14 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/Inventory.cs Line: 206)
 
-Turned in 60. Payout: 27 gold. Current quota progress: 130/100.
+Turned in 120. Payout: 54 gold. Current quota progress: 120/100.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1013)
 SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
@@ -1746,16 +1646,16 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
-Turned in 60 value. Guild payout: 27g.
+Turned in 120 value. Guild payout: 54g.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:37)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
@@ -1763,7 +1663,135 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
+
+III PASS turn in
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS drop Ornate Relic
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:133)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Ornate Relic added to guild tray. Tray 1 item(s), 90 value. Need 0 after sale.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
+SellZone:PostZoneNotice (string) (at Assets/Scripts/SellZone.cs:126)
+SellZone:OnTriggerEnter (UnityEngine.Collider) (at Assets/Scripts/SellZone.cs:26)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
+
+Picked up: Ornate Relic
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+LootItem:Pickup () (at Assets/Scripts/LootItem.cs:70)
+SellZone:SellLootInZone () (at Assets/Scripts/SellZone.cs:67)
+SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:33)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/LootItem.cs Line: 70)
+
+Prepared loot on zone for turn-in: 90 gold
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SellZone:SellLootInZone () (at Assets/Scripts/SellZone.cs:70)
+SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:33)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/SellZone.cs Line: 70)
+
+Gold added: 40, total 94
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Inventory:AddGold (int) (at Assets/Scripts/Inventory.cs:206)
+RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1008)
+SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/Inventory.cs Line: 206)
+
+Turned in 90. Payout: 40 gold. Current quota progress: 210/100.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1013)
+SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
+
+Turned in 90 value. Guild payout: 40g.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
+SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:37)
+PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
+PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS turn in
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1802,12 +1830,12 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 SellZone:PostZoneNotice (string) (at Assets/Scripts/SellZone.cs:126)
 SellZone:OnTriggerEnter (UnityEngine.Collider) (at Assets/Scripts/SellZone.cs:26)
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Picked up: Scavenger Ear
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1842,7 +1870,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/SellZone.cs Line: 70)
 
-Gold added: 2, total 61
+Gold added: 2, total 96
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1859,14 +1887,14 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/Inventory.cs Line: 206)
 
-Turned in 5. Payout: 2 gold. Current quota progress: 135/100.
+Turned in 5. Payout: 2 gold. Current quota progress: 215/100.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:CommitGuildTurnIn (int,Inventory) (at Assets/Scripts/RunManager.cs:1013)
 SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:35)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
@@ -1874,7 +1902,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 Turned in 5 value. Guild payout: 2g.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1883,7 +1911,7 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
 SellButton:Press (Inventory) (at Assets/Scripts/SellButton.cs:37)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:137)
@@ -1891,7 +1919,7 @@ PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS turn in
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1908,7 +1936,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-III PASS quota once 135 purse 61
+III PASS quota once 215 purse 96
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1923,7 +1951,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-Gold spent: 1, total 60
+Gold spent: 50, total 46
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -1931,9 +1959,9 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 Inventory:SpendGold (int) (at Assets/Scripts/Inventory.cs:225)
-Inventory:Repair (string&) (at Assets/Scripts/Inventory.cs:354)
-RunManager:TryPurchaseGuildStation (string,Inventory,string&) (at Assets/Scripts/RunManager.cs:637)
-GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2417)
+RunManager:TryPurchaseGuildUpgrade (GuildUpgradeType,Inventory,string&) (at Assets/Scripts/RunManager.cs:556)
+RunManager:TryPurchaseGuildStation (string,Inventory,string&) (at Assets/Scripts/RunManager.cs:657)
+GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2418)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:143)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
@@ -1941,39 +1969,39 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/Inventory.cs Line: 225)
 
-Smith: Mended 1 item for 1g.
+Surgeon sold Broker's Cut. +3% payout applied.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
-RunManager:TryPurchaseGuildStation (string,Inventory,string&) (at Assets/Scripts/RunManager.cs:638)
-GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2417)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
+RunManager:TryPurchaseGuildStation (string,Inventory,string&) (at Assets/Scripts/RunManager.cs:666)
+GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2418)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:143)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
-Nothing here needs mending.
+Surgeon is sold out for cycle 1.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2159)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2160)
 RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:987)
-GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2423)
+GuildUpgradeStation:Press (Inventory) (at Assets/Scripts/RunManager.cs:2424)
 PhaseIIITest/<ExpeditionRun>d__36:MoveNext () (at Assets/Editor/PhaseIVExpedition.cs:145)
 PhaseIIITest/<Suite>d__21:MoveNext () (at Assets/Editor/PhaseIIITest.cs:99)
 PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/RunManager.cs Line: 2159)
+(Filename: Assets/Scripts/RunManager.cs Line: 2160)
 
 III PASS buy then sold
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1990,7 +2018,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-IV gameplay peak 0.5212722 samples 1753088
+IV gameplay peak 0.5213515 samples 1742848
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -2019,7 +2047,7 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
 
-IV expedition Bone Bone Metal Bone Land Stone Land Stone Metal Rare Equip ScavengerAlert ScavengerStep ScavengerStep ScavengerStep Swing Brace Sweep ScavengerStun Steel ReturnCut Slash Weak ScavengerStep ReturnCut ScavengerStep Overhead Sweep ScavengerDeath Fatal Weak CarveStart Scrape Cancel Hurt CarveStart Scrape Draft Hide Bone Hide Harvest Hide Pickup HoundAlert Land Stone Stone Rare HoundAlert Land Stone Glass Land Stone Glass Door Land Wood Select Rest Land Wood Select Rest Travel Camp Land Stone Travel Guild Drop Select Glass Sale Drop Select Stone Quota Drop Select Hide Sale Equip Buy Denied max voices 14
+IV expedition Bone Bone Metal Bone Land Stone Land Stone Metal Rare Equip ScavengerAlert ScavengerStep ScavengerStep ScavengerStep Reverse Brace Sweep ScavengerStun Steel ReturnCut Slash Weak ScavengerStep ReturnCut ScavengerStep Sweep ScavengerDeath Fatal Weak CarveStart Scrape Cancel Hurt CarveStart Scrape Draft Hide Bone Hide Harvest Hide Pickup Cloth Metal Rare HoundAlert Land Stone Stone HoundAlert Land Stone Stone Door Equip Land Wood Select Rest Land Wood Select Rest Travel Camp Land Stone Travel Guild Drop Select Equip Stone Quota Drop Select Metal Sale Drop Select Hide Sale Buy Denied max voices 15
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -2059,8 +2087,18 @@ UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
 
-Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0059078 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
-Asset Pipeline Refresh (id=dc5e532a1df7ca749ae32d4a4fb71385): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0076044 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
+Asset Pipeline Refresh (id=f1a6e6ddbfcb0774a86163362995211c): Total: 0.103 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:55)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/PhaseIIITest.cs line 55]
+
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
@@ -2074,4 +2112,4 @@ CodeReloadManager destroyed
 Checking for leaked weakptr:
   Found no leaked weakptrs.
 [Package Manager] Server process was shutdown
-##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797296132532,"processId":7304,"allocatedMemory":16523343,"memoryLabels":[{"Default":220360},{"Permanent":15276},{"NewDelete":67203},{"Thread":4230344},{"Manager":32909},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":9863},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24216},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":110843},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797297540086,"processId":12520,"allocatedMemory":16523428,"memoryLabels":[{"Default":220437},{"Permanent":15276},{"NewDelete":67203},{"Thread":4230344},{"Manager":32909},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":9863},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24224},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":110843},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}

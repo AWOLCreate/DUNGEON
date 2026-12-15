@@ -164,7 +164,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 132. Functional Guild Services | Partial; turn-in, quota, gold, repair (Smith), upgrade stations existed; added skill purchase, shard redemption, attribute respec at the Spellwright's Lectern. Attribute allocation works anywhere from the K menu. No equipment shop yet
 - [ ] 133. Economy Balance | Partial
 - [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted
-- [ ] 135. Cooperative Enemy Targeting | Partial
+- [x] 135. Cooperative Enemy Targeting | Creatures weigh every visible player: distance, reach, recent aggression (fades), wounded prey (Hound), current target bonus, and how many other creatures already press that player. Switching cooldown 2.5 s scaled by a per-creature fickleness (Brute 0.4 stubborn, Hound 1.4). One stray hit never turns it; no instant switch back; a second creature takes the free player (HT01 8/0). Regressions: Arena 26/0, Meet 10/0, Evasion 50/0, Proof 15/0, Expedition 25/0
 - [ ] 136. Complete Action Feedback | Partial
 - [ ] 137. Sound Quality | Partial
 - [ ] 138. Source-Tile Environmental Acoustics | Existing; retest

@@ -64,6 +64,8 @@ MonoBehaviour:
   turnSpeed: 117
   showHealth: 1
   caution: 0
+  fickle: 0.4
+  preyOnWounded: 0
   attacks:
   - id: Crush
     socket: KnuckleR1

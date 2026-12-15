@@ -63,6 +63,8 @@ MonoBehaviour:
   turnSpeed: 325
   showHealth: 1
   caution: 0.6
+  fickle: 1.4
+  preyOnWounded: 4
   attacks:
   - id: Bite
     socket: Muzzle

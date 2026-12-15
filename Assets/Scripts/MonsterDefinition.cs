@@ -74,6 +74,10 @@ public sealed class MonsterDefinition : ScriptableObject
     public bool showHealth=true;
     // Chance to give ground on seeing a strike wound up within reach. Zero never reacts.
     [Range(0,1)] public float caution;
+    // How readily it turns to a different player: 0 keeps its first target until it is lost, 2 chases every opening.
+    [Range(0,2)] public float fickle=1;
+    // Extra pull toward a wounded player, per missing fraction of their health.
+    [Min(0)] public float preyOnWounded;
     // May be ended by a finishing strike when broken and nearly dead.
     public bool executable=true;
     // What a hit to each region is worth. Empty uses the tribe's anatomy.

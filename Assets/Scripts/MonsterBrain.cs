@@ -222,13 +222,53 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Enter(HuntState.Retreat);
         return true;
     }
-    float threatUntil;
+    float threatUntil, nextWeigh;
+    // Recent aggression from each player; it fades at one point a second.
+    readonly Dictionary<Health,float> anger=new();
+    // How much this creature wants a player. Nearer, in reach, angrier, wounded (for some) and already chosen all count;
+    // a player others already press counts less, so a party shares the creatures between them.
+    public float Appeal(Health h)
+    {
+        if(!h || h.IsDead)return float.MinValue;
+        float d=Flat(h.transform.position-Pos).magnitude,s=-d;
+        float reach=Size+1.4f;
+        if(d<=reach)s+=2;
+        if(anger.TryGetValue(h,out var a))s+=a*Mathf.Max(.25f,data.fickle);
+        s+=data.preyOnWounded*(1-h.CurrentHealth/(float)Mathf.Max(1,h.maxHealth));
+        if(h==Target)s+=3/Mathf.Max(.2f,data.fickle);
+        foreach(var other in group)
+            if(other!=this && other.Target==h && !other.Life.IsDead)s-=1.5f;
+        return s;
+    }
+    static int Players{get{int n=0;foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))if(p.TryGetComponent<Health>(out var h) && !h.IsDead)n++;return n;}}
+    void Choose(Health to,float hold)
+    {
+        Target=to;last=to.transform.position;lost=Time.time+data.memory;
+        threatUntil=Time.time+hold;
+    }
+    // Every half second, when it is free to, the creature may turn to a player it wants clearly more.
+    void Weigh()
+    {
+        nextWeigh=Time.time+.5f;
+        var keys=new List<Health>(anger.Keys);
+        foreach(var k in keys){float v=anger[k]-.5f;if(v<=0 || !k)anger.Remove(k);else anger[k]=v;}
+        if(!Target || Committed || Time.time<threatUntil || data.fickle<=0)return;
+        Health best=Target;float top=Appeal(Target);
+        foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+        {
+            if(!p.TryGetComponent<Health>(out var h) || h==Target || h.IsDead || !Visible(h,false))continue;
+            float s=Appeal(h);
+            if(s>top+1){top=s;best=h;}
+        }
+        if(best!=Target)Choose(best,2.5f/Mathf.Max(.2f,data.fickle));
+    }
     void React(CombatImpact hit)
     {
-        if(hit.source.TryGetComponent<PlayerAttack>(out _) && (!DungeonParty.Host || !Target || Target.IsDead || (!Committed && Time.time>=threatUntil)))
+        if(hit.source.TryGetComponent<PlayerAttack>(out _) && hit.source.TryGetComponent<Health>(out var striker0))
         {
-            threatUntil=Time.time+1.1f;
-            Target=hit.source.GetComponent<Health>();last=hit.source.position;lost=Time.time+data.memory;
+            anger[striker0]=Mathf.Min(12,(anger.TryGetValue(striker0,out var was)?was:0)+3+hit.damage*.1f);
+            if(!Target || Target.IsDead || Players<=1)Choose(striker0,1.1f);
+            else if(striker0!=Target && !Committed && Time.time>=threatUntil && Appeal(striker0)>Appeal(Target))Choose(striker0,2.5f/Mathf.Max(.2f,data.fickle));
         }
         hit.source.TryGetComponent<CombatController>(out var striker);
         if(posture.Hit(hit))
@@ -285,16 +325,19 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Seen=Visible(Target,true);
         if(!Target)
         {
-            float best=float.MaxValue;
+            // The player it wants most among those it can see (nearest, unless others already press them).
+            float best=float.MinValue;
             foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
             {
-                float d=(p.transform.position-Pos).sqrMagnitude;
-                if(d>=best || !p.TryGetComponent<Health>(out var h) || !Visible(h,false))continue;
-                best=d;Target=h;Seen=true;
+                if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Visible(h,false))continue;
+                float s=Appeal(h);
+                if(s<=best)continue;
+                best=s;Target=h;Seen=true;
             }
             if(Seen){Enter(HuntState.Alert);Call();}
         }
         if(Seen){last=Target.transform.position;lost=Time.time+data.memory;}
+        if(Time.time>=nextWeigh)Weigh();
     }
     void Turn(Vector3 dir,float speed)
     {
