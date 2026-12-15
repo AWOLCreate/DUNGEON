@@ -502,7 +502,7 @@ public sealed partial class CombatController : MonoBehaviour
         // A charge is only ever gathered by a strike without momentum, so the two multipliers cannot compound.
         var rules=CombatTuning.Live;
         target.TryGetComponent<MonsterBrain>(out var foe);
-        var zone=foe?foe.data.Rule(Contact.Part):PartRule.Even;
+        var zone=foe?foe.data.Rule(Contact.Part):target.TryGetComponent<MonsterVolumes>(out var shaped) && shaped.Rules!=null?shaped.Rules(Contact.Part):PartRule.Even;
         // Only the inner part of a blade reaching the body, with the rest of it past the target, is a shallow cut.
         bool shallow=rules.contactQuality && Attack.source==StrikeSource.Equipped && Contact.Fraction<rules.forte;
         float quality=shallow?rules.forteScale:1;

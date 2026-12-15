@@ -188,10 +188,11 @@ public static partial class PhaseIIITest
         Check(w.plan.boss>=0 && w.Unreachable==0,"day 2 throne");
         var hall=w.Rooms[w.plan.boss];
         if(SessionState.GetString(Key,"")=="sovereign" || SessionState.GetString(Key,"")=="unbound"){var trial=SessionState.GetString(Key,"")=="unbound"?UnboundRun(w,hall):SovereignRun(w,hall);while(trial.MoveNext())yield return trial.Current;yield break;}
-        MoveK(hall.TransformPoint(-4,0,-24));
+        // The hall seals whoever walks in, so the look before the fight is taken from its doorway.
+        MoveK(w.King.Doorway(0,1.5f));
         for(int i=0;i<12;i++)yield return null;
         Shot("Hall",hall,new(3,4,-24),new(0,7,16));
-        Check(!w.plan.awake && w.King.Phase=="Throne","safe observation");
+        Check(!w.plan.awake && w.King.Phase=="Throne" && !w.King.Sealed,"safe observation from the doorway");
         MoveK(hall.TransformPoint(0,0,8));
         for(int i=0;i<9;i++)yield return null;
         Shot("Seat",hall,new(3,4,17),new(0,4,25));

@@ -59,7 +59,9 @@ public sealed partial class KistaSovereign:MonoBehaviour
         motion=new MonsterMotion(visual,d);
         Life=gameObject.AddComponent<Health>();Life.ConfigureState(d.hp,d.hp,false);
         Life.Died+=Die;Life.Impact+=React;
-        hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.34f;hull.radius=.95f;hull.center=Vector3.up*2.17f;
+        Shape();
+        // The hull only keeps bodies apart: narrower than his legs, so blows reach the real regions (Shape).
+        hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.34f;hull.radius=.35f;hull.center=Vector3.up*2.17f;
         hull.enabled=false;
         glow=new GameObject("Reprisal glow").AddComponent<Light>();glow.transform.SetParent(transform,false);
         glow.type=LightType.Point;glow.color=new(.35f,.65f,1);glow.range=4.5f;glow.shadows=LightShadows.None;glow.enabled=false;
@@ -74,7 +76,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(Telegraph)Destroy(Telegraph);
         Telegraph=null;crack=null;
         if(glow)glow.enabled=false;
-        Attack=null;Phase=name;since=Time.time;hit=false;released=false;
+        Attack=null;Phase=name;since=Time.time;hit=false;released=false;armorShown=false;
     }
     // Starts one named move now, as if it were his choice. The trials use it; so does the range logic.
     public void Command(string id)
@@ -118,8 +120,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     }
     internal void Invite(PlayerAttack candidate)
     {
-        var pt=hall.InverseTransformPoint(candidate.transform.position);
-        if(Phase!="Throne" || Mathf.Abs(pt.x)>=10 || pt.z<=2 || pt.z>=24 || pt.y<-.6f || pt.y>=6)return;
+        if(Phase!="Throne" || !Inside(candidate.transform.position,sealMargin))return;
         invited=true;actor=candidate;target=candidate.GetComponent<Health>();
         Challenge();
     }
@@ -154,6 +155,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
             if(flurry>=3)provoked=true;
         }
         if(posture.Hit(impact))Enter("Break");
+        else if(Attack!=null)Withstand(impact);
         else if(Phase=="Idle" && Time.time>next){Enter("Hit");next=Time.time+1.4f;}
     }
     // ---- Phase VIII+ item 89: The King's Awakening. Once, at the threshold: kneel, plant the sword, the hall
@@ -221,23 +223,21 @@ public sealed partial class KistaSovereign:MonoBehaviour
     void Kindle()
     {
         aura=new GameObject("Unbound aura");aura.transform.SetParent(transform,false);
+        Volumes.GapsOpen=true;
         var source=Resources.Load<Material>("ExpeditionUnlit");
         var azure=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
         azure.color=new Color(.35f,.75f,1)*2.4f;
-        foreach(var (joint,scale,offset) in new[]{("Spine",new Vector3(.5f,.06f,.06f),new Vector3(0,-.5f,.35f)),("Spine",new Vector3(.06f,.5f,.06f),new Vector3(0,-.55f,.55f)),
-            ("ArmR",new Vector3(.05f,.32f,.05f),new Vector3(0,.3f,0)),("ArmL",new Vector3(.05f,.32f,.05f),new Vector3(0,.3f,0)),
-            ("ThighL",new Vector3(.05f,.36f,.05f),new Vector3(0,.35f,-.1f)),("ThighR",new Vector3(.05f,.36f,.05f),new Vector3(0,.35f,-.1f)),
-            ("Mask",new Vector3(.3f,.04f,.04f),new Vector3(0,.2f,-.42f))})
+        foreach(var spot in Seams)
         {
-            var bone=motion.Joint(joint);
-            if(!bone)continue;
+            if(!spot.Bone(motion))continue;
             var seam=GameObject.CreatePrimitive(PrimitiveType.Cube);
             DestroyImmediate(seam.GetComponent<Collider>());
-            seam.name="Seam "+joint;seam.transform.SetParent(bone,false);
-            seam.transform.localPosition=offset;seam.transform.localScale=scale;
+            seam.name="Seam "+spot.joint;seam.transform.SetParent(aura.transform,false);
+            seam.transform.localScale=spot.size;
             var r=seam.GetComponent<Renderer>();r.sharedMaterial=azure;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             seams.Add(seam);
         }
+        PlaceSeams();
         heart=new GameObject("Unbound heart").AddComponent<Light>();
         heart.transform.SetParent(aura.transform,false);
         heart.type=LightType.Point;heart.color=new(.35f,.7f,1);heart.range=6;heart.intensity=3;heart.shadows=LightShadows.None;
@@ -260,11 +260,12 @@ public sealed partial class KistaSovereign:MonoBehaviour
         RoyalHazard.Share("surge","",transform.position,0);
         if(aura)Destroy(aura);
         foreach(var s in seams)if(s)Destroy(s);
-        Enter("Death");world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;
+        Enter("Death");world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;Volumes.enabled=false;
         AudioCuePlayer.Play("Funeral",transform.position,Bus.Voices,.94f);
     }
     void Update()
     {
+        Seal();
         if(Life.IsDead)
         {
             motion.Play("Death",Age/2.14f);
@@ -296,17 +297,17 @@ public sealed partial class KistaSovereign:MonoBehaviour
         }
         if(!target || target.IsDead || RunManager.Instance && RunManager.Instance.EnemiesTemporarilyDisabled)return;
         var pt=hall.InverseTransformPoint(target.transform.position);
-        invited=Mathf.Abs(pt.x)<10 && pt.z>2 && pt.z<24 && pt.y>=-.6f && pt.y<6;
+        invited=Inside(target.transform.position,sealMargin);
         if(Phase=="Throne")
         {
-            if(invited && Input.GetKeyDown(KeyCode.E) && !actor.GetComponent<CombatController>().MenuOpen)Challenge();
             return;
         }
         posture.Tick();
+        ShowArmor();
         if(Phase=="Rise")
         {
             motion.Play(Phase,Age/2.4f);
-            if(Age>=2.4f){hull.enabled=true;Enter("March");}
+            if(Age>=2.4f){hull.enabled=true;Volumes.enabled=true;Enter("March");}
             return;
         }
         if(Phase=="Break")
@@ -511,7 +512,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     // The crack runs out along the marked strip; only ground it has reached can hurt.
     bool Fracture(MonsterStrike move)
     {
-        FractureFront=FractureLength*Mathf.Clamp01((Age-move.startup)/move.active);
+        FractureFront=FractureLength*Mathf.Clamp01((Age-move.startup)/(move.active*.85f));
         if(crack)
         {
             crack.localScale=new(move.radius*1.6f,.04f,Mathf.Max(.01f,FractureFront));
@@ -541,13 +542,13 @@ public sealed partial class KistaSovereign:MonoBehaviour
         float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118;
         if(Phase=="Throne")
         {
-            if(invited)GUI.Box(new(x,y,width,32),"E    Challenge the Last Sovereign    /    Leave to withdraw");
             return;
         }
         var old=GUI.color;
         GUI.Box(new(x,y,width,42),data.title);
         GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Life.HealthPercent,6),Texture2D.whiteTexture);
         GUI.color=old;posture.Meter(x+5,y+32,width-10);
+        if(Armored){GUI.color=new(.8f,.84f,.92f);GUI.Label(new(x+width-80,y+2,80,20),"ARMORED");GUI.color=old;}
         if(Awakening)GUI.Box(new(x,y-32,width,29),"THE KING AWAKENS    /    He cannot be harmed until he rises");
         else if(Phase=="Decree")GUI.Box(new(x,y-32,width,29),"ROYAL DECREE    /    Hold    /    the reverse strike is coming");
         else if(Opening)GUI.Box(new(x,y-32,width,29),"OPENING    /    Strike now");

@@ -46,6 +46,8 @@ public class Health : MonoBehaviour
     }
 
     public event Action<CombatImpact> Impact;
+    // Set by a body that weighs blows itself (a boss broken open, a riposte). Not used for players.
+    public System.Func<CombatImpact,int,int> Scale;
     public void ReceiveHit(CombatImpact hit)
     {
         if(isDead || hit.damage<=0 || !hit.source || hit.source==transform)return;
@@ -55,6 +57,7 @@ public class Health : MonoBehaviour
             if(combat.Evade(hit) || combat.Deflect(hit))return;
             amount=combat.ResolveIncoming(amount,hit.source.position,hit.stagger,hit.push,hit.strike?.blockable??true,hit.direction);
         }
+        else if(Scale!=null)amount=Mathf.Max(1,Scale(hit,amount));
         TakeDamage(amount);
         if(!isDead)Impact?.Invoke(hit);
     }

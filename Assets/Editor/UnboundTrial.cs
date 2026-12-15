@@ -61,6 +61,15 @@ public static partial class PhaseIIITest
         for(int i=0;i<900 && (king.Stage==1 || king.Awakening);i++)yield return null;
         Check(king.Stage==2 && !king.Awakening,"Unbound for the trials");
         king.Puppet=true;
+        {
+            // 99: Phase II opens the seams the light breaks through: a reachable weak point, not a hidden one.
+            var vol=king.Volumes;
+            var fwd=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;
+            var seams=Enumerable.Range(0,vol.Regions).Where(i=>vol.PartAt(i)==BodyPart.Gap).ToList();
+            var hits=seams.Select(i=>vol.Touch(vol.Center(i)+fwd*1.2f,vol.Center(i),.05f,out _,out var got)?got:BodyPart.Body).ToList();
+            Debug.Log("III unbound seams "+string.Join(",",hits)+" radii "+string.Join(",",seams.Select(i=>vol.Radius(i).ToString("F2"))));
+            Check(vol.GapsOpen && seams.Count>=4 && hits.Count(h=>h==BodyPart.Gap)>=seams.Count-1 && vol.Rules(BodyPart.Gap).health>1.4f,"phase II seams are open weak points");
+        }
         // Keep the Sovereign alive through all of it.
         king.Life.ConfigureState(king.Life.BaseMaxHealth,king.Life.BaseMaxHealth/2,false);
 
@@ -308,7 +317,6 @@ public static partial class PhaseIIITest
             if(king.Attack!=null && current==null){current=king.Ability;picks.Add(king.Ability+"@"+king.Attack.id);rests.Add(Time.time-idleSince);}
             if(king.Attack==null && current!=null && !king.Awakening){current=null;idleSince=Time.time;}
             peakHazards=Mathf.Max(peakHazards,RoyalHazard.Live.Count(h=>h.Occupies));
-            if(Time.frameCount%90==0)Debug.Log($"III unbound soak phase {king.Phase} clip {king.Playing} chosen {king.director.Chosen} dist {Flat(king.transform.position,p.transform.position):F1} target {king.Status}");
             // Wander so range changes.
             if(Random.value<.004f)MoveK(Away(king.transform.position,Random.Range(3f,12f)));
             yield return null;

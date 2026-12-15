@@ -186,11 +186,12 @@ public sealed partial class DungeonParty
             LogState("grew");
             while(KistaWorld.Live && !KistaWorld.Live.plan.awake && !KistaWorld.Live.plan.defeated)yield return null;
             if(KistaWorld.Live)LogState("challenge");
-            int guestBlades=0;
+            int guestBlades=0;bool barsSeen=false;
             string attempted=null;
             while(KistaWorld.Live && !KistaWorld.Live.plan.defeated)
             {
                 int seen=RoyalHazard.Live.Count(h=>h is FallenBlade);
+                if(!barsSeen && KistaWorld.Live.SealBars>0){barsSeen=true;Debug.Log("CREW guest sees bars="+KistaWorld.Live.SealBars+" king="+(KistaWorld.Live.King!=null));}
                 if(seen>guestBlades){guestBlades=seen;Debug.Log("CREW guest sees blades="+seen+" replayed="+RoyalHazard.Replayed);}
                 var boss=objects.Values.FirstOrDefault(x=>x.state.monster=="@king")?.state;
                 if(own==1 && boss!=null)
@@ -377,6 +378,7 @@ public sealed partial class DungeonParty
                 }
                 yield return null;
             }
+            Debug.Log($"CREW seal sealed={king.Sealed} bars={king.Veils} guestBound={king.Bound(guest.life)} hostBound={king.Bound(local.GetComponent<Health>())}");
             Debug.Log($"CREW boss active={world.plan.awake} guest parries={guest.fight.Deflections} posture={king.posture.Value}");
             // Phase II hazards are drawn on guests: the host casts Blades of the Fallen and Thronebreaker's mark.
             king.Unleash("Blades");
@@ -385,6 +387,7 @@ public sealed partial class DungeonParty
             yield return new WaitForSecondsRealtime(3.5f);
             king.Life.TakeDamage(2000);
             yield return new WaitForSecondsRealtime(3.4f);
+            Debug.Log($"CREW seal after sealed={king.Sealed} bars={king.Veils}");
             Debug.Log("CREW royal drops="+FindObjectsByType<LootItem>().Count(x=>x.definition && x.definition.id.StartsWith("kista.")));
         }
         var reward=FindObjectsByType<LootItem>().OrderByDescending(l=>l.value).First();

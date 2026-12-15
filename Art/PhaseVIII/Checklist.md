@@ -74,8 +74,8 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 42. Attack-Specific Stamina Costs | Every strike, step, feint, morph, charge, riposte and finisher carries its own cost, charged once
 - [x] 43. Carrying Weight Integration | Rush eligibility and momentum depend only on measured speed; overloaded sprint at 2.2 m/s earned no rush (ContextBox)
 - [x] 44. Localized Hit-Stop | Striker's pose and the struck creature only, 0.03-0.075 s, cap 0.09; Time.timeScale untouched
-- [ ] 45. Enemy Hyperarmor | Brute Smash: 34 armor from 35% of the wind-up, worn by damage, broken by posture break or clash loss. Sovereign not done
-- [ ] 46. Monster Weak Points | Parts and multipliers for Scavenger, Hound and Brute, deepest volume decides. Sovereign not done
+- [x] 45. Enemy Hyperarmor | Brute Smash: 34 armor from 35% of the wind-up, worn by damage, broken by posture break or clash loss. Sovereign: armour on committed attacks only (Judgment 45, Thronebreaker 50, Descent 60, Advance 34, Counter 40, Crownfall finisher 40, Fall 50, Coronation 70, Shatter 45), announced with a cue and ARMORED label; light blows shrugged, heavier-than-armour blows still stop him; evidence Art/PhaseX/Logs/KB22-Sovereign (PhaseIIITest.Sovereign 80/0), KB23-Unbound (48/0)
+- [x] 46. Monster Weak Points | Parts and multipliers for Scavenger, Hound and Brute, deepest volume decides. Sovereign: 23 bone-following regions (helm, neck/elbow/knee gaps, plate, limbs), none wider than 0.62 m, blows land on regions instead of the hull (hull narrowed to 0.35 m so fists reach); evidence Art/PhaseX/Logs/KB22-Sovereign (PhaseIIITest.Sovereign 80/0), KB23-Unbound (48/0)
 - [x] 47. Weapon Contact Quality | Blade sampled tip-first; forte hits x0.85 and say so
 - [x] 48. Weapon Durability | Wear by use, worn/failing/broken states, broken gear kept at half effect, Smith's Anvil repair, global switch; Wear 15. Not verified between processes
 - [ ] 49. Advanced Moveset Architecture | Partial
@@ -128,7 +128,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 96. Echoes of Kista | Up to three spectral knights with strip marks, staggered cuts 0.45 s apart; standing still is hurt; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
 - [x] 97. Shattered Throne | Three eruption marks under the player in sequence, no colliders, hall stays walkable; stepping off is safe; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
 - [x] 98. Phase II Encounter Director | Weighted choice by range, recency and cooldown, at most four hazards, no ultimate twice in a row, a breath after three moves, aims at the least-targeted player; 40 s soak used 9+ different abilities, peak 4 hazards; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
-- [ ] 99. Boss Posture and Hyperarmor | Boss posture exists; boss hyperarmor and weak points outstanding
+- [x] 99. Boss Posture and Hyperarmor | Both phases: hyperarmour per attack, unarmoured wind-ups cut short by a heavy blow but not again for 3.5 s, broken posture takes x1.5 (heavy x2), ripostes x1.35, Phase II opens six glowing seams as weak points (x1.6). Also fixed: Phase II seams were drawn far outside the body. Not done: clashing blades with the King; evidence Art/PhaseX/Logs/KB22-Sovereign (PhaseIIITest.Sovereign 80/0), KB23-Unbound (48/0)
 - [ ] 100. Boss Death and Rewards | Partial
 - [ ] 101. Camp Redesign | Partial. Found: the camp is a bare 10 m platform a player can walk off; a body that falls out of any level is now put back where it last stood (solo test and two-process run). Walls and stations belong to M12
 - [ ] 102. Physical Camp Stations | Partial
@@ -203,3 +203,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 171. Documentation and Evidence | Partial
 - [ ] 172. Restrictions | Ongoing
 - [ ] 173. Ultimate Objective | Ongoing
+
+## Requested additions
+
+- [x] Sealed throne hall (requested 2026-12-14) | Walking into the hall wakes the King with no prompt; bars of azure light stand in every doorway on every machine; anyone may walk in and is then held; nobody inside can leave until the King falls, except by spending a Passage Stone (sold at the Armourer's Rack, 120 gold) while crossing a doorway. Evidence: KB22-Sovereign (seal checks), KB24-Tour 30/0, KB26-Crew (host sealed=True bars=1 guestBound=True hostBound=False; guest sees bars=1; cleared after the kill), review Art/PhaseVI/Sovereign/Review/Seal-and-Seams.png. Not played by hand.

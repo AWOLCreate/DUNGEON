@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum BodyPart { Body, Head, Limb, Joint, Plate, Shoulder, Hind }
+public enum BodyPart { Body, Head, Limb, Joint, Plate, Shoulder, Hind, Gap }
 public enum ClashResult { None, Equal, Won, Lost }
 
 // What a hit to one region of a creature is worth, relative to its torso.

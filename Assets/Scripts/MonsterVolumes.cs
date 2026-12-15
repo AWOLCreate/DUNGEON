@@ -10,6 +10,7 @@ public sealed class MonsterVolumes : MonoBehaviour
         public string from,to;
         public float t,r;
         public Vector3 center;
+        public System.Func<Vector3> at;
         public BodyPart part;
     }
     readonly List<Region> regions=new();
@@ -17,6 +18,16 @@ public sealed class MonsterVolumes : MonoBehaviour
     public Health Life {get;private set;}
     public MonsterBrain Brain {get;private set;}
     int sampled=-1;
+    // For a body without a brain (the Sovereign): what each region is worth, and whether its armour gaps are open.
+    public System.Func<BodyPart,PartRule> Rules;
+    public bool GapsOpen;
+    public void Bind(Health life,MonsterMotion motion,System.Func<BodyPart,PartRule> rules)
+    {
+        Life=life;pose=motion;Rules=rules;regions.Clear();
+    }
+    public void Span(string a,string b,float t,float radius,BodyPart part)=>regions.Add(new Region{from=a,to=b,t=t,r=radius,part=part});
+    // A region placed by its owner each frame, such as a seam in the armour.
+    public void Track(string name,System.Func<Vector3> where,float radius,BodyPart part)=>regions.Add(new Region{from=name,to=name,at=where,r=radius,part=part});
     void OnEnable()=>Active.Add(this);
     void OnDisable()=>Active.Remove(this);
     public void Bind(MonsterBrain brain,MonsterMotion motion)
@@ -75,7 +86,7 @@ public sealed class MonsterVolumes : MonoBehaviour
         for(int i=0;i<regions.Count;i++)
         {
             var v=regions[i];
-            v.center=Vector3.LerpUnclamped(pose.Point(v.from),pose.Point(v.to),v.t);
+            v.center=v.at!=null?v.at():Vector3.LerpUnclamped(pose.Point(v.from),pose.Point(v.to),v.t);
             regions[i]=v;
         }
     }
@@ -94,6 +105,9 @@ public sealed class MonsterVolumes : MonoBehaviour
             var near=start+line*Mathf.Clamp01(Vector3.Dot(v.center-start,line)/d);
             var diff=near-v.center;
             float depth=r+v.r-diff.magnitude;
+            if(v.part==BodyPart.Gap && !GapsOpen)continue;
+            // An open gap that is reached at all is the cut: it sits inside the plate around it.
+            if(depth>=0 && v.part==BodyPart.Gap)depth+=1;
             if(depth<0 || any && depth<=deepest)continue;
             any=true;deepest=depth;part=v.part;
             point=v.center+Vector3.ClampMagnitude(diff,v.r);

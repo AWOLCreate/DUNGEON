@@ -39,11 +39,42 @@ public static partial class PhaseIIITest
             if(fight.Guarding)fight.Guard(false);
             Fresh();
         }
-        MoveK(hall.TransformPoint(0,0,8));
-        for(int i=0;i<9;i++)yield return null;
-        king.Challenge();
+        // ---- The sealed hall: walking in is the challenge, the doorways bar, and only a Passage Stone lets one out.
+        Debug.Log($"III seal start phase {king.Phase} doors {king.Doorways} inside {king.Inside(p.transform.position,king.sealMargin)}");
+        if(king.Phase=="Throne")
+        {
+            MoveK(king.Doorway(0,3));
+            for(int i=0;i<6;i++)yield return null;
+            Check(king.Phase=="Throne" && !king.Sealed && king.Veils==0,"outside the hall nothing is sealed");
+            MoveK(king.Doorway(0,-4));
+            for(int i=0;i<40 && king.Phase=="Throne";i++)yield return null;
+            Check(king.Phase!="Throne","walking in wakes the King without a prompt");
+        }
         for(int i=0;i<600 && king.Phase=="Rise";i++)yield return null;
         Check(king.Phase!="Throne" && king.Phase!="Rise","Sovereign awake for the trials");
+        {
+            yield return null;
+            var seat=p.GetComponent<Health>();
+            Check(king.Sealed && king.Doorways>0 && king.Veils==king.Doorways && king.Bound(seat),"the hall seals with whoever is inside");
+            var inner=hall.InverseTransformPoint(king.Doorway(0,-6));var door=hall.InverseTransformPoint(king.Doorway(0,0));
+            Shot("Seal",hall,inner+Vector3.up*2.4f,door+Vector3.up*2);
+            int turned=king.Turned;
+            MoveK(king.Doorway(0,2.5f));
+            for(int i=0;i<4;i++)yield return null;
+            Debug.Log($"III seal held turned {king.Turned-turned} inside {king.Inside(p.transform.position,.3f)} doors {king.Doorways}");
+            Check(king.Turned>turned && king.Inside(p.transform.position,.3f),"nobody inside can leave");
+            var pack=p.GetComponent<Inventory>();
+            var stone=Resources.Load<ItemDefinition>("Loadout/PassageStone");
+            Check(stone && stone.id==KistaSovereign.WritId && GearShop.Stock.Contains(stone) && pack.AddItem(stone.Create()),"the Passage Stone exists and the rack sells it");
+            MoveK(king.Doorway(0,2.5f));
+            for(int i=0;i<4;i++)yield return null;
+            Check(king.WritsSpent==1 && !king.Bound(seat) && !king.Inside(p.transform.position,0) && !pack.items.Any(i=>i.definition==stone),"a Passage Stone lets its bearer out, once");
+            MoveK(king.Doorway(0,-4));
+            for(int i=0;i<4;i++)yield return null;
+            Check(king.Bound(seat),"anyone may walk in, and is then held as well");
+        }
+        MoveK(hall.TransformPoint(0,0,8));
+        for(int i=0;i<3;i++)yield return null;
         var regent=Resources.Load<MonsterDefinition>("Kista/Regent");
         MonsterStrike S(string id)=>regent.attacks.First(a=>a.id==id);
         Check(Resources.Load<MonsterDefinition>("Kista/Regent").clips.Select(c=>c.name.Split('|')[^1]).Count(n=>new[]{"Descent","Advance","Thronebreaker","Reprisal","Counter"}.Contains(n))==5,
@@ -287,6 +318,142 @@ public static partial class PhaseIIITest
         }
         Debug.Log("III sovereign at range chose "+chose);
         Check(chose=="Descent" || chose=="Advance","at range he closes with Descent or King's Advance");
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+
+        // ---- 99 Boss posture, hyperarmour and weak points (with 45 and 46 for the Sovereign).
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        {
+            var vol=king.Volumes;
+            Check(vol && vol.enabled && vol.Rules!=null && vol.Regions>=20,"the Sovereign is struck through body regions");
+            float widest=0;for(int i=0;i<vol.Regions;i++)widest=Mathf.Max(widest,vol.Radius(i));
+            Check(widest<=.65f,"no oversized regions ("+widest.ToString("F2")+" m widest)");
+            // Sweep straight through each kind of region from the front and see what is reported.
+            var fwd=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;
+            BodyPart Probe(BodyPart kind)
+            {
+                for(int i=0;i<vol.Regions;i++)
+                    if(vol.PartAt(i)==kind && vol.Touch(vol.Center(i)+fwd*1.2f,vol.Center(i),.05f,out _,out var got))return got;
+                return BodyPart.Body;
+            }
+            var helm=Probe(BodyPart.Head);var gap=Probe(BodyPart.Joint);var plate=Probe(BodyPart.Plate);var seamClosed=Probe(BodyPart.Gap);
+            Debug.Log($"III sovereign regions helm {helm} joint {gap} plate {plate} seam {seamClosed} widest {widest:F2}");
+            Debug.Log("III sovereign region heights "+string.Join(" ",Enumerable.Range(0,vol.Regions).Select(i=>vol.PartAt(i)+":"+king.transform.InverseTransformPoint(vol.Center(i)).ToString("F2"))));
+            Check(helm==BodyPart.Head && gap==BodyPart.Joint && plate==BodyPart.Plate,"helm, armour gaps and plate are told apart");
+            Check(seamClosed!=BodyPart.Gap && vol.Rules(BodyPart.Gap).health<1,"the seams are closed plate in Phase I");
+            Check(vol.Rules(BodyPart.Head).health>1 && vol.Rules(BodyPart.Joint).health>1 && vol.Rules(BodyPart.Plate).health<1,"helm and gaps hurt more, plate less");
+            // A real swing lands through the regions, not the hull.
+            {
+                // Stand at arm's length from the nearer knee and strike at it.
+                int knee=Enumerable.Range(0,vol.Regions).Where(i=>vol.PartAt(i)==BodyPart.Joint).OrderBy(i=>vol.Center(i).y).ThenBy(i=>-Vector3.Dot(vol.Center(i)-king.transform.position,fwd)).First();
+                var k=vol.Center(knee);var stand=k+fwd*.55f;stand.y=king.transform.position.y;
+                MoveK(stand);
+                p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(k-stand,Vector3.up));
+            }
+            yield return null;
+            float swingFrom=Flat(p.transform.position,king.transform.position);
+            int kingHp=king.Life.CurrentHealth;
+            fight.Request(false);
+            var pts=new Vector3[8];float closest=99;string near="";
+            for(int i=0;i<40 && king.Life.CurrentHealth==kingHp;i++)
+            {
+                if(fight.Attack!=null && fight.Phase==CombatPhase.Active)
+                {
+                    int n=fight.Contact.Points(fight.Attack,fight.Weapon,pts);
+                    for(int k=0;k<n;k++)for(int j=0;j<king.Volumes.Regions;j++)
+                    {
+                        float apart=Vector3.Distance(pts[k],king.Volumes.Center(j))-king.Volumes.Radius(j);
+                        if(apart<closest){closest=apart;near=king.Volumes.PartAt(j)+" "+king.transform.InverseTransformPoint(pts[k]).ToString("F2");}
+                    }
+                }
+                yield return null;
+            }
+            Debug.Log($"III sovereign swing closest {closest:F2} to {near}");
+            Debug.Log($"III sovereign real swing {kingHp}->{king.Life.CurrentHealth} part {fight.LastPart} reason {fight.Contact.Reason} weapon {(fight.Weapon?fight.Weapon.name+" reach "+fight.Weapon.reach:"none")} from {swingFrom:F2} king {king.Phase}");
+            Check(king.Life.CurrentHealth<kingHp && king.LastPart==fight.LastPart,"a real swing lands on a region");
+            for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
+        }
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        {
+            life.Invulnerable=true;
+            Face(3);
+            var at=king.transform.position+Vector3.up*3;
+            king.posture.Clear();
+            Check(S("Judgment").armor>0 && S("Reap").armor==0 && S("Coronation").armor>S("Judgment").armor,"armour belongs to committed attacks only");
+            king.Command("Judgment");
+            bool early=king.Armored;
+            for(int i=0;i<300 && !king.Armored;i++)yield return null;
+            Check(!early && king.Armored && king.ArmorShown>=1,"armour comes on part-way through the wind-up, announced");
+            int shrugged=king.Shrugged;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,"Test","Sword",12,.2f,0));
+            Check(king.Shrugged==shrugged+1 && king.Attack!=null && king.Attack.id=="Judgment","an ordinary blow is shrugged off");
+            king.posture.Clear();
+            int cut=king.Interrupts;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,"Test","Sword",40,2,0));
+            Check(king.Interrupts==cut+1 && king.Phase=="Hit","a blow heavier than the armour still stops him");
+            float stopped=Time.time;
+            {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+            while(Time.time<stopped+king.interruptRest+.1f)yield return null;
+            Face(3);
+            king.posture.Clear();
+            king.Command("Reap");
+            yield return null;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,"Test","Sword",12,.2f,0));
+            Check(king.Attack!=null && king.Attack.id=="Reap","a light blow does not stop an unarmoured wind-up");
+            king.posture.Clear();
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,"Test","Sword",24,1,0));
+            Check(king.Interrupts==cut+2 && king.Phase=="Hit","a heavy blow cuts an unarmoured wind-up short");
+            {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+            Face(3);
+            king.posture.Clear();
+            king.Command("Reap");
+            yield return null;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,"Test","Sword",24,1,0));
+            Check(king.Interrupts==cut+2 && king.Attack!=null,"but not again straight away: he cannot be locked down");
+            life.Invulnerable=false;
+        }
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        {
+            // A posture break is a real opening: blows land harder, heavy ones hardest.
+            Face(2.6f);
+            king.posture.Clear();
+            king.posture.Add(1000,king.transform.position+Vector3.up*2);
+            yield return null;
+            var at=king.transform.position+Vector3.up*2;
+            Check(king.posture.Broken,"posture broken for the opening test");
+            fight.Request(false);
+            yield return null;
+            int kingBefore=king.Life.CurrentHealth;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,fight.Attack.id,"Sword",10,0,0));
+            int light=kingBefore-king.Life.CurrentHealth;
+            for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
+            fight.Request(true);
+            yield return null;
+            kingBefore=king.Life.CurrentHealth;
+            king.Life.ReceiveHit(new CombatImpact(p.transform,at,fight.Attack.id,"Sword",10,0,0));
+            int heavy=kingBefore-king.Life.CurrentHealth;
+            Debug.Log($"III sovereign broken light {light} heavy {heavy} crushing {king.Crushing}");
+            Check(light==15 && heavy==20 && king.Crushing>=1,"broken: light blows x1.5, heavy x2");
+            for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
+        }
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        {
+            // A riposte after a perfect guard is worth more.
+            Face(2.6f);
+            king.posture.Clear();
+            fight.Guard(true);
+            yield return null;
+            var reap=S("Reap");
+            life.ReceiveHit(new CombatImpact(king.transform,p.transform.position+Vector3.up*1.2f,"Reap","Sovereign",reap.damage,reap.stagger,0,reap,p.transform.position-king.transform.position));
+            bool deflected=fight.RiposteUntil>Time.time;
+            fight.Guard(false);
+            int ripostes=king.Ripostes;
+            for(int i=0;i<40 && (fight.Attack==null || fight.Attack.context!=AttackContext.Riposte) && fight.RiposteUntil>Time.time;i++){fight.Request(false);yield return null;}
+            var ctx=fight.Attack?.context;
+            if(fight.Attack!=null)king.Life.ReceiveHit(new CombatImpact(p.transform,king.transform.position+Vector3.up*2,fight.Attack.id,"Sword",10,0,0));
+            Debug.Log($"III sovereign riposte deflected {deflected} context {ctx} ripostes {king.Ripostes}");
+            Check(deflected && ctx==AttackContext.Riposte && king.Ripostes==ripostes+1,"a riposte after a perfect guard is weighted");
+            for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
+        }
         {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
 
         // ---- 89 The King's Awakening: once, at the threshold, protected and announced, into a new look.

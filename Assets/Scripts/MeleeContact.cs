@@ -206,7 +206,7 @@ public sealed class MeleeContact
                     if(!surface && !other.GetComponentInParent<LootItem>())Terrain(other,other.ClosestPoint(point));
                     continue;
                 }
-                if(!target.TryGetComponent<MonsterBrain>(out _)){Part=BodyPart.Body;Fraction=along;TryContact(target,other.ClosestPoint(point));}
+                if(!target.TryGetComponent<MonsterBrain>(out _) && !target.TryGetComponent<MonsterVolumes>(out _)){Part=BodyPart.Body;Fraction=along;TryContact(target,other.ClosestPoint(point));}
             }
             for(int j=MonsterVolumes.Active.Count-1;j>=0;j--)
             {
