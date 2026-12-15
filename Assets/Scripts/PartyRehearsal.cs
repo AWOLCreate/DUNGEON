@@ -194,6 +194,7 @@ public sealed partial class DungeonParty
             while(KistaWorld.Live && !KistaWorld.Live.plan.awake && !KistaWorld.Live.plan.defeated)yield return null;
             if(KistaWorld.Live)LogState("challenge");
             int guestBlades=0;bool barsSeen=false;
+            int stageSeen=0;bool hudSeen=false,glowSeen=false,armoredSeen=false;string hints="";
             string attempted=null;
             while(KistaWorld.Live && !KistaWorld.Live.plan.defeated)
             {
@@ -201,6 +202,11 @@ public sealed partial class DungeonParty
                 if(!barsSeen && KistaWorld.Live.SealBars>0){barsSeen=true;Debug.Log("CREW guest sees bars="+KistaWorld.Live.SealBars+" king="+(KistaWorld.Live.King!=null));}
                 if(seen>guestBlades){guestBlades=seen;Debug.Log("CREW guest sees blades="+seen+" replayed="+RoyalHazard.Replayed);}
                 var boss=objects.Values.FirstOrDefault(x=>x.state.monster=="@king")?.state;
+                {
+                    var view=GuestBoss();
+                    hudSeen|=view.shown && KistaWorld.Live.BannerShown;stageSeen=Mathf.Max(stageSeen,view.stage);glowSeen|=GuestGlow;armoredSeen|=view.armored;
+                    if(!string.IsNullOrEmpty(view.hint) && !hints.Contains(view.hint.Split(' ')[0]))hints+=view.hint.Split(' ')[0]+" ";
+                }
                 if(own==1 && boss!=null)
                 {
                     var delta=Vector3.ProjectOnPlane(boss.pos-local.transform.position,Vector3.up);
@@ -219,6 +225,7 @@ public sealed partial class DungeonParty
                 yield return null;
             }
             Debug.Log($"CREW observed parries={parried}");
+            Debug.Log($"CREW guest boss banner={hudSeen} stage={stageSeen} glow={glowSeen} armored={armoredSeen} hints={hints}");
             yield return new WaitForSecondsRealtime(2.55f);
             Debug.Log("CREW synced royal drops="+objects.Values.Count(x=>x.obj && x.obj.TryGetComponent<LootItem>(out var loot) && loot.definition && loot.definition.id.StartsWith("kista.")));
             bool requested=false;
@@ -396,6 +403,11 @@ public sealed partial class DungeonParty
             }
             Debug.Log($"CREW seal sealed={king.Sealed} bars={king.Veils} guestBound={king.Bound(guest.life)} hostBound={king.Bound(local.GetComponent<Health>())}");
             Debug.Log($"CREW boss active={world.plan.awake} guest parries={guest.fight.Deflections} posture={king.posture.Value}");
+            // Phase II for everyone: wound him past the threshold and let the awakening run, so the guest sees the banner change and the light.
+            king.Life.TakeDamage(Mathf.Max(0,king.Life.CurrentHealth-Mathf.FloorToInt(king.Life.maxHealth*.45f)));
+            for(float until=Time.time+14;Time.time<until && (king.Stage<2 || king.Awakening);)yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            Debug.Log($"CREW awakened stage={king.Stage} unbound={king.Unbound} banner={world.BannerShown}");
             // Phase II hazards are drawn on guests: the host casts Blades of the Fallen and Thronebreaker's mark.
             king.Unleash("Blades");
             yield return new WaitForSecondsRealtime(2.2f);

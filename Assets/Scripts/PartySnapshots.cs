@@ -126,7 +126,7 @@ public sealed partial class DungeonParty
         if(w && w.King)
         {
             var k=w.King;
-            entities.Add(Beast(k.transform,"@king",k.Life,k.posture,k.Motion,k.Phase,null));
+            entities.Add(Beast(k.transform,"@king",k.Life,k.posture,k.Motion,k.Wire,null));
         }
         foreach(var x in FindObjectsByType<LootItem>())
             if(!x.Claimed)entities.Add(new Entity{id=x.gameObject.GetInstanceID(),pos=x.transform.position,rot=x.transform.rotation,item=new Item(x.GetData()),
@@ -143,6 +143,9 @@ public sealed partial class DungeonParty
         public GameObject obj;
         public MonsterMotion motion;
         public Entity state;
+        // The Unbound light on a guest's copy of the King.
+        public GameObject glow;
+        public List<GameObject> seams;
     }
     readonly Dictionary<int,Copy> objects=new();
     readonly Dictionary<int,int> versions=new();
@@ -260,6 +263,7 @@ public sealed partial class DungeonParty
             t.position=Vector3.Lerp(t.position,e.pos,ease);
             t.rotation=Quaternion.Slerp(t.rotation,e.rot,ease);
             if(!string.IsNullOrEmpty(e.clip))x.motion?.Play(e.clip,e.progress);
+            if(e.monster=="@king")DressKing(x);
         }
     }
     void Meters()
@@ -272,7 +276,7 @@ public sealed partial class DungeonParty
             var screen=local.playerCamera.WorldToScreenPoint(e.pos+Vector3.up*1.9f);
             if(screen.z<=0)continue;
             var r=new Rect(screen.x-85,Screen.height-screen.y,170,27);
-            if(e.hp>0)GUI.Box(r,$"{e.hp}/{e.max}   |   {e.posture:0}/{e.limit:0}");
+            if(e.hp>0){if(e.monster!="@king")GUI.Box(r,$"{e.hp}/{e.max}   |   {e.posture:0}/{e.limit:0}");}
             else if(e.carve>=0)GUI.Box(r,$"Hold E   {e.carve:P0}");
         }
     }

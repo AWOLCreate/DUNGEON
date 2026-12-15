@@ -70,6 +70,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         for(int i=0;i<7;i++)motion.Play("Throne",0);
         // Already beaten in this plan (a reload): he lies where he sat, with nothing more to give.
         if(w.plan.defeated){paid=true;Fallen=true;}
+        Seat();
     }
     void Enter(string name)
     {
@@ -269,6 +270,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     void Update()
     {
         Seal();
+        Wipe();
         if(Fallen && !Life.IsDead){motion.Play("Death",1);return;}
         if(Life.IsDead)
         {
@@ -529,26 +531,6 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
         motion.Play(speed<2?"Sidestep":Stage==2?"Stride":"March");
         if(Time.time>foot){foot=Time.time+.55f;AudioCuePlayer.Play("BruteStep",transform.position,Bus.Footfalls,.71f);}
-    }
-    void OnGUI()
-    {
-        if(!target || target.IsDead || Life.IsDead)return;
-        float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118;
-        if(Phase=="Throne")
-        {
-            return;
-        }
-        var old=GUI.color;
-        GUI.Box(new(x,y,width,42),data.title);
-        GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Life.HealthPercent,6),Texture2D.whiteTexture);
-        GUI.color=old;posture.Meter(x+5,y+32,width-10);
-        if(Armored){GUI.color=new(.8f,.84f,.92f);GUI.Label(new(x+width-80,y+2,80,20),"ARMORED");GUI.color=old;}
-        if(Awakening)GUI.Box(new(x,y-32,width,29),"THE KING AWAKENS    /    He cannot be harmed until he rises");
-        else if(Phase=="Decree")GUI.Box(new(x,y-32,width,29),"ROYAL DECREE    /    Hold    /    the reverse strike is coming");
-        else if(Opening)GUI.Box(new(x,y-32,width,29),"OPENING    /    Strike now");
-        else if(Phase=="Reprisal")GUI.Box(new(x,y-32,width,29),"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light");
-        else if(Attack!=null && Age<Attack.startup+Attack.active)
-            GUI.Box(new(x,y-32,width,29),Hint(Attack));
     }
     static string Hint(MonsterStrike move)=>move.id switch
     {

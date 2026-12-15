@@ -46,6 +46,7 @@ public static partial class PhaseIIITest
             MoveK(king.Doorway(0,3));
             for(int i=0;i<6;i++)yield return null;
             Check(king.Phase=="Throne" && !king.Sealed && king.Veils==0,"outside the hall nothing is sealed");
+            Check(!w.Boss.shown,"no boss banner before the hall is entered");
             MoveK(king.Doorway(0,-4));
             for(int i=0;i<40 && king.Phase=="Throne";i++)yield return null;
             Check(king.Phase!="Throne","walking in wakes the King without a prompt");
@@ -55,6 +56,7 @@ public static partial class PhaseIIITest
         {
             yield return null;
             var seat=p.GetComponent<Health>();
+            {var v=w.Boss;Check(v.shown && v.stage==1 && v.title.Length>0 && v.health>.99f,"the banner appears with the fight: name, health, posture, phase I");}
             Check(king.Sealed && king.Doorways>0 && king.Veils==king.Doorways && king.Bound(seat),"the hall seals with whoever is inside");
             var inner=hall.InverseTransformPoint(king.Doorway(0,-6));var door=hall.InverseTransformPoint(king.Doorway(0,0));
             Shot("Seal",hall,inner+Vector3.up*2.4f,door+Vector3.up*2);

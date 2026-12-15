@@ -340,6 +340,63 @@ public static partial class PhaseIIITest
         Object.Destroy(a1.gameObject);Object.Destroy(a2.gameObject);
         {var s=Settle();while(s.MoveNext())yield return s.Current;}
 
+        // ---- 150-152 developer panel, and the empty-hall reset (144).
+        {
+            if(life.IsDead || fight.Phase==CombatPhase.Disabled){life.Revive(1);yield return null;}
+            Fresh();life.Invulnerable=true;
+            king.Puppet=true;
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            string combatText=DevConsole.CombatText(p.GetComponent<PlayerAttack>()),dungeonText=DevConsole.DungeonText(w);
+            Debug.Log("III dev combat\n"+combatText);Debug.Log("III dev dungeon\n"+dungeonText);
+            Check(DevConsole.Allowed && new[]{"State","Attack","Direction","Velocity","Momentum","Charge","Clash","Active window","Feint window","Morph window","Perfect guard","Perfect dodge","Stamina","mana","posture","Enemy","Hyperarmour","Weak points","Durability","Authority"}.All(combatText.Contains),"the combat page lists every required reading");
+            Check(dungeonText.Contains("Seed "+w.plan.seed) && dungeonText.Contains("THRONE") && dungeonText.Contains("Expansion sockets") && dungeonText.Contains("Boss candidates") && dungeonText.Split('\n').Length>w.plan.rooms.Count+6,"the dungeon page lists seed, rooms, sockets, stairs and boss placement");
+            Check(DevConsole.Do("Boss generation: force none",out _) && DevConsole.ForceBoss==0 && DevConsole.Do("Boss generation: force in tonight's expansion",out _) && DevConsole.ForceBoss==Mathf.Clamp(w.plan.day+1,1,3) &&
+                DevConsole.Do("Boss generation: natural odds",out _) && DevConsole.ForceBoss==-1,"boss generation can be forced on, off and back to natural odds");
+            int full=king.Life.maxHealth;
+            king.Life.TakeDamage(40);
+            Check(DevConsole.Do("Reset boss health",out _) && king.Life.CurrentHealth==full,"reset boss health");
+            Check(DevConsole.Do("Reset boss posture",out _) && king.posture.Value==0,"reset boss posture");
+            Check(DevConsole.Do("Ability: Judgment",out _),"an ability is accepted by name");
+            yield return null;
+            Check(king.Attack!=null && king.Attack.id=="Judgment","and he performs it");
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(5);
+            for(int i=0;i<5;i++)yield return null;
+            var shovedFrom=p.transform.position;
+            Check(DevConsole.Do("Test knockback on me",out _),"knockback test runs");
+            float shoved=0;
+            for(int i=0;i<25;i++){shoved=Mathf.Max(shoved,Flat(p.transform.position,shovedFrom));yield return null;}
+            Check(shoved>.25f,$"it pushes the player ({shoved:F2} m)");
+            Check(DevConsole.Do("Test arena hazards (Blades, Coronation, Echoes)",out _),"arena hazard test runs");
+            for(int i=0;i<300 && RoyalHazard.Live.Count==0;i++)yield return null;
+            Check(RoyalHazard.Live.Count>0,"and hazards appear");
+            bool reset=DevConsole.Do("Reset encounter",out var why);
+            Check(reset && king.Phase=="Throne" && king.Stage==1 && !king.Unbound && !w.plan.awake && !king.Sealed && RoyalHazard.Live.Count(h=>h)==0 && king.Life.CurrentHealth==full,
+                $"reset encounter: on the throne, whole, Phase I, hall open ({why} {king.Phase} {king.Stage})");
+            Check(!w.Boss.shown,"the banner goes away with the reset");
+            // He wakes again for whoever is inside.
+            Face(8);
+            for(int i=0;i<900 && (king.Phase=="Throne" || king.Phase=="Rise");i++)yield return null;
+            Check(king.Phase!="Throne" && w.plan.awake && king.Sealed,"the fight starts again after a reset");
+            Check(DevConsole.Do("Trigger Phase II",out _),"Phase II can be triggered");
+            for(int i=0;i<900 && (king.Stage<2 || king.Awakening);i++)yield return null;
+            Check(king.Stage==2 && king.Unbound && !king.Awakening,"and the awakening runs to the end");
+            // Nobody left inside: a Passage Stone takes the last player out, and the King sits down again.
+            king.Puppet=false;
+            p.GetComponent<Inventory>().AddItem(Resources.Load<ItemDefinition>("Loadout/PassageStone").Create());
+            int resets=king.Resets;
+            MoveK(king.Doorway(0,3));
+            for(int i=0;i<420 && king.Resets==resets;i++)yield return null;
+            Check(king.Resets==resets+1 && king.Phase=="Throne" && !w.plan.awake && king.Stage==1 && king.Life.CurrentHealth==full,$"with nobody left inside, the King returns to his throne after {king.emptyHallReset} s");
+            king.Puppet=true;
+            MoveK(king.Doorway(0,-5));
+            for(int i=0;i<900 && (king.Phase=="Throne" || king.Phase=="Rise");i++)yield return null;
+            DevConsole.Do("Trigger Phase II",out _);
+            for(int i=0;i<900 && (king.Stage<2 || king.Awakening);i++)yield return null;
+            Check(king.Stage==2 && king.Sealed,"and can be fought again");
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+        }
+
         // ---- 100 Boss death and rewards.
         {
             // An earlier stand-still check may have killed the test player: bring them properly back first.
@@ -351,11 +408,13 @@ public static partial class PhaseIIITest
             for(int i=0;i<300 && RoyalHazard.Live.Count==0;i++)yield return null;
             int hazardsBefore=RoyalHazard.Live.Count;
             Check(king.Sealed && hazardsBefore>0,"hazards and the seal are up before the last blow");
+            {var v=w.Boss;Check(v.shown && v.stage==2,"the banner marks Phase II");}
             LootItem[] Royal()=>Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l.definition && l.definition.id.StartsWith("kista.")).ToArray();
             int lootBefore=Royal().Length;
             king.Life.TakeDamage(99999);
             yield return null;yield return null;
             Check(king.Life.IsDead && w.plan.defeated && !w.plan.awake && king.Attack==null,"the encounter ends with him");
+            Check(!w.Boss.shown,"the banner goes with him");
             Check(RoyalHazard.Live.Count(h=>h)==0,"remaining hazards are cleared ("+hazardsBefore+" before)");
             Check(!king.Sealed && king.Veils==0,"the doorways open");
             Check(king.RewardsDropped==0 && !king.LightOut,"rewards wait for the fall");

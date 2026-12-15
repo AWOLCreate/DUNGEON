@@ -63,6 +63,7 @@ public sealed partial class CombatController : MonoBehaviour
     public int Deflections {get;private set;}
     public int Misses {get;private set;}
     float Elapsed=>Time.time-parryStart;
+    public float GuardAge=>Elapsed;
     public bool Deflecting=>Guarding && Elapsed>=0 && Elapsed<Style.parryWindow;
     float ParryTime=>Mathf.Lerp(.42f,1,(Time.time-parryContact)/Mathf.Max(.01f,Style.successRecovery));
     public GuardSector ReadGuard()

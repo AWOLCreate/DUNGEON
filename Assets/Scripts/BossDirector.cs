@@ -15,6 +15,8 @@ public sealed class BossDirector
         public float min,max=99,cooldown=6,weight=1,recovery=.7f;
         // Leaves something on the floor that outlives the swing.
         public bool hazard;
+        // How many floor hazards one use leaves, so the cap is never overshot by a single ability.
+        public int adds=1;
         public bool ultimate;
         // Only worth choosing when more than one player is present.
         public bool party;
@@ -45,7 +47,7 @@ public sealed class BossDirector
         foreach(var o in options)
         {
             if(o.phase!=phase || distance<o.min || distance>o.max || !Ready(o.id))continue;
-            if(o.hazard && hazards>=maxHazards)continue;
+            if(o.hazard && hazards+Mathf.Max(1,o.adds)>maxHazards)continue;
             if(o.ultimate && lastUltimate)continue;
             if(o.party && party<2)continue;
             float score=o.weight;

@@ -27,8 +27,8 @@ public sealed partial class KistaSovereign
         d.Add("WaveHigh",2,4,18,9,1.2f,.9f);
         d.Add("Fall",2,6,20,16,1,1.1f);
         d.Add("Blades",2,0,20,14,1,.8f).hazard=true;
-        d.Add("Echo",2,0,16,16,.9f,.8f).hazard=true;
-        d.Add("Shatter",2,2,16,13,.9f,.9f).hazard=true;
+        {var o=d.Add("Echo",2,0,16,16,.9f,.8f);o.hazard=true;o.adds=2;}
+        {var o=d.Add("Shatter",2,2,16,13,.9f,.9f);o.hazard=true;o.adds=3;}
         var crown=d.Add("Coronation",2,0,20,26,1.3f,1.6f);crown.ultimate=true;
         return d;
     }

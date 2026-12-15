@@ -32,6 +32,7 @@ public sealed partial class CombatController
         }
     }
     float dodgeStart=float.NegativeInfinity,dodgeLength,dodgeDone,nextDodge,evasiveUntil,queuedAt;
+    public float DodgeAge=>Time.time-dodgeStart;
     Vector3 dodgeHeading;
     bool queued,holding,mayCharge,rewarded;
     int morphsUsed;
