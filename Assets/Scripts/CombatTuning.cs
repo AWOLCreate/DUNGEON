@@ -95,6 +95,9 @@ public sealed class CombatTuning : ScriptableObject
     // Share of its damage a blow keeps against someone it overpowered.
     [Range(0,1)] public float clashCarry=.5f;
     [Header("Hit-stop (presentation only)")]
+    // A shield: the least block bonus that counts as one (a holy symbol does not), degrees it adds to the guard, and how much
+    // further off the chosen line a blow may come and still be caught.
+    public float shieldFrom=.1f,shieldArc=40,shieldLean=.5f;
     public bool hitStop=true;
     [Min(0)] public float stopLight=.03f, stopHeavy=.055f, stopGuard=.05f, stopClash=.055f, stopBreak=.075f, stopLimit=.09f;
     [Header("Contact quality")]

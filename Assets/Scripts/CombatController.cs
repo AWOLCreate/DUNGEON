@@ -51,6 +51,8 @@ public sealed partial class CombatController : MonoBehaviour
     string result;
     Vector3 direction;
     void Signal(string text){result=text;resultUntil=Time.time+.57f;}
+    // The last short message the fight showed the player, such as "Blocked" or "Posture broken".
+    public string LastSignal=>result??"";
     void Surface(Collider other,Vector3 point)
     {
         var material=SurfaceSound.Of(other);
@@ -76,6 +78,17 @@ public sealed partial class CombatController : MonoBehaviour
         if(Input.GetKey(Style.guardDown))return GuardSector.Low;
         return GuardSector.Front;
     }
+    // A sound shield on the off arm.
+    public bool Shielded
+    {
+        get
+        {
+            var worn=bag?bag.Gear(GearSlot.OffHand):null;
+            return worn!=null && worn.definition && worn.definition.category==ItemKind.Armor && worn.definition.blockBonus>=CombatTuning.Live.shieldFrom && !bag.Broken(GearSlot.OffHand);
+        }
+    }
+    // Degrees in front that a raised guard covers: the weapon's own arc, wider behind a shield.
+    public float GuardArc=>Mathf.Min(180,Style.guardArc+(Shielded?CombatTuning.Live.shieldArc:0));
     bool Matches(Vector3 incoming,bool perfect)
     {
         if(Sector==GuardSector.Front)return true;
@@ -84,7 +97,8 @@ public sealed partial class CombatController : MonoBehaviour
         if(plane.sqrMagnitude<.0025f)return true;
         var expected=Sector switch{GuardSector.Left=>Vector2.left,GuardSector.Right=>Vector2.right,
             GuardSector.High=>Vector2.up,_=>Vector2.down};
-        return Vector2.Dot(plane.normalized,expected)>=(perfect?.18f:.50f);
+        // A shield covers more than the line it is held on: the lean it forgives is wider.
+        return Vector2.Dot(plane.normalized,expected)>=(perfect?.18f:.50f)-(Shielded?CombatTuning.Live.shieldLean:0);
     }
     public bool Deflect(CombatImpact hit)
     {
@@ -199,7 +213,7 @@ public sealed partial class CombatController : MonoBehaviour
     public int ResolveIncoming(int amount,Vector3 source,float stagger,float push,bool blockable=true,Vector3 incoming=default)
     {
         var dir=Vector3.ProjectOnPlane(source-transform.position,Vector3.up).normalized;
-        bool blocked=blockable && Guarding && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(Style.guardArc*.5f*Mathf.Deg2Rad);
+        bool blocked=blockable && Guarding && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(GuardArc*.5f*Mathf.Deg2Rad);
         if(Guarding)parryStart=float.NegativeInfinity;
         if(blocked && (!Matches(incoming,false) || StrainGuard(amount,stagger)))blocked=false;
         float reduction=blocked?Mathf.Clamp(Style.mitigation+bag.BlockBonus,0,.9f):0;

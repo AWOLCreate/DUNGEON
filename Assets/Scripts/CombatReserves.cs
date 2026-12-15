@@ -11,6 +11,8 @@ public sealed partial class CombatController
     bool winded;
     float restAt, steadyAt, brokenUntil;
     public bool Broken=>Time.time<brokenUntil;
+    // Which sound the last broken guard made: "Fracture" for posture, "Break" for exhaustion.
+    public string LastBreak {get;private set;}="";
     // Developer tools only: full stamina and mana, posture cleared.
     public void RefillReserves(){if(!DungeonParty.Guest){ResetReserves();RestoreMana(MaxMana);}}
     void ResetReserves()
@@ -62,7 +64,9 @@ public sealed partial class CombatController
         brokenUntil=Time.time+seconds;
         Timed(CombatPhase.Stagger,seconds,"Stagger");
         Signal(fracture?"Posture broken":"Exhausted");
-        AudioCuePlayer.Play("Fracture",transform.position+Vector3.up,Bus.Combat,.7f);
+        // Out of breath and broken are different things and do not sound alike.
+        AudioCuePlayer.Play(fracture?"Fracture":"Break",transform.position+Vector3.up,Bus.Combat,fracture?.7f:.5f);
+        LastBreak=fracture?"Fracture":"Break";
         return true;
     }
     void DrawReserves()
