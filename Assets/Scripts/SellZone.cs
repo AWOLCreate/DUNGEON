@@ -40,6 +40,8 @@ public class SellZone : MonoBehaviour
         PostZoneNotice($"{loot.itemName} removed from guild tray.");
     }
 
+    // Each item handed in at the counter, for anything that counts deliveries (guild contracts).
+    public static event System.Action<LootItem> Delivered;
     public int SellLootInZone()
     {
         List<LootItem> lootToSell = new List<LootItem>();
@@ -64,6 +66,7 @@ public class SellZone : MonoBehaviour
         {
             totalValue += loot.TotalValue;
             lootInZone.Remove(loot);
+            Delivered?.Invoke(loot);
             loot.Pickup();
         }
 
