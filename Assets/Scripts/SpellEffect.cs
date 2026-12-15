@@ -11,6 +11,7 @@ public sealed class SpellEffect : MonoBehaviour
     Vector3 direction;
     float travelled, ends, nextTick;
     LineRenderer line;
+    SpellVisual look;
     Light glow;
     static readonly Dictionary<Color,Material> inks=new();
     readonly RaycastHit[] hits=new RaycastHit[16];
@@ -40,12 +41,17 @@ public sealed class SpellEffect : MonoBehaviour
     {
         var e=Make(a.displayName,by,a,from,Mode.Projectile,a.radius>0?5:3.5f);
         e.direction=dir.normalized;
-        var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Destroy(ball.GetComponent<Collider>());
-        ball.transform.SetParent(e.transform,false);
-        ball.transform.localScale=Vector3.one*(a.radius>0?.34f:.2f);
-        var r=ball.GetComponent<Renderer>();
-        r.sharedMaterial=Ink(a.tint);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        // A churning orb; a plain ball only if the effect kit is missing.
+        e.look=SpellVisual.Orb(e.transform,a.tint,a.radius>0?.36f:.22f);
+        if(!e.look)
+        {
+            var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(ball.GetComponent<Collider>());
+            ball.transform.SetParent(e.transform,false);
+            ball.transform.localScale=Vector3.one*(a.radius>0?.34f:.2f);
+            var r=ball.GetComponent<Renderer>();
+            r.sharedMaterial=Ink(a.tint);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         var trail=e.gameObject.AddComponent<TrailRenderer>();
         trail.time=.18f;trail.startWidth=a.radius>0?.28f:.14f;trail.endWidth=0;trail.sharedMaterial=Ink(a.tint);
         trail.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -53,6 +59,7 @@ public sealed class SpellEffect : MonoBehaviour
     public static void Area(AbilityCaster by,AbilityDefinition a,Vector3 at)
     {
         var e=Make(a.displayName,by,a,at,Mode.Area,a.radius*1.4f);
+        e.look=SpellVisual.Zone(at,a.tint,a.radius,a.id=="gravity_well");
         e.ends=Time.time+a.duration;
         e.line=e.gameObject.AddComponent<LineRenderer>();
         e.line.loop=true;e.line.positionCount=40;e.line.useWorldSpace=true;e.line.widthMultiplier=.06f;
@@ -76,6 +83,23 @@ public sealed class SpellEffect : MonoBehaviour
     {
         var e=Make(a.displayName+" flash",null,a,at,Mode.Arc,range);
         e.ends=Time.time+seconds;
+        Show(a,at,range,seconds);
+    }
+
+    // The look that goes with a flash of light. The caller says only where, how far and how long, so the kind of
+    // moment is read from that: a cast gathering in the hand lasts the cast time, everything else is a release.
+    static void Show(AbilityDefinition a,Vector3 at,float range,float seconds)
+    {
+        if(a.castTime>0 && Mathf.Abs(seconds-(a.castTime+.1f))<.001f && Mathf.Abs(range-2.5f)<.001f){SpellVisual.Gather(null,at,a.tint,seconds);return;}
+        bool grounded=Physics.Raycast(at,Vector3.down,out var floor,2.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        var feet=grounded?floor.point:at+Vector3.down*1.3f;
+        switch(a.id)
+        {
+            case "frost_nova":SpellVisual.Nova(feet,a.tint,a.radius,.9f);break;
+            case "resurrection":SpellVisual.Pillar(feet,a.tint,.8f,3.2f,1.2f);SpellVisual.Wave(feet,a.tint,2.2f,.7f);break;
+            case "blink":SpellVisual.Burst(at,a.tint,.9f,.35f);SpellVisual.Pillar(feet,a.tint,.45f,2,.4f);break;
+            default:SpellVisual.Burst(at,a.tint,a.radius>0?Mathf.Max(1,a.radius):Mathf.Clamp(range*.3f,.5f,1.2f),Mathf.Max(.4f,seconds+.15f));break;
+        }
     }
 
     void Update()
@@ -86,6 +110,11 @@ public sealed class SpellEffect : MonoBehaviour
         if(mode!=Mode.Area || !caster || Time.time<nextTick)return;
         nextTick=Time.time+(ability.id=="gravity_well"?0:1);
         caster.AreaTick(ability,transform.position);
+    }
+    void OnDestroy()
+    {
+        // A standing zone outlives this object for the moment it takes to dissolve; an orb goes with its bolt.
+        if(look && mode==Mode.Area){look.transform.SetParent(null);look.End();}
     }
     void Fly()
     {
