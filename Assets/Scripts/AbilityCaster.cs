@@ -82,6 +82,7 @@ public sealed class AbilityCaster : MonoBehaviour
     {
         if(a==null)return "Empty slot";
         if(a.unavailable!=null)return "Not available yet";
+        if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this))return "Silenced";
         if(!pawn && !CharacterSkills.Knows(a.id))return "Not learned";
         if(!AnyScene && !CampHub.Sparring && SceneManager.GetActiveScene().name!="DungeonScene")return "Abilities are for the dungeon";
         switch(a.requirement)
@@ -287,6 +288,7 @@ public sealed class AbilityCaster : MonoBehaviour
         // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
         float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
+        if(!m.Life.IsDead)StatusBearer.FromAbility(m,a.id);
         HuntCue.Burst(point,a.tint,8,-dir);
         Cue(a.impactCue,point,Bus.Attacks,.5f);
     }
@@ -384,7 +386,7 @@ public sealed class AbilityCaster : MonoBehaviour
                 break;
             }
             case AbilityTargeting.Self:
-                if(a.id=="iron_guard")combat.Fortify(.33f,a.duration);
+                if(a.id=="iron_guard"){combat.Fortify(.33f,a.duration);StatusBearer.Apply(this,StatusKind.Fortified);}
                 else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
                 else if(a.id=="mage_light")ConjuredLight.Cast(transform,LightKind.MageLight);
                 else if(a.id=="divine_light")ConjuredLight.Cast(transform,LightKind.DivineLight);
@@ -442,7 +444,10 @@ public sealed class AbilityCaster : MonoBehaviour
                 SpellVisual.Wave(at,a.tint,a.radius,.7f);
                 SpellVisual.Pillar(at,a.tint,.6f,2.6f,.8f);
                 foreach(var h in Allies(at,a.radius))
+                {
+                    StatusBearer.Cleanse(h);
                     if(h.TryGetComponent<WeightMovement>(out var w))w.ResetEnvironmentalMoveMultiplier();
+                }
                 break;
         }
         if(struck<0)Cue(a.impactCue,Chest,Bus.Attacks,.45f);
@@ -507,6 +512,7 @@ public sealed class AbilityCaster : MonoBehaviour
     internal void ProjectileImpact(AbilityDefinition a,Vector3 point,Vector3 normal,MonsterBrain direct,Vector3 dir)
     {
         SpellEffect.Flash(a,point+normal*.2f,a.radius>0?a.radius*2:2.5f,.3f);
+        if(a.id=="fireball")StatusZone.Kindle(point,a.radius);
         if(a.radius<=0)
         {
             if(direct)Hurt(direct,a,a.amount,point,dir);

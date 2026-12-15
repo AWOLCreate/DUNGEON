@@ -361,7 +361,7 @@ public sealed class RuneTrap : MonoBehaviour, IMechanism
         var struck=new HashSet<Health>();
         int n=Physics.OverlapSphereNonAlloc(transform.position+Vector3.up*.6f,radius,hits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         for(int i=0;i<n;i++)
-            if(hits[i].GetComponentInParent<Health>() is Health h && !h.IsDead && struck.Add(h))h.ReceiveHit(damage,transform.position,.5f,2);
+            if(hits[i].GetComponentInParent<Health>() is Health h && !h.IsDead && struck.Add(h)){h.ReceiveHit(damage,transform.position,.5f,2);if(!h.IsDead)StatusBearer.Apply(h,StatusKind.Cursed);}
     }
 }
 
@@ -394,6 +394,7 @@ public sealed class SwingBlade : MonoBehaviour, IMechanism
             recent[h]=Time.time+1.2f;Cuts++;
             AudioCuePlayer.PlayHit(Tip);
             h.ReceiveHit(damage,Tip-transform.right*Mathf.Sign(Mathf.Cos(clock/period*Mathf.PI*2)),.6f,3);
+            if(!h.IsDead)StatusBearer.Apply(h,StatusKind.Bleeding);
         }
     }
 }
@@ -524,6 +525,8 @@ public sealed class Shrine : Interactable
             return;
         }
         AudioCuePlayer.PlayStationUse(transform.position);
+        // A woken shrine that gives also blesses.
+        if(Awake)StatusBearer.Apply(who,StatusKind.Blessed);
         if(kind==ShrineKind.Mending){life.RestoreHealth(Mathf.CeilToInt(life.maxHealth*(Awake?1:.5f)));Notice("Wounds close.");}
         else if(kind==ShrineKind.Vigour){if(who.TryGetComponent<CombatController>(out var c))c.RefillReserves();Notice("Breath and mana return.");}
         else if(gift && gift.worldPrefab)

@@ -272,7 +272,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
             else if(striker0!=Target && !Committed && Time.time>=threatUntil && Appeal(striker0)>Appeal(Target))Choose(striker0,2.5f/Mathf.Max(.2f,data.fickle));
         }
         hit.source.TryGetComponent<CombatController>(out var striker);
-        if(posture.Hit(hit))
+        bool cracked=StatusBearer.Struck(this,hit);
+        if(posture.Hit(hit) || cracked)
         {
             parried=true;poise=0;resume=posture.Until;immune=resume+.55f;
             Enter(HuntState.Stagger);entered=Time.time;
@@ -690,7 +691,10 @@ public sealed partial class MonsterBrain : MonoBehaviour
             resolved.Add(h);contacts++;
             if(AudioCuePlayer.Enabled(0) && m.effect)Destroy(Instantiate(m.effect,p,Quaternion.identity),2);
             int weight=h==overpowered?Mathf.Max(1,Mathf.RoundToInt(m.damage*carry)):m.damage;
+            weight=Mathf.Max(1,Mathf.RoundToInt(weight*StatusBearer.DealtBy(this)));
+            int whole=h.CurrentHealth;
             h.ReceiveHit(new CombatImpact(transform,p,m.id,data.tribe.ToString(),weight,m.stagger,m.push,m,end-previous));
+            if(h.CurrentHealth<whole && !h.TryGetComponent<MonsterBrain>(out _))StatusBearer.Bitten(this,h);
         }
     }
 }

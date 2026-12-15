@@ -11,6 +11,7 @@ public sealed class FixtureTuning
     [Range(0,1)] public float treasuryGate=.8f, leverShare=.35f, plateShare=.25f, chest=.75f, chestLocked=.35f;
     [Range(0,1)] public float rune=.3f, blade=.2f, secret=.25f, shrine=.7f;
     [Range(0,1)] public float shrineRisk=.15f;
+    [Range(0,1)] public float oil=.3f, water=.35f;
 }
 
 // Phase IX: builds fixtures out of the dungeon's own stone and iron, and decides where a generated dungeon gets them.
@@ -148,6 +149,12 @@ public sealed class DungeonFixtures : MonoBehaviour
             if(r.depth>.4f && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)cache.loot.Add(shard);
             Keep(cache);
         }
+        // Spilt oil where soldiers were quartered, standing water where the stone weeps. Their own dice, so nothing above ever shifts.
+        var wet=plan.Stream(i+7270);
+        double spill=wet.NextDouble();float sx=(float)wet.NextDouble()-.5f,sz=(float)wet.NextDouble()-.5f;
+        bool oil=r.theme=="Barracks" || r.theme=="Guard" || r.theme=="Prison",water=r.theme=="Cloister" || r.theme=="Ossuary" || r.theme=="Den";
+        if((oil && spill<rules.oil || water && spill<rules.water) && Floor(room.TransformPoint(new Vector3(sx*r.width*.5f,.2f,sz*r.length*.5f)),out var pool))
+            Placed.Add(StatusZone.Make(parent,tag+(oil?".oil":".water"),pool,oil?ZoneKind.Oil:ZoneKind.Water,oil?1.6f:2.2f));
     }
     void Keep(Interactable thing){Placed.Add(thing);Recall(thing);}
 
