@@ -68,7 +68,25 @@ public static class DayClockCheck
         Ok(zone && !world.Indoors(zone.transform.position),"the caravan is outside");
         int inside=world.Rooms.Count(r=>world.Indoors(r.position+Vector3.up));
         Ok(inside==world.Rooms.Length && inside>0,$"every room counts as underground ({inside} of {world.Rooms.Length})");
-        foreach(var m in MonsterBrain.Living.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);
+        // Distant calls: a real creature out of earshot is heard faintly from its direction.
+        var home=who.transform.position;
+        Put(who,Floor(world.Rooms[0]));
+        yield return null;yield return null;
+        var ear=Camera.main.transform.position;
+        var everyone=UnityEngine.Object.FindObjectsByType<MonsterBrain>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+        var dens=UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+        int far=dens.Count(d=>d.monster && d.enabled && !d.Complete && (d.transform.position-ear).magnitude>DistantCalls.Earshot+2 && (d.transform.position-ear).magnitude<=140);
+        int calls=DistantCalls.Calls;
+        bool called=DistantCalls.Call();
+        Ok(far>0 && called && DistantCalls.Calls==calls+1 && Mathf.Abs((DistantCalls.LastFrom-ear).magnitude-(DistantCalls.Earshot-3))<.5f,
+            $"with {far} dens out of earshot, one is heard from the edge of hearing ({DistantCalls.LastCall}, {(DistantCalls.LastFrom-ear).magnitude:F1} m away)");
+        Ok(Mathf.Approximately(DistantCalls.Interval(12,0),55) && DistantCalls.Interval(22,0)<26 && DistantCalls.Interval(22,0)>DistantCalls.Interval(22,2) && DistantCalls.Interval(22,9)>=16,
+            $"calls come every {DistantCalls.Interval(12,0):F0} s at midday, {DistantCalls.Interval(22,0):F0} s at nightfall, {DistantCalls.Interval(22,2):F0} s on a third night");
+        foreach(var m in everyone)if(m)UnityEngine.Object.Destroy(m.gameObject);
+        foreach(var d in dens)if(d)UnityEngine.Object.Destroy(d.gameObject);
+        yield return null;yield return null;
+        Ok(!DistantCalls.Call() && DistantCalls.Calls==calls+1,"with nothing alive the dungeon is silent");
+        Put(who,home);
         yield return null;
         // A day spent outside: warnings, nightfall, no harm.
         int day=run.currentDay,danger=run.expeditionDangerLevel,hp=life.CurrentHealth,warned=DayClock.Warnings;
