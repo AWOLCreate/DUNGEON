@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 // priced at twice what the guild pays for it. Purchases take real gold and put the real item in the pack.
 public static class GearShop
 {
-    public const float Markup=2;
+    public static float Markup=>CombatTuning.Live.shopMarkup;
     static ItemDefinition[] stock;
     public static IReadOnlyList<ItemDefinition> Stock=>stock??=Resources.LoadAll<ItemDefinition>("Loadout")
         .Where(d=>d.worldPrefab && (d.category==ItemKind.Weapon || d.category==ItemKind.Armor || d.category==ItemKind.Light || d.category==ItemKind.Consumable))
