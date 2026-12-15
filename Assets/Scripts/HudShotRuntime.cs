@@ -48,6 +48,27 @@ public sealed class HudShotRuntime:MonoBehaviour
         yield return new WaitForSecondsRealtime(1.5f);
         DayClock.Rate=1;
         yield return Shot("HudDusk");
+        // An armed character in a fight, on the test character so the real one is untouched.
+        if(who)
+        {
+            CharacterSkills.UseStore(CharacterSkills.SandboxKey);
+            CharacterSkills.ResetCharacter();
+            DayClock.SetHour(13);
+            CharacterSkills.ChoosePreset(StartingPreset.Knight,who.GetComponent<Inventory>(),out _);
+            foreach(string id in new[]{"arcane_bolt","healing_light","whirlwind"})CharacterSkills.Learn(id,out _);
+            var kind=Resources.Load<MonsterDefinition>("Hunt/Scavenger");
+            if(kind && kind.prefab)
+            {
+                var at=who.transform.position+who.transform.forward*3.2f;
+                if(UnityEngine.AI.NavMesh.SamplePosition(at,out var ground,4,UnityEngine.AI.NavMesh.AllAreas))at=ground.position;
+                var foe=Instantiate(kind.prefab,at,Quaternion.LookRotation(-who.transform.forward));
+                yield return new WaitForSecondsRealtime(.6f);
+                if(foe && foe.GetComponent<Health>())foe.GetComponent<Health>().TakeDamage(12);
+            }
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("HudCombat");
+            CharacterSkills.ResetCharacter();
+        }
         Debug.Log("HUD shot done");
         Application.Quit();
     }

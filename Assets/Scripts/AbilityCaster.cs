@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -545,20 +545,21 @@ public sealed class AbilityCaster : MonoBehaviour
     {
         if(pawn)return;
         if(!combat || combat.MenuOpen || DungeonParty.Menu || combat.Phase==CombatPhase.Disabled)return;
-        small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=Color.white}};
+        small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=HudTheme.Parchment}};
         key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};
         var saved=GUI.color;
         bool dungeon=AnyScene || CampHub.Sparring || SceneManager.GetActiveScene().name=="DungeonScene";
         if(CharacterSkills.Preset==StartingPreset.None)
             GUI.Label(new Rect(Screen.width*.5f-160,Screen.height-150,320,22),"Press K to choose a starting preset",key);
-        float x0=Screen.width*.5f-4*58*.5f, y=Screen.height-128;
+        // The slots sit above the mana, posture and stamina meters, so nothing covers their names.
+        float x0=Screen.width*.5f-(4*66-4)*.5f, y=Screen.height-154;
         bool any=false;
         for(int i=0;i<CharacterSkills.Slots;i++)
         {
             var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
             if(a==null)continue;
             any=true;
-            var r=new Rect(x0+i*58,y,54,54);
+            var r=new Rect(x0+i*66,y,62,54);
             string why=dungeon?Unusable(a):null;
             GUI.color=new Color(.06f,.09f,.11f,.9f);GUI.DrawTexture(r,Texture2D.whiteTexture);
             GUI.color=why==null?a.tint:a.tint*.45f;GUI.DrawTexture(new Rect(r.x,r.y,r.width,3),Texture2D.whiteTexture);
