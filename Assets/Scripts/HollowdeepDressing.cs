@@ -92,7 +92,6 @@ public sealed partial class KistaWorld
     // one, the Foundry the rock breaker. Read from the plan, so a night that is rolled back and rebuilt places it again.
     void Tool(int index)
     {
-        if(DungeonParty.Guest)return;
         var r=plan.rooms[index];
         int tier=System.Array.FindIndex(biome.regions,g=>g.id==r.region);
         if(tier<0 || tier>2)return;
@@ -238,6 +237,7 @@ public sealed partial class KistaWorld
         dress=plan.Stream(1300+index);
         if(r.theme=="Throne"){Arena(r,index);return;}
         Color crystal=new(.32f,.78f,1),ember=new(1,.42f,.1f),rune=new(.44f,.94f,.88f);
+        Tool(index);
         switch(r.module)
         {
             case "Adit":
