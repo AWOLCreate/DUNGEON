@@ -13,7 +13,7 @@ public sealed class FixtureTuning
     [Range(0,1)] public float shrineRisk=.15f;
     [Range(0,1)] public float oil=.3f, water=.35f;
     // Chance that a chest holds one of the weapon families, and that a chest without a bow still holds a few arrows.
-    [Range(0,1)] public float arms=.3f, arrows=.25f;
+    [Range(0,1)] public float arms=.3f, arrows=.25f, armour=.15f;
 }
 
 // Phase IX: builds fixtures out of the dungeon's own stone and iron, and decides where a generated dungeon gets them.
@@ -61,12 +61,17 @@ public sealed class DungeonFixtures : MonoBehaviour
     // The weapon families are found, not bought: a chest may hold one, on a stream of its own so nothing else in the
     // room changes. A bow comes with arrows; other chests sometimes hold a few.
     public static readonly string[] Armory={"Greatsword","Spear","Warhammer","Dagger","Battleaxe","Longbow"};
-    public static void Arm(TreasureChest box,System.Random rng,FixtureTuning rules)
+    public static readonly string[] Wardrobe={"Hauberk","Robe","Vestment"};
+    public static void Arm(TreasureChest box,System.Random rng,FixtureTuning rules,float depth=0)
     {
         var sheaf=Resources.Load<ItemDefinition>("Loadout/Arrow");
         double arm=rng.NextDouble(),extra=rng.NextDouble();int which=rng.Next(Armory.Length);
         ItemDefinition found=arm<rules.arms?Resources.Load<ItemDefinition>("Loadout/"+Armory[which]):null;
-        if(found && found.worldPrefab)box.loot.Add(found);
+        // Every roll is taken whether or not it is used, so one chance never shifts another.
+        double wear=rng.NextDouble();int piece=rng.Next(Wardrobe.Length);
+        var tierA=GearForge.Roll(rng,depth);var tierB=GearForge.Roll(rng,depth);
+        if(found && found.worldPrefab)box.forged.Add(GearForge.Make(found,tierA,rng));
+        if(wear<rules.armour && Resources.Load<ItemDefinition>("Loadout/"+Wardrobe[piece]) is ItemDefinition worn && worn.worldPrefab)box.forged.Add(GearForge.Make(worn,tierB,rng));
         bool bow=found && found.weapon==WeaponClass.Bow;
         if(sheaf && sheaf.worldPrefab && (bow || extra<rules.arrows)){box.loot.Add(sheaf);if(bow)box.loot.Add(sheaf);}
     }
@@ -123,7 +128,7 @@ public sealed class DungeonFixtures : MonoBehaviour
             {
                 var box=Chest(parent,tag+".chest",spot,Quaternion.LookRotation(Vector3.ProjectOnPlane(room.position-spot,Vector3.up).sqrMagnitude>.01f?Vector3.ProjectOnPlane(room.position-spot,Vector3.up):room.forward));
                 for(int k=0;k<2;k++)if(Spoil(rng,Mathf.Min(1,r.depth+.25f)) is ItemDefinition item)box.loot.Add(item);
-                Arm(box,plan.Stream(i+7391),rules);
+                Arm(box,plan.Stream(i+7391),rules,r.depth);
                 var key=Resources.Load<ItemDefinition>("Loadout/AncientKey");
                 // A lock is only put on when its key can be laid in a room nearer the gate than this one.
                 if(locked<rules.chestLocked && key && key.worldPrefab && keyRoom>0 && !plan.rooms[keyRoom].azure && plan.rooms[keyRoom].theme!="Treasury" &&

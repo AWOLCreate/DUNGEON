@@ -27,6 +27,7 @@ public sealed partial class CombatController
     }
     bool Spend(float cost)
     {
+        cost*=GearEffects.Effort(this);
         if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Stamina)return false;
         Stamina-=cost;
         winded|=Stamina<=0;

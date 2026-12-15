@@ -9,6 +9,9 @@ public class LootItemData
     public bool equipped, sheathed;
     // Wear taken so far, in the definition's durability points.
     public float wear;
+    // Enchantment ids, comma separated, and the rarity tier (Rarity) they make it. Empty and 0 for ordinary things.
+    public string enchant="";
+    public int grade;
     public int Limit => definition ? (definition.slot==GearSlot.None?Mathf.Max(1,definition.stackLimit):1) : 20;
     public int TotalValue => value*quantity;
     public float TotalWeight => weight*quantity;
@@ -39,6 +42,7 @@ public class LootItemData
         clone.equipped=equipped;
         clone.sheathed=sheathed;
         clone.wear=wear;
+        clone.enchant=enchant;clone.grade=grade;
         clone.hasLocalTransform = hasLocalTransform;
         clone.localPosition = localPosition;
         clone.localRotation = localRotation;

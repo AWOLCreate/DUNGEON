@@ -127,7 +127,7 @@ public sealed class WeaponArts : MonoBehaviour
     {
         if(!weapon || weapon.inflictChance<=0 || !target || target.IsDead || !StatusTuning.Live.enabled)return;
         if(!Roll(weapon.inflictChance))return;
-        if(StatusBearer.Apply(target,weapon.inflicts))Inflicted++;
+        if(StatusBearer.Apply(target,weapon.inflicts,GearEffects.Linger(this)))Inflicted++;
     }
     void Hurt(int amount)
     {

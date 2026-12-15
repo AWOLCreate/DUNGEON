@@ -402,6 +402,8 @@ public sealed class SwingBlade : MonoBehaviour, IMechanism
 public sealed class TreasureChest : Interactable
 {
     public readonly List<ItemDefinition> loot=new();
+    // Things with enchantments of their own, set out with the rest.
+    public readonly List<LootItemData> forged=new();
     public Transform lid;
     public bool Opened {get;private set;}
     public readonly List<LootItem> Spilled=new();
@@ -430,11 +432,23 @@ public sealed class TreasureChest : Interactable
             pickup.SetData(item.Create(item.stackLimit>1?Mathf.Max(1,pickup.quantity):1));
             Spilled.Add(pickup);
         }
+        for(int i=0;i<forged.Count;i++)
+        {
+            var item=forged[i];
+            if(item==null || !item.definition || !item.definition.worldPrefab)continue;
+            var at=transform.TransformPoint(new Vector3((i-(forged.Count-1)*.5f)*.7f,.5f,1.7f));
+            var drop=Instantiate(item.definition.worldPrefab,at,Quaternion.identity,transform.parent);
+            drop.name=id+".forged"+i+" "+item.itemName;
+            var pickup=drop.GetComponent<LootItem>();
+            pickup.SetData(item);
+            Spilled.Add(pickup);
+        }
+        forged.Clear();
         loot.Clear();
     }
     public override int State=>Opened?1:0;
     // Opened on an earlier visit: it stands open and empty. What it held is wherever the party left it.
-    public override void Restore(int saved){if(saved==0)return;Opened=true;needs="";loot.Clear();}
+    public override void Restore(int saved){if(saved==0)return;Opened=true;needs="";loot.Clear();forged.Clear();}
     void Update(){if(lid)lid.localRotation=Quaternion.RotateTowards(lid.localRotation,Quaternion.Euler(Opened?-105:0,0,0),Time.deltaTime*220);}
 }
 
@@ -442,6 +456,8 @@ public sealed class TreasureChest : Interactable
 public sealed class SecretCache : Interactable
 {
     public readonly List<ItemDefinition> loot=new();
+    // Things with enchantments of their own, set out with the rest.
+    public readonly List<LootItemData> forged=new();
     public Transform stone;
     public bool Found {get;private set;}
     public readonly List<LootItem> Spilled=new();

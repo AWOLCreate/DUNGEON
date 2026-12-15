@@ -9,12 +9,14 @@ public class Inventory : MonoBehaviour
     public float bonusMaxWeight = 0f;
     // From Constitution; kept apart from the guild carry upgrade so neither overwrites the other.
     [System.NonSerialized] public float attributeMaxWeight;
+    // What enchanted gear adds (GearEffects).
+    [System.NonSerialized] public float gearMaxWeight;
     public float currentWeight = 0f;
     public int gold = 0;
 
     public float MaxWeight
     {
-        get { return baseMaxWeight + bonusMaxWeight + attributeMaxWeight; }
+        get { return baseMaxWeight + bonusMaxWeight + attributeMaxWeight + gearMaxWeight; }
     }
 
     private void Start()
@@ -58,6 +60,8 @@ public class Inventory : MonoBehaviour
             Defense+=entry.definition.defense*sound;
             BlockBonus+=entry.definition.blockBonus*sound;
         }
+        GearEffects.Gear(this);
+        Defense+=GearEffects.Guard(this);
         Revision++;
         Changed?.Invoke();
     }

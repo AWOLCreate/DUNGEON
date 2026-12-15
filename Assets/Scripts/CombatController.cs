@@ -335,7 +335,7 @@ public sealed partial class CombatController : MonoBehaviour
     public float Momentum=>!momentumLive || Attack==null?0:
         Attack.Momentum(Attack.axis==MomentumAxis.Descent?fallSpeed:Mathf.Min(entrySpeed,LiveSpeed));
     public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*ChargeScale.y*
-        (1+Momentum*Mathf.Clamp(Attack.postureMomentum,0,CombatTuning.Live.Limit(Attack).y));
+        (1+Momentum*Mathf.Clamp(Attack.postureMomentum,0,CombatTuning.Live.Limit(Attack).y))*GearEffects.Posture(this);
     public int Sequence {get;private set;}
     float replicaTime,replicaLimit;
     internal void Replica(CombatPhase phase,bool attack,bool rush,int combo,float progress,float pitch,float blend,string pose,float time,int sequence,string move=null,float charge=0)
@@ -515,6 +515,7 @@ public sealed partial class CombatController : MonoBehaviour
         bool finishing=Attack.context==AttackContext.Execution && foe && foe==Victim && foe.Finishable(this);
         // Then region, contact quality and weapon condition. A finishing strike that connects ends an eligible creature outright.
         int amount=finishing?target.CurrentHealth:Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*(1+bonus)*ChargeScale.x*zone.health*quality*Edge));
+        if(!finishing)amount=GearEffects.Strike(this,target,amount);
         LastPart=Contact.Part;LastQuality=quality;
         int before=target.CurrentHealth;
         target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback,null,default,Contact.Part,zone.posture));

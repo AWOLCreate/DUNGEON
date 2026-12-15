@@ -24,7 +24,8 @@ public sealed partial class CombatController
         strode+=speed*dt;
         if(strode<SenseTuning.Live.stride)return;
         strode=0;
-        Stimulus.Emit(transform.position,transform,BodyLow && !BodySliding?NoiseKind.Sneak:sprint && speed>4.5f || BodySliding?NoiseKind.Sprint:NoiseKind.Footstep);
+        var step=BodyLow && !BodySliding?NoiseKind.Sneak:sprint && speed>4.5f || BodySliding?NoiseKind.Sprint:NoiseKind.Footstep;
+        Stimulus.Emit(transform.position,transform,step,GearEffects.Noise(this,step));
     }
     bool Clearance=>pawn?pawn.low<.99f || pawn.CanRise:!motor || motor.Headroom;
     float airTime,fallSpeed;
