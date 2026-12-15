@@ -117,7 +117,7 @@ public static class PhaseXBurrower
         steps.Enqueue(("felt",()=>{
             Ok(beast.Target==life && feet.Felt>felt,$"running near it is felt through the floor, and it takes the runner as its quarry ({beast.State}, seen {beast.Seen})");
             // Stand still somewhere else: it follows the last footfall, then loses the trail.
-            still=Ground(spot+beast.transform.right*6);
+            still=Enumerable.Range(0,12).Select(k=>Ground(spot+Quaternion.Euler(0,k*30,0)*Vector3.forward*6.5f)).Where(p=>Mathf.Abs(p.y-spot.y)<.6f).OrderByDescending(p=>Mathf.Min(Flat(p-beast.transform.position),Flat(p-beast.LastKnown))).First();
             Put(still);
             quietFrames=0;
             return true;},2));
