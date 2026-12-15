@@ -140,7 +140,18 @@ public sealed class DungeonFixtures : MonoBehaviour
                     drop.GetComponent<LootItem>().SetData(key.Create());
                     if(Spoil(rng,1) is ItemDefinition bonus)box.loot.Add(bonus);
                 }
-                Keep(box);
+                // Phase IX: deeper down, a chest without a lock may not be a chest. The Mimic has swallowed what the chest
+                // would have held and a little more; it is read from a stream of its own, so nothing else in the room shifts.
+                var lurk=CreatureVariants.Stream(plan.seed,0,i+8642);
+                Mimic beast=box.needs=="" && lurk.NextDouble()<Mimic.Odds(r.depth)?Mimic.Place(parent,tag+".mimic",spot,box.transform.rotation):null;
+                if(beast)
+                {
+                    beast.loot.AddRange(box.loot);beast.forged.AddRange(box.forged);
+                    if(Spoil(lurk,1) is ItemDefinition hoard)beast.loot.Add(hoard);
+                    box.gameObject.SetActive(false);Destroy(box.gameObject);
+                    Keep(beast.lure);
+                }
+                else Keep(box);
             }
             return;
         }
