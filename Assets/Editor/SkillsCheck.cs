@@ -40,6 +40,8 @@ public static partial class SkillsCheck
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
         Ok(all.Count==50,$"library holds 50 abilities, the first twenty and thirty of Phase X ({all.Count})");
+        var poseless=all.Where(a=>!string.IsNullOrEmpty(a.pose) && !DungeonGait.HasPose(a.pose)).Select(a=>a.id+" ("+a.pose+")").ToList();
+        Ok(poseless.Count==0,"every ability that names a body pose names one the animation banks hold"+(poseless.Count>0?": missing "+string.Join(", ",poseless):""));
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");
         var firstTwenty=all.Take(20).ToList();
         Ok(firstTwenty.Count(a=>a.category==AbilityCategory.Martial)==6 && firstTwenty.Count(a=>a.category==AbilityCategory.Arcane)==7 && firstTwenty.Count(a=>a.category==AbilityCategory.Divine)==7,"the first twenty: six martial, seven arcane, seven divine");
