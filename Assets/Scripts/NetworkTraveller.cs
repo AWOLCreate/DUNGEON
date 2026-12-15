@@ -7,9 +7,20 @@ public sealed class NetworkTraveller : MonoBehaviour
     public int slot;
     // The four abilities this player carried into the dungeon (indices into the library), and the host's last word to them.
     [System.NonSerialized] public int[] kit;
-    [System.NonSerialized] public string said="";
+    // The last few go out in every snapshot, so two answers in one tick are both heard.
+    readonly System.Collections.Generic.List<string> answers=new();
     [System.NonSerialized] public int saidCount;
-    public void Say(string text){said=text??"";saidCount++;}
+    [System.NonSerialized] public bool kitted;
+    public string said=>string.Join("\n",answers);
+    public void Say(string text)
+    {
+        if(string.IsNullOrEmpty(text))return;
+        answers.Add(text.Replace("\n"," "));
+        if(answers.Count>8)answers.RemoveAt(0);
+        saidCount++;
+    }
+    // The host moved this body itself (a blink, a dash): its owner must take the new position instead of dragging it back.
+    public void Moved(){teleport++;}
     public Vector3 velocity, goal;
     public float yaw,pitch,low,slide,skidTime;
     public bool grounded=true,holding;

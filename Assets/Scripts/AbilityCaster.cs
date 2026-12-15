@@ -67,6 +67,7 @@ public sealed class AbilityCaster : MonoBehaviour
             float dt=Mathf.Min(dashLeft,Time.deltaTime);
             dashLeft-=dt;
             if(body && body.enabled)body.Move(dash*dt);
+            if(pawn)pawn.Moved();
         }
         if(pending!=null && Time.time>=releaseAt)Resolve();
         if(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
@@ -314,6 +315,8 @@ public sealed class AbilityCaster : MonoBehaviour
     }
     Vector3 Moving()
     {
+        // A guest's body on the host steps the way its owner is moving; this machine's keys belong to someone else.
+        if(pawn){var going=Flat(pawn.velocity);return pawn.velocity.sqrMagnitude>.25f && going.sqrMagnitude>.01f?going:Flat(Look);}
         var eye=Eye?Eye.transform:transform;
         var input=new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
         return input.sqrMagnitude<.01f?Flat(eye.forward):Flat(eye.right*input.x+Flat(eye.forward)*input.z);
@@ -325,7 +328,7 @@ public sealed class AbilityCaster : MonoBehaviour
         switch(a.targeting)
         {
             case AbilityTargeting.Melee:
-                if(a.id=="piercing_thrust" && body)body.Move(look*.8f);
+                if(a.id=="piercing_thrust" && body){body.Move(look*.8f);if(pawn)pawn.Moved();}
                 int struck=0;
                 foreach(var m in Foes(transform.position,a.range))
                 {
@@ -391,6 +394,7 @@ public sealed class AbilityCaster : MonoBehaviour
                 if(body)body.enabled=false;
                 transform.position=spot;
                 if(body)body.enabled=was;
+                if(pawn){pawn.velocity=Vector3.zero;pawn.Moved();}
                 SpellEffect.Flash(a,Chest,3,.3f);
                 break;
         }

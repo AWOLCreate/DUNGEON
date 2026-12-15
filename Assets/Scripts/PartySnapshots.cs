@@ -58,6 +58,8 @@ public sealed partial class DungeonParty
     {
         public int you,epoch,tick,cycle,day,quota,goal;
         public string error,scene,roster,plan,reward;
+        // The player id behind each roster line, in order.
+        public int[] members;
         public GuildStationStockState[] stock;
         public bool loading,open,awake,dead;
         public float echo;
@@ -66,15 +68,6 @@ public sealed partial class DungeonParty
         public Sound[] sounds;
     }
     int eventId,confirmed,parried,slipped,heard;
-    public static string LastHeard {get;private set;}="";
-    // The host answered this guest: show it where ability notices go, and in the shop panel if that is open.
-    void Heard(string text)
-    {
-        LastHeard=text;
-        bool good=text.StartsWith("Bought");
-        if(local && local.TryGetComponent<AbilityCaster>(out var caster))caster.Report(text,!good);
-        if(local && local.TryGetComponent<GearShopPanel>(out var shop))shop.Hear(text);
-    }
     readonly List<Sound> events=new();
     // Boss marks and hazards, drawn on guests without their damage.
     public static void Spectacle(string fx)
@@ -141,7 +134,7 @@ public sealed partial class DungeonParty
             if(!x.Claimed)entities.Add(new Entity{id=x.gameObject.GetInstanceID(),pos=x.transform.position,rot=x.transform.rotation,item=new Item(x.GetData()),
                 // For a thing on the floor this field says whether it is burning.
                 hp=x.TryGetComponent<LightSource>(out var glow) && glow.Lit?1:0});
-        return new Snapshot{epoch=epoch,scene=scene,tick=++serial,roster=Members(),loading=frozen,cycle=run.cycleNumber,
+        return new Snapshot{epoch=epoch,scene=scene,tick=++serial,roster=Members(),members=MemberIds(),loading=frozen,cycle=run.cycleNumber,
             day=run.currentDay,quota=run.CurrentQuotaValue,goal=run.quotaTarget,stock=run.PartyStock,reward=run.RewardToken,
             open=w && w.GateOpen,awake=w && w.plan.awake,dead=w && w.plan.defeated,
             players=players.ToArray(),entities=entities.ToArray(),sounds=events.ToArray()};
@@ -178,7 +171,9 @@ public sealed partial class DungeonParty
         serial=s.tick;
         RunManager.Instance.PartyProgress(s.cycle,s.day,s.quota,s.goal,s.stock);
         // Each machine keeps its own character: a guest takes the campaign reward here, once per campaign token.
-        if(!string.IsNullOrEmpty(s.reward) && CharacterSkills.AwardCampaign(s.reward,CharacterProgress.CampaignReward,out var earned)){RewardNotice=earned;rewardUntil=Time.unscaledTime+9;AudioCuePlayer.UI("Confirm");}
+        // A campaign that was already over when this guest joined is not theirs.
+        staleReward??=s.reward??"";
+        if(!string.IsNullOrEmpty(s.reward) && s.reward!=staleReward && CharacterSkills.AwardCampaign(s.reward,CharacterProgress.CampaignReward,out var earned)){RewardNotice=earned;rewardUntil=Time.unscaledTime+9;AudioCuePlayer.UI("Confirm");}
         if(KistaWorld.Live)
         {
             KistaWorld.Live.GateOpen=s.open;
@@ -208,7 +203,12 @@ public sealed partial class DungeonParty
                 }
                 if(versions.ContainsKey(a.id) && a.slips>slipped)local.GetComponent<CombatController>().Notice("Perfect dodge");
                 // What the host said to this player about their last order (a refused cast, a purchase).
-                if(versions.ContainsKey(a.id) && a.saidCount!=heard && !string.IsNullOrEmpty(a.said))Heard(a.said);
+                if(versions.ContainsKey(a.id) && a.saidCount!=heard && !string.IsNullOrEmpty(a.said))
+                {
+                    var lines=a.said.Split('\n');
+                    int fresh=a.saidCount>heard?a.saidCount-heard:lines.Length;
+                    for(int k=Mathf.Max(0,lines.Length-fresh);k<lines.Length;k++)Heard(lines[k]);
+                }
                 heard=a.saidCount;
                 confirmed=a.hits;parried=a.parries;slipped=a.slips;
                 revision=a.revision;

@@ -33,6 +33,8 @@ public static class SkillShards
         var ability=AbilityLibrary.Get(item.definition.teaches);
         // A duplicate is never consumed silently: the player is told and chooses to sell it instead.
         if(CharacterSkills.Knows(ability.id)){message=$"You already know {ability.displayName}. Sell the shard instead.";return false;}
+        // A guest's pack is the host's to change: it takes the shard and answers, and the guest learns then.
+        if(DungeonParty.Guest)return DungeonParty.Ask("redeem",index,out message);
         if(!bag.Remove(index,1)){message="The shard could not be taken from the pack.";return false;}
         if(!CharacterSkills.Learn(ability.id,out message))
         {
@@ -49,6 +51,7 @@ public static class SkillShards
         if(!AtGuild){message="Sell shards at the guild.";return false;}
         var item=bag.items[index];
         int worth=item.definition.value;
+        if(DungeonParty.Guest)return DungeonParty.Ask("sellshard",index,out message);
         if(!bag.Remove(index,1)){message="The shard could not be taken from the pack.";return false;}
         bag.AddGold(worth);
         message=$"Sold {item.definition.displayName} for {worth} gold.";

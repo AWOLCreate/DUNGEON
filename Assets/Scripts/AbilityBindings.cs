@@ -54,6 +54,10 @@ public static class AbilityBindings
         if(k==KeyCode.I)return "inventory";
         if(k==KeyCode.K)return "Skills & Magic";
         if(k==KeyCode.Y)return "spectating";
+        if(k==KeyCode.R || k==KeyCode.N)return "the developer shortcuts (restart, next day)";
+        if(k==KeyCode.V)return "the third-person view";
+        if(k==KeyCode.Tab)return "the old ready-up shortcut";
+        if(k==KeyCode.Return || k==KeyCode.KeypadEnter || k==KeyCode.LeftBracket || k==KeyCode.RightBracket)return "the developer panel";
         if(k>=KeyCode.F1 && k<=KeyCode.F12)return "the function keys (party, sound, developer tools)";
         if(k>=KeyCode.JoystickButton0)return "the gamepad buttons, which are fixed";
         if(r)

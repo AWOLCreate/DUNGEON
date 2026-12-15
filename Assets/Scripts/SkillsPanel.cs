@@ -79,6 +79,7 @@ public sealed class SkillsPanel : MonoBehaviour
         return clicked;
     }
     void Say(bool ok,string message){notice=message;AudioCuePlayer.UI(ok?"Equip":"Denied");}
+    public void Hear(string message,bool ok)=>Say(ok,message);
     void OnGUI()
     {
         if(!open || !combat || DungeonParty.Menu)return;

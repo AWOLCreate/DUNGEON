@@ -18,30 +18,29 @@ public sealed partial class DungeonParty
     // One roster line per member: name / [host /] preset / ready|waiting.
     string Members()=>Clean(display)+Gap+"host"+Gap+PresetName((int)CharacterSkills.Preset)+Gap+(ready?"ready":"waiting")+"\n"+
         string.Join("\n",peers.Select(p=>(p.name??"Connecting")+Gap+PresetName(p.preset)+Gap+(p.ready?"ready":"waiting")));
-    internal static List<MusterRow> ReadRoster(string text,string me)
+    int[] rosterIds;
+    int[] MemberIds()=>new[]{0}.Concat(peers.Select(p=>p.id)).ToArray();
+    // "You" is found by player id, never by name: two players may both be called Delver.
+    internal static List<MusterRow> ReadRoster(string text,int[] ids,int me)
     {
         var rows=new List<MusterRow>();
-        foreach(var line in (text??"").Split('\n'))
+        var lines=(text??"").Split('\n');
+        for(int n=0;n<lines.Length;n++)
         {
+            var line=lines[n];
             var parts=line.Split(new[]{Gap},System.StringSplitOptions.None).Select(p=>p.Trim()).ToArray();
             if(parts.Length<2 || parts[0]=="")continue;
             rows.Add(new MusterRow{name=parts[0],host=parts.Skip(1).Contains("host"),ready=parts[^1]=="ready",
-                preset=parts.Length>=3?parts[^2]=="host"?"":parts[^2]:"",you=parts[0]==me});
+                preset=parts.Length>=3?parts[^2]=="host"?"":parts[^2]:"",you=ids!=null && n<ids.Length && ids[n]==me});
         }
         return rows;
     }
     public static List<MusterRow> MusterRows()
     {
         if(!live)return new();
-        string me=Clean(live.display);
-        if(Host)
-        {
-            var rows=ReadRoster(live.Members(),null);
-            if(rows.Count>0){var first=rows[0];first.you=true;rows[0]=first;}
-            return rows;
-        }
-        if(Guest)return ReadRoster(live.roster,me);
-        return new(){new MusterRow{name=me,preset=PresetName((int)CharacterSkills.Preset),host=true,ready=true,you=true}};
+        if(Host)return ReadRoster(live.Members(),live.MemberIds(),0);
+        if(Guest)return ReadRoster(live.roster,live.rosterIds,live.own);
+        return new(){new MusterRow{name=Clean(live.display),preset=PresetName((int)CharacterSkills.Preset),host=true,ready=true,you=true}};
     }
     // Why the party cannot leave camp yet, or "" when it can. Unlike CanDepart this posts no notice.
     public static string DepartBlock()

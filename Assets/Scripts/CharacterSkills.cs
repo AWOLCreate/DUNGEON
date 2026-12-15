@@ -78,19 +78,27 @@ public static class CharacterSkills
         string start=AbilityLibrary.StartingAbility(preset);
         if(!Data.learned.Contains(start))Data.learned.Add(start);
         Data.loadout[0]=start;
+        // A guest's pack is kept by the host, which hands over the gear when asked.
         var granted=new List<string>();
-        if(bag)
-            foreach(var path in StartingGear(preset))
-                if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create()))
-                {
-                    granted.Add(def.displayName);
-                    // Worn at once where the slot is free, so a new character is not sent out bare.
-                    int at=bag.items.FindLastIndex(i=>i.definition==def && !i.equipped);
-                    if(at>=0)bag.Outfit(at);
-                }
+        bool asked=bag && DungeonParty.Guest;
+        if(asked)DungeonParty.AskForKit(preset);
+        else if(bag)granted=GrantStartingGear(preset,bag);
         Save();
-        message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted):"")+".";
+        message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted):asked?"; your gear is on its way":"")+".";
         return true;
+    }
+    public static List<string> GrantStartingGear(StartingPreset preset,Inventory bag)
+    {
+        var granted=new List<string>();
+        foreach(var path in StartingGear(preset))
+            if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create()))
+            {
+                granted.Add(def.displayName);
+                // Worn at once where the slot is free, so a new character is not sent out bare.
+                int at=bag.items.FindLastIndex(i=>i.definition==def && !i.equipped);
+                if(at>=0)bag.Outfit(at);
+            }
+        return granted;
     }
     // Each preset starts with its own weapon and garment (Art/PhaseVIII/startgear.py).
     public static IEnumerable<string> StartingGear(StartingPreset preset)
@@ -121,6 +129,8 @@ public static class CharacterSkills
         if(Knows(id)){message="Already learned.";return false;}
         if(a.unavailable!=null){message=a.unavailable;return false;}
         if(bag.gold<a.price){message=$"Needs {a.price} gold.";return false;}
+        // A guest pays the host first and learns when the receipt comes back.
+        if(DungeonParty.Guest)return DungeonParty.Ask("learn",AbilityCaster.IndexOf(a),out message);
         if(!bag.SpendGold(a.price)){message="Payment refused.";return false;}
         return Learn(id,out message);
     }
@@ -172,7 +182,18 @@ public static class CharacterSkills
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="GuildScene"){message="Attributes are redistributed at the guild.";return false;}
         int spent=Data.attributes.Sum();
         if(spent==0){message="No points are allocated.";return false;}
+        if(DungeonParty.Guest)
+        {
+            if(!bag || bag.gold<CharacterProgress.RespecPrice){message=$"Needs {CharacterProgress.RespecPrice} gold.";return false;}
+            return DungeonParty.Ask("respec",0,out message);
+        }
         if(!bag || !bag.SpendGold(CharacterProgress.RespecPrice)){message=$"Needs {CharacterProgress.RespecPrice} gold.";return false;}
+        return RespecPaid(out message);
+    }
+    // The gold has been taken (here, or by the host for a guest): give the points back.
+    public static bool RespecPaid(out string message)
+    {
+        int spent=Data.attributes.Sum();
         for(int i=0;i<Data.attributes.Length;i++)Data.attributes[i]=0;
         Data.unspent+=spent;
         Save();

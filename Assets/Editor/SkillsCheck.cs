@@ -121,11 +121,12 @@ public static partial class SkillsCheck
             Ok(AbilityBindings.Key(0)==KeyCode.Alpha1 && AbilityBindings.Label(3)=="4","abilities default to 1 2 3 4");
             Ok(!AbilityBindings.Rebind(0,KeyCode.W,out said) && said.Contains("movement") && !AbilityBindings.Rebind(0,KeyCode.Mouse0,out _) && !AbilityBindings.Rebind(1,KeyCode.K,out _) &&
                !AbilityBindings.Rebind(2,CombatTuning.Live.dodgeKey,out _) && !AbilityBindings.Rebind(2,KeyCode.Escape,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"a key another control uses is refused, not taken ({said})");
-            Ok(AbilityBindings.Rebind(0,KeyCode.R,out said) && AbilityBindings.Key(0)==KeyCode.R && AbilityBindings.Label(0)=="R",$"a free key is accepted ({said})");
-            Ok(AbilityBindings.Rebind(1,KeyCode.R,out said) && AbilityBindings.Key(1)==KeyCode.R && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
+            Ok(!AbilityBindings.Rebind(0,KeyCode.R,out said) && !AbilityBindings.Rebind(0,KeyCode.N,out _) && !AbilityBindings.Rebind(0,KeyCode.Tab,out _) && !AbilityBindings.Rebind(0,KeyCode.V,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"keys that still drive developer shortcuts, the view toggle and the old ready-up are refused ({said})");
+            Ok(AbilityBindings.Rebind(0,KeyCode.T,out said) && AbilityBindings.Key(0)==KeyCode.T && AbilityBindings.Label(0)=="T",$"a free key is accepted ({said})");
+            Ok(AbilityBindings.Rebind(1,KeyCode.T,out said) && AbilityBindings.Key(1)==KeyCode.T && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
             AbilityBindings.Reload();
-            Ok(AbilityBindings.Key(1)==KeyCode.R && AbilityBindings.Key(0)==KeyCode.Alpha2,"the bindings are kept between sessions");
-            Ok(SkillsPanel.ControlRows().Cast<string>().Any(t=>t.StartsWith("2  R  3  4")),"the control reference shows the new keys");
+            Ok(AbilityBindings.Key(1)==KeyCode.T && AbilityBindings.Key(0)==KeyCode.Alpha2,"the bindings are kept between sessions");
+            Ok(SkillsPanel.ControlRows().Cast<string>().Any(t=>t.StartsWith("2  T  3  4")),"the control reference shows the new keys");
             AbilityBindings.ResetDefaults();AbilityBindings.Reload();
             Ok(AbilityBindings.Key(0)==KeyCode.Alpha1 && AbilityBindings.Key(1)==KeyCode.Alpha2,"reset returns to 1 2 3 4");
         }
@@ -333,9 +334,10 @@ public static partial class SkillsCheck
             var rows=DungeonParty.MusterRows();
             Ok(rows.Count==1 && rows[0].you && rows[0].preset=="Mage" && rows[0].ready && DungeonParty.DepartBlock()=="",$"alone, the muster lists you with your preset and nothing blocks departure ({rows.Count} row, {(rows.Count>0?rows[0].preset:"")})");
             var read=(System.Collections.Generic.List<DungeonParty.MusterRow>)typeof(DungeonParty).GetMethod("ReadRoster",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)
-                .Invoke(null,new object[]{"Aldric   /   host   /   Knight   /   ready\nMira   /   Mage   /   waiting\nConnecting   /   no preset   /   waiting","Mira"});
+                .Invoke(null,new object[]{"Delver   /   host   /   Knight   /   ready\nDelver   /   Mage   /   waiting\nConnecting   /   no preset   /   waiting",new[]{0,4,7},4});
             Ok(read.Count==3 && read[0].host && read[0].ready && read[0].preset=="Knight" && !read[1].host && !read[1].ready && read[1].preset=="Mage" && read[1].you && !read[0].you && read[2].preset=="no preset",
-                "a guest reads every member's preset and readiness from the host's roster");
+                "a guest reads every member's preset and readiness from the host's roster, and finds itself by id when names match");
+            Ok(read.Count(r=>r.you)==1,$"two players with the same name are not both marked as you ({read.Count(r=>r.you)})");
             DungeonParty.OpenMuster();
             for(int i=0;i<3;i++)yield return null;
             Ok(DungeonParty.MusterOpen && Cursor.visible,"the muster opens as a menu at camp");

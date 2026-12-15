@@ -66,6 +66,7 @@ public sealed partial class DungeonParty
 #endif
     InputFrame MakeInput()
     {
+        SendPendingKit();
         var motor=local.GetComponent<StarterAssets.FirstPersonController>();
         bool active=!menu && !local.GetComponent<CombatController>().MenuOpen;
         return new InputFrame{epoch=epoch,ready=ready,preset=(int)CharacterSkills.Preset,clock=Now,loading=frozen,warp=teleport,
@@ -170,6 +171,7 @@ public sealed partial class DungeonParty
             return;
         }
         if(op.action=="feint"){c.Feint();return;}
+        if(Trade(p,bag,op))return;
         if(op.action=="buy")
         {
             // A guest buys at the Armourer's Rack: the host owns the purse and the pack, so the sale happens here.

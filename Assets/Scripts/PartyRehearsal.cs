@@ -89,8 +89,12 @@ public sealed partial class DungeonParty
                 CharacterSkills.ResetCharacter();
                 yield return new WaitForSecondsRealtime(1.2f);
                 bool was=ready;
-                CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out _);
+                var pack=local.GetComponent<Inventory>();
+                int owned=pack.items.Count;
+                CharacterSkills.ChoosePreset(StartingPreset.Mage,pack,out var chose);
+                CharacterSkills.Learn("blink",out _);CharacterSkills.Equip(1,"blink",out _);
                 yield return new WaitForSecondsRealtime(1.2f);
+                Debug.Log($"CREW guest starting gear: {chose} pack {owned} -> {pack.items.Count} items [{string.Join(", ",pack.items.Skip(owned).Select(i=>i.itemName+(i.equipped?" (worn)":"")))}] heard={LastHeardResult}");
                 Debug.Log($"CREW guest readiness before={was} after changing preset={ready}");
                 Debug.Log($"CREW guest muster menu: {string.Join(" | ",MusterRows().Select(r=>r.name+(r.host?" host":"")+" "+r.preset+" "+(r.ready?"ready":"waiting")+(r.you?" (you)":"")))} :: {DepartBlock()} :: guest may depart={DepartFromMuster()}");
                 ready=true;
@@ -196,6 +200,16 @@ public sealed partial class DungeonParty
                     for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && LastHeard!="Not in your loadout";)yield return null;
                     Debug.Log($"CREW guest forged cast heard={LastHeard} mana {had:0} -> {mage.Mana:0}");
                 }
+                // Blink was in the loadout carried in: the host moves this player and the player goes with it.
+                {
+                    yield return new WaitForSecondsRealtime(1);
+                    var blinkFrom=local.transform.position;float had=mage.Mana;
+                    Order("cast",AbilityCaster.IndexOf(AbilityLibrary.Get("blink")));
+                    yield return new WaitForSecondsRealtime(2.5f);
+                    float went=Vector3.Distance(blinkFrom,local.transform.position);
+                    yield return new WaitForSecondsRealtime(1);
+                    Debug.Log($"CREW guest blink moved={went:F2} m, still there a second later={Vector3.Distance(blinkFrom,local.transform.position):F2} m, mana {had:0} -> {mage.Mana:0}, heard={LastHeardResult}");
+                }
                 CharacterSkills.ResetCharacter();
             }
             float nextPunch=0,nextFinish=0;
@@ -284,6 +298,28 @@ public sealed partial class DungeonParty
                 for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until && !LastHeard.StartsWith("Bought");)yield return null;
                 yield return new WaitForSecondsRealtime(.5f);
                 Debug.Log($"CREW guest buy {torch.displayName} price={price} asked={asked} told={told} heard={LastHeard} have {had} -> {purse.items.Where(i=>i.definition==torch).Sum(i=>i.quantity)} gold={purse.gold}");
+                // Learning costs the gold the host holds; the ability arrives with the receipt.
+                {
+                    var nova=AbilityLibrary.Get("frost_nova");int gold=purse.gold;
+                    bool asked2=CharacterSkills.Purchase(nova.id,purse,out var told2);
+                    bool atOnce=CharacterSkills.Knows(nova.id);
+                    for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until && !CharacterSkills.Knows(nova.id);)yield return null;
+                    yield return new WaitForSecondsRealtime(.6f);
+                    Debug.Log($"CREW guest learn {nova.displayName} price={nova.price} asked={asked2} known at once={atOnce} known after receipt={CharacterSkills.Knows(nova.id)} gold {gold} -> {purse.gold} said={LastHeardResult}");
+                    int shard=purse.items.FindIndex(SkillShards.IsShard);int shards=purse.items.Count(SkillShards.IsShard);
+                    bool asked3=shard>=0 && SkillShards.Redeem(purse,shard,out _);
+                    for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until && !CharacterSkills.Knows("fireball");)yield return null;
+                    yield return new WaitForSecondsRealtime(.6f);
+                    Debug.Log($"CREW guest redeem asked={asked3} knows fireball={CharacterSkills.Knows("fireball")} shards {shards} -> {purse.items.Count(SkillShards.IsShard)} said={LastHeardResult}");
+                    CharacterSkills.AwardCampaign("crew-respec",2,out _);
+                    var two=new int[CharacterStats.Count];two[0]=2;CharacterSkills.Allocate(two,out _);
+                    gold=purse.gold;int unspent=CharacterProgress.Unspent;
+                    bool asked4=CharacterSkills.Respec(purse,out _);
+                    for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until && CharacterProgress.Unspent==unspent;)yield return null;
+                    yield return new WaitForSecondsRealtime(.6f);
+                    Debug.Log($"CREW guest respec asked={asked4} unspent {unspent} -> {CharacterProgress.Unspent} gold {gold} -> {purse.gold} (price {CharacterProgress.RespecPrice})");
+                    CharacterSkills.ResetCharacter();
+                }
             }
             while(RunManager.Instance.CurrentQuotaValue==0)yield return null;
             LogState("sale");
@@ -527,8 +563,8 @@ public sealed partial class DungeonParty
         while(scene!=Guild || !local || frozen)yield return null;
         yield return new WaitForSecondsRealtime(2);
         LogState("guild");
-        foreach(var q in peers)q.pawn.bag.AddGold(80);
-        yield return new WaitForSecondsRealtime(3);
+        foreach(var q in peers){q.pawn.bag.AddGold(1000);q.pawn.bag.AddItem(SkillShards.For("fireball").Create());}
+        yield return new WaitForSecondsRealtime(12);
         var tray=FindAnyObjectByType<SellZone>().GetComponent<Collider>().bounds.center;
         bag=local.GetComponent<Inventory>();
         var motor=local.GetComponent<CharacterController>();

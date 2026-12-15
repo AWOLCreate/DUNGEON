@@ -209,7 +209,7 @@ public class RunManager : MonoBehaviour
 
     private void Update()
     {
-        if (DungeonParty.Guest || DungeonParty.Host || !enableDebugHotkeys)
+        if (DungeonParty.Guest || DungeonParty.Host || !enableDebugHotkeys || !Debug.isDebugBuild)
         {
             return;
         }

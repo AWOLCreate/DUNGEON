@@ -97,7 +97,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         server?.Dispose();server=null;
         foreach(var p in peers.ToArray())Drop(p);
         Freeze(false);
-        status=reason;roster="";own=0;ready=false;Accepted=null;epoch=0;
+        status=reason;roster="";own=0;ready=false;Accepted=null;epoch=0;staleReward=null;
         events.Clear();commands.Clear();ack=false;
         if(soloState!=null && RunManager.Instance)
         {
@@ -320,7 +320,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         }
         if(last!=null)
         {
-            status="Connected";roster=last.roster;Freeze(last.loading);
+            status="Connected";roster=last.roster;rosterIds=last.members;Freeze(last.loading);
             Apply(last);ack=true;
         }
         if(!ack || Now<sendAt || server.Busy)return;
