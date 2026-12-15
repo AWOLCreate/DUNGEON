@@ -6,20 +6,31 @@ public sealed class EnemyPosture
     public float maximum,parry,light,heavy,delay,rate,duration;
     public float Value {get;private set;}
     public float Until {get;private set;}
-    float last,protectedUntil;
+    float last,protectedUntil,eased;
+    // A creature that was just broken braces: each recent break makes pressure count for less, and one is forgiven
+    // every `forgive` seconds without another. `respite` is how long it holds its attacks after getting back up.
+    public float brace=.35f,forgive=14,respite=.9f;
+    public int Breaks {get;private set;}
+    public int Recent {get;private set;}
+    public float Give=>1/(1+brace*Recent);
     public bool Broken=>Until>Time.time;
     public EnemyPosture(int tribe)
     {
         (maximum,parry,light,heavy,delay,rate,duration)=tribe switch {
             0=>(100f,25f,5f,15f,3f,8f,2.5f),1=>(120f,30f,5f,18f,2f,12f,2.2f),
-            2=>(200f,40f,5f,20f,4f,7f,3.5f),_=>(260f,55f,6f,24f,5f,7f,3.8f)};
+            2=>(200f,40f,5f,20f,4f,7f,3.5f),3=>(240f,45f,5f,20f,4.5f,7f,3.2f),4=>(140f,32f,5f,18f,2.5f,10f,2.4f),
+            6=>(160f,34f,5f,18f,2.5f,10f,2.6f),7=>(180f,38f,6f,20f,3.5f,8f,3f),_=>(260f,55f,6f,24f,5f,7f,3.8f)};
+        respite=tribe switch {0=>.9f,1=>.7f,2=>1.2f,_=>1f};
     }
     public void Tick()
     {
         if(Broken)return;
         if(Until>0){Value=0;Until=0;}
         if(Time.time>last+delay)Value=Mathf.Max(0,Value-rate*Time.deltaTime);
+        if(Recent>0 && Time.time>=eased){Recent--;eased=Time.time+forgive;}
     }
+    // Pressure from a fight: a guard, a deflection or a blow. A braced creature takes less of it.
+    public bool Press(float amount,Vector3 point)=>Add(amount*Give,point);
     public bool Add(float amount,Vector3 point)
     {
         if(Broken || amount<=0 || Time.time<protectedUntil)return false;
@@ -29,6 +40,7 @@ public sealed class EnemyPosture
         if(Value<maximum)return false;
         Until=Time.time+duration;
         protectedUntil=Until+.6f;
+        Breaks++;Recent++;eased=Until+forgive;
         AudioCuePlayer.Play("Fracture",point,Bus.Attacks,.73f);
         HuntCue.Burst(point,new Color(1,.67f,.12f),13);
         return true;
@@ -36,7 +48,7 @@ public sealed class EnemyPosture
     public bool Hit(CombatImpact hit)
     {
         if(!hit.source || !hit.source.TryGetComponent<CombatController>(out var c))return false;
-        return Add((c.ComboIndex<0?heavy:light)*c.PostureScale*(hit.pressure>0?hit.pressure:1),hit.point);
+        return Press((c.ComboIndex<0?heavy:light)*c.PostureScale*(hit.pressure>0?hit.pressure:1),hit.point);
     }
     // A finishing strike already on its way keeps the break open until it arrives, and no longer.
     // Wipes the meter and any break, for scripted moments such as a boss changing phase.
@@ -44,7 +56,7 @@ public sealed class EnemyPosture
     public void Extend(float until)
     {
         if(!Broken || until<=Until)return;
-        Until=until;protectedUntil=Until+.6f;
+        Until=until;protectedUntil=Until+.6f;eased=Until+forgive;
     }
     public void Meter(float x,float y,float width,bool debug=false)
     {

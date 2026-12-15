@@ -46,7 +46,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(State!=HuntState.Active)return;
         Clashes++;
         poise=0;
-        if(posture.Add(pressure,point))
+        if(posture.Press(pressure,point))
         {
             parried=true;resume=posture.Until;immune=resume+.55f;
             Enter(HuntState.Stagger);
@@ -193,7 +193,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(move!=Strike || State!=HuntState.Active)return;
         parries++;
         parried=true;
-        resume=posture.Add(posture.parry,Eye)?posture.Until:Time.time+move.opening;
+        resume=posture.Press(posture.parry,Eye)?posture.Until:Time.time+move.opening;
         immune=resume+.55f;
         Enter(HuntState.Stagger);
     }
@@ -568,7 +568,12 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(Committed)Attack();
             else if(State==HuntState.Flinch || State==HuntState.Stagger)
             {
-                if(Time.time>=resume)Enter(HuntState.Position);
+                if(Time.time>=resume)
+                {
+                    // Getting up from a break, it gathers itself before it strikes again.
+                    if(posture.Until>0)delay=Mathf.Max(delay,Time.time+posture.respite);
+                    Enter(HuntState.Position);
+                }
             }
             else Hunt();
         }

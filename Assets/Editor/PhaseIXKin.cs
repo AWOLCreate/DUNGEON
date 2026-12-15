@@ -32,6 +32,7 @@ public static partial class PhaseIIITest
             "ixvar2"=>Variants2Run(),
             "ixmimic"=>MimicsRun(),
             "ixmimic2"=>Mimics2Run(),
+            "ixposture"=>PostureRun(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;
