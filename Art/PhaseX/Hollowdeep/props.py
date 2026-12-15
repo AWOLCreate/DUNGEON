@@ -171,9 +171,10 @@ done('Strut',.01)
 # World pickups for the mineral library (section 26). Each mineral tints the Vein or Crystal material.
 # Nugget: a fist-sized lump of host rock with the mineral showing, about 0.34 m.
 ball((0,0,.15),(.17,.14,.15),rock,'',0,7)
-for i in range(6):
-    a=R(0,2*pi);z=R(.06,.26)
-    box(.15*cos(a),.12*sin(a),z,R(.06,.11),R(.06,.1),R(.04,.08),vein,R(-.6,.6),a)
+for i in range(9):
+    a=i*2*pi/9+R(-.2,.2);z=R(.08,.24)
+    box(.17*cos(a),.14*sin(a),z,R(.09,.14),R(.08,.12),R(.05,.09),vein,R(-.6,.6),a)
+box(0,0,.29,.12,.1,.05,vein,.2,.4)
 done('Nugget',0)
 # Gem: a hand-sized crystal growth on a little rock, about 0.4 m tall.
 lathe(0,0,[(0,.12),(.08,.1)],rock,6)

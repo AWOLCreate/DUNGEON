@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fcbe3eae83bcc44f98571125a25d11c, type: 3}
+  m_Name: hollowsteel
+  m_EditorClassIdentifier: Assembly-CSharp::MineralDefinition
+  id: hollowsteel
+  title: Hollowsteel Ore
+  uses: 'The miners'' own metal: light, very hard, and the core of Hollowdeep gear.'
+  item: {fileID: 11400000, guid: daef315438a411d4b84c4496a5373e85, type: 2}
+  fromBand: 4
+  toBand: 5
+  frequency: 0.8
+  tool: 2
+  hardness: 3.2
+  yield: 3
+  vein: {r: 0.62352943, g: 0.72156864, b: 0.8156863, a: 1}
+  crystal: 0

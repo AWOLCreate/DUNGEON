@@ -1,0 +1,694 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T05:23:13.4521654Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-15T05:23:13Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              87561335e4ff45e5871f53d03153a9ee
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 6304452268027178856
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T05:23:13.5215995Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.XWork
+-executeMethod
+PhaseXProps.ImportProps
+-logFile
+C:\Users\Titan\Documents\Dungeon\.XWork\Art\PhaseX\Logs\XW03-Props.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.XWork
+C:/Users/Titan/Documents/Dungeon/.XWork
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [41360]  Target information:
+
+Player connection [41360]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 904656941 [EditorId] 904656941 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [41360] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [41360] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-12548" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 1033 unused hashed content files
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.XWork/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56548
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002873 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.292 seconds
+Domain Reload Profiling: 622ms
+	BeginReloadAssembly (95ms)
+		CreateAndSetChildDomain (17ms)
+	RebuildCommonClasses (23ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (55ms)
+	LoadAllAssembliesAndSetupDomain (148ms)
+		LoadAssemblies (75ms)
+		AnalyzeDomain (141ms)
+			TypeCache.Refresh (140ms)
+				TypeCache.ScanAssembly (129ms)
+	FinalizeReload (293ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (34ms)
+			BeforeProcessingInitializeOnLoad (65ms)
+			ProcessInitializeOnLoadAttributes (71ms)
+			ProcessInitializeOnLoadMethodAttributes (69ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.XWork\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.XWork
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 3s396ms
+[ 792/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1012/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\CampHubCheck.cs(123,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(123,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(167,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(167,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(167,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(167,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\SovereignTrial.cs(107,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\SovereignTrial.cs(107,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(198,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(198,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(305,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(305,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(305,154): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(305,118): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(412,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(412,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (3.36 seconds), 5 items updated, 1016 evaluated
+Assets\Editor\CampHubCheck.cs(123,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(123,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(167,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(167,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(167,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(167,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\SovereignTrial.cs(107,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\SovereignTrial.cs(107,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(198,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(198,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(305,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(305,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(305,154): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(305,118): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(412,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(412,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+AssetDatabase: script compilation time: 3.719131s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.625 seconds
+Domain Reload Profiling: 3639ms
+	BeginReloadAssembly (273ms)
+		DisableScriptedObjects (5ms)
+		CreateAndSetChildDomain (143ms)
+	RebuildCommonClasses (33ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (252ms)
+	LoadAllAssembliesAndSetupDomain (445ms)
+		LoadAssemblies (324ms)
+		AnalyzeDomain (214ms)
+			TypeCache.Refresh (151ms)
+				TypeCache.ScanAssembly (143ms)
+			BuildScriptInfoCaches (52ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2625ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (22ms)
+			BeforeProcessingInitializeOnLoad (127ms)
+			ProcessInitializeOnLoadAttributes (2119ms)
+			ProcessInitializeOnLoadMethodAttributes (75ms)
+			AfterProcessingInitializeOnLoad (33ms)
+		AwakeInstancesAfterBackupRestoration (21ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=d55026e61577ac44aafdb3220472028f): Total: 8.085 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3013 ms
+		Asset DB Callback time: managed=250 ms, native=31 ms
+		Scripting: domain reloads=1, domain reload time=1023 ms, compile time=3721 ms, other=43 ms
+		Project Asset Count: scripts=1444, non-scripts=3449
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 28.129ms
+	ApplyChangesToAssetFolders: 0.502ms
+	Scan: 110.883ms
+	OnSourceAssetsModified: 0.691ms
+	CategorizeScriptCompilationAssets: 38.710ms
+	ProcessAssetsWithTransientArtifactChanges: 65.541ms
+	CategorizeAssets: 55.610ms
+	CompileScripts: 3720.722ms
+	ImportOutOfDateAssets: 2634.370ms (2632.199ms without children)
+		UnloadImportedAssets: 1.218ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.647ms
+		OnDemandSchedulerStart: 0.276ms
+	PostProcessAllAssets: 252.298ms
+		VCAutoAddAssetPostprocess 1.001ms
+		XRBuildSystem.XRAssetImported 0.515ms
+		MonoPostProcessAllAssets: 250.223ms
+			AssetPostprocessor.OnPostprocessAllAssets 183.807ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 18.240ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 12.658ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 5.710ms
+			SyncVS.PostprocessSyncProject 3.747ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.272ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.105ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.877ms
+			AssetChangedListener.OnPostprocessAllAssets 1.600ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.208ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.915ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.764ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.641ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.555ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.371ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.365ms
+			PostProcessor.OnPostprocessAllAssets 0.338ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.322ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.311ms
+			AssetEvents.OnPostprocessAllAssets 0.278ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.273ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.269ms
+			CinemachineSettings.OnPostprocessAllAssets 0.261ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.250ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.235ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.192ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.176ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.160ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.139ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.124ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.093ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.072ms
+	PostAssetChangesProfiler: 3.045ms
+	UnloadStreamsBegin: 1.045ms
+	PersistCurrentRevisions: 0.101ms
+	GenerateScriptTypeHashes: 3.930ms
+	GenerateScriptTypeSerializationHashes: 6.806ms
+	Untracked: 1169.689ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2015.477ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 86 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7079 unused Assets / (15.6 MB). Loaded Objects now: 7812.
+Memory consumption went from 235.3 MB to 219.8 MB.
+Total: 12.183500 ms (FindLiveObjects: 0.819400 ms CreateObjectMapping: 0.512400 ms MarkObjects: 5.610000 ms  DeleteObjects: 5.239200 ms)
+
+Start importing Assets/Resources/World/Hollowdeep/Props/HollowProps.fbx using Guid(bfe86a61fabf60949943b9af83d2660d) (FBXImporter)A polygon of Mesh 'Barrel' in Assets/Resources/World/Hollowdeep/Props/HollowProps.fbx is self-intersecting and has been discarded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+PhaseXProps:Source () (at Assets/Editor/PhaseXProps.cs:50)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:81)
+
+[Assets/Editor/PhaseXProps.cs line 50]
+
+ -> (Import Result ID: '885acaa342b23b27be0c0e86f7e5595b') in 0.0684213 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=91796346c959ebcc4f1b73080feb49ab DependenciesID=a294db9e6a8277f575b8f7b0198cfce9 StaticDependenciesID=f5b8da264c5eab26df5459bb19a3718c 
+Asset Pipeline Refresh (id=49e659a504a35da4e825f6f572bf0e64): Total: 0.151 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=da55fb12ac6ffb240abac45e9a82dfde): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1c4aa95ec7be3844ba127abc2118383e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3e8228f1a2636d542a7222c0fb03ff02): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=63ea05f60a4959e4fb45d7927ffcd5dc): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=60d6d6e6077f64248a7e79a3e6b7b76c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1436e976688713243b1763e922d5a3ce): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1efd4657740209f459471709d3a05169): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=a00ffee673660244696cc28b60c61621): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e7ed5591f9b32894d89355ddb6e929d5): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=a49b884ed06f27d4d9bfa7b7d033745d): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=7e1a42ff18706ec49a7af091d4b46ee5): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ac6e87e5211373b4683f7eda13cf0604): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=4ad456f0d3b9bd948a78183d4d06197e): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e200f60d543d9fd40ade13579fd5a207): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=7db9a3ffb7a0042419253f57b4d9c4eb): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=24d2ee0db446c1e41a33134d0b891dbd): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c56b47798ba8db34b94ced27a3b7f0a3): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=8c1b4dc394578ce448f05d8ddf6c6981): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=d598cbfcd7ed2b6488bb384807a6b492): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=8a95fa5074d4f1c4d8e0dafe4c2fef7a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=0006d490483f71b408349da17e4a5060): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c2706b4ea8c38514f96d95fd70f518a9): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copperIcon.png using Guid(698cdc4ef2ec51e42b9a7cde7f422e59) (TextureImporter) -> (Import Result ID: '48a66edd4b59672dff629d1e6e75ae43') in 0.0067299 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=89f6e3fa5a73b0b2613814b57655f3db DependenciesID=d81f8f82ef7329eea55096231bb437e9 StaticDependenciesID=ea8753054415b13d78ed4bb02b4e2d46 
+Asset Pipeline Refresh (id=d66aa618785983848b2780de832f6389): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copperIcon.png using Guid(698cdc4ef2ec51e42b9a7cde7f422e59) (TextureImporter) -> (Import Result ID: '48a66edd4b59672dff629d1e6e75ae43') in 0.00267 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=89f6e3fa5a73b0b2613814b57655f3db DependenciesID=d81f8f82ef7329eea55096231bb437e9 StaticDependenciesID=ea8753054415b13d78ed4bb02b4e2d46 
+Asset Pipeline Refresh (id=81a767de2b00d4245885fb02f1baa541): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copper.prefab using Guid(0a631c6be29a1a04abebc81b6a2d7e8e) (PrefabImporter) -> (Import Result ID: '6d568a00929a1205940ba10927ed1285') in 0.0032228 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=feed0929c737ca3d6274d923fea21e22 DependenciesID=77caed46f3e3daf1a927eb10387234c3 StaticDependenciesID=3f2155735b833a04ff6dc4826c324866 
+Asset Pipeline Refresh (id=1640c5e577ad5b9408f36f7a0322fc79): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ironIcon.png using Guid(4d2c6ea38a304ba47889fa02db94a3ad) (TextureImporter) -> (Import Result ID: 'af92383b5c69a948483ce86ebc2d4e31') in 0.0029756 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=abee5aa203bb6a3dbcd27bf494f8c547 DependenciesID=8c9b8c3405a84185d6660ddb0fd5c8d4 StaticDependenciesID=01204e4031b878690c8a6fa5b7769f4b 
+Asset Pipeline Refresh (id=56c67cad9010f124e9d5ca069cc7c6bc): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ironIcon.png using Guid(4d2c6ea38a304ba47889fa02db94a3ad) (TextureImporter) -> (Import Result ID: 'af92383b5c69a948483ce86ebc2d4e31') in 0.0023663 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=abee5aa203bb6a3dbcd27bf494f8c547 DependenciesID=8c9b8c3405a84185d6660ddb0fd5c8d4 StaticDependenciesID=01204e4031b878690c8a6fa5b7769f4b 
+Asset Pipeline Refresh (id=143d1bc747b09c749a65a7448fd332bd): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/iron.prefab using Guid(4be13283b40dab54396b94341afe47ae) (PrefabImporter) -> (Import Result ID: 'a8592a0a5f0e7fdc854edf8331184cb1') in 0.0030252 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8e07ee42760a552017e55071d7bc900d DependenciesID=c7a0a5486fb6e9202e8effb5f0c72ac2 StaticDependenciesID=c62895b733b399d9fbae10427d6e4f34 
+Asset Pipeline Refresh (id=80b2d17fda1bb78459d1fd4ff145dbf7): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silverIcon.png using Guid(b7a37d9e9a6897443bddf15d4843cda4) (TextureImporter) -> (Import Result ID: 'd372526a798a89a14fb73cc8bb86d03f') in 0.00277 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f127d88ce0186f932af53383455e576e DependenciesID=65d0adb8ee73c1f17fc007090b0e3c4c StaticDependenciesID=fa2fa6edd2842bd1e9f30bd0fc6c554b 
+Asset Pipeline Refresh (id=52431fcabfd58f24ebead87e7916c547): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silverIcon.png using Guid(b7a37d9e9a6897443bddf15d4843cda4) (TextureImporter) -> (Import Result ID: 'd372526a798a89a14fb73cc8bb86d03f') in 0.0029577 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f127d88ce0186f932af53383455e576e DependenciesID=65d0adb8ee73c1f17fc007090b0e3c4c StaticDependenciesID=fa2fa6edd2842bd1e9f30bd0fc6c554b 
+Asset Pipeline Refresh (id=f5d87f47139c4cc448734564c95c5181): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silver.prefab using Guid(f986486e9bafeaf41b38d2476c4d02ce) (PrefabImporter) -> (Import Result ID: 'd70fdcdb81e73050e88ebd1888af3151') in 0.0029585 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c178088fb556b737ed71b864f1cf7e19 DependenciesID=227207566852a5ce7ecbddca9331a78d StaticDependenciesID=5cf6cba2d0033a78371bb6f784f8e92d 
+Asset Pipeline Refresh (id=48abdd93430b13f4fbceac50501f7dac): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azureIcon.png using Guid(c9bae7df0721d624482071b037842b21) (TextureImporter) -> (Import Result ID: '397167abea31fcfc91e9fad011b66730') in 0.0035283 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d80d50d997cdde8ea826be0788e87e47 DependenciesID=16118899e004c7e6dc558bdf7573cf34 StaticDependenciesID=ccead0fa2cbba89a423bac8e8acd85d9 
+Asset Pipeline Refresh (id=f2b5b0ee719c8e44eb956881e28455a6): Total: 0.055 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azureIcon.png using Guid(c9bae7df0721d624482071b037842b21) (TextureImporter) -> (Import Result ID: '397167abea31fcfc91e9fad011b66730') in 0.0030512 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d80d50d997cdde8ea826be0788e87e47 DependenciesID=16118899e004c7e6dc558bdf7573cf34 StaticDependenciesID=ccead0fa2cbba89a423bac8e8acd85d9 
+Asset Pipeline Refresh (id=aa6a898d0f44b044c94759581aa2aaaf): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azure.prefab using Guid(fb9af451663275c47a1ca7636805c672) (PrefabImporter) -> (Import Result ID: '87bea534aa60f3bb16c2c30a1d140b73') in 0.0032395 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=32d179d3ddae7126f90437bef7d85317 DependenciesID=859f54687c2e15643fee1114cc354efe StaticDependenciesID=51113e254567b3326edb49a17c4052bd 
+Asset Pipeline Refresh (id=8f6b577033508564cbfbecd6228db778): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/goldIcon.png using Guid(bf018db38a5437e4b85f3674ddd92f57) (TextureImporter) -> (Import Result ID: '1a8871536d136846f586711e9f46798b') in 0.0031665 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63c27b61d3736b7ebb738364c3972299 DependenciesID=40948a1a9cfbacdbf4d45115461e6bad StaticDependenciesID=e4aa89ed5520033512771d03456a5729 
+Asset Pipeline Refresh (id=1ad0381a9967ad547bd7e503fe98d5ed): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/goldIcon.png using Guid(bf018db38a5437e4b85f3674ddd92f57) (TextureImporter) -> (Import Result ID: '1a8871536d136846f586711e9f46798b') in 0.003943 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63c27b61d3736b7ebb738364c3972299 DependenciesID=40948a1a9cfbacdbf4d45115461e6bad StaticDependenciesID=e4aa89ed5520033512771d03456a5729 
+Asset Pipeline Refresh (id=891293a7a2dafe340970ba1a4368899d): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/gold.prefab using Guid(cc3ec5ecec754fa4da446dcb87ce1c7b) (PrefabImporter) -> (Import Result ID: '92b7daeae0d0f55a5a17af2eac6b3b44') in 0.0042971 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aaa7d0c3e9d1149947da9701a0083ee8 DependenciesID=f289126cab904cb3845504c9373b11e6 StaticDependenciesID=82194873ce17ca377dca1db2f315a609 
+Asset Pipeline Refresh (id=48e859186ff37fa4f9981a1996e76e8e): Total: 0.048 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstoneIcon.png using Guid(e68a04ed223675e4493f12fb0a41c0c5) (TextureImporter) -> (Import Result ID: '99b262f888aff992afdc804895210b04') in 0.004218 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e081ee6035dddeb3ca251f9e3b147f58 DependenciesID=4a8f6af77142c99bf77d8deb9c1fb292 StaticDependenciesID=18a940288a9eaedc68a59488dc9b7039 
+Asset Pipeline Refresh (id=b9b2c637791171f48b7d4853d3b001af): Total: 0.044 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstoneIcon.png using Guid(e68a04ed223675e4493f12fb0a41c0c5) (TextureImporter) -> (Import Result ID: '99b262f888aff992afdc804895210b04') in 0.0032445 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e081ee6035dddeb3ca251f9e3b147f58 DependenciesID=4a8f6af77142c99bf77d8deb9c1fb292 StaticDependenciesID=18a940288a9eaedc68a59488dc9b7039 
+Asset Pipeline Refresh (id=88f02346adc60254cac8cb6b4d419330): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstone.prefab using Guid(b9409a2894f5e8d4aad1749cead59b78) (PrefabImporter) -> (Import Result ID: '0abff94bc2ce6e12c04948342a82498c') in 0.0046956 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a1c35ab59213151effa43ab5bf10150 DependenciesID=646b246d7bd11c1943d717b3f1be7176 StaticDependenciesID=7c119a3c2decbd3f8b84e9d10b5788c4 
+Asset Pipeline Refresh (id=f84d84f3f528ead4eb76da0338528b77): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/emberIcon.png using Guid(a3fd2f50a52710145b42a8de98e01ffc) (TextureImporter) -> (Import Result ID: '84955b03aed1658db7d87676141fe470') in 0.0036507 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b4c717877151b7176d48ab4dd3194327 DependenciesID=3324cc0a7c1e316b55befad9c7a5b5cc StaticDependenciesID=f6fe161c98615b68cff5b4c1962fc2e2 
+Asset Pipeline Refresh (id=49d56be643067c94091cbbfeb4ad0eea): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/emberIcon.png using Guid(a3fd2f50a52710145b42a8de98e01ffc) (TextureImporter) -> (Import Result ID: '84955b03aed1658db7d87676141fe470') in 0.0033329 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b4c717877151b7176d48ab4dd3194327 DependenciesID=3324cc0a7c1e316b55befad9c7a5b5cc StaticDependenciesID=f6fe161c98615b68cff5b4c1962fc2e2 
+Asset Pipeline Refresh (id=247b68c61303870438c6b6e1dd11bbba): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ember.prefab using Guid(5aae040a1c9b8cc4b967510575d40057) (PrefabImporter) -> (Import Result ID: '81e4427211457964cac9edef8dfb0671') in 0.0037405 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5eb730b9d2e025c5c9e6e0e856214853 DependenciesID=4e07ea1c471d2139c597b7186519c80b StaticDependenciesID=b705d4d15e8a714a9bb43089913bc07d 
+Asset Pipeline Refresh (id=ecdb7b5a050ea764498d04b516578122): Total: 0.069 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteelIcon.png using Guid(5c9ef0b16bd740543b13de7091804334) (TextureImporter) -> (Import Result ID: '7e56c1826aeac34069d8e2ee085063de') in 0.0035767 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d230d4acaf93b685a00de66b18f98d43 DependenciesID=5f254b6b066839c1c92e54b16c1a16df StaticDependenciesID=5e64b3ec6290d8d3fc71d202f634f10b 
+Asset Pipeline Refresh (id=9e1fbb01a9b9e7d46b3819e471422f05): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteelIcon.png using Guid(5c9ef0b16bd740543b13de7091804334) (TextureImporter) -> (Import Result ID: '7e56c1826aeac34069d8e2ee085063de') in 0.0031964 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d230d4acaf93b685a00de66b18f98d43 DependenciesID=5f254b6b066839c1c92e54b16c1a16df StaticDependenciesID=5e64b3ec6290d8d3fc71d202f634f10b 
+Asset Pipeline Refresh (id=43505ad1bb1301c46bbf5c9abb006c93): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteel.prefab using Guid(23afeef3ebb557441be2bab2e11790e1) (PrefabImporter) -> (Import Result ID: '4c3084e6b9b11f10e1b553137c919765') in 0.0033055 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=097a8921a59c0722298d700e26e785f4 DependenciesID=3bc1f905b621d8a5017d2b25d7891d1a StaticDependenciesID=c41c0a672ff2dd084ad3720d96c622f3 
+Asset Pipeline Refresh (id=6d1983c4c7b58dc48989cbcef8d420eb): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonantIcon.png using Guid(2a3ac2cd6f4f3d24c833e964dcc0e690) (TextureImporter) -> (Import Result ID: 'bcad6d55c40d441081260e17e2653a87') in 0.002807 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ffb9befb49f70bc8d2b8617e067d94d1 DependenciesID=c16851af946974bddf6067aab29b6b6d StaticDependenciesID=dc801f3aa177c9e56bfe26888db8cbc2 
+Asset Pipeline Refresh (id=7227616eeafd45e4cac73e7aac2924a2): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonantIcon.png using Guid(2a3ac2cd6f4f3d24c833e964dcc0e690) (TextureImporter) -> (Import Result ID: 'bcad6d55c40d441081260e17e2653a87') in 0.0030417 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ffb9befb49f70bc8d2b8617e067d94d1 DependenciesID=c16851af946974bddf6067aab29b6b6d StaticDependenciesID=dc801f3aa177c9e56bfe26888db8cbc2 
+Asset Pipeline Refresh (id=3f4285caea9831b47a961cd1bfbc529b): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonant.prefab using Guid(ecf8b585ef7960540bd5b8775e32918b) (PrefabImporter) -> (Import Result ID: '588d446f73bd0cb1eb13e2c52292cc87') in 0.0042331 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8694699d37b50d3ebe05a9d0e55a1786 DependenciesID=c380d881c4259a17d70be3326b79ed82 StaticDependenciesID=b99a04e6a34df0b15d5f8c1c60972eb2 
+Asset Pipeline Refresh (id=97c0b9910b3b47a4faad9ff12347bde3): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/alloyIcon.png using Guid(d87f50b68384fbc4ea869d963c3137b9) (TextureImporter) -> (Import Result ID: 'ecf4c3bcc9bfd954970525c0649a77d9') in 0.004241 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2aff3f31433a71e6b3890964d113fb50 DependenciesID=45c3bb8682c9102943741582a53b0d2d StaticDependenciesID=563bbfb9bddf61533a6da01bb25bb477 
+Asset Pipeline Refresh (id=2fc0705e5e51721428d625fdede3a4f3): Total: 0.057 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/alloyIcon.png using Guid(d87f50b68384fbc4ea869d963c3137b9) (TextureImporter) -> (Import Result ID: 'ecf4c3bcc9bfd954970525c0649a77d9') in 0.0042743 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2aff3f31433a71e6b3890964d113fb50 DependenciesID=45c3bb8682c9102943741582a53b0d2d StaticDependenciesID=563bbfb9bddf61533a6da01bb25bb477 
+Asset Pipeline Refresh (id=1cb5fdbba5b34a743b7c4b5e1a52f58b): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=b7d8c6b07dee39243802aca8ff81d38a): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_copper.mat using Guid(706caf9e35949eb4faae78194ae26a8d) (NativeFormatImporter) -> (Import Result ID: 'fb2c3396b510f3e455dfff19f29e7125') in 0.0032127 seconds [static dependencies only]. Details - ImportResultOutputID=7a8ae8e218a751ff6e455ee3dfcd4787 DependenciesID=b96b5d8e461ad1329265bfd2677ba34c StaticDependenciesID=46d5ccf03fc480d62b335a6b556f75f1 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_hollowsteel.mat using Guid(f0680976894c6b74c809c2cf947124a7) (NativeFormatImporter) -> (Import Result ID: '6a5c22ba013d4cfbfc6512317e7e93c7') in 0.0019086 seconds [static dependencies only]. Details - ImportResultOutputID=3302a25f4e855bb70bab0c0214d9f9db DependenciesID=23b7cce914b0e33606b1bb05bde0fec6 StaticDependenciesID=2c09c3b9ab00a314d16ad61bfc7bb16f 
+Start importing Assets/Resources/World/Hollowdeep/Copper.mat using Guid(91f01d9d476afe048ac36d0d60576900) (NativeFormatImporter) -> (Import Result ID: '2ca3f21e90979862e457124d2d65c824') in 0.0019171 seconds [static dependencies only]. Details - ImportResultOutputID=0a777eec23d688fe4c520cd8b46a7a34 DependenciesID=0a74fe00ec8c83eb72c90bc94062d303 StaticDependenciesID=af851972f7e6292edb3d3733fa4e68cb 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_alloy.mat using Guid(624173cfeea165c4a9c0387ccca958b5) (NativeFormatImporter) -> (Import Result ID: 'e074b9a894e00d7be32e42d20a34a3dd') in 0.0023907 seconds [static dependencies only]. Details - ImportResultOutputID=21788cef75df8b7cc97b05516d400db2 DependenciesID=074a6f429144e8b97726294e2de8851d StaticDependenciesID=e8c6f1af9a348c712434cf149b39516b 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_iron.mat using Guid(62b15e6612b92d246ace512295b2d3b6) (NativeFormatImporter) -> (Import Result ID: '6b0b159d1ee5616299c9c6d0d9378f93') in 0.0031156 seconds [static dependencies only]. Details - ImportResultOutputID=97d0ff0fdcba0b3e776cc4c585e30a0f DependenciesID=274864b5a10390e4d33d3baebf649ded StaticDependenciesID=c3c667fcf697f666c6991d1e5f8280bd 
+Start importing Assets/Resources/World/Hollowdeep/Pitprop.mat using Guid(93e3db569a434bc4f95b4b05240becc3) (NativeFormatImporter) -> (Import Result ID: '4ef1372a47b5fd01880cf881030353b1') in 0.0020437 seconds [static dependencies only]. Details - ImportResultOutputID=fb66e1caf2cf11a139968d18bc2bc5f8 DependenciesID=ec119dc9169abbeb4417ae327cbafac3 StaticDependenciesID=f99a143f9d82f7808c1c33065ba83339 
+Start importing Assets/Resources/World/Hollowdeep/Greywood.mat using Guid(54ba3e6b68d4eea4b8b479196a943a88) (NativeFormatImporter) -> (Import Result ID: '29c43ca91ce8917b2ed61849f09afcc1') in 0.0019026 seconds [static dependencies only]. Details - ImportResultOutputID=1a971deece42102f0a6a00ca27222836 DependenciesID=2ba2951fd2b2c547c75ac342fe9b9760 StaticDependenciesID=b5b610e715ee3f874d45d3a07a842105 
+Start importing Assets/Resources/World/Hollowdeep/Ancient.mat using Guid(36b2fdf926960ef478bba3729a452dd6) (NativeFormatImporter) -> (Import Result ID: '5be355366c6f2bdda658ebbb901c3b62') in 0.0019622 seconds [static dependencies only]. Details - ImportResultOutputID=87d897e823d7cfb2c155e1574ac0fa6b DependenciesID=c9b31bd6193722c4c5ee203c9d9e1774 StaticDependenciesID=37147960152c022382f52732be277d38 
+Start importing Assets/Resources/World/Hollowdeep/Soot.mat using Guid(6646dc0cef59f5e4abec1a754f767550) (NativeFormatImporter) -> (Import Result ID: '9d21726748f0ecc26261135e990875ec') in 0.0022277 seconds [static dependencies only]. Details - ImportResultOutputID=926a771a8e6ba3084c769b5aa52e6a60 DependenciesID=9b71aad960d63bc443d19122dde45175 StaticDependenciesID=db6f9642a6a737084b93f4fa4365b3c4 
+Start importing Assets/Resources/World/Hollowdeep/Gritstone.mat using Guid(76c1419508b8ec5468c618b6b26cda46) (NativeFormatImporter) -> (Import Result ID: 'f4362b3c831b55bb728e0c4e11c5589c') in 0.0019681 seconds [static dependencies only]. Details - ImportResultOutputID=74e094a9db8ae2feaefd52c86ed55049 DependenciesID=c456377daef6a9f879e7f152c7a02cba StaticDependenciesID=bcb82982f770da2525d2f80a633313ec 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_ember.mat using Guid(17ab635184bd85c4f897c889c2c91cee) (NativeFormatImporter) -> (Import Result ID: '07345bb237eb617302ab66f5beeb2d43') in 0.0022239 seconds [static dependencies only]. Details - ImportResultOutputID=4eab7b2bf0ace21caaf2becb1ea11743 DependenciesID=fca22bf08f01a0a004088ab6e5653917 StaticDependenciesID=eb673aa279e79daf7376819fb6a0174d 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_resonant.mat using Guid(777f5bb63a1d7bd479ed2b1c66dd45ab) (NativeFormatImporter) -> (Import Result ID: 'c45bbc688b483a7d218980677e68de15') in 0.0018569 seconds [static dependencies only]. Details - ImportResultOutputID=940381e3ec4f510a65049acc7929da67 DependenciesID=bff71358f8aa331a3c375df32b311cb8 StaticDependenciesID=5c18378b648560afb4137721183b3eec 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_deepstone.mat using Guid(d8585f1c59122784da08d19e1444426f) (NativeFormatImporter) -> (Import Result ID: 'de28668c69e395dcac0dd25fbfffe5e4') in 0.0027468 seconds [static dependencies only]. Details - ImportResultOutputID=63d4071b160a10247c4525ac5a671c50 DependenciesID=f812f4d79300ffe6f39c5d9ed8fa8ee7 StaticDependenciesID=06bcd4fc9e8c9abdb2ff49ddcdac1947 
+Start importing Assets/Resources/World/Hollowdeep/Vein.mat using Guid(e836ba486e81c104a89f4d513c3fb7c4) (NativeFormatImporter) -> (Import Result ID: '9dc82c13e31a0c30d21f5b75ceafd0eb') in 0.0019319 seconds [static dependencies only]. Details - ImportResultOutputID=cc3d2dfb8708afe9060069d2f3032e43 DependenciesID=601a92f36bad85e1080eb2c0bc3d7935 StaticDependenciesID=7fbfc90d1b974e40c66f69bdbc467219 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_azure.mat using Guid(1a1af1170bbea864098c4318829a261b) (NativeFormatImporter) -> (Import Result ID: '3f19489b9d1f70121e6712f2796af976') in 0.001529 seconds [static dependencies only]. Details - ImportResultOutputID=2b2a7575503a612c4f13d979e0ae0065 DependenciesID=cd62148cd9c0a091d44010a4db8ea656 StaticDependenciesID=fd86dc8ac365cdaf350a0968ad0e242f 
+Start importing Assets/Resources/World/Hollowdeep/Crystal.mat using Guid(9ad6135376044da4db38ab1e1bfdd101) (NativeFormatImporter) -> (Import Result ID: '278ed067a860ed917b18691273ddcd02') in 0.0024971 seconds [static dependencies only]. Details - ImportResultOutputID=5bafd02febd701cd3548ecf748321db7 DependenciesID=22f4b100eed41b9b957ef6239164efe7 StaticDependenciesID=9704e272a17123a704261c749eab4b69 
+Start importing Assets/Resources/World/Hollowdeep/Rune.mat using Guid(dad19bdbb183ba048a347100d829d90c) (NativeFormatImporter) -> (Import Result ID: '4b28ce235ec85a247214896fb16a9af5') in 0.0017685 seconds [static dependencies only]. Details - ImportResultOutputID=c65cac88526961af7bdae9bac3922f3d DependenciesID=9b3f014c1d5c03ce5c62e5528656c114 StaticDependenciesID=27b849e0525a10b88469e94a07ae9780 
+Start importing Assets/Resources/World/Hollowdeep/Molten.mat using Guid(9b5cd60d050095b41878e1464a8d040f) (NativeFormatImporter) -> (Import Result ID: '0d8ade6aac218f5cf78b0be49b35e241') in 0.001801 seconds [static dependencies only]. Details - ImportResultOutputID=00f9b8100c70c72997befe615a8350e6 DependenciesID=aae8800a94adb919ad7bf2d029bc65e1 StaticDependenciesID=294829ce67f95ded6f6dc8b4bd3090cd 
+Start importing Assets/Resources/World/Hollowdeep/Hemp.mat using Guid(0c1ee78dc5d761b47a14497ee971a252) (NativeFormatImporter) -> (Import Result ID: '1269ee13fc8a223bb3d7d8a788778e0a') in 0.0023723 seconds [static dependencies only]. Details - ImportResultOutputID=5f06e134fb5762091907845eee573071 DependenciesID=001778cb0b5f3a13a1f66bb93b1a95db StaticDependenciesID=d95dcc85b5ea7a2ad6ed823a24b3661d 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_silver.mat using Guid(1c806630d3b9a6b4f89f52afd8cf831b) (NativeFormatImporter) -> (Import Result ID: 'fcf43c17be15a144264bf5963ad234b5') in 0.0018204 seconds [static dependencies only]. Details - ImportResultOutputID=ef2f689ff3cd1fc6a618f7f7c3e96875 DependenciesID=0175d29bf09919dc1727c272734bd022 StaticDependenciesID=364d1ac39e30e9136e8f2ccbf263f9aa 
+Start importing Assets/Resources/World/Hollowdeep/Shale.mat using Guid(cd8933b709305cc4081cfee7315e2bf3) (NativeFormatImporter) -> (Import Result ID: '920d8b5e756b2f954fbc59640432da67') in 0.0027666 seconds [static dependencies only]. Details - ImportResultOutputID=5835aa7bd2b0e98c642c601350ab89bf DependenciesID=0d6ce2fcd76a68985476846e4105645f StaticDependenciesID=62dff22040682fb3d854fe47e8615737 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/Mineral_gold.mat using Guid(1ed8f6b5e66f3144f8012bbc6e318a59) (NativeFormatImporter) -> (Import Result ID: '4c228db73db00fe23caa315c8e53795d') in 0.0019924 seconds [static dependencies only]. Details - ImportResultOutputID=1f58172f2d77f208d78c78b089da2d85 DependenciesID=ccb25605c488067d54c248187a8d7f1f StaticDependenciesID=17fdb33f7706cba6182cd6e82aa38549 
+Start importing Assets/Resources/World/Hollowdeep/Wrought.mat using Guid(6fae54b225229f249a0ec3fac2b361e4) (NativeFormatImporter) -> (Import Result ID: 'e9ad7c893f5c6e0e64d8e86e72ca1295') in 0.0021721 seconds [static dependencies only]. Details - ImportResultOutputID=e7e5f0b6c34317faa0f9b28b97462adf DependenciesID=27af139b4957113844deb35d44c71795 StaticDependenciesID=49cdd2ae8b486e02fa983d362b002283 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonantItem.asset using Guid(91e69b19236a7c84da4472adde11051a) (NativeFormatImporter) -> (Import Result ID: 'dbb89ba37d020c249957757b4a5ea938') in 0.0020919 seconds [static dependencies only]. Details - ImportResultOutputID=11c98ab93ef8b70de94f2ac5fc4e3ba9 DependenciesID=dcbf2a1756d334f7ae694eedbd09dcc9 StaticDependenciesID=eaa9b6b9f112aaf430b37892ef26da75 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/emberItem.asset using Guid(822e1893bf756a44692341020da4ab39) (NativeFormatImporter) -> (Import Result ID: '98691ba11aeea863e040941ca76c5702') in 0.0016738 seconds [static dependencies only]. Details - ImportResultOutputID=5f04070adf7b7864fb267d0e6ccc8ea9 DependenciesID=93d8d2c7b9a93627636634ef0f92f6d3 StaticDependenciesID=7413dd23d9cc1848810117ab3e92a03c 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstoneItem.asset using Guid(037c7a2197ab36746b2a9d429adf260e) (NativeFormatImporter) -> (Import Result ID: 'ff993c049736e1d091d36d77ad9122e1') in 0.0016008 seconds [static dependencies only]. Details - ImportResultOutputID=afd370d20f528fbf63dc1b1587c7e4bf DependenciesID=334364eafbb6d64f5dad0e9795634be5 StaticDependenciesID=1afeb6c18570d16002e11d1a6dc519ae 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copper.asset using Guid(434e160b8c136d346be6af5aa0e9ca78) (NativeFormatImporter) -> (Import Result ID: '3357870143687cd4074baaedb91963cd') in 0.0016126 seconds [static dependencies only]. Details - ImportResultOutputID=46b49e22d70ce26df81e9fe343f64831 DependenciesID=465efc62ecf651031fe632e78009cae5 StaticDependenciesID=36155992121b6bdcc716ce2408d0044f 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteel.asset using Guid(8338565394dc83c42aac976ae3a360c3) (NativeFormatImporter) -> (Import Result ID: 'cfbcb406ec42c98221861e766f3813df') in 0.0021195 seconds [static dependencies only]. Details - ImportResultOutputID=d857ffbd6cfbb2dc4b2747a6b90750b7 DependenciesID=57047ccceb6463e3a6c86efa17136416 StaticDependenciesID=a0770aa39d4f31b3c05fc6a63e8971a0 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/iron.asset using Guid(346fff8455472894fa4fc3b40b7fbcd2) (NativeFormatImporter) -> (Import Result ID: 'f775057a5954671d5197004a20da9f1e') in 0.0020554 seconds [static dependencies only]. Details - ImportResultOutputID=3ab97415bb0e2b41125310e25102cd92 DependenciesID=89e094bf28f5468d9d7ac8454a917dab StaticDependenciesID=43f9c7f7e8a7f7fabfbfb1d938ab95a8 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azure.asset using Guid(45870855d787b224b8a04f602f0096cc) (NativeFormatImporter) -> (Import Result ID: '0f051f080426cbbc2282f155f14b6dc0') in 0.0020243 seconds [static dependencies only]. Details - ImportResultOutputID=69e67e3b81d01b7ada3b4e84426ee7d7 DependenciesID=6c5a325c785ecb0a16d3910392b863ce StaticDependenciesID=9f254af3893d0c50ca36badf840a3eba 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonant.asset using Guid(667753be1ee5e6c498fe19a23ad5587a) (NativeFormatImporter) -> (Import Result ID: '9f2dd565b4971b898865a721ddbf00f8') in 0.0020635 seconds [static dependencies only]. Details - ImportResultOutputID=8a16f0d335a520417dd2f0b2d4667ea2 DependenciesID=8c151ad3a2f210b8514dc18afef58147 StaticDependenciesID=c58cd68645d1229d03891891500dd8e6 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/gold.asset using Guid(87317b7d91124344b81bcd9c4de377e3) (NativeFormatImporter) -> (Import Result ID: 'a528053e515ee20b3470551d1e3e1161') in 0.0022354 seconds [static dependencies only]. Details - ImportResultOutputID=b6ffc6f6c211d8c51f73e4a107b6d872 DependenciesID=a186558ee230263dbf866db139d9d10a StaticDependenciesID=6057f2575e1008388e51ce80aedca53a 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstone.asset using Guid(58972bdcc3802334f92518cc079dc975) (NativeFormatImporter) -> (Import Result ID: 'a7ec07e031587e78f3547325b53fe18d') in 0.0020348 seconds [static dependencies only]. Details - ImportResultOutputID=12bab27425f84a15e0f112188055f628 DependenciesID=db31bc1179da4e5b62b588feae3d442a StaticDependenciesID=9b45dc8377b392475724bd488033e335 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/goldItem.asset using Guid(a84d48403d5db22449766799e6dfcd3e) (NativeFormatImporter) -> (Import Result ID: '16bd2d3726204e3e7602efeeed4005b9') in 0.0026193 seconds [static dependencies only]. Details - ImportResultOutputID=0a10c8815e386ca9ae6ad7af0b6b947a DependenciesID=e3f6d56844a2c62675c2e59dc600a8d5 StaticDependenciesID=743fd7b95c2a8c8361184cf0e2e746e2 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/alloyItem.asset using Guid(89c20afea3e9ab349a5f56813b626469) (NativeFormatImporter) -> (Import Result ID: 'c297abc7ab9b07309ba3a749ef612309') in 0.0018969 seconds [static dependencies only]. Details - ImportResultOutputID=4b1e1e3c3bf8f8a02e7364e3346e4ab7 DependenciesID=ed020c80ce78bfc41189c921c525f640 StaticDependenciesID=21767dd19fd022ab761d26adaa217cc2 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silverItem.asset using Guid(2a4965cf8f905154c9b1a429f04f5a61) (NativeFormatImporter) -> (Import Result ID: 'd5e95406d2787b9a79f2d813a68a9683') in 0.0025059 seconds [static dependencies only]. Details - ImportResultOutputID=5cce8aec6af855840795cd7ca9f4fbd4 DependenciesID=cb2830202bc9a6f015d4362e622eccb6 StaticDependenciesID=1045c9d5b6ec7e2acf940f729a5e7ee5 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteelItem.asset using Guid(daef315438a411d4b84c4496a5373e85) (NativeFormatImporter) -> (Import Result ID: '633d6328aaa2acd9b395d491076540e6') in 0.0028632 seconds [static dependencies only]. Details - ImportResultOutputID=dbe6561fa2867a8546b51f708c1e4de3 DependenciesID=fc3350261be9b53de9e0539db633957c StaticDependenciesID=ecd9bd906a05ffe03b8e929863a158ee 
+Start importing Assets/Resources/World/HollowdeepBiome.asset using Guid(fb623ee8b66a9be4f922684fac0526f6) (NativeFormatImporter) -> (Import Result ID: '25e4cf7054ffc680a5098d657fa6c6fe') in 0.0033861 seconds [static dependencies only]. Details - ImportResultOutputID=47f79b8cd2d9948ddb4437fd280fc7d1 DependenciesID=6dee8bab3010dc71da6c0bec4f969ad2 StaticDependenciesID=0565b577dc30237d9b110b64a388bf17 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ember.asset using Guid(7ccef6f951be0ea4e80da8d8869fea67) (NativeFormatImporter) -> (Import Result ID: 'd6e26217fc5417dbf4cec20f85bad79a') in 0.0019165 seconds [static dependencies only]. Details - ImportResultOutputID=54b1a4582e2bc4b4e9321e5b7e30442b DependenciesID=d21f651e62d79e28d6269bec9a758883 StaticDependenciesID=caa0cc24eb5755ff5aef9126f2c7c84c 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/alloy.asset using Guid(6dda3809acb606946956b489f51796c2) (NativeFormatImporter) -> (Import Result ID: '6562ea71e636ae374e999a3cde580d03') in 0.0015837 seconds [static dependencies only]. Details - ImportResultOutputID=d2662c5b62f9807a860ec722fcc98c0f DependenciesID=f3d3ac85351c03ceb616d5eb9ca78978 StaticDependenciesID=eb9b47b3e87865f8ffceee1ca3d7606f 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silver.asset using Guid(4f5e433802c507c449cbab23c4cdf037) (NativeFormatImporter) -> (Import Result ID: '96e2646b9d9746f72b3e4897a2e6e294') in 0.0020687 seconds [static dependencies only]. Details - ImportResultOutputID=546701421452d8e562c47df6d648c104 DependenciesID=0b9789c9aeac4dfee9bf57095bfa21b2 StaticDependenciesID=a1288c9cee71ee48db713cbb146053bd 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copperItem.asset using Guid(5f9bfb84cb775a04584608c5fd93e8ff) (NativeFormatImporter) -> (Import Result ID: 'bf09675aa0fb4338deb7da3f78ddf58c') in 0.0023148 seconds [static dependencies only]. Details - ImportResultOutputID=7f1701c5d1015762771b0bcd067113ef DependenciesID=5d533de8f8474dbd61fb78a6d8928434 StaticDependenciesID=5ae0327f67fd5701624012ce8cf52329 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azureItem.asset using Guid(8f6e062b2f91e624c81fb9a2027bfce9) (NativeFormatImporter) -> (Import Result ID: '9ce5c14ded680c05987a171624a35951') in 0.0043809 seconds [static dependencies only]. Details - ImportResultOutputID=2ef1987b6fd850fe00c701d1fa48dbf3 DependenciesID=7c2a175e355de26b363ce7a7a6594606 StaticDependenciesID=e0b4ad1d920780edbece57784aa2656a 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ironItem.asset using Guid(ffc0ce9cf66a75142904e0a857500c04) (NativeFormatImporter) -> (Import Result ID: '3a6b0deaf350553138129e5da93bdb12') in 0.002233 seconds [static dependencies only]. Details - ImportResultOutputID=f320a53ccdeb447099bd2155a91ad91f DependenciesID=e338992ed99a62fdcc2af375f3c48326 StaticDependenciesID=4511fda021019a9478017a1c38bb365f 
+Refreshing native plugins compatible for Editor in 2.08 ms, found 3 plugins.
+Asset Pipeline Refresh (id=55e30691806a2444cb98a379930fb986): Total: 0.175 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+X PASS 22 dressing and machinery props imported (22)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:132)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS the Hollowdeep kit carries every prop the builder and the machinery ask for
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:133)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS every kit piece has palette-coloured URP Lit materials
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:134)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS the ten minerals of section 26 exist (10)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:135)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS each mineral has a pickup, icon, weight, value and uses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:136)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS rare and epic minerals form only from the Crystal Hollows down
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:137)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS every depth band has a mineral to roll
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:138)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X PASS Hollowdeep has the spoils, residents and flames the builder indexes
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:<ImportProps>g__Ok|16_0 (bool,string,PhaseXProps/<>c__DisplayClass16_0&) (at Assets/Editor/PhaseXProps.cs:78)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:139)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 78)
+
+X results 8 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXProps:ImportProps () (at Assets/Editor/PhaseXProps.cs:142)
+
+(Filename: Assets/Editor/PhaseXProps.cs Line: 142)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797312211928,"processId":12548,"allocatedMemory":16459077,"memoryLabels":[{"Default":230628},{"Permanent":15276},{"NewDelete":66579},{"Thread":4230384},{"Manager":819213},{"VertexData":200},{"Geometry":816},{"Texture":24},{"Shader":850034},{"Material":24},{"GfxDevice":55457},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":42958},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2264},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":19472},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":109885},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981132},{"EditorGi":328},{"UnityConnect":37800},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}
