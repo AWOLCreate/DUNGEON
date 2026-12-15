@@ -71,7 +71,13 @@ public static partial class PhaseVIIIValidate
                 var seen=new HashSet<int>{0};var queue=new Queue<int>();queue.Enqueue(0);
                 while(queue.Count>0){int at=queue.Dequeue();foreach(var w in a.ways){int to=w.a==at?w.b:w.b==at?w.a:-1;if(to>=0 && seen.Add(to))queue.Enqueue(to);}}
                 unreached+=a.rooms.Count-seen.Count;
-                for(int j=0;j<a.cells.Count;j++)for(int i=0;i<j;i++)if(a.cells[i].id!=a.cells[j].id && a.cells[i].Overlaps(a.cells[j]))overlaps++;
+                // A passage may touch the two rooms it joins; nothing else may intersect.
+                {
+                    var ends=a.ways.ToDictionary(w=>w.id,w=>(a.rooms[w.a].id,a.rooms[w.b].id));
+                    bool Joined(string x,string y)=>ends.TryGetValue(x,out var e) && (e.Item1==y || e.Item2==y);
+                    for(int j=0;j<a.cells.Count;j++)for(int i=0;i<j;i++)
+                        if(a.cells[i].id!=a.cells[j].id && !Joined(a.cells[i].id,a.cells[j].id) && !Joined(a.cells[j].id,a.cells[i].id) && a.cells[i].Overlaps(a.cells[j]))overlaps++;
+                }
                 foreach(var w in a.ways)for(int j=1;j<w.steps.Length;j++){var d=w.steps[j]-w.steps[j-1];float flat=new Vector2(d.x,d.z).magnitude;if(flat<.01f || Mathf.Abs(d.y)/flat>.45f)steep++;}
                 // 158 boss placement.
                 if(a.rooms.Count(r=>r.theme=="Throne")>1)thrones++;
@@ -102,7 +108,14 @@ public static partial class PhaseVIIIValidate
                     elevationSum+=high-low;
                     roomsMin=Mathf.Min(roomsMin,a.rooms.Count);roomsMax=Mathf.Max(roomsMax,a.rooms.Count);
                     // Depth progression: along the spine the band never falls, and the last spine room is at least as deep as the first.
-                    var spine=a.rooms.Where(r=>Mathf.Abs(r.center.x)<20 && r.theme!="Vigil" && r.theme!="Throne").OrderBy(r=>r.center.z).ToList();
+                    // The spine is the chain of rooms joined forward door to back door from the gate; it wanders, so position cannot pick it out.
+                    var spine=new System.Collections.Generic.List<KistaPlan.Room>{a.rooms[0]};
+                    for(int at=0;;)
+                    {
+                        var onward=a.ways.FirstOrDefault(w=>w.a==at && a.rooms[at].ports[0].link==w.id);
+                        if(onward==null)break;
+                        at=onward.b;spine.Add(a.rooms[at]);
+                    }
                     if(spine.Zip(spine.Skip(1),(x,y)=>y.band>=x.band).All(v=>v) && spine[^1].band>=2)bandOrder++;
                     if(a.rooms.Any(r=>r.center.y<=-6 && r.theme!="Throne" && r.theme!="Vigil"))lowerHalls++;
                     foreach(var r in a.rooms)themes.Add(r.theme);
