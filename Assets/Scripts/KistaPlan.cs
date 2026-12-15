@@ -423,7 +423,7 @@ public class KistaPlan
         int ticket=roll.Next(total);
         foreach(int i in candidates)if((ticket-=Weight(i))<0){opportunitySite=i;break;}
         int band=rooms[opportunitySite].band;
-        if(!(force==day || force==4 || force<0 && roll.NextDouble()<profile.Chance(band)))return;
+        if(!(force==day || force==4 || force<0 && roll.NextDouble()<profile.Chance(band)*ExpeditionModifiers.Live.royal))return;
         // Sites of the chosen band come first. A forced throne may fall back to any other buried site, deepest first.
         var others=candidates.FindAll(i=>rooms[i].band!=band);
         candidates.RemoveAll(i=>rooms[i].band!=band);

@@ -32,7 +32,7 @@ public sealed class NightProwlers:MonoBehaviour
         DontDestroyOnLoad(o);
         live=o.AddComponent<NightProwlers>();
     }
-    public static int Cap(float hour)=>hour<From?0:hour<DayClock.Nightfall?2:4;
+    public static int Cap(float hour)=>Mathf.RoundToInt((hour<From?0:hour<DayClock.Nightfall?2:4)*ExpeditionModifiers.Live.nightDanger);
     static void Prune()=>prowlers.RemoveAll(m=>!m || m.Life && m.Life.IsDead);
     public static void Clear()
     {

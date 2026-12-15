@@ -111,6 +111,8 @@ public sealed class DayClock:MonoBehaviour
         }
         Sky();
     }
+    // A line for the player from outside the clock, such as a modifier found in the dungeon.
+    public static void Warn(string text){if(live)live.Tell(text,false);}
     void Tell(string text,bool urgent)
     {
         if(string.IsNullOrEmpty(text))return;
@@ -175,6 +177,8 @@ public sealed class DayClock:MonoBehaviour
         // The day as a bar: 6 AM at the left, 10 PM at the right.
         GUI.color=new Color(1,1,1,.18f);GUI.DrawTexture(new Rect(x+10,152,140,6),fill);
         GUI.color=tint;GUI.DrawTexture(new Rect(x+10,152,140*Mathf.InverseLerp(Dawn,Nightfall,Hour),6),fill);
+        // The expedition's known modifiers, under the clock.
+        if(KistaWorld.Live && ExpeditionModifiers.Banner!=""){GUI.color=new Color(.93f,.86f,.7f);GUI.Label(new Rect(x,168,420,22),ExpeditionModifiers.Banner);}
         if(Benighted)
         {
             // The dark closes in at the edges of the view.

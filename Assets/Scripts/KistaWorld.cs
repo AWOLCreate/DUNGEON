@@ -111,6 +111,8 @@ public sealed partial class KistaWorld : MonoBehaviour
     }
     void Stage(KistaPlan prior)
     {
+        ExpeditionModifiers.Begin(plan.destination,plan.expedition,plan.seed,!string.IsNullOrEmpty(biome.architecture));
+        ModifierSigns.Attach(this);
         int rc=plan.rooms.Count,wc=plan.ways.Count,force=-1;
 #if UNITY_EDITOR
         force=UnityEditor.SessionState.GetInt("Kista.Force",-1);
@@ -223,8 +225,20 @@ public sealed partial class KistaWorld : MonoBehaviour
             m.color=lamp.color*3;
         }
         ps.GetComponent<Renderer>().sharedMaterial=sparks[hue];
+        // A Forsaken expedition: many ordinary fires are cold. Which ones follows from where they stand, so a fire never relights.
+        float burning=ExpeditionModifiers.Live.lights;
+        if(hue!=2 && burning<1)
+        {
+            var p=cup.transform.position;
+            float roll=Mathf.Abs(Mathf.Sin(p.x*12.9898f+p.z*78.233f+p.y*37.719f)*43758.5453f)%1;
+            if(roll>=burning){Destroy(source);cup.name="Cold FireCup";Cold++;return;}
+        }
         ps.Play();fires.Add((lamp,ps,hue));
     }
+    // Caches left by a lost party (Lost Expedition modifier).
+    public int LostCaches {get;private set;}
+    // Fires left unlit by an expedition modifier.
+    public int Cold {get;private set;}
     public int AzureSources=>fires.Count(f=>f.hue==2);
     // Every lit brazier with its colour index (0 amber, 1 crimson, 2 azure), for validation.
     public IEnumerable<(Vector3 at,int hue)> Flames=>fires.Where(f=>f.lamp).Select(f=>(f.lamp.transform.position,f.hue));
@@ -257,12 +271,39 @@ public sealed partial class KistaWorld : MonoBehaviour
         float sink=kind==null?0:kind.rise-kind.pit;
         var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
         spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;
-        int count=r.theme=="Treasury"?3:2;
+        int count=r.theme=="Treasury"?3:2,usual=count;
+        // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
+        var extra=plan.Stream(i+5150);
+        var mods=ExpeditionModifiers.Live;
+        if(mods.treasure!=1){float want=count*mods.treasure;count=Mathf.FloorToInt(want)+(extra.NextDouble()<want-Mathf.Floor(want)?1:0);count=Mathf.Clamp(count,1,usual+2);}
+        // Spoils beyond the usual sit between the usual ones, where every room form keeps its floor clear; a lost cache takes the next gap.
+        float gap=sink!=0?.6f:1.5f;int gaps=0;
+        if(mods.creatures>1 && extra.NextDouble()<mods.creatures-1)
+        {
+            var second=HuntSpawner.Place(biome.residents[Mathf.Max(0,rank-1)].tribe,pos+Vector3.up*sink+rooms[i].right*2.5f,transform);
+            second.monster=CreatureVariants.Pick(biome.residents[Mathf.Max(0,rank-1)],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i+7000),DungeonDarkness.IsDark(plan,i),false,out second.leader);
+            second.name=r.id+" Watch (infested)";second.triggerDistance=32;
+        }
+        // Lost Expedition: about one cache a night of another party's supplies, a light or a consumable.
+        if(mods.caches>0 && i>0 && extra.NextDouble()<mods.caches/7f)
+        {
+            var kit=GearShop.Stock.Where(d=>d.category==ItemKind.Consumable || d.category==ItemKind.Light).ToList();
+            if(kit.Count>0)
+            {
+                var item=kit[extra.Next(kit.Count)];
+                var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(sink!=0?new Vector3(gap*(count-usual>=1?1:-1),.4f+sink,2.6f):new Vector3(gap*(count-usual>=1?1:-1),.4f,3.6f)),Quaternion.identity,transform);
+                drop.name=r.id+".lost "+item.displayName;
+                drop.GetComponent<LootItem>().SetData(item.Create());
+                LostCaches++;
+            }
+        }
         for(int j=0;j<count;j++)
         {
-            int index=rng.Next(Mathf.Min(3,(int)(r.depth*4)),Mathf.Min(6,3+(int)(r.depth*4)));
+            var roll=j<usual?rng:extra;
+            int index=roll.Next(Mathf.Min(3,(int)(r.depth*4)),Mathf.Min(6,3+(int)(r.depth*4)));
             var item=biome.spoils[index];
             var offset=sink!=0?new Vector3(-1.2f+j*1.2f,.4f+sink,2):new Vector3(-3+j*3,.4f,3);
+            if(j>=usual)offset=new Vector3((gaps++==0?-1:1)*gap,offset.y,sink!=0?2:3);
             if(r.theme=="Gallery" && j==1)
             {
                 offset=new Vector3(4.25f,-3.2f,-1.45f);

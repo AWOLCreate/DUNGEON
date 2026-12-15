@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -69,6 +70,9 @@ public sealed class ExpeditionTable : MonoBehaviour
         GUI.Label(new(360,107,369,189),map.description,body);
         GUI.Label(new(360,286,380,108),"Danger   "+map.danger+"\nLoot       "+map.loot+"\nDifficulty   "+map.Difficulty+
             (map.requiredRank>GuildRank.F?"   /   Guild rank "+map.requiredRank:"")+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
+        // Expedition modifiers the guild has word of; others are only found down there.
+        var word=ExpeditionModifiers.Offered(map.id,map.biome && !string.IsNullOrEmpty(map.biome.architecture)).Where(m=>m.known).ToList();
+        GUI.Label(new(24,375,320,24),word.Count==0?"No word of anything unusual":"Word: "+string.Join(", ",word.Select(m=>m.name)),new GUIStyle(GUI.skin.label){fontSize=13,fontStyle=FontStyle.Italic});
         if(GUI.Button(new(24,399,140,39),"Cancel"))inventory.Close();
         if(maps.Length>1 && GUI.Button(new(178,399,156,39),"Next destination"))page=(page+1)%maps.Length;
         if(Debug.isDebugBuild)GUI.Label(new(360,372,380,24),"Developer: F6 "+(DestinationDefinition.IgnoreRank?"rank ignored":"to ignore guild rank"));

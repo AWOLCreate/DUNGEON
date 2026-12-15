@@ -74,6 +74,7 @@ public sealed partial class KistaWorld
     }
     void Deposit(int index,int n)
     {
+        n=Mathf.RoundToInt(n*ExpeditionModifiers.Live.minerals);
         for(int i=0;i<n;i++)
         {
             var w=Wall(1.1f,.55f);if(w==null)continue;var (at,yaw)=w.Value;

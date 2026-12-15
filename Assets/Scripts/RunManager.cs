@@ -442,7 +442,7 @@ public class RunManager : MonoBehaviour
 
     public int GetQuotaSuccessGoldReward()
     {
-        return Mathf.Max(0, GetBaseQuotaSuccessGoldReward() + savedPendingDangerContractBonus);
+        return Mathf.Max(0, Mathf.RoundToInt(GetBaseQuotaSuccessGoldReward() * ExpeditionModifiers.Live.reward) + savedPendingDangerContractBonus);
     }
 
     public string GetCaravanDecisionDisplayName(CaravanDecisionAction decision)
@@ -1190,6 +1190,7 @@ public class RunManager : MonoBehaviour
             if (string.IsNullOrEmpty(cycleToken)) cycleToken = System.Guid.NewGuid().ToString("N");
             RewardToken = cycleToken;
             if (CharacterSkills.AwardCampaign(cycleToken, CharacterProgress.CampaignReward, out string attributeReward)) cycleSummary += " " + attributeReward;
+            GuildStanding.CampaignWon(cycleToken);
         }
         else
         {

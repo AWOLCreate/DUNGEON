@@ -459,7 +459,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
         int i=RoomAt(e.position);
         if(i<=0)return; // The entrance is shored and never comes down.
         var r=world.plan.rooms[i];
-        float gain=e.strength*strainPerTremor*(1+.15f*r.band)*(Damaged.Contains(i)?1.5f:1);
+        float gain=e.strength*strainPerTremor*ExpeditionModifiers.Live.disturbance*(1+.15f*r.band)*(Damaged.Contains(i)?1.5f:1);
         Strain.TryGetValue(i,out float s);
         s=Mathf.Min(100,s+gain);Strain[i]=s;
         Warn(i,s);

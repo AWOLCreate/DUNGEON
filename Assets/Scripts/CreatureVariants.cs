@@ -180,7 +180,7 @@ public static class CreatureVariants
             if(v.tribe!=origin.tribe)continue;
             // One roll for each candidate, whether or not it qualifies, so that a den's draw does not shift when the rules do.
             double roll=rng.NextDouble();
-            if(roll>=Odds(v,depth,day,dark,arrival))continue;
+            if(roll>=Odds(v,depth,day,dark,arrival)*ExpeditionModifiers.VariantScale(v.id))continue;
             Picked++;
             var d=Make(origin,v.id);
             if(v.leads){leader=d;return origin;}
