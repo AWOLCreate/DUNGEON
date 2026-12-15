@@ -1,0 +1,620 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-14T08:49:12.1909339Z"
+Date: 2026-12-14T08:49:12Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              23a462ee17fa41fda42c9f4c2dee6c0c
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 8617032993149628459
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-14T08:49:12.2518665Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+PhaseXWorld.ImportKit
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\X03-ImportKit.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [18048]  Target information:
+
+Player connection [18048]  * "[IP] 10.0.0.229 [Port] 55504 [Flags] 2 [Guid] 2118699032 [EditorId] 2118699032 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18048] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [18048] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-28468" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56468
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002274 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.247 seconds
+Domain Reload Profiling: 519ms
+	BeginReloadAssembly (76ms)
+		CreateAndSetChildDomain (3ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (43ms)
+	LoadAllAssembliesAndSetupDomain (123ms)
+		LoadAssemblies (70ms)
+		AnalyzeDomain (117ms)
+			TypeCache.Refresh (116ms)
+				TypeCache.ScanAssembly (107ms)
+	FinalizeReload (248ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (28ms)
+			BeforeProcessingInitializeOnLoad (46ms)
+			ProcessInitializeOnLoadAttributes (68ms)
+			ProcessInitializeOnLoadMethodAttributes (63ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 2s769ms
+[ 792/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1012/1016  1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.74 seconds), 5 items updated, 1016 evaluated
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+AssetDatabase: script compilation time: 3.066909s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.956 seconds
+Domain Reload Profiling: 2808ms
+	BeginReloadAssembly (220ms)
+		DisableScriptedObjects (7ms)
+		CreateAndSetChildDomain (129ms)
+	RebuildCommonClasses (21ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (251ms)
+	LoadAllAssembliesAndSetupDomain (352ms)
+		LoadAssemblies (235ms)
+		AnalyzeDomain (172ms)
+			TypeCache.Refresh (120ms)
+				TypeCache.ScanAssembly (113ms)
+			BuildScriptInfoCaches (43ms)
+			ResolveRequiredComponents (7ms)
+	FinalizeReload (1957ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (16ms)
+			BeforeProcessingInitializeOnLoad (110ms)
+			ProcessInitializeOnLoadAttributes (1601ms)
+			ProcessInitializeOnLoadMethodAttributes (54ms)
+			AfterProcessingInitializeOnLoad (6ms)
+		AwakeInstancesAfterBackupRestoration (7ms)
+Start importing Assets/Resources/World/Hollowdeep/Copper.mat using Guid(91f01d9d476afe048ac36d0d60576900) (NativeFormatImporter) -> (Import Result ID: '083e1ccb295612b6f6683c807d424588') in 0.0066662 seconds [static dependencies only]. Details - ImportResultOutputID=0a777eec23d688fe4c520cd8b46a7a34 DependenciesID=2a3231fd29d63fc61a4f1b3df738d700 StaticDependenciesID=6b0da2ea57068fb986c3dac3ef49e04c 
+Start importing Assets/Resources/World/Hollowdeep/Pitprop.mat using Guid(93e3db569a434bc4f95b4b05240becc3) (NativeFormatImporter) -> (Import Result ID: '41ac9805a161ce62b946d0fdd7f91b59') in 0.0017589 seconds [static dependencies only]. Details - ImportResultOutputID=fb66e1caf2cf11a139968d18bc2bc5f8 DependenciesID=129a30049bc66f0b075b5854c3880d68 StaticDependenciesID=21e408104dde35470e1b87d1540ea12d 
+Start importing Assets/Resources/World/Hollowdeep/Greywood.mat using Guid(54ba3e6b68d4eea4b8b479196a943a88) (NativeFormatImporter) -> (Import Result ID: 'e93b3c66f3686dd123a08113ebb85eea') in 0.0042963 seconds [static dependencies only]. Details - ImportResultOutputID=1a971deece42102f0a6a00ca27222836 DependenciesID=a8c980d6a7f3b77b8fc2694ed40b767d StaticDependenciesID=d9b028ea8b6ec6df9971b1f2966436a9 
+Start importing Assets/Resources/World/Hollowdeep/LampGlow.mat using Guid(f40eebc84952fd348bd42e607406daec) (NativeFormatImporter) -> (Import Result ID: 'c8e31eac47d74f7b8a24a0f9a7f6f57c') in 0.0013993 seconds [static dependencies only]. Details - ImportResultOutputID=616683c9e4e8bb22abd6f708fd0ddeb2 DependenciesID=c6e89cfddf83f91e66a59591332e377c StaticDependenciesID=b54ad68a7c67e175f413c35b4b2e6d70 
+Start importing Assets/Resources/World/Hollowdeep/Soot.mat using Guid(6646dc0cef59f5e4abec1a754f767550) (NativeFormatImporter) -> (Import Result ID: '0dfff02a41ee312d450bf42c03a49bed') in 0.001501 seconds [static dependencies only]. Details - ImportResultOutputID=926a771a8e6ba3084c769b5aa52e6a60 DependenciesID=bfefd3a22319664d18ccc37677fd7070 StaticDependenciesID=081065fdfd10f2b1bcd9dec1f897f630 
+Start importing Assets/Resources/World/Hollowdeep/Gritstone.mat using Guid(76c1419508b8ec5468c618b6b26cda46) (NativeFormatImporter) -> (Import Result ID: 'd9241632fab786c83c271d37575b484d') in 0.001257 seconds [static dependencies only]. Details - ImportResultOutputID=74e094a9db8ae2feaefd52c86ed55049 DependenciesID=89c85e247fb8db31b4305e2f4a52729c StaticDependenciesID=2d8c50b1f13d08439294de6dfa2fc064 
+Start importing Assets/Resources/World/Hollowdeep/Rubble.mat using Guid(cb9cbd8478cdafb41a99cd4401f4b292) (NativeFormatImporter) -> (Import Result ID: '7a75e40ee24dc8bf53dfb9a5d70bdde9') in 0.0013343 seconds [static dependencies only]. Details - ImportResultOutputID=ca15dbc50b1847bc3b12a5b0e33ec5b3 DependenciesID=9204382748a92ad3b5452be2006e4fdc StaticDependenciesID=8c0dcbfd0e26079fc644e7fc25b61e6e 
+Start importing Assets/Resources/World/Hollowdeep/Shale.mat using Guid(cd8933b709305cc4081cfee7315e2bf3) (NativeFormatImporter) -> (Import Result ID: '837f72314a9c60986be08db3c9e36165') in 0.0012502 seconds [static dependencies only]. Details - ImportResultOutputID=5835aa7bd2b0e98c642c601350ab89bf DependenciesID=8489da0f35441541d1951c5da86c50ba StaticDependenciesID=2d50ccc7cbac9f203635ac08bf6fe20e 
+Start importing Assets/Resources/World/Hollowdeep/Wrought.mat using Guid(6fae54b225229f249a0ec3fac2b361e4) (NativeFormatImporter) -> (Import Result ID: 'c169ab13094551061d26ed091e5a587f') in 0.0012637 seconds [static dependencies only]. Details - ImportResultOutputID=e7e5f0b6c34317faa0f9b28b97462adf DependenciesID=b322258404ea40417050e36e245e2461 StaticDependenciesID=cdf38c7434a663d2c1939dc003dc5b55 
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=af6ea5e7c0a8a7f4ca49f1639c3113e6): Total: 6.498 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=2329 ms
+		Asset DB Callback time: managed=173 ms, native=25 ms
+		Scripting: domain reloads=1, domain reload time=858 ms, compile time=3068 ms, other=42 ms
+		Project Asset Count: scripts=1441, non-scripts=3310
+		Asset File Changes: new=0, changed=10, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 22.987ms
+	ApplyChangesToAssetFolders: 0.544ms
+	Scan: 119.511ms
+	OnSourceAssetsModified: 0.769ms
+	CategorizeScriptCompilationAssets: 41.641ms
+	ProcessAssetsWithTransientArtifactChanges: 45.258ms
+	CategorizeAssets: 35.377ms
+	CompileScripts: 3067.793ms
+	ImportOutOfDateAssets: 1986.894ms (1961.448ms without children)
+		ImportManagerImport: 23.260ms (0.726ms without children)
+		UnloadImportedAssets: 1.260ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.659ms
+		OnDemandSchedulerStart: 0.215ms
+	PostProcessAllAssets: 174.548ms
+		VCAutoAddAssetPostprocess 1.020ms
+		XRBuildSystem.XRAssetImported 0.346ms
+		MonoPostProcessAllAssets: 172.434ms
+			AssetPostprocessor.OnPostprocessAllAssets 101.661ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 23.193ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 11.086ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.936ms
+			MaterialPostprocessor.OnPostprocessAllAssets 2.363ms
+			SyncVS.PostprocessSyncProject 2.045ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.026ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.149ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 0.978ms
+			AssetChangedListener.OnPostprocessAllAssets 0.839ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.672ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.528ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.465ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.379ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.370ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.278ms
+			CinemachineSettings.OnPostprocessAllAssets 0.255ms
+			PostProcessor.OnPostprocessAllAssets 0.221ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.210ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.207ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.200ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.195ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.161ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.157ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.146ms
+			AssetEvents.OnPostprocessAllAssets 0.144ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.136ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.106ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.087ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.087ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.068ms
+	PostAssetChangesProfiler: 1.660ms
+	UnloadStreamsBegin: 1.008ms
+	PersistCurrentRevisions: 0.176ms
+	GenerateScriptTypeHashes: 2.093ms
+	GenerateScriptTypeSerializationHashes: 3.734ms
+	Untracked: 997.366ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 19.753ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 105 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7070 unused Assets / (14.2 MB). Loaded Objects now: 7777.
+Memory consumption went from 238.0 MB to 223.8 MB.
+Total: 8.864200 ms (FindLiveObjects: 0.506300 ms CreateObjectMapping: 0.182200 ms MarkObjects: 3.979800 ms  DeleteObjects: 4.194000 ms)
+
+Start importing Assets/Resources/World/Hollowdeep/Kit.fbx using Guid(8548445051023a54fbd61633c9efcfff) (FBXImporter) -> (Import Result ID: 'e1acb8645acd31bb2673617332b691b4') in 0.0544534 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fd009d02c2a55933d670d2576fdab8c2 DependenciesID=5461093f22ff42e04345250e06bf4432 StaticDependenciesID=a8e47db160f0edf8995f3894e76174ed 
+Asset Pipeline Refresh (id=d0a2de00d6c605e428fbc00ec68e2271): Total: 0.111 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3de2e395877eb4248b75ae58d012222e): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=86b59e49200efe1418f5608c4f34586d): Total: 0.009 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f6ed857376ecfc54195434601d6287fe): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=d231e4fda1a332a4dbd5d79b661741ee): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=388c1f68f301b4c4ba7a89edc629a254): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=09d28f2e83677ca4aa1b02bc45bd0c79): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=887d2737a2ec9a24e824ba1719b26072): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=0da787cc7d39ad44991f7ddefe18d467): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=df090a8b24d3cfc4ba88e455969cfefe): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3d31e77f60b30414b970a353f01ed7ae): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=bd55034453a9c614183992f6a92243ae): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=c400a236114fe144f9395d81af4dc0b8): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=014196a1a8d8d1d43925b82913252898): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3f97fbedb219e3b458bd8332893b6a04): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=9e7f32c2143ca73458ed17109c9bfedf): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=1c5ce963ce7b43e4fa94ef806f2083be): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=bc1da60e6d6c7a446a6be1efd235e82c): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=f4fa5f1ae8bdb2d4da6c89cafe91d2b2): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=db5d01fdb3b52b740b29bbfa0499b472): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/World/Hollowdeep/Copper.mat using Guid(91f01d9d476afe048ac36d0d60576900) (NativeFormatImporter) -> (Import Result ID: '0de8ee5ffe9a98ab41ac4ea17e4ffc49') in 0.00226 seconds [static dependencies only]. Details - ImportResultOutputID=0a777eec23d688fe4c520cd8b46a7a34 DependenciesID=49f9f505bc2fc04355a9163c8195aa4d StaticDependenciesID=fd799b28b834f1dafed95a644d043f14 
+Start importing Assets/Resources/World/Hollowdeep/Pitprop.mat using Guid(93e3db569a434bc4f95b4b05240becc3) (NativeFormatImporter) -> (Import Result ID: 'dfb750e367d97e3b4820acab5a2086aa') in 0.0016605 seconds [static dependencies only]. Details - ImportResultOutputID=fb66e1caf2cf11a139968d18bc2bc5f8 DependenciesID=136c71eafb366238425932295583ab45 StaticDependenciesID=f179c3672962a2feff47c5aa37192ba9 
+Start importing Assets/Resources/World/Hollowdeep/Greywood.mat using Guid(54ba3e6b68d4eea4b8b479196a943a88) (NativeFormatImporter) -> (Import Result ID: 'b151ce6ac476d57aca46705b5960bb77') in 0.0017275 seconds [static dependencies only]. Details - ImportResultOutputID=1a971deece42102f0a6a00ca27222836 DependenciesID=a1a87c0b6c157a902393941fdff9a7e0 StaticDependenciesID=bf777b74a8ae55c0093dbf6d1b4e5dc0 
+Start importing Assets/Resources/World/Hollowdeep/LampGlow.mat using Guid(f40eebc84952fd348bd42e607406daec) (NativeFormatImporter) -> (Import Result ID: '8987a26e8fe631548e8130c450915e7a') in 0.0017486 seconds [static dependencies only]. Details - ImportResultOutputID=616683c9e4e8bb22abd6f708fd0ddeb2 DependenciesID=7cc5c74db31f72b3b750c1182bc8274d StaticDependenciesID=ec35746e560c31e090a69aa9c6cf9a08 
+Start importing Assets/Resources/World/Hollowdeep/Soot.mat using Guid(6646dc0cef59f5e4abec1a754f767550) (NativeFormatImporter) -> (Import Result ID: '0fa04d0ece693d324c2a153b5622a747') in 0.0015609 seconds [static dependencies only]. Details - ImportResultOutputID=926a771a8e6ba3084c769b5aa52e6a60 DependenciesID=f0c62b3e0c92dc414af86dd5ad890f15 StaticDependenciesID=79286467edb1966d34d563c0027ba546 
+Start importing Assets/Resources/World/Hollowdeep/Gritstone.mat using Guid(76c1419508b8ec5468c618b6b26cda46) (NativeFormatImporter) -> (Import Result ID: '6783617378b43a51f336ceabee15457a') in 0.0015309 seconds [static dependencies only]. Details - ImportResultOutputID=74e094a9db8ae2feaefd52c86ed55049 DependenciesID=26a1a3379071046ee85e10bff332f6d4 StaticDependenciesID=74684f9c336967ee4717289797c35725 
+Start importing Assets/Resources/World/Hollowdeep/Rubble.mat using Guid(cb9cbd8478cdafb41a99cd4401f4b292) (NativeFormatImporter) -> (Import Result ID: '1497e16ad8f4332a8a58f2ae55d934d4') in 0.0012498 seconds [static dependencies only]. Details - ImportResultOutputID=ca15dbc50b1847bc3b12a5b0e33ec5b3 DependenciesID=70622e89b62d2353420e96a170b3729e StaticDependenciesID=af832d35a59c7e040766e7f27dc378e2 
+Start importing Assets/Resources/World/Hollowdeep/Shale.mat using Guid(cd8933b709305cc4081cfee7315e2bf3) (NativeFormatImporter) -> (Import Result ID: '4c7f4ed92b7c2c085578182d54b355ee') in 0.0012802 seconds [static dependencies only]. Details - ImportResultOutputID=5835aa7bd2b0e98c642c601350ab89bf DependenciesID=883aa1e2512baaad6d0d7aa53640e246 StaticDependenciesID=4cbef8f60e0e4da57c7989bc43b996a4 
+Start importing Assets/Resources/World/Hollowdeep/Wrought.mat using Guid(6fae54b225229f249a0ec3fac2b361e4) (NativeFormatImporter) -> (Import Result ID: 'ca7a9dc1ada8d84bc2eceb8861442f22') in 0.0011323 seconds [static dependencies only]. Details - ImportResultOutputID=e7e5f0b6c34317faa0f9b28b97462adf DependenciesID=c1c18866e006ae6dab406f345a557fa2 StaticDependenciesID=56ba84e09bf6959dfde659e9b7082b6c 
+Start importing Assets/Resources/World/HollowdeepBiome.asset using Guid(fb623ee8b66a9be4f922684fac0526f6) (NativeFormatImporter) -> (Import Result ID: 'fc17a4a262b663c776ca8969a9c571d3') in 0.0012961 seconds [static dependencies only]. Details - ImportResultOutputID=47f79b8cd2d9948ddb4437fd280fc7d1 DependenciesID=a8f59297a728f7f77da3311fb7a378b0 StaticDependenciesID=fbba2adb8e283030a91a32e2edf93505 
+Asset Pipeline Refresh (id=06d7e8211d681514d8425fa7913ab062): Total: 0.049 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+X PASS the Hollowdeep kit fills every slot the builder asks for ()
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:188)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Court matches the Kista slot within 6 cm (size 4.00 x 5.00 x 0.79, worst difference 0.048)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Vault matches the Kista slot within 6 cm (size 4.00 x 5.00 x 0.80, worst difference 0.040)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Moss matches the Kista slot within 6 cm (size 4.00 x 5.00 x 0.80, worst difference 0.045)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Flags matches the Kista slot within 6 cm (size 4.00 x 0.25 x 4.00, worst difference 0.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Crypt matches the Kista slot within 6 cm (size 4.00 x 0.25 x 4.00, worst difference 0.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Rib matches the Kista slot within 6 cm (size 5.67 x 6.30 x 1.02, worst difference 0.033)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Crown matches the Kista slot within 6 cm (size 5.67 x 6.30 x 1.02, worst difference 0.033)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Pier matches the Kista slot within 6 cm (size 1.75 x 6.00 x 1.75, worst difference 0.001)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Ruin matches the Kista slot within 6 cm (size 1.75 x 2.35 x 1.75, worst difference 0.001)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS Seal matches the Kista slot within 6 cm (size 4.00 x 5.50 x 0.60, worst difference 0.000)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:195)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS the nine kit materials carry nine distinct palette colours (9)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:198)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS every Hollowdeep piece has a readable mesh and URP Lit materials
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:199)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X PASS importing the kit does not chart Hollowdeep
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass8_0:<ImportKit>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:151)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:202)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 151)
+
+X results 14 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld:ImportKit () (at Assets/Editor/PhaseXWorld.cs:203)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 203)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797238161408,"processId":28468,"allocatedMemory":15635041,"memoryLabels":[{"Default":224549},{"Permanent":15276},{"NewDelete":66291},{"Thread":4230384},{"Manager":32525},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":20735},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":10544},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":109847},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981452},{"EditorGi":328},{"UnityConnect":37800},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}
