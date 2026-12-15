@@ -186,8 +186,10 @@ public sealed class AbilityCaster : MonoBehaviour
         {
             var eye=Eye;
             if(hand && eye && (hand.position-eye.transform.position).sqrMagnitude<1.44f)return hand.position+Look*.15f;
-            if(eye)return eye.transform.position+eye.transform.forward*.5f+eye.transform.right*.18f-eye.transform.up*.16f;
-            return Chest+transform.forward*.5f;
+            // Seen through the caster's own eyes, the bolt leaves from just below the view.
+            if(eye && (eye.transform.position-Chest).sqrMagnitude<1.44f)return eye.transform.position+eye.transform.forward*.5f+eye.transform.right*.18f-eye.transform.up*.16f;
+            // Seen from behind the shoulder, it leaves the caster and not the camera.
+            return hand?hand.position+transform.forward*.15f:Chest+transform.forward*.5f;
         }
     }
     bool Mine(Collider c)=>c.transform.IsChildOf(transform);
@@ -200,7 +202,11 @@ public sealed class AbilityCaster : MonoBehaviour
         var all=Physics.RaycastAll(from,Look,range,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         float best=float.MaxValue;bool found=false;
         foreach(var h in all)
-            if(!Mine(h.collider) && h.distance<best){best=h.distance;hit=h;found=true;}
+        {
+            // From behind the shoulder the view starts behind the caster: nothing back there is what is being aimed at.
+            if(Mine(h.collider) || Vector3.Dot(h.point-Chest,Look)<0)continue;
+            if(h.distance<best){best=h.distance;hit=h;found=true;}
+        }
         return found;
     }
     // Line of sight that creatures and players do not block; walls, floors and doors do.

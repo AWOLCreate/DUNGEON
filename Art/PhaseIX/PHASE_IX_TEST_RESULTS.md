@@ -225,3 +225,4 @@ Run in the Phase IX worktree, which is its own test copy (`Art/PhaseIX/ix-run.ps
 - Items 12, 59, 60: Rush 32/0, Heights 6/0, Bounds 5/0; existing suites rerun on today's code all pass (Reserves 9, Context 63, ContextBlade 60, Evasion 50, EvasionBlade 51, Commit 42, CommitBlade 44, Meet 10, MeetBlade 12, Wear 15, Volumes 11, Arena 26, AimedArena 26, Elevation 6, CombatLab 147). Strata 105/0 again after counting a variant as its own kind in the rank check.
 - Item 50: StartArms 5/0; after the change Presets 50/0, Library 67/0, Casting 24/0, Arms 13/0 (IXW115, IXW116).
 - Items 26 and 29: Guards 6/0 (IXW120); after the shield change CombatLab 147/0, ClashBlade 23/0, Presets 50/0, Reserves 9/0, Gear 9/0 (IXW119).
+- Item 58: Lengths 5/0 (IXW133); Library 67/0 (IXW134), Casting 24/0 (IXW135; 24 with 1 failure once in IXW134, Healing Light, not repeated). SkillsCheck.Cast hung and was stopped; not counted.
