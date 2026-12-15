@@ -65,6 +65,7 @@ public sealed class HudShotRuntime:MonoBehaviour
                 yield return new WaitForSecondsRealtime(.6f);
                 if(foe && foe.GetComponent<Health>())foe.GetComponent<Health>().TakeDamage(12);
             }
+            who.GetComponent<CombatController>().SpendStamina(45);
             yield return new WaitForSecondsRealtime(1.2f);
             yield return Shot("HudCombat");
             CharacterSkills.ResetCharacter();

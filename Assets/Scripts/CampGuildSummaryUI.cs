@@ -89,17 +89,17 @@ public class CampGuildSummaryUI : MonoBehaviour
         panelRect.sizeDelta = new Vector2(520f, 320f);
 
         panelBackground = panelObject.GetComponent<Image>();
-        panelBackground.color = new Color(0.08f, 0.085f, 0.11f, 0.78f);
+        panelBackground.color = new Color(0.075f, 0.07f, 0.065f, 0.9f);
 
         titleText = CreateText("TitleText", panelObject.transform, new Vector2(18f, -16f), new Vector2(460f, 30f), 24, FontStyle.Bold);
         bodyText = CreateText("BodyText", panelObject.transform, new Vector2(18f, -54f), new Vector2(482f, 176f), 19, FontStyle.Normal);
         footerText = CreateText("FooterText", panelObject.transform, new Vector2(18f, -244f), new Vector2(482f, 56f), 17, FontStyle.Italic);
 
         titleText.alignment = TextAnchor.UpperLeft;
-        titleText.color = new Color(0.98f, 0.94f, 0.86f, 1f);
+        titleText.color = HudTheme.Parchment;
 
         bodyText.alignment = TextAnchor.UpperLeft;
-        bodyText.color = new Color(0.93f, 0.94f, 0.95f, 1f);
+        bodyText.color = HudTheme.Parchment;
         bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
         bodyText.verticalOverflow = VerticalWrapMode.Overflow;
 
@@ -150,7 +150,7 @@ public class CampGuildSummaryUI : MonoBehaviour
                 ? (run.RecentCycleSucceeded
                     ? new Color(0.1f, 0.16f, 0.12f, 0.82f)
                     : new Color(0.17f, 0.09f, 0.09f, 0.82f))
-                : new Color(0.08f, 0.085f, 0.11f, 0.78f);
+                : new Color(0.075f, 0.07f, 0.065f, 0.9f);
 
             titleText.text = "Camp Caravan";
             bodyText.text =
@@ -196,7 +196,7 @@ public class CampGuildSummaryUI : MonoBehaviour
             ? "\nBanked danger pay ready"
             : string.Empty;
         panelBackground.color = trayCount <= 0
-            ? new Color(0.08f, 0.085f, 0.11f, 0.78f)
+            ? new Color(0.075f, 0.07f, 0.065f, 0.9f)
             : (remainingAfterSale <= 0
                 ? new Color(0.09f, 0.17f, 0.11f, 0.84f)
                 : new Color(0.17f, 0.13f, 0.08f, 0.82f));

@@ -186,8 +186,8 @@ public class RunStatusUI : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float alpha = Mathf.Lerp(from, to, elapsed / duration);
-            noticeBackground.color = new Color(0.1f, 0.1f, 0.12f, 0.72f * alpha);
-            noticeText.color = new Color(1f, 0.96f, 0.9f, alpha);
+            noticeBackground.color = new Color(0.075f, 0.07f, 0.065f, 0.88f * alpha);
+            noticeText.color = new Color(0.93f, 0.89f, 0.78f, alpha);
             yield return null;
         }
     }
