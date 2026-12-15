@@ -10,6 +10,8 @@ public static partial class PhaseIIITest
     public static void Volumes()=>Begin("strikes",PhaseIIIBuild.Court);
     static IEnumerator Strikes()
     {
+        // These trials weigh each strike to the point; what a blow may leave behind (poison, a bleed) has its own suite.
+        StatusTuning.Live.enabled=false;
         var lab=Object.FindAnyObjectByType<HuntArena>();
         // The three Phase III families that stand in the arena; later families have their own trials.
         foreach(Tribe k in new[]{Tribe.Scavenger,Tribe.Hound,Tribe.Brute})
