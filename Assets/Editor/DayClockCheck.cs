@@ -88,6 +88,29 @@ public static class DayClockCheck
         Ok(!DistantCalls.Call() && DistantCalls.Calls==calls+1,"with nothing alive the dungeon is silent");
         Put(who,home);
         yield return null;
+        // Night prowlers: from 7 PM a few creatures come up outside.
+        DayClock.Rate=1;DayClock.SetHour(18.9f);
+        foreach(var _ in Until(()=>false,1.5f))yield return null;
+        Ok(NightProwlers.Out==0 && NightProwlers.Cap(18.9f)==0 && NightProwlers.Cap(19)==2 && NightProwlers.Cap(22)==4,"before 7 PM nothing prowls; at most two before nightfall and four after");
+        DayClock.SetHour(19.02f);
+        foreach(var _ in Until(()=>NightProwlers.Out>=1,6))yield return null;
+        var first=NightProwlers.Prowlers.FirstOrDefault(m=>m);
+        float gap=first?(first.transform.position-who.transform.position).magnitude:-1;
+        Ok(first && NightProwlers.Out==1 && gap>=NightProwlers.Nearest-1 && !world.Indoors(first.transform.position) && (first.transform.position-zone.transform.position).magnitude>=NightProwlers.CaravanClear-1,
+            $"at 7 PM one creature arrives outside, {gap:F0} m from the player and clear of the caravan");
+        foreach(var _ in Until(()=>false,1.5f))yield return null;
+        Ok(NightProwlers.Out==1,"no second arrival until three quarters of an hour later");
+        DayClock.SetHour(22.5f);
+        foreach(var _ in Until(()=>NightProwlers.Out>=2,6))yield return null;
+        int arrived=NightProwlers.Arrived;
+        for(int k=0;k<8;k++)NightProwlers.Arrive();
+        foreach(var m in NightProwlers.Prowlers)if(m)m.enabled=false;
+        Ok(NightProwlers.Out>=2 && NightProwlers.Prowlers.All(m=>!m || !world.Indoors(m.transform.position)),$"after nightfall more come, all outside ({NightProwlers.Out} out)");
+        NightProwlers.Enabled=false;
+        DayClock.NewDay();
+        foreach(var _ in Until(()=>NightProwlers.Out==0,3))yield return null;
+        yield return null;
+        Ok(NightProwlers.Out==0 && UnityEngine.Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None).Length==0,"at dawn the prowlers are gone");
         // A day spent outside: warnings, nightfall, no harm.
         int day=run.currentDay,danger=run.expeditionDangerLevel,hp=life.CurrentHealth,warned=DayClock.Warnings;
         DayClock.SetHour(19.9f);DayClock.Rate=400;
