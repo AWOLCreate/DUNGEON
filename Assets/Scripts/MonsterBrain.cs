@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Random=UnityEngine.Random;
 
-public enum HuntState { Idle, Patrol, Alert, Pursue, Investigate, Position, Prepare, Active, Recovery, Flinch, Stagger, Retreat, Return, Dead, Listen, Search, Forage, Carry, Flee, Stalk, Warn }
+public enum HuntState { Idle, Patrol, Alert, Pursue, Investigate, Position, Prepare, Active, Recovery, Flinch, Stagger, Retreat, Return, Dead, Listen, Search, Forage, Carry, Flee, Stalk, Warn, Migrate, Ambush }
 
 [RequireComponent(typeof(Health),typeof(CapsuleCollider),typeof(Carvable))]
 public sealed partial class MonsterBrain : MonoBehaviour
@@ -264,6 +264,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void React(CombatImpact hit)
     {
+        Bitten(hit);
         if(hit.source.TryGetComponent<PlayerAttack>(out _) && hit.source.TryGetComponent<Health>(out var striker0))
         {
             anger[striker0]=Mathf.Min(12,(anger.TryGetValue(striker0,out var was)?was:0)+3+hit.damage*.1f);
@@ -450,12 +451,14 @@ public sealed partial class MonsterBrain : MonoBehaviour
             return;
         }
         if(Time.time>=nextScan)Scan();
+        Kin();
         if(Target && (Target.IsDead || (Pos-Origin).magnitude>data.leash || Time.time>lost))
         {
             Target=null;Seen=false;Calm();Enter(HuntState.Return);return;
         }
         if(!Target)
         {
+            if(Quarrel())return;
             if(Sense())return;
             if(Forage())return;
             if(State!=HuntState.Patrol && State!=HuntState.Idle)Enter(HuntState.Idle);
@@ -476,6 +479,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             }
             return;
         }
+        if(Lurk())return;
         if(!Seen)
         {
             Trail();
@@ -488,6 +492,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Flee(diff,range))return;
         if(Guard(diff,range))return;
         if(Stalk(diff,range))return;
+        if(Ambush(diff,range))return;
         Watch(range,dir);
         if(State==HuntState.Retreat && Age<(hound?.67f:.38f))
         {
@@ -679,7 +684,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         for(int i=0;i<count && Strike==m;i++)
         {
             var h=hits[i].GetComponentInParent<Health>();
-            if(!h || h.IsDead || !h.TryGetComponent<PlayerAttack>(out _) || resolved.Contains(h))continue;
+            if(!h || h.IsDead || !(h.TryGetComponent<PlayerAttack>(out _) || Feud && h==Target) || resolved.Contains(h))continue;
             Vector3 p=hits[i].ClosestPoint(end);
             if(!Clear(p,h.transform) || !Clear(h.transform.position+Vector3.up*.8f,h.transform))continue;
             resolved.Add(h);contacts++;

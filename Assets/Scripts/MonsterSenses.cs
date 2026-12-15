@@ -50,7 +50,7 @@ public sealed partial class MonsterBrain
         bool inside=Flat(where-Origin).magnitude<=data.leash*data.reachOut;
         if(Suspicion<rules.curious || !inside)
         {
-            if(State==HuntState.Idle || State==HuntState.Patrol || State==HuntState.Return)Enter(HuntState.Listen);
+            if(State==HuntState.Idle || State==HuntState.Patrol || State==HuntState.Return || State==HuntState.Migrate)Enter(HuntState.Listen);
         }
         else if(State!=HuntState.Investigate)
         {

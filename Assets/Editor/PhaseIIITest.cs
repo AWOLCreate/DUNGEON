@@ -72,6 +72,7 @@ public static partial class PhaseIIITest
         bool movie=mode=="movie";
         int captured=0;
         if(mode.StartsWith("meet") || mode=="wear"){var run=mode=="wear"?WearRun():MeetRun(mode.EndsWith("blade"));while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode.StartsWith("ix")){var run=IXRun(mode);while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="director"){var run=DirectorRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="scavenge"){var run=ScavengeRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="temper"){var run=TemperRun();while(run.MoveNext())yield return run.Current;yield break;}

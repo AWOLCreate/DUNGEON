@@ -64,6 +64,9 @@ public sealed class MonsterDefinition : ScriptableObject
     // Holds this radius round its den: warns an intruder first, and does not follow one out of it. Zero: no ground of its own.
     [Min(0)] public float territory;
     [Min(0)] public float warnSeconds=2.5f,warnRange=7;
+    // Slips behind cover at first sight and springs once the quarry is known to be within this many metres. Zero: never lies in wait.
+    [Min(0)] public float ambush;
+    [Min(0)] public float ambushSeconds=10;
     // A light that appears in view draws it this strongly (0: indifferent). Added to suspicion like a sound.
     [Range(0,1)] public float lightCuriosity;
     // Dislike of standing in light, 0-1: a stalker keeps this much further off a lit quarry and will not use a turned back while lit itself.

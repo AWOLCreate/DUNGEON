@@ -84,6 +84,8 @@ public static partial class PhaseIIITest
         Check(scav.lightCuriosity>0 && scav.lightShy==0 && hound.lightShy>0 && hound.lightCuriosity==0 && brute.lightCuriosity==0 && brute.lightShy==0,
             "light means different things: the Scavenger is curious, the Hound dislikes being lit, the Brute does not care");
         SenseTuning.Live.hearing=false;
+        // This suite is about light: a Brute beside a Scavenger would otherwise defend its ground.
+        KinTuning.Live.enabled=false;
         var screen=GameObject.CreatePrimitive(PrimitiveType.Cube);
         screen.transform.position=arena+Vector3.forward*1.2f+Vector3.up*1.5f;
         screen.transform.localScale=new Vector3(30,3,.2f);

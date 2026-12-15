@@ -1,0 +1,238 @@
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+using Random=UnityEngine.Random;
+
+// Phase IX: what creatures are to one another, where they live, and lying in wait.
+// Creature-against-creature blows go through the same Health and strike sweep as blows on players.
+// A creature killed by another keeps its corpse and can be carved once, like any other.
+public enum Relation { Neutral, Allied, Territorial, Hostile, Predator, Prey }
+
+[Serializable]
+public struct KinRule
+{
+    public Tribe from,to;
+    public Relation how;
+    public KinRule(Tribe a,Tribe b,Relation r){from=a;to=b;how=r;}
+}
+
+[Serializable]
+public sealed class KinTuning
+{
+    public static KinTuning Live=new();
+    public bool enabled=true;
+    // How the first tribe treats the second. Its own kind is always allied; anything not listed is left alone.
+    public KinRule[] rules=
+    {
+        new(Tribe.Hound,Tribe.Scavenger,Relation.Predator),
+        new(Tribe.Scavenger,Tribe.Hound,Relation.Prey),
+        new(Tribe.Brute,Tribe.Scavenger,Relation.Territorial),
+        new(Tribe.Brute,Tribe.Hound,Relation.Territorial),
+    };
+    // A predator takes prey it sees within this range, and is sated for a while after a kill.
+    [Min(0)] public float preyRange=9, sated=120;
+    // Prey that sees its hunter coming gives ground for this long, from this far.
+    [Min(0)] public float shySeconds=3.5f, shyRange=7;
+    public Relation Of(Tribe a,Tribe b)
+    {
+        if(a==b)return Relation.Allied;
+        if(enabled)foreach(var r in rules)if(r.from==a && r.to==b)return r.how;
+        return Relation.Neutral;
+    }
+}
+
+public sealed partial class MonsterBrain
+{
+    // Its quarry is another creature.
+    public bool Feud=>Target && Target==feudWith;
+    public int Feuds {get;private set;}
+    public int Prey {get;private set;}
+    public int Moves {get;private set;}
+    public int Ambushes {get;private set;}
+    public int Sprung {get;private set;}
+    public bool Migrating=>migrating;
+    public float Side=>side;
+    Health feudWith,bitBy;
+    float nextRival,satedUntil,shyUntil,migrateBy,lurkBy,lurkLife;
+    Vector3 shyFrom,hide;
+    bool migrating,ambushed;
+    MonsterBrain Rival()
+    {
+        var rules=KinTuning.Live;
+        foreach(var other in group)
+        {
+            if(other==this || other.Life.IsDead || !other.isActiveAndEnabled)continue;
+            var how=rules.Of(data.tribe,other.data.tribe);
+            if(how==Relation.Allied || how==Relation.Neutral)continue;
+            float d=Flat(other.Pos-Pos).magnitude;
+            if(how==Relation.Prey)
+            {
+                // It only runs from a hunter that is coming for it.
+                if(other.Target==Life && d<rules.shyRange && d>Size+other.Size+1 && Visible(other.Life,false)){shyUntil=Time.time+rules.shySeconds;shyFrom=other.Pos;}
+                continue;
+            }
+            if(how==Relation.Territorial && (data.territory<=0 || Flat(other.Pos-Origin).magnitude>data.territory))continue;
+            if(how==Relation.Predator && (Time.time<satedUntil || d>rules.preyRange))continue;
+            if(Visible(other.Life,false))return other;
+        }
+        return null;
+    }
+    // Every frame, after it has looked about.
+    void Kin()
+    {
+        // Met something on the road: it makes its stand where it is.
+        if(migrating && Target){migrating=false;Origin=Pos;}
+        if(!Feud)return;
+        if(Target.IsDead){Prey++;satedUntil=Time.time+KinTuning.Live.sated;return;}
+        if(Committed)return;
+        if(Time.time>=nextRival)
+        {
+            nextRival=Time.time+.3f;
+            // An adventurer in view matters more than a squabble.
+            Health best=null;float top=float.MinValue;
+            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            {
+                if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Visible(h,false))continue;
+                float s=Appeal(h);
+                if(s>top){top=s;best=h;}
+            }
+            if(best)
+            {
+                Calm();
+                Choose(best,1.1f);Seen=true;
+                Enter(HuntState.Alert);Call();
+                return;
+            }
+        }
+        // An intruder that has left its ground, and never hurt it, is let go.
+        if(KinTuning.Live.Of(data.tribe,Target.GetComponent<MonsterBrain>().data.tribe)==Relation.Territorial && Target!=bitBy &&
+            Flat(Target.transform.position-Origin).magnitude>data.territory*1.15f)
+        {
+            Target=null;Seen=false;Calm();Enter(HuntState.Return);
+        }
+    }
+    // Struck by another creature: whatever it was doing, it defends itself, unless an adventurer already has its attention.
+    void Bitten(CombatImpact hit)
+    {
+        if(!hit.source || Life.IsDead || !hit.source.TryGetComponent<MonsterBrain>(out var foe) || foe==this)return;
+        bitBy=foe.Life;
+        if(Target && !Feud || Target==foe.Life)return;
+        if(migrating){migrating=false;Origin=Pos;}
+        feudWith=foe.Life;Feuds++;
+        Choose(foe.Life,1.5f);
+    }
+    // Without a target: rivals, hunters and the road to a new den come before idle wandering.
+    bool Quarrel()
+    {
+        if(DungeonParty.Guest)return false;
+        if(Time.time>=nextRival && KinTuning.Live.enabled)
+        {
+            nextRival=Time.time+.4f;
+            var rival=Rival();
+            if(rival)
+            {
+                feudWith=rival.Life;Feuds++;
+                Choose(rival.Life,2);Seen=true;
+                Enter(HuntState.Alert);
+                return true;
+            }
+        }
+        if(Time.time<shyUntil)
+        {
+            var away=Flat(Pos-shyFrom);
+            if(State!=HuntState.Flee)Enter(HuntState.Flee);
+            Go(Pos+(away.sqrMagnitude>.01f?away.normalized:-transform.forward)*3,data.speed);
+            return true;
+        }
+        if(State==HuntState.Flee)Enter(HuntState.Idle);
+        if(!migrating){if(State==HuntState.Migrate)Enter(HuntState.Idle);return false;}
+        // Something to listen to or pick up comes first; the road is taken up again afterwards.
+        if(State!=HuntState.Idle && State!=HuntState.Patrol && State!=HuntState.Migrate)return false;
+        if(Flat(Origin-Pos).magnitude<1 || Time.time>migrateBy)
+        {
+            // Too long on the road: it settles where it has got to.
+            if(Flat(Origin-Pos).magnitude>=1)Origin=Pos;
+            migrating=false;
+            Enter(HuntState.Idle);
+            return false;
+        }
+        if(State!=HuntState.Migrate)Enter(HuntState.Migrate);
+        Go(Origin,data.speed*.5f);
+        return true;
+    }
+    public static bool Fits(MonsterDefinition kind,Vector3 at,out Vector3 spot)=>HuntSpawner.Space(at,kind.radius,kind.height,out spot);
+    // A living, unoccupied creature takes a new den and walks there. Nothing is created and nothing dead moves.
+    public bool Resettle(Vector3 den,float within=150)
+    {
+        if(Life.IsDead || Target || Committed || migrating || DungeonParty.Guest || !isActiveAndEnabled)return false;
+        if(State==HuntState.Flinch || State==HuntState.Stagger)return false;
+        if(!Fits(data,den,out var spot))return false;
+        // Where there is a walkable mesh, the whole way has to be on it.
+        if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas))
+        {
+            var way=new NavMeshPath();
+            if(!NavMesh.SamplePosition(spot,out var b,1.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,way) ||
+                way.status!=NavMeshPathStatus.PathComplete)return false;
+        }
+        if(Carrying)Fumble();
+        wanted=null;
+        Origin=spot;migrating=true;migrateBy=Time.time+within;Moves++;
+        return true;
+    }
+    // First sight of a quarry that is not on top of it: slip behind something solid and wait for it to come close.
+    bool Ambush(Vector3 diff,float range)
+    {
+        if(data.ambush<=0 || ambushed || Feud || Committed || Fled || State!=HuntState.Alert && State!=HuntState.Pursue)return false;
+        ambushed=true;
+        if(range<data.ambush+2)return false;
+        // Stared at from near by, hiding fools nobody.
+        if(range<9 && Vector3.Dot(Flat(Target.transform.forward).normalized,-diff.normalized)>.6f)return false;
+        var chest=Target.transform.position+Vector3.up*1.2f;
+        float best=float.MaxValue;bool found=false;
+        for(int ring=0;ring<3;ring++)
+            for(int i=0;i<10;i++)
+            {
+                var probe=Pos+Quaternion.Euler(0,i*36+ring*18,0)*Vector3.forward*(2.2f+ring*1.6f);
+                if(!Fits(data,probe,out var spot) || Flat(spot-probe).magnitude>.9f || Mathf.Abs(spot.y-Pos.y)>1)continue;
+                if(Flat(spot-Target.transform.position).magnitude<data.ambush*.6f)continue;
+                var eye=spot+Vector3.up*data.height*.73f;
+                if(!Hidden(eye,chest) || !Hidden(spot+Vector3.up*.3f,chest))continue;
+                float cost=Flat(spot-Pos).magnitude;
+                if(cost>=best)continue;
+                best=cost;hide=spot;found=true;
+            }
+        if(!found)return false;
+        Ambushes++;
+        lurkBy=Time.time+data.ambushSeconds;lurkLife=Life.CurrentHealth;
+        Enter(HuntState.Ambush);
+        return true;
+    }
+    bool Hidden(Vector3 from,Vector3 to)
+    {
+        int n=Physics.RaycastNonAlloc(from,to-from,obstacles,(to-from).magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++)
+        {
+            var c=obstacles[i].collider;
+            if(!c.GetComponentInParent<Health>() && !c.GetComponentInParent<LootItem>())return true;
+        }
+        return false;
+    }
+    // Behind its cover. It knows only where it last saw or heard them; it springs when that place is close.
+    bool Lurk()
+    {
+        if(State!=HuntState.Ambush)return false;
+        lost=Mathf.Max(lost,Time.time+1);
+        bool hurt=Life.CurrentHealth<lurkLife;
+        if(hurt || Flat(last-Pos).magnitude<data.ambush)
+        {
+            if(!hurt){Sprung++;Voice("Alert",.5f);}
+            Provoked=true;
+            Enter(HuntState.Pursue);
+            return false;
+        }
+        if(Time.time>lurkBy){Enter(HuntState.Position);return false;}
+        if(Flat(hide-Pos).magnitude>.4f)Go(hide,data.speed*.85f);
+        else{Turn(Flat(last-Pos),data.turnSpeed*.5f);Go(Pos,0,false);}
+        return true;
+    }
+}

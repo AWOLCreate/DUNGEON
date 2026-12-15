@@ -90,7 +90,7 @@ public sealed class DungeonDirector : MonoBehaviour
         }
         input.spread=any?Vector3.Distance(low,high):0;
         foreach(var body in MonsterVolumes.Active)
-            if(body.Brain && !body.Brain.Life.IsDead && body.Brain.Target && body.Brain.Seen)input.fighting++;
+            if(body.Brain && !body.Brain.Life.IsDead && body.Brain.Target && body.Brain.Seen && !body.Brain.Feud)input.fighting++;
         return input;
     }
     void Update()

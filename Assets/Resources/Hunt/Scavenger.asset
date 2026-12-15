@@ -57,6 +57,7 @@ MonoBehaviour:
   greed: 9
   callRange: 14
   fleeAt: 0.3
+  ambush: 5
   fleeSeconds: 5
   fov: 135
   memory: 4

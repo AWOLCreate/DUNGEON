@@ -10,7 +10,15 @@ public sealed partial class MonsterBrain
     public float Shadowed {get;private set;}
     public float Exposed {get;private set;}
     // Hurt by this quarry: ground no longer holds it back, only its leash.
-    bool stalked,warned,stung,wary;
+    bool stalked,warned,stung,wary,regrouped;
+    float regroupUntil;
+    public int Regroups {get;private set;}
+    bool PackNear()
+    {
+        foreach(var peer in group)
+            if(peer!=this && !peer.Life.IsDead && peer.data.tribe==data.tribe && (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange)return true;
+        return false;
+    }
     float unwatched,lastLife=-1,warnAt;
     // The quarry is doing something about it: swinging, or has hurt it.
     bool Challenged(float range)
@@ -21,15 +29,21 @@ public sealed partial class MonsterBrain
         if(hurt){stung=true;return true;}
         return Target && Target.TryGetComponent<CombatController>(out var foe) && foe.Attack!=null && range<data.stalk+2;
     }
-    void Calm(){stalked=warned=stung=Provoked=false;unwatched=0;lastLife=-1;}
+    void Calm(){stalked=warned=stung=Provoked=regrouped=ambushed=false;unwatched=0;lastLife=-1;}
     // Keeps its distance and circles until the quarry looks away, comes for it, another of its pack commits, or patience runs out.
     bool Stalk(Vector3 diff,float range)
     {
         if(data.stalk<=0)return false;
         if(State!=HuntState.Stalk)
         {
-            if(stalked || Committed || range<data.stalk*.6f || Challenged(range))return false;
-            if(State!=HuntState.Alert && State!=HuntState.Pursue && State!=HuntState.Position)return false;
+            // Badly hurt with its pack about, it breaks off once to come in again with them.
+            bool again=stalked && !regrouped && !Committed && data.callRange>0 && Life.CurrentHealth<=Life.maxHealth*.5f && PackNear();
+            if(!again && (stalked || Committed || range<data.stalk*.6f || Challenged(range)))return false;
+            if(!again && State!=HuntState.Alert && State!=HuntState.Pursue && State!=HuntState.Position)return false;
+            if(again){regrouped=true;Regroups++;regroupUntil=Time.time+1.6f;}
+            // Pack mates take opposite sides of the same quarry.
+            foreach(var peer in group)
+                if(peer!=this && peer.Target==Target && peer.State==HuntState.Stalk && !peer.Life.IsDead){side=-peer.side;break;}
             stalked=true;Stalks++;unwatched=0;wary=false;
             Enter(HuntState.Stalk);
         }
@@ -45,13 +59,14 @@ public sealed partial class MonsterBrain
         // Once caught in it, it keeps the wider berth for the rest of this stalk.
         if(lit){Exposed+=Time.deltaTime;away=false;wary=true;}
         unwatched=away?unwatched+Time.deltaTime:0;
-        if(Age>data.stalkSeconds || range<data.stalk*.6f || pack || unwatched>.7f || Challenged(range)){Provoked=true;Enter(HuntState.Pursue);return false;}
+        bool fresh=Time.time<regroupUntil,pressed=Challenged(range);
+        if(Age>data.stalkSeconds || !fresh && (range<data.stalk*.6f || pack || unwatched>.7f || pressed)){Provoked=true;Enter(HuntState.Pursue);return false;}
         Shadowed+=Time.deltaTime;
         // Round the quarry at the chosen distance.
         var ring=Target.transform.position-dir*(data.stalk+(wary?data.lightShy*3:0));
         var step=Vector3.Cross(Vector3.up,dir)*side*2.2f;
         Turn(dir,data.turnSpeed);
-        Go(ring+step,data.speed*.45f,false);
+        Go(ring+step,data.speed*(fresh?.9f:.45f),false);
         return true;
     }
     // On its own ground it faces the intruder and makes itself heard first. Off its ground it does not follow.
