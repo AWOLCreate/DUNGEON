@@ -156,6 +156,8 @@ public sealed class DungeonFixtures : MonoBehaviour
     {
         var o=new GameObject(id).transform;
         o.SetParent(parent,true);o.SetPositionAndRotation(at,facing);
+        // Fixtures are furniture: they never change the walkable floor the dungeon bakes and checks when it grows.
+        o.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
         return o;
     }
     static GameObject Part(Transform parent,PrimitiveType shape,Vector3 at,Vector3 size,string material,bool solid=false,Vector3 euler=default)

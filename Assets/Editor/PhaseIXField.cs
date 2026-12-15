@@ -176,5 +176,4 @@ public static partial class PhaseIXField
         foreach(var _ in Wait(1.5f))yield return null;
         Ok(!grew || d.Arrived-arrivedBefore==Mathf.Min(rules.arrivalCap,rules.nightArrivals*2),$"the third day brings {d.Arrived-arrivedBefore} more (rule: {rules.nightArrivals} per night after the first, at most {rules.arrivalCap})");
     }
-    static IEnumerator More(string mode){Ok(false,"unknown suite "+mode);yield break;}
 }

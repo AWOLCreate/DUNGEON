@@ -159,7 +159,7 @@ public sealed class DungeonGate : Interactable, IMechanism
         wall=gameObject.AddComponent<BoxCollider>();
         barrier=gameObject.AddComponent<SoundBarrier>();
         block=gameObject.AddComponent<NavMeshObstacle>();
-        block.shape=NavMeshObstacleShape.Box;block.carving=true;block.carveOnlyStationary=false;
+        block.shape=NavMeshObstacleShape.Box;block.carving=false;
     }
     void Start()
     {
@@ -173,7 +173,7 @@ public sealed class DungeonGate : Interactable, IMechanism
     {
         if(!barrier)return;
         barrier.open=IsOpen;
-        // Only what a creature cannot open is cut out of the walkable floor; an ordinary shut door is a door, not a wall.
+        // The walkable floor is never cut: the dungeon checks every room can be reached each night it grows. The wall stops bodies, and a creature that cannot pass gives up at it.
         block.enabled=state==GateState.Locked || mechanismOnly && !IsOpen;
     }
     public override string Verb(PlayerAttack who)=>mechanismOnly?title+(IsOpen?" (open)":" (shut)"):state==GateState.Locked?"Unlock "+title:IsOpen?"Close "+title:"Open "+title;
