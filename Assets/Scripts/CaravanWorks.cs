@@ -13,19 +13,23 @@ using System.Linq;
 // The caravan page of the journal (J) shows the fittings, buys them at the guild and uses them at the caravan.
 public static class CaravanWorks
 {
-    public sealed class Fitting{public string id,name,text;public int[] prices;}
+    // A first fitting is gold alone; a better one also takes Hollowdeep minerals (spec 158), by MineralDefinition id.
+    public sealed class Fitting{public string id,name,text;public int[] prices;public (string mineral,int count)[][] materials;}
+    static (string,int)[] M(params (string,int)[] m)=>m;
     public static readonly Fitting[] Fittings=
     {
-        new Fitting{id="cargo",name="Cargo racks",text="Room for more in the caravan.",prices=new[]{120,260,480}},
-        new Fitting{id="medical",name="Medical chest",text="Treat wounds at the caravan, a little each day.",prices=new[]{150,320}},
-        new Fitting{id="rest",name="Bedrolls",text="A night's rest restores stamina and mana and lifts ailments.",prices=new[]{140,300}},
+        new Fitting{id="cargo",name="Cargo racks",text="Room for more in the caravan.",prices=new[]{120,260,480},materials=new[]{M(),M(("copper",3)),M(("hollowsteel",2),("iron",2))}},
+        new Fitting{id="medical",name="Medical chest",text="Treat wounds at the caravan, a little each day.",prices=new[]{150,320},materials=new[]{M(),M(("azure",2))}},
+        new Fitting{id="rest",name="Bedrolls",text="A night's rest restores stamina and mana and lifts ailments.",prices=new[]{140,300},materials=new[]{M(),M(("copper",2),("deepstone",1))}},
         new Fitting{id="workbench",name="Workbench",text="Mend one weapon a day with a material from the pack.",prices=new[]{220}},
         new Fitting{id="alchemy",name="Alchemy table",text="Brew a Glowstone or a mana draught once a day.",prices=new[]{240}},
-        new Fitting{id="supplies",name="Supply locker",text="Pack supplies at the guild; they wait in the caravan.",prices=new[]{90,200}},
+        new Fitting{id="supplies",name="Supply locker",text="Pack supplies at the guild; they wait in the caravan.",prices=new[]{90,200},materials=new[]{M(),M(("iron",2))}},
     };
     public static string StorageKey="Dungeon.Caravan";
     public static int Level(string id)=>PlayerPrefs.GetInt(StorageKey+".Level."+id,0);
     public static int Max(string id)=>Fittings.First(f=>f.id==id).prices.Length;
+    public static (string mineral,int count)[] NextMaterials(string id){int l=Level(id);var f=Fittings.First(x=>x.id==id);return f.materials!=null && l<f.materials.Length?f.materials[l]:new (string,int)[0];}
+    public static string NextCost(string id)=>string.Join(", ",new[]{NextPrice(id)+" g"}.Concat(NextMaterials(id).Select(m=>$"{m.count} {GuildForge.Mineral(m.mineral)?.displayName??m.mineral}")));
     public static int NextPrice(string id){int l=Level(id);var f=Fittings.First(x=>x.id==id);return l<f.prices.Length?f.prices[l]:0;}
 
     // Capacity of the caravan's cargo, by weight.
@@ -40,7 +44,17 @@ public static class CaravanWorks
         if(f==null){message="No such fitting.";return false;}
         if(Level(id)>=f.prices.Length){message=$"{f.name}: already the best there is.";return false;}
         int price=NextPrice(id);
-        if(!bag || !bag.SpendGold(price)){message=$"{f.name} costs {price} gold.";return false;}
+        var need=NextMaterials(id);
+        if(!bag){message="No one to pay.";return false;}
+        foreach(var (mineral,n) in need)
+            if(GuildForge.Have(bag,GuildForge.Mineral(mineral))<n){message=$"{f.name} needs {NextCost(id)}.";return false;}
+        if(!bag.SpendGold(price)){message=$"{f.name} costs {price} gold.";return false;}
+        // All checked: the minerals go with the gold, in the same step.
+        foreach(var (mineral,n) in need)
+        {
+            var d=GuildForge.Mineral(mineral);int left=n;
+            while(left>0){int at=bag.items.FindIndex(i=>i.definition==d && !i.equipped);int k=Mathf.Min(left,bag.items[at].quantity);bag.Remove(at,k);left-=k;}
+        }
         PlayerPrefs.SetInt(StorageKey+".Level."+id,Level(id)+1);PlayerPrefs.Save();
         AudioCuePlayer.UI("Fitting",.34f);
         message=$"{f.name} fitted ({Level(id)} of {f.prices.Length}).";return true;

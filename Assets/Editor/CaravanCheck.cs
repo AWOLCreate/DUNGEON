@@ -24,6 +24,10 @@ public static class CaravanCheck
         // Buying: gold spent, one step at a time, never past the last.
         var holder=new GameObject("purse");var bag=holder.AddComponent<Inventory>();bag.gold=5000;
         bool bought=CaravanWorks.Buy("cargo",bag,out _) && CaravanWorks.Level("cargo")==1 && bag.gold==5000-120;
+        // The better fittings also take Hollowdeep minerals: a pack with plenty of each.
+        foreach(var m in MineralDefinition.Library)for(int k=0;k<6;k++)bag.items.Add(m.item.Create());
+        bool refusedBare=false;{var bare=new GameObject("bare").AddComponent<Inventory>();bare.gold=5000;CaravanWorks.Buy("medical",bare,out _);refusedBare=!CaravanWorks.Buy("medical",bare,out var why) && why.Contains("Azure") && bare.gold==5000-150;CaravanWorks.ResetCaravan();UnityEngine.Object.DestroyImmediate(bare.gameObject);CaravanWorks.Buy("cargo",bag,out _);}
+        Ok(refusedBare,"a second-level fitting without its minerals is refused and takes no gold");
         foreach(var f in CaravanWorks.Fittings)while(CaravanWorks.Level(f.id)<f.prices.Length)CaravanWorks.Buy(f.id,bag,out _);
         bool refusedTop=!CaravanWorks.Buy("cargo",bag,out var top);Ok(bought && refusedTop && CaravanWorks.Level("cargo")==3,$"fittings are bought with gold one step at a time and stop at the last ({top})");
         Ok(CaravanWorks.Capacity==60+35*3 && CaravanWorks.Capacity<200,$"cargo racks raise the caravan's capacity to {CaravanWorks.Capacity}, not without limit");

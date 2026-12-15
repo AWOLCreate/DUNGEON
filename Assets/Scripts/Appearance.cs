@@ -131,7 +131,8 @@ public static class Appearance
         if(price<=0 || Owns(unlock,key)){message="Nothing to buy.";return false;}
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="GuildScene"){message="Sold at the guild.";return false;}
         if(!bag || bag.gold<price){message=$"Needs {price} gold.";return false;}
-        bag.gold-=price;Bought.Add(key);
+        if(!bag.SpendGold(price)){message=$"Needs {price} gold.";return false;}
+        Bought.Add(key);
         PlayerPrefs.SetString(StorageKey+".Bought",string.Join("|",Bought));PlayerPrefs.Save();
         message="Bought for "+price+" gold.";return true;
     }

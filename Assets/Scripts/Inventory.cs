@@ -450,6 +450,7 @@ public class Inventory : MonoBehaviour
         }
 
         RunManager.Instance.SaveInventory(this);
+        if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="DungeonScene")SaveVault.Soon("gold");
     }
 
     private void PostInventoryNotice(string message)

@@ -185,7 +185,7 @@ public static class SaveVault
             if(!Valid(File.ReadAllText(TempPath),out _,out string fault)){LastResult="save refused: "+fault;Debug.LogWarning("Save: "+LastResult);return false;}
             if(File.Exists(MainPath))File.Replace(TempPath,MainPath,BackupPath,true);
             else File.Move(TempPath,MainPath);
-            Saves++;LastResult="saved"+(why!=""?" ("+why+")":"");
+            Keeper.Done();Saves++;LastResult="saved"+(why!=""?" ("+why+")":"");
             return true;
         }
         catch(Exception e){LastResult="save failed: "+e.Message;Debug.LogWarning("Save: "+LastResult);return false;}
@@ -292,6 +292,10 @@ public static class SaveVault
         var go=new GameObject("Save keeper");go.hideFlags=HideFlags.HideInHierarchy;UnityEngine.Object.DontDestroyOnLoad(go);go.AddComponent<Keeper>();
     }
     public static void Quit(){Gather();Save("closing");}
+    // Spec 160: gold changed hands for something kept in a store (a fitting, a facility, a skill, a contract paid). Both are
+    // written to the file together within a second, so a crash cannot keep the purchase and give the gold back, or the reverse.
+    public static void Soon(string why){if(Enabled && !DungeonParty.Guest)Keeper.Soon(why);}
+    public static bool Pending=>Keeper.Pending;
     // The running scene's pack, cargo and health go into RunManager first, as a scene change would.
     public static void Gather()
     {
@@ -304,6 +308,8 @@ public static class SaveVault
         static Keeper live;static float due=-1,next;static string why="";
         void Awake(){live=this;next=Time.unscaledTime+120;}
         public static void Soon(string reason){due=Time.unscaledTime+1;why=reason;}
+        public static bool Pending=>due>0;
+        public static void Done()=>due=-1;
         void Update()
         {
             if(due>0 && Time.unscaledTime>=due){due=-1;Save(why);next=Time.unscaledTime+120;}

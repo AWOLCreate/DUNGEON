@@ -297,7 +297,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
         {
             int l=CaravanWorks.Level(f.id),max=f.prices.Length;
             GUI.Label(new Rect(r.x,y,330,36),$"{f.name}  {l}/{max}\n{f.text}",body);
-            if(guild && l<max && GUI.Button(new Rect(r.x+340,y+4,200,28),$"Fit for {CaravanWorks.NextPrice(f.id)} g"))CaravanWorks.Buy(f.id,bag,out said);
+            if(guild && l<max && GUI.Button(new Rect(r.x+340,y+4,200,28),$"Fit: {CaravanWorks.NextCost(f.id)}"))CaravanWorks.Buy(f.id,bag,out said);
             y+=40;
         }
         if(guild && CaravanWorks.SupplySlots>0)
