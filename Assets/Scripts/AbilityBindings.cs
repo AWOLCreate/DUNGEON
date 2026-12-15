@@ -56,6 +56,8 @@ public static class AbilityBindings
         if(k==KeyCode.Y)return "spectating";
         if(k==KeyCode.R || k==KeyCode.N)return "the developer shortcuts (restart, next day)";
         if(k==KeyCode.V)return "the third-person view";
+        if(k==KeyCode.J)return "the expedition journal";
+        if(k==KeyCode.O)return "the mirror (appearance)";
         if(k==KeyCode.Tab)return "the old ready-up shortcut";
         if(k==KeyCode.Return || k==KeyCode.KeypadEnter || k==KeyCode.LeftBracket || k==KeyCode.RightBracket)return "the developer panel";
         if(k>=KeyCode.F1 && k<=KeyCode.F12)return "the function keys (party, sound, developer tools)";

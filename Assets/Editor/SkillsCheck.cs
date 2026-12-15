@@ -126,6 +126,7 @@ public static partial class SkillsCheck
             Ok(!AbilityBindings.Rebind(0,KeyCode.W,out said) && said.Contains("movement") && !AbilityBindings.Rebind(0,KeyCode.Mouse0,out _) && !AbilityBindings.Rebind(1,KeyCode.K,out _) &&
                !AbilityBindings.Rebind(2,CombatTuning.Live.dodgeKey,out _) && !AbilityBindings.Rebind(2,KeyCode.Escape,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"a key another control uses is refused, not taken ({said})");
             Ok(!AbilityBindings.Rebind(0,KeyCode.R,out said) && !AbilityBindings.Rebind(0,KeyCode.N,out _) && !AbilityBindings.Rebind(0,KeyCode.Tab,out _) && !AbilityBindings.Rebind(0,KeyCode.V,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"keys that still drive developer shortcuts, the view toggle and the old ready-up are refused ({said})");
+            Ok(!AbilityBindings.Rebind(0,KeyCode.J,out said) && !AbilityBindings.Rebind(0,KeyCode.O,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"the journal (J) and mirror (O) keys are refused ({said})");
             Ok(AbilityBindings.Rebind(0,KeyCode.T,out said) && AbilityBindings.Key(0)==KeyCode.T && AbilityBindings.Label(0)=="T",$"a free key is accepted ({said})");
             Ok(AbilityBindings.Rebind(1,KeyCode.T,out said) && AbilityBindings.Key(1)==KeyCode.T && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
             AbilityBindings.Reload();
