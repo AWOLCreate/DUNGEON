@@ -1,0 +1,19 @@
+Build 0.1.0, Unity 6000.4.1f1, AMD Radeon RX 9070 XT, 1280x720
+SMOKE ok start-up without errors (0)
+SMOKE ok CampScene loads with a player
+SMOKE ok CampScene runs at a playable rate (602 frames a second)
+SMOKE ok CampScene runs without errors (0)
+SMOKE ok GuildScene loads with a player
+SMOKE ok GuildScene runs at a playable rate (112 frames a second)
+SMOKE ok GuildScene runs without errors (0)
+SMOKE ok the player wears looks (WornLook and the appearance model are in the build)
+SMOKE ok a look shows on the body (3 pieces)
+SMOKE ok the guild mirror opens
+SMOKE ok DungeonScene loads with a player
+SMOKE ok DungeonScene runs at a playable rate (86 frames a second)
+SMOKE ok DungeonScene runs without errors (0)
+SMOKE ok the dungeon is generated (20 rooms)
+SMOKE ok breakable props are placed (45)
+SMOKE ok the dungeon has creatures or dens
+Errors heard: 0
+SMOKE results 16 checks, 0 failures
