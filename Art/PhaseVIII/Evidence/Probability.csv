@@ -1,10 +1,10 @@
 band,configured,offered,placed,observed,sigma
-2,0.05,40,3,0.075,0.034
-3,0.15,190,28,0.147,0.026
-4,0.30,293,81,0.276,0.027
-5,0.50,373,209,0.560,0.026
+2,0.05,19,2,0.105,0.050
+3,0.15,135,22,0.163,0.031
+4,0.30,267,71,0.266,0.028
+5,0.50,441,228,0.517,0.024
 
 seeds,400
-no boss by day 3,79
-boss on day 1/2/3,79/146/96
-placements blocked by geometry,0
+no boss by day 3,77
+boss on day 1/2/3,92/154/77
+placements blocked by geometry,1

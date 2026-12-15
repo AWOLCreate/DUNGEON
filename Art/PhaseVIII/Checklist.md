@@ -197,7 +197,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 165. Checkpoint Discipline | Audited
 - [ ] 166. Mandatory Triple-Pass Quality Assurance | Ongoing
 - [ ] 167. Combat Deliverables | Partial
-- [ ] 168. Dungeon Deliverables | Partial
+- [x] 168. Dungeon Deliverables | Each deliverable and where it is shown, all on the reworked generator (commit 2d3cf1d). Randomized initial generation and different layouts across seeds: ShapeCheck.Seeds 10/0 (300 seeds, 300 outlines) and Generation 22/0 (400 seeds, distinct first-day layouts). Three-dimensional modules, vertical connections, descending stairs and reachable lower halls: Strata 105/0 on 100 built dungeons over three days (every room reachable both ways, every graded passage walkable, gallery loft and undercroft reached), ShapeCheck.Run 13/0 (balconies and pits walkable). Depth-based progression: Generation (bands never fall along the route) and Strata (creature rank, loot value and flame colour by depth). Persistent overnight expansion and preserved state: Generation (no room moves when the dungeon grows; same seed, same dungeon), Strata overnight checks, RetestCheck 15/0. Depth-dependent boss generation: Generation and Probability.csv. Orange, red and blue lighting: TorchCheck 9/0 and the Strata flame check. Generation debugger: Tools > Dungeon > Kista inspector (PhaseVIDiagnostics) and the developer panel room table, plus ShapeCheck.Probe for one seed. Stress-test report: Art/PhaseVIII/Evidence/Generation.csv, Probability.csv and Worlds.csv, regenerated from these runs. Not hand-played.
 - [ ] 169. Boss Deliverables | Partial
 - [ ] 170. Camp and RPG Deliverables | Partial
 - [ ] 171. Documentation and Evidence | Partial
