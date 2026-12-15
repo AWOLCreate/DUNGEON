@@ -69,6 +69,8 @@ public sealed class DungeonDarkness : MonoBehaviour
     public static bool Eligible(KistaPlan plan,int i)
     {
         var r=plan.rooms[i];
+        // Nor the rooms that open off the entrance: the first dark is met a little way in, never at the door.
+        foreach(var w in plan.ways)if(w.a==0 && w.b==i || w.b==0 && w.a==i)return false;
         return i!=0 && i!=plan.boss && !r.azure && r.theme!="Throne" && r.theme!="Vigil" && r.theme!="Gate";
     }
     // The roll alone: the same for a room on every day of the same expedition.
