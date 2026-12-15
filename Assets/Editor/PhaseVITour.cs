@@ -11,6 +11,13 @@ public static partial class PhaseIIITest
         PhaseVIBuild.Stress();
         Begin("strata","Assets/Scenes/DungeonScene.unity");
     }
+    // A passage touches the two rooms it joins; that is not an overlap.
+    static bool Meets(KistaPlan plan,string x,string y)
+    {
+        foreach(var w in plan.ways)
+            if(w.id==x && (plan.rooms[w.a].id==y || plan.rooms[w.b].id==y) || w.id==y && (plan.rooms[w.a].id==x || plan.rooms[w.b].id==x))return true;
+        return false;
+    }
     static IEnumerator StrataRun()
     {
         var dest=DestinationDefinition.Active;
@@ -49,7 +56,7 @@ public static partial class PhaseIIITest
                 });
                 int overlaps=0;
                 for(int i=0;i<plan.cells.Count;i++)for(int j=0;j<i;j++)
-                    if(plan.cells[i].id!=plan.cells[j].id && plan.cells[i].Overlaps(plan.cells[j]))overlaps++;
+                    if(plan.cells[i].id!=plan.cells[j].id && !Meets(plan,plan.cells[i].id,plan.cells[j].id) && plan.cells[i].Overlaps(plan.cells[j]))overlaps++;
                 int band=plan.opportunitySite<0?-1:plan.rooms[plan.opportunitySite].band;
                 float chance=dest.biome.generation.Chance(band);
                 if((world.AzureSources>0)!=(plan.boss>=0) || (plan.boss>=0)!=!!world.King ||
