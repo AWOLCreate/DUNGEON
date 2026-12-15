@@ -351,6 +351,8 @@ public sealed class RuneTrap : MonoBehaviour, IMechanism
             return;
         }
         if(Time.time-charging<warn)return;
+        // Nobody left in it: the hum dies away and it stays armed.
+        if(!any){charging=-1;return;}
         // Whoever is still standing in it when it goes off, of any kind.
         charging=-1;Armed=false;ready=Time.time+rearm;Bursts++;
         AudioCuePlayer.PlayHit(transform.position);

@@ -6,12 +6,16 @@ public static partial class PhaseIIITest
 {
     public static void Kin()=>Begin("ixkin",CombatLabBuild.Scene);
     public static void Roam()=>Begin("ixroam",CombatLabBuild.Scene);
+    public static void Fixtures()=>Begin("ixfix",CombatLabBuild.Scene);
+    public static void Traps()=>Begin("ixtrap",CombatLabBuild.Scene);
     static IEnumerator IXRun(string mode)
     {
         IEnumerator run=mode switch
         {
             "ixkin"=>KinRun(),
             "ixroam"=>RoamRun(),
+            "ixfix"=>FixRun(),
+            "ixtrap"=>TrapRun(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;
