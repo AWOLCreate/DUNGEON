@@ -18,6 +18,7 @@ public static partial class PhaseIIITest
     }
     static IEnumerator UnboundRun(KistaWorld w,Transform hall)
     {
+        if(SessionState.GetInt("Kista.Sheet",0)==1){SessionState.EraseInt("Kista.Sheet");var sheet=BossSheetRun(w,hall);while(sheet.MoveNext())yield return sheet.Current;yield break;}
         var king=w.King;
         var life=p.GetComponent<Health>();
         var fight=p.GetComponent<CombatController>();
