@@ -17,8 +17,8 @@ public static partial class PhaseIIITest
         var mage=AbilityLibrary.Get("mage_light");var divine=AbilityLibrary.Get("divine_light");
         var all=AbilityLibrary.All;
         Check(mage!=null && divine!=null && mage.category==AbilityCategory.Arcane && divine.category==AbilityCategory.Divine && mage.resource==AbilityResource.Mana && divine.resource==AbilityResource.Mana &&
-            mage.requirement==AbilityRequirement.None && divine.requirement==AbilityRequirement.None && all[all.Count-2]==mage && all[all.Count-1]==divine && all[0].id=="shield_bash" && all[17].id=="resurrection",
-            $"Mage's Light ({mage?.cost} mana) and Divine Light ({divine?.cost} mana) are in the one library, need no particular hand or class, and were added after the first eighteen");
+            mage.requirement==AbilityRequirement.None && divine.requirement==AbilityRequirement.None && all[18]==mage && all[19]==divine && all[0].id=="shield_bash" && all[17].id=="resurrection",
+            $"Mage's Light ({mage?.cost} mana) and Divine Light ({divine?.cost} mana) are in the one library, need no particular hand or class, and were added after the first eighteen (at 18 and 19: {all[18].id}, {all[19].id}; {all.Count-20} Phase X abilities follow)");
         Check(SkillShards.For("mage_light") && SkillShards.For("divine_light") && SkillShards.For("mage_light").worldPrefab,"each has its shard to be found and redeemed");
         var rules=LightTuning.Live;
         IEnumerable Hold(float seconds){float until=Time.time+seconds;while(Time.time<until)yield return null;}
