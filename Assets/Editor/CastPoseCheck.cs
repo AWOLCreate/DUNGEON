@@ -84,8 +84,9 @@ public static class CastPoseCheck
         Shot("CastReady");
         combat.EndCast(.3f,"Palm");
         Ok(g.Released==1 && g.Showing=="Cast"+kind+"Release","letting go switches to the release pose");
-        foreach(var _ in Wait(.16f))yield return null;
-        float reach=Vector3.Dot(hand.position-who.transform.position,who.transform.forward);
+        // The furthest the hand gets while the release is held, so a slow frame cannot hide it.
+        float reach=-9;
+        for(int frame=0;frame<12 && g.Showing.EndsWith("Release") && g.Weight>.99f;frame++){yield return null;reach=Mathf.Max(reach,Vector3.Dot(hand.position-who.transform.position,who.transform.forward));}
         Ok(reach>readyReach+.08f,$"the hand drives forward on release ({readyReach:F2} m to {reach:F2} m ahead, height {readyHeight:F2} to {hand.position.y-who.transform.position.y:F2})");
         Shot("CastRelease");
         foreach(var _ in Wait(1.1f))yield return null;

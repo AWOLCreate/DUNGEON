@@ -164,16 +164,17 @@ public sealed class DayClock:MonoBehaviour
         banner??=new GUIStyle(GUI.skin.box){alignment=TextAnchor.MiddleCenter,fontSize=15,fontStyle=FontStyle.Bold,wordWrap=true};
         if(!fill){fill=new Texture2D(1,1);fill.SetPixel(0,0,Color.white);fill.Apply();}
         var run=RunManager.Instance;
-        float x=Screen.width*.5f-110;
-        GUI.Box(new Rect(x,6,220,42),GUIContent.none);
+        // Top left, under the day and health readouts; the top centre belongs to the run status and services lines.
+        float x=16;
+        GUI.Box(new Rect(x,124,160,42),GUIContent.none);
         var tint=FaceColor(Hour);
         var old=GUI.color;
         GUI.color=tint;
         string state=Hour>=Nightfall?(Underground?"Night, underground":"Night"):Hour>=20?"Dusk":"";
-        GUI.Label(new Rect(x,8,220,22),$"Day {run.currentDay}/{run.maxDays}   {Reading(Hour)}{(state==""?"":"   "+state)}",face);
+        GUI.Label(new Rect(x,126,160,22),$"{Reading(Hour)}{(state==""?"":"   "+state)}",face);
         // The day as a bar: 6 AM at the left, 10 PM at the right.
-        GUI.color=new Color(1,1,1,.18f);GUI.DrawTexture(new Rect(x+12,34,196,6),fill);
-        GUI.color=tint;GUI.DrawTexture(new Rect(x+12,34,196*Mathf.InverseLerp(Dawn,Nightfall,Hour),6),fill);
+        GUI.color=new Color(1,1,1,.18f);GUI.DrawTexture(new Rect(x+10,152,140,6),fill);
+        GUI.color=tint;GUI.DrawTexture(new Rect(x+10,152,140*Mathf.InverseLerp(Dawn,Nightfall,Hour),6),fill);
         if(Benighted)
         {
             // The dark closes in at the edges of the view.

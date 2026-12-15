@@ -12,6 +12,8 @@ public class WeightUI : MonoBehaviour
         {
             weightText = GetComponent<TextMeshProUGUI>();
         }
+        // One size for the corner readouts, on one line, in the HUD's parchment.
+        if (weightText != null) { weightText.enableAutoSizing = false; weightText.fontSize = 22; weightText.textWrappingMode = TextWrappingModes.NoWrap; weightText.color = HudTheme.Parchment; }
     }
 
     void Update()

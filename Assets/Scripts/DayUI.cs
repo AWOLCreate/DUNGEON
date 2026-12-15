@@ -11,6 +11,8 @@ public class DayUI : MonoBehaviour
         {
             dayText = GetComponent<TextMeshProUGUI>();
         }
+        // One size for the corner readouts, on one line.
+        if (dayText != null) { dayText.enableAutoSizing = false; dayText.fontSize = 22; dayText.textWrappingMode = TextWrappingModes.NoWrap; }
     }
 
     private void Update()

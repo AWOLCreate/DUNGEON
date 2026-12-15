@@ -23,7 +23,7 @@ public sealed class CastPose
     readonly Transform owner;
     readonly Dictionary<string,Transform> bones=new();
     List<(string bone,Quaternion local)> now,before;
-    float mix=1,mixRate=8,holdUntil=-1,fadeRate=4;
+    float mix=1,mixRate=8,holdLeft,fadeRate=4;
     bool held;
     public Kind Style {get;private set;}
     public string Showing {get;private set;}="";
@@ -71,23 +71,23 @@ public sealed class CastPose
     {
         Style=kind;Begun++;
         Show("Cast"+kind+"Ready",.14f);
-        held=true;holdUntil=-1;
+        held=true;holdLeft=0;
     }
     public void Release()
     {
         if(now==null || !Showing.EndsWith("Ready"))return;
         Released++;
         Show("Cast"+Style+"Release",.07f);
-        held=false;holdUntil=Time.time+.24f;fadeRate=3.4f;
+        held=false;holdLeft=.24f;fadeRate=3.4f;
     }
     public void Break()
     {
         if(now==null || !Showing.EndsWith("Ready"))return;
         Broken++;
         Show(Style==Kind.Raise || Style==Kind.Both?"CastBrokenRaise":"CastBroken",.06f);
-        held=false;holdUntil=Time.time+.26f;fadeRate=3;
+        held=false;holdLeft=.26f;fadeRate=3;
     }
-    public void Clear(){held=false;holdUntil=-1;fadeRate=6;}
+    public void Clear(){held=false;holdLeft=0;fadeRate=6;}
     Transform Bone(string name)
     {
         if(!bones.TryGetValue(name,out var t))
@@ -101,7 +101,10 @@ public sealed class CastPose
     public void Apply(float dt)
     {
         if(now==null)return;
-        bool up=held || Time.time<holdUntil;
+        // A long frame must not swallow the release: time passes for the gesture in steps of a twentieth of a second at most.
+        dt=Mathf.Min(dt,.05f);
+        bool up=held || holdLeft>0;
+        holdLeft-=dt;
         Weight=Mathf.MoveTowards(Weight,up?1:0,dt*(up?9:fadeRate));
         mix=Mathf.MoveTowards(mix,1,dt*mixRate);
         if(Weight<=0){if(!up){now=before=null;Showing="";}return;}
