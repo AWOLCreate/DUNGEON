@@ -84,8 +84,6 @@ public static partial class PhaseIIITest
         Check(scav.lightCuriosity>0 && scav.lightShy==0 && hound.lightShy>0 && hound.lightCuriosity==0 && brute.lightCuriosity==0 && brute.lightShy==0,
             "light means different things: the Scavenger is curious, the Hound dislikes being lit, the Brute does not care");
         SenseTuning.Live.hearing=false;
-        // This suite is about light: a Brute beside a Scavenger would otherwise defend its ground.
-        KinTuning.Live.enabled=false;
         var screen=GameObject.CreatePrimitive(PrimitiveType.Cube);
         screen.transform.position=arena+Vector3.forward*1.2f+Vector3.up*1.5f;
         screen.transform.localScale=new Vector3(30,3,.2f);
@@ -93,7 +91,8 @@ public static partial class PhaseIIITest
         var den=arena+Vector3.forward*12;
         float wander=scav.patrol,wanderB=brute.patrol;scav.patrol=0;brute.patrol=0;
         mob=Spawn("Scavenger",den,true);
-        var big=Spawn("Brute",den+Vector3.right*5,true);
+        // The Brute stands where the Scavenger is off its ground (factions stay on): it sees the same lantern and does not care.
+        var big=Spawn("Brute",den+Vector3.right*11.5f,true);
         yield return null;
         foreach(var _ in Hold(1))yield return null;
         var lure=den+new Vector3(-2,0,-7);
@@ -109,7 +108,7 @@ public static partial class PhaseIIITest
             if(mob.State==HuntState.Search && closest<1.5f && until-Time.time>8.5f)CombatLabCheck.Capture(p.playerCamera,"Hunt/Lights_Lure",mob.transform.position+Vector3.up*.7f,120,3f);
             yield return null;
         }
-        Check(noticed && looked && closest<1.5f && !mob.Target && !big.Target && Vector3.Distance(big.transform.position,den+Vector3.right*5)<1,
+        Check(noticed && looked && closest<1.5f && !mob.Target && !big.Target && Vector3.Distance(big.transform.position,den+Vector3.right*11.5f)<1 && KinTuning.Live.enabled && big.Feuds==0,
             $"a lantern lit 7 m away in view draws the Scavenger to within {closest:F1} m of it to look, and leaves the Brute where it stands; neither has a target");
         // A light behind it is not seen.
         Object.Destroy(lantern.gameObject);

@@ -52,8 +52,8 @@ Read from Art/PhaseVIII/Checklist.md and Evidence.md, which record what was run.
 | 31 | Flame language | Validated (rule) | No player light colour reads as the boss blue (checked by rule on the five colours). Not compared by eye inside a boss hall |
 | 32-39 | Dynamic events | Not started | |
 | 40-42 | Director, threat calculation, pacing | Validated (lab) | DungeonDirector: threat 0-100 from depth, day, time, recent noise and separation, each capped; moods Calm, Uneasy, Active, Hunting, Intense, Relief; relief after a real fight. Fed with supplied inputs in the test; reading a live generated dungeon is untested |
-| 43 | Legitimate threat responses | In progress | The only response so far: undisturbed creatures wander sooner and further, and hear slightly better, as threat rises. Health, damage and speed are never touched. No reinforcement, patrol routing or event triggering yet |
-| 44 | Overnight escalation | Not started | the day number already feeds the threat |
+| 43 | Legitimate threat responses | Validated (generated dungeon) | Restless creatures wander sooner and hear better (IX-M1). 2026-12-14: while threat is Active or higher (not in relief or a fight) one idle creature at a time, at least 16 m from every player, moves its den one room nearer the party and walks there; into the party's own room only when Hunting. Dens must suit the creature (never gate or royal hall; Brute needs 12 m). The director also reads living population and party health (a nearly dead party scores up to 10 lower). Health, damage and speed are never touched. EventReady flag is there for IX-M6 |
+| 44 | Overnight escalation | Validated (generated dungeon) | 2026-12-14: when the dungeon grows, 30% of living unoccupied creatures (plus 15% per further night) take a neighbouring den, and one arrival per night after the first (at most 3) dens in one of the deepest older rooms, 20 m or more from any player, by the same rank rule as ordinary dens. The dead stay dead. Not done: variants (IX-M11), extra treasure, events (IX-M6) |
 | 45-54 | Cooperative survival | Not started | |
 | 55-61 | Environmental interaction | Not started | SoundBarrier marker ready for doors |
 | 62-67 | Status effects | Not started | |
@@ -67,7 +67,7 @@ Read from Art/PhaseVIII/Checklist.md and Evidence.md, which record what was run.
 
 - [x] IX-M1 Shared perception (2026-12-13)
 - [x] IX-M2 Creature behaviour (2026-12-13 theft, den, calls, flight, stalking, territory; 2026-12-14 factions, migration walk, ambush, pack flanking and regroup). Open under M2: authored clips, scent trails, Brute environmental destruction
-- [ ] IX-M3 Threat director (core 2026-12-13: score, moods, relief; responses 43-44 open)
+- [x] IX-M3 Threat director (core 2026-12-13; responses and overnight escalation 2026-12-14, PhaseIXField.Pressure 10/0)
 - [ ] IX-M4 Interaction framework
 - [ ] IX-M5 Darkness and light (items and creature reactions 2026-12-13; dark rooms, animations, spells open)
 - [ ] IX-M6 Dynamic events

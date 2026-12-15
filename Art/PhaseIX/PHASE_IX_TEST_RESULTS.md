@@ -139,3 +139,9 @@ Run in the Phase IX worktree, which is its own test copy (`Art/PhaseIX/ix-run.ps
 - Regression on this code: Senses 9, Scavenge 7, Temper 10, Director 7, Proof 15, Kit 14, Lights 10: all 0 failures. Lights now switches factions off, because its Brute stands beside a Scavenger.
 - The first Kin runs were flaky on timing (a kill counted a frame late, a fleeing Scavenger outlasting the clock); the checks were given the time the behaviour needs. A 40 hp Scavenger once survived 30 s against a Brute by running: a Brute cannot catch one.
 - Not covered: generated dungeon, two processes, captures looked at (Kin_Brute, Kin_Lurk, Kin_Spring were written but not viewed), the rest of the 34-suite regression.
+
+## Threat responses and overnight escalation | 2026-12-14 (worktree .IXWork)
+
+- `PhaseIXField.Pressure` 10 checks, 0 failures, in DungeonScene with seed 7 (15 rooms, 14 creatures once every den is woken): den rules; population and party health read; one Hollow Hound drawn from 2 rooms away to 1, walking (largest frame step 0.09 m); overnight with the share forced to all, every mover went to a neighbouring suitable room nobody stood in; one arrival in a Prison at depth 0.71; a creature killed beforehand stayed dead in place; the third day brought 2 more arrivals as the rule says.
+- `PhaseIIITest.Director` 7/0 after the inputs gained population and hurt. `PhaseIIITest.Lights` 10/0 with factions on: the Brute now stands 11.5 m from the Scavenger, off-ground for it, and the check also requires that it started no feud.
+- One seed only. The timed draw (every 40 s at Active threat) was called directly, not waited for. Not run with two processes: the director acts only on the host and creatures replicate as before.

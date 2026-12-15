@@ -12,6 +12,8 @@ public sealed class DirectorTuning
     public static DirectorTuning Live=new();
     // Each contribution is capped on its own, then the sum is clamped to 0-100.
     [Min(0)] public float depth=30, perDay=8, dayCap=32, perMinute=1.2f, timeCap=20, noise=.35f, noiseCap=30, apart=8, apartBeyond=14;
+    // A party with someone past half dead is eased off by up to this much.
+    [Min(0)] public float mercy=10;
     // Mood thresholds on the settled threat.
     public float uneasy=25, active=50, hunting=75;
     // Threat moves toward its target at these rates per second: up quickly, down slowly.
@@ -32,9 +34,12 @@ public struct DirectorInputs
     public float minutes,noise,spread;
     // Creatures that currently see a player they are after.
     public int fighting;
+    // Living creatures in the dungeon, and how badly the worst-off living player is hurt (0 unhurt to 1).
+    public int population;
+    public float hurt;
 }
 
-public sealed class DungeonDirector : MonoBehaviour
+public sealed partial class DungeonDirector : MonoBehaviour
 {
     public static DungeonDirector Live {get;private set;}
     // What creatures read. 1 when nothing directs.
@@ -62,7 +67,7 @@ public sealed class DungeonDirector : MonoBehaviour
     {
         var r=DirectorTuning.Live;
         float sum=Mathf.Clamp01(i.depth)*r.depth+Mathf.Min(r.dayCap,Mathf.Max(0,i.day-1)*r.perDay)+Mathf.Min(r.timeCap,Mathf.Max(0,i.minutes)*r.perMinute)+
-            Mathf.Min(r.noiseCap,Mathf.Max(0,i.noise)*r.noise)+(i.spread>r.apartBeyond?r.apart:0);
+            Mathf.Min(r.noiseCap,Mathf.Max(0,i.noise)*r.noise)+(i.spread>r.apartBeyond?r.apart:0)-r.mercy*Mathf.Clamp01((i.hurt-.5f)*2);
         return Mathf.Clamp(sum,0,100);
     }
     DirectorInputs Read()
@@ -75,6 +80,7 @@ public sealed class DungeonDirector : MonoBehaviour
         {
             if(!p.TryGetComponent<Health>(out var life) || life.IsDead)continue;
             var at=p.transform.position;
+            input.hurt=Mathf.Max(input.hurt,1-life.HealthPercent);
             if(!any){low=high=at;any=true;}
             else{low=Vector3.Min(low,at);high=Vector3.Max(high,at);}
             if(world && world.plan!=null)
@@ -90,7 +96,10 @@ public sealed class DungeonDirector : MonoBehaviour
         }
         input.spread=any?Vector3.Distance(low,high):0;
         foreach(var body in MonsterVolumes.Active)
+        {
+            if(body.Brain && !body.Brain.Life.IsDead)input.population++;
             if(body.Brain && !body.Brain.Life.IsDead && body.Brain.Target && body.Brain.Seen && !body.Brain.Feud)input.fighting++;
+        }
         return input;
     }
     void Update()
@@ -99,6 +108,7 @@ public sealed class DungeonDirector : MonoBehaviour
         if(Time.time<nextRead && Source==null){Settle(Time.deltaTime);return;}
         nextRead=Time.time+.5f;
         Inputs=Source!=null?Source():Read();
+        Respond();
         Settle(Time.deltaTime);
     }
     void Settle(float dt)
