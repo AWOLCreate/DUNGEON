@@ -29,7 +29,17 @@ public sealed class GuildStanding:MonoBehaviour
     public static Rank RankFor(int rep)=>Ranks.Last(r=>rep>=r.needs);
     public static Rank? Next=>Ranks.FirstOrDefault(r=>r.needs>Reputation) is var n && n.title!=null?n:null;
     static HashSet<string> done;
-    static HashSet<string> Done=>done??=new HashSet<string>((PlayerPrefs.GetString(StorageKey+".Done","")).Split('|').Where(s=>s!=""));
+    // The ledger of every persistent reward, by transaction id. It follows StorageKey, so a test or scratch profile
+    // never reads or writes another profile's ledger.
+    static string doneKey;
+    static HashSet<string> Done{get{if(done==null || doneKey!=StorageKey){doneKey=StorageKey;done=new HashSet<string>(PlayerPrefs.GetString(StorageKey+".Done","").Split('|').Where(s=>s!=""));}return done;}}
+    // Phase X 160: records a transaction that pays no reputation (gold, items). True only the first time.
+    public static bool Transaction(string id)
+    {
+        if(string.IsNullOrEmpty(id) || Done.Contains(id))return false;
+        Done.Add(id);PlayerPrefs.SetString(StorageKey+".Done",string.Join("|",Done));PlayerPrefs.Save();
+        return true;
+    }
     public static bool Has(string id)=>Done.Contains(id);
     public static readonly List<(string what,int amount)> Recent=new();
     public static event System.Action<Rank> Promoted;

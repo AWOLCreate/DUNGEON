@@ -246,7 +246,12 @@ public static class GuildContracts
         foreach(var c in Data.taken.Where(t=>t.complete && !t.paid).ToList())
         {
             if(!Shares(c,who)){parts.Add($"{c.title}: joined too late to share in it");continue;}
-            c.paid=true;paid++;
+            // Phase X 160: the payment is a transaction of its own, so a stale or reloaded copy of a finished contract
+            // can never be paid twice. The board is saved before the gold changes hands.
+            c.paid=true;
+            if(!GuildStanding.Transaction("contract-paid:"+c.id+":"+who)){Data.taken.Remove(c);if(!Data.done.Contains(c.id))Data.done.Add(c.id);Save();parts.Add($"{c.title}: already paid");continue;}
+            Save();
+            paid++;
             bag.AddGold(c.gold);
             GuildStanding.Award("contract:"+c.id,c.reputation,"Contract: "+c.title);
             string extra="";
