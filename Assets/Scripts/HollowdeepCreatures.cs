@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// Phase X milestones 10-13 (sections 38-44): the Hollowdeep creature families and the ground they feel through.
+//
+// Vibration is a second sense beside hearing, not a copy of it. It travels through the floor, not the air:
+//  - only things that strike the ground make it (mining, footfalls, running, landing, heavy drops, carts, machinery,
+//    falls of rock, creatures' own weight); speech, spells and a sneaking step carry none;
+//  - it ignores line of sight and walls, but fades with each room it has to cross and with every metre of height
+//    between source and listener (a ledge above or a level below is nearly silent);
+//  - timber and iron (platforms, lifts, rails) carry it further; loose rubble swallows it;
+//  - each creature has its own sensitivity (MonsterDefinition.groundSense).
+
+public static class GroundShake
+{
+    // Share of an airborne noise that goes into the rock, by NoiseKind.
+    // Sneak, Footstep, Whisper, Voice, Sprint, Drop, Shout, Combat, Magic, Mechanism, Landing
+    public static readonly float[] share={0,.4f,0,0,.5f,.4f,0,.25f,0,.6f,.8f};
+    public static float Strength(in NoiseEvent e)=>e.kind>=0 && (int)e.kind<share.Length?e.intensity*share[(int)e.kind]:0;
+    public static int Felt {get;private set;}
+    public static int RoomOf(Vector3 p)
+    {
+        var w=KistaWorld.Live;
+        if(!w || w.plan==null)return -1;
+        var rooms=w.Rooms;
+        for(int i=0;i<rooms.Length && i<w.plan.rooms.Count;i++)
+        {
+            var l=rooms[i].InverseTransformPoint(p);var r=w.plan.rooms[i];
+            if(Mathf.Abs(l.x)<=r.width*.5f+.5f && Mathf.Abs(l.z)<=r.length*.5f+.5f && l.y>-8 && l.y<r.height+2)return i;
+        }
+        return -1;
+    }
+    // Rooms between two places: the same room carries fully, each passage crossed costs some.
+    public static float Link(Vector3 from,Vector3 to)
+    {
+        int a=RoomOf(from),b=RoomOf(to);
+        if(a<0 || b<0)return .85f;
+        if(a==b)return 1;
+        var ways=KistaWorld.Live.plan.ways;
+        var seen=new HashSet<int>{a};var edge=new List<int>{a};
+        for(int hop=1;hop<=3;hop++)
+        {
+            var next=new List<int>();
+            foreach(int r in edge)foreach(var w in ways)
+            {
+                int o=w.a==r?w.b:w.b==r?w.a:-1;
+                if(o<0 || !seen.Add(o))continue;
+                if(o==b)return hop==1?.7f:hop==2?.4f:.2f;
+                next.Add(o);
+            }
+            edge=next;
+        }
+        return .1f;
+    }
+    static readonly RaycastHit[] under=new RaycastHit[6];
+    public static float Surface(Vector3 at)
+    {
+        int n=Physics.RaycastNonAlloc(at+Vector3.up*.4f,Vector3.down,under,2,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float best=float.MaxValue;Transform floor=null;
+        for(int i=0;i<n;i++)if(under[i].distance<best && !under[i].collider.GetComponentInParent<Health>()){best=under[i].distance;floor=under[i].transform;}
+        for(var t=floor;t;t=t.parent)
+        {
+            string s=t.name;
+            if(s.Contains("Platform") || s.Contains("Lift") || s.Contains("Cage") || s.Contains("Rail") || s.Contains("Track") || s.Contains("Cart") || s.Contains("Deck"))return 1.25f;
+            if(s.Contains("Rockfall") || s.Contains("Talus") || s.Contains("Heap") || s.Contains("Rubble"))return .6f;
+            if(t.GetComponent<KistaWorld>())break;
+        }
+        return 1;
+    }
+    // 0-1 at a listener's feet.
+    public static float Reach(Vector3 from,float strength,Vector3 at,float sensitivity)
+    {
+        float carry=strength*Mathf.Max(0,sensitivity);
+        var flat=from-at;float rise=Mathf.Abs(flat.y);flat.y=0;
+        float d=flat.magnitude;
+        if(carry<=0 || d>=carry)return 0;
+        float s=(1-d/carry)*Mathf.Pow(.75f,d/10);
+        if(rise>2)s*=Mathf.Exp(-(rise-2)/2.5f);
+        if(s<.03f)return 0;
+        s*=Link(from,at)*Surface(from);
+        if(s>0)Felt++;
+        return Mathf.Clamp01(s);
+    }
+}
+
+public sealed partial class MonsterBrain
+{
+    public int GroundFelt {get;private set;}
+    // A vibration through the floor: like a sound, it points somewhere to look, but it is placed more roughly.
+    public void FeelGround(Vector3 at,Transform source,float strength)
+    {
+        if(Life==null || Life.IsDead || !isActiveAndEnabled)return;
+        GroundFelt++;
+        strength=Mathf.Clamp01(strength*Mathf.Max(1,DungeonDirector.Activity));
+        var blur=Random.insideUnitCircle*((1-strength)*2f);
+        var where=at+new Vector3(blur.x,0,blur.y);
+        if(Target)
+        {
+            if(!Seen && source==Target.transform){last=where;lost=Mathf.Max(lost,Time.time+data.memory*.5f);}
+            return;
+        }
+        if(Committed || State==HuntState.Flinch || State==HuntState.Stagger || State==HuntState.Alert)return;
+        HeardAt=where;HeardTime=Time.time;HeardKind=NoiseKind.Landing;
+        Suspicion=Mathf.Clamp01(Suspicion+strength*.6f);
+        var rules=SenseTuning.Live;
+        bool inside=Flat(where-Origin).magnitude<=data.leash*data.reachOut;
+        if(Suspicion<rules.curious || !inside)
+        {
+            if(State==HuntState.Idle || State==HuntState.Patrol || State==HuntState.Return || State==HuntState.Migrate)Enter(HuntState.Listen);
+        }
+        else if(State!=HuntState.Investigate)
+        {
+            if(State==HuntState.Listen && Age<rules.listenSeconds*.5f)return;
+            Enter(State==HuntState.Search?HuntState.Investigate:HuntState.Listen);
+        }
+    }
+    // Moves the place it guards and wanders about, such as onto a seam it feeds from.
+    public void Rehome(Vector3 at){Origin=at;}
+}
+
+// Hit regions for the Hollowdeep families, by their own bone names.
+public static class CreatureAnatomy
+{
+    public static readonly PartRule[] CrystalbackParts={
+        new(BodyPart.Head,1.2f,1.2f,1.2f),new(BodyPart.Joint,1.8f,1.6f,1.5f),new(BodyPart.Plate,.45f,.6f,.4f),
+        new(BodyPart.Limb,.8f,.9f,.8f),new(BodyPart.Body,1.1f,1.1f,1),new(BodyPart.Gap,1.6f,1.5f,1.3f)};
+    public static bool Bind(MonsterVolumes v,MonsterBrain brain,MonsterMotion motion)
+    {
+        if(brain.data.tribe!=Tribe.Crystalback)return false;
+        var body=brain.transform;
+        Vector3 P(string n)=>motion.Point(n);
+        v.Span("Skull","Jaw",.35f,.3f,BodyPart.Head);
+        v.Span("Horn","HornTip",.3f,.14f,BodyPart.Plate);
+        // The throat gland under the jaw: always bare.
+        v.Track("Gland",()=>P("Skull")-body.up*.24f+body.forward*.02f,.17f,BodyPart.Joint);
+        v.Span("Withers","Nape",.3f,.45f,BodyPart.Plate);
+        v.Span("Spine","Withers",.5f,.5f,BodyPart.Plate);
+        v.Span("Croup","Spine",.1f,.48f,BodyPart.Plate);
+        // The pale belly between the legs.
+        v.Track("Belly",()=>Vector3.Lerp(P("Spine"),P("Withers"),.3f)-body.up*.42f,.32f,BodyPart.Body);
+        v.Span("Tail","Club",.5f,.2f,BodyPart.Limb);
+        v.Span("ClubTip","Club",.1f,.24f,BodyPart.Plate);
+        foreach(var s in new[]{"L","R"})
+        {
+            v.Span("Shoulder"+s,"Fore"+s,.45f,.21f,BodyPart.Limb);
+            v.Span("Fore"+s,"Foot"+s,.5f,.17f,BodyPart.Limb);
+            v.Span("Haunch"+s,"Calf"+s,.45f,.23f,BodyPart.Limb);
+            v.Span("Calf"+s,"Heel"+s,.5f,.17f,BodyPart.Limb);
+        }
+        for(int i=0;i<Crystalback.Ridge;i++){string n="Crystal"+i;v.Track(n,()=>P(n)+body.up*.18f,.26f,BodyPart.Plate);}
+        return true;
+    }
+}

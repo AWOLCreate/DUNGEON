@@ -1,0 +1,39 @@
+# Phase X creature spoils (physical loot and carving rewards). Run from the project root:
+#   blender -b --factory-startup -P Art/PhaseX/Hollowdeep/Creatures/spoils.py -- Art/PhaseX/Hollowdeep/Creatures/Spoils
+# Writes CreatureSpoils.blend and .fbx into that folder. Each object is one item, resting on its base at the origin.
+import os,sys,math
+here=os.path.dirname(os.path.abspath(__file__))
+exec(compile(open(os.path.join(here,'../../../PhaseIII/forge.py')).read(),'forge','exec'))
+out=os.path.abspath(sys.argv[sys.argv.index('--')+1]) if '--' in sys.argv else os.path.join(here,'Spoils')
+os.makedirs(out,exist_ok=True)
+slab=mat('Slab','2c2d35');hide=mat('Basalt','4c4852');quartz=mat('Quartz','7fe0d6');gland=mat('Gland','62ffe9');nail=mat('Horn','3a3530')
+models=[]
+def done(label):
+    o=join();parts.clear();o.name=label;o.data.name=label
+    b.ops.object.mode_set(mode='EDIT');b.ops.mesh.select_all(action='SELECT')
+    b.ops.mesh.normals_make_consistent(inside=False);b.ops.uv.smart_project(island_margin=.01)
+    b.ops.object.mode_set(mode='OBJECT')
+    for p in o.data.polygons:p.use_smooth=True
+    o.location=(len(models)*.6,0,0);models.append(o)
+# Crystalback Scale: a thick curved slab, darker at the rim.
+ball((0,0,.03),(.15,.11,.03),slab)
+ball((0,0,.045),(.12,.085,.025),hide)
+done('CrystalbackScale')
+# Crystalback Horn: the crystal horn snapped at its root collar.
+tube([(0,0,.0,.06),(0,.03,.12,.045),(0,.08,.24,.025),(0,.12,.32,.003)],quartz,'',8)
+tube([(0,0,-.01,.075),(0,0,.04,.07)],nail,'',10)
+done('CrystalbackHorn')
+# Crystal Fragment: a short cluster of three points.
+for dx,dy,h,lean in [(0,0,.16,0),(.04,.02,.1,22),(-.035,-.02,.09,-20)]:
+    tx=dx+math.sin(math.radians(lean))*h
+    tube([(dx,dy,0,.03),(tx,dy,h*.6,.024),(tx*1.1,dy,h,.002)],quartz,'',6)
+done('CrystalFragment')
+# Resonant Core: the throat gland, a glowing lens in a stone cup.
+ball((0,0,.06),(.07,.07,.06),gland)
+tube([(0,0,0,.085),(0,0,.045,.08),(0,0,.06,.06)],slab,'',12)
+done('ResonantCore')
+b.ops.object.select_all(action='DESELECT')
+for o in models:o.select_set(True)
+b.ops.wm.save_as_mainfile(filepath=os.path.join(out,'CreatureSpoils.blend'))
+b.ops.export_scene.fbx(filepath=os.path.join(out,'CreatureSpoils.fbx'),use_selection=True,object_types={'MESH'},bake_space_transform=True,add_leaf_bones=False,bake_anim=False,apply_scale_options='FBX_SCALE_ALL')
+print('Spoils:',[o.name for o in models])

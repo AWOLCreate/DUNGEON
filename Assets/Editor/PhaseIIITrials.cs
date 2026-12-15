@@ -11,7 +11,8 @@ public static partial class PhaseIIITest
     static IEnumerator Strikes()
     {
         var lab=Object.FindAnyObjectByType<HuntArena>();
-        foreach(Tribe k in System.Enum.GetValues(typeof(Tribe)))
+        // The three Phase III families that stand in the arena; later families have their own trials.
+        foreach(Tribe k in new[]{Tribe.Scavenger,Tribe.Hound,Tribe.Brute})
         {
             var def=Resources.Load<MonsterDefinition>("Hunt/"+k);
             foreach(var move in def.attacks)

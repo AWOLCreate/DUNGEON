@@ -110,7 +110,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;built=0;Puzzles.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
+        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
         if(!Mine(world) || DungeonParty.Guest)return;
         var rooms=world.Rooms;
         if(built<rooms.Length && built<world.plan.rooms.Count)
@@ -147,6 +147,27 @@ public sealed class HollowdeepWorks : MonoBehaviour
             int other=way==null?-1:way.a==i?way.b:way.a;
             if(other<=0 || plan.rooms[other].azure)continue;
             if(Build(i,other,links[0],way,rng))break;
+        }
+        Dens(first);
+    }
+    // ---- Creatures --------------------------------------------------------------------------------------
+    // Crystalbacks live by the richest seams: a den in a roomy chamber with at least two deposits, two a night at most.
+    public static bool Creatures=true;
+    public readonly List<(int room,HuntSpawner den)> Lairs=new();
+    void Dens(int first)
+    {
+        var plan=world.plan;var rooms=world.Rooms;
+        var kind=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Crystalback");
+        if(!Creatures || !kind || !kind.prefab)return;
+        int placed=0;
+        foreach(int i in Enumerable.Range(first,rooms.Length-first).OrderByDescending(i=>world.deposits.Count(d=>d.room==i)).ThenBy(i=>i))
+        {
+            var r=plan.rooms[i];
+            if(placed>=2 || i<2 || r.azure || i==plan.boss || Mathf.Min(r.width,r.length)<11 || world.deposits.Count(d=>d.room==i)<2)continue;
+            if(plan.Stream(i+7900).NextDouble()>.75)continue;
+            var den=HuntSpawner.Place(Tribe.Crystalback,rooms[i].position,world.transform);
+            den.monster=kind;den.name=r.id+" Crystalback";den.triggerDistance=30;
+            Lairs.Add((i,den));placed++;
         }
     }
     bool Build(int i,int other,KistaPlan.Port port,KistaPlan.Way way,System.Random rng)

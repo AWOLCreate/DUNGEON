@@ -34,6 +34,8 @@ public sealed class MonsterVolumes : MonoBehaviour
     {
         Life=brain.Life;pose=motion;Brain=brain;
         void Add(string a,string b,float t,float radius,BodyPart part=BodyPart.Body)=>regions.Add(new Region{from=a,to=b,t=t,r=radius,part=part});
+        // Phase X: the Hollowdeep creatures lay out their own anatomy.
+        if(CreatureAnatomy.Bind(this,brain,motion))return;
         if(brain.data.tribe==Tribe.Hound)
         {
             Add("Skull","Muzzle",.26f,.174f,BodyPart.Head);

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum Tribe { Scavenger, Hound, Brute }
+public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler }
 public enum Defense { Either, WeaponOnly, UnarmedOnly, None }
 
 [System.Serializable]
@@ -48,6 +48,8 @@ public sealed class MonsterDefinition : ScriptableObject
     // How far beyond its leash a sound may draw it, as a multiple.
     [Min(0)] public float hearing=1;
     [Range(0,1)] public float darkSight=.6f;
+    // Phase X: feet that read the rock. 0 feels nothing; 1 feels a tremor as far as it carries (see GroundShake).
+    [Min(0)] public float groundSense;
     [Range(0,120)] public float peripheral=35;
     [Min(0)] public float reachOut=1;
     // Picks up unattended valuables within this many metres and carries them to its den. Zero: no interest.

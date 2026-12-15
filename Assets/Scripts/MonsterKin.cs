@@ -28,6 +28,10 @@ public sealed class KinTuning
         new(Tribe.Scavenger,Tribe.Hound,Relation.Prey),
         new(Tribe.Brute,Tribe.Scavenger,Relation.Territorial),
         new(Tribe.Brute,Tribe.Hound,Relation.Territorial),
+        // Phase X: a Crystalback drives anything off its seam.
+        new(Tribe.Crystalback,Tribe.Scavenger,Relation.Territorial),
+        new(Tribe.Crystalback,Tribe.Hound,Relation.Territorial),
+        new(Tribe.Crystalback,Tribe.Brute,Relation.Territorial),
     };
     // A predator takes prey it sees within this range, and is sated for a while after a kill.
     [Min(0)] public float preyRange=9, sated=120;
