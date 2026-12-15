@@ -461,6 +461,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         float lift=move.id=="Fall"?.44f:.95f;
         float u=Mathf.InverseLerp(lift,move.startup,Age);
         if(Age<lift)return;
+        if(Age-Time.deltaTime<lift)AudioCuePlayer.Play("SovereignLeap",launch,Bus.Attacks,.9f);
         var flat=Vector3.Lerp(launch,Landing,u);
         transform.position=flat+Vector3.up*Mathf.Sin(u*Mathf.PI)*3.2f;
         var to=Vector3.ProjectOnPlane(Landing-launch,Vector3.up);
@@ -531,7 +532,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
         var point=Vector3.MoveTowards(transform.position,goal,speed*Time.deltaTime);
         if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
         motion.Play(speed<2?"Sidestep":Stage==2?"Stride":"March");
-        if(Time.time>foot){foot=Time.time+.55f;AudioCuePlayer.Play("BruteStep",transform.position,Bus.Footfalls,.71f);}
+        // Its own armoured tread; a sidestep is mostly the plate shifting.
+        if(Time.time>foot){foot=Time.time+.55f;AudioCuePlayer.Play(speed<2?"SovereignPlate":"SovereignStep",transform.position,Bus.Footfalls,speed<2?.55f:.8f);}
     }
     static string Hint(MonsterStrike move)=>move.id switch
     {

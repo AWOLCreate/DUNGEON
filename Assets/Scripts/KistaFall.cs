@@ -43,7 +43,7 @@ public sealed partial class KistaSovereign
                 Destroy(aura);
             }
             seams.Clear();
-            AudioCuePlayer.Play("BruteStep",transform.position,Bus.Footfalls,.9f);
+            AudioCuePlayer.Play("SovereignStep",transform.position,Bus.Footfalls,.9f);
         }
         if(t>2.12f && !paid){paid=true;Reward();}
     }
