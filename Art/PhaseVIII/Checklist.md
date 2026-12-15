@@ -79,7 +79,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 47. Weapon Contact Quality | Blade sampled tip-first; forte hits x0.85 and say so
 - [x] 48. Weapon Durability | Wear by use, worn/failing/broken states, broken gear kept at half effect, Smith's Anvil repair, global switch; Wear 15. Not verified between processes
 - [ ] 49. Advanced Moveset Architecture | Partial
-- [ ] 50. Required Initial Weapon Families | Partial
+- [x] 50. Required Initial Weapon Families | Unarmed and sword are the polished pair. The Pilgrim's Mace and the Apprentice's Staff no longer borrow the sword moveset: the mace has no thrust, presses 1.5 times the posture, staggers and shoves harder, holds longer on a hit and is slower; the staff pokes at 1.9 m where the sword cannot reach, sweeps, shoves, guards a 130 degree arc and still leaves a casting hand free (PhaseIIITest.StartArms 5/0, IXW115). Shield guard, perfect guard and Shield Bash, and casting through staff or holy symbol: Presets 50/0, Library 67/0, Casting 24/0 (IXW115-116). Mace and staff still use the sword's body animation. Not hand-played
 - [ ] 51. Future Weapons | Partial
 - [ ] 52. Animation Art Direction | Partial
 - [ ] 53. Traditional Animation Principles | Partial
