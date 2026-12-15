@@ -27,7 +27,7 @@ public sealed partial class DungeonParty
         public int id,warp,hp,max,gold,revision,combo,sequence,hits,parries,slips;
         public float charge;
         public Vector3 pos,velocity;
-        public float yaw,low,slide,pitch,t,blend,extra,bonus,energy,strain;
+        public float yaw,low,slide,pitch,t,blend,extra,bonus,energy,strain,mana,manaMax;
         public bool floor,strike,rush;
         public CombatPhase phase;
         public GuardSector sector;
@@ -91,7 +91,7 @@ public sealed partial class DungeonParty
             yaw=player.transform.eulerAngles.y,velocity=p?p.velocity:cc.velocity,floor=p?p.grounded:cc.isGrounded,
             low=p?p.low:motor?motor.Posture:0,slide=p?p.slide:motor?motor.SlideBlend:0,
             hp=hp.CurrentHealth,max=hp.maxHealth,gold=bag.gold,bonus=bag.bonusMaxWeight,revision=bag.Revision,
-            items=bag.items.Select(x=>new Item(x)).ToArray(),phase=c.Phase,sector=c.Sector,broken=c.Broken,combo=c.ComboIndex,energy=c.Stamina,strain=c.Posture,
+            items=bag.items.Select(x=>new Item(x)).ToArray(),phase=c.Phase,sector=c.Sector,broken=c.Broken,combo=c.ComboIndex,energy=c.Stamina,strain=c.Posture,mana=c.Mana,manaMax=c.MaxMana,
             strike=c.Attack!=null,move=c.MoveId,rush=c.Momentum>0 || c.Rushing,t=c.Progress,blend=c.Blend,extra=c.ExtraTime,pose=c.ExtraPose,pitch=c.Pitch,sequence=c.Sequence,hits=c.Confirmed,parries=c.Deflections,slips=c.PerfectDodges,charge=c.ChargeShown};
     }
     Entity Beast(Transform t,string key,Health hp,EnemyPosture posture,MonsterMotion motion,string state,Health target)
@@ -202,6 +202,7 @@ public sealed partial class DungeonParty
             }
             obj.GetComponent<Health>().Replica(a.max,a.hp);
             obj.GetComponent<CombatController>().ReceiveReserves(a.energy,a.strain,a.broken,a.sector);
+            obj.GetComponent<CombatController>().ReceiveMana(a.mana,a.manaMax);
             obj.GetComponent<CombatController>().Replica(a.phase,a.strike,a.rush,a.combo,a.t,a.pitch,a.blend,a.pose,a.extra,a.sequence,a.move,a.charge);
         }
         var keep=new HashSet<int>();

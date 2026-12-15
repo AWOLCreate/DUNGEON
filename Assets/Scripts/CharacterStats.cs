@@ -29,6 +29,20 @@ public sealed class CharacterStats : MonoBehaviour
     public static float MartialPower(int str)=>Curve(str,.4f,15);
     public static float CarryBonus(int con)=>Mathf.Round(Curve(con,30,14));
 
+    // A guest's pawn on the host uses the points that guest reports; everyone else uses this machine's character.
+    int[] remote;
+    int Own(Attribute a)=>remote!=null?remote[(int)a]:Points(a);
+    public float Power(AbilityCategory category)=>remote==null?AbilityPower(category):1+category switch {
+        AbilityCategory.Martial=>MartialPower(Own(Attribute.Strength)),
+        AbilityCategory.Arcane=>ArcanePower(Own(Attribute.Intelligence)),
+        _=>DivinePower(Own(Attribute.Faith))};
+    internal static bool Valid(int[] points)=>points!=null && points.Length==Count && System.Array.TrueForAll(points,p=>p>=0 && p<=1000);
+    internal void Report(int[] points)
+    {
+        if(!Valid(points) || remote!=null && System.Linq.Enumerable.SequenceEqual(remote,points))return;
+        remote=(int[])points.Clone();
+        Apply();
+    }
     public static int Points(Attribute a,int[] pending=null)=>CharacterProgress.Allocated((int)a)+(pending!=null?pending[(int)a]:0);
     // How much stronger an ability is for this character, by its category.
     public static float AbilityPower(AbilityCategory category)=>1+category switch {
@@ -56,20 +70,21 @@ public sealed class CharacterStats : MonoBehaviour
     void Awake()
     {
         combat=GetComponent<CombatController>();health=GetComponent<Health>();bag=GetComponent<Inventory>();
+        if(GetComponent<NetworkTraveller>())return;
         Apply();
         CharacterSkills.Changed+=Apply;
     }
     void OnDestroy(){CharacterSkills.Changed-=Apply;}
     public void Apply()
     {
-        if(health)health.SetAttributeHealth(HealthBonus(Points(Attribute.Vitality)));
-        if(bag)bag.attributeMaxWeight=CarryBonus(Points(Attribute.Constitution));
+        if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality)));
+        if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution));
         if(combat)
         {
-            combat.StaminaBonus=StaminaBonus(Points(Attribute.Endurance));
-            combat.ManaBonus=ManaBonus(Points(Attribute.Intelligence));
-            combat.PhysicalBonus=PhysicalDamage(Points(Attribute.Strength));
-            combat.FinesseBonus=FinesseDamage(Points(Attribute.Dexterity));
+            combat.StaminaBonus=StaminaBonus(Own(Attribute.Endurance));
+            combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence));
+            combat.PhysicalBonus=PhysicalDamage(Own(Attribute.Strength));
+            combat.FinesseBonus=FinesseDamage(Own(Attribute.Dexterity));
         }
     }
 }

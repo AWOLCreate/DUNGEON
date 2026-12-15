@@ -62,3 +62,11 @@ Edits to existing files: `CombatController.ResolveIncoming` passes damage throug
 
 - The **Spellwright's Lectern** stands with the other guild stations (built by `SkillMerchantStation.Ensure` on entering the guild). Clicking it opens the Skills & Magic menu in trading mode: buy abilities, redeem or sell Skill Shards, redistribute attributes. Opened with K, the menu can equip and allocate but not trade.
 - Test: `SK09-Lectern.log` (SkillsCheck.Guild, Play Mode in GuildScene) 5/0.
+
+# Networked magic (Part AE, item 143)
+
+- A guest presses 1–4 as usual. Its own machine checks what it can (learned, mana, weapon, cooldown) and sends a `cast` order. The host carries it out with that guest's pawn: same checks, same targeting from the guest's reported view, same damage and healing.
+- Mana now travels in the snapshot, and each guest's attribute points travel with its input, so the pawn's health, stamina, mana, carry and ability power match the guest's character.
+- Fix: a guest's maximum health no longer counts its Vitality bonus twice when the host's value arrives.
+- Test: two-process crew rehearsal `SK11-Crew-P0.log` and `-P1.log`. The guest allocates INT+5 (max mana 123 on its screen, matching the host), casts Arcane Bolt, and sees its mana drop 100 → 88. The host logs the cast as accepted. The rest of the rehearsal (combat, boss, return, guild sale) still passes.
+- Gaps: the host trusts which abilities a guest has learned; a refusal on the host is not sent back (the guest only sees its mana unchanged); the guest sees no cast flash of its own.

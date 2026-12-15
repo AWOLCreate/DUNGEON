@@ -141,6 +141,26 @@ public sealed partial class DungeonParty
             while(scene!=Dungeon || !ack || frozen || !local)yield return null;
             cc=local.GetComponent<CharacterController>();
             LogState("entered");
+            // A guest's ability goes to the host as an order; the mana the host spends comes back in the snapshot.
+            {
+                CharacterSkills.StorageKey="Dungeon.Character.Skills.Crew"+index;
+                CharacterSkills.ResetCharacter();
+                CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out _);
+                var caster=local.GetComponent<AbilityCaster>();
+                var mage=local.GetComponent<CombatController>();
+                // Attributes live on the guest's machine and travel with its input; the host's pawn takes them up.
+                CharacterSkills.AwardCampaign("crew",5,out _);
+                var intellect=new int[CharacterStats.Count];intellect[(int)CharacterStats.Attribute.Intelligence]=5;
+                CharacterSkills.Allocate(intellect,out _);
+                for(float until=Time.realtimeSinceStartup+1.5f;Time.realtimeSinceStartup<until;)yield return null;
+                Debug.Log($"CREW guest attributes INT+5 max mana {mage.MaxMana:0} (expected {AbilityLibrary.ManaMaximum+CharacterStats.ManaBonus(5):0})");
+                float before=mage.Mana;
+                bool asked=caster && caster.TryCast(0);
+                float spentBy=Time.realtimeSinceStartup+3;
+                while(mage.Mana>=before-1 && Time.realtimeSinceStartup<spentBy)yield return null;
+                Debug.Log($"CREW guest cast asked={asked} said={caster?.LastResult} mana {before:0} -> {mage.Mana:0} of {mage.MaxMana:0}");
+                CharacterSkills.ResetCharacter();
+            }
             float nextPunch=0,nextFinish=0;
             int seenHP=-1;
             while(!KistaWorld.Live || KistaWorld.Live.plan.day<2 || frozen)

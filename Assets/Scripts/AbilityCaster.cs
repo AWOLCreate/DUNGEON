@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Casts the four equipped abilities of the local player and draws their HUD.
-// Abilities resolve where the game is authoritative (solo or host). Guests cannot cast yet.
+// Abilities resolve where the game is authoritative: solo or host. A guest's cast is an order the host carries out
+// with that guest's pawn, which also carries an AbilityCaster (with no keys and no HUD).
 [DefaultExecutionOrder(-140)]
 public sealed class AbilityCaster : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public sealed class AbilityCaster : MonoBehaviour
     Health health;
     Inventory bag;
     CharacterController body;
+    NetworkTraveller pawn;
+    CharacterStats stats;
     Transform hand;
     readonly Dictionary<string,float> readyAt=new();
     readonly Dictionary<MonsterBrain,float> wellHurt=new();
@@ -34,12 +37,14 @@ public sealed class AbilityCaster : MonoBehaviour
         health=GetComponent<Health>();
         bag=GetComponent<Inventory>();
         body=GetComponent<CharacterController>();
+        pawn=GetComponent<NetworkTraveller>();
+        stats=GetComponent<CharacterStats>();
         var visual=transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");
         if(visual && visual.TryGetComponent<Animator>(out var a) && a.isHuman)hand=a.GetBoneTransform(HumanBodyBones.RightHand);
     }
-    Camera Eye=>Camera.main;
+    Camera Eye=>pawn?null:Camera.main;
     Vector3 Chest=>transform.position+Vector3.up*1.35f;
-    Vector3 Look=>Eye?Eye.transform.forward:transform.forward;
+    Vector3 Look=>pawn?Quaternion.Euler(pawn.pitch,pawn.yaw,0)*Vector3.forward:Eye?Eye.transform.forward:transform.forward;
     Vector3 Flat(Vector3 v){v.y=0;return v.sqrMagnitude<.0001f?transform.forward:v.normalized;}
     public float Cooldown(AbilityDefinition a)=>a!=null && readyAt.TryGetValue(a.id,out var t)?Mathf.Max(0,t-Time.time):0;
     void Tell(string text,bool denied=true)
@@ -59,7 +64,7 @@ public sealed class AbilityCaster : MonoBehaviour
             if(body && body.enabled)body.Move(dash*dt);
         }
         if(pending!=null && Time.time>=releaseAt)Resolve();
-        if(combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
+        if(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
         for(int i=0;i<keys.Length && i<CharacterSkills.Slots;i++)
             if(Input.GetKeyDown(keys[i]))TryCast(i);
     }
@@ -68,8 +73,7 @@ public sealed class AbilityCaster : MonoBehaviour
     {
         if(a==null)return "Empty slot";
         if(a.unavailable!=null)return "Not available yet";
-        if(!CharacterSkills.Knows(a.id))return "Not learned";
-        if(DungeonParty.Guest)return "Casting is host-only for now";
+        if(!pawn && !CharacterSkills.Knows(a.id))return "Not learned";
         if(!AnyScene && SceneManager.GetActiveScene().name!="DungeonScene")return "Abilities are for the dungeon";
         switch(a.requirement)
         {
@@ -94,6 +98,32 @@ public sealed class AbilityCaster : MonoBehaviour
     public bool TryCast(int slot)
     {
         var a=AbilityLibrary.Get(CharacterSkills.Slot(slot));
+        return DungeonParty.Guest?Request(a):CastFor(a);
+    }
+    // A guest asks the host to cast. Checks that need the host (targets, room) happen there.
+    bool Request(AbilityDefinition a)
+    {
+        string why=Unusable(a);
+        if(why==null && !combat.ReadyToCast)why="Busy";
+        int index=a==null?-1:IndexOf(a);
+        if(why==null && (index<0 || !DungeonParty.Order("cast",index)))why="Busy";
+        if(why!=null){Tell(why);return false;}
+        readyAt[a.id]=Time.time+a.castTime+a.cooldown;
+        Requests++;
+        Tell("Casting "+a.displayName,false);
+        return true;
+    }
+    static int IndexOf(AbilityDefinition a)
+    {
+        var all=AbilityLibrary.All;
+        for(int i=0;i<all.Count;i++)if(all[i]==a)return i;
+        return -1;
+    }
+    public int Requests {get;private set;}
+    // Solo, host, or the host acting for a guest's pawn.
+    public bool CastFor(AbilityDefinition a)
+    {
+        if(DungeonParty.Guest)return false;
         string why=Unusable(a);
         if(why==null && pending!=null)why="Already casting";
         if(why==null && !combat.CanCast)why="Busy";
@@ -207,7 +237,7 @@ public sealed class AbilityCaster : MonoBehaviour
     void Hurt(MonsterBrain m,AbilityDefinition a,int amount,Vector3 point,Vector3 dir)
     {
         if(!m || m.Life.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*CharacterStats.AbilityPower(a.category));
+        amount=Mathf.RoundToInt(amount*Power(a.category));
         // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
         float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
@@ -217,7 +247,7 @@ public sealed class AbilityCaster : MonoBehaviour
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*CharacterStats.AbilityPower(a.category));
+        amount=Mathf.RoundToInt(amount*Power(a.category));
         h.RestoreHealth(Mathf.Min(amount,h.maxHealth-h.CurrentHealth));
         HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
     }
@@ -418,8 +448,15 @@ public sealed class AbilityCaster : MonoBehaviour
         AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.6f);
     }
 
+    // A guest's pawn uses the attributes that guest reported; until then, none.
+    float Power(AbilityCategory c)
+    {
+        if(!stats)stats=GetComponent<CharacterStats>();
+        return stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c);
+    }
     void OnGUI()
     {
+        if(pawn)return;
         if(!combat || combat.MenuOpen || DungeonParty.Menu || combat.Phase==CombatPhase.Disabled)return;
         small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=Color.white}};
         key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};

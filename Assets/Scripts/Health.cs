@@ -111,7 +111,8 @@ public class Health : MonoBehaviour
     internal void Replica(int max,int value)
     {
         bool was=isDead;
-        ConfigureState(max,value,false);
+        // The host's maximum already includes this character's attribute bonus; do not add it twice.
+        ConfigureState(TryGetComponent<MonsterBrain>(out _)?max:max-attributeHealth,value,false);
         if(!was && isDead)Died?.Invoke();
         if(was && !isDead)Revived?.Invoke();
     }

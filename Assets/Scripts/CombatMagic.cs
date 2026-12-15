@@ -14,7 +14,9 @@ public sealed partial class CombatController
     float manaRestAt, fortifyUntil, fortifyShare, barrierUntil;
     public float Barrier {get; private set;}
     public bool Fortified=>Time.time<fortifyUntil;
-    public bool CanCast=>isActiveAndEnabled && !DungeonParty.Guest && !MenuOpen && !InSlide && !health.IsDead && CanInteract;
+    public bool CanCast=>!DungeonParty.Guest && ReadyToCast;
+    // The same readiness without authority: a guest checks it before asking the host.
+    public bool ReadyToCast=>isActiveAndEnabled && !MenuOpen && !InSlide && !health.IsDead && CanInteract;
     bool casting;
     public bool Casting=>casting && Phase==CombatPhase.Switching;
     public bool SpendMana(float cost)
@@ -25,9 +27,16 @@ public sealed partial class CombatController
         return true;
     }
     public bool SpendStamina(float cost)=>Spend(cost);
+    // A guest shows the mana its pawn has on the host.
+    internal void ReceiveMana(float mana,float max)
+    {
+        if(!DungeonParty.Guest || !float.IsFinite(mana+max) || max<=0)return;
+        ManaBonus=max-AbilityLibrary.ManaMaximum;
+        Mana=Mathf.Clamp(mana,0,MaxMana);
+    }
     public void RestoreMana(float amount){if(amount>0 && float.IsFinite(amount))Mana=Mathf.Min(MaxMana,Mana+amount);}
     // Slow on purpose: mana is not refilled between encounters.
-    public void RecoverMana(float dt){if(Time.time>=manaRestAt && dt>0)Mana=Mathf.Min(MaxMana,Mana+AbilityLibrary.ManaRegen*dt);}
+    public void RecoverMana(float dt){if(!DungeonParty.Guest && Time.time>=manaRestAt && dt>0)Mana=Mathf.Min(MaxMana,Mana+AbilityLibrary.ManaRegen*dt);}
     // Holds the body in a cast for the given time. A hit or stagger in that window replaces the phase, which interrupts the cast.
     public bool BeginCast(float seconds,string pose)
     {

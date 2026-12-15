@@ -172,10 +172,10 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 140. Extraction Tension | Partial
 - [ ] 141. Authoritative Gameplay | Partial; step, feint, morph and charge are decided by the host from guest orders; a guest predicts only its own step displacement and is corrected if the host refuses
 - [ ] 142. Multiplayer Procedural Generation | Existing; retest
-- [ ] 143. Networked Magic | Missing
+- [ ] 143. Networked Magic | Partial; guests cast by order, the host checks scene, mana, weapon and cooldown and resolves on the pawn; mana and guest attributes replicate (SK11 crew: INT+5 gives 123 max mana on both sides, Arcane Bolt spends 12 on the host and the guest sees it). Guest learned-ability ownership is trusted, not verified; no cast animation preview on the guest; refusals made on the host are not reported back
 - [ ] 144. Networked Boss Encounters | Partial
 - [ ] 145. Latency and Defensive Timing | Partial
-- [ ] 146. Multiplayer Testing | Existing; retest
+- [ ] 146. Multiplayer Testing | Partial; two-process crew rehearsal passes end to end with the new cast step (SK11-Crew-P0/P1)
 - [ ] 147. Combat HUD | Partial
 - [ ] 148. Boss HUD | Partial
 - [ ] 149. Required Menus | Partial

@@ -16,6 +16,7 @@ public sealed partial class DungeonParty
         public string name;
         public float clock,yaw,pitch,low,slide;
         public bool ready,loading,hold,guard,sprinting;
+        public int[] stats;
         public GuardSector sector;
         public Vector3 pos;
         public Command[] actions;
@@ -73,7 +74,8 @@ public sealed partial class DungeonParty
             low=motor?motor.Posture:0,slide=motor?motor.SlideBlend:0,
             guard=active && (Input.GetMouseButton(1) || RehearsingGuard),
             sprinting=active && local.GetComponent<StarterAssets.StarterAssetsInputs>().sprint,
-            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && Input.GetKey(KeyCode.E),actions=commands.ToArray()};
+            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && Input.GetKey(KeyCode.E),actions=commands.ToArray(),
+            stats=Enumerable.Range(0,CharacterStats.Count).Select(CharacterProgress.Allocated).ToArray()};
     }
     void Drive(PartyLink link,InputFrame f)
     {
@@ -114,6 +116,11 @@ public sealed partial class DungeonParty
         }
         if(dt>0 && p.grounded && p.slide<=0 && Vector3.ProjectOnPlane(p.velocity,Vector3.up).magnitude>walk+.05f)
             p.fight.SprintStep(dt);
+        if(CharacterStats.Valid(f.stats))
+        {
+            if(!p.TryGetComponent<CharacterStats>(out var stats))stats=p.gameObject.AddComponent<CharacterStats>();
+            stats.Report(f.stats);
+        }
         p.holding=f.hold;
         p.fight.SetGuardInput(f.guard && p.low<.01f && p.slide<.05f && (uint)f.sector<=(uint)GuardSector.Low,f.sector);
         if(f.actions!=null && f.actions.Length<=10)
@@ -161,6 +168,18 @@ public sealed partial class DungeonParty
         }
         if(op.action=="feint"){c.Feint();return;}
         if(op.action=="finish"){c.Execute();return;}
+        if(op.action=="cast")
+        {
+            // The guest's own machine holds its character; the host checks everything it can see (scene, mana, weapon, cooldown).
+            var all=AbilityLibrary.All;
+            if((uint)op.a>=(uint)all.Count)return;
+            if(!p.TryGetComponent<AbilityCaster>(out var caster))caster=p.gameObject.AddComponent<AbilityCaster>();
+            bool cast=caster.CastFor(all[op.a]);
+#if DEVELOPMENT_BUILD
+            Debug.Log($"CREW host cast for slot={p.slot} {all[op.a].id} ok={cast} said={caster.LastResult} mana={c.Mana:0}");
+#endif
+            return;
+        }
         if(p.slide>.05f && op.action!="down")return;
         if(op.action=="down")
         {
