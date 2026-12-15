@@ -13,6 +13,7 @@ public sealed partial class KistaWorld
     // Deposits laid by the dressing, for mining (milestone 7): the room index, the prop and its band.
     public readonly List<(int room,GameObject lode)> deposits=new();
     public readonly List<(int room,GameObject piece,string kind)> fixtures=new();
+    public readonly List<(int room,MineTrack track)> tracks=new();
 
     bool Free(Vector2 p,float r,bool wall=false,bool piers=false)
     {
@@ -114,23 +115,42 @@ public sealed partial class KistaWorld
             if(dress.NextDouble()<.6)Solid("Barrel",p+Quaternion.Euler(0,yaw,0)*new Vector3(1.05f,0,.1f),0,1);
         }
     }
-    void Track(int index,bool cart)
+    void Track(int index,bool cart,float side=0)
     {
         // A run of track along one side wall with a parked cart: a loading line.
-        float s=dress.NextDouble()<.5?-1:1,x=s*(hx-2.2f);
-        if(!Free(new Vector2(x,hz*.55f),1) || !Free(new Vector2(x,-hz*.55f),1))return;
+        // It runs between the corner piers and the wall, where nothing else stands; a gallery keeps its east side clear.
+        float s=side!=0?side:gallery?-1:dress.NextDouble()<.5?-1:1,x=s*(hx-1.3f);
         int n=Mathf.Max(1,Mathf.FloorToInt((2*hz-8)/4));
+        float za0=-hz+4,zb0=-hz+4+4*n;
+        var strip=new List<Vector2>();
+        for(float z=za0+.8f;z<=zb0-.8f;z+=1.6f)strip.Add(new Vector2(x,z));
+        foreach(var p in strip)foreach(var t in taken)if((t.at-p).sqrMagnitude<(t.r+.9f)*(t.r+.9f)){if(side==0 && !gallery)Track(index,cart,-s);return;}
+        if(gallery && zb0>hz-5.5f){n=Mathf.FloorToInt((hz-5.5f-za0)/4);if(n<1)return;}
         for(int k=0;k<n;k++)
         {
             float v=-hz+4+k*4+2;
             if(Mathf.Abs(v)<2.8f)continue;
             Piece("Rail",new(x,.01f,v));
         }
-        taken.Add((new Vector2(x,hz*.55f),1.1f));taken.Add((new Vector2(x,-hz*.55f),1.1f));
+        foreach(var p in strip)if(p.y<=-hz+4+4*n)taken.Add((p,.9f));
+        // The line the carts run on, with a buffer stop at each end so nothing rolls off into a wall.
+        float za=-hz+4,zb=-hz+4+4*n;
+        var line=new GameObject("Track").AddComponent<MineTrack>();line.transform.SetParent(group,false);
+        line.localA=new(x,0,za);line.localB=new(x,0,zb);
+        tracks.Add((index,line));
+        foreach(float z in new[]{za+.2f,zb-.2f})if(kit.ContainsKey("Crate"))Solid("Crate",new(x,0,z),0,.55f);
         if(cart)
         {
-            var c=Solid("Cart",new(x,0,hz*.55f),0);
-            if(c){c.name="Cart";fixtures.Add((index,c,"cart"));}
+            var c=Solid("Cart",new(x,0,Mathf.Min(hz*.55f,zb-1.7f)),0,1,false);
+            if(c)
+            {
+                c.name="Cart "+plan.rooms[index].id+"."+tracks.Count;fixtures.Add((index,c,"cart"));
+                var b=c.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var box=c.AddComponent<BoxCollider>();box.center=b.center;box.size=b.size;
+                // Carts move, so they stay out of the baked floor: the world holds them, not the room.
+                c.transform.SetParent(transform,true);
+                c.AddComponent<Minecart>().Setup(line);
+            }
         }
     }
     void Wallpiece(string key,float depth,float r,float scale=1,int n=1,float lift=0,string kind=null,int index=-1)
@@ -232,7 +252,7 @@ public sealed partial class KistaWorld
     partial void DressModule(KistaPlan.Room r,int index,float x,float z)
     {
         // A night whose growth was rolled back destroyed its rooms; forget what they held before building again.
-        deposits.RemoveAll(d=>d.room>=index);fixtures.RemoveAll(f=>f.room>=index);ladders.RemoveAll(l=>l.room>=index);lifts.RemoveAll(l=>l.room>=index);
+        deposits.RemoveAll(d=>d.room>=index);fixtures.RemoveAll(f=>f.room>=index);ladders.RemoveAll(l=>l.room>=index);lifts.RemoveAll(l=>l.room>=index);tracks.RemoveAll(t=>t.room>=index);
         taken.Clear();hx=x;hz=z;gallery=r.theme=="Gallery";roomHeight=r.height;roomBand=r.band;
         dress=plan.Stream(1300+index);
         if(r.theme=="Throne"){Arena(r,index);return;}
@@ -272,6 +292,7 @@ public sealed partial class KistaWorld
                 for(int i=0;i<3;i++)if(Spot(1.1f) is Vector3 p){Solid("Crystal",p,dress.Next(360),.6f);if(i==0)Glow(p+Vector3.up,crystal,6,1.8f);}
                 Deposit(index,1);break;
             case "CrystalSeam":
+                Track(index,dress.NextDouble()<.5);
                 for(int i=0;i<4;i++)if(Spot(1.1f) is Vector3 p){Solid("Crystal",p,dress.Next(360),1.1f+(float)dress.NextDouble()*.6f);if(i<2)Glow(p+Vector3.up*1.6f,crystal);}
                 Deposit(index,2);break;
             case "Forge":
@@ -289,7 +310,7 @@ public sealed partial class KistaWorld
                 Wallpiece("Gear",.5f,1.7f,1.2f,3);Wallpiece("Pipe",.5f,2.1f,1,2);if(Spot(1.6f) is Vector3 e)Solid("Seat",e,dress.Next(4)*90);
                 Wallpiece("LeverBase",.4f,.6f,1,1,0,"Lever",index);break;
             case "Vault":
-                Stack(3);Wallpiece("Bars",.2f,2.1f,1,2);Deposit(index,1);break;
+                Track(index,true);Stack(3);Wallpiece("Bars",.2f,2.1f,1,2);Deposit(index,1);break;
             case "Dig":
                 Scatter("Heap",3,1);Deposit(index,2);Platform(index);
                 if(Spot(1.2f) is Vector3 m)Solid("Monolith",m+Vector3.down*3.5f,dress.Next(90),1);
@@ -298,7 +319,7 @@ public sealed partial class KistaWorld
                 for(int i=0;i<4;i++)if(Spot(1.2f) is Vector3 p){Solid("Monolith",p+Vector3.down*(float)dress.NextDouble()*2.5f,dress.Next(90));if(i<2)Glow(p+Vector3.up*2.5f,rune,7,2);}
                 Deposit(index,1);break;
             case "Pit":
-                Scatter("Talus",2,1.4f,1.3f);Scatter("Heap",2,1);Deposit(index,2);break;
+                Track(index,true);Scatter("Talus",2,1.4f,1.3f);Scatter("Heap",2,1);Deposit(index,2);break;
             case "Approach":
                 for(int i=0;i<2;i++)if(Spot(1.2f) is Vector3 p){Solid("Monolith",p,dress.Next(90));Glow(p+Vector3.up*3,rune,8,2);}
                 Scatter("Channel",1,2.2f);break;
