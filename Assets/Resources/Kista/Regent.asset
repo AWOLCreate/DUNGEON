@@ -313,4 +313,82 @@ MonoBehaviour:
     blockable: 1
     cue: {fileID: 0}
     effect: {fileID: 0}
+  - id: Crownfall1
+    socket: 
+    damage: 22
+    minimum: 0
+    reach: 4.1
+    startup: 0.62
+    active: 0.3
+    recovery: 0.22
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.7
+    push: 2
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Crownfall2
+    socket: 
+    damage: 14
+    minimum: 0
+    reach: 3.5
+    startup: 0.3
+    active: 0.2
+    recovery: 0.22
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.4
+    push: 1.5
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Crownfall3
+    socket: 
+    damage: 34
+    minimum: 0
+    reach: 4.1
+    startup: 0.46
+    active: 0.18
+    recovery: 0.5
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
   harvest: []

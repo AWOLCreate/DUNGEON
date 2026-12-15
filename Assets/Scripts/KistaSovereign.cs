@@ -22,8 +22,8 @@ public sealed class KistaSovereign:MonoBehaviour
     int pattern;
     bool hit,invited,paid;
     Vector3 prior;
-    // Indices into the Regent's attacks. The opening five are the original Phase I rotation; Thronebreaker joins after.
-    readonly int[] order={0,1,0,2,3,7,0,2,1,7,3};
+    // Indices into the Regent's attacks. Reap always carries its reverse strike (Royal Decree); 9 starts Crownfall.
+    readonly int[] order={0,1,0,3,7,9,1,0,7,3,9};
     // Phase VIII+ Phase I attacks. Readable state is public so the trials can check it without guessing.
     public Vector3 Landing {get;private set;}
     public Vector3 FractureOrigin {get;private set;}
@@ -34,6 +34,19 @@ public sealed class KistaSovereign:MonoBehaviour
     public string LastLanding {get;private set;}="";
     public int Sparks {get;private set;}
     public int Counters {get;private set;}
+    public string Playing=>motion?.Clip;
+    public float DecreeHold {get;private set;}
+    public bool DecreeBaited {get;private set;}
+    public bool Opening=>Attack==null && Time.time<openUntil;
+    float openUntil;
+    // Crownfall's three strikes share one authored clip; each plays its own stretch of it.
+    static (string,float,float) Span(MonsterStrike m)=>m.id switch
+    {
+        "Crownfall1"=>("Crownfall",0,.38f),
+        "Crownfall2"=>("Crownfall",.38f,.62f),
+        "Crownfall3"=>("Crownfall",.62f,1),
+        _=>(m.id,0,1)
+    };
     public bool InStance=>Phase=="Reprisal";
     // The range moves wait for the opening rotation; trials skip it rather than sit through five attacks.
     public void SkipOpening()=>pattern=Mathf.Max(pattern,5);
@@ -208,6 +221,15 @@ public sealed class KistaSovereign:MonoBehaviour
             return;
         }
         var delta=Vector3.ProjectOnPlane(target.transform.position-transform.position,Vector3.up);
+        if(Phase=="Decree")
+        {
+            // Held at the end of the sweep. A player who swings into the pause is answered at once.
+            motion.Play("Return",0);
+            var fighter=actor?actor.GetComponent<CombatController>():null;
+            bool eager=fighter && fighter.Attack!=null && delta.magnitude<4.6f;
+            if(eager || Age>=.38f){DecreeHold=Age;DecreeBaited=eager;Command("Return");}
+            return;
+        }
         if(Phase=="Reprisal")
         {
             // Sword drawn back across the body, blade lit: a held answer, not an attack.
@@ -222,7 +244,8 @@ public sealed class KistaSovereign:MonoBehaviour
         if(Attack!=null)
         {
             var move=Attack;
-            motion.Play(move.id,Age/move.Duration);
+            var (clip,from,to)=Span(move);
+            motion.Play(clip,from+(to-from)*Age/move.Duration);
             var tip=motion.Point("Tip");
             if(move.id=="Descent")
             {
@@ -272,10 +295,23 @@ public sealed class KistaSovereign:MonoBehaviour
                 }
             }
             else if(move.id=="Advance")Rush(move,delta);
+            if(move.id=="Crownfall2" && delta.magnitude>2.4f)
+            {
+                // The repositioning beat: he steps in behind the blade to set up the overhead.
+                var point=transform.position+delta.normalized*Mathf.Min(2.6f*Time.deltaTime,delta.magnitude-2.4f);
+                if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
+            }
             prior=tip;
+            // Royal Decree: the sweep stops at its follow-through and holds there before the reverse strike.
+            if(move.id=="Reap" && Age>=move.Duration*.72f){Enter("Decree");return;}
             if(Age>=move.Duration)
             {
-                Enter("Idle");next=Time.time+(order[pattern%order.Length]==2?.04f:.55f);
+                if(move.id=="Crownfall1"){Command("Crownfall2");return;}
+                if(move.id=="Crownfall2"){Command("Crownfall3");return;}
+                Enter("Idle");
+                next=Time.time+(move.id=="Crownfall3"?1.35f:.55f);
+                // The overhead's long recovery is the opening the combination pays for.
+                if(move.id=="Crownfall3")openUntil=next;
             }
             return;
         }
@@ -398,7 +434,9 @@ public sealed class KistaSovereign:MonoBehaviour
         GUI.Box(new(x,y,width,42),data.title);
         GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Life.HealthPercent,6),Texture2D.whiteTexture);
         GUI.color=old;posture.Meter(x+5,y+32,width-10);
-        if(Phase=="Reprisal")GUI.Box(new(x,y-32,width,29),"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light");
+        if(Phase=="Decree")GUI.Box(new(x,y-32,width,29),"ROYAL DECREE    /    Hold    /    the reverse strike is coming");
+        else if(Opening)GUI.Box(new(x,y-32,width,29),"OPENING    /    Strike now");
+        else if(Phase=="Reprisal")GUI.Box(new(x,y-32,width,29),"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light");
         else if(Attack!=null && Age<Attack.startup+Attack.active)
             GUI.Box(new(x,y-32,width,29),Hint(Attack));
     }
@@ -407,6 +445,11 @@ public sealed class KistaSovereign:MonoBehaviour
         "Descent"=>"SOVEREIGN'S DESCENT    /    Unblockable    /    Leave the marked ground",
         "Thronebreaker"=>"THRONEBREAKER    /    Unblockable    /    Step off the line",
         "Advance"=>"KING'S ADVANCE    /    RMB   Guard    /    or roll past",
+        "Reap"=>"ROYAL DECREE    /    RMB   Guard    /    a reverse strike follows",
+        "Return"=>"ROYAL DECREE    /    Reverse strike    /    RMB   Guard",
+        "Crownfall1"=>"CROWNFALL    /    Diagonal    /    RMB   Guard",
+        "Crownfall2"=>"CROWNFALL    /    Low cut    /    RMB   Guard",
+        "Crownfall3"=>"CROWNFALL    /    Overhead breaks guards    /    Roll or parry, then punish",
         "Counter"=>"REPRISAL    /    RMB   Guard",
         _=>move.blockable?move.id+"    /    RMB   Guard":"EDICT    /    Unblockable    /    Move away"
     };

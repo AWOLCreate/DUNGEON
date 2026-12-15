@@ -34,7 +34,7 @@ public static partial class PhaseIIITest
         }
         IEnumerator Settle()
         {
-            for(int i=0;i<400 && (king.Attack!=null || king.InStance || king.Phase=="Hit" || king.Phase=="Recoil");i++)yield return null;
+            for(int i=0;i<400 && (fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || king.InStance || king.Phase=="Hit" || king.Phase=="Recoil");i++)yield return null;
             for(int i=0;i<3;i++)yield return null;
             if(fight.Guarding)fight.Guard(false);
             Fresh();
@@ -199,6 +199,81 @@ public static partial class PhaseIIITest
         bool stood=false;
         for(int i=0;i<900 && !stood;i++){stood=king.InStance;yield return null;}
         Check(stood,"a flurry provokes the stance");
+
+        // ---- 83 Royal Decree: sweep, a held pause, then the reverse strike; each lands on its own.
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        Face(2.6f);
+        yield return null;
+        hp=life.CurrentHealth;
+        king.Command("Reap");
+        for(int i=0;i<600 && king.Phase=="Reap";i++)yield return null;
+        int afterSweep=life.CurrentHealth;
+        bool held=king.Phase=="Decree";
+        for(int i=0;i<600 && king.Phase=="Decree";i++)yield return null;
+        bool reverse=king.Attack!=null && king.Attack.id=="Return";
+        for(int i=0;i<600 && king.Attack!=null && king.Attack.id=="Return";i++)yield return null;
+        Debug.Log($"III sovereign decree hold {king.DecreeHold:F2} baited {king.DecreeBaited} hp {hp}->{afterSweep}->{life.CurrentHealth}");
+        Check(held && reverse && king.DecreeHold>=.3f && !king.DecreeBaited,"decree holds before the reverse strike");
+        Check(hp>afterSweep && afterSweep>life.CurrentHealth,"sweep and reverse strike each resolve their own damage");
+        // Swinging into the pause is punished at once.
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        Face(2.6f);
+        yield return null;
+        king.Command("Reap");
+        fight.Guard(true);
+        for(int i=0;i<600 && king.Phase=="Reap";i++)
+        {
+            p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-p.transform.position,Vector3.up));
+            yield return null;
+        }
+        fight.Guard(false);
+        bool swung=fight.Request(false);
+        for(int i=0;i<30 && king.Phase=="Decree";i++)yield return null;
+        Debug.Log($"III sovereign decree eager swung {swung} hold {king.DecreeHold:F2} baited {king.DecreeBaited}");
+        Check(swung && king.DecreeBaited && king.DecreeHold<.15f && king.Attack!=null && king.Attack.id=="Return","attacking into the pause draws the reverse strike early");
+        for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
+
+        // ---- 87 Crownfall: three strikes, varied timing, each defended on its own, then an opening.
+        foreach(bool guard in new[]{false,true})
+        {
+            {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+            Face(2.6f);
+            yield return null;
+            hp=life.CurrentHealth;
+            king.Command("Crownfall1");
+            if(guard)Debug.Log("III sovereign crownfall guard request "+fight.Guard(true)+" guarding "+fight.Guarding+" phase "+fight.Phase);
+            var seen=new System.Collections.Generic.List<string>();
+            var lost=new System.Collections.Generic.List<int>();
+            int mark=life.CurrentHealth;
+            bool oneClip=true;
+            for(int i=0;i<900 && king.Attack!=null && king.Attack.id.StartsWith("Crownfall");i++)
+            {
+                if(seen.Count==0 || seen[^1]!=king.Attack.id)
+                {
+                    if(seen.Count>0){lost.Add(mark-life.CurrentHealth);mark=life.CurrentHealth;}
+                    seen.Add(king.Attack.id);
+                    if(guard)Debug.Log("III sovereign crownfall "+king.Attack.id+" guarding "+fight.Guarding+" phase "+fight.Phase);
+                }
+                if(i>0)oneClip&=king.Playing=="Crownfall";
+                if(guard){if(!fight.Guarding)fight.Guard(true);p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-p.transform.position,Vector3.up));}
+                yield return null;
+            }
+            lost.Add(mark-life.CurrentHealth);
+            bool open=king.Opening;
+            float openFrom=Time.time;
+            while(king.Opening && king.Attack==null)yield return null;
+            float window=Time.time-openFrom;
+            Debug.Log($"III sovereign crownfall guard={guard} {string.Join(">",seen)} lost {string.Join("/",lost)} opening {window:F2}s");
+            Check(string.Join(">",seen)=="Crownfall1>Crownfall2>Crownfall3" && oneClip,"crownfall runs its three beats on one clip "+(guard?"(guarded)":"(open)"));
+            if(!guard)
+            {
+                Check(lost.Count==3 && lost.All(x=>x>0),"each crownfall strike resolves separately");
+                Check(new[]{S("Crownfall1").startup,S("Crownfall2").startup,S("Crownfall3").startup}.Distinct().Count()==3,"crownfall timing varies between strikes");
+                Check(open && window>=1.2f,"the overhead leaves an opening of at least 1.2 s");
+            }
+            else Check(lost.Sum()<S("Crownfall1").damage+S("Crownfall2").damage+S("Crownfall3").damage,"crownfall strikes can be guarded");
+            if(fight.Guarding)fight.Guard(false);
+        }
 
         // ---- Range choice: he uses the gap closers on his own.
         {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
