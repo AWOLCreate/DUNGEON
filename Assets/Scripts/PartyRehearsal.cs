@@ -138,7 +138,14 @@ public sealed partial class DungeonParty
             yield return new WaitForSecondsRealtime(1.5f);
             Debug.Log($"CREW guest charge phase={combat.Phase} move={combat.Attack?.clip} shown={combat.ChargeShown:F2}");
             Order("up");
-            while(scene!=Dungeon || !ack || frozen || !local)yield return null;
+            // Camp hub: the guest builds the same camp, and sees the sparring partner the host calls.
+            int sparSeen=0;bool hubSeen=false;
+            while(scene!=Dungeon || !ack || frozen || !local)
+            {
+                if(scene==Camp){hubSeen|=CampHub.Current;sparSeen=Mathf.Max(sparSeen,objects.Values.Count(x=>!string.IsNullOrEmpty(x.state.monster)));}
+                yield return null;
+            }
+            Debug.Log($"CREW guest camp hub={hubSeen} partners seen={sparSeen}");
             cc=local.GetComponent<CharacterController>();
             LogState("entered");
             // A guest's ability goes to the host as an order; the mana the host spends comes back in the snapshot.
@@ -261,6 +268,15 @@ public sealed partial class DungeonParty
         }
         Debug.Log($"CREW server footwork id=1 steps={walker.fight.Dodges} moved={stepped:F2} feints={walker.fight.Feints} sawFeint={withdrawn} charging={held} level={level} stamina={walker.fight.Stamina:F0}");
         foreach(var p in peers)Debug.Log($"CREW traveller {p.id} pos={p.pawn.transform.position} attack={p.pawn.fight.Sequence} camera={p.pawn.GetComponentInChildren<Camera>()!=null}");
+        // Camp hub: the host rings the sparring bell, lets the guest see the partner, and ends the bout.
+        {
+            var hub=CampHub.Current;
+            bool rang=hub && hub.Ring();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Debug.Log($"CREW camp hub={hub!=null} stations={(hub?hub.Stations.Count:0)} bout={rang} partners={(hub?hub.Pack.Count:0)} roster={RosterText.Replace("\n"," | ")}");
+            if(hub && hub.BoutActive)hub.Ring();
+            yield return new WaitForSecondsRealtime(.5f);
+        }
         ExpeditionTable.Current.Open();
         yield return null;
         ExpeditionTable.Current.Confirm();

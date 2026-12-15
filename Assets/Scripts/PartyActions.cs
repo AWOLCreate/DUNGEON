@@ -167,6 +167,7 @@ public sealed partial class DungeonParty
             return;
         }
         if(op.action=="feint"){c.Feint();return;}
+        if(op.action=="train"){if(live.scene==Camp && CampHub.Current)CampHub.Current.Ring();return;}
         if(op.action=="finish"){c.Execute();return;}
         if(op.action=="cast")
         {

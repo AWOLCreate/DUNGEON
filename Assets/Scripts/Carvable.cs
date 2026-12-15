@@ -8,7 +8,9 @@ public class Carvable : MonoBehaviour
 
     private int remainingCarves;
     private bool canCarve = false;
-    public bool CanCarve => canCarve && remainingCarves > 0;
+    // A body with nothing to give (a sparring partner).
+    public bool Barren;
+    public bool CanCarve => canCarve && remainingCarves > 0 && !Barren;
     public int RemainingCarves => remainingCarves;
     public float Progress {get;private set;}
     AudioSource scrape;

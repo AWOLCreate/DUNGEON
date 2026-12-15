@@ -42,6 +42,14 @@ public sealed class SkillsPanel : MonoBehaviour
         if(tab!=1)tab=0;
         return true;
     }
+    // Opened from a camp station on a given page (0 skills, 1 character).
+    public bool OpenAt(int page)
+    {
+        if(!open)Toggle();
+        if(!open)return false;
+        tab=page;
+        return true;
+    }
     public void Toggle()
     {
         if(open){Close();return;}

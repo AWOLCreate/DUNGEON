@@ -101,6 +101,7 @@ public class PlayerAttack : MonoBehaviour
 
         if (TryGetCenterHit(out var hit))
         {
+            if(hit.collider.TryGetComponent<CampStation>(out var camp)){nextAttackTime=Time.time+attackCooldown;camp.Press(this);return;}
             if(hit.collider.TryGetComponent<ExpeditionTable>(out var table)){table.Open();return;}
             if(hit.collider.GetComponent<TravelButton>() || hit.collider.GetComponent<SellButton>() ||
                hit.collider.GetComponent<GuildUpgradeStation>() || hit.collider.GetComponent<WorldProcessStation>() || hit.collider.GetComponent<SkillMerchantStation>() || hit.collider.GetComponent<ArmourerStation>())

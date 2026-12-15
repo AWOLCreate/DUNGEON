@@ -102,6 +102,7 @@ public class InteractionPromptUI : MonoBehaviour
     private string BuildPrompt(Collider targetCollider)
     {
         if(targetCollider.GetComponent<ExpeditionTable>())return "Click  Plan expedition";
+        if(targetCollider.TryGetComponent<CampStation>(out var camp))return camp.GetPromptText();
         DungeonDoorInteractable door = targetCollider.GetComponent<DungeonDoorInteractable>();
 
         if (door != null)

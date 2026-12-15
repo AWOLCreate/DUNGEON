@@ -11,7 +11,7 @@ using Object=UnityEngine.Object;
 //   Unity -batchmode -executeMethod SkillsCheck.Rules     (edit mode)
 //   Unity -batchmode -executeMethod SkillsCheck.Casting   (Play Mode)
 [InitializeOnLoad]
-public static class SkillsCheck
+public static partial class SkillsCheck
 {
     const string Key="Skills.batch", Store="Dungeon.Character.Skills.Test";
     static IEnumerator job;
@@ -468,7 +468,7 @@ public static class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),_=>Cast()};
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
