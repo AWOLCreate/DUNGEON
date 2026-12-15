@@ -91,7 +91,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 146-150 | Recap, bestiary, archive | Validated (M29, phase-viii) | ExpeditionJournal on J; JournalCheck 10/0 (KB222) |
 | 151-160 | Difficulty, economy | Not started | |
 | 161-167 | Art, animation, audio, lighting | Not started | |
-| 168-175 | Authority, save, migration | Not started | no save system to migrate from: build version 1 |
+| 168-175 | Authority, save, migration | Save side validated (M31, phase-viii); 168-171 authority is multiplayer, on hold | SaveVault: versioned file (campaign + every progression store), checksum, temp-write and swap with backup, damaged files set aside, fill-only store restore, migration from version 1 with backup; SaveCheck 22/0 (KB239). Boot-time load and quit save run through the same calls but were not exercised by a real application start |
 | 176-186 | Performance, UI, accessibility, graphics settings | Not started | |
 | 187-191 | Debug tools | Not started | |
 | 192-203 | QA and acceptance | Not started | |
