@@ -120,6 +120,21 @@ public sealed class CampHub : MonoBehaviour
     float wonAt=-1,rollAt;
     Light flame;
     TextMesh roll;
+    Transform flameModel,focusModel;
+
+    // Art pass: modelled props from Resources/Camp/Models, laid out in the same local frame as the primitives
+    // below. When a model is missing the primitives are built instead, so the camp always stands.
+    readonly Dictionary<string,GameObject> models=new();
+    Transform Prop(Transform parent,string name,Vector3 at=default,float yaw=0,Vector3? scale=null)
+    {
+        if(!models.TryGetValue(name,out var src))models[name]=src=Resources.Load<GameObject>("Camp/Models/"+name);
+        if(!src)return null;
+        var o=Instantiate(src,parent,false).transform;
+        o.name=name;o.localPosition=at;o.localRotation=Quaternion.Euler(0,yaw,0);o.localScale=scale??Vector3.one;
+        return o;
+    }
+    // A solid primitive kept for its collider when a model stands in for its looks.
+    static void Hide(Transform part){if(part)part.GetComponent<Renderer>().enabled=false;}
 
     Material Paint(Color c)
     {
@@ -170,7 +185,9 @@ public sealed class CampHub : MonoBehaviour
     void Build()
     {
         // Ground under and around the old platform, so nobody can walk off the edge of the camp.
-        Part(transform,"Ground",PrimitiveType.Cube,Centre+Vector3.down*.26f,new(Extent.x*2,.5f,Extent.z*2),Earth,default,true);
+        var ground=Part(transform,"Ground",PrimitiveType.Cube,Centre+Vector3.down*.26f,new(Extent.x*2,.5f,Extent.z*2),Earth,default,true);
+        var soil=Resources.Load<Material>("Art/Materials/Ground");
+        if(soil)ground.GetComponent<Renderer>().sharedMaterial=soil;
         // Palisade: four solid walls, dressed with logs.
         float x=Extent.x-.3f,z0=Centre.z-Extent.z+.3f,z1=Centre.z+Extent.z-.3f;
         Barrier("Palisade N",new(0,1.6f,z1),new(Extent.x*2,3.2f,.6f));
@@ -183,28 +200,56 @@ public sealed class CampHub : MonoBehaviour
             float h=2.6f+((i*37)%7)*.07f;
             Part(logs,"Log",PrimitiveType.Cylinder,new(px,h*.5f,pz),new(.52f,h*.5f,.52f),(i&1)==0?Wood:Dark);
         }
-        int n=0;
-        for(float px=-x;px<=x;px+=.55f){Log(px,z0,n++);Log(px,z1,n++);}
-        for(float pz=z0+.55f;pz<z1;pz+=.55f){Log(-x,pz,n++);Log(x,pz,n++);}
+        // A wall of 3.3 m palisade stretches, rails facing into the camp.
+        void Wall(Vector3 from,Vector3 to,float yaw)
+        {
+            int count=Mathf.CeilToInt(Vector3.Distance(from,to)/3.3f);
+            float squeeze=Vector3.Distance(from,to)/count/3.3f;
+            for(int i=0;i<count;i++)Prop(logs,"Palisade",Vector3.Lerp(from,to,(i+.5f)/count),yaw,new Vector3(squeeze,1,1));
+        }
+        if(Prop(logs,"Palisade",new(-x,0,z0)) is {} first)
+        {
+            DestroyImmediate(first.gameObject);
+            Wall(new(-x,0,z0),new(x,0,z0),0);
+            Wall(new(-x,0,z1),new(x,0,z1),180);
+            Wall(new(x,0,z0+.55f),new(x,0,z1-.55f),-90);
+            Wall(new(-x,0,z0+.55f),new(-x,0,z1-.55f),90);
+        }
+        else
+        {
+            int n=0;
+            for(float px=-x;px<=x;px+=.55f){Log(px,z0,n++);Log(px,z1,n++);}
+            for(float pz=z0+.55f;pz<z1;pz+=.55f){Log(-x,pz,n++);Log(x,pz,n++);}
+        }
 
         // Campfire with seats.
         var fire=new GameObject("Campfire").transform;fire.SetParent(transform,false);fire.position=Fire;
-        for(int i=0;i<9;i++)
+        Transform ember;
+        if(Prop(fire,"Campfire") && (flameModel=Prop(fire,"Flame")))
         {
-            var a=Quaternion.Euler(0,i*40,0)*Vector3.forward*.85f;
-            Part(fire,"Stone",PrimitiveType.Sphere,a+Vector3.up*.1f,new(.42f,.3f,.36f),Stone,new(0,i*53,0));
+            ember=new GameObject("Flame").transform;ember.SetParent(fire,false);ember.localPosition=Vector3.up*.42f;
+            foreach(var r in flameModel.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-        for(int i=0;i<3;i++)Part(fire,"Brand",PrimitiveType.Cylinder,Vector3.up*.2f,new(.14f,.55f,.14f),Dark,new(74,i*60,0));
-        var ember=Part(fire,"Flame",PrimitiveType.Sphere,Vector3.up*.42f,new(.42f,.6f,.42f),new(1,.55f,.16f));
-        var glow=new Material(ember.GetComponent<Renderer>().sharedMaterial);
-        glow.EnableKeyword("_EMISSION");glow.SetColor("_EmissionColor",new Color(1,.45f,.1f)*3);
-        ember.GetComponent<Renderer>().sharedMaterial=glow;
+        else
+        {
+            for(int i=0;i<9;i++)
+            {
+                var a=Quaternion.Euler(0,i*40,0)*Vector3.forward*.85f;
+                Part(fire,"Stone",PrimitiveType.Sphere,a+Vector3.up*.1f,new(.42f,.3f,.36f),Stone,new(0,i*53,0));
+            }
+            for(int i=0;i<3;i++)Part(fire,"Brand",PrimitiveType.Cylinder,Vector3.up*.2f,new(.14f,.55f,.14f),Dark,new(74,i*60,0));
+            ember=Part(fire,"Flame",PrimitiveType.Sphere,Vector3.up*.42f,new(.42f,.6f,.42f),new(1,.55f,.16f));
+            var glow=new Material(ember.GetComponent<Renderer>().sharedMaterial);
+            glow.EnableKeyword("_EMISSION");glow.SetColor("_EmissionColor",new Color(1,.45f,.1f)*3);
+            ember.GetComponent<Renderer>().sharedMaterial=glow;
+        }
         flame=ember.gameObject.AddComponent<Light>();
         flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadows=LightShadows.None;
         for(int i=0;i<3;i++)
         {
             var seat=Quaternion.Euler(0,-60+i*120,0);
-            Part(fire,"Seat",PrimitiveType.Cylinder,seat*Vector3.forward*2.3f+Vector3.up*.22f,new(.44f,.9f,.44f),Wood,new(0,-60+i*120,90),true);
+            var bench=Part(fire,"Seat",PrimitiveType.Cylinder,seat*Vector3.forward*2.3f+Vector3.up*.22f,new(.44f,.9f,.44f),Wood,new(0,-60+i*120,90),true);
+            if(Prop(fire,"LogSeat",seat*Vector3.forward*2.3f,-60+i*120))Hide(bench);
         }
 
         // Tents along the east wall.
@@ -212,6 +257,7 @@ public sealed class CampHub : MonoBehaviour
 
         // Stations.
         var muster=Station(CampPost.Muster,"Muster Roll",new(-3.6f,0,2.8f),128,new(1.7f,2,.5f),2.3f);
+        if(!Prop(muster,"MusterBoard")){
         Part(muster,"Post L",PrimitiveType.Cube,new(-.72f,1,0),new(.1f,2,.1f),Wood);
         Part(muster,"Post R",PrimitiveType.Cube,new(.72f,1,0),new(.1f,2,.1f),Wood);
         Part(muster,"Board",PrimitiveType.Cube,new(0,1.32f,0),new(1.5f,1.05f,.06f),Dark);
@@ -223,8 +269,10 @@ public sealed class CampHub : MonoBehaviour
         Part(muster,"Sword mark",PrimitiveType.Cube,new(-.46f,1.4f,-.05f),new(.04f,.42f,.01f),Iron);
         Part(muster,"Staff mark",PrimitiveType.Cube,new(0,1.4f,-.05f),new(.03f,.46f,.01f),new(.35f,.55f,.95f));
         Part(muster,"Sun mark",PrimitiveType.Cylinder,new(.46f,1.42f,-.05f),new(.2f,.005f,.2f),Brass,new(90,0,0));
+        }
 
         var chest=Station(CampPost.Quartermaster,"Quartermaster's Chest",new(-4.6f,0,-1.8f),70,new(2.2f,1.5f,.9f),2.05f);
+        if(!Prop(chest,"Quartermaster")){
         Part(chest,"Chest",PrimitiveType.Cube,new(-.45f,.29f,0),new(1.1f,.58f,.62f),Wood);
         Part(chest,"Lid",PrimitiveType.Cube,new(-.45f,.74f,.22f),new(1.14f,.1f,.66f),Dark,new(-62,0,0));
         Part(chest,"Band L",PrimitiveType.Cube,new(-.8f,.29f,0),new(.06f,.6f,.64f),Brass);
@@ -234,17 +282,25 @@ public sealed class CampHub : MonoBehaviour
         Part(chest,"Mail",PrimitiveType.Cube,new(.7f,1.02f,0),new(.52f,.62f,.14f),Iron);
         Part(chest,"Helm",PrimitiveType.Sphere,new(.7f,1.82f,0),new(.3f,.32f,.32f),Iron);
         Part(chest,"Shield",PrimitiveType.Cylinder,new(.7f,.42f,-.2f),new(.56f,.025f,.56f),new(.45f,.3f,.18f),new(78,0,0));
+        }
 
         var tome=Station(CampPost.Tome,"Campaign Tome",new(4.9f,0,.9f),-100,new(1.2f,1.6f,1),2.05f);
-        Part(tome,"Plinth",PrimitiveType.Cube,new(0,.45f,0),new(.6f,.9f,.6f),Stone);
-        Part(tome,"Cap",PrimitiveType.Cube,new(0,.94f,0),new(.84f,.08f,.7f),Stone,new(-14,0,0));
-        Part(tome,"Book",PrimitiveType.Cube,new(0,1.02f,0),new(.68f,.06f,.46f),new(.16f,.26f,.5f),new(-14,0,0));
-        Part(tome,"Pages",PrimitiveType.Cube,new(0,1.055f,.005f),new(.62f,.02f,.4f),Parchment,new(-14,0,0));
-        var focus=Part(tome,"Focus",PrimitiveType.Sphere,new(0,1.5f,.1f),Vector3.one*.15f,new(.45f,.75f,1));
+        Transform focus;
+        if(Prop(tome,"Lectern") && (focusModel=focus=Prop(tome,"Focus",new(0,1.5f,.1f))))
+            focus.GetComponentInChildren<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        else
+        {
+            Part(tome,"Plinth",PrimitiveType.Cube,new(0,.45f,0),new(.6f,.9f,.6f),Stone);
+            Part(tome,"Cap",PrimitiveType.Cube,new(0,.94f,0),new(.84f,.08f,.7f),Stone,new(-14,0,0));
+            Part(tome,"Book",PrimitiveType.Cube,new(0,1.02f,0),new(.68f,.06f,.46f),new(.16f,.26f,.5f),new(-14,0,0));
+            Part(tome,"Pages",PrimitiveType.Cube,new(0,1.055f,.005f),new(.62f,.02f,.4f),Parchment,new(-14,0,0));
+            focus=Part(tome,"Focus",PrimitiveType.Sphere,new(0,1.5f,.1f),Vector3.one*.15f,new(.45f,.75f,1));
+        }
         var blue=focus.gameObject.AddComponent<Light>();
         blue.type=LightType.Point;blue.color=new Color(.45f,.7f,1);blue.range=2.6f;blue.intensity=1.1f;blue.shadows=LightShadows.None;
 
         var bell=Station(CampPost.Bell,"Muster Bell",new(-1.1f,0,-2.7f),90,new(1.9f,2.6f,.6f),3);
+        if(!Prop(bell,"MusterBell")){
         Part(bell,"Post",PrimitiveType.Cube,new(-.6f,1.3f,0),new(.14f,2.6f,.14f),Wood);
         Part(bell,"Arm",PrimitiveType.Cube,new(-.3f,2.5f,0),new(.8f,.1f,.1f),Wood);
         Part(bell,"Bell",PrimitiveType.Sphere,new(-.05f,2.2f,0),new(.36f,.42f,.36f),Brass);
@@ -252,6 +308,7 @@ public sealed class CampHub : MonoBehaviour
         Part(bell,"Rope",PrimitiveType.Cube,new(-.05f,1.5f,0),new(.025f,.9f,.025f),Parchment);
         Part(bell,"Roll board",PrimitiveType.Cube,new(.45f,1.3f,0),new(.95f,1.1f,.06f),Dark);
         Part(bell,"Roll post",PrimitiveType.Cube,new(.45f,.4f,0),new(.1f,.8f,.1f),Wood);
+        }
         roll=Label(bell,"",1.32f,.022f);
         roll.transform.localPosition=new(.45f,1.32f,0);roll.color=Parchment;roll.fontStyle=FontStyle.Normal;
         labels.Remove(roll.transform);
@@ -264,22 +321,28 @@ public sealed class CampHub : MonoBehaviour
         Rail(yard,new(fx,0,fz),new(fx,0,gate0));
         Rail(yard,new(fx,0,gate1),new(fx,0,z1-.3f));
         var spar=Station(CampPost.Sparring,"Sparring Bell",new(fx+.5f,0,gate1+.5f),90,new(.7f,2,.7f),2.35f);
-        Part(spar,"Post",PrimitiveType.Cube,new(0,.95f,0),new(.12f,1.9f,.12f),Wood);
-        Part(spar,"Arm",PrimitiveType.Cube,new(0,1.84f,-.2f),new(.1f,.08f,.5f),Wood);
-        Part(spar,"Bell",PrimitiveType.Sphere,new(0,1.58f,-.38f),new(.26f,.3f,.26f),Iron);
+        if(!Prop(spar,"SparBell"))
+        {
+            Part(spar,"Post",PrimitiveType.Cube,new(0,.95f,0),new(.12f,1.9f,.12f),Wood);
+            Part(spar,"Arm",PrimitiveType.Cube,new(0,1.84f,-.2f),new(.1f,.08f,.5f),Wood);
+            Part(spar,"Bell",PrimitiveType.Sphere,new(0,1.58f,-.38f),new(.26f,.3f,.26f),Iron);
+        }
         Label(yard,"Training Yard",0).transform.position=new Vector3(fx,2.9f,(gate0+gate1)*.5f);
 
         var post=new GameObject("Striking Dummy",typeof(CapsuleCollider),typeof(Health));
         post.transform.SetParent(yard,false);post.transform.position=new(-11.6f,0,12.4f);
         var cap=post.GetComponent<CapsuleCollider>();cap.height=1.9f;cap.radius=.34f;cap.center=Vector3.up*.95f;
         var hp=post.GetComponent<Health>();hp.maxHealth=100000;
-        Part(post.transform,"Foot",PrimitiveType.Cylinder,Vector3.up*.04f,new(.9f,.04f,.9f),Dark);
         var sway=new GameObject("Sway").transform;sway.SetParent(post.transform,false);
-        Part(sway,"Pole",PrimitiveType.Cylinder,Vector3.up*.7f,new(.12f,.7f,.12f),Wood);
-        Part(sway,"Body",PrimitiveType.Capsule,Vector3.up*1.15f,new(.58f,.42f,.46f),Straw);
-        Part(sway,"Arms",PrimitiveType.Cylinder,Vector3.up*1.36f,new(.1f,.62f,.1f),Wood,new(0,0,90));
-        Part(sway,"Head",PrimitiveType.Sphere,Vector3.up*1.78f,Vector3.one*.32f,Straw);
-        Part(sway,"Band",PrimitiveType.Cylinder,Vector3.up*1.12f,new(.6f,.02f,.48f),new(.7f,.16f,.12f));
+        if(!Prop(post.transform,"DummyFoot") || !Prop(sway,"DummyBody"))
+        {
+            Part(post.transform,"Foot",PrimitiveType.Cylinder,Vector3.up*.04f,new(.9f,.04f,.9f),Dark);
+            Part(sway,"Pole",PrimitiveType.Cylinder,Vector3.up*.7f,new(.12f,.7f,.12f),Wood);
+            Part(sway,"Body",PrimitiveType.Capsule,Vector3.up*1.15f,new(.58f,.42f,.46f),Straw);
+            Part(sway,"Arms",PrimitiveType.Cylinder,Vector3.up*1.36f,new(.1f,.62f,.1f),Wood,new(0,0,90));
+            Part(sway,"Head",PrimitiveType.Sphere,Vector3.up*1.78f,Vector3.one*.32f,Straw);
+            Part(sway,"Band",PrimitiveType.Cylinder,Vector3.up*1.12f,new(.6f,.02f,.48f),new(.7f,.16f,.12f));
+        }
         var tally=Label(post.transform,"Striking Dummy\nstrike it to see the damage",2.35f,.035f);
         Dummy=post.AddComponent<CampDummy>();Dummy.Bind(tally,sway);
 
@@ -296,6 +359,7 @@ public sealed class CampHub : MonoBehaviour
         var t=new GameObject("Tent",typeof(BoxCollider)).transform;
         t.SetParent(transform,false);t.SetPositionAndRotation(at,Quaternion.Euler(0,yaw,0));
         var box=t.GetComponent<BoxCollider>();box.size=new(2.5f,1.7f,2.8f);box.center=Vector3.up*.85f;
+        if(Prop(t,"Tent"))return;
         Part(t,"Cloth L",PrimitiveType.Cube,new(-.62f,.88f,0),new(.05f,2.15f,2.8f),Canvas,new(0,0,-35));
         Part(t,"Cloth R",PrimitiveType.Cube,new(.62f,.88f,0),new(.05f,2.15f,2.8f),Canvas,new(0,0,35));
         Part(t,"Ridge",PrimitiveType.Cylinder,new(0,1.76f,0),new(.07f,1.5f,.07f),Wood,new(90,0,0));
@@ -309,6 +373,13 @@ public sealed class CampHub : MonoBehaviour
         var r=new GameObject("Rail",typeof(BoxCollider)).transform;
         r.SetParent(parent,false);r.SetPositionAndRotation((from+to)*.5f,Quaternion.LookRotation(span));
         r.GetComponent<BoxCollider>().size=new(.2f,2.4f,length);r.GetComponent<BoxCollider>().center=Vector3.up*1.2f;
+        if(Prop(r,"FenceRail",Vector3.up*1.02f,0,new(1,1,length)))
+        {
+            Prop(r,"FenceRail",Vector3.up*.5f,0,new(1,1,length));
+            for(float d=0;d<=length+.01f;d+=Mathf.Max(1,length/Mathf.Round(length/1.7f)))
+                Prop(r,"FencePost",new(0,0,d-length*.5f));
+            return;
+        }
         Part(r,"Bar high",PrimitiveType.Cube,Vector3.up*1.02f,new(.08f,.1f,length),Wood);
         Part(r,"Bar low",PrimitiveType.Cube,Vector3.up*.5f,new(.08f,.1f,length),Wood);
         for(float d=0;d<=length+.01f;d+=Mathf.Max(1,length/Mathf.Round(length/1.7f)))
@@ -382,6 +453,17 @@ public sealed class CampHub : MonoBehaviour
             roll.transform.localRotation=Quaternion.Euler(0,front?0:180,0);
         }
         if(flame)flame.intensity=2.2f+Mathf.PerlinNoise(Time.time*3.1f,0)*.7f;
+        if(flameModel)
+        {
+            float lick=Mathf.PerlinNoise(Time.time*4.3f,.5f);
+            flameModel.localScale=new Vector3(1+(.5f-lick)*.12f,.85f+lick*.3f,1+(lick-.5f)*.1f);
+            flameModel.localRotation=Quaternion.Euler(0,Time.time*40,0);
+        }
+        if(focusModel)
+        {
+            focusModel.localRotation=Quaternion.Euler(0,Time.time*35,0);
+            focusModel.localPosition=new Vector3(0,1.5f+Mathf.Sin(Time.time*1.6f)*.03f,.1f);
+        }
         if(Time.time>=rollAt && roll)
         {
             rollAt=Time.time+.5f;
