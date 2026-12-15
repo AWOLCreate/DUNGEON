@@ -258,19 +258,60 @@ public class KistaPlan
         var wander=Stream(8);
         int priorWest=-1,priorEast=-1;
         var candidates=new List<int>();
+        // Every expedition has a temperament of its own, fixed by its seed: which way its route leans, how freely it
+        // branches, how grand its rooms run and which halls come first.
+        var nature=new Random(unchecked(seed*48271+977));
+        float lean=(float)(nature.NextDouble()*2-1)*16;
+        float branching=.25f+(float)nature.NextDouble()*.45f;
+        float grandeur=(float)nature.NextDouble();
+        var opening=(string[])Themes.Clone();
+        for(int i=opening.Length-1;i>0;i--){int j=nature.Next(i+1);(opening[i],opening[j])=(opening[j],opening[i]);}
+        // The shaft gallery always stands among the first four halls, wherever the shuffle put it.
+        int shaft=Array.IndexOf(opening,"Gallery");
+        if(shaft>=4){int j=nature.Next(4);(opening[shaft],opening[j])=(opening[j],opening[shaft]);}
+        bool climbed=false;
+        // A side room off one door of a room, at its own angle and size. Returns -1 when there is no space for it.
+        int Wing(int from,int door,string role,float deep,int band)
+        {
+            int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
+            var gate=rooms[from].ports[door];
+            if(!string.IsNullOrEmpty(gate.link))return -1;
+            float skew=side.Next(-30,31);
+            var away=Fwd(gate.yaw+skew*.5f);
+            int turn=turns.Next(4);
+            float ww=16+2*side.Next(4),wl=16+2*side.Next(4);
+            float half=(turn%2==0?wl:ww)*.5f;
+            var pos=gate.floor+away*(12+side.Next(0,10))+Fwd(gate.yaw+skew)*half+Vector3.up*(side.Next(-1,2)*2);
+            role??=Themes[side.Next(Themes.Length)];
+            int wing=Add(role=="Gallery"?"Cloister":role,pos,ww,wl,8,deep,Mathf.DeltaAngle(0,gate.yaw+skew+turn*90));
+            // Whichever of the wing's doors faces back takes the passage.
+            if(wing<0 || !Link(from,door,wing,(6-turn)%4)){Undo(rc,wc,cc);return -1;}
+            rooms[wing].band=band;
+            return wing;
+        }
         for(int i=0;i<count;i++)
         {
-            float w=18+2*rng.Next(5),l=18+2*rng.Next(4);
-            float rise=spine==0?0:(spine%4) switch
+            float floor=last<0?0:rooms[last].center.y;
+            float rise=0;
+            if(spine==1)rise=-terrain.Next(4,7);
+            else if(spine>1)
             {
-                0=>terrain.Next(2)==0?0:-3,
-                1=>-terrain.Next(4,7),
-                2=>terrain.Next(2,5),
-                _=>-terrain.Next(4,7)
-            };
-            var theme=spine switch{0=>"Gate",1=>"Gallery",2=>"Den",3=>"Barracks",4=>"Shrine",_=>Themes[rng.Next(Themes.Length)]};
+                // Mostly down, sometimes level, sometimes back up: never two climbs running, and never back to the surface.
+                int slope=terrain.Next(8);
+                rise=slope<2?(terrain.Next(2)==0?0:-3):slope<6 || climbed || floor+4>-3?-terrain.Next(4,7):terrain.Next(2,5);
+            }
+            climbed=rise>0;
+            string before=last<0?null:rooms[last].theme;
+            string theme=spine==0?"Gate":spine<=4?opening[spine-1]:Themes[rng.Next(Themes.Length)];
+            // No hall repeats the one before it.
+            if(spine>4 && theme==before)theme=Themes[(Array.IndexOf(Themes,theme)+1+rng.Next(Themes.Length-1))%Themes.Length];
+            // Rooms run from close chambers to great halls, and a grand expedition runs larger throughout.
+            int swell=grandeur>.7f?2:grandeur<.3f?-1:0;
+            float w=16+2*Mathf.Clamp(rng.Next(6)+swell,0,7),l=18+2*Mathf.Clamp(rng.Next(5)+swell,0,6);
+            bool great=spine>4 && theme!="Gallery" && rng.Next(7)==0;
+            if(great){w+=8;l+=6;}
             // Reserve the full east approach beyond the shaft parapet at x = 10.45 m.
-            if(theme=="Gallery")w=30;
+            if(theme=="Gallery"){w=30;l=Mathf.Clamp(l,18,24);}
             float depth=Mathf.Clamp01((float)spine/Mathf.Max(1,profile.spine-1));
             int main=-1;
             for(int k=0;k<12;k++)
@@ -279,10 +320,10 @@ public class KistaPlan
                 var pos=Vector3.zero;float yaw=0;
                 if(last>=0)
                 {
-                    // The route wanders: each room turns away from the last and drifts to one side, so no two
-                    // expeditions walk the same line. Retries turn less, and the last two run straight on.
+                    // The route wanders: each room turns away from the last and drifts to one side, leaning the way
+                    // this expedition leans. Retries turn less, and the last two run straight on.
                     var door=rooms[last].ports[0];
-                    float swing=k>=10?0:(float)(wander.NextDouble()*2-1)*(k<6?45:25);
+                    float swing=k>=10?0:Mathf.Clamp(lean*(k<6?1:.5f)+(float)(wander.NextDouble()*2-1)*(k<6?40:25),-50,50);
                     yaw=Mathf.Clamp(Mathf.DeltaAngle(0,door.yaw+swing),-Reach,Reach);
                     float turned=Mathf.DeltaAngle(door.yaw,yaw);
                     var along=Fwd(door.yaw+turned*.5f);
@@ -291,14 +332,11 @@ public class KistaPlan
                     pos=door.floor+along*gap+Vector3.Cross(Vector3.up,along)*drift+Vector3.up*rise+Fwd(yaw)*(l*.5f);
                 }
                 // Ceilings differ by what the room is: chapels and shrines soar, dens and cells stay low.
-                float tall=theme=="Gallery"?13:theme=="Chapel"?14:theme=="Shrine"?12:theme=="Ossuary"?11:depth>.5f?10:8;
+                float tall=(theme=="Gallery"?13:theme=="Chapel"?14:theme=="Shrine"?12:theme=="Ossuary"?11:depth>.5f?10:8)+(great?4:0);
                 main=Add(theme,pos,w,l,tall,depth,yaw);
-                // Every other level crossing curves instead of spanning a bridge, alternating the side it bows to.
-                bool bend=rise==0 && spine>0 && spine%8==4;
-                // Most passages curve, each by its own amount and to its own side; a bridge runs straight.
-                bool span=spine%4==0 && !bend;
-                float bow=bend?(spine%16==4?2.6f:-2.6f):span?0:(spine%2==0?1:-1)*(1.8f+spine*37%5*.4f);
-                if(main>=0 && (last<0 || Link(last,0,main,2,bow,spine%4==0 && !bend)))break;
+                // A straight, level run is bowed to one side or spans a bridge; everything else curves by its own doors.
+                float bow=(spine%2==0?1:-1)*(1.8f+spine*37%5*.4f);
+                if(main>=0 && (last<0 || Link(last,0,main,2,bow,rise==0 && spine%2==0)))break;
                 Undo(rc,wc,cc);main=-1;
             }
             if(main<0)throw new InvalidOperationException("No valid spine at "+spine);
@@ -311,33 +349,39 @@ public class KistaPlan
                 .18f*Mathf.Clamp01(descentCount/6f)+.2f*Mathf.Clamp01(below/24f));
             room.band=spine==0?0:spine<4 || below<4 || travel<120?1:
                 depth<=.45f?2:depth<.63f?3:depth<.83f?4:5;
+            // A climb never returns the route to a shallower band.
+            if(last>=0)room.band=Mathf.Max(room.band,rooms[last].band);
             last=main;spine++;
             if(room.band>=2)candidates.Add(main);
-            if(i>0 && (i<=2 || side.NextDouble()<.45 || i==count-1))
+            if(i>0 && (i<=2 || side.NextDouble()<branching || i==count-1))
             {
-                int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
                 // Wings open off either flank. The Gallery keeps its east side for the shaft approach.
                 bool east=flank.NextDouble()<.5 && theme!="Gallery";
-                // A wing stands off its room's flank at its own angle, a short curved passage away.
-                var gate=rooms[main].ports[east?1:3];
-                float skew=side.Next(-30,31);
-                var away=Fwd(gate.yaw+skew*.5f);
-                var pos=gate.floor+away*(12+side.Next(0,10))+Fwd(gate.yaw+skew)*8+Vector3.up*(side.Next(-1,2)*2);
-                var role=i%2==0?"Treasury":Themes[side.Next(Themes.Length)];
-                int turn=turns.Next(4);
-                var wing=Add(role=="Gallery"?"Cloister":role,pos,16,16,8,depth,Mathf.DeltaAngle(0,gate.yaw+skew+turn*90));
-                if(wing>=0)rooms[wing].band=room.band;
-                // Whichever of the wing's doors faces back takes the passage.
-                if(!Link(main,east?1:3,wing,(6-turn)%4)){Undo(rc,wc,cc);continue;}
-                int prior=east?priorEast:priorWest;
-                if(prior>=0)
+                int wing=Wing(main,east?1:3,i%2==0?"Treasury":null,depth,room.band);
+                if(wing>=0)
                 {
-                    // Neighbouring wings on one flank join by a bridge where their doors line up, closing a loop.
-                    var across=rooms[wing].center-rooms[prior].center;
-                    int pa=Toward(prior,across),pb=Toward(wing,-across);
-                    if(across.magnitude<60 && pa>=0 && pb>=0)Link(prior,pa,wing,pb,2,true);
+                    int prior=east?priorEast:priorWest;
+                    if(prior>=0)
+                    {
+                        // Neighbouring wings on one flank join by a bridge where their doors line up, closing a loop.
+                        var across=rooms[wing].center-rooms[prior].center;
+                        int pa=Toward(prior,across),pb=Toward(wing,-across);
+                        if(across.magnitude<60 && pa>=0 && pb>=0)Link(prior,pa,wing,pb,2,true);
+                    }
+                    if(east)priorEast=wing;else priorWest=wing;
+                    // A wing sometimes leads on to a further room, so not every side door is a dead end.
+                    if(side.NextDouble()<branching*.7f)
+                    {
+                        int far=Toward(wing,rooms[wing].center-room.center);
+                        if(far>=0)Wing(wing,far,null,depth,room.band);
+                    }
                 }
-                if(east)priorEast=wing;else priorWest=wing;
+                // Now and then the opposite flank opens as well.
+                if(theme!="Gallery" && side.NextDouble()<branching*.4f)
+                {
+                    int other=Wing(main,east?3:1,null,depth,room.band);
+                    if(other>=0){if(east)priorWest=other;else priorEast=other;}
+                }
             }
         }
         placementAttempts=0;opportunitySite=-1;
@@ -351,23 +395,28 @@ public class KistaPlan
         foreach(int i in candidates)if((ticket-=Weight(i))<0){opportunitySite=i;break;}
         int band=rooms[opportunitySite].band;
         if(!(force==day || force==4 || force<0 && roll.NextDouble()<profile.Chance(band)))return;
+        // Sites of the chosen band come first. A forced throne may fall back to any other buried site, deepest first.
+        var others=candidates.FindAll(i=>rooms[i].band!=band);
         candidates.RemoveAll(i=>rooms[i].band!=band);
         candidates.Remove(opportunitySite);
         candidates.Insert(0,opportunitySite);
-        // The hall opens east where it always has; when a wing holds that flank it mirrors to the west.
-        foreach(var site in candidates)foreach(int flip in new[]{1,-1})
+        if(force==day){others.Sort((x,y)=>rooms[y].band.CompareTo(rooms[x].band));candidates.AddRange(others);}
+        // The hall opens off either flank of its site, straight out or swung to one side, wherever it finds room.
+        foreach(var site in candidates)foreach(int flip in new[]{1,-1})foreach(float swing in new[]{0f,-30,30})
         {
-            placementAttempts++;
-            int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
             int port=flip>0?1:3;
             var gate=rooms[site].ports[port];
-            var start=gate.floor;var away=Fwd(gate.yaw);
-            float yaw=Mathf.DeltaAngle(0,gate.yaw);
-            var hall=Add("Vigil",start+away*30-Vector3.up*6,16,18,13,1,yaw,true);
-            var throne=Add("Throne",start+away*93-Vector3.up*12,40,60,24,1,yaw,true);
+            if(!string.IsNullOrEmpty(gate.link))continue;
+            placementAttempts++;
+            int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
+            float yaw=Mathf.DeltaAngle(0,gate.yaw+swing);
+            // The approach curves to the vigil hall's door; hall and throne then stand in one line.
+            var door=gate.floor+Fwd(gate.yaw+swing*.5f)*21-Vector3.up*6;
+            var hall=Add("Vigil",door+Fwd(yaw)*9,16,18,13,1,yaw,true);
+            var throne=Add("Throne",door+Fwd(yaw)*72-Vector3.up*6,40,60,24,1,yaw,true);
             if(Link(site,port,hall,2) && Link(hall,0,throne,2) && force!=4)
             {
-                rooms[hall].band=rooms[throne].band=band;
+                rooms[hall].band=rooms[throne].band=rooms[site].band;
                 boss=throne;return;
             }
             Undo(rc,wc,cc);
