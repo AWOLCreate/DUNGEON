@@ -60,6 +60,17 @@ public sealed class Crystalback : MonoBehaviour
         away=away.sqrMagnitude>.01f?away.normalized:Vector3.forward;
         var spot=seam.transform.position+away*(brain.Size+1.1f);
         if(UnityEngine.AI.NavMesh.SamplePosition(spot,out var hit,2,UnityEngine.AI.NavMesh.AllAreas))spot=hit.position;
+        // Moving to a new seam: the nearest spot beside it that it can actually walk to.
+        if(move && UnityEngine.AI.NavMesh.SamplePosition(transform.position,out var from,2,UnityEngine.AI.NavMesh.AllAreas))
+        {
+            var path=new UnityEngine.AI.NavMeshPath();
+            for(int a=0;a<12;a++)
+            {
+                var d=Quaternion.Euler(0,a*30,0)*away;
+                if(!UnityEngine.AI.NavMesh.SamplePosition(seam.transform.position+d*(brain.Size+1.1f),out var at,1.5f,UnityEngine.AI.NavMesh.AllAreas))continue;
+                if(UnityEngine.AI.NavMesh.CalculatePath(from.position,at.position,UnityEngine.AI.NavMesh.AllAreas,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete){spot=at.position;break;}
+            }
+        }
         if(move)brain.Station(spot);else brain.Rehome(spot);
         return spot;
     }
