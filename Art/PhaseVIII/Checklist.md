@@ -145,7 +145,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 113. Magic Casting | Partial; cast windows, hand socket, interruption with half refund (SK02). Poses borrowed from existing clips, none authored
 - [ ] 114. Magical Targeting | Partial; aim, self, ally, ground, chain without repeats; walls stop bolts (SK02); Blink and Gravity Well collision-checked by design, not yet tested
 - [ ] 115. Skill Balance | First-pass numbers only; not playtested
-- [ ] 116. Guild Skill Merchant | Partial; buy from the Skills menu in GuildScene with gold, no duplicates, refused when short (SK01 34/0). No merchant character or station in the guild
+- [x] 116. Guild Skill Merchant | Spellwright's Lectern station in the guild opens the menu in trading mode: list, category, description, cost, cooldown, requirements, scaling, price, ownership; the K menu alone cannot trade (SK09 5/0, SK01)
 - [ ] 117. Physical Skill Shards | Partial; 14 shard items (one per bought ability), crystal pickup with faint violet light, icons, weight, value, Rare. Placed only in deep treasuries, 40% roll (SK07: 94 over 40 seeds x 3 days). Not yet in secret areas, monster or boss rewards; crystal is a generated mesh, not a Blender asset
 - [x] 118. Skill Shard Redemption | Redeemed only at the guild after extraction; a duplicate is refused, never consumed, and can be sold (SK01). Unredeemed shards follow ordinary loot loss
 - [x] 119. Permanent Learned Skills | Learned skills are kept through death and reload (SK01)
@@ -161,7 +161,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 129. Respecialization | At the guild for 150 gold; returns exactly the points allocated (SK01)
 - [ ] 130. Persistent Character Progression | Partial; abilities, points and preset persist through death (PlayerPrefs); carried loot and shards follow existing loss rules. Guild upgrades still reset on death as before
 - [ ] 131. Campaign and Personal Progression | Partial; each machine keeps its own character; quota stays shared. Not rehearsed across processes
-- [ ] 132. Functional Guild Services | Partial
+- [ ] 132. Functional Guild Services | Partial; turn-in, quota, gold, repair (Smith), upgrade stations existed; added skill purchase, shard redemption, attribute respec at the Spellwright's Lectern. Attribute allocation works anywhere from the K menu. No equipment shop yet
 - [ ] 133. Economy Balance | Partial
 - [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted
 - [ ] 135. Cooperative Enemy Targeting | Partial

@@ -185,6 +185,38 @@ public static class SkillsCheck
         Ok(invalid==0,"every placed shard teaches a learnable, non-starting ability");
         Ok(misplaced==0,"shards come only from the treasury roll");
     }
+    public static void Guild()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/Scenes/GuildScene.unity");
+        SessionState.SetString(Key,"guild");
+        EditorApplication.EnterPlaymode();
+    }
+    // The Spellwright's Lectern stands in the guild and opens the trading menu; the K menu alone does not trade.
+    static IEnumerator Lectern()
+    {
+        CharacterSkills.StorageKey=Store;
+        CharacterSkills.ResetCharacter();
+        SkillMerchantStation station=null;
+        for(int i=0;i<600 && !(station=Object.FindAnyObjectByType<SkillMerchantStation>());i++)yield return null;
+        Ok(station,"the Spellwright's Lectern is built in the guild");
+        if(!station)yield break;
+        var others=Object.FindObjectsByType<GuildUpgradeStation>();
+        Ok(others.Length>0 && others.Min(o=>Vector3.Distance(o.transform.position,station.transform.position))<6,"it stands with the other guild stations");
+        Ok(station.GetPromptText().Contains("Learn abilities"),"it has an interaction prompt");
+        var p=Object.FindAnyObjectByType<PlayerAttack>();
+        var panel=p.GetComponent<SkillsPanel>();
+        for(int i=0;i<60 && !p.GetComponent<CombatController>().CanInteract;i++)yield return null;
+        station.Press(p);
+        yield return null;
+        Ok(panel.IsOpen && panel.AtMerchant,"pressing it opens the menu in trading mode");
+        panel.Close();
+        yield return null;
+        panel.Toggle();
+        yield return null;
+        Ok(panel.IsOpen && !panel.AtMerchant,"the K menu on its own does not trade");
+        panel.Close();
+    }
     public static void Casting()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -201,7 +233,7 @@ public static class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"")=="dungeon"?Placement():Cast();
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

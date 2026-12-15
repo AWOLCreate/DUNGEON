@@ -125,6 +125,11 @@ public class InteractionPromptUI : MonoBehaviour
             return sellButton.GetPromptText();
         }
 
+        if (targetCollider.TryGetComponent<SkillMerchantStation>(out var spellwright))
+        {
+            return spellwright.GetPromptText();
+        }
+
         GuildUpgradeStation guildUpgradeStation = targetCollider.GetComponent<GuildUpgradeStation>();
 
         if (guildUpgradeStation != null)

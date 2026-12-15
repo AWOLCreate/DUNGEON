@@ -10,7 +10,7 @@ public sealed class SkillsPanel : MonoBehaviour
     Inventory bag;
     CombatController combat;
     CursorLockMode savedLock;
-    bool savedVisible, open;
+    bool savedVisible, open, merchant;
     int selected, tab;
     readonly int[] pending=new int[CharacterStats.Count];
     Vector2 scroll;
@@ -19,6 +19,7 @@ public sealed class SkillsPanel : MonoBehaviour
     static readonly Color Brass=new(.98f,.78f,.44f);
     static readonly Color Slate=new(.11f,.16f,.19f);
     public bool IsOpen=>open;
+    public bool AtMerchant=>open && merchant;
     static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
     void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
     void OnDisable(){Close();}
@@ -26,10 +27,20 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(!open)return;
         open=false;
+        merchant=false;
         System.Array.Clear(pending,0,pending.Length);
         if(combat)combat.MenuOpen=false;
         AudioCuePlayer.UI("PackClose");
         Cursor.lockState=savedLock;Cursor.visible=savedVisible;
+    }
+    // Opened from the Spellwright's Lectern: the trading buttons work.
+    public bool OpenAtMerchant()
+    {
+        if(!open)Toggle();
+        if(!open)return false;
+        merchant=true;
+        if(tab!=1)tab=0;
+        return true;
     }
     public void Toggle()
     {
@@ -105,7 +116,7 @@ public sealed class SkillsPanel : MonoBehaviour
     // Attributes: plan with + and -, see the result, then confirm or cancel. Nothing is spent until Confirm.
     void Character()
     {
-        bool guild=SceneManager.GetActiveScene().name=="GuildScene";
+        bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
         int planned=pending.Sum();
         int free=CharacterProgress.Unspent-planned;
         var hp=GetComponent<Health>();
@@ -142,7 +153,7 @@ public sealed class SkillsPanel : MonoBehaviour
             System.Array.Clear(pending,0,pending.Length);
             Say(CharacterSkills.Respec(bag,out notice),notice);
         }
-        else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the guild.",dim);
+        else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the Spellwright's Lectern.",dim);
     }
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
     void Shards(bool guild)
@@ -155,14 +166,14 @@ public sealed class SkillsPanel : MonoBehaviour
         int count=bag.items.Count(SkillShards.IsShard);
         bool known=CharacterSkills.Knows(ability.id);
         GUI.Label(new Rect(404,478,456,20),$"SKILL SHARDS IN PACK: {count}     {item.definition.displayName}"+(known?"   (already known)":""),small);
-        if(!guild){GUI.Label(new Rect(404,498,456,22),"Carry it out and redeem it at the guild.",dim);return;}
+        if(!guild){GUI.Label(new Rect(404,498,456,22),"Carry it out and redeem it at the Spellwright's Lectern in the guild.",dim);return;}
         if(!known && Button(new Rect(404,498,224,26),"Redeem",true))Say(SkillShards.Redeem(bag,index,out notice),notice);
         if(Button(new Rect(known?404:636,498,224,26),$"Sell for {item.definition.value} gold"))Say(SkillShards.SellDuplicate(bag,index,out notice),notice);
     }
     void Library()
     {
         bool canEquip=CharacterSkills.CanChangeLoadout;
-        bool guild=SceneManager.GetActiveScene().name=="GuildScene";
+        bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
         GUI.Label(new Rect(236,26,280,24),$"{CharacterSkills.Preset}    {(bag?bag.gold:0)} gold    Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
         GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
         for(int i=0;i<CharacterSkills.Slots;i++)
@@ -207,7 +218,7 @@ public sealed class SkillsPanel : MonoBehaviour
         else if(s.unavailable==null)
         {
             bool afford=bag && bag.gold>=s.price;
-            if(Button(new Rect(404,432,456,38),guild?$"Learn for {s.price} gold":"Learn at the guild merchant",afford,guild && afford))
+            if(Button(new Rect(404,432,456,38),guild?$"Learn for {s.price} gold":"Learn at the Spellwright's Lectern in the guild",afford,guild && afford))
                 Say(CharacterSkills.Purchase(s.id,bag,out notice),notice);
         }
         Shards(guild);

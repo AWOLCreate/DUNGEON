@@ -102,7 +102,7 @@ public class PlayerAttack : MonoBehaviour
         {
             if(hit.collider.TryGetComponent<ExpeditionTable>(out var table)){table.Open();return;}
             if(hit.collider.GetComponent<TravelButton>() || hit.collider.GetComponent<SellButton>() ||
-               hit.collider.GetComponent<GuildUpgradeStation>() || hit.collider.GetComponent<WorldProcessStation>())
+               hit.collider.GetComponent<GuildUpgradeStation>() || hit.collider.GetComponent<WorldProcessStation>() || hit.collider.GetComponent<SkillMerchantStation>())
                 nextAttackTime=Time.time+attackCooldown;
 
             TravelButton travelButton = hit.collider.GetComponent<TravelButton>();
@@ -125,6 +125,12 @@ public class PlayerAttack : MonoBehaviour
                     if(sellButton.Press(inventory))AnimationAction?.Invoke("DepositLoot");
                 }
 
+                return;
+            }
+
+            if (hit.collider.TryGetComponent<SkillMerchantStation>(out var spellwright))
+            {
+                spellwright.Press(this);
                 return;
             }
 

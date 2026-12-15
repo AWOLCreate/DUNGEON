@@ -57,3 +57,8 @@ Edits to existing files: `CombatController.ResolveIncoming` passes damage throug
 - Code edits: `Health.SetAttributeHealth`, `CombatController.StaminaBonus/ManaBonus/PhysicalBonus/FinesseBonus`, `Inventory.attributeMaxWeight`, and a campaign token in `RunManager` that rewards each campaign once.
 - Tests: SK01 51/0 (adds award once, failure gives none, over-allocation and negatives refused, respec cost and conservation, caps, the real `RunManager` resolution path); SK02 24/0 (allocated points raise live health, stamina, mana and carry; reset removes them). Regression: PhaseIIITest.Expedition 25/0 (`SK08`), Proof 15/0.
 - Not done: character name; guests in multiplayer are not rewarded on their own machines yet; no save system beyond PlayerPrefs.
+
+# Guild station (Part AB)
+
+- The **Spellwright's Lectern** stands with the other guild stations (built by `SkillMerchantStation.Ensure` on entering the guild). Clicking it opens the Skills & Magic menu in trading mode: buy abilities, redeem or sell Skill Shards, redistribute attributes. Opened with K, the menu can equip and allocate but not trade.
+- Test: `SK09-Lectern.log` (SkillsCheck.Guild, Play Mode in GuildScene) 5/0.
