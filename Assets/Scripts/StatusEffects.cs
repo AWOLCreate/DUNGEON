@@ -103,6 +103,7 @@ public sealed class StatusTuning
         if(!m || !d.harmful)return 1;
         float keep=1;
         foreach(var r in resist)if(r.tribe==m.data.tribe && r.kind==d.kind)keep=Mathf.Min(keep,r.keep);
+        keep=Mathf.Min(keep,CreatureVariants.Keep(m,d.kind));
         return keep;
     }
 }
@@ -274,6 +275,7 @@ public sealed class StatusBearer : MonoBehaviour
     public static void Bitten(MonsterBrain m,Health victim,System.Random dice=null)
     {
         if(!m || !victim || victim.IsDead)return;
+        CreatureVariants.Bitten(m,victim,dice);
         foreach(var s in StatusTuning.Live.strikes)
             if(s.tribe==m.data.tribe && (dice!=null?dice.NextDouble():Random.value)<s.chance)Apply(victim,s.kind);
     }

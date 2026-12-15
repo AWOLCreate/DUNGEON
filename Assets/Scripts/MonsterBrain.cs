@@ -99,7 +99,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Voice(string cue,float gain=.4f)
     {
-        AudioCuePlayer.Play(data.tribe.ToString()+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
+        var said=AudioCuePlayer.Play(data.tribe.ToString()+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
+        if(said && voicePitch!=1)said.pitch*=voicePitch;
         nextVoice=Time.time+6+Mathf.Repeat(GetInstanceID()*.73f,4);
     }
     void Steps()

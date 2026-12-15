@@ -251,7 +251,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         var rng=plan.Stream(i+888);
         int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
         var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos,transform);
-        spawner.monster=biome.residents[rank];spawner.name=r.id+" Watch";spawner.triggerDistance=32;
+        spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,plan.Stream(i+4242),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;
         int count=r.theme=="Treasury"?3:2;
         for(int j=0;j<count;j++)
         {

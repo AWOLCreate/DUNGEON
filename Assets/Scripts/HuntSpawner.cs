@@ -4,6 +4,8 @@ using UnityEngine;
 public sealed class HuntSpawner : MonoBehaviour
 {
     public MonsterDefinition monster;
+    // Takes the first place in the den when set: a pack leader among its ordinary pack.
+    public MonsterDefinition leader;
     [Min(1)] public int count=1,maximum=3;
     public float delay,triggerDistance;
     public bool respawn;
@@ -33,7 +35,7 @@ public sealed class HuntSpawner : MonoBehaviour
             var dir=Vector3.ProjectOnPlane(player.transform.position-spot,Vector3.up);
             if(dir.magnitude>.1f)rot=Quaternion.LookRotation(dir);
         }
-        var actor=Instantiate(monster.prefab,spot,rot,transform).GetComponent<MonsterBrain>();
+        var actor=CreatureVariants.Spawn(leader && sent==0?leader:monster,spot,rot,transform);
         actors.Add(actor);sent++;
         next=Time.time+delay;
     }

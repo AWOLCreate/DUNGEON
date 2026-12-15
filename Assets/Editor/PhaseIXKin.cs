@@ -12,6 +12,8 @@ public static partial class PhaseIIITest
     public static void Status()=>Begin("ixstatus",CombatLabBuild.Scene);
     public static void Arms()=>Begin("ixarms",CombatLabBuild.Scene);
     public static void Gear()=>Begin("ixgear",CombatLabBuild.Scene);
+    public static void Variants()=>Begin("ixvar",CombatLabBuild.Scene);
+    public static void Variants2()=>Begin("ixvar2",CombatLabBuild.Scene);
     static IEnumerator IXRun(string mode)
     {
         IEnumerator run=mode switch
@@ -24,6 +26,8 @@ public static partial class PhaseIIITest
             "ixstatus"=>StatusRun(),
             "ixarms"=>ArmsRun(),
             "ixgear"=>GearRun(),
+            "ixvar"=>VariantsRun(),
+            "ixvar2"=>Variants2Run(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;
