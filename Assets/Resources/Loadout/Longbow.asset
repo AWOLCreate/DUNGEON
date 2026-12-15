@@ -51,5 +51,5 @@ MonoBehaviour:
   teaches: 
   arcane: 0
   divine: 0
-  sound: {fileID: 0}
+  sound: {fileID: 8300000, guid: a487f4d264f71e94e8a4e6e730b48c2c, type: 3}
   impact: {fileID: 0}

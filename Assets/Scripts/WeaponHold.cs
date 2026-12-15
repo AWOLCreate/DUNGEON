@@ -34,6 +34,14 @@ public sealed class WeaponHold : MonoBehaviour
     static Dictionary<string,Grip> grips;
     public static IReadOnlyDictionary<string,Grip> Grips=>grips??=Author();
     public static Grip For(CombatController c)=>c && c.Weapon && c.Style && Grips.TryGetValue(c.Style.name,out var g)?g:null;
+    // The first-person view keeps the off hand where the body has it relative to the weapon hand while this is true.
+    public static bool Joined(CombatController c)
+    {
+        var g=For(c);if(g==null)return false;
+        var h=c.GetComponent<WeaponHold>();
+        if(!h || h.Path==null)return false;
+        return g.kind!=Kind.Bow || h.drawMix>.01f;
+    }
 
     // What tests read.
     public float Authored {get;private set;}
@@ -194,6 +202,9 @@ public sealed class WeaponHold : MonoBehaviour
                 {
                     var anchor=origin+frame*g.lead;
                     at=hand+model.up*Mathf.Clamp(Vector3.Dot(anchor-hand,model.up),.07f,.6f);
+                    // Out of the lead arm's reach, it takes the haft where the haft passes nearest its shoulder.
+                    float reachL=Vector3.Distance(upL.position,loL.position)+Vector3.Distance(loL.position,handL.position);
+                    if(Vector3.Distance(at,upL.position)>reachL*1.05f)at=hand+model.up*Mathf.Clamp(Vector3.Dot(upL.position-hand,model.up),.07f,.6f);
                 }
                 miss=Mathf.Max(miss,Hold(upL,loL,handL,off,at,model.up,pL));
                 OffGap=Vector3.Distance(off.position,at);
@@ -254,10 +265,10 @@ public sealed class WeaponHold : MonoBehaviour
             var g=new Grip{kind=Kind.TwoHands,span=.3f,right=0,slide=.45f,lead=new Vector3(-.04f,.14f,.26f)};
             g.stance=new[]{K(0,.12f,.05f,.08f,-.12f,.18f,.98f),K(1,.12f,.06f,.07f,-.12f,.2f,.98f)};
             g.guard=new[]{K(0,.22f,.22f,.2f,-.95f,.25f,.12f)};
-            var stab=Path_(g.stance,K(.28f,.14f,.06f,-.08f,-.06f,.12f,1),K(.44f,.04f,.12f,.32f,-.02f,.06f,1),K(.58f,.04f,.12f,.31f,-.02f,.06f,1),K(.8f,.1f,.07f,.12f,-.1f,.15f,1));
+            var stab=Path_(g.stance,K(.28f,.14f,.06f,-.08f,-.06f,.12f,1),K(.44f,.04f,.12f,.25f,-.02f,.06f,1),K(.58f,.04f,.12f,.24f,-.02f,.06f,1),K(.8f,.1f,.07f,.12f,-.1f,.15f,1));
             g.moves["spear.Stab"]=stab;g.moves["spear.Stab2"]=stab;
-            g.moves["spear.LungeThrust"]=Path_(g.stance,K(.3f,.14f,.12f,-.1f,-.05f,.22f,1),K(.45f,.02f,.2f,.34f,0,.1f,1),K(.62f,.02f,.19f,.33f,0,.1f,1),K(.85f,.1f,.08f,.12f,-.1f,.16f,1));
-            g.moves["spear.Lunge"]=Path_(g.stance,K(.3f,.15f,.04f,-.12f,-.05f,0,1),K(.48f,.02f,.08f,.36f,0,-.05f,1),K(.66f,.02f,.08f,.35f,0,-.05f,1),K(.86f,.1f,.06f,.12f,-.1f,.15f,1));
+            g.moves["spear.LungeThrust"]=Path_(g.stance,K(.3f,.14f,.12f,-.1f,-.05f,.22f,1),K(.45f,.02f,.2f,.26f,0,.1f,1),K(.62f,.02f,.19f,.25f,0,.1f,1),K(.85f,.1f,.08f,.12f,-.1f,.16f,1));
+            g.moves["spear.Lunge"]=Path_(g.stance,K(.3f,.15f,.04f,-.12f,-.05f,0,1),K(.48f,.04f,.1f,.19f,0,-.05f,1),K(.66f,.04f,.1f,.18f,0,-.05f,1),K(.86f,.1f,.06f,.12f,-.1f,.15f,1));
             all["MovesSpear"]=g;
         }
         // Gravel Maul: a heavy head carried high; it comes down rather than across.

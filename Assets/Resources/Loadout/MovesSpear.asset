@@ -27,7 +27,7 @@ MonoBehaviour:
   combo:
   - id: spear.Stab
     clip: Stab
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 0
     heavy: 0
@@ -38,6 +38,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1
     postureScale: 0.68
@@ -70,7 +71,7 @@ MonoBehaviour:
     interrupt: 115
   - id: spear.LungeThrust
     clip: LungeThrust
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 0
     heavy: 0
@@ -81,6 +82,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.1
     postureScale: 0.8
@@ -111,7 +113,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.Stab2
     clip: Stab
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 0
     heavy: 0
@@ -122,6 +124,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.65170497
     damageScale: 1.3
     postureScale: 0.68
@@ -155,7 +158,7 @@ MonoBehaviour:
   heavy:
     id: spear.Lunge
     clip: Lunge
-    swingCue: Cleave
+    swingCue: SpearLunge
     context: 0
     direction: 0
     heavy: 1
@@ -166,6 +169,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.93333334
     damageScale: 1.9
     postureScale: 0.8
@@ -197,7 +201,7 @@ MonoBehaviour:
   rushLight:
     id: spear.RunCut
     clip: RunCut
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 1
     direction: 0
     heavy: 0
@@ -208,6 +212,7 @@ MonoBehaviour:
     postureMomentum: 0.35
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73333335
     damageScale: 0.936
     postureScale: 1
@@ -239,7 +244,7 @@ MonoBehaviour:
   rushHeavy:
     id: spear.Lunge2
     clip: Lunge
-    swingCue: Cleave
+    swingCue: SpearThrust
     context: 1
     direction: 0
     heavy: 1
@@ -250,6 +255,7 @@ MonoBehaviour:
     postureMomentum: 0.6
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.93333334
     damageScale: 1.63
     postureScale: 0.8
@@ -281,7 +287,7 @@ MonoBehaviour:
   moves:
   - id: spear.SlashL
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: SpearThrust
     context: 0
     direction: 1
     heavy: 0
@@ -292,6 +298,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 0.84
     postureScale: 1
@@ -324,7 +331,7 @@ MonoBehaviour:
     interrupt: 115
   - id: spear.SlashR
     clip: SlashR
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 2
     heavy: 0
@@ -335,6 +342,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6333
     damageScale: 0.84
     postureScale: 1
@@ -367,7 +375,7 @@ MonoBehaviour:
     interrupt: 115
   - id: spear.Stab3
     clip: Stab
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 5
     heavy: 0
@@ -378,6 +386,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1
     postureScale: 0.68
@@ -410,7 +419,7 @@ MonoBehaviour:
     interrupt: 115
   - id: spear.LowSweep
     clip: LowSweep
-    swingCue: Sweep
+    swingCue: SpearThrust
     context: 2
     direction: 0
     heavy: 0
@@ -421,6 +430,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 0.84
     postureScale: 1
@@ -451,7 +461,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.RisingCut
     clip: RisingCut
-    swingCue: Cleave
+    swingCue: SpearThrust
     context: 2
     direction: 0
     heavy: 1
@@ -462,6 +472,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.9333
     damageScale: 1.36
     postureScale: 1.25
@@ -492,7 +503,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.SlideCut
     clip: SlideCut
-    swingCue: Sweep
+    swingCue: SpearThrust
     context: 3
     direction: 0
     heavy: 0
@@ -503,6 +514,7 @@ MonoBehaviour:
     postureMomentum: 0.3
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 1
     postureScale: 1
@@ -533,7 +545,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.DownStrike
     clip: DownStrike
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 4
     direction: 0
     heavy: 0
@@ -544,6 +556,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7
     damageScale: 1.04
     postureScale: 1
@@ -574,7 +587,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.AirCleave
     clip: AirCleave
-    swingCue: Cleave
+    swingCue: SpearThrust
     context: 4
     direction: 0
     heavy: 1
@@ -585,6 +598,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.9333
     damageScale: 1.52
     postureScale: 1.3
@@ -615,7 +629,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.RetreatCut
     clip: RetreatCut
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 5
     direction: 0
     heavy: 0
@@ -626,6 +640,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 0.76
     postureScale: 1
@@ -656,7 +671,7 @@ MonoBehaviour:
     interrupt: 51
   - id: spear.StepSweepL
     clip: StepSweepL
-    swingCue: Sweep
+    swingCue: SpearThrust
     context: 6
     direction: 0
     heavy: 0
@@ -667,6 +682,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 0.92
     postureScale: 1
@@ -697,7 +713,7 @@ MonoBehaviour:
     interrupt: 51
   - id: spear.StepSweepR
     clip: StepSweepR
-    swingCue: Sweep
+    swingCue: SpearThrust
     context: 7
     direction: 0
     heavy: 0
@@ -708,6 +724,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 0.92
     postureScale: 1
@@ -738,7 +755,7 @@ MonoBehaviour:
     interrupt: 51
   - id: spear.SideCutL
     clip: SideCutL
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 8
     direction: 1
     heavy: 0
@@ -749,6 +766,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 0.88000005
     postureScale: 1
@@ -779,7 +797,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.SideCutR
     clip: SideCutR
-    swingCue: ReturnCut
+    swingCue: SpearThrust
     context: 8
     direction: 2
     heavy: 0
@@ -790,6 +808,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 0.88000005
     postureScale: 1
@@ -820,7 +839,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.BackSlash
     clip: BackSlash
-    swingCue: ReturnCut
+    swingCue: SpearThrust
     context: 8
     direction: 4
     heavy: 0
@@ -831,6 +850,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 0.8
     postureScale: 1
@@ -861,7 +881,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.LungeThrust2
     clip: LungeThrust
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 8
     direction: 5
     heavy: 0
@@ -872,6 +892,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.15
     postureScale: 0.8
@@ -902,7 +923,7 @@ MonoBehaviour:
     interrupt: 33
   - id: spear.PunishCut
     clip: PunishCut
-    swingCue: Cleave
+    swingCue: SpearThrust
     context: 9
     direction: 0
     heavy: 0
@@ -913,6 +934,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.2
     postureScale: 1.6
@@ -943,7 +965,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.RiposteCut
     clip: RiposteCut
-    swingCue: ReturnCut
+    swingCue: SpearThrust
     context: 10
     direction: 0
     heavy: 0
@@ -954,6 +976,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5
     damageScale: 1.12
     postureScale: 1.5
@@ -984,7 +1007,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.SwordFinisher
     clip: SwordFinisher
-    swingCue: Cleave
+    swingCue: SpearThrust
     context: 11
     direction: 0
     heavy: 0
@@ -995,6 +1018,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: 0
+    hitStop: -1
     duration: 0.93
     damageScale: 1.4399999
     postureScale: 1
@@ -1025,7 +1049,7 @@ MonoBehaviour:
     interrupt: 1
   - id: spear.Stab4
     clip: Stab
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 3
     heavy: 0
@@ -1036,6 +1060,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1.05
     postureScale: 0.68
@@ -1068,7 +1093,7 @@ MonoBehaviour:
     interrupt: 115
   - id: spear.Stab5
     clip: Stab
-    swingCue: Cut
+    swingCue: SpearThrust
     context: 0
     direction: 4
     heavy: 0
@@ -1079,6 +1104,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 0.95
     postureScale: 0.68

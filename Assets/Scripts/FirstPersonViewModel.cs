@@ -14,6 +14,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     float moving;
     Transform[] source,proxy;
     Transform held,replica;
+    // The second blade of a pair, in the off hand.
+    Transform pair,pairCopy;Renderer[] pairParts;
     // A light carried in the off hand: the bearer's own view of it.
     Transform carried,lamp;
     Renderer[] lampParts;
@@ -36,6 +38,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     {
         if(arms)arms.forceRenderingOff=camera!=view;
         if(replicaParts!=null)foreach(var r in replicaParts)if(r)r.forceRenderingOff=camera!=view;
+        if(pairParts!=null)foreach(var r in pairParts)if(r)r.forceRenderingOff=camera!=view;
         if(lampParts!=null)foreach(var r in lampParts)if(r)r.forceRenderingOff=camera!=view;
     }
     public static void Ensure(Camera camera)
@@ -150,6 +153,13 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float handMix=ready;
         if(combat.Weapon && s<0)handMix*=Mathf.Lerp(.21f,1,Mathf.Max(action,carry));
         arm.palmRotation=Quaternion.Slerp(rest,basis,handMix);
+        // Both hands on one weapon, or a pair of blades: the off hand sits where the body has it, relative to the weapon hand.
+        if(s<0 && WeaponHold.Joined(combat))
+        {
+            var lead=sides[1];
+            arm.palmRotation=lead.palmRotation;
+            arm.palm=lead.palm+lead.palmRotation*(wrist-lead.wrist.position)*Scale;
+        }
         var limb=wrist-arm.elbow.position;
         // Forearm direction, elbow to wrist: raised into a guard when ready, hanging when not, carried when running.
         Vector3 lift=Vector3.Slerp(Vector3.Slerp(toView*new Vector3(0,-1,.1f),new Vector3(-s*.3f,.42f,.9f),run),new Vector3(-s*.47f,.72f,.92f),ready).normalized;
@@ -224,6 +234,16 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         }
         if(lamp)lamp.gameObject.SetActive(show);
         if(replica)replica.gameObject.SetActive(show);
+        var twin=combat && combat.Weapon && combat.Weapon.paired && WeaponArts.Of(combat)?WeaponArts.Of(combat).Twin:null;
+        if(twin && !twin.gameObject.activeInHierarchy)twin=null;
+        if(pair!=twin || (!twin && pairCopy))
+        {
+            if(pairCopy)Destroy(pairCopy.gameObject);
+            pair=twin;
+            pairCopy=twin?Instantiate(twin,transform,false):null;
+            pairParts=pairCopy?pairCopy.GetComponentsInChildren<Renderer>():null;
+        }
+        if(pairCopy)pairCopy.gameObject.SetActive(show);
         if(!show)return;
         float action=combat.Attack==null?0:Mathf.SmoothStep(0,1,combat.Progress/.37f)*Mathf.SmoothStep(0,1,(1-combat.Progress)/.31f);
         float pitch=Mathf.Clamp(combat.Pitch,-38,54)*action;
@@ -231,9 +251,11 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float fov=Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
         float pace=body?Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude:0;
         moving=Mathf.Lerp(moving,Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,pace)),1-Mathf.Exp(-8*Time.deltaTime));
-        foreach(var arm in sides)Frame(arm,basis,combat.Blend,action,fov,moving);
+        // The weapon hand first: an off hand on the same weapon is placed from it.
+        Frame(sides[1],basis,combat.Blend,action,fov,moving);Frame(sides[0],basis,combat.Blend,action,fov,moving);
         for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i]);
         if(replica)Follow(held,replica,sides[1]);
+        if(pairCopy)Follow(pair,pairCopy,sides[0]);
         if(lamp)
         {
             Follow(carried,lamp,sides[0]);

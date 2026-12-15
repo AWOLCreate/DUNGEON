@@ -27,7 +27,7 @@ MonoBehaviour:
   combo:
   - id: battleaxe.SlashR
     clip: SlashR
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 0
     direction: 0
     heavy: 0
@@ -38,6 +38,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.664965
     damageScale: 1.05
     postureScale: 1.35
@@ -71,7 +72,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.SlashL
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 0
     direction: 0
     heavy: 0
@@ -82,6 +83,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 1.1
     postureScale: 1.35
@@ -115,7 +117,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.Chop
     clip: Chop
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 0
     direction: 0
     heavy: 0
@@ -126,6 +128,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 1.4
     postureScale: 1.5525
@@ -160,7 +163,7 @@ MonoBehaviour:
   heavy:
     id: battleaxe.Cleave
     clip: Cleave
-    swingCue: 
+    swingCue: AxeHeavy
     context: 0
     direction: 0
     heavy: 1
@@ -171,6 +174,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1.05
     damageScale: 2.05
     postureScale: 1.35
@@ -203,7 +207,7 @@ MonoBehaviour:
   rushLight:
     id: battleaxe.RunCut
     clip: RunCut
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 1
     direction: 0
     heavy: 0
@@ -214,6 +218,7 @@ MonoBehaviour:
     postureMomentum: 0.35
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.77
     damageScale: 1.17
     postureScale: 1.35
@@ -245,7 +250,7 @@ MonoBehaviour:
   rushHeavy:
     id: battleaxe.Lunge
     clip: Lunge
-    swingCue: Cleave
+    swingCue: AxeSwing
     context: 1
     direction: 0
     heavy: 1
@@ -256,6 +261,7 @@ MonoBehaviour:
     postureMomentum: 0.6
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.97999996
     damageScale: 1.63
     postureScale: 1.35
@@ -287,7 +293,7 @@ MonoBehaviour:
   moves:
   - id: battleaxe.SlashL2
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 0
     direction: 1
     heavy: 0
@@ -298,6 +304,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 1.05
     postureScale: 1.35
@@ -331,7 +338,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.SlashR2
     clip: SlashR
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 0
     direction: 2
     heavy: 0
@@ -342,6 +349,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.664965
     damageScale: 1.05
     postureScale: 1.35
@@ -375,7 +383,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.Chop2
     clip: Chop
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 0
     direction: 3
     heavy: 0
@@ -386,6 +394,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 1.15
     postureScale: 1.5525
@@ -419,7 +428,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.Undercut
     clip: Undercut
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 0
     direction: 4
     heavy: 0
@@ -430,6 +439,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73499995
     damageScale: 1.1
     postureScale: 1.35
@@ -463,7 +473,7 @@ MonoBehaviour:
     interrupt: 115
   - id: battleaxe.LowSweep
     clip: LowSweep
-    swingCue: Sweep
+    swingCue: AxeSwing
     context: 2
     direction: 0
     heavy: 0
@@ -474,6 +484,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 1.05
     postureScale: 1.35
@@ -504,7 +515,7 @@ MonoBehaviour:
     interrupt: 33
   - id: battleaxe.RisingCut
     clip: RisingCut
-    swingCue: Cleave
+    swingCue: AxeSwing
     context: 2
     direction: 0
     heavy: 1
@@ -515,6 +526,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.979965
     damageScale: 1.7
     postureScale: 1.6875
@@ -545,7 +557,7 @@ MonoBehaviour:
     interrupt: 33
   - id: battleaxe.SlideCut
     clip: SlideCut
-    swingCue: Sweep
+    swingCue: AxeSwing
     context: 3
     direction: 0
     heavy: 0
@@ -556,6 +568,7 @@ MonoBehaviour:
     postureMomentum: 0.3
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.76996493
     damageScale: 1.25
     postureScale: 1.35
@@ -586,7 +599,7 @@ MonoBehaviour:
     interrupt: 1
   - id: battleaxe.DownStrike
     clip: DownStrike
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 4
     direction: 0
     heavy: 0
@@ -597,6 +610,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73499995
     damageScale: 1.3
     postureScale: 1.35
@@ -627,7 +641,7 @@ MonoBehaviour:
     interrupt: 1
   - id: battleaxe.AirCleave
     clip: AirCleave
-    swingCue: Cleave
+    swingCue: AxeSwing
     context: 4
     direction: 0
     heavy: 1
@@ -638,6 +652,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.979965
     damageScale: 1.9
     postureScale: 1.755
@@ -668,7 +683,7 @@ MonoBehaviour:
     interrupt: 1
   - id: battleaxe.RetreatCut
     clip: RetreatCut
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 5
     direction: 0
     heavy: 0
@@ -679,6 +694,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.700035
     damageScale: 0.95
     postureScale: 1.35
@@ -709,7 +725,7 @@ MonoBehaviour:
     interrupt: 51
   - id: battleaxe.StepSweepL
     clip: StepSweepL
-    swingCue: Sweep
+    swingCue: AxeSwing
     context: 6
     direction: 0
     heavy: 0
@@ -720,6 +736,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.76996493
     damageScale: 1.15
     postureScale: 1.35
@@ -750,7 +767,7 @@ MonoBehaviour:
     interrupt: 51
   - id: battleaxe.StepSweepR
     clip: StepSweepR
-    swingCue: Sweep
+    swingCue: AxeSwing
     context: 7
     direction: 0
     heavy: 0
@@ -761,6 +778,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.76996493
     damageScale: 1.15
     postureScale: 1.35
@@ -791,7 +809,7 @@ MonoBehaviour:
     interrupt: 51
   - id: battleaxe.SideCutL
     clip: SideCutL
-    swingCue: Cut
+    swingCue: AxeSwing
     context: 8
     direction: 1
     heavy: 0
@@ -802,6 +820,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.63
     damageScale: 1.1
     postureScale: 1.35
@@ -832,7 +851,7 @@ MonoBehaviour:
     interrupt: 33
   - id: battleaxe.SideCutR
     clip: SideCutR
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 8
     direction: 2
     heavy: 0
@@ -843,6 +862,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.63
     damageScale: 1.1
     postureScale: 1.35
@@ -873,7 +893,7 @@ MonoBehaviour:
     interrupt: 33
   - id: battleaxe.BackSlash
     clip: BackSlash
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 8
     direction: 4
     heavy: 0
@@ -884,6 +904,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.63
     damageScale: 1
     postureScale: 1.35
@@ -914,7 +935,7 @@ MonoBehaviour:
     interrupt: 33
   - id: battleaxe.PunishCut
     clip: PunishCut
-    swingCue: Cleave
+    swingCue: AxeSwing
     context: 9
     direction: 0
     heavy: 0
@@ -925,6 +946,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.588
     damageScale: 1.5
     postureScale: 2.16
@@ -955,7 +977,7 @@ MonoBehaviour:
     interrupt: 1
   - id: battleaxe.RiposteCut
     clip: RiposteCut
-    swingCue: ReturnCut
+    swingCue: AxeSwing
     context: 10
     direction: 0
     heavy: 0
@@ -966,6 +988,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.525
     damageScale: 1.4
     postureScale: 2.025
@@ -996,7 +1019,7 @@ MonoBehaviour:
     interrupt: 1
   - id: battleaxe.SwordFinisher
     clip: SwordFinisher
-    swingCue: Cleave
+    swingCue: AxeSwing
     context: 11
     direction: 0
     heavy: 0
@@ -1007,6 +1030,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: 0
+    hitStop: -1
     duration: 0.9765
     damageScale: 1.8
     postureScale: 1.35

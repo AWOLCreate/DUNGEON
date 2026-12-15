@@ -27,7 +27,7 @@ MonoBehaviour:
   combo:
   - id: warhammer.Chop
     clip: Chop
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 0
     direction: 0
     heavy: 0
@@ -38,6 +38,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73337
     damageScale: 1
     postureScale: 2.185
@@ -71,7 +72,7 @@ MonoBehaviour:
     interrupt: 115
   - id: warhammer.Sweep
     clip: Sweep
-    swingCue: 
+    swingCue: MaulSwing
     context: 0
     direction: 0
     heavy: 0
@@ -82,6 +83,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.8066667
     damageScale: 1.2
     postureScale: 1.9
@@ -114,7 +116,7 @@ MonoBehaviour:
   heavy:
     id: warhammer.Cleave
     clip: Cleave
-    swingCue: 
+    swingCue: MaulHeavy
     context: 0
     direction: 0
     heavy: 1
@@ -125,6 +127,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1.1
     damageScale: 1.9
     postureScale: 1.9
@@ -157,7 +160,7 @@ MonoBehaviour:
   rushLight:
     id: warhammer.RunCut
     clip: RunCut
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 1
     direction: 0
     heavy: 0
@@ -168,6 +171,7 @@ MonoBehaviour:
     postureMomentum: 0.35
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.8066667
     damageScale: 1.17
     postureScale: 1.9
@@ -199,7 +203,7 @@ MonoBehaviour:
   rushHeavy:
     id: warhammer.Lunge
     clip: Lunge
-    swingCue: Cleave
+    swingCue: MaulSwing
     context: 1
     direction: 0
     heavy: 1
@@ -210,6 +214,7 @@ MonoBehaviour:
     postureMomentum: 0.6
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1.0266666
     damageScale: 1.63
     postureScale: 1.9
@@ -241,7 +246,7 @@ MonoBehaviour:
   moves:
   - id: warhammer.SlashL
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: MaulSwing
     context: 0
     direction: 1
     heavy: 0
@@ -252,6 +257,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73337
     damageScale: 1.05
     postureScale: 1.9
@@ -285,7 +291,7 @@ MonoBehaviour:
     interrupt: 115
   - id: warhammer.SlashR
     clip: SlashR
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 0
     direction: 2
     heavy: 0
@@ -296,6 +302,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.69663
     damageScale: 1.05
     postureScale: 1.9
@@ -329,7 +336,7 @@ MonoBehaviour:
     interrupt: 115
   - id: warhammer.Chop2
     clip: Chop
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 0
     direction: 3
     heavy: 0
@@ -340,6 +347,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73337
     damageScale: 1.15
     postureScale: 2.185
@@ -373,7 +381,7 @@ MonoBehaviour:
     interrupt: 115
   - id: warhammer.Undercut
     clip: Undercut
-    swingCue: ReturnCut
+    swingCue: MaulSwing
     context: 0
     direction: 4
     heavy: 0
@@ -384,6 +392,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.77
     damageScale: 1.1
     postureScale: 1.9
@@ -417,7 +426,7 @@ MonoBehaviour:
     interrupt: 115
   - id: warhammer.LowSweep
     clip: LowSweep
-    swingCue: Sweep
+    swingCue: MaulSwing
     context: 2
     direction: 0
     heavy: 0
@@ -428,6 +437,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73337
     damageScale: 1.05
     postureScale: 1.9
@@ -458,7 +468,7 @@ MonoBehaviour:
     interrupt: 33
   - id: warhammer.RisingCut
     clip: RisingCut
-    swingCue: Cleave
+    swingCue: MaulSwing
     context: 2
     direction: 0
     heavy: 1
@@ -469,6 +479,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1.02663
     damageScale: 1.7
     postureScale: 2.375
@@ -499,7 +510,7 @@ MonoBehaviour:
     interrupt: 33
   - id: warhammer.SlideCut
     clip: SlideCut
-    swingCue: Sweep
+    swingCue: MaulSwing
     context: 3
     direction: 0
     heavy: 0
@@ -510,6 +521,7 @@ MonoBehaviour:
     postureMomentum: 0.3
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.80662996
     damageScale: 1.25
     postureScale: 1.9
@@ -540,7 +552,7 @@ MonoBehaviour:
     interrupt: 1
   - id: warhammer.DownStrike
     clip: DownStrike
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 4
     direction: 0
     heavy: 0
@@ -551,6 +563,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.77
     damageScale: 1.3
     postureScale: 1.9
@@ -581,7 +594,7 @@ MonoBehaviour:
     interrupt: 1
   - id: warhammer.AirCleave
     clip: AirCleave
-    swingCue: Cleave
+    swingCue: MaulSwing
     context: 4
     direction: 0
     heavy: 1
@@ -592,6 +605,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1.02663
     damageScale: 1.9
     postureScale: 2.4699998
@@ -622,7 +636,7 @@ MonoBehaviour:
     interrupt: 1
   - id: warhammer.RetreatCut
     clip: RetreatCut
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 5
     direction: 0
     heavy: 0
@@ -633,6 +647,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73337
     damageScale: 0.95
     postureScale: 1.9
@@ -663,7 +678,7 @@ MonoBehaviour:
     interrupt: 51
   - id: warhammer.StepSweepL
     clip: StepSweepL
-    swingCue: Sweep
+    swingCue: MaulSwing
     context: 6
     direction: 0
     heavy: 0
@@ -674,6 +689,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.80662996
     damageScale: 1.15
     postureScale: 1.9
@@ -704,7 +720,7 @@ MonoBehaviour:
     interrupt: 51
   - id: warhammer.StepSweepR
     clip: StepSweepR
-    swingCue: Sweep
+    swingCue: MaulSwing
     context: 7
     direction: 0
     heavy: 0
@@ -715,6 +731,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.80662996
     damageScale: 1.15
     postureScale: 1.9
@@ -745,7 +762,7 @@ MonoBehaviour:
     interrupt: 51
   - id: warhammer.SideCutL
     clip: SideCutL
-    swingCue: Cut
+    swingCue: MaulSwing
     context: 8
     direction: 1
     heavy: 0
@@ -756,6 +773,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.66
     damageScale: 1.1
     postureScale: 1.9
@@ -786,7 +804,7 @@ MonoBehaviour:
     interrupt: 33
   - id: warhammer.SideCutR
     clip: SideCutR
-    swingCue: ReturnCut
+    swingCue: MaulSwing
     context: 8
     direction: 2
     heavy: 0
@@ -797,6 +815,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.66
     damageScale: 1.1
     postureScale: 1.9
@@ -827,7 +846,7 @@ MonoBehaviour:
     interrupt: 33
   - id: warhammer.BackSlash
     clip: BackSlash
-    swingCue: ReturnCut
+    swingCue: MaulSwing
     context: 8
     direction: 4
     heavy: 0
@@ -838,6 +857,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.66
     damageScale: 1
     postureScale: 1.9
@@ -868,7 +888,7 @@ MonoBehaviour:
     interrupt: 33
   - id: warhammer.PunishCut
     clip: PunishCut
-    swingCue: Cleave
+    swingCue: MaulSwing
     context: 9
     direction: 0
     heavy: 0
@@ -879,6 +899,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.616
     damageScale: 1.5
     postureScale: 3.04
@@ -909,7 +930,7 @@ MonoBehaviour:
     interrupt: 1
   - id: warhammer.RiposteCut
     clip: RiposteCut
-    swingCue: ReturnCut
+    swingCue: MaulSwing
     context: 10
     direction: 0
     heavy: 0
@@ -920,6 +941,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.55
     damageScale: 1.4
     postureScale: 2.85
@@ -950,7 +972,7 @@ MonoBehaviour:
     interrupt: 1
   - id: warhammer.SwordFinisher
     clip: SwordFinisher
-    swingCue: Cleave
+    swingCue: MaulSwing
     context: 11
     direction: 0
     heavy: 0
@@ -961,6 +983,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: 0
+    hitStop: -1
     duration: 1.023
     damageScale: 1.8
     postureScale: 1.9

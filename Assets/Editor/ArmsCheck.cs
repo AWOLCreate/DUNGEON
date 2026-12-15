@@ -20,6 +20,20 @@ public static class ArmsCheck
     public static void Measure()=>Begin("measure");
     public static void Run()=>Begin("run");
     public static void Reach()=>Begin("reach");
+    // Gives the six families their own swing sounds and the bow its loose, without rebuilding their models.
+    public static void Sounds()
+    {
+        AssetDatabase.Refresh();
+        foreach(var key in DungeonFixtures.Armory)
+        {
+            var d=Def(key);
+            PhaseIXArmoryBuild.Cue(d.moveset,key);
+            if(key=="Longbow"){d.sound=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Resonance/Arms/BowLoose_0.wav");EditorUtility.SetDirty(d);}
+            Debug.Log($"X note {key}: {string.Join(", ",new[]{d.moveset.heavy}.Concat(d.moveset.combo).Select(a=>a.id+"="+a.swingCue))} sound {(d.sound?d.sound.name:"none")}");
+        }
+        AssetDatabase.SaveAssets();
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
     static void Begin(string mode)
     {
         EditorSceneManager.OpenScene(CombatLabBuild.Scene);
@@ -101,7 +115,7 @@ public static class ArmsCheck
     {
         var hold=me.GetComponent<WeaponHold>();var g=WeaponHold.For(c);
         if(!hold || g==null)return;
-        if(g.kind==WeaponHold.Kind.TwoHands)maxGap=Mathf.Max(maxGap,hold.OffGap);
+        if(g.kind==WeaponHold.Kind.TwoHands){maxGap=Mathf.Max(maxGap,hold.OffGap);if(hold.OffGap>.05f)Note($"{family} gap {hold.OffGap*100:0} cm at {at} path {hold.Path} w {hold.Authored:0.00}");}
         if(hold.Path!="clip" && hold.Authored>.95f){float aim=Vector3.Angle(c.Contact.Model.up,hold.WantedDir);if(aim>worstAim){worstAim=aim;worstAt=at+" "+hold.Path;}}
     }
     static void Save()
@@ -161,7 +175,7 @@ public static class ArmsCheck
         foreach(var key in DungeonFixtures.Armory)
         {
             Wield(key,"wield "+key);
-            steps.Enqueue(("sheet "+key,()=>{family=key;cell=0;rows.Clear();maxGap=0;worstAim=0;worstAt="";sheet=new Texture2D(W*Cols,H*5,TextureFormat.RGB24,false);
+            steps.Enqueue(("sheet "+key,()=>{family=key;cell=0;rows.Clear();maxGap=0;worstAim=0;worstAt="";sheet=new Texture2D(W*Cols,H*6,TextureFormat.RGB24,false);
                 var px=sheet.GetPixels32();for(int i=0;i<px.Length;i++)px[i]=new Color32(30,30,34,255);sheet.SetPixels32(px);return true;},2));
             steps.Enqueue(("stance "+key,()=>{if(frames<20)return false;var h=me.GetComponent<WeaponHold>();
                 Ok(h && h.Path=="stance",$"{key}: held in a stance of its own ({(h?h.Path:"none")})");rows.Add("row 0: stance, guard"+(key=="Longbow"?", drawing, full draw":""));Measure("stance");Shot();return true;},40));
@@ -183,8 +197,18 @@ public static class ArmsCheck
                 Move(false,key+" light 1",true,true);Move(false,key+" light 2",false,true);Move(false,key+" light 3",false,false);
                 Move(true,key+" heavy",true,false);
             }
+            steps.Enqueue(("first person "+key,()=>{
+                // What the player sees of it: the game camera, in the stance.
+                if(frames<10)return false;
+                var cam=Camera.main;if(!cam)return true;
+                var rt=RenderTexture.GetTemporary(W*2,H,24);var keep=cam.targetTexture;var last=RenderTexture.active;
+                try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;while(cell%Cols!=0)cell++;int y=cell/Cols;if(y<6){sheet.ReadPixels(new Rect(0,0,W*2,H),0,sheet.height-(y+1)*H);sheet.Apply();rows.Add($"row {y}: first person");}cell+=Cols;}
+                finally{cam.targetTexture=keep;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);}
+                return true;},20));
             steps.Enqueue(("report "+key,()=>{
                 var g=WeaponHold.For(c);
+                if(key!="Longbow")Ok(c.Style.heavy.swingCue!="" && c.Style.combo.All(a=>a.swingCue!="" && Resources.Load<AudioClip>("Resonance/Arms/"+a.swingCue+"_0")) && Resources.Load<AudioClip>("Resonance/Arms/"+c.Style.heavy.swingCue+"_0") && c.Style.heavy.swingCue!=c.Style.combo[0].swingCue,$"{key}: swings with sounds of its own ({c.Style.combo[0].swingCue}, heavy {c.Style.heavy.swingCue})");
+                else Ok(c.Weapon.sound && c.Weapon.sound.name.StartsWith("BowLoose"),"Longbow: looses with a twang of its own");
                 if(g.kind==WeaponHold.Kind.TwoHands)Ok(maxGap<.05f,$"{key}: the off hand stays on the haft (largest gap {maxGap*100:0.0} cm)");
                 if(key!="Longbow" && key!="Dagger")Ok(worstAim<20,$"{key}: the weapon follows its authored path (worst {worstAim:0} degrees at {worstAt})");
                 Save();return true;},2));

@@ -79,6 +79,15 @@ public static class PhaseIXArmoryBuild
         if(m.moves!=null)foreach(var a in m.moves)if(a!=null)yield return a;
     }
     static float Posture(AttackDefinition a)=>a.postureScale>0?a.postureScale:1;
+    // Each family's own swing sounds (Art/PhaseVIII/arms_audio.py): one for its quick blows, one for its heavy ones.
+    public static void Cue(CombatMoveset m,string family)
+    {
+        var light=new Dictionary<string,string>{{"Greatsword","GreatswordSwing"},{"Spear","SpearThrust"},{"Warhammer","MaulSwing"},{"Dagger","DaggerSlash"},{"Battleaxe","AxeSwing"}};
+        var heavy=new Dictionary<string,string>{{"Greatsword","GreatswordHeavy"},{"Spear","SpearLunge"},{"Warhammer","MaulHeavy"},{"Dagger","DaggerHeavy"},{"Battleaxe","AxeHeavy"}};
+        if(!light.ContainsKey(family))return;
+        foreach(var a in All(m))a.swingCue=a==m.heavy || a.charge?heavy[family]:light[family];
+        EditorUtility.SetDirty(m);
+    }
     static CombatMoveset Moves(string family,CombatMoveset sword,CombatMoveset boxing)
     {
         var m=Asset<CombatMoveset>("Moves"+family);
@@ -198,6 +207,7 @@ public static class PhaseIXArmoryBuild
             if(a.morphs!=null)a.morphs=a.morphs.Where(old.ContainsKey).Select(x=>old[x]).ToArray();
             a.id=names[a];
         }
+        Cue(m,family);
         m.Normalize();
         EditorUtility.SetDirty(m);
         if(!m.Valid || All(m).Any(a=>!a.Valid))throw new Exception("Moveset for "+family+" is not valid: "+string.Join(", ",All(m).Where(a=>!a.Valid).Select(a=>a.id)));
@@ -274,6 +284,8 @@ public static class PhaseIXArmoryBuild
                     d.category=ItemKind.Material;d.slot=GearSlot.None;d.twoHanded=false;d.weapon=WeaponClass.None;d.stackLimit=30;d.damage=0;d.speed=1;d.reach=1.5f;d.clash=1;d.weight=.06f;d.durability=0;d.value=2;sheaf=6;break;
             }
             d.moveset=key=="Arrow"?null:Moves(key,sword.moveset,boxing);
+            // The bow never swings; its sound is the loose.
+            if(key=="Longbow")d.sound=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Resonance/Arms/BowLoose_0.wav");
             d.icon=Icon(key,held);
             var pick=new GameObject(key+"Pickup");
             var show=Object.Instantiate(model,pick.transform);show.name="Model";

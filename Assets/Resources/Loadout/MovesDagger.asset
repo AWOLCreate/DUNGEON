@@ -27,7 +27,7 @@ MonoBehaviour:
   combo:
   - id: dagger.Cut
     clip: Cut
-    swingCue: 
+    swingCue: DaggerSlash
     context: 0
     direction: 0
     heavy: 0
@@ -38,6 +38,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.48000002
     damageScale: 0.9
     postureScale: 0.6
@@ -73,7 +74,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Jab
     clip: Jab
-    swingCue: 
+    swingCue: DaggerSlash
     context: 0
     direction: 0
     heavy: 0
@@ -84,6 +85,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 0
     clash: -1
+    hitStop: -1
     duration: 0.29333335
     damageScale: 0.85
     postureScale: 0.6
@@ -114,7 +116,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.ReturnCut
     clip: ReturnCut
-    swingCue: 
+    swingCue: DaggerSlash
     context: 0
     direction: 0
     heavy: 0
@@ -125,6 +127,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.53333336
     damageScale: 0.95
     postureScale: 0.6
@@ -158,7 +161,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Hook
     clip: Hook
-    swingCue: 
+    swingCue: DaggerSlash
     context: 0
     direction: 0
     heavy: 0
@@ -169,6 +172,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 0
     clash: -1
+    hitStop: -1
     duration: 0.45333335
     damageScale: 1
     postureScale: 0.6
@@ -199,7 +203,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Stab
     clip: Stab
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 0
     direction: 0
     heavy: 0
@@ -210,6 +214,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.45336
     damageScale: 1.1
     postureScale: 0.51000005
@@ -245,7 +250,7 @@ MonoBehaviour:
   heavy:
     id: dagger.Cleave
     clip: Cleave
-    swingCue: 
+    swingCue: DaggerHeavy
     context: 0
     direction: 0
     heavy: 1
@@ -256,6 +261,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.8
     damageScale: 1.5
     postureScale: 0.6
@@ -289,7 +295,7 @@ MonoBehaviour:
   rushLight:
     id: dagger.RunCut
     clip: RunCut
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 1
     direction: 0
     heavy: 0
@@ -300,6 +306,7 @@ MonoBehaviour:
     postureMomentum: 0.35
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5866667
     damageScale: 1.17
     postureScale: 0.6
@@ -331,7 +338,7 @@ MonoBehaviour:
   rushHeavy:
     id: dagger.Lunge
     clip: Lunge
-    swingCue: Cleave
+    swingCue: DaggerSlash
     context: 1
     direction: 0
     heavy: 1
@@ -342,6 +349,7 @@ MonoBehaviour:
     postureMomentum: 0.6
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.74666667
     damageScale: 1.63
     postureScale: 0.6
@@ -373,7 +381,7 @@ MonoBehaviour:
   moves:
   - id: dagger.SlashL
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: DaggerSlash
     context: 0
     direction: 1
     heavy: 0
@@ -384,6 +392,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.53336
     damageScale: 1.05
     postureScale: 0.6
@@ -418,7 +427,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.SlashR
     clip: SlashR
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 0
     direction: 2
     heavy: 0
@@ -429,6 +438,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.50664
     damageScale: 1.05
     postureScale: 0.6
@@ -463,7 +473,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Chop
     clip: Chop
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 0
     direction: 3
     heavy: 0
@@ -474,6 +484,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.53336
     damageScale: 1.15
     postureScale: 0.69
@@ -508,7 +519,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Undercut
     clip: Undercut
-    swingCue: ReturnCut
+    swingCue: DaggerSlash
     context: 0
     direction: 4
     heavy: 0
@@ -519,6 +530,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.1
     postureScale: 0.6
@@ -553,7 +565,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.Stab2
     clip: Stab
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 0
     direction: 5
     heavy: 0
@@ -564,6 +576,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.45336
     damageScale: 1
     postureScale: 0.51000005
@@ -598,7 +611,7 @@ MonoBehaviour:
     interrupt: 115
   - id: dagger.LowSweep
     clip: LowSweep
-    swingCue: Sweep
+    swingCue: DaggerSlash
     context: 2
     direction: 0
     heavy: 0
@@ -609,6 +622,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.53336
     damageScale: 1.05
     postureScale: 0.6
@@ -639,7 +653,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.RisingCut
     clip: RisingCut
-    swingCue: Cleave
+    swingCue: DaggerSlash
     context: 2
     direction: 0
     heavy: 1
@@ -650,6 +664,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.74664
     damageScale: 1.7
     postureScale: 0.75
@@ -680,7 +695,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.SlideCut
     clip: SlideCut
-    swingCue: Sweep
+    swingCue: DaggerSlash
     context: 3
     direction: 0
     heavy: 0
@@ -691,6 +706,7 @@ MonoBehaviour:
     postureMomentum: 0.3
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.58664
     damageScale: 1.25
     postureScale: 0.6
@@ -721,7 +737,7 @@ MonoBehaviour:
     interrupt: 1
   - id: dagger.DownStrike
     clip: DownStrike
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 4
     direction: 0
     heavy: 0
@@ -732,6 +748,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.3
     postureScale: 0.6
@@ -762,7 +779,7 @@ MonoBehaviour:
     interrupt: 1
   - id: dagger.AirCleave
     clip: AirCleave
-    swingCue: Cleave
+    swingCue: DaggerSlash
     context: 4
     direction: 0
     heavy: 1
@@ -773,6 +790,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.74664
     damageScale: 1.9
     postureScale: 0.78000003
@@ -803,7 +821,7 @@ MonoBehaviour:
     interrupt: 1
   - id: dagger.RetreatCut
     clip: RetreatCut
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 5
     direction: 0
     heavy: 0
@@ -814,6 +832,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.53336
     damageScale: 0.95
     postureScale: 0.6
@@ -844,7 +863,7 @@ MonoBehaviour:
     interrupt: 51
   - id: dagger.StepSweepL
     clip: StepSweepL
-    swingCue: Sweep
+    swingCue: DaggerSlash
     context: 6
     direction: 0
     heavy: 0
@@ -855,6 +874,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.58664
     damageScale: 1.15
     postureScale: 0.6
@@ -885,7 +905,7 @@ MonoBehaviour:
     interrupt: 51
   - id: dagger.StepSweepR
     clip: StepSweepR
-    swingCue: Sweep
+    swingCue: DaggerSlash
     context: 7
     direction: 0
     heavy: 0
@@ -896,6 +916,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.58664
     damageScale: 1.15
     postureScale: 0.6
@@ -926,7 +947,7 @@ MonoBehaviour:
     interrupt: 51
   - id: dagger.SideCutL
     clip: SideCutL
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 8
     direction: 1
     heavy: 0
@@ -937,6 +958,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.48000002
     damageScale: 1.265
     postureScale: 0.6
@@ -967,7 +989,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.SideCutR
     clip: SideCutR
-    swingCue: ReturnCut
+    swingCue: DaggerSlash
     context: 8
     direction: 2
     heavy: 0
@@ -978,6 +1000,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.48000002
     damageScale: 1.265
     postureScale: 0.6
@@ -1008,7 +1031,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.BackSlash
     clip: BackSlash
-    swingCue: ReturnCut
+    swingCue: DaggerSlash
     context: 8
     direction: 4
     heavy: 0
@@ -1019,6 +1042,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.48000002
     damageScale: 1.15
     postureScale: 0.6
@@ -1049,7 +1073,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.LungeThrust
     clip: LungeThrust
-    swingCue: Cut
+    swingCue: DaggerSlash
     context: 8
     direction: 5
     heavy: 0
@@ -1060,6 +1084,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.448
     damageScale: 1.3225
     postureScale: 0.6
@@ -1090,7 +1115,7 @@ MonoBehaviour:
     interrupt: 33
   - id: dagger.PunishCut
     clip: PunishCut
-    swingCue: Cleave
+    swingCue: DaggerSlash
     context: 9
     direction: 0
     heavy: 0
@@ -1101,6 +1126,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.448
     damageScale: 2.025
     postureScale: 0.96000004
@@ -1131,7 +1157,7 @@ MonoBehaviour:
     interrupt: 1
   - id: dagger.RiposteCut
     clip: RiposteCut
-    swingCue: ReturnCut
+    swingCue: DaggerSlash
     context: 10
     direction: 0
     heavy: 0
@@ -1142,6 +1168,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.4
     damageScale: 1.4
     postureScale: 0.90000004
@@ -1172,7 +1199,7 @@ MonoBehaviour:
     interrupt: 1
   - id: dagger.SwordFinisher
     clip: SwordFinisher
-    swingCue: Cleave
+    swingCue: DaggerSlash
     context: 11
     direction: 0
     heavy: 0
@@ -1183,6 +1210,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: 0
+    hitStop: -1
     duration: 0.744
     damageScale: 1.8
     postureScale: 0.6

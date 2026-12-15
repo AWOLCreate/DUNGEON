@@ -27,7 +27,7 @@ MonoBehaviour:
   combo:
   - id: greatsword.Sweep
     clip: Sweep
-    swingCue: 
+    swingCue: GreatswordSwing
     context: 0
     direction: 0
     heavy: 0
@@ -38,6 +38,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73333335
     damageScale: 1
     postureScale: 1.3
@@ -70,7 +71,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.ReturnCut
     clip: ReturnCut
-    swingCue: 
+    swingCue: GreatswordSwing
     context: 0
     direction: 0
     heavy: 0
@@ -81,6 +82,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6666667
     damageScale: 1.1
     postureScale: 1.3
@@ -114,7 +116,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.Sweep2
     clip: Sweep
-    swingCue: 
+    swingCue: GreatswordSwing
     context: 0
     direction: 0
     heavy: 0
@@ -125,6 +127,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.84333336
     damageScale: 1.45
     postureScale: 1.3
@@ -158,7 +161,7 @@ MonoBehaviour:
   heavy:
     id: greatsword.Cleave
     clip: Cleave
-    swingCue: 
+    swingCue: GreatswordHeavy
     context: 0
     direction: 0
     heavy: 1
@@ -169,6 +172,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 1
     damageScale: 2
     postureScale: 1.3
@@ -202,7 +206,7 @@ MonoBehaviour:
   rushLight:
     id: greatsword.RunCut
     clip: RunCut
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 1
     direction: 0
     heavy: 0
@@ -213,6 +217,7 @@ MonoBehaviour:
     postureMomentum: 0.35
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.73333335
     damageScale: 1.17
     postureScale: 1.3
@@ -244,7 +249,7 @@ MonoBehaviour:
   rushHeavy:
     id: greatsword.Lunge
     clip: Lunge
-    swingCue: Cleave
+    swingCue: GreatswordSwing
     context: 1
     direction: 0
     heavy: 1
@@ -255,6 +260,7 @@ MonoBehaviour:
     postureMomentum: 0.6
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.93333334
     damageScale: 1.63
     postureScale: 1.3
@@ -286,7 +292,7 @@ MonoBehaviour:
   moves:
   - id: greatsword.SlashL
     clip: SlashL
-    swingCue: ReturnCut
+    swingCue: GreatswordSwing
     context: 0
     direction: 1
     heavy: 0
@@ -297,6 +303,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.05
     postureScale: 1.3
@@ -331,7 +338,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.SlashR
     clip: SlashR
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 0
     direction: 2
     heavy: 0
@@ -342,6 +349,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6333
     damageScale: 1.05
     postureScale: 1.3
@@ -376,7 +384,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.Chop
     clip: Chop
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 0
     direction: 3
     heavy: 0
@@ -387,6 +395,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.15
     postureScale: 1.4949999
@@ -421,7 +430,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.Undercut
     clip: Undercut
-    swingCue: ReturnCut
+    swingCue: GreatswordSwing
     context: 0
     direction: 4
     heavy: 0
@@ -432,6 +441,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7
     damageScale: 1.1
     postureScale: 1.3
@@ -466,7 +476,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.Stab
     clip: Stab
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 0
     direction: 5
     heavy: 0
@@ -477,6 +487,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1
     postureScale: 1.105
@@ -511,7 +522,7 @@ MonoBehaviour:
     interrupt: 115
   - id: greatsword.LowSweep
     clip: LowSweep
-    swingCue: Sweep
+    swingCue: GreatswordSwing
     context: 2
     direction: 0
     heavy: 0
@@ -522,6 +533,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.05
     postureScale: 1.3
@@ -552,7 +564,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.RisingCut
     clip: RisingCut
-    swingCue: Cleave
+    swingCue: GreatswordSwing
     context: 2
     direction: 0
     heavy: 1
@@ -563,6 +575,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.9333
     damageScale: 1.7
     postureScale: 1.625
@@ -593,7 +606,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.SlideCut
     clip: SlideCut
-    swingCue: Sweep
+    swingCue: GreatswordSwing
     context: 3
     direction: 0
     heavy: 0
@@ -604,6 +617,7 @@ MonoBehaviour:
     postureMomentum: 0.3
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 1.25
     postureScale: 1.3
@@ -634,7 +648,7 @@ MonoBehaviour:
     interrupt: 1
   - id: greatsword.DownStrike
     clip: DownStrike
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 4
     direction: 0
     heavy: 0
@@ -645,6 +659,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7
     damageScale: 1.3
     postureScale: 1.3
@@ -675,7 +690,7 @@ MonoBehaviour:
     interrupt: 1
   - id: greatsword.AirCleave
     clip: AirCleave
-    swingCue: Cleave
+    swingCue: GreatswordSwing
     context: 4
     direction: 0
     heavy: 1
@@ -686,6 +701,7 @@ MonoBehaviour:
     postureMomentum: 0.4
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.9333
     damageScale: 1.9
     postureScale: 1.6899998
@@ -716,7 +732,7 @@ MonoBehaviour:
     interrupt: 1
   - id: greatsword.RetreatCut
     clip: RetreatCut
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 5
     direction: 0
     heavy: 0
@@ -727,6 +743,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 0.95
     postureScale: 1.3
@@ -757,7 +774,7 @@ MonoBehaviour:
     interrupt: 51
   - id: greatsword.StepSweepL
     clip: StepSweepL
-    swingCue: Sweep
+    swingCue: GreatswordSwing
     context: 6
     direction: 0
     heavy: 0
@@ -768,6 +785,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 1.15
     postureScale: 1.3
@@ -798,7 +816,7 @@ MonoBehaviour:
     interrupt: 51
   - id: greatsword.StepSweepR
     clip: StepSweepR
-    swingCue: Sweep
+    swingCue: GreatswordSwing
     context: 7
     direction: 0
     heavy: 0
@@ -809,6 +827,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.7333
     damageScale: 1.15
     postureScale: 1.3
@@ -839,7 +858,7 @@ MonoBehaviour:
     interrupt: 51
   - id: greatsword.SideCutL
     clip: SideCutL
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 8
     direction: 1
     heavy: 0
@@ -850,6 +869,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 1.1
     postureScale: 1.3
@@ -880,7 +900,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.SideCutR
     clip: SideCutR
-    swingCue: ReturnCut
+    swingCue: GreatswordSwing
     context: 8
     direction: 2
     heavy: 0
@@ -891,6 +911,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 1.1
     postureScale: 1.3
@@ -921,7 +942,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.BackSlash
     clip: BackSlash
-    swingCue: ReturnCut
+    swingCue: GreatswordSwing
     context: 8
     direction: 4
     heavy: 0
@@ -932,6 +953,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.6
     damageScale: 1
     postureScale: 1.3
@@ -962,7 +984,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.LungeThrust
     clip: LungeThrust
-    swingCue: Cut
+    swingCue: GreatswordSwing
     context: 8
     direction: 5
     heavy: 0
@@ -973,6 +995,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.15
     postureScale: 1.3
@@ -1003,7 +1026,7 @@ MonoBehaviour:
     interrupt: 33
   - id: greatsword.PunishCut
     clip: PunishCut
-    swingCue: Cleave
+    swingCue: GreatswordSwing
     context: 9
     direction: 0
     heavy: 0
@@ -1014,6 +1037,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.56
     damageScale: 1.5
     postureScale: 2.08
@@ -1044,7 +1068,7 @@ MonoBehaviour:
     interrupt: 1
   - id: greatsword.RiposteCut
     clip: RiposteCut
-    swingCue: ReturnCut
+    swingCue: GreatswordSwing
     context: 10
     direction: 0
     heavy: 0
@@ -1055,6 +1079,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
+    hitStop: -1
     duration: 0.5
     damageScale: 1.4
     postureScale: 1.9499999
@@ -1085,7 +1110,7 @@ MonoBehaviour:
     interrupt: 1
   - id: greatsword.SwordFinisher
     clip: SwordFinisher
-    swingCue: Cleave
+    swingCue: GreatswordSwing
     context: 11
     direction: 0
     heavy: 0
@@ -1096,6 +1121,7 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: 0
+    hitStop: -1
     duration: 0.93
     damageScale: 1.8
     postureScale: 1.3
