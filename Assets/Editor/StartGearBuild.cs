@@ -93,7 +93,7 @@ public static class StartGearBuild
                     d.damage=20;d.speed=.92f;d.reach=1.35f;d.durability=200;d.clash=1.25f;d.sweepStart=.38f;d.sweepEnd=.7f;d.divine=.1f;d.weight=5;d.value=42;break;
                 case "Symbol":
                     d.displayName="Holy Symbol";d.description="A brass sunburst carried in the off hand. Divine abilities are a fifth stronger; it steadies a guard a little.";
-                    d.category=ItemKind.Armor;d.slot=GearSlot.OffHand;d.blockBonus=.04f;d.divine=.2f;d.durability=0;d.weight=.5f;d.value=30;break;
+                    d.category=ItemKind.Armor;d.slot=GearSlot.OffHand;d.blockBonus=.04f;d.divine=.2f;d.gripEuler=new Vector3(309,-322,-37);d.gripRoll=0; /* held up, its face to the front */d.durability=0;d.weight=.5f;d.value=30;break;
                 case "Hauberk":
                     d.displayName="Knight's Hauberk";d.description="Breast and back plates over mail. Heavy, and turns a good part of every blow.";
                     d.category=ItemKind.Armor;d.slot=GearSlot.Chest;d.defense=.14f;d.durability=180;d.weight=9;d.value=70;d.gripOffset=new Vector3(0,-.16f,0);break;

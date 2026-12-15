@@ -254,7 +254,7 @@ public static class PhaseIXArmoryBuild
             var held=PrefabUtility.SaveAsPrefabAsset(model,Dir+key+"Model.prefab");
             var d=Asset<ItemDefinition>(key);
             d.id="dungeon."+key;d.stackLimit=1;d.equippedModel=held;d.rarity="";
-            d.gripOffset=sword.gripOffset;d.gripEuler=sword.gripEuler;d.gripRoll=sword.gripRoll;d.sound=sword.sound;d.impact=sword.impact;
+            d.gripOffset=sword.gripOffset;d.gripEuler=sword.gripEuler;d.gripRoll=key is "Battleaxe" or "Warhammer"?270:sword.gripRoll; /* the bit and the hammer face lead */d.sound=sword.sound;d.impact=sword.impact;
             d.category=ItemKind.Weapon;d.slot=GearSlot.MainHand;d.twoHanded=true;d.paired=false;d.ammo="";d.inflictChance=0;
             d.defense=d.blockBonus=d.arcane=d.divine=0;d.bonusDamage=0;
             int sheaf=1;

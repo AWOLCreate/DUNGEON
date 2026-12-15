@@ -126,6 +126,7 @@ public static class CombatLabBuild
         ward.defense=.05f;
         ward.blockBonus=.12f;
         ward.description="Off-hand charm. Improves defense and guarding.";
+        PhaseVIIIShieldBuild.Apply(ward);
         EditorUtility.SetDirty(ward);
         var pickup=(GameObject)PrefabUtility.InstantiatePrefab(prefab);
         pickup.transform.position=new Vector3(2.8f,1.16f,1.8f);

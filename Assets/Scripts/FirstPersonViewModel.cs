@@ -224,7 +224,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
                 // lights the room, so its surfaces are darkened to read as wood and iron instead of white.
                 foreach(var part in lampParts)
                 {
-                    if(part is not MeshRenderer)continue;
+                    if(part is not MeshRenderer || !lamp.GetComponent<LightSource>())continue;
                     foreach(var m in part.materials)
                         if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",m.GetColor("_BaseColor")*new Color(.12f,.12f,.12f,1));
                 }

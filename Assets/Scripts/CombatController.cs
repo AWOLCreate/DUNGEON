@@ -161,7 +161,7 @@ public sealed partial class CombatController : MonoBehaviour
         var equipped=bag.Gear(GearSlot.MainHand);
         Contact.Attach(equipped?.definition, equipped?.sheathed==true);
         var other=bag.Gear(GearSlot.OffHand);
-        Contact.AttachOff(other!=null && other.definition && other.definition.light!=LightKind.None?other.definition:null);
+        Contact.AttachOff(other!=null && other.definition && other.definition.equippedModel?other.definition:null);
         WeaponArts.Gear(this,bag.ActiveWeapon);
         var weapon=bag.ActiveWeapon;
         if(Style && weapon==Weapon)return;

@@ -138,7 +138,8 @@ public sealed class MeleeContact
     public void Steady(bool striking=false)
     {
         Carry(striking);
-        if(!OffModel || !off)return;
+        // Only a flame is kept upright; a shield or a symbol turns with the hand that holds it.
+        if(!OffModel || !off || off.light==LightKind.None)return;
         var lean=off.light==LightKind.Lantern?Vector3.up:(Vector3.up+owner.forward*.22f).normalized;
         var upright=Quaternion.LookRotation(Vector3.ProjectOnPlane(owner.forward,lean).normalized,lean);
         // Some of the hand's own motion is kept, so a swing still shows in the flame.
