@@ -93,6 +93,7 @@ public sealed partial class DungeonParty
                 int owned=pack.items.Count;
                 CharacterSkills.ChoosePreset(StartingPreset.Mage,pack,out var chose);
                 CharacterSkills.Learn("blink",out _);CharacterSkills.Equip(1,"blink",out _);
+                CharacterSkills.Learn("phantom_step",out _);CharacterSkills.Equip(2,"phantom_step",out _);
                 yield return new WaitForSecondsRealtime(1.2f);
                 Debug.Log($"CREW guest starting gear: {chose} pack {owned} -> {pack.items.Count} items [{string.Join(", ",pack.items.Skip(owned).Select(i=>i.itemName+(i.equipped?" (worn)":"")))}] heard={LastHeardResult}");
                 Debug.Log($"CREW guest readiness before={was} after changing preset={ready}");
@@ -203,12 +204,31 @@ public sealed partial class DungeonParty
                 // Blink was in the loadout carried in: the host moves this player and the player goes with it.
                 {
                     yield return new WaitForSecondsRealtime(1);
-                    var blinkFrom=local.transform.position;float had=mage.Mana;
-                    Order("cast",AbilityCaster.IndexOf(AbilityLibrary.Get("blink")));
-                    yield return new WaitForSecondsRealtime(2.5f);
-                    float went=Vector3.Distance(blinkFrom,local.transform.position);
+                    // Try each heading until one has room; a wall ahead is a fair refusal, not a failure.
+                    float went=0,after=0,had=mage.Mana;int tries=0;
+                    for(int k=0;k<8 && went<1;k++)
+                    {
+                        tries++;
+                        local.transform.rotation=Quaternion.Euler(0,k*45,0);
+                        yield return new WaitForSecondsRealtime(.4f);
+                        var blinkFrom=local.transform.position;had=mage.Mana;
+                        Order("cast",AbilityCaster.IndexOf(AbilityLibrary.Get("blink")));
+                        yield return new WaitForSecondsRealtime(1.6f);
+                        went=Vector3.Distance(blinkFrom,local.transform.position);
+                        yield return new WaitForSecondsRealtime(1);
+                        after=Vector3.Distance(blinkFrom,local.transform.position);
+                    }
+                    Debug.Log($"CREW guest blink moved={went:F2} m, still there a second later={after:F2} m, mana {had:0} -> {mage.Mana:0}, headings tried={tries}, heard={LastHeardResult}");
+                    yield return new WaitForSecondsRealtime(.5f);
+                    var stepFrom=local.transform.position;had=mage.Mana;
+                    local.transform.rotation=Quaternion.Euler(0,local.transform.eulerAngles.y+180,0);
+                    yield return new WaitForSecondsRealtime(.4f);
+                    Order("cast",AbilityCaster.IndexOf(AbilityLibrary.Get("phantom_step")));
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    float stepWent=Vector3.Distance(stepFrom,local.transform.position);
+                    var way=local.transform.position-stepFrom;way.y=0;
                     yield return new WaitForSecondsRealtime(1);
-                    Debug.Log($"CREW guest blink moved={went:F2} m, still there a second later={Vector3.Distance(blinkFrom,local.transform.position):F2} m, mana {had:0} -> {mage.Mana:0}, heard={LastHeardResult}");
+                    Debug.Log($"CREW guest phantom step moved={stepWent:F2} m, a second later={Vector3.Distance(stepFrom,local.transform.position):F2} m, along the guest's facing={(stepWent>.3f?Vector3.Dot(way.normalized,local.transform.forward):0):F2}, mana {had:0} -> {mage.Mana:0}");
                 }
                 CharacterSkills.ResetCharacter();
             }
@@ -401,6 +421,9 @@ public sealed partial class DungeonParty
             fallen.life.RestoreFullHealth();local.GetComponent<CombatController>().RefillReserves();
             legs.enabled=false;local.transform.position=back;legs.enabled=true;
             yield return new WaitForSecondsRealtime(.5f);
+            // The guest now tries its own abilities where it stands; it is not moved until it has finished.
+            for(float until=Time.realtimeSinceStartup+45;Time.realtimeSinceStartup<until && rehearsalCasts<3;)yield return null;
+            yield return new WaitForSecondsRealtime(3);
         }
         var run=RunManager.Instance;
         var at=KistaWorld.Live.Rooms[0].position;

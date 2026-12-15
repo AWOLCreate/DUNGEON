@@ -68,6 +68,9 @@ public sealed class AbilityCaster : MonoBehaviour
             dashLeft-=dt;
             if(body && body.enabled)body.Move(dash*dt);
             if(pawn)pawn.Moved();
+#if DEVELOPMENT_BUILD
+            if(pawn && dashLeft<=0)Debug.Log($"CREW dash ended at {transform.position} body={body && body.enabled} dash={dash}");
+#endif
         }
         if(pending!=null && Time.time>=releaseAt)Resolve();
         if(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
@@ -304,7 +307,13 @@ public sealed class AbilityCaster : MonoBehaviour
         var high=transform.position+Vector3.up*(height-radius);
         float reach=a.range;
         foreach(var h in Physics.CapsuleCastAll(low,high,radius*.9f,dir,a.range,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-            if(!Mine(h.collider))reach=Mathf.Min(reach,h.distance-.2f);
+            if(!Mine(h.collider))
+            {
+#if DEVELOPMENT_BUILD
+                if(pawn && h.distance-.2f<1)Debug.Log($"CREW blink blocked by {h.collider.name} of {h.collider.transform.root.name} at {h.distance:F2} m, layer {LayerMask.LayerToName(h.collider.gameObject.layer)}, trigger {h.collider.isTrigger}");
+#endif
+                reach=Mathf.Min(reach,h.distance-.2f);
+            }
         if(reach<1)return false;
         var spot=transform.position+dir*reach;
         // Ground under the destination, within a step of the current floor.

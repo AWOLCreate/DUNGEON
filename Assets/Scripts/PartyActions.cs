@@ -60,6 +60,7 @@ public sealed partial class DungeonParty
     }
 #if DEVELOPMENT_BUILD
     float testGuardUntil;
+    int rehearsalCasts;
     bool RehearsingGuard=>Now<testGuardUntil;
 #else
     bool RehearsingGuard=>false;
@@ -201,6 +202,7 @@ public sealed partial class DungeonParty
             if(!cast)p.Say(caster.LastResult);
 #if DEVELOPMENT_BUILD
             Debug.Log($"CREW host cast for slot={p.slot} {all[op.a].id} ok={cast} said={caster.LastResult} mana={c.Mana:0}");
+            if(cast)rehearsalCasts++;
 #endif
             return;
         }
