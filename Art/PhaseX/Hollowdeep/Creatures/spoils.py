@@ -32,6 +32,21 @@ done('CrystalFragment')
 ball((0,0,.06),(.07,.07,.06),gland)
 tube([(0,0,0,.085),(0,0,.045,.08),(0,0,.06,.06)],slab,'',12)
 done('ResonantCore')
+pale=mat('Pallor','d8cfc4');membrane=mat('Membrane','c97c86');claw=mat('Nail','4a4038')
+# Burrower Claw: one hooked digging claw on a knuckle of pale hide.
+ball((0,0,.03),(.04,.05,.03),pale)
+tube([(0,.02,.03,.025),(0,.1,.05,.02),(0,.17,.03,.012),(0,.2,-.0,.002)],claw,'',8)
+done('BurrowerClaw')
+# Burrower Hide: a folded pale pelt.
+ball((0,0,.025),(.17,.13,.025),pale)
+ball((.03,.02,.05),(.12,.09,.018),pale)
+done('BurrowerHide')
+# Sensory Frill: the thin pink fan it reads the ground with.
+for i in range(5):
+    a=math.radians(-40+20*i)
+    tube([(0,0,.01,.012),(.14*math.cos(a),.14*math.sin(a),.02,.01),(.2*math.cos(a),.2*math.sin(a),.012,.002)],membrane,'',5)
+ball((.06,0,.015),(.07,.1,.008),membrane)
+done('SensoryFrill')
 b.ops.object.select_all(action='DESELECT')
 for o in models:o.select_set(True)
 b.ops.wm.save_as_mainfile(filepath=os.path.join(out,'CreatureSpoils.blend'))

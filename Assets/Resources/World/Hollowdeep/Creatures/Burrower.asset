@@ -1,0 +1,251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Burrower
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 4
+  title: Burrower
+  prefab: {fileID: 9205765990450897697, guid: 9be7ed4e905696041aaa6540ed9b2c24, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -7322089339177721069, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -7264356326966739861, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -5796859603824294269, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -5181486892397411127, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -4562823473560989877, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -2687980041007981598, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -1651961587927306035, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -717810754512203155, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -429512112410174799, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -315209460805757711, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: -192858967908568869, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 532234448478737171, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 577985762338180775, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 3070409317834707196, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 3654572545002552204, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 4066770695162203370, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 5240965303524659051, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 5853113653780947187, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 6349514653801157011, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 7456477738032007237, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 8258680117737976322, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  - {fileID: 8805768105007255043, guid: bd4c10386908c8349b3f06f771c4e269, type: 3}
+  hp: 150
+  concurrent: 1
+  height: 1.25
+  radius: 0.42
+  speed: 5.4
+  poise: 26
+  poiseDecay: 10
+  resist: 0.25
+  carveSeconds: 2.5
+  sight: 2.2
+  fov: 200
+  memory: 3.5
+  leash: 28
+  patrol: 1.6
+  turnSpeed: 300
+  hearing: 0.55
+  darkSight: 1
+  groundSense: 2.6
+  peripheral: 60
+  reachOut: 1.5
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0.15
+  fleeSeconds: 4
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 0
+  warnRange: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.2
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0.25
+  fickle: 0.2
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.4
+    posture: 1.3
+    stagger: 1.4
+  - part: 3
+    health: 1.6
+    posture: 1.8
+    stagger: 1.6
+  - part: 2
+    health: 0.8
+    posture: 0.8
+    stagger: 0.8
+  - part: 0
+    health: 1
+    posture: 1
+    stagger: 1
+  nerve: 3
+  attacks:
+  - id: Spring
+    socket: MuzzleTip
+    damage: 16
+    minimum: 2.4
+    reach: 5.5
+    startup: 0.7
+    active: 0.3
+    recovery: 0.65
+    cooldown: 3.5
+    advance: 4.2
+    turn: 35
+    radius: 0.4
+    stagger: 0.4
+    push: 1.12
+    opening: 1.2
+    weight: 1.2
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Rake
+    socket: ClawR
+    damage: 12
+    minimum: 0
+    reach: 1.9
+    startup: 0.42
+    active: 0.18
+    recovery: 0.42
+    cooldown: 0.82
+    advance: 0
+    turn: 35
+    radius: 0.32
+    stagger: 0.5
+    push: 0.84000003
+    opening: 1.2
+    weight: 1.4
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Creep
+    socket: ClawL
+    damage: 9
+    minimum: 0
+    reach: 1.8
+    startup: 0.4
+    active: 0.45
+    recovery: 0.5
+    cooldown: 0.9
+    advance: 0
+    turn: 35
+    radius: 0.5
+    stagger: 0.4
+    push: 0.63
+    opening: 1.2
+    weight: 0.8
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Erupt
+    socket: MuzzleTip
+    damage: 22
+    minimum: 0
+    reach: 2.6
+    startup: 0.25
+    active: 0.25
+    recovery: 0.7
+    cooldown: 1
+    advance: 0
+    turn: 35
+    radius: 0.9
+    stagger: 1
+    push: 1.54
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 30
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Maul
+    socket: ClawL
+    damage: 20
+    minimum: 0
+    reach: 2.1
+    startup: 0.75
+    active: 0.2
+    recovery: 0.7
+    cooldown: 5
+    advance: 0
+    turn: 35
+    radius: 0.6
+    stagger: 1
+    push: 1.4
+    opening: 1.2
+    weight: 0.7
+    clash: 1.4
+    armor: 20
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 43eb4db0939a8ce47a4012d6d799a81e, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 0f92c114c787e7a409736fba60345cc0, type: 2}
+    min: 1
+    max: 3
+    chance: 0.85
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: 61b4c3fb7f1e9174bb90c09f2fcf5d6b, type: 2}
+    min: 1
+    max: 1
+    chance: 0.35
+    firstCycle: 0
+    guaranteed: 0

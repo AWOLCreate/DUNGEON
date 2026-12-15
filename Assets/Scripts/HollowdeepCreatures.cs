@@ -87,6 +87,13 @@ public static class GroundShake
 public sealed partial class MonsterBrain
 {
     public int GroundFelt {get;private set;}
+    // Takes a quarry it has felt rather than seen: it knows where the last footfall came from, nothing more.
+    public void Quarry(Health prey,Vector3 where)
+    {
+        if(Life==null || Life.IsDead || !prey || prey.IsDead)return;
+        Choose(prey,1.5f);last=where;Seen=false;
+        if(State is HuntState.Idle or HuntState.Listen or HuntState.Investigate or HuntState.Search or HuntState.Return)Enter(HuntState.Alert);
+    }
     // A vibration through the floor: like a sound, it points somewhere to look, but it is placed more roughly.
     public void FeelGround(Vector3 at,Transform source,float strength)
     {
@@ -101,6 +108,14 @@ public sealed partial class MonsterBrain
             return;
         }
         if(Committed || State==HuntState.Flinch || State==HuntState.Stagger || State==HuntState.Alert)return;
+        // A hunter by feel (ground sense 2 and up) takes a player whose tread it feels clearly as its quarry, unseen:
+        // it follows each new footfall, and loses a quarry that stands still once its memory runs out.
+        if(data.groundSense>=2 && strength>=.45f && source && source.GetComponent<PlayerAttack>() && source.TryGetComponent<Health>(out var prey) && !prey.IsDead
+           && Flat(where-Origin).magnitude<=data.leash*data.reachOut)
+        {
+            Quarry(prey,where);
+            return;
+        }
         HeardAt=where;HeardTime=Time.time;HeardKind=NoiseKind.Landing;
         Suspicion=Mathf.Clamp01(Suspicion+strength*.6f);
         var rules=SenseTuning.Live;
@@ -125,11 +140,35 @@ public static class CreatureAnatomy
     public static readonly PartRule[] CrystalbackParts={
         new(BodyPart.Head,1.2f,1.2f,1.2f),new(BodyPart.Joint,1.8f,1.6f,1.5f),new(BodyPart.Plate,.45f,.6f,.4f),
         new(BodyPart.Limb,.8f,.9f,.8f),new(BodyPart.Body,1.1f,1.1f,1),new(BodyPart.Gap,1.6f,1.5f,1.3f)};
+    public static readonly PartRule[] BurrowerParts={
+        new(BodyPart.Head,1.4f,1.3f,1.4f),new(BodyPart.Joint,1.6f,1.8f,1.6f),new(BodyPart.Limb,.8f,.8f,.8f),new(BodyPart.Body,1,1,1)};
     public static bool Bind(MonsterVolumes v,MonsterBrain brain,MonsterMotion motion)
     {
-        if(brain.data.tribe!=Tribe.Crystalback)return false;
         var body=brain.transform;
         Vector3 P(string n)=>motion.Point(n);
+        // The middle of a frill fan: out to its own side of the head and up a little.
+        Vector3 Fan(string n){var p=P(n);return p+(body.InverseTransformPoint(p).x>=0?body.right:-body.right)*.14f+body.up*.1f;}
+        if(brain.data.tribe==Tribe.Burrower)
+        {
+            v.Span("Skull","Jaw",.4f,.2f,BodyPart.Head);
+            v.Span("Skull","MuzzleTip",.65f,.12f,BodyPart.Head);
+            // The two sensory frills: soft, and they break.
+            v.Track("FrillL",()=>Fan("FrillL"),.16f,BodyPart.Joint);
+            v.Track("FrillR",()=>Fan("FrillR"),.16f,BodyPart.Joint);
+            v.Span("Withers","Nape",.2f,.25f,BodyPart.Body);
+            v.Span("Spine","Withers",.5f,.29f,BodyPart.Body);
+            v.Span("Croup","Spine",.2f,.27f,BodyPart.Body);
+            v.Span("Tail","TailTip",.4f,.1f,BodyPart.Limb);
+            foreach(var s in new[]{"L","R"})
+            {
+                v.Span("Shoulder"+s,"Fore"+s,.5f,.11f,BodyPart.Limb);
+                v.Span("Fore"+s,"Foot"+s,.5f,.08f,BodyPart.Limb);
+                v.Span("Haunch"+s,"Calf"+s,.4f,.12f,BodyPart.Limb);
+                v.Span("Calf"+s,"Heel"+s,.5f,.07f,BodyPart.Limb);
+            }
+            return true;
+        }
+        if(brain.data.tribe!=Tribe.Crystalback)return false;
         v.Span("Skull","Jaw",.35f,.3f,BodyPart.Head);
         v.Span("Horn","HornTip",.3f,.14f,BodyPart.Plate);
         // The throat gland under the jaw: always bare.

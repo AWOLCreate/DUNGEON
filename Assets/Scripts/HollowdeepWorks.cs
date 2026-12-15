@@ -110,7 +110,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
+        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Warrens.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
         if(!Mine(world) || DungeonParty.Guest)return;
         var rooms=world.Rooms;
         if(built<rooms.Length && built<world.plan.rooms.Count)
@@ -169,7 +169,78 @@ public sealed class HollowdeepWorks : MonoBehaviour
             den.monster=kind;den.name=r.id+" Crystalback";den.triggerDistance=30;
             Lairs.Add((i,den));placed++;
         }
+        Burrows(first);
     }
+    // Burrower networks (section 40): a den room and the rooms one passage away. Each mouth is laid on open floor with room
+    // to stand, and the whole network is kept only if a body on foot can walk between every pair of mouths: tunnelling
+    // never takes a Burrower anywhere it could not have walked.
+    public readonly List<(int room,HuntSpawner den,BurrowHole[] holes)> Warrens=new();
+    void Burrows(int first)
+    {
+        var plan=world.plan;var rooms=world.Rooms;
+        var kind=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Burrower");
+        if(!Creatures || !kind || !kind.prefab)return;
+        int placed=0;
+        foreach(int i in Enumerable.Range(first,rooms.Length-first).OrderByDescending(i=>plan.rooms[i].band).ThenBy(i=>i))
+        {
+            var r=plan.rooms[i];
+            if(placed>=2 || i<2 || r.azure || i==plan.boss || Lairs.Any(l=>l.room==i) || Warrens.Any(w=>w.room==i) || Mathf.Min(r.width,r.length)<9)continue;
+            if(plan.Stream(i+8100).NextDouble()>.7)continue;
+            var near=plan.ways.Where(w=>!w.azure && (w.a==i || w.b==i)).Select(w=>w.a==i?w.b:w.a).Where(k=>k>0 && k<rooms.Length && !plan.rooms[k].azure && k!=plan.boss).Distinct().ToList();
+            var spots=new List<(int room,Vector3 at)>();
+            foreach(int k in near.Prepend(i))
+            {
+                var rng=plan.Stream(8200+k*7);
+                for(int t=0;t<6;t++)
+                {
+                    var off=new Vector3((float)rng.NextDouble()*2-1,0,(float)rng.NextDouble()*2-1)*3.2f;
+                    if(Floor(rooms[k].position+off+Vector3.up*.2f,out var at) && spots.All(s=>(s.at-at).sqrMagnitude>16)
+                       && !Physics.CheckSphere(at+Vector3.up*1.1f,.7f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){spots.Add((k,at));break;}
+                }
+            }
+            if(spots.Count<3)continue;
+            var keep=spots.Where(s=>Walkable(spots[0].at,s.at)).ToList();
+            if(keep.Count<3)continue;
+            int network=Warrens.Count+100*plan.day;
+            var holes=keep.Select((s,n)=>Hole(world.transform,plan.rooms[i].id+".burrow"+n,s.at,network,s.room)).ToArray();
+            var den=HuntSpawner.Place(Tribe.Burrower,keep[0].at+Vector3.up*.1f,world.transform);
+            den.monster=kind;den.name=r.id+" Burrower";den.triggerDistance=24;
+            Warrens.Add((i,den,holes));placed++;
+        }
+    }
+    static bool Walkable(Vector3 a,Vector3 b)
+    {
+        if(!UnityEngine.AI.NavMesh.SamplePosition(a,out var p,1.5f,UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.SamplePosition(b,out var q,1.5f,UnityEngine.AI.NavMesh.AllAreas))return false;
+        var path=new UnityEngine.AI.NavMeshPath();
+        return UnityEngine.AI.NavMesh.CalculatePath(p.position,q.position,UnityEngine.AI.NavMesh.AllAreas,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete;
+    }
+    static BurrowHole Hole(Transform parent,string id,Vector3 at,int network,int room)
+    {
+        var go=new GameObject(id);
+        go.transform.SetParent(parent);go.transform.position=at;
+        // A ring of turned earth around a dark mouth; it is ground dressing, not a collider.
+        var mouth=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        Object.Destroy(mouth.GetComponent<Collider>());
+        mouth.name="Mouth";mouth.transform.SetParent(go.transform,false);
+        mouth.transform.localPosition=Vector3.up*.015f;mouth.transform.localScale=new Vector3(1.1f,.01f,1.1f);
+        mouth.GetComponent<Renderer>().sharedMaterial=Dark;
+        for(int n=0;n<7;n++)
+        {
+            var clod=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.Destroy(clod.GetComponent<Collider>());
+            float a=n*Mathf.PI*2/7;
+            clod.transform.SetParent(go.transform,false);
+            clod.transform.localPosition=new Vector3(Mathf.Cos(a)*.7f,.04f,Mathf.Sin(a)*.7f);
+            clod.transform.localScale=new Vector3(.35f,.14f,.28f);clod.transform.localRotation=Quaternion.Euler(0,a*Mathf.Rad2Deg,0);
+            clod.GetComponent<Renderer>().sharedMaterial=Earth;
+        }
+        var hole=go.AddComponent<BurrowHole>();hole.network=network;hole.room=room;
+        return hole;
+    }
+    static Material dark,earth;
+    static Material Dark=>dark?dark:dark=Tint(new Color(.04f,.035f,.03f));
+    static Material Earth=>earth?earth:earth=Tint(new Color(.32f,.27f,.22f));
+    static Material Tint(Color c){var m=new Material(Shader.Find("Universal Render Pipeline/Lit"));m.color=c;m.SetFloat("_Smoothness",.05f);return m;}
     bool Build(int i,int other,KistaPlan.Port port,KistaPlan.Way way,System.Random rng)
     {
         var plan=world.plan;var rooms=world.Rooms;var parent=world.transform;

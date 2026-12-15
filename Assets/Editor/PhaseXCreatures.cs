@@ -12,7 +12,8 @@ public static class PhaseXCreatures
     const string Art="Art/PhaseX/Hollowdeep/Creatures/";
     static readonly Dictionary<string,(string hex,float metal,float smooth,float glow)> Colours=new(){
         {"Basalt",("5a5560",0,.18f,0)},{"Slab",("34363f",.2f,.35f,0)},{"Pumice",("a99b8b",0,.1f,0)},
-        {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)}};
+        {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)},
+        {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)}};
     static int count,errors;
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
     static T Asset<T>(string path) where T:ScriptableObject
@@ -54,6 +55,7 @@ public static class PhaseXCreatures
             PhaseXProps.Folder("Assets/Resources/World/Hollowdeep","Creatures");
             var spoils=Spoils();
             Crystalback(spoils);
+            Burrower(spoils);
             AssetDatabase.SaveAssets();
         }
         catch(System.Exception e){Ok(false,"build threw "+e);}
@@ -69,7 +71,10 @@ public static class PhaseXCreatures
             ("CrystalbackScale","hollowdeep.crystalback.scale","Crystalback Scale",ItemKind.Material,"Uncommon",1.5f,18,8,"A slab of the Crystalback's flank armour. Hard as fired stone, and far lighter than it looks."),
             ("CrystalbackHorn","hollowdeep.crystalback.horn","Crystalback Horn",ItemKind.Material,"Rare",2.5f,55,4,"The crystal horn a Crystalback charges behind. It still hums faintly when struck."),
             ("CrystalFragment","hollowdeep.crystal.fragment","Crystal Fragment",ItemKind.Material,"Common",.4f,8,20,"A cluster broken off a Crystalback's ridge: the minerals it grazed, grown back out as crystal."),
-            ("ResonantCore","hollowdeep.resonant.core","Resonant Core",ItemKind.Valuable,"Epic",1,140,2,"The glowing gland from a Crystalback's throat. It rings at the same pitch as resonant crystal seams.")})
+            ("ResonantCore","hollowdeep.resonant.core","Resonant Core",ItemKind.Valuable,"Epic",1,140,2,"The glowing gland from a Crystalback's throat. It rings at the same pitch as resonant crystal seams."),
+            ("BurrowerClaw","hollowdeep.burrower.claw","Burrower Claw",ItemKind.Material,"Uncommon",.6f,22,8,"A hooked digging claw. It parts packed earth like cloth, and it does the same to leather."),
+            ("BurrowerHide","hollowdeep.burrower.hide","Burrower Hide",ItemKind.Material,"Common",1.2f,12,6,"Pale, tough hide that has never seen light. Supple, and it muffles sound."),
+            ("SensoryFrill","hollowdeep.burrower.frill","Sensory Frill",ItemKind.Material,"Rare",.2f,45,6,"One of the pink fans a Burrower feels the rock with. Held to a wall, it still twitches at footsteps.")})
         {
             var f=meshes[key];
             var root=new GameObject(title);
@@ -86,7 +91,7 @@ public static class PhaseXCreatures
             Object.DestroyImmediate(root);
             made[key]=item;
         }
-        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"four creature spoils with pickups and icons (scale, horn, fragment, core)");
+        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"seven creature spoils with pickups and icons (Crystalback scale, horn, fragment, core; Burrower claw, hide, frill)");
         return made;
     }
     static void Crystalback(Dictionary<string,ItemDefinition> spoils)
@@ -141,5 +146,57 @@ public static class PhaseXCreatures
         string[] cues={"CrystalbackIdle","CrystalbackAlert","CrystalbackHurt","CrystalbackStun","CrystalbackDeath","CrystalbackStep","Headbutt","Charge","Tailsweep","Quake","Bristle","CrystalBreak","Graze"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, tread and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
+    }
+    static void Burrower(Dictionary<string,ItemDefinition> spoils)
+    {
+        var path=Copy("Burrower/Burrower.fbx");
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);
+        importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;
+        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=1;importer.useFileScale=true;
+        importer.SaveAndReimport();
+        var d=Asset<MonsterDefinition>(Dir+"Burrower.asset");
+        // Nearly blind: it sees only what is almost touching it, and hunts by what it feels through the floor.
+        d.tribe=Tribe.Burrower;d.title="Burrower";d.hp=150;d.speed=5.4f;d.radius=.42f;d.height=1.25f;d.poise=26;d.poiseDecay=10;d.resist=.25f;d.carveSeconds=2.5f;
+        d.sight=2.2f;d.fov=200;d.memory=3.5f;d.leash=28;d.patrol=1.6f;d.turnSpeed=300;d.hearing=.55f;d.darkSight=1;d.peripheral=60;d.reachOut=1.5f;
+        d.groundSense=2.6f;d.fleeAt=.15f;d.fleeSeconds=4;d.territory=0;d.warnSeconds=0;d.warnRange=0;d.caution=.25f;d.fickle=.2f;
+        d.finishGap=1.2f;d.finishUnarmed=true;d.executable=true;d.showHealth=true;d.concurrent=1;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
+        d.parts=CreatureAnatomy.BurrowerParts;
+        d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
+        string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
+            "Spring","Rake","Creep","Erupt","Maul","Burrow","Emerge"};
+        Ok(needed.All(names.Contains),$"Burrower has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
+        d.attacks=new[]{
+            Move("Spring","MuzzleTip",16,5.5f,.7f,.3f,.65f,.4f,1.2f,Defense.Either,4.2f,2.4f,0,3.5f),
+            Move("Rake","ClawR",12,1.9f,.42f,.18f,.42f,.32f,1.4f),
+            Move("Creep","ClawL",9,1.8f,.4f,.45f,.5f,.5f,.8f),
+            Move("Erupt","MuzzleTip",22,2.6f,.25f,.25f,.7f,.9f,0,Defense.None,0,0,30,1),
+            Move("Maul","ClawL",20,2.1f,.75f,.2f,.7f,.6f,.7f,Defense.Either,0,0,20,5)};
+        d.attacks[1].stagger=.5f;
+        d.harvest=new[]{
+            new Harvest{item=spoils["BurrowerHide"],min=1,max=2,chance=1,guaranteed=true},
+            new Harvest{item=spoils["BurrowerClaw"],min=1,max=3,chance=.85f},
+            new Harvest{item=spoils["SensoryFrill"],min=1,max=1,chance=.35f}};
+        var root=new GameObject("Burrower");
+        var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
+        PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+        visual.name="Body";
+        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
+        var bones=visual.GetComponentsInChildren<Transform>().Select(t=>t.name).ToHashSet();
+        Ok(d.attacks.All(a=>bones.Contains(a.socket)) && bones.Contains("FrillL") && bones.Contains("FrillR"),"every strike socket and both frills are bones");
+        Vector3 B(string n)=>visual.GetComponentsInChildren<Transform>().First(t=>t.name==n).position;
+        float length=B("MuzzleTip").z-B("TailTip").z,back=B("Withers").y;
+        Ok(length>2.4f && length<3.4f && back>.9f && back<1.3f && B("MuzzleTip").z>0,$"a low long digger facing forward: {length:0.00} m snout to tail, back {back:0.00} m up");
+        var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
+        root.GetComponent<Health>().maxHealth=d.hp;
+        var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=d.height;cap.center=Vector3.up*d.height*.5f;
+        root.AddComponent<GroundSense>();root.AddComponent<global::Burrower>();
+        d.prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+"Burrower.prefab");
+        Object.DestroyImmediate(root);
+        EditorUtility.SetDirty(d);
+        Ok(Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Burrower")==d && d.prefab,"the Burrower loads as a creature");
+        string[] cues={"BurrowerIdle","BurrowerAlert","BurrowerHurt","BurrowerStun","BurrowerDeath","BurrowerStep","Spring","Rake","Creep","Erupt","Maul","Dig"};
+        var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
+        Ok(cues.All(clips.Contains),"its voice, tread, digging and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }
 }

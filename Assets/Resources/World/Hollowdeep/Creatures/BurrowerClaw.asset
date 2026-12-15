@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: BurrowerClaw
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: hollowdeep.burrower.claw
+  displayName: Burrower Claw
+  description: A hooked digging claw. It parts packed earth like cloth, and it does
+    the same to leather.
+  rarity: Uncommon
+  icon: {fileID: 2800000, guid: 613a04928ad17e949bd48b9f50001bbc, type: 3}
+  category: 0
+  slot: 0
+  worldPrefab: {fileID: 731933537524272304, guid: fb9f5b0acd5a54e4ebb640cdd989e37a, type: 3}
+  equippedModel: {fileID: 0}
+  weight: 0.6
+  value: 22
+  stackLimit: 8
+  weapon: 0
+  twoHanded: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0
+  blockBonus: 0
+  durability: 0
+  clash: 1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}

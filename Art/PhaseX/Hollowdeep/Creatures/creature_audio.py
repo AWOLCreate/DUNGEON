@@ -30,4 +30,19 @@ if 'Crystalback' in want:
     emit('Crystalback','Bristle',.8,lambda t:grind(t,260,.9)+.5*sum(np.roll(ring(t,rand(1700,2600),.25),int(sr*rand(.05,.5))) for _ in range(4)))
     emit('Crystalback','CrystalBreak',.7,lambda t:ring(t,rand(1500,1800),.35)*1.1+band(t,4200,2600)*env(t,0,.05)*1.4+.5*thud(t,140))
     emit('Crystalback','Graze',.6,lambda t:grind(t,320,1.2)+.25*thud(t,rand(90,110)))
+def click(t,rate,f=2400):
+    # A rapid dry clicking: the Burrower's frills.
+    clicks=sum(env(t,a,.004,.0003) for a in np.arange(0,t[-1],1/rate)+rand(0,.01))
+    return band(t,f,f*.5)*clicks
+if 'Burrower' in want:
+    base=190
+    for tag,d in [('Alert',.7),('Idle',.9),('Hurt',.24),('Stun',.6),('Death',1.3)]:
+        emit('Burrower','Burrower'+tag,d,lambda t:voice(t,base*rand(.9,1.1),tag)*.45+click(t,rand(22,30) if tag!='Idle' else rand(8,12))*.9+.2*band(t,600,300))
+    emit('Burrower','BurrowerStep',.25,lambda t:thud(t,rand(110,140))*.6+.5*foley(t,'Dirt')+.2*click(t,40,3200),4)
+    emit('Burrower','Spring',.42,lambda t:voice(t,base*1.2,'Alert')*.5+wind(t,rand(900,1100))*.8+.4*click(t,45))
+    emit('Burrower','Rake',.32,lambda t:wind(t,rand(1500,1800))+.4*band(t,3800,2000)*env(t,.12,.03))
+    emit('Burrower','Creep',.6,lambda t:grind(t,420,1.1)*.7+.5*click(t,18)+wind(t,700)*.4)
+    emit('Burrower','Erupt',.7,lambda t:grind(t,160,1.4)+thud(t,60)*.9+voice(t,base,'Alert')*.4)
+    emit('Burrower','Maul',.6,lambda t:voice(t,base*.8,'Hurt')*.4+np.roll(thud(t,58)*1.3+wind(t,500)*.5,int(sr*.25)))
+    emit('Burrower','Dig',1.2,lambda t:grind(t,300,1.6)+.4*sum(np.roll(thud(t,rand(80,120)),int(sr*a)) for a in (.05,.3,.55,.8)))
 print(sorted(p.name for p in root.rglob('*.wav') if p.parent.name in want))
