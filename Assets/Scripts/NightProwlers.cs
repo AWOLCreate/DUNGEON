@@ -4,13 +4,18 @@ using UnityEngine.AI;
 
 // From 7 PM creatures begin to come up out of the dungeon. A few, never a crowd: one at seven, another every
 // three quarters of an hour, at most two before nightfall and four after. They arrive on walkable ground outside,
-// well away from the party and the caravan, never underground, and are gone again at dawn.
+// a fair way from the party and clear of the caravan, never underground, find a party that stays in the open, and are
+// gone again at dawn.
 public sealed class NightProwlers:MonoBehaviour
 {
     public const float From=19;
     public static bool Enabled=true;
     // Game hours between arrivals, and how near to a player or the caravan one may appear.
-    public static float Every=.75f,Nearest=18,Farthest=32,CaravanClear=12;
+    public static float Every=.75f,Nearest=14,Farthest=22,CaravanClear=12;
+    // A party in the open does not go unnoticed for long: every few seconds its stir carries to prowlers that have not found it yet.
+    public static float Stir=5;
+    public static int Stirred {get;private set;}
+    float nextStir;
     public static int Arrived {get;private set;}
     public static int Out {get{Prune();return prowlers.Count;}}
     public static IReadOnlyList<MonsterBrain> Prowlers=>prowlers;
@@ -41,9 +46,28 @@ public sealed class NightProwlers:MonoBehaviour
         if(!DayClock.Running || !run || DungeonParty.Guest){if(prowlers.Count>0)Clear();return;}
         // Dawn: the night's prowlers are gone.
         if(run.currentDay!=day || DayClock.Hour<From){if(run.currentDay!=day || prowlers.Count>0)Clear();day=run.currentDay;return;}
+        if(Time.time>=nextStir && !run.EnemiesTemporarilyDisabled){nextStir=Time.time+Stir;Draw();}
         if(!Enabled || DayClock.Hour<nextHour || run.EnemiesTemporarilyDisabled)return;
         if(Out>=Cap(DayClock.Hour)){nextHour=DayClock.Hour+.1f;return;}
         nextHour=Arrive()?DayClock.Hour+Every:DayClock.Hour+.05f;
+    }
+    // The creatures do the rest themselves: they listen, come to look, and hunt what they see.
+    static void Draw()
+    {
+        var who=DungeonParty.Local<PlayerAttack>();
+        var world=KistaWorld.Live;
+        if(!who || !world || world.Indoors(who.transform.position))return;
+        Prune();
+        // Each one that has not found the party hears something a few paces nearer to it, and goes to look.
+        foreach(var m in prowlers)
+        {
+            if(!m || !m.isActiveAndEnabled || m.Target)continue;
+            var gap=who.transform.position-m.transform.position;
+            float far=gap.magnitude;
+            if(far<3)continue;
+            Stimulus.Emit(m.transform.position+gap/far*Mathf.Min(7,far-2)+Vector3.up,null,NoiseKind.Voice,60);
+            Stirred++;
+        }
     }
     // One creature comes up. False when no fair place was found this time.
     public static bool Arrive()
