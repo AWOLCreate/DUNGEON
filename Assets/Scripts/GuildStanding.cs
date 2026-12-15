@@ -57,8 +57,8 @@ public sealed class GuildStanding:MonoBehaviour
         {
             LastPromotion=$"Guild rank raised: {after.rank}, {after.title}";
             DayClock.Warn(LastPromotion+". "+Unlocks(after.rank));
-            AudioCuePlayer.UI("Rest",.6f);
-            Promoted?.Invoke(after);
+            Promoted?.Invoke(after); // its sound ("Promotion") is played by the listener
+
         }
         return true;
     }

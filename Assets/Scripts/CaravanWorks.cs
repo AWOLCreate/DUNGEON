@@ -42,6 +42,7 @@ public static class CaravanWorks
         int price=NextPrice(id);
         if(!bag || !bag.SpendGold(price)){message=$"{f.name} costs {price} gold.";return false;}
         PlayerPrefs.SetInt(StorageKey+".Level."+id,Level(id)+1);PlayerPrefs.Save();
+        AudioCuePlayer.UI("Fitting",.34f);
         message=$"{f.name} fitted ({Level(id)} of {f.prices.Length}).";return true;
     }
     public static void ResetCaravan()
