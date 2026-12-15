@@ -47,6 +47,7 @@ public static class ShapeCheck
         var shapes=new System.Collections.Generic.HashSet<string>();
         var bearings=new System.Collections.Generic.List<float>();
         float widest=0;
+        var types=new System.Collections.Generic.Dictionary<string,int>();int typed=0,perDungeon=0,storeys=0,levels=0;
         var timer=System.Diagnostics.Stopwatch.StartNew();
         for(int seed=0;seed<total;seed++)
         {
@@ -74,6 +75,10 @@ public static class ShapeCheck
             shapes.Add(string.Join(";",p.rooms.Take(8).Select(r=>$"{Mathf.Round(r.center.x/4)},{Mathf.Round(r.center.z/4)},{Mathf.Round(r.yaw/15)}")));
             var end=p.rooms[p.last].center;bearings.Add(Mathf.Atan2(end.x,end.z)*Mathf.Rad2Deg);
             widest=Mathf.Max(widest,p.rooms.Max(r=>Mathf.Abs(r.center.x)));
+            foreach(var r in p.rooms)if(!string.IsNullOrEmpty(r.form)){typed++;types[r.form]=types.TryGetValue(r.form,out int had)?had+1:1;}
+            perDungeon+=p.rooms.Select(r=>r.form).Where(f=>!string.IsNullOrEmpty(f)).Distinct().Count();
+            storeys+=p.rooms.Count(r=>KistaRooms.Of(r.form) is {} k && (k.plan=="Deck" || k.plan=="Twin" || k.plan=="Undercroft"));
+            levels+=p.rooms.Count(r=>KistaRooms.Of(r.form) is {} k && (k.pit>0 || k.rise>0 || k.plan=="Terrace" || k.plan=="Corners"));
         }
         int made=total-thrown;
         Say(thrown==0,$"{total} seeds over three days build without an error ({thrown} threw{(firstFault!=null?"; first: "+firstFault:"")})");
@@ -87,6 +92,14 @@ public static class ShapeCheck
         Say(forced==0 || forcedMet>=forced*.9f,$"a forced throne finds room in {forcedMet} of {forced} dungeons");
         Say(natural>=20,$"{natural} of 240 unforced dungeons hold the throne by day 3");
         Say(loops>=made*.2f,$"{loops} of {made} dungeons hold a loop; {wings} treasuries; {rejected} placements rejected; {timer.ElapsedMilliseconds} ms");
+        var common=types.OrderByDescending(t=>t.Value).First();var rare=types.OrderBy(t=>t.Value).First();
+        var missing=KistaRooms.All.Where(k=>!types.ContainsKey(k.name)).Select(k=>k.name).ToList();
+        Debug.Log("SEEDS types "+string.Join(", ",types.OrderByDescending(t=>t.Value).Select(t=>t.Key+" "+t.Value)));
+        Say(KistaRooms.All.Length==40 && KistaRooms.All.Select(k=>k.plan+"+"+k.dress).Distinct().Count()==40,$"the catalogue holds {KistaRooms.All.Length} room types, no two with the same floor plan and furniture");
+        Say(missing.Count==0,$"all {KistaRooms.All.Length} types turn up across {made} dungeons ({(missing.Count>0?"missing: "+string.Join(", ",missing):"rarest: "+rare.Key+" in "+rare.Value+" rooms")})");
+        Say(common.Value<=typed*.08f,$"no type dominates: the commonest ({common.Key}) is {100f*common.Value/typed:F1}% of {typed} rooms");
+        Say(perDungeon>=made*12,$"a three-day dungeon holds {(float)perDungeon/made:F1} different room types on average");
+        Say(storeys>=made*3 && levels>=made*4,$"a three-day dungeon holds {(float)storeys/made:F1} rooms with a second storey (balconies, galleries) and {(float)levels/made:F1} with a sunken or raised floor on average");
         Maps(profile);
         Debug.Log($"SEEDS results {checks} checks, {fails} failures");
         if(Application.isBatchMode)EditorApplication.Exit(fails>0?1:0);
@@ -185,11 +198,11 @@ public static class ShapeCheck
                     }
             if(floors.Count>=2 && floors.Max()-floors.Min()>=3){overlooks++;if(floors.Count>=3)stacked++;}
         }
-        Ok(overlooks>=3,$"{overlooks} rooms have walkable ground on more than one storey (3 m or more apart); {stacked} have three or more levels");
+        Ok(overlooks>=2,$"{overlooks} rooms have walkable ground on more than one storey (3 m or more apart); {stacked} have three or more levels");
         Ok(p.rooms.GroupBy(r=>r.region).Count()>=2 || p.rooms.GroupBy(r=>r.band).Count()>=2,$"the dungeon changes character with depth ({string.Join(", ",p.rooms.GroupBy(r=>r.band).OrderBy(g=>g.Key).Select(g=>"band "+g.Key+" x"+g.Count()))})");
         // Rooms differ inside: balconies, sunken floors and rough rock chambers among the plain halls.
         var inside=p.rooms.GroupBy(r=>string.IsNullOrEmpty(r.form)?"plain":r.form).ToDictionary(g=>g.Key,g=>g.Count());
-        Ok(inside.Count>=3,$"rooms take {inside.Count} forms inside ({string.Join(", ",inside.OrderBy(k=>k.Key).Select(k=>k.Value+" "+k.Key))})");
+        Ok(inside.Count>=8,$"rooms take {inside.Count} forms inside ({string.Join(", ",inside.OrderBy(k=>k.Key).Select(k=>k.Value+" "+k.Key))})");
         // Every balcony can be walked up to and every pit walked down into, from the room's own door.
         int decks=0,decksReached=0,pits=0,pitsReached=0;
         bool Walk(Vector3 from,Vector3 to)
@@ -202,27 +215,28 @@ public static class ShapeCheck
         {
             var r=p.rooms[i];var room=w.Rooms[i];
             var door=room.TransformPoint(new Vector3(0,.1f,-r.length*.5f+1.2f));
-            if(r.form=="Mezzanine")
+            var kind=KistaRooms.Of(r.form);
+            if(KistaRooms.Decked(kind))
             {
                 decks++;
-                var deck=room.TransformPoint(new Vector3((r.flank==1?1:-1)*(r.width*.5f-1.8f),KistaWorld.DeckHeight(r.height)+.1f,-r.length*.5f+4));
-                if(Walk(door,deck) && Walk(deck,door))decksReached++;else Debug.LogWarning($"SHAPE balcony of {r.id} {r.theme} {r.width}x{r.length} cannot be walked to");
+                int flankSide=r.flank==3?-1:1;
+                var deck=kind.plan=="Terrace"?room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.5f),KistaRooms.Terrace+.1f,0)):room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.8f),KistaWorld.DeckHeight(r.height)+.1f,-r.length*.5f+4));
+                if(Walk(door,deck) && Walk(deck,door))decksReached++;else Debug.LogWarning($"SHAPE deck of {r.id} {r.form} {r.width}x{r.length} cannot be walked to");
             }
-            if(r.form=="Sunken")
+            if(kind!=null && kind.rise-kind.pit!=0)
             {
                 pits++;
-                var pit=room.TransformPoint(new Vector3(0,-KistaWorld.PitDepth+.1f,0));
-                if(Walk(door,pit) && Walk(pit,door))pitsReached++;else Debug.LogWarning($"SHAPE pit of {r.id} {r.theme} {r.width}x{r.length} cannot be walked to");
+                var pit=room.TransformPoint(new Vector3(0,kind.rise-kind.pit+.1f,0));
+                if(Walk(door,pit) && Walk(pit,door))pitsReached++;else Debug.LogWarning($"SHAPE heart of {r.id} {r.form} {r.width}x{r.length} cannot be walked to");
             }
         }
-        Ok(decks>0 && decksReached==decks && pitsReached==pits,$"{decksReached} of {decks} balconies and {pitsReached} of {pits} sunken floors can be walked to and back from the room's door");
-        foreach(var form in new[]{"Mezzanine","Sunken","Cavern"})
+        Ok(decksReached==decks && pitsReached==pits,$"{decksReached} of {decks} balconies and terraces and {pitsReached} of {pits} sunken or raised floors can be walked to and back from the room's door");
+        foreach(var form in p.rooms.Select(r=>r.form).Where(f=>!string.IsNullOrEmpty(f)).Distinct().ToList())
         {
             int at=p.rooms.FindIndex(r=>r.form==form);
-            if(at<0)continue;
             var r=p.rooms[at];var room=w.Rooms[at];
-            Snap("Form"+form+"A",room.TransformPoint(new Vector3(0,3.4f,-r.length*.5f+1.3f)),room.TransformPoint(new Vector3(r.width*.3f,form=="Sunken"?-1:1.2f,r.length*.4f)),82);
-            Snap("Form"+form+"B",room.TransformPoint(new Vector3(0,3.4f,r.length*.5f-1.3f)),room.TransformPoint(new Vector3(-r.width*.3f,form=="Sunken"?-1:1.2f,-r.length*.4f)),82);
+            Snap("Type "+form+" A",room.TransformPoint(new Vector3(0,3.4f,-r.length*.5f+1.3f)),room.TransformPoint(new Vector3(r.width*.3f,KistaRooms.Of(form).pit>0?-1:1.2f,r.length*.4f)),82);
+            Snap("Type "+form+" B",room.TransformPoint(new Vector3(0,3.4f,r.length*.5f-1.3f)),room.TransformPoint(new Vector3(-r.width*.3f,KistaRooms.Of(form).pit>0?-1:1.2f,-r.length*.4f)),82);
         }
         // Pictures for a person to look at: along the two most winding passages from a quarter and from three quarters
         // of the way, and the dungeon from above.

@@ -41,11 +41,14 @@ public sealed partial class KistaWorld
         float x=r.width/2,z=r.length/2,h=r.height;
         int hue=royal?2:own?(r.band>=4?1:0):deep?1:0;
         bool seam=own && (r.module=="Seam" || r.module=="CrystalSeam"),damp=own && (r.module=="Grotto" || r.module=="Cavern");
-        bool sunken=!own && r.form=="Sunken",cavern=!own && r.form=="Cavern",mezzanine=!own && r.form=="Mezzanine";
-        int balcony=r.flank==1?1:-1;
+        // The room's type (KistaRooms) decides its floor plan and its furniture. A room without one is a plain hall.
+        var kind=own || throne?null:KistaRooms.Of(r.form);
+        string lay=kind?.plan??"Hall",dress=kind?.dress??(!own && r.theme=="Gate"?"Lair":"None");
+        bool cavern=lay=="Rock";
         var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):cavern?"Moss":deep?"Vault":court?"Moss":"Court";
         if(r.theme=="Gallery")Undercroft(x,z,deep);
-        else if(sunken)Pit(x,z,deep,wall);
+        else if(lay=="Pit" || lay=="Garden")Pit(x,z,deep,wall,kind.pit,kind.minWidth>0);
+        else if(lay=="Basin")Basin(x,z,deep,kind.pit);
         else Floor(r.width,r.length,0,0,0,deep);
         if(!court)Piece("Crypt",new(0,h+.25f,0),0,x/2,1,z/2);
         for(int i=0;i<4;i++)
@@ -118,41 +121,10 @@ public sealed partial class KistaWorld
                 if(r.theme=="Gallery" && s<0 && end>0)continue;
                 float v=end*(z-3);
                 bool broken=court && s==end;
+                if(lay=="Corners")continue;
                 if(cavern)Piece("Talus",new(a,0,v),s*end*35,1.5f,2.6f,1.5f);
                 else Piece(broken?"Ruin":"Pier",new(a,0,v),0,1,broken?1:h/6);
                 Box(new(a,1,v),new(1.24f,2,1.24f));
-            }
-            // The flank under a balcony is left clear for its stair.
-            if(mezzanine && s==balcony)continue;
-            // A biome with its own architecture is furnished by module (DressModule) instead of by Kista theme.
-            if(!own)switch(r.theme)
-            {
-                case "Prison":case "Ossuary":
-                    for(int k=0;k<2;k++)
-                    {
-                        float v=(k==1?1:-1)*4.9f;
-                        Piece("Bars",new(s*(x-3.5f),0,v),90);Box(new(s*(x-3.5f),1.7f,v),new(.16f,3.4f,4));
-                        Piece("Bunks",new(s*(x-1.4f),0,v),90);
-                    }
-                    break;
-                case "Barracks":case "Guard":
-                    for(int k=0;k<3;k++)Piece("Bunks",new(s*(x-1.15f),0,-4-k*1.75f),90);
-                    Box(new(s*(x-1.15f),1,-5.7f),new(1.15f,2,6));
-                    // What would stand in the middle of the floor is left out where the floor is a pit.
-                    if(!sunken){Piece("MapTable",new(s*4.6f,0,3),90);Box(new(s*4.6f,.47f,3),new(1.13f,.94f,2));}
-                    break;
-                case "Den":case "Gate":
-                    Piece("Talus",new(a,0,4),45,1.8f,2,1.7f);
-                    Piece("Sedge",new(a,0,2),8,2,1.8f,1.6f);break;
-                case "Gallery":break;
-                default:
-                    if(!sunken)
-                    {
-                        Piece("Saint",new(s*4.8f,0,4.5f),180+s*32,1,royal?1.7f:1);
-                        Box(new(s*4.8f,2,4.5f),new(1.5f,4,1.5f));
-                    }
-                    if(r.theme=="Treasury")Piece("MapTable",new(a,0,-3));
-                    else if(!sunken)Fire(new(s*4,0,3),hue);break;
             }
         }
         if(throne && !own)
@@ -176,8 +148,7 @@ public sealed partial class KistaWorld
             Piece("Rib",new(0,0,3),0,1,.7f);
             Piece("Saint",new(0,4.2f,-z+2));
         }
-        if(mezzanine)Mezzanine(x,z,h,balcony,hue);
-        if(cavern)Cavern(x,z,court?5:h,rng);
+        if(!own && !throne && r.theme!="Gallery")Furnish(r,lay,dress,kind?.pit??0,x,z,h,court?5:h,hue,wall,rng);
         if(!court && !throne && !cavern)
             for(int k=-1;k<=1;k++)Piece(royal?"Crown":"Rib",new(0,0,k*z*.57f),0,(x-2.4f)/2,h/6);
         if(own)DressModule(r,index,x,z);
@@ -188,19 +159,27 @@ public sealed partial class KistaWorld
     public static float DeckHeight(float roomHeight)=>roomHeight>=9?4.2f:3.85f;
     public static Vector2 PitHalf(float x,float z)=>new(Mathf.Min(x-4.5f,5.5f),Mathf.Min(z-4.5f,5.5f));
     // A stepped pit in the middle of the floor: the floor is laid as a ring around it, with stairs down both flanks.
-    void Pit(float x,float z,bool deep,string wall)
+    void Pit(float x,float z,bool deep,string wall,float depth,bool oneStair)
     {
         var half=PitHalf(x,z);float px=half.x,pz=half.y;
+        int t=Mathf.RoundToInt(depth/.175f)-1;
         foreach(int s in new[]{-1,1})
         {
             Floor(x-px,2*z,0,s*(x+px)*.5f,0,deep);
             Floor(2*px,z-pz,0,0,s*(z+pz)*.5f,deep);
-            for(int k=0;k<7;k++)Floor(.3f,2*pz,-(k+1)*.175f,s*(px-(k+.5f)*.3f),0,true);
+            if(s>0 || !oneStair)for(int k=0;k<t;k++)Floor(.3f,2*pz,-(k+1)*.175f,s*(px-(k+.5f)*.3f),0,true);
             // The two ends of the pit are sheer.
-            Piece(wall,new(0,-PitDepth,s*pz),s>0?0:180,px/2,PitDepth/5);
-            Box(new(0,-PitDepth*.5f,s*(pz+.17f)),new(2*px,PitDepth,.34f));
+            Piece(wall,new(0,-depth,s*pz),s>0?0:180,px/2,depth/5);
+            Box(new(0,-depth*.5f,s*(pz+.17f)),new(2*px,depth,.34f));
         }
-        Floor(2*(px-2.1f)+.04f,2*pz,-PitDepth,0,0,true);
+        if(oneStair)
+        {
+            // A deep pit with a single stair: the far side is sheer as well.
+            Piece(wall,new(-px,-depth,0),270,pz/2,depth/5);
+            Box(new(-px-.17f,-depth*.5f,0),new(.34f,depth,2*pz));
+            Floor(2*px-t*.3f+.04f,2*pz,-depth,-t*.15f,0,true);
+        }
+        else Floor(2*(px-t*.3f)+.04f,2*pz,-depth,0,0,true);
     }
     // A balcony along one flank with a stair up beside it and a parapet along its edge.
     void Mezzanine(float x,float z,float h,int s,int hue)

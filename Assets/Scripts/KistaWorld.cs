@@ -253,7 +253,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
-        float sink=plainBiome && r.form=="Sunken"?-PitDepth:0;
+        var kind=plainBiome?KistaRooms.Of(r.form):null;
+        float sink=kind==null?0:kind.rise-kind.pit;
         var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
         spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;
         int count=r.theme=="Treasury"?3:2;
@@ -261,7 +262,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         {
             int index=rng.Next(Mathf.Min(3,(int)(r.depth*4)),Mathf.Min(6,3+(int)(r.depth*4)));
             var item=biome.spoils[index];
-            var offset=sink<0?new Vector3(-1.2f+j*1.2f,.4f+sink,2):new Vector3(-3+j*3,.4f,3);
+            var offset=sink!=0?new Vector3(-1.2f+j*1.2f,.4f+sink,2):new Vector3(-3+j*3,.4f,3);
             if(r.theme=="Gallery" && j==1)
             {
                 offset=new Vector3(4.25f,-3.2f,-1.45f);
@@ -271,17 +272,17 @@ public sealed partial class KistaWorld : MonoBehaviour
             drop.name=r.id+".loot"+j+" "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
         }
-        if(plainBiome && r.form=="Mezzanine")
+        if(KistaRooms.Decked(kind))
         {
             var item=biome.spoils[Mathf.Min(biome.spoils.Length-1,rng.Next(Mathf.Min(3,(int)(r.depth*4)),Mathf.Min(6,3+(int)(r.depth*4)))+1)];
-            var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(new Vector3((r.flank==1?1:-1)*(r.width*.5f-1.8f),DeckHeight(r.height)+.4f,r.length*.5f-2.5f)),Quaternion.identity,transform);
+            var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(kind.plan=="Terrace"?new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),KistaRooms.Terrace+.4f,r.length*.5f-4.8f):new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),DeckHeight(r.height)+.4f,r.length*.5f-2.5f)),Quaternion.identity,transform);
             drop.name=r.id+".balcony "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
         }
         // A deep treasury sometimes holds a Skill Shard. Its own roll, after the spoils, so they are unchanged.
         if(r.theme=="Treasury" && r.depth>.45f && rng.NextDouble()<.4 && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)
         {
-            var drop=Instantiate(shard.worldPrefab,rooms[i].TransformPoint(new Vector3(0,.5f+sink,sink<0?2.7f:4.4f)),Quaternion.identity,transform);
+            var drop=Instantiate(shard.worldPrefab,rooms[i].TransformPoint(new Vector3(0,.5f+sink,sink!=0?2.7f:4.4f)),Quaternion.identity,transform);
             drop.name=r.id+".shard "+shard.displayName;
             drop.GetComponent<LootItem>().SetData(shard.Create());
         }

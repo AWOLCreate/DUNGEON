@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random=System.Random;
 
@@ -21,10 +22,9 @@ public class KistaPlan
         public string id,theme;
         // Biome dressing: the depth region this room belongs to and the module chosen from it. Empty where a biome has no architecture key.
         public string region,module;
-        // What the room is like inside, apart from its theme: empty for a plain hall, or Mezzanine (a balcony along one
-        // flank, reached by a stair), Sunken (a stepped pit in the floor) or Cavern (rough rock, its corners cut off).
+        // What the room is like inside, apart from its theme: the name of one of the forty room types in KistaRooms; empty for a plain hall.
         public string form;
-        // The door index (1 east, 3 west) of the flank a mezzanine stands on; that door stays shut.
+        // The door index (1 east, 3 west) of the flank the type builds against, or 4 for both; those doors stay shut.
         public int flank=-1;
         public Vector3 center;
         public float width,length,height,yaw,depth;
@@ -257,22 +257,22 @@ public class KistaPlan
     void Shape(BiomeDefinition biome,int first)
     {
         bool own=biome && !string.IsNullOrEmpty(biome.architecture);
-        var mould=Stream(9);
         for(int i=first;i<rooms.Count;i++)
         {
             var r=rooms[i];
-            double roll=mould.NextDouble();int flank=mould.Next(2)==0?1:3;
-            if(own || i==0 || r.azure || r.theme=="Gate" || r.theme=="Gallery")continue;
-            if(roll<.24)
-            {
-                // The balcony takes a flank whose door is not in use.
-                if(!string.IsNullOrEmpty(r.ports[flank].link))flank=4-flank;
-                if(!string.IsNullOrEmpty(r.ports[flank].link))continue;
-                r.form="Mezzanine";r.flank=flank;
-            }
-            // A cell block's bars leave no way round a pit, so prisons and ossuaries keep a whole floor.
-            else if(roll<.46){if(r.theme!="Prison" && r.theme!="Ossuary")r.form="Sunken";}
-            else if(roll<.70)r.form="Cavern";
+            if(own || i==0 || r.azure || r.theme=="Gate")continue;
+            var mould=Stream(900+i);
+            int east=string.IsNullOrEmpty(r.ports[1].link)?1:0,west=string.IsNullOrEmpty(r.ports[3].link)?1:0;
+            // Every type of the room's theme that fits it: wide enough, and with the flank walls it needs free.
+            var fit=KistaRooms.For(r.theme).Where(k=>k.flanks<=east+west && r.width>=k.minWidth).ToList();
+            if(fit.Count==0)continue;
+            int lot=mould.Next(fit.Sum(k=>k.weight));
+            var kind=fit[0];
+            foreach(var k in fit){kind=k;lot-=k.weight;if(lot<0)break;}
+            r.form=kind.name;
+            int pick=mould.Next(2)==0?1:3;
+            if(!string.IsNullOrEmpty(r.ports[pick].link))pick=4-pick;
+            r.flank=kind.flanks==2?4:kind.flanks==1?pick:-1;
         }
     }
     void Layout(GenerationProfile profile,int force)
@@ -435,7 +435,7 @@ public class KistaPlan
         {
             int port=flip>0?1:3;
             var gate=rooms[site].ports[port];
-            if(!string.IsNullOrEmpty(gate.link) || rooms[site].flank==port)continue;
+            if(!string.IsNullOrEmpty(gate.link) || rooms[site].flank==port || rooms[site].flank==4)continue;
             placementAttempts++;
             int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
             float yaw=Mathf.DeltaAngle(0,gate.yaw+swing);
