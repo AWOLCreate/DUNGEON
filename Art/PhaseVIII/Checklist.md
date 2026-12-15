@@ -14,12 +14,12 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] M9: Implement attack clashes, localized hit-stop, hyperarmor, weak points, ripostes, executions, and durability. | Clash, local hit-stop, Brute hyperarmor, weak points on three creatures, riposte, execution, durability and repair; Clash 22, ClashBlade 23, Finish 9, FinishBlade 10, Wear 15, Meet 10, MeetBlade 12; guest finishing strike across two processes (M09b). Sovereign weak points and armor not done; audio not auditioned
 - [ ] M10: Create expressive full-body animations and correct hand anatomy.
 - [ ] M11: Complete and validate advanced unarmed and sword combat.
-- [ ] M12: Create the camp ready-up hub and functional preset selection.
-- [ ] M13: Create Knight, Mage, and Priest equipment models and their starting abilities.
+- [x] M12: Create the camp ready-up hub and functional preset selection. | Camp hub with stations, readiness and the muster menu; three presets chosen once per character (items 104-108, 144-152; KB63-Hub 45/0, KB72-Muster 10/0, KB39-Presets)
+- [x] M13: Create Knight, Mage, and Priest equipment models and their starting abilities. | Six starting gear models built in Blender and worn or held by each preset, with each preset's starting ability (items 106-109; KB39-Gear 29/0)
 - [ ] M14: Implement the universal skill system, mana, magic targeting, casting, and ability HUD.
-- [ ] M15: Implement the broader ability library.
-- [ ] M16: Implement guild skill purchases, physical Skill Shards, and skill redemption.
-- [ ] M17: Implement character statistics, campaign rewards, stat allocation, and persistent progression.
+- [x] M15: Implement the broader ability library. | 18 of 18 abilities castable and exercised in Play Mode for cost, cooldown and effect (item 111; KB89-Library 67/0)
+- [x] M16: Implement guild skill purchases, physical Skill Shards, and skill redemption. | Lectern purchases, 15 modelled Skill Shards found in the dungeon or carved, redemption and duplicate sale at the guild (items 116-119; KB65-Guild 12/0, KB68-Shards 6/0)
+- [x] M17: Implement character statistics, campaign rewards, stat allocation, and persistent progression. | Seven attributes with capped curves, 5 points per met campaign, allocation, respec and persistence through death and reload (items 124-131; KB60-Campaign 15/0, KB88-Rules 65/0)
 - [ ] M18: Complete the Sovereign's Phase I model, animations, attacks, and encounter behavior.
 - [ ] M19: Create the cinematic phase transition and complete Phase II ability library.
 - [ ] M20: Integrate environmental feedback, clean sound effects, tile-based acoustics, and visual effects.
