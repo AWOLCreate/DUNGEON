@@ -14,7 +14,7 @@ public sealed class DevConsole : MonoBehaviour
     // -1 natural odds, 0 never, 1..3 on that day.
     public static int ForceBoss=-1;
     public static DevConsole Live {get;private set;}
-    public int Tab {get;private set;}   // 0 closed, 1 combat, 2 dungeon, 3 boss
+    public int Tab {get;set;}   // 0 closed, 1 combat, 2 dungeon, 3 boss, 4.. DevPages (Phase X 188-191)
     public int Choice {get;private set;}
     public string Said {get;private set;}="";
     GUIStyle text;
@@ -29,7 +29,8 @@ public sealed class DevConsole : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.F5))Tab=(Tab+1)%4;
+        if(Input.GetKeyDown(KeyCode.F5))Tab=(Tab+1)%(4+DevPages.All.Length);
+        if(Tab>=4){PageInput();return;}
         if(Tab!=3)return;
         var list=BossControls();
         if(Input.GetKeyDown(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
@@ -171,14 +172,41 @@ public sealed class DevConsole : MonoBehaviour
         if(Tab==0)return;
         text??=new GUIStyle(GUI.skin.label){fontSize=12,wordWrap=false,richText=false,font=Font.CreateDynamicFontFromOSFont(new[]{"Consolas","Courier New","Lucida Console"},12)};
         GUI.depth=-300;
-        string title=Tab==1?"COMBAT":Tab==2?"DUNGEON":"BOSS";
-        string body=Tab==1?CombatText(DungeonParty.Local<PlayerAttack>()):Tab==2?DungeonText(KistaWorld.Live):BossPage();
-        float width=Tab==2?Mathf.Min(Screen.width-20,900):620;
+        string title=Tab==1?"COMBAT":Tab==2?"DUNGEON":Tab==3?"BOSS":DevPages.All[Tab-4].title;
+        string body=Tab==1?CombatText(DungeonParty.Local<PlayerAttack>()):Tab==2?DungeonText(KistaWorld.Live):Tab==3?BossPage():PageText(DevPages.All[Tab-4]);
+        float width=Tab==2||Tab>=4?Mathf.Min(Screen.width-20,900):620;
         float height=Mathf.Min(Screen.height-70,text.CalcHeight(new GUIContent(body),width-16)+34);
         var r=new Rect(Screen.width-width-10,36,width,height);
         var old=GUI.color;GUI.color=new Color(0,0,0,.82f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;
         GUI.Label(new Rect(r.x+8,r.y+4,width-16,20),$"DEVELOPER  /  {title}        F5 next page",text);
         GUI.Label(new Rect(r.x+8,r.y+26,width-16,height-30),body,text);
+    }
+    // Phase X 188-191: the pages in DevPages share the console's [ ] Enter controls.
+    public string PageSaid {get;private set;}=""; 
+    void PageInput()
+    {
+        var list=DevPages.All[Tab-4].controls();
+        if(list.Count==0)return;
+        if(Input.GetKeyDown(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
+        if(Input.GetKeyDown(KeyCode.LeftBracket))Choice=(Choice+list.Count-1)%list.Count;
+        if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))RunPage(Choice);
+    }
+    public string RunPage(int i)
+    {
+        var list=DevPages.All[Tab-4].controls();
+        i=Mathf.Clamp(i,0,list.Count-1);
+        try{PageSaid=list[i].name+": "+list[i].run();}catch(System.Exception e){PageSaid=list[i].name+": failed, "+e.Message;}
+        return PageSaid;
+    }
+    string PageText(DevPages.Page p)
+    {
+        var s=new StringBuilder(p.text());
+        var list=p.controls();
+        Choice=Mathf.Clamp(Choice,0,Mathf.Max(0,list.Count-1));
+        s.AppendLine();s.AppendLine("[ and ] choose, Enter runs");
+        for(int i=0;i<list.Count;i++)s.AppendLine((i==Choice?" >  ":"    ")+list[i].name);
+        s.Append(PageSaid);
+        return s.ToString();
     }
     string BossPage()
     {

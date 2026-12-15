@@ -93,7 +93,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 161-167 | Art, animation, audio, lighting | Not started | |
 | 168-175 | Authority, save, migration | Save side validated (M31, phase-viii); 168-171 authority is multiplayer, on hold | SaveVault: versioned file (campaign + every progression store), checksum, temp-write and swap with backup, damaged files set aside, fill-only store restore, migration from version 1 with backup; SaveCheck 22/0 (KB239). Boot-time load and quit save run through the same calls but were not exercised by a real application start |
 | 176-186 | Performance, UI, accessibility, graphics settings | 185-186 validated (phase-viii); 176-184 open | GameSettings + SettingsMenu (Escape): resolution, display mode, frame limit, vsync, textures, shadows, render scale, lighting, MSAA on a copy of the URP asset; mix levels; mouse and controller look; hit-stop; captions for warning sounds. SettingsCheck 15/0 (KB256). Not done: rebinding of movement keys, interface-wide text scale |
-| 187-191 | Debug tools | Not started | |
+| 187-191 | Debug tools | Validated (phase-viii) | DevConsole F5 pages: Dungeon (187, existing) plus Hollowdeep, Creatures, Progression (scratch profile, grants never reach the real stores or the save) and Save (DevPages.cs). DevPagesCheck 18/0 (KB258); lift control checked on a seed with no lifts |
 | 192-203 | QA and acceptance | Not started | |
 
 ## Milestones
