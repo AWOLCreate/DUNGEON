@@ -368,6 +368,28 @@ public class RunManager : MonoBehaviour
         return true;
     }
 
+    // The day clock: someone still underground at midnight is carried out. The day is spent like a night at the
+    // caravan, but without the rest: no recovery. When no night can be spent there, it is a return to camp.
+    public string CarriedOutAtMidnight()
+    {
+        if(DungeonParty.Guest || SceneManager.GetActiveScene().name!=DungeonSceneName)return string.Empty;
+        if(currentDay>=maxDays || (KistaWorld.Live && !KistaWorld.Live.Grow()))
+        {
+            cycleSummary="You collapsed in the dark and were carried back to camp.";
+            Notify(cycleSummary);
+            LoadScene(CampSceneName);
+            return cycleSummary;
+        }
+        DungeonParty.LeaveBehind();
+        currentDay++;
+        expeditionDangerLevel++;
+        AudioCuePlayer.UI("Lost");
+        AmplifyLooseDungeonLootValues(out _);
+        cycleSummary=$"You collapsed in the dark and woke at the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}. No rest, no recovery.";
+        Notify(cycleSummary);
+        return cycleSummary;
+    }
+
     public float GetCycleDifficultyMultiplier()
     {
         int completedCycles = Mathf.Max(0, cycleNumber - 1);
