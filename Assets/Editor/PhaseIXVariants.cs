@@ -133,22 +133,26 @@ public static partial class PhaseIIITest
         yield return null;yield return null;
         bool idle=!one.Target && !two.Target && one.State!=HuntState.Investigate;
         PlacePlayer(arena+Vector3.back*22,0);
-        var alpha=Var(Tribe.Hound,"alpha",arena+Vector3.back*14);
+        var alpha=Var(Tribe.Hound,"alpha",arena+Vector3.back*14+Vector3.left*6,160);
         var av=alpha.GetComponent<CreatureVariant>();
         foreach(var _ in Wait(5,()=>av.Rallied>=2))yield return null;
         yield return null;
         float apart=(one.transform.position-alpha.transform.position).magnitude;
         bool came=av.Rallied>=2 && alpha.Target==hp && (one.State==HuntState.Investigate || one.Target) && (two.State==HuntState.Investigate || two.Target) && (one.HeardAt-p.transform.position).magnitude<3;
-        foreach(var _ in Wait(9,()=>one.Target && two.Target))yield return null;
+        // The player walks into the pack as it comes.
+        foreach(var _ in Wait(1.5f))yield return null;
+        PlacePlayer((one.transform.position+two.transform.position)*.5f+(one.transform.forward+two.transform.forward).normalized*5,0);
+        foreach(var _ in Wait(6,()=>one.Target && two.Target))yield return null;
         bool joined=one.Target==hp && two.Target==hp;
         float near1=(one.transform.position-p.transform.position).magnitude,near2=(two.transform.position-p.transform.position).magnitude;
         alpha.Life.TakeDamage(99999);
         yield return null;
         bool broke=joined && av.Routed==2 && one.State==HuntState.Flee && two.State==HuntState.Flee;
         foreach(var _ in Wait(1.5f))yield return null;
-        broke&=(one.transform.position-p.transform.position).magnitude>near1+2 && (two.transform.position-p.transform.position).magnitude>near2+2;
+        float ran1=(one.transform.position-p.transform.position).magnitude-near1,ran2=(two.transform.position-p.transform.position).magnitude-near2;
+        broke&=ran1>3 && ran2>3 && one.State==HuntState.Flee && two.State==HuntState.Flee;
         Check(idle && came && broke && apart>plain[Tribe.Hound].callRange && Mathf.Approximately(alpha.voicePitch,.7f),
-            $"an Alpha sights the player and two hounds {apart:F0} m off, further than a hound's own call carries ({plain[Tribe.Hound].callRange:F0} m), come at its howl and join the hunt; when it falls both break and run from where they stood, {near1:F0} and {near2:F0} m from the player. It stands {alpha.transform.localScale.x:F2} times a hound's size with a mane of bone and speaks lower [idle {idle} came {came} rallied {av.Rallied} routed {av.Routed} states {one.State} {two.State} joined {joined}]");
+            $"an Alpha sights the player and two hounds {apart:F0} m off, further than a hound's own call carries ({plain[Tribe.Hound].callRange:F0} m), come at its howl and join the hunt; when it falls both break and run: {ran1:F0} and {ran2:F0} m further from the player a second and a half later. It stands {alpha.transform.localScale.x:F2} times a hound's size with a mane of bone and speaks lower");
         Object.Destroy(alpha.gameObject);Object.Destroy(one.gameObject);Object.Destroy(two.gameObject);
         PlacePlayer(far);
         yield return null;
@@ -243,7 +247,7 @@ public static partial class PhaseIIITest
         bool notTwice=sv.Dazzled==1;
         sr.glare=glare0;
         Check(darkNow && unseen<.16f && unseen>.1f && Mathf.Abs(hideAlpha-unseen)<.02f && eyesStay && inDark==20 && litNow && whole>.99f && noDazzle==0 && inLight==27 && stalked && duringStalk<.2f && dazzled && notTwice,
-            $"a Shadow Hound in the dark fades to {unseen:P0} of itself while its eyes stay lit; in light it shows whole; a blow of 20 is worth {inDark} in the dark and {inLight} in the light; it stalked the player unseen, and a light thrown on it made it break away, once and not again inside {sr.dazzleSeconds:F0} seconds (lab light level {level:F2}; dark and light were set by moving its threshold) [dark {darkNow} alpha {hideAlpha:F2} eyes {eyesStay} lit {litNow} whole {whole:F2} nodazzle {noDazzle} stalked {stalked} during {duringStalk:F2} dazzled {dazzled} {sv.Dazzled} {shade.State} twice {notTwice}]");
+            $"a Shadow Hound in the dark fades to {unseen:P0} of itself while its eyes stay lit; in light it shows whole; a blow of 20 is worth {inDark} in the dark and {inLight} in the light; it stalked the player unseen, and a light thrown on it made it break away, once and not again inside {sr.dazzleSeconds:F0} seconds (lab light level {level:F2}; dark and light were set by moving its threshold)");
         Object.Destroy(shade.gameObject);
         PlacePlayer(far);
         yield return null;
@@ -276,7 +280,7 @@ public static partial class PhaseIIITest
         ancient.attacks=all;
         int bleed=StatusBearer.Apply(old.Life,StatusKind.Bleeding)?1:0;
         Check(armored && shaken==1 && ringHurt>0 && ringHurt<=18 && clear && QuakeRing.Shown==rings0+2 && bleed==0,
-            $"an Ancient Brute's smash throws a ring along the floor: standing {gap:F1} m from where it fell, out of the blow itself, the player took {ringHurt}; standing 7 m off, nothing. Its blows are armoured while it swings, and it does not bleed [armored {armored} shaken {shaken} clear {clear} quakes {ov.Quakes} rings {QuakeRing.Shown-rings0} bleed {bleed}]");
+            $"an Ancient Brute's smash throws a ring along the floor: standing {gap:F1} m from where it fell, out of the blow itself, the player took {ringHurt}; standing 7 m off, nothing. Its blows are armoured while it swings, and it does not bleed");
         Object.Destroy(old.gameObject);
         PlacePlayer(far);
         hp.ConfigureState(5000,5000,false);

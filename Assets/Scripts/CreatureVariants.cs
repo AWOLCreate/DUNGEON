@@ -213,6 +213,8 @@ public static class CreatureVariants
 public sealed partial class MonsterBrain
 {
     [NonSerialized] public float voicePitch=1;
+    // Routed, it does not stop at its den while the threat is still about.
+    float routUntil;
     public Transform Figure=>visual?visual.transform:transform;
     public bool Stalking=>State==HuntState.Stalk;
     // Abandons a strike it has only wound up.
@@ -247,7 +249,9 @@ public sealed partial class MonsterBrain
     {
         if(Life.IsDead || State==HuntState.Flee || State==HuntState.Stagger)return false;
         Fled=true;Flights++;
-        fleeUntil=Time.time+seconds;
+        // It does not circle back to stalk while it runs.
+        stalked=regrouped=true;
+        fleeUntil=routUntil=Time.time+seconds;
         Strike=null;
         Voice("Hurt");
         Enter(HuntState.Flee);

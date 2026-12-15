@@ -124,7 +124,7 @@ public sealed partial class MonsterBrain
     {
         if(State==HuntState.Flee)
         {
-            if(Time.time>fleeUntil || range<Size+1.1f || Flat(Origin-Pos).magnitude<.8f && range>6){Enter(HuntState.Position);return false;}
+            if(Time.time>fleeUntil || range<Size+1.1f || Flat(Origin-Pos).magnitude<.8f && range>6 && Time.time>routUntil){Enter(HuntState.Position);return false;}
             var home=Flat(Origin-Pos);
             // Away from the threat; toward the den when that is not through it.
             var way=home.magnitude>1.5f && Vector3.Dot(home.normalized,toTarget.normalized)<.5f?home.normalized:-toTarget.normalized;
