@@ -24,7 +24,7 @@ public sealed class WeaponArts : MonoBehaviour
     CombatController combat;Inventory bag;Health life;PlayerAttack view;
     ItemDefinition weapon;
     Transform twin;
-    LineRenderer cord;Vector3 nockA,nockB,pull;
+    LineRenderer cord;Vector3 nockA,nockB,pull;Transform stave;Quaternion rest;
     float since=-1;
     string notice;float noticeUntil;
     public bool Drawing=>since>=0;
@@ -86,6 +86,7 @@ public sealed class WeaponArts : MonoBehaviour
                 twin.name=w.equippedModel.name+" (left)";
                 twin.localPosition=new Vector3(-w.gripOffset.x,w.gripOffset.y,w.gripOffset.z);
                 twin.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+                if(combat.Contact!=null)combat.Contact.OffBlade=twin;
             }
         }
         if(Bow && combat.Contact!=null && combat.Contact.Model)String(combat.Contact.Model);
@@ -103,6 +104,7 @@ public sealed class WeaponArts : MonoBehaviour
         nockA=a;nockB=b;
         var mid=(a+b)*.5f;
         pull=(mid-new Vector3(belly.x,mid.y,belly.z)).normalized;
+        stave=bow;rest=bow.localRotation;
         cord=bow.gameObject.AddComponent<LineRenderer>();
         cord.useWorldSpace=false;cord.positionCount=3;cord.widthMultiplier=.006f;
         cord.material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){color=new Color(.85f,.8f,.68f)};
@@ -147,6 +149,7 @@ public sealed class WeaponArts : MonoBehaviour
     void Slack()
     {
         since=-1;Charge=0;
+        if(stave)stave.localRotation=rest;
         Pull(0);
         var pace=StatusBearer.Of(this,false);
         if(pace)pace.SetHinder(1);
@@ -161,8 +164,22 @@ public sealed class WeaponArts : MonoBehaviour
         int index=bag.items.FindIndex(i=>i.definition && i.definition.id==weapon.ammo && !i.equipped);
         if(index<0 || !bag.Remove(index,1)){Say("No arrows");return false;}
         var eye=view && view.playerCamera?view.playerCamera.transform:null;
-        var from=eye?eye.position+eye.forward*.45f:transform.position+Vector3.up*1.45f+transform.forward*.45f;
-        Fire(from,eye?eye.forward:transform.forward,charge);
+        var from=transform.position+Vector3.up*1.5f;
+        var along=transform.forward;
+        if(eye)
+        {
+            // The arrow leaves the archer, not the camera, and flies at what the middle of the screen is on.
+            var mark=eye.position+eye.forward*60;
+            var seen=Physics.RaycastAll(eye.position,eye.forward,60,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            System.Array.Sort(seen,(a,b)=>a.distance.CompareTo(b.distance));
+            foreach(var h in seen)
+            {
+                if(h.collider.transform.IsChildOf(transform) || Vector3.Dot(h.point-from,eye.forward)<1.5f)continue;
+                mark=h.point;break;
+            }
+            along=(mark-from).normalized;
+        }
+        Fire(from+along*.4f,along,charge);
         bag.Wear(GearSlot.MainHand,rules.wear);
         return true;
     }
@@ -192,6 +209,18 @@ public sealed class WeaponArts : MonoBehaviour
         Pull(Charge);
         StatusBearer.Of(this).SetHinder(rules.slow);
         if(t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
+    }
+    // While it is drawn the bow stands upright with its string toward the archer, whatever the hand is doing: there is
+    // no authored draw for the body yet.
+    void LateUpdate()
+    {
+        if(!Drawing || !stave)return;
+        var eye=view && view.playerCamera?view.playerCamera.transform.forward:transform.forward;
+        var aim=Vector3.ProjectOnPlane(eye,Vector3.up).normalized;
+        if(aim.sqrMagnitude<.01f)aim=transform.forward;
+        // The model's pull axis (its X, one way or the other) is turned to point back at the archer.
+        var x=pull.x>=0?-aim:aim;
+        stave.rotation=Quaternion.LookRotation(Vector3.Cross(x,Vector3.up),Vector3.up);
     }
     void OnGUI()
     {

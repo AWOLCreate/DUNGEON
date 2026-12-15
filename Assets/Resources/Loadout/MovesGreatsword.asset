@@ -25,8 +25,8 @@ MonoBehaviour:
   parryInterval: 0.6
   parryArc: 120
   combo:
-  - id: greatsword.Cut
-    clip: Cut
+  - id: greatsword.Sweep
+    clip: Sweep
     swingCue: 
     context: 0
     direction: 0
@@ -38,23 +38,20 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
-    duration: 0.6
+    duration: 0.73333335
     damageScale: 1
     postureScale: 1.3
     active: {x: 0.36, y: 0.625}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
     commit: 0
-    movement: 0.301
+    movement: 0.27299997
     rotation: 0.52
-    movingBody: 0.71
+    movingBody: 0.86
     fullBody: 0
     rises: 0
     morphs:
-    - greatsword.SlashL
-    - greatsword.SlashR
     - greatsword.Chop
-    - greatsword.Undercut
     - greatsword.Stab
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -66,7 +63,7 @@ MonoBehaviour:
     radius: 0.09
     knockback: 0.63
     stagger: 0.25
-    stamina: 13.05
+    stamina: 15.950001
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
@@ -115,7 +112,7 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 115
-  - id: greatsword.Sweep
+  - id: greatsword.Sweep2
     clip: Sweep
     swingCue: 
     context: 0
@@ -128,8 +125,8 @@ MonoBehaviour:
     postureMomentum: 0
     source: 2
     clash: -1
-    duration: 0.73333335
-    damageScale: 1.26
+    duration: 0.84333336
+    damageScale: 1.45
     postureScale: 1.3
     active: {x: 0.36, y: 0.625}
     buffer: {x: 0.18, y: 0.86}

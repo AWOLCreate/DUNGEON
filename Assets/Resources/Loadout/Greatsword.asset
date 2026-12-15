@@ -33,7 +33,7 @@ MonoBehaviour:
   inflicts: 0
   inflictChance: 0
   moveset: {fileID: 11400000, guid: 12a9ad144e5866143b06789becfe62ab, type: 2}
-  damage: 30
+  damage: 34
   bonusDamage: 0
   speed: 0.78
   reach: 2.1

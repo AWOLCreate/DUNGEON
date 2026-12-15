@@ -12,6 +12,8 @@ public sealed class FixtureTuning
     [Range(0,1)] public float rune=.3f, blade=.2f, secret=.25f, shrine=.7f;
     [Range(0,1)] public float shrineRisk=.15f;
     [Range(0,1)] public float oil=.3f, water=.35f;
+    // Chance that a chest holds one of the weapon families, and that a chest without a bow still holds a few arrows.
+    [Range(0,1)] public float arms=.3f, arrows=.25f;
 }
 
 // Phase IX: builds fixtures out of the dungeon's own stone and iron, and decides where a generated dungeon gets them.
@@ -56,6 +58,18 @@ public sealed class DungeonFixtures : MonoBehaviour
 
     // ---- Placement -------------------------------------------------------------------------------------
     static bool Floor(Vector3 at,out Vector3 spot)=>HuntSpawner.Space(at,.55f,1.7f,out spot) && (spot-at).sqrMagnitude<3*3;
+    // The weapon families are found, not bought: a chest may hold one, on a stream of its own so nothing else in the
+    // room changes. A bow comes with arrows; other chests sometimes hold a few.
+    public static readonly string[] Armory={"Greatsword","Spear","Warhammer","Dagger","Battleaxe","Longbow"};
+    public static void Arm(TreasureChest box,System.Random rng,FixtureTuning rules)
+    {
+        var sheaf=Resources.Load<ItemDefinition>("Loadout/Arrow");
+        double arm=rng.NextDouble(),extra=rng.NextDouble();int which=rng.Next(Armory.Length);
+        ItemDefinition found=arm<rules.arms?Resources.Load<ItemDefinition>("Loadout/"+Armory[which]):null;
+        if(found && found.worldPrefab)box.loot.Add(found);
+        bool bow=found && found.weapon==WeaponClass.Bow;
+        if(sheaf && sheaf.worldPrefab && (bow || extra<rules.arrows)){box.loot.Add(sheaf);if(bow)box.loot.Add(sheaf);}
+    }
     static ItemDefinition Spoil(System.Random rng,float depth)
     {
         var spoils=DestinationDefinition.Active?.biome?.spoils;
@@ -109,6 +123,7 @@ public sealed class DungeonFixtures : MonoBehaviour
             {
                 var box=Chest(parent,tag+".chest",spot,Quaternion.LookRotation(Vector3.ProjectOnPlane(room.position-spot,Vector3.up).sqrMagnitude>.01f?Vector3.ProjectOnPlane(room.position-spot,Vector3.up):room.forward));
                 for(int k=0;k<2;k++)if(Spoil(rng,Mathf.Min(1,r.depth+.25f)) is ItemDefinition item)box.loot.Add(item);
+                Arm(box,plan.Stream(i+7391),rules);
                 var key=Resources.Load<ItemDefinition>("Loadout/AncientKey");
                 // A lock is only put on when its key can be laid in a room nearer the gate than this one.
                 if(locked<rules.chestLocked && key && key.worldPrefab && keyRoom>0 && !plan.rooms[keyRoom].azure && plan.rooms[keyRoom].theme!="Treasury" &&

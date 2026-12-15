@@ -10,6 +10,7 @@ public static partial class PhaseIIITest
     public static void Traps()=>Begin("ixtrap",CombatLabBuild.Scene);
     public static void Dark()=>Begin("ixdark",CombatLabBuild.Scene);
     public static void Status()=>Begin("ixstatus",CombatLabBuild.Scene);
+    public static void Arms()=>Begin("ixarms",CombatLabBuild.Scene);
     static IEnumerator IXRun(string mode)
     {
         IEnumerator run=mode switch
@@ -20,6 +21,7 @@ public static partial class PhaseIIITest
             "ixtrap"=>TrapRun(),
             "ixdark"=>DarkRun(),
             "ixstatus"=>StatusRun(),
+            "ixarms"=>ArmsRun(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;

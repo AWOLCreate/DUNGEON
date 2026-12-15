@@ -426,7 +426,8 @@ public sealed class TreasureChest : Interactable
             var drop=Instantiate(item.worldPrefab,at,Quaternion.identity,transform.parent);
             drop.name=id+".loot"+i+" "+item.displayName;
             var pickup=drop.GetComponent<LootItem>();
-            pickup.SetData(item.Create());
+            // Things that come in bundles (arrows) keep the bundle their pickup was made with.
+            pickup.SetData(item.Create(item.stackLimit>1?Mathf.Max(1,pickup.quantity):1));
             Spilled.Add(pickup);
         }
         loot.Clear();

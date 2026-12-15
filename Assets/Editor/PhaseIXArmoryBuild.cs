@@ -94,6 +94,9 @@ public static class PhaseIXArmoryBuild
         {
             case "Greatsword":
                 // Weight and sweep: the sword's own cuts, slower, wider, dearer, and far harder to stop.
+                m.combo=new[]{As(S("Sweep"),AttackContext.Standing,AttackDirection.None,false,1),As(S("ReturnCut"),AttackContext.Standing,AttackDirection.None,false,1.1f),
+                    As(S("Sweep"),AttackContext.Standing,AttackDirection.None,false,1.45f)};
+                m.combo[2].duration*=1.15f;
                 m.heavy.charge=true;m.heavy.damageScale=2;
                 Each(a=>{a.range=2.1f;a.radius=.09f;a.stamina*=1.45f;a.postureScale=Posture(a)*1.3f;a.movement*=.7f;a.rotation*=.8f;a.knockback*=1.4f;a.stagger*=1.25f;});
                 m.mitigation=.7f;m.guardArc=125;m.parryWindow=.14f;
@@ -209,7 +212,7 @@ public static class PhaseIXArmoryBuild
             {
                 case "Greatsword":
                     d.displayName="Ashen Greatsword";d.description="A two-handed sword as tall as a shoulder. Slow, wide sweeps that are hard to turn aside and cost a great deal of breath. Its heavy blow can be held and charged.";
-                    d.weapon=WeaponClass.Greatsword;d.damage=30;d.speed=.78f;d.reach=2.1f;d.clash=1.6f;d.weight=9;d.durability=240;d.value=120;d.sweepStart=.25f;d.sweepEnd=1.42f;break;
+                    d.weapon=WeaponClass.Greatsword;d.damage=34;d.speed=.78f;d.reach=2.1f;d.clash=1.6f;d.weight=9;d.durability=240;d.value=120;d.sweepStart=.25f;d.sweepEnd=1.42f;break;
                 case "Spear":
                     d.displayName="Warden's Spear";d.description="A long ash spear. Three thrusts and a charged lunge that reach well past a sword; its few cuts are weak and its guard is narrow. A wall in the way stops it like anything else.";
                     d.weapon=WeaponClass.Polearm;d.damage=19;d.speed=1;d.reach=2.7f;d.clash=.9f;d.weight=4.5f;d.durability=150;d.value=90;d.sweepStart=1.05f;d.sweepEnd=1.6f;break;
@@ -220,7 +223,7 @@ public static class PhaseIXArmoryBuild
                     d.displayName="Twin Fangs";d.description="A pair of daggers, one in each hand. Five quick strikes, right and left by turns, cheap on breath and strong after a dodge. Short reach, little posture damage and a thin guard.";
                     d.weapon=WeaponClass.Dagger;d.paired=true;d.damage=11;d.speed=1.35f;d.reach=1.15f;d.clash=.55f;d.weight=1.6f;d.durability=110;d.value=95;d.sweepStart=.08f;d.sweepEnd=.36f;break;
                 case "Battleaxe":
-                    d.displayName="Bearded Axe";d.description="A long axe with one bearded blade. Two sweeps into an overhead cut; it hurts more than a greatsword and one wound in three bleeds, but it guards worse and has no thrust.";
+                    d.displayName="Bearded Axe";d.description="A long axe with one bearded blade. Two sweeps into an overhead cut, quicker than a greatsword, and one wound in three bleeds; but it is shorter, guards worse and has no thrust.";
                     d.weapon=WeaponClass.Axe;d.damage=28;d.speed=.84f;d.reach=1.85f;d.clash=1.45f;d.weight=7.5f;d.durability=220;d.value=115;d.sweepStart=.6f;d.sweepEnd=1.02f;
                     d.inflicts=StatusKind.Bleeding;d.inflictChance=.35f;break;
                 case "Longbow":

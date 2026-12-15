@@ -33,6 +33,8 @@ public sealed class MeleeContact
     Vector3 Where(AttackDefinition move,ItemDefinition weapon,int i,int of)
     {
         if(move.source==StrikeSource.Equipped)return Model.TransformPoint(Vector3.up*Mathf.Lerp(weapon.sweepStart,weapon.sweepEnd,of>1?i/(float)(of-1):1));
+        // The second blade of a pair strikes with its own point, not with the fist that holds it.
+        if(move.source==StrikeSource.LeftHand && OffBlade && weapon && weapon.paired)return OffBlade.TransformPoint(Vector3.up*weapon.sweepEnd);
         var hand=move.source==StrikeSource.LeftHand?left:right;
         return move.source==StrikeSource.RightShoulder?shoulder.position:
             move.source==StrikeSource.LeftFoot?leftFoot.position:
@@ -68,6 +70,8 @@ public sealed class MeleeContact
         hip=Socket("HipCarry",HumanBodyBones.Hips);
         Socket("BackCarry",HumanBodyBones.Chest);
     }
+    // Set by whatever puts a second weapon in the other hand (WeaponArts).
+    public Transform OffBlade;
     public Transform OffModel {get;private set;}
     ItemDefinition off;
     LightSource offLight;
