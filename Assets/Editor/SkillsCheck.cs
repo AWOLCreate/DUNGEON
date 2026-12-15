@@ -448,6 +448,8 @@ public static partial class SkillsCheck
         AbilityCaster.Cued-=Hear;
         Ok(voiced==tried,$"{voiced} of {tried} abilities sound their own cast cue");
         Ok(landed==strikes,$"{landed} of {strikes} damaging abilities sound their impact when they land");
+        var grown=AbilityLibrary.All.Where(x=>x.unavailable==null && AbilityMastery.KindOf(x)==AbilityMastery.Kind.Damage && AbilityMastery.Points(x.id)>0).Select(x=>x.displayName).ToList();
+        Ok(grown.Count>=strikes-1 && strikes>0,$"mastery grows from real hits on creatures: {grown.Count} damaging abilities gained ({string.Join(", ",grown)})");
 
         // What an ability needs in the hands: a shield, a drawn weapon, or a hand free to cast.
         {

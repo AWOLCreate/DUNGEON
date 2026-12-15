@@ -81,7 +81,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 69-72 | Expedition modifiers | Validated (M17, phase-viii) | ExpeditionModifiers, ModifierSigns; ModifierCheck Rules 15/0, World 9/0 and 8/0 (KB211-KB213) |
 | 73-82 | Contracts, reputation, ranks | Reputation and ranks validated (M19, phase-viii; GuildStanding, GuildCheck 12/0); contract board (M18) with phase-x |
 | 83-94 | Ability disciplines | Blocked | no ability, mana or skill system exists (Phase VIII+ M14-16) |
-| 95-99 | Mastery | Blocked | needs 83-94 |
+| 95-99 | Mastery | Validated (M21, phase-viii) | AbilityMastery; MasteryCheck 19/0, SkillsCheck.Library 77/0 with live mastery growth (KB219) |
 | 100-104 | Equipment sets | Not started | equipment exists; attributes do not |
 | 105-110 | Character customization | Not started | hand anatomy pass open |
 | 111-128 | Camp and caravan | Not started | camp is a bare platform; needs a save system |

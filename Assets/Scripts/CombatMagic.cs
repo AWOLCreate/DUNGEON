@@ -69,12 +69,13 @@ public sealed partial class CombatController
     public void Shelter(float amount,float seconds){Barrier=Mathf.Max(Barrier,amount);barrierUntil=Time.time+seconds;}
     int Warded(int taken)
     {
-        if(Time.time<fortifyUntil)taken=Mathf.Max(1,Mathf.RoundToInt(taken*(1-fortifyShare)));
+        if(Time.time<fortifyUntil){int kept=Mathf.Max(1,Mathf.RoundToInt(taken*(1-fortifyShare)));if(AbilityMastery.Mine(this))AbilityMastery.Prevented("iron_guard",taken-kept);taken=kept;}
         if(Time.time>=barrierUntil)Barrier=0;
         if(Barrier>0 && taken>0)
         {
             int soak=Mathf.Min(taken,Mathf.CeilToInt(Barrier));
             Barrier-=soak;taken-=soak;
+            if(AbilityMastery.Mine(this))AbilityMastery.Prevented("divine_barrier",soak);
             HuntCue.Burst(transform.position+Vector3.up*1.2f,new Color(1,.93f,.6f),6);
         }
         return taken;

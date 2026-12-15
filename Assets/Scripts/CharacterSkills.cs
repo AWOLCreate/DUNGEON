@@ -203,6 +203,7 @@ public static class CharacterSkills
     // Development and test only: forget the character so a preset can be chosen again.
     public static void ResetCharacter()
     {
+        foreach(var a in AbilityLibrary.All)AbilityMastery.Forget(a.id);
         record=new Record();
         PlayerPrefs.DeleteKey(Key);
         PlayerPrefs.Save();

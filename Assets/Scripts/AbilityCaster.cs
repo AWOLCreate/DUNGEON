@@ -102,7 +102,7 @@ public sealed class AbilityCaster : MonoBehaviour
                 break;
         }
         float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
-        if(have<a.cost)return a.resource==AbilityResource.Mana?"Not enough mana":"Not enough stamina";
+        if(have<AbilityMastery.Cost(a))return a.resource==AbilityResource.Mana?"Not enough mana":"Not enough stamina";
         if(Cooldown(a)>0)return "Recovering";
         return null;
     }
@@ -120,7 +120,7 @@ public sealed class AbilityCaster : MonoBehaviour
         int index=a==null?-1:IndexOf(a);
         if(why==null && (index<0 || !DungeonParty.Order("cast",index)))why="Busy";
         if(why!=null){Tell(why);return false;}
-        readyAt[a.id]=Time.time+a.castTime+a.cooldown;
+        readyAt[a.id]=Time.time+a.castTime+AbilityMastery.Cooldown(a);
         Requests++;
         Tell("Casting "+a.displayName,false);
         return true;
@@ -153,7 +153,7 @@ public sealed class AbilityCaster : MonoBehaviour
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null){Tell(why);return false;}
         if(!combat.BeginCast(a.castTime,a.pose)){Tell("Busy");return false;}
-        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(a.cost):combat.SpendStamina(a.cost);
+        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(AbilityMastery.Cost(a)):combat.SpendStamina(AbilityMastery.Cost(a));
         if(!paid){combat.ClearCast();Tell("Not enough "+a.resource.ToString().ToLower());return false;}
         pending=a;pendingTarget=target;releaseAt=Time.time+a.castTime;
         Cue(a.castCue,Chest,Bus.Combat,.4f);
@@ -168,13 +168,13 @@ public sealed class AbilityCaster : MonoBehaviour
         {
             combat.ClearCast();
             // Half of the cost comes back: an interrupted cast is a loss, not a free retry.
-            if(a.resource==AbilityResource.Mana)combat.RestoreMana(a.cost*.5f);
+            if(a.resource==AbilityResource.Mana)combat.RestoreMana(AbilityMastery.Cost(a)*.5f);
             readyAt[a.id]=Time.time+1;
             Tell("Cast interrupted");
             return;
         }
         combat.EndCast(a.recovery,a.pose);
-        readyAt[a.id]=Time.time+a.cooldown;
+        readyAt[a.id]=Time.time+AbilityMastery.Cooldown(a);
         Casts++;
         LastResult="Cast "+a.displayName;
         Release(a);
@@ -266,7 +266,7 @@ public sealed class AbilityCaster : MonoBehaviour
         if(!target || !target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1.5f)
         {
             // Nothing happened: the mana comes back and the long wait does not start.
-            combat.RestoreMana(a.cost);readyAt[a.id]=Time.time+2;
+            combat.RestoreMana(AbilityMastery.Cost(a));readyAt[a.id]=Time.time+2;
             Tell("Lost the target");return;
         }
         target.Revive(Mathf.Clamp01(a.amount/100f));
@@ -292,10 +292,11 @@ public sealed class AbilityCaster : MonoBehaviour
     void Hurt(MonsterBrain m,AbilityDefinition a,int amount,Vector3 point,Vector3 dir)
     {
         if(!m || m.Life.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*Power(a.category));
+        amount=Mathf.RoundToInt(amount*Power(a.category)*AbilityMastery.Damage(a));
         // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
-        float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
+        float pressure=Mathf.Max(.01f,a.posture)*AbilityMastery.Posture(a)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
+        if(AbilityMastery.Mine(this))AbilityMastery.Struck(a,m,amount);
         if(!m.Life.IsDead)StatusBearer.FromAbility(m,a.id);
         HuntCue.Burst(point,a.tint,8,-dir);
         Cue(a.impactCue,point,Bus.Attacks,.5f);
@@ -303,8 +304,10 @@ public sealed class AbilityCaster : MonoBehaviour
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*Power(a.category));
-        h.RestoreHealth(Mathf.Min(amount,h.maxHealth-h.CurrentHealth));
+        amount=Mathf.RoundToInt(amount*Power(a.category)*AbilityMastery.Heal(a));
+        int given=Mathf.Min(amount,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
+        h.RestoreHealth(given);
+        if(AbilityMastery.Mine(this))AbilityMastery.Restored(a,given);
         HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
         SpellVisual.Pillar(h.transform.position,a.tint,.55f,2.4f,.8f);
     }
@@ -344,6 +347,7 @@ public sealed class AbilityCaster : MonoBehaviour
 
     void Release(AbilityDefinition a)
     {
+        if(AbilityMastery.Mine(this))AbilityMastery.Used(a,transform.position);
         var look=Flat(Look);
         switch(a.targeting)
         {

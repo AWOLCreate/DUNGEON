@@ -230,6 +230,33 @@ public sealed class SkillsPanel : MonoBehaviour
     }
     public bool Rebinding=>open && tab==2 && binding>=0;
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
+    bool mastery;
+    // Mastery of a learned ability: level, progress, the specialization chosen or on offer, and what the ability does now.
+    void Mastery(AbilityDefinition s,bool guild)
+    {
+        int level=AbilityMastery.Level(s.id);
+        var chosen=AbilityMastery.Chosen(s);
+        string bar=new string('|',Mathf.RoundToInt(AbilityMastery.Progress(s.id)*20)).PadRight(20,'.');
+        GUI.Label(new Rect(404,262,456,40),$"Mastery {level} of 5{(AbilityMastery.Mastered(s.id)?"   (mastered)":"")}\n"+(level<5?$"[{bar}]   {AbilityMastery.Points(s.id):0} / {AbilityMastery.Needs[level-1]}":"")+"   "+HowEarned(s),label);
+        GUI.Label(new Rect(404,304,456,40),$"Now: cost {AbilityMastery.Cost(s):0.#} {s.resource.ToString().ToLower()}, cooldown {AbilityMastery.Cooldown(s):0.#} s"+
+            (AbilityMastery.KindOf(s)==AbilityMastery.Kind.Damage?$", damage x{AbilityMastery.Damage(s):0.##}, posture x{AbilityMastery.Posture(s):0.##}":AbilityMastery.KindOf(s)==AbilityMastery.Kind.Healing?$", healing x{AbilityMastery.Heal(s):0.##}":"")+
+            (chosen!=null?$"\nSpecialized: {chosen.name}. {chosen.text}":level<AbilityMastery.SpecializeAt?$"\nA specialization opens at mastery {AbilityMastery.SpecializeAt}.":"\nChoose one specialization:"),label);
+        if(chosen==null && level>=AbilityMastery.SpecializeAt)
+        {
+            var opts=AbilityMastery.Options(s);
+            float w=(456-(opts.Length-1)*6f)/opts.Length;
+            for(int i=0;i<opts.Length;i++)
+                if(Button(new Rect(404+i*(w+6),348,w,30),opts[i].name))Say(AbilityMastery.Specialize(s,opts[i].id,out notice),notice);
+            GUI.Label(new Rect(404,380,456,22),string.Join("   ",opts.Select(o=>o.name+": "+o.text)),small);
+        }
+        else if(chosen!=null && guild && Button(new Rect(404,348,456,30),$"Change specialization for {AbilityMastery.RespecPrice} gold",false,bag && bag.gold>=AbilityMastery.RespecPrice))
+            Say(AbilityMastery.Respecialize(s,bag,out notice),notice);
+    }
+    static string HowEarned(AbilityDefinition s)=>AbilityMastery.KindOf(s) switch{
+        AbilityMastery.Kind.Damage=>"Grows by hurting creatures in earnest.",
+        AbilityMastery.Kind.Healing=>"Grows by restoring health that was missing.",
+        AbilityMastery.Kind.Defence=>"Grows by damage it keeps off.",
+        _=>"Grows by use in new rooms of the dungeon."};
     void Shards(bool guild)
     {
         if(!bag)return;
@@ -274,6 +301,9 @@ public sealed class SkillsPanel : MonoBehaviour
         GUI.Label(new Rect(404,134,456,36),s.displayName,title);
         GUI.Label(new Rect(404,170,456,22),$"{s.category}   {s.targeting}   {(learned?"Learned":"Locked")}",small);
         GUI.Label(new Rect(404,196,456,64),s.description,label);
+        if(learned && Button(new Rect(752,134,108,28),mastery?"Statistics":"Mastery",mastery))mastery=!mastery;
+        if(learned && mastery)Mastery(s,guild);
+        else {
         string effect=s.Summary;
         GUI.Label(new Rect(404,262,456,140),
             $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
@@ -282,6 +312,7 @@ public sealed class SkillsPanel : MonoBehaviour
             $"Requires   {s.Requirement}\n"+
             $"Scales with   {s.scaling} (attributes not built yet)"+
             (s.unavailable!=null?"\n"+s.unavailable:""),label);
+        }
         if(learned)
         {
             GUI.Label(new Rect(404,410,456,20),"EQUIP TO SLOT",small);
