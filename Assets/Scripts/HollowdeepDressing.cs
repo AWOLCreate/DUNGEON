@@ -209,6 +209,8 @@ public sealed partial class KistaWorld
     }
     partial void DressModule(KistaPlan.Room r,int index,float x,float z)
     {
+        // A night whose growth was rolled back destroyed its rooms; forget what they held before building again.
+        deposits.RemoveAll(d=>d.room>=index);fixtures.RemoveAll(f=>f.room>=index);ladders.RemoveAll(l=>l.room>=index);lifts.RemoveAll(l=>l.room>=index);
         taken.Clear();hx=x;hz=z;gallery=r.theme=="Gallery";roomHeight=r.height;roomBand=r.band;
         dress=plan.Stream(1300+index);
         if(r.theme=="Throne"){Arena(r,index);return;}
