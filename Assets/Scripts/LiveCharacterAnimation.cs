@@ -310,6 +310,7 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
         if(!dead && animator && animator.enabled && controller && controller.enabled)
         {
             gait?.Evaluate(Time.deltaTime);
+            WeaponHold.After(GetComponent<CombatController>());
             GetComponent<CombatController>()?.AfterPose();
         }
     }
