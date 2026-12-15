@@ -111,12 +111,12 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 79. Boss Chamber | Partial
 - [ ] 80. Cinematic Encounter Introduction | Partial
 - [ ] 81. Phase I Combat Identity | Partial
-- [ ] 82. Sovereign's Descent | Missing
+- [x] 82. Sovereign's Descent | Leap onto a ground mark shown 1.8 s ahead; direct 34 or shockwave ring 14 with stronger shove, never both; no shake (KB03)
 - [ ] 83. Royal Decree | Partial
-- [ ] 84. King's Advance | Missing
-- [ ] 85. Thronebreaker | Missing
-- [ ] 86. Royal Reprisal | Missing
-- [ ] 87. Crownfall Combination | Partial
+- [x] 84. King's Advance | Sword drag with sparks closes ~4 m into a rising slash; guardable (24 open, 15 guarded) (KB03)
+- [x] 85. Thronebreaker | Marked fracture line stops at walls and runs out over 0.4 s; hurts only on the line, through a guard (KB03)
+- [x] 86. Royal Reprisal | Lit stance after a flurry; counters heavy, running or leaping blows only; times out (KB03)
+- [ ] 87. Crownfall Combination | Partial; Crownfall animation authored (five beats), combination logic not yet built
 - [ ] 88. Phase I Balance | Partial
 - [ ] 89. The King's Awakening | Missing
 - [ ] 90. Phase II Combat Identity | Missing

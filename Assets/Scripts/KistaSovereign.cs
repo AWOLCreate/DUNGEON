@@ -22,7 +22,28 @@ public sealed class KistaSovereign:MonoBehaviour
     int pattern;
     bool hit,invited,paid;
     Vector3 prior;
-    readonly int[] order={0,1,0,2,3};
+    // Indices into the Regent's attacks. The opening five are the original Phase I rotation; Thronebreaker joins after.
+    readonly int[] order={0,1,0,2,3,7,0,2,1,7,3};
+    // Phase VIII+ Phase I attacks. Readable state is public so the trials can check it without guessing.
+    public Vector3 Landing {get;private set;}
+    public Vector3 FractureOrigin {get;private set;}
+    public Vector3 FractureHeading {get;private set;}
+    public float FractureLength {get;private set;}
+    public float FractureFront {get;private set;}
+    public GameObject Telegraph {get;private set;}
+    public string LastLanding {get;private set;}="";
+    public int Sparks {get;private set;}
+    public int Counters {get;private set;}
+    public bool InStance=>Phase=="Reprisal";
+    // The range moves wait for the opening rotation; trials skip it rather than sit through five attacks.
+    public void SkipOpening()=>pattern=Mathf.Max(pattern,5);
+    Vector3 launch;
+    Transform crack;
+    Light glow;
+    float descentReady,advanceReady,reprisalReady,flurryAt,spark;
+    int flurry;
+    bool provoked;
+    MonsterStrike Strike(string id)=>System.Array.Find(data.attacks,a=>a.id==id);
     public void Bind(KistaWorld w,Transform room,MonsterDefinition d)
     {
         data=d;world=w;hall=room;
@@ -34,12 +55,57 @@ public sealed class KistaSovereign:MonoBehaviour
         Life.Died+=Die;Life.Impact+=React;
         hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.34f;hull.radius=.95f;hull.center=Vector3.up*2.17f;
         hull.enabled=false;
+        glow=new GameObject("Reprisal glow").AddComponent<Light>();glow.transform.SetParent(transform,false);
+        glow.type=LightType.Point;glow.color=new(.35f,.65f,1);glow.range=4.5f;glow.shadows=LightShadows.None;glow.enabled=false;
         Enter("Throne");
         for(int i=0;i<7;i++)motion.Play("Throne",0);
     }
     void Enter(string name)
     {
+        // Cut short in the air (a break, a lost target): come down where he is instead of hanging there.
+        if(Attack!=null && Attack.id=="Descent" && transform.position.y>Landing.y+.05f &&
+           NavMesh.SamplePosition(transform.position,out var ground,6,NavMesh.AllAreas))transform.position=ground.position;
+        if(Telegraph)Destroy(Telegraph);
+        Telegraph=null;crack=null;
+        if(glow)glow.enabled=false;
         Attack=null;Phase=name;since=Time.time;hit=false;
+    }
+    // Starts one named move now, as if it were his choice. The trials use it; so does the range logic.
+    public void Command(string id)
+    {
+        if(id=="Reprisal"){Enter("Reprisal");reprisalReady=Time.time+9;AudioCuePlayer.Play("Brace",transform.position,Bus.Attacks,.8f);return;}
+        var move=Strike(id);
+        if(move==null)return;
+        Enter(move.id);Attack=move;prior=motion.Point("Tip");
+        var to=target?Vector3.ProjectOnPlane(target.transform.position-transform.position,Vector3.up):transform.forward;
+        if(to.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(to);
+        if(id=="Descent")
+        {
+            launch=transform.position;
+            var at=target?target.transform.position:transform.position+transform.forward*6;
+            Landing=NavMesh.SamplePosition(at,out var ground,2,NavMesh.AllAreas)?ground.position:at;
+            Telegraph=RoyalMark.Descent(Landing,move.reach,Strike("DescentWave").reach,Landing.y);
+            LastLanding="";
+        }
+        else if(id=="Thronebreaker")
+        {
+            FractureHeading=transform.forward;
+            FractureOrigin=transform.position+FractureHeading*.9f;
+            FractureLength=move.reach;FractureFront=0;
+            // The fracture stops at the first wall; creatures and players do not stop it.
+            foreach(var h in Physics.RaycastAll(FractureOrigin+Vector3.up*.6f,FractureHeading,move.reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                if(!h.collider.GetComponentInParent<Health>() && !h.collider.GetComponentInParent<CharacterController>())FractureLength=Mathf.Min(FractureLength,h.distance);
+            Telegraph=RoyalMark.Fracture(FractureOrigin,FractureHeading,FractureLength,move.radius,out crack);
+        }
+        else if(id=="Advance")Sparks=0;
+        AudioCuePlayer.Play(move.blockable?"Sweep":"Decree",transform.position,Bus.Attacks,.74f);
+    }
+    // A heavy blow, a running blow or a leaping blow. Light, measured attacks are the answer to the stance.
+    public static bool Reckless(CombatImpact impact)
+    {
+        var fighter=impact.source?impact.source.GetComponent<CombatController>():null;
+        var move=fighter?fighter.Attack:null;
+        return move!=null && (move.heavy || move.context==AttackContext.Sprint || move.context==AttackContext.Air);
     }
     internal void Invite(PlayerAttack candidate)
     {
@@ -62,6 +128,21 @@ public sealed class KistaSovereign:MonoBehaviour
     void React(CombatImpact impact)
     {
         if(Life.IsDead || !hull.enabled || posture.Broken)return;
+        if(Phase=="Reprisal" && Reckless(impact))
+        {
+            var by=impact.source.GetComponent<Health>();
+            if(by){target=by;actor=impact.source.GetComponent<PlayerAttack>()??actor;}
+            Counters++;
+            HuntCue.Burst(motion.Point("Tip"),new(.4f,.75f,1),10);
+            Command("Counter");
+            return;
+        }
+        if(impact.source && impact.source.GetComponent<CombatController>())
+        {
+            if(Time.time-flurryAt>1.8f)flurry=0;
+            flurry++;flurryAt=Time.time;
+            if(flurry>=3)provoked=true;
+        }
         if(posture.Hit(impact))Enter("Break");
         else if(Phase=="Idle" && Time.time>next){Enter("Hit");next=Time.time+1.4f;}
     }
@@ -127,12 +208,40 @@ public sealed class KistaSovereign:MonoBehaviour
             return;
         }
         var delta=Vector3.ProjectOnPlane(target.transform.position-transform.position,Vector3.up);
+        if(Phase=="Reprisal")
+        {
+            // Sword drawn back across the body, blade lit: a held answer, not an attack.
+            motion.Play("Reprisal",Age<.5f?Age/.5f*.3f:.3f+.4f*Mathf.PingPong((Age-.5f)*.5f,1));
+            if(delta.sqrMagnitude>.02f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),Time.deltaTime*90);
+            glow.enabled=true;
+            glow.transform.position=motion.Point("Tip");
+            glow.intensity=2.4f+Mathf.PingPong(Age*4,1.2f);
+            if(Age>2.6f){Enter("Idle");next=Time.time+.3f;}
+            return;
+        }
         if(Attack!=null)
         {
             var move=Attack;
             motion.Play(move.id,Age/move.Duration);
             var tip=motion.Point("Tip");
-            if(Active && !hit)
+            if(move.id=="Descent")
+            {
+                if(!hit)Leap(move);
+                if(Active && !hit)Land(move,pt);
+            }
+            else if(move.id=="Thronebreaker")
+            {
+                if(Active && !hit && Fracture(move) && Mathf.Abs(pt.x)<19 && Mathf.Abs(pt.z)<29)
+                {
+                    hit=true;
+                    var at=target.transform.position+Vector3.up;
+                    target.ReceiveHit(new CombatImpact(transform,at,move.id,"Sovereign",move.damage,move.stagger,move.push,move,FractureHeading));
+                    if(Attack==null)return;
+                }
+                if(Active && Time.time>=spark){spark=Time.time+.05f;HuntCue.Burst(FractureOrigin+FractureHeading*FractureFront+Vector3.up*.15f,new(.5f,.47f,.43f),5,Vector3.up);}
+                if(Age>=move.startup && Age-Time.deltaTime<move.startup)AudioCuePlayer.Play("Break",FractureOrigin,Bus.Attacks,.95f);
+            }
+            else if(Active && !hit)
             {
                 bool area=move.defense==Defense.None;
                 var center=target.transform.position+Vector3.up;
@@ -162,6 +271,7 @@ public sealed class KistaSovereign:MonoBehaviour
                     if(Attack==null)return;
                 }
             }
+            else if(move.id=="Advance")Rush(move,delta);
             prior=tip;
             if(Age>=move.Duration)
             {
@@ -173,6 +283,17 @@ public sealed class KistaSovereign:MonoBehaviour
         float angle=Vector3.Angle(delta,transform.forward);
         if(delta.sqrMagnitude>.02f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),Time.deltaTime*120);
         if(angle>42){motion.Play("Turn");return;}
+        // Range moves wait until the opening rotation has been shown once.
+        if(pattern>=5 && Time.time>=next && Clear(target.transform.position+Vector3.up))
+        {
+            float far=delta.magnitude;
+            if(far>6.5f && far<15 && Time.time>=descentReady){descentReady=Time.time+11;Command("Descent");return;}
+            if(far>4.2f && far<9.5f && Time.time>=advanceReady){advanceReady=Time.time+7;Command("Advance");return;}
+        }
+        if(provoked && Time.time>=next && Time.time>=reprisalReady && delta.magnitude<6)
+        {
+            provoked=false;flurry=0;Command("Reprisal");return;
+        }
         if(delta.magnitude>3.25f || !Clear(target.transform.position+Vector3.up))
         {
             if(Time.time>=turn)
@@ -191,9 +312,64 @@ public sealed class KistaSovereign:MonoBehaviour
             else motion.Play("Idle");
             return;
         }
-        var action=data.attacks[order[pattern++%order.Length]];
-        Enter(action.id);Attack=action;prior=motion.Point("Tip");
-        AudioCuePlayer.Play(action.blockable?"Sweep":"Decree",transform.position,Bus.Attacks,.74f);
+        Command(data.attacks[order[pattern++%order.Length]].id);
+    }
+    // Leaping in: lifts at .38 of the clip, comes down on the marked ground at the strike.
+    void Leap(MonsterStrike move)
+    {
+        const float lift=.95f;
+        float u=Mathf.InverseLerp(lift,move.startup,Age);
+        if(Age<lift)return;
+        var flat=Vector3.Lerp(launch,Landing,u);
+        transform.position=flat+Vector3.up*Mathf.Sin(u*Mathf.PI)*3.2f;
+        var to=Vector3.ProjectOnPlane(Landing-launch,Vector3.up);
+        if(to.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(to);
+    }
+    // One landing, one result: the blade's own ground hits harder; the ring beyond only shoves and stings.
+    void Land(MonsterStrike move,Vector3 pt)
+    {
+        hit=true;
+        transform.position=Landing;
+        if(Telegraph)Destroy(Telegraph);
+        AudioCuePlayer.Play("Break",Landing,Bus.Attacks,.9f);
+        HuntCue.Burst(Landing+Vector3.up*.2f,new(.62f,.58f,.52f),18,Vector3.up);
+        var wave=Strike("DescentWave");
+        var center=target.transform.position+Vector3.up;
+        float d=Vector3.ProjectOnPlane(target.transform.position-Landing,Vector3.up).magnitude;
+        var blow=d<move.reach?move:d<wave.reach?wave:null;
+        LastLanding=blow==null?"Clear":blow==move?"Direct":"Wave";
+        if(blow==null || Mathf.Abs(pt.x)>=19 || Mathf.Abs(pt.z)>=29 || !Clear(center))return;
+        target.ReceiveHit(new CombatImpact(transform,center,blow.id,"Sovereign",blow.damage,blow.stagger,blow.push,blow,center-Landing));
+    }
+    // The sword drags and throws sparks while he closes; the rising slash is an ordinary guardable blow.
+    void Rush(MonsterStrike move,Vector3 delta)
+    {
+        if(Age<.6f || Age>=move.startup+.1f)return;
+        if(delta.magnitude>2.2f)
+        {
+            var point=transform.position+delta.normalized*Mathf.Min(6.5f*Time.deltaTime,delta.magnitude-2.2f);
+            if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
+            transform.rotation=Quaternion.LookRotation(delta);
+        }
+        if(Age<move.startup-.1f && Time.time>=spark)
+        {
+            spark=Time.time+.06f;Sparks++;
+            var tip=motion.Point("Tip");
+            HuntCue.Burst(new Vector3(tip.x,transform.position.y+.05f,tip.z),new(1,.62f,.2f),4,Vector3.up);
+            if(Sparks==1)AudioCuePlayer.Play("Scrape",tip,Bus.Attacks,.6f);
+        }
+    }
+    // The crack runs out along the marked strip; only ground it has reached can hurt.
+    bool Fracture(MonsterStrike move)
+    {
+        FractureFront=FractureLength*Mathf.Clamp01((Age-move.startup)/move.active);
+        if(crack)
+        {
+            crack.localScale=new(move.radius*1.6f,.04f,Mathf.Max(.01f,FractureFront));
+            crack.localPosition=Vector3.forward*FractureFront*.5f+Vector3.up*.02f;
+        }
+        var local=Quaternion.Inverse(Quaternion.LookRotation(FractureHeading))*(target.transform.position-FractureOrigin);
+        return local.z>=-.4f && local.z<=FractureFront && Mathf.Abs(local.x)<move.radius+.35f && Mathf.Abs(local.y)<2;
     }
     Vector3 goal;
     bool Clear(Vector3 end)
@@ -222,8 +398,67 @@ public sealed class KistaSovereign:MonoBehaviour
         GUI.Box(new(x,y,width,42),data.title);
         GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Life.HealthPercent,6),Texture2D.whiteTexture);
         GUI.color=old;posture.Meter(x+5,y+32,width-10);
-        if(Attack!=null && Age<Attack.startup+Attack.active)
-            GUI.Box(new(x,y-32,width,29),Attack.blockable?Attack.id+"    /    RMB   Guard":"EDICT    /    Unblockable    /    Move away");
+        if(Phase=="Reprisal")GUI.Box(new(x,y-32,width,29),"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light");
+        else if(Attack!=null && Age<Attack.startup+Attack.active)
+            GUI.Box(new(x,y-32,width,29),Hint(Attack));
+    }
+    static string Hint(MonsterStrike move)=>move.id switch
+    {
+        "Descent"=>"SOVEREIGN'S DESCENT    /    Unblockable    /    Leave the marked ground",
+        "Thronebreaker"=>"THRONEBREAKER    /    Unblockable    /    Step off the line",
+        "Advance"=>"KING'S ADVANCE    /    RMB   Guard    /    or roll past",
+        "Counter"=>"REPRISAL    /    RMB   Guard",
+        _=>move.blockable?move.id+"    /    RMB   Guard":"EDICT    /    Unblockable    /    Move away"
+    };
+}
+
+// Ground marks for the Sovereign's area attacks. Flat, unlit, no colliders, gone when the move ends.
+static class RoyalMark
+{
+    static Material ink;
+    static Material Ink(Color c)
+    {
+        if(!ink)
+        {
+            var source=Resources.Load<Material>("ExpeditionUnlit");
+            ink=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        }
+        var m=new Material(ink){color=c};
+        return m;
+    }
+    static Transform Slab(Transform parent,PrimitiveType shape,Color c,Vector3 scale,Vector3 local)
+    {
+        var g=GameObject.CreatePrimitive(shape);
+        Object.Destroy(g.GetComponent<Collider>());
+        g.transform.SetParent(parent,false);
+        g.transform.localPosition=local;g.transform.localScale=scale;
+        var r=g.GetComponent<Renderer>();
+        r.sharedMaterial=Ink(c);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        return g.transform;
+    }
+    static void Ring(Transform parent,float radius,float width,Color c)
+    {
+        var line=parent.gameObject.AddComponent<LineRenderer>();
+        line.loop=true;line.useWorldSpace=false;line.widthMultiplier=width;line.positionCount=48;
+        line.sharedMaterial=Ink(c);line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        for(int i=0;i<48;i++){float a=i*Mathf.PI*2/48;line.SetPosition(i,new(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));}
+    }
+    public static GameObject Descent(Vector3 at,float direct,float wave,float floor)
+    {
+        var root=new GameObject("Descent mark");
+        root.transform.position=new(at.x,floor+.04f,at.z);
+        Slab(root.transform,PrimitiveType.Cylinder,new(.95f,.32f,.12f),new(direct*2,.005f,direct*2),Vector3.zero);
+        var outer=new GameObject("Wave");outer.transform.SetParent(root.transform,false);
+        Ring(outer.transform,wave,.12f,new(.9f,.6f,.25f));
+        return root;
+    }
+    public static GameObject Fracture(Vector3 origin,Vector3 heading,float length,float half,out Transform crack)
+    {
+        var root=new GameObject("Thronebreaker mark");
+        root.transform.SetPositionAndRotation(origin+Vector3.up*.04f,Quaternion.LookRotation(heading));
+        Slab(root.transform,PrimitiveType.Cube,new(.55f,.2f,.1f),new(half*2,.005f,length),Vector3.forward*length*.5f);
+        crack=Slab(root.transform,PrimitiveType.Cube,new(1.2f,.55f,.18f),new(half*1.6f,.04f,.01f),Vector3.up*.02f);
+        return root;
     }
 }
 

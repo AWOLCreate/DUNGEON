@@ -10,7 +10,10 @@ public static class MonsterPoseBake
     [MenuItem("DUNGEON/Animation/Rebuild creature poses")]
     public static void Run()
     {
-        foreach(string path in new[]{"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent"})
+        foreach(string path in new[]{"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent"})Bake(path);
+    }
+    public static void Bake(string path)
+    {
         {
             var def=Resources.Load<MonsterDefinition>(path);
             var root=UnityEngine.Object.Instantiate(def.prefab);
