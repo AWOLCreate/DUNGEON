@@ -108,6 +108,8 @@ public static partial class PhaseIIITest
         PlacePlayer(arena);
         hp.ConfigureState(200,200,false);
         var me=StatusBearer.Of(p);
+        // The Scavenger above sometimes got round the screen and landed a blow, and one blow in four poisons: start clean.
+        me.Cleanse();
         var feet=p.GetComponent<WeightMovement>();
         var caster=p.GetComponent<AbilityCaster>();
         CharacterSkills.Learn("mage_light",out _);CharacterSkills.Learn("phantom_step",out _);CharacterSkills.Learn("frost_nova",out _);CharacterSkills.Learn("purification",out _);
