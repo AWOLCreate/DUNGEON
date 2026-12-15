@@ -20,8 +20,8 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] M15: Implement the broader ability library. | 18 of 18 abilities castable and exercised in Play Mode for cost, cooldown and effect (item 111; KB89-Library 67/0)
 - [x] M16: Implement guild skill purchases, physical Skill Shards, and skill redemption. | Lectern purchases, 15 modelled Skill Shards found in the dungeon or carved, redemption and duplicate sale at the guild (items 116-119; KB65-Guild 12/0, KB68-Shards 6/0)
 - [x] M17: Implement character statistics, campaign rewards, stat allocation, and persistent progression. | Seven attributes with capped curves, 5 points per met campaign, allocation, respec and persistence through death and reload (items 124-131; KB60-Campaign 15/0, KB88-Rules 65/0)
-- [ ] M18: Complete the Sovereign's Phase I model, animations, attacks, and encounter behavior.
-- [ ] M19: Create the cinematic phase transition and complete Phase II ability library.
+- [x] M18: Complete the Sovereign's Phase I model, animations, attacks, and encounter behavior. | Items 78-88 closed (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141)
+- [x] M19: Create the cinematic phase transition and complete Phase II ability library. | Items 89-99 closed (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141)
 - [ ] M20: Integrate environmental feedback, clean sound effects, tile-based acoustics, and visual effects.
 - [ ] M21: Complete multiplayer synchronization and authoritative transactions.
 - [ ] M22: Run automated generation, combat, progression, and multiplayer tests.
@@ -107,17 +107,17 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 75. Initial Probability Configuration | Strata: 5/15/30/50 percent conditional roll
 - [x] 76. Boss Generation Validation | Done. 0 bosses or opportunities in bands 0-1, never two thrones, every throne joined by its approach hall, blue light only with a placed boss and always with one (also on 300 built states), 0 placements blocked. Evidence: KB55-Generation (PhaseVIIIValidate.Generation, 400 seeds x 3 nights, 22/0; Evidence/Generation.csv); KB56-Strata (PhaseIIITest.Strata, 100 seeds built and grown twice, 105/0; Evidence/Worlds.csv).
 - [ ] 77. Torch Color Language | Partial
-- [ ] 78. Boss Identity | Partial
-- [ ] 79. Boss Chamber | Partial
-- [ ] 80. Cinematic Encounter Introduction | Partial
-- [ ] 81. Phase I Combat Identity | Partial
+- [x] 78. Boss Identity | Measured (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141): his own prefab, 34 animations with none shared with the Brute, 5.1 m seated beside a 1.7 m adventurer, a 3.6 m greatsword in the right hand, masked helm and mantle, separate cues for guardable and unguardable blows, dormant on the throne until the hall is entered; phase transition and reward pool under items 89 and 100. Not judged by eye or ear in play
+- [x] 79. Boss Chamber | Measured (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141): 40 x 60 x 24 m, two door leaves 8.8 m tall, 30 piers, 14 blue braziers, throne 2 m up a 12-step stair, 93 of 99 sample points of the 24 x 30 m floor walkable and clear, 12 saints, 8 crowned arches, a high window, its own acoustic profile. Whether the space feels too empty in a fight needs a person
+- [x] 80. Cinematic Encounter Introduction | The King can be watched from the doorway while dormant; by the owner's later decision the hall is not a choice: walking in wakes him without a prompt and seals it (Passage Stone lets one bearer out). No banner before entry, banner with name, health, posture and phase on waking, no camera control or shake (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141). The rise from the throne not reviewed by eye in play
+- [x] 81. Phase I Combat Identity | Six named abilities done (items 82-87) on deliberate timings: no blow outside the counter and the combination is faster than 0.59 s, the three that cannot be guarded are wound up 1.18 to 1.78 s with marked ground (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141). How it reads in a real fight needs a person
 - [x] 82. Sovereign's Descent | Leap onto a ground mark shown 1.8 s ahead; direct 34 or shockwave ring 14 with stronger shove, never both; no shake (KB03)
 - [x] 83. Royal Decree | Sweep, held pause (0.4 s), then reverse strike; each hits on its own; swinging into the pause draws the reverse strike at once (KB07)
 - [x] 84. King's Advance | Sword drag with sparks closes ~4 m into a rising slash; guardable (24 open, 15 guarded) (KB03)
 - [x] 85. Thronebreaker | Marked fracture line stops at walls and runs out over 0.4 s; hurts only on the line, through a guard (KB03)
 - [x] 86. Royal Reprisal | Lit stance after a flurry; counters heavy, running or leaping blows only; times out (KB03)
 - [x] 87. Crownfall Combination | Diagonal, stepping low cut, overhead on one clip; startups 0.62/0.30/0.46; first two guardable, overhead breaks guards; 1.35 s opening after (KB07)
-- [ ] 88. Phase I Balance | Partial
+- [x] 88. Phase I Balance | Measured, not playtested (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141): 8 of 11 Phase I blows can be guarded and perfect-guarded, 3 cannot and each has a marked safe place, openings average 1.2 s, no blow takes more than 34 of 100 health, his posture builds and breaks (x1.5, heavy x2). Numbers are first-pass until someone fights him
 - [x] 89. The King's Awakening | At a configurable 50%, once: kneel and plant the sword, hall sound hushed, azure braziers flare (4.9 to 13.8), azure seams and heart light, rise into the Unbound stance; no damage or posture during it, with an on-screen notice; camera untouched (KB12). Guests see the clips but not the glow yet
 - [x] 90. Phase II Combat Identity | Unbound stance and stride, twelve Phase II animations, faster recovery (director-set), retargets freely, chains moves; host decides and guests now see every mark, hazard and the brazier surge (KB21 crew: host 5 blades, guest sees 5); evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
 - [x] 91. Falling Kingdom | Three leaps (FallA/FallB alternate) each landing on a marked circle with a shock ring; one direct, one clear, one direct measured; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
