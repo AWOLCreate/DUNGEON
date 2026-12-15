@@ -47,6 +47,10 @@ public sealed class CastPose
             list.Add((w[1],new Quaternion(float.Parse(w[2],c),float.Parse(w[3],c),float.Parse(w[4],c),float.Parse(w[5],c))));
         }
     }
+    public static bool Catalyst(ItemDefinition item)=>item && (item.arcane>0 || item.divine>0);
+    // Spells that need a free or catalyst hand: an empty off hand beside a one-handed weapon, or a catalyst in either hand.
+    public static bool HandFree(ItemDefinition weapon,ItemDefinition offHand)
+        =>!weapon || Catalyst(weapon) || Catalyst(offHand) || !weapon.twoHanded && !offHand;
     // What the caster is carrying decides the gesture.
     public static Kind For(ItemDefinition weapon,ItemDefinition offHand)
     {

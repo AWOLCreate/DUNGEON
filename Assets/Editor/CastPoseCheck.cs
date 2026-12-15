@@ -54,6 +54,9 @@ public static class CastPoseCheck
         Ok(CastPose.For(null,null)==CastPose.Kind.Hand && CastPose.For(sword,null)==CastPose.Kind.Hand && CastPose.For(staff,null)==CastPose.Kind.Both && CastPose.For(mace,null)==CastPose.Kind.Raise
             && CastPose.For(mace,symbol)==CastPose.Kind.Symbol && CastPose.For(sword,symbol)==CastPose.Kind.Symbol && CastPose.For(sword,shield)==CastPose.Kind.Raise,
             "bare or sword: free hand; staff: both hands; blessed mace: weapon hand; holy symbol: the symbol; sword and shield: weapon hand");
+        var great=ScriptableObject.CreateInstance<ItemDefinition>();great.twoHanded=true;
+        Ok(CastPose.HandFree(null,null) && CastPose.HandFree(sword,null) && !CastPose.HandFree(sword,shield) && !CastPose.HandFree(great,null) && CastPose.HandFree(staff,null) && CastPose.HandFree(sword,symbol) && CastPose.HandFree(mace,shield) && CastPose.HandFree(null,shield),
+            "free-hand spells: allowed bare, with a one-handed weapon, a staff, a blessed mace or a holy symbol; refused with sword and shield or a plain two-handed weapon");
         var g=combat.CastGesture;
         // A stamina skill is not a spell.
         Ok(combat.BeginCast(.3f,"Palm") && combat.SpendStamina(1) && g.Begun==0,"a skill paid in stamina makes no casting gesture");

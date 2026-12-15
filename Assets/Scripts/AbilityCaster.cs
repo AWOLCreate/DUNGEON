@@ -96,7 +96,9 @@ public sealed class AbilityCaster : MonoBehaviour
                 if(!combat.Weapon)return "Draw a weapon";
                 break;
             case AbilityRequirement.FreeHand:
-                if(combat.Weapon && (combat.Weapon.twoHanded || bag && bag.Gear(GearSlot.OffHand)!=null))return "Both hands are full";
+                // A catalyst is a casting hand: a staff or blessed weapon, or a holy symbol in the off hand.
+                var carried=bag?bag.Gear(GearSlot.OffHand):null;
+                if(!CastPose.HandFree(combat.Weapon,carried!=null?carried.definition:null))return "Both hands are full";
                 break;
         }
         float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
