@@ -23,3 +23,14 @@ first-day Kista has no rooms in those depth bands. All of them are set in code, 
 
 Frame rate with all of it on (1920x1080, RX 9070 XT): camp 595 fps, Kista tour 366, Hollowdeep tour 360. The
 lowest 99th-percentile frame anywhere is 16.7 ms, in camp. No errors.
+
+## Agent 3's Hollowdeep review, rerun with the system on (LightingReview.Run, KB279)
+
+Sheets are in `Review/`. Before, the four regions differed by under .04 in brightness and barely at all in colour.
+
+| Region | Brightness | Mean colour (r,g,b) |
+|---|---|---|
+| Works | .20 | .26,.18,.15 (warm amber) |
+| Crystal Hollows | .14-.18 | .12,.17,.20 (blue) |
+| Foundry | .15-.16 | .23,.14,.12 (furnace red) |
+| Excavation Below | .17 | .18,.17,.17 (colourless, cold) |
