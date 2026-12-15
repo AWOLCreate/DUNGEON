@@ -128,6 +128,8 @@ public static class CharacterSkills
         if(SceneManager.GetActiveScene().name!="GuildScene"){message="Abilities are taught at the guild.";return false;}
         if(Knows(id)){message="Already learned.";return false;}
         if(a.unavailable!=null){message=a.unavailable;return false;}
+        if(!a.lectern){message="The lectern does not teach "+a.displayName+": it is learned only from a Skill Shard.";return false;}
+        if(GuildStanding.Current<a.rank){message=$"The lectern teaches {a.displayName} from guild rank {a.rank}.";return false;}
         if(bag.gold<a.price){message=$"Needs {a.price} gold.";return false;}
         // A guest pays the host first and learns when the receipt comes back.
         if(DungeonParty.Guest)return DungeonParty.Ask("learn",AbilityCaster.IndexOf(a),out message);

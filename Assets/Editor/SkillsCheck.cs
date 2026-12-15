@@ -39,9 +39,10 @@ public static partial class SkillsCheck
         CharacterSkills.StorageKey=Store;
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
-        Ok(all.Count==20,$"library holds 20 abilities ({all.Count})");
+        Ok(all.Count==50,$"library holds 50 abilities, the first twenty and thirty of Phase X ({all.Count})");
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");
-        Ok(all.Count(a=>a.category==AbilityCategory.Martial)==6 && all.Count(a=>a.category==AbilityCategory.Arcane)==7 && all.Count(a=>a.category==AbilityCategory.Divine)==7,"six martial, seven arcane, seven divine");
+        var firstTwenty=all.Take(20).ToList();
+        Ok(firstTwenty.Count(a=>a.category==AbilityCategory.Martial)==6 && firstTwenty.Count(a=>a.category==AbilityCategory.Arcane)==7 && firstTwenty.Count(a=>a.category==AbilityCategory.Divine)==7,"the first twenty: six martial, seven arcane, seven divine");
         Ok(all.All(a=>a.cost>0 && a.cooldown>0 && !string.IsNullOrEmpty(a.description)),"every ability has a cost, cooldown and description");
         Ok(all.Where(a=>a.category==AbilityCategory.Martial).All(a=>a.resource==AbilityResource.Stamina),"martial abilities cost stamina");
         Ok(all.Where(a=>a.category!=AbilityCategory.Martial).All(a=>a.resource==AbilityResource.Mana),"arcane and divine abilities cost mana");
@@ -76,8 +77,9 @@ public static partial class SkillsCheck
 
         // Skill Shards and the guild.
         var shards=SkillShards.All;
-        Ok(shards.Count==17,$"one shard for each of the 17 bought abilities ({shards.Count})");
-        Ok(shards.All(d=>d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.rarity=="Rare" && d.stackLimit==1),"every shard has a pickup, icon, weight, value and rarity");
+        int bought=AbilityLibrary.All.Count(a=>a.unavailable==null && a.price>0);
+        Ok(shards.Count==bought,$"one shard for each of the {bought} bought abilities ({shards.Count})");
+        Ok(shards.All(d=>d.worldPrefab && d.icon && d.weight>0 && d.value>0 && (d.rarity=="Rare" || d.rarity=="Epic") && d.stackLimit==1),"every shard has a pickup, icon, weight, value and rarity (Epic for those found only as shards)");
         Ok(SkillShards.For("arcane_bolt")==null && SkillShards.For("resurrection")!=null,"no shard for a starting ability; Resurrection has one");
         {
             var crystal=shards[0].worldPrefab.GetComponentInChildren<MeshFilter>().sharedMesh;

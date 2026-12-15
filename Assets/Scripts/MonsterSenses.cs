@@ -142,6 +142,7 @@ public sealed partial class MonsterBrain
             float speed=body.GroundSpeed;
             range*=body.Low?(speed<.3f?rules.crouched*rules.still:rules.crouched):speed<.3f?rules.still:speed>4.6f?rules.running:1;
         }
+        range*=AbilityCaster.Veiled(h.transform.position);
         if(Suspicion>.5f)range*=1.15f;
         if(!known && angle>data.fov*.5f)range*=rules.peripheral;
         SightNow=range;

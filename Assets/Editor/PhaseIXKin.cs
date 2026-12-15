@@ -42,6 +42,8 @@ public static partial class PhaseIIITest
             "ixreach"=>ReachRun(),
             "ixbalance"=>BalanceRun(),
             "ixgrips"=>GripsRun(),
+            "ixdisc"=>DisciplinesRun(1),
+            "ixdisc2"=>DisciplinesRun(2),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;

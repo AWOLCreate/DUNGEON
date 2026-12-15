@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // Abilities resolve where the game is authoritative: solo or host. A guest's cast is an order the host carries out
 // with that guest's pawn, which also carries an AbilityCaster (with no keys and no HUD).
 [DefaultExecutionOrder(-140)]
-public sealed class AbilityCaster : MonoBehaviour
+public sealed partial class AbilityCaster : MonoBehaviour
 {
     // Tests cast in the combat lab; in the game abilities work only in the dungeon.
     public static bool AnyScene;
@@ -95,6 +95,9 @@ public sealed class AbilityCaster : MonoBehaviour
             case AbilityRequirement.MeleeWeapon:
                 if(!combat.Weapon)return "Draw a weapon";
                 break;
+            case AbilityRequirement.Unarmed:
+                if(combat.Weapon)return "Put the weapon away";
+                break;
             case AbilityRequirement.FreeHand:
                 // A catalyst is a casting hand: a staff or blessed weapon, or a holy symbol in the off hand.
                 var carried=bag?bag.Gear(GearSlot.OffHand):null;
@@ -150,6 +153,7 @@ public sealed class AbilityCaster : MonoBehaviour
             target=Fallen(a);
             if(!target)why="No fallen companion within reach";
         }
+        if(why==null)why=Refuse(a);
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null){Tell(why);return false;}
         if(!combat.BeginCast(a.castTime,a.pose)){Tell("Busy");return false;}
@@ -348,6 +352,7 @@ public sealed class AbilityCaster : MonoBehaviour
     void Release(AbilityDefinition a)
     {
         if(AbilityMastery.Mine(this))AbilityMastery.Used(a,transform.position);
+        if(ReleaseAdvanced(a))return;
         var look=Flat(Look);
         switch(a.targeting)
         {
@@ -506,6 +511,7 @@ public sealed class AbilityCaster : MonoBehaviour
     // Lingering areas call back here: the well pulls every frame, consecration ticks every second.
     internal void AreaTick(AbilityDefinition a,Vector3 at)
     {
+        if(TickAdvanced(a,at))return;
         if(a.id=="gravity_well")
         {
             foreach(var m in Foes(at,a.radius,1.2f))
@@ -524,7 +530,7 @@ public sealed class AbilityCaster : MonoBehaviour
     internal void ProjectileImpact(AbilityDefinition a,Vector3 point,Vector3 normal,MonsterBrain direct,Vector3 dir)
     {
         SpellEffect.Flash(a,point+normal*.2f,a.radius>0?a.radius*2:2.5f,.3f);
-        if(a.id=="fireball")StatusZone.Kindle(point,a.radius);
+        if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,a.radius);
         if(a.radius<=0)
         {
             if(direct)Hurt(direct,a,a.amount,point,dir);

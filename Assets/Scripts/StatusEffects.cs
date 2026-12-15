@@ -92,6 +92,8 @@ public sealed class StatusTuning
     public (string ability,StatusKind kind)[] abilities=
     {
         ("fireball",StatusKind.Burning),("frost_nova",StatusKind.Frostbite),("chain_lightning",StatusKind.Shocked),("piercing_thrust",StatusKind.Bleeding),("shield_bash",StatusKind.Weakened),
+        // Phase X disciplines.
+        ("meteor",StatusKind.Burning),("flame_wall",StatusKind.Burning),("ice_lance",StatusKind.Frostbite),("blizzard",StatusKind.Frostbite),("thunderstrike",StatusKind.Shocked),("storm_field",StatusKind.Shocked),("lightning_dash",StatusKind.Shocked),("soul_drain",StatusKind.Weakened),("piercing_assault",StatusKind.Bleeding),("blade_tempest",StatusKind.Bleeding),
     };
     public (Tribe tribe,StatusKind kind,float chance)[] strikes=
     {

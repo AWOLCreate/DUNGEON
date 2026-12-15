@@ -59,7 +59,7 @@ public sealed class SpellEffect : MonoBehaviour
     public static void Area(AbilityCaster by,AbilityDefinition a,Vector3 at)
     {
         var e=Make(a.displayName,by,a,at,Mode.Area,a.radius*1.4f);
-        e.look=SpellVisual.Zone(at,a.tint,a.radius,a.id=="gravity_well");
+        e.look=SpellVisual.Zone(at,a.tint,a.radius,a.id=="gravity_well" || a.id=="singularity");
         e.ends=Time.time+a.duration;
         e.line=e.gameObject.AddComponent<LineRenderer>();
         e.line.loop=true;e.line.positionCount=40;e.line.useWorldSpace=true;e.line.widthMultiplier=.06f;
@@ -108,7 +108,7 @@ public sealed class SpellEffect : MonoBehaviour
         if(glow && mode==Mode.Arc)glow.intensity=Mathf.Max(0,glow.intensity-Time.deltaTime*9);
         if(Time.time>=ends){Destroy(gameObject);return;}
         if(mode!=Mode.Area || !caster || Time.time<nextTick)return;
-        nextTick=Time.time+(ability.id=="gravity_well"?0:1);
+        nextTick=Time.time+AbilityCaster.TickEvery(ability);
         caster.AreaTick(ability,transform.position);
     }
     void OnDestroy()

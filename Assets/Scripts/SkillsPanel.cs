@@ -290,16 +290,16 @@ public sealed class SkillsPanel : MonoBehaviour
         {
             var a=list[i];
             bool known=CharacterSkills.Knows(a.id);
-            string state=known?"Learned":a.unavailable!=null?"Unavailable":$"{a.price} g";
+            string state=known?"Learned":a.unavailable!=null?"Unavailable":!a.lectern?"Shard":$"{a.price} g";
             if(Button(new Rect(0,i*34,340,30),$"{a.displayName}",selected==i))selected=i;
-            GUI.Label(new Rect(170,i*34+5,90,22),a.category.ToString(),known?small:dim);
+            GUI.Label(new Rect(170,i*34+5,90,22),a.School,known?small:dim);
             GUI.Label(new Rect(262,i*34+5,80,22),state,known?small:dim);
         }
         GUI.EndScrollView();
         var s=list[selected];
         bool learned=CharacterSkills.Knows(s.id);
         GUI.Label(new Rect(404,134,456,36),s.displayName,title);
-        GUI.Label(new Rect(404,170,456,22),$"{s.category}   {s.targeting}   {(learned?"Learned":"Locked")}",small);
+        GUI.Label(new Rect(404,170,456,22),$"{s.School}   {s.targeting}   {(learned?"Learned":"Locked")}",small);
         GUI.Label(new Rect(404,196,456,64),s.description,label);
         if(learned && Button(new Rect(752,134,108,28),mastery?"Statistics":"Mastery",mastery))mastery=!mastery;
         if(learned && mastery)Mastery(s,guild);
@@ -310,7 +310,7 @@ public sealed class SkillsPanel : MonoBehaviour
             $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
             (effect.Length>0?effect+"\n":"")+
             $"Requires   {s.Requirement}\n"+
-            $"Scales with   {s.scaling} (attributes not built yet)"+
+            $"Scales with   {s.scaling}\n"+$"Learned from   {s.Source}"+
             (s.unavailable!=null?"\n"+s.unavailable:""),label);
         }
         if(learned)
@@ -320,6 +320,7 @@ public sealed class SkillsPanel : MonoBehaviour
                 if(Button(new Rect(404+i*114,432,108,34),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
                     Say(CharacterSkills.Equip(i,s.id,out notice),notice==""?s.displayName+" in slot "+(i+1):notice);
         }
+        else if(s.unavailable==null && !s.lectern)GUI.Label(new Rect(404,432,456,38),"Not taught at the lectern: learn it from a Skill Shard.",label);
         else if(s.unavailable==null)
         {
             bool afford=bag && bag.gold>=s.price;
