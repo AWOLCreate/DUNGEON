@@ -25,6 +25,8 @@ public sealed class ModifierSigns:MonoBehaviour
     void Update()
     {
         if(!world)world=KistaWorld.Live;
+        // Phase X 30: the tier's share of creatures' blows against the party.
+        ExpeditionDifficulty.Guard(DungeonParty.Local<Health>());
         if(!world)return;
         var rooms=world.Rooms;
         if(dressed<rooms.Length){Dress(rooms);dressed=rooms.Length;}

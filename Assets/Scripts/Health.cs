@@ -56,6 +56,8 @@ public class Health : MonoBehaviour
         {
             if(combat.Evade(hit) || combat.Deflect(hit))return;
             amount=combat.ResolveIncoming(amount,hit.source.position,hit.stagger,hit.push,hit.strike?.blockable??true,hit.direction);
+            // A fighter's own scaling (the expedition's difficulty) applies to what gets past the guard.
+            if(Scale!=null && amount>0)amount=Mathf.Max(1,Scale(hit,amount));
         }
         else if(Scale!=null)amount=Mathf.Max(1,Scale(hit,amount));
         TakeDamage(amount);
@@ -211,7 +213,8 @@ public class Health : MonoBehaviour
             return;
         }
 
-        float difficultyMultiplier = RunManager.Instance.GetCombatDifficultyMultiplier();
+        // Phase X 30: the expedition's difficulty tier adds its own share (ExpeditionDifficulty).
+        float difficultyMultiplier = RunManager.Instance.GetCombatDifficultyMultiplier() * ExpeditionDifficulty.Live.health;
         maxHealth = Mathf.Max(1, Mathf.RoundToInt(baseMaxHealth * difficultyMultiplier));
     }
 

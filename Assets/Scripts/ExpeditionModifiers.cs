@@ -125,10 +125,10 @@ public static class ExpeditionModifiers
         if(forced=="none")Active=new();
         else if(forced!="")Active=forced.Split(',').Select(Get).Where(m=>m!=null).ToList();
 #endif
-        Live=Combine(Active);
+        Live=ExpeditionDifficulty.Begin(destination,expedition,Combine(Active));
         activeKey=$"Dungeon.Modifiers.{destination}.{expedition}";
     }
-    public static void End(){Active=new();Live=Effects.Neutral;activeKey=null;}
+    public static void End(){Active=new();Live=Effects.Neutral;activeKey=null;ExpeditionDifficulty.End();}
 
     // Hidden modifiers become known when something in the dungeon gives them away; that is kept per expedition.
     public static bool Discovered(string id)=>activeKey!=null && PlayerPrefs.GetInt(activeKey+"."+id,0)==1;

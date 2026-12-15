@@ -43,7 +43,9 @@ public sealed class ExpeditionTable : MonoBehaviour
     {
         if(panel && (!combat || !combat.MenuOpen))panel=false;
         // Developer builds: F6 at the open table ignores guild rank until ranks and contracts exist.
-        if(Reading && Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
+        // Phase X 30: [ and ] choose the difficulty for the expedition.
+        if(Reading && Input.GetKeyDown(KeyCode.RightBracket))ExpeditionDifficulty.Cycle(1);
+        if(Reading && Input.GetKeyDown(KeyCode.LeftBracket))ExpeditionDifficulty.Cycle(-1);
     }
     public void Confirm()
     {
@@ -72,7 +74,11 @@ public sealed class ExpeditionTable : MonoBehaviour
             (map.requiredRank>GuildRank.F?"   /   Guild rank "+map.requiredRank:"")+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
         // Expedition modifiers the guild has word of; others are only found down there.
         var word=ExpeditionModifiers.Offered(map.id,map.biome && !string.IsNullOrEmpty(map.biome.architecture)).Where(m=>m.known).ToList();
-        GUI.Label(new(24,375,320,24),word.Count==0?"No word of anything unusual":"Word: "+string.Join(", ",word.Select(m=>m.name)),new GUIStyle(GUI.skin.label){fontSize=13,fontStyle=FontStyle.Italic});
+        {
+            var tier=ExpeditionDifficulty.Of(ExpeditionDifficulty.Chosen);
+            int up=(int)tier.tier+1;string next=up<ExpeditionDifficulty.Rules.Length && !ExpeditionDifficulty.Unlocked((ExpeditionDifficulty.Tier)up,out var lockedBy)?$"   {ExpeditionDifficulty.Rules[up].name} {lockedBy}":"";
+            GUI.Label(new(24,397,620,40),$"[ ]  Difficulty {ExpeditionDifficulty.Describe(tier)}{next}",new GUIStyle(GUI.skin.label){fontSize=12,wordWrap=true});
+        }
         if(GUI.Button(new(24,399,140,39),"Cancel"))inventory.Close();
         if(maps.Length>1 && GUI.Button(new(178,399,156,39),"Next destination"))page=(page+1)%maps.Length;
         if(Debug.isDebugBuild)GUI.Label(new(360,372,380,24),"Developer: F6 "+(DestinationDefinition.IgnoreRank?"rank ignored":"to ignore guild rank"));

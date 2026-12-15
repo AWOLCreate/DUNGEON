@@ -63,7 +63,7 @@ public static class BossVariants
         if(asked!="" && Get(asked) is Variant named){PlayerPrefs.DeleteKey(StorageKey+".Request."+boss);why="contract";return named;}
         int rank=(int)GuildStanding.Current;
         var mods=ExpeditionModifiers.Active.Select(m=>m.id).ToList();
-        bool hard=mods.Count>=2 || mods.Contains("royal") || mods.Contains("cursed") || mods.Contains("unstable");
+        bool hard=ExpeditionDifficulty.Live.tier>=ExpeditionDifficulty.Tier.Veteran || mods.Count>=2 || mods.Contains("royal") || mods.Contains("cursed") || mods.Contains("unstable");
         double roll=rng.NextDouble();
         var pool=All.Where(v=>v.boss==boss).ToList();
         var rare=pool.FirstOrDefault(v=>v.rare);

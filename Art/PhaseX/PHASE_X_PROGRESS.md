@@ -89,7 +89,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 133-136 | Multi-day objectives | Not started | |
 | 137-145 | Social and quality of life | Not started | voice missing |
 | 146-150 | Recap, bestiary, archive | Validated (M29, phase-viii) | ExpeditionJournal on J; JournalCheck 10/0 (KB222) |
-| 151-160 | Difficulty, economy | Not started | |
+| 151-160 | Difficulty, economy | Difficulty validated (M30, phase-viii); 156-160 open | ExpeditionDifficulty: five tiers chosen at the expedition table, unlocked by rank, campaigns, bosses and variants; conditions first, the 153 table for damage, health and reward; DifficultyCheck 16/0 (KB246) |
 | 161-167 | Art, animation, audio, lighting | Not started | |
 | 168-175 | Authority, save, migration | Save side validated (M31, phase-viii); 168-171 authority is multiplayer, on hold | SaveVault: versioned file (campaign + every progression store), checksum, temp-write and swap with backup, damaged files set aside, fill-only store restore, migration from version 1 with backup; SaveCheck 22/0 (KB239). Boot-time load and quit save run through the same calls but were not exercised by a real application start |
 | 176-186 | Performance, UI, accessibility, graphics settings | Not started | |

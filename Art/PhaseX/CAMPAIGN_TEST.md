@@ -18,7 +18,7 @@ belong to fights or machinery that already have their own trials, and those tria
 | 7 | Mining equipment | XMining (Phase X Hollowdeep trials) |
 | 8 | Lighting and medical supplies | CampaignCheck (supply locker and medical chest); CaravanCheck 14/0 |
 | 9 | Known modifiers | CampaignCheck; ModifierCheck.Rules 15/0 |
-| 10 | Choose a difficulty | **Not in the game yet** (milestone 30) |
+| 10 | Choose a difficulty | Added after this run (milestone 30): DifficultyCheck 16/0 |
 | 13-14 | Enter the mines, find deposits | CampaignCheck; PhaseXTour.Hollow |
 | 15-17 | Mine with real tools, noise and vibration draw a Burrower | XMining, PhaseXCreatures |
 | 19 | Fight with the combat system | CampaignCheck fells a creature (blow applied directly); the full fights are in the PhaseIIITest combat suite |
