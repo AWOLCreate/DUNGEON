@@ -132,7 +132,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 100. Boss Death and Rewards | Partial
 - [ ] 101. Camp Redesign | Partial. Found: the camp is a bare 10 m platform a player can walk off; a body that falls out of any level is now put back where it last stood (solo test and two-process run). Walls and stations belong to M12
 - [ ] 102. Physical Camp Stations | Partial
-- [ ] 103. Ready-Up Rules | Partial
+- [ ] 103. Ready-Up Rules | Partial; individual readiness (F2), all must be ready and the host confirms departure (existing); changing preset, equipped abilities or equipped gear after readying withdraws it with a notice, picking up loot does not (SK14 4/0); crew rehearsal still departs and returns (SK11). Readiness of guests is withdrawn on their own machine only
 - [x] 104. Preset Philosophy | Presets are starting templates; any ability can be learned later (SK01 hybrid check)
 - [x] 105. Preset Selection Rules | Once per character, second choice refused (SK01). Kept in PlayerPrefs until a save system exists
 - [ ] 106. Knight Preset | Partial; Wayfarer sword + Ward shield + Shield Bash (shield, stamina, cooldown, posture x3.2 heavy, stagger; SK02). No knight armour; borrowed Haymaker pose, not an authored bash

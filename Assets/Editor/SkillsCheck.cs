@@ -246,6 +246,44 @@ public static class SkillsCheck
         yield return null;
         Ok(!shop.IsOpen && !p.GetComponent<CombatController>().MenuOpen,"closing the shop frees the controls");
     }
+    public static void Camp()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/Scenes/CampScene.unity");
+        SessionState.SetString(Key,"camp");
+        EditorApplication.EnterPlaymode();
+    }
+    // Readying up, then changing the prepared loadout, withdraws readiness.
+    static IEnumerator Readiness()
+    {
+        CharacterSkills.StorageKey=Store;
+        CharacterSkills.ResetCharacter();
+        var p=Object.FindAnyObjectByType<PlayerAttack>();
+        CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out _);
+        CharacterSkills.Learn("frost_nova",out _);
+        var party=Object.FindAnyObjectByType<DungeonParty>();
+        var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var ready=typeof(DungeonParty).GetField("ready",flags);
+        for(int i=0;i<30;i++)yield return null;
+        ready.SetValue(party,true);
+        for(int i=0;i<10;i++)yield return null;
+        Ok(DungeonParty.LocalReady,"ready holds while nothing changes");
+        var bag=p.GetComponent<Inventory>();
+        bag.AddItem(Resources.Load<ItemDefinition>("Loadout/Torch").Create());
+        for(int i=0;i<5;i++)yield return null;
+        Ok(DungeonParty.LocalReady,"picking up an item does not withdraw readiness");
+        CharacterSkills.Equip(3,"arcane_bolt",out var said);
+        for(int i=0;i<5;i++)yield return null;
+        Ok(!DungeonParty.LocalReady,$"changing the ability loadout withdraws readiness ({said})");
+        ready.SetValue(party,true);
+        for(int i=0;i<5;i++)yield return null;
+        int sword=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.MainHand);
+        if(sword<0){bag.AddItem(Resources.Load<ItemDefinition>("Loadout/Wayfarer").Create());sword=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.MainHand);}
+        if(bag.items[sword].equipped)bag.Unequip(sword);else bag.Equip(sword,GearSlot.MainHand);
+        for(int i=0;i<5;i++)yield return null;
+        Ok(!DungeonParty.LocalReady,"changing the equipped weapon withdraws readiness");
+        ready.SetValue(party,false);
+    }
     public static void Library()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -430,7 +468,7 @@ public static class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),_=>Cast()};
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

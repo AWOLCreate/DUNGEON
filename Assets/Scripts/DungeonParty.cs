@@ -160,6 +160,25 @@ public sealed partial class DungeonParty : MonoBehaviour
         foreach(var p in live.peers)
             if(p.pawn && !p.pawn.life.IsDead)p.pawn.life.HealToAtLeastPercent(Mathf.Clamp(RunManager.Instance.overnightCaravanHealPercent+p.pawn.levels[3]*RunManager.Instance.recoveryUpgradeAmount,.2f,1f));
     }
+    // Readiness covers what the player prepared: a change of preset, equipped abilities or equipped gear
+    // after readying up withdraws it, so nobody departs on a loadout the party did not see.
+    string readyAs;
+    internal string Preparation()
+    {
+        var bag=local?local.GetComponent<Inventory>():null;
+        return CharacterSkills.Preset+"|"+string.Join(",",Enumerable.Range(0,CharacterSkills.Slots).Select(CharacterSkills.Slot))+"|"+
+            (bag?string.Join(",",bag.items.Where(i=>i.equipped && i.definition).Select(i=>i.definition.id)):"");
+    }
+    void GuardReadiness()
+    {
+        if(!ready || scene!=Camp){readyAs=null;return;}
+        var now=Preparation();
+        if(readyAs==null){readyAs=now;return;}
+        if(now==readyAs)return;
+        ready=false;readyAs=null;
+        RunManager.Instance?.PostNotice("Preparation changed: ready up again in F2.");
+    }
+    public static bool LocalReady=>live && live.ready;
     void Update()
     {
         if(Time.frameCount<frameAt || changing)return;
@@ -168,6 +187,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         if(showMain){showMain=false;Panel(true);}
         if(Input.GetKeyDown(KeyCode.F2) || menu && Input.GetKeyDown(KeyCode.Escape))Panel(!menu);
         if(Input.GetKeyDown(KeyCode.F3))debug=!debug;
+        GuardReadiness();
         try
         {
             if(pending!=null)
