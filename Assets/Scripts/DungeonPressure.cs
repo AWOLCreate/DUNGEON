@@ -61,7 +61,7 @@ public sealed partial class DungeonDirector
         var rules=PressureTuning.Live;
         return Mathf.Min(r.width,r.length)>=(kind.tribe==Tribe.Brute?rules.bruteRoom:rules.smallRoom);
     }
-    static List<int>[] Graph(KistaPlan plan)
+    internal static List<int>[] Graph(KistaPlan plan)
     {
         var g=new List<int>[plan.rooms.Count];
         for(int i=0;i<g.Length;i++)g[i]=new();
@@ -69,7 +69,7 @@ public sealed partial class DungeonDirector
         return g;
     }
     // The next room on the shortest way from one room to another, and how many rooms away that is. -1 when there is none.
-    static int Toward(List<int>[] g,int from,int to,out int hops)
+    internal static int Toward(List<int>[] g,int from,int to,out int hops)
     {
         hops=0;
         if(from<0 || to<0 || from==to)return -1;
@@ -87,14 +87,14 @@ public sealed partial class DungeonDirector
         for(int at=from;at!=to;at=prev[at])hops++;
         return prev[from];
     }
-    static List<Vector3> Party()
+    internal static List<Vector3> Party()
     {
         var list=new List<Vector3>();
         foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
             if(p.TryGetComponent<Health>(out var h) && !h.IsDead)list.Add(p.transform.position);
         return list;
     }
-    static bool Unoccupied(MonsterBrain b)=>b && b.isActiveAndEnabled && b.data && !b.Life.IsDead && !b.Target && !b.Migrating &&
+    internal static bool Unoccupied(MonsterBrain b)=>b && b.isActiveAndEnabled && b.data && !b.Life.IsDead && !b.Target && !b.Migrating &&
         (b.State==HuntState.Idle || b.State==HuntState.Patrol);
     // One idle creature, the one with the shortest way to go, moves its den one room nearer the party.
     // It walks the whole way; into the room the party is standing in only when the dungeon is hunting.

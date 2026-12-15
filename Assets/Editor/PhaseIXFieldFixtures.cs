@@ -16,7 +16,7 @@ public static partial class PhaseIXField
     public static void Lay3()=>Begin("fixtures",23);
     static IEnumerator More(string mode)
     {
-        IEnumerator run=mode switch{"fixtures"=>LayRun(),"dark"=>GloomRun(),_=>null};
+        IEnumerator run=mode switch{"fixtures"=>LayRun(),"dark"=>GloomRun(),"events"=>EventRun(),_=>null};
         if(run==null){Ok(false,"unknown suite "+mode);yield break;}
         while(run.MoveNext())yield return run.Current;
     }

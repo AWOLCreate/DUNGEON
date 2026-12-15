@@ -444,6 +444,8 @@ public sealed class SecretCache : Interactable
     public bool Found {get;private set;}
     public readonly List<LootItem> Spilled=new();
     public override string Verb(PlayerAttack who)=>"Work the loose stone free";
+    // An event may shift the stone with nobody near: what was behind it spills out the same way.
+    public bool Reveal(){if(Found)return false;Uses++;Act(null);DungeonFixtures.Remember(this);return true;}
     public override string Clue=>Found?"":"Scratched flags in front of it, and a draught through the joint";
     public override bool Usable(PlayerAttack who,out string why)
     {
@@ -489,7 +491,18 @@ public sealed class Shrine : Interactable
     public Light glow;
     public static string Offer(ShrineKind k)=>k==ShrineKind.Mending?"closes wounds":k==ShrineKind.Vigour?"restores breath and mana":"gives up something it has kept";
     public override string Verb(PlayerAttack who)=>"Kneel at the "+title;
-    public override string Clue=>Spent?"":$"It {Offer(kind)}. "+(risk<=0?"The stone is whole":risk<.2f?"The stone is cracked: it may take a little blood instead":"The stone is split and stained: as likely to take as to give");
+    // Woken by an event: it can be knelt at again, gives more, and is likelier to take. The stone shows it.
+    public bool Awake {get;private set;}
+    public bool Awaken(ItemDefinition better=null)
+    {
+        if(Awake)return false;
+        Awake=true;Spent=false;Outcome=0;seed=unchecked(seed*31+7);risk=Mathf.Clamp(risk+.2f,.2f,.5f);
+        if(better)gift=better;
+        if(Application.isPlaying)AudioCuePlayer.Play("Toll",transform.position+Vector3.up,Bus.Environment,.6f);
+        DungeonFixtures.Remember(this);
+        return true;
+    }
+    public override string Clue=>Spent?"":(Awake?"It has woken. ":"")+$"It {Offer(kind)}. "+(risk<=0?"The stone is whole":risk<.2f?"The stone is cracked: it may take a little blood instead":"The stone is split and stained: as likely to take as to give");
     public override bool Usable(PlayerAttack who,out string why)
     {
         if(Spent){why="Silent";return false;}
@@ -511,7 +524,7 @@ public sealed class Shrine : Interactable
             return;
         }
         AudioCuePlayer.PlayStationUse(transform.position);
-        if(kind==ShrineKind.Mending){life.RestoreHealth(Mathf.CeilToInt(life.maxHealth*.5f));Notice("Wounds close.");}
+        if(kind==ShrineKind.Mending){life.RestoreHealth(Mathf.CeilToInt(life.maxHealth*(Awake?1:.5f)));Notice("Wounds close.");}
         else if(kind==ShrineKind.Vigour){if(who.TryGetComponent<CombatController>(out var c))c.RefillReserves();Notice("Breath and mana return.");}
         else if(gift && gift.worldPrefab)
         {
@@ -523,7 +536,12 @@ public sealed class Shrine : Interactable
         }
     }
     static void Notice(string text){if(RunManager.Instance)RunManager.Instance.PostNotice(text);}
-    public override int State=>Spent?1:0;
-    public override void Restore(int saved){Spent=saved!=0;}
-    void Update(){if(glow)glow.intensity=Mathf.MoveTowards(glow.intensity,Spent?0:1.6f+.3f*Mathf.Sin(Time.time*2),Time.deltaTime*3);}
+    // Bit 0 spent, bit 1 woken.
+    public override int State=>(Spent?1:0)|(Awake?2:0);
+    public override void Restore(int saved)
+    {
+        if((saved&2)!=0 && !Awake){Awake=true;seed=unchecked(seed*31+7);risk=Mathf.Clamp(risk+.2f,.2f,.5f);}
+        Spent=(saved&1)!=0;
+    }
+    void Update(){if(glow)glow.intensity=Mathf.MoveTowards(glow.intensity,Spent?0:(Awake?3.2f:1.6f)+.3f*Mathf.Sin(Time.time*(Awake?5:2)),Time.deltaTime*3);}
 }
