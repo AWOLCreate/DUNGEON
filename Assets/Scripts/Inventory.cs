@@ -358,15 +358,31 @@ public class Inventory : MonoBehaviour
         message=$"Mended {mended} item{(mended==1?"":"s")} for {cost}g.";
         return true;
     }
+    // Worn equipment, bottom left: weapon, shield and the most worn piece of armour. Hidden while all is sound.
+    // Every state is written out as well as coloured.
     public void DrawCondition()
     {
-        var hand=Gear(GearSlot.MainHand);
-        if(hand==null || hand.wear<=0 || !hand.definition || hand.definition.durability<=0 || !CombatTuning.Live.durability)return;
-        float c=Condition(hand);
         var rules=CombatTuning.Live;
+        if(!rules.durability)return;
+        var shown=new List<LootItemData>();
+        foreach(var slot in new[]{GearSlot.MainHand,GearSlot.OffHand})
+        {
+            var g=Gear(slot);
+            if(g!=null && g.wear>0 && g.definition && g.definition.durability>0)shown.Add(g);
+        }
+        LootItemData armour=null;
+        foreach(var i in items)
+            if(i.equipped && i.wear>0 && i.definition && i.definition.durability>0 && i.definition.slot>=GearSlot.Head && i.definition.slot<=GearSlot.Feet
+               && (armour==null || Condition(i)<Condition(armour)))armour=i;
+        if(armour!=null)shown.Add(armour);
         var saved=GUI.color;
-        GUI.color=c<=0?new Color(1,.35f,.25f):c<=rules.wornAt?new Color(1,.7f,.24f):new Color(.82f,.82f,.78f);
-        GUI.Label(new Rect(22,Screen.height-34,320,22),c<=0?hand.itemName+"   BROKEN":$"{hand.itemName}   {Mathf.CeilToInt(c*100)}%");
+        for(int n=0;n<shown.Count;n++)
+        {
+            float c=Condition(shown[n]);
+            string state=c<=0?"BROKEN":c<=rules.wornAt?"Worn "+Mathf.CeilToInt(c*100)+"%":Mathf.CeilToInt(c*100)+"%";
+            GUI.color=c<=0?new Color(1,.35f,.25f):c<=rules.wornAt?new Color(1,.7f,.24f):new Color(.82f,.82f,.78f);
+            GUI.Label(new Rect(22,Screen.height-34-n*20,360,22),shown[n].itemName+"   "+state);
+        }
         GUI.color=saved;
     }
 

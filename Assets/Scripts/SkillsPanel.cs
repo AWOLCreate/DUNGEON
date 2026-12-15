@@ -87,9 +87,11 @@ public sealed class SkillsPanel : MonoBehaviour
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
         else
         {
-            if(Button(new Rect(520,19,110,32),"Skills",tab==0))tab=0;
-            if(Button(new Rect(636,19,120,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(Button(new Rect(452,19,84,32),"Skills",tab==0))tab=0;
+            if(Button(new Rect(540,19,124,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(Button(new Rect(668,19,90,32),"Controls",tab==2))tab=2;
             if(tab==0)Library();
+            else if(tab==2)Controls();
             else Character();
         }
         GUI.Label(new Rect(24,526,836,26),notice,small);
@@ -155,6 +157,45 @@ public sealed class SkillsPanel : MonoBehaviour
         }
         else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the Spellwright's Lectern.",dim);
     }
+    // The control reference, read from the live bindings so it never disagrees with the game.
+    public static string[,] ControlRows()
+    {
+        var r=CombatTuning.Live;
+        string K(KeyCode k)=>k switch {KeyCode.Mouse0=>"Left mouse",KeyCode.Mouse1=>"Right mouse",KeyCode.Mouse2=>"Middle mouse",
+            KeyCode.LeftAlt=>"Left Alt",KeyCode.LeftControl=>"Left Ctrl",KeyCode.LeftShift=>"Left Shift",
+            KeyCode.UpArrow=>"Up arrow",KeyCode.DownArrow=>"Down arrow",KeyCode.LeftArrow=>"Left arrow",KeyCode.RightArrow=>"Right arrow",_=>k.ToString()};
+        return new[,]{
+            {"Move / look","W A S D  /  mouse"},
+            {"Sprint","Left Shift"},
+            {"Crouch (slide while sprinting)","Left Ctrl"},
+            {"Jump","Space"},
+            {"Attack (hold to charge)","Left mouse"},
+            {"Attack direction",r.modifierKeys?$"{K(r.left)}  {K(r.right)}  {K(r.high)}  {K(r.low)}, thrust {K(r.thrust)}, or move the mouse":"Move the mouse as you attack"},
+            {"Guard (perfect guard on the hit)","Right mouse"},
+            {"Dodge",K(r.dodgeKey)},
+            {"Feint (during a wind-up)",K(r.feintKey)},
+            {"Finishing strike",K(r.executeKey)},
+            {"Draw / sheathe weapon","Q"},
+            {"Abilities","1  2  3  4"},
+            {"Pick up","F"},
+            {"Use, carve, open (hold for doors)","E"},
+            {"Drop last item","G"},
+            {"Inventory","I"},
+            {"Skills & Magic, character, controls","K"},
+            {"Party","F2"},
+        };
+    }
+    void Controls()
+    {
+        var rows=ControlRows();
+        for(int i=0;i<rows.GetLength(0);i++)
+        {
+            float y=70+i*24;
+            if(i%2==0)Fill(new Rect(24,y,836,24),Slate);
+            GUI.Label(new Rect(36,y+2,330,22),rows[i,0],label);
+            GUI.Label(new Rect(372,y+2,480,22),rows[i,1],small);
+        }
+    }
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
     void Shards(bool guild)
     {
@@ -174,7 +215,7 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         bool canEquip=CharacterSkills.CanChangeLoadout;
         bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
-        GUI.Label(new Rect(236,26,280,24),$"{CharacterSkills.Preset}    {(bag?bag.gold:0)} gold    Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
+        GUI.Label(new Rect(236,26,212,24),$"{(bag?bag.gold:0)} gold   Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
         GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
         for(int i=0;i<CharacterSkills.Slots;i++)
         {

@@ -94,6 +94,11 @@ public static class SkillsCheck
         Ok(!CharacterSkills.Purchase("blink",purse,out w) && purse.gold==300,"the same ability cannot be bought twice");
         purse.gold=10;
         Ok(!CharacterSkills.Purchase("chain_lightning",purse,out w) && purse.gold==10 && !CharacterSkills.Knows("chain_lightning"),$"too little gold buys nothing ({w})");
+        // The controls page reads the live bindings.
+        var rows=SkillsPanel.ControlRows();
+        string Row(string name){for(int i=0;i<rows.GetLength(0);i++)if(rows[i,0].StartsWith(name))return rows[i,1];return null;}
+        Ok(Row("Dodge")=="Left Alt" && Row("Finishing strike")==CombatTuning.Live.executeKey.ToString() && Row("Abilities")=="1  2  3  4" && Row("Skills & Magic")=="K",
+            $"the control reference matches the bindings (dodge {Row("Dodge")}, finish {Row("Finishing strike")})");
         // Attributes and campaign rewards (still in the guild scene).
         CharacterSkills.ResetCharacter();
         Ok(CharacterProgress.Unspent==0 && CharacterProgress.Earned==0,"a new character has no attribute points");

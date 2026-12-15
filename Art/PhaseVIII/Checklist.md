@@ -176,9 +176,9 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 144. Networked Boss Encounters | Partial
 - [ ] 145. Latency and Defensive Timing | Partial
 - [ ] 146. Multiplayer Testing | Partial; two-process crew rehearsal passes end to end with the new cast step (SK11-Crew-P0/P1)
-- [ ] 147. Combat HUD | Partial
-- [ ] 148. Boss HUD | Partial
-- [ ] 149. Required Menus | Partial
+- [ ] 147. Combat HUD | Partial; health, stamina, posture, mana, ability slots and cooldowns, carry weight, enemy health and posture, telegraph hints. Condition now lists weapon, shield and the most worn armour piece, written out (Worn, BROKEN) as well as coloured, hidden while sound. Not reviewed by eye as one cohesive design
+- [ ] 148. Boss HUD | Partial; name, health and posture appear only once the challenge is accepted; phase indication waits for Phase II, which does not exist
+- [ ] 149. Required Menus | Partial; preset selection, Skills & Magic, character statistics, stat allocation and respec, skill merchant (lectern), inventory and equipment, repair (Smith), destination (expedition table) exist on real data. Added a Controls tab in the K menu read from the live bindings (SK01). Equipment merchant and camp ready-up menu still missing
 - [ ] 150. Combat Debugging | Partial
 - [ ] 151. Dungeon Debugging | Partial
 - [ ] 152. Boss Debugging | Partial
