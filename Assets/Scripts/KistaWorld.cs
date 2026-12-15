@@ -209,6 +209,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         source.transform.localPosition=Vector3.up*1.58f;
         var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;
         lamp.color=biome.flames[hue];lamp.range=10;lamp.shadows=LightShadows.None;
+        LightLife.Skip.Add(lamp);   // these fires flicker here, below, because the royal flames' brightness is read by play
         var ps=source.AddComponent<ParticleSystem>();ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=ps.main;main.startLifetime=.66f;main.startSpeed=1.43f;main.startSize=.44f;main.maxParticles=40;
         var emission=ps.emission;emission.rateOverTime=34;
@@ -377,7 +378,9 @@ public sealed partial class KistaWorld : MonoBehaviour
             bool lit=f.hue!=2 || !plan.defeated;
             f.lamp.enabled=d<33*33;
             float surge=f.hue==2?RoyalSurge:0;
-            f.lamp.intensity=lit?(5+.76f*Mathf.Sin(Time.time*12+f.lamp.transform.position.z))*(1+1.4f*surge):.45f;
+            float z=f.lamp.transform.position.z;
+            // An uneven flame: two speeds of noise instead of one even wave, with the same average and reach as before.
+            f.lamp.intensity=lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge):.45f;
             f.lamp.range=10+5*surge;
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();

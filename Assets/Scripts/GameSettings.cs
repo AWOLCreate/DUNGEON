@@ -40,9 +40,11 @@ public static class GameSettings
     public static float MouseLook {get=>F("Mouse",1);set=>SetF("Mouse",Mathf.Clamp(value,.2f,3));}
     public static float PadLook {get=>F("Pad",1);set=>SetF("Pad",Mathf.Clamp(value,.2f,3));}
     public static bool HitStop {get=>I("HitStop",1)==1;set=>SetI("HitStop",value?1:0);}
+    // Atmosphere: bloom, colour grade and vignette from WorldMood. Fog and the day's light stay either way.
+    public static bool Atmosphere {get=>I("Atmosphere",1)==1;set=>SetI("Atmosphere",value?1:0);}
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -201,6 +203,7 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Lighting quality",GameSettings.LightingNames[GameSettings.Lighting],()=>GameSettings.Lighting--,()=>GameSettings.Lighting++);
             Line("Render scale",$"{GameSettings.RenderScale:P0}",()=>GameSettings.RenderScale-=.1f,()=>GameSettings.RenderScale+=.1f);
             Line("Anti-aliasing",GameSettings.AntiAliasing[GameSettings.AA]==1?"Off":$"MSAA {GameSettings.AntiAliasing[GameSettings.AA]}x",()=>GameSettings.AA--,()=>GameSettings.AA++);
+            Line("Atmosphere effects",GameSettings.Atmosphere?"On":"Off",()=>GameSettings.Atmosphere=!GameSettings.Atmosphere,()=>GameSettings.Atmosphere=!GameSettings.Atmosphere);
         }
         else if(page==1)
         {

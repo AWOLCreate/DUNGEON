@@ -109,7 +109,7 @@ public sealed class DayClock:MonoBehaviour
                 if(!guarded){life.TakeDamage(loss);Drained+=loss;}
             }
         }
-        Sky();
+        if(!WorldMood.Live)Sky();   // WorldMood lights the sky when it is there
     }
     // A line for the player from outside the clock, such as a modifier found in the dungeon.
     public static void Warn(string text){if(live)live.Tell(text,false);}

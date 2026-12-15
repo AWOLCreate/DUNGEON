@@ -46,6 +46,8 @@ public sealed class GameplaySceneLighting : MonoBehaviour
         fill.color=coolFill;fill.intensity=dungeon?.16f:fillIntensity;
         fill.transform.rotation=Quaternion.Euler(30,145,0);
         fill.shadows=LightShadows.None;
+        // From here on the sun, fill, ambient light, fog, sky and colour grade follow the place and the hour.
+        gameObject.AddComponent<WorldMood>().Use(key,fill);
         // Stations are assembled after scene load. Let their startup finish first.
         yield return null;
         yield return null;
