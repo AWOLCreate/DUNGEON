@@ -207,6 +207,7 @@ public sealed class AbilityCaster : MonoBehaviour
     void Hurt(MonsterBrain m,AbilityDefinition a,int amount,Vector3 point,Vector3 dir)
     {
         if(!m || m.Life.IsDead || amount<=0)return;
+        amount=Mathf.RoundToInt(amount*CharacterStats.AbilityPower(a.category));
         // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
         float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
@@ -216,6 +217,7 @@ public sealed class AbilityCaster : MonoBehaviour
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
+        amount=Mathf.RoundToInt(amount*CharacterStats.AbilityPower(a.category));
         h.RestoreHealth(Mathf.Min(amount,h.maxHealth-h.CurrentHealth));
         HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
     }

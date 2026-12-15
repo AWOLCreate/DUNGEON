@@ -7,12 +7,14 @@ public class Inventory : MonoBehaviour
 
     public float baseMaxWeight = 50f;
     public float bonusMaxWeight = 0f;
+    // From Constitution; kept apart from the guild carry upgrade so neither overwrites the other.
+    [System.NonSerialized] public float attributeMaxWeight;
     public float currentWeight = 0f;
     public int gold = 0;
 
     public float MaxWeight
     {
-        get { return baseMaxWeight + bonusMaxWeight; }
+        get { return baseMaxWeight + bonusMaxWeight + attributeMaxWeight; }
     }
 
     private void Start()

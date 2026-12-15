@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,7 +12,13 @@ public static class CharacterSkills
     // Tests point this elsewhere so they never touch the real character.
     public static string StorageKey {get=>key;set{key=value;record=null;}}
     static string Key=>key;
-    [System.Serializable] sealed class Record { public StartingPreset preset; public List<string> learned=new(); public string[] loadout=new string[Slots]; }
+    [System.Serializable] sealed class Record
+    {
+        public StartingPreset preset; public List<string> learned=new(); public string[] loadout=new string[Slots];
+        // Points allocated to each attribute above its base, points not yet spent, points ever earned,
+        // and the campaigns already rewarded so a reward cannot be claimed twice.
+        public int[] attributes=new int[CharacterStats.Count]; public int unspent, earned; public List<string> rewarded=new();
+    }
     static Record record;
     public static event System.Action Changed;
     static Record Data
@@ -22,6 +29,10 @@ public static class CharacterSkills
             string json=PlayerPrefs.GetString(Key,"");
             record=string.IsNullOrEmpty(json)?new Record():JsonUtility.FromJson<Record>(json)??new Record();
             if(record.loadout==null || record.loadout.Length!=Slots)System.Array.Resize(ref record.loadout,Slots);
+            if(record.attributes==null || record.attributes.Length!=CharacterStats.Count)System.Array.Resize(ref record.attributes,CharacterStats.Count);
+            record.rewarded??=new();
+            for(int i=0;i<record.attributes.Length;i++)record.attributes[i]=Mathf.Max(0,record.attributes[i]);
+            record.unspent=Mathf.Clamp(record.unspent,0,Mathf.Max(0,record.earned-record.attributes.Sum()));
             record.learned.RemoveAll(id=>AbilityLibrary.Get(id)==null);
             for(int i=0;i<Slots;i++)if(!Knows(record.loadout[i]))record.loadout[i]=null;
             return record;
@@ -98,6 +109,50 @@ public static class CharacterSkills
         Save();
         return true;
     }
+    public static int AttributeRecord(int index)=>index>=0 && index<Data.attributes.Length?Data.attributes[index]:0;
+    public static int UnspentPoints=>Data.unspent;
+    public static int EarnedPoints=>Data.earned;
+    // Once per campaign token: a successful campaign grants its points a single time, whatever is replayed.
+    public static bool AwardCampaign(string token,int points,out string message)
+    {
+        message="";
+        if(string.IsNullOrEmpty(token) || points<=0){message="No reward.";return false;}
+        if(Data.rewarded.Contains(token)){message="This campaign was already rewarded.";return false;}
+        Data.rewarded.Add(token);
+        if(Data.rewarded.Count>200)Data.rewarded.RemoveAt(0);
+        Data.unspent+=points;Data.earned+=points;
+        Save();
+        message=$"Campaign complete: {points} attribute points to spend.";
+        return true;
+    }
+    // Applies a whole planned allocation at once, or nothing.
+    public static bool Allocate(int[] add,out string message)
+    {
+        message="";
+        if(add==null || add.Length!=CharacterStats.Count || add.Any(n=>n<0)){message="Invalid allocation.";return false;}
+        int total=add.Sum();
+        if(total==0){message="Nothing to confirm.";return false;}
+        if(total>Data.unspent){message="Not enough points.";return false;}
+        for(int i=0;i<add.Length;i++)Data.attributes[i]+=add[i];
+        Data.unspent-=total;
+        Save();
+        message=$"Spent {total} point(s).";
+        return true;
+    }
+    // Returns every allocated point to the pool; never creates points.
+    public static bool Respec(Inventory bag,out string message)
+    {
+        message="";
+        if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="GuildScene"){message="Attributes are redistributed at the guild.";return false;}
+        int spent=Data.attributes.Sum();
+        if(spent==0){message="No points are allocated.";return false;}
+        if(!bag || !bag.SpendGold(CharacterProgress.RespecPrice)){message=$"Needs {CharacterProgress.RespecPrice} gold.";return false;}
+        for(int i=0;i<Data.attributes.Length;i++)Data.attributes[i]=0;
+        Data.unspent+=spent;
+        Save();
+        message=$"Attributes reset; {spent} point(s) to spend again.";
+        return true;
+    }
     // Development and test only: forget the character so a preset can be chosen again.
     public static void ResetCharacter()
     {
@@ -106,4 +161,13 @@ public static class CharacterSkills
         PlayerPrefs.Save();
         Changed?.Invoke();
     }
+}
+
+// Attribute points: earned by finishing quota campaigns, allocated in the Character tab, redistributed at the guild.
+public static partial class CharacterProgress
+{
+    public const int CampaignReward=5, RespecPrice=150;
+    public static int Allocated(int attribute)=>CharacterSkills.AttributeRecord(attribute);
+    public static int Unspent=>CharacterSkills.UnspentPoints;
+    public static int Earned=>CharacterSkills.EarnedPoints;
 }

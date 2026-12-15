@@ -1,0 +1,75 @@
+using UnityEngine;
+
+// Seven attributes and what they do. Each derived bonus follows cap * (1 - e^(-points / softness)):
+// early points count most and no amount of points gives unbounded damage, health or protection.
+// Dexterity adds finesse damage only; it never touches attack speed, so strike timing and parry windows are unchanged.
+[DefaultExecutionOrder(-160)]
+public sealed class CharacterStats : MonoBehaviour
+{
+    public enum Attribute { Strength, Dexterity, Vitality, Endurance, Intelligence, Faith, Constitution }
+    public const int Count=7, Base=10;
+    public static readonly string[] Short={"STR","DEX","VIT","END","INT","FTH","CON"};
+    public static readonly string[] Meaning={
+        "Weapon damage and martial abilities",
+        "Sword and dagger damage (never attack speed)",
+        "Maximum health",
+        "Maximum stamina",
+        "Maximum mana and arcane power",
+        "Divine power and healing",
+        "Carrying capacity"};
+    static float Curve(int points,float cap,float softness)=>points<=0?0:cap*(1-Mathf.Exp(-points/softness));
+
+    public static int PhysicalDamage(int str)=>Mathf.RoundToInt(Curve(str,12,14));
+    public static int FinesseDamage(int dex)=>Mathf.RoundToInt(Curve(dex,9,12));
+    public static int HealthBonus(int vit)=>Mathf.RoundToInt(Curve(vit,80,15));
+    public static float StaminaBonus(int end)=>Mathf.Round(Curve(end,60,15));
+    public static float ManaBonus(int intel)=>Mathf.Round(Curve(intel,80,15));
+    public static float ArcanePower(int intel)=>Curve(intel,.6f,15);
+    public static float DivinePower(int faith)=>Curve(faith,.6f,15);
+    public static float MartialPower(int str)=>Curve(str,.4f,15);
+    public static float CarryBonus(int con)=>Mathf.Round(Curve(con,30,14));
+
+    public static int Points(Attribute a,int[] pending=null)=>CharacterProgress.Allocated((int)a)+(pending!=null?pending[(int)a]:0);
+    // How much stronger an ability is for this character, by its category.
+    public static float AbilityPower(AbilityCategory category)=>1+category switch {
+        AbilityCategory.Martial=>MartialPower(Points(Attribute.Strength)),
+        AbilityCategory.Arcane=>ArcanePower(Points(Attribute.Intelligence)),
+        _=>DivinePower(Points(Attribute.Faith))};
+
+    // Derived statistics as shown in the Character tab, with any pending points included.
+    public static string Describe(int[] pending)
+    {
+        int Get(Attribute a)=>Points(a,pending);
+        return $"Health   +{HealthBonus(Get(Attribute.Vitality))}\n"+
+               $"Stamina   +{StaminaBonus(Get(Attribute.Endurance)):0}\n"+
+               $"Mana   +{ManaBonus(Get(Attribute.Intelligence)):0}\n"+
+               $"Carry   +{CarryBonus(Get(Attribute.Constitution)):0} lb\n"+
+               $"Weapon damage   +{PhysicalDamage(Get(Attribute.Strength))}   (+{FinesseDamage(Get(Attribute.Dexterity))} sword or dagger)\n"+
+               $"Martial abilities   +{MartialPower(Get(Attribute.Strength)):P0}\n"+
+               $"Arcane abilities   +{ArcanePower(Get(Attribute.Intelligence)):P0}\n"+
+               $"Divine abilities and healing   +{DivinePower(Get(Attribute.Faith)):P0}";
+    }
+
+    CombatController combat;
+    Health health;
+    Inventory bag;
+    void Awake()
+    {
+        combat=GetComponent<CombatController>();health=GetComponent<Health>();bag=GetComponent<Inventory>();
+        Apply();
+        CharacterSkills.Changed+=Apply;
+    }
+    void OnDestroy(){CharacterSkills.Changed-=Apply;}
+    public void Apply()
+    {
+        if(health)health.SetAttributeHealth(HealthBonus(Points(Attribute.Vitality)));
+        if(bag)bag.attributeMaxWeight=CarryBonus(Points(Attribute.Constitution));
+        if(combat)
+        {
+            combat.StaminaBonus=StaminaBonus(Points(Attribute.Endurance));
+            combat.ManaBonus=ManaBonus(Points(Attribute.Intelligence));
+            combat.PhysicalBonus=PhysicalDamage(Points(Attribute.Strength));
+            combat.FinesseBonus=FinesseDamage(Points(Attribute.Dexterity));
+        }
+    }
+}

@@ -11,6 +11,9 @@ public class Health : MonoBehaviour
     [SerializeField] private float damageFlashDuration = 0.12f;
 
     private int baseMaxHealth;
+    // From Vitality. Kept apart from the base so guild upgrades and run saves never absorb it.
+    private int attributeHealth;
+    public int AttributeHealth => attributeHealth;
     private int currentHealth;
     private bool isDead = false;
     private bool hasInitializedState;
@@ -88,10 +91,21 @@ public class Health : MonoBehaviour
         scaleWithRunDifficulty = shouldScaleWithRunDifficulty;
         baseMaxHealth = Mathf.Max(1, newBaseMaxHealth);
         maxHealth = baseMaxHealth;
+        if (!TryGetComponent<MonsterBrain>(out _)) maxHealth += attributeHealth;
         ApplyRunDifficulty();
         currentHealth = Mathf.Clamp(newCurrentHealth, 0, maxHealth);
         isDead = currentHealth <= 0;
         hasInitializedState = true;
+    }
+
+    public void SetAttributeHealth(int bonus)
+    {
+        bonus = Mathf.Max(0, bonus);
+        if (bonus == attributeHealth || TryGetComponent<MonsterBrain>(out _)) return;
+        int delta = bonus - attributeHealth;
+        attributeHealth = bonus;
+        maxHealth = Mathf.Max(1, maxHealth + delta);
+        currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, delta), isDead ? 0 : 1, maxHealth);
     }
 
     internal void Replica(int max,int value)

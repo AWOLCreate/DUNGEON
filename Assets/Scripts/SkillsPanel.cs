@@ -11,7 +11,8 @@ public sealed class SkillsPanel : MonoBehaviour
     CombatController combat;
     CursorLockMode savedLock;
     bool savedVisible, open;
-    int selected;
+    int selected, tab;
+    readonly int[] pending=new int[CharacterStats.Count];
     Vector2 scroll;
     string notice="";
     GUIStyle title,label,small,dim;
@@ -25,6 +26,7 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(!open)return;
         open=false;
+        System.Array.Clear(pending,0,pending.Length);
         if(combat)combat.MenuOpen=false;
         AudioCuePlayer.UI("PackClose");
         Cursor.lockState=savedLock;Cursor.visible=savedVisible;
@@ -72,7 +74,13 @@ public sealed class SkillsPanel : MonoBehaviour
         GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
         if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
-        else Library();
+        else
+        {
+            if(Button(new Rect(520,19,110,32),"Skills",tab==0))tab=0;
+            if(Button(new Rect(636,19,120,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(tab==0)Library();
+            else Character();
+        }
         GUI.Label(new Rect(24,526,836,26),notice,small);
         GUI.matrix=matrix;
     }
@@ -94,6 +102,48 @@ public sealed class SkillsPanel : MonoBehaviour
                 Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
         }
     }
+    // Attributes: plan with + and -, see the result, then confirm or cancel. Nothing is spent until Confirm.
+    void Character()
+    {
+        bool guild=SceneManager.GetActiveScene().name=="GuildScene";
+        int planned=pending.Sum();
+        int free=CharacterProgress.Unspent-planned;
+        var hp=GetComponent<Health>();
+        GUI.Label(new Rect(24,62,520,22),$"Started as {CharacterSkills.Preset}     Points to spend: {free}     Earned in total: {CharacterProgress.Earned}",small);
+        GUI.Label(new Rect(24,84,520,22),$"Each successful quota campaign grants {CharacterProgress.CampaignReward} points. Early points in an attribute count the most.",dim);
+        for(int i=0;i<CharacterStats.Count;i++)
+        {
+            float y=118+i*52;
+            int have=CharacterStats.Base+CharacterProgress.Allocated(i);
+            Fill(new Rect(24,y,520,46),Slate);
+            GUI.Label(new Rect(36,y+3,150,22),((CharacterStats.Attribute)i).ToString(),label);
+            GUI.Label(new Rect(36,y+23,330,22),CharacterStats.Meaning[i],dim);
+            GUI.Label(new Rect(372,y+12,70,22),pending[i]>0?$"{have} +{pending[i]}":have.ToString(),pending[i]>0?small:label);
+            if(Button(new Rect(446,y+8,40,30),"-",false,pending[i]>0))pending[i]--;
+            if(Button(new Rect(492,y+8,40,30),"+",false,free>0))pending[i]++;
+        }
+        GUI.Label(new Rect(566,62,294,22),planned>0?"WITH PLANNED POINTS":"FROM ATTRIBUTES",small);
+        GUI.Label(new Rect(566,86,294,190),CharacterStats.Describe(pending),label);
+        GUI.Label(new Rect(566,282,294,110),
+            $"Health   {(hp?hp.CurrentHealth:0)} / {(hp?hp.maxHealth:0)}\n"+
+            $"Stamina   {Mathf.CeilToInt(combat.Stamina)} / {combat.MaxStamina:0}\n"+
+            $"Mana   {Mathf.FloorToInt(combat.Mana)} / {combat.MaxMana:0}\n"+
+            $"Carry   {(bag?bag.currentWeight:0):0.#} / {(bag?bag.MaxWeight:0):0.#} lb",label);
+        if(Button(new Rect(566,398,142,36),"Confirm",planned>0,planned>0))
+        {
+            bool ok=CharacterSkills.Allocate((int[])pending.Clone(),out notice);
+            if(ok)System.Array.Clear(pending,0,pending.Length);
+            Say(ok,notice);
+        }
+        if(Button(new Rect(716,398,144,36),"Cancel",false,planned>0)){System.Array.Clear(pending,0,pending.Length);notice="Plan cleared.";}
+        int spent=Enumerable.Range(0,CharacterStats.Count).Sum(CharacterProgress.Allocated);
+        if(guild && spent>0 && Button(new Rect(566,442,294,34),$"Redistribute all for {CharacterProgress.RespecPrice} gold",false,bag && bag.gold>=CharacterProgress.RespecPrice))
+        {
+            System.Array.Clear(pending,0,pending.Length);
+            Say(CharacterSkills.Respec(bag,out notice),notice);
+        }
+        else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the guild.",dim);
+    }
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
     void Shards(bool guild)
     {
@@ -113,7 +163,7 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         bool canEquip=CharacterSkills.CanChangeLoadout;
         bool guild=SceneManager.GetActiveScene().name=="GuildScene";
-        GUI.Label(new Rect(280,26,470,24),$"Preset: {CharacterSkills.Preset}     {(bag?bag.gold:0)} gold     Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
+        GUI.Label(new Rect(236,26,280,24),$"{CharacterSkills.Preset}    {(bag?bag.gold:0)} gold    Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
         GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
         for(int i=0;i<CharacterSkills.Slots;i++)
         {

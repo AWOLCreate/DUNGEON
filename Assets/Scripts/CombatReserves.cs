@@ -3,6 +3,9 @@ using UnityEngine;
 public sealed partial class CombatController
 {
     public float Stamina {get; private set;}=100;
+    // Endurance raises it above the base 100. Posture stays on a 0-100 scale.
+    public float StaminaBonus {get; set;}
+    public float MaxStamina=>100+Mathf.Max(0,StaminaBonus);
     public float Posture {get; private set;}
     public bool CanSprint=>!winded && Stamina>0;
     bool winded;
@@ -10,7 +13,7 @@ public sealed partial class CombatController
     public bool Broken=>Time.time<brokenUntil;
     void ResetReserves()
     {
-        Stamina=100;Posture=restAt=steadyAt=brokenUntil=0;
+        Stamina=MaxStamina;Posture=restAt=steadyAt=brokenUntil=0;
         winded=false;
     }
     internal void ReceiveReserves(float stamina,float posture,bool broken,GuardSector sector)
@@ -36,7 +39,7 @@ public sealed partial class CombatController
     }
     void RecoverReserves()
     {
-        if(Time.time>=restAt)Stamina=Mathf.Min(100,Stamina+18*Time.deltaTime);
+        if(Time.time>=restAt)Stamina=Mathf.Min(MaxStamina,Stamina+18*Time.deltaTime);
         if(Stamina>=15)winded=false;
         if(Time.time>=steadyAt)Posture=Mathf.Max(0,Posture-15*Time.deltaTime);
     }
@@ -63,17 +66,17 @@ public sealed partial class CombatController
     {
         if(MenuOpen || Phase==CombatPhase.Disabled || DungeonParty.Menu)return;
         var saved=GUI.color;
-        void Meter(float value,string label,int y,Color ink)
+        void Meter(float value,string label,int y,Color ink,float full=100)
         {
             float x=Screen.width*.5f-98;
             GUI.color=new Color(.09f,.075f,.06f,.88f);
             GUI.DrawTexture(new Rect(x,y,196,20),Texture2D.whiteTexture);
             GUI.color=ink;
-            GUI.DrawTexture(new Rect(x+2,y+16,192*value/100,3),Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(x+2,y+16,192*Mathf.Clamp01(value/full),3),Texture2D.whiteTexture);
             GUI.color=Color.white;
             GUI.Label(new Rect(x+8,y-3,180,22),label+"   "+Mathf.CeilToInt(value));
         }
-        if(Stamina<100)Meter(Stamina,"Stamina",Screen.height-49,new Color(.55f,.94f,.65f));
+        if(Stamina<MaxStamina)Meter(Stamina,"Stamina",Screen.height-49,new Color(.55f,.94f,.65f),MaxStamina);
         if(Posture>0 || Broken)Meter(Posture,Broken?"Guard broken":"Posture",Screen.height-72,new Color(1,.7f,.24f));
         GUI.color=saved;
     }

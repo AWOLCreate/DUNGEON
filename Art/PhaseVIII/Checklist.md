@@ -153,14 +153,14 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 121. Ability Input | Partial; keys 1-4 (debug travel moved to Ctrl+1-3). Legacy input, no gamepad or rebinding UI
 - [x] 122. Skill Loadout Restrictions | Loadout changes only outside the dungeon; ownership kept when unequipped (SK01)
 - [x] 123. Combat Ability HUD | Slots with key, cooldown, unusable marker, mana, barrier and guard state; reasons shown when a cast is refused
-- [ ] 124. Primary Attributes | Missing
-- [ ] 125. Attribute Scaling | Missing
-- [ ] 126. Campaign Definition | Partial
-- [ ] 127. Campaign Completion Rewards | Missing
-- [ ] 128. Character Statistics Menu | Missing
-- [ ] 129. Respecialization | Missing
-- [ ] 130. Persistent Character Progression | Partial
-- [ ] 131. Campaign and Personal Progression | Partial
+- [x] 124. Primary Attributes | STR DEX VIT END INT FTH CON (CharacterStats), layered on existing health, stamina, mana, carry and damage without replacing guild upgrades
+- [x] 125. Attribute Scaling | Capped exponential curves (SK01); DEX adds finesse damage only, never attack speed; CON adds to carry capacity beside the guild upgrade; Character tab previews the result
+- [x] 126. Campaign Definition | A campaign is a full quota cycle resolved at the guild (RunManager.RecordCycleResolution); dungeon visits and days grant nothing
+- [ ] 127. Campaign Completion Rewards | Partial; 5 points per successful campaign, once per campaign token, none on failure, replay refused (SK01). Guests in multiplayer not yet rewarded on their own machines
+- [ ] 128. Character Statistics Menu | Partial; Character tab: preset, attributes, derived stats, points, plan with +/-, preview, confirm, cancel. No character name yet
+- [x] 129. Respecialization | At the guild for 150 gold; returns exactly the points allocated (SK01)
+- [ ] 130. Persistent Character Progression | Partial; abilities, points and preset persist through death (PlayerPrefs); carried loot and shards follow existing loss rules. Guild upgrades still reset on death as before
+- [ ] 131. Campaign and Personal Progression | Partial; each machine keeps its own character; quota stays shared. Not rehearsed across processes
 - [ ] 132. Functional Guild Services | Partial
 - [ ] 133. Economy Balance | Partial
 - [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted

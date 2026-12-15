@@ -25,6 +25,7 @@ public class PlayerAttack : MonoBehaviour
         combat=GetComponent<CombatController>()??gameObject.AddComponent<CombatController>();
         if(!GetComponent<InventoryPanel>())gameObject.AddComponent<InventoryPanel>();
         if(!GetComponent<SkillsPanel>())gameObject.AddComponent<SkillsPanel>();
+        if(!GetComponent<CharacterStats>())gameObject.AddComponent<CharacterStats>();
         if(!GetComponent<AbilityCaster>())gameObject.AddComponent<AbilityCaster>();
 
         if (playerCamera != null)

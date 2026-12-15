@@ -94,7 +94,49 @@ public static class SkillsCheck
         Ok(!CharacterSkills.Purchase("blink",purse,out w) && purse.gold==300,"the same ability cannot be bought twice");
         purse.gold=10;
         Ok(!CharacterSkills.Purchase("chain_lightning",purse,out w) && purse.gold==10 && !CharacterSkills.Knows("chain_lightning"),$"too little gold buys nothing ({w})");
+        // Attributes and campaign rewards (still in the guild scene).
+        CharacterSkills.ResetCharacter();
+        Ok(CharacterProgress.Unspent==0 && CharacterProgress.Earned==0,"a new character has no attribute points");
+        Ok(CharacterSkills.AwardCampaign("campaign-A",CharacterProgress.CampaignReward,out w) && CharacterProgress.Unspent==5,$"a completed campaign grants 5 points ({w})");
+        Ok(!CharacterSkills.AwardCampaign("campaign-A",CharacterProgress.CampaignReward,out w) && CharacterProgress.Unspent==5,$"the same campaign cannot be rewarded twice ({w})");
+        var plan=new int[CharacterStats.Count];
+        plan[(int)CharacterStats.Attribute.Vitality]=6;
+        Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==5,$"more points than owned are refused ({w})");
+        plan[(int)CharacterStats.Attribute.Vitality]=-1;
+        Ok(!CharacterSkills.Allocate(plan,out w),"negative allocation is refused");
+        plan[(int)CharacterStats.Attribute.Vitality]=3;plan[(int)CharacterStats.Attribute.Intelligence]=2;
+        Ok(CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==0 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==3,"points allocate once and leave the pool");
+        Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==3,"the same plan cannot be spent twice");
+        purse.gold=100;
+        Ok(!CharacterSkills.Respec(purse,out w) && purse.gold==100,$"redistribution costs {CharacterProgress.RespecPrice} gold ({w})");
+        purse.gold=400;
+        Ok(CharacterSkills.Respec(purse,out w) && purse.gold==400-CharacterProgress.RespecPrice && CharacterProgress.Unspent==5 && CharacterProgress.Earned==5 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==0,$"redistribution returns exactly the points earned ({w})");
+        Ok(!CharacterSkills.Respec(purse,out w),"nothing to redistribute twice");
+        CharacterSkills.StorageKey=Store;
+        Ok(CharacterProgress.Unspent==5 && CharacterProgress.Earned==5 && !CharacterSkills.AwardCampaign("campaign-A",5,out _),"points and the reward ledger are saved");
+        Ok(CharacterStats.HealthBonus(1)>0 && CharacterStats.HealthBonus(10)>CharacterStats.HealthBonus(5) && CharacterStats.HealthBonus(500)<=80,$"vitality has diminishing returns and a cap (1:{CharacterStats.HealthBonus(1)} 5:{CharacterStats.HealthBonus(5)} 10:{CharacterStats.HealthBonus(10)} 500:{CharacterStats.HealthBonus(500)})");
+        Ok(CharacterStats.HealthBonus(5)-CharacterStats.HealthBonus(0)>CharacterStats.HealthBonus(50)-CharacterStats.HealthBonus(45),"early points count more than late ones");
+        Ok(CharacterStats.PhysicalDamage(1000)<=12 && CharacterStats.ArcanePower(1000)<=.6f && CharacterStats.DivinePower(1000)<=.6f && CharacterStats.CarryBonus(1000)<=30,"no attribute gives unbounded power");
         Object.DestroyImmediate(purse.gameObject);
+        CharacterSkills.ResetCharacter();
+
+        // The guild's own campaign resolution grants the points: on success only, once per campaign.
+        var run=new GameObject("Run").AddComponent<RunManager>();
+        var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        void Set(string field,object value)=>typeof(RunManager).GetField(field,flags).SetValue(run,value);
+        void Resolve()=>typeof(RunManager).GetMethod("RecordCycleResolution",flags).Invoke(run,null);
+        run.quotaTarget=100;
+        Set("currentQuotaValue",40);Set("cycleResolved",false);Set("cycleToken","failed-run");
+        Resolve();
+        Ok(CharacterProgress.Unspent==0,"a failed campaign grants no points");
+        Set("currentQuotaValue",120);Set("cycleResolved",false);Set("cycleToken","won-run");
+        Resolve();
+        Ok(CharacterProgress.Unspent==5 && run.CycleSummary.Contains("attribute points"),$"a successful campaign grants 5 points ({run.CycleSummary})");
+        Resolve();
+        Set("cycleResolved",false);
+        Resolve();
+        Ok(CharacterProgress.Unspent==5,"resolving or replaying the same campaign grants nothing more");
+        Object.DestroyImmediate(run.gameObject);
         CharacterSkills.ResetCharacter();
     }
 
@@ -279,5 +321,21 @@ public static class SkillsCheck
         for(float end=Time.time+3;Time.time<end;)yield return null;
         Ok(Mathf.Abs(early-low)<.5f && combat.Mana>early && combat.Mana-early<5,$"mana waits, then recovers slowly ({low:0.0} -> {early:0.0} -> {combat.Mana:0.0})");
         hp.RestoreFullHealth();
+
+        // Allocated attributes reach the live character at once.
+        int maxHp=hp.maxHealth;float maxSt=combat.MaxStamina,maxMp=combat.MaxMana,carry=bag.MaxWeight;
+        CharacterSkills.AwardCampaign("test-campaign",5,out _);
+        var add=new int[CharacterStats.Count];
+        add[(int)CharacterStats.Attribute.Vitality]=2;add[(int)CharacterStats.Attribute.Endurance]=1;
+        add[(int)CharacterStats.Attribute.Intelligence]=1;add[(int)CharacterStats.Attribute.Constitution]=1;
+        Ok(CharacterSkills.Allocate(add,out _),"five points allocated in play");
+        yield return null;
+        Ok(hp.maxHealth==maxHp+CharacterStats.HealthBonus(2),$"Vitality raises maximum health ({maxHp} -> {hp.maxHealth})");
+        Ok(Mathf.Approximately(combat.MaxStamina,maxSt+CharacterStats.StaminaBonus(1)),$"Endurance raises maximum stamina ({maxSt} -> {combat.MaxStamina})");
+        Ok(Mathf.Approximately(combat.MaxMana,maxMp+CharacterStats.ManaBonus(1)),$"Intelligence raises maximum mana ({maxMp} -> {combat.MaxMana})");
+        Ok(Mathf.Approximately(bag.MaxWeight,carry+CharacterStats.CarryBonus(1)),$"Constitution raises carrying capacity ({carry} -> {bag.MaxWeight})");
+        CharacterSkills.ResetCharacter();
+        yield return null;
+        Ok(hp.maxHealth==maxHp && Mathf.Approximately(bag.MaxWeight,carry),"a reset removes the bonuses");
     }
 }

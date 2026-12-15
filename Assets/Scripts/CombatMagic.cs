@@ -4,7 +4,13 @@ using UnityEngine;
 public sealed partial class CombatController
 {
     public float Mana {get; private set;}=AbilityLibrary.ManaMaximum;
-    public float MaxMana=>AbilityLibrary.ManaMaximum;
+    // Intelligence raises it above the base.
+    public float ManaBonus {get; set;}
+    public float MaxMana=>AbilityLibrary.ManaMaximum+Mathf.Max(0,ManaBonus);
+    // Strength and Dexterity add to weapon damage; set by CharacterStats.
+    public int PhysicalBonus {get; set;}
+    public int FinesseBonus {get; set;}
+    int AttributeDamage=>PhysicalBonus+(Weapon && (Weapon.weapon==WeaponClass.Sword || Weapon.weapon==WeaponClass.Dagger)?FinesseBonus:0);
     float manaRestAt, fortifyUntil, fortifyShare, barrierUntil;
     public float Barrier {get; private set;}
     public bool Fortified=>Time.time<fortifyUntil;

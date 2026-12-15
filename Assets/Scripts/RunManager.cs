@@ -154,6 +154,8 @@ public class RunManager : MonoBehaviour
     [SerializeField] private List<WorldProcessState> savedWorldProcessStates = new List<WorldProcessState>();
     [SerializeField] private int currentQuotaValue;
     [SerializeField] private bool cycleResolved;
+    // Fresh for every campaign, so its attribute reward can be granted only once.
+    [SerializeField] private string cycleToken;
     [SerializeField] private bool lastCycleSucceeded;
     [SerializeField] private string cycleSummary = "Cycle active.";
     [SerializeField] private bool hasRecentCycleResult;
@@ -1157,6 +1159,8 @@ public class RunManager : MonoBehaviour
         {
             int successReward = AwardGold(GetQuotaSuccessGoldReward());
             cycleSummary = $"Quota met. Final turn-in: {currentQuotaValue}/{quotaTarget}. Contract payout: {successReward}g. {forfeitedDays} day(s) forfeited.";
+            if (string.IsNullOrEmpty(cycleToken)) cycleToken = System.Guid.NewGuid().ToString("N");
+            if (CharacterSkills.AwardCampaign(cycleToken, CharacterProgress.CampaignReward, out string attributeReward)) cycleSummary += " " + attributeReward;
         }
         else
         {
@@ -1576,6 +1580,7 @@ public class RunManager : MonoBehaviour
 
     private void PrepareFreshCycleState()
     {
+        cycleToken = System.Guid.NewGuid().ToString("N");
         currentDay = 1;
         currentQuotaValue = 0;
         cycleResolved = false;

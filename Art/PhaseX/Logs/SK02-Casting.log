@@ -1,21 +1,21 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T00:51:35.3053072Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T00:55:03.4056295Z"
 OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-15T00:51:35Z
+Date: 2026-12-15T00:55:03Z
 [Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              5059bed8653842bca5d386686750454c
+  Session Id:              50c0825bcec84497898d1a65e68e317a
   Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
-  External correlation Id: 1965819767535334589
+  External correlation Id: 436331354858149371
   Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T00:51:35.373522Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T00:55:03.4713458Z"
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -73,16 +73,16 @@ C:/Users/Titan/Documents/Dungeon/.PhaseXTest
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Player connection [18292]  Target information:
+Player connection [37956]  Target information:
 
-Player connection [18292]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 145822828 [EditorId] 145822828 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [37956]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 3191418923 [EditorId] 3191418923 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [18292] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [18292] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [37956] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [37956] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-38612" after 0.2 seconds.
+[Package Manager] Connected to IPC stream "Upm-39776" after 0.2 seconds.
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -91,6 +91,7 @@ Library Redirect Path: Library/
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 3 unused hashed content files
 Initialize engine version: 6000.4.1f1 (8535861f39e1)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
 [Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
@@ -105,7 +106,7 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56612
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56776
 CodeReloadManager initialized
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
@@ -115,30 +116,30 @@ Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.002682 seconds.
+Registered in 0.002742 seconds.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.253 seconds
-Domain Reload Profiling: 562ms
-	BeginReloadAssembly (114ms)
-		CreateAndSetChildDomain (39ms)
-	RebuildCommonClasses (23ms)
-	RebuildNativeTypeToScriptingClass (7ms)
-	initialDomainReloadingComplete (44ms)
-	LoadAllAssembliesAndSetupDomain (120ms)
-		LoadAssemblies (72ms)
-		AnalyzeDomain (114ms)
-			TypeCache.Refresh (113ms)
-				TypeCache.ScanAssembly (104ms)
-	FinalizeReload (254ms)
+- Finished resetting the current domain, in  0.247 seconds
+Domain Reload Profiling: 548ms
+	BeginReloadAssembly (90ms)
+		CreateAndSetChildDomain (9ms)
+	RebuildCommonClasses (28ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (50ms)
+	LoadAllAssembliesAndSetupDomain (124ms)
+		LoadAssemblies (77ms)
+		AnalyzeDomain (117ms)
+			TypeCache.Refresh (116ms)
+				TypeCache.ScanAssembly (107ms)
+	FinalizeReload (248ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (29ms)
+			InitializePlatformSupportModulesInManaged (32ms)
 			BeforeProcessingInitializeOnLoad (52ms)
-			ProcessInitializeOnLoadAttributes (70ms)
-			ProcessInitializeOnLoadMethodAttributes (61ms)
+			ProcessInitializeOnLoadAttributes (62ms)
+			ProcessInitializeOnLoadMethodAttributes (59ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -217,10 +218,10 @@ Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInter
 Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s248ms
+ExitCode: 0 Duration: 0s247ms
 [ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
 *** Tundra build success (0.22 seconds), 1 items updated, 1016 evaluated
-AssetDatabase: script compilation time: 0.528394s
+AssetDatabase: script compilation time: 0.553590s
 Begin MonoManager ReloadAssembly
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
 Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
@@ -261,107 +262,107 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  2.037 seconds
-Domain Reload Profiling: 2747ms
-	BeginReloadAssembly (268ms)
-		DisableScriptedObjects (54ms)
-		CreateAndSetChildDomain (129ms)
-	RebuildCommonClasses (23ms)
-	RebuildNativeTypeToScriptingClass (9ms)
-	initialDomainReloadingComplete (51ms)
-	LoadAllAssembliesAndSetupDomain (358ms)
-		LoadAssemblies (238ms)
-		AnalyzeDomain (178ms)
-			TypeCache.Refresh (124ms)
-				TypeCache.ScanAssembly (117ms)
-			BuildScriptInfoCaches (44ms)
+- Finished resetting the current domain, in  2.059 seconds
+Domain Reload Profiling: 2791ms
+	BeginReloadAssembly (252ms)
+		DisableScriptedObjects (18ms)
+		CreateAndSetChildDomain (140ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (44ms)
+	LoadAllAssembliesAndSetupDomain (405ms)
+		LoadAssemblies (257ms)
+		AnalyzeDomain (206ms)
+			TypeCache.Refresh (150ms)
+				TypeCache.ScanAssembly (143ms)
+			BuildScriptInfoCaches (46ms)
 			ResolveRequiredComponents (8ms)
-	FinalizeReload (2038ms)
+	FinalizeReload (2060ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (17ms)
-			BeforeProcessingInitializeOnLoad (105ms)
-			ProcessInitializeOnLoadAttributes (1657ms)
-			ProcessInitializeOnLoadMethodAttributes (76ms)
+			BeforeProcessingInitializeOnLoad (112ms)
+			ProcessInitializeOnLoadAttributes (1666ms)
+			ProcessInitializeOnLoadMethodAttributes (79ms)
 			AfterProcessingInitializeOnLoad (7ms)
-		AwakeInstancesAfterBackupRestoration (10ms)
+		AwakeInstancesAfterBackupRestoration (7ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=13598de8b0a57d248b0905ce67cdaab6): Total: 3.717 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=4e5f03399c22d364a9ffeba90bdfaa83): Total: 3.796 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=2388 ms
-		Asset DB Callback time: managed=18 ms, native=23 ms
-		Scripting: domain reloads=1, domain reload time=717 ms, compile time=529 ms, other=40 ms
+		Asset DB Process Time: managed=0 ms, native=2414 ms
+		Asset DB Callback time: managed=19 ms, native=20 ms
+		Scripting: domain reloads=1, domain reload time=737 ms, compile time=555 ms, other=48 ms
 		Project Asset Count: scripts=1442, non-scripts=3330
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 24.532ms
-	ApplyChangesToAssetFolders: 0.494ms
-	Scan: 121.298ms
-	CategorizeScriptCompilationAssets: 39.097ms
-	ProcessAssetsWithTransientArtifactChanges: 48.756ms
-	CategorizeAssets: 36.144ms
-	CompileScripts: 529.410ms
-	ImportOutOfDateAssets: 2043.811ms (2042.235ms without children)
-		UnloadImportedAssets: 0.908ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.404ms
-		OnDemandSchedulerStart: 0.245ms
-	PostProcessAllAssets: 18.142ms
-		MonoPostProcessAllAssets: 18.084ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.163ms
-			SyncVS.PostprocessSyncProject 2.114ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.180ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.080ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.518ms
-			CinemachineSettings.OnPostprocessAllAssets 0.253ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.189ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.163ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.160ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.159ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.107ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.099ms
-	UnloadStreamsBegin: 1.006ms
-	PersistCurrentRevisions: 0.088ms
-	GenerateScriptTypeHashes: 2.527ms
-	GenerateScriptTypeSerializationHashes: 4.643ms
-	Untracked: 851.485ms
+	InvokePackagesCallback: 22.566ms
+	ApplyChangesToAssetFolders: 0.549ms
+	Scan: 124.466ms
+	CategorizeScriptCompilationAssets: 37.170ms
+	ProcessAssetsWithTransientArtifactChanges: 45.470ms
+	CategorizeAssets: 35.497ms
+	CompileScripts: 555.221ms
+	ImportOutOfDateAssets: 2066.592ms (2064.962ms without children)
+		UnloadImportedAssets: 0.926ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.469ms
+		OnDemandSchedulerStart: 0.216ms
+	PostProcessAllAssets: 19.786ms
+		MonoPostProcessAllAssets: 19.744ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 7.640ms
+			SyncVS.PostprocessSyncProject 2.116ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.295ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.186ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.522ms
+			CinemachineSettings.OnPostprocessAllAssets 0.256ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.205ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.194ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.152ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.151ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.112ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.105ms
+	UnloadStreamsBegin: 1.224ms
+	PersistCurrentRevisions: 0.096ms
+	GenerateScriptTypeHashes: 2.333ms
+	GenerateScriptTypeSerializationHashes: 4.058ms
+	Untracked: 884.905ms
 
 Application.AssetDatabase Initial Refresh End
 Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Scanning for USB devices : 19.139ms
+Scanning for USB devices : 19.011ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Dungeon
 Unloading 86 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 7052 unused Assets / (15.1 MB). Loaded Objects now: 7785.
-Memory consumption went from 222.9 MB to 207.9 MB.
-Total: 9.529800 ms (FindLiveObjects: 0.486000 ms CreateObjectMapping: 0.170500 ms MarkObjects: 4.109600 ms  DeleteObjects: 4.762200 ms)
+Unloading 7053 unused Assets / (14.9 MB). Loaded Objects now: 7786.
+Memory consumption went from 221.0 MB to 206.1 MB.
+Total: 8.754000 ms (FindLiveObjects: 0.547400 ms CreateObjectMapping: 0.213700 ms MarkObjects: 3.921600 ms  DeleteObjects: 4.069800 ms)
 
 Opening scene 'Assets/CharacterValidation/CombatLab.unity'
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Assets/CharacterValidation/CombatLab.unity'
-	Deserialize:            2.139 ms
-	Integration:            179.826 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.014 ms
-	Total Operation Time:   181.980 ms
-Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8145.
-Memory consumption went from 190.8 MB to 190.8 MB.
-Total: 4.494900 ms (FindLiveObjects: 0.466900 ms CreateObjectMapping: 0.110200 ms MarkObjects: 3.900600 ms  DeleteObjects: 0.016300 ms)
+	Deserialize:            2.206 ms
+	Integration:            180.988 ms
+	Integration of assets:  0.017 ms
+	Thread Wait Time:       0.032 ms
+	Total Operation Time:   183.244 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8146.
+Memory consumption went from 188.9 MB to 188.9 MB.
+Total: 5.459400 ms (FindLiveObjects: 0.336500 ms CreateObjectMapping: 0.078700 ms MarkObjects: 5.025300 ms  DeleteObjects: 0.017800 ms)
 
 D3D11 device created for Microsoft Media Foundation video decoding.
-[Project] Loading completed in 5.743 seconds
-	Project init time: 				5.087 seconds
+[Project] Loading completed in 5.818 seconds
+	Project init time: 				5.147 seconds
 		Template init time: 		0.000 seconds
-		Package Manager init time: 		0.191 seconds
-		Asset Database init time: 		0.135 seconds
+		Package Manager init time: 		0.202 seconds
+		Asset Database init time: 		0.139 seconds
 		Global illumination init time: 	0.002 seconds
-		Assemblies load time: 			0.595 seconds
-		Unity extensions init time: 	0.022 seconds
-		Asset Database refresh time: 	3.717 seconds
-	Scene opening time: 			0.445 seconds
-##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797295900992,"processId":38612,"projectLoad":5.7426151,"projectInit":5.0872728,"templateInit":0.0,"packageManagerInit":0.1914673,"assetDatabaseInit":0.1348564,"globalIlluminationInit":0.0022,"assembliesLoad":0.5953585,"unityExtensionsInit":0.0221175,"assetDatabaseRefresh":3.7171471,"sceneOpening":0.4454647}
-##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797295900992,"processId":38612,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+		Assemblies load time: 			0.581 seconds
+		Unity extensions init time: 	0.021 seconds
+		Asset Database refresh time: 	3.797 seconds
+	Scene opening time: 			0.461 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797296109172,"processId":39776,"projectLoad":5.8177328,"projectInit":5.1467212,"templateInit":0.0,"packageManagerInit":0.2022903,"assetDatabaseInit":0.1392354,"globalIlluminationInit":0.0018645,"assembliesLoad":0.5812478,"unityExtensionsInit":0.0209971,"assetDatabaseRefresh":3.7965778,"sceneOpening":0.4611621}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797296109172,"processId":39776,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
 Reloading assemblies for play mode.
 Reloading assemblies after forced synchronous recompile.
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
@@ -434,76 +435,76 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.602 seconds
-Domain Reload Profiling: 1321ms
-	BeginReloadAssembly (394ms)
-		DisableScriptedObjects (43ms)
-		CreateAndSetChildDomain (246ms)
-	RebuildCommonClasses (26ms)
+- Finished resetting the current domain, in  0.627 seconds
+Domain Reload Profiling: 1389ms
+	BeginReloadAssembly (408ms)
+		DisableScriptedObjects (50ms)
+		CreateAndSetChildDomain (241ms)
+	RebuildCommonClasses (22ms)
 	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (65ms)
-	LoadAllAssembliesAndSetupDomain (227ms)
-		LoadAssemblies (89ms)
-		AnalyzeDomain (191ms)
-			TypeCache.Refresh (4ms)
-			BuildScriptInfoCaches (174ms)
-			ResolveRequiredComponents (11ms)
-	FinalizeReload (602ms)
+	initialDomainReloadingComplete (77ms)
+	LoadAllAssembliesAndSetupDomain (246ms)
+		LoadAssemblies (104ms)
+		AnalyzeDomain (196ms)
+			TypeCache.Refresh (5ms)
+			BuildScriptInfoCaches (177ms)
+			ResolveRequiredComponents (12ms)
+	FinalizeReload (627ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (16ms)
-			BeforeProcessingInitializeOnLoad (100ms)
-			ProcessInitializeOnLoadAttributes (223ms)
-			ProcessInitializeOnLoadMethodAttributes (61ms)
-			AfterProcessingInitializeOnLoad (7ms)
-		AwakeInstancesAfterBackupRestoration (19ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			BeforeProcessingInitializeOnLoad (102ms)
+			ProcessInitializeOnLoadAttributes (238ms)
+			ProcessInitializeOnLoadMethodAttributes (67ms)
+			AfterProcessingInitializeOnLoad (10ms)
+		AwakeInstancesAfterBackupRestoration (18ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=0432ae27a1564b94e83d309f6e0f0f02): Total: 1.460 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+Asset Pipeline Refresh (id=08b7a62d78b9e304e810305214666aec): Total: 1.538 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=670 ms
-		Asset DB Callback time: managed=16 ms, native=0 ms
-		Scripting: domain reloads=1, domain reload time=771 ms, compile time=1 ms, other=0 ms
+		Asset DB Process Time: managed=0 ms, native=700 ms
+		Asset DB Callback time: managed=17 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=818 ms, compile time=1 ms, other=0 ms
 		Project Asset Count: scripts=1442, non-scripts=3330
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 1.734ms
-	ApplyChangesToAssetFolders: 0.238ms
-	ProcessAssetsWithTransientArtifactChanges: 3.194ms
-	CategorizeAssets: 36.032ms
-	CompileScripts: 0.693ms
-	ImportOutOfDateAssets: 608.170ms (606.902ms without children)
-		CollectScriptTypesHashes: 1.116ms
-		ReloadNativeAssets: 0.628ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.385ms
-		OnDemandSchedulerStart: 0.186ms
-	PostProcessAllAssets: 16.513ms
-		MonoPostProcessAllAssets: 16.510ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.677ms
-			SyncVS.PostprocessSyncProject 1.698ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.999ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.990ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.455ms
-			CinemachineSettings.OnPostprocessAllAssets 0.264ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.178ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.151ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.140ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.116ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.105ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.086ms
-	GatherAllCurrentPrimaryImportResultRevisions: 0.078ms
-	UnloadStreamsBegin: 0.204ms
-	PersistCurrentRevisions: 0.087ms
-	GenerateScriptTypeHashes: 3.464ms
-	GenerateScriptTypeSerializationHashes: 5.758ms
-	Untracked: 783.650ms
+	InvokePackagesCallback: 1.891ms
+	ApplyChangesToAssetFolders: 0.252ms
+	ProcessAssetsWithTransientArtifactChanges: 3.440ms
+	CategorizeAssets: 38.151ms
+	CompileScripts: 0.735ms
+	ImportOutOfDateAssets: 633.309ms (631.997ms without children)
+		CollectScriptTypesHashes: 1.497ms
+		ReloadNativeAssets: 0.666ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.379ms
+		OnDemandSchedulerStart: 0.200ms
+	PostProcessAllAssets: 17.207ms
+		MonoPostProcessAllAssets: 17.204ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.905ms
+			SyncVS.PostprocessSyncProject 1.687ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.094ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.041ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.471ms
+			CinemachineSettings.OnPostprocessAllAssets 0.298ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.182ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.157ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.152ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.120ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.113ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.089ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.094ms
+	UnloadStreamsBegin: 0.255ms
+	PersistCurrentRevisions: 0.092ms
+	GenerateScriptTypeHashes: 3.812ms
+	GenerateScriptTypeSerializationHashes: 6.278ms
+	Untracked: 832.438ms
 
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            2.777 ms
-	Integration:            472.944 ms
-	Integration of assets:  0.032 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   475.761 ms
-Asset Pipeline Refresh (id=5266326de9057f1468ed22203fc8ceef): Total: 0.031 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+	Deserialize:            3.167 ms
+	Integration:            505.570 ms
+	Integration of assets:  0.034 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   508.782 ms
+Asset Pipeline Refresh (id=958bbf171e16beb4b91cbe9c323b26df): Total: 0.037 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 Couldn't find a readme
@@ -521,7 +522,7 @@ UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
 
 Start Indexing on Editor startup
 [Indexing] Starting Initial Indexing for Assets
-Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.017s, timestamps: [8.051 - 8.069]
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.022s, timestamps: [8.251 - 8.274]
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
@@ -533,8 +534,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:180)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:203)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -547,8 +548,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:189)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:212)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -561,8 +562,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:190)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:213)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -575,8 +576,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:193)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:216)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -589,8 +590,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:202)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:225)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -602,14 +603,14 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:55)
-AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:212)
-AbilityCaster:Release (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:261)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
+AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:213)
+AbilityCaster:Release (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:263)
 AbilityCaster:Resolve () (at Assets/Scripts/AbilityCaster.cs:133)
 AbilityCaster:Update () (at Assets/Scripts/AbilityCaster.cs:61)
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 SK PASS Shield Bash hurts (60 -> 52)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -619,8 +620,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:204)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:227)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -633,8 +634,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:205)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:228)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -647,8 +648,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:206)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:229)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -661,8 +662,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:207)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:230)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -675,8 +676,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:219)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:242)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -689,8 +690,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:220)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:243)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -702,14 +703,14 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:55)
-AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:212)
-AbilityCaster:ProjectileImpact (AbilityDefinition,UnityEngine.Vector3,UnityEngine.Vector3,MonsterBrain,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:409)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
+AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:213)
+AbilityCaster:ProjectileImpact (AbilityDefinition,UnityEngine.Vector3,UnityEngine.Vector3,MonsterBrain,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:411)
 SpellEffect:Fly () (at Assets/Scripts/SpellEffect.cs:106)
 SpellEffect:Update () (at Assets/Scripts/SpellEffect.cs:83)
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 SK PASS the bolt flies and hits (52 -> 38)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -719,8 +720,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:222)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:245)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -733,8 +734,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:233)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:256)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -746,13 +747,13 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:55)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
 MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:645)
 MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:540)
 MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:526)
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 Scavenger(Clone) took damage: 6
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -761,15 +762,15 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:55)
-AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:212)
-AbilityCaster:Around (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:332)
-AbilityCaster:Release (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:269)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
+AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:213)
+AbilityCaster:Around (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:334)
+AbilityCaster:Release (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:271)
 AbilityCaster:Resolve () (at Assets/Scripts/AbilityCaster.cs:133)
 AbilityCaster:Update () (at Assets/Scripts/AbilityCaster.cs:61)
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 PlayerHumanoid took damage: 10
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -778,13 +779,13 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:55)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:58)
 MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:645)
 MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:540)
 MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:526)
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 SK PASS Frost Nova slows (0.50, Cast Frost Nova)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -794,8 +795,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:248)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:271)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -808,8 +809,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:255)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:278)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -821,12 +822,12 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:256)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:279)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 SK PASS Healing Light heals without overhealing (85 -> 100/100)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -836,8 +837,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:261)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:284)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -849,13 +850,13 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-Health:ReceiveHit (int,UnityEngine.Vector3,single,single) (at Assets/Scripts/Health.cs:66)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:271)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:78)
+Health:ReceiveHit (int,UnityEngine.Vector3,single,single) (at Assets/Scripts/Health.cs:69)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:294)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
-(Filename: Assets/Scripts/Health.cs Line: 75)
+(Filename: Assets/Scripts/Health.cs Line: 78)
 
 SK PASS a hit interrupts the cast and half the mana returns (100 -> 85, Cast interrupted)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -865,13 +866,13 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:273)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:296)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
 
-SK PASS mana waits, then recovers slowly (85.0 -> 85.0 -> 87.2)
+SK PASS mana waits, then recovers slowly (85.0 -> 85.0 -> 87.1)
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -879,13 +880,97 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:280)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:303)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
 
-SK results 18 checks, 0 failures
+SK PASS five points allocated in play
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:312)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Vitality raises maximum health (100 -> 110)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:314)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Endurance raises maximum stamina (100 -> 104)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:315)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Intelligence raises maximum mana (100 -> 105)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:316)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Constitution raises carrying capacity (50 -> 52)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:317)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS a reset removes the bonuses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:320)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:186)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK results 24 checks, 0 failures
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -893,7 +978,7 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:23)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:190)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 23)
@@ -908,24 +993,13 @@ UnityEngine.Debug:Log (object)
 TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
 UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
 SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:190)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
 
-Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0064298 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
-Asset Pipeline Refresh (id=bc3ccd42286d90349a7f69ecdd0d388f): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
-The following scene GameObjects were found:
-RunManager
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
-UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
-
-[Assets/Editor/SkillsCheck.cs line 27]
-
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0062761 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
+Asset Pipeline Refresh (id=53ae45b700dc41243a43576a345b0d71): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
@@ -939,4 +1013,4 @@ CodeReloadManager destroyed
 Checking for leaked weakptr:
   Found no leaked weakptrs.
 [Package Manager] Server process was shutdown
-##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797295905261,"processId":38612,"allocatedMemory":16516001,"memoryLabels":[{"Default":218790},{"Permanent":15276},{"NewDelete":67115},{"Thread":4230344},{"Manager":32909},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24214},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111011},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797296113594,"processId":39776,"allocatedMemory":16516036,"memoryLabels":[{"Default":218824},{"Permanent":15276},{"NewDelete":67115},{"Thread":4230344},{"Manager":32909},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24215},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111011},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}

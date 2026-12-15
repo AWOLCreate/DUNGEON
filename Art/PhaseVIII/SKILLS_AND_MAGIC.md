@@ -46,3 +46,14 @@ Edits to existing files: `CombatController.ResolveIncoming` passes damage throug
 - **Skill Shards**: only deep treasuries hold them so far (not secret rooms, monsters or bosses). The crystal is a generated mesh, not a Blender asset.
 - **Guild merchant**: buying works from the menu inside GuildScene; there is no merchant character or station yet.
 - Not yet exercised by a test: Whirlwind, Power Strike, Phantom Step, Iron Guard, Piercing Thrust, Fireball, Chain Lightning, Gravity Well, Blink, Consecration, Divine Barrier, Mass Heal, Purification. Not played by hand.
+
+# Attributes and campaign progression (Part AA)
+
+- The **Character** tab in the K menu shows the seven attributes (base 10 each), points to spend, and the derived numbers. Plan with + and -, see the preview, then Confirm or Cancel. Closing the menu discards an unconfirmed plan.
+- Every **successful quota campaign** (resolved at the guild) grants 5 points, once per campaign. Failed campaigns grant nothing; replaying the same resolution grants nothing.
+- At the guild, all points can be redistributed for 150 gold. It returns exactly the points allocated.
+- Bonuses follow capped curves (`CharacterStats.cs`): VIT up to +80 health, END up to +60 stamina, INT up to +80 mana and +60% arcane, FTH up to +60% divine and healing, STR up to +12 weapon damage and +40% martial abilities, DEX up to +9 sword or dagger damage (never attack speed), CON up to +30 lb carry.
+- Attribute bonuses sit beside the existing guild upgrades (vitality, carry, combat): neither overwrites the other. Guild upgrades still reset on death as before; attributes do not.
+- Code edits: `Health.SetAttributeHealth`, `CombatController.StaminaBonus/ManaBonus/PhysicalBonus/FinesseBonus`, `Inventory.attributeMaxWeight`, and a campaign token in `RunManager` that rewards each campaign once.
+- Tests: SK01 51/0 (adds award once, failure gives none, over-allocation and negatives refused, respec cost and conservation, caps, the real `RunManager` resolution path); SK02 24/0 (allocated points raise live health, stamina, mana and carry; reset removes them). Regression: PhaseIIITest.Expedition 25/0 (`SK08`), Proof 15/0.
+- Not done: character name; guests in multiplayer are not rewarded on their own machines yet; no save system beyond PlayerPrefs.
