@@ -26,6 +26,8 @@ public static partial class SkillsCheck
     }
     static IEnumerator PresetRun()
     {
+        // The bouts here measure a kit and an ability to the point; a Scavenger's poison ticking through a heal is the status suite's business.
+        StatusTuning.Live.enabled=false;
         CharacterSkills.StorageKey=Store;
         var p=Object.FindAnyObjectByType<PlayerAttack>();
         var cc=p.GetComponent<CharacterController>();
