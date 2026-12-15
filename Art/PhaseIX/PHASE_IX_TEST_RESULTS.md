@@ -303,4 +303,6 @@ Found and fixed:
   - Ecosystem: a yielding Crystalback whose new seam is across the hall now has its walk measured along the mesh, with the time it needs.
   - Disciplines2 Recall: the hunted press waits for a moment the caster is not flinching, and nothing lingers to strike the 2.5 s return.
 
-Not covered here: 201-203 (multiplayer and cooperative, on hold), and the by-eye parts of 192, 199 and 202.
+199 by eye: Logs/Appearance/Looks.png (AppearanceCheck 33/0) shows eleven looks front, side and back. Skins, hair, hoods, helmets, capes and scarves sit where they should and nothing clips. The guild station labels show through the mirror shots; that is the photograph, not the game.
+
+Not covered here: 201-203 (multiplayer and cooperative, on hold), and a by-eye walk of generated levels for 192.
