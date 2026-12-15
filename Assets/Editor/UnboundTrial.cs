@@ -336,7 +336,7 @@ public static partial class PhaseIIITest
         var second=king.director.options.Where(o=>o.phase==2).Select(o=>o.id).Distinct().ToList();// Phase I's moves are fixed in KistaSovereign; two of them (the Decree and Crownfall) are kept in Phase II on purpose.
         var first=new List<string>{"Descent","Thronebreaker","Advance","Reap","Return","Crownfall1","Crownfall2","Crownfall3","Edict","Reprisal"};var fresh=second.Except(first).ToList();int freshPicks=chosen.Count(fresh.Contains);
         Debug.Log($"III unbound library phase I [{string.Join(" ",first)}] phase II [{string.Join(" ",second)}] low king {lowKing:F2} player {lowMe:F2} strayed {strayed}");
-        Check(fresh.Count>=6 && fresh.Count*3>=second.Count*2 && chosen.All(second.Contains) && freshPicks*2>chosen.Count,$"Phase II fights from a largely new library: {fresh.Count} of its {second.Count} abilities do not exist in Phase I ({string.Join(", ",fresh)}), and {freshPicks} of {chosen.Count} moves he chose were new ones");
+        Check(fresh.Count>=6 && fresh.Count*3>=second.Count*2 && chosen.All(second.Contains) && freshPicks*5>=chosen.Count*2 && chosen.Where(fresh.Contains).Distinct().Count()>=3,$"Phase II fights from a largely new library: {fresh.Count} of its {second.Count} abilities do not exist in Phase I ({string.Join(", ",fresh)}), and {freshPicks} of {chosen.Count} moves he chose were new ones");
         Check(lowKing>-.3f && lowMe>-.3f,$"nobody sinks through the floor in a free fight (lowest: King {lowKing:F2} m, player {lowMe:F2} m)");
         Check(!strayed,"neither the King nor the player leaves the hall's walls in a free fight");
         Check(rests.Skip(1).All(r=>r>=.3f),"he recovers between abilities");

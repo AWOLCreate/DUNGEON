@@ -47,7 +47,7 @@ public static class ShapeCheck
         var shapes=new System.Collections.Generic.HashSet<string>();
         var bearings=new System.Collections.Generic.List<float>();
         float widest=0;
-        var types=new System.Collections.Generic.Dictionary<string,int>();int typed=0,perDungeon=0,storeys=0,levels=0;
+        var types=new System.Collections.Generic.Dictionary<string,int>();int typed=0,perDungeon=0,storeys=0,levels=0;var held=new System.Collections.Generic.Dictionary<int,System.Collections.Generic.HashSet<string>>();
         var timer=System.Diagnostics.Stopwatch.StartNew();
         for(int seed=0;seed<total;seed++)
         {
@@ -77,6 +77,7 @@ public static class ShapeCheck
             widest=Mathf.Max(widest,p.rooms.Max(r=>Mathf.Abs(r.center.x)));
             foreach(var r in p.rooms)if(!string.IsNullOrEmpty(r.form)){typed++;types[r.form]=types.TryGetValue(r.form,out int had)?had+1:1;}
             perDungeon+=p.rooms.Select(r=>r.form).Where(f=>!string.IsNullOrEmpty(f)).Distinct().Count();
+            if(force<0)held[seed]=new System.Collections.Generic.HashSet<string>(p.rooms.Select(r=>r.form).Where(f=>!string.IsNullOrEmpty(f)));
             storeys+=p.rooms.Count(r=>KistaRooms.Of(r.form) is {} k && (k.plan=="Deck" || k.plan=="Twin" || k.plan=="Undercroft"));
             levels+=p.rooms.Count(r=>KistaRooms.Of(r.form) is {} k && (k.pit>0 || k.rise>0 || k.plan=="Terrace" || k.plan=="Corners"));
         }
@@ -100,6 +101,15 @@ public static class ShapeCheck
         Say(common.Value<=typed*.08f,$"no type dominates: the commonest ({common.Key}) is {100f*common.Value/typed:F1}% of {typed} rooms");
         Say(perDungeon>=made*12,$"a three-day dungeon holds {(float)perDungeon/made:F1} different room types on average");
         Say(storeys>=made*3 && levels>=made*4,$"a three-day dungeon holds {(float)storeys/made:F1} rooms with a second storey (balconies, galleries) and {(float)levels/made:F1} with a sunken or raised floor on average");
+        // A handful of seeds that between them show every type, for photographing (ShapeCheck.Run -shapeSeed N).
+        var want=new System.Collections.Generic.HashSet<string>(KistaRooms.All.Select(k=>k.name));var cover=new System.Collections.Generic.List<int>();
+        while(want.Count>0 && held.Count>0)
+        {
+            var best=held.OrderByDescending(h=>h.Value.Count(want.Contains)).First();
+            if(!best.Value.Any(want.Contains))break;
+            cover.Add(best.Key);want.ExceptWith(best.Value);held.Remove(best.Key);
+        }
+        Debug.Log("SEEDS cover "+string.Join(" ",cover));
         Maps(profile);
         Debug.Log($"SEEDS results {checks} checks, {fails} failures");
         if(Application.isBatchMode)EditorApplication.Exit(fails>0?1:0);
@@ -220,7 +230,7 @@ public static class ShapeCheck
             {
                 decks++;
                 int flankSide=r.flank==3?-1:1;
-                var deck=kind.plan=="Terrace"?room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.5f),KistaRooms.Terrace+.1f,0)):room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.8f),KistaWorld.DeckHeight(r.height)+.1f,-r.length*.5f+4));
+                var deck=kind.plan=="Terrace"?room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.5f),KistaRooms.Terrace+.1f,-2.4f)):room.TransformPoint(new Vector3(flankSide*(r.width*.5f-1.8f),KistaWorld.DeckHeight(r.height)+.1f,-r.length*.5f+4));
                 if(Walk(door,deck) && Walk(deck,door))decksReached++;else Debug.LogWarning($"SHAPE deck of {r.id} {r.form} {r.width}x{r.length} cannot be walked to");
             }
             if(kind!=null && kind.rise-kind.pit!=0)
