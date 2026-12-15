@@ -18,8 +18,8 @@ for i,(clip,at) in enumerate(shots):
     act=b.data.actions[clip];arm.animation_data.action=act
     f=1+round(float(at)*(act.frame_range.y-1));sc.frame_set(f)
     ang=math.radians(-35 if i%2==0 else 215)
-    centre=V((0,0,size*.32))
-    cam.location=centre+V((math.cos(ang)*size*1.45,math.sin(ang)*size*1.45,size*.55))
+    centre=V((0,0,max(size*.32,mesh.dimensions.z*.5)))
+    cam.location=centre+V((math.cos(ang)*size*1.8,math.sin(ang)*size*1.8,size*.55))
     cam.rotation_euler=(centre-cam.location).to_track_quat('-Z','Y').to_euler()
     sc.render.filepath=out.replace('.png',f'_{i}.png');b.ops.render.render(write_still=True);files.append(sc.render.filepath)
 print('rendered',files)

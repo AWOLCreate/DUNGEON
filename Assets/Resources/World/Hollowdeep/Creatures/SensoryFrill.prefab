@@ -161,5 +161,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 61b4c3fb7f1e9174bb90c09f2fcf5d6b, type: 2}
   quantity: 1
   wear: 0
+  enchant: 
+  grade: 0
   Loose: 0
   hasRolledValue: 1

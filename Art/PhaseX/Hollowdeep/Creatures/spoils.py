@@ -47,6 +47,21 @@ for i in range(5):
     tube([(0,0,.01,.012),(.14*math.cos(a),.14*math.sin(a),.02,.01),(.2*math.cos(a),.2*math.sin(a),.012,.002)],membrane,'',5)
 ball((.06,0,.015),(.07,.1,.008),membrane)
 done('SensoryFrill')
+ironm=mat('Iron','4a4f55');brassm=mat('Fitting','b08a3c');firem=mat('Furnace','ff6a1a');sootm=mat('Soot','1d1a18')
+# Sentinel Plate: a curved riveted slab of old iron.
+ball((0,0,.04),(.2,.16,.04),ironm)
+for x,y in [(-.14,-.1),(.14,-.1),(-.14,.1),(.14,.1)]:ball((x,y,.075),(.015,.015,.012),brassm)
+done('SentinelPlate')
+# Furnace Core: a soot-black cage around a coal that never cools.
+ball((0,0,.07),(.06,.06,.06),firem)
+for a in range(6):
+    r=math.radians(a*60)
+    tube([(math.cos(r)*.075,math.sin(r)*.075,0,.008),(math.cos(r)*.085,math.sin(r)*.085,.07,.008),(math.cos(r)*.075,math.sin(r)*.075,.14,.008)],sootm,'',5)
+done('FurnaceCore')
+# Brass Fittings: a little heap of bolts and collars.
+for i,(x,y) in enumerate([(-.04,0),(.03,.03),(.04,-.03),(0,.05)]):
+    tube([(x,y,.0,.015),(x,y,.04,.015)],brassm,'',8);ball((x,y,.045),(.024,.024,.008),brassm)
+done('BrassFittings')
 b.ops.object.select_all(action='DESELECT')
 for o in models:o.select_set(True)
 b.ops.wm.save_as_mainfile(filepath=os.path.join(out,'CreatureSpoils.blend'))

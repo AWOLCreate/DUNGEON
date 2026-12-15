@@ -110,7 +110,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Warrens.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
+        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Warrens.Clear();Sentinels.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
         if(!Mine(world) || DungeonParty.Guest)return;
         var rooms=world.Rooms;
         if(built<rooms.Length && built<world.plan.rooms.Count)
@@ -170,6 +170,25 @@ public sealed class HollowdeepWorks : MonoBehaviour
             Lairs.Add((i,den));placed++;
         }
         Burrows(first);
+        Sentries();
+    }
+    // A Foundry Sentinel stands dormant over each engine puzzle, between the engine and the outer room.
+    public readonly List<(Puzzle works,HuntSpawner post)> Sentinels=new();
+    void Sentries()
+    {
+        var kind=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Sentinel");
+        if(!Creatures || !kind || !kind.prefab)return;
+        foreach(var p in Puzzles)
+        {
+            if(Sentinels.Any(s=>s.works==p) || !p.engine || !p.lever)continue;
+            var mid=(p.engine.transform.position+p.lever.transform.position)*.5f;
+            var inward=Vector3.ProjectOnPlane(world.Rooms[p.outside].position-mid,Vector3.up).normalized;
+            if(!HuntSpawner.Space(mid+inward*2.6f,kind.radius+.1f,kind.height,out var at) || (at-mid).sqrMagnitude>6*6)continue;
+            var post=HuntSpawner.Place(Tribe.Sentinel,at,world.transform);
+            post.monster=kind;post.name=world.plan.rooms[p.chamber].id+" Sentinel";post.triggerDistance=40;
+            post.transform.rotation=Quaternion.LookRotation(inward);
+            Sentinels.Add((p,post));
+        }
     }
     // Burrower networks (section 40): a den room and the rooms one passage away. Each mouth is laid on open floor with room
     // to stand, and the whole network is kept only if a body on foot can walk between every pair of mouths: tunnelling

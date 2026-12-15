@@ -13,7 +13,8 @@ public static class PhaseXCreatures
     static readonly Dictionary<string,(string hex,float metal,float smooth,float glow)> Colours=new(){
         {"Basalt",("5a5560",0,.18f,0)},{"Slab",("34363f",.2f,.35f,0)},{"Pumice",("a99b8b",0,.1f,0)},
         {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)},
-        {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)}};
+        {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)},
+        {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)}};
     static int count,errors;
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
     static T Asset<T>(string path) where T:ScriptableObject
@@ -56,6 +57,7 @@ public static class PhaseXCreatures
             var spoils=Spoils();
             Crystalback(spoils);
             Burrower(spoils);
+            Sentinel(spoils);
             AssetDatabase.SaveAssets();
         }
         catch(System.Exception e){Ok(false,"build threw "+e);}
@@ -74,7 +76,10 @@ public static class PhaseXCreatures
             ("ResonantCore","hollowdeep.resonant.core","Resonant Core",ItemKind.Valuable,"Epic",1,140,2,"The glowing gland from a Crystalback's throat. It rings at the same pitch as resonant crystal seams."),
             ("BurrowerClaw","hollowdeep.burrower.claw","Burrower Claw",ItemKind.Material,"Uncommon",.6f,22,8,"A hooked digging claw. It parts packed earth like cloth, and it does the same to leather."),
             ("BurrowerHide","hollowdeep.burrower.hide","Burrower Hide",ItemKind.Material,"Common",1.2f,12,6,"Pale, tough hide that has never seen light. Supple, and it muffles sound."),
-            ("SensoryFrill","hollowdeep.burrower.frill","Sensory Frill",ItemKind.Material,"Rare",.2f,45,6,"One of the pink fans a Burrower feels the rock with. Held to a wall, it still twitches at footsteps.")})
+            ("SensoryFrill","hollowdeep.burrower.frill","Sensory Frill",ItemKind.Material,"Rare",.2f,45,6,"One of the pink fans a Burrower feels the rock with. Held to a wall, it still twitches at footsteps."),
+            ("SentinelPlate","hollowdeep.sentinel.plate","Sentinel Plate",ItemKind.Material,"Uncommon",4,30,4,"A riveted plate off a Foundry Sentinel. The iron is older than any smithy that could forge it now."),
+            ("FurnaceCore","hollowdeep.sentinel.core","Furnace Core",ItemKind.Valuable,"Epic",2,160,2,"The coal at a Sentinel's heart, still burning in its soot-black cage. Warm to hold, and it never goes out."),
+            ("BrassFittings","hollowdeep.sentinel.fittings","Brass Fittings",ItemKind.Material,"Common",.5f,10,20,"Bolts, collars and pins from a Sentinel's joints. Good brass; any smith will take it.")})
         {
             var f=meshes[key];
             var root=new GameObject(title);
@@ -91,7 +96,7 @@ public static class PhaseXCreatures
             Object.DestroyImmediate(root);
             made[key]=item;
         }
-        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"seven creature spoils with pickups and icons (Crystalback scale, horn, fragment, core; Burrower claw, hide, frill)");
+        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"ten creature spoils with pickups and icons (Crystalback, Burrower and Sentinel)");
         return made;
     }
     static void Crystalback(Dictionary<string,ItemDefinition> spoils)
@@ -146,6 +151,64 @@ public static class PhaseXCreatures
         string[] cues={"CrystalbackIdle","CrystalbackAlert","CrystalbackHurt","CrystalbackStun","CrystalbackDeath","CrystalbackStep","Headbutt","Charge","Tailsweep","Quake","Bristle","CrystalBreak","Graze"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, tread and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
+    }
+    static void Sentinel(Dictionary<string,ItemDefinition> spoils)
+    {
+        var path=Copy("Sentinel/Sentinel.fbx");
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);
+        importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;
+        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=1;importer.useFileScale=true;
+        importer.SaveAndReimport();
+        var d=Asset<MonsterDefinition>(Dir+"Sentinel.asset");
+        // Slow, heavy, hard to stagger; its eye is a furnace slit and it sees in the dark as well as in light.
+        d.tribe=Tribe.Sentinel;d.title="Foundry Sentinel";d.hp=360;d.speed=3.1f;d.radius=.7f;d.height=2.6f;d.poise=90;d.poiseDecay=6;d.resist=.85f;d.carveSeconds=4;
+        d.sight=9;d.fov=120;d.memory=7;d.leash=20;d.patrol=0;d.turnSpeed=100;d.hearing=1.1f;d.darkSight=1;d.peripheral=20;d.reachOut=1.2f;
+        d.groundSense=0;d.fleeAt=0;d.fleeSeconds=0;d.territory=0;d.warnSeconds=0;d.warnRange=0;d.caution=0;d.fickle=0;
+        d.finishGap=1.4f;d.finishUnarmed=false;d.executable=true;d.showHealth=true;d.concurrent=1;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
+        d.parts=CreatureAnatomy.SentinelParts;
+        d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
+        string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
+            "Dormant","Wake","Hammerfall","ArmSweep","Bulwark","Slam","Vent","Advance"};
+        Ok(needed.All(names.Contains),$"Sentinel has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
+        d.attacks=new[]{
+            Move("Hammerfall","FistTipL",28,2.6f,.85f,.2f,.8f,.55f,1.2f),
+            Move("ArmSweep","FistTipR",22,3,.7f,.25f,.65f,.5f,1.2f),
+            Move("Bulwark","PlateC",6,1.8f,.4f,.9f,.5f,.8f,.7f,Defense.Either,0,0,95,7),
+            Move("Slam","FistTipL",26,3.4f,.95f,.15f,.85f,1.8f,.9f,Defense.None,0,0,40,6),
+            Move("Vent","Vent",14,2.4f,.7f,.7f,.7f,1.6f,.8f,Defense.None,0,0,0,7),
+            Move("Advance","FistTipL",20,6.5f,.6f,1.2f,.8f,.6f,.8f,Defense.Either,4.5f,2.5f,50,8)};
+        d.attacks[2].armorFrom=0;d.attacks[2].push=3;
+        d.harvest=new[]{
+            new Harvest{item=spoils["BrassFittings"],min=2,max=4,chance=1,guaranteed=true},
+            new Harvest{item=spoils["SentinelPlate"],min=1,max=1,chance=.6f},
+            new Harvest{item=spoils["FurnaceCore"],min=1,max=1,chance=.3f}};
+        var root=new GameObject("Sentinel");
+        var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
+        PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+        visual.name="Body";
+        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
+        var all=visual.GetComponentsInChildren<Transform>();
+        var bones=all.Select(t=>t.name).ToHashSet();
+        Ok(d.attacks.All(a=>bones.Contains(a.socket)) && global::Sentinel.PlateBones.All(bones.Contains) && bones.Contains("Core"),"every strike socket, plate and the furnace core are bones");
+        Vector3 B(string n)=>all.First(t=>t.name==n).position;
+        float tall=B("Skull").y,wide=Mathf.Abs(B("FistTipL").x-B("FistTipR").x);
+        Ok(tall>2.1f && tall<2.8f && wide>1.3f && B("Vent").z>B("Core").z,$"a hulking construct facing forward: head {tall:0.00} m up, fists {wide:0.00} m apart");
+        // The furnace light: banked while it sleeps, bright when it wakes.
+        var lamp=new GameObject("Furnace light").AddComponent<Light>();
+        lamp.transform.SetParent(all.First(t=>t.name=="Core"),false);lamp.transform.localPosition=Vector3.zero;
+        lamp.type=LightType.Point;lamp.color=new Color(1,.5f,.2f);lamp.range=4;lamp.intensity=.4f;lamp.shadows=LightShadows.None;
+        var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
+        root.GetComponent<Health>().maxHealth=d.hp;
+        var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=d.height;cap.center=Vector3.up*d.height*.5f;
+        root.AddComponent<global::Sentinel>();
+        d.prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+"Sentinel.prefab");
+        Object.DestroyImmediate(root);
+        EditorUtility.SetDirty(d);
+        Ok(Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Sentinel")==d && d.prefab,"the Sentinel loads as a creature");
+        string[] cues={"SentinelIdle","SentinelAlert","SentinelHurt","SentinelStun","SentinelDeath","SentinelStep","SentinelWake","Hammerfall","ArmSweep","Bulwark","Slam","Vent","Advance","PlateBreak"};
+        var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
+        Ok(cues.All(clips.Contains),"its voice, tread, waking, plates and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }
     static void Burrower(Dictionary<string,ItemDefinition> spoils)
     {

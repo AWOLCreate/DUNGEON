@@ -45,4 +45,32 @@ if 'Burrower' in want:
     emit('Burrower','Erupt',.7,lambda t:grind(t,160,1.4)+thud(t,60)*.9+voice(t,base,'Alert')*.4)
     emit('Burrower','Maul',.6,lambda t:voice(t,base*.8,'Hurt')*.4+np.roll(thud(t,58)*1.3+wind(t,500)*.5,int(sr*.25)))
     emit('Burrower','Dig',1.2,lambda t:grind(t,300,1.6)+.4*sum(np.roll(thud(t,rand(80,120)),int(sr*a)) for a in (.05,.3,.55,.8)))
+def servo(t,f0,f1,dur):
+    # An electric-free whine: a geared drive spinning up or down.
+    f=f0+(f1-f0)*np.clip(t/dur,0,1)
+    return (osc(t,f)*.5+osc(t,f*2.01)*.3+osc(t,f*3.03)*.15)*env(t,0,dur*.8,dur*.1)
+def clank(t,f=330,at=0):
+    # Iron on iron: a thud with long metallic partials.
+    return np.roll(thud(t,f*.4)*.8+sum(osc(t,f*r)*env(t,0,.35/r**.3)/r**.7 for r in (1,2.76,5.4,8.93))*.6,int(sr*at))
+def furnace(t,depth=1):
+    # A banked fire: low roar under a crackle.
+    crack=sum(env(t,a,.006,.0005) for a in np.arange(0,t[-1],rand(.03,.07))+rand(0,.02))
+    return band(t,90*depth,70)*1.1+band(t,400,300)*.3+band(t,3000,1500)*crack*.25
+def steam(t,start=0,decay=.5):
+    return band(t,5200,3800)*env(t,start,decay,.02)
+if 'Sentinel' in want:
+    emit('Sentinel','SentinelIdle',1.2,lambda t:furnace(t)*.5+servo(t,rand(110,130),rand(110,130),1.2)*.08)
+    emit('Sentinel','SentinelAlert',.9,lambda t:servo(t,90,340,.6)*.6+steam(t,.15,.5)*.6+clank(t,rand(300,360),.55))
+    emit('Sentinel','SentinelHurt',.5,lambda t:clank(t,rand(380,460))*1.1+steam(t,0,.2)*.3)
+    emit('Sentinel','SentinelStun',1,lambda t:servo(t,300,80,.9)*.6+clank(t,250,.1)*.6)
+    emit('Sentinel','SentinelDeath',2,lambda t:servo(t,260,40,1.4)*.6+furnace(t,.7)*env(t,0,1.4)*.6+clank(t,180,.9)+clank(t,230,1.3)*.8)
+    emit('Sentinel','SentinelStep',.4,lambda t:thud(t,rand(60,75))*1.2+.4*foley(t,'Metal'),4)
+    emit('Sentinel','SentinelWake',1.6,lambda t:servo(t,40,260,1.3)*.6+furnace(t)*env(t,.3,1.2,.3)*.8+steam(t,.9,.5)*.5+clank(t,300,1.2))
+    emit('Sentinel','Hammerfall',.8,lambda t:servo(t,180,320,.4)*.3+wind(t,450)*.6+np.roll(thud(t,55)*1.3,int(sr*.4))+clank(t,280,.42))
+    emit('Sentinel','ArmSweep',.6,lambda t:wind(t,rand(380,460))+servo(t,200,260,.4)*.25+clank(t,320,.3)*.4)
+    emit('Sentinel','Bulwark',.5,lambda t:clank(t,300)+clank(t,340,.08)*.8+steam(t,.05,.3)*.4)
+    emit('Sentinel','Slam',.9,lambda t:servo(t,160,300,.35)*.3+np.roll(thud(t,48)*1.5+foley(t,'Stone'),int(sr*.3))+clank(t,220,.32)*.5)
+    emit('Sentinel','Vent',1.4,lambda t:furnace(t,1.4)*env(t,.3,.9,.1)*1.2+steam(t,.3,.9)*1.1+servo(t,120,90,.4)*.2)
+    emit('Sentinel','Advance',1.5,lambda t:sum(np.roll(thud(t,60)*1.1+clank(t,300)*.3,int(sr*a)) for a in (.2,.55,.9,1.2))+servo(t,140,180,1.4)*.15)
+    emit('Sentinel','PlateBreak',.7,lambda t:clank(t,520)*1.2+clank(t,700,.03)+band(t,2600,1800)*env(t,0,.15)*.8+np.roll(thud(t,120),int(sr*.35))*.6)
 print(sorted(p.name for p in root.rglob('*.wav') if p.parent.name in want))

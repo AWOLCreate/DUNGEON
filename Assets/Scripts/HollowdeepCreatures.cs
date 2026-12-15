@@ -132,6 +132,16 @@ public sealed partial class MonsterBrain
     }
     // Moves the place it guards and wanders about, such as onto a seam it feeds from.
     public void Rehome(Vector3 at){Origin=at;}
+    // Sends it to stand somewhere else, walking: a guard's round, or back to its post.
+    public void Station(Vector3 at){Origin=at;if(!Target && !Committed && State is HuntState.Idle or HuntState.Patrol)Enter(HuntState.Return);}
+    // Goes to look at something it was told of, not something it sensed itself.
+    public void Inspect(Vector3 at)
+    {
+        if(Life==null || Life.IsDead || Target || Committed)return;
+        HeardAt=at;HeardTime=Time.time;HeardKind=NoiseKind.Mechanism;
+        Suspicion=1;
+        Enter(HuntState.Investigate);
+    }
 }
 
 // Hit regions for the Hollowdeep families, by their own bone names.
@@ -140,6 +150,8 @@ public static class CreatureAnatomy
     public static readonly PartRule[] CrystalbackParts={
         new(BodyPart.Head,1.2f,1.2f,1.2f),new(BodyPart.Joint,1.8f,1.6f,1.5f),new(BodyPart.Plate,.45f,.6f,.4f),
         new(BodyPart.Limb,.8f,.9f,.8f),new(BodyPart.Body,1.1f,1.1f,1),new(BodyPart.Gap,1.6f,1.5f,1.3f)};
+    public static readonly PartRule[] SentinelParts={
+        new(BodyPart.Head,1.3f,1.2f,1.3f),new(BodyPart.Joint,1.5f,1.7f,1.5f),new(BodyPart.Plate,.35f,.5f,.35f),new(BodyPart.Limb,.7f,.7f,.7f),new(BodyPart.Body,.8f,.8f,.8f),new(BodyPart.Gap,2.2f,2,2.2f)};
     public static readonly PartRule[] BurrowerParts={
         new(BodyPart.Head,1.4f,1.3f,1.4f),new(BodyPart.Joint,1.6f,1.8f,1.6f),new(BodyPart.Limb,.8f,.8f,.8f),new(BodyPart.Body,1,1,1)};
     public static bool Bind(MonsterVolumes v,MonsterBrain brain,MonsterMotion motion)
@@ -148,6 +160,27 @@ public static class CreatureAnatomy
         Vector3 P(string n)=>motion.Point(n);
         // The middle of a frill fan: out to its own side of the head and up a little.
         Vector3 Fan(string n){var p=P(n);return p+(body.InverseTransformPoint(p).x>=0?body.right:-body.right)*.14f+body.up*.1f;}
+        if(brain.data.tribe==Tribe.Sentinel)
+        {
+            v.Span("Nape","Skull",.6f,.2f,BodyPart.Head);
+            // Breast plate over the furnace, and the two pauldrons.
+            v.Track("PlateC",()=>P("PlateC")+body.forward*.05f,.36f,BodyPart.Plate);
+            v.Track("PlateL",()=>P("PlateL")+body.up*.1f,.3f,BodyPart.Plate);
+            v.Track("PlateR",()=>P("PlateR")+body.up*.1f,.3f,BodyPart.Plate);
+            v.Span("Spine","Withers",.7f,.5f,BodyPart.Body);
+            v.Span("Croup","Spine",.3f,.36f,BodyPart.Body);
+            foreach(var s in new[]{"L","R"})
+            {
+                v.Span("Shoulder"+s,"Fore"+s,.5f,.15f,BodyPart.Limb);
+                v.Track("Elbow"+s,()=>P("Fore"+s),.16f,BodyPart.Joint);
+                v.Span("Fore"+s,"Foot"+s,.5f,.22f,BodyPart.Limb);
+                v.Span("Foot"+s,"FistTip"+s,.3f,.26f,BodyPart.Limb);
+                v.Span("Haunch"+s,"Calf"+s,.5f,.17f,BodyPart.Limb);
+                v.Track("Knee"+s,()=>P("Calf"+s),.15f,BodyPart.Joint);
+                v.Span("Calf"+s,"Heel"+s,.5f,.15f,BodyPart.Limb);
+            }
+            return true;
+        }
         if(brain.data.tribe==Tribe.Burrower)
         {
             v.Span("Skull","Jaw",.4f,.2f,BodyPart.Head);
