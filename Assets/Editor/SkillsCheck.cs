@@ -76,7 +76,7 @@ public static partial class SkillsCheck
 
         // Skill Shards and the guild.
         var shards=SkillShards.All;
-        Ok(shards.Count==15,$"one shard for each of the 15 bought abilities ({shards.Count})");
+        Ok(shards.Count==17,$"one shard for each of the 17 bought abilities ({shards.Count})");
         Ok(shards.All(d=>d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.rarity=="Rare" && d.stackLimit==1),"every shard has a pickup, icon, weight, value and rarity");
         Ok(SkillShards.For("arcane_bolt")==null && SkillShards.For("resurrection")!=null,"no shard for a starting ability; Resurrection has one");
         {
