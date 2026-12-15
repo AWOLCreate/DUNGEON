@@ -118,6 +118,7 @@ namespace StarterAssets
 		{
 			if(!combat)combat=GetComponent<CombatController>();
 			if(!_controller.enabled)return;
+			if(ClimbUpdate())return;
 			UpdatePosture();
 			if((combat && (combat.MenuOpen || combat.Rooted))||LowLocked)_input.jump=false;
 			JumpAndGravity();

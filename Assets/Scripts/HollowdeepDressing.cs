@@ -14,13 +14,14 @@ public sealed partial class KistaWorld
     public readonly List<(int room,GameObject lode)> deposits=new();
     public readonly List<(int room,GameObject piece,string kind)> fixtures=new();
 
-    bool Free(Vector2 p,float r,bool wall=false)
+    bool Free(Vector2 p,float r,bool wall=false,bool piers=false)
     {
-        if(!wall && Mathf.Abs(p.x)+r>hx-.6f || Mathf.Abs(p.y)+r>hz-.6f)return false;
-        if(Mathf.Abs(p.x)<2.7f+r || Mathf.Abs(p.y)<2.7f+r)return false;
+        if(!wall && (Mathf.Abs(p.x)+r>hx-.6f || Mathf.Abs(p.y)+r>hz-.6f))return false;
+        if(wall && (Mathf.Abs(p.x)>hx-.4f || Mathf.Abs(p.y)>hz-.4f))return false;
+        if(Mathf.Abs(p.x)<2.4f+r || Mathf.Abs(p.y)<2.4f+r)return false;
         if(Mathf.Abs(p.x)<4.6f+r && p.y>.9f-r && p.y<5.1f+r)return false;
         if(Mathf.Abs(Mathf.Abs(p.x)-3.6f)<.9f+r && Mathf.Abs(Mathf.Abs(p.y)-(hz-1.67f))<.9f+r)return false;
-        if(Mathf.Abs(Mathf.Abs(p.x)-(hx-2.65f))<.9f+r && Mathf.Abs(Mathf.Abs(p.y)-(hz-3))<.9f+r)return false;
+        if(!piers && Mathf.Abs(Mathf.Abs(p.x)-(hx-2.65f))<.9f+r && Mathf.Abs(Mathf.Abs(p.y)-(hz-3))<.9f+r)return false;
         if(gallery && (p.x>-1 || p.y>hz-5.5f))return false;
         foreach(var t in taken)if((t.at-p).sqrMagnitude<(t.r+r)*(t.r+r))return false;
         return true;
@@ -36,15 +37,17 @@ public sealed partial class KistaWorld
         }
         return null;
     }
-    // A spot against a side wall (x = +-hx), facing into the room.
-    (Vector3 at,float yaw)? Wall(float r,float depth)
+    // A spot against any wall, facing into the room. piers: the spot may take in a corner post (a platform stands round it).
+    (Vector3 at,float yaw)? Wall(float r,float depth,bool piers=false)
     {
-        for(int i=0;i<20;i++)
+        for(int i=0;i<28;i++)
         {
-            float s=dress.NextDouble()<.5?-1:1;
-            var p=new Vector2(s*(hx-.5f-depth),((float)dress.NextDouble()*2-1)*(hz-r-1));
-            if(!Free(p,r,true))continue;
-            taken.Add((p,r));return (new Vector3(p.x,0,p.y),s>0?-90:90);
+            bool ends=dress.NextDouble()<.5;float s=dress.NextDouble()<.5?-1:1;
+            float along=(float)dress.NextDouble()*2-1;
+            var p=ends?new Vector2(along*(hx-r-.6f),s*(hz-.5f-depth)):new Vector2(s*(hx-.5f-depth),along*(hz-r-.6f));
+            if(!Free(p,r,true,piers))continue;
+            taken.Add((p,r));
+            return (new Vector3(p.x,0,p.y),ends?(s>0?180:0):(s>0?-90:90));
         }
         return null;
     }
@@ -117,9 +120,96 @@ public sealed partial class KistaWorld
                 if(o && kind!=null){o.name=kind;fixtures.Add((index,o,kind));}
             }
     }
+    // A timber platform against a side wall, with a ladder up its room side and something left on its deck.
+    public readonly List<(int room,LadderClimb ladder)> ladders=new();
+    public readonly List<(int room,MineLift lift)> lifts=new();
+    float roomHeight;int roomBand;
+    void Platform(int index,float rise=3)
+    {
+        float size=1,lx=0;
+        var w=Wall(2.3f,2.0f,true);
+        if(w==null)
+        {
+            // A small room has no clear wall run: build into a corner instead, round the corner pier and clear of the braziers.
+            size=.9f;
+            int q0=dress.Next(4);
+            for(int k=0;k<4 && w==null;k++)
+            {
+                int q=(q0+k)%4;float sx=q%2==0?-1:1,sz=q<2?-1:1;
+                var c=new Vector2(sx*(hx-1.9f),sz*(hz-1.9f));
+                if(Mathf.Abs(c.x)-1.8f<4.1f || Mathf.Abs(c.y)-1.8f<2.6f)continue;
+                if(gallery && (c.x>-1 || c.y>hz-5.5f))continue;
+                bool clear=true;foreach(var t in taken)if((t.at-c).sqrMagnitude<(t.r+2.4f)*(t.r+2.4f))clear=false;
+                if(!clear)continue;
+                taken.Add((c,2.4f));
+                float yaw=sz>0?180:0;
+                w=(new Vector3(c.x,0,c.y),yaw);
+                lx=sx*.8f*(sz>0?-1:1);
+                if(!(gallery && sx<0 && sz>0))Box(new(sx*(hx-2.65f),rise+1,sz*(hz-3)),new(1.24f,2,1.24f));
+            }
+            if(w==null)return;
+        }
+        var (at,ay)=w.Value;
+        var rot=Quaternion.Euler(0,ay,0);
+        Piece("Scaffold",at,ay,size,rise/3,size);
+        Box(at+Vector3.up*(rise/2),new(4*size,rise,4*size),ay);
+        Ladder(index,at+rot*new Vector3(lx,0,2*size+.06f),ay,rise,new Vector3(0,rise,-1.4f));
+        Cache(at+rot*new Vector3(-lx*.9f,rise+.15f,-.7f*size));
+    }
+    void Ladder(int index,Vector3 at,float yaw,float rise,Vector3 top)
+    {
+        if(!kit.ContainsKey("Ladder"))return;
+        Piece("Ladder",at,yaw,1,rise/4+.03f,1);
+        var o=new GameObject("Ladder");o.transform.SetParent(group,false);o.transform.localPosition=at;o.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        var l=o.AddComponent<LadderClimb>();l.height=rise;l.topLocal=top;l.stand=.62f;
+        ladders.Add((index,l));
+    }
+    // A loose piece worth climbing for. The host or solo machine places it; a guest sees it through the snapshot.
+    void Cache(Vector3 local)
+    {
+        if(DungeonParty.Guest || biome.spoils==null || biome.spoils.Length==0)return;
+        var item=biome.spoils[Mathf.Clamp(roomBand+1,0,biome.spoils.Length-1)];
+        if(!item || !item.worldPrefab)return;
+        var drop=Instantiate(item.worldPrefab,group.TransformPoint(local),Quaternion.identity,transform);
+        drop.name=group.name+".ledge "+item.displayName;
+        drop.GetComponent<LootItem>().SetData(item.Create());
+    }
+    // A lift beside a tall platform: board at the floor, ride to the deck. The platform's ladder stays as the way down
+    // if the lift is ever out of reach, so nothing depends on the lift alone.
+    bool LiftRig(int index)
+    {
+        float rise=Mathf.Clamp(roomHeight-4.4f,3,4.5f);
+        for(int tries=0;tries<12;tries++)
+        {
+            var w=Wall(2.3f,2.0f,true);if(w==null)return false;var (at,yaw)=w.Value;
+            var rot=Quaternion.Euler(0,yaw,0);
+            float side=dress.NextDouble()<.5?-1:1;
+            var cagePos=at+rot*new Vector3(side*3.62f,0,0);
+            var c=new Vector2(cagePos.x,cagePos.z);
+            var deckSpot=taken[^1];taken.RemoveAt(taken.Count-1);
+            if(Mathf.Abs(c.x)+1.5f>hx-.1f || Mathf.Abs(c.y)+1.5f>hz-.1f || !Free(c,1.7f,true))continue;
+            taken.Add(deckSpot);taken.Add((c,1.7f));
+            Piece("Scaffold",at,yaw,1,rise/3,1);
+            Box(at+Vector3.up*(rise/2),new(4,rise,4),yaw);
+            Ladder(index,at+rot*new Vector3(0,0,2.06f),yaw,rise,new Vector3(0,rise,-1.4f));
+            Cache(at+rot*new Vector3(-side*.9f,rise+.15f,-.7f));
+            var root=new GameObject("Lift").transform;root.SetParent(group,false);root.localPosition=cagePos;root.localRotation=Quaternion.Euler(0,yaw+90,0);
+            var cage=Instantiate(kit["LiftCage"],root,false).transform;cage.name="Cage";
+            var deck=cage.gameObject.AddComponent<BoxCollider>();deck.center=new(0,.12f,0);deck.size=new(3,.24f,3);
+            foreach(int s in new[]{-1,1})
+            {
+                var rail=new GameObject("Rail").AddComponent<BoxCollider>();rail.transform.SetParent(cage,false);
+                rail.center=new(s*1.45f,.7f,0);rail.size=new(.12f,1.2f,3);
+            }
+            var lift=root.gameObject.AddComponent<MineLift>();lift.cage=cage;lift.rise=rise+.0f;lift.key=$"lift:{plan.rooms[index].id}";
+            lifts.Add((index,lift));
+            return true;
+        }
+        return false;
+    }
     partial void DressModule(KistaPlan.Room r,int index,float x,float z)
     {
-        taken.Clear();hx=x;hz=z;gallery=r.theme=="Gallery";
+        taken.Clear();hx=x;hz=z;gallery=r.theme=="Gallery";roomHeight=r.height;roomBand=r.band;
         dress=plan.Stream(1300+index);
         if(r.theme=="Throne"){Arena(r,index);return;}
         Color crystal=new(.32f,.78f,1),ember=new(1,.42f,.1f),rune=new(.44f,.94f,.88f);
@@ -144,13 +234,15 @@ public sealed partial class KistaWorld
                 for(int i=0;i<5;i++)if(Spot(1.1f) is Vector3 p){Solid("Crystal",p,dress.Next(360),.9f+(float)dress.NextDouble()*.9f);if(i<2)Glow(p+Vector3.up*1.6f,crystal);}
                 Scatter("Talus",2,1.4f,1.2f);Deposit(index,1);break;
             case "Span":
-                for(int i=0;i<2;i++)Wallpiece("Scaffold",2.1f,2.9f);
+                Platform(index);Platform(index);
                 Scatter("Crystal",2,1.1f);Deposit(index,1);break;
             case "Shaft":
-                if(Spot(2.9f) is Vector3 shaft)Solid("Headframe",shaft,dress.Next(4)*90,.9f);
-                Wallpiece("Scaffold",2.1f,2.9f);Deposit(index,1);break;
+                if(!LiftRig(index))Platform(index);
+                if(Spot(2.9f) is Vector3 shaft)Solid("Headframe",shaft,dress.Next(4)*90,Mathf.Min(.9f,(roomHeight-.6f)/10.73f));
+                Deposit(index,1);break;
             case "Ledge":
-                Wallpiece("Scaffold",2.1f,2.9f,1,2);Scatter("Crystal",2,1.1f);Deposit(index,1);break;
+                if(LiftRig(index))Platform(index);else{Platform(index);Platform(index);}
+                Scatter("Crystal",2,1.1f);Deposit(index,1);break;
             case "Grotto":
                 for(int i=0;i<3;i++)if(Spot(1.1f) is Vector3 p){Solid("Crystal",p,dress.Next(360),.6f);if(i==0)Glow(p+Vector3.up,crystal,6,1.8f);}
                 Deposit(index,1);break;
@@ -167,14 +259,14 @@ public sealed partial class KistaWorld
             case "GateHall":
                 Wallpiece("Gear",.5f,1.7f,1,2);Wallpiece("Pipe",.5f,2.1f);Wallpiece("LeverBase",.4f,.6f,1,1,0,"Lever",index);break;
             case "Walkway":
-                Wallpiece("Scaffold",2.1f,2.9f,1,2);Scatter("Channel",2,2.2f);Wallpiece("Pipe",.5f,2.1f);break;
+                Platform(index);Platform(index);Scatter("Channel",2,2.2f);Wallpiece("Pipe",.5f,2.1f);break;
             case "Engine":
                 Wallpiece("Gear",.5f,1.7f,1.2f,3);Wallpiece("Pipe",.5f,2.1f,1,2);if(Spot(1.6f) is Vector3 e)Solid("Seat",e,dress.Next(4)*90);
                 Wallpiece("LeverBase",.4f,.6f,1,1,0,"Lever",index);break;
             case "Vault":
                 Stack(3);Wallpiece("Bars",.2f,2.1f,1,2);Deposit(index,1);break;
             case "Dig":
-                Scatter("Heap",3,1);Deposit(index,2);Wallpiece("Scaffold",2.1f,2.9f);
+                Scatter("Heap",3,1);Deposit(index,2);Platform(index);
                 if(Spot(1.2f) is Vector3 m)Solid("Monolith",m+Vector3.down*3.5f,dress.Next(90),1);
                 break;
             case "Exposure":
