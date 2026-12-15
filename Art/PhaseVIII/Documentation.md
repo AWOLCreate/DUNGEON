@@ -163,6 +163,11 @@ Starter Assets (Unity Companion License, `Assets/StarterAssets/license.txt`).
 | SkillsCheck CampStations / StartingGear / Presets / Campaign | 45/0, 29/0, 50/0, 15/0 |
 | PhaseIXField Pressure / Events / Lay / Gloom / Lurk / Dens | 10/0, 11/0, 12/0, 10/0, 3/0, 2/0 |
 
+| Full combat and creature suite, run KB205 (2026-12-15) | 61 trials, all pass: 59 PhaseIIITest and check trials with 981 checks and 0 failures (proof, rush, reserves, defence lab, arenas, volumes, elevation, expedition, sound, angles, balance, beasts, bounds, clash, finish, context, evasion, commit, grips, guards, heights, meet, wear, moves, posture, lengths, starting arms, kit, reach, kin, roam, fixtures, traps, dark, status, arms, gear, variants, mimics, director, lights, scavenge, senses, temper, guard warning, hunt target, prowl, arms, animation audit), CombatLabCheck 147/0, DungeonMotionCheck (8186 live knee samples, none inverted) |
+
+Not run in this pass: multiplayer trials (on hold) and the Phase X mine trials (their own worker's; last passed before the room types went in).
+
+
 Two trials are known to fail once and pass when run again: `PhaseIXField.Lay` after any change to the generator
 (it compares with its own previous run), and one sound check in `RetestCheck` (the same cue asked for twice within
 0.05 s is dropped by design). The Phase X mine trials were last run before the 40 room types went in; the mine keeps

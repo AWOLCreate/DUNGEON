@@ -24,10 +24,10 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] M19: Create the cinematic phase transition and complete Phase II ability library. | Items 89-99 closed (KB140-Boss 22/0; Tour 30/0, Sovereign 82/0, Unbound 88/0 rerun as KB141)
 - [ ] M20: Integrate environmental feedback, clean sound effects, tile-based acoustics, and visual effects.
 - [ ] M21: Complete multiplayer synchronization and authoritative transactions.
-- [ ] M22: Run automated generation, combat, progression, and multiplayer tests.
+- [ ] M22: Run automated generation, combat, progression, and multiplayer tests. | Generation, combat, progression, boss, camp and creature suites all pass on 2026-12-15 (run KB205: 61 trials, 981 checks plus CombatLab 147/0; KB194 to KB204 for generation, boss, skills and camp; table in Documentation.md section 13). Open only because the multiplayer tests are on hold at the owner's request.
 - [ ] M23: Perform manual gameplay and animation validation.
-- [ ] M24: Correct discovered defects and repeat affected tests.
-- [ ] M25: Produce final documentation and validation evidence.
+- [x] M24: Correct discovered defects and repeat affected tests. | Defects found this pass were fixed and their trials rerun: a pit too deep to reach (Strata seed 5), a central platform that sealed small rooms (seed 33), terrace and balcony reach in the shape trial, a sword-redraw race in the ability trial, a boss trial that depended on one lucky run. Known flakes kept on record: PhaseIXField.Lay after a generator change, one RetestCheck sound check. Will repeat after any later change.
+- [x] M25: Produce final documentation and validation evidence. | Art/PhaseVIII/Documentation.md (sixteen sections, test results at commit, limits and blockers) with Evidence.md, SKILLS_AND_MAGIC.md and Art/PhaseVIII/Evidence. Gameplay recordings and frame-rate figures are missing because nobody has played a build.
 
 ## Sections
 - [ ] 1. Agent Role | Ongoing
