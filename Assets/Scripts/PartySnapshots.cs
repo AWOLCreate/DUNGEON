@@ -47,6 +47,8 @@ public sealed partial class DungeonParty
     [Serializable] internal class Sound
     {
         public string cue;
+        // A spectacle to draw rather than a sound to play: see RoyalHazard.Replay.
+        public string fx;
         public Vector3 pos;
         public Bus bus;
         public float gain;
@@ -65,6 +67,12 @@ public sealed partial class DungeonParty
     }
     int eventId,confirmed,parried,slipped;
     readonly List<Sound> events=new();
+    // Boss marks and hazards, drawn on guests without their damage.
+    public static void Spectacle(string fx)
+    {
+        if(!Host || live.peers.Count==0 || live.events.Count>=64)return;
+        live.events.Add(new Sound{cue="",fx=fx,id=++live.eventId});
+    }
     public static void Broadcast(string key,Vector3 pos,Bus bus,float gain)
     {
         if(bus==Bus.Movement || bus==Bus.Footfalls || !Host || live.peers.Count==0 || bus==Bus.UI || bus==Bus.Ambience || live.events.Count>=64)return;
@@ -75,6 +83,7 @@ public sealed partial class DungeonParty
         foreach(var e in s.sounds)
         {
             eventId=e.id;
+            if(!string.IsNullOrEmpty(e.fx)){RoyalHazard.Replay(e.fx);continue;}
             if((e.pos-local.transform.position).sqrMagnitude<.5f && (e.bus==Bus.Footfalls || e.bus==Bus.Movement))continue;
             AudioCuePlayer.Play(e.cue,e.pos,e.bus,e.gain);
             if(e.cue=="Fracture")HuntCue.Burst(e.pos,new Color(1,.67f,.12f),13);

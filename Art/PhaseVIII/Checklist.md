@@ -119,15 +119,15 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 87. Crownfall Combination | Diagonal, stepping low cut, overhead on one clip; startups 0.62/0.30/0.46; first two guardable, overhead breaks guards; 1.35 s opening after (KB07)
 - [ ] 88. Phase I Balance | Partial
 - [x] 89. The King's Awakening | At a configurable 50%, once: kneel and plant the sword, hall sound hushed, azure braziers flare (4.9 to 13.8), azure seams and heart light, rise into the Unbound stance; no damage or posture during it, with an on-screen notice; camera untouched (KB12). Guests see the clips but not the glow yet
-- [ ] 90. Phase II Combat Identity | Partial; new stance (Unbound), stride and twelve Phase II animations authored; new abilities pending
-- [ ] 91. Falling Kingdom | Missing
-- [ ] 92. Azure Judgment | Missing
-- [ ] 93. Blades of the Fallen | Missing
-- [ ] 94. Phantom Procession | Missing
-- [ ] 95. The Final Coronation | Missing
-- [ ] 96. Echoes of Kista | Missing
-- [ ] 97. Shattered Throne | Missing
-- [ ] 98. Phase II Encounter Director | Missing
+- [x] 90. Phase II Combat Identity | Unbound stance and stride, twelve Phase II animations, faster recovery (director-set), retargets freely, chains moves; host decides and guests now see every mark, hazard and the brazier surge (KB21 crew: host 5 blades, guest sees 5); evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 91. Falling Kingdom | Three leaps (FallA/FallB alternate) each landing on a marked circle with a shock ring; one direct, one clear, one direct measured; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 92. Azure Judgment | High, low and rising crescents in sequence, travel at 13 m/s, stop at walls, low one passes over airborne players; three dodges took no damage; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 93. Blades of the Fallen | Up to five marked circles 3 m+ apart before any blade falls, staggered drops, planted blades linger 2.5 s and hurt on contact; open floor between is safe; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 94. Phantom Procession | Glides along the navmesh leaving at most five afterimages, stops 1.9 m short, chains up to three; gap 8.9 to 1.9 m; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 95. The Final Coronation | Charge mark, three expanding rings with gaps aimed at walkable floor; gaps plus a timed dodge take no damage, standing still is hurt; ring hurts only as its drawn line passes; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 96. Echoes of Kista | Up to three spectral knights with strip marks, staggered cuts 0.45 s apart; standing still is hurt; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 97. Shattered Throne | Three eruption marks under the player in sequence, no colliders, hall stays walkable; stepping off is safe; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
+- [x] 98. Phase II Encounter Director | Weighted choice by range, recency and cooldown, at most four hazards, no ultimate twice in a row, a breath after three moves, aims at the least-targeted player; 40 s soak used 9+ different abilities, peak 4 hazards; evidence Art/PhaseX/Logs/KB14-Unbound-1..3 and KB19-Unbound (PhaseIIITest.Unbound, 47/0 three runs), review Art/PhaseVI/Sovereign/Review/PhaseII-Hazards.png
 - [ ] 99. Boss Posture and Hyperarmor | Boss posture exists; boss hyperarmor and weak points outstanding
 - [ ] 100. Boss Death and Rewards | Partial
 - [ ] 101. Camp Redesign | Partial. Found: the camp is a bare 10 m platform a player can walk off; a body that falls out of any level is now put back where it last stood (solo test and two-process run). Walls and stations belong to M12

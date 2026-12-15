@@ -186,9 +186,12 @@ public sealed partial class DungeonParty
             LogState("grew");
             while(KistaWorld.Live && !KistaWorld.Live.plan.awake && !KistaWorld.Live.plan.defeated)yield return null;
             if(KistaWorld.Live)LogState("challenge");
+            int guestBlades=0;
             string attempted=null;
             while(KistaWorld.Live && !KistaWorld.Live.plan.defeated)
             {
+                int seen=RoyalHazard.Live.Count(h=>h is FallenBlade);
+                if(seen>guestBlades){guestBlades=seen;Debug.Log("CREW guest sees blades="+seen+" replayed="+RoyalHazard.Replayed);}
                 var boss=objects.Values.FirstOrDefault(x=>x.state.monster=="@king")?.state;
                 if(own==1 && boss!=null)
                 {
@@ -375,6 +378,11 @@ public sealed partial class DungeonParty
                 yield return null;
             }
             Debug.Log($"CREW boss active={world.plan.awake} guest parries={guest.fight.Deflections} posture={king.posture.Value}");
+            // Phase II hazards are drawn on guests: the host casts Blades of the Fallen and Thronebreaker's mark.
+            king.Unleash("Blades");
+            yield return new WaitForSecondsRealtime(2.2f);
+            Debug.Log("CREW host blades="+RoyalHazard.Live.Count(h=>h is FallenBlade));
+            yield return new WaitForSecondsRealtime(3.5f);
             king.Life.TakeDamage(2000);
             yield return new WaitForSecondsRealtime(3.4f);
             Debug.Log("CREW royal drops="+FindObjectsByType<LootItem>().Count(x=>x.definition && x.definition.id.StartsWith("kista.")));

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public sealed class KistaSovereign:MonoBehaviour
+public sealed partial class KistaSovereign:MonoBehaviour
 {
     public EnemyPosture posture=new(3);
     public Health Life {get;private set;}
@@ -39,18 +39,11 @@ public sealed class KistaSovereign:MonoBehaviour
     public bool DecreeBaited {get;private set;}
     public bool Opening=>Attack==null && Time.time<openUntil;
     float openUntil;
-    // Crownfall's three strikes share one authored clip; each plays its own stretch of it.
-    static (string,float,float) Span(MonsterStrike m)=>m.id switch
-    {
-        "Crownfall1"=>("Crownfall",0,.38f),
-        "Crownfall2"=>("Crownfall",.38f,.62f),
-        "Crownfall3"=>("Crownfall",.62f,1),
-        _=>(m.id,0,1)
-    };
     public bool InStance=>Phase=="Reprisal";
     // The range moves wait for the opening rotation; trials skip it rather than sit through five attacks.
     public void SkipOpening()=>pattern=Mathf.Max(pattern,5);
     Vector3 launch;
+    GameObject figure;
     Transform crack;
     Light glow;
     float descentReady,advanceReady,reprisalReady,flurryAt,spark;
@@ -62,7 +55,7 @@ public sealed class KistaSovereign:MonoBehaviour
         data=d;world=w;hall=room;
         actor=DungeonParty.Local<PlayerAttack>();
         if(actor)target=actor.GetComponent<Health>();
-        var visual=Instantiate(d.prefab,transform,false);
+        var visual=figure=Instantiate(d.prefab,transform,false);
         motion=new MonsterMotion(visual,d);
         Life=gameObject.AddComponent<Health>();Life.ConfigureState(d.hp,d.hp,false);
         Life.Died+=Die;Life.Impact+=React;
@@ -76,12 +69,12 @@ public sealed class KistaSovereign:MonoBehaviour
     void Enter(string name)
     {
         // Cut short in the air (a break, a lost target): come down where he is instead of hanging there.
-        if(Attack!=null && Attack.id=="Descent" && transform.position.y>Landing.y+.05f &&
+        if(Attack!=null && (Attack.id=="Descent" || Attack.id=="Fall") && transform.position.y>Landing.y+.05f &&
            NavMesh.SamplePosition(transform.position,out var ground,6,NavMesh.AllAreas))transform.position=ground.position;
         if(Telegraph)Destroy(Telegraph);
         Telegraph=null;crack=null;
         if(glow)glow.enabled=false;
-        Attack=null;Phase=name;since=Time.time;hit=false;
+        Attack=null;Phase=name;since=Time.time;hit=false;released=false;
     }
     // Starts one named move now, as if it were his choice. The trials use it; so does the range logic.
     public void Command(string id)
@@ -98,6 +91,7 @@ public sealed class KistaSovereign:MonoBehaviour
             var at=target?target.transform.position:transform.position+transform.forward*6;
             Landing=NavMesh.SamplePosition(at,out var ground,2,NavMesh.AllAreas)?ground.position:at;
             Telegraph=RoyalMark.Descent(Landing,move.reach,Strike("DescentWave").reach,Landing.y);
+            RoyalHazard.Share("descent",id,Landing,move.reach,Strike("DescentWave").reach,move.startup);
             LastLanding="";
         }
         else if(id=="Thronebreaker")
@@ -109,8 +103,10 @@ public sealed class KistaSovereign:MonoBehaviour
             foreach(var h in Physics.RaycastAll(FractureOrigin+Vector3.up*.6f,FractureHeading,move.reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                 if(!h.collider.GetComponentInParent<Health>() && !h.collider.GetComponentInParent<CharacterController>())FractureLength=Mathf.Min(FractureLength,h.distance);
             Telegraph=RoyalMark.Fracture(FractureOrigin,FractureHeading,FractureLength,move.radius,out crack);
+            RoyalHazard.Share("fracture",id,FractureOrigin,FractureHeading.x,FractureHeading.z,FractureLength,move.radius,move.startup+move.active);
         }
         else if(id=="Advance")Sparks=0;
+        else Prepare(id,move);
         AudioCuePlayer.Play(move.blockable?"Sweep":"Decree",transform.position,Bus.Attacks,.74f);
     }
     // A heavy blow, a running blow or a leaping blow. Light, measured attacks are the answer to the stance.
@@ -208,7 +204,7 @@ public sealed class KistaSovereign:MonoBehaviour
         motion.Play("Awaken",Age/2.8f);
         AudioCuePlayer.Quiet(1-Mathf.Clamp01(Age/.7f));
         KistaWorld.RoyalSurge=Mathf.Clamp01(Age/1.4f);
-        if(!aura && Age>=.7f)Kindle();
+        if(!aura && Age>=.7f){Kindle();RoyalHazard.Share("surge","",transform.position,1);}
         if(aura && Time.time>=mote)
         {
             mote=Time.time+.07f;
@@ -236,7 +232,7 @@ public sealed class KistaSovereign:MonoBehaviour
             var bone=motion.Joint(joint);
             if(!bone)continue;
             var seam=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(seam.GetComponent<Collider>());
+            DestroyImmediate(seam.GetComponent<Collider>());
             seam.name="Seam "+joint;seam.transform.SetParent(bone,false);
             seam.transform.localPosition=offset;seam.transform.localScale=scale;
             var r=seam.GetComponent<Renderer>();r.sharedMaterial=azure;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -261,6 +257,7 @@ public sealed class KistaSovereign:MonoBehaviour
     void Die()
     {
         KistaWorld.RoyalSurge=0;AudioCuePlayer.Quiet(0);
+        RoyalHazard.Share("surge","",transform.position,0);
         if(aura)Destroy(aura);
         foreach(var s in seams)if(s)Destroy(s);
         Enter("Death");world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;
@@ -291,7 +288,7 @@ public sealed class KistaSovereign:MonoBehaviour
         {
             Enter("Idle");nextTarget=0;
         }
-        if(DungeonParty.Host && Phase!="Throne" && Attack==null && Time.time>=nextTarget)
+        if(DungeonParty.Host && Phase!="Throne" && Attack==null && Time.time>=nextTarget && (Stage==1 || !target || target.IsDead))
         {
             nextTarget=Time.time+1.7f;
             actor=DungeonParty.Nearest(transform.position);
@@ -351,9 +348,10 @@ public sealed class KistaSovereign:MonoBehaviour
         {
             var move=Attack;
             var (clip,from,to)=Span(move);
-            motion.Play(clip,from+(to-from)*Age/move.Duration);
+            motion.Play(clip,from+(to-from)*Progress(move));
             var tip=motion.Point("Tip");
-            if(move.id=="Descent")
+            if(Unbound2(move.id))Drive(move,pt);
+            else if(move.id=="Descent")
             {
                 if(!hit)Leap(move);
                 if(Active && !hit)Land(move,pt);
@@ -407,6 +405,7 @@ public sealed class KistaSovereign:MonoBehaviour
                 var point=transform.position+delta.normalized*Mathf.Min(2.6f*Time.deltaTime,delta.magnitude-2.4f);
                 if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
             }
+            if(move.id=="Procession")Glide(move,delta);
             prior=tip;
             // Royal Decree: the sweep stops at its follow-through and holds there before the reverse strike.
             if(move.id=="Reap" && Age>=move.Duration*.72f){Enter("Decree");return;}
@@ -414,8 +413,9 @@ public sealed class KistaSovereign:MonoBehaviour
             {
                 if(move.id=="Crownfall1"){Command("Crownfall2");return;}
                 if(move.id=="Crownfall2"){Command("Crownfall3");return;}
+                if(Chain(move))return;
                 Enter("Idle");
-                next=Time.time+(move.id=="Crownfall3"?1.35f:.55f);
+                next=Time.time+(move.id=="Crownfall3"?1.35f:Stage==2?director.Recovery:.55f);
                 // The overhead's long recovery is the opening the combination pays for.
                 if(move.id=="Crownfall3")openUntil=next;
             }
@@ -425,14 +425,15 @@ public sealed class KistaSovereign:MonoBehaviour
         float angle=Vector3.Angle(delta,transform.forward);
         if(delta.sqrMagnitude>.02f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),Time.deltaTime*120);
         if(angle>42){motion.Play("Turn");return;}
+        if(Stage==2 && !Puppet && !DungeonParty.Guest && Time.time>=next && Direct(delta.magnitude))return;
         // Range moves wait until the opening rotation has been shown once.
-        if(pattern>=5 && Time.time>=next && Clear(target.transform.position+Vector3.up))
+        if(Stage==1 && pattern>=5 && Time.time>=next && Clear(target.transform.position+Vector3.up))
         {
             float far=delta.magnitude;
             if(far>6.5f && far<15 && Time.time>=descentReady){descentReady=Time.time+11;Command("Descent");return;}
             if(far>4.2f && far<9.5f && Time.time>=advanceReady){advanceReady=Time.time+7;Command("Advance");return;}
         }
-        if(provoked && Time.time>=next && Time.time>=reprisalReady && delta.magnitude<6)
+        if(Stage==1 && provoked && Time.time>=next && Time.time>=reprisalReady && delta.magnitude<6)
         {
             provoked=false;flurry=0;Command("Reprisal");return;
         }
@@ -454,12 +455,13 @@ public sealed class KistaSovereign:MonoBehaviour
             else motion.Play(Rest);
             return;
         }
+        if(Stage==2){motion.Play(Rest);return;}
         Command(data.attacks[order[pattern++%order.Length]].id);
     }
     // Leaping in: lifts at .38 of the clip, comes down on the marked ground at the strike.
     void Leap(MonsterStrike move)
     {
-        const float lift=.95f;
+        float lift=move.id=="Fall"?.44f:.95f;
         float u=Mathf.InverseLerp(lift,move.startup,Age);
         if(Age<lift)return;
         var flat=Vector3.Lerp(launch,Landing,u);
@@ -475,13 +477,18 @@ public sealed class KistaSovereign:MonoBehaviour
         if(Telegraph)Destroy(Telegraph);
         AudioCuePlayer.Play("Break",Landing,Bus.Attacks,.9f);
         HuntCue.Burst(Landing+Vector3.up*.2f,new(.62f,.58f,.52f),18,Vector3.up);
-        var wave=Strike("DescentWave");
-        var center=target.transform.position+Vector3.up;
-        float d=Vector3.ProjectOnPlane(target.transform.position-Landing,Vector3.up).magnitude;
-        var blow=d<move.reach?move:d<wave.reach?wave:null;
-        LastLanding=blow==null?"Clear":blow==move?"Direct":"Wave";
-        if(blow==null || Mathf.Abs(pt.x)>=19 || Mathf.Abs(pt.z)>=29 || !Clear(center))return;
-        target.ReceiveHit(new CombatImpact(transform,center,blow.id,"Sovereign",blow.damage,blow.stagger,blow.push,blow,center-Landing));
+        var wave=Strike(move.id=="Fall"?"FallWave":"DescentWave");
+        // Everyone near the landing is judged once: inside the blade's ground, or in the ring, or clear.
+        foreach(var body in RoyalHazard.Party())
+        {
+            var center=body.transform.position+Vector3.up;
+            float d=Vector3.ProjectOnPlane(body.transform.position-Landing,Vector3.up).magnitude;
+            var blow=d<move.reach?move:d<wave.reach?wave:null;
+            if(body==target)LastLanding=blow==null?"Clear":blow==move?"Direct":"Wave";
+            var local=hall.InverseTransformPoint(body.transform.position);
+            if(blow==null || Mathf.Abs(local.x)>=19 || Mathf.Abs(local.z)>=29 || !Clear(center,body))continue;
+            body.ReceiveHit(new CombatImpact(transform,center,blow.id,"Sovereign",blow.damage,blow.stagger,blow.push,blow,center-Landing));
+        }
     }
     // The sword drags and throws sparks while he closes; the rising slash is an ordinary guardable blow.
     void Rush(MonsterStrike move,Vector3 delta)
@@ -514,11 +521,12 @@ public sealed class KistaSovereign:MonoBehaviour
         return local.z>=-.4f && local.z<=FractureFront && Mathf.Abs(local.x)<move.radius+.35f && Mathf.Abs(local.y)<2;
     }
     Vector3 goal;
-    bool Clear(Vector3 end)
+    bool Clear(Vector3 end)=>Clear(end,target);
+    bool Clear(Vector3 end,Health who)
     {
         var src=transform.position+Vector3.up*1.7f;
         return !Physics.Linecast(src,end,out var h,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
-            || h.collider.GetComponentInParent<Health>()==target;
+            || h.collider.GetComponentInParent<Health>()==who;
     }
     void Walk(Vector3 goal,float speed)
     {
@@ -555,6 +563,15 @@ public sealed class KistaSovereign:MonoBehaviour
         "Reap"=>"ROYAL DECREE    /    RMB   Guard    /    a reverse strike follows",
         "Return"=>"ROYAL DECREE    /    Reverse strike    /    RMB   Guard",
         "Crownfall1"=>"CROWNFALL    /    Diagonal    /    RMB   Guard",
+        "Fall"=>"FALLING KINGDOM    /    Leave each marked circle before he lands",
+        "WaveHigh"=>"AZURE JUDGMENT    /    High crescent    /    Guard or dodge through",
+        "WaveLow"=>"AZURE JUDGMENT    /    Low crescent    /    Jump it or dodge through",
+        "WaveRise"=>"AZURE JUDGMENT    /    Rising crescent    /    Guard or dodge through",
+        "Blades"=>"BLADES OF THE FALLEN    /    Leave the marked circles",
+        "Procession"=>"PHANTOM PROCESSION    /    Only the lit blade is real    /    RMB   Guard",
+        "Coronation"=>"THE FINAL CORONATION    /    Pass through the gaps; jump or dodge the last ring",
+        "Echo"=>"ECHOES OF KISTA    /    Pale knights cut along their marks",
+        "Shatter"=>"SHATTERED THRONE    /    Leave the cracked ground",
         "Crownfall2"=>"CROWNFALL    /    Low cut    /    RMB   Guard",
         "Crownfall3"=>"CROWNFALL    /    Overhead breaks guards    /    Roll or parry, then punish",
         "Counter"=>"REPRISAL    /    RMB   Guard",
@@ -579,7 +596,7 @@ static class RoyalMark
     static Transform Slab(Transform parent,PrimitiveType shape,Color c,Vector3 scale,Vector3 local)
     {
         var g=GameObject.CreatePrimitive(shape);
-        Object.Destroy(g.GetComponent<Collider>());
+        Object.DestroyImmediate(g.GetComponent<Collider>());
         g.transform.SetParent(parent,false);
         g.transform.localPosition=local;g.transform.localScale=scale;
         var r=g.GetComponent<Renderer>();
