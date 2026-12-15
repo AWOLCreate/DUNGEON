@@ -296,6 +296,7 @@ public sealed class AbilityCaster : MonoBehaviour
         amount=Mathf.RoundToInt(amount*Power(a.category));
         h.RestoreHealth(Mathf.Min(amount,h.maxHealth-h.CurrentHealth));
         HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
+        SpellVisual.Pillar(h.transform.position,a.tint,.55f,2.4f,.8f);
     }
     bool Room(AbilityDefinition a,out Vector3 destination)
     {
@@ -338,6 +339,8 @@ public sealed class AbilityCaster : MonoBehaviour
         {
             case AbilityTargeting.Melee:
                 if(a.id=="piercing_thrust" && body){body.Move(look*.8f);if(pawn)pawn.Moved();}
+                // The blade's arc hangs in the air for a moment, as wide as the strike reaches.
+                SpellVisual.Slash(Chest,look,a.tint,Mathf.Max(1.2f,a.range),Mathf.Clamp(a.radius,30,170),a.id=="piercing_thrust"?.24f:.32f);
                 int struck=0;
                 foreach(var m in Foes(transform.position,a.range))
                 {
@@ -419,6 +422,8 @@ public sealed class AbilityCaster : MonoBehaviour
         {
             case "whirlwind":
                 struck=0;
+                SpellVisual.Slash(Chest,Flat(Look),a.tint,a.radius,340,.42f);
+                SpellVisual.Wave(at,a.tint,a.radius,.45f);
                 foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount+(bag?bag.DamageBonus:0),m.Center,Flat(m.transform.position-at));struck++;}
                 break;
             case "frost_nova":
@@ -430,9 +435,12 @@ public sealed class AbilityCaster : MonoBehaviour
                 SpellEffect.Area(this,a,at);
                 break;
             case "mass_heal":
+                SpellVisual.Wave(at,a.tint,a.radius,.7f);
                 foreach(var h in Allies(at,a.radius))Mend(h,a,a.amount);
                 break;
             case "purification":
+                SpellVisual.Wave(at,a.tint,a.radius,.7f);
+                SpellVisual.Pillar(at,a.tint,.6f,2.6f,.8f);
                 foreach(var h in Allies(at,a.radius))
                     if(h.TryGetComponent<WeightMovement>(out var w))w.ResetEnvironmentalMoveMultiplier();
                 break;
