@@ -39,6 +39,8 @@ public sealed class EnemyPosture
         return Add((c.ComboIndex<0?heavy:light)*c.PostureScale*(hit.pressure>0?hit.pressure:1),hit.point);
     }
     // A finishing strike already on its way keeps the break open until it arrives, and no longer.
+    // Wipes the meter and any break, for scripted moments such as a boss changing phase.
+    public void Clear(){Value=0;Until=0;}
     public void Extend(float until)
     {
         if(!Broken || until<=Until)return;

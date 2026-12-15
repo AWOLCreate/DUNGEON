@@ -223,6 +223,9 @@ public sealed partial class KistaWorld : MonoBehaviour
         ps.Play();fires.Add((lamp,ps,hue));
     }
     public int AzureSources=>fires.Count(f=>f.hue==2);
+    // 0 to 1: how far the royal (azure) braziers have flared. The Sovereign raises it when he awakens.
+    public static float RoyalSurge;
+    public float RoyalLight=>fires.Where(f=>f.hue==2).Select(f=>f.lamp.intensity).DefaultIfEmpty(0).Max();
     void Populate(int i)
     {
         var r=plan.rooms[i];var pos=rooms[i].position;
@@ -298,7 +301,9 @@ public sealed partial class KistaWorld : MonoBehaviour
             float d=(f.lamp.transform.position-p).sqrMagnitude;
             bool lit=f.hue!=2 || !plan.defeated;
             f.lamp.enabled=d<33*33;
-            f.lamp.intensity=lit?5+.76f*Mathf.Sin(Time.time*12+f.lamp.transform.position.z):.45f;
+            float surge=f.hue==2?RoyalSurge:0;
+            f.lamp.intensity=lit?(5+.76f*Mathf.Sin(Time.time*12+f.lamp.transform.position.z))*(1+1.4f*surge):.45f;
+            f.lamp.range=10+5*surge;
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();
         }

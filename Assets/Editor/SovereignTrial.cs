@@ -34,7 +34,7 @@ public static partial class PhaseIIITest
         }
         IEnumerator Settle()
         {
-            for(int i=0;i<400 && (fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || king.InStance || king.Phase=="Hit" || king.Phase=="Recoil");i++)yield return null;
+            for(int i=0;i<400 && (king.Awakening || fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || king.InStance || king.Phase=="Hit" || king.Phase=="Recoil");i++)yield return null;
             for(int i=0;i<3;i++)yield return null;
             if(fight.Guarding)fight.Guard(false);
             Fresh();
@@ -288,5 +288,54 @@ public static partial class PhaseIIITest
         Debug.Log("III sovereign at range chose "+chose);
         Check(chose=="Descent" || chose=="Advance","at range he closes with Descent or King's Advance");
         {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+
+        // ---- 89 The King's Awakening: once, at the threshold, protected and announced, into a new look.
+        Face(4);
+        yield return null;
+        var hallWorld=w;
+        float lightBefore=hallWorld.RoyalLight;
+        Check(king.Stage==1 && !king.Unbound && king.awakeningThreshold==.5f,"phase I until half health");
+        int max=king.Life.BaseMaxHealth;
+        king.Life.TakeDamage(king.Life.CurrentHealth-Mathf.FloorToInt(max*.49f));
+        yield return null;
+        Check(king.Stage==2 && king.Awakenings==1 && king.Phase=="Kneel" && king.Life.Invulnerable && king.posture.Value==0,"awakening starts at the threshold");
+        int guarded=king.Life.CurrentHealth;
+        king.Life.ReceiveHit(new CombatImpact(p.transform,king.transform.position+Vector3.up*2,"Test","Sword",60,0,0));
+        Check(king.Life.CurrentHealth==guarded && king.posture.Value==0 && king.Phase=="Kneel","no damage or posture during the transition");
+        float hushPeak=0;bool sawRise=false,shotKneel=false;
+        var phases=new System.Collections.Generic.List<string>();
+        for(int i=0;i<900 && king.Awakening;i++)
+        {
+            if(phases.Count==0 || phases[^1]!=king.Phase)phases.Add(king.Phase);
+            hushPeak=Mathf.Max(hushPeak,AudioCuePlayer.Hush);
+            sawRise|=king.Playing=="Awaken";
+            if(!shotKneel && king.Phase=="Hush" && king.Age>.6f){shotKneel=true;var k=hall.InverseTransformPoint(king.transform.position);Shot("P2Kneel",hall,k+new Vector3(4,2.4f,-5),k+Vector3.up*1.6f);}
+            yield return null;
+        }
+        for(int i=0;i<5;i++)yield return null;
+        float lightAfter=hallWorld.RoyalLight;
+        Debug.Log($"III sovereign awakening {string.Join(">",phases)} hush {hushPeak:F2} azure light {lightBefore:F2}->{lightAfter:F2} seams {king.GetComponentsInChildren<Renderer>().Count(r=>r.name.StartsWith("Seam"))} now {king.Phase}/{king.Playing}");
+        Check(string.Join(">",phases)=="Kneel>Hush>Awaken" && sawRise,"kneel, quiet, then the rise");
+        Check(hushPeak>.9f && AudioCuePlayer.Hush==0,"the hall falls quiet and the sound comes back");
+        Check(lightAfter>lightBefore*1.6f,"the azure braziers flare");
+        Check(king.Unbound && king.GetComponentsInChildren<Renderer>().Count(r=>r.name.StartsWith("Seam"))>=5 && king.GetComponentsInChildren<Light>().Any(l=>l.name=="Unbound heart"),
+            "azure light shows through the armour");
+        Check(!king.Life.Invulnerable,"protection ends with the rise");
+        {var k=hall.InverseTransformPoint(king.transform.position);Shot("P2Unbound",hall,k+new Vector3(4,2.6f,-5.5f),k+Vector3.up*1.8f);}
+        hp=king.Life.CurrentHealth;
+        king.Life.ReceiveHit(new CombatImpact(p.transform,king.transform.position+Vector3.up*2,"Test","Sword",5,0,0));
+        Check(king.Life.CurrentHealth<hp,"he can be hurt again");
+        king.Life.TakeDamage(king.Life.CurrentHealth-Mathf.FloorToInt(max*.3f));
+        for(int i=0;i<10;i++)yield return null;
+        Check(king.Awakenings==1 && !king.Awakening,"the awakening happens only once");
+        {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}
+        Face(12);
+        bool stance=false,stride=false;
+        for(int i=0;i<300 && !(stance && stride);i++)
+        {
+            stance|=king.Playing=="Unbound";stride|=king.Playing=="Stride";
+            yield return null;
+        }
+        Check(stride || stance,"phase II moves in its own stance");
     }
 }

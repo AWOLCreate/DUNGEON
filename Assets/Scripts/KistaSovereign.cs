@@ -140,6 +140,7 @@ public sealed class KistaSovereign:MonoBehaviour
     }
     void React(CombatImpact impact)
     {
+        if(Awakening)return;
         if(Life.IsDead || !hull.enabled || posture.Broken)return;
         if(Phase=="Reprisal" && Reckless(impact))
         {
@@ -159,8 +160,109 @@ public sealed class KistaSovereign:MonoBehaviour
         if(posture.Hit(impact))Enter("Break");
         else if(Phase=="Idle" && Time.time>next){Enter("Hit");next=Time.time+1.4f;}
     }
+    // ---- Phase VIII+ item 89: The King's Awakening. Once, at the threshold: kneel, plant the sword, the hall
+    // falls quiet, the azure braziers flare, light breaks through the armour, and he rises in a new stance.
+    // He cannot be harmed from the kneel to the end of the rise, and the screen says so.
+    [Range(.1f,.9f)] public float awakeningThreshold=.5f;
+    public int Stage {get;private set;}=1;
+    public int Awakenings {get;private set;}
+    public bool Awakening=>Phase=="Kneel" || Phase=="Hush" || Phase=="Awaken";
+    public bool Unbound=>aura;
+    string Rest=>Stage==2?"Unbound":"Idle";
+    GameObject aura;
+    readonly System.Collections.Generic.List<GameObject> seams=new();
+    Light heart;
+    bool planted;
+    float mote;
+    void Awaken()
+    {
+        Stage=2;Awakenings++;
+        Enter("Kneel");
+        posture.Clear();provoked=false;flurry=0;planted=false;
+        Life.Invulnerable=true;
+        AudioCuePlayer.Play("Toll",transform.position,Bus.Voices,.9f);
+    }
+    void Transition()
+    {
+        Life.Invulnerable=true;
+        if(Phase=="Kneel")
+        {
+            motion.Play("Kneel",Age/1.8f);
+            if(!planted && Age>=1.1f)
+            {
+                planted=true;
+                var tip=motion.Point("Tip");
+                AudioCuePlayer.Play("Break",tip,Bus.Attacks,.95f);
+                HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(.6f,.56f,.5f),16,Vector3.up);
+            }
+            if(Age>=1.8f)Enter("Hush");
+            return;
+        }
+        if(Phase=="Hush")
+        {
+            motion.Play("Awaken",0);
+            AudioCuePlayer.Quiet(Mathf.Clamp01(Age/.35f));
+            if(Age>=1.3f){Enter("Awaken");AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.96f);}
+            return;
+        }
+        motion.Play("Awaken",Age/2.8f);
+        AudioCuePlayer.Quiet(1-Mathf.Clamp01(Age/.7f));
+        KistaWorld.RoyalSurge=Mathf.Clamp01(Age/1.4f);
+        if(!aura && Age>=.7f)Kindle();
+        if(aura && Time.time>=mote)
+        {
+            mote=Time.time+.07f;
+            HuntCue.Burst(motion.Point("Spine")+Random.insideUnitSphere*.5f,new(.35f,.7f,1),4);
+        }
+        if(Age>=2.8f)
+        {
+            AudioCuePlayer.Quiet(0);
+            Life.Invulnerable=false;
+            Enter("Idle");next=Time.time+.6f;nextTarget=0;
+        }
+    }
+    // Azure light breaking through the seams of the armour: the look of the second phase.
+    void Kindle()
+    {
+        aura=new GameObject("Unbound aura");aura.transform.SetParent(transform,false);
+        var source=Resources.Load<Material>("ExpeditionUnlit");
+        var azure=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        azure.color=new Color(.35f,.75f,1)*2.4f;
+        foreach(var (joint,scale,offset) in new[]{("Spine",new Vector3(.5f,.06f,.06f),new Vector3(0,-.5f,.35f)),("Spine",new Vector3(.06f,.5f,.06f),new Vector3(0,-.55f,.55f)),
+            ("ArmR",new Vector3(.05f,.32f,.05f),new Vector3(0,.3f,0)),("ArmL",new Vector3(.05f,.32f,.05f),new Vector3(0,.3f,0)),
+            ("ThighL",new Vector3(.05f,.36f,.05f),new Vector3(0,.35f,-.1f)),("ThighR",new Vector3(.05f,.36f,.05f),new Vector3(0,.35f,-.1f)),
+            ("Mask",new Vector3(.3f,.04f,.04f),new Vector3(0,.2f,-.42f))})
+        {
+            var bone=motion.Joint(joint);
+            if(!bone)continue;
+            var seam=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(seam.GetComponent<Collider>());
+            seam.name="Seam "+joint;seam.transform.SetParent(bone,false);
+            seam.transform.localPosition=offset;seam.transform.localScale=scale;
+            var r=seam.GetComponent<Renderer>();r.sharedMaterial=azure;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            seams.Add(seam);
+        }
+        heart=new GameObject("Unbound heart").AddComponent<Light>();
+        heart.transform.SetParent(aura.transform,false);
+        heart.type=LightType.Point;heart.color=new(.35f,.7f,1);heart.range=6;heart.intensity=3;heart.shadows=LightShadows.None;
+    }
+    void Smolder()
+    {
+        if(!heart)return;
+        heart.transform.position=motion.Point("Spine")+transform.forward*.2f;
+        heart.intensity=2.6f+Mathf.PingPong(Time.time*1.5f,1.2f);
+        if(Time.time>=mote){mote=Time.time+.35f;HuntCue.Burst(motion.Point("Spine")+Random.insideUnitSphere*.6f,new(.35f,.7f,1),2);}
+    }
+    void OnDestroy()
+    {
+        KistaWorld.RoyalSurge=0;
+        if(Awakening)AudioCuePlayer.Quiet(0);
+    }
     void Die()
     {
+        KistaWorld.RoyalSurge=0;AudioCuePlayer.Quiet(0);
+        if(aura)Destroy(aura);
+        foreach(var s in seams)if(s)Destroy(s);
         Enter("Death");world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;
         AudioCuePlayer.Play("Funeral",transform.position,Bus.Voices,.94f);
     }
@@ -181,6 +283,10 @@ public sealed class KistaSovereign:MonoBehaviour
             }
             return;
         }
+        if(Stage==1 && Phase!="Throne" && Phase!="Rise" && Life.HealthPercent<=awakeningThreshold)Awaken();
+        if(Awakening){Transition();return;}
+        if(Life.Invulnerable)Life.Invulnerable=false;
+        if(Stage==2)Smolder();
         if(DungeonParty.Host && Attack!=null && (!target || target.IsDead))
         {
             Enter("Idle");nextTarget=0;
@@ -315,7 +421,7 @@ public sealed class KistaSovereign:MonoBehaviour
             }
             return;
         }
-        if(Mathf.Abs(pt.x)>19 || Mathf.Abs(pt.z)>29){motion.Play("Idle");return;}
+        if(Mathf.Abs(pt.x)>19 || Mathf.Abs(pt.z)>29){motion.Play(Rest);return;}
         float angle=Vector3.Angle(delta,transform.forward);
         if(delta.sqrMagnitude>.02f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),Time.deltaTime*120);
         if(angle>42){motion.Play("Turn");return;}
@@ -340,12 +446,12 @@ public sealed class KistaSovereign:MonoBehaviour
                     goal=path.corners[1];
                 else goal=target.transform.position;
             }
-            Walk(goal,3.65f);return;
+            Walk(goal,Stage==2?4.3f:3.65f);return;
         }
         if(Time.time<next)
         {
             if(delta.magnitude<2.1f)Walk(transform.position-transform.forward+transform.right*.4f,1.9f);
-            else motion.Play("Idle");
+            else motion.Play(Rest);
             return;
         }
         Command(data.attacks[order[pattern++%order.Length]].id);
@@ -418,7 +524,7 @@ public sealed class KistaSovereign:MonoBehaviour
     {
         var point=Vector3.MoveTowards(transform.position,goal,speed*Time.deltaTime);
         if(NavMesh.SamplePosition(point,out var ground,.75f,NavMesh.AllAreas))transform.position=ground.position;
-        motion.Play(speed<2?"Sidestep":"March");
+        motion.Play(speed<2?"Sidestep":Stage==2?"Stride":"March");
         if(Time.time>foot){foot=Time.time+.55f;AudioCuePlayer.Play("BruteStep",transform.position,Bus.Footfalls,.71f);}
     }
     void OnGUI()
@@ -434,7 +540,8 @@ public sealed class KistaSovereign:MonoBehaviour
         GUI.Box(new(x,y,width,42),data.title);
         GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Life.HealthPercent,6),Texture2D.whiteTexture);
         GUI.color=old;posture.Meter(x+5,y+32,width-10);
-        if(Phase=="Decree")GUI.Box(new(x,y-32,width,29),"ROYAL DECREE    /    Hold    /    the reverse strike is coming");
+        if(Awakening)GUI.Box(new(x,y-32,width,29),"THE KING AWAKENS    /    He cannot be harmed until he rises");
+        else if(Phase=="Decree")GUI.Box(new(x,y-32,width,29),"ROYAL DECREE    /    Hold    /    the reverse strike is coming");
         else if(Opening)GUI.Box(new(x,y-32,width,29),"OPENING    /    Strike now");
         else if(Phase=="Reprisal")GUI.Box(new(x,y-32,width,29),"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light");
         else if(Attack!=null && Age<Attack.startup+Attack.active)

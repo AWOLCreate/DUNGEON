@@ -97,9 +97,17 @@ public sealed class AudioCuePlayer : MonoBehaviour
         Scene(default,SceneManager.GetActiveScene());
     }
     void OnDestroy(){SceneManager.activeSceneChanged-=Scene;if(live==this)live=null;}
+    // A held breath: ambience, world and environment sink by this fraction without touching the saved mix.
+    public static float Hush {get;private set;}
+    public static void Quiet(float amount)
+    {
+        Hush=Mathf.Clamp01(amount);
+        if(live)foreach(int i in new[]{(int)Bus.Ambience,(int)Bus.World,(int)Bus.Environment})live.Set(i);
+    }
     void Set(int i)
     {
-        if(!mixer.SetFloat(labels[i],20*Mathf.Log10(Mathf.Max(.0001f,levels[i]))))Debug.LogError("Missing fader "+labels[i]);
+        float hushed=i==(int)Bus.Ambience||i==(int)Bus.World||i==(int)Bus.Environment?1-Hush*.85f:1;
+        if(!mixer.SetFloat(labels[i],20*Mathf.Log10(Mathf.Max(.0001f,levels[i]*hushed))))Debug.LogError("Missing fader "+labels[i]);
     }
     void Scene(Scene previous,Scene current)
     {

@@ -38,6 +38,18 @@ MonoBehaviour:
   - {fileID: 3272587462721186977, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -2440318197224097882, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 1832942533679989831, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -5454901282660729505, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -2985784127341101180, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -2802492001573347173, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 3306507915981734526, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 1958074846400599960, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 1382505228454914564, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -2807620889363543585, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -6410286850292145906, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -6186191580528770712, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 2923513025858640761, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 6200181266257267169, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -684176643793653476, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   hp: 520
   concurrent: 1
   height: 0

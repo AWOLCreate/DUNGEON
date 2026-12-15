@@ -36,6 +36,7 @@ public sealed class MonsterMotion
         clip.SampleAnimation(model,t*clip.length);
     }
     public Vector3 Point(string socket)=>sockets[socket].position;
+    public Transform Joint(string name)=>sockets.TryGetValue(name,out var t)?t:null;
     public float Length(string id)=>clips[id].length;
     public void Play(string id,float progress=-1,float speed=1)
     {

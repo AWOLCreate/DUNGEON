@@ -69,9 +69,11 @@ public class Health : MonoBehaviour
         TakeDamage(amount);
     }
 
+    // Set by a scripted moment (a boss transition) that must not be cut short. Callers say so on screen.
+    public bool Invulnerable;
     public void TakeDamage(int amount)
     {
-        if (isDead) return;
+        if (isDead || Invulnerable) return;
 
         currentHealth -= amount;
         currentHealth = Mathf.Max(0, currentHealth);

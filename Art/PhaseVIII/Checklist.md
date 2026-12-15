@@ -118,8 +118,8 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 86. Royal Reprisal | Lit stance after a flurry; counters heavy, running or leaping blows only; times out (KB03)
 - [x] 87. Crownfall Combination | Diagonal, stepping low cut, overhead on one clip; startups 0.62/0.30/0.46; first two guardable, overhead breaks guards; 1.35 s opening after (KB07)
 - [ ] 88. Phase I Balance | Partial
-- [ ] 89. The King's Awakening | Missing
-- [ ] 90. Phase II Combat Identity | Missing
+- [x] 89. The King's Awakening | At a configurable 50%, once: kneel and plant the sword, hall sound hushed, azure braziers flare (4.9 to 13.8), azure seams and heart light, rise into the Unbound stance; no damage or posture during it, with an on-screen notice; camera untouched (KB12). Guests see the clips but not the glow yet
+- [ ] 90. Phase II Combat Identity | Partial; new stance (Unbound), stride and twelve Phase II animations authored; new abilities pending
 - [ ] 91. Falling Kingdom | Missing
 - [ ] 92. Azure Judgment | Missing
 - [ ] 93. Blades of the Fallen | Missing

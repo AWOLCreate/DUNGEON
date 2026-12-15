@@ -92,6 +92,42 @@ action('Reprisal',50,guard,(.3,stance),(.7,pose(-6,-28,-40,-50,12,27,.17)),stanc
 action('Counter',36,stance,(.4,strike),(.7,end),guard)
 high=pose(12,-52,-72,-20,20,16,.08);low=pose(14,42,10,10,5,30,.15);shift=pose(-5,-18,-30,-10,10,12,.05)
 action('Crownfall',90,guard,(.22,high),(.31,low),(.44,low),(.58,shift),(.7,up),(.8,pose(16,26,1,6,-7,32,.19)),(.9,pose(16,26,1,6,-7,32,.19)),guard)
+# Phase II: The Unbound Sovereign. Kneel and Awaken carry the transition; Unbound and Stride replace Idle and March.
+def legs(p,front,back):
+    p['ThighL']=(-front[0],0,0);p['ShinL']=(front[1],0,0);p['FootL']=(front[2],0,0)
+    p['ThighR']=(-back[0],0,0);p['ShinR']=(back[1],0,0);p['FootR']=(back[2],0,0)
+    return p
+knelt=legs(pose(16,4,34,-6,8,0,1.02),(92,88,-6),(-8,112,-30));knelt['HandR']=(78,0,0);knelt['ArmL']=(-40,-18,0);knelt['ForeL']=(-60,0,0)
+bowed=dict(knelt);bowed['Spine']=(28,4,0);bowed['Mask']=(-4,0,0)
+action('Kneel',54,guard,(.3,pose(10,0,10,-20,10,40,.4)),(.62,knelt),bowed)
+opened=legs(pose(-18,0,30,-6,22,0,1.0),(90,86,-4),(-6,110,-28));opened['HandR']=(78,0,0);opened['ArmL']=(-80,-70,0);opened['ForeL']=(-10,0,0)
+unbound=pose(14,-24,24,-32,30,26,.2);unbound['HandR']=(28,0,0);unbound['ArmL']=(-58,-42,0);unbound['ForeL']=(-28,0,0)
+action('Awaken',84,bowed,(.25,opened),(.5,opened),(.68,pose(-26,0,-40,-30,24,30,.3)),(.85,pose(-8,-10,0,-30,30,22,.16)),unbound)
+breath=dict(unbound);breath['Spine']=(17,0,-22);breath['ArmL']=(-64,-48,0)
+action('Unbound',48,unbound,breath,unbound)
+def stride(s):
+    p=dict(unbound);p['move']=(0,0,-.16)
+    for k,a in [('L',s),('R',-s)]:
+        p['Thigh'+k]=(-32*a-12,0,0);p['Shin'+k]=(24,0,0);p['Foot'+k]=(28*a-10,0,0)
+    return p
+action('Stride',26,stride(1),unbound,stride(-1),unbound,stride(1))
+# Azure Judgment: three swings that release crescents. High flat, low sweep, rising diagonal.
+wind=pose(6,-70,-30,-12,40,24,.12);wind['ArmL']=(-30,-60,0)
+action('WaveHigh',46,unbound,(.42,wind),(.56,pose(10,70,-34,-6,40,24,.12)),(.72,pose(10,80,-30,-6,36,24,.12)),unbound)
+lowind=pose(22,-62,24,4,30,56,.42);lowfin=pose(26,72,26,4,30,56,.42)
+action('WaveLow',46,unbound,(.42,lowind),(.56,lowfin),(.74,lowfin),unbound)
+action('WaveRise',46,unbound,(.42,pose(18,-40,40,6,22,40,.3)),(.56,pose(-6,52,-84,-10,20,20,.08)),(.74,pose(-8,58,-86,-8,18,20,.08)),unbound)
+# Casting: sword raised and planted to call blades, waves or knights.
+lifted=pose(-14,0,-96,-12,8,10,.04);lifted['ArmL']=(-150,-20,0);lifted['ForeL']=(0,0,0)
+plant=legs(pose(24,0,40,2,6,0,.55),(60,60,0),(-6,62,-14));plant['HandR']=(80,0,0);plant['ArmL']=(-90,-80,0)
+action('Summon',60,unbound,(.38,lifted),(.58,lifted),(.7,plant),(.88,plant),unbound)
+hold=pose(-4,0,-58,-70,4,20,.12);hold['HandR']=(-30,0,0);hold['ArmL']=(-60,30,0);hold['ForeL']=(-80,0,0)
+action('Channel',80,unbound,(.3,hold),(.62,hold),(.7,plant),(.9,plant),unbound)
+# Falling Kingdom uses two different leaps so a chain of three does not look repeated.
+action('FallA',60,unbound,(.22,crouch),(.42,pose(-4,30,-90,-24,10,26,.08)),(.62,slam),(.82,slam),unbound)
+action('FallB',60,unbound,(.22,pose(16,-30,10,-10,30,60,.42)),(.42,pose(0,-60,-40,-20,40,20,.06)),(.62,pose(34,40,20,6,20,70,.5)),(.82,pose(34,40,20,6,20,70,.5)),unbound)
+# Phantom Procession: a gliding thrust.
+action('Procession',40,unbound,(.3,pose(2,-30,-20,-40,20,30,.2)),(.55,pose(26,10,-4,0,10,46,.3)),(.75,pose(26,14,0,0,10,46,.3)),unbound)
 hurt=pose(12,22,8,-34,17)
 down=pose(31,0,-27,-3,18,63,.52)
 action('Hit',12,guard,hurt,guard)
