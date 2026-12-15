@@ -107,5 +107,31 @@ public static class ShapeCheck
         }
         Ok(overlooks>=3,$"{overlooks} rooms have walkable ground on more than one storey (3 m or more apart); {stacked} have three or more levels");
         Ok(p.rooms.GroupBy(r=>r.region).Count()>=2 || p.rooms.GroupBy(r=>r.band).Count()>=2,$"the dungeon changes character with depth ({string.Join(", ",p.rooms.GroupBy(r=>r.band).OrderBy(g=>g.Key).Select(g=>"band "+g.Key+" x"+g.Count()))})");
+        // Pictures of the two most winding passages, from each end, for a person to look at.
+        var who=DungeonParty.Local<PlayerAttack>();
+        float Wind(KistaPlan.Way x){float t=0;for(int i=2;i<x.steps.Length;i++)t+=Vector3.Angle(Vector3.ProjectOnPlane(x.steps[i-1]-x.steps[i-2],Vector3.up),Vector3.ProjectOnPlane(x.steps[i]-x.steps[i-1],Vector3.up));return t;}
+        int shot=0;
+        foreach(var way in p.ways.Where(x=>x.steps!=null && x.steps.Length>3).OrderByDescending(Wind).Take(2))
+        {
+            foreach(bool back in new[]{false,true})
+            {
+                var from=w.transform.TransformPoint(back?way.steps[way.steps.Length-1]:way.steps[0]);
+                var to=w.transform.TransformPoint(way.steps[way.steps.Length/2]);
+                var body=who.GetComponent<CharacterController>();
+                // Held in place for a few frames: the body settles and the camera catches up.
+                for(int i=0;i<14;i++)
+                {
+                    if(body)body.enabled=false;
+                    who.transform.position=from+Vector3.up*.2f;
+                    who.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(to-from,Vector3.up));
+                    if(body)body.enabled=true;
+                    Physics.SyncTransforms();
+                    yield return null;
+                }
+                who.playerCamera.transform.rotation=Quaternion.LookRotation(to+Vector3.up*1.2f-who.playerCamera.transform.position);
+                CombatLabCheck.Capture(who.playerCamera,"Hunt/Shape"+(shot++),who.transform.position+Vector3.up*1.5f,999,1);
+                Debug.Log($"SHAPE shot {shot-1} {way.id} {way.style} winds {Wind(way):F0} degrees, rise {way.steps[way.steps.Length-1].y-way.steps[0].y:F1}");
+            }
+        }
     }
 }
