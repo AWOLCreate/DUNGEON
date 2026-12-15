@@ -221,3 +221,4 @@ Run in the Phase IX worktree, which is its own test copy (`Art/PhaseIX/ix-run.ps
 
 ## Phase VIII items taken over (2026-12-15)
 - Item 30 Enemy posture and item 7 per-strike hit-stop: `PhaseIIITest.Posture` 10/0 (IXW99). Regression after the posture change: Clash 22/0, ClashBlade 23/0, Finish 9/0, FinishBlade 10/0, Variants 8/0, Status 11/0, Mimics2 6/0, Kin 11/0, Phase X Crystalback 23/0, Burrower 25/0, Deepcrawler 26/0. Not hand-played. The Sovereign keeps its own posture rules (no bracing).
+- Item 134 Creature-specific combat behaviour: `PhaseIIITest.Beasts` 9/0 (IXW100), no game code changed; the behaviour was already there and is now proven per creature.
