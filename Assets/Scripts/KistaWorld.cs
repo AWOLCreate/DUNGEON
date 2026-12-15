@@ -113,6 +113,7 @@ public sealed partial class KistaWorld : MonoBehaviour
     {
         ExpeditionModifiers.Begin(plan.destination,plan.expedition,plan.seed,!string.IsNullOrEmpty(biome.architecture));
         ModifierSigns.Attach(this);
+        ExpeditionObjectives.Attach(this);
         int rc=plan.rooms.Count,wc=plan.ways.Count,force=-1;
 #if UNITY_EDITOR
         force=UnityEditor.SessionState.GetInt("Kista.Force",-1);

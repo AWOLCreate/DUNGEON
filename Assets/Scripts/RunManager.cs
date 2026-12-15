@@ -2192,7 +2192,7 @@ public class RunManager : MonoBehaviour
         return "Choice Overnight";
     }
 
-    private void Notify(string message)
+    public void Notify(string message)
     {
         Debug.Log(message);
         NoticeRaised?.Invoke(message);
