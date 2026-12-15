@@ -168,7 +168,7 @@ public sealed partial class DungeonDirector
             int rank=Mathf.Min(residents.Length-1,r.depth>.68f?2:room<3?0:1);
             while(rank>0 && !Suits(residents[rank],plan,room))rank--;
             var den=HuntSpawner.Place(residents[rank].tribe,rooms[room].position,world.transform);
-            den.monster=CreatureVariants.Pick(residents[rank],r.depth,plan.day,new System.Random(unchecked(plan.seed*31+room*977+plan.day*7919)),DungeonDarkness.IsDark(plan,room),true,out den.leader);den.name=r.id+" Night "+plan.day;den.triggerDistance=32;
+            den.monster=CreatureVariants.Pick(residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,room+5000),DungeonDarkness.IsDark(plan,room),true,out den.leader);den.name=r.id+" Night "+plan.day;den.triggerDistance=32;
             Arrived++;
         }
     }

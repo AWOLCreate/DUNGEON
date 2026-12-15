@@ -152,6 +152,16 @@ public static class CreatureVariants
         made[(origin,id)]=d;rules[d]=v;
         return d;
     }
+    // A stream of its own for each den. Neighbouring seeds of System.Random open on neighbouring numbers, so the seed is stirred first.
+    public static System.Random Stream(int seed,int day,int room)
+    {
+        unchecked
+        {
+            uint h=(uint)seed*2654435761u^(uint)day*2246822519u^(uint)room*3266489917u;
+            h^=h>>15;h*=2246822519u;h^=h>>13;h*=3266489917u;h^=h>>16;
+            return new System.Random((int)h);
+        }
+    }
     public static MonsterDefinition Make(Tribe tribe,string id)=>Make(Resources.Load<MonsterDefinition>("Hunt/"+tribe),id);
     // Which variants a den at this depth on this day could hold, and the odds of each.
     public static float Odds(VariantDefinition v,float depth,int day,bool dark,bool arrival)

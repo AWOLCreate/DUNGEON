@@ -136,7 +136,7 @@ public static partial class PhaseIXField
             yield return null;
         }
         Ok(mover && (mover.Target || !mover.Migrating && Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude<2) && step<1 && Living().Length==living.Length,
-            $"it walks there on its own feet (largest step in a frame {step:F2} m); nothing was created or removed");
+            $"it walks there on its own feet (largest step in a frame {step:F2} m); nothing was created or removed [{(mover?mover.State+" migrating "+mover.Migrating+" target "+(bool)mover.Target+" off "+Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude.ToString("F1"):"none")} living {Living().Length}/{living.Length} t {Time.time:F0}]");
 
         // --- The night the dungeon grows ------------------------------------------------------------------------
         var victim=living.First(b=>b!=mover && !b.Target);
