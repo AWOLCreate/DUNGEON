@@ -130,10 +130,10 @@ def gait(quick):
         keys.append(u)
     action('Run' if quick else 'Walk',14 if quick else 24,*keys)
 gait(False);gait(True)
-# Bite: the lid thrown back, a short hop, and shut.
+# Chomp: the lid thrown back, a short hop, and shut.
 gape=stance(95,26,.1,30,-14)
 snap=stance(2,4,0,0,16)
-action('Bite',26,guard,(.42,gape),(.56,snap),(.72,stance(12,14,0,0,6)),guard)
+action('Chomp',26,guard,(.42,gape),(.56,snap),(.72,stance(12,14,0,0,6)),guard)
 # Lash: the tongue thrown out to its full length, low and flat.
 coil=stance(70,22,.35,60,-8,0,-14,30)
 whip=stance(60,10,1,8,6,0,10,-6,6)
@@ -141,11 +141,11 @@ action('Lash',30,guard,(.4,coil),(.54,whip),(.66,stance(58,12,1,4,4,0,4,6,-8)),(
 # Gulp: what it does to a hand in its mouth. Wide, forward, and it closes on whatever is there.
 wide=stance(118,30,.2,30,-22)
 action('Gulp',34,guard,(.5,wide),(.62,stance(0,0,0,0,22)),(.8,stance(6,10,0,0,10)),guard)
-# Slam: gathers itself, leaves the floor and comes down flat.
+# Crash: gathers itself, leaves the floor and comes down flat.
 squat=stance(16,44,0,0,4)
 up=stance(40,-16,.1,30,-10)
 flat=stance(4,50,0,0,2)
-action('Slam',34,guard,(.36,squat),(.52,up),(.64,flat),(.82,stance(18,30,0,0,0)),guard)
+action('Crash',34,guard,(.36,squat),(.52,up),(.64,flat),(.82,stance(18,30,0,0,0)),guard)
 hurt=stance(60,8,.5,20,-12,10,0,40);daze=stance(50,30,.9,-10,10,-8,0,10,10)
 action('Flinch',10,guard,hurt,guard)
 action('HeavyHit',16,guard,hurt,daze,guard)
@@ -166,7 +166,7 @@ lo,hi=extent('Dormant')
 print('MIMIC dormant x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f (height %.3f)'%(lo[0],hi[0],lo[1],hi[1],lo[2]-H,hi[2]-H,hi[2]-lo[2]))
 lo,hi=extent('Lash',17)
 print('MIMIC lash reaches y %.2f; stands z %.2f..%.2f'%(lo[1],lo[2],hi[2]))
-lo,hi=extent('Bite',12)
+lo,hi=extent('Chomp',12)
 print('MIMIC gape top z %.2f'%hi[2])
 lo,hi=extent('Guard')
 print('MIMIC guard x %.2f..%.2f z %.2f..%.2f'%(lo[0],hi[0],lo[2],hi[2]))
