@@ -34,7 +34,8 @@ public static partial class PhaseIIITest
         hp.ConfigureState(5000,5000,false);
         SenseTuning.Live.hearing=false;
         var rules=MimicTuning.Live;
-        var far=arena+Vector3.back*44;
+        // The court is 48 m square about the origin: this is its far side, well out of sight.
+        var far=new Vector3(-6,.12f,20);
         PlacePlayer(far);
         yield return null;
 
@@ -61,7 +62,8 @@ public static partial class PhaseIIITest
         bool measure=Mathf.Abs(diff.x)<.03f && Mathf.Abs(diff.y)<.03f && Mathf.Abs(diff.z)<.03f && Mathf.Abs(fake.min.y-real.min.y)<.03f;
         var paint=m.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials;
         var realPaint=chest.GetComponentsInChildren<Renderer>().Select(r=>r.sharedMaterial).Distinct().ToArray();
-        bool same=realPaint.Length==3 && realPaint.All(paint.Contains);
+        // Its skin is its own copy of each material (a creature flashes when hurt), so they are compared by what they are.
+        bool same=realPaint.Length==3 && realPaint.All(r=>paint.Any(q=>q.name.Replace(" (Instance)","")==r.name && q.color==r.color && q.shader==r.shader));
         bool why1=chest.Usable(p,out string a1),why2=m.lure.Usable(p,out string a2);
         bool prompt=m.lure.Verb(p)==chest.Verb(p) && m.lure.Clue==chest.Clue && m.lure.holdSeconds==chest.holdSeconds && m.lure.range==chest.range && !why1 && !why2 && a1==a2 && Interactable.All.Contains(m.lure);
         bool still=m.Disguised && !mb.isActiveAndEnabled && m.shell.enabled && m.Reveals==0 && mb.State==HuntState.Idle;
@@ -73,7 +75,7 @@ public static partial class PhaseIIITest
         // --- Its signs ------------------------------------------------------------------------------------------------
         var shiver0=rules.shiver;var creak0=rules.creak;float loiter0=rules.loiterSeconds;
         rules.shiver=new Vector2(2,3);rules.creak=new Vector2(1.5f,2.5f);
-        PlacePlayer(m.transform.position+Vector3.back*14);
+        PlacePlayer(m.transform.position+Vector3.forward*14);
         float low=float.MaxValue,high=float.MinValue,lift=0;
         var tip=mb.Bone("LidTip");
         int breaths0=m.Breaths,shivers0=m.Shivers;
@@ -94,7 +96,7 @@ public static partial class PhaseIIITest
         int stir1=m.Stirred;
         foreach(var _ in Wait(1.5f))yield return null;
         int stir2=m.Stirred;
-        PlacePlayer(m.transform.position+Vector3.back*12);
+        PlacePlayer(m.transform.position+Vector3.forward*12);
         foreach(var _ in Wait(.6f))yield return null;
         PlacePlayer(m.transform.position+Vector3.back*3.5f);
         foreach(var _ in Wait(.8f))yield return null;
@@ -164,7 +166,8 @@ public static partial class PhaseIIITest
         hp.ConfigureState(5000,5000,false);
         SenseTuning.Live.hearing=false;
         var rules=MimicTuning.Live;
-        var far=arena+Vector3.back*44;
+        // The court is 48 m square about the origin: this is its far side, well out of sight.
+        var far=new Vector3(-6,.12f,20);
         float rest0=rules.restAfter;
         rules.restAfter=3;
 

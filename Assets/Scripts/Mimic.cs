@@ -49,7 +49,7 @@ public sealed class Mimic : MonoBehaviour
     MonsterBrain brain;
     MonsterVolumes volumes;
     Quaternion facing;
-    float waking=-1,wakeFor,settling=-1,shivering=-1,nextShiver,nextCreak,near,quietSince,nextLook;
+    float waking=-1,wakeFor,nextReach,settling=-1,shivering=-1,nextShiver,nextCreak,near,quietSince,nextLook;
     bool ready,noticed,ambush,spilled,inhaled;
     Health quarry;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -200,6 +200,7 @@ public sealed class Mimic : MonoBehaviour
         }
         if(Disguised){Wait(t);return;}
         volumes.GapsOpen=brain.State is HuntState.Prepare or HuntState.Active or HuntState.Recovery or HuntState.Stagger or HuntState.Alert;
+        Reach();
         if(brain.Target || brain.Committed || brain.State is HuntState.Investigate or HuntState.Search or HuntState.Listen or HuntState.Alert or HuntState.Flinch or HuntState.Stagger){quietSince=Time.time;return;}
         // Nothing left to eat: back to where it sat, and it folds itself away again.
         if(Time.time-quietSince<t.restAfter)return;
@@ -209,6 +210,15 @@ public sealed class Mimic : MonoBehaviour
             settling=Time.time;brain.enabled=false;
             AudioCuePlayer.Play("MimicSettle",transform.position+Vector3.up*.5f,Bus.World,.5f,false,60);
         }
+    }
+    // The shared brain only strikes from arm's length. The tongue and the leap are for a quarry it has not yet closed with.
+    void Reach()
+    {
+        if(Time.time<nextReach || !brain.Target || !brain.Seen || brain.Committed || brain.State!=HuntState.Pursue)return;
+        float range=Flat(brain.Target.transform.position-transform.position);
+        if(range<2.5f || range>3.9f)return;
+        if(Vector3.Angle(transform.forward,Vector3.ProjectOnPlane(brain.Target.transform.position-transform.position,Vector3.up))>35)return;
+        if(brain.Ambush(brain.Target,range<3.1f && Random.value<.35f?"Crash":"Lash"))nextReach=Time.time+2.5f;
     }
     // Disguised: it breathes, shifts now and then, creaks, and stirs once when someone comes near.
     void Wait(MimicTuning t)
@@ -272,6 +282,7 @@ public sealed partial class MonsterBrain
         MonsterStrike attack=null;
         foreach(var a in data.attacks)if(a.id==move)attack=a;
         if(attack==null)return false;
+        if(reuse.TryGetValue(attack,out float until) && until>Time.time)return false;
         Choose(prey,3);Seen=true;
         var dir=Vector3.ProjectOnPlane(prey.transform.position-transform.position,Vector3.up);
         if(dir.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(dir);
