@@ -115,16 +115,25 @@ public static class PhaseXCrystalback
         steps.Enqueue(("investigate",()=>beast.State==HuntState.Investigate || beast.State==HuntState.Search,30*8));
         steps.Enqueue(("investigated",()=>{Ok(beast.State==HuntState.Investigate || beast.State==HuntState.Search || beast.Searches>0,$"it goes to look ({beast.State})");return true;},2));
         // ---- Territory and combat ----
+        // Let it settle back on its seam first: a creature already hunting something does not stop to warn.
+        steps.Enqueue(("calm",()=>beast.State is HuntState.Idle or HuntState.Patrol && (beast.transform.position-beast.Origin).magnitude<2.5f,30*30));
         steps.Enqueue(("intrude",()=>{
             life.Invulnerable=true;
-            var toward=Vector3.ProjectOnPlane(world.Rooms[room].position-beast.Origin,Vector3.up);
-            toward=toward.sqrMagnitude>.1f?toward.normalized:Vector3.forward;
-            var at=beast.Origin+toward*5.5f;
-            if(UnityEngine.AI.NavMesh.SamplePosition(at,out var hit,2,UnityEngine.AI.NavMesh.AllAreas))at=hit.position;
+            // Step into view: in front of it, on its ground, but outside the range at which it charges without warning.
+            // Its eyes look over the seam it grazes, so take the nearest bearing to its front with a clear view and floor at the same level.
+            var fwd=Vector3.ProjectOnPlane(beast.transform.forward,Vector3.up).normalized;
+            var toward=fwd;var at=beast.transform.position+fwd*4.6f;
+            foreach(float a in new[]{0f,20,-20,40,-40,60,-60,80,-80})
+            {
+                var d=Quaternion.Euler(0,a,0)*fwd;var p=beast.transform.position+d*4.6f;
+                if(!UnityEngine.AI.NavMesh.SamplePosition(p,out var h,.8f,UnityEngine.AI.NavMesh.AllAreas) || Mathf.Abs(h.position.y-beast.transform.position.y)>.5f)continue;
+                if(!beast.Clear(h.position+Vector3.up*.84f,me.transform) || (h.position-beast.Origin).magnitude>def.territory-.5f)continue;
+                toward=d;at=h.position;break;
+            }
             Put(at);me.transform.rotation=Quaternion.LookRotation(-toward);
             tremors=Tremor.Count;
             return true;},2));
-        steps.Enqueue(("warn",()=>beast.Warnings>0 || beast.Committed,30*12));
+        steps.Enqueue(("warn",()=>{me.GetComponent<CharacterController>().Move(me.transform.right*((frames/30)%2==0?.04f:-.04f));if(frames%30==0)Debug.Log($"X trace warn {beast.State} target {(beast.Target?beast.Target.name:"-")} seen {beast.Seen} gap {(me.transform.position-beast.transform.position).magnitude:0.00} from home {(me.transform.position-beast.Origin).magnitude:0.00} dy {me.transform.position.y-beast.transform.position.y:0.00} sight {beast.SightNow:0.0} clear {beast.Clear(me.transform.position+Vector3.up*.84f,me.transform)} angle {Vector3.Angle(beast.transform.forward,Vector3.ProjectOnPlane(me.transform.position-beast.transform.position,Vector3.up)):0} block {(Physics.Linecast(beast.transform.position+Vector3.up*def.height*.73f,me.transform.position+Vector3.up*.84f,out var bh,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?bh.collider.name+"/"+bh.collider.transform.parent?.name:"-")}");return beast.Warnings>0 || beast.Committed;},30*12));
         steps.Enqueue(("warned",()=>{Ok(beast.Warnings>0,$"an intruder on its seam is warned off first ({beast.Warnings})");return true;},2));
         steps.Enqueue(("fight",()=>{
             if(beast.Strike!=null)moves.Add(beast.Strike.id);

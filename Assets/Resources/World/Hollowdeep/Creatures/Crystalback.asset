@@ -54,7 +54,7 @@ MonoBehaviour:
   patrol: 1.4
   turnSpeed: 120
   hearing: 0.9
-  darkSight: 0.7
+  darkSight: 0.85
   groundSense: 1.3
   peripheral: 30
   reachOut: 1.4
@@ -67,7 +67,7 @@ MonoBehaviour:
   stalkSeconds: 5
   territory: 7.5
   warnSeconds: 2.5
-  warnRange: 8
+  warnRange: 6
   ambush: 0
   ambushSeconds: 10
   opensDoors: 0

@@ -103,8 +103,8 @@ public static class PhaseXCreatures
         importer.SaveAndReimport();
         var d=Asset<MonsterDefinition>(Dir+"Crystalback.asset");
         d.tribe=Tribe.Crystalback;d.title="Crystalback";d.hp=280;d.speed=3.7f;d.radius=.72f;d.height=1.9f;d.poise=58;d.poiseDecay=8;d.resist=.65f;d.carveSeconds=3.5f;
-        d.sight=11;d.fov=140;d.memory=6;d.leash=22;d.patrol=1.4f;d.turnSpeed=120;d.hearing=.9f;d.darkSight=.7f;d.peripheral=30;d.reachOut=1.4f;
-        d.groundSense=1.3f;d.fleeAt=.22f;d.fleeSeconds=7;d.territory=7.5f;d.warnSeconds=2.5f;d.warnRange=8;d.caution=.15f;d.fickle=.6f;
+        d.sight=11;d.fov=140;d.memory=6;d.leash=22;d.patrol=1.4f;d.turnSpeed=120;d.hearing=.9f;d.darkSight=.85f;d.peripheral=30;d.reachOut=1.4f;
+        d.groundSense=1.3f;d.fleeAt=.22f;d.fleeSeconds=7;d.territory=7.5f;d.warnSeconds=2.5f;d.warnRange=6;d.caution=.15f;d.fickle=.6f;
         d.finishGap=1.25f;d.finishUnarmed=false;d.executable=true;d.showHealth=true;d.concurrent=1;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
         d.parts=CreatureAnatomy.CrystalbackParts;
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();

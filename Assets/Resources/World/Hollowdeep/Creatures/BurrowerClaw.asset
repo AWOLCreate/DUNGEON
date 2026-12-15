@@ -27,6 +27,10 @@ MonoBehaviour:
   stackLimit: 8
   weapon: 0
   twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
