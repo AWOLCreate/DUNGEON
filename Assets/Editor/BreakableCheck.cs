@@ -25,11 +25,60 @@ public static class BreakableCheck
         SessionState.SetString(Key,"run");
         EditorApplication.EnterPlaymode();
     }
+    // The props in a real dungeon (the Tour's seed, day one): how many, where they stand, and a picture of some.
+    //   xw run BreakableCheck.Dungeon
+    public static void Dungeon()
+    {
+        SessionState.SetInt("Kista.Seed",212);
+        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        SessionState.SetString(Key,"dungeon");
+        EditorApplication.EnterPlaymode();
+    }
+    static void InDungeon()
+    {
+        if(++frames<900 || !KistaWorld.Live || Breakable.All.Count==0){if(frames>2400){Ok(false,"no props appeared in the dungeon");Done();}return;}
+        Debug.Log("X note refused: "+string.Join(", ",Breakable.Refused.Select(kv=>kv.Key+" "+kv.Value)));
+        var props=Breakable.All.ToList();
+        var kinds=props.GroupBy(b=>b.name.Replace("(Clone)","")).Select(g=>$"{g.Key} {g.Count()}");
+        Ok(props.Count>=6,$"the dungeon's first day holds {props.Count} breakable props ({string.Join(", ",kinds)})");
+        int floating=0,buried=0,crowded=0;
+        foreach(var b in props)
+        {
+            var box=b.GetComponent<BoxCollider>();Collider floor=null;
+            if(!Physics.Raycast(b.transform.position+Vector3.up*.3f,Vector3.down,out var hit,1,~0,QueryTriggerInteraction.Ignore) || hit.collider==box)floating++;
+            else{floor=hit.collider;if(hit.distance<.25f)buried++;else if(hit.distance>.36f)floating++;}
+            var hits=Physics.OverlapBox(box.bounds.center,box.size*.45f,b.transform.rotation,~0,QueryTriggerInteraction.Ignore);
+            if(hits.Any(h=>h!=box && !h.transform.IsChildOf(b.transform) && h!=floor))crowded++;
+        }
+        Ok(floating==0 && buried==0,$"every prop stands on the floor ({floating} floating, {buried} sunk)");
+        Ok(crowded==0,$"no prop stands inside furniture or a wall ({crowded})");
+        sheet=new Texture2D(W*Cols,H,TextureFormat.RGB24,false);
+        int k=0;
+        foreach(var b in props.Take(Cols))
+        {
+            if(b.transform.parent)foreach(var ren in b.transform.parent.GetComponentsInChildren<Renderer>())ren.forceRenderingOff=false;
+            var cam=new GameObject("Breakable view").AddComponent<Camera>();
+            cam.enabled=false;cam.fieldOfView=60;cam.nearClipPlane=.05f;
+            var look=b.transform.position+Vector3.up*.4f;
+            var away=b.transform.parent?Vector3.ProjectOnPlane(b.transform.parent.position-b.transform.position,Vector3.up).normalized:Vector3.forward;
+            var from=look+away*1.3f+Vector3.up*1.9f;
+            cam.transform.SetPositionAndRotation(from,Quaternion.LookRotation(look-from));
+            var rt=RenderTexture.GetTemporary(W,H,24);var last=RenderTexture.active;
+            try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;sheet.ReadPixels(new Rect(0,0,W,H),k*W,0);sheet.Apply();}
+            finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(cam.gameObject);}
+            k++;
+        }
+        var dir=Path.GetFullPath("Logs/Combat");Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir,"BreakablesInRooms.png"),sheet.EncodeToPNG());
+        Done();
+    }
+    static void Done(){SessionState.EraseInt("Kista.Seed");Debug.Log($"X results {count} checks, {errors} failures");Finish(errors>0?1:0);}
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
     static void Tick()
     {
         var mode=SessionState.GetString(Key,"");
         if(mode=="" || !EditorApplication.isPlaying || EditorApplication.isCompiling)return;
+        if(mode=="dungeon"){InDungeon();return;}
         if(mode=="run")
         {
             var p=Object.FindAnyObjectByType<PlayerAttack>();

@@ -39,6 +39,8 @@ public static class BreakableBuild
             // Round pots stand inside a slightly narrower box, so a blow must reach the pot itself.
             float narrow=kind=="Clay"?.82f:.96f;
             box.center=bounds.center;box.size=new Vector3(bounds.size.x*narrow,bounds.size.y,bounds.size.z*narrow);
+            // Left out of the baked floor; while whole it carves its own hole, which closes when it breaks.
+            root.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
             var block=root.AddComponent<NavMeshObstacle>();block.shape=NavMeshObstacleShape.Box;block.center=box.center;block.size=box.size;block.carving=true;
             var prop=root.AddComponent<Breakable>();
             prop.material=kind;

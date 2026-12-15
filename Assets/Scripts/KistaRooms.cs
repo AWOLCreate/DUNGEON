@@ -338,5 +338,7 @@ public sealed partial class KistaWorld
                 Fire(new(-(x-3.6f),0,-z*.45f+1.3f),hue);
                 break;
         }
+        // Breakable crates, barrels and pots along the walls (Breakable.cs, phase-x); its own random numbers.
+        Breakable.Furnish(group,r.id,dress,x,z,pit);
     }
 }

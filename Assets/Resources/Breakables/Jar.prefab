@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4603184477893057953}
   - component: {fileID: 5315053966890655272}
   - component: {fileID: 1946415366089268706}
+  - component: {fileID: 5078160936263043863}
   - component: {fileID: 6803348114873721323}
   - component: {fileID: 1525873550718194018}
   m_Layer: 0
@@ -115,6 +116,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.32618907, y: 0.45, z: 0.32648647}
   m_Center: {x: -0.000038951635, y: 0.225, z: -0.000009760261}
+--- !u!114 &5078160936263043863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8342503223681404742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!208 &6803348114873721323
 NavMeshObstacle:
   m_ObjectHideFlags: 0

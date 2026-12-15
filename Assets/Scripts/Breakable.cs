@@ -22,6 +22,52 @@ public sealed class Breakable:MonoBehaviour
     void OnEnable()=>All.Add(this);
     void OnDisable()=>All.Remove(this);
 
+    // Puts a few props along the walls of a dungeon room, by what the room was for: crates and barrels where things were
+    // kept or men lived, urns and jars where the dead lie, a stray one elsewhere. Its own random numbers come from the
+    // room's id, so the room's own layout is untouched; a prop only goes where the floor is found and nothing stands.
+    public static readonly string[] Stores={"Bunks","Dorm","Cells","Cage","Racks","Tables","Counting","Vault","Lair","Hermit","Ruin"};
+    public static readonly string[] Graves={"Tombs","Niches","Alcoves","Saints","Slabs","Idol","Seat"};
+    public static readonly Dictionary<string,int> Refused=new();
+    static void Refuse(string why){Refused.TryGetValue(why,out int n);Refused[why]=n+1;}
+    public static int Furnish(Transform room,string id,string dress,float x,float z,float pit)
+    {
+        uint h=2166136261;foreach(char ch in id+dress)h=(h^ch)*16777619;
+        var rng=new System.Random((int)(h&0x7fffffff));
+        bool store=System.Array.IndexOf(Stores,dress)>=0,grave=System.Array.IndexOf(Graves,dress)>=0;
+        int want=store||grave?2+rng.Next(3):rng.Next(3)==0?1:0;
+        if(want==0)return 0;
+        string[] kinds=store?new[]{"Crate","Crate","Barrel","Jar"}:grave?new[]{"Urn","Urn","Jar","Jar"}:new[]{"Crate","Barrel","Urn","Jar"};
+        // Along the side walls, clear of the middle of each wall and of the ends, where doors are.
+        var spots=new List<Vector3>();
+        foreach(float s in new[]{-1f,1f})foreach(float e in new[]{-1f,1f})
+        {
+            spots.Add(new Vector3(s*(x-1.05f),0,e*(z-1.1f)));
+            spots.Add(new Vector3(s*(x-1.05f),0,e*(z*.55f)));
+            spots.Add(new Vector3(s*(x-1.9f),0,e*(z-1.1f)));
+        }
+        for(int i=spots.Count-1;i>0;i--){int j=rng.Next(i+1);(spots[i],spots[j])=(spots[j],spots[i]);}
+        Physics.SyncTransforms();
+        int placed=0;
+        foreach(var local in spots)
+        {
+            if(placed>=want)break;
+            var kind=kinds[rng.Next(kinds.Length)];
+            var prefab=Resources.Load<GameObject>("Breakables/"+kind);
+            if(!prefab)continue;
+            var size=prefab.GetComponent<BoxCollider>().size;
+            var top=room.TransformPoint(local+Vector3.up*2.2f);
+            if(!Physics.Raycast(top,Vector3.down,out var ground,3.4f+pit,~0,QueryTriggerInteraction.Ignore) || ground.normal.y<.9f){Refuse("no floor");continue;}
+            {float y=room.InverseTransformPoint(ground.point).y;if(y>.35f || y<-pit-.3f){Refuse("floor at "+y.ToString("F1"));continue;}}
+            var yaw=room.rotation*Quaternion.Euler(0,(float)rng.NextDouble()*360,0);
+            var centre=ground.point+Vector3.up*(size.y*.5f+.03f);
+            var crowd=Physics.OverlapBox(centre,new Vector3(size.x*.5f+.08f,size.y*.5f,size.z*.5f+.08f),yaw,~0,QueryTriggerInteraction.Ignore);
+            if(crowd.Length>0){Refuse("crowded by "+crowd[0].name+" "+crowd[0].GetType().Name);continue;}
+            var o=Object.Instantiate(prefab,ground.point,yaw,room);
+            o.name=kind;placed++;
+            Physics.SyncTransforms();
+        }
+        return placed;
+    }
     // Called for any collider a blow lands on. True when that collider belonged to an unbroken prop, which is now broken.
     public static bool Strike(Collider other,Vector3 point,Vector3 push,bool heavy)
     {
@@ -89,6 +135,8 @@ public sealed class Breakable:MonoBehaviour
         HuntCue.Burst(centre,clay?new Color(.78f,.52f,.38f):new Color(.62f,.46f,.32f),clay?14:10,Vector3.up);
         Stimulus.Emit(centre,transform,NoiseKind.Drop,40);
         if(Random.value<lootChance)Drop(centre,push);
+        // Gone from the room for good: its own renderer and hull cannot be switched back on by anything that shows the room.
+        gameObject.SetActive(false);
     }
     // A small find inside: a few arrows, a torch, a lump of ore.
     static readonly string[] finds={"Arrow","Arrow","Torch","Ore"};
