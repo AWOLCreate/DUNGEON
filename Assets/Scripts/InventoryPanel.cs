@@ -5,6 +5,8 @@ public sealed class InventoryPanel : MonoBehaviour
 {
     Inventory bag;
     CombatController combat;
+    SkillsPanel skills;
+    bool Elsewhere=>skills && skills.IsOpen;
     CursorLockMode savedLock;
     bool savedVisible;
     Rect hovered;
@@ -23,11 +25,11 @@ public sealed class InventoryPanel : MonoBehaviour
         GUI.DrawTexture(r,Texture2D.whiteTexture);
         GUI.color=old;
     }
-    void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
+    void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();skills=GetComponent<SkillsPanel>();}
     void OnDisable(){Close();}
     public void Close()
     {
-        if(!combat || !combat.MenuOpen)return;
+        if(!combat || !combat.MenuOpen || Elsewhere)return;
         combat.MenuOpen=false;
         drag=-1;dragging=false;
         AudioCuePlayer.UI("PackClose");
@@ -50,6 +52,8 @@ public sealed class InventoryPanel : MonoBehaviour
     void Update()
     {
         if(DungeonParty.Menu)return;
+        if(!skills)skills=GetComponent<SkillsPanel>();
+        if(Elsewhere)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
         if(Input.GetKeyDown(KeyCode.I))Toggle();
         if(Input.GetKeyDown(KeyCode.Escape))Close();
@@ -81,7 +85,7 @@ public sealed class InventoryPanel : MonoBehaviour
                 $"Bag {bag.items.Count}   {bag.currentWeight:0.#}/{bag.MaxWeight} lb    Gear +{bag.DamageBonus} damage  {bag.Defense:P0} defense\n"+
                 "Scene: velocity blue / request green / trajectory yellow / contact cyan");
         }
-        if(!combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
+        if(!combat.MenuOpen || Elsewhere || DungeonParty.Menu || ExpeditionTable.Reading)return;
         title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
         label??=new GUIStyle(GUI.skin.label){fontSize=14,clipping=TextClipping.Clip,normal={textColor=Color.white}};
         small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};

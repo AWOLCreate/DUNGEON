@@ -375,7 +375,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         else stuck=0;
         if(face)Turn(dir,data.turnSpeed);
-        Desired=dir*speed;
+        Desired=dir*speed*Chill;
         Step(Desired);
     }
     bool Token()

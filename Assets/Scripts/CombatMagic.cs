@@ -1,0 +1,55 @@
+using UnityEngine;
+
+// Mana, ability casting windows and the protective effects abilities grant.
+public sealed partial class CombatController
+{
+    public float Mana {get; private set;}=AbilityLibrary.ManaMaximum;
+    public float MaxMana=>AbilityLibrary.ManaMaximum;
+    float manaRestAt, fortifyUntil, fortifyShare, barrierUntil;
+    public float Barrier {get; private set;}
+    public bool Fortified=>Time.time<fortifyUntil;
+    public bool CanCast=>isActiveAndEnabled && !DungeonParty.Guest && !MenuOpen && !InSlide && !health.IsDead && CanInteract;
+    bool casting;
+    public bool Casting=>casting && Phase==CombatPhase.Switching;
+    public bool SpendMana(float cost)
+    {
+        if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Mana)return false;
+        Mana-=cost;
+        manaRestAt=Time.time+AbilityLibrary.ManaDelay;
+        return true;
+    }
+    public bool SpendStamina(float cost)=>Spend(cost);
+    public void RestoreMana(float amount){if(amount>0 && float.IsFinite(amount))Mana=Mathf.Min(MaxMana,Mana+amount);}
+    // Slow on purpose: mana is not refilled between encounters.
+    public void RecoverMana(float dt){if(Time.time>=manaRestAt && dt>0)Mana=Mathf.Min(MaxMana,Mana+AbilityLibrary.ManaRegen*dt);}
+    // Holds the body in a cast for the given time. A hit or stagger in that window replaces the phase, which interrupts the cast.
+    public bool BeginCast(float seconds,string pose)
+    {
+        if(!CanCast)return false;
+        Timed(CombatPhase.Switching,Mathf.Max(.05f,seconds),pose);
+        casting=true;
+        return true;
+    }
+    public void EndCast(float recovery,string pose)
+    {
+        if(!Casting)return;
+        Timed(CombatPhase.Switching,Mathf.Max(.05f,recovery),pose);
+        casting=false;
+    }
+    public void ClearCast()=>casting=false;
+    public void Announce(string text)=>Signal(text);
+    public void Fortify(float share,float seconds){fortifyShare=Mathf.Clamp(share,0,.8f);fortifyUntil=Time.time+seconds;}
+    public void Shelter(float amount,float seconds){Barrier=Mathf.Max(Barrier,amount);barrierUntil=Time.time+seconds;}
+    int Warded(int taken)
+    {
+        if(Time.time<fortifyUntil)taken=Mathf.Max(1,Mathf.RoundToInt(taken*(1-fortifyShare)));
+        if(Time.time>=barrierUntil)Barrier=0;
+        if(Barrier>0 && taken>0)
+        {
+            int soak=Mathf.Min(taken,Mathf.CeilToInt(Barrier));
+            Barrier-=soak;taken-=soak;
+            HuntCue.Burst(transform.position+Vector3.up*1.2f,new Color(1,.93f,.6f),6);
+        }
+        return taken;
+    }
+}

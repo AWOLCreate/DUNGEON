@@ -218,7 +218,7 @@ public sealed partial class CombatController : MonoBehaviour
         int taken=Mathf.Max(1,Mathf.RoundToInt(amount*(1-reduction)*(1-Mathf.Clamp(bag.Defense,0,.8f))));
         if(blocked && Weapon)bag.Wear(GearSlot.MainHand,amount*CombatTuning.Live.wearGuard);
         else if(!blocked)bag.WearArmor(taken*CombatTuning.Live.wearArmor);
-        return taken;
+        return Warded(taken);
     }
     public bool TryOpenMenu()
     {

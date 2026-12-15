@@ -206,17 +206,20 @@ public class RunManager : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        // Number keys belong to the ability slots; debug travel needs Ctrl held.
+        bool travelKeys = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+
+        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha1))
         {
             GoToCamp();
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha2))
         {
             GoToDungeon();
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha3))
         {
             GoToGuild();
         }

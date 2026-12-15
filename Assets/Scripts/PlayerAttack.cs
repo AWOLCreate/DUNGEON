@@ -24,6 +24,8 @@ public class PlayerAttack : MonoBehaviour
         damage = Mathf.Max(damage, baseDamage);
         combat=GetComponent<CombatController>()??gameObject.AddComponent<CombatController>();
         if(!GetComponent<InventoryPanel>())gameObject.AddComponent<InventoryPanel>();
+        if(!GetComponent<SkillsPanel>())gameObject.AddComponent<SkillsPanel>();
+        if(!GetComponent<AbilityCaster>())gameObject.AddComponent<AbilityCaster>();
 
         if (playerCamera != null)
         {

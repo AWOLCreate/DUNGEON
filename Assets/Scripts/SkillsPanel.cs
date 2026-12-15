@@ -1,0 +1,148 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Skills & Magic menu (K). Choose a starting preset once, see every ability, equip four, buy new ones at the guild.
+[DefaultExecutionOrder(-150)]
+public sealed class SkillsPanel : MonoBehaviour
+{
+    public KeyCode toggleKey=KeyCode.K;
+    Inventory bag;
+    CombatController combat;
+    CursorLockMode savedLock;
+    bool savedVisible, open;
+    int selected;
+    Vector2 scroll;
+    string notice="";
+    GUIStyle title,label,small,dim;
+    static readonly Color Brass=new(.98f,.78f,.44f);
+    static readonly Color Slate=new(.11f,.16f,.19f);
+    public bool IsOpen=>open;
+    static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
+    void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
+    void OnDisable(){Close();}
+    public void Close()
+    {
+        if(!open)return;
+        open=false;
+        if(combat)combat.MenuOpen=false;
+        AudioCuePlayer.UI("PackClose");
+        Cursor.lockState=savedLock;Cursor.visible=savedVisible;
+    }
+    public void Toggle()
+    {
+        if(open){Close();return;}
+        if(!combat || combat.MenuOpen || !combat.TryOpenMenu())return;
+        savedLock=Cursor.lockState;savedVisible=Cursor.visible;
+        open=true;combat.MenuOpen=true;
+        Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        notice="";
+        AudioCuePlayer.UI("PackOpen");
+    }
+    void Update()
+    {
+        if(DungeonParty.Menu || !combat)return;
+        if(combat.Phase==CombatPhase.Disabled){Close();return;}
+        if(Input.GetKeyDown(toggleKey))Toggle();
+        if(open && Input.GetKeyDown(KeyCode.Escape))Close();
+    }
+    bool Button(Rect rect,string text,bool active=false,bool enabled=true)
+    {
+        Fill(rect,!enabled?new Color(.08f,.1f,.12f):active?new Color(.26f,.29f,.23f):rect.Contains(Event.current.mousePosition)?new Color(.18f,.26f,.3f):Slate);
+        GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,enabled?label:dim);
+        bool clicked=GUI.Button(rect,"",GUIStyle.none) && enabled;
+        if(clicked)AudioCuePlayer.UI("Select",.18f);
+        return clicked;
+    }
+    void Say(bool ok,string message){notice=message;AudioCuePlayer.UI(ok?"Equip":"Denied");}
+    void OnGUI()
+    {
+        if(!open || !combat || DungeonParty.Menu)return;
+        title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
+        label??=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true,normal={textColor=Color.white}};
+        small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
+        dim??=new GUIStyle(label){normal={textColor=new Color(.55f,.58f,.6f)}};
+        GUI.depth=-200;
+        Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.01f,.018f,.028f,.78f));
+        var matrix=GUI.matrix;
+        float scale=Mathf.Min(Screen.width/920f,Screen.height/610f,1.35f);
+        GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width/2f-442*scale,Screen.height/2f-282*scale,0),Quaternion.identity,Vector3.one*scale);
+        Fill(new Rect(0,0,884,564),new Color(.044f,.074f,.094f));
+        Fill(new Rect(0,0,884,3),Brass);
+        GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
+        if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
+        if(CharacterSkills.Preset==StartingPreset.None)Presets();
+        else Library();
+        GUI.Label(new Rect(24,526,836,26),notice,small);
+        GUI.matrix=matrix;
+    }
+    void Presets()
+    {
+        GUI.Label(new Rect(24,64,830,44),"Choose how this character starts. It is a starting point, not a class: any ability can be learned later, whatever you choose. You choose once.",label);
+        var options=new[]{
+            (StartingPreset.Knight,"Knight","Sword and shield. Starts with Shield Bash: heavy posture pressure, staggers."),
+            (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Staff and robes are not built yet."),
+            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Mace and holy symbol are not built yet.")};
+        for(int i=0;i<options.Length;i++)
+        {
+            var (preset,name,text)=options[i];
+            var r=new Rect(24+i*282,124,270,300);
+            Fill(r,Slate);
+            GUI.Label(new Rect(r.x+14,r.y+12,240,36),name,title);
+            GUI.Label(new Rect(r.x+14,r.y+58,244,170),text,label);
+            if(Button(new Rect(r.x+14,r.y+246,242,40),"Begin as "+name,true))
+                Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
+        }
+    }
+    void Library()
+    {
+        bool canEquip=CharacterSkills.CanChangeLoadout;
+        bool guild=SceneManager.GetActiveScene().name=="GuildScene";
+        GUI.Label(new Rect(280,26,470,24),$"Preset: {CharacterSkills.Preset}     {(bag?bag.gold:0)} gold     Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
+        GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+        {
+            var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
+            if(Button(new Rect(24+i*210,84,202,36),$"{i+1}   {a?.displayName??"Empty"}",a!=null,canEquip) && a!=null)
+                Say(CharacterSkills.Equip(i,null,out notice),notice);
+        }
+        var list=AbilityLibrary.All;
+        selected=Mathf.Clamp(selected,0,list.Count-1);
+        scroll=GUI.BeginScrollView(new Rect(24,134,360,384),scroll,new Rect(0,0,340,list.Count*34));
+        for(int i=0;i<list.Count;i++)
+        {
+            var a=list[i];
+            bool known=CharacterSkills.Knows(a.id);
+            string state=known?"Learned":a.unavailable!=null?"Unavailable":$"{a.price} g";
+            if(Button(new Rect(0,i*34,340,30),$"{a.displayName}",selected==i))selected=i;
+            GUI.Label(new Rect(170,i*34+5,90,22),a.category.ToString(),known?small:dim);
+            GUI.Label(new Rect(262,i*34+5,80,22),state,known?small:dim);
+        }
+        GUI.EndScrollView();
+        var s=list[selected];
+        bool learned=CharacterSkills.Knows(s.id);
+        GUI.Label(new Rect(404,134,456,36),s.displayName,title);
+        GUI.Label(new Rect(404,170,456,22),$"{s.category}   {s.targeting}   {(learned?"Learned":"Locked")}",small);
+        GUI.Label(new Rect(404,196,456,64),s.description,label);
+        string effect=s.Summary;
+        GUI.Label(new Rect(404,262,456,140),
+            $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
+            $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
+            (effect.Length>0?effect+"\n":"")+
+            $"Requires   {s.Requirement}\n"+
+            $"Scales with   {s.scaling} (attributes not built yet)"+
+            (s.unavailable!=null?"\n"+s.unavailable:""),label);
+        if(learned)
+        {
+            GUI.Label(new Rect(404,410,456,20),"EQUIP TO SLOT",small);
+            for(int i=0;i<CharacterSkills.Slots;i++)
+                if(Button(new Rect(404+i*114,432,108,34),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
+                    Say(CharacterSkills.Equip(i,s.id,out notice),notice==""?s.displayName+" in slot "+(i+1):notice);
+        }
+        else if(s.unavailable==null)
+        {
+            bool afford=bag && bag.gold>=s.price;
+            if(Button(new Rect(404,432,456,38),guild?$"Learn for {s.price} gold":"Learn at the guild merchant",afford,guild && afford))
+                Say(CharacterSkills.Purchase(s.id,bag,out notice),notice);
+        }
+    }
+}

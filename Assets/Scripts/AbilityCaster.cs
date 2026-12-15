@@ -1,0 +1,458 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Casts the four equipped abilities of the local player and draws their HUD.
+// Abilities resolve where the game is authoritative (solo or host). Guests cannot cast yet.
+[DefaultExecutionOrder(-140)]
+public sealed class AbilityCaster : MonoBehaviour
+{
+    // Tests cast in the combat lab; in the game abilities work only in the dungeon.
+    public static bool AnyScene;
+    public KeyCode[] keys={KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4};
+    CombatController combat;
+    Health health;
+    Inventory bag;
+    CharacterController body;
+    Transform hand;
+    readonly Dictionary<string,float> readyAt=new();
+    readonly Dictionary<MonsterBrain,float> wellHurt=new();
+    AbilityDefinition pending;
+    Health pendingTarget;
+    float releaseAt, dashLeft;
+    Vector3 dash;
+    string notice;
+    float noticeUntil;
+    GUIStyle small,key;
+    public AbilityDefinition Pending=>pending;
+    public int Casts {get;private set;}
+    public string LastResult {get;private set;}
+
+    void Awake()
+    {
+        combat=GetComponent<CombatController>();
+        health=GetComponent<Health>();
+        bag=GetComponent<Inventory>();
+        body=GetComponent<CharacterController>();
+        var visual=transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");
+        if(visual && visual.TryGetComponent<Animator>(out var a) && a.isHuman)hand=a.GetBoneTransform(HumanBodyBones.RightHand);
+    }
+    Camera Eye=>Camera.main;
+    Vector3 Chest=>transform.position+Vector3.up*1.35f;
+    Vector3 Look=>Eye?Eye.transform.forward:transform.forward;
+    Vector3 Flat(Vector3 v){v.y=0;return v.sqrMagnitude<.0001f?transform.forward:v.normalized;}
+    public float Cooldown(AbilityDefinition a)=>a!=null && readyAt.TryGetValue(a.id,out var t)?Mathf.Max(0,t-Time.time):0;
+    void Tell(string text,bool denied=true)
+    {
+        notice=text;noticeUntil=Time.time+1.8f;LastResult=text;
+        if(denied)AudioCuePlayer.UI("Denied");
+    }
+
+    void Update()
+    {
+        if(!combat || !combat.isActiveAndEnabled)return;
+        combat.RecoverMana(Time.deltaTime);
+        if(dashLeft>0)
+        {
+            float dt=Mathf.Min(dashLeft,Time.deltaTime);
+            dashLeft-=dt;
+            if(body && body.enabled)body.Move(dash*dt);
+        }
+        if(pending!=null && Time.time>=releaseAt)Resolve();
+        if(combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
+        for(int i=0;i<keys.Length && i<CharacterSkills.Slots;i++)
+            if(Input.GetKeyDown(keys[i]))TryCast(i);
+    }
+
+    public string Unusable(AbilityDefinition a)
+    {
+        if(a==null)return "Empty slot";
+        if(a.unavailable!=null)return "Not available yet";
+        if(!CharacterSkills.Knows(a.id))return "Not learned";
+        if(DungeonParty.Guest)return "Casting is host-only for now";
+        if(!AnyScene && SceneManager.GetActiveScene().name!="DungeonScene")return "Abilities are for the dungeon";
+        switch(a.requirement)
+        {
+            case AbilityRequirement.Shield:
+                var shield=bag?bag.Gear(GearSlot.OffHand):null;
+                if(shield==null || !shield.definition || shield.definition.category!=ItemKind.Armor)return "Needs a shield";
+                if(bag.Broken(GearSlot.OffHand))return "Shield is broken";
+                break;
+            case AbilityRequirement.MeleeWeapon:
+                if(!combat.Weapon)return "Draw a weapon";
+                break;
+            case AbilityRequirement.FreeHand:
+                if(combat.Weapon && (combat.Weapon.twoHanded || bag && bag.Gear(GearSlot.OffHand)!=null))return "Both hands are full";
+                break;
+        }
+        float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
+        if(have<a.cost)return a.resource==AbilityResource.Mana?"Not enough mana":"Not enough stamina";
+        if(Cooldown(a)>0)return "Recovering";
+        return null;
+    }
+
+    public bool TryCast(int slot)
+    {
+        var a=AbilityLibrary.Get(CharacterSkills.Slot(slot));
+        string why=Unusable(a);
+        if(why==null && pending!=null)why="Already casting";
+        if(why==null && !combat.CanCast)why="Busy";
+        Health target=null;
+        if(why==null && a.id=="healing_light")
+        {
+            target=HealTarget(a);
+            if(target.CurrentHealth>=target.maxHealth)why=target==health?"Already at full health":"They are at full health";
+        }
+        if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
+        if(why!=null){Tell(why);return false;}
+        if(!combat.BeginCast(a.castTime,a.pose)){Tell("Busy");return false;}
+        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(a.cost):combat.SpendStamina(a.cost);
+        if(!paid){combat.ClearCast();Tell("Not enough "+a.resource.ToString().ToLower());return false;}
+        pending=a;pendingTarget=target;releaseAt=Time.time+a.castTime;
+        AudioCuePlayer.Play(a.castCue,Chest,Bus.Combat,.4f);
+        if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,a.castTime+.1f);
+        return true;
+    }
+
+    void Resolve()
+    {
+        var a=pending;pending=null;
+        if(!combat.Casting || health.IsDead)
+        {
+            combat.ClearCast();
+            // Half of the cost comes back: an interrupted cast is a loss, not a free retry.
+            if(a.resource==AbilityResource.Mana)combat.RestoreMana(a.cost*.5f);
+            readyAt[a.id]=Time.time+1;
+            Tell("Cast interrupted");
+            return;
+        }
+        combat.EndCast(a.recovery,a.pose);
+        readyAt[a.id]=Time.time+a.cooldown;
+        Casts++;
+        LastResult="Cast "+a.displayName;
+        Release(a);
+    }
+
+    Vector3 HandPoint
+    {
+        get
+        {
+            var eye=Eye;
+            if(hand && eye && (hand.position-eye.transform.position).sqrMagnitude<1.44f)return hand.position+Look*.15f;
+            if(eye)return eye.transform.position+eye.transform.forward*.5f+eye.transform.right*.18f-eye.transform.up*.16f;
+            return Chest+transform.forward*.5f;
+        }
+    }
+    bool Mine(Collider c)=>c.transform.IsChildOf(transform);
+    // Nearest solid thing along the view, ignoring the caster.
+    bool Aim(float range,out RaycastHit hit)
+    {
+        hit=default;
+        var eye=Eye;
+        var from=eye?eye.transform.position:Chest;
+        var all=Physics.RaycastAll(from,Look,range,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float best=float.MaxValue;bool found=false;
+        foreach(var h in all)
+            if(!Mine(h.collider) && h.distance<best){best=h.distance;hit=h;found=true;}
+        return found;
+    }
+    // Line of sight that creatures and players do not block; walls, floors and doors do.
+    public bool Clear(Vector3 a,Vector3 b,Transform target=null)
+    {
+        var d=b-a;
+        foreach(var h in Physics.RaycastAll(a,d.normalized,d.magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+        {
+            if(Mine(h.collider) || target && h.collider.transform.IsChildOf(target))continue;
+            if(h.collider.GetComponentInParent<Health>())continue;
+            return false;
+        }
+        return true;
+    }
+    IEnumerable<MonsterBrain> Foes(Vector3 at,float radius,float rise=1.6f)
+    {
+        var list=new List<MonsterBrain>(MonsterBrain.Living);
+        foreach(var m in list)
+        {
+            if(!m || m.Life.IsDead)continue;
+            var gap=m.transform.position-at;
+            if(Mathf.Abs(gap.y)>rise)continue;
+            gap.y=0;
+            if(gap.magnitude>radius+m.Size)continue;
+            if(!Clear(at+Vector3.up*.6f,m.Center,m.transform))continue;
+            yield return m;
+        }
+    }
+    IEnumerable<Health> Allies(Vector3 at,float radius)
+    {
+        foreach(var c in FindObjectsByType<CombatController>())
+        {
+            if(!c.TryGetComponent<Health>(out var h) || h.IsDead)continue;
+            if((c.transform.position-at).magnitude>radius)continue;
+            if(h!=health && !Clear(Chest,c.transform.position+Vector3.up*1.2f,c.transform))continue;
+            yield return h;
+        }
+    }
+    Health HealTarget(AbilityDefinition a)
+    {
+        Health best=health;float angle=10;
+        var eye=Eye?Eye.transform.position:Chest;
+        foreach(var h in Allies(transform.position,a.range))
+        {
+            if(h==health)continue;
+            float x=Vector3.Angle(Look,h.transform.position+Vector3.up*1.1f-eye);
+            if(x<angle){angle=x;best=h;}
+        }
+        return best;
+    }
+    void Hurt(MonsterBrain m,AbilityDefinition a,int amount,Vector3 point,Vector3 dir)
+    {
+        if(!m || m.Life.IsDead || amount<=0)return;
+        // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
+        float pressure=Mathf.Max(.01f,a.posture)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
+        m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
+        HuntCue.Burst(point,a.tint,8,-dir);
+        AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.5f);
+    }
+    void Mend(Health h,AbilityDefinition a,int amount)
+    {
+        if(!h || h.IsDead || amount<=0)return;
+        h.RestoreHealth(Mathf.Min(amount,h.maxHealth-h.CurrentHealth));
+        HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
+    }
+    bool Room(AbilityDefinition a,out Vector3 destination)
+    {
+        destination=transform.position;
+        var dir=Flat(a.id=="phantom_step"?Moving():Look);
+        if(a.id=="phantom_step")return true;
+        float radius=body?body.radius:.35f, height=body?body.height:1.8f;
+        var low=transform.position+Vector3.up*(radius+.15f);
+        var high=transform.position+Vector3.up*(height-radius);
+        float reach=a.range;
+        foreach(var h in Physics.CapsuleCastAll(low,high,radius*.9f,dir,a.range,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            if(!Mine(h.collider))reach=Mathf.Min(reach,h.distance-.2f);
+        if(reach<1)return false;
+        var spot=transform.position+dir*reach;
+        // Ground under the destination, within a step of the current floor.
+        if(!Physics.Raycast(spot+Vector3.up*1.2f,Vector3.down,out var ground,2.6f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+           || Mathf.Abs(ground.point.y-transform.position.y)>1.1f || ground.normal.y<.6f)return false;
+        destination=ground.point+Vector3.up*.02f;
+        return true;
+    }
+    Vector3 Moving()
+    {
+        var eye=Eye?Eye.transform:transform;
+        var input=new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
+        return input.sqrMagnitude<.01f?Flat(eye.forward):Flat(eye.right*input.x+Flat(eye.forward)*input.z);
+    }
+
+    void Release(AbilityDefinition a)
+    {
+        var look=Flat(Look);
+        switch(a.targeting)
+        {
+            case AbilityTargeting.Melee:
+                if(a.id=="piercing_thrust" && body)body.Move(look*.8f);
+                int struck=0;
+                foreach(var m in Foes(transform.position,a.range))
+                {
+                    var to=Flat(m.transform.position-transform.position);
+                    if(Vector3.Angle(look,to)>a.radius*.5f)continue;
+                    int dmg=a.amount+(a.id=="power_strike" && bag?bag.DamageBonus:0);
+                    Hurt(m,a,dmg,m.Center-to*m.Size,to);
+                    struck++;
+                }
+                if(struck==0)AudioCuePlayer.Play("Swipe",Chest,Bus.Combat,.35f);
+                else if(a.id=="shield_bash" && bag)bag.Wear(GearSlot.OffHand,1);
+                combat.Announce(struck>0?a.displayName:"Missed");
+                break;
+            case AbilityTargeting.AroundSelf:
+                Around(a);
+                break;
+            case AbilityTargeting.Projectile:
+            {
+                var from=HandPoint;
+                var aimAt=Aim(a.range,out var hit)?hit.point:(Eye?Eye.transform.position:Chest)+Look*a.range;
+                var dir=aimAt-from;
+                if(dir.sqrMagnitude<.01f)dir=Look;
+                SpellEffect.Projectile(this,a,from,dir);
+                break;
+            }
+            case AbilityTargeting.Chain:
+                Chain(a);
+                break;
+            case AbilityTargeting.Ground:
+            {
+                Vector3 point;
+                if(Aim(a.range,out var hit) && hit.normal.y>.6f)point=hit.point;
+                else
+                {
+                    var probe=Aim(a.range,out hit)?hit.point-Look*.3f:(Eye?Eye.transform.position:Chest)+Look*a.range;
+                    if(!Physics.Raycast(probe,Vector3.down,out var floor,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){Tell("No ground there");return;}
+                    point=floor.point;
+                }
+                SpellEffect.Area(this,a,point);
+                AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.5f);
+                break;
+            }
+            case AbilityTargeting.Self:
+                if(a.id=="iron_guard")combat.Fortify(.33f,a.duration);
+                else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
+                AudioCuePlayer.Play(a.impactCue,Chest,Bus.Combat,.45f);
+                HuntCue.Burst(Chest,a.tint,12,Vector3.up);
+                combat.Announce(a.displayName);
+                break;
+            case AbilityTargeting.Ally:
+                var target=pendingTarget?pendingTarget:health;
+                if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Tell("Lost the target");return;}
+                Mend(target,a,a.amount);
+                AudioCuePlayer.Play(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.45f);
+                combat.Announce(target==health?"Healed":"Healed companion");
+                break;
+            case AbilityTargeting.Movement:
+                if(a.id=="phantom_step"){dash=Flat(Moving())*a.range/.15f;dashLeft=.15f;break;}
+                if(!Room(a,out var spot)){Tell("No room");return;}
+                SpellEffect.Flash(a,Chest,3,.3f);
+                bool was=body && body.enabled;
+                if(body)body.enabled=false;
+                transform.position=spot;
+                if(body)body.enabled=was;
+                SpellEffect.Flash(a,Chest,3,.3f);
+                break;
+        }
+    }
+    void Around(AbilityDefinition a)
+    {
+        var at=transform.position;
+        switch(a.id)
+        {
+            case "whirlwind":
+                foreach(var m in Foes(at,a.radius))Hurt(m,a,a.amount+(bag?bag.DamageBonus:0),m.Center,Flat(m.transform.position-at));
+                break;
+            case "frost_nova":
+                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));m.Slow(.5f,a.duration);}
+                SpellEffect.Flash(a,Chest,a.radius*1.5f,.4f);
+                break;
+            case "consecration":
+                SpellEffect.Area(this,a,at);
+                break;
+            case "mass_heal":
+                foreach(var h in Allies(at,a.radius))Mend(h,a,a.amount);
+                break;
+            case "purification":
+                foreach(var h in Allies(at,a.radius))
+                    if(h.TryGetComponent<WeightMovement>(out var w))w.ResetEnvironmentalMoveMultiplier();
+                break;
+        }
+        AudioCuePlayer.Play(a.impactCue,Chest,Bus.Attacks,.45f);
+        combat.Announce(a.displayName);
+    }
+    void Chain(AbilityDefinition a)
+    {
+        var eye=Eye?Eye.transform.position:Chest;
+        MonsterBrain first=null;float angle=12;
+        foreach(var m in Foes(transform.position,a.range,4))
+        {
+            float x=Vector3.Angle(Look,m.Center-eye);
+            if(x<angle){angle=x;first=m;}
+        }
+        var points=new List<Vector3>{HandPoint};
+        if(!first)
+        {
+            points.Add(Aim(a.range,out var miss)?miss.point:eye+Look*a.range);
+            SpellEffect.Arc(a,points);
+            combat.Announce("No target");
+            return;
+        }
+        // Each creature is struck at most once per cast.
+        var struck=new HashSet<MonsterBrain>();
+        var current=first;float damage=a.amount;
+        while(current && struck.Count<4)
+        {
+            struck.Add(current);
+            points.Add(current.Center);
+            Hurt(current,a,Mathf.RoundToInt(damage),current.Center,Flat(current.transform.position-transform.position));
+            damage*=.8f;
+            MonsterBrain next=null;float near=float.MaxValue;
+            foreach(var m in Foes(current.transform.position,a.radius,2.5f))
+            {
+                if(struck.Contains(m))continue;
+                float d=(m.transform.position-current.transform.position).sqrMagnitude;
+                if(d<near){near=d;next=m;}
+            }
+            current=next;
+        }
+        SpellEffect.Arc(a,points);
+    }
+    // Lingering areas call back here: the well pulls every frame, consecration ticks every second.
+    internal void AreaTick(AbilityDefinition a,Vector3 at)
+    {
+        if(a.id=="gravity_well")
+        {
+            foreach(var m in Foes(at,a.radius,1.2f))
+            {
+                m.Drag(at,4);
+                if(!wellHurt.TryGetValue(m,out var next) || Time.time>=next){wellHurt[m]=Time.time+1;Hurt(m,a,a.amount,m.Center,Flat(at-m.transform.position));}
+            }
+            return;
+        }
+        if(a.id=="consecration")
+        {
+            foreach(var m in Foes(at,a.radius,1.2f))Hurt(m,a,a.amount,m.Center,Vector3.up);
+            foreach(var h in Allies(at,a.radius))Mend(h,a,Mathf.Max(1,a.amount/2));
+        }
+    }
+    internal void ProjectileImpact(AbilityDefinition a,Vector3 point,Vector3 normal,MonsterBrain direct,Vector3 dir)
+    {
+        SpellEffect.Flash(a,point+normal*.2f,a.radius>0?a.radius*2:2.5f,.3f);
+        if(a.radius<=0)
+        {
+            if(direct)Hurt(direct,a,a.amount,point,dir);
+            else{HuntCue.Burst(point,a.tint,6,normal);AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.35f);}
+            return;
+        }
+        var origin=point+normal*.25f;
+        foreach(var m in Foes(origin,a.radius,a.radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
+        HuntCue.Burst(point,a.tint,16,normal);
+        AudioCuePlayer.Play(a.impactCue,point,Bus.Attacks,.6f);
+    }
+
+    void OnGUI()
+    {
+        if(!combat || combat.MenuOpen || DungeonParty.Menu || combat.Phase==CombatPhase.Disabled)return;
+        small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=Color.white}};
+        key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};
+        var saved=GUI.color;
+        bool dungeon=AnyScene || SceneManager.GetActiveScene().name=="DungeonScene";
+        if(CharacterSkills.Preset==StartingPreset.None)
+            GUI.Label(new Rect(Screen.width*.5f-160,Screen.height-150,320,22),"Press K to choose a starting preset",key);
+        float x0=Screen.width*.5f-4*58*.5f, y=Screen.height-128;
+        bool any=false;
+        for(int i=0;i<CharacterSkills.Slots;i++)
+        {
+            var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
+            if(a==null)continue;
+            any=true;
+            var r=new Rect(x0+i*58,y,54,54);
+            string why=dungeon?Unusable(a):null;
+            GUI.color=new Color(.06f,.09f,.11f,.9f);GUI.DrawTexture(r,Texture2D.whiteTexture);
+            GUI.color=why==null?a.tint:a.tint*.45f;GUI.DrawTexture(new Rect(r.x,r.y,r.width,3),Texture2D.whiteTexture);
+            float cd=Cooldown(a);
+            if(cd>0){GUI.color=new Color(0,0,0,.6f);GUI.DrawTexture(new Rect(r.x,r.y+r.height*(1-cd/a.cooldown),r.width,r.height*cd/a.cooldown),Texture2D.whiteTexture);}
+            if(pending==a){GUI.color=new Color(1,1,1,.25f);GUI.DrawTexture(r,Texture2D.whiteTexture);}
+            GUI.color=Color.white;
+            GUI.Label(new Rect(r.x+3,r.y+2,20,18),(i+1).ToString(),key);
+            GUI.Label(new Rect(r.x,r.y,r.width,r.height-1),cd>0?cd.ToString("0.0"):a.displayName,small);
+            if(why!=null && why!="Recovering" && dungeon){GUI.color=new Color(1,.35f,.3f,.9f);GUI.DrawTexture(new Rect(r.x+r.width-8,r.y+5,5,5),Texture2D.whiteTexture);}
+        }
+        if(any || combat.Mana<combat.MaxMana)
+        {
+            float x=Screen.width*.5f-98, yy=Screen.height-95;
+            GUI.color=new Color(.09f,.075f,.06f,.88f);GUI.DrawTexture(new Rect(x,yy,196,20),Texture2D.whiteTexture);
+            GUI.color=new Color(.45f,.6f,1);GUI.DrawTexture(new Rect(x+2,yy+16,192*combat.Mana/combat.MaxMana,3),Texture2D.whiteTexture);
+            GUI.color=Color.white;
+            GUI.Label(new Rect(x+8,yy-3,180,22),"Mana   "+Mathf.FloorToInt(combat.Mana)+(combat.Barrier>0?$"     Barrier {Mathf.CeilToInt(combat.Barrier)}":"")+(combat.Fortified?"     Iron Guard":""));
+        }
+        if(Time.time<noticeUntil)GUI.Label(new Rect(Screen.width*.5f-160,y-24,320,22),notice,key);
+        GUI.color=saved;
+    }
+}

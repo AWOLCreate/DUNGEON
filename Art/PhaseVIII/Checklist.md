@@ -133,26 +133,26 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 101. Camp Redesign | Partial. Found: the camp is a bare 10 m platform a player can walk off; a body that falls out of any level is now put back where it last stood (solo test and two-process run). Walls and stations belong to M12
 - [ ] 102. Physical Camp Stations | Partial
 - [ ] 103. Ready-Up Rules | Partial
-- [ ] 104. Preset Philosophy | Missing
-- [ ] 105. Preset Selection Rules | Missing
-- [ ] 106. Knight Preset | Missing
-- [ ] 107. Mage Preset | Missing
-- [ ] 108. Priest Preset | Missing
-- [ ] 109. Starting Gear Production | Missing
-- [ ] 110. Skill Architecture | Missing
-- [ ] 111. Initial Ability Library | Missing
-- [ ] 112. Mana | Missing
-- [ ] 113. Magic Casting | Missing
-- [ ] 114. Magical Targeting | Missing
-- [ ] 115. Skill Balance | Missing
-- [ ] 116. Guild Skill Merchant | Missing
+- [x] 104. Preset Philosophy | Presets are starting templates; any ability can be learned later (SK01 hybrid check)
+- [x] 105. Preset Selection Rules | Once per character, second choice refused (SK01). Kept in PlayerPrefs until a save system exists
+- [ ] 106. Knight Preset | Partial; Wayfarer sword + Ward shield + Shield Bash (shield, stamina, cooldown, posture x3.2 heavy, stagger; SK02). No knight armour; borrowed Haymaker pose, not an authored bash
+- [ ] 107. Mage Preset | Partial; Arcane Bolt works (mana, visible projectile, walls stop it; SK02). No staff, robes or authored cast
+- [ ] 108. Priest Preset | Partial; Healing Light works (self or looked-at companion, no overheal; SK02). No mace, holy symbol or vestments
+- [ ] 109. Starting Gear Production | Missing; staff, mace, holy symbol, armour, robes, vestments not modelled
+- [x] 110. Skill Architecture | AbilityDefinition/AbilityLibrary, CharacterSkills, AbilityCaster, CombatMagic (mana), SkillsPanel, SpellEffect, MonsterMagic
+- [ ] 111. Initial Ability Library | Partial; 17 of 18 castable, 6 exercised in SK02. Resurrection shown but locked: no incapacitation system
+- [x] 112. Mana | 100 base, 0.75/s after 3 s, no refill between fights; martial costs stamina (SK02)
+- [ ] 113. Magic Casting | Partial; cast windows, hand socket, interruption with half refund (SK02). Poses borrowed from existing clips, none authored
+- [ ] 114. Magical Targeting | Partial; aim, self, ally, ground, chain without repeats; walls stop bolts (SK02); Blink and Gravity Well collision-checked by design, not yet tested
+- [ ] 115. Skill Balance | First-pass numbers only; not playtested
+- [ ] 116. Guild Skill Merchant | Partial; buy from the Skills menu in GuildScene with gold, no duplicates (SK01). No merchant character in the guild
 - [ ] 117. Physical Skill Shards | Missing
 - [ ] 118. Skill Shard Redemption | Missing
-- [ ] 119. Permanent Learned Skills | Missing
-- [ ] 120. Skill Equipment Interface | Missing
-- [ ] 121. Ability Input | Missing
-- [ ] 122. Skill Loadout Restrictions | Missing
-- [ ] 123. Combat Ability HUD | Missing
+- [x] 119. Permanent Learned Skills | Learned skills are kept through death and reload (SK01)
+- [x] 120. Skill Equipment Interface | Skills & Magic menu on K: all 18, locked/learned, details, four slots
+- [ ] 121. Ability Input | Partial; keys 1-4 (debug travel moved to Ctrl+1-3). Legacy input, no gamepad or rebinding UI
+- [x] 122. Skill Loadout Restrictions | Loadout changes only outside the dungeon; ownership kept when unequipped (SK01)
+- [x] 123. Combat Ability HUD | Slots with key, cooldown, unusable marker, mana, barrier and guard state; reasons shown when a cast is refused
 - [ ] 124. Primary Attributes | Missing
 - [ ] 125. Attribute Scaling | Missing
 - [ ] 126. Campaign Definition | Partial
