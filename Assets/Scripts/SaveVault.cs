@@ -69,6 +69,10 @@ public static class SaveVault
         yield return (c+".Packed","s");yield return (c+".Day","i");
         foreach(var k in new[]{"Treated","Mended","Brewed"})yield return (c+"."+k,"i");
         yield return (b+".Records","j");yield return (b+".Request.kista","s");yield return (b+".Request.colossus","s");
+        // Phase X 24: the camp's facilities and warehouse belong to the campaign (the host, solo: the player).
+        foreach(var f in CampWorks.Facilities)yield return (CampWorks.StorageKey+".Level."+f.id,"i");
+        yield return (CampWorks.StorageKey+".Stored","j");
+        yield return (ExpeditionDifficulty.StorageKey+".Chosen","i");
         yield return (Appearance.StorageKey,"j");yield return (Appearance.StorageKey+".Bought","s");
         for(int i=0;i<Appearance.PresetCount;i++)yield return (Appearance.StorageKey+".Preset"+i,"j");
     }

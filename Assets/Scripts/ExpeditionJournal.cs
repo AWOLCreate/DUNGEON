@@ -184,14 +184,15 @@ public sealed class ExpeditionJournal:MonoBehaviour
         GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
         var head=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
-        string[] tabs={"Guild","Last expedition","Bestiary","Archive","Caravan"};
-        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*114,box.y+12,108,28),tab==i,tabs[i],GUI.skin.button))tab=i;
+        string[] tabs={"Guild","Last expedition","Bestiary","Archive","Caravan","Camp"};
+        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+12+i*96,box.y+12,92,28),tab==i,tabs[i],GUI.skin.button))tab=i;
         var inner=new Rect(box.x+20,box.y+52,560,410);
         if(tab==0)GuildStanding.DrawLedger(inner,head,body);
         else if(tab==1)DrawRecap(inner,head,body,Current??Last);
         else if(tab==2)DrawBestiary(inner,head,body);
         else if(tab==3)DrawArchive(inner,head,body);
-        else DrawCaravan(inner,head,body);
+        else if(tab==4)DrawCaravan(inner,head,body);
+        else DrawCamp(inner,head,body);
         GUI.Label(new Rect(box.x+20,box.yMax-28,560,20),"J to close",body);
     }
     void DrawRecap(Rect r,GUIStyle head,GUIStyle body,Recap c)
@@ -232,6 +233,57 @@ public sealed class ExpeditionJournal:MonoBehaviour
     }
     string said="";
     // The caravan's fittings: bought at the guild, used at the dungeon caravan.
+    // Phase X 24: build and use the camp's facilities (at the camp only), and look at what they hold.
+    Vector2 campScroll;int campPage;
+    void DrawCamp(Rect r,GUIStyle head,GUIStyle body)
+    {
+        var me=DungeonParty.Local<PlayerAttack>();
+        var bag=me?me.GetComponent<Inventory>():null;
+        bool camp=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="CampScene";
+        float y=r.y;
+        string[] pages={"Build","Warehouse","Trophies","Maps","Workshop"};
+        for(int i=0;i<pages.Length;i++)if(GUI.Toggle(new Rect(r.x+i*110,y,104,24),campPage==i,pages[i],GUI.skin.button))campPage=i;
+        y+=30;
+        var view=new Rect(r.x,y,r.width,r.yMax-y-24);
+        if(campPage==0)
+        {
+            GUI.Label(new Rect(r.x,y,r.width,22),camp?"Build at the camp":"Build when you are back at the camp",head);y+=26;
+            foreach(var f in CampWorks.Facilities)
+            {
+                int l=CampWorks.Level(f.id);
+                GUI.Label(new Rect(r.x,y,320,38),$"{f.name}  {l}/{f.gold.Length}\n{f.text}",body);
+                if(camp && l<f.gold.Length && GUI.Button(new Rect(r.x+326,y+4,232,30),CampWorks.Cost(f.id),new GUIStyle(GUI.skin.button){fontSize=11,wordWrap=true}))CampWorks.Build(f.id,bag,out said);
+                y+=40;
+            }
+        }
+        else if(campPage==1)
+        {
+            if(CampWorks.Level("warehouse")==0){GUI.Label(view,"Build the supply warehouse to store things between expeditions.",body);}
+            else
+            {
+                GUI.Label(new Rect(r.x,y,r.width,20),$"Stored {CampWorks.Warehouse.Count}/{CampWorks.WarehouseSlots}. Left: your pack, click to store. Right: the warehouse, click to take.",body);y+=24;
+                campScroll=GUI.BeginScrollView(new Rect(r.x,y,r.width,r.yMax-y-24),campScroll,new Rect(0,0,r.width-20,Mathf.Max(bag?bag.items.Count:0,CampWorks.Warehouse.Count)*26));
+                if(bag)for(int i=0;i<bag.items.Count;i++){var it=bag.items[i];if(it.definition && GUI.Button(new Rect(0,i*26,262,24),$"{it.definition.displayName} x{it.quantity}"+(it.equipped?" (worn)":""))){if(camp)CampWorks.Deposit(bag,i,out said);else said="Only at the camp.";}}
+                for(int i=0;i<CampWorks.Warehouse.Count;i++){var s=CampWorks.Warehouse[i];if(GUI.Button(new Rect(276,i*26,262,24),$"{s.item} x{s.quantity}")){if(camp)CampWorks.Withdraw(bag,i,out said);else said="Only at the camp.";}}
+                GUI.EndScrollView();
+            }
+        }
+        else if(campPage==2)
+            GUI.Label(view,CampWorks.Level("trophies")==0?"Build the trophy hall to show what you have done.":"Trophy hall\n\n"+(CampWorks.Trophies().Any()?string.Join("\n",CampWorks.Trophies()):"Nothing yet: fell a boss, carve ten of a kind, finish a campaign."),body);
+        else if(campPage==3)
+            GUI.Label(view,CampWorks.Level("maps")==0?"Build the map archive to keep your charts.":"Map archive\n\n"+string.Join("\n",CampWorks.Maps())+$"\n\nCreatures known: {Beasts.Count}.  Archive entries: {Archive.Count}.\nLayouts are only drawn as they are explored.",body);
+        else
+        {
+            if(CampWorks.Level("workshop")==0){GUI.Label(view,"Build the equipment workshop to change the dye and trim of your gear.",body);}
+            else
+            {
+                var look=Appearance.Saved.Copy();
+                GUI.Label(new Rect(r.x,y,r.width,22),$"Dye: {Appearance.Dyes[look.dye].name}   Trim: {Appearance.Trims[look.trim].name}",body);y+=28;
+                if(camp && GUI.Button(new Rect(r.x,y,170,28),"Next dye")){look.dye=(look.dye+1)%Appearance.Dyes.Length;Appearance.Keep(look,out said);}
+                if(camp && GUI.Button(new Rect(r.x+180,y,170,28),"Next trim")){look.trim=(look.trim+1)%Appearance.Trims.Length;Appearance.Keep(look,out said);}
+            }
+        }
+    }
     void DrawCaravan(Rect r,GUIStyle head,GUIStyle body)
     {
         var me=DungeonParty.Local<PlayerAttack>();

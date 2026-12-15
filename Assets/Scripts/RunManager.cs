@@ -1835,7 +1835,8 @@ public class RunManager : MonoBehaviour
 
     private int RestoreHealthOnCampReturn()
     {
-        float effectiveCampHealPercent = Mathf.Clamp01(campReturnHealPercent);
+        // Phase X 24: the medical tent improves recovery at camp (never to a full reset).
+        float effectiveCampHealPercent = CampWorks.CampRecovery(Mathf.Clamp01(campReturnHealPercent));
 
         if (effectiveCampHealPercent <= 0f)
         {

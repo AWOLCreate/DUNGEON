@@ -12,7 +12,9 @@ public static class AbilityMastery
     // Points needed for levels 2 to 5. Configurable.
     public static int[] Needs={15,40,80,140};
     public const int SpecializeAt=3;
-    public static int RespecPrice=40;
+    // Phase X 24: the camp's arcane laboratory halves the price.
+    public static int BaseRespecPrice=40;
+    public static int RespecPrice=>CampWorks.Respec(BaseRespecPrice);
 
     public enum Kind{Damage,Healing,Defence,Utility}
     public static Kind KindOf(AbilityDefinition a)=>

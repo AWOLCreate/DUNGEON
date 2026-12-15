@@ -109,7 +109,8 @@ public sealed class CampHub : MonoBehaviour
     public CampDummy Dummy {get;private set;}
     public int Walls {get;private set;}
     public bool BoutActive=>pack.Count>0;
-    public Tribe Next=>Partners[round%Partners.Length];
+    // Phase X 24: the training grounds bring partners from the deep.
+    public Tribe Next{get{var all=CampWorks.Partners(Partners);return all[round%all.Length];}}
     public string LastBout {get;private set;}="";
     public IReadOnlyList<MonsterBrain> Pack=>pack;
     readonly List<MonsterBrain> pack=new();
@@ -408,7 +409,7 @@ public sealed class CampHub : MonoBehaviour
         if(DungeonParty.Guest)return false;
         if(BoutActive){EndBout("Bout ended.");return true;}
         if(Fighters().Any(h=>h.IsDead || h.HealthPercent<SparAbove)){Say("Too hurt to spar: rest first.");return false;}
-        var def=Resources.Load<MonsterDefinition>("Hunt/"+Next);
+        var def=Resources.Load<MonsterDefinition>("Hunt/"+Next)??Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/"+Next);
         if(!def || !def.prefab)return false;
         var spot=YardCentre;
         if(NavMesh.SamplePosition(spot,out var hit,3,NavMesh.AllAreas))spot=hit.position;
