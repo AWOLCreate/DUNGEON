@@ -203,7 +203,8 @@ public sealed partial class KistaWorld
         }
         Fire(new(8.85f,-3.6f,-2.85f),deep?1:0);
     }
-    // Shear strips across the socket width. Collision uses a continuous grade beneath stair treads.
+    // A passage follows its steps wherever they turn. Floor and roof are laid between mitred joints, so a curve shows no
+    // gap and no overlap; each wall is lengthened on the outside of a turn and shortened on the inside to meet its neighbour.
     void Passage(KistaPlan.Way w)
     {
         var a=plan.rooms[w.a];var b=plan.rooms[w.b];
@@ -211,50 +212,75 @@ public sealed partial class KistaWorld
         Begin(w.id+" "+w.style,port.floor,port.yaw);
         bool deep=b.depth>.45f,bridge=w.style=="Bridge";
         var inv=Quaternion.Inverse(group.localRotation);
-        for(int i=1;i<w.steps.Length;i++)
+        int n=w.steps.Length;
+        var pts=new Vector3[n];
+        for(int i=0;i<n;i++)pts[i]=inv*(w.steps[i]-port.floor);
+        Vector3 Along(int i)
         {
-            var start=inv*(w.steps[i-1]-port.floor);var end=inv*(w.steps[i]-port.floor);
+            var d=Vector3.ProjectOnPlane(pts[Mathf.Clamp(i,1,n-1)]-pts[Mathf.Clamp(i,1,n-1)-1],Vector3.up);
+            return d.sqrMagnitude>.0001f?d.normalized:Vector3.forward;
+        }
+        // Signed turn at a joint: positive bears right. The ends meet their rooms square.
+        float Turn(int joint)=>joint<=0 || joint>=n-1?0:Vector3.SignedAngle(Along(joint),Along(joint+1),Vector3.up);
+        // Half the floor's width across a joint, along the line that halves the turn.
+        Vector3 Across(int joint)
+        {
+            var dir=(Along(joint)+Along(joint+1)).normalized;
+            return Vector3.Cross(Vector3.up,dir)*(3.22f/Mathf.Max(.5f,Mathf.Cos(Turn(joint)*.5f*Mathf.Deg2Rad)));
+        }
+        for(int i=1;i<n;i++)
+        {
+            var start=pts[i-1];var end=pts[i];
             var v=end-start;var mid=(start+end)*.5f;
             var flat=Vector3.ProjectOnPlane(v,Vector3.up);
+            float len=flat.magnitude;
+            if(len<.01f)continue;
             var yaw=Vector3.SignedAngle(Vector3.forward,flat,Vector3.up);
+            var ahead=flat/len;var right=Vector3.Cross(Vector3.up,ahead);
+            Vector3 s0=Across(i-1),s1=Across(i);
             var deck=new Mesh{name="Passage hull"};
-            Vector3 wide=Vector3.right*3.18f;
-            deck.vertices=new[]{start-wide,start+wide,end-wide,end+wide};
+            deck.vertices=new[]{start-s0,start+s0,end-s1,end+s1};
             deck.triangles=new[]{0,2,1,1,2,3};deck.RecalculateNormals();generated.Add(deck);
             group.gameObject.AddComponent<MeshCollider>().sharedMesh=deck;
-            int cuts=w.style=="Stairs"?Mathf.CeilToInt(Mathf.Abs(v.y)/.17f):1;
+            int cuts=w.style=="Stairs"?Mathf.Max(1,Mathf.CeilToInt(Mathf.Abs(v.y)/.17f)):1;
             for(int j=0;j<cuts;j++)
-            {
-                var at=start+v*((j+.5f)/cuts);
-                var o=Piece(deep?"Crypt":"Flags",at,0,1.61f,1,v.z/(4*cuts)+.003f);
-                var mesh=o.GetComponent<MeshFilter>().mesh;generated.Add(mesh);
-                var pts=mesh.vertices;
-                for(int k=0;k<pts.Length;k++)
-                {
-                    float t=pts[k].z/(4*cuts);
-                    pts[k].x+=v.x*t/1.61f;
-                    if(cuts==1)pts[k].y+=v.y*t;
-                }
-                mesh.vertices=pts;mesh.RecalculateBounds();mesh.RecalculateNormals();
-            }
+                Lay(deep?"Crypt":"Flags",start,end,s0,s1,(float)j/cuts,(j+1.02f)/cuts,0,cuts>1);
             foreach(int s in new[]{-1,1})
             {
-                var pos=mid+Vector3.right*(3*s);
+                // Outside a turn the wall runs on to the corner; inside, it stops short of it.
+                float Reach(float turn){float t=-s*Mathf.Tan(turn*.5f*Mathf.Deg2Rad);return t*(t>0?3.34f:2.68f);}
+                float back=Reach(Turn(i-1)),fore=Reach(Turn(i));
+                float run=len+back+fore+.06f;
+                if(run<.05f)continue;
+                var pos=mid+ahead*((fore-back)*.5f)+right*(3*s);
                 float height=bridge?1:6.7f+Mathf.Abs(v.y);
-                Piece(deep?"Vault":"Court",pos-Vector3.up*(Mathf.Abs(v.y)/2+.24f),yaw+90,(flat.magnitude+.27f)/4,height/5);
-                Box(pos+Vector3.up*(bridge?.38f:3),new(.62f,height,flat.magnitude+.22f),yaw);
-                if(i%4==2 && !bridge)Fire(pos-Vector3.right*s*.96f,w.azure?2:deep?1:0);
+                Piece(deep?"Vault":"Court",pos-Vector3.up*(Mathf.Abs(v.y)/2+.24f),yaw+90,run/4,height/5);
+                Box(pos+Vector3.up*(bridge?.38f:3),new(.62f,height,run),yaw);
+                if(i%4==2 && !bridge)Fire(mid+right*(2.04f*s),w.azure?2:deep?1:0);
             }
             if(!bridge)
             {
-                var roof=Piece("Crypt",mid+Vector3.up*6.1f,0,1.61f,1,(v.z+.06f)/4);
-                var lid=roof.GetComponent<MeshFilter>().mesh;generated.Add(lid);
-                var vp=lid.vertices;
-                for(int k=0;k<vp.Length;k++){vp[k].x+=v.x*vp[k].z/6.44f;vp[k].y+=v.y*vp[k].z/4;}
-                lid.vertices=vp;lid.RecalculateNormals();lid.RecalculateBounds();
-                if(i%3==2)Piece(w.azure?"Crown":"Rib",mid,0,1.18f,.98f);
+                Lay("Crypt",start,end,s0,s1,0,1,6.1f,false);
+                if(i%3==2)Piece(w.azure?"Crown":"Rib",mid,yaw,1.18f,.98f);
             }
         }
         Finish();
+    }
+    // Lays a floor or roof slab over part of one length of a passage, its four corners on the mitred joints.
+    void Lay(string key,Vector3 a,Vector3 b,Vector3 sa,Vector3 sb,float from,float to,float lift,bool level)
+    {
+        var o=Piece(key,Vector3.zero);
+        var mesh=o.GetComponent<MeshFilter>().mesh;generated.Add(mesh);
+        var bounds=mesh.bounds;var pts=mesh.vertices;
+        float tread=Mathf.Lerp(a.y,b.y,(from+to)*.5f);
+        for(int k=0;k<pts.Length;k++)
+        {
+            float u=(pts[k].x-bounds.center.x)/bounds.extents.x;
+            float t=Mathf.LerpUnclamped(from,to,(pts[k].z-bounds.min.z)/bounds.size.z);
+            var p=Vector3.LerpUnclamped(a,b,t)+Vector3.LerpUnclamped(sa,sb,t)*u;
+            p.y=(level?tread:Mathf.LerpUnclamped(a.y,b.y,t))+pts[k].y+lift;
+            pts[k]=p;
+        }
+        mesh.vertices=pts;mesh.RecalculateBounds();mesh.RecalculateNormals();
     }
 }

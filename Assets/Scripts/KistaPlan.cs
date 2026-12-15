@@ -78,6 +78,7 @@ public class KistaPlan
         fault="No entrance or frontier";
         if(rooms.Count==0 || last<0 || last>=rooms.Count || rooms[0].theme!="Gate")return false;
         var links=new HashSet<string>();
+        var ends=new Dictionary<string,(string a,string b)>();
         var adjacent=new List<int>[rooms.Count];
         for(int i=0;i<rooms.Count;i++)adjacent[i]=new();
         foreach(var w in ways)
@@ -88,15 +89,15 @@ public class KistaPlan
             var a=Array.Find(rooms[w.a].ports,p=>p.link==w.id);
             var b=Array.Find(rooms[w.b].ports,p=>p.link==w.id);
             if(a==null || b==null || a.width!=b.width || a.kind!=b.kind || Mathf.Min(a.clearance,b.clearance)<3 ||
-               Mathf.Abs(Mathf.DeltaAngle(a.yaw,b.yaw))<179 ||
+               Mathf.Abs(Mathf.DeltaAngle(a.yaw,b.yaw+180))>MaxTurn+.5f ||
                Vector3.Distance(a.floor,w.steps[0])>.01f || Vector3.Distance(b.floor,w.steps[^1])>.01f)return false;
-            var forward=Quaternion.Euler(0,a.yaw,0)*Vector3.forward;
             for(int j=1;j<w.steps.Length;j++)
             {
                 var d=w.steps[j]-w.steps[j-1];
-                float run=Vector3.Dot(forward,d);
-                if(!float.IsFinite(d.sqrMagnitude) || run<=0 || Mathf.Abs(d.y)>run*.42f+.001f)return false;
+                float run=new Vector2(d.x,d.z).magnitude;
+                if(!float.IsFinite(d.sqrMagnitude) || run<=.01f || Mathf.Abs(d.y)>run*.42f+.002f)return false;
             }
+            ends[w.id]=(rooms[w.a].id,rooms[w.b].id);
             adjacent[w.a].Add(w.b);adjacent[w.b].Add(w.a);
         }
         var seen=new HashSet<int>{0};
@@ -104,11 +105,13 @@ public class KistaPlan
         queue.Enqueue(0);
         while(queue.Count>0)
             foreach(int next in adjacent[queue.Dequeue()])if(seen.Add(next))queue.Enqueue(next);
+        // A passage touches the two rooms it joins.
+        bool Joined(string x,string y)=>ends.TryGetValue(x,out var e) && (e.a==y || e.b==y) || ends.TryGetValue(y,out e) && (e.a==x || e.b==x);
         fault="Disconnected room";
         if(seen.Count!=rooms.Count)return false;
         for(int i=0;i<cells.Count;i++)
             for(int j=0;j<i;j++)
-                if(cells[i].id!=cells[j].id && cells[i].Overlaps(cells[j]))
+                if(cells[i].id!=cells[j].id && !Joined(cells[i].id,cells[j].id) && cells[i].Overlaps(cells[j]))
                 {fault="Occupied volume "+cells[i].id+" intersects "+cells[j].id;return false;}
         fault=null;
         return true;
@@ -128,33 +131,84 @@ public class KistaPlan
         }
         rooms.Add(r);cells.Add(cell);return rooms.Count-1;
     }
+    // The most a passage may turn between the door it leaves and the door it reaches.
+    public const float MaxTurn=55;
+    static Vector3 Fwd(float yaw)=>Quaternion.Euler(0,yaw,0)*Vector3.forward;
+    // A passage leaves one door straight out and arrives square to the other, curving in between. The two doors need
+    // not face each other exactly, so rooms can stand at their own angles.
     bool Link(int a,int from,int b,int to,float bow=0,bool bridge=false)
     {
         if(a<0 || b<0)return false;
         var p=rooms[a].ports[from];var q=rooms[b].ports[to];
-        if(!p.Accepts(q))return false;
-        var dir=Quaternion.Euler(0,p.yaw,0)*Vector3.forward;
-        var right=Vector3.Cross(Vector3.up,dir);
-        float span=Vector3.Dot(q.floor-p.floor,dir);
+        if(!string.IsNullOrEmpty(p.link) || !string.IsNullOrEmpty(q.link) || p.kind!=q.kind || p.width!=q.width || p.clearance!=q.clearance)return false;
+        float turn=Mathf.DeltaAngle(p.yaw,q.yaw+180);
+        if(Mathf.Abs(turn)>MaxTurn)return false;
+        var dir=Fwd(p.yaw);var arrive=Fwd(q.yaw+180);
+        var chord=Vector3.ProjectOnPlane(q.floor-p.floor,Vector3.up);
+        float span=chord.magnitude;
         if(span<6 || Mathf.Abs(q.floor.y-p.floor.y)>span*.42f)return false;
-        int n=Mathf.CeilToInt(span/3);
+        // The far door must lie ahead of the near one, and the near one behind the far one.
+        if(Vector3.Dot(chord,dir)<span*.55f || Vector3.Dot(chord,arrive)<span*.55f)return false;
+        var side=Vector3.Cross(Vector3.up,chord/span);
+        float lateral=Mathf.Abs(Vector3.Dot(chord,Vector3.Cross(Vector3.up,dir)));
+        int n=Mathf.Max(4,Mathf.CeilToInt(span/3)+1);
+        // A passage that already turns or sidesteps needs no extra bow; only a straight run is given one.
+        bool straight=Mathf.Abs(turn)<8 && lateral<1.5f;
+        if(!straight)bow=0;
         var w=new Way{id="p"+ways.Count,a=a,b=b,azure=rooms[b].azure,steps=new Vector3[n+1],
-            style=p.floor.y!=q.floor.y?(ways.Count%3==0?"Grade":"Stairs"):bridge?"Bridge":bow==0?"Arcade":"Bend"};
+            style=p.floor.y!=q.floor.y?(ways.Count%3==0?"Grade":"Stairs"):bridge?"Bridge":bow==0 && straight && lateral<.5f?"Arcade":"Bend"};
         var batch=new List<Cell>();
-        for(int i=0;i<=n;i++)
+        string roomA=rooms[a].id,roomB=rooms[b].id;
+        // It steps straight out of one door and straight into the other, and curves only between those two short
+        // lengths, so its walls and floor meet each room square.
+        const float Stub=1.6f;
+        Vector3 p1=p.floor+dir*Stub,q1=q.floor-arrive*Stub;
+        float reach=Vector3.ProjectOnPlane(q1-p1,Vector3.up).magnitude;
+        Vector3 m0=dir*reach,m1=arrive*reach;
+        w.steps[0]=p.floor;w.steps[n]=q.floor;
+        for(int i=1;i<n;i++)
         {
-            float t=(float)i/n;
-            var point=Vector3.Lerp(p.floor,q.floor,t)+right*bow*Mathf.Pow(Mathf.Sin(Mathf.PI*t),2);
+            float t=(float)(i-1)/(n-2),t2=t*t,t3=t2*t;
+            w.steps[i]=(2*t3-3*t2+1)*p1+(t3-2*t2+t)*m0+(-2*t3+3*t2)*q1+(t3-t2)*m1+side*bow*Mathf.Pow(Mathf.Sin(Mathf.PI*t),2);
+        }
+        // Height falls evenly along the walked length, so no stretch is steeper than the rest.
+        float walked=0,whole=0;
+        for(int i=1;i<=n;i++)whole+=Vector3.ProjectOnPlane(w.steps[i]-w.steps[i-1],Vector3.up).magnitude;
+        for(int i=1;i<=n;i++)
+        {
+            var point=w.steps[i];var prev=w.steps[i-1];
+            var flat=Vector3.ProjectOnPlane(point-prev,Vector3.up);
+            walked+=flat.magnitude;
+            point.y=i==n?q.floor.y:Mathf.Lerp(p.floor.y,q.floor.y,walked/whole);
             w.steps[i]=point;
-            if(i==0)continue;
-            var prev=w.steps[i-1];
-            // Bound the full swept strip including the side walls, not just its centre line.
+            if(flat.magnitude<.5f || Mathf.Abs(point.y-prev.y)>flat.magnitude*.42f+.001f){rejected++;return false;}
+            // No joint may turn so sharply that the walls would pinch the way through.
+            if(i>1 && Vector3.Angle(flat,Vector3.ProjectOnPlane(prev-w.steps[i-2],Vector3.up))>24){rejected++;return false;}
+            // Each length is bounded square to its own heading, side walls included.
             var cell=new Cell{id=w.id,center=(point+prev)*.5f+Vector3.up*3,
-                size=new(6.4f+Mathf.Abs(Vector3.Dot(point-prev,right)),6+Mathf.Abs(point.y-prev.y),span/n),yaw=p.yaw};
-            foreach(var old in cells)if(cell.Overlaps(old)){rejected++;return false;}
+                size=new(6.6f,6+Mathf.Abs(point.y-prev.y),flat.magnitude+.2f),yaw=Mathf.Atan2(flat.x,flat.z)*Mathf.Rad2Deg};
+            // Where it meets its own two rooms it may touch them; everywhere else it must keep clear of everything.
+            bool mouth=i<=2 || i>=n-1;
+            foreach(var old in cells)
+                if(!(mouth && (old.id==roomA || old.id==roomB)) && cell.Overlaps(old)){rejected++;return false;}
             batch.Add(cell);
         }
         ways.Add(w);cells.AddRange(batch);p.link=q.link=w.id;return true;
+    }
+    // How far the main route may swing from the way in, so it wanders without ever doubling back on itself.
+    const float Reach=100;
+    // The free door of a room that best faces a direction, or -1 when none does.
+    int Toward(int room,Vector3 dir)
+    {
+        dir=Vector3.ProjectOnPlane(dir,Vector3.up).normalized;
+        int best=-1;float most=.6f;
+        for(int i=0;i<4;i++)
+        {
+            var port=rooms[room].ports[i];
+            float facing=Vector3.Dot(Fwd(port.yaw),dir);
+            if(string.IsNullOrEmpty(port.link) && facing>most){most=facing;best=i;}
+        }
+        return best;
     }
     void Undo(int rc,int wc,int cc)
     {
@@ -201,6 +255,7 @@ public class KistaPlan
         var turns=Stream(5);
         // Its own stream, so choosing a flank leaves every other roll for a seed where it was.
         var flank=Stream(6);
+        var wander=Stream(8);
         int priorWest=-1,priorEast=-1;
         var candidates=new List<int>();
         for(int i=0;i<count;i++)
@@ -218,14 +273,26 @@ public class KistaPlan
             if(theme=="Gallery")w=30;
             float depth=Mathf.Clamp01((float)spine/Mathf.Max(1,profile.spine-1));
             int main=-1;
-            for(int k=0;k<5;k++)
+            for(int k=0;k<12;k++)
             {
                 int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
-                var pos=last<0?Vector3.zero:rooms[last].ports[0].floor+new Vector3(k==4?0:rng.Next(-9,10),rise,16+2*rng.Next(4)+l*.5f);
-                pos.x=Mathf.Clamp(pos.x,-10,10);
+                var pos=Vector3.zero;float yaw=0;
+                if(last>=0)
+                {
+                    // The route wanders: each room turns away from the last and drifts to one side, so no two
+                    // expeditions walk the same line. Retries turn less, and the last two run straight on.
+                    var door=rooms[last].ports[0];
+                    float swing=k>=10?0:(float)(wander.NextDouble()*2-1)*(k<6?45:25);
+                    yaw=Mathf.Clamp(Mathf.DeltaAngle(0,door.yaw+swing),-Reach,Reach);
+                    float turned=Mathf.DeltaAngle(door.yaw,yaw);
+                    var along=Fwd(door.yaw+turned*.5f);
+                    float drift=k>=10?0:wander.Next(-4,5);
+                    float gap=16+2*rng.Next(4)+(k==11?8:0);
+                    pos=door.floor+along*gap+Vector3.Cross(Vector3.up,along)*drift+Vector3.up*rise+Fwd(yaw)*(l*.5f);
+                }
                 // Ceilings differ by what the room is: chapels and shrines soar, dens and cells stay low.
                 float tall=theme=="Gallery"?13:theme=="Chapel"?14:theme=="Shrine"?12:theme=="Ossuary"?11:depth>.5f?10:8;
-                main=Add(theme,pos,w,l,tall,depth);
+                main=Add(theme,pos,w,l,tall,depth,yaw);
                 // Every other level crossing curves instead of spanning a bridge, alternating the side it bows to.
                 bool bend=rise==0 && spine>0 && spine%8==4;
                 // Most passages curve, each by its own amount and to its own side; a bridge runs straight.
@@ -251,16 +318,25 @@ public class KistaPlan
                 int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
                 // Wings open off either flank. The Gallery keeps its east side for the shaft approach.
                 bool east=flank.NextDouble()<.5 && theme!="Gallery";
-                var pos=rooms[main].center;pos.x=east?41:-41;pos.y+=side.Next(-1,2)*2;
+                // A wing stands off its room's flank at its own angle, a short curved passage away.
+                var gate=rooms[main].ports[east?1:3];
+                float skew=side.Next(-30,31);
+                var away=Fwd(gate.yaw+skew*.5f);
+                var pos=gate.floor+away*(12+side.Next(0,10))+Fwd(gate.yaw+skew)*8+Vector3.up*(side.Next(-1,2)*2);
                 var role=i%2==0?"Treasury":Themes[side.Next(Themes.Length)];
                 int turn=turns.Next(4);
-                var wing=Add(role=="Gallery"?"Cloister":role,pos,16,16,8,depth,turn*90);
+                var wing=Add(role=="Gallery"?"Cloister":role,pos,16,16,8,depth,Mathf.DeltaAngle(0,gate.yaw+skew+turn*90));
                 if(wing>=0)rooms[wing].band=room.band;
-                // The wing's door must face back at the spine: east (90) from the west flank, west (270) from the east.
-                if(!Link(main,east?1:3,wing,((east?7:5)-turn)%4)){Undo(rc,wc,cc);continue;}
+                // Whichever of the wing's doors faces back takes the passage.
+                if(!Link(main,east?1:3,wing,(6-turn)%4)){Undo(rc,wc,cc);continue;}
                 int prior=east?priorEast:priorWest;
-                if(prior>=0 && rooms[wing].center.z-rooms[prior].center.z<60)
-                    Link(prior,(4-(int)rooms[prior].yaw/90)%4,wing,(6-turn)%4,2,true);
+                if(prior>=0)
+                {
+                    // Neighbouring wings on one flank join by a bridge where their doors line up, closing a loop.
+                    var across=rooms[wing].center-rooms[prior].center;
+                    int pa=Toward(prior,across),pb=Toward(wing,-across);
+                    if(across.magnitude<60 && pa>=0 && pb>=0)Link(prior,pa,wing,pb,2,true);
+                }
                 if(east)priorEast=wing;else priorWest=wing;
             }
         }
@@ -283,10 +359,12 @@ public class KistaPlan
         {
             placementAttempts++;
             int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
-            int port=flip>0?1:3,yaw=flip>0?90:270;
-            var start=rooms[site].ports[port].floor;
-            var hall=Add("Vigil",start+new Vector3(30*flip,-6,0),16,18,13,1,yaw,true);
-            var throne=Add("Throne",start+new Vector3(93*flip,-12,0),40,60,24,1,yaw,true);
+            int port=flip>0?1:3;
+            var gate=rooms[site].ports[port];
+            var start=gate.floor;var away=Fwd(gate.yaw);
+            float yaw=Mathf.DeltaAngle(0,gate.yaw);
+            var hall=Add("Vigil",start+away*30-Vector3.up*6,16,18,13,1,yaw,true);
+            var throne=Add("Throne",start+away*93-Vector3.up*12,40,60,24,1,yaw,true);
             if(Link(site,port,hall,2) && Link(hall,0,throne,2) && force!=4)
             {
                 rooms[hall].band=rooms[throne].band=band;

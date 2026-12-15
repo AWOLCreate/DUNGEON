@@ -21,8 +21,8 @@ public static partial class PhaseVIBuild
                 if(!prev.SequenceEqual(a.rooms.Take(prev.Length)) || JsonUtility.ToJson(a)!=JsonUtility.ToJson(b))throw new Exception("Persistence "+seed);
                 if(a.boss<0 && a.rooms.Any(x=>x.azure) || a.rooms.Count(x=>x.theme=="Throne")>1 ||
                     force>=0 && (a.boss>=0)!=(force>0 && force<=day))throw new Exception("Signals "+seed+"/"+day);
-                for(int j=0;j<a.cells.Count;j++)for(int i=0;i<j;i++)
-                    if(a.cells[i].id!=a.cells[j].id && a.cells[i].Overlaps(a.cells[j]))throw new Exception("Overlap "+seed);
+                // The plan's own validation: no two volumes intersect, except a passage where it meets its own two rooms.
+                if(!a.ValidLayout(out var fault))throw new Exception("Layout "+seed+": "+fault);
                 if(before<0 && a.boss>=0 && seed<100)found[day]++;
                 if(a.ways.Any(w=>w.steps.Zip(w.steps.Skip(1),(p,q)=>Mathf.Abs(p.y-q.y)/(p-q).magnitude).Max()>.42f))throw new Exception("Grade");
                 if(a.rooms.Skip(1).Any(r=>!a.ways.Any(w=>a.rooms[w.b]==r)))throw new Exception("Connection");

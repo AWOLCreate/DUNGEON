@@ -18,7 +18,8 @@ public static class ShapeCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
         // The seed the Tour uses, whose second day holds the throne.
-        SessionState.SetInt("Kista.Seed",212);
+        var args=Environment.GetCommandLineArgs();int given=Array.IndexOf(args,"-shapeSeed");
+        SessionState.SetInt("Kista.Seed",given>=0 && given+1<args.Length?int.Parse(args[given+1]):212);
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
@@ -33,6 +34,85 @@ public static class ShapeCheck
         EditorApplication.update-=Tick;
         Debug.Log($"SHAPE results {checks} checks, {fails} failures");
         EditorApplication.Exit(fails>0?1:0);
+    }
+    // Many seeds, plans only (no world is built): every layout must be valid, and runs must differ from each other.
+    //   -executeMethod ShapeCheck.Seeds    prints "SEEDS results N checks, M failures"
+    public static void Seeds()
+    {
+        checks=fails=0;
+        void Say(bool pass,string what){checks++;if(!pass){fails++;Debug.LogError("SEEDS FAIL "+what);}else Debug.Log("SEEDS ok "+what);}
+        var profile=Resources.Load<GenerationProfile>("Kista/Strata");
+        int total=300,thrown=0,invalid=0,turned=0,rooms=0,curved=0,ways=0,forced=0,forcedMet=0,natural=0,loops=0,wings=0,rejected=0,unstable=0;
+        string firstFault=null;
+        var shapes=new System.Collections.Generic.HashSet<string>();
+        var bearings=new System.Collections.Generic.List<float>();
+        float widest=0;
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        for(int seed=0;seed<total;seed++)
+        {
+            var p=new KistaPlan(seed,"kista");var twin=new KistaPlan(seed,"kista"){expedition=p.expedition};
+            int force=seed<240?-1:1+seed%3;
+            try
+            {
+                for(int day=1;day<=3;day++)
+                {
+                    var before=p.rooms.Select(r=>(r.center,r.yaw)).ToArray();
+                    p.Extend(profile,force);twin.Extend(profile,force);
+                    for(int i=0;i<before.Length;i++)if(p.rooms[i].center!=before[i].center || p.rooms[i].yaw!=before[i].yaw)unstable++;
+                    if(!p.ValidLayout(out var fault)){invalid++;firstFault??=$"seed {seed} day {day}: {fault}";break;}
+                }
+                if(JsonUtility.ToJson(p)!=JsonUtility.ToJson(twin))unstable++;
+            }
+            catch(Exception e){thrown++;firstFault??=$"seed {seed}: {e.Message}";continue;}
+            rooms+=p.rooms.Count;ways+=p.ways.Count;rejected+=p.rejected;
+            turned+=p.rooms.Count(r=>Mathf.Abs(Mathf.DeltaAngle(Mathf.Round(r.yaw/90)*90,r.yaw))>4);
+            curved+=p.ways.Count(w=>w.style=="Bend" || Bends(w)>12);
+            wings+=p.rooms.Count(r=>r.theme=="Treasury");
+            if(p.ways.Count>=p.rooms.Count)loops++;
+            if(force>0){forced++;if(p.boss>=0)forcedMet++;}else if(p.boss>=0)natural++;
+            // The outline of the first eight rooms, to the nearest 4 m and 15 degrees: two runs alike here would feel alike.
+            shapes.Add(string.Join(";",p.rooms.Take(8).Select(r=>$"{Mathf.Round(r.center.x/4)},{Mathf.Round(r.center.z/4)},{Mathf.Round(r.yaw/15)}")));
+            var end=p.rooms[p.last].center;bearings.Add(Mathf.Atan2(end.x,end.z)*Mathf.Rad2Deg);
+            widest=Mathf.Max(widest,p.rooms.Max(r=>Mathf.Abs(r.center.x)));
+        }
+        int made=total-thrown;
+        Say(thrown==0,$"{total} seeds over three days build without an error ({thrown} threw{(firstFault!=null?"; first: "+firstFault:"")})");
+        Say(invalid==0,$"every layout passes validation ({invalid} invalid)");
+        Say(unstable==0,$"a new day never moves an earlier room and the same seed gives the same dungeon ({unstable} differences)");
+        Say(turned>=rooms*.6f,$"{turned} of {rooms} rooms stand at their own angle, off the square grid");
+        Say(curved>=ways*.6f,$"{curved} of {ways} passages curve");
+        Say(shapes.Count>=made*.98f,$"{shapes.Count} different outlines among {made} dungeons");
+        float spread=bearings.Count>0?bearings.Max()-bearings.Min():0;
+        Say(spread>=90,$"the deepest room lies anywhere across {spread:F0} degrees of bearing from the gate (widest dungeon reaches {widest:F0} m to one side)");
+        Say(forced==0 || forcedMet>=forced*.9f,$"a forced throne finds room in {forcedMet} of {forced} dungeons");
+        Say(natural>=20,$"{natural} of 240 unforced dungeons hold the throne by day 3");
+        Say(loops>=made*.2f,$"{loops} of {made} dungeons hold a loop; {wings} treasuries; {rejected} placements rejected; {timer.ElapsedMilliseconds} ms");
+        Maps(profile);
+        Debug.Log($"SEEDS results {checks} checks, {fails} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(fails>0?1:0);
+    }
+    static float Bends(KistaPlan.Way x){float t=0;for(int i=2;i<x.steps.Length;i++)t+=Vector3.Angle(Vector3.ProjectOnPlane(x.steps[i-1]-x.steps[i-2],Vector3.up),Vector3.ProjectOnPlane(x.steps[i]-x.steps[i-1],Vector3.up));return t;}
+    // Prints one seed's plan, for diagnosis:  -executeMethod ShapeCheck.Probe -shapeSeed N [-shapeWay pN]
+    public static void Probe()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int seed=int.Parse(args[Array.IndexOf(args,"-shapeSeed")+1]);
+        int wi=Array.IndexOf(args,"-shapeWay");string only=wi>=0?args[wi+1]:null;
+        var p=new KistaPlan(seed,"kista");
+        var profile=Resources.Load<GenerationProfile>("Kista/Strata");
+        for(int day=1;day<=3;day++)
+        {
+            p.Extend(profile,-1);
+            Debug.Log($"PROBE day {day}: {p.rooms.Count} rooms, {p.ways.Count} ways");
+        }
+        for(int i=0;i<p.rooms.Count;i++){var r=p.rooms[i];Debug.Log($"PROBE room {i} {r.id} {r.theme} day {r.day} at {r.center} {r.width}x{r.length} yaw {r.yaw:F1}");}
+        foreach(var w in p.ways)
+        {
+            if(only!=null && w.id!=only)continue;
+            var a=Array.Find(p.rooms[w.a].ports,x=>x.link==w.id);var b=Array.Find(p.rooms[w.b].ports,x=>x.link==w.id);
+            Debug.Log($"PROBE way {w.id} {w.style} {w.a}->{w.b} port yaws {a.yaw:F0} {b.yaw:F0} bends {Bends(w):F0}: "+string.Join(" ",w.steps.Select(s=>$"({s.x:F1},{s.y:F1},{s.z:F1})")));
+        }
+        EditorApplication.Exit(0);
     }
     static Bounds Box(GameObject o)
     {
@@ -107,31 +187,88 @@ public static class ShapeCheck
         }
         Ok(overlooks>=3,$"{overlooks} rooms have walkable ground on more than one storey (3 m or more apart); {stacked} have three or more levels");
         Ok(p.rooms.GroupBy(r=>r.region).Count()>=2 || p.rooms.GroupBy(r=>r.band).Count()>=2,$"the dungeon changes character with depth ({string.Join(", ",p.rooms.GroupBy(r=>r.band).OrderBy(g=>g.Key).Select(g=>"band "+g.Key+" x"+g.Count()))})");
-        // Pictures of the two most winding passages, from each end, for a person to look at.
-        var who=DungeonParty.Local<PlayerAttack>();
-        float Wind(KistaPlan.Way x){float t=0;for(int i=2;i<x.steps.Length;i++)t+=Vector3.Angle(Vector3.ProjectOnPlane(x.steps[i-1]-x.steps[i-2],Vector3.up),Vector3.ProjectOnPlane(x.steps[i]-x.steps[i-1],Vector3.up));return t;}
+        // Pictures for a person to look at: along the two most winding passages from a quarter and from three quarters
+        // of the way, and the dungeon from above.
         int shot=0;
-        foreach(var way in p.ways.Where(x=>x.steps!=null && x.steps.Length>3).OrderByDescending(Wind).Take(2))
+        foreach(var way in p.ways.Where(x=>x.steps!=null && x.steps.Length>5).OrderByDescending(Bends).Take(3))
         {
+            int n=way.steps.Length;
             foreach(bool back in new[]{false,true})
             {
-                var from=w.transform.TransformPoint(back?way.steps[way.steps.Length-1]:way.steps[0]);
-                var to=w.transform.TransformPoint(way.steps[way.steps.Length/2]);
-                var body=who.GetComponent<CharacterController>();
-                // Held in place for a few frames: the body settles and the camera catches up.
-                for(int i=0;i<14;i++)
-                {
-                    if(body)body.enabled=false;
-                    who.transform.position=from+Vector3.up*.2f;
-                    who.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(to-from,Vector3.up));
-                    if(body)body.enabled=true;
-                    Physics.SyncTransforms();
-                    yield return null;
-                }
-                who.playerCamera.transform.rotation=Quaternion.LookRotation(to+Vector3.up*1.2f-who.playerCamera.transform.position);
-                CombatLabCheck.Capture(who.playerCamera,"Hunt/Shape"+(shot++),who.transform.position+Vector3.up*1.5f,999,1);
-                Debug.Log($"SHAPE shot {shot-1} {way.id} {way.style} winds {Wind(way):F0} degrees, rise {way.steps[way.steps.Length-1].y-way.steps[0].y:F1}");
+                int at=back?n-2:1,toward=back?Mathf.Max(0,n-2-n/2):Mathf.Min(n-1,1+n/2);
+                Snap("Passage"+(shot++),w.transform.TransformPoint(way.steps[at])+Vector3.up*1.7f,w.transform.TransformPoint(way.steps[toward])+Vector3.up*1.5f,74);
+                Debug.Log($"SHAPE shot {shot-1} {way.id} {way.style} winds {Bends(way):F0} degrees, rise {way.steps[n-1].y-way.steps[0].y:F1}");
             }
         }
+        var whole=Box(w.gameObject);
+        Snap("Above",whole.center+Vector3.up*(whole.extents.magnitude*1.5f)-Vector3.forward*.01f,whole.center,60);
+        yield return null;
+    }
+    static void Snap(string name,Vector3 from,Vector3 to,float fov)
+    {
+        // The world hides what is far from the player and puts out distant fires; a photograph needs them back.
+        foreach(var r in KistaWorld.Live.GetComponentsInChildren<Renderer>())r.forceRenderingOff=false;
+        foreach(var lamp in KistaWorld.Live.GetComponentsInChildren<Light>(true))lamp.enabled=(lamp.transform.position-from).sqrMagnitude<45*45;
+        var cam=new GameObject("Shape camera").AddComponent<Camera>();
+        cam.enabled=false;cam.fieldOfView=fov;cam.nearClipPlane=.1f;cam.farClipPlane=1500;
+        cam.transform.position=from;cam.transform.rotation=Quaternion.LookRotation(to-from,Mathf.Abs(Vector3.Dot((to-from).normalized,Vector3.up))>.99f?Vector3.forward:Vector3.up);
+        var target=RenderTexture.GetTemporary(960,640,24);var last=RenderTexture.active;
+        cam.targetTexture=target;cam.Render();RenderTexture.active=target;
+        var tex=new Texture2D(960,640,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,960,640),0,0);tex.Apply();
+        RenderTexture.active=last;cam.targetTexture=null;RenderTexture.ReleaseTemporary(target);
+        var dir=System.IO.Path.Combine(Application.dataPath,"../Logs/Shape");
+        System.IO.Directory.CreateDirectory(dir);
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,name+".png"),tex.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(tex);UnityEngine.Object.Destroy(cam.gameObject);
+    }
+    // Plans of six dungeons side by side, drawn from the plan itself: rooms as their true rectangles, passages as their paths.
+    static void Maps(GenerationProfile profile)
+    {
+        const int cell=420;
+        var sheet=new Texture2D(cell*3,cell*2,TextureFormat.RGB24,false);
+        var px=new Color32[cell*3*cell*2];
+        for(int i=0;i<px.Length;i++)px[i]=new Color32(18,17,16,255);
+        for(int m=0;m<6;m++)
+        {
+            var p=new KistaPlan(11+m*37,"kista");
+            for(int day=0;day<3;day++)p.Extend(profile,-1);
+            float minX=p.rooms.Min(r=>r.center.x)-40,maxX=p.rooms.Max(r=>r.center.x)+40,minZ=p.rooms.Min(r=>r.center.z)-40,maxZ=p.rooms.Max(r=>r.center.z)+40;
+            float span=Mathf.Max(maxX-minX,maxZ-minZ),scale=(cell-16)/span;
+            float cx=(minX+maxX)*.5f,cz=(minZ+maxZ)*.5f;
+            int ox=m%3*cell,oy=(1-m/3)*cell;
+            void Dot(float x,float z,Color32 c)
+            {
+                int u=Mathf.RoundToInt(cell*.5f+(x-cx)*scale),v=Mathf.RoundToInt(cell*.5f+(z-cz)*scale);
+                if(u<1 || v<1 || u>=cell-1 || v>=cell-1)return;
+                px[(oy+v)*cell*3+ox+u]=c;
+            }
+            float step=.45f/scale;
+            foreach(var way in p.ways)
+                for(int i=1;i<way.steps.Length;i++)
+                {
+                    var a=way.steps[i-1];var b=way.steps[i];
+                    var flat=new Vector3(b.x-a.x,0,b.z-a.z);var side=Vector3.Cross(Vector3.up,flat.normalized);
+                    for(float t=0;t<=1;t+=step/Mathf.Max(.1f,flat.magnitude))
+                        for(float s=-3.2f;s<=3.2f;s+=step)
+                        {var q=Vector3.Lerp(a,b,t)+side*s;Dot(q.x,q.z,way.style=="Bridge"?new Color32(120,150,170,255):way.azure?new Color32(70,110,200,255):new Color32(120,104,84,255));}
+                }
+            foreach(var r in p.rooms)
+            {
+                var c=r.theme=="Gate"?new Color32(90,170,90,255):r.theme=="Throne"?new Color32(60,100,220,255):r.theme=="Vigil"?new Color32(80,120,200,255):
+                    r.theme=="Treasury"?new Color32(214,170,70,255):new Color32(200,188,160,255);
+                for(float x=-r.width*.5f;x<=r.width*.5f;x+=step)
+                    for(float z=-r.length*.5f;z<=r.length*.5f;z+=step)
+                    {
+                        bool edge=Mathf.Abs(x)>r.width*.5f-1 || Mathf.Abs(z)>r.length*.5f-1;
+                        var q=r.Local(x,0,z);Dot(q.x,q.z,edge?new Color32(60,52,44,255):c);
+                    }
+            }
+        }
+        sheet.SetPixels32(px);sheet.Apply();
+        var dir=System.IO.Path.Combine(Application.dataPath,"../Logs/Shape");
+        System.IO.Directory.CreateDirectory(dir);
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,"Maps.png"),sheet.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(sheet);
     }
 }

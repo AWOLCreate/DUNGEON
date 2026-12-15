@@ -103,7 +103,7 @@ public static partial class PhaseIIITest
             {
                 lofts++;
                 var path=new UnityEngine.AI.NavMeshPath();
-                var cache=at+r.center+new Vector3(4.25f,-3.6f,-1.45f);
+                var cache=at+r.Local(4.25f,-3.6f,-1.45f);
                 if(!UnityEngine.AI.NavMesh.CalculatePath(at+r.center,cache,UnityEngine.AI.NavMesh.AllAreas,path) ||
                     path.status!=UnityEngine.AI.NavMeshPathStatus.PathComplete ||
                     !UnityEngine.AI.NavMesh.CalculatePath(cache,at+r.center,UnityEngine.AI.NavMesh.AllAreas,path) ||

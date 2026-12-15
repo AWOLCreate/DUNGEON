@@ -159,7 +159,8 @@ public sealed partial class KistaWorld : MonoBehaviour
                 var b=transform.TransformPoint(way.steps[j]);
                 if(Route(a,b,true) && Route(b,a,true))continue;
                 Unreachable++;
-                Debug.LogWarning($"Kista blocked grade {plan.seed} {way.id} segment {j}");
+                NavMesh.SamplePosition(a,out var na,3,NavMesh.AllAreas);NavMesh.SamplePosition(b,out var nb,3,NavMesh.AllAreas);
+                Debug.LogWarning($"Kista blocked grade {plan.seed} {way.id} {way.style} segment {j} of {way.steps.Length-1}: {a} (mesh {na.position}) to {b} (mesh {nb.position}), rooms {plan.rooms[way.a].theme} yaw {plan.rooms[way.a].yaw:F0} to {plan.rooms[way.b].theme} yaw {plan.rooms[way.b].yaw:F0}");
                 break;
             }
         }
@@ -263,14 +264,14 @@ public sealed partial class KistaWorld : MonoBehaviour
                 offset=new Vector3(4.25f,-3.2f,-1.45f);
                 item=biome.spoils[r.depth>.5f?5:2];
             }
-            var drop=Instantiate(item.worldPrefab,pos+offset,Quaternion.identity,transform);
+            var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(offset),Quaternion.identity,transform);
             drop.name=r.id+".loot"+j+" "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
         }
         // A deep treasury sometimes holds a Skill Shard. Its own roll, after the spoils, so they are unchanged.
         if(r.theme=="Treasury" && r.depth>.45f && rng.NextDouble()<.4 && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)
         {
-            var drop=Instantiate(shard.worldPrefab,pos+new Vector3(0,.5f,4.4f),Quaternion.identity,transform);
+            var drop=Instantiate(shard.worldPrefab,rooms[i].TransformPoint(new Vector3(0,.5f,4.4f)),Quaternion.identity,transform);
             drop.name=r.id+".shard "+shard.displayName;
             drop.GetComponent<LootItem>().SetData(shard.Create());
         }
@@ -280,7 +281,7 @@ public sealed partial class KistaWorld : MonoBehaviour
             var hidden=plan.Stream(i+4242);
             if(hidden.NextDouble()<SkillShards.UndercroftChance && SkillShards.Pick(hidden) is ItemDefinition secret && secret.worldPrefab)
             {
-                var drop=Instantiate(secret.worldPrefab,pos+SkillShards.UndercroftSpot,Quaternion.identity,transform);
+                var drop=Instantiate(secret.worldPrefab,rooms[i].TransformPoint(SkillShards.UndercroftSpot),Quaternion.identity,transform);
                 drop.name=r.id+".hidden.shard "+secret.displayName;
                 drop.GetComponent<LootItem>().SetData(secret.Create());
             }
