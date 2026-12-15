@@ -14,7 +14,8 @@ public sealed class SkillsPanel : MonoBehaviour
     int selected, tab;
     readonly int[] pending=new int[CharacterStats.Count];
     Vector2 scroll;
-    string notice="";
+    string notice="",naming;
+    bool typing;
     GUIStyle title,label,small,dim;
     static readonly Color Brass=new(.98f,.78f,.44f);
     static readonly Color Slate=new(.11f,.16f,.19f);
@@ -64,7 +65,8 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(DungeonParty.Menu || !combat)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(Input.GetKeyDown(toggleKey))Toggle();
+        if(Input.GetKeyDown(toggleKey) && !(open && typing))Toggle();
+        if(!open)typing=false;
         if(open && Input.GetKeyDown(KeyCode.Escape))Close();
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
@@ -130,7 +132,13 @@ public sealed class SkillsPanel : MonoBehaviour
         int planned=pending.Sum();
         int free=CharacterProgress.Unspent-planned;
         var hp=GetComponent<Health>();
-        GUI.Label(new Rect(24,62,520,22),$"Started as {CharacterSkills.Preset}     Points to spend: {free}     Earned in total: {CharacterProgress.Earned}",small);
+        GUI.Label(new Rect(24,489,60,24),"Name",dim);
+        GUI.SetNextControlName("charname");
+        naming??=CharacterSkills.Name;
+        naming=GUI.TextField(new Rect(76,487,190,26),naming,CharacterSkills.NameLimit);
+        typing=GUI.GetNameOfFocusedControl()=="charname";
+        if(Button(new Rect(272,487,96,26),"Set name",false,naming.Trim()!=CharacterSkills.Name)){bool ok=CharacterSkills.Rename(naming,out notice);if(ok){naming=CharacterSkills.Name;DungeonParty.TakeName();}Say(ok,notice);}
+        GUI.Label(new Rect(24,62,520,22),$"{CharacterSkills.Name}, started as {CharacterSkills.Preset}     Points to spend: {free}     Earned in total: {CharacterProgress.Earned}",small);
         GUI.Label(new Rect(24,84,520,22),$"Each successful quota campaign grants {CharacterProgress.CampaignReward} points. Early points in an attribute count the most.",dim);
         for(int i=0;i<CharacterStats.Count;i++)
         {

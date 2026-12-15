@@ -117,6 +117,8 @@ public class RunManager : MonoBehaviour
     public bool CycleResolved => cycleResolved;
     public bool LastCycleSucceeded => lastCycleSucceeded;
     public string CycleSummary => cycleSummary;
+    // The token of the last campaign that met its quota; guests award themselves from it, once.
+    public string RewardToken { get; private set; } = "";
     public int ExpeditionDangerLevel => expeditionDangerLevel;
     public bool HasRecentCycleResult => hasRecentCycleResult;
     public bool RecentCycleSucceeded => recentCycleSucceeded;
@@ -1160,6 +1162,7 @@ public class RunManager : MonoBehaviour
             int successReward = AwardGold(GetQuotaSuccessGoldReward());
             cycleSummary = $"Quota met. Final turn-in: {currentQuotaValue}/{quotaTarget}. Contract payout: {successReward}g. {forfeitedDays} day(s) forfeited.";
             if (string.IsNullOrEmpty(cycleToken)) cycleToken = System.Guid.NewGuid().ToString("N");
+            RewardToken = cycleToken;
             if (CharacterSkills.AwardCampaign(cycleToken, CharacterProgress.CampaignReward, out string attributeReward)) cycleSummary += " " + attributeReward;
         }
         else

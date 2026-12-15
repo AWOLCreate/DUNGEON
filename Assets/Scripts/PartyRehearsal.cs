@@ -243,8 +243,16 @@ public sealed partial class DungeonParty
             LogState("returned");
             while(scene!=Guild || !ack || frozen || !local)yield return null;
             LogState("guild");
+            int earnedAtGuild=CharacterSkills.EarnedPoints;
             while(RunManager.Instance.CurrentQuotaValue==0)yield return null;
             LogState("sale");
+            {
+                int had=earnedAtGuild;
+                for(float until=Time.realtimeSinceStartup+5;Time.realtimeSinceStartup<until && CharacterSkills.EarnedPoints==had;)yield return null;
+                int once=CharacterSkills.EarnedPoints;
+                yield return new WaitForSecondsRealtime(1);
+                Debug.Log($"CREW guest campaign earned {had}->{once} then {CharacterSkills.EarnedPoints} notice={RewardNotice}");
+            }
             yield return new WaitForSecondsRealtime(1);
             Application.Quit();
             yield break;
@@ -460,6 +468,13 @@ public sealed partial class DungeonParty
         yield return new WaitForSecondsRealtime(1);
         Debug.Log("CREW sell "+FindAnyObjectByType<SellButton>().Press(bag));
         LogState("sale");
+        // The campaign ends the ordinary way, at the guild door. Each machine rewards its own character once.
+        {
+            int had=CharacterSkills.EarnedPoints;
+            run.ResolveCycleAtGuildExit();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Debug.Log($"CREW campaign success={run.LastCycleSucceeded} quota={run.CurrentQuotaValue}/{run.quotaTarget} host earned {had}->{CharacterSkills.EarnedPoints} token={(run.RewardToken.Length>0)}");
+        }
         foreach(var stream in peers)Debug.Log($"CREW sent={stream.Bytes} clock={Now} ticks={serial}");
         yield return new WaitForSecondsRealtime(4);
         Debug.Log("CREW left="+peers.Count);

@@ -400,6 +400,11 @@ public sealed class CampHub : MonoBehaviour
 
 public sealed partial class DungeonParty
 {
+    public static string RewardNotice {get;private set;}="";
+    static float rewardUntil;
+    // The party sees the character's name. Typing another in the party panel still works for this session.
+    internal static void TakeName(){if(live && CharacterSkills.Named)live.display=CharacterSkills.Name;}
+    public static string DisplayName=>live?live.display:CharacterSkills.Name;
     public static bool InParty=>live && (Host || Guest);
     public static bool ToggleReady()
     {

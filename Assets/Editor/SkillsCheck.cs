@@ -50,6 +50,9 @@ public static partial class SkillsCheck
         Ok(AbilityLibrary.Get("resurrection").unavailable!=null,"Resurrection is shown but cannot be learned until revival exists");
 
         Ok(CharacterSkills.Preset==StartingPreset.None && !CharacterSkills.Knows("arcane_bolt"),"a new character has no preset and no abilities");
+        Ok(CharacterSkills.Name=="Delver" && !CharacterSkills.Named && !CharacterSkills.Rename(" x ",out _) && CharacterSkills.Rename("  Ser <Aldric> the-Bold of Kista!! ",out var named) && CharacterSkills.Name=="Ser Aldric the-Bol" && CharacterSkills.Named,$"a character can be named; the name is cleaned and limited to {CharacterSkills.NameLimit} letters ({CharacterSkills.Name})");
+        CharacterSkills.StorageKey=Store;
+        Ok(CharacterSkills.Name=="Ser Aldric the-Bol","the name is kept with the character");
         Ok(!CharacterSkills.Learn("resurrection",out _),"Resurrection cannot be learned");
         Ok(CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out var m) && CharacterSkills.Knows("arcane_bolt") && CharacterSkills.Slot(0)=="arcane_bolt",$"Mage starts with Arcane Bolt in slot 1 ({m})");
         Ok(!CharacterSkills.ChoosePreset(StartingPreset.Knight,null,out _) && CharacterSkills.Preset==StartingPreset.Mage && !CharacterSkills.Knows("shield_bash"),"a second preset choice is refused");
@@ -467,8 +470,8 @@ public static partial class SkillsCheck
         try
         {
             Time.captureFramerate=30;
-            if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),"gear"=>Gear(),_=>Cast()};
+            if(Time.time>(SessionState.GetString(Key,"")=="presets"?300:80))throw new TimeoutException();
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),"gear"=>Gear(),"presets"=>PresetRun(),"campaign"=>CampaignRun(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

@@ -43,6 +43,7 @@ public sealed partial class DungeonParty : MonoBehaviour
     {
         if(live)return;
         live=new GameObject("Expedition party").AddComponent<DungeonParty>();
+        TakeName();
         DontDestroyOnLoad(live);
         SceneManager.sceneLoaded+=live.Loaded;
     }
@@ -342,6 +343,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         Meters();
         GUI.depth=-100;
         if(frozen)GUI.Box(new Rect(Screen.width/2-120,55,240,28),"Waiting for the party to load");
+        if(Time.unscaledTime<rewardUntil)GUI.Box(new Rect(Screen.width/2-230,90,460,30),RewardNotice);
         if(debug)
         {
             var c=local.GetComponent<CombatController>();

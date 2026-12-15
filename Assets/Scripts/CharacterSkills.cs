@@ -18,7 +18,7 @@ public static class CharacterSkills
     static string Key=>key;
     [System.Serializable] sealed class Record
     {
-        public StartingPreset preset; public List<string> learned=new(); public string[] loadout=new string[Slots];
+        public StartingPreset preset; public string name=""; public List<string> learned=new(); public string[] loadout=new string[Slots];
         // Points allocated to each attribute above its base, points not yet spent, points ever earned,
         // and the campaigns already rewarded so a reward cannot be claimed twice.
         public int[] attributes=new int[CharacterStats.Count]; public int unspent, earned; public List<string> rewarded=new();
@@ -49,6 +49,20 @@ public static class CharacterSkills
         Changed?.Invoke();
     }
     public static StartingPreset Preset=>Data.preset;
+    // The character's own name: kept with the character, shown in the Character tab and to the party.
+    public const int NameLimit=18;
+    public static string Name=>string.IsNullOrWhiteSpace(Data.name)?"Delver":Data.name;
+    public static bool Named=>!string.IsNullOrWhiteSpace(Data.name);
+    public static bool Rename(string value,out string message)
+    {
+        value=new string((value??"").Where(c=>char.IsLetterOrDigit(c) || c==' ' || c=='-' || c=='\'').ToArray()).Trim();
+        if(value.Length>NameLimit)value=value.Substring(0,NameLimit).Trim();
+        if(value.Length<2){message="A name needs at least two letters.";return false;}
+        if(value==Data.name){message="";return true;}
+        Data.name=value;Save();
+        message="Named "+value+".";
+        return true;
+    }
     public static bool Knows(string id)=>!string.IsNullOrEmpty(id) && (record??Data).learned.Contains(id);
     public static string Slot(int index)=>index>=0 && index<Slots?Data.loadout[index]:null;
     // Loadouts change only away from the dungeon, so there is no swapping mid-fight.

@@ -156,11 +156,11 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 124. Primary Attributes | STR DEX VIT END INT FTH CON (CharacterStats), layered on existing health, stamina, mana, carry and damage without replacing guild upgrades
 - [x] 125. Attribute Scaling | Capped exponential curves (SK01); DEX adds finesse damage only, never attack speed; CON adds to carry capacity beside the guild upgrade; Character tab previews the result
 - [x] 126. Campaign Definition | A campaign is a full quota cycle resolved at the guild (RunManager.RecordCycleResolution); dungeon visits and days grant nothing
-- [ ] 127. Campaign Completion Rewards | Partial; 5 points per successful campaign, once per campaign token, none on failure, replay refused (SK01). Guests in multiplayer not yet rewarded on their own machines
-- [ ] 128. Character Statistics Menu | Partial; Character tab: preset, attributes, derived stats, points, plan with +/-, preview, confirm, cancel. No character name yet
+- [x] 127. Campaign Completion Rewards | Done. 5 points per successful campaign, once per campaign token, none on failure, replay refused (SK01). The host shares the token of a met quota; each guest awards its own character from it once and sees a notice. Evidence: KB51-Campaign 15/0; KB54-Crew (host earned 5->10, guest 0->5 and no second award). Limit: not hand-played.
+- [x] 128. Character Statistics Menu | Done. Character tab: name (typed, cleaned, 18 letters, kept with the character and used as the party display name), preset, attributes, derived stats, points, plan with +/-, preview, confirm, cancel. Evidence: KB52-Rules 54/0 for the name rules. Limit: the name field itself is checked by rules, not by typing in the panel.
 - [x] 129. Respecialization | At the guild for 150 gold; returns exactly the points allocated (SK01)
 - [ ] 130. Persistent Character Progression | Partial; abilities, points and preset persist through death (PlayerPrefs); carried loot and shards follow existing loss rules. Guild upgrades still reset on death as before
-- [ ] 131. Campaign and Personal Progression | Partial; each machine keeps its own character; quota stays shared. Not rehearsed across processes
+- [x] 131. Campaign and Personal Progression | Done. Each machine keeps its own character; the quota stays shared; a met quota rewards every player's own record once. Evidence: KB51-Campaign (second character rewarded once on its own record, the first untouched); KB54-Crew across two processes.
 - [ ] 132. Functional Guild Services | Partial; turn-in, quota, gold, repair (Smith), upgrade stations existed; added skill purchase, shard redemption, attribute respec at the Spellwright's Lectern. Attribute allocation works anywhere from the K menu. Armourer's Rack sells every weapon, armour, light and consumable item at twice its value (SK09); guests cannot buy gear yet
 - [ ] 133. Economy Balance | Partial
 - [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted
@@ -189,9 +189,9 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 157. Overnight Validation | Partial
 - [ ] 158. Boss Probability Validation | Partial
 - [ ] 159. Boss Combat Validation | Partial
-- [ ] 160. Preset Validation | Missing
+- [x] 160. Preset Validation | Done (automated). SkillsCheck.Presets creates a new Knight, Mage and Priest in Play Mode at camp: exact starting gear once and equipped, one starting ability in slot 1, attributes at base with no points, a second choice gives nothing, garment on the body and weapon in hand, the starting ability used in a bout with its cost and effect, a Scavenger beaten alone with the starting kit, the other two schools learned and equipped, and separate packs. Evidence: KB51-Presets 50/0 (bouts won in 9.2 s, 12.5 s and 10.3 s). Limits: viability is a scripted fighter against the weakest creature in the yard, not a dungeon run; all presets share base attributes by design; not hand-played.
 - [ ] 161. Skill and Magic Validation | Partial; all 17 castable abilities exercised in Play Mode for cost, cooldown and effect (SK02, SK12 50/0), INT scaling 14 -> 18 (x1.29), purchases, shards, redemption, duplicates and equipping (SK01), guest cast (SK11). Animation, audio and visuals not reviewed by eye
-- [ ] 162. Campaign Progression Validation | Missing
+- [x] 162. Campaign Progression Validation | Done (automated). SkillsCheck.Campaign: one short of quota fails with no points; a met quota is recognised and grants 5; resolving again grants nothing; a second character claims once; over-spending refused; allocation raises health, mana and stamina (100->110, 100->110, 100->104); reload from storage; death and a dead return keep points, attributes and abilities; no respec at camp (the guild respec is in SK01); the next campaign rewards again. Evidence: KB51-Campaign 15/0. Limit: the quota is set directly in the trial, the sale path to it is covered by the crew rehearsal.
 - [ ] 163. Complete Cooperative Acceptance Scenario | Partial
 - [ ] 164. Required Milestones | Ongoing
 - [ ] 165. Checkpoint Discipline | Audited

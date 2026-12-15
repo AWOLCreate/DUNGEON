@@ -57,7 +57,7 @@ public sealed partial class DungeonParty
     [Serializable] class Snapshot
     {
         public int you,epoch,tick,cycle,day,quota,goal;
-        public string error,scene,roster,plan;
+        public string error,scene,roster,plan,reward;
         public GuildStationStockState[] stock;
         public bool loading,open,awake,dead;
         public float echo;
@@ -133,7 +133,7 @@ public sealed partial class DungeonParty
                 // For a thing on the floor this field says whether it is burning.
                 hp=x.TryGetComponent<LightSource>(out var glow) && glow.Lit?1:0});
         return new Snapshot{epoch=epoch,scene=scene,tick=++serial,roster=Members(),loading=frozen,cycle=run.cycleNumber,
-            day=run.currentDay,quota=run.CurrentQuotaValue,goal=run.quotaTarget,stock=run.PartyStock,
+            day=run.currentDay,quota=run.CurrentQuotaValue,goal=run.quotaTarget,stock=run.PartyStock,reward=run.RewardToken,
             open=w && w.GateOpen,awake=w && w.plan.awake,dead=w && w.plan.defeated,
             players=players.ToArray(),entities=entities.ToArray(),sounds=events.ToArray()};
     }
@@ -168,6 +168,8 @@ public sealed partial class DungeonParty
         }
         serial=s.tick;
         RunManager.Instance.PartyProgress(s.cycle,s.day,s.quota,s.goal,s.stock);
+        // Each machine keeps its own character: a guest takes the campaign reward here, once per campaign token.
+        if(!string.IsNullOrEmpty(s.reward) && CharacterSkills.AwardCampaign(s.reward,CharacterProgress.CampaignReward,out var earned)){RewardNotice=earned;rewardUntil=Time.unscaledTime+9;AudioCuePlayer.UI("Confirm");}
         if(KistaWorld.Live)
         {
             KistaWorld.Live.GateOpen=s.open;
