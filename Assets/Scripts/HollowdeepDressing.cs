@@ -340,6 +340,12 @@ public sealed partial class KistaWorld
                 for(int i=0;i<2;i++)if(Spot(1.2f) is Vector3 p){Solid("Monolith",p,dress.Next(90));Glow(p+Vector3.up*3,rune,8,2);}
                 Scatter("Channel",1,2.2f);break;
         }
+        // Spec 167: the lighting review found every region lit alike by the shared ember lanterns. Each room now also
+        // carries its region's own light, high and wide, so the works read amber, the hollows crystal blue, the foundry
+        // furnace red and the excavation a cold white.
+        var tone=System.Array.Find(biome.regions,g=>g.id==r.region);
+        if(tone!=null)for(int k=-1;k<=1;k+=2)
+            Glow(new Vector3(k*hx*.45f,Mathf.Clamp(roomHeight-1.2f,2.4f,5),-k*hz*.3f),tone.light,Mathf.Max(hx,hz)*1.4f,r.region=="below"?8:r.region=="hollows"?12:9);
     }
     // Phase X milestone 14 (section 47): the Eternal Foundry, the Iron Colossus's arena, built in the throne hall's
     // footprint (40 x 60, 24 high; the way in at -z). Sized to the fight: an open floor 22 m across between two rows of
