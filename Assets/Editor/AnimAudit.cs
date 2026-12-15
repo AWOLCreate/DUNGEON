@@ -77,15 +77,15 @@ public static class AnimAudit
         finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(cam.gameObject);}
     }
     // A close view of one hand, from an angle about the forearm.
-    static void HandShot(HumanBodyBones bone,float angle,int x,int y)
+    static void HandShot(HumanBodyBones bone,float angle,int x,int y,float pitch=0)
     {
         if(y>=sheet.height/H)return;
         var hand=body.GetBoneTransform(bone);var mid=body.GetBoneTransform(bone==HumanBodyBones.RightHand?HumanBodyBones.RightMiddleProximal:HumanBodyBones.LeftMiddleProximal);
         var at=Vector3.Lerp(hand.position,mid.position,.6f);
         var cam=new GameObject("Hand view").AddComponent<Camera>();
         cam.enabled=false;cam.orthographic=true;cam.orthographicSize=.11f;cam.nearClipPlane=.01f;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.16f,.17f,.19f);
-        var toward=Quaternion.Euler(0,angle,0)*me.forward;
-        cam.transform.rotation=Quaternion.LookRotation(-toward);cam.transform.position=at+toward*.6f;
+        var toward=Quaternion.Euler(0,angle,0)*Quaternion.AngleAxis(-pitch,me.right)*me.forward;
+        cam.transform.rotation=Quaternion.LookRotation(-toward);cam.transform.position=at+toward*.35f;cam.nearClipPlane=.2f;
         var rt=RenderTexture.GetTemporary(W,H,24);var last=RenderTexture.active;
         try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;sheet.ReadPixels(new Rect(0,0,W,H),x*W,sheet.height-(y+1)*H);sheet.Apply();}
         finally{cam.targetTexture=null;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(cam.gameObject);}
@@ -188,9 +188,9 @@ public static class AnimAudit
             steps.Enqueue(("arm "+key,()=>{
                 if(key=="Unarmed"){if(!c.Weapon)return c.CanInteract;if(frames==1)bag.Unequip(bag.items.FindIndex(i=>i.definition==c.Weapon));return false;}
                 var d=Def(key);if(c.Weapon==d)return c.CanInteract;
-                if(frames==1){if(!bag.items.Any(i=>i.definition==d))bag.AddItem(d.Create());bag.Equip(bag.items.FindIndex(i=>i.definition==d),GearSlot.MainHand);}
-                return false;},90));
-            steps.Enqueue(("sheet "+key,()=>{if(frames<15)return false;set=key;row=0;lines.Clear();Blank(21);
+                if(frames%15==1 && c.CanChangeGear){if(!bag.items.Any(i=>i.definition==d))bag.AddItem(d.Create());bag.Equip(bag.items.FindIndex(i=>i.definition==d),GearSlot.MainHand);}
+                return false;},240));
+            steps.Enqueue(("sheet "+key,()=>{if(frames<15)return false;set=key;row=0;lines.Clear();Blank(22);
                 Note($"{key}: style {c.Style.name}");return true;},30));
             Move(key+" combo 1",AttackDirection.None,false,false,true);
             Move(key+" combo 2",AttackDirection.None,false,true,true);
@@ -199,13 +199,18 @@ public static class AnimAudit
             Move(key+" heavy",AttackDirection.None,true,false);
             foreach(var d in new[]{AttackDirection.Left,AttackDirection.Right,AttackDirection.High,AttackDirection.Low,AttackDirection.Thrust})
                 Move(key+" "+d,d,false,false);
-            steps.Enqueue(("hands "+key,()=>{
-                if(frames==1){c.Guard(true);return false;}
-                if(frames<14)return false;
-                lines.Add($"row {row}: right hand in guard from front, its right, above-right, rear; left hand from front, its left, rear");
-                HandShot(HumanBodyBones.RightHand,0,0,row);HandShot(HumanBodyBones.RightHand,90,1,row);HandShot(HumanBodyBones.RightHand,45,2,row);HandShot(HumanBodyBones.RightHand,180,3,row);
-                HandShot(HumanBodyBones.LeftHand,0,4,row);HandShot(HumanBodyBones.LeftHand,-90,5,row);HandShot(HumanBodyBones.LeftHand,180,6,row);
-                row++;c.Guard(false);return true;},30));
+            foreach(var before in new[]{true,false})
+            steps.Enqueue(("hands "+key+(before?" before":""),()=>{
+                DungeonGait.PhaseVIIFist=before;
+                if(frames<2)return false;
+                // The striking hand at full reach, where nothing hides it: the opening blow at contact.
+                if(c.Attack==null){if(c.CanInteract && frames<60)c.Request(false);return frames>100;}
+                if(c.PoseProgress<.44f)return false;
+                var lead=body.GetBoneTransform(HumanBodyBones.LeftHand).position;var rear=body.GetBoneTransform(HumanBodyBones.RightHand).position;
+                var hand=me.InverseTransformPoint(lead).z>me.InverseTransformPoint(rear).z?HumanBodyBones.LeftHand:HumanBodyBones.RightHand;
+                lines.Add($"row {row}: {(before?"Phase VII fist, ":"")}{c.Attack.id} {hand} at contact from front, its right, its left, rear, above-front, above-right, below");
+                HandShot(hand,0,0,row);HandShot(hand,90,1,row);HandShot(hand,-90,2,row);HandShot(hand,180,3,row);HandShot(hand,20,4,row,50);HandShot(hand,110,5,row,50);HandShot(hand,40,6,row,-50);
+                row++;return true;},160));
             steps.Enqueue(("save "+key,()=>{Save();return true;},2));
         }
         steps.Enqueue(("table",()=>{

@@ -53,7 +53,7 @@ public sealed class DungeonGait
             var data=Resources.Load<TextAsset>("DungeonCombat");
             if(!data)return false;
             strikes=new Bank(data);
-            foreach(var extra in new[]{"DungeonRush","DungeonContext","DungeonEvasion","DungeonClash"})
+            foreach(var extra in new[]{"DungeonRush","DungeonContext","DungeonEvasion","DungeonClash","DungeonHands"})
             {
                 var more=Resources.Load<TextAsset>(extra);
                 if(!more)continue;
@@ -64,6 +64,37 @@ public sealed class DungeonGait
             }
         }
         return strikes.clips.ContainsKey(key);
+    }
+    // Phase VIII item 56: every clip that closes a hand into the Phase VII fist closes it into the corrected one
+    // (Art/PhaseVIII/fist.py), fingers further in and the thumb folded across them. A hand on its way into or
+    // out of the old fist is carried part of the way, so blends stay continuous.
+    int[][] hands;
+    // Review only: shows the Phase VII fist for before-and-after sheets.
+    public static bool PhaseVIIFist;
+    void Fist()
+    {
+        if(PhaseVIIFist)return;
+        if(!HasPose("Hand_Fist") || !HasPose("Hand_Boxing"))return;
+        if(hands==null)
+        {
+            var sides=new List<int>[]{new(),new()};
+            for(int i=0;i<joints.Length;i++)if(fingers[i])sides[joints[i].name.StartsWith("Left")?0:1].Add(i);
+            hands=new[]{sides[0].ToArray(),sides[1].ToArray()};
+        }
+        var old=strikes.clips["Hand_Boxing"].rotations;var fist=strikes.clips["Hand_Fist"].rotations;
+        foreach(var hand in hands)
+        {
+            float apart=0;
+            foreach(var i in hand)apart+=Quaternion.Angle(joints[i].localRotation,old[i]);
+            apart/=Mathf.Max(1,hand.Length);
+            float w=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,25,apart));
+            if(w<=0)continue;
+            foreach(var i in hand)
+            {
+                var q=joints[i].localRotation;
+                joints[i].localRotation=Quaternion.Slerp(q,q*Quaternion.Inverse(old[i])*fist[i],w);
+            }
+        }
     }
     CombatController combat;
     readonly StarterAssets.FirstPersonController motor;
@@ -389,6 +420,7 @@ public sealed class DungeonGait
             for(int i=0;i<joints.Length;i++)
                 if(fingers[i])joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,loose!=null?Quaternion.Slerp(hand.rotations[i],loose.rotations[i],curl):hand.rotations[i],w);
         }
+        Fist();
         // Rotation blending can lower the sole between two otherwise valid poses.
         // Only lift the visual pelvis; never pin a swinging foot or move gameplay.
         if((remote?remote.grounded:controller.isGrounded) && dt>0)
