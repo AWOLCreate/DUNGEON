@@ -67,6 +67,8 @@ public sealed class MonsterDefinition : ScriptableObject
     // Slips behind cover at first sight and springs once the quarry is known to be within this many metres. Zero: never lies in wait.
     [Min(0)] public float ambush;
     [Min(0)] public float ambushSeconds=10;
+    // Works the latch of an ordinary shut door. Barred and mechanism-driven gates stop everything.
+    public bool opensDoors;
     // A light that appears in view draws it this strongly (0: indifferent). Added to suspicion like a sound.
     [Range(0,1)] public float lightCuriosity;
     // Dislike of standing in light, 0-1: a stalker keeps this much further off a lit quarry and will not use a turned back while lit itself.

@@ -82,6 +82,7 @@ public sealed partial class MonsterBrain
     {
         // Met something on the road: it makes its stand where it is.
         if(migrating && Target){migrating=false;Origin=Pos;}
+        Doors();
         if(!Feud)return;
         if(Target.IsDead){Prey++;satedUntil=Time.time+KinTuning.Live.sated;return;}
         if(Committed)return;
@@ -234,5 +235,41 @@ public sealed partial class MonsterBrain
         if(Flat(hide-Pos).magnitude>.4f)Go(hide,data.speed*.85f);
         else{Turn(Flat(last-Pos),data.turnSpeed*.5f);Go(Pos,0,false);}
         return true;
+    }
+}
+
+// Doors. One that can work a latch lets itself through an ordinary shut door; the rest worry at it and give up.
+public sealed partial class MonsterBrain
+{
+    public int Doorways {get;private set;}
+    public int Balked {get;private set;}
+    float nextDoor,doorSince=-1;
+    void Doors()
+    {
+        if(Time.time<nextDoor || DungeonGate.Gates.Count==0 || DungeonParty.Guest)return;
+        nextDoor=Time.time+.2f;
+        if(Committed || State==HuntState.Idle || State==HuntState.Patrol || State==HuntState.Listen || State==HuntState.Warn || State==HuntState.Ambush){doorSince=-1;return;}
+        DungeonGate ahead=null;
+        var want=Flat(Goal-Pos);
+        foreach(var gate in DungeonGate.Gates)
+        {
+            if(gate.IsOpen || gate.Opening>.6f)continue;
+            var local=gate.transform.InverseTransformPoint(Pos);
+            if(Mathf.Abs(local.x)>gate.size.x*.5f+.3f || Mathf.Abs(local.z)>Size+1.3f || local.y<-1 || local.y>gate.size.y)continue;
+            // It has to be in the way of where it is going.
+            var to=Flat(gate.transform.position-Pos);
+            var through=Flat(gate.transform.forward)*-Mathf.Sign(local.z);
+            if(want.sqrMagnitude<.01f || Vector3.Dot(want.normalized,through)<.25f)continue;
+            ahead=gate;break;
+        }
+        if(!ahead){doorSince=-1;return;}
+        if(ahead.Admit(this)){Doorways++;doorSince=-1;return;}
+        if(doorSince<0){doorSince=Time.time;return;}
+        if(Time.time-doorSince<2.5f)return;
+        // It cannot get through, and what it wanted is on the other side.
+        doorSince=-1;Balked++;
+        if(migrating){migrating=false;Origin=Pos;}
+        Target=null;Seen=false;Calm();Suspicion=0;
+        Enter(HuntState.Return);
     }
 }

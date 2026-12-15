@@ -58,6 +58,7 @@ MonoBehaviour:
   callRange: 14
   fleeAt: 0.3
   ambush: 5
+  opensDoors: 1
   fleeSeconds: 5
   fov: 135
   memory: 4
