@@ -264,3 +264,8 @@ EconomyAudit.Run 16/0 (KB245), in the guild hall on the real player, every store
 - 159: crafting, building, fitting, buying and contract hand-ins leave the quota alone.
 - 160: reputation, contract progress and payment, camp levels, cosmetics, fittings and crafting each given once. Found and fixed: a purchase kept in a store (fitting, facility, skill, cosmetic, paid contract) was written at once while the gold waited up to two minutes for the autosave, so a crash could keep the purchase and return the gold. Any gold change outside the dungeon now asks for a save within a second (Inventory, SaveVault.Soon); cosmetics now spend through SpendGold. The audit simulates the crash and reload.
 Regression (KB246): CaravanCheck 15/0, SaveCheck 22/0, EconomyCheck 8/0, CampWorksCheck 23/0, AppearanceCheck 33/0, CampaignCheck hollowdeep 23/0.
+
+## Phase VIII item 139 boss presentation and Phase IX M10 hands, by eye (phase-ix, 2026-12-15)
+
+- Hands: a fresh AnimAudit Unarmed sheet (KB247) shows the fist still curling at the fingertips with gaps and the thumb standing out, in third and first person. Passed to phase-x, who owns the hands and re-authors the fist.
+- Boss: a fresh BossSheet of all 17 Sovereign moves (KB247). The falling spectral swords of Blades of the Fallen read as 12 cm light bars. They are now broad pointed swords with guard, grip, pommel and a point light, and they turn more slowly. Checked on a new sheet (KB248): PhaseIIITest.Unbound 91/0, Sovereign 82/0, BossAudit 22/0.

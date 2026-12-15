@@ -181,9 +181,15 @@ public sealed class FallenBlade:RoyalHazard
         Piece(go.transform,PrimitiveType.Cylinder,Floor,new(s.reach*2,.005f,s.reach*2),Vector3.up*.04f);
         Arc(go.transform,s.reach,.08f,Azure).transform.localPosition=Vector3.up*.05f;
         b.sword=new GameObject("Spectral sword").transform;b.sword.SetParent(go.transform,false);
-        Piece(b.sword,PrimitiveType.Cube,Azure,new(.12f,2.4f,.05f),Vector3.up*1.2f);
-        Piece(b.sword,PrimitiveType.Cube,Azure,new(.7f,.1f,.1f),Vector3.up*2.45f);
-        Piece(b.sword,PrimitiveType.Cube,Azure,new(.09f,.5f,.09f),Vector3.up*2.75f);
+        // Spec 139: shaped as a sword at a glance from the far side of the hall: a broad blade with a point, a wide guard,
+        // grip and pommel, and its own light on the floor below it. (It was a 12 cm bar that read as a shaft of light.)
+        Piece(b.sword,PrimitiveType.Cube,Azure,new(.32f,2f,.1f),Vector3.up*1.35f);
+        Piece(b.sword,PrimitiveType.Cube,Azure,new(.226f,.226f,.1f),Vector3.up*.35f,Quaternion.Euler(0,0,45));
+        Piece(b.sword,PrimitiveType.Cube,Azure,new(1f,.13f,.14f),Vector3.up*2.42f);
+        Piece(b.sword,PrimitiveType.Cube,Azure,new(.1f,.45f,.1f),Vector3.up*2.7f);
+        Piece(b.sword,PrimitiveType.Sphere,Azure,new(.18f,.18f,.18f),Vector3.up*2.98f);
+        var glow=new GameObject("Blade light").AddComponent<Light>();glow.transform.SetParent(b.sword,false);glow.transform.localPosition=Vector3.up*1.2f;
+        glow.type=LightType.Point;glow.color=new Color(.4f,.75f,1);glow.range=3.5f;glow.intensity=2.5f;glow.shadows=LightShadows.None;
         b.sword.localPosition=Vector3.up*b.lift;
         return b;
     }
@@ -193,7 +199,7 @@ public sealed class FallenBlade:RoyalHazard
         {
             float fall=Mathf.Clamp01((Age-delay+.18f)/.18f);
             sword.localPosition=Vector3.up*(lift*(1-fall*fall)+(fall>=1?-.2f:0));
-            sword.localRotation=Quaternion.Euler(0,Age*90,0);
+            sword.localRotation=Quaternion.Euler(0,30+Age*35,0);
             if(Age<delay)return;
             landed=true;
             AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.8f);
