@@ -481,6 +481,7 @@ public sealed partial class CombatController : MonoBehaviour
     }
     public void AfterPose()
     {
+        PoseCast();
         Contact?.Steady(Attack!=null);
         if(DungeonParty.Guest || !isActiveAndEnabled || Attack==null || health.IsDead || !player.enabled)return;
         if(!released && Progress>=Attack.active.x*.74f)

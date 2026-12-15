@@ -18,12 +18,16 @@ public sealed partial class CombatController
     // The same readiness without authority: a guest checks it before asking the host.
     public bool ReadyToCast=>isActiveAndEnabled && !MenuOpen && !InSlide && !health.IsDead && CanInteract;
     bool casting;
+    // The authored casting gesture on the arms. Only spells use it: an ability that pays in mana.
+    CastPose castGesture;
+    public CastPose CastGesture=>castGesture??=new CastPose(transform.Find("CharacterGroundOffset/AnimatedCharacterVisual") is Transform body?body:transform);
     public bool Casting=>casting && Phase==CombatPhase.Switching;
     public bool SpendMana(float cost)
     {
         if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Mana)return false;
         Mana-=cost;
         manaRestAt=Time.time+AbilityLibrary.ManaDelay;
+        if(casting){var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
         return true;
     }
     public bool SpendStamina(float cost)=>Spend(cost);
@@ -50,8 +54,16 @@ public sealed partial class CombatController
         if(!Casting)return;
         Timed(CombatPhase.Switching,Mathf.Max(.05f,recovery),pose);
         casting=false;
+        castGesture?.Release();
     }
-    public void ClearCast()=>casting=false;
+    public void ClearCast(){casting=false;castGesture?.Break();}
+    // A hit that replaces the cast breaks the gesture at once, before the caster has noticed.
+    void PoseCast()
+    {
+        if(castGesture==null)return;
+        if(casting && Phase!=CombatPhase.Switching)castGesture.Break();
+        castGesture.Apply(Time.deltaTime);
+    }
     public void Announce(string text)=>Signal(text);
     public void Fortify(float share,float seconds){fortifyShare=Mathf.Clamp(share,0,.8f);fortifyUntil=Time.time+seconds;}
     public void Shelter(float amount,float seconds){Barrier=Mathf.Max(Barrier,amount);barrierUntil=Time.time+seconds;}
