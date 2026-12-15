@@ -225,6 +225,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         ps.Play();fires.Add((lamp,ps,hue));
     }
     public int AzureSources=>fires.Count(f=>f.hue==2);
+    // Every lit brazier with its colour index (0 amber, 1 crimson, 2 azure), for validation.
+    public IEnumerable<(Vector3 at,int hue)> Flames=>fires.Where(f=>f.lamp).Select(f=>(f.lamp.transform.position,f.hue));
     // 0 to 1: how far the royal (azure) braziers have flared. The Sovereign raises it when he awakens.
     public static float RoyalSurge;
     public float RoyalLight=>fires.Where(f=>f.hue==2).Select(f=>f.lamp.intensity).DefaultIfEmpty(0).Max();
