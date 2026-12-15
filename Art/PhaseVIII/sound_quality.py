@@ -37,3 +37,14 @@ for r in good:cat[r['f'].split('/')[0]].append(r)
 for k,v in sorted(cat.items()):
     s=sorted(r['short'] for r in v);c=sorted(r['cent'] for r in v);t=sorted(r['tail'] for r in v)
     print(f"{k:12} {len(v):3}  {max(r['peak'] for r in v):6.1f}   {s[0]:6.1f} {s[len(s)//2]:6.1f} {s[-1]:6.1f}          {c[0]:6.0f} {c[len(c)//2]:6.0f}            {t[len(t)//2]:5.2f} {t[-1]:5.2f} s")
+# Every literal key the game's code asks AudioCuePlayer for must have at least one clip.
+scripts=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','Assets','Scripts')
+asked=set()
+for p in glob.glob(scripts+'/**/*.cs',recursive=True):
+    for call in re.findall(r'AudioCuePlayer\.(?:Play|UI)\(([^;]*)',open(p,encoding='utf-8',errors='ignore').read()):
+        first=re.sub(r'\.\w+\("[^"]*"\)','',call.split(',')[0])
+        if '+' in first:continue
+        asked.update(re.findall(r'"([A-Za-z0-9]+)"',first))
+names={k.split('/')[-1] for k in keys}
+print()
+print(f'keys asked for by the code: {len(asked)}, without a clip: {sorted(asked-names)}')

@@ -23,7 +23,7 @@ public sealed class LadderClimb:MonoBehaviour
 
     void OnEnable()=>All.Add(this);
     void OnDisable()=>All.Remove(this);
-    public void Mounted(FirstPersonController p){Climbers++;AudioCuePlayer.Play("Footstep",p.transform.position,Bus.Environment,.5f);}
+    public void Mounted(FirstPersonController p){Climbers++;AudioCuePlayer.Play("Climb",p.transform.position,Bus.Environment,.5f);}
     public void Dismounted(FirstPersonController p){Climbers=Mathf.Max(0,Climbers-1);}
 
     void Update()
