@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEditor;
@@ -390,6 +390,12 @@ public static partial class SkillsCheck
         }
         Ok(combat.Weapon && bag.Gear(GearSlot.OffHand)==null,"a one-handed sword is drawn for the weapon abilities, the off hand is free");
         var scavenger=Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab;
+        // Every sound an ability asks for is written down, and any the sound bank does not hold.
+        var sounds=new System.Collections.Generic.List<string>();var unknown=new System.Collections.Generic.List<string>();
+        void Hear(string key)=>sounds.Add(key);
+        void Complaint(string text,string trace,LogType kind){if(text.StartsWith("Unknown sound"))unknown.Add(text);}
+        AbilityCaster.Cued+=Hear;Application.logMessageReceived+=Complaint;
+        int voiced=0,landed=0,strikes=0,tried=0;
 
         foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink"})
         {
@@ -405,6 +411,7 @@ public static partial class SkillsCheck
             if(id=="mass_heal")hp.TakeDamage(30);
             yield return null;
             int mobBefore=mob.Life.CurrentHealth,hpBefore=hp.CurrentHealth,done=caster.Casts;
+            sounds.Clear();tried++;
             float paid=0;var start=p.transform.position;
             for(float end=Time.time+10;Time.time<end && caster.Casts==done;)
             {
@@ -432,11 +439,51 @@ public static partial class SkillsCheck
                     Ok(moved>1.5f,$"{a.displayName} moves the caster ({moved:0.0} m)");break;
                 default:
                     for(float end=Time.time+(a.duration>0?a.duration*.6f:1.5f);Time.time<end && mob.Life.CurrentHealth>=mobBefore;)yield return null;
-                    Ok(mob.Life.CurrentHealth<mobBefore,$"{a.displayName} hurts the creature ({mobBefore} -> {mob.Life.CurrentHealth})");break;
+                    Ok(mob.Life.CurrentHealth<mobBefore,$"{a.displayName} hurts the creature ({mobBefore} -> {mob.Life.CurrentHealth})");strikes++;if(sounds.Contains(a.impactCue))landed++;else Debug.Log("SK note "+a.displayName+" landed without its impact sound "+a.impactCue+" ("+string.Join(",",sounds)+")");break;
             }
+            if(sounds.Contains(a.castCue))voiced++;else Debug.Log("SK note "+a.displayName+" cast without its sound "+a.castCue+" ("+string.Join(",",sounds)+")");
             Object.Destroy(mob.gameObject);
             for(float end=Time.time+.4f;Time.time<end;)yield return null;
         }
+        AbilityCaster.Cued-=Hear;
+        Ok(voiced==tried,$"{voiced} of {tried} abilities sound their own cast cue");
+        Ok(landed==strikes,$"{landed} of {strikes} damaging abilities sound their impact when they land");
+
+        // What an ability needs in the hands: a shield, a drawn weapon, or a hand free to cast.
+        {
+            Home();hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
+            var bash=AbilityLibrary.Get("shield_bash");var strike=AbilityLibrary.Get("power_strike");var fire=AbilityLibrary.Get("fireball");
+            float stamina=combat.Stamina,mana=combat.Mana;
+            CharacterSkills.Equip(0,"shield_bash",out _);
+            bool refused=!caster.TryCast(0);
+            Ok(caster.Unusable(bash)=="Needs a shield" && refused && combat.Stamina>=stamina-.01f,$"Shield Bash without a shield is refused and costs nothing ({caster.Unusable(bash)})");
+            Ok(caster.Unusable(strike)==null && caster.Unusable(fire)==null,"with a sword drawn and the off hand free, both a weapon ability and a spell are allowed");
+            int ward=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.OffHand);
+            if(ward>=0)bag.Equip(ward,GearSlot.OffHand);
+            for(float end=Time.time+.8f;Time.time<end;)yield return null;
+            Ok(ward>=0 && caster.Unusable(bash)==null,$"with the shield on the arm Shield Bash is allowed ({caster.Unusable(bash)??"ready"})");
+            CharacterSkills.Equip(0,"fireball",out _);
+            refused=!caster.TryCast(0);
+            Ok(caster.Unusable(fire)=="Both hands are full" && refused && combat.Mana>=mana-.01f,$"sword and shield leave no hand to cast with: Fireball is refused and costs nothing ({caster.Unusable(fire)})");
+            if(ward>=0)for(float end=Time.time+3;Time.time<end && !bag.Unequip(ward);)yield return null;
+            for(float end=Time.time+.6f;Time.time<end;)yield return null;
+            bag.ToggleDraw();
+            for(float end=Time.time+1.5f;Time.time<end && combat.Weapon;)yield return null;
+            CharacterSkills.Equip(0,"power_strike",out _);
+            refused=!caster.TryCast(0);
+            Ok(!combat.Weapon && caster.Unusable(strike)=="Draw a weapon" && refused,$"with the sword sheathed a weapon ability is refused ({caster.Unusable(strike)})");
+            for(float end=Time.time+1f;Time.time<end;)yield return null;
+            for(int attempt=0;attempt<3 && !combat.Weapon;attempt++)
+            {
+                bag.ToggleDraw();
+                for(float end=Time.time+2f;Time.time<end && !combat.Weapon;)yield return null;
+            }
+            for(float end=Time.time+.6f;Time.time<end;)yield return null;
+            caster.ResetCooldowns();
+            Ok(combat.Weapon && caster.Unusable(strike)==null,$"drawn again, it is allowed ({caster.Unusable(strike)??"ready"})");
+        }
+        Application.logMessageReceived-=Complaint;
+        Ok(unknown.Count==0,$"every sound the abilities asked for is in the sound bank ({(unknown.Count==0?"none missing":string.Join("; ",unknown.Distinct()))})");
 
         // A whirlwind that reaches nobody sounds like a miss, never like a hit; one that connects sounds once per creature.
         var heard=new System.Collections.Generic.List<string>();
