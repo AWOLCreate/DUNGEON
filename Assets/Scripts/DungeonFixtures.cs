@@ -178,6 +178,8 @@ public sealed class DungeonFixtures : MonoBehaviour
             var cache=Cache(parent,tag+".cache",nook,Quaternion.LookRotation(Vector3.ProjectOnPlane(room.position-nook,Vector3.up)));
             if(Spoil(rng,1) is ItemDefinition prize)cache.loot.Add(prize);
             if(r.depth>.4f && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)cache.loot.Add(shard);
+            // A set piece, on dice of its own (EquipmentSets): Hollowdeep pieces in the mines, Hollow Hunter pieces elsewhere.
+            if(EquipmentSets.Cache(plan.Stream(i+7390),DestinationDefinition.Active?DestinationDefinition.Active.id:"kista") is ItemDefinition piece)cache.loot.Add(piece);
             Keep(cache);
         }
         // Spilt oil where soldiers were quartered, standing water where the stone weeps. Their own dice, so nothing above ever shifts.

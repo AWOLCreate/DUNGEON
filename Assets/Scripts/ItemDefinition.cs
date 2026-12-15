@@ -43,6 +43,8 @@ public class ItemDefinition : ScriptableObject
     public bool thrown;
     // A Skill Shard: the ability it teaches once carried out of the dungeon and redeemed at the guild.
     public string teaches;
+    // The equipment set this piece belongs to (EquipmentSets), or empty.
+    public string set;
     // Added to the power of arcane or divine abilities while the item is equipped (0.2 = +20%).
     [Range(0,1)] public float arcane, divine;
     public AudioClip sound;

@@ -11,6 +11,8 @@ public sealed class EnemyPosture
     // every `forgive` seconds without another. `respite` is how long it holds its attacks after getting back up.
     public float brace=.35f,forgive=14,respite=.9f;
     public int Breaks {get;private set;}
+    // Any creature's posture breaking, where it broke (equipment set bonuses answer it).
+    public static event System.Action<Vector3> Fractured;
     public int Recent {get;private set;}
     public float Give=>1/(1+brace*Recent);
     public bool Broken=>Until>Time.time;
@@ -41,6 +43,7 @@ public sealed class EnemyPosture
         Until=Time.time+duration;
         protectedUntil=Until+.6f;
         Breaks++;Recent++;eased=Until+forgive;
+        Fractured?.Invoke(point);
         AudioCuePlayer.Play("Fracture",point,Bus.Attacks,.73f);
         HuntCue.Burst(point,new Color(1,.67f,.12f),13);
         return true;

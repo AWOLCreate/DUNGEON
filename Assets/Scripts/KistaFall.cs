@@ -13,6 +13,7 @@ public sealed partial class KistaSovereign
     [Range(0,1)] public float shardChance=.5f;
     public int RewardsDropped {get;private set;}
     public bool ShardDropped {get;private set;}
+    public ItemDefinition SetDropped {get;private set;}
     public bool Fallen {get;private set;}
     public bool LightOut {get;private set;}
     Vector3 Chest=>Vector3.Lerp(motion.Point("Root"),motion.Point("Mask"),.6f);
@@ -60,6 +61,8 @@ public sealed partial class KistaSovereign
         }
         // One rare Skill Shard, decided by the plan so it cannot be rerolled.
         if(rng.NextDouble()<shardChance && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab){items.Add(shard);ShardDropped=true;}
+        // Half the time, one piece of the Sovereign set, on dice of its own (EquipmentSets).
+        if(EquipmentSets.Boss(world.plan.Stream(4180+world.plan.boss),DestinationDefinition.Active?DestinationDefinition.Active.id:"kista") is ItemDefinition royal){items.Add(royal);SetDropped=royal;}
         for(int i=0;i<items.Count;i++)
         {
             var at=transform.position+Vector3.up+Quaternion.Euler(0,360f*i/items.Count,0)*transform.right*1.6f;

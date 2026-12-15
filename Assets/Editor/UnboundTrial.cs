@@ -436,11 +436,11 @@ public static partial class PhaseIIITest
             Debug.Log($"III fall rewards {king.RewardsDropped} shard {king.ShardDropped} royal {string.Join(",",got)} light out {king.LightOut} azure {w.RoyalLight:F2}");
             Check(king.LightOut && !king.Unbound,"the light in his armour goes out");
             Check(got.Count-lootBefore==3 && got.Count(s=>s=="kista.Diadem")==1 && got.Count(s=>s=="kista.Heart")==1 && got.Count(s=>s=="kista.Seal")==1,"crown fragment, relic and royal seal drop once each");
-            Check(king.RewardsDropped==3+(king.ShardDropped?1:0),"a Skill Shard is the only extra reward");
+            Check(king.RewardsDropped==3+(king.ShardDropped?1:0)+(king.SetDropped?1:0),"a Skill Shard and a Sovereign set piece are the only extra rewards");
             Check(w.RoyalLight<1,"the azure braziers go out");
             king.Life.TakeDamage(99999);
             for(int i=0;i<60;i++)yield return null;
-            Check(Royal().Length==got.Count && king.RewardsDropped==3+(king.ShardDropped?1:0),"rewards are not duplicated");
+            Check(Royal().Length==got.Count && king.RewardsDropped==3+(king.ShardDropped?1:0)+(king.SetDropped?1:0),"rewards are not duplicated");
             // Carving what is left of him.
             life.Invulnerable=false;
             Check(fight.CanInteract,"the player is free to act after the fight ("+fight.Phase+")");

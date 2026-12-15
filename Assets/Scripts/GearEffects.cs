@@ -21,7 +21,13 @@ public enum EnchantKind
     Beacon,     // gives light while its bearer is badly hurt
     Bulwark,    // a blow taken hardens the bearer for a moment
     Reckless,   // more damage; louder and more tiring
-    Plated      // turns more of a blow; heavier and louder
+    Plated,     // turns more of a blow; heavier and louder
+    // Set bonuses only (EquipmentSets): never rolled onto an item.
+    Poise,      // cheaper stamina for a while after a perfect guard
+    Riposte,    // the first blow soon after a perfect dodge hits harder
+    Catalyst,   // abilities that use mana cost less
+    Attunement, // Arcana, Cryomancy and Gravity Magic are stronger
+    Resolve     // an enemy's posture break nearby fortifies the bearer
 }
 
 [System.Serializable]
@@ -190,6 +196,15 @@ public sealed class GearEffects : MonoBehaviour
     readonly Dictionary<Tribe,float> slayer=new();
     readonly Dictionary<StatusKind,float> marks=new();
     float answerUntil,flowUntil,mendAt,wardAt;
+    // Set bonuses (EquipmentSets).
+    float poise,poiseSeconds,riposte,riposteSeconds,catalyst,attune,resolveWait;
+    float poiseUntil,riposteUntil,resolveAt;
+    public int Resolved {get;private set;}
+    public int Riposted {get;private set;}
+    public bool Poised=>Time.time<poiseUntil;
+    public bool Ready=>Time.time<riposteUntil;
+    public float Catalyst=>catalyst;
+    public float Attune=>attune;
     int guards,dodges;
     Light lamp;
     bool busy;
@@ -213,7 +228,7 @@ public sealed class GearEffects : MonoBehaviour
     {
         if(!bag)return;
         var g=bag.GetComponent<GearEffects>();
-        bool any=EnchantTuning.Live.enabled && bag.items.Any(i=>i.equipped && !i.sheathed && !string.IsNullOrEmpty(i.enchant));
+        bool any=EnchantTuning.Live.enabled && bag.items.Any(i=>i.equipped && !i.sheathed && !string.IsNullOrEmpty(i.enchant)) || EquipmentSets.Any(bag);
         if(!g)
         {
             if(!any)return;
@@ -221,6 +236,7 @@ public sealed class GearEffects : MonoBehaviour
             g.bag=bag;g.combat=bag.GetComponent<CombatController>();g.life=bag.GetComponent<Health>();
             if(g.combat){g.combat.Hit+=g.Wound;g.guards=g.combat.Deflections;g.dodges=g.combat.PerfectDodges;}
             if(g.life)g.life.Impact+=g.Struck;
+            EnemyPosture.Fractured+=g.Fracture;
         }
         g.Sum();
     }
@@ -228,6 +244,7 @@ public sealed class GearEffects : MonoBehaviour
     {
         if(combat)combat.Hit-=Wound;
         if(life)life.Impact-=Struck;
+        EnemyPosture.Fractured-=Fracture;
         if(bag)bag.gearMaxWeight=0;
     }
     void Sum()
@@ -236,10 +253,13 @@ public sealed class GearEffects : MonoBehaviour
         worn.Clear();slayer.Clear();marks.Clear();
         damage=posture=answer=answerSeconds=flow=flowSeconds=linger=carry=defence=mend=glow=0;quiet=effort=1;mendWait=wardWait=0;
         float loud=1;bool ward=false;
-        if(rules.enabled)foreach(var item in bag.items)
+        poise=poiseSeconds=riposte=riposteSeconds=catalyst=attune=resolveWait=0;
+        // Enchantments on what is worn, then the bonuses of any set worn: one list, one set of rules and caps.
+        var all=new List<EnchantDefinition>();
+        if(rules.enabled)foreach(var item in bag.items)if(item.equipped && !item.sheathed)all.AddRange(EnchantTuning.On(item));
+        all.AddRange(EquipmentSets.Active(bag));
         {
-            if(!item.equipped || item.sheathed)continue;
-            foreach(var e in EnchantTuning.On(item))
+            foreach(var e in all)
             {
                 worn.Add(e);
                 loud*=e.noise;effort*=e.effort;
@@ -258,9 +278,18 @@ public sealed class GearEffects : MonoBehaviour
                     case EnchantKind.Beacon:glow=Mathf.Max(glow,e.amount);break;
                     case EnchantKind.Bulwark:ward=true;wardWait=wardWait<=0?e.cooldown:Mathf.Min(wardWait,e.cooldown);break;
                     case EnchantKind.Plated:defence+=e.amount;break;
+                    case EnchantKind.Poise:poise+=e.amount;poiseSeconds=Mathf.Max(poiseSeconds,e.seconds);break;
+                    case EnchantKind.Riposte:riposte+=e.amount;riposteSeconds=Mathf.Max(riposteSeconds,e.seconds);break;
+                    case EnchantKind.Catalyst:catalyst+=e.amount;break;
+                    case EnchantKind.Attunement:attune+=e.amount;break;
+                    case EnchantKind.Resolve:resolveWait=resolveWait<=0?e.cooldown:Mathf.Min(resolveWait,e.cooldown);break;
                 }
             }
         }
+        var sets=SetTuning.Live;
+        poise=Mathf.Min(poise,sets.poiseCap);riposte=Mathf.Min(riposte,sets.riposteCap);catalyst=Mathf.Min(catalyst,sets.catalystCap);attune=Mathf.Min(attune,sets.schoolCap);
+        // A defensive answer that could be kept up for ever is no answer: it waits longer than Fortified lasts.
+        if(resolveWait>0)resolveWait=Mathf.Max(resolveWait,(StatusTuning.Live.For(StatusKind.Fortified)?.seconds??8)+1);
         damage=Mathf.Min(damage,rules.damageCap);posture=Mathf.Min(posture,rules.postureCap);answer=Mathf.Min(answer,rules.answerCap);
         flow=Mathf.Min(flow,rules.flowCap);linger=Mathf.Min(linger,rules.lingerCap);carry=Mathf.Min(carry,rules.carryCap);defence=Mathf.Min(defence,rules.defenceCap);
         quiet=Mathf.Clamp(Mathf.Max(quiet,rules.quietFloor)*loud,rules.quietFloor,rules.loudCap);
@@ -274,7 +303,10 @@ public sealed class GearEffects : MonoBehaviour
     {
         var g=Of(c);
         if(!g || g.worn.Count==0 || amount<=0)return amount;
-        float scale=1+g.damage;
+        // Keen, Reckless and a ready riposte share one pool, capped once (the slayer bane is its own, also capped).
+        float pool=g.damage;
+        if(g.riposte>0 && g.Ready){pool+=g.riposte;g.riposteUntil=0;g.Riposted++;}
+        float scale=1+Mathf.Min(pool,EnchantTuning.Live.damageCap+SetTuning.Live.riposteCap);
         if(g.slayer.Count>0 && target && target.TryGetComponent<MonsterBrain>(out var foe) && foe.data && g.slayer.TryGetValue(foe.data.tribe,out var bane))scale+=bane;
         return Mathf.Max(1,Mathf.RoundToInt(amount*scale));
     }
@@ -286,7 +318,23 @@ public sealed class GearEffects : MonoBehaviour
     public static float Effort(CombatController c)
     {
         var g=Of(c);
-        return !g || g.worn.Count==0?1:g.effort*(g.Flowing?1-g.flow:1);
+        if(!g || g.worn.Count==0)return 1;
+        // A price (heavier strikes) is never lowered by the floor; relief from flow and poise never goes below it.
+        float relief=(g.Flowing?1-g.flow:1)*(g.Poised?1-g.poise:1);
+        return g.effort*Mathf.Max(relief,SetTuning.Live.effortFloor);
+    }
+    // What an ability that uses mana costs this bearer, as a share of its usual cost.
+    public static float Mana(Component who)
+    {
+        var g=Of(who);
+        return g?1-g.catalyst:1;
+    }
+    // Extra strength for the disciplines a set attunes (Arcana, Cryomancy, Gravity Magic).
+    public static float School(Component who,AbilityDiscipline d)
+    {
+        var g=Of(who);
+        if(!g || g.attune<=0)return 1;
+        return d==AbilityDiscipline.Arcana || d==AbilityDiscipline.Cryomancy || d==AbilityDiscipline.GravityMagic?1+g.attune:1;
     }
     // Loudness of a step for this bearer, or -1 to leave the usual one.
     public static float Noise(Component who,NoiseKind kind)
@@ -319,10 +367,22 @@ public sealed class GearEffects : MonoBehaviour
         if(StatusBearer.Apply(this,StatusKind.Fortified))Warded++;
         busy=false;
     }
+    // An enemy's posture broke somewhere: if it was close, Resolve answers, on its own clock.
+    void Fracture(Vector3 point)
+    {
+        if(busy || resolveWait<=0 || Time.time<resolveAt || !life || life.IsDead || !StatusTuning.Live.enabled)return;
+        if((point-transform.position).sqrMagnitude>SetTuning.Live.resolveReach*SetTuning.Live.resolveReach)return;
+        busy=true;
+        resolveAt=Time.time+resolveWait;
+        if(StatusBearer.Apply(this,StatusKind.Fortified))Resolved++;
+        busy=false;
+    }
     void Defended(bool guard)
     {
         if(guard && answer>0)answerUntil=Time.time+answerSeconds;
         if(!guard && flow>0)flowUntil=Time.time+flowSeconds;
+        if(guard && poise>0)poiseUntil=Time.time+poiseSeconds;
+        if(!guard && riposte>0)riposteUntil=Time.time+riposteSeconds;
         if(mend>0 && Time.time>=mendAt && life && !life.IsDead && life.CurrentHealth<life.maxHealth)
         {
             mendAt=Time.time+mendWait;

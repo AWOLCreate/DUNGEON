@@ -1,25 +1,29 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Shows the chest piece a body has equipped. The piece is rigid and rides the torso: its place and facing are
-// worked out from the shoulders, neck and chest each frame, so it needs no rest pose and no skinning.
-// The wearer's own camera does not draw it (it would fill a first-person view).
+// Shows the chest piece and the helm a body has equipped. Each piece is rigid and rides the torso: its place and
+// facing are worked out from the shoulders, neck and chest each frame, so it needs no rest pose and no skinning.
+// A helm sits on the head bone with the same facing. The wearer's own camera does not draw them (they would fill a
+// first-person view). Gloves and boots are not drawn on the body.
 [DefaultExecutionOrder(10900)]
 public sealed class WornGear : MonoBehaviour
 {
     public Transform Piece {get;private set;}
     public ItemDefinition Worn {get;private set;}
+    public Transform Helm {get;private set;}
+    public ItemDefinition HelmWorn {get;private set;}
     Inventory bag;
-    Transform chest,neck,left,right;
-    Renderer[] parts;
+    Transform chest,neck,head,left,right;
+    Renderer[] parts,helmParts;
     Camera own;
     bool bound;
     void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Hide;
     void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Hide;
     void Hide(ScriptableRenderContext context,Camera camera)
     {
-        if(parts==null || !own)return;
-        foreach(var r in parts)if(r)r.forceRenderingOff=camera==own;
+        if(!own)return;
+        if(parts!=null)foreach(var r in parts)if(r)r.forceRenderingOff=camera==own;
+        if(helmParts!=null)foreach(var r in helmParts)if(r)r.forceRenderingOff=camera==own;
     }
     bool Bind()
     {
@@ -28,10 +32,21 @@ public sealed class WornGear : MonoBehaviour
         if(!bag || !a || !a.isHuman)return false;
         chest=a.GetBoneTransform(HumanBodyBones.Chest)??a.GetBoneTransform(HumanBodyBones.Spine);
         neck=a.GetBoneTransform(HumanBodyBones.Neck)??a.GetBoneTransform(HumanBodyBones.Head);
+        head=a.GetBoneTransform(HumanBodyBones.Head)??neck;
         left=a.GetBoneTransform(HumanBodyBones.LeftUpperArm);right=a.GetBoneTransform(HumanBodyBones.RightUpperArm);
         var player=GetComponent<PlayerAttack>();
         own=player?player.playerCamera:null;
         return chest && neck && left && right;
+    }
+    Transform Put(ItemDefinition def,out Renderer[] drawn)
+    {
+        drawn=null;
+        if(!def)return null;
+        var t=Instantiate(def.equippedModel,transform).transform;
+        t.name="Worn "+def.displayName;
+        foreach(var c in t.GetComponentsInChildren<Collider>())Destroy(c);
+        drawn=t.GetComponentsInChildren<Renderer>();
+        return t;
     }
     void LateUpdate()
     {
@@ -41,25 +56,35 @@ public sealed class WornGear : MonoBehaviour
         if(def!=Worn)
         {
             if(Piece)Destroy(Piece.gameObject);
-            Worn=def;Piece=null;parts=null;
-            if(def)
-            {
-                Piece=Instantiate(def.equippedModel,transform).transform;
-                Piece.name="Worn "+def.displayName;
-                foreach(var c in Piece.GetComponentsInChildren<Collider>())Destroy(c);
-                parts=Piece.GetComponentsInChildren<Renderer>();
-            }
+            Worn=def;Piece=Put(def,out parts);
         }
-        if(!Piece)return;
+        var cap=bag.Gear(GearSlot.Head)?.definition;
+        if(cap && !cap.equippedModel)cap=null;
+        if(cap!=HelmWorn)
+        {
+            if(Helm)Destroy(Helm.gameObject);
+            HelmWorn=cap;Helm=Put(cap,out helmParts);
+        }
+        if(!Piece && !Helm)return;
         // Shoulder line and spine give the torso's frame; the piece's origin sits between the shoulders, a hand below.
         var mid=(left.position+right.position)*.5f;
         var up=(neck.position-chest.position).normalized;
         var across=(right.position-left.position).normalized;
         var fwd=Vector3.Cross(across,up).normalized;
         if(fwd.sqrMagnitude<.5f)return;
-        Piece.SetPositionAndRotation(mid+up*Worn.gripOffset.y+fwd*Worn.gripOffset.z,Quaternion.LookRotation(fwd,up));
         float width=Vector3.Distance(left.position,right.position);
         // Models are cut for shoulders 0.36 m apart.
-        Piece.localScale=Vector3.one*Mathf.Clamp(width/.36f,.7f,1.5f)/Mathf.Max(.01f,transform.lossyScale.x);
+        var size=Vector3.one*Mathf.Clamp(width/.36f,.7f,1.5f)/Mathf.Max(.01f,transform.lossyScale.x);
+        var facing=Quaternion.LookRotation(fwd,up);
+        if(Piece)
+        {
+            Piece.SetPositionAndRotation(mid+up*Worn.gripOffset.y+fwd*Worn.gripOffset.z,facing);
+            Piece.localScale=size;
+        }
+        if(Helm)
+        {
+            Helm.SetPositionAndRotation(head.position+up*HelmWorn.gripOffset.y+fwd*HelmWorn.gripOffset.z,facing);
+            Helm.localScale=size;
+        }
     }
 }

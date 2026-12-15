@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: HollowHunterChest
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.set.hollowhunter.chest
+  displayName: Hunter's Harness
+  description: Close hide armour, hound-leather straps, bone toggles.
+  rarity: Rare
+  icon: {fileID: 2800000, guid: c4c5841a34c95754c97a3c29922d9332, type: 2}
+  category: 3
+  slot: 4
+  worldPrefab: {fileID: 7848280589142249333, guid: 51aeb81e092e82c429e714c03087cf36, type: 3}
+  equippedModel: {fileID: 5181281998088879465, guid: 0400a79ba0095ef45939a6ed8bdf8b6a, type: 3}
+  weight: 3
+  value: 130
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.05
+  blockBonus: 0
+  durability: 110
+  clash: 1
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: hollowhunter
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
