@@ -164,6 +164,28 @@ public static class AnimAudit
             if(next && !queued && p>.6f){queued=true;c.Request(false);}
             return false;},160));
     }
+    // A move started by its own call and photographed over a fixed time.
+    static void Timed(string label,Func<bool> start,float seconds,Action end)
+    {
+        float began=-1;int mark=0,top=0;
+        steps.Enqueue((label,()=>{
+            if(began<0)
+            {
+                if(frames<8 || !c.CanInteract)return false;
+                if(!start()){if(frames<90)return false;Ok(false,label+" could not start"+(label.StartsWith("cast")?" ("+me.GetComponent<AbilityCaster>().Unusable(AbilityLibrary.Get(label.Substring(5)))+")":""));return true;}
+                began=Time.time;top=row;row+=2;lines.Add($"rows {top}-{top+1}: {label}");return false;
+            }
+            float p=(Time.time-began)/seconds;
+            while(mark<marks.Length && p>=marks[mark])
+            {
+                Shot(50,mark,top);
+                if(mark==ContactMark){Shot(0,0,top+1);Shot(180,1,top+1);Shot(-90,2,top+1);Shot(90,3,top+1);}
+                if(mark==1)FirstPerson(4,top+1);if(mark==ContactMark-1)FirstPerson(5,top+1);if(mark==5)FirstPerson(6,top+1);
+                mark++;
+            }
+            if(p<1)return false;
+            end?.Invoke();Ok(true,label+" photographed");return true;},400));
+    }
     static bool Report(string id,Motion m)
     {
         if(m==null)return true;
@@ -213,6 +235,18 @@ public static class AnimAudit
                 row++;return true;},160));
             steps.Enqueue(("save "+key,()=>{Save();return true;},2));
         }
+        // Defence and magic (item 155): guard, the four dodges and two spells, timed rather than by attack progress.
+        steps.Enqueue(("defence sheet",()=>{
+            if(c.Weapon){if(frames%15==1 && c.CanChangeGear)bag.Unequip(bag.items.FindIndex(i=>i.definition==c.Weapon));return false;}
+            if(!c.CanInteract || frames<15)return false;
+            set="Defence";row=0;lines.Clear();Blank(14);
+            AbilityCaster.AnyScene=true;CharacterSkills.Learn("arcane_bolt",out _);CharacterSkills.Learn("healing_light",out _);return true;},240));
+        Timed("guard",()=>{c.Guard(true);return true;},.6f,()=>c.Guard(false));
+        foreach(var d in new[]{(new Vector2(0,1),"forward"),(new Vector2(-1,0),"left"),(new Vector2(1,0),"right"),(new Vector2(0,-1),"back")})
+            Timed("dodge "+d.Item2,()=>c.Dodge(d.Item1),CombatTuning.Live.dodgeSeconds+CombatTuning.Live.dodgeRecovery,null);
+        foreach(var id in new[]{"arcane_bolt","healing_light"})
+            Timed("cast "+id,()=>{var a=AbilityLibrary.Get(id);c.RestoreMana(999);if(id=="healing_light")hp.ConfigureState(900,400,false);return me.GetComponent<AbilityCaster>().CastFor(a);},AbilityLibrary.Get(id).castTime+.5f,null);
+        steps.Enqueue(("save defence",()=>{Save();return true;},2));
         steps.Enqueue(("table",()=>{
             foreach(var t in table)Note(t);
             File.WriteAllLines(Path.GetFullPath("Logs/Combat/Anim/Motion.txt"),table);
