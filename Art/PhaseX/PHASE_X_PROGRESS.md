@@ -109,3 +109,4 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 ## Milestone 34: standalone development build (phase-x, 2026-12-15)
 
 PhaseXBuild.Windows builds Art/PhaseX/Test/Dungeon.exe (Windows 64, development, 255 MB, Unity 6000.4.1f1), KB237. `Dungeon.exe -smoke <folder>` (BuildSmoke.cs) plays the build solo through camp, guild and a dungeon: SMOKE 16/0, 0 errors heard, over 600 frames a second in each scene at 1280x720 (RX 9070 XT), guild mirror dresses the body, 13 rooms, 28 breakable props, creatures present. Evidence in Art/PhaseX/Smoke (Smoke.txt and photographs). Multiplayer builds are left out while multiplayer is set aside.
+| M35 | Solo campaign testing | Validated solo (phase-viii); cooperative half waits on multiplayer | CampaignCheck 23/0 (KB242); step map and findings in Art/PhaseX/CAMPAIGN_TEST.md |
