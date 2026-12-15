@@ -1,0 +1,24 @@
+668 clips, 227 keys
+formats: {(48000, 1, 16): 668}  other: []
+clipped samples: 0  |DC|>1%: []  clicks at the ends: []
+starting later than 40 ms: [('Arms/AxeHeavy_0.wav', 0.06), ('Arms/AxeHeavy_1.wav', 0.06), ('Arms/AxeHeavy_2.wav', 0.07), ('Arms/AxeSwing_0.wav', 0.04), ('Arms/AxeSwing_1.wav', 0.05), ('Arms/AxeSwing_2.wav', 0.04), ('Arms/GreatswordHeavy_0.wav', 0.06), ('Arms/GreatswordHeavy_1.wav', 0.05), ('Arms/GreatswordHeavy_2.wav', 0.05), ('Arms/GreatswordSwing_2.wav', 0.05), ('Arms/MaulHeavy_0.wav', 0.08), ('Arms/MaulHeavy_1.wav', 0.08), ('Arms/MaulHeavy_2.wav', 0.08), ('Arms/MaulSwing_0.wav', 0.08), ('Arms/MaulSwing_1.wav', 0.04), ('Arms/MaulSwing_2.wav', 0.07), ('Colossus/ColossusAssembly_0.wav', 1.0), ('Colossus/ColossusAssembly_1.wav', 1.0), ('Colossus/ColossusAssembly_2.wav', 1.0), ('Colossus/ColossusBreach_0.wav', 0.33), ('Colossus/ColossusBreach_1.wav', 0.4), ('Colossus/ColossusBreach_2.wav', 0.4), ('Colossus/ColossusCharge_0.wav', 0.04), ('Colossus/ColossusFaultline_0.wav', 0.11), ('Colossus/ColossusFaultline_1.wav', 0.1), ('Colossus/ColossusFaultline_2.wav', 0.07), ('Colossus/ColossusHammer_1.wav', 0.07), ('Colossus/ColossusRuin_0.wav', 1.08), ('Colossus/ColossusRuin_1.wav', 0.18), ('Colossus/ColossusRuin_2.wav', 0.11), ('Colossus/ColossusWake_0.wav', 0.06), ('Colossus/ColossusWake_1.wav', 0.25), ('Colossus/ColossusWake_2.wav', 0.26), ('Colossus/DebrisFall_0.wav', 0.8), ('Colossus/DebrisFall_2.wav', 0.8), ('Kista/Draft_0.wav', 0.16), ('Kista/Draft_1.wav', 0.15), ('Kista/Draft_2.wav', 0.15), ('Kista/Dust_0.wav', 0.13), ('Kista/Dust_1.wav', 0.14), ('Kista/Dust_2.wav', 0.36), ('Mimic/Chomp_2.wav', 0.06), ('Mimic/MimicCreak_0.wav', 0.06), ('Mimic/MimicCreak_1.wav', 0.06), ('Mimic/MimicCreak_2.wav', 0.06), ('Mimic/MimicCreak_3.wav', 0.06), ('Sentinel/Advance_0.wav', 0.06), ('Sentinel/Advance_2.wav', 0.06), ('Sentinel/Slam_2.wav', 0.3), ('Sentinel/Vent_0.wav', 0.3), ('Sentinel/Vent_1.wav', 0.3), ('Sentinel/Vent_2.wav', 0.3)]
+keys with one take: ['Beds/Camp', 'Beds/Dungeon', 'Beds/Guild', 'Signals/Buy', 'Signals/Denied', 'Signals/Enter', 'Signals/Leave', 'Signals/Lost', 'Signals/Pickup', 'Signals/Quota', 'Signals/Rare', 'Signals/Rest', 'Signals/Revive', 'Signals/Sale', 'Signals/Travel', 'Signals/Warning']
+
+folder         n  peak max  loudest 50 ms min/median/max   centroid Hz min/median   decay to -30 dB median/max
+Arms          33    -3.0    -16.5  -13.0  -10.6             416   1527             0.22  0.38 s
+Beds           3    -3.0    -15.6  -13.8  -11.6             940   1040             3.74  9.57 s
+Brute         30    -3.0    -14.4  -14.0  -10.6             520   1623             0.29  0.84 s
+Burrower      37    -3.0    -20.1  -16.4  -10.9            1885   2484             0.28  1.15 s
+Colossus      85    -3.0    -16.6  -12.9   -9.0             700   1755             1.19  5.44 s
+Combat        63    -3.0    -18.6  -14.2  -12.5             502   1503             0.14  0.48 s
+Contact       75    -3.0    -16.4  -13.8  -10.7             916   1998             0.30  1.28 s
+Crystalback   40    -3.0    -18.4  -13.9  -11.2             587   1700             0.28  1.05 s
+Deepcrawler   40    -3.0    -22.0  -16.4  -11.4            1031   3722             0.40  1.02 s
+Foley         30    -3.0    -14.8  -13.8  -13.3             733   1441             0.17  0.80 s
+Hound         27    -3.0    -14.4  -14.1  -11.3             703   2616             0.26  0.73 s
+Kista         24    -3.0    -18.9  -12.7  -10.5             440   1741             1.66  2.57 s
+Mimic         41    -3.0    -19.4  -14.3  -11.4             531   1870             0.35  1.06 s
+Scavenger     27    -3.0    -14.3  -14.2  -11.7            2665   4190             0.29  0.78 s
+Sentinel      43    -3.0    -14.9  -13.1  -10.0             413    715             0.45  1.09 s
+Signals       22    -3.0    -15.4  -13.5  -11.0             364   1097             0.45  0.48 s
+Surfaces      48    -3.0    -17.9  -14.4  -12.2             879   1546             0.18  0.38 s
