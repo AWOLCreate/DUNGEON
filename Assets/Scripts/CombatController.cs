@@ -61,6 +61,8 @@ public sealed partial class CombatController : MonoBehaviour
     }
     public int Confirmed {get;private set;}
     public int Deflections {get;private set;}
+    // The hold the last landed strike asked for, in seconds.
+    public float LastStop {get;private set;}
     public int Misses {get;private set;}
     float Elapsed=>Time.time-parryStart;
     public float GuardAge=>Elapsed;
@@ -522,7 +524,8 @@ public sealed partial class CombatController : MonoBehaviour
         if(before<=target.CurrentHealth)return;
         Stimulus.Emit(point,transform,NoiseKind.Combat);
         bool heavy=ComboIndex<0;
-        float hold=heavy || finishing?rules.stopHeavy:rules.stopLight;
+        float hold=Attack.hitStop>=0?Mathf.Min(Attack.hitStop,rules.stopLimit):heavy || finishing?rules.stopHeavy:rules.stopLight;
+        LastStop=hold;
         Stop(hold);
         if(foe)foe.Stun(hold);
         WearWeapon(heavy?rules.wearHeavy:rules.wearHit);

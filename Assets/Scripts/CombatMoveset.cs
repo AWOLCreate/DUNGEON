@@ -32,6 +32,8 @@ public class AttackDefinition
     // Strength when this strike meets another weapon. Negative derives it from the weight; zero never clashes.
     public float clash=-1;
     public float ClashStrength=>clash>=0?clash:heavy?2:1;
+    // Seconds both bodies hold when this strike lands. Negative uses the shared rule for its weight; zero never holds.
+    public float hitStop=-1;
     [Min(.1f)] public float duration=.5f;
     [Min(0)] public float damageScale=1;
     [Min(0)] public float postureScale=1;

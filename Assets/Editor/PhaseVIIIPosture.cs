@@ -61,6 +61,28 @@ public static partial class PhaseIIITest
         float magicGain=block.posture.Value-before;
         Check(lightGain>0 && heavyGain>lightGain*1.5f && magicGain>block.posture.light && block.posture.parry>heavyGain && !block.posture.Broken,
             $"on a Grave Brute a real light cut adds {lightGain:F1}, a real heavy cut {heavyGain:F1} and a spell with twice the pressure {magicGain:F1}; a perfect guard is worth {block.posture.parry:F0}");
+        // --- Item 7: each strike may carry its own hit-stop -------------------------------------------------------------
+        var tune=CombatTuning.Live;
+        float[] holds={-1,-1,-1};string tuned="";
+        float[] asks={-1,.08f,0};
+        for(int k=0;k<3;k++)
+            for(int tries=0;tries<4 && holds[k]<0;tries++)
+            {
+                int landed=c.Confirmed;
+                if(!c.Request(false)){yield return null;continue;}
+                yield return null;
+                var thrown=c.Attack;int seq=c.Sequence;
+                if(thrown==null)continue;
+                tuned=thrown.id;
+                float stopWas=thrown.hitStop;
+                thrown.hitStop=asks[k];
+                while(c.Attack==thrown && c.Sequence==seq)yield return null;
+                thrown.hitStop=stopWas;
+                if(c.Confirmed>landed)holds[k]=c.LastStop;
+                foreach(var _ in Wait(.5f))yield return null;
+            }
+        Check(Mathf.Approximately(holds[0],tune.stopLight) && Mathf.Approximately(holds[1],.08f) && holds[2]==0,
+            $"hit-stop is set per strike: {tuned} left to the shared rule holds {holds[0]:F3} s, given its own value it holds {holds[1]:F3} s, and given zero it does not hold at all ({holds[2]:F3})");
         Object.Destroy(block.gameObject);
         yield return null;
 
