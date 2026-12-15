@@ -146,6 +146,7 @@ public sealed partial class CombatController : MonoBehaviour
         Contact.Attach(equipped?.definition, equipped?.sheathed==true);
         var other=bag.Gear(GearSlot.OffHand);
         Contact.AttachOff(other!=null && other.definition && other.definition.light!=LightKind.None?other.definition:null);
+        WeaponArts.Gear(this,bag.ActiveWeapon);
         var weapon=bag.ActiveWeapon;
         if(Style && weapon==Weapon)return;
         var prior=Style;
@@ -270,6 +271,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void Press()
     {
         if(MenuOpen || !player.enabled)return;
+        if(WeaponArts.Draw(this,true))return;
         holding=true;
         if(Phase==CombatPhase.Dodge || Phase==CombatPhase.Feint || Phase==CombatPhase.Parry){Queue();return;}
         if(Attack!=null){if(!Morph())Request(false);return;}
@@ -282,6 +284,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void Release()
     {
         holding=false;
+        if(WeaponArts.Draw(this,false))return;
         if(!pressed)return;
         pressed=false;
         Request(Time.time-heldSince>=CombatTuning.Live.heavyHold);

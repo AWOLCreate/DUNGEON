@@ -1,0 +1,291 @@
+using UnityEngine;
+using System.Linq;
+
+// Phase IX M9: what the weapon families need beyond a moveset. One component, added to a player the first time a weapon
+// that needs it is taken in hand: the second dagger of a pair, what a wound may leave behind, and the longbow.
+[System.Serializable]
+public class BowTuning
+{
+    public static BowTuning Live=new();
+    // Seconds to nock, then to full draw; the least draw that looses at all.
+    public float nock=.35f,draw=1.1f,least=.2f;
+    // Pace while drawing; stamina to begin; seconds a full draw is held for free, then stamina a second.
+    public float slow=.45f,startCost=6,holdFree=1.6f,holdDrain=9;
+    // Arrow speed and share of the bow's damage, from the least draw to the full one.
+    public Vector2 speed=new(16,46),damage=new(.4f,1.3f);
+    public float gravity=7,life=6,radius=.04f,posture=.5f,stagger=.25f,push=.6f;
+    // Chance that an arrow which missed can be picked up again.
+    public float keep=.7f;
+    public float wear=1;
+}
+
+public sealed class WeaponArts : MonoBehaviour
+{
+    CombatController combat;Inventory bag;Health life;PlayerAttack view;
+    ItemDefinition weapon;
+    Transform twin;
+    LineRenderer cord;Vector3 nockA,nockB,pull;
+    float since=-1;
+    string notice;float noticeUntil;
+    public bool Drawing=>since>=0;
+    public float Charge {get;private set;}
+    public int Loosed {get;private set;}
+    public int Inflicted {get;private set;}
+    public Arrow Last {get;private set;}
+    public Transform Twin=>twin;
+    public string Notice=>Time.time<noticeUntil?notice:"";
+    public string LastNotice=>notice??"";
+    // Tests fix the dice.
+    public System.Random dice;
+    bool Roll(float chance)=>(dice!=null?(float)dice.NextDouble():Random.value)<chance;
+    bool Bow=>weapon && weapon.weapon==WeaponClass.Bow;
+
+    public static WeaponArts Of(Component who)=>who?who.GetComponent<WeaponArts>():null;
+    public static void Gear(CombatController c,ItemDefinition w)
+    {
+        if(!c)return;
+        var a=c.GetComponent<WeaponArts>();
+        if(!a)
+        {
+            if(!w || !(w.paired || w.weapon==WeaponClass.Bow || w.inflictChance>0))return;
+            a=c.gameObject.AddComponent<WeaponArts>();
+            a.combat=c;a.bag=c.GetComponent<Inventory>();a.life=c.GetComponent<Health>();a.view=c.GetComponent<PlayerAttack>();
+            c.Hit+=a.Wound;
+            if(a.life)a.life.DamageTaken+=a.Hurt;
+        }
+        a.Equip(w);
+    }
+    // The attack button with a bow in hand draws and looses; it never swings the stave.
+    public static bool Draw(CombatController c,bool down)
+    {
+        var a=c?c.GetComponent<WeaponArts>():null;
+        if(!a || !a.Bow)return false;
+        if(down)a.Begin();else a.Loose();
+        return true;
+    }
+    void OnDestroy()
+    {
+        if(combat)combat.Hit-=Wound;
+        if(life)life.DamageTaken-=Hurt;
+        if(twin)Destroy(twin.gameObject);
+    }
+    void Equip(ItemDefinition w)
+    {
+        if(w==weapon && (!w || !w.paired || twin) && (!Bow || cord))return;
+        Slack();
+        weapon=w;
+        if(twin){Destroy(twin.gameObject);twin=null;}
+        cord=null;
+        if(!w)return;
+        if(w.paired && w.equippedModel)
+        {
+            var hand=GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name=="LeftGrip");
+            if(hand)
+            {
+                twin=Instantiate(w.equippedModel,hand,false).transform;
+                twin.name=w.equippedModel.name+" (left)";
+                twin.localPosition=new Vector3(-w.gripOffset.x,w.gripOffset.y,w.gripOffset.z);
+                twin.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+            }
+        }
+        if(Bow && combat.Contact!=null && combat.Contact.Model)String(combat.Contact.Model);
+    }
+    // The string runs between the two nocks, which are the ends of the stave, on the side away from its belly.
+    void String(Transform bow)
+    {
+        var mesh=bow.GetComponentInChildren<MeshFilter>();
+        if(!mesh || !mesh.sharedMesh)return;
+        var v=mesh.sharedMesh.vertices;
+        float top=v.Max(p=>p.y),low=v.Min(p=>p.y);
+        var a=v.Where(p=>p.y>top-.03f).Aggregate(Vector3.zero,(s,p)=>s+p)/v.Count(p=>p.y>top-.03f);
+        var b=v.Where(p=>p.y<low+.03f).Aggregate(Vector3.zero,(s,p)=>s+p)/v.Count(p=>p.y<low+.03f);
+        var belly=v.Where(p=>Mathf.Abs(p.y)<.05f).Aggregate(Vector3.zero,(s,p)=>s+p)/Mathf.Max(1,v.Count(p=>Mathf.Abs(p.y)<.05f));
+        nockA=a;nockB=b;
+        var mid=(a+b)*.5f;
+        pull=(mid-new Vector3(belly.x,mid.y,belly.z)).normalized;
+        cord=bow.gameObject.AddComponent<LineRenderer>();
+        cord.useWorldSpace=false;cord.positionCount=3;cord.widthMultiplier=.006f;
+        cord.material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){color=new Color(.85f,.8f,.68f)};
+        cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        Pull(0);
+    }
+    void Pull(float drawn)
+    {
+        if(!cord)return;
+        cord.SetPosition(0,nockA);cord.SetPosition(1,(nockA+nockB)*.5f+pull*(.55f*drawn));cord.SetPosition(2,nockB);
+    }
+    public float StringDraw=>cord?Vector3.Distance(cord.GetPosition(1),(nockA+nockB)*.5f):0;
+    void Say(string text,bool denied=true)
+    {
+        notice=text;noticeUntil=Time.time+1.6f;
+        if(denied)AudioCuePlayer.UI("Denied");
+    }
+    // A wound from a weapon that leaves something behind.
+    void Wound(Health target,int amount)
+    {
+        if(!weapon || weapon.inflictChance<=0 || !target || target.IsDead || !StatusTuning.Live.enabled)return;
+        if(!Roll(weapon.inflictChance))return;
+        if(StatusBearer.Apply(target,weapon.inflicts))Inflicted++;
+    }
+    void Hurt(int amount)
+    {
+        if(!Drawing)return;
+        Slack();
+        Say("The draw is broken");
+    }
+    public int Arrows=>weapon && bag && !string.IsNullOrEmpty(weapon.ammo)?bag.items.Where(i=>i.definition && i.definition.id==weapon.ammo).Sum(i=>i.quantity):0;
+    public bool Begin()
+    {
+        if(!Bow || Drawing)return false;
+        if(DungeonParty.Guest || !combat.CanInteract || life.IsDead)return false;
+        if(Arrows<=0){Say("No arrows");return false;}
+        if(!combat.SpendStamina(BowTuning.Live.startCost)){Say("Too tired to draw");return false;}
+        since=Time.time;Charge=0;
+        AudioCuePlayer.PlayClip(weapon.sound,transform.position,.12f);
+        return true;
+    }
+    void Slack()
+    {
+        since=-1;Charge=0;
+        Pull(0);
+        var pace=StatusBearer.Of(this,false);
+        if(pace)pace.SetHinder(1);
+    }
+    public bool Loose()
+    {
+        if(!Drawing)return false;
+        float charge=Charge;
+        Slack();
+        var rules=BowTuning.Live;
+        if(charge<rules.least){Say("Not drawn",false);return false;}
+        int index=bag.items.FindIndex(i=>i.definition && i.definition.id==weapon.ammo && !i.equipped);
+        if(index<0 || !bag.Remove(index,1)){Say("No arrows");return false;}
+        var eye=view && view.playerCamera?view.playerCamera.transform:null;
+        var from=eye?eye.position+eye.forward*.45f:transform.position+Vector3.up*1.45f+transform.forward*.45f;
+        Fire(from,eye?eye.forward:transform.forward,charge);
+        bag.Wear(GearSlot.MainHand,rules.wear);
+        return true;
+    }
+    // The arrow itself. Public so a test can loose one along a line it chose.
+    public Arrow Fire(Vector3 from,Vector3 along,float charge)
+    {
+        var rules=BowTuning.Live;
+        float t=Mathf.InverseLerp(rules.least,1,charge);
+        var def=Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d.id==weapon.ammo);
+        var go=def && def.equippedModel?Instantiate(def.equippedModel):new GameObject("Arrow");
+        go.name="Arrow in flight";
+        var arrow=go.AddComponent<Arrow>();
+        int power=weapon.damage+(bag?bag.DamageBonus:0);
+        arrow.Loose(transform,def,from,along.normalized*Mathf.Lerp(rules.speed.x,rules.speed.y,t),
+            Mathf.Max(1,Mathf.RoundToInt(power*Mathf.Lerp(rules.damage.x,rules.damage.y,t)*combat.Edge)),weapon.inflictChance>0 && Roll(weapon.inflictChance)?weapon.inflicts:(StatusKind?)null);
+        Loosed++;Last=arrow;
+        Stimulus.Emit(transform.position,transform,NoiseKind.Sneak);
+        return arrow;
+    }
+    void Update()
+    {
+        if(!Drawing)return;
+        var rules=BowTuning.Live;
+        if(!Bow || combat.Weapon!=weapon || life.IsDead || combat.MenuOpen || combat.Phase!=CombatPhase.Idle && combat.Phase!=CombatPhase.Ready){Slack();return;}
+        float t=Time.time-since;
+        Charge=Mathf.Clamp01((t-rules.nock)/rules.draw);
+        Pull(Charge);
+        StatusBearer.Of(this).SetHinder(rules.slow);
+        if(t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
+    }
+    void OnGUI()
+    {
+        if(!Bow || !view || !view.enabled || DungeonParty.Local<PlayerAttack>()!=view)return;
+        float w=Screen.width,h=Screen.height;
+        var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(h*.018f)};
+        GUI.Label(new Rect(w*.5f-120,h*.845f,240,24),Notice!=""?Notice:"Arrows "+Arrows,style);
+        if(!Drawing)return;
+        var bar=new Rect(w*.5f-70,h*.875f,140,6);
+        GUI.color=new Color(0,0,0,.55f);GUI.DrawTexture(bar,Texture2D.whiteTexture);
+        GUI.color=Charge>=1?new Color(1,.85f,.4f):new Color(.85f,.85f,.8f);
+        GUI.DrawTexture(new Rect(bar.x,bar.y,bar.width*Charge,bar.height),Texture2D.whiteTexture);
+        GUI.color=Color.white;
+    }
+}
+
+// An arrow in the air. It is the thing that does the damage: each frame it sweeps the stretch it just flew and stops at
+// the first thing in the way, wall or body.
+public sealed class Arrow : MonoBehaviour
+{
+    Transform owner;ItemDefinition item;Vector3 velocity;int amount;StatusKind? leaves;float born;
+    public bool Done {get;private set;}
+    public Health Victim {get;private set;}
+    public int Dealt {get;private set;}
+    public Collider Stopped {get;private set;}
+    public LootItem Left {get;private set;}
+    public Vector3 End {get;private set;}
+    public float Travelled {get;private set;}
+    public float Speed=>velocity.magnitude;
+    public void Loose(Transform from,ItemDefinition what,Vector3 at,Vector3 speed,int damage,StatusKind? status)
+    {
+        owner=from;item=what;velocity=speed;amount=damage;leaves=status;born=Time.time;
+        transform.position=at;Face();
+        foreach(var c in GetComponentsInChildren<Collider>())c.enabled=false;
+    }
+    void Face(){if(velocity.sqrMagnitude>.01f)transform.rotation=Quaternion.FromToRotation(Vector3.up,velocity.normalized);}
+    void Update()
+    {
+        if(Done)return;
+        var rules=BowTuning.Live;
+        if(Time.time-born>rules.life){Finish(transform.position);Destroy(gameObject);return;}
+        velocity+=Vector3.down*(rules.gravity*Time.deltaTime);
+        var step=velocity*Time.deltaTime;float far=step.magnitude;
+        if(far<1e-5f)return;
+        var hits=Physics.SphereCastAll(transform.position,rules.radius,step/far,far,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits,(a,b)=>a.distance.CompareTo(b.distance));
+        foreach(var h in hits)
+        {
+            var t=h.collider.transform;
+            if(owner && t.IsChildOf(owner))continue;
+            var point=h.distance<=0?transform.position:h.point;
+            var target=h.collider.GetComponentInParent<Health>();
+            if(target)
+            {
+                if(target.IsDead)continue;
+                Travelled+=h.distance;
+                Strike(target,point);
+                return;
+            }
+            Travelled+=h.distance;
+            Stick(h.collider,point);
+            return;
+        }
+        transform.position+=step;Travelled+=far;
+        Face();
+    }
+    void Finish(Vector3 at){Done=true;End=at;transform.position=at;}
+    void Strike(Health target,Vector3 point)
+    {
+        var rules=BowTuning.Live;
+        Finish(point);
+        Victim=target;
+        int before=target.CurrentHealth;
+        target.ReceiveHit(new CombatImpact(owner?owner:transform,point,"dungeon.Arrow","Arrow",amount,rules.stagger,rules.push,null,velocity,BodyPart.Body,rules.posture));
+        Dealt=before-target.CurrentHealth;
+        if(Dealt>0 && leaves.HasValue && StatusTuning.Live.enabled && !target.IsDead)StatusBearer.Apply(target,leaves.Value);
+        Stimulus.Emit(point,owner,NoiseKind.Combat);
+        AudioCuePlayer.PlayHit(point);
+        Destroy(gameObject,.05f);
+    }
+    void Stick(Collider what,Vector3 point)
+    {
+        Finish(point);
+        Stopped=what;
+        Stimulus.Emit(point,owner,NoiseKind.Sneak);
+        if(item && item.worldPrefab && Random.value<BowTuning.Live.keep)
+        {
+            var back=velocity.sqrMagnitude>.01f?velocity.normalized:Vector3.forward;
+            var drop=Instantiate(item.worldPrefab,point-back*.25f,Quaternion.FromToRotation(Vector3.up,back));
+            drop.name="Spent "+item.displayName;
+            if(drop.TryGetComponent<Rigidbody>(out var body))body.isKinematic=true;
+            Left=drop.GetComponent<LootItem>();
+            if(Left)Left.SetData(item.Create());
+        }
+        Destroy(gameObject);
+    }
+}

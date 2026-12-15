@@ -199,6 +199,9 @@ public sealed class StatusBearer : MonoBehaviour
     // The product of every held status's multiplier of one sort.
     float Product(System.Func<StatusDefinition,float> pick){float p=1;foreach(var h in held)p*=pick(h.rule);return p;}
     public float Move=>Product(d=>d.move);
+    // Something other than a status holding the bearer back (a drawn bow). One writer at a time.
+    public float Hinder {get;private set;}=1;
+    public void SetHinder(float pace){if(Mathf.Approximately(pace,Hinder))return;Hinder=pace;Pace();}
     public float Dealt=>Product(d=>d.dealt);
     public float Taken=>Product(d=>d.taken);
     public float PostureTaken=>Product(d=>d.postureTaken);
@@ -209,7 +212,7 @@ public sealed class StatusBearer : MonoBehaviour
     void Pace()
     {
         if(!feet)return;
-        float move=Move;
+        float move=Move*Mathf.Clamp(Hinder,.2f,1);
         feet.SetEnvironmentalMoveMultiplier(Mathf.Min(1,move));
         pace??=new[]{feet.normalMoveSpeed,feet.mediumMoveSpeed,feet.heavyMoveSpeed,feet.normalSprintSpeed,feet.mediumSprintSpeed,feet.heavySprintSpeed};
         float lift=Mathf.Max(1,move);

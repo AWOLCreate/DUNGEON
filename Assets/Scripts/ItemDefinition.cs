@@ -2,7 +2,8 @@ using UnityEngine;
 
 public enum ItemKind { Material, Loot, Weapon, Armor, Consumable, Quest, Craft, Valuable, Light }
 public enum GearSlot { None, MainHand, OffHand, Head, Chest, Legs, Hands, Feet, Accessory1, Accessory2 }
-public enum WeaponClass { None, Sword, Dagger, Greatsword, Mace, Polearm }
+// New classes are appended: the number is what saved definitions hold.
+public enum WeaponClass { None, Sword, Dagger, Greatsword, Mace, Polearm, Hammer, Axe, Bow }
 
 [CreateAssetMenu(menuName="Dungeon/Item")]
 public class ItemDefinition : ScriptableObject
@@ -17,6 +18,13 @@ public class ItemDefinition : ScriptableObject
     [Min(1)] public int stackLimit=1;
     public WeaponClass weapon;
     public bool twoHanded;
+    // One of a pair: its twin is carried in the other hand and strikes of its own (source LeftHand).
+    public bool paired;
+    // What a ranged weapon looses, by item id; empty for everything else.
+    public string ammo;
+    // What a wound from this weapon may leave, and how often.
+    public StatusKind inflicts;
+    [Range(0,1)] public float inflictChance;
     public CombatMoveset moveset;
     public int damage,bonusDamage;
     [Min(.1f)] public float speed=1,reach=1.5f;
