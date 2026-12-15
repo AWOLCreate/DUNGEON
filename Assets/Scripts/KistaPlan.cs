@@ -223,10 +223,14 @@ public class KistaPlan
                 int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
                 var pos=last<0?Vector3.zero:rooms[last].ports[0].floor+new Vector3(k==4?0:rng.Next(-9,10),rise,16+2*rng.Next(4)+l*.5f);
                 pos.x=Mathf.Clamp(pos.x,-10,10);
-                main=Add(theme,pos,w,l,theme=="Gallery"?13:depth>.5f?10:8,depth);
+                // Ceilings differ by what the room is: chapels and shrines soar, dens and cells stay low.
+                float tall=theme=="Gallery"?13:theme=="Chapel"?14:theme=="Shrine"?12:theme=="Ossuary"?11:depth>.5f?10:8;
+                main=Add(theme,pos,w,l,tall,depth);
                 // Every other level crossing curves instead of spanning a bridge, alternating the side it bows to.
                 bool bend=rise==0 && spine>0 && spine%8==4;
-                float bow=bend?(spine%16==4?2.6f:-2.6f):spine%3==1?2.6f:0;
+                // Most passages curve, each by its own amount and to its own side; a bridge runs straight.
+                bool span=spine%4==0 && !bend;
+                float bow=bend?(spine%16==4?2.6f:-2.6f):span?0:(spine%2==0?1:-1)*(1.8f+spine*37%5*.4f);
                 if(main>=0 && (last<0 || Link(last,0,main,2,bow,spine%4==0 && !bend)))break;
                 Undo(rc,wc,cc);main=-1;
             }

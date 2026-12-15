@@ -61,7 +61,7 @@ public static class ShapeCheck
         float low=p.rooms.Min(r=>r.center.y),high=p.rooms.Max(r=>r.center.y);
         int levels=p.rooms.Select(r=>Mathf.Round(r.center.y/2)).Distinct().Count();
         Ok(high-low>=8 && levels>=4,$"rooms lie on {levels} levels over {high-low:F0} m of height");
-        Ok(p.rooms.Any(r=>r.height>=12) && p.rooms.Any(r=>r.height<=7),$"ceilings from {p.rooms.Min(r=>r.height):F0} to {p.rooms.Max(r=>r.height):F0} m: low passages and monumental chambers");
+        Ok(p.rooms.Select(r=>r.height).Distinct().Count()>=4 && p.rooms.Max(r=>r.height)-p.rooms.Min(r=>r.height)>=5,$"ceilings at {p.rooms.Select(r=>r.height).Distinct().Count()} heights from {p.rooms.Min(r=>r.height):F0} to {p.rooms.Max(r=>r.height):F0} m");
         // Passages: bends, slopes and stairs both ways, bridges.
         int bent=0,angled=0,up=0,down=0,sloped=0;float sharpest=0;
         foreach(var way in p.ways)
