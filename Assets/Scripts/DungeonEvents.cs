@@ -94,7 +94,7 @@ public sealed class DungeonEvents : MonoBehaviour
         var now=KistaWorld.Live;
         if(now!=world)
         {
-            world=now;Active.Clear();Rubble.Clear();born=Time.time;next=Time.time+EventTuning.Live.quiet;
+            world=now;Active.Clear();Rubble.Clear();born=Time.time;next=0;
             if(world && world.plan!=null)
             {
                 if(world.plan.expedition!=expedition){expedition=world.plan.expedition;happened.Clear();last.Clear();blocked.Clear();History.Clear();sequence=0;}
@@ -110,7 +110,7 @@ public sealed class DungeonEvents : MonoBehaviour
         }
         var rules=EventTuning.Live;
         // A party's dungeon has no events until they travel between machines.
-        if(!rules.enabled || DungeonParty.Host || DungeonParty.Guest || Time.time<next)return;
+        if(!rules.enabled || DungeonParty.Host || DungeonParty.Guest || Time.time<born+rules.quiet || Time.time<next)return;
         next=Time.time+rules.every;
         var director=DungeonDirector.Live;
         if(!director || !director.EventReady || Active.Count>0)return;
@@ -366,20 +366,20 @@ public sealed class DungeonEvents : MonoBehaviour
         root.transform.localRotation=Quaternion.LookRotation(flat.sqrMagnitude>.01f?flat:Vector3.forward);
         // Furniture to the baker, a hole to the walkers.
         root.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
-        var wall=root.AddComponent<BoxCollider>();wall.size=new Vector3(9,3.4f,2.2f);wall.center=Vector3.up*1.7f;
-        var cut=root.AddComponent<NavMeshObstacle>();cut.shape=NavMeshObstacleShape.Box;cut.size=new Vector3(9,3.4f,2.6f);cut.center=wall.center;cut.carving=true;cut.carveOnlyStationary=false;
+        var wall=root.AddComponent<BoxCollider>();wall.size=new Vector3(5,3.4f,2.2f);wall.center=Vector3.up*1.7f;
+        var cut=root.AddComponent<NavMeshObstacle>();cut.shape=NavMeshObstacleShape.Box;cut.size=new Vector3(5,3.4f,2.6f);cut.center=wall.center;cut.carving=true;cut.carveOnlyStationary=false;
         root.AddComponent<SoundBarrier>();
         var stone=Resources.Load<Material>("Hunt/Masonry");var dark=Resources.Load<Material>("Hunt/Slate");
         var rng=new System.Random(way.id.GetHashCode());
-        for(int i=0;i<26;i++)
+        for(int i=0;i<20;i++)
         {
             var rock=GameObject.CreatePrimitive(i%3==0?PrimitiveType.Sphere:PrimitiveType.Cube);
             Destroy(rock.GetComponent<Collider>());
             rock.transform.SetParent(root.transform,false);
-            float x=((float)rng.NextDouble()-.5f)*8.4f,z=((float)rng.NextDouble()-.5f)*1.9f;
+            float x=((float)rng.NextDouble()-.5f)*4.2f,z=((float)rng.NextDouble()-.5f)*1.9f;
             // Heaped: highest in the middle of its depth.
             float top=3.1f*(1-Mathf.Abs(z)/1.4f)*(.55f+.45f*(float)rng.NextDouble());
-            float size=.7f+(float)rng.NextDouble()*.9f;
+            float size=.55f+(float)rng.NextDouble()*.7f;
             rock.transform.localPosition=new Vector3(x,Mathf.Max(.25f,top-size*.4f)*(float)rng.NextDouble()+size*.3f,z);
             rock.transform.localScale=new Vector3(size,size*(.6f+.5f*(float)rng.NextDouble()),size*(.7f+.4f*(float)rng.NextDouble()));
             rock.transform.localRotation=Quaternion.Euler(rng.Next(360),rng.Next(360),rng.Next(360));

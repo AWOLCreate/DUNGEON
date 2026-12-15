@@ -133,9 +133,12 @@ public static partial class PhaseIXField
             // Shut: a body cannot pass through the middle of it.
             bool wall=pile && Physics.Linecast(pile.transform.position+Vector3.up*1.2f-pile.transform.forward*3,pile.transform.position+Vector3.up*1.2f+pile.transform.forward*3,~0,QueryTriggerInteraction.Ignore);
             var again=ev.Begin(DungeonEventKind.Collapse);
-            CombatLabCheck.Capture(player.playerCamera,$"Hunt/Event_Collapse_seed{plan.seed}",pile.transform.position+Vector3.up*1.5f,50,9f);
             Ok(pile && ev.Blocked.Contains(way.id) && near>=tune.clear && wall && Whole() && ev.Refused==0 && again==null && way.a!=Room(player.transform.position) && way.b!=Room(player.transform.position),
                 $"the Collapse blocks way {way.id} between rooms {way.a} and {way.b}, {near:F0} m from the party, with rubble a body cannot pass; every room can still be walked to from the entrance, and it happens once only");
+            Put(pile.transform.position-pile.transform.forward*9);
+            foreach(var _ in Wait(.8f))yield return null;
+            CombatLabCheck.Capture(player.playerCamera,$"Hunt/Event_Collapse_seed{plan.seed}",pile.transform.position+Vector3.up*1.5f,50,9f);
+            Put(rooms[0].position);
             bool grew=world.Grow();
             foreach(var _ in Wait(2))yield return null;
             rooms=world.Rooms;plan=world.plan;
@@ -182,7 +185,7 @@ public static partial class PhaseIXField
         DirectorTuning.Live.uneasy=9999;
         tune.quiet=0;tune.every=.5f;tune.chance=1;tune.rest=6;tune.enabled=true;
         // Fresh counts, as on a new expedition, without touching what lies in the world.
-        foreach(var e in tune.events){e.most+=5;e.cooldown=0;e.threat=0;e.depth=0;}
+        foreach(var e in tune.events){e.most+=5;e.cooldown=0;e.threat=0;e.depth=0;e.duration=Mathf.Min(e.duration,2);}
         Put(rooms[stand].position);
         foreach(var _ in Wait(4))yield return null;
         bool held=ev.History.Count==had;
