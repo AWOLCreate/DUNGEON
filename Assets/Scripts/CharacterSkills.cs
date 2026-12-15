@@ -11,6 +11,10 @@ public static class CharacterSkills
     static string key="Dungeon.Character.Skills";
     // Tests point this elsewhere so they never touch the real character.
     public static string StorageKey {get=>key;set{key=value;record=null;}}
+    public const string ProductionKey="Dungeon.Character.Skills", SandboxKey="Dungeon.Character.Skills.Sandbox";
+    public static bool Sandbox=>key==SandboxKey;
+    // Switches which character the game reads and tells everything that shows it.
+    public static void UseStore(string store){StorageKey=store;Changed?.Invoke();}
     static string Key=>key;
     [System.Serializable] sealed class Record
     {

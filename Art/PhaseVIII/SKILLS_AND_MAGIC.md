@@ -70,3 +70,9 @@ Edits to existing files: `CombatController.ResolveIncoming` passes damage throug
 - Fix: a guest's maximum health no longer counts its Vitality bonus twice when the host's value arrives.
 - Test: two-process crew rehearsal `SK11-Crew-P0.log` and `-P1.log`. The guest allocates INT+5 (max mana 123 on its screen, matching the host), casts Arcane Bolt, and sees its mana drop 100 → 88. The host logs the cast as accepted. The rest of the rehearsal (combat, boss, return, guild sale) still passes.
 - Gaps: the host trusts which abilities a guest has learned; a refusal on the host is not sent back (the guest only sees its mana unchanged); the guest sees no cast flash of its own.
+
+# Developer tools and full-library test (items 153, 161)
+
+- **F6** (editor and development builds only) opens the skill and progression debug panel. It works only on a sandbox character kept in its own save slot (`Dungeon.Character.Skills.Sandbox`), so nothing granted there reaches the real character. It can learn abilities, reset cooldowns, refill stamina and mana, spawn the next Skill Shard, grant 5 points, simulate a campaign and repeat it (to check deduplication), and shows whether each equipped ability's requirement is met.
+- `SkillsCheck.Library` (`SK12-Library.log`, 50/0) casts every ability that SK02 does not cover on a fresh Scavenger: Whirlwind, Power Strike, Piercing Thrust, Fireball, Chain Lightning, Gravity Well, Consecration, Iron Guard, Divine Barrier, Mass Heal, Purification, Phantom Step and Blink. Each is checked for exact cost, cooldown and effect. It also checks that 10 INT raises Arcane Bolt from 14 to 18 damage, and runs the F6 tools.
+- Not checked: Purification's effect (no slow source in the lab); animation, sound and visuals by eye.

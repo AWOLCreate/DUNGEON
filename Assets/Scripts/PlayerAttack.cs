@@ -27,6 +27,7 @@ public class PlayerAttack : MonoBehaviour
         if(!GetComponent<SkillsPanel>())gameObject.AddComponent<SkillsPanel>();
         if(!GetComponent<CharacterStats>())gameObject.AddComponent<CharacterStats>();
         if(!GetComponent<AbilityCaster>())gameObject.AddComponent<AbilityCaster>();
+        if(SkillDebugPanel.Allowed && !GetComponent<SkillDebugPanel>())gameObject.AddComponent<SkillDebugPanel>();
 
         if (playerCamera != null)
         {

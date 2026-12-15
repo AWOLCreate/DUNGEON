@@ -46,6 +46,7 @@ public sealed class AbilityCaster : MonoBehaviour
     Vector3 Chest=>transform.position+Vector3.up*1.35f;
     Vector3 Look=>pawn?Quaternion.Euler(pawn.pitch,pawn.yaw,0)*Vector3.forward:Eye?Eye.transform.forward:transform.forward;
     Vector3 Flat(Vector3 v){v.y=0;return v.sqrMagnitude<.0001f?transform.forward:v.normalized;}
+    public void ResetCooldowns()=>readyAt.Clear();
     public float Cooldown(AbilityDefinition a)=>a!=null && readyAt.TryGetValue(a.id,out var t)?Mathf.Max(0,t-Time.time):0;
     void Tell(string text,bool denied=true)
     {

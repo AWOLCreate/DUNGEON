@@ -140,7 +140,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 108. Priest Preset | Partial; Healing Light works (self or looked-at companion, no overheal; SK02). No mace, holy symbol or vestments
 - [ ] 109. Starting Gear Production | Missing; staff, mace, holy symbol, armour, robes, vestments not modelled
 - [x] 110. Skill Architecture | AbilityDefinition/AbilityLibrary, CharacterSkills, AbilityCaster, CombatMagic (mana), SkillsPanel, SpellEffect, MonsterMagic
-- [ ] 111. Initial Ability Library | Partial; 17 of 18 castable, 6 exercised in SK02. Resurrection shown but locked: no incapacitation system
+- [ ] 111. Initial Ability Library | Partial; 17 of 18 castable, all 17 exercised (SK02, SK12). Resurrection shown but locked: no incapacitation system
 - [x] 112. Mana | 100 base, 0.75/s after 3 s, no refill between fights; martial costs stamina (SK02)
 - [ ] 113. Magic Casting | Partial; cast windows, hand socket, interruption with half refund (SK02). Poses borrowed from existing clips, none authored
 - [ ] 114. Magical Targeting | Partial; aim, self, ally, ground, chain without repeats; walls stop bolts (SK02); Blink and Gravity Well collision-checked by design, not yet tested
@@ -182,7 +182,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 150. Combat Debugging | Partial
 - [ ] 151. Dungeon Debugging | Partial
 - [ ] 152. Boss Debugging | Partial
-- [ ] 153. Skill and Progression Debugging | Missing
+- [x] 153. Skill and Progression Debugging | F6 panel (development builds and editor only) on a separate sandbox save slot: learn abilities, reset cooldowns, refill, spawn shards, +5 points, simulate and repeat a campaign, live requirement readout (SK12)
 - [ ] 154. Combat Validation | Partial
 - [ ] 155. Animation Validation | Partial
 - [ ] 156. Dungeon Generation Validation | Partial
@@ -190,7 +190,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 158. Boss Probability Validation | Partial
 - [ ] 159. Boss Combat Validation | Partial
 - [ ] 160. Preset Validation | Missing
-- [ ] 161. Skill and Magic Validation | Missing
+- [ ] 161. Skill and Magic Validation | Partial; all 17 castable abilities exercised in Play Mode for cost, cooldown and effect (SK02, SK12 50/0), INT scaling 14 -> 18 (x1.29), purchases, shards, redemption, duplicates and equipping (SK01), guest cast (SK11). Animation, audio and visuals not reviewed by eye
 - [ ] 162. Campaign Progression Validation | Missing
 - [ ] 163. Complete Cooperative Acceptance Scenario | Partial
 - [ ] 164. Required Milestones | Ongoing

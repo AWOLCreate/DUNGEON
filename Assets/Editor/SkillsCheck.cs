@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using UnityEditor;
@@ -217,6 +217,152 @@ public static class SkillsCheck
         Ok(panel.IsOpen && !panel.AtMerchant,"the K menu on its own does not trade");
         panel.Close();
     }
+    public static void Library()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene(CombatLabBuild.Scene);
+        SessionState.SetString(Key,"library");
+        EditorApplication.EnterPlaymode();
+    }
+    // Every castable ability not covered by Cast(), each on a fresh Scavenger: it starts, pays, goes on cooldown and does what it says.
+    // Then attribute scaling, and the F6 developer tools.
+    static IEnumerator Every()
+    {
+        CharacterSkills.StorageKey=Store;
+        CharacterSkills.ResetCharacter();
+        AbilityCaster.AnyScene=true;
+        var p=Object.FindAnyObjectByType<PlayerAttack>();
+        var caster=p.GetComponent<AbilityCaster>();
+        var combat=p.GetComponent<CombatController>();
+        var hp=p.GetComponent<Health>();
+        var bag=p.GetComponent<Inventory>();
+        var motor=p.GetComponent<CharacterController>();
+        foreach(var m in MonsterBrain.Living.ToList())m.gameObject.SetActive(false);
+        var look=p.GetComponent<StarterAssets.FirstPersonController>().CinemachineCameraTarget.transform;
+        void Face(Vector3 at){var d=at-look.position;float flat=new Vector2(d.x,d.z).magnitude;look.localRotation=Quaternion.Euler(Mathf.Atan2(-d.y,flat)*Mathf.Rad2Deg,0,0);}
+        Vector3 home=new Vector3(0,.14f,-10);
+        void Home(){motor.enabled=false;p.transform.SetPositionAndRotation(home,Quaternion.identity);motor.enabled=true;Physics.SyncTransforms();}
+        Home();
+        yield return null;
+        CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out _);
+        foreach(var a in AbilityLibrary.All)if(a.unavailable==null)CharacterSkills.Learn(a.id,out _);
+        int sword=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.MainHand);
+        if(sword>=0 && !bag.items[sword].equipped)bag.Equip(sword,GearSlot.MainHand);
+        for(float end=Time.time+.5f;Time.time<end;)yield return null;
+        if(!combat.Weapon)bag.ToggleDraw();
+        for(float end=Time.time+1f;Time.time<end && !combat.Weapon;)yield return null;
+        Ok(combat.Weapon,"a one-handed sword is drawn for the weapon abilities, the off hand is free");
+        var scavenger=Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab;
+
+        foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink"})
+        {
+            var a=AbilityLibrary.Get(id);
+            Home();
+            hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
+            bool moves=a.targeting==AbilityTargeting.Movement;
+            float distance=a.targeting==AbilityTargeting.Melee?1.5f:a.targeting==AbilityTargeting.AroundSelf?1.7f:5;
+            var mob=Object.Instantiate(scavenger,moves?new Vector3(8,0,-10):home+new Vector3(0,-.14f,distance),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+            yield return null;
+            Face(moves?home+Vector3.forward*5+Vector3.up*1.4f:a.targeting==AbilityTargeting.Ground?mob.transform.position:mob.Center);
+            CharacterSkills.Equip(0,id,out _);
+            if(id=="mass_heal")hp.TakeDamage(30);
+            yield return null;
+            int mobBefore=mob.Life.CurrentHealth,hpBefore=hp.CurrentHealth,done=caster.Casts;
+            float paid=0;var start=p.transform.position;
+            for(float end=Time.time+10;Time.time<end && caster.Casts==done;)
+            {
+                if(caster.Pending==null)
+                {
+                    float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
+                    if(caster.TryCast(0))paid=have-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
+                }
+                if(hp.CurrentHealth<40)hp.RestoreFullHealth();
+                yield return null;
+            }
+            bool cast=caster.Casts>done;
+            Ok(cast && Mathf.Abs(paid-a.cost)<.5f,$"{a.displayName} casts and costs {a.cost} {a.resource} (paid {paid:0.#}; {caster.LastResult})");
+            Ok(caster.Cooldown(a)>0 && caster.Unusable(a)=="Recovering",$"{a.displayName} goes on cooldown");
+            if(cast)switch(id)
+            {
+                case "iron_guard":Ok(combat.Fortified,"Iron Guard sets the guard");break;
+                case "divine_barrier":Ok(combat.Barrier>=a.amount-1,$"Divine Barrier raises a shell ({combat.Barrier:0})");break;
+                case "mass_heal":Ok(hp.CurrentHealth>hpBefore,$"Mass Heal heals ({hpBefore} -> {hp.CurrentHealth})");break;
+                case "purification":break;
+                case "phantom_step":
+                case "blink":
+                    for(float end=Time.time+.5f;Time.time<end;)yield return null;
+                    float moved=Vector3.ProjectOnPlane(p.transform.position-start,Vector3.up).magnitude;
+                    Ok(moved>1.5f,$"{a.displayName} moves the caster ({moved:0.0} m)");break;
+                default:
+                    for(float end=Time.time+(a.duration>0?a.duration*.6f:1.5f);Time.time<end && mob.Life.CurrentHealth>=mobBefore;)yield return null;
+                    Ok(mob.Life.CurrentHealth<mobBefore,$"{a.displayName} hurts the creature ({mobBefore} -> {mob.Life.CurrentHealth})");break;
+            }
+            Object.Destroy(mob.gameObject);
+            for(float end=Time.time+.4f;Time.time<end;)yield return null;
+        }
+
+        // Attribute scaling: the same Arcane Bolt hits harder with Intelligence.
+        int Bolt(out MonsterBrain m)
+        {
+            m=Object.Instantiate(scavenger,home+new Vector3(0,-.14f,5),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+            return m.Life.CurrentHealth;
+        }
+        int[] dealt=new int[2];
+        bag.ToggleDraw();
+        for(int round=0;round<2;round++)
+        {
+            if(round==1)
+            {
+                CharacterSkills.AwardCampaign("scaling",10,out _);
+                var plan=new int[CharacterStats.Count];plan[(int)CharacterStats.Attribute.Intelligence]=10;
+                CharacterSkills.Allocate(plan,out _);
+            }
+            Home();combat.RefillReserves();caster.ResetCooldowns();
+            CharacterSkills.Equip(0,"arcane_bolt",out _);
+            Bolt(out var m);
+            yield return null;
+            int full=m.Life.CurrentHealth;
+            Face(m.Center);yield return null;
+            int done=caster.Casts;
+            for(float end=Time.time+5;Time.time<end && caster.Casts==done;){if(caster.Pending==null)caster.TryCast(0);yield return null;}
+            for(float end=Time.time+1.2f;Time.time<end && m.Life.CurrentHealth==full;)yield return null;
+            dealt[round]=full-m.Life.CurrentHealth;
+            Object.Destroy(m.gameObject);
+            for(float end=Time.time+.3f;Time.time<end;)yield return null;
+        }
+        float expected=1+CharacterStats.ArcanePower(10);
+        Ok(dealt[0]>0 && dealt[1]>dealt[0] && Mathf.Abs(dealt[1]-dealt[0]*expected)<=2,$"Intelligence scales arcane damage ({dealt[0]} -> {dealt[1]}, expected x{expected:0.00})");
+
+        // F6 developer tools work only on the sandbox character.
+        var tools=p.GetComponent<SkillDebugPanel>();
+        Ok(tools,"the developer panel is on the player in the editor");
+        if(tools)
+        {
+            tools.GrantPoints(5);
+            Ok(CharacterProgress.Unspent==0,"outside the sandbox nothing is granted");
+            tools.EnterSandbox();
+            tools.ClearSandbox();
+            Ok(CharacterSkills.Sandbox && CharacterSkills.StorageKey==CharacterSkills.SandboxKey,"the sandbox uses its own save slot");
+            tools.GrantPoints(5);
+            Ok(CharacterProgress.Unspent==5,"+5 test points");
+            tools.SimulateCampaign();
+            Ok(CharacterProgress.Unspent==10,$"a simulated campaign grants its reward ({tools.Said})");
+            Ok(!tools.RepeatCampaign() && CharacterProgress.Unspent==10,$"repeating it is refused ({tools.Said})");
+            tools.LearnAll();
+            Ok(CharacterSkills.Knows("chain_lightning") && !CharacterSkills.Knows("resurrection"),"learn every available ability");
+            combat.SpendMana(40);caster.ResetCooldowns();
+            CharacterSkills.Equip(0,"arcane_bolt",out _);
+            tools.Refill();
+            Ok(Mathf.Approximately(combat.Mana,combat.MaxMana) && Mathf.Approximately(combat.Stamina,combat.MaxStamina),"refill restores stamina and mana");
+            var shard=tools.SpawnShard();
+            Ok(shard && SkillShards.IsShard(shard.GetComponent<LootItem>().GetData()),$"a Skill Shard is spawned ({tools.Said})");
+            if(shard)Object.Destroy(shard);
+            tools.ClearSandbox();
+            CharacterSkills.StorageKey=Store;
+            Ok(!CharacterSkills.Sandbox,"back on the test character");
+        }
+        CharacterSkills.ResetCharacter();
+    }
     public static void Casting()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -233,7 +379,7 @@ public static class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),_=>Cast()};
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

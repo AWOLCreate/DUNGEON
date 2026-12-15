@@ -11,6 +11,8 @@ public sealed partial class CombatController
     bool winded;
     float restAt, steadyAt, brokenUntil;
     public bool Broken=>Time.time<brokenUntil;
+    // Developer tools only: full stamina and mana, posture cleared.
+    public void RefillReserves(){if(!DungeonParty.Guest){ResetReserves();RestoreMana(MaxMana);}}
     void ResetReserves()
     {
         Stamina=MaxStamina;Posture=restAt=steadyAt=brokenUntil=0;
