@@ -139,8 +139,8 @@ public static partial class PhaseIXField
         }
         // The dungeon's own traps do not spare its creatures: now and then the walker dies on one before it arrives.
         bool fell=mover && mover.Life.IsDead;
-        Ok(mover && (fell || mover.Target || !mover.Migrating && Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude<2) && step<1 && Living().Length==living.Length-(fell?1:0),
-            $"it walks there on its own feet (largest step in a frame {step:F2} m){(fell?"; this time it died on the way without a blow being struck (most likely one of the dungeon's own traps)":"")}; nothing was created or removed [{(mover?mover.State+" migrating "+mover.Migrating+" target "+(bool)mover.Target+" off "+Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude.ToString("F1"):"none")} living {Living().Length}/{living.Length} t {Time.time:F0} mover {(mover?mover.name+" "+mover.data.title:"none")} struck by {struck}]");
+        Ok(mover && (fell || mover.Target || !mover.Migrating && Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude<2) && step<1 && Living().All(b=>System.Array.IndexOf(living,b)>=0),
+            $"it walks there on its own feet (largest step in a frame {step:F2} m){(fell?"; this time it died on the way without a blow being struck (most likely one of the dungeon's own traps)":"")}; nothing was created ({living.Length-Living().Length} died meanwhile, to traps or each other) [{(mover?mover.State+" migrating "+mover.Migrating+" target "+(bool)mover.Target+" off "+Vector3.ProjectOnPlane(mover.transform.position-mover.Origin,Vector3.up).magnitude.ToString("F1"):"none")} living {Living().Length}/{living.Length} t {Time.time:F0} mover {(mover?mover.name+" "+mover.data.title:"none")} struck by {struck}]");
 
         // --- The night the dungeon grows ------------------------------------------------------------------------
         var victim=living.First(b=>b!=mover && !b.Target);

@@ -86,6 +86,9 @@ public static class PhaseXMining
         hard.Configure(alloy,DepositQuality.Poor,hard.id);
         foreach(var i in bag.items.Where(i=>i.equipped && i.definition && i.definition.slot==GearSlot.MainHand).Select(i=>bag.items.IndexOf(i)).ToList())bag.Unequip(i);
 
+        // Mining is loud and brings the mine's creatures; this suite is about the work, so the level is emptied first.
+        foreach(var den in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))den.enabled=false;
+        foreach(var beast in UnityEngine.Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))UnityEngine.Object.Destroy(beast.gameObject);
         steps.Enqueue(("bare hands",()=>{Stand(soft);bool can=soft.Usable(me,out var why);Ok(!can && why.Contains("pickaxe"),$"bare hands cannot mine ({why})");return true;},2));
         steps.Enqueue(("equip the pick",()=>{Ok(Equip(0) && MiningTools.Tier(bag.Gear(GearSlot.MainHand)?.definition)==0,"the miner's pickaxe goes into the main hand");return true;},2));
         steps.Enqueue(("settle",()=>frames>20,30));

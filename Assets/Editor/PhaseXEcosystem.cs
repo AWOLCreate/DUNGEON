@@ -29,7 +29,9 @@ public static class PhaseXEcosystem
     public static void Run()
     {
         SessionState.SetString(Key,"run");
-        SessionState.SetInt("Kista.Seed",7);
+        var args=System.Environment.GetCommandLineArgs();int given=System.Array.IndexOf(args,"-ecoSeed");
+        // A seed whose first day holds a deepcrawler nest (override: -ecoSeed N).
+        SessionState.SetInt("Kista.Seed",given>=0?int.Parse(args[given+1]):9);
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
         EditorApplication.EnterPlaymode();
     }

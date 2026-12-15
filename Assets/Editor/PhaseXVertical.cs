@@ -25,7 +25,7 @@ public static class PhaseXVertical
         for(int seed=1;seed<400 && pick<0;seed++)
         {
             var p=new KistaPlan(seed,"hollowdeep");p.Extend(mines.biome.generation,-1,mines.biome);
-            if(p.rooms.Any(r=>r.module=="Shaft" && r.theme!="Gallery") && p.rooms.Count(r=>r.module is "Span" or "Walkway" or "Dig" or "Ledge")>=1)pick=seed;
+            if(p.rooms.Any(r=>r.module=="Shaft" && r.theme!="Gallery" && r.width>=24 && r.length>=22) && p.rooms.Count(r=>r.module is "Span" or "Walkway" or "Dig" or "Ledge")>=1)pick=seed;
         }
         Debug.Log("X vertical seed "+pick);
         SessionState.SetString(Key,"run");
