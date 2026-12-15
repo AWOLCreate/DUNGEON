@@ -339,5 +339,66 @@ public static partial class PhaseIIITest
         Check(aims.AimedAt(a1)==3 && aims.AimedAt(a2)==3,"aim alternates between players");
         Object.Destroy(a1.gameObject);Object.Destroy(a2.gameObject);
         {var s=Settle();while(s.MoveNext())yield return s.Current;}
+
+        // ---- 100 Boss death and rewards.
+        {
+            // An earlier stand-still check may have killed the test player: bring them properly back first.
+            if(life.IsDead || fight.Phase==CombatPhase.Disabled){life.Revive(1);yield return null;}
+            Fresh();life.Invulnerable=true;
+            king.Puppet=true;
+            Face(6);
+            king.Unleash("Blades");
+            for(int i=0;i<300 && RoyalHazard.Live.Count==0;i++)yield return null;
+            int hazardsBefore=RoyalHazard.Live.Count;
+            Check(king.Sealed && hazardsBefore>0,"hazards and the seal are up before the last blow");
+            LootItem[] Royal()=>Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l.definition && l.definition.id.StartsWith("kista.")).ToArray();
+            int lootBefore=Royal().Length;
+            king.Life.TakeDamage(99999);
+            yield return null;yield return null;
+            Check(king.Life.IsDead && w.plan.defeated && !w.plan.awake && king.Attack==null,"the encounter ends with him");
+            Check(RoyalHazard.Live.Count(h=>h)==0,"remaining hazards are cleared ("+hazardsBefore+" before)");
+            Check(!king.Sealed && king.Veils==0,"the doorways open");
+            Check(king.RewardsDropped==0 && !king.LightOut,"rewards wait for the fall");
+            for(int i=0;i<40;i++)yield return null;
+            {var k=hall.InverseTransformPoint(king.transform.position);Shot("Fall",hall,k+new Vector3(4,3,-5),k+Vector3.up);}
+            for(int i=0;i<900 && !king.Fallen;i++)yield return null;
+            for(int i=0;i<30;i++)yield return null;
+            var got=Royal().Select(l=>l.definition.id).OrderBy(s=>s).ToList();
+            Debug.Log($"III fall rewards {king.RewardsDropped} shard {king.ShardDropped} royal {string.Join(",",got)} light out {king.LightOut} azure {w.RoyalLight:F2}");
+            Check(king.LightOut && !king.Unbound,"the light in his armour goes out");
+            Check(got.Count-lootBefore==3 && got.Count(s=>s=="kista.Diadem")==1 && got.Count(s=>s=="kista.Heart")==1 && got.Count(s=>s=="kista.Seal")==1,"crown fragment, relic and royal seal drop once each");
+            Check(king.RewardsDropped==3+(king.ShardDropped?1:0),"a Skill Shard is the only extra reward");
+            Check(w.RoyalLight<1,"the azure braziers go out");
+            king.Life.TakeDamage(99999);
+            for(int i=0;i<60;i++)yield return null;
+            Check(Royal().Length==got.Count && king.RewardsDropped==3+(king.ShardDropped?1:0),"rewards are not duplicated");
+            // Carving what is left of him.
+            life.Invulnerable=false;
+            Check(fight.CanInteract,"the player is free to act after the fight ("+fight.Phase+")");
+            var remains=king.GetComponent<Carvable>();
+            Check(remains && remains.CanCarve,"his remains can be carved");
+            // As a player would: step round him until there is a clear place to kneel.
+            bool began=false;int side=0;
+            for(;side<8 && !began;side++)
+            {
+                MoveK(king.transform.position+Quaternion.Euler(0,side*45,0)*king.transform.forward*1.5f);
+                for(int i=0;i<5;i++)yield return null;
+                began=remains.Begin(p.GetComponent<PlayerAttack>());
+            }
+            Debug.Log("III fall carve side "+side);
+            for(int i=0;i<1200 && remains.CanCarve;i++)yield return null;
+            for(int i=0;i<5;i++)yield return null;
+            var after=Royal().Select(l=>l.definition.id).ToList();
+            Debug.Log($"III fall carve reach {p.GetComponent<PlayerAttack>().attackRange} dist {Vector3.Distance(king.transform.position,p.transform.position):F2} interact {fight.CanInteract} phase {fight.Phase} dead {life.IsDead}");
+            Debug.Log($"III fall carve began {began} royal {string.Join(",",after.OrderBy(s=>s))}");
+            Check(began && !remains.CanCarve && after.Count(s=>s=="kista.Plate")==1 && after.Count(s=>s=="kista.Blade")==1,"carving gives the armour and blade fragments, once");
+            Check(king && !remains.Begin(p.GetComponent<PlayerAttack>()),"he cannot be carved twice, and his body stays");
+            foreach(var l in Royal())Check(l.definition.worldPrefab && l.GetComponentInChildren<MeshFilter>() && l.GetComponentInChildren<MeshFilter>().sharedMesh,"reward "+l.definition.displayName+" has a model");
+            {var k=hall.InverseTransformPoint(king.transform.position);Shot("Rewards",hall,k+new Vector3(3,3.5f,-4),k+Vector3.up*.4f);}
+            // And the way out is open.
+            MoveK(king.Doorway(0,2.5f));
+            for(int i=0;i<5;i++)yield return null;
+            Check(!king.Inside(p.transform.position,0),"the party can leave");
+        }
     }
 }

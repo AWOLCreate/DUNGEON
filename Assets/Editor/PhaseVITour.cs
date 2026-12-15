@@ -237,7 +237,7 @@ public static partial class PhaseIIITest
         Check(king.posture.Value==0 && life.CurrentHealth==beforeRecovery,"safe posture recovery");
         king.Life.TakeDamage(2000);
         for(int j=0;j<71;j++)yield return null;
-        Check(w.plan.defeated && Items().Count(x=>x.definition && x.definition.id.StartsWith("kista."))==2,"unique rewards");
+        Check(w.plan.defeated && Items().Count(x=>x.definition && x.definition.id.StartsWith("kista."))==3,"unique rewards");
         MoveK(GameObject.Find("CaravanFloor").transform.position);
         yield return null;
         RunManager.Instance.StayOvernightAtCaravan();

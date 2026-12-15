@@ -58,7 +58,7 @@ MonoBehaviour:
   poise: 0
   poiseDecay: 6
   resist: 0
-  carveSeconds: 0
+  carveSeconds: 2.6
   sight: 15
   fov: 135
   memory: 4
@@ -663,4 +663,16 @@ MonoBehaviour:
     blockable: 0
     cue: {fileID: 0}
     effect: {fileID: 0}
-  harvest: []
+  harvest:
+  - item: {fileID: 11400000, guid: fd227fcd3140dc948ad0eb74fc71aca4, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 56aaf6d72a5f699449cf493e30985352, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1

@@ -59,6 +59,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         motion=new MonsterMotion(visual,d);
         Life=gameObject.AddComponent<Health>();Life.ConfigureState(d.hp,d.hp,false);
         Life.Died+=Die;Life.Impact+=React;
+        Remains(d);
         Shape();
         // The hull only keeps bodies apart: narrower than his legs, so blows reach the real regions (Shape).
         hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.34f;hull.radius=.35f;hull.center=Vector3.up*2.17f;
@@ -67,6 +68,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
         glow.type=LightType.Point;glow.color=new(.35f,.65f,1);glow.range=4.5f;glow.shadows=LightShadows.None;glow.enabled=false;
         Enter("Throne");
         for(int i=0;i<7;i++)motion.Play("Throne",0);
+        // Already beaten in this plan (a reload): he lies where he sat, with nothing more to give.
+        if(w.plan.defeated){paid=true;Fallen=true;}
     }
     void Enter(string name)
     {
@@ -210,7 +213,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(aura && Time.time>=mote)
         {
             mote=Time.time+.07f;
-            HuntCue.Burst(motion.Point("Spine")+Random.insideUnitSphere*.5f,new(.35f,.7f,1),4);
+            HuntCue.Burst(Chest+Random.insideUnitSphere*.5f,new(.35f,.7f,1),4);
         }
         if(Age>=2.8f)
         {
@@ -245,9 +248,9 @@ public sealed partial class KistaSovereign:MonoBehaviour
     void Smolder()
     {
         if(!heart)return;
-        heart.transform.position=motion.Point("Spine")+transform.forward*.2f;
+        heart.transform.position=Chest+transform.forward*.2f;
         heart.intensity=2.6f+Mathf.PingPong(Time.time*1.5f,1.2f);
-        if(Time.time>=mote){mote=Time.time+.35f;HuntCue.Burst(motion.Point("Spine")+Random.insideUnitSphere*.6f,new(.35f,.7f,1),2);}
+        if(Time.time>=mote){mote=Time.time+.35f;HuntCue.Burst(Chest+Random.insideUnitSphere*.6f,new(.35f,.7f,1),2);}
     }
     void OnDestroy()
     {
@@ -258,27 +261,18 @@ public sealed partial class KistaSovereign:MonoBehaviour
     {
         KistaWorld.RoyalSurge=0;AudioCuePlayer.Quiet(0);
         RoyalHazard.Share("surge","",transform.position,0);
-        if(aura)Destroy(aura);
-        foreach(var s in seams)if(s)Destroy(s);
+        RoyalHazard.ClearAll();
+        Life.Invulnerable=false;
         Enter("Death");world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;Volumes.enabled=false;
         AudioCuePlayer.Play("Funeral",transform.position,Bus.Voices,.94f);
     }
     void Update()
     {
         Seal();
+        if(Fallen && !Life.IsDead){motion.Play("Death",1);return;}
         if(Life.IsDead)
         {
-            motion.Play("Death",Age/2.14f);
-            if(Age>2.12f && !paid)
-            {
-                paid=true;
-                foreach(var key in new[]{"Diadem","Heart"})
-                {
-                    var item=Resources.Load<ItemDefinition>("Kista/Royal"+key);
-                    var loot=Instantiate(item.worldPrefab,transform.position+Vector3.up+transform.right*(key=="Heart"?1:-1),Quaternion.identity);
-                    loot.GetComponent<LootItem>().SetData(item.Create());
-                }
-            }
+            Fall();
             return;
         }
         if(Stage==1 && Phase!="Throne" && Phase!="Rise" && Life.HealthPercent<=awakeningThreshold)Awaken();

@@ -17,9 +17,31 @@ public class Carvable : MonoBehaviour
     Health life;
     Vector3 origin;
     MonsterBrain monster;
+    // A body that is not a MonsterBrain (the Sovereign) binds its own life and definition, and is not removed when carved.
+    Health corpse;
+    MonsterDefinition def;
+    bool keep;
+    float reach;
+    public bool Hunted=>monster || corpse || TryGetComponent(out monster);
+    public void Bind(Health body,MonsterDefinition data,float extraReach){corpse=body;def=data;keep=true;reach=extraReach;}
+    bool Resolve()
+    {
+        if(corpse)return true;
+        if(!TryGetComponent(out monster))return false;
+        corpse=monster.Life;def=monster.data;
+        return true;
+    }
+    bool Sight(Vector3 end,Transform other)
+    {
+        if(monster)return monster.Clear(end,other);
+        var eye=transform.position+Vector3.up*.9f;
+        foreach(var h in Physics.RaycastAll(eye,end-eye,(end-eye).magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            if(!h.collider.transform.IsChildOf(transform) && !h.collider.transform.IsChildOf(other) && !h.collider.GetComponentInParent<LootItem>())return false;
+        return true;
+    }
     public bool Begin(PlayerAttack actor,bool requireHold=false)
     {
-        if(owner || !CanCarve || !actor || !TryGetComponent(out monster) || !monster.Life.IsDead ||
+        if(owner || !CanCarve || !actor || !Resolve() || !corpse.IsDead ||
             !actor.TryGetComponent(out life) || life.IsDead || !actor.GetComponent<CombatController>().CanInteract ||
             !InReach(actor))return false;
         hold=requireHold;
@@ -29,8 +51,8 @@ public class Carvable : MonoBehaviour
         life.DamageTaken+=Cancel;
         return true;
     }
-    bool InReach(PlayerAttack actor)=>Vector3.Distance(transform.position,actor.transform.position)<=actor.attackRange &&
-        monster.Clear(actor.transform.position+Vector3.up*.78f,actor.transform);
+    bool InReach(PlayerAttack actor)=>Vector3.Distance(transform.position,actor.transform.position)<=actor.attackRange+reach &&
+        Sight(actor.transform.position+Vector3.up*.78f,actor.transform);
     void Cancel(int damage=0)
     {
         if(life)life.DamageTaken-=Cancel;
@@ -46,14 +68,14 @@ public class Carvable : MonoBehaviour
         var combat=owner.GetComponent<CombatController>();
         if((hold && !(owner.TryGetComponent<NetworkTraveller>(out var peer)?peer.holding:Input.GetKey(KeyCode.E))) || !owner.isActiveAndEnabled || life.IsDead || combat.MenuOpen || !combat.CanInteract ||
            (owner.transform.position-origin).magnitude>.38f || !InReach(owner)){Cancel();return;}
-        Progress+=Time.deltaTime/Mathf.Max(.1f,monster.data.carveSeconds);
+        Progress+=Time.deltaTime/Mathf.Max(.1f,def.carveSeconds);
         if(scrape)scrape.pitch=.85f+.27f*Progress;
         if(Progress<1)return;
         Cancel();
         if(!CanCarve || !HarvestItems()){AudioCuePlayer.UI("Denied");return;}
         remainingCarves=0;canCarve=false;
         AudioCuePlayer.PlayCarve(transform.position);
-        Destroy(gameObject);
+        if(!keep)Destroy(gameObject);
     }
     System.Collections.Generic.List<LootItemData> results;
     bool HarvestItems()
@@ -61,7 +83,7 @@ public class Carvable : MonoBehaviour
         if(results==null)
         {
             results=new();
-            foreach(var row in monster.data.harvest)
+            foreach(var row in def.harvest)
                 if(row.item && row.item.worldPrefab && (RunManager.Instance?RunManager.Instance.cycleNumber:1)>=row.firstCycle &&
                     (row.guaranteed || Random.value<row.chance))
                     results.Add(row.item.Create(Random.Range(row.min,Mathf.Max(row.min,row.max)+1)));
@@ -74,14 +96,14 @@ public class Carvable : MonoBehaviour
             bool placed=false;
             for(int i=0;i<48;i++)
             {
-                var offset=Quaternion.Euler(0,(i*137)%360,0)*transform.forward*(monster.data.radius+.51f+.025f*i);
+                var offset=Quaternion.Euler(0,(i*137)%360,0)*transform.forward*(def.radius+reach+.51f+.025f*i);
                 var probe=transform.position+offset+Vector3.up*.52f;
                 if(!Physics.Raycast(probe,Vector3.down,out var ground,1.15f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                    || ground.normal.y<.72f || ground.collider.GetComponentInParent<Health>() || ground.collider.GetComponentInParent<LootItem>())continue;
                 var at=ground.point+Vector3.up*(extent.y+.04f);
                 if(Physics.CheckBox(at,extent,Quaternion.identity,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                     || locations.Exists(a=>(a-at).magnitude<.68f) ||
-                    !monster.Clear(at,transform))continue;
+                    !Sight(at,transform))continue;
                 locations.Add(at);placed=true;break;
             }
             if(!placed)return false;
@@ -114,7 +136,7 @@ public class Carvable : MonoBehaviour
 
     public void Carve()
     {
-        if(GetComponent<MonsterBrain>())return;
+        if(Hunted)return;
         if (!canCarve)
         {
             Debug.Log("Cannot carve yet.");

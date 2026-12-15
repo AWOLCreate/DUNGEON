@@ -163,10 +163,12 @@ public sealed partial class KistaWorld
     // The seal when it falls, and a hint to whoever stands at the bars.
     void SealNotice()
     {
-        if(!HallSealed || plan.boss>=rooms.Count)return;
+        if(plan==null || plan.boss<0 || plan.boss>=rooms.Count)return;
         var me=DungeonParty.Local<PlayerAttack>();
         if(!me)return;
         float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118-64;
+        FallNotice(x,y,width);
+        if(!HallSealed)return;
         bool atBars=!InHall(me.transform.position,1.3f) && InHall(me.transform.position,-2.5f);
         if(atBars)GUI.Box(new(x,y,width,29),"SEALED    /    None inside may leave until the King falls    /    A Passage Stone opens the way");
         else if(Time.time<sealShown && InHall(me.transform.position,0))GUI.Box(new(x,y,width,29),"THE HALL IS SEALED    /    None may leave until the King falls");

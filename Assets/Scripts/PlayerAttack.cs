@@ -189,7 +189,7 @@ public class PlayerAttack : MonoBehaviour
             Carvable carvable = hit.collider.GetComponent<Carvable>();
             if (carvable != null)
             {
-                if(carvable.GetComponent<MonsterBrain>())
+                if(carvable.Hunted)
                 {
                     if(carvable.Begin(this,true))AnimationAction?.Invoke("Carve");
                     else AudioCuePlayer.UI("Denied",.2f);

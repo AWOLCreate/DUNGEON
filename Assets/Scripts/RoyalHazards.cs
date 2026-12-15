@@ -35,6 +35,13 @@ public abstract class RoyalHazard : MonoBehaviour
         if(!DungeonParty.Host)return;
         DungeonParty.Spectacle(kind+";"+id+";"+F(p.x)+";"+F(p.y)+";"+F(p.z)+(v.Length>0?";"+string.Join(";",v.Select(F)):""));
     }
+    // The encounter is over: nothing left in the hall may hurt anyone.
+    public static void ClearAll()
+    {
+        foreach(var h in Live.ToArray())if(h)Destroy(h.gameObject);
+        Live.Clear();
+        if(DungeonParty.Host)DungeonParty.Spectacle("clear;;0;0;0");
+    }
     public static int Replayed {get;private set;}
     public static void Replay(string spec)
     {
@@ -54,6 +61,7 @@ public abstract class RoyalHazard : MonoBehaviour
             case "descent":Destroy(RoyalMark.Descent(p,G(5),G(6),p.y),G(7));break;
             case "fracture":Destroy(RoyalMark.Fracture(p,new Vector3(G(5),0,G(6)),G(7),G(8),out _),G(9));break;
             case "surge":KistaWorld.RoyalSurge=G(5);break;
+            case "clear":foreach(var h in Live.ToArray())if(h)Destroy(h.gameObject);Live.Clear();break;
         }
     }
     // One hit per player per hazard. Evasion, guards and armour are the target's own business.
