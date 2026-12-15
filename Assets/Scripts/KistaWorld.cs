@@ -260,6 +260,13 @@ public sealed partial class KistaWorld : MonoBehaviour
             drop.name=r.id+".loot"+j+" "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
         }
+        // A deep treasury sometimes holds a Skill Shard. Its own roll, after the spoils, so they are unchanged.
+        if(r.theme=="Treasury" && r.depth>.45f && rng.NextDouble()<.4 && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)
+        {
+            var drop=Instantiate(shard.worldPrefab,pos+new Vector3(0,.5f,4.4f),Quaternion.identity,transform);
+            drop.name=r.id+".shard "+shard.displayName;
+            drop.GetComponent<LootItem>().SetData(shard.Create());
+        }
     }
     partial void CreateKing(Transform hall);
     void Update()

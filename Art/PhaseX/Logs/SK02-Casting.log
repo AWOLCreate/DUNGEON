@@ -1,11 +1,31 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T00:45:17.8934621Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T00:51:35.3053072Z"
 OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-15T00:45:17Z
+Date: 2026-12-15T00:51:35Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              5059bed8653842bca5d386686750454c
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 1965819767535334589
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T00:51:35.373522Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
 
 COMMAND LINE ARGUMENTS:
 C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
@@ -53,36 +73,16 @@ C:/Users/Titan/Documents/Dungeon/.PhaseXTest
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Player connection [35644]  Target information:
+Player connection [18292]  Target information:
 
-Player connection [35644]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 2128793372 [EditorId] 2128793372 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [18292]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 145822828 [EditorId] 145822828 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [35644] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [35644] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [18292] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [18292] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
-[Licensing::Module] LicensingClient has failed validation; ignoring
-[Licensing::Client] Handshaking with LicensingClient:
-  Version:                 1.19.0+4cc3dda
-  Session Id:              413547f977cd420fbc7cec9f5061abce
-  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
-  External correlation Id: 2251435287338442684
-  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T00:45:17.967093Z"
-[Licensing::Module] Error: Access token is unavailable; failed to update
-[Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] License group:
-  Id: 2473921241672-UnityPersXXXX
-  Product: Unity Personal
-  Type: Assigned
-  Expiration: Unlimited
-[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
-[Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.08s
-[Package Manager] Connected to IPC stream "Upm-15372" after 0.2 seconds.
+[Package Manager] Connected to IPC stream "Upm-38612" after 0.2 seconds.
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -105,7 +105,7 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56372
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56612
 CodeReloadManager initialized
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
@@ -115,30 +115,30 @@ Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.002693 seconds.
+Registered in 0.002682 seconds.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.277 seconds
-Domain Reload Profiling: 586ms
-	BeginReloadAssembly (99ms)
-		CreateAndSetChildDomain (19ms)
-	RebuildCommonClasses (26ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (49ms)
-	LoadAllAssembliesAndSetupDomain (125ms)
-		LoadAssemblies (76ms)
-		AnalyzeDomain (119ms)
-			TypeCache.Refresh (118ms)
-				TypeCache.ScanAssembly (110ms)
-	FinalizeReload (278ms)
+- Finished resetting the current domain, in  0.253 seconds
+Domain Reload Profiling: 562ms
+	BeginReloadAssembly (114ms)
+		CreateAndSetChildDomain (39ms)
+	RebuildCommonClasses (23ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (44ms)
+	LoadAllAssembliesAndSetupDomain (120ms)
+		LoadAssemblies (72ms)
+		AnalyzeDomain (114ms)
+			TypeCache.Refresh (113ms)
+				TypeCache.ScanAssembly (104ms)
+	FinalizeReload (254ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (30ms)
-			BeforeProcessingInitializeOnLoad (57ms)
+			InitializePlatformSupportModulesInManaged (29ms)
+			BeforeProcessingInitializeOnLoad (52ms)
 			ProcessInitializeOnLoadAttributes (70ms)
-			ProcessInitializeOnLoadMethodAttributes (70ms)
+			ProcessInitializeOnLoadMethodAttributes (61ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -214,73 +214,13 @@ Application.AssetDatabase Initial Refresh Start
 [Package Manager] Done registering packages in 0.02 seconds
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
-[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
 Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 5s927ms
-[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-[1008/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
-Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Scripts\GameplaySceneLighting.cs(53,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Scripts\GameplaySceneLighting.cs(53,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Scripts\MonsterBrain.cs(103,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-
-Assets\Scripts\MonsterBrain.cs(152,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-
-Assets\Scripts\PartyActions.cs(190,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-
-Assets\Scripts\PartySnapshots.cs(100,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-
-Assets\Scripts\PartySnapshots.cs(123,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-[1009/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
-Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 140 defines and 331 references
-
-processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
-
-running Unity.Jobs.CodeGen.JobsILPostProcessor
-
-running zzzUnity.Burst.CodeGen.BurstILPostProcessor
-[1010/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
-[1011/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
-[1012/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
-Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
-
-Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
-[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
-Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
-
-processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
-
-running Unity.Jobs.CodeGen.JobsILPostProcessor
-
-running zzzUnity.Burst.CodeGen.BurstILPostProcessor
-[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
-[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
-*** Tundra build success (5.90 seconds), 9 items updated, 1016 evaluated
-Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Scripts\GameplaySceneLighting.cs(53,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Scripts\GameplaySceneLighting.cs(53,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Scripts\MonsterBrain.cs(103,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-Assets\Scripts\MonsterBrain.cs(152,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-Assets\Scripts\PartyActions.cs(190,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-Assets\Scripts\PartySnapshots.cs(100,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-Assets\Scripts\PartySnapshots.cs(123,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
-Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
-Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
-AssetDatabase: script compilation time: 6.220630s
+ExitCode: 0 Duration: 0s248ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.22 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.528394s
 Begin MonoManager ReloadAssembly
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
 Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
@@ -321,130 +261,107 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  2.095 seconds
-Domain Reload Profiling: 3054ms
-	BeginReloadAssembly (227ms)
-		DisableScriptedObjects (3ms)
-		CreateAndSetChildDomain (130ms)
+- Finished resetting the current domain, in  2.037 seconds
+Domain Reload Profiling: 2747ms
+	BeginReloadAssembly (268ms)
+		DisableScriptedObjects (54ms)
+		CreateAndSetChildDomain (129ms)
 	RebuildCommonClasses (23ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (328ms)
-	LoadAllAssembliesAndSetupDomain (373ms)
-		LoadAssemblies (248ms)
-		AnalyzeDomain (189ms)
-			TypeCache.Refresh (133ms)
-				TypeCache.ScanAssembly (127ms)
-			BuildScriptInfoCaches (46ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (51ms)
+	LoadAllAssembliesAndSetupDomain (358ms)
+		LoadAssemblies (238ms)
+		AnalyzeDomain (178ms)
+			TypeCache.Refresh (124ms)
+				TypeCache.ScanAssembly (117ms)
+			BuildScriptInfoCaches (44ms)
 			ResolveRequiredComponents (8ms)
-	FinalizeReload (2096ms)
+	FinalizeReload (2038ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (17ms)
-			BeforeProcessingInitializeOnLoad (116ms)
-			ProcessInitializeOnLoadAttributes (1706ms)
-			ProcessInitializeOnLoadMethodAttributes (63ms)
-			AfterProcessingInitializeOnLoad (8ms)
-		AwakeInstancesAfterBackupRestoration (8ms)
+			BeforeProcessingInitializeOnLoad (105ms)
+			ProcessInitializeOnLoadAttributes (1657ms)
+			ProcessInitializeOnLoadMethodAttributes (76ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (10ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=4600952b6a31f0242ba5ae4473dff421): Total: 9.991 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=13598de8b0a57d248b0905ce67cdaab6): Total: 3.717 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=2557 ms
-		Asset DB Callback time: managed=159 ms, native=27 ms
-		Scripting: domain reloads=1, domain reload time=964 ms, compile time=6238 ms, other=42 ms
-		Project Asset Count: scripts=1441, non-scripts=3310
-		Asset File Changes: new=0, changed=4, moved=0, deleted=0
+		Asset DB Process Time: managed=0 ms, native=2388 ms
+		Asset DB Callback time: managed=18 ms, native=23 ms
+		Scripting: domain reloads=1, domain reload time=717 ms, compile time=529 ms, other=40 ms
+		Project Asset Count: scripts=1442, non-scripts=3330
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 25.587ms
-	ApplyChangesToAssetFolders: 0.564ms
-	Scan: 226.264ms
-	OnSourceAssetsModified: 0.592ms
-	CategorizeScriptCompilationAssets: 33.889ms
-	ProcessAssetsWithTransientArtifactChanges: 48.626ms
-	CategorizeAssets: 37.021ms
-	CompileScripts: 6238.470ms
-	ImportOutOfDateAssets: 2102.306ms (2100.496ms without children)
-		UnloadImportedAssets: 1.095ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.509ms
-		OnDemandSchedulerStart: 0.184ms
-	PostProcessAllAssets: 160.729ms
-		VCAutoAddAssetPostprocess 0.769ms
-		XRBuildSystem.XRAssetImported 0.348ms
-		MonoPostProcessAllAssets: 159.104ms
-			AssetPostprocessor.OnPostprocessAllAssets 108.739ms
-			StyleCatalogPostProcessor.OnPostprocessAllAssets 11.872ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 10.236ms
-			SyncVS.PostprocessSyncProject 7.175ms
-			BuilderAssetPostprocessor.OnPostprocessAllAssets 3.701ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.499ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.301ms
-			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.202ms
-			AssetChangedListener.OnPostprocessAllAssets 1.086ms
-			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.896ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.798ms
-			MaterialPostprocessor.OnPostprocessAllAssets 0.543ms
-			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.325ms
-			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.312ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.312ms
-			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.301ms
-			PostProcessor.OnPostprocessAllAssets 0.278ms
-			TextAssetPostProcessor.OnPostprocessAllAssets 0.242ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.195ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.189ms
-			AssetEvents.OnPostprocessAllAssets 0.163ms
-			CinemachineSettings.OnPostprocessAllAssets 0.156ms
-			AudioMixerPostprocessor.OnPostprocessAllAssets 0.155ms
-			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.153ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.151ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.146ms
-			SpeedTreePostProcessor.OnPostprocessAllAssets 0.113ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.108ms
-			ConfigAssetsTracker.OnPostprocessAllAssets 0.104ms
-			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.090ms
-			SamplePostprocessor.OnPostprocessAllAssets 0.088ms
-	PostAssetChangesProfiler: 1.925ms
-	UnloadStreamsBegin: 1.222ms
-	PersistCurrentRevisions: 0.095ms
-	GenerateScriptTypeHashes: 2.284ms
-	GenerateScriptTypeSerializationHashes: 4.066ms
-	Untracked: 1109.440ms
+	InvokePackagesCallback: 24.532ms
+	ApplyChangesToAssetFolders: 0.494ms
+	Scan: 121.298ms
+	CategorizeScriptCompilationAssets: 39.097ms
+	ProcessAssetsWithTransientArtifactChanges: 48.756ms
+	CategorizeAssets: 36.144ms
+	CompileScripts: 529.410ms
+	ImportOutOfDateAssets: 2043.811ms (2042.235ms without children)
+		UnloadImportedAssets: 0.908ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.404ms
+		OnDemandSchedulerStart: 0.245ms
+	PostProcessAllAssets: 18.142ms
+		MonoPostProcessAllAssets: 18.084ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.163ms
+			SyncVS.PostprocessSyncProject 2.114ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.180ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.080ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.518ms
+			CinemachineSettings.OnPostprocessAllAssets 0.253ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.189ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.163ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.160ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.159ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.107ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.099ms
+	UnloadStreamsBegin: 1.006ms
+	PersistCurrentRevisions: 0.088ms
+	GenerateScriptTypeHashes: 2.527ms
+	GenerateScriptTypeSerializationHashes: 4.643ms
+	Untracked: 851.485ms
 
 Application.AssetDatabase Initial Refresh End
 Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Scanning for USB devices : 4974.059ms
+Scanning for USB devices : 19.139ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Dungeon
 Unloading 86 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 7050 unused Assets / (15.2 MB). Loaded Objects now: 7783.
-Memory consumption went from 230.6 MB to 215.3 MB.
-Total: 9.583200 ms (FindLiveObjects: 0.526000 ms CreateObjectMapping: 0.245200 ms MarkObjects: 4.155600 ms  DeleteObjects: 4.654600 ms)
+Unloading 7052 unused Assets / (15.1 MB). Loaded Objects now: 7785.
+Memory consumption went from 222.9 MB to 207.9 MB.
+Total: 9.529800 ms (FindLiveObjects: 0.486000 ms CreateObjectMapping: 0.170500 ms MarkObjects: 4.109600 ms  DeleteObjects: 4.762200 ms)
 
 Opening scene 'Assets/CharacterValidation/CombatLab.unity'
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Assets/CharacterValidation/CombatLab.unity'
-	Deserialize:            1.611 ms
-	Integration:            184.351 ms
+	Deserialize:            2.139 ms
+	Integration:            179.826 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   185.976 ms
-Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8143.
-Memory consumption went from 198.4 MB to 198.4 MB.
-Total: 4.439600 ms (FindLiveObjects: 0.309500 ms CreateObjectMapping: 0.076900 ms MarkObjects: 4.035100 ms  DeleteObjects: 0.017200 ms)
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   181.980 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8145.
+Memory consumption went from 190.8 MB to 190.8 MB.
+Total: 4.494900 ms (FindLiveObjects: 0.466900 ms CreateObjectMapping: 0.110200 ms MarkObjects: 3.900600 ms  DeleteObjects: 0.016300 ms)
 
 D3D11 device created for Microsoft Media Foundation video decoding.
-[Project] Loading completed in 17.007 seconds
-	Project init time: 				16.416 seconds
+[Project] Loading completed in 5.743 seconds
+	Project init time: 				5.087 seconds
 		Template init time: 		0.000 seconds
-		Package Manager init time: 		0.231 seconds
+		Package Manager init time: 		0.191 seconds
 		Asset Database init time: 		0.135 seconds
 		Global illumination init time: 	0.002 seconds
-		Assemblies load time: 			0.624 seconds
-		Unity extensions init time: 	0.006 seconds
-		Asset Database refresh time: 	9.991 seconds
-	Scene opening time: 			0.396 seconds
-##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797295534802,"processId":15372,"projectLoad":17.0066826,"projectInit":16.416286,"templateInit":0.0,"packageManagerInit":0.2313764,"assetDatabaseInit":0.1348857,"globalIlluminationInit":0.0020355,"assembliesLoad":0.624311,"unityExtensionsInit":0.0059351,"assetDatabaseRefresh":9.9911719,"sceneOpening":0.3962387}
-##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797295534802,"processId":15372,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+		Assemblies load time: 			0.595 seconds
+		Unity extensions init time: 	0.022 seconds
+		Asset Database refresh time: 	3.717 seconds
+	Scene opening time: 			0.445 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797295900992,"processId":38612,"projectLoad":5.7426151,"projectInit":5.0872728,"templateInit":0.0,"packageManagerInit":0.1914673,"assetDatabaseInit":0.1348564,"globalIlluminationInit":0.0022,"assembliesLoad":0.5953585,"unityExtensionsInit":0.0221175,"assetDatabaseRefresh":3.7171471,"sceneOpening":0.4454647}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797295900992,"processId":38612,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
 Reloading assemblies for play mode.
 Reloading assemblies after forced synchronous recompile.
 Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
@@ -517,95 +434,76 @@ Native extension for WebGL target not found
 Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.611 seconds
-Domain Reload Profiling: 1158ms
-	BeginReloadAssembly (311ms)
-		DisableScriptedObjects (13ms)
-		CreateAndSetChildDomain (216ms)
-	RebuildCommonClasses (21ms)
+- Finished resetting the current domain, in  0.602 seconds
+Domain Reload Profiling: 1321ms
+	BeginReloadAssembly (394ms)
+		DisableScriptedObjects (43ms)
+		CreateAndSetChildDomain (246ms)
+	RebuildCommonClasses (26ms)
 	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (43ms)
-	LoadAllAssembliesAndSetupDomain (164ms)
-		LoadAssemblies (85ms)
-		AnalyzeDomain (132ms)
+	initialDomainReloadingComplete (65ms)
+	LoadAllAssembliesAndSetupDomain (227ms)
+		LoadAssemblies (89ms)
+		AnalyzeDomain (191ms)
 			TypeCache.Refresh (4ms)
-			BuildScriptInfoCaches (119ms)
-			ResolveRequiredComponents (8ms)
-	FinalizeReload (611ms)
+			BuildScriptInfoCaches (174ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (602ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (18ms)
-			BeforeProcessingInitializeOnLoad (101ms)
-			ProcessInitializeOnLoadAttributes (220ms)
-			ProcessInitializeOnLoadMethodAttributes (56ms)
-			AfterProcessingInitializeOnLoad (9ms)
-		AwakeInstancesAfterBackupRestoration (22ms)
+			InitializePlatformSupportModulesInManaged (16ms)
+			BeforeProcessingInitializeOnLoad (100ms)
+			ProcessInitializeOnLoadAttributes (223ms)
+			ProcessInitializeOnLoadMethodAttributes (61ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (19ms)
 (Values over 0.050ms)
-Asset Pipeline Refresh (id=3d053557ff47a8344a0cc1df3fe5f513): Total: 1.288 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+Asset Pipeline Refresh (id=0432ae27a1564b94e83d309f6e0f0f02): Total: 1.460 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=678 ms
+		Asset DB Process Time: managed=0 ms, native=670 ms
 		Asset DB Callback time: managed=16 ms, native=0 ms
-		Scripting: domain reloads=1, domain reload time=592 ms, compile time=1 ms, other=0 ms
-		Project Asset Count: scripts=1441, non-scripts=3310
+		Scripting: domain reloads=1, domain reload time=771 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1442, non-scripts=3330
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 1.520ms
-	ApplyChangesToAssetFolders: 0.237ms
-	ProcessAssetsWithTransientArtifactChanges: 3.130ms
-	CategorizeAssets: 36.293ms
-	CompileScripts: 0.709ms
-	ImportOutOfDateAssets: 617.466ms (616.165ms without children)
-		CollectScriptTypesHashes: 1.022ms
-		ReloadNativeAssets: 0.661ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.394ms
-		OnDemandSchedulerStart: 0.187ms
-	PostProcessAllAssets: 16.029ms
-		MonoPostProcessAllAssets: 16.026ms
-			AssetPostprocessor.OnPostprocessAllAssets 108.739ms
-			StyleCatalogPostProcessor.OnPostprocessAllAssets 11.872ms
-			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.571ms
-			BuilderAssetPostprocessor.OnPostprocessAllAssets 3.701ms
-			SyncVS.PostprocessSyncProject 1.719ms
-			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.202ms
-			AssetChangedListener.OnPostprocessAllAssets 1.086ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.001ms
+	InvokePackagesCallback: 1.734ms
+	ApplyChangesToAssetFolders: 0.238ms
+	ProcessAssetsWithTransientArtifactChanges: 3.194ms
+	CategorizeAssets: 36.032ms
+	CompileScripts: 0.693ms
+	ImportOutOfDateAssets: 608.170ms (606.902ms without children)
+		CollectScriptTypesHashes: 1.116ms
+		ReloadNativeAssets: 0.628ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.385ms
+		OnDemandSchedulerStart: 0.186ms
+	PostProcessAllAssets: 16.513ms
+		MonoPostProcessAllAssets: 16.510ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.677ms
+			SyncVS.PostprocessSyncProject 1.698ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.999ms
 			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.990ms
-			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.896ms
-			MaterialPostprocessor.OnPostprocessAllAssets 0.543ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.472ms
-			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.325ms
-			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.312ms
-			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.301ms
-			PostProcessor.OnPostprocessAllAssets 0.278ms
-			CinemachineSettings.OnPostprocessAllAssets 0.256ms
-			TextAssetPostProcessor.OnPostprocessAllAssets 0.242ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.185ms
-			AssetEvents.OnPostprocessAllAssets 0.163ms
-			AudioMixerPostprocessor.OnPostprocessAllAssets 0.155ms
-			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.153ms
-			DomainReloadProcessor.OnPostprocessAllAssets 0.152ms
-			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.146ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.118ms
-			SpeedTreePostProcessor.OnPostprocessAllAssets 0.113ms
-			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.106ms
-			ConfigAssetsTracker.OnPostprocessAllAssets 0.104ms
-			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.090ms
-			SamplePostprocessor.OnPostprocessAllAssets 0.088ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.087ms
-	GatherAllCurrentPrimaryImportResultRevisions: 0.081ms
-	UnloadStreamsBegin: 0.193ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.455ms
+			CinemachineSettings.OnPostprocessAllAssets 0.264ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.178ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.151ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.140ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.116ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.105ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.086ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.078ms
+	UnloadStreamsBegin: 0.204ms
 	PersistCurrentRevisions: 0.087ms
-	GenerateScriptTypeHashes: 3.430ms
-	GenerateScriptTypeSerializationHashes: 5.712ms
-	Untracked: 604.405ms
+	GenerateScriptTypeHashes: 3.464ms
+	GenerateScriptTypeSerializationHashes: 5.758ms
+	Untracked: 783.650ms
 
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            2.937 ms
-	Integration:            466.789 ms
-	Integration of assets:  0.034 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   469.769 ms
-Asset Pipeline Refresh (id=c901f5fea23d76745b64963b3fac3d92): Total: 0.031 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+	Deserialize:            2.777 ms
+	Integration:            472.944 ms
+	Integration of assets:  0.032 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   475.761 ms
+Asset Pipeline Refresh (id=5266326de9057f1468ed22203fc8ceef): Total: 0.031 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 Couldn't find a readme
@@ -623,7 +521,7 @@ UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
 
 Start Indexing on Editor startup
 [Indexing] Starting Initial Indexing for Assets
-Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.019s, timestamps: [19.144 - 19.162]
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.017s, timestamps: [8.051 - 8.069]
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Client] Successfully resolved entitlement details
@@ -635,8 +533,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:108)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:180)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -649,8 +547,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:117)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:189)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -663,8 +561,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:118)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:190)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -677,8 +575,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:121)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:193)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -691,8 +589,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:130)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:202)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -721,8 +619,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:132)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:204)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -735,8 +633,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:133)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:205)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -749,8 +647,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:134)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:206)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -763,8 +661,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:135)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:207)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -777,8 +675,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:147)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:219)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -791,8 +689,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:148)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:220)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -821,8 +719,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:150)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:222)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -835,8 +733,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:161)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:233)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -896,8 +794,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:176)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:248)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -910,8 +808,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:183)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:255)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -924,8 +822,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:184)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:256)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/Health.cs Line: 75)
@@ -938,8 +836,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:189)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:261)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -953,8 +851,8 @@ UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 Health:TakeDamage (int) (at Assets/Scripts/Health.cs:75)
 Health:ReceiveHit (int,UnityEngine.Vector3,single,single) (at Assets/Scripts/Health.cs:66)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:199)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:271)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Scripts/Health.cs Line: 75)
@@ -967,8 +865,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:201)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:273)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -981,8 +879,8 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
-SkillsCheck/<Cast>d__13:MoveNext () (at Assets/Editor/SkillsCheck.cs:208)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:91)
+SkillsCheck/<Cast>d__15:MoveNext () (at Assets/Editor/SkillsCheck.cs:280)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:163)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 20)
@@ -995,7 +893,7 @@ UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,st
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
 SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:23)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:95)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: Assets/Editor/SkillsCheck.cs Line: 23)
@@ -1010,13 +908,24 @@ UnityEngine.Debug:Log (object)
 TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
 UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
 SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
-SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:95)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
 UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
 
 (Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
 
-Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0067084 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
-Asset Pipeline Refresh (id=d1fbe240a97b10144be953e0ba0ebf6b): Total: 0.058 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0064298 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
+Asset Pipeline Refresh (id=bc3ccd42286d90349a7f69ecdd0d388f): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:167)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/SkillsCheck.cs line 27]
+
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
@@ -1030,4 +939,4 @@ CodeReloadManager destroyed
 Checking for leaked weakptr:
   Found no leaked weakptrs.
 [Package Manager] Server process was shutdown
-##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797295538879,"processId":15372,"allocatedMemory":16503435,"memoryLabels":[{"Default":206621},{"Permanent":15276},{"NewDelete":67115},{"Thread":4230344},{"Manager":33133},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":23971},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111011},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797295905261,"processId":38612,"allocatedMemory":16516001,"memoryLabels":[{"Default":218790},{"Permanent":15276},{"NewDelete":67115},{"Thread":4230344},{"Manager":32909},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24214},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111011},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981096},{"EditorGi":328},{"UnityConnect":37824},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}

@@ -69,8 +69,80 @@ public static class SkillsCheck
         Ok(CharacterSkills.Preset==StartingPreset.Mage && CharacterSkills.Knows("gravity_well") && CharacterSkills.Slot(0)=="healing_light","the character is saved and loads back");
         CharacterSkills.ResetCharacter();
         Ok(CharacterSkills.Preset==StartingPreset.None && !CharacterSkills.Knows("arcane_bolt"),"reset gives a fresh character");
+
+        // Skill Shards and the guild.
+        var shards=SkillShards.All;
+        Ok(shards.Count==14,$"one shard for each of the 14 bought abilities ({shards.Count})");
+        Ok(shards.All(d=>d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.rarity=="Rare" && d.stackLimit==1),"every shard has a pickup, icon, weight, value and rarity");
+        Ok(SkillShards.For("arcane_bolt")==null && SkillShards.For("resurrection")==null,"no shard for a starting ability or for Resurrection");
+        var rng=new System.Random(3);
+        Ok(Enumerable.Range(0,50).All(_=>SkillShards.Pick(rng) is ItemDefinition d && AbilityLibrary.Get(d.teaches).price>0),"the dungeon only places learnable, non-starting shards");
+        var purse=new GameObject("Purse").AddComponent<Inventory>();
+        purse.AddItem(SkillShards.For("fireball").Create());
+        Ok(!SkillShards.Redeem(purse,0,out var w) && purse.items.Count==1 && !CharacterSkills.Knows("fireball"),$"away from the guild a shard teaches nothing ({w})");
+        // Opening a scene destroys the purse, so a new one is made in the guild.
+        EditorSceneManager.OpenScene("Assets/Scenes/GuildScene.unity");
+        purse=new GameObject("Purse").AddComponent<Inventory>();
+        purse.AddItem(SkillShards.For("fireball").Create());
+        Ok(SkillShards.Redeem(purse,0,out w) && purse.items.Count==0 && CharacterSkills.Knows("fireball"),$"redeemed at the guild it teaches Fireball ({w})");
+        purse.AddItem(SkillShards.For("fireball").Create());
+        Ok(!SkillShards.Redeem(purse,0,out w) && purse.items.Count==1,$"a duplicate is not consumed ({w})");
+        int gold=purse.gold;
+        Ok(SkillShards.SellDuplicate(purse,0,out w) && purse.items.Count==0 && purse.gold==gold+SkillShards.For("fireball").value,$"a duplicate sells for gold ({w})");
+        purse.gold=500;
+        Ok(CharacterSkills.Purchase("blink",purse,out w) && purse.gold==300 && CharacterSkills.Knows("blink"),$"Blink bought at the guild for 200 gold ({w})");
+        Ok(!CharacterSkills.Purchase("blink",purse,out w) && purse.gold==300,"the same ability cannot be bought twice");
+        purse.gold=10;
+        Ok(!CharacterSkills.Purchase("chain_lightning",purse,out w) && purse.gold==10 && !CharacterSkills.Knows("chain_lightning"),$"too little gold buys nothing ({w})");
+        Object.DestroyImmediate(purse.gameObject);
+        CharacterSkills.ResetCharacter();
     }
 
+    public static void Dungeon()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        SessionState.SetString(Key,"dungeon");
+        EditorApplication.EnterPlaymode();
+    }
+    // Shards appear only in deep treasuries, are rare, and are real pickups that teach a learnable ability.
+    static IEnumerator Placement()
+    {
+        while(!KistaWorld.Live)yield return null;
+        var live=KistaWorld.Live;
+        var root=live.transform.parent;var at=live.transform.position;
+        var dest=DestinationDefinition.Active;
+        Object.Destroy(live.gameObject);
+        yield return null;
+        int worlds=0,shards=0,treasuries=0,misplaced=0,invalid=0;
+        for(int seed=1;seed<=40;seed++)
+        {
+            SessionState.SetInt("Kista.Seed",seed);
+            var world=KistaWorld.Create(root,at,dest);
+            for(int day=0;day<3;day++)
+            {
+                if(day>0 && !world.Grow())break;
+                worlds++;
+                treasuries+=world.plan.rooms.Count(r=>r.theme=="Treasury" && r.depth>.45f);
+                foreach(var loot in world.GetComponentsInChildren<LootItem>())
+                {
+                    if(!loot.definition || string.IsNullOrEmpty(loot.definition.teaches))continue;
+                    shards++;
+                    var a=AbilityLibrary.Get(loot.definition.teaches);
+                    if(a==null || a.unavailable!=null || a.price<=0)invalid++;
+                    if(!loot.name.Contains(".shard"))misplaced++;
+                }
+            }
+            Object.DestroyImmediate(world.gameObject);
+            yield return null;
+        }
+        SessionState.EraseInt("Kista.Seed");
+        Debug.Log($"SK shards {shards} across {worlds} dungeon days, {treasuries} deep treasuries");
+        Ok(shards>0,$"shards are found in generated dungeons ({shards} in {worlds} days)");
+        Ok(shards<=treasuries,$"never more shards than deep treasuries ({shards} <= {treasuries})");
+        Ok(invalid==0,"every placed shard teaches a learnable, non-starting ability");
+        Ok(misplaced==0,"shards come only from the treasury roll");
+    }
     public static void Casting()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -87,7 +159,7 @@ public static class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=Cast();
+            job??=SessionState.GetString(Key,"")=="dungeon"?Placement():Cast();
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

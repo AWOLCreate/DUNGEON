@@ -145,9 +145,9 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 113. Magic Casting | Partial; cast windows, hand socket, interruption with half refund (SK02). Poses borrowed from existing clips, none authored
 - [ ] 114. Magical Targeting | Partial; aim, self, ally, ground, chain without repeats; walls stop bolts (SK02); Blink and Gravity Well collision-checked by design, not yet tested
 - [ ] 115. Skill Balance | First-pass numbers only; not playtested
-- [ ] 116. Guild Skill Merchant | Partial; buy from the Skills menu in GuildScene with gold, no duplicates (SK01). No merchant character in the guild
-- [ ] 117. Physical Skill Shards | Missing
-- [ ] 118. Skill Shard Redemption | Missing
+- [ ] 116. Guild Skill Merchant | Partial; buy from the Skills menu in GuildScene with gold, no duplicates, refused when short (SK01 34/0). No merchant character or station in the guild
+- [ ] 117. Physical Skill Shards | Partial; 14 shard items (one per bought ability), crystal pickup with faint violet light, icons, weight, value, Rare. Placed only in deep treasuries, 40% roll (SK07: 94 over 40 seeds x 3 days). Not yet in secret areas, monster or boss rewards; crystal is a generated mesh, not a Blender asset
+- [x] 118. Skill Shard Redemption | Redeemed only at the guild after extraction; a duplicate is refused, never consumed, and can be sold (SK01). Unredeemed shards follow ordinary loot loss
 - [x] 119. Permanent Learned Skills | Learned skills are kept through death and reload (SK01)
 - [x] 120. Skill Equipment Interface | Skills & Magic menu on K: all 18, locked/learned, details, four slots
 - [ ] 121. Ability Input | Partial; keys 1-4 (debug travel moved to Ctrl+1-3). Legacy input, no gamepad or rebinding UI

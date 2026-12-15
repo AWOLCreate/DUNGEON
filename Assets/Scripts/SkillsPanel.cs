@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -93,6 +94,21 @@ public sealed class SkillsPanel : MonoBehaviour
                 Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
         }
     }
+    // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
+    void Shards(bool guild)
+    {
+        if(!bag)return;
+        int index=bag.items.FindIndex(SkillShards.IsShard);
+        if(index<0)return;
+        var item=bag.items[index];
+        var ability=AbilityLibrary.Get(item.definition.teaches);
+        int count=bag.items.Count(SkillShards.IsShard);
+        bool known=CharacterSkills.Knows(ability.id);
+        GUI.Label(new Rect(404,478,456,20),$"SKILL SHARDS IN PACK: {count}     {item.definition.displayName}"+(known?"   (already known)":""),small);
+        if(!guild){GUI.Label(new Rect(404,498,456,22),"Carry it out and redeem it at the guild.",dim);return;}
+        if(!known && Button(new Rect(404,498,224,26),"Redeem",true))Say(SkillShards.Redeem(bag,index,out notice),notice);
+        if(Button(new Rect(known?404:636,498,224,26),$"Sell for {item.definition.value} gold"))Say(SkillShards.SellDuplicate(bag,index,out notice),notice);
+    }
     void Library()
     {
         bool canEquip=CharacterSkills.CanChangeLoadout;
@@ -144,5 +160,6 @@ public sealed class SkillsPanel : MonoBehaviour
             if(Button(new Rect(404,432,456,38),guild?$"Learn for {s.price} gold":"Learn at the guild merchant",afford,guild && afford))
                 Say(CharacterSkills.Purchase(s.id,bag,out notice),notice);
         }
+        Shards(guild);
     }
 }

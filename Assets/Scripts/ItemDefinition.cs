@@ -33,6 +33,8 @@ public class ItemDefinition : ScriptableObject
     public LightKind light;
     // Leaves the hand with some force when dropped.
     public bool thrown;
+    // A Skill Shard: the ability it teaches once carried out of the dungeon and redeemed at the guild.
+    public string teaches;
     public AudioClip sound;
     public GameObject impact;
     public LootItemData Create(int count=1) => new LootItemData(displayName,value,weight){definition=this,quantity=count};
