@@ -56,7 +56,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 24. Replace Dedicated Parry Input | RMB only; host checks at collision
 - [x] 25. Perfect Guard Timing | Edge, hold, timing, cost and the riposte that follows
 - [ ] 26. Directional Guarding | Front and four selectable directions; additional weapon styles pending
-- [ ] 27. Guard Outcomes | Separate impact outcomes implemented; telegraphs pending
+- [x] 27. Guard Outcomes | Separate impact outcomes implemented. Telegraphs: a creature already sounds an alarm and shows an orange "Move" tag for a blow that cannot be guarded; added a banner by the crosshair ("CANNOT BE BLOCKED / Move" in red with a pulsing bar on the side it comes from, "Cannot be parried / Block or move" in amber with a quiet cue), announced once per wind-up and cleared with the creature (KB128-Guard 11/0: a Hound's 5 wind-ups in a hall, 3 unblockable and 2 unparryable, banner matched the blow on every frame). The Sovereign keeps its own named warnings. Banner not seen by eye yet
 - [x] 28. Player Posture | Resources: pressure and independent regeneration
 - [ ] 29. Player Posture Break | Resources: timed break and lock tested; visual review pending
 - [ ] 30. Enemy Posture | Partial
