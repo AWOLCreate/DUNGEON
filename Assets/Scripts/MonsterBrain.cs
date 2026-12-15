@@ -109,7 +109,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Committed || Life.IsDead || Velocity.sqrMagnitude<.09f)return;
         for(int i=0;i<feet.Length;i++)
         {
-            Vector3 foot=motion.Point(feet[i]);
+            // A creature without this foot (the Deepcrawler's legs are named otherwise) has no step from it.
+            var joint=motion.Joint(feet[i]);if(!joint)continue;
+            Vector3 foot=joint.position;
             float height=foot.y-Pos.y;
             float dy=height-lastHeight[i];
             if(height<.29f && trend[i]<0 && dy>=0 && Time.time>nextFoot)

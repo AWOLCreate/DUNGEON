@@ -22,7 +22,15 @@ public static class PhaseXEcosystem
     static Deepcrawler habits;
     static Vector3 contested;
     static int roomsBefore,densBefore,grows;
-    static MineralDeposit seam;
+    static MineralDeposit seam,newSeam;
+    static float startWalk;
+    static float Walk(Vector3 a,Vector3 b)
+    {
+        if(!UnityEngine.AI.NavMesh.SamplePosition(a,out var x,3,UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.SamplePosition(b,out var y,3,UnityEngine.AI.NavMesh.AllAreas))return 999;
+        var path=new UnityEngine.AI.NavMeshPath();
+        if(!UnityEngine.AI.NavMesh.CalculatePath(x.position,y.position,UnityEngine.AI.NavMesh.AllAreas,path))return 999;
+        float n=0;for(int i=1;i<path.corners.Length;i++)n+=Vector3.Distance(path.corners[i-1],path.corners[i]);return n;
+    }
     static HuntSpawner den;
     static MonsterBrain denBeast;
     static PhaseXEcosystem(){EditorApplication.update+=Tick;}
@@ -107,8 +115,15 @@ public static class PhaseXEcosystem
             Debug.Log($"X note seam {seam.name}, homes {cs.Home?.name} / {cw.Home?.name}, weak {weak.State} at {Flat(weak.transform.position-cw.Home.transform.position):0.0} m from its new seam");
             Ok(w.Yielded==1 && s.Won==1 && s.Yielded==0,"two Crystalbacks on one seam square off, and only one gives way");
             Ok(cs.Home==seam && cw.Home && cw.Home!=seam && !cw.Home.Depleted,"the winner keeps the seam; the loser takes another with ore left");
-            Ok(Flat(weak.transform.position-cw.Home.transform.position)<Flat(contested-cw.Home.transform.position)-2,$"and walks off toward it ({Flat(weak.transform.position-cw.Home.transform.position):0.0} m left of {Flat(contested-cw.Home.transform.position):0.0})");
+            newSeam=cw.Home;startWalk=Walk(contested,newSeam.transform.position);
             return true;},2));
+        // The new seam may be close or across the hall, round other things: measured along the mesh, the walk must
+        // shorten by 2 m, in the time a Crystalback needs.
+        steps.Enqueue(("walks off",()=>{
+            float left=Walk(weak.transform.position,newSeam.transform.position);
+            if(left>startWalk-2 && frames<30*20)return false;
+            Ok(left<=startWalk-2,$"and walks off toward it ({left:0.0} m left to walk of {startWalk:0.0})");
+            return true;},30*21));
         // ---- A Deepcrawler drops on a Scavenger; the kill is carved like any other ----
         steps.Enqueue(("hunt",()=>{
             Clear();

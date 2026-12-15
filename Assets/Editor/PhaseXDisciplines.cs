@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEditor;
 using System.Collections;
 using System.Collections.Generic;
@@ -400,9 +400,16 @@ public static partial class PhaseIIITest
         r1.enabled=true;pins.Clear();
         for(float end=Time.time+3;Time.time<end && r1.Target!=hp;)yield return null;
         bool hunted=r1.Target==hp;
-        foreach(var _ in Cast("recall",.2f,null,false))yield return null;
+        // One press while hunted: refused for that reason, and the mark is kept.
+        CharacterSkills.Equip(0,"recall",out _);caster.ResetCooldowns();c.RestoreMana(999);
+        for(float end=Time.time+3;Time.time<end && !c.CanCast;)yield return null;
+        bool returned=caster.TryCast(0);said=returned?"cast":"not cast: "+caster.LastResult;if(caster.RecallMark==null)said+=" (mark lost)";
         string blocked=said;
         Clean();yield return null;
+        // Nothing left to strike the caster: a blow would interrupt the 2.5 s return, as it should in play.
+        foreach(var m in MonsterBrain.Living.ToList())if(m)Object.Destroy(m.gameObject);
+        if(p.TryGetComponent<StatusBearer>(out var ailing))foreach(StatusKind k in System.Enum.GetValues(typeof(StatusKind)))ailing.Clear(k);
+        foreach(var _ in Wait(1.5f))yield return null;
         PlacePlayer(spot+Vector3.forward*6+Vector3.right*2,90);
         foreach(var _ in Cast("recall",.3f))yield return null;
         Check(mark!=null && (!hunted || blocked.Contains("hunting")) && Vector3.Distance(p.transform.position,mark.Value)<.6f,

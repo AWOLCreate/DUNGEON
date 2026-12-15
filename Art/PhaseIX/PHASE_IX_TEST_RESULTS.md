@@ -283,3 +283,24 @@ GenerationQA.Run -seeds 100: 18/0 (KB258).
   1. The Iron Colossus could never appear in an ordinary game. HollowdeepDepths' boss odds were still at zero from before milestone 14, because PhaseXWorld.Colossus was never switched on. They are now .04 / .12 / .28 / .50 by band, as planned.
   2. Props could be placed at the foot of a platform or lift ladder, blocking the step off it (10 of 86 ladders on 10 seeds). HollowdeepDressing now keeps each foot clear.
 - Regression (KB258-259): PhaseXWorld.Check 43/0, Vertical 12/0, Expansion 23/0, Carts 22/0, Machinery 23/0, Mining 23/0, Colossus 29/0.
+
+## Phase X sections 193-200: solo QA (phase-ix, 2026-12-15)
+
+Suites run, KB258-KB271:
+- 193 overnight growth: Expansion 23/0, ObjectiveCheck 20/0 (multi-night objectives).
+- 194 mining: PhaseXMining 23/0.
+- 195 creatures: Crystalback 23/0, Burrower 25/0, Sentinel 26/0, Deepcrawler 26/0, Ecosystem 10/0, Posture 10/0.
+- 196 bosses: Colossus 29/0, ColossusOne 30/0, ColossusTwo 52/0, BossVariantCheck 30/0. Sovereign regression: Sovereign 82/0, Unbound 91/0, BossAudit 22/0.
+- 197 contracts: ContractCheck Board 17/0 and Dungeon 7/0, GuildCheck 12/0, JournalCheck 10/0, SaveCheck 22/0, EconomyAudit 16/0 (rewards given once, also across a crash).
+- 198 abilities and mastery: SkillsCheck Rules 67/0, Library 77/0, Casting 24/0, Guild 12/0, Presets 50/0, CampStations 45/0; Disciplines 27/0 and Disciplines2 14/0; MasteryCheck 19/0 (no gain from walls, a whole target or one creature farmed); CastPoseCheck 12/0.
+- 200 camp and caravan: CampWorksCheck 23/0, CaravanCheck 15/0, CampaignCheck 23/0, SaveCheck 22/0 (save migration).
+- Also DifficultyCheck 16/0 and ModifierCheck.Rules 15/0.
+
+Found and fixed:
+- Telekinesis aimed at an object's pivot. A relic modelled from its base, such as the Colossus Crystal on the Heart prefab, has its pivot on the floor, so the line of sight ended in the floor and it could never be lifted. It now aims at the collider's centre.
+- Footsteps asked every creature for FootL and FootR. The Deepcrawler has neither, so MonsterBrain threw an exception every frame while it walked. Feet a creature lacks are now skipped.
+- Two test assumptions:
+  - Ecosystem: a yielding Crystalback whose new seam is across the hall now has its walk measured along the mesh, with the time it needs.
+  - Disciplines2 Recall: the hunted press waits for a moment the caster is not flinching, and nothing lingers to strike the 2.5 s return.
+
+Not covered here: 201-203 (multiplayer and cooperative, on hold), and the by-eye parts of 192, 199 and 202.

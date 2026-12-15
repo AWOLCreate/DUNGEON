@@ -212,7 +212,9 @@ public sealed partial class AbilityCaster
         foreach(var l in FindObjectsByType<LootItem>(FindObjectsSortMode.None))
         {
             if(!l || l.Claimed || !l.gameObject.activeInHierarchy || l.weight>20 || !l.TryGetComponent<Rigidbody>(out _))continue;
-            var at=l.transform.position;
+            // Aim at the middle of the thing, not its pivot: a relic modelled from its base has its pivot on the floor,
+            // and a line to the floor ends in the floor.
+            var body=l.GetComponentInChildren<Collider>();var at=body?body.bounds.center:l.transform.position;
             if((at-transform.position).magnitude>a.range)continue;
             float x=Vector3.Angle(Look,at-eye);
             if(x>=angle || !Clear(Chest,at,l.transform))continue;
