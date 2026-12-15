@@ -17,6 +17,7 @@ public sealed class MonsterMotion
     internal float Sample {get;private set;}
     string playing;
     float fade,cycle;
+    bool warned;
     public MonsterMotion(GameObject visual,MonsterDefinition def)
     {
         model=visual;
@@ -33,6 +34,8 @@ public sealed class MonsterMotion
     void Apply(AnimationClip clip,float t)
     {
         if(channels!=null && poses.Sample(clip.name,t,channels))return;
+        // A player build cannot sample generic clips: without a baked bank the creature keeps its pose (warned once).
+        if(!Application.isEditor){if(!warned){warned=true;Debug.LogWarning("No baked poses for "+model.name+" "+clip.name+": run DUNGEON/Animation/Rebuild creature poses");}return;}
         clip.SampleAnimation(model,t*clip.length);
     }
     public Vector3 Point(string socket)=>sockets[socket].position;
@@ -70,11 +73,12 @@ sealed class MonsterPoseBank
     static readonly Dictionary<string,MonsterPoseBank> cache=new();
     readonly string[] paths;
     readonly Dictionary<string,(Vector3 p,Quaternion q)[]> clips=new();
+    // The bank sits beside the creature's definition (MonsterPoseBake.Paths).
+    static readonly string[] Folders={"Hunt/","Kista/","Mimic/","World/Hollowdeep/Creatures/"};
     public static MonsterPoseBank Load(MonsterDefinition def)
     {
-        string key=def.name=="Regent"?"Kista/RegentMotion":"Hunt/"+def.name+"Motion";
-        if(cache.TryGetValue(key,out var poses))return poses;
-        var data=Resources.Load<TextAsset>(key);
+        string key=null;TextAsset data=null;
+        foreach(var folder in Folders){key=folder+def.name+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
         if(!data)return null;
         return cache[key]=new MonsterPoseBank(data.bytes);
     }

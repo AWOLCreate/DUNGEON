@@ -10,8 +10,11 @@ public static class MonsterPoseBake
     [MenuItem("DUNGEON/Animation/Rebuild creature poses")]
     public static void Run()
     {
-        foreach(string path in new[]{"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent"})Bake(path);
+        foreach(string path in Paths)Bake(path);
     }
+    // Every creature a player build can meet (MonsterPoseBank looks for the bank beside its definition).
+    public static readonly string[] Paths={"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent","Mimic/Mimic",
+        "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus"};
     public static void Bake(string path)
     {
         {
