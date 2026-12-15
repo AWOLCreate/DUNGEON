@@ -227,5 +227,6 @@ public sealed partial class KistaWorld
         HallTint=biome.flames.Length>2?biome.flames[2]:new Color(1,.86f,.62f);
         Colossus=body.GetComponent<IronColossus>();
         Colossus.Bind(this,hall);
+        if(!plan.defeated)BossVariants.Attach(body,"colossus",this,null,true).Wrap();
     }
 }

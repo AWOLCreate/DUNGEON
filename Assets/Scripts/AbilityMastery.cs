@@ -121,8 +121,11 @@ public static class AbilityMastery
         Earn(AbilityLibrary.Get(id),Mathf.Min(3,amount/8f));
     }
     // Utility counts once for each room of a dungeon it is used in.
+    // Raised for every ability the local player releases (boss variants listen for purifying magic).
+    public static event System.Action<AbilityDefinition,Vector3> Cast;
     public static void Used(AbilityDefinition a,Vector3 at)
     {
+        Cast?.Invoke(a,at);
         if(KindOf(a)!=Kind.Utility)return;
         var w=KistaWorld.Live;
         if(!w || !w.Indoors(at) || Practice){Refused++;return;}

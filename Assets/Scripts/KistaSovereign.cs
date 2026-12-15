@@ -52,6 +52,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
     MonsterStrike Strike(string id)=>System.Array.Find(data.attacks,a=>a.id==id);
     public void Bind(KistaWorld w,Transform room,MonsterDefinition d)
     {
+        // Phase X milestone 27: a variant fights with its own copy of his moves (BossVariants).
+        d=BossVariants.Prepare(d,w,out var variant);
         data=d;world=w;hall=room;
         actor=DungeonParty.Local<PlayerAttack>();
         if(actor)target=actor.GetComponent<Health>();
@@ -71,6 +73,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         // Already beaten in this plan (a reload): he lies where he sat, with nothing more to give.
         if(w.plan.defeated){paid=true;Fallen=true;}
         Seat();
+        if(!w.plan.defeated)BossVariants.Attach(gameObject,"kista",w,variant).Wrap();
     }
     void Enter(string name)
     {

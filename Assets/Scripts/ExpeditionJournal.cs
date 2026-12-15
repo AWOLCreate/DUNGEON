@@ -267,10 +267,18 @@ public sealed class ExpeditionJournal:MonoBehaviour
     }
     void DrawArchive(Rect r,GUIStyle head,GUIStyle body)
     {
-        if(Data.archive.Count==0){GUI.Label(r,"Nothing found yet.",body);return;}
+        // Boss records (Phase X 132) head the archive.
+        var bosses=BossVariants.Records.AllRecords.Select(BossVariants.Describe).ToList();
+        if(Data.archive.Count==0 && bosses.Count==0){GUI.Label(r,"Nothing found yet.",body);return;}
         var groups=Data.archive.GroupBy(a=>a.Split(':')[0]).ToList();
-        scroll=GUI.BeginScrollView(r,scroll,new Rect(0,0,r.width-20,groups.Sum(g=>30+18*g.Count())));
+        float bossHeight=bosses.Count==0?0:30+bosses.Sum(b=>18*b.Split('\n').Length+6);
+        scroll=GUI.BeginScrollView(r,scroll,new Rect(0,0,r.width-20,bossHeight+groups.Sum(g=>30+18*g.Count())));
         float y=0;
+        if(bosses.Count>0)
+        {
+            GUI.Label(new Rect(0,y,r.width-20,26),"Boss records",head);y+=28;
+            foreach(var b in bosses){int n=b.Split('\n').Length;GUI.Label(new Rect(8,y,r.width-28,18*n),b,body);y+=18*n+6;}
+        }
         foreach(var g in groups)
         {
             GUI.Label(new Rect(0,y,r.width-20,26),$"{g.Key} ({g.Count()})",head);y+=28;
