@@ -1,0 +1,680 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T03:40:23.8383432Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-15T03:40:23Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              eaddf6bd80374ff8a9eda60b2b122f13
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 3322045070881077168
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T03:40:23.9105073Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.08s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+StartGearBuild.Build
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB38-GearBuild.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [11728]  Target information:
+
+Player connection [11728]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 2230439837 [EditorId] 2230439837 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [11728] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [11728] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-21664" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56664
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002351 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.269 seconds
+Domain Reload Profiling: 584ms
+	BeginReloadAssembly (99ms)
+		CreateAndSetChildDomain (16ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (46ms)
+	LoadAllAssembliesAndSetupDomain (136ms)
+		LoadAssemblies (80ms)
+		AnalyzeDomain (130ms)
+			TypeCache.Refresh (129ms)
+				TypeCache.ScanAssembly (118ms)
+	FinalizeReload (270ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (30ms)
+			BeforeProcessingInitializeOnLoad (52ms)
+			ProcessInitializeOnLoadAttributes (70ms)
+			ProcessInitializeOnLoadMethodAttributes (71ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 2s790ms
+[ 792/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1012/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(119,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(119,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(163,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(163,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(163,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(163,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\SovereignTrial.cs(105,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\SovereignTrial.cs(105,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(198,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(198,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(305,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(305,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(305,154): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(305,118): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(354,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(354,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (2.76 seconds), 5 items updated, 1016 evaluated
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(119,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(119,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(163,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(163,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(163,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(163,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\SovereignTrial.cs(105,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\SovereignTrial.cs(105,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(198,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(198,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(305,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(305,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(305,154): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(305,118): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(354,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(354,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+AssetDatabase: script compilation time: 3.096795s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.237 seconds
+Domain Reload Profiling: 3131ms
+	BeginReloadAssembly (273ms)
+		DisableScriptedObjects (41ms)
+		CreateAndSetChildDomain (133ms)
+	RebuildCommonClasses (30ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (205ms)
+	LoadAllAssembliesAndSetupDomain (377ms)
+		LoadAssemblies (258ms)
+		AnalyzeDomain (185ms)
+			TypeCache.Refresh (129ms)
+				TypeCache.ScanAssembly (122ms)
+			BuildScriptInfoCaches (45ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2237ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			BeforeProcessingInitializeOnLoad (115ms)
+			ProcessInitializeOnLoadAttributes (1831ms)
+			ProcessInitializeOnLoadMethodAttributes (81ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (7ms)
+Start importing Assets/Resources/Loadout/GearHide.mat using Guid(a2cd6200f79b06a4dad2435ceae8b4cc) (NativeFormatImporter) -> (Import Result ID: '4f66b432c64595682394eac9db1ae307') in 0.0086605 seconds [static dependencies only]. Details - ImportResultOutputID=ce7b8cb12e1f0c2a9d1123bd26d1d7d6 DependenciesID=0d404fe97c2f60b1465dfb790f9e5422 StaticDependenciesID=ca1de1079305502024a3f2a521b26441 
+Start importing Assets/Resources/Loadout/GearLinen.mat using Guid(a4f31ab4e5f860b4b94b0317b9e1cbfc) (NativeFormatImporter) -> (Import Result ID: '58521c8044ef1ea3abc089b89ccfc882') in 0.0021657 seconds [static dependencies only]. Details - ImportResultOutputID=29be2267589cbb053dea9d1f68ca17ac DependenciesID=38ab8d45fa5beb2a4cb87bccf95e228d StaticDependenciesID=b466706a500dd0c0fa7189ab0a62bbbd 
+Start importing Assets/Resources/Loadout/GearOak.mat using Guid(36bf4415ae504df45aa6b438913fc924) (NativeFormatImporter) -> (Import Result ID: '122291cde0d69d19caead455bf54114e') in 0.0017608 seconds [static dependencies only]. Details - ImportResultOutputID=cc3a2c610fadf7dfd90710a1935ebeed DependenciesID=84b7022e9236c4a6bf4ef8db09ca137c StaticDependenciesID=a6b3ddddd7c28a65e310841c31d44897 
+Start importing Assets/Resources/Loadout/GearAzure.mat using Guid(a7918dc15f4dd5c45aea168dd868d6de) (NativeFormatImporter) -> (Import Result ID: '76ed49e9b919b185f87278bd9e5fc821') in 0.0016152 seconds [static dependencies only]. Details - ImportResultOutputID=b01c7e6830d7a45923ea0b3fcee8ecae DependenciesID=f568d00f291232467d6147118f99a19d StaticDependenciesID=3d0f68921a84cd0ce9c2b39404577640 
+Start importing Assets/Resources/Loadout/GearSteel.mat using Guid(7a47914379d91bd41ba2f22b4285f20e) (NativeFormatImporter) -> (Import Result ID: '37f2fe2af7a7dddca3565fe77819b3f5') in 0.0019203 seconds [static dependencies only]. Details - ImportResultOutputID=f655d1195ad4cc58d60d88a89b660d1c DependenciesID=15b5d8a9a19c18d121299b9022140385 StaticDependenciesID=d2b03d1d89c56b144361185497abf86b 
+Start importing Assets/Resources/Loadout/GearCloth.mat using Guid(db8c66b1c7910884dbe252d08e6488c0) (NativeFormatImporter) -> (Import Result ID: '363338c5ab0213874ce7bb9bc74149c4') in 0.0015364 seconds [static dependencies only]. Details - ImportResultOutputID=3d7b7406c28a14ffb1bf7161549ad79d DependenciesID=a91820d3f36d1625e646b8276014f697 StaticDependenciesID=7ba372791af026272a61b68867b24dd7 
+Start importing Assets/Resources/Loadout/GearBrass.mat using Guid(3ce8517d378043c4fb70bcaddbe8f962) (NativeFormatImporter) -> (Import Result ID: '68f86c5418929f83b8f3ec9ad33070a3') in 0.001793 seconds [static dependencies only]. Details - ImportResultOutputID=e303125d5276a71a30f2093f2a84aaab DependenciesID=5f9f12c485e6048b95d79d71c4a72942 StaticDependenciesID=0760a082c35b34e367d54e606c6ab61b 
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=10d1c31ff67d9c64694276fd62d1c1cd): Total: 7.017 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=2754 ms
+		Asset DB Callback time: managed=188 ms, native=27 ms
+		Scripting: domain reloads=1, domain reload time=900 ms, compile time=3098 ms, other=45 ms
+		Project Asset Count: scripts=1442, non-scripts=3370
+		Asset File Changes: new=0, changed=8, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 26.392ms
+	ApplyChangesToAssetFolders: 0.676ms
+	Scan: 238.715ms
+	OnSourceAssetsModified: 0.827ms
+	CategorizeScriptCompilationAssets: 44.459ms
+	ProcessAssetsWithTransientArtifactChanges: 53.903ms
+	CategorizeAssets: 38.137ms
+	CompileScripts: 3097.996ms
+	ImportOutOfDateAssets: 2267.215ms (2243.134ms without children)
+		ImportManagerImport: 22.152ms (0.864ms without children)
+		UnloadImportedAssets: 0.948ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.673ms
+		OnDemandSchedulerStart: 0.255ms
+	PostProcessAllAssets: 189.487ms
+		VCAutoAddAssetPostprocess 0.870ms
+		XRBuildSystem.XRAssetImported 0.325ms
+		MonoPostProcessAllAssets: 187.676ms
+			AssetPostprocessor.OnPostprocessAllAssets 132.119ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 16.522ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 8.509ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 4.029ms
+			MaterialPostprocessor.OnPostprocessAllAssets 2.808ms
+			SyncVS.PostprocessSyncProject 2.546ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.544ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.397ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.304ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.197ms
+			AssetChangedListener.OnPostprocessAllAssets 1.070ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.696ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.545ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.389ms
+			PostProcessor.OnPostprocessAllAssets 0.307ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.276ms
+			CinemachineSettings.OnPostprocessAllAssets 0.270ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.253ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.235ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.232ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.209ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.203ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.189ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.167ms
+			AssetEvents.OnPostprocessAllAssets 0.157ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.153ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.121ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.101ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.088ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.086ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.070ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.064ms
+	PostAssetChangesProfiler: 1.974ms
+	UnloadStreamsBegin: 1.233ms
+	PersistCurrentRevisions: 0.188ms
+	GenerateScriptTypeHashes: 2.474ms
+	GenerateScriptTypeSerializationHashes: 4.495ms
+	Untracked: 1052.317ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2014.965ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 101 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7093 unused Assets / (15.8 MB). Loaded Objects now: 7806.
+Memory consumption went from 240.3 MB to 224.5 MB.
+Total: 10.295600 ms (FindLiveObjects: 0.556000 ms CreateObjectMapping: 0.239600 ms MarkObjects: 4.531300 ms  DeleteObjects: 4.966400 ms)
+
+Asset Pipeline Refresh (id=fff80eab211248543a27c3cdeed7cf1b): Total: 0.038 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+VIII gear Hauberk bounds (0.00, -0.06, 0.01) (0.67, 0.64, 0.30)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=39ae364d690f0a64e8cad96f669bb1c6): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Hauberk covers 25%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=75ae114ec998c344aab0f1df6f93518e): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear Mace bounds (0.00, 0.28, 0.00) (0.17, 0.85, 0.15)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=3fffd4286c3ce074790c02a2a6df195c): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Mace covers 7%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=067c491b0db64ae48b383cfd75bde376): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear Robe bounds (0.00, -0.04, 0.01) (0.65, 0.59, 0.29)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=b6466f0616869f1478441123a1cafdc0): Total: 0.006 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Robe covers 24%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=8a4a67cc1303e5b4db1794e984691e75): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear Staff bounds (0.00, 0.45, 0.00) (0.11, 1.95, 0.11)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=e163d739966b93c4c8b48274ca2dc08b): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Staff covers 3%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=06abb906f773fb2419c3194e6fc581df): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear Symbol bounds (0.00, 0.13, 0.00) (0.27, 0.41, 0.04)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=6eadc1597ebf89f409bd32c113c0bf0a): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Symbol covers 13%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=6051b9f6cf3128c4cabb971242446bdf): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear Vestment bounds (0.00, -0.05, 0.01) (0.52, 0.61, 0.28)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:78)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 78)
+
+Asset Pipeline Refresh (id=c0fd57e5b5f193a468ed8b5dfe351de9): Total: 0.008 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear icon Vestment covers 25%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Icon (string,UnityEngine.GameObject) (at Assets/Editor/StartGearBuild.cs:55)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:108)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 55)
+
+Asset Pipeline Refresh (id=285ee5cbbd5051d47ad61d25717d991a): Total: 0.007 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/GearHide.mat using Guid(a2cd6200f79b06a4dad2435ceae8b4cc) (NativeFormatImporter) -> (Import Result ID: '81d0f0e37486eec1978b16a61bd2a92f') in 0.0023403 seconds [static dependencies only]. Details - ImportResultOutputID=ce7b8cb12e1f0c2a9d1123bd26d1d7d6 DependenciesID=ac6b6c869973d9ceaab3957919329368 StaticDependenciesID=b917d9eb404996fa2d05a7bd9d5cc498 
+Start importing Assets/Resources/Loadout/GearLinen.mat using Guid(a4f31ab4e5f860b4b94b0317b9e1cbfc) (NativeFormatImporter) -> (Import Result ID: 'eb6db823c71694a3067e20141499848c') in 0.001735 seconds [static dependencies only]. Details - ImportResultOutputID=29be2267589cbb053dea9d1f68ca17ac DependenciesID=6a84229932c6511efe467eccac14a67e StaticDependenciesID=1314b2b4269e85056515f05db9a466b5 
+Start importing Assets/Resources/Loadout/GearOak.mat using Guid(36bf4415ae504df45aa6b438913fc924) (NativeFormatImporter) -> (Import Result ID: '651a79ba19757693a30e8745a55188b4') in 0.0015232 seconds [static dependencies only]. Details - ImportResultOutputID=cc3a2c610fadf7dfd90710a1935ebeed DependenciesID=9670ca067e54f8d0586c141f3b0f94f8 StaticDependenciesID=ebd1dc6106455c4fe3a5a0db087640d4 
+Start importing Assets/Resources/Loadout/GearAzure.mat using Guid(a7918dc15f4dd5c45aea168dd868d6de) (NativeFormatImporter) -> (Import Result ID: '2f88987274d695de52608f0ec4e7cfac') in 0.0017561 seconds [static dependencies only]. Details - ImportResultOutputID=b01c7e6830d7a45923ea0b3fcee8ecae DependenciesID=be6e487adee86a9925618c67856e8f38 StaticDependenciesID=9585afde7af446ae36deeefbdddd9300 
+Start importing Assets/Resources/Loadout/GearSteel.mat using Guid(7a47914379d91bd41ba2f22b4285f20e) (NativeFormatImporter) -> (Import Result ID: '1afc64d88799db87294902924bd0793d') in 0.0024236 seconds [static dependencies only]. Details - ImportResultOutputID=f655d1195ad4cc58d60d88a89b660d1c DependenciesID=d8b057d633c86505f71741ae59ab928c StaticDependenciesID=cfa56d1977fded2520c1260cd247e2ca 
+Start importing Assets/Resources/Loadout/GearCloth.mat using Guid(db8c66b1c7910884dbe252d08e6488c0) (NativeFormatImporter) -> (Import Result ID: '236c9e07e80dd679d7662fa14bfebb98') in 0.0017461 seconds [static dependencies only]. Details - ImportResultOutputID=3d7b7406c28a14ffb1bf7161549ad79d DependenciesID=1480ec8ed4ab8427b68b85767b58ff59 StaticDependenciesID=1a5cc35232b037c1049894b9d342f1c6 
+Start importing Assets/Resources/Loadout/GearBrass.mat using Guid(3ce8517d378043c4fb70bcaddbe8f962) (NativeFormatImporter) -> (Import Result ID: 'f82d04200cfe8554b7975023e1337468') in 0.0014325 seconds [static dependencies only]. Details - ImportResultOutputID=e303125d5276a71a30f2093f2a84aaab DependenciesID=1a386a97490a53c0283a7397cce7c720 StaticDependenciesID=59a0083b32a237d0eed80bc0f492c727 
+Start importing Assets/Resources/Loadout/SymbolIcon.asset using Guid(c0106ebcefef1dc41b401ddefe14aed3) (NativeFormatImporter)Main Object Name '' does not match filename 'SymbolIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: 'a6980c7c0d42946a9d3a4dc9f39aa624') in 0.0023035 seconds [static dependencies only]. Details - ImportResultOutputID=96a6c135e8dd3c503006944cb768e8b5 DependenciesID=115e903478c196920dc6a49cbfaf8903 StaticDependenciesID=da6cbd7d1bb98cc0d1e1324f017d0775 
+Start importing Assets/Resources/Loadout/MaceIcon.asset using Guid(e0ee5d9d14662584094648da320dd267) (NativeFormatImporter)Main Object Name '' does not match filename 'MaceIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: '56add11712f5326523fbc27c2191e9ea') in 0.0021723 seconds [static dependencies only]. Details - ImportResultOutputID=1c7763e52d160e9b82d8289723c24977 DependenciesID=98cf0b33be2bbd628c7d3cc6738735fa StaticDependenciesID=9f112fca9319407d7d982f4aa288cd7d 
+Start importing Assets/Resources/Loadout/VestmentIcon.asset using Guid(0156fef48ec2bac4a85e95b09581cd79) (NativeFormatImporter)Main Object Name '' does not match filename 'VestmentIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: 'e7d114fe1ec37fb364368493b167999e') in 0.0024794 seconds [static dependencies only]. Details - ImportResultOutputID=ab69ba21c95215ff35987103b2db691d DependenciesID=ce134b319105d624462a4dd6c28d4469 StaticDependenciesID=912b6c55253cd6ebc82652c73f95b6e1 
+Start importing Assets/Resources/Loadout/HauberkIcon.asset using Guid(42f4a5a2d46f3974aa063b512c37a4c9) (NativeFormatImporter)Main Object Name '' does not match filename 'HauberkIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: '3221b1196aac65a45c1de96e1cd77c28') in 0.0025105 seconds [static dependencies only]. Details - ImportResultOutputID=abdf8c2208131403a00f9c405312e0b0 DependenciesID=c1cb6e5c4a1e4ee9356d8a5a22151f0d StaticDependenciesID=33886c1b36d5fb431ccc5a0877a853c6 
+Start importing Assets/Resources/Loadout/StaffIcon.asset using Guid(a381bb1a1640c5d4dbabe5059763316a) (NativeFormatImporter)Main Object Name '' does not match filename 'StaffIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: '44493197ca3df00dfc4e15fd09499feb') in 0.0027409 seconds [static dependencies only]. Details - ImportResultOutputID=cc9e2f6d968e3e861ed757b9fd34bca4 DependenciesID=f2414dc2bb2336e7e4b50c46dcfeb461 StaticDependenciesID=7c0a6c6e08b38965214441995e2402cc 
+Start importing Assets/Resources/Loadout/Mace.asset using Guid(f83d7ca519ce91745810934df6ac44d9) (NativeFormatImporter) -> (Import Result ID: '845f9405d90b4fc9efa4bd8204638a81') in 0.0019673 seconds [static dependencies only]. Details - ImportResultOutputID=b6d0b81d54313cc46c48c739eb3946ba DependenciesID=64b067482e55a8bb9273fcad76072bf3 StaticDependenciesID=6edce0d4b0eea876395c80572c475b25 
+Start importing Assets/Resources/Loadout/Hauberk.asset using Guid(7c8f534f849f96c4caf3d367d9e8dbb4) (NativeFormatImporter) -> (Import Result ID: '2f951b0fc1266468199cb68bd035c361') in 0.0016472 seconds [static dependencies only]. Details - ImportResultOutputID=fe10d5ec669451de25e7e178226bae63 DependenciesID=0a8ea5fcf72ad561333d392440844286 StaticDependenciesID=eade3a6a996885b76faf63e2e1b1aea3 
+Start importing Assets/Resources/Loadout/Symbol.asset using Guid(ac10bad3474294040a9142b6cdc4e88e) (NativeFormatImporter) -> (Import Result ID: 'eab9500cca96de0238819f5df395869a') in 0.0014315 seconds [static dependencies only]. Details - ImportResultOutputID=ef423e8eef1513ce153406ed3bc3eba5 DependenciesID=eafb533815a94c0701b6591dc4bb2e61 StaticDependenciesID=a1743888fc2230eba016b7bbab9f247d 
+Start importing Assets/Resources/Loadout/Vestment.asset using Guid(cdb81d0962aedd847b8390ad6e9314e2) (NativeFormatImporter) -> (Import Result ID: 'fe23cdd8db06e69aa70ff59cb2a396bd') in 0.0017807 seconds [static dependencies only]. Details - ImportResultOutputID=01a36abad97593024b8adc6681abd4f7 DependenciesID=203fc3d7328d94ec55ac704b3aeb2361 StaticDependenciesID=4ff447f549fc37fb6384f4162a756c9e 
+Start importing Assets/Resources/Loadout/RobeIcon.asset using Guid(2efb5076fbc0e604497a7156cb38e771) (NativeFormatImporter)Main Object Name '' does not match filename 'RobeIcon'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:124)
+
+[Assets/Editor/StartGearBuild.cs line 124]
+
+ -> (Import Result ID: 'b3ec679c30b098b0f8227bc316b59bb3') in 0.0020841 seconds [static dependencies only]. Details - ImportResultOutputID=6083ac9cf666dbc6f55b64326fbfb49f DependenciesID=003b9efa1362ea5ab0b4adaa02060232 StaticDependenciesID=225a93c9fb52417f2222776661eef835 
+Start importing Assets/Resources/Loadout/Staff.asset using Guid(def640694635f6d41932658055e47268) (NativeFormatImporter) -> (Import Result ID: '89daa44285a5bcf1c5d3908c268c5ee1') in 0.0016311 seconds [static dependencies only]. Details - ImportResultOutputID=5b0bda9994c898ca6a0ed60fda0b9f6a DependenciesID=7560c7db89fe2eed181141975b2e58d6 StaticDependenciesID=ad2466ff5745255b6e815be9b2fa0dcb 
+Start importing Assets/Resources/Loadout/Robe.asset using Guid(6f73c941a30b64b448ca2400192fe005) (NativeFormatImporter) -> (Import Result ID: 'be4127794b49e0d2148e47c6f15d9759') in 0.0018625 seconds [static dependencies only]. Details - ImportResultOutputID=05c1c557ce3393401e8aaa17b2787a3d DependenciesID=01b1232bad7156e099b730a83903063c StaticDependenciesID=bd3d9128e68c68b9d670cf1151d378f8 
+Asset Pipeline Refresh (id=ce4c0ca3083770f4cad73b486caff16b): Total: 0.079 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+VIII gear built 6: Knight's Hauberk, Pilgrim's Mace, Apprentice's Robe, Apprentice's Staff, Holy Symbol, Pilgrim's Vestments
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+StartGearBuild:Build () (at Assets/Editor/StartGearBuild.cs:125)
+
+(Filename: Assets/Editor/StartGearBuild.cs Line: 125)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797306035860,"processId":21664,"allocatedMemory":16414434,"memoryLabels":[{"Default":222224},{"Permanent":15276},{"NewDelete":65379},{"Thread":4230384},{"Manager":819213},{"VertexData":200},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55457},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":17365},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2264},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9104},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":109847},{"VersionControl":4},{"Undo":931},{"AssetDatabase":4981772},{"EditorGi":328},{"UnityConnect":37800},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}

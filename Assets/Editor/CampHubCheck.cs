@@ -83,6 +83,10 @@ public static partial class SkillsCheck
         Ok(skills.IsOpen && CharacterSkills.Preset==StartingPreset.None,"the Muster Roll opens the preset choice for a new character");
         CharacterSkills.ChoosePreset(StartingPreset.Knight,p.GetComponent<Inventory>(),out var said);
         skills.Close();yield return null;
+        // The starting sword and hauberk go on; give the draw a moment.
+        int settle=0;
+        for(;settle<120 && !fight.CanInteract;settle++)yield return null;
+        Debug.Log($"SK hub outfitted after {settle} frames, phase {fight.Phase}");
         Ok(Post(CampPost.Muster).GetPromptText().Contains("Knight"),$"after choosing, the Muster Roll names the preset ({said})");
         Post(CampPost.Muster).Press(p);yield return null;
         Ok(skills.IsOpen,"and opens the character sheet");
@@ -165,5 +169,84 @@ public static partial class SkillsCheck
         Ok(hub.Ring() && !hub.BoutActive,"ringing during a bout ends it");
         for(int i=0;i<5;i++)yield return null;
         Ok(!CampHub.Sparring,"abilities are for the dungeon again once the yard is empty");
+    }
+}
+
+// Phase VIII+ items 106-109: each preset's starting gear, in Play Mode in CampScene.
+//   Unity -batchmode -executeMethod SkillsCheck.StartingGear
+public static partial class SkillsCheck
+{
+    public static void StartingGear()
+    {
+        if(!Application.isBatchMode)throw new System.InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/Scenes/CampScene.unity");
+        SessionState.SetString(Key,"gear");
+        EditorApplication.EnterPlaymode();
+    }
+    static IEnumerator Gear()
+    {
+        CharacterSkills.StorageKey=Store;
+        var p=Object.FindAnyObjectByType<PlayerAttack>();
+        var cc=p.GetComponent<CharacterController>();
+        var fight=p.GetComponent<CombatController>();
+        var bag=p.GetComponent<Inventory>();
+        for(int i=0;i<30;i++)yield return null;
+        var keys=new[]{"Staff","Mace","Symbol","Hauberk","Robe","Vestment"};
+        var defs=keys.ToDictionary(k=>k,k=>Resources.Load<ItemDefinition>("Loadout/"+k));
+        Ok(defs.Values.All(d=>d && d.worldPrefab && d.equippedModel && d.icon && !string.IsNullOrEmpty(d.description)),"six pieces of starting gear exist with model, pickup, icon and description");
+        if(defs.Values.Any(d=>!d))yield break;
+        Ok(defs.Values.All(d=>GearShop.Stock.Contains(d)),"the Armourer's Rack sells all of them");
+        Ok(defs.Values.All(d=>d.worldPrefab.GetComponent<LootItem>() && d.worldPrefab.GetComponent<Collider>() && d.worldPrefab.GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount>40),"each pickup is a real model with a collider");
+        var hub=CampHub.Current;
+        var worn=p.GetComponent<WornGear>();
+        Ok(worn,"bodies show worn gear");
+        var a=p.GetComponentInChildren<Animator>();
+        var expected=new (StartingPreset preset,string[] gear,AbilityCategory school,float power,string chest)[]{
+            (StartingPreset.Knight,new[]{"Wayfarer","Ward","Hauberk"},AbilityCategory.Martial,1,"Hauberk"),
+            (StartingPreset.Mage,new[]{"Staff","Robe"},AbilityCategory.Arcane,1.3f,"Robe"),
+            (StartingPreset.Priest,new[]{"Mace","Symbol","Vestment"},AbilityCategory.Divine,1.4f,"Vestment")};
+        foreach(var e in expected)
+        {
+            CharacterSkills.ResetCharacter();
+            bag.ClearItems();
+            for(int i=0;i<3;i++)yield return null;
+            Ok(CharacterSkills.ChoosePreset(e.preset,bag,out var said),$"{e.preset}: {said}");
+            for(int i=0;i<6;i++)yield return null;
+            var have=e.gear.Select(g=>Resources.Load<ItemDefinition>("Loadout/"+g)).ToList();
+            Ok(have.All(d=>bag.items.Any(i=>i.definition==d && i.equipped)),$"{e.preset} starts with {string.Join(", ",have.Select(d=>d.displayName))}, equipped");
+            float power=AbilityCaster.GearPower(bag,e.school);
+            Ok(Mathf.Abs(power-e.power)<.001f,$"{e.preset} gear gives x{power:F2} to {e.school} abilities");
+            Ok(AbilityCaster.GearPower(bag,AbilityCategory.Martial)==1,"gear never changes martial power");
+            Ok(worn.Worn==defs[e.chest] && worn.Piece,$"{e.preset} wears the {defs[e.chest].displayName}");
+            if(worn.Piece)
+            {
+                var chest=a.GetBoneTransform(HumanBodyBones.Chest)??a.GetBoneTransform(HumanBodyBones.Spine);
+                var centre=worn.Piece.GetComponentsInChildren<Renderer>().Select(r=>r.bounds).Aggregate((x,y)=>{x.Encapsulate(y);return x;});
+                float off=Vector3.Distance(centre.center,chest.position);
+                Ok(off<.3f && Vector3.Angle(worn.Piece.forward,p.transform.forward)<25 && Vector3.Angle(worn.Piece.up,Vector3.up)<25,$"it sits on the torso, upright and facing forward ({off:F2} m from the chest bone, size {centre.size})");
+            }
+            // The weapon works: draw it and strike the dummy.
+            if(!fight.Weapon)bag.ToggleDraw();
+            for(int i=0;i<40;i++)yield return null;
+            var weapon=bag.Gear(GearSlot.MainHand).definition;
+            Ok(fight.Weapon==weapon,$"{weapon.displayName} is in hand");
+            int hits=hub.Dummy.Hits;
+            cc.enabled=false;p.transform.SetPositionAndRotation(hub.Dummy.transform.position+Vector3.back*(weapon.reach*.62f)+Vector3.up*.2f,Quaternion.identity);cc.enabled=true;
+            for(int i=0;i<10;i++)yield return null;
+            fight.Request(false);
+            for(int i=0;i<70 && hub.Dummy.Hits==hits;i++)yield return null;
+            Ok(hub.Dummy.Hits>hits,$"a swing of the {weapon.displayName} lands ({hub.Dummy.Last} damage, base {weapon.damage})");
+            for(int i=0;i<50;i++)yield return null;
+            // Portrait from the front.
+            cc.enabled=false;p.transform.SetPositionAndRotation(new Vector3(0,.2f,-.6f),Quaternion.Euler(0,180,0));cc.enabled=true;
+            for(int i=0;i<25;i++)yield return null;
+            HubShot("Gear"+e.preset,new Vector3(.9f,1.5f,-3.1f),new Vector3(0,1.05f,-.6f));
+        }
+        // Taking the garment off removes it from the body.
+        int robe=bag.items.FindIndex(i=>i.equipped && i.definition && i.definition.slot==GearSlot.Chest);
+        bag.Unequip(robe);
+        for(int i=0;i<4;i++)yield return null;
+        Ok(!worn.Piece && !worn.Worn,"unequipping the garment takes it off the body");
+        CharacterSkills.ResetCharacter();
     }
 }

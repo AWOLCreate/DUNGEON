@@ -458,10 +458,18 @@ public sealed class AbilityCaster : MonoBehaviour
     }
 
     // A guest's pawn uses the attributes that guest reported; until then, none.
+    // A staff, a holy symbol, robes: equipped gear that strengthens one school.
+    public static float GearPower(Inventory pack,AbilityCategory c)
+    {
+        float bonus=0;
+        if(pack)foreach(var i in pack.items)
+            if(i.equipped && i.definition)bonus+=c==AbilityCategory.Arcane?i.definition.arcane:c==AbilityCategory.Divine?i.definition.divine:0;
+        return 1+bonus;
+    }
     float Power(AbilityCategory c)
     {
         if(!stats)stats=GetComponent<CharacterStats>();
-        return stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c);
+        return (stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c))*GearPower(bag,c);
     }
     void OnGUI()
     {

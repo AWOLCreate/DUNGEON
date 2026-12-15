@@ -109,9 +109,9 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         GUI.Label(new Rect(24,64,830,44),"Choose how this character starts. It is a starting point, not a class: any ability can be learned later, whatever you choose. You choose once.",label);
         var options=new[]{
-            (StartingPreset.Knight,"Knight","Sword and shield. Starts with Shield Bash: heavy posture pressure, staggers."),
-            (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Staff and robes are not built yet."),
-            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Mace and holy symbol are not built yet.")};
+            (StartingPreset.Knight,"Knight","Sword, ward and a steel hauberk. Starts with Shield Bash: heavy posture pressure, staggers."),
+            (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Carries an Apprentice's Staff and Robe, which strengthen arcane abilities."),
+            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Carries a Pilgrim's Mace, Holy Symbol and Vestments, which strengthen divine abilities.")};
         for(int i=0;i<options.Length;i++)
         {
             var (preset,name,text)=options[i];

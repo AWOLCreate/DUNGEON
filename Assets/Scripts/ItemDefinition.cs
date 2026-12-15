@@ -35,6 +35,8 @@ public class ItemDefinition : ScriptableObject
     public bool thrown;
     // A Skill Shard: the ability it teaches once carried out of the dungeon and redeemed at the guild.
     public string teaches;
+    // Added to the power of arcane or divine abilities while the item is equipped (0.2 = +20%).
+    [Range(0,1)] public float arcane, divine;
     public AudioClip sound;
     public GameObject impact;
     public LootItemData Create(int count=1) => new LootItemData(displayName,value,weight){definition=this,quantity=count};

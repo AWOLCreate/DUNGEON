@@ -468,7 +468,7 @@ public static partial class SkillsCheck
         {
             Time.captureFramerate=30;
             if(Time.time>80)throw new TimeoutException();
-            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),_=>Cast()};
+            job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),"gear"=>Gear(),_=>Cast()};
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
@@ -499,7 +499,7 @@ public static partial class SkillsCheck
         Ok(CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out var granted),$"Knight preset: {granted}");
         foreach(var id in new[]{"arcane_bolt","healing_light","frost_nova"})CharacterSkills.Learn(id,out _);
         int ward=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.OffHand);
-        Ok(ward>=0 && bag.Equip(ward,GearSlot.OffHand),"the Knight's shield goes on the off hand");
+        Ok(ward>=0 && (bag.items[ward].equipped || bag.Equip(ward,GearSlot.OffHand)),"the Knight's shield goes on the off hand");
 
         // Shield Bash on a Scavenger standing in front.
         var mob=Object.Instantiate(Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab,new Vector3(0,0,-8.6f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();

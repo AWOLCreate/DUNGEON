@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: Mace
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.Mace
+  displayName: Pilgrim's Mace
+  description: A flanged mace. Slower than a sword and harder to turn aside; divine
+    abilities are a tenth stronger while it is in hand.
+  rarity: 
+  icon: {fileID: 2800000, guid: e0ee5d9d14662584094648da320dd267, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 7660285011794874265, guid: ef88bf0ceb59c57418fd0d3603da44f8, type: 3}
+  equippedModel: {fileID: 1666048705682239559, guid: 938aa48763b64aa47924b4a23ca15f9b, type: 3}
+  weight: 5
+  value: 42
+  stackLimit: 1
+  weapon: 4
+  twoHanded: 0
+  moveset: {fileID: 11400000, guid: 427bb5254bb93214b9432b98cbf44dc9, type: 2}
+  damage: 20
+  bonusDamage: 0
+  speed: 0.92
+  reach: 1.35
+  defense: 0
+  blockBonus: 0
+  durability: 200
+  clash: 1.25
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.38
+  sweepEnd: 0.7
+  light: 0
+  thrown: 0
+  teaches: 
+  arcane: 0
+  divine: 0.1
+  sound: {fileID: 0}
+  impact: {fileID: 0}

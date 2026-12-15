@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: Symbol
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.Symbol
+  displayName: Holy Symbol
+  description: A brass sunburst carried in the off hand. Divine abilities are a fifth
+    stronger; it steadies a guard a little.
+  rarity: 
+  icon: {fileID: 2800000, guid: c0106ebcefef1dc41b401ddefe14aed3, type: 2}
+  category: 3
+  slot: 2
+  worldPrefab: {fileID: 4696762169783082344, guid: f7e1c40872704dd4fad2ddf5c310e9d0, type: 3}
+  equippedModel: {fileID: 5885323337911291527, guid: 5878d51b3061aea488caa43c4a204ffd, type: 3}
+  weight: 0.5
+  value: 30
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0
+  blockBonus: 0.04
+  durability: 0
+  clash: 1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  arcane: 0
+  divine: 0.2
+  sound: {fileID: 0}
+  impact: {fileID: 0}

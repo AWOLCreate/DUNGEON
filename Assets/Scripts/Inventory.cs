@@ -163,6 +163,17 @@ public class Inventory : MonoBehaviour
         item.sheathed=false;
         return Commit("Equip");
     }
+    // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
+    public bool Outfit(int index)
+    {
+        if(DungeonParty.Guest || !Valid(index))return false;
+        var item=items[index];var def=item.definition;
+        if(!def || def.slot==GearSlot.None || item.equipped || item.quantity!=1 || Gear(def.slot)!=null)return false;
+        if(def.slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon || !def.moveset || !def.moveset.Valid || !def.equippedModel))return false;
+        if(def.slot!=GearSlot.MainHand && def.category!=ItemKind.Armor)return false;
+        item.equipped=true;item.sheathed=false;
+        return Commit();
+    }
     public bool Unequip(int index)
     {
         if(DungeonParty.Guest)return DungeonParty.Order("off",index);

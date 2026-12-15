@@ -110,6 +110,7 @@ public sealed partial class CombatController : MonoBehaviour
         motor=GetComponent<StarterAssets.FirstPersonController>();
         bag=GetComponent<Inventory>();
         health=GetComponent<Health>();
+        if(!GetComponent<WornGear>())gameObject.AddComponent<WornGear>();
         boxing=Resources.Load<CombatMoveset>("Loadout/Boxing");
         if(!boxing || !boxing.Valid || !bag || !health)
         {

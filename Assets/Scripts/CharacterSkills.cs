@@ -67,15 +67,23 @@ public static class CharacterSkills
         var granted=new List<string>();
         if(bag)
             foreach(var path in StartingGear(preset))
-                if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create()))granted.Add(def.displayName);
+                if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create()))
+                {
+                    granted.Add(def.displayName);
+                    // Worn at once where the slot is free, so a new character is not sent out bare.
+                    int at=bag.items.FindLastIndex(i=>i.definition==def && !i.equipped);
+                    if(at>=0)bag.Outfit(at);
+                }
         Save();
         message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted):"")+".";
         return true;
     }
-    // Only gear that exists as a game item is granted. Staff, mace, holy symbol and robes are not built yet.
+    // Each preset starts with its own weapon and garment (Art/PhaseVIII/startgear.py).
     public static IEnumerable<string> StartingGear(StartingPreset preset)
     {
-        if(preset==StartingPreset.Knight){yield return "Loadout/Wayfarer";yield return "Loadout/Ward";}
+        if(preset==StartingPreset.Knight){yield return "Loadout/Wayfarer";yield return "Loadout/Ward";yield return "Loadout/Hauberk";}
+        if(preset==StartingPreset.Mage){yield return "Loadout/Staff";yield return "Loadout/Robe";}
+        if(preset==StartingPreset.Priest){yield return "Loadout/Mace";yield return "Loadout/Symbol";yield return "Loadout/Vestment";}
     }
     public static bool Learn(string id,out string message)
     {
