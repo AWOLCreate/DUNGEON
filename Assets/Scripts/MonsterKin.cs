@@ -35,6 +35,9 @@ public sealed class KinTuning
         // Phase X: a Burrower takes whatever small thing it feels above it, and keeps out of a Crystalback's way.
         new(Tribe.Burrower,Tribe.Scavenger,Relation.Predator),
         new(Tribe.Crystalback,Tribe.Burrower,Relation.Territorial),
+        // Phase X: a Deepcrawler drops on anything small enough to carry off.
+        new(Tribe.Deepcrawler,Tribe.Scavenger,Relation.Predator),
+        new(Tribe.Deepcrawler,Tribe.Burrower,Relation.Predator),
     };
     // A predator takes prey it sees within this range, and is sated for a while after a kill.
     [Min(0)] public float preyRange=9, sated=120;

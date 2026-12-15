@@ -62,6 +62,19 @@ done('FurnaceCore')
 for i,(x,y) in enumerate([(-.04,0),(.03,.03),(.04,-.03),(0,.05)]):
     tube([(x,y,.0,.015),(x,y,.04,.015)],brassm,'',8);ball((x,y,.045),(.024,.024,.008),brassm)
 done('BrassFittings')
+plm=mat('Mineral','262a33');amb=mat('Amber','e0a040');lamp=mat('Lamp','5ff2d8');fangm=mat('Fang','d9ccb0')
+# Deepcrawler Carapace: one dark mineral back plate with its two spines and amber glint.
+ball((0,0,.04),(.2,.17,.05),plm)
+for s in (-1,1):tube([(s*.08,0,.06,.04),(s*.12,.05,.16,.025),(s*.13,.08,.22,.003)],plm,'',6)
+ball((0,-.08,.08),(.025,.025,.015),amb)
+done('CrawlerCarapace')
+# Mandible: a hooked fang.
+tube([(0,0,.02,.03),(.04,.1,.02,.022),(-.01,.19,.015,.004)],fangm,'',8)
+done('CrawlerMandible')
+# Lamp Eye: a teal eye that keeps a faint light.
+ball((0,0,.03),(.035,.035,.035),lamp)
+ball((0,0,.0),(.045,.045,.012),plm)
+done('LampEye')
 b.ops.object.select_all(action='DESELECT')
 for o in models:o.select_set(True)
 b.ops.wm.save_as_mainfile(filepath=os.path.join(out,'CreatureSpoils.blend'))

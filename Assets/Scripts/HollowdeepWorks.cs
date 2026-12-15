@@ -110,7 +110,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Warrens.Clear();Sentinels.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
+        if(now!=world){world=now;built=0;Puzzles.Clear();Lairs.Clear();Warrens.Clear();Sentinels.Clear();Nests.Clear();Strain.Clear();Collapsed.Clear();Damaged.Clear();nextWarning.Clear();}
         if(!Mine(world) || DungeonParty.Guest)return;
         var rooms=world.Rooms;
         if(built<rooms.Length && built<world.plan.rooms.Count)
@@ -171,7 +171,113 @@ public sealed class HollowdeepWorks : MonoBehaviour
         }
         Burrows(first);
         Sentries();
+        Roosts(first);
     }
+    // Deepcrawler nests (section 43): rooms tall enough to hang in, with perches laid out and checked (see CrawlPerch).
+    public readonly List<(int room,HuntSpawner den,CrawlPerch[] perches)> Nests=new();
+    void Roosts(int first)
+    {
+        var plan=world.plan;var rooms=world.Rooms;
+        var kind=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Deepcrawler");
+        if(!Creatures || !kind || !kind.prefab)return;
+        int placed=0;
+        foreach(int i in Enumerable.Range(first,rooms.Length-first).OrderByDescending(i=>plan.rooms[i].band).ThenBy(i=>i))
+        {
+            var r=plan.rooms[i];
+            if(placed>=2 || i<2 || r.azure || i==plan.boss || Nests.Any(n=>n.room==i) || Warrens.Any(w=>w.room==i))continue;
+            if(plan.Stream(i+8600).NextDouble()>.75)continue;
+            var centre=rooms[i].position;
+            if(!Floor(centre+Vector3.up*.2f,out var mid))continue;
+            // The underside of the room's roof slab. Roofs are drawn, not solid, so the plan gives its height.
+            float top=rooms[i].TransformPoint(Vector3.up*r.height).y;
+            var found=new List<(Vector3 foot,Vector3 wall,Vector3 ceiling,Vector3 normal)>();
+            for(int a=0;a<8 && found.Count<4;a++)
+            {
+                var d=Quaternion.Euler(0,a*45+(float)plan.Stream(i+8700).NextDouble()*20,0)*rooms[i].forward;
+                if(Perch(mid,d,top,out var p) && found.All(f=>(f.foot-p.foot).sqrMagnitude>9))found.Add(p);
+            }
+            // One network: perches joined to the first by clear, continuous ceiling.
+            var net=found.Take(1).ToList();
+            foreach(var p in found.Skip(1))if(net.Any(q=>Ceiling(q.ceiling,p.ceiling,q.foot,p.foot)))net.Add(p);
+            if(net.Count<2)continue;
+            int network=Nests.Count+100*plan.day;
+            var perches=net.Select((p,n)=>Mark(world.transform,r.id+".perch"+n,p,network,i)).ToArray();
+            var den=HuntSpawner.Place(Tribe.Deepcrawler,net[0].foot+Vector3.up*.1f,world.transform);
+            den.monster=kind;den.name=r.id+" Deepcrawler";den.triggerDistance=30;
+            Nests.Add((i,den,perches));placed++;
+        }
+    }
+    const int Rock=Physics.DefaultRaycastLayers;
+    // Why candidate perches were turned down, for tuning and for the tests.
+    public static readonly Dictionary<string,int> PerchMisses=new();
+    static bool Miss(string why){PerchMisses[why]=PerchMisses.TryGetValue(why,out var n)?n+1:1;return false;}
+    static bool Ray(Vector3 from,Vector3 dir,float far,out RaycastHit hit)=>Physics.Raycast(from,dir,out hit,far,Rock,QueryTriggerInteraction.Ignore);
+    // A perch along direction d from the middle of the room, or none.
+    static bool Perch(Vector3 mid,Vector3 d,float top,out (Vector3 foot,Vector3 wall,Vector3 ceiling,Vector3 normal) p)
+    {
+        p=default;
+        if(!Ray(mid+Vector3.up*1.2f,d,24,out var w) || w.distance<4 || Mathf.Abs(w.normal.y)>.3f)return Miss("wall");
+        var n=Vector3.ProjectOnPlane(w.normal,Vector3.up).normalized;
+        var wallBase=new Vector3(w.point.x,mid.y,w.point.z);
+        if(!Floor(wallBase+n*2.2f+Vector3.up*.2f,out var foot) || Mathf.Abs(foot.y-mid.y)>.6f || !Walkable(mid,foot))return Miss("foot");
+        if(!Floor(wallBase+n*.7f+Vector3.up*.2f,out var stand) || Mathf.Abs(stand.y-mid.y)>.6f)return Miss("stand");
+        // Ceiling over the foot, between four and ten metres up.
+        var c=new Vector3(foot.x,top,foot.z);
+        float h=c.y-foot.y;
+        // The drop column is clear all the way down.
+        if(Physics.SphereCast(c-Vector3.up*.6f,.45f,Vector3.down,out _,h-1.6f,Rock,QueryTriggerInteraction.Ignore))return Miss("column");
+        // The seam: solid wall the whole height, so the climb never leaves rock.
+        for(float y=.6f;y<h-.4f;y+=.8f)
+            if(!Ray(stand+Vector3.up*y,-n,1.4f,out var s) || Mathf.Abs(s.normal.y)>.4f)return Miss("seam");
+        // The turn from wall to ceiling at the top of the seam is roofed too.
+        
+        p=(foot,new Vector3(wallBase.x,foot.y,wallBase.z),c,n);
+        return true;
+    }
+    // A continuous ceiling between two perches: no step bigger than a metre and nothing hanging in the way.
+    static bool Ceiling(Vector3 a,Vector3 b,Vector3 fa,Vector3 fb)
+    {
+        // One roof slab per room: level between perches of the same room. Nothing may hang in the way.
+        if(Mathf.Abs(a.y-b.y)>.3f)return false;
+        var lo=Vector3.down*.5f;
+        return !Physics.SphereCast(a+lo,.3f,(b-a).normalized,out _,(b-a).magnitude,Rock,QueryTriggerInteraction.Ignore);
+    }
+    static CrawlPerch Mark(Transform parent,string id,(Vector3 foot,Vector3 wall,Vector3 ceiling,Vector3 normal) p,int network,int room)
+    {
+        var go=new GameObject(id);
+        go.transform.SetParent(parent);go.transform.position=p.ceiling;
+        var perch=go.AddComponent<CrawlPerch>();
+        perch.Foot=p.foot;perch.WallBase=p.wall;perch.Ceiling=p.ceiling;perch.Normal=p.normal;perch.network=network;perch.room=room;
+        // The seam drawn on the wall: a dark vein from floor to ceiling with a few amber glints, and scratches on the ceiling.
+        float h=p.ceiling.y-p.foot.y;
+        var vein=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Object.Destroy(vein.GetComponent<Collider>());
+        vein.name="Seam";vein.transform.SetParent(go.transform,true);
+        vein.transform.position=p.wall+p.normal*.03f+Vector3.up*h*.5f;
+        vein.transform.rotation=Quaternion.LookRotation(p.normal);
+        vein.transform.localScale=new Vector3(.45f,h,.04f);
+        vein.GetComponent<Renderer>().sharedMaterial=Vein;
+        for(int n=0;n<5;n++)
+        {
+            var glint=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.Destroy(glint.GetComponent<Collider>());
+            glint.transform.SetParent(go.transform,true);
+            glint.transform.position=p.wall+p.normal*.06f+Vector3.up*(h*(.15f+.17f*n))+Vector3.Cross(Vector3.up,p.normal)*((n%2)*.3f-.15f);
+            glint.transform.localScale=Vector3.one*.07f;
+            glint.GetComponent<Renderer>().sharedMaterial=Glint;
+        }
+        var scrape=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Object.Destroy(scrape.GetComponent<Collider>());
+        scrape.name="Scrape";scrape.transform.SetParent(go.transform,true);
+        scrape.transform.position=Vector3.Lerp(new Vector3(p.wall.x,p.ceiling.y,p.wall.z),p.ceiling,.5f)-Vector3.up*.03f;
+        scrape.transform.rotation=Quaternion.LookRotation(p.normal);
+        scrape.transform.localScale=new Vector3(.45f,.04f,2.3f);
+        scrape.GetComponent<Renderer>().sharedMaterial=Vein;
+        return perch;
+    }
+    static Material vein,glint;
+    static Material Vein=>vein?vein:vein=Tint(new Color(.09f,.1f,.13f));
+    static Material Glint{get{if(glint)return glint;glint=Tint(new Color(.9f,.6f,.25f));glint.EnableKeyword("_EMISSION");glint.SetColor("_EmissionColor",new Color(.9f,.55f,.2f)*1.5f);return glint;}}
     // A Foundry Sentinel stands dormant over each engine puzzle, between the engine and the outer room.
     public readonly List<(Puzzle works,HuntSpawner post)> Sentinels=new();
     void Sentries()

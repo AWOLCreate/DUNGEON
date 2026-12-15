@@ -14,7 +14,8 @@ public static class PhaseXCreatures
         {"Basalt",("5a5560",0,.18f,0)},{"Slab",("34363f",.2f,.35f,0)},{"Pumice",("a99b8b",0,.1f,0)},
         {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)},
         {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)},
-        {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)}};
+        {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)},
+        {"Chitin",("3b3330",.1f,.55f,0)},{"Underside",("8c7a63",0,.3f,0)},{"Mineral",("262a33",.3f,.6f,0)},{"Amber",("e0a040",0,.7f,1.2f)},{"Lamp",("5ff2d8",0,.8f,2.5f)},{"Fang",("d9ccb0",0,.5f,0)}};
     static int count,errors;
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
     static T Asset<T>(string path) where T:ScriptableObject
@@ -58,6 +59,7 @@ public static class PhaseXCreatures
             Crystalback(spoils);
             Burrower(spoils);
             Sentinel(spoils);
+            Deepcrawler(spoils);
             AssetDatabase.SaveAssets();
         }
         catch(System.Exception e){Ok(false,"build threw "+e);}
@@ -79,7 +81,10 @@ public static class PhaseXCreatures
             ("SensoryFrill","hollowdeep.burrower.frill","Sensory Frill",ItemKind.Material,"Rare",.2f,45,6,"One of the pink fans a Burrower feels the rock with. Held to a wall, it still twitches at footsteps."),
             ("SentinelPlate","hollowdeep.sentinel.plate","Sentinel Plate",ItemKind.Material,"Uncommon",4,30,4,"A riveted plate off a Foundry Sentinel. The iron is older than any smithy that could forge it now."),
             ("FurnaceCore","hollowdeep.sentinel.core","Furnace Core",ItemKind.Valuable,"Epic",2,160,2,"The coal at a Sentinel's heart, still burning in its soot-black cage. Warm to hold, and it never goes out."),
-            ("BrassFittings","hollowdeep.sentinel.fittings","Brass Fittings",ItemKind.Material,"Common",.5f,10,20,"Bolts, collars and pins from a Sentinel's joints. Good brass; any smith will take it.")})
+            ("BrassFittings","hollowdeep.sentinel.fittings","Brass Fittings",ItemKind.Material,"Common",.5f,10,20,"Bolts, collars and pins from a Sentinel's joints. Good brass; any smith will take it."),
+            ("CrawlerCarapace","hollowdeep.deepcrawler.carapace","Crawler Carapace",ItemKind.Material,"Uncommon",1.4f,24,6,"A back plate off a Deepcrawler, half shell and half stone. Light, and it turns a blade."),
+            ("CrawlerMandible","hollowdeep.deepcrawler.mandible","Crawler Mandible",ItemKind.Material,"Common",.3f,10,10,"A hooked jaw. Still sharp enough to cut a careless thumb."),
+            ("LampEye","hollowdeep.deepcrawler.eye","Lamp Eye",ItemKind.Valuable,"Rare",.1f,70,8,"One of a Deepcrawler's four eyes. It keeps a faint teal light for days.")})
         {
             var f=meshes[key];
             var root=new GameObject(title);
@@ -96,7 +101,7 @@ public static class PhaseXCreatures
             Object.DestroyImmediate(root);
             made[key]=item;
         }
-        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"ten creature spoils with pickups and icons (Crystalback, Burrower and Sentinel)");
+        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"thirteen creature spoils with pickups and icons (Crystalback, Burrower, Sentinel and Deepcrawler)");
         return made;
     }
     static void Crystalback(Dictionary<string,ItemDefinition> spoils)
@@ -142,7 +147,7 @@ public static class PhaseXCreatures
         var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
         root.GetComponent<Health>().maxHealth=d.hp;
         var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=d.height;cap.center=Vector3.up*d.height*.5f;
-        root.AddComponent<GroundSense>();root.AddComponent<global::Crystalback>();
+        root.AddComponent<GroundSense>();root.AddComponent<global::Crystalback>();root.AddComponent<CrystalRivalry>();
         d.prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+"Crystalback.prefab");
         Object.DestroyImmediate(root);
         EditorUtility.SetDirty(d);
@@ -151,6 +156,58 @@ public static class PhaseXCreatures
         string[] cues={"CrystalbackIdle","CrystalbackAlert","CrystalbackHurt","CrystalbackStun","CrystalbackDeath","CrystalbackStep","Headbutt","Charge","Tailsweep","Quake","Bristle","CrystalBreak","Graze"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, tread and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
+    }
+    static void Deepcrawler(Dictionary<string,ItemDefinition> spoils)
+    {
+        var path=Copy("Deepcrawler/Deepcrawler.fbx");
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);
+        importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;
+        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=1;importer.useFileScale=true;
+        importer.SaveAndReimport();
+        var d=Asset<MonsterDefinition>(Dir+"Deepcrawler.asset");
+        d.tribe=Tribe.Deepcrawler;d.title="Deepcrawler";d.hp=170;d.speed=5;d.radius=.45f;d.height=.75f;d.poise=30;d.poiseDecay=9;d.resist=.3f;d.carveSeconds=3;
+        d.sight=8;d.fov=200;d.memory=5;d.leash=22;d.patrol=1.2f;d.turnSpeed=320;d.hearing=1.1f;d.darkSight=.95f;d.peripheral=50;d.reachOut=1.3f;
+        d.groundSense=.6f;d.fleeAt=0;d.fleeSeconds=0;d.territory=0;d.warnSeconds=0;d.warnRange=0;d.caution=.1f;d.fickle=.3f;
+        d.finishGap=1.2f;d.finishUnarmed=true;d.executable=true;d.showHealth=true;d.concurrent=1;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
+        d.parts=CreatureAnatomy.DeepcrawlerParts;
+        d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
+        string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
+            "Hang","Climb","Drop","Descend","Lash","BodySweep","Flurry","Curl"};
+        Ok(needed.All(names.Contains),$"Deepcrawler has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
+        d.attacks=new[]{
+            Move("Lash","MawTip",15,3.6f,.5f,.2f,.55f,.38f,1.3f,Defense.Either,2.4f,1.6f,0,2.5f),
+            Move("BodySweep","TailTip",14,2.4f,.55f,.25f,.6f,.6f,1),
+            Move("Flurry","MawTip",7,1.9f,.45f,.75f,.6f,.35f,1.1f),
+            Move("Curl","Croup",4,1.4f,.3f,1.1f,.5f,.6f,.4f,Defense.Either,0,0,100,6),
+            Move("Descend","MawTip",24,2.8f,.15f,.25f,.75f,.9f,0,Defense.None,0,0,30,1)};
+        d.attacks[3].armorFrom=0;d.attacks[3].push=2.5f;
+        d.harvest=new[]{
+            new Harvest{item=spoils["CrawlerMandible"],min=1,max=2,chance=1,guaranteed=true},
+            new Harvest{item=spoils["CrawlerCarapace"],min=1,max=3,chance=.8f},
+            new Harvest{item=spoils["LampEye"],min=1,max=2,chance=.3f}};
+        var root=new GameObject("Deepcrawler");
+        var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
+        PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+        visual.name="Body";
+        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
+        var all=visual.GetComponentsInChildren<Transform>();
+        var bones=all.Select(t=>t.name).ToHashSet();
+        Ok(d.attacks.All(a=>bones.Contains(a.socket)) && Enumerable.Range(0,5).All(n=>bones.Contains("Shin"+n+"L") && bones.Contains("Shin"+n+"R")),"every strike socket and all ten legs are bones");
+        Vector3 B(string n)=>all.First(t=>t.name==n).position;
+        float length=B("MawTip").z-B("TailTip").z,back=B("Croup").y;
+        Ok(length>2.6f && length<3.6f && back>.3f && back<.6f && B("MawTip").z>0,$"a long low segmented body facing forward: {length:0.00} m jaw to tail, back {back:0.00} m up");
+        var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
+        root.GetComponent<Health>().maxHealth=d.hp;
+        var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=Mathf.Max(d.height,d.radius*2);cap.center=Vector3.up*cap.height*.5f;
+        root.AddComponent<GroundSense>();root.AddComponent<global::Deepcrawler>();
+        d.prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+"Deepcrawler.prefab");
+        Object.DestroyImmediate(root);
+        EditorUtility.SetDirty(d);
+        Ok(Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Deepcrawler")==d && d.prefab,"the Deepcrawler loads as a creature");
+        string[] cues={"DeepcrawlerIdle","DeepcrawlerAlert","DeepcrawlerHurt","DeepcrawlerStun","DeepcrawlerDeath","DeepcrawlerStep","DeepcrawlerWarn","Lash","BodySweep","Flurry","Curl","Descend","Climb"};
+        var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
+        Ok(cues.All(clips.Contains),"its voice, skitter, warning hiss, climbing and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }
     static void Sentinel(Dictionary<string,ItemDefinition> spoils)
     {

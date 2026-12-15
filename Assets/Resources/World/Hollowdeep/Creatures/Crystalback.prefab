@@ -748,6 +748,7 @@ GameObject:
   - component: {fileID: 5150720925631883189}
   - component: {fileID: 6545572372130027277}
   - component: {fileID: 2094990669891878727}
+  - component: {fileID: 6038151845077449192}
   m_Layer: 0
   m_Name: Crystalback
   m_TagString: Untagged
@@ -878,6 +879,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Crystalback
   clusterHealth: 45
+--- !u!114 &6038151845077449192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7226642221959193742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7dfefc841818df40b4ee639a4662aa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrystalRivalry
+  claim: 7
 --- !u!1 &7251816395735476122
 GameObject:
   m_ObjectHideFlags: 0

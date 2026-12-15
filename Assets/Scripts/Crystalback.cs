@@ -50,14 +50,18 @@ public sealed class Crystalback : MonoBehaviour
         Home=FindObjectsByType<MineralDeposit>(FindObjectsSortMode.None).Where(d=>!d.Depleted && Mathf.Abs(d.transform.position.y-transform.position.y)<4)
             .OrderBy(d=>(room>=0 && GroundShake.RoomOf(d.transform.position)==room?0:1000)+Vector3.ProjectOnPlane(d.transform.position-transform.position,Vector3.up).magnitude).FirstOrDefault();
         if(Home && Vector3.ProjectOnPlane(Home.transform.position-transform.position,Vector3.up).magnitude>16)Home=null;
-        if(Home)
-        {
-            var away=Vector3.ProjectOnPlane(transform.position-Home.transform.position,Vector3.up);
-            away=away.sqrMagnitude>.01f?away.normalized:Vector3.forward;
-            var spot=Home.transform.position+away*(brain.Size+1.1f);
-            if(UnityEngine.AI.NavMesh.SamplePosition(spot,out var hit,2,UnityEngine.AI.NavMesh.AllAreas))spot=hit.position;
-            brain.Rehome(spot);
-        }
+        if(Home)Settle(Home,false);
+    }
+    // Takes up a deposit as its home: it keeps beside it, and grazes it when calm. Moving walks it there.
+    public Vector3 Settle(MineralDeposit seam,bool move=true)
+    {
+        Home=seam;
+        var away=Vector3.ProjectOnPlane(transform.position-seam.transform.position,Vector3.up);
+        away=away.sqrMagnitude>.01f?away.normalized:Vector3.forward;
+        var spot=seam.transform.position+away*(brain.Size+1.1f);
+        if(UnityEngine.AI.NavMesh.SamplePosition(spot,out var hit,2,UnityEngine.AI.NavMesh.AllAreas))spot=hit.position;
+        if(move)brain.Station(spot);else brain.Rehome(spot);
+        return spot;
     }
     void OnDestroy(){if(brain && brain.Life!=null)brain.Life.Impact-=Hit;}
     void Hit(CombatImpact hit)

@@ -73,4 +73,24 @@ if 'Sentinel' in want:
     emit('Sentinel','Vent',1.4,lambda t:furnace(t,1.4)*env(t,.3,.9,.1)*1.2+steam(t,.3,.9)*1.1+servo(t,120,90,.4)*.2)
     emit('Sentinel','Advance',1.5,lambda t:sum(np.roll(thud(t,60)*1.1+clank(t,300)*.3,int(sr*a)) for a in (.2,.55,.9,1.2))+servo(t,140,180,1.4)*.15)
     emit('Sentinel','PlateBreak',.7,lambda t:clank(t,520)*1.2+clank(t,700,.03)+band(t,2600,1800)*env(t,0,.15)*.8+np.roll(thud(t,120),int(sr*.35))*.6)
+def skitter(t,rate,f=1800,span=None):
+    # Many hard little feet on stone.
+    span=span or t[-1]
+    taps=sum(env(t,a,.012,.0004)*rand(.4,1) for a in np.arange(0,span,1/rate)+rand(0,.008))
+    return band(t,f,f*.6)*taps+thud(t,rand(200,260))*.1
+def hiss(t,start=0,decay=.4,f=4200):
+    return band(t,f,f*.7)*env(t,start,decay,.03)
+if 'Deepcrawler' in want:
+    base=260
+    for tag,d in [('Alert',.6),('Idle',1),('Hurt',.3),('Stun',.6),('Death',1.2)]:
+        emit('Deepcrawler','Deepcrawler'+tag,d,lambda t:click(t,rand(26,40) if tag!='Idle' else rand(9,14),rand(2600,3400))*.9+voice(t,base*rand(.9,1.15),tag)*.25+hiss(t,0,d*.7)*(.5 if tag in('Alert','Hurt') else .15))
+    emit('Deepcrawler','DeepcrawlerStep',.3,lambda t:skitter(t,40,2000,.2)*.8,4)
+    # The warning before it drops: a hiss and a scrabble overhead, then grit pattering down.
+    emit('Deepcrawler','DeepcrawlerWarn',1.1,lambda t:hiss(t,0,.7)*1.1+skitter(t,55,2400,.6)*.7+band(t,5200,3000)*sum(env(t,a,.006,.0005) for a in rand(.4,1.0,14))*.6)
+    emit('Deepcrawler','Lash',.5,lambda t:hiss(t,0,.25,3200)*.6+wind(t,rand(700,900))*.7+click(t,60,3000)*.3)
+    emit('Deepcrawler','BodySweep',.6,lambda t:wind(t,rand(380,450))+skitter(t,30,1600,.4)*.4)
+    emit('Deepcrawler','Flurry',.9,lambda t:sum(np.roll(click(t,90,3600)*env(t,0,.08)*1.4+thud(t,300)*.3,int(sr*a)) for a in (.15,.38,.6))+hiss(t,0,.6)*.3)
+    emit('Deepcrawler','Curl',.7,lambda t:skitter(t,70,1500,.3)*.6+sum(np.roll(foley(t,'Stone')*.6,int(sr*a)) for a in (.2,.3,.36)))
+    emit('Deepcrawler','Descend',.8,lambda t:hiss(t,0,.3)*.7+np.roll(thud(t,70)*1.3+foley(t,'Stone')*.6,int(sr*.22))+voice(t,base*1.3,'Alert')*.3)
+    emit('Deepcrawler','Climb',1,lambda t:skitter(t,48,2200)*.8+band(t,5000,3000)*sum(env(t,a,.005) for a in rand(0,.9,10))*.3)
 print(sorted(p.name for p in root.rglob('*.wav') if p.parent.name in want))

@@ -87,10 +87,14 @@ public static class GroundShake
 public sealed partial class MonsterBrain
 {
     public int GroundFelt {get;private set;}
+    // Every creature awake in the world.
+    public static IReadOnlyList<MonsterBrain> All=>group;
     // Takes a quarry it has felt rather than seen: it knows where the last footfall came from, nothing more.
     public void Quarry(Health prey,Vector3 where)
     {
         if(Life==null || Life.IsDead || !prey || prey.IsDead)return;
+        // Prey that is another creature is a feud: its blows land on it as they would on a player.
+        if(prey.TryGetComponent<MonsterBrain>(out var other) && other!=this){feudWith=prey;Feuds++;}
         Choose(prey,1.5f);last=where;Seen=false;
         if(State is HuntState.Idle or HuntState.Listen or HuntState.Investigate or HuntState.Search or HuntState.Return)Enter(HuntState.Alert);
     }
@@ -150,6 +154,8 @@ public static class CreatureAnatomy
     public static readonly PartRule[] CrystalbackParts={
         new(BodyPart.Head,1.2f,1.2f,1.2f),new(BodyPart.Joint,1.8f,1.6f,1.5f),new(BodyPart.Plate,.45f,.6f,.4f),
         new(BodyPart.Limb,.8f,.9f,.8f),new(BodyPart.Body,1.1f,1.1f,1),new(BodyPart.Gap,1.6f,1.5f,1.3f)};
+    public static readonly PartRule[] DeepcrawlerParts={
+        new(BodyPart.Head,1.5f,1.3f,1.4f),new(BodyPart.Plate,.5f,.7f,.45f),new(BodyPart.Limb,.9f,.8f,.9f),new(BodyPart.Body,1.1f,1,1.1f)};
     public static readonly PartRule[] SentinelParts={
         new(BodyPart.Head,1.3f,1.2f,1.3f),new(BodyPart.Joint,1.5f,1.7f,1.5f),new(BodyPart.Plate,.35f,.5f,.35f),new(BodyPart.Limb,.7f,.7f,.7f),new(BodyPart.Body,.8f,.8f,.8f),new(BodyPart.Gap,2.2f,2,2.2f)};
     public static readonly PartRule[] BurrowerParts={
@@ -160,6 +166,22 @@ public static class CreatureAnatomy
         Vector3 P(string n)=>motion.Point(n);
         // The middle of a frill fan: out to its own side of the head and up a little.
         Vector3 Fan(string n){var p=P(n);return p+(body.InverseTransformPoint(p).x>=0?body.right:-body.right)*.14f+body.up*.1f;}
+        if(brain.data.tribe==Tribe.Deepcrawler)
+        {
+            v.Span("Skull","MawTip",.3f,.17f,BodyPart.Head);
+            v.Span("Withers","Skull",.4f,.16f,BodyPart.Body);
+            v.Span("Spine","Withers",.5f,.18f,BodyPart.Body);
+            v.Span("Croup","Spine",.5f,.19f,BodyPart.Body);
+            v.Span("Tail","Tail2",.2f,.18f,BodyPart.Body);
+            v.Span("Tail2","Tail3",.5f,.15f,BodyPart.Body);
+            v.Span("Tail3","TailTip",.5f,.11f,BodyPart.Limb);
+            // The mineral plates on its back: struck from above, they turn blows.
+            foreach(var seg in new[]{"Withers","Spine","Croup","Tail","Tail2"})
+                v.Track("Back"+seg,()=>P(seg)+body.up*.22f*(Vector3.Dot(body.up,Vector3.up)>=0?1:-1),.16f,BodyPart.Plate);
+            for(int n=0;n<5;n++)
+                foreach(var s in new[]{"L","R"})v.Span("Shin"+n+s,"Leg"+n+s,.5f,.06f,BodyPart.Limb);
+            return true;
+        }
         if(brain.data.tribe==Tribe.Sentinel)
         {
             v.Span("Nape","Skull",.6f,.2f,BodyPart.Head);
