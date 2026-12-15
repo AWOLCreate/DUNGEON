@@ -130,3 +130,12 @@ QA's repeat capture (suite 33) still showed the lantern below the frame when sta
 - Captures viewed: Kit_TorchEyes.png, Kit_LanternEyes.png.
 - Open: QA reports no flame on the first-person torch in its own capture (unarmed, motor disabled, rendered at 480x300). Not reproduced here: this suite counts live particles on the copy and the capture shows the flame. Undiagnosed.
 - Not rerun after this change: the other 32 suites, lab check, rehearsal; QA's capture.
+
+## Factions, migration, ambush, the pack | 2026-12-14 (second worker, worktree .IXWork)
+
+Run in the Phase IX worktree, which is its own test copy (`Art/PhaseIX/ix-run.ps1`; logs `Art/PhaseIX/Logs/IXW*.log`, not committed).
+- `PhaseIIITest.Kin` 11 checks, 0 failures: relation table; Brute warns then kills a trespassing Scavenger with its ordinary strikes; corpse stays and is carvable; trespasser that leaves is let go; a player walking into view becomes the quarry; Hound takes a Scavenger for prey after stalking it, the Scavenger gives ground, the Hound kills it and then leaves the next one alone.
+- `PhaseIIITest.Roam` 9 checks, 0 failures: resettle 11 m (walks, new den, wanders there), no floor refused, dead never moved; Scavenger hides behind a wall from a player 12 m off and springs when they come within 5 m in view; two Hounds circle opposite ways; one hurt past half breaks off once with its mate near.
+- Regression on this code: Senses 9, Scavenge 7, Temper 10, Director 7, Proof 15, Kit 14, Lights 10: all 0 failures. Lights now switches factions off, because its Brute stands beside a Scavenger.
+- The first Kin runs were flaky on timing (a kill counted a frame late, a fleeing Scavenger outlasting the clock); the checks were given the time the behaviour needs. A 40 hp Scavenger once survived 30 s against a Brute by running: a Brute cannot catch one.
+- Not covered: generated dungeon, two processes, captures looked at (Kin_Brute, Kin_Lurk, Kin_Spring were written but not viewed), the rest of the 34-suite regression.

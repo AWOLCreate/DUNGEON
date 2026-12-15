@@ -40,7 +40,7 @@ Read from Art/PhaseVIII/Checklist.md and Evidence.md, which record what was run.
 | 14 | Dungeon Scavenger | In progress | Validated in the lab: steals only what a player put down, carries it to its den, drops it when staggered or killed, calls kin to the place it saw an intruder, breaks off once at 30% health. Not done: ambush, trap use, taunts, group roles. No carry pose: the item floats at chest height |
 | 15 | Hollow Hound | In progress | Validated in the lab: shadows at 6.5 m, circles, commits after 5 s, early on a turned back, at once when swung at; calls its pack. Not done: flanking roles, scent trail, howls, retreat to regroup |
 | 16 | Grave Brute | In progress | Validated in the lab: holds 10 m of ground, warns once (2.5 s) before charging, watches an intruder outside it, comes out only when hurt. Not done: environmental destruction, guarding a specific object, rage |
-| 17-18 | Factions, migration | Not started | |
+| 17-18 | Factions, migration | Validated (lab) | 2026-12-14. Relations are data (KinTuning): Hounds prey on Scavengers and are sated after a kill, a Brute attacks either inside its ground and lets go of one that leaves, a struck creature defends itself, a player in view always comes first; blows use the ordinary strike sweep and Health, the corpse stays carvable once. Resettle(): a living, unoccupied creature walks to a new den; the dead never move. Also: Scavenger ambush from cover (springs at 5 m), Hound pack takes opposite sides and a badly hurt Hound breaks off once. Kin 11/0, Roam 9/0. Not done: no new clips; untried in a generated dungeon and on a guest (a guest sees a feuding creature as targeting the host); who decides to migrate is IX-M3 |
 | 19-23 | Proximity voice | Not started | no voice package installed; Whisper / Voice / Shout noise kinds are reserved |
 | 24 | Lighting philosophy | In progress | Darkness already shortens creature sight (IX-M1). No generated room is dark by design yet: the dungeon generator still lights every room |
 | 25 | Handheld torch | Implemented (lab) | Blender model, mesh, icon, definition, off-hand attachment kept upright, flame particles, emissive wrap, point light, burns where dropped. Holding pose authored in the Blender window (AN_HoldTorch): the arm rises into it in 0.2 s on equip and sinks out on unequip, loosened to 45% during a strike. Not done: torch sound, two-handed weapon conflict (no two-handed weapon exists yet; the rule is in Equip) |
@@ -66,7 +66,7 @@ Read from Art/PhaseVIII/Checklist.md and Evidence.md, which record what was run.
 ## Milestones
 
 - [x] IX-M1 Shared perception (2026-12-13)
-- [ ] IX-M2 Creature behaviour (first pass 2026-12-13: theft, den, calls, flight, stalking, territory)
+- [x] IX-M2 Creature behaviour (2026-12-13 theft, den, calls, flight, stalking, territory; 2026-12-14 factions, migration walk, ambush, pack flanking and regroup). Open under M2: authored clips, scent trails, Brute environmental destruction
 - [ ] IX-M3 Threat director (core 2026-12-13: score, moods, relief; responses 43-44 open)
 - [ ] IX-M4 Interaction framework
 - [ ] IX-M5 Darkness and light (items and creature reactions 2026-12-13; dark rooms, animations, spells open)
