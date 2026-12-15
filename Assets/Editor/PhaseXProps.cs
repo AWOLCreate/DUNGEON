@@ -19,7 +19,7 @@ public static class PhaseXProps
     static readonly HashSet<string> Glowing=new(){"LampGlow","Molten","Crystal","Rune"};
     static readonly HashSet<string> Metal=new(){"Wrought","Copper","Vein"};
     static Shader Lit=>Shader.Find("Universal Render Pipeline/Lit");
-    static Material Paint(string name,string folder=null,Color? tint=null,bool? glow=null)
+    internal static Material Paint(string name,string folder=null,Color? tint=null,bool? glow=null)
     {
         folder??=Kit;
         var path=folder+name+".mat";
@@ -34,7 +34,7 @@ public static class PhaseXProps
         else m.DisableKeyword("_EMISSION");
         EditorUtility.SetDirty(m);return m;
     }
-    static void Folder(string parent,string child){if(!AssetDatabase.IsValidFolder(parent+"/"+child))AssetDatabase.CreateFolder(parent,child);}
+    internal static void Folder(string parent,string child){if(!AssetDatabase.IsValidFolder(parent+"/"+child))AssetDatabase.CreateFolder(parent,child);}
     static T Asset<T>(string path) where T:ScriptableObject
     {
         var value=AssetDatabase.LoadAssetAtPath<T>(path);
@@ -143,13 +143,13 @@ public static class PhaseXProps
         if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
     }
     // A 128 px inventory icon rendered from the pickup itself.
-    static Texture2D Icon(GameObject subject,string id)
+    internal static Texture2D Icon(GameObject subject,string id,string dir=MinDir)
     {
         var place=new Vector3(0,-4000,0);
         var copy=Object.Instantiate(subject,place,Quaternion.Euler(-18,30,0));
         var rig=new GameObject("Icon rig");
         var cam=rig.AddComponent<Camera>();cam.orthographic=true;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(0,0,0,0);
-        var b=copy.GetComponent<Renderer>().bounds;
+        var b=copy.GetComponentsInChildren<Renderer>().Select(r=>r.bounds).Aggregate((x,y)=>{x.Encapsulate(y);return x;});
         cam.orthographicSize=Mathf.Max(b.extents.x,b.extents.y,b.extents.z)*1.15f;
         cam.transform.position=b.center+Vector3.back*4;cam.nearClipPlane=.1f;cam.farClipPlane=10;
         var sun=new GameObject("Icon sun").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.6f;sun.transform.rotation=Quaternion.Euler(40,-30,0);
@@ -157,10 +157,10 @@ public static class PhaseXProps
         var tex=new Texture2D(128,128,TextureFormat.RGBA32,false);
         var last=RenderTexture.active;
         bool async=ShaderUtil.allowAsyncCompilation;ShaderUtil.allowAsyncCompilation=false;
-        foreach(var m in copy.GetComponent<Renderer>().sharedMaterials)ShaderUtil.CompilePass(m,0,true);
+        foreach(var m in copy.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials))ShaderUtil.CompilePass(m,0,true);
         try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,128,128),0,0);tex.Apply();}
         finally{ShaderUtil.allowAsyncCompilation=async;RenderTexture.active=last;cam.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(rig);Object.DestroyImmediate(sun.gameObject);Object.DestroyImmediate(copy);}
-        var path=MinDir+id+"Icon.png";
+        var path=dir+id+"Icon.png";
         File.WriteAllBytes(path,tex.EncodeToPNG());Object.DestroyImmediate(tex);
         AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate);
         var ti=(TextureImporter)AssetImporter.GetAtPath(path);ti.alphaIsTransparency=true;ti.mipmapEnabled=false;ti.SaveAndReimport();

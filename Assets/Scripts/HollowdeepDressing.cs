@@ -76,9 +76,32 @@ public sealed partial class KistaWorld
         for(int i=0;i<n;i++)
         {
             var w=Wall(1.1f,.55f);if(w==null)continue;var (at,yaw)=w.Value;
-            var o=Solid("Lode",at,yaw+(float)dress.NextDouble()*40-20,1);
-            if(o){o.name="Deposit";deposits.Add((index,o));}
+            var o=Solid("Lode",at,yaw+(float)dress.NextDouble()*40-20,1,false);
+            if(!o)continue;
+            o.name="Deposit";deposits.Add((index,o));
+            // The face itself is solid and is what the hand works: no separate hull.
+            var b=o.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var box=o.AddComponent<BoxCollider>();box.center=b.center;box.size=b.size;
+            var (mineral,quality)=MineralDefinition.Roll(dress,roomBand,Minerals);
+            if(mineral)o.AddComponent<MineralDeposit>().Configure(mineral,quality,$"deposit:{plan.rooms[index].id}:{i}");
         }
+    }
+    static MineralDefinition[] minerals;
+    static MineralDefinition[] Minerals=>minerals!=null && minerals.Length>0?minerals:minerals=MineralDefinition.Library;
+    // The first room of each region leaves that region's pickaxe lying about: the works a basic pick, the Hollows a reinforced
+    // one, the Foundry the rock breaker. Read from the plan, so a night that is rolled back and rebuilt places it again.
+    void Tool(int index)
+    {
+        if(DungeonParty.Guest)return;
+        var r=plan.rooms[index];
+        int tier=System.Array.FindIndex(biome.regions,g=>g.id==r.region);
+        if(tier<0 || tier>2)return;
+        for(int i=0;i<index;i++)if(plan.rooms[i].region==r.region)return;
+        var item=MiningTools.Item(tier);
+        if(!item || !item.worldPrefab || Spot(.9f) is not Vector3 p || DungeonParty.Guest)return;
+        var drop=Instantiate(item.worldPrefab,group.TransformPoint(p+Vector3.up*.35f),group.rotation*Quaternion.Euler(0,dress.Next(360),0),transform);
+        drop.name=r.id+".tool "+item.displayName;
+        drop.GetComponent<LootItem>().SetData(item.Create());
     }
     void Stack(int n)
     {
