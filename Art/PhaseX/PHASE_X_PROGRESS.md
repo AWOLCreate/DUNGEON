@@ -3,7 +3,7 @@
 States: Not started / In progress / Implemented / Awaiting validation / Validated / Blocked.
 "Validated" means a named test was actually run and passed; the log is named beside it.
 
-Last updated: 2026-12-15 (Phase X worker in worktree .XWork, branch phase-x; milestones 3-5 validated and merged into master). Previously 2026-12-14 02:52 (milestones 1-2 validated; 3 and 4 in progress; session ended at the user's 27-minute limit, nothing left running).
+Last updated: 2026-12-15 (Phase X worker in worktree .XWork, branch phase-x; milestones 3-6 validated and merged into master). Previously 2026-12-14 02:52 (milestones 1-2 validated; 3 and 4 in progress; session ended at the user's 27-minute limit, nothing left running).
 
 ## Recovery note (read first after compaction)
 
@@ -70,7 +70,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 1-3 | Role, operating instructions, tracking | In progress | trackers created; specification copy pending |
 | 6-7 | Audit and gate | Validated | see gate table; save-state item not applicable (no save system) |
 | 8-13 | Destination framework and roadmap | Validated (data and table gating) | `PhaseXWorld.Check` 30/0 (`Logs/X02-World.log`). Six definitions in `Resources/World` + Kista; four future destinations uncharted and hidden; rank/contract gate hooks exist but reputation itself is milestone 19. Generation does not yet read `architecture` (milestone 4) |
-| 14-23 | Hollowdeep biome, modules, ladders, lifts, expansion | Modules, ladders, lifts Validated; expansion next | M3/M4 see above. M5: `PhaseXVertical.Run` 12/0 (`Art/PhaseX/Logs/XW05-VerticalR.log`): climb up/down, let go, lift ride up, call down, ride down. Regression `PhaseXWorld.Check` 43/0, `PhaseXTour.Hollow` 11/0, `PhaseIIITest.Expedition` 23/0. Single player only (multiplayer paused 2026-12-15); lift state has `IWorldSynced` but is not wired to the party channel |
+| 14-23 | Hollowdeep biome, modules, ladders, lifts, expansion | Validated (M3-M6) | M3/M4 see above. M5: `PhaseXVertical.Run` 12/0 (`Art/PhaseX/Logs/XW05-VerticalR.log`): climb up/down, let go, lift ride up, call down, ride down. Regression `PhaseXWorld.Check` 43/0, `PhaseXTour.Hollow` 11/0, `PhaseIIITest.Expedition` 23/0. Single player only (multiplayer paused 2026-12-15); lift state has `IWorldSynced` but is not wired to the party channel. M6: `PhaseXExpansion.Run` 23/0 for seeds 7 and 11 (`XW06-ExpansionR.log`, `XW06-Expansion11.log`): two nights add reachable, deeper rooms; day-1 rooms keep every piece; worked deposits, taken treasure, cleared watches and lift position persist; a rejected night leaves nothing dangling. Mineral depletion itself arrives with M7 |
 | 24-29 | Mining | Not started | needs `Inventory`/`ItemDefinition` (present) |
 | 30-33 | Minecarts | Not started | |
 | 34-37 | Instability, machinery, puzzles | Not started | |
