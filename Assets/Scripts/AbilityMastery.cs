@@ -80,6 +80,9 @@ public static class AbilityMastery
     static readonly Dictionary<string,int> perTarget=new();
     static readonly HashSet<string> rooms=new();
     public static int Refused {get;private set;}
+    // Health given back to the wounded and harm kept off by wards, all told (the expedition recap reads these).
+    public static int HealedTotal {get;private set;}
+    public static int WardedTotal {get;private set;}
     static bool Practice=>CampHub.Sparring;
     static void Earn(AbilityDefinition a,float points)
     {
@@ -107,12 +110,14 @@ public static class AbilityMastery
     public static void Restored(AbilityDefinition a,int missingRestored)
     {
         if(missingRestored<=0 || Practice){Refused++;return;}
+        HealedTotal+=missingRestored;
         Earn(a,Mathf.Min(3,missingRestored/10f));
     }
     // Damage a ward actually kept off.
     public static void Prevented(string id,int amount)
     {
         if(amount<=0 || Practice){Refused++;return;}
+        WardedTotal+=amount;
         Earn(AbilityLibrary.Get(id),Mathf.Min(3,amount/8f));
     }
     // Utility counts once for each room of a dungeon it is used in.

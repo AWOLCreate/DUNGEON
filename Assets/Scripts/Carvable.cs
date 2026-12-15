@@ -80,6 +80,8 @@ public class Carvable : MonoBehaviour
         if(!keep)Destroy(gameObject);
     }
     public static int ShardsCarved;
+    // A creature carved, with what it gave: for the journal.
+    public static event System.Action<Carvable,MonsterDefinition,System.Collections.Generic.List<LootItemData>> CarvedOne;
     System.Collections.Generic.List<LootItemData> results;
     bool HarvestItems()
     {
@@ -116,6 +118,7 @@ public class Carvable : MonoBehaviour
             }
             if(!placed)return false;
         }
+        CarvedOne?.Invoke(this,def,results);
         for(int i=0;i<results.Count;i++)
         {
             var drop=Instantiate(results[i].definition.worldPrefab,locations[i],Quaternion.identity);

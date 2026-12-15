@@ -5,7 +5,7 @@ using System.Linq;
 // Phase X milestone 19: guild reputation and ranks. Reputation comes from accomplishments, each paid once under its own id
 // (a quota campaign, a boss felled on one expedition, a hidden danger uncovered, a first meeting with a creature), never from
 // repeating the same act. The rank follows from the total and opens destinations through DestinationDefinition.Standing.
-// Kept in PlayerPrefs alongside the character. Press J for the guild ledger.
+// Kept in PlayerPrefs alongside the character. The ledger is the first page of the journal (J, ExpeditionJournal).
 public sealed class GuildStanding:MonoBehaviour
 {
     public struct Rank{public GuildRank rank;public string title,identity;public int needs;}
@@ -81,11 +81,9 @@ public sealed class GuildStanding:MonoBehaviour
         done=null;Recent.Clear();LastPromotion="";
     }
 
-    bool open;
     float nextLook;
     void Update()
     {
-        if(UnityEngine.InputSystem.Keyboard.current!=null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame)open=!open;
         if(Time.time<nextLook)return;
         nextLook=Time.time+1;
         // Bosses felled and hidden dangers uncovered on the expedition being played.
@@ -106,14 +104,10 @@ public sealed class GuildStanding:MonoBehaviour
             Award("met:"+b.data.name,FirstMeeting,"First sighting: "+b.data.name);
         }
     }
-    void OnGUI()
+    // The guild page of the journal (ExpeditionJournal, J).
+    public static void DrawLedger(Rect box,GUIStyle head,GUIStyle body)
     {
-        if(!open)return;
-        var box=new Rect(Screen.width*.5f-260,Screen.height*.5f-230,520,460);
-        GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
-        var head=new GUIStyle(GUI.skin.label){fontSize=22,fontStyle=FontStyle.Bold};
-        var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
-        float x=box.x+20,y=box.y+14;
+        float x=box.x,y=box.y;
         var cur=RankFor(Reputation);
         GUI.Label(new Rect(x,y,480,30),$"Guild rank {cur.rank}: {cur.title}",head);y+=32;
         GUI.Label(new Rect(x,y,480,22),$"{cur.identity}.   Reputation {Reputation}",body);y+=26;
@@ -126,6 +120,5 @@ public sealed class GuildStanding:MonoBehaviour
         GUI.Label(new Rect(x,y,480,22),"Accomplishments",head);y+=28;
         int campaigns=Done.Count(d=>d.StartsWith("campaign:")),bosses=Done.Count(d=>d.StartsWith("boss:")),found=Done.Count(d=>d.StartsWith("uncovered:")),met=Done.Count(d=>d.StartsWith("met:"));
         GUI.Label(new Rect(x,y,480,80),$"Quota campaigns won: {campaigns}\nBosses felled: {bosses}\nHidden dangers uncovered: {found}\nKinds of creature seen: {met}",body);
-        GUI.Label(new Rect(x,box.yMax-26,480,20),"J to close",body);
     }
 }

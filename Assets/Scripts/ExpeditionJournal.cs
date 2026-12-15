@@ -1,0 +1,223 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+
+// Phase X milestone 29: expedition recap, bestiary and archive, in one journal on J (with the guild ledger).
+// Everything shown is recorded from play: creatures met, struck, felled and carved; rooms entered; what was carried out;
+// reputation and quota that changed. A creature's entry fills in as it is learned: name and habitat when first met, its
+// blows as they are seen, materials once carved, weaknesses and resistances after it has been felled three times.
+public sealed class ExpeditionJournal:MonoBehaviour
+{
+    [System.Serializable] public sealed class Beast
+    {
+        public string id,title,habitat;public int seen,felled,carved;
+        public List<string> attacks=new(),materials=new(),variants=new(),places=new();
+    }
+    [System.Serializable] public sealed class Recap
+    {
+        public string destination,expedition,outcome;public float minutes;public int days,felled,bosses,rooms,quota,reputation,carried,carriedValue,shards,uncovered,healed,warded;
+        public List<string> found=new(),notable=new();
+    }
+    [System.Serializable] sealed class Store{public List<Beast> beasts=new();public List<string> archive=new();public Recap last;public int expeditions;}
+    public static string StorageKey="Dungeon.Journal";
+    static Store store;
+    static Store Data{get{if(store==null){var j=PlayerPrefs.GetString(StorageKey,"");store=j==""?new Store():JsonUtility.FromJson<Store>(j)??new Store();}return store;}}
+    public static void Save()=>PlayerPrefs.SetString(StorageKey,JsonUtility.ToJson(Data));
+    public static IReadOnlyList<Beast> Beasts=>Data.beasts;
+    public static IReadOnlyList<string> Archive=>Data.archive;
+    public static Recap Last=>Data.last;
+    public static Recap Current {get;private set;}
+    public static void ResetJournal(){PlayerPrefs.DeleteKey(StorageKey);store=null;Current=null;}
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Wake()
+    {
+        if(FindAnyObjectByType<ExpeditionJournal>())return;
+        var go=new GameObject("Expedition Journal");DontDestroyOnLoad(go);go.AddComponent<ExpeditionJournal>();
+    }
+
+    // --- Recording ----------------------------------------------------------------------------------------------------
+    string expedition;float began;int repAtStart,quotaAtStart,healAtStart,wardAtStart;
+    readonly HashSet<MonsterBrain> watched=new();
+    readonly HashSet<int> rooms=new();
+    readonly HashSet<LootItemData> held=new();
+    float nextLook;
+    void OnEnable()=>Carvable.CarvedOne+=Carved;
+    void OnDisable()=>Carvable.CarvedOne-=Carved;
+    public static Beast Entry(MonsterDefinition d)
+    {
+        if(!d)return null;
+        string id=d.tribe.ToString();
+        var b=Data.beasts.FirstOrDefault(x=>x.id==id);
+        if(b==null){b=new Beast{id=id,title=Base(d)};Data.beasts.Add(b);}
+        if(d.title!=b.title && !b.variants.Contains(d.title))b.variants.Add(d.title);
+        return b;
+    }
+    static string Base(MonsterDefinition d){var o=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault(m=>m.tribe==d.tribe);return o?o.title:d.title;}
+    void Carved(Carvable c,MonsterDefinition d,List<LootItemData> got)
+    {
+        var b=Entry(d);if(b==null)return;
+        b.carved++;
+        foreach(var g in got)if(g?.definition && !b.materials.Contains(g.definition.displayName))b.materials.Add(g.definition.displayName);
+        Save();
+    }
+    void Update()
+    {
+        if(UnityEngine.InputSystem.Keyboard.current!=null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame)open=!open;
+        if(Time.time<nextLook)return;
+        nextLook=Time.time+.4f;
+        var w=KistaWorld.Live;
+        if(w && w.plan!=null && (w.plan.expedition!=expedition || Current==null))Begin(w);
+        if(!w){if(Current!=null)Finish();return;}
+        var me=DungeonParty.Local<PlayerAttack>();
+        if(!me)return;
+        var at=me.transform.position;
+        // Rooms entered.
+        if(w.Indoors(at))
+        {
+            var all=w.Rooms;int best=-1;float near=float.MaxValue;
+            for(int i=0;i<all.Length;i++){float d=(all[i].position-at).sqrMagnitude;if(d<near){near=d;best=i;}}
+            if(best>=0 && rooms.Add(best))Current.rooms=rooms.Count;
+        }
+        // Creatures met and their blows seen.
+        foreach(var b in MonsterBrain.All)
+        {
+            if(!b || !b.data || (b.transform.position-at).sqrMagnitude>18*18)continue;
+            var e=Entry(b.data);
+            if(watched.Add(b))
+            {
+                e.seen++;
+                string place=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":"The Ruins of Kista";
+                if(!e.places.Contains(place))e.places.Add(place);
+                e.habitat=string.Join(", ",e.places);
+                var life=b.Life;var def=b.data;
+                if(life)life.Died+=()=>Felled(def);
+            }
+            if(b.Strike!=null && !string.IsNullOrEmpty(b.Strike.id) && !e.attacks.Contains(b.Strike.id))e.attacks.Add(b.Strike.id);
+        }
+        // What has come into the pack: kept as discoveries in the archive.
+        var bag=me.GetComponent<Inventory>();
+        if(bag)foreach(var item in bag.items)
+        {
+            if(item==null || !item.definition || !held.Add(item))continue;
+            if(Time.time-began<2)continue;
+            Current.carried++;Current.carriedValue+=item.definition.value;
+            if(SkillShards.IsShard(item))Current.shards++;
+            string entry=Category(item)+": "+item.definition.displayName;
+            if(!Data.archive.Contains(entry)){Data.archive.Add(entry);Current.found.Add(item.definition.displayName);}
+        }
+        if(w.plan.defeated && Current.bosses==0){Current.bosses=1;Current.notable.Add(w.plan.destination=="hollowdeep"?"The Iron Colossus felled":"The Sovereign felled");}
+        foreach(var m in ExpeditionModifiers.Active.Where(m=>!m.known && ExpeditionModifiers.Discovered(m.id)))
+        {
+            string entry="Discovery: "+m.name;
+            if(!Data.archive.Contains(entry)){Data.archive.Add(entry);Current.uncovered++;}
+        }
+        Current.days=w.plan.day;
+        Current.minutes=(Time.time-began)/60f;
+        Current.reputation=GuildStanding.Reputation-repAtStart;
+        Current.quota=RunManager.Instance?RunManager.Instance.CurrentQuotaValue-quotaAtStart:0;
+        Current.healed=AbilityMastery.HealedTotal-healAtStart;Current.warded=AbilityMastery.WardedTotal-wardAtStart;
+        Current.outcome=me.GetComponent<Health>() is Health h && h.IsDead?"Fell in the dungeon":"In the dungeon";
+    }
+    public static string Category(LootItemData item)=>SkillShards.IsShard(item)?"Skill Shard":
+        item.definition.name.StartsWith("Royal")?"Boss reward":
+        item.definition.category switch{ItemKind.Weapon or ItemKind.Armor=>"Equipment",ItemKind.Material or ItemKind.Craft=>"Material",ItemKind.Valuable or ItemKind.Loot=>"Artifact",_=>"Find"};
+    void Felled(MonsterDefinition d)
+    {
+        var e=Entry(d);if(e==null)return;
+        e.felled++;if(Current!=null)Current.felled++;
+        Save();
+    }
+    void Begin(KistaWorld w)
+    {
+        if(Current!=null && Current.expedition!=w.plan.expedition)Finish();
+        expedition=w.plan.expedition;began=Time.time;
+        repAtStart=GuildStanding.Reputation;quotaAtStart=RunManager.Instance?RunManager.Instance.CurrentQuotaValue:0;
+        healAtStart=AbilityMastery.HealedTotal;wardAtStart=AbilityMastery.WardedTotal;
+        watched.Clear();rooms.Clear();held.Clear();
+        var me=DungeonParty.Local<PlayerAttack>();
+        if(me && me.GetComponent<Inventory>() is Inventory bag)foreach(var i in bag.items)held.Add(i);
+        Current=new Recap{destination=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":"The Ruins of Kista",expedition=expedition,outcome="In the dungeon"};
+        foreach(var m in ExpeditionModifiers.Active)Current.notable.Add("Expedition: "+m.name);
+    }
+    void Finish()
+    {
+        if(Current==null)return;
+        if(Current.outcome=="In the dungeon")Current.outcome="Extracted";
+        Data.last=Current;Data.expeditions++;Current=null;expedition=null;
+        Save();
+        open=true;tab=1;
+    }
+
+    // --- Journal ------------------------------------------------------------------------------------------------------
+    bool open;int tab;Vector2 scroll;
+    public static bool Open=>live && live.open;
+    static ExpeditionJournal live;
+    void Awake()=>live=this;
+    public static void Show(int page){if(live){live.open=true;live.tab=page;}}
+    void OnGUI()
+    {
+        if(!open)return;
+        var box=new Rect(Screen.width*.5f-300,Screen.height*.5f-250,600,500);
+        GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
+        var head=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};
+        var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
+        string[] tabs={"Guild","Last expedition","Bestiary","Archive"};
+        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*142,box.y+12,136,28),tab==i,tabs[i],GUI.skin.button))tab=i;
+        var inner=new Rect(box.x+20,box.y+52,560,410);
+        if(tab==0)GuildStanding.DrawLedger(inner,head,body);
+        else if(tab==1)DrawRecap(inner,head,body,Current??Last);
+        else if(tab==2)DrawBestiary(inner,head,body);
+        else DrawArchive(inner,head,body);
+        GUI.Label(new Rect(box.x+20,box.yMax-28,560,20),"J to close",body);
+    }
+    void DrawRecap(Rect r,GUIStyle head,GUIStyle body,Recap c)
+    {
+        if(c==null){GUI.Label(r,"No expedition yet.",body);return;}
+        GUI.Label(new Rect(r.x,r.y,r.width,28),$"{c.destination}: {c.outcome}",head);
+        string party=$"Shared progress\nQuota turned in: {c.quota}    Reputation earned: {c.reputation}    Days below: {c.days}    Time: {c.minutes:0} min\nRooms explored: {c.rooms}    Creatures felled: {c.felled}    Bosses felled: {c.bosses}";
+        string mine=$"Your part\nCarried out: {c.carried} finds worth {c.carriedValue} gold    Skill Shards: {c.shards}\nHealth restored to the wounded: {c.healed}    Blows kept off by wards: {c.warded}    Hidden dangers uncovered: {c.uncovered}";
+        GUI.Label(new Rect(r.x,r.y+34,r.width,70),party,body);
+        GUI.Label(new Rect(r.x,r.y+110,r.width,70),mine,body);
+        var lines=c.notable.Concat(c.found.Select(f=>"First found: "+f)).ToList();
+        GUI.Label(new Rect(r.x,r.y+186,r.width,24),"Notable",head);
+        GUI.Label(new Rect(r.x,r.y+212,r.width,190),lines.Count==0?"Nothing out of the ordinary.":string.Join("\n",lines.Take(9)),body);
+    }
+    void DrawBestiary(Rect r,GUIStyle head,GUIStyle body)
+    {
+        if(Data.beasts.Count==0){GUI.Label(r,"No creature met yet.",body);return;}
+        scroll=GUI.BeginScrollView(r,scroll,new Rect(0,0,r.width-20,Data.beasts.Count*150));
+        float y=0;
+        foreach(var b in Data.beasts)
+        {
+            GUI.Label(new Rect(0,y,r.width-20,26),b.title,head);
+            var def=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault(m=>m.tribe.ToString()==b.id);
+            string weak=b.felled>=3 && def?$"Toughness {def.hp}; turns aside {def.resist:P0} of a blow's posture"+(b.variants.Count>0?"; variants resist: "+string.Join(", ",b.variants.Select(Resists)):""):"Weaknesses: fell it three times to learn them.";
+            GUI.Label(new Rect(0,y+26,r.width-20,120),
+                $"Habitat: {b.habitat}\nMet {b.seen}, felled {b.felled}, carved {b.carved}\n"+
+                "Blows seen: "+(b.attacks.Count>0?string.Join(", ",b.attacks):"none yet")+"\n"+
+                "Carving: "+(b.materials.Count>0?string.Join(", ",b.materials):b.felled>0?"carve one to learn":"unknown")+"\n"+
+                (b.variants.Count>0?"Variants seen: "+string.Join(", ",b.variants)+"\n":"")+weak,body);
+            y+=150;
+        }
+        GUI.EndScrollView();
+    }
+    static string Resists(string title)
+    {
+        var v=VariantTuning.Live.table.FirstOrDefault(x=>x.title==title);
+        return v==null || v.resists.Length==0?title+" (nothing)":title+" ("+string.Join(", ",v.resists.Select(x=>x.kind+(x.keep==0?" immune":" "+(1-x.keep).ToString("P0"))))+")";
+    }
+    void DrawArchive(Rect r,GUIStyle head,GUIStyle body)
+    {
+        if(Data.archive.Count==0){GUI.Label(r,"Nothing found yet.",body);return;}
+        var groups=Data.archive.GroupBy(a=>a.Split(':')[0]).ToList();
+        scroll=GUI.BeginScrollView(r,scroll,new Rect(0,0,r.width-20,groups.Sum(g=>30+18*g.Count())));
+        float y=0;
+        foreach(var g in groups)
+        {
+            GUI.Label(new Rect(0,y,r.width-20,26),$"{g.Key} ({g.Count()})",head);y+=28;
+            foreach(var e in g){GUI.Label(new Rect(12,y,r.width-32,18),e.Substring(e.IndexOf(':')+1).Trim(),body);y+=18;}
+        }
+        GUI.EndScrollView();
+    }
+}

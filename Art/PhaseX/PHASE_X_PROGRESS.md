@@ -88,7 +88,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 129-132 | Boss variants | Blocked | standard bosses unfinished |
 | 133-136 | Multi-day objectives | Not started | |
 | 137-145 | Social and quality of life | Not started | voice missing |
-| 146-150 | Recap, bestiary, archive | Not started | `Assets/Bestiary` folder exists |
+| 146-150 | Recap, bestiary, archive | Validated (M29, phase-viii) | ExpeditionJournal on J; JournalCheck 10/0 (KB222) |
 | 151-160 | Difficulty, economy | Not started | |
 | 161-167 | Art, animation, audio, lighting | Not started | |
 | 168-175 | Authority, save, migration | Not started | no save system to migrate from: build version 1 |
