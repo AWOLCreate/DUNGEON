@@ -143,7 +143,8 @@ public static partial class PhaseIIITest
                     int at2=Room(nest.transform.position);
                     if(at2<=0 || plan.rooms[at2].azure){nestsMisplaced++;valid=false;Debug.LogWarning("VI nest in "+(at2<0?"no room":plan.rooms[at2].theme)+" "+seed);continue;}
                     var r=plan.rooms[at2];
-                    int rank=System.Array.IndexOf(dest.biome.residents,nest.monster);
+                    // A variant counts as the creature it is a kind of.
+                    int rank=System.Array.FindIndex(dest.biome.residents,m=>m && m.tribe==nest.monster.tribe);
                     // The first rooms hold the weakest residents; the strongest appear only deep (depth above 0.68).
                     if(at2<3 && rank!=0 || rank==2 && r.depth<=.68f){wrongRank++;valid=false;}
                     string tribe=nest.monster.tribe.ToString();

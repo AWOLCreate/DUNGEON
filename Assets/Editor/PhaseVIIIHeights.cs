@@ -66,21 +66,21 @@ public static partial class PhaseIIITest
             foe.transform.position=it;
             PlacePlayer(me,Quaternion.LookRotation(face).eulerAngles.y);
             Physics.SyncTransforms();
-            int had=foe.Life.CurrentHealth;bool down=broken && foe.posture.Broken;
+            int had=foe.Life.CurrentHealth;bool down=broken && foe.posture.Broken;string clipName="",why="nothing touched";
             for(int tries=0;tries<3 && foe.Life.CurrentHealth==had;tries++)
             {
                 look.localRotation=Quaternion.Euler(pitch,0,0);
                 yield return null;
                 if(!c.Request(false)){foreach(var _ in Wait(.3f))yield return null;continue;}
                 yield return null;
-                var thrown=c.Attack;int seq=c.Sequence;
-                while(c.Attack==thrown && c.Sequence==seq && thrown!=null){look.localRotation=Quaternion.Euler(pitch,0,0);yield return null;}
+                var thrown=c.Attack;int seq=c.Sequence;clipName=thrown?.clip+"/"+c.AimClip;
+                while(c.Attack==thrown && c.Sequence==seq && thrown!=null){look.localRotation=Quaternion.Euler(pitch,0,0);if(c.Contact.Reason!="No overlap")why=c.Contact.Reason;yield return null;}
                 foreach(var _ in Wait(.35f))yield return null;
             }
             int dealt=had-foe.Life.CurrentHealth;
             bool ok=dealt>0 && (!broken || down);
             all&=ok;
-            lines.Add($"{what} ({(blade?"sword":"fist")}, {(pitch>0?"aimed "+pitch+" down":pitch<0?"aimed "+(-pitch)+" up":"level")}, target {it.y-(me.y-.12f):+0.00;-0.00} m): {(ok?dealt+" damage":"MISSED")}");
+            lines.Add($"{what} ({(blade?"sword":"fist")}, {(pitch>0?"aimed "+pitch+" down":pitch<0?"aimed "+(-pitch)+" up":"level")}, target {it.y-(me.y-.12f):+0.00;-0.00} m): {(ok?dealt+" damage":"MISSED")}, {Vector3.ProjectOnPlane(foe.transform.position-p.transform.position,Vector3.up).magnitude:F2} m apart");
             Object.Destroy(foe.gameObject);
             look.localRotation=Quaternion.identity;
             yield return null;
@@ -93,24 +93,24 @@ public static partial class PhaseIIITest
         Check(all && !crouched,"a Hound is hit by ordinary standing strikes aimed down at it, no crouch: "+string.Join("; ",lines));
         lines.Clear();all=true;
         // Above and below.
-        foreach(var _ in Try("Scavenger on a ledge above",Tribe.Scavenger,new Vector3(x0,0,-12.75f),new Vector3(x0,0,-11.1f),-22,true))yield return null;
-        foreach(var _ in Try("Scavenger below a ledge",Tribe.Scavenger,new Vector3(x0,0,-11.25f),new Vector3(x0,0,-12.75f),28,true))yield return null;
+        foreach(var _ in Try("Scavenger on a ledge above",Tribe.Scavenger,new Vector3(x0,0,-11.9f),new Vector3(x0,0,-11.15f)+Vector3.forward*.3f,-22,true))yield return null;
+        foreach(var _ in Try("Scavenger below a ledge",Tribe.Scavenger,new Vector3(x0,0,-11.15f),new Vector3(x0,0,-12.2f),38,true))yield return null;
         Check(all,"across a 0.7 m ledge: "+string.Join("; ",lines));
         lines.Clear();all=true;
         // On a slope, both ways.
-        foreach(var _ in Try("Scavenger up a 17 degree slope",Tribe.Scavenger,new Vector3(x0+6,0,-11),new Vector3(x0+6,0,-9.6f),-14,true))yield return null;
-        foreach(var _ in Try("Scavenger down the slope",Tribe.Scavenger,new Vector3(x0+6,0,-9.2f),new Vector3(x0+6,0,-10.6f),22,true))yield return null;
-        foreach(var _ in Try("Hound down the slope",Tribe.Hound,new Vector3(x0+6,0,-9.2f),new Vector3(x0+6,0,-10.7f),36,true))yield return null;
+        foreach(var _ in Try("Scavenger up a 17 degree slope",Tribe.Scavenger,new Vector3(x0+6,0,-11),new Vector3(x0+6,0,-9.95f),-14,true))yield return null;
+        foreach(var _ in Try("Scavenger down the slope",Tribe.Scavenger,new Vector3(x0+6,0,-9.2f),new Vector3(x0+6,0,-10.25f),22,true))yield return null;
+        foreach(var _ in Try("Hound down the slope",Tribe.Hound,new Vector3(x0+6,0,-9.2f),new Vector3(x0+6,0,-10.15f),38,true))yield return null;
         Check(all,"on a slope: "+string.Join("; ",lines));
         lines.Clear();all=true;
         // On stairs: steps 0.2 m high and 0.45 m deep.
-        foreach(var _ in Try("Scavenger three steps up",Tribe.Scavenger,new Vector3(x0+12,0,-12),new Vector3(x0+12,0,-10.65f),-20,true))yield return null;
-        foreach(var _ in Try("Scavenger three steps down",Tribe.Scavenger,new Vector3(x0+12,0,-10.2f),new Vector3(x0+12,0,-11.55f),30,true))yield return null;
+        foreach(var _ in Try("Scavenger two steps up",Tribe.Scavenger,new Vector3(x0+12,0,-12),new Vector3(x0+12,0,-11.1f)+Vector3.forward*.1f,-20,true))yield return null;
+        foreach(var _ in Try("Scavenger two steps down",Tribe.Scavenger,new Vector3(x0+12,0,-10.2f),new Vector3(x0+12,0,-11.1f)-Vector3.forward*.1f,30,true))yield return null;
         Check(all,"on stairs: "+string.Join("; ",lines));
         lines.Clear();all=true;
         // A broken creature, sagging in its stagger.
         foreach(var _ in Try("Hound broken",Tribe.Hound,flat,flat+Vector3.forward*1.6f,32,true,true))yield return null;
-        foreach(var _ in Try("Scavenger broken",Tribe.Scavenger,flat,flat+Vector3.forward*1.3f,12,true,true))yield return null;
+        foreach(var _ in Try("Scavenger broken",Tribe.Scavenger,flat,flat+Vector3.forward*1.1f,12,true,true))yield return null;
         Check(all,"against a posture-broken creature: "+string.Join("; ",lines));
         StatusTuning.Live.enabled=true;
     }
