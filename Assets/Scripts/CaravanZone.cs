@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 public class CaravanZone : MonoBehaviour
@@ -34,6 +35,12 @@ public class CaravanZone : MonoBehaviour
         if (Application.isPlaying)
         {
             if(!DungeonParty.Guest)RunManager.Instance.LoadCaravanCargo(this);
+            // Caravan fittings (Phase X milestone 25): racks on the wagon, and supplies packed at the guild laid in the cargo.
+            if(!DungeonParty.Guest)
+            {
+                Racks();
+                if(RunManager.Instance.currentDay<=1)foreach(var s in CaravanWorks.Unpack()){SpawnCargoItem(s);Unpacked++;}
+            }
             StartCoroutine(EnableCargoNoticesAfterRestore());
         }
     }
@@ -46,6 +53,13 @@ public class CaravanZone : MonoBehaviour
         }
 
         LootItem loot = other.GetComponent<LootItem>();
+
+        if (loot != null && !trackedLoot.Contains(loot) && CargoWeight + (loot.GetData()?.TotalWeight ?? 0) > CaravanWorks.Capacity + .001f)
+        {
+            Refused++;
+            PostCargoNotice($"No room in the caravan for {loot.itemName} ({CargoWeight:0}/{CaravanWorks.Capacity:0} weight). Cargo racks at the guild make more.");
+            return;
+        }
 
         if (loot != null)
         {
@@ -69,6 +83,32 @@ public class CaravanZone : MonoBehaviour
             trackedLoot.Remove(loot);
             if(canPostCargoNotices)AudioCuePlayer.UI("Release",.15f);
             PostCargoNotice($"{loot.itemName} removed from caravan.");
+        }
+    }
+
+    // Weight of what the caravan holds, against CaravanWorks.Capacity.
+    public float CargoWeight{get{RefreshTrackedLoot();float w=0;foreach(var l in trackedLoot)if(l && l.GetData()!=null)w+=l.GetData().TotalWeight;return w;}}
+    public static int Refused {get;private set;}
+    public static int Unpacked {get;private set;}
+    public int RackCount {get;private set;}
+    // One rack of crates for each cargo fitting, along the wagon's side.
+    void Racks()
+    {
+        int level=CaravanWorks.Level("cargo");
+        var wood=new Material(Resources.Load<Material>("ExpeditionUnlit")){color=new Color(.42f,.29f,.17f)};
+        var b=zoneCollider?zoneCollider.bounds:new Bounds(transform.position,Vector3.one*4);
+        for(int i=0;i<level;i++)
+        {
+            var rack=new GameObject("Cargo Rack "+(i+1));rack.transform.SetParent(transform,true);
+            rack.transform.position=new Vector3(b.min.x-.7f,b.min.y,b.center.z+(i-1)*1.3f);
+            for(int k=0;k<3;k++)
+            {
+                var crate=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(crate.GetComponent<Collider>());
+                crate.name="Crate";crate.transform.SetParent(rack.transform,false);
+                crate.transform.localPosition=new Vector3(0,.3f+k*.58f,0);crate.transform.localScale=new Vector3(.9f,.55f,1.1f);
+                crate.GetComponent<Renderer>().sharedMaterial=wood;
+            }
+            RackCount++;
         }
     }
 
@@ -274,6 +314,7 @@ public class CaravanZone : MonoBehaviour
             return;
         }
 
+        var before=new HashSet<LootItem>(trackedLoot);
         trackedLoot.Clear();
 
         LootItem[] allLoot = FindObjectsByType<LootItem>(FindObjectsInactive.Exclude);
@@ -301,6 +342,13 @@ public class CaravanZone : MonoBehaviour
             {
                 trackedLoot.Add(loot);
             }
+        }
+        // Over the caravan's capacity: what came in last is not cargo (it stays where it lies, but is not carried home).
+        float weight=0;foreach(var l in trackedLoot)weight+=l.GetData()?.TotalWeight??0;
+        foreach(var l in trackedLoot.Where(l=>!before.Contains(l)).Concat(trackedLoot.Where(before.Contains)).ToList())
+        {
+            if(weight<=CaravanWorks.Capacity+.001f)break;
+            weight-=l.GetData()?.TotalWeight??0;trackedLoot.Remove(l);
         }
     }
 

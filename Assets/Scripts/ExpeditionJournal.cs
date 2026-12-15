@@ -63,7 +63,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
     }
     void Update()
     {
-        if(UnityEngine.InputSystem.Keyboard.current!=null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame)open=!open;
+        if(UnityEngine.InputSystem.Keyboard.current!=null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame){if(open)Close();else OpenAt(tab);}
         if(Time.time<nextLook)return;
         nextLook=Time.time+.4f;
         var w=KistaWorld.Live;
@@ -146,7 +146,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
         if(Current.outcome=="In the dungeon")Current.outcome="Extracted";
         Data.last=Current;Data.expeditions++;Current=null;expedition=null;
         Save();
-        open=true;tab=1;
+        OpenAt(1);
     }
 
     // --- Journal ------------------------------------------------------------------------------------------------------
@@ -154,7 +154,29 @@ public sealed class ExpeditionJournal:MonoBehaviour
     public static bool Open=>live && live.open;
     static ExpeditionJournal live;
     void Awake()=>live=this;
-    public static void Show(int page){if(live){live.open=true;live.tab=page;}}
+    public static void Show(int page){if(live)live.OpenAt(page);}
+    CursorLockMode savedLock;bool savedVisible;CombatController menuOwner;
+    // Opening frees the cursor and holds the fight like any other menu; with no player (between scenes) it only shows.
+    void OpenAt(int page)
+    {
+        tab=page;
+        if(open)return;
+        var me=DungeonParty.Local<PlayerAttack>();
+        menuOwner=me?me.GetComponent<CombatController>():null;
+        if(menuOwner && (menuOwner.MenuOpen || !menuOwner.TryOpenMenu()))return;
+        if(menuOwner)menuOwner.MenuOpen=true;
+        savedLock=Cursor.lockState;savedVisible=Cursor.visible;
+        Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        open=true;AudioCuePlayer.UI("PackOpen");
+    }
+    void Close()
+    {
+        if(!open)return;
+        open=false;
+        if(menuOwner)menuOwner.MenuOpen=false;
+        Cursor.lockState=savedLock;Cursor.visible=savedVisible;
+        AudioCuePlayer.UI("PackClose");
+    }
     void OnGUI()
     {
         if(!open)return;
@@ -162,13 +184,14 @@ public sealed class ExpeditionJournal:MonoBehaviour
         GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
         var head=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
-        string[] tabs={"Guild","Last expedition","Bestiary","Archive"};
-        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*142,box.y+12,136,28),tab==i,tabs[i],GUI.skin.button))tab=i;
+        string[] tabs={"Guild","Last expedition","Bestiary","Archive","Caravan"};
+        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*114,box.y+12,108,28),tab==i,tabs[i],GUI.skin.button))tab=i;
         var inner=new Rect(box.x+20,box.y+52,560,410);
         if(tab==0)GuildStanding.DrawLedger(inner,head,body);
         else if(tab==1)DrawRecap(inner,head,body,Current??Last);
         else if(tab==2)DrawBestiary(inner,head,body);
-        else DrawArchive(inner,head,body);
+        else if(tab==3)DrawArchive(inner,head,body);
+        else DrawCaravan(inner,head,body);
         GUI.Label(new Rect(box.x+20,box.yMax-28,560,20),"J to close",body);
     }
     void DrawRecap(Rect r,GUIStyle head,GUIStyle body,Recap c)
@@ -206,6 +229,41 @@ public sealed class ExpeditionJournal:MonoBehaviour
     {
         var v=VariantTuning.Live.table.FirstOrDefault(x=>x.title==title);
         return v==null || v.resists.Length==0?title+" (nothing)":title+" ("+string.Join(", ",v.resists.Select(x=>x.kind+(x.keep==0?" immune":" "+(1-x.keep).ToString("P0"))))+")";
+    }
+    string said="";
+    // The caravan's fittings: bought at the guild, used at the dungeon caravan.
+    void DrawCaravan(Rect r,GUIStyle head,GUIStyle body)
+    {
+        var me=DungeonParty.Local<PlayerAttack>();
+        var bag=me?me.GetComponent<Inventory>():null;
+        bool guild=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="GuildScene";
+        var zone=FindAnyObjectByType<CaravanZone>();
+        bool atCaravan=zone && me && zone.IsPlayerInside(me.gameObject);
+        float y=r.y;
+        GUI.Label(new Rect(r.x,y,r.width,24),guild?"Fit out the caravan":atCaravan?"At the caravan":"The caravan (fit it out at the guild, use it at the dungeon)",head);y+=28;
+        foreach(var f in CaravanWorks.Fittings)
+        {
+            int l=CaravanWorks.Level(f.id),max=f.prices.Length;
+            GUI.Label(new Rect(r.x,y,330,36),$"{f.name}  {l}/{max}\n{f.text}",body);
+            if(guild && l<max && GUI.Button(new Rect(r.x+340,y+4,200,28),$"Fit for {CaravanWorks.NextPrice(f.id)} g"))CaravanWorks.Buy(f.id,bag,out said);
+            y+=40;
+        }
+        if(guild && CaravanWorks.SupplySlots>0)
+        {
+            GUI.Label(new Rect(r.x,y,r.width,20),$"Supplies packed {CaravanWorks.Packed.Count}/{CaravanWorks.SupplySlots}: {string.Join(", ",CaravanWorks.Packed)}",body);y+=22;
+            for(int i=0;i<CaravanWorks.Supplies.Length;i++){var s=CaravanWorks.Supplies[i];if(GUI.Button(new Rect(r.x+i*184,y,178,26),$"{s.name} {s.price} g"))CaravanWorks.Pack(s.id,bag,out said);}
+            y+=30;
+        }
+        if(atCaravan)
+        {
+            GUI.Label(new Rect(r.x,y,r.width,20),$"Cargo {zone.CargoWeight:0}/{CaravanWorks.Capacity:0} weight.   Treatment left today: {CaravanWorks.TreatmentLeft}",body);y+=22;
+            if(GUI.Button(new Rect(r.x,y,134,26),"Treat wounds"))CaravanWorks.Treat(me.GetComponent<Health>(),out said);
+            if(GUI.Button(new Rect(r.x+140,y,134,26),"Mend weapon"))CaravanWorks.Mend(bag,out said);
+            if(GUI.Button(new Rect(r.x+280,y,134,26),"Brew Glowstone"))CaravanWorks.Brew(bag,null,false,out said);
+            if(GUI.Button(new Rect(r.x+420,y,134,26),"Mana draught"))CaravanWorks.Brew(bag,me.GetComponent<CombatController>(),true,out said);
+            y+=30;
+        }
+        GUI.Label(new Rect(r.x,y,r.width,40),said,body);
     }
     void DrawArchive(Rect r,GUIStyle head,GUIStyle body)
     {

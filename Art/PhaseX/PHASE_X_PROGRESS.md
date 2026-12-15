@@ -84,7 +84,7 @@ Basis: `Art/PhaseVIII/Checklist.md` (33 boxes checked, 165 open), `Art/PhaseIX/P
 | 95-99 | Mastery | Validated (M21, phase-viii) | AbilityMastery; MasteryCheck 19/0, SkillsCheck.Library 77/0 with live mastery growth (KB219) |
 | 100-104 | Equipment sets | Not started | equipment exists; attributes do not |
 | 105-110 | Character customization | Not started | hand anatomy pass open |
-| 111-128 | Camp and caravan | Not started | camp is a bare platform; needs a save system |
+| 111-128 | Camp and caravan | Caravan side validated (M25, phase-viii); camp upgrades are M24 | CaravanWorks: six fittings bought at the guild, daily use at the caravan, capacity enforced, supplies packed; CaravanCheck 14/0 (KB231) |
 | 129-132 | Boss variants | Blocked | standard bosses unfinished |
 | 133-136 | Multi-day objectives | Not started | |
 | 137-145 | Social and quality of life | Not started | voice missing |

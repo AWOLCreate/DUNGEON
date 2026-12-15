@@ -357,6 +357,7 @@ public class RunManager : MonoBehaviour
         DungeonParty.Overnight();
         AudioCuePlayer.UI("Rest");
         int restoredHealth = RestoreHealthAtCaravan();
+        string bedrolls = CaravanWorks.Rest(DungeonParty.Local<PlayerAttack>()?.gameObject);
         int lootBonusValue = AmplifyLooseDungeonLootValues(out int affectedLootCount);
         string lootBonusText = affectedLootCount > 0
             ? $" Loose loot gained +{lootBonusValue} total value across {affectedLootCount} item(s)."
@@ -364,6 +365,7 @@ public class RunManager : MonoBehaviour
         cycleSummary = restoredHealth > 0
             ? $"Stayed overnight in the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}. Restored {restoredHealth} health.{lootBonusText}"
             : $"Stayed overnight in the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}.{lootBonusText}";
+        cycleSummary += bedrolls;
         Notify(cycleSummary);
         return true;
     }
