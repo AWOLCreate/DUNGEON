@@ -11,6 +11,8 @@ public static class MiningTools
     public static readonly string[] Ids={"hollowdeep.pick.basic","hollowdeep.pick.reinforced","hollowdeep.pick.advanced"};
     static readonly string[] Keys={"PickBasic","PickReinforced","PickAdvanced"};
     public static readonly string[] Names={"a Miner's Pickaxe","a Reinforced Pickaxe","a Hollowsteel Rock Breaker"};
+    public const string Cog="hollowdeep.cog";
+    public static ItemDefinition CogItem=>Resources.Load<ItemDefinition>("World/Hollowdeep/Tools/DriveCog");
     public static int Tier(ItemDefinition d)=>d?Array.IndexOf(Ids,d.id):-1;
     public static ItemDefinition Item(int tier)=>tier<0 || tier>2?null:Resources.Load<ItemDefinition>("World/Hollowdeep/Tools/"+Keys[tier]);
 }

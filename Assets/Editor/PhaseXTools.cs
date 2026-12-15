@@ -66,7 +66,25 @@ public static class PhaseXTools
                 Object.DestroyImmediate(pick);Object.DestroyImmediate(model);
                 made.Add(d);
             }
+            // Milestone 9: the drive cog that brings a dead machine back. The wall gear from the props kit, at hand size.
+            var gear=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/World/Hollowdeep/Props/Gear.prefab");
+            var cog=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+"DriveCog.asset");
+            if(!cog){cog=ScriptableObject.CreateInstance<ItemDefinition>();AssetDatabase.CreateAsset(cog,Dir+"DriveCog.asset");}
+            cog.id=MiningTools.Cog;cog.displayName="Drive Cog";cog.category=ItemKind.Quest;cog.rarity="Uncommon";cog.weight=3;cog.value=20;cog.stackLimit=3;
+            cog.description="A toothed bronze wheel from the old works. A dead engine missing one will turn again with it.";
+            var cogPick=new GameObject("DriveCogPickup");
+            var cogShow=Object.Instantiate(gear,cogPick.transform);cogShow.name="Model";cogShow.transform.localScale=Vector3.one*.16f;
+            cogShow.transform.localRotation=Quaternion.Euler(90,0,0);
+            var cb=cogShow.GetComponent<Renderer>().bounds;cogShow.transform.localPosition=-cb.center;
+            var cbox=cogPick.AddComponent<BoxCollider>();cbox.size=Vector3.Max(cb.size,Vector3.one*.08f);
+            var crb=cogPick.AddComponent<Rigidbody>();crb.mass=3;crb.angularDamping=2;
+            cogPick.AddComponent<LootItem>().SetData(cog.Create());
+            cog.icon=PhaseXProps.Icon(cogPick,"DriveCog",Dir);
+            cog.worldPrefab=PrefabUtility.SaveAsPrefabAsset(cogPick,Dir+"DriveCogPickup.prefab");
+            Object.DestroyImmediate(cogPick);
+            EditorUtility.SetDirty(cog);
             AssetDatabase.SaveAssets();
+            Ok(cog.worldPrefab && cog.icon && Resources.Load<ItemDefinition>("World/Hollowdeep/Tools/DriveCog")==cog,"the drive cog has a pickup and an icon");
             Ok(made.Count==3,"three mining tools built (basic, reinforced, advanced)");
             Ok(made.All(d=>d.equippedModel && d.worldPrefab && d.icon && d.weight>0 && d.durability>0 && d.moveset),"each has a held model, a pickup, an icon, weight, durability and a swing");
             Ok(made.Select((d,i)=>MiningTools.Tier(d)==i).All(x=>x),"tool tiers read back from the items");
