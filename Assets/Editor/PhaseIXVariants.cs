@@ -29,7 +29,8 @@ public static partial class PhaseIIITest
         SenseTuning.Live.hearing=false;
         StatusTuning.Live.enabled=true;
         var rules=VariantTuning.Live;
-        var far=arena+Vector3.back*44;
+        // The court is 48 m square about the origin and the arena stands near its south edge: this is the far side.
+        var far=new Vector3(-6,.12f,20);
         PlacePlayer(far);
         yield return null;
 
@@ -128,12 +129,13 @@ public static partial class PhaseIIITest
         yield return null;
 
         // --- Alpha Hollow Hound: the pack comes, and breaks --------------------------------------------------------------
-        var packAt=arena+Vector3.forward*2;
+        // East of the benches and dummies, where there is open floor to run across.
+        var packAt=arena+new Vector3(16,0,12);
         var one=Var(Tribe.Hound,"",packAt+Vector3.right*2,0);var two=Var(Tribe.Hound,"",packAt+Vector3.left*2,0);
         yield return null;yield return null;
         bool idle=!one.Target && !two.Target && one.State!=HuntState.Investigate;
-        PlacePlayer(arena+Vector3.back*22,0);
-        var alpha=Var(Tribe.Hound,"alpha",arena+Vector3.back*14+Vector3.left*6,160);
+        PlacePlayer(arena+Vector3.back*7.5f,0);
+        var alpha=Var(Tribe.Hound,"alpha",arena+Vector3.back+Vector3.right*2,200);
         var av=alpha.GetComponent<CreatureVariant>();
         foreach(var _ in Wait(5,()=>av.Rallied>=2))yield return null;
         yield return null;
@@ -202,7 +204,8 @@ public static partial class PhaseIIITest
         SenseTuning.Live.hearing=false;
         StatusTuning.Live.enabled=true;
         var rules=VariantTuning.Live;
-        var far=arena+Vector3.back*44;
+        // The court is 48 m square about the origin and the arena stands near its south edge: this is the far side.
+        var far=new Vector3(-6,.12f,20);
         var post=new GameObject("Variant striker").transform;
         int Hit(MonsterBrain m,Vector3 from,int damage){post.position=m.transform.position+from;int before=m.Life.CurrentHealth;m.Life.ReceiveHit(Blow(post,m,damage));return before-m.Life.CurrentHealth;}
         PlacePlayer(far);
@@ -291,7 +294,7 @@ public static partial class PhaseIIITest
         PlacePlayer(arena,0);
         var cursed=Var(Tribe.Brute,"cursed",arena+Vector3.forward*4);
         var cv=cursed.GetComponent<CreatureVariant>();
-        var bare=Var(Tribe.Brute,"",far+Vector3.forward*8,0);bare.enabled=false;
+        var bare=Var(Tribe.Brute,"",far+Vector3.back*5,0);bare.enabled=false;
         life=hp.CurrentHealth;
         foreach(var _ in Wait(16,()=>hp.CurrentHealth<life))yield return null;
         yield return null;
