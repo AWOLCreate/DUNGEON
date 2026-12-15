@@ -19,23 +19,14 @@ names=[b.name for b in B if b.use_deform]
 def x(a):return Q((1,0,0),radians(a))
 def y(a):return Q((0,1,0),radians(a))
 def z(a):return Q((0,0,1),radians(a))
-# Cumulative flexion of the three finger joints, the stagger from index to little, and thumb curl.
-curl=(88,182,238,1,50)
-# Thumb: swing across the palm (z), fold over the fingers (x), roll (y), per joint.
-thumb=((1.0,.13,0),(.9,1.39,2.1),(.54,.88,.53))
-gather={'Index':12,'Middle':4,'Ring':-4,'Little':-16}
-D={}
-for prefix,s in [('Left',1),('Right',-1)]:
-    for digit in ['Index','Middle','Ring','Little','Thumb']:
-        for j in range(1,4):
-            if digit=='Thumb':
-                a=curl[4]
-                q=z(-s*a*thumb[0][j-1])@x(a*thumb[1][j-1])@y(s*a*thumb[2][j-1])
-            else:
-                bend=curl[j-1]+curl[3]*(['Index','Middle','Ring','Little'].index(digit)-1)
-                if digit=='Index' and j==1:bend-=4
-                q=z(-s*gather[digit]*min(.16,bend/510))@y(s*bend)
-            D[prefix+digit+str(j)]=q
+# Phase X milestone 32 / M10 follow-up: the earlier fist bent every finger about one fixed axis, so the index and little
+# fingers closed sideways of the palm and stopped about 4 cm short of it (a claw), and the thumb stood off. The pose is
+# now Art/PhaseX/Hands/fist_pose.py: each finger closes about the knuckle line straight into the palm, the thumb folds
+# across the index and middle fingers. Measured and photographed on the game body by Art/PhaseX/Hands/fist_review.py.
+import importlib.util
+spec=importlib.util.spec_from_file_location('fist_pose',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','PhaseX','Hands','fist_pose.py'))
+fist_pose=importlib.util.module_from_spec(spec);spec.loader.exec_module(fist_pose)
+D=fist_pose.table(B)
 def unity(q):return (q.x,-q.y,-q.z,q.w)
 with open(out+'/DungeonHands.bytes','wb') as f:
     def write(fmt,*data):f.write(struct.pack('<'+fmt,*data))

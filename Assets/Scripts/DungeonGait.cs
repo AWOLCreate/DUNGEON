@@ -71,6 +71,8 @@ public sealed class DungeonGait
     int[][] hands;
     // Review only: shows the Phase VII fist for before-and-after sheets.
     public static bool PhaseVIIFist;
+    // Review only: how far each hand's fingers were from the old fist on the last frame (degrees, left and right).
+    public static readonly float[] FistApart=new float[2];
     void Fist()
     {
         if(PhaseVIIFist)return;
@@ -87,6 +89,7 @@ public sealed class DungeonGait
             float apart=0;
             foreach(var i in hand)apart+=Quaternion.Angle(joints[i].localRotation,old[i]);
             apart/=Mathf.Max(1,hand.Length);
+            FistApart[hand==hands[0]?0:1]=apart;
             float w=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,25,apart));
             if(w<=0)continue;
             foreach(var i in hand)

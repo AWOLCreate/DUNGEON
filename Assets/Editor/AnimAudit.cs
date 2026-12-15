@@ -230,6 +230,7 @@ public static class AnimAudit
                 if(c.PoseProgress<.44f)return false;
                 var lead=body.GetBoneTransform(HumanBodyBones.LeftHand).position;var rear=body.GetBoneTransform(HumanBodyBones.RightHand).position;
                 var hand=me.InverseTransformPoint(lead).z>me.InverseTransformPoint(rear).z?HumanBodyBones.LeftHand:HumanBodyBones.RightHand;
+                Debug.Log($"X FIST {(before?"before":"after")} {c.Attack.id} apart left {DungeonGait.FistApart[0]:0.0} right {DungeonGait.FistApart[1]:0.0}");
                 lines.Add($"row {row}: {(before?"Phase VII fist, ":"")}{c.Attack.id} {hand} at contact from front, its right, its left, rear, above-front, above-right, below");
                 HandShot(hand,0,0,row);HandShot(hand,90,1,row);HandShot(hand,-90,2,row);HandShot(hand,180,3,row);HandShot(hand,20,4,row,50);HandShot(hand,110,5,row,50);HandShot(hand,40,6,row,-50);
                 row++;return true;},160));
