@@ -27,7 +27,11 @@ MonoBehaviour:
   stackLimit: 1
   weapon: 4
   twoHanded: 0
-  moveset: {fileID: 11400000, guid: 427bb5254bb93214b9432b98cbf44dc9, type: 2}
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: dca2034ec84681a4ba0609385c27deb3, type: 2}
   damage: 20
   bonusDamage: 0
   speed: 0.92

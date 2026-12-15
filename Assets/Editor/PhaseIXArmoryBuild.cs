@@ -155,6 +155,27 @@ public static class PhaseIXArmoryBuild
                 if(m.rushLight!=null && m.rushLight.Valid)m.rushLight.healthMomentum=Mathf.Max(m.rushLight.healthMomentum,.35f);
                 m.mitigation=.5f;m.guardArc=105;m.parryWindow=.15f;
                 break;
+            case "Mace":
+                // Phase VIII item 50: the Pilgrim's Mace. Weight on the end of a short haft: three blows that land hard on
+                // posture and balance and hold the body a moment longer; no thrust, a narrower parry.
+                m.combo=new[]{As(S("Chop"),AttackContext.Standing,AttackDirection.None,false,1),As(S("SlashR"),AttackContext.Standing,AttackDirection.None,false,1.05f),
+                    As(S("Chop"),AttackContext.Standing,AttackDirection.None,false,1.3f)};
+                m.combo[2].duration*=1.12f;
+                m.heavy.charge=true;m.heavy.damageScale=1.85f;
+                Drop(a=>a.direction==AttackDirection.Thrust);
+                Each(a=>{a.range=1.35f;a.radius=.1f;a.duration*=1.08f;a.stamina*=1.25f;a.postureScale=Posture(a)*1.5f;a.movement*=.75f;a.knockback*=1.5f;a.stagger*=1.4f;
+                    a.hitStop=a.heavy || a.context==AttackContext.Sprint || a.context==AttackContext.Air?.08f:.05f;});
+                m.mitigation=.5f;m.guardArc=105;m.parryWindow=.15f;
+                break;
+            case "Staff":
+                // Phase VIII item 50: the Apprentice's Staff when it has to be a weapon. Long pokes and a sweep that keep
+                // things off; little hurt, little posture, cheap, and a wide guard along the stave.
+                m.combo=new[]{As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,.9f),As(S("Sweep"),AttackContext.Standing,AttackDirection.None,false,1),
+                    As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,1.15f)};
+                m.heavy=As(S("Sweep"),AttackContext.Standing,AttackDirection.None,true,1.6f);m.heavy.charge=false;
+                Each(a=>{a.range=1.9f;a.radius=.055f;a.stamina*=.85f;a.postureScale=Posture(a)*.8f;a.knockback=Mathf.Max(a.knockback*1.3f,.4f);a.hitStop=.02f;});
+                m.mitigation=.45f;m.guardArc=130;m.parryWindow=.16f;
+                break;
             case "Longbow":
                 // The stave is not swung; these only describe how it is held and how poorly it guards.
                 m.allowParry=false;m.mitigation=.2f;m.guardArc=80;
@@ -183,6 +204,25 @@ public static class PhaseIXArmoryBuild
         return m;
     }
 
+    // Phase VIII item 50: the Priest's mace and the Mage's staff stop borrowing the sword's moveset.
+    public static void StartArms()
+    {
+        AssetDatabase.Refresh();
+        var sword=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+"Wayfarer.asset");
+        var boxing=AssetDatabase.LoadAssetAtPath<CombatMoveset>(Dir+"Boxing.asset");
+        if(!sword || !sword.moveset || !boxing)throw new Exception("The sword or the boxing moveset is missing");
+        foreach(string key in new[]{"Mace","Staff"})
+        {
+            var d=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+key+".asset");
+            if(!d)throw new Exception(key+".asset missing");
+            d.moveset=Moves(key,sword.moveset,boxing);
+            EditorUtility.SetDirty(d);
+            Debug.Log($"VIII start arms {key}: {All(d.moveset).Count()} strikes, combo {string.Join(" ",d.moveset.combo.Select(a=>a.clip))}, heavy {d.moveset.heavy.clip}");
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("VIII start arms built");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
     public static void Build()
     {
         AssetDatabase.Refresh();
