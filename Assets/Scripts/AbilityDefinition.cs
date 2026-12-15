@@ -114,6 +114,11 @@ public static class AbilityLibrary
                 a=>{a.radius=9;a.price=140;a.pose="Draw";a.impactCue="Rest";}),
             Edit(A("resurrection","Resurrection",D,AbilityTargeting.Ally,80,120,"Stand over a fallen companion and raise them at a third of their health. A long cast. Their fall still costs them what death costs on the return to camp."),
                 a=>{a.range=3.5f;a.amount=35;a.castTime=2.2f;a.recovery=.5f;a.price=600;a.pose="Draw";a.impactCue="Toll";}),
+            // Phase IX: light a caster makes. Added last so the order of the first eighteen never changes.
+            Edit(A("mage_light","Mage's Light",R,AbilityTargeting.Self,14,10,"A pale orb rises over your shoulder and follows you for a minute. Casting it again renews it."),
+                a=>{a.duration=60;a.price=120;a.pose="Palm";a.impactCue="Glass";a.tint=new Color(.93f,.90f,1);}),
+            Edit(A("divine_light","Divine Light",D,AbilityTargeting.Self,24,30,"A warm radiance stands over you for a short while, brighter than any lantern. Creatures that shun light hold back from it for as long as it lasts."),
+                a=>{a.duration=20;a.price=160;a.pose="Draw";a.impactCue="Decree";a.tint=new Color(1,.93f,.70f);}),
         };
         byId=new Dictionary<string,AbilityDefinition>();
         foreach(var a in all)byId[a.id]=a;

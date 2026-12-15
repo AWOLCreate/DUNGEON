@@ -9,6 +9,8 @@ public sealed partial class MonsterBrain
     public bool Provoked {get;private set;}
     public float Shadowed {get;private set;}
     public float Exposed {get;private set;}
+    // Seconds a stalk has been held off by a Divine Light.
+    public float Deterred {get;private set;}
     // Hurt by this quarry: ground no longer holds it back, only its leash.
     bool stalked,warned,stung,wary,regrouped;
     float regroupUntil;
@@ -19,7 +21,7 @@ public sealed partial class MonsterBrain
             if(peer!=this && !peer.Life.IsDead && peer.data.tribe==data.tribe && (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange)return true;
         return false;
     }
-    float unwatched,lastLife=-1,warnAt;
+    float held,unwatched,lastLife=-1,warnAt;
     // The quarry is doing something about it: swinging, or has hurt it.
     bool Challenged(float range)
     {
@@ -44,7 +46,7 @@ public sealed partial class MonsterBrain
             // Pack mates take opposite sides of the same quarry.
             foreach(var peer in group)
                 if(peer!=this && peer.Target==Target && peer.State==HuntState.Stalk && !peer.Life.IsDead){side=-peer.side;break;}
-            stalked=true;Stalks++;unwatched=0;wary=false;
+            stalked=true;Stalks++;unwatched=0;wary=false;held=0;
             Enter(HuntState.Stalk);
         }
         var dir=diff.normalized;
@@ -58,9 +60,11 @@ public sealed partial class MonsterBrain
         bool lit=lamp && (lamp.Point-Eye).magnitude<lamp.Range*.85f && LightProbe.At(Eye)>.02f;
         // Once caught in it, it keeps the wider berth for the rest of this stalk.
         if(lit){Exposed+=Time.deltaTime;away=false;wary=true;}
+        // A divine radiance does more than expose it: while it stands in one, its patience does not run down.
+        if(lit && lamp.kind==LightKind.DivineLight){held+=Time.deltaTime;Deterred+=Time.deltaTime;}
         unwatched=away?unwatched+Time.deltaTime:0;
         bool fresh=Time.time<regroupUntil,pressed=Challenged(range);
-        if(Age>data.stalkSeconds || !fresh && (range<data.stalk*.6f || pack || unwatched>.7f || pressed)){Provoked=true;Enter(HuntState.Pursue);return false;}
+        if(Age-held>data.stalkSeconds || !fresh && (range<data.stalk*.6f || pack || unwatched>.7f || pressed)){Provoked=true;Enter(HuntState.Pursue);return false;}
         Shadowed+=Time.deltaTime;
         // Round the quarry at the chosen distance.
         var ring=Target.transform.position-dir*(data.stalk+(wary?data.lightShy*3:0));

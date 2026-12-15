@@ -35,7 +35,7 @@ public sealed class DungeonFixtures : MonoBehaviour
     {
         if(thing && thing.id!="")memory[expedition+"/"+thing.id]=thing.State;
     }
-    static void Recall(Interactable thing)
+    public static void Recall(Interactable thing)
     {
         if(memory.TryGetValue(expedition+"/"+thing.id,out int state))thing.Restore(state);
     }

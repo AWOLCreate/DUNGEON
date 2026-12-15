@@ -383,6 +383,8 @@ public sealed class AbilityCaster : MonoBehaviour
             case AbilityTargeting.Self:
                 if(a.id=="iron_guard")combat.Fortify(.33f,a.duration);
                 else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
+                else if(a.id=="mage_light")ConjuredLight.Cast(transform,LightKind.MageLight);
+                else if(a.id=="divine_light")ConjuredLight.Cast(transform,LightKind.DivineLight);
                 Cue(a.impactCue,Chest,Bus.Combat,.45f);
                 HuntCue.Burst(Chest,a.tint,12,Vector3.up);
                 combat.Announce(a.displayName);

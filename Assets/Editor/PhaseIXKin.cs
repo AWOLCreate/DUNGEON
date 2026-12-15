@@ -8,6 +8,7 @@ public static partial class PhaseIIITest
     public static void Roam()=>Begin("ixroam",CombatLabBuild.Scene);
     public static void Fixtures()=>Begin("ixfix",CombatLabBuild.Scene);
     public static void Traps()=>Begin("ixtrap",CombatLabBuild.Scene);
+    public static void Dark()=>Begin("ixdark",CombatLabBuild.Scene);
     static IEnumerator IXRun(string mode)
     {
         IEnumerator run=mode switch
@@ -16,6 +17,7 @@ public static partial class PhaseIIITest
             "ixroam"=>RoamRun(),
             "ixfix"=>FixRun(),
             "ixtrap"=>TrapRun(),
+            "ixdark"=>DarkRun(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;

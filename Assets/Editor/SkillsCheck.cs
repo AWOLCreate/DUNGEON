@@ -39,15 +39,15 @@ public static partial class SkillsCheck
         CharacterSkills.StorageKey=Store;
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
-        Ok(all.Count==18,$"library holds 18 abilities ({all.Count})");
+        Ok(all.Count==20,$"library holds 20 abilities ({all.Count})");
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");
-        Ok(all.Count(a=>a.category==AbilityCategory.Martial)==6 && all.Count(a=>a.category==AbilityCategory.Arcane)==6 && all.Count(a=>a.category==AbilityCategory.Divine)==6,"six martial, six arcane, six divine");
+        Ok(all.Count(a=>a.category==AbilityCategory.Martial)==6 && all.Count(a=>a.category==AbilityCategory.Arcane)==7 && all.Count(a=>a.category==AbilityCategory.Divine)==7,"six martial, seven arcane, seven divine");
         Ok(all.All(a=>a.cost>0 && a.cooldown>0 && !string.IsNullOrEmpty(a.description)),"every ability has a cost, cooldown and description");
         Ok(all.Where(a=>a.category==AbilityCategory.Martial).All(a=>a.resource==AbilityResource.Stamina),"martial abilities cost stamina");
         Ok(all.Where(a=>a.category!=AbilityCategory.Martial).All(a=>a.resource==AbilityResource.Mana),"arcane and divine abilities cost mana");
         foreach(StartingPreset p in new[]{StartingPreset.Knight,StartingPreset.Mage,StartingPreset.Priest})
             Ok(AbilityLibrary.Get(AbilityLibrary.StartingAbility(p))!=null,$"{p} has a starting ability");
-        Ok(AbilityLibrary.All.All(a=>a.unavailable==null) && AbilityLibrary.Get("resurrection").castTime>=2 && AbilityLibrary.Get("resurrection").cooldown>=120,"all 18 abilities are available; Resurrection is a long cast on a long cooldown");
+        Ok(AbilityLibrary.All.All(a=>a.unavailable==null) && AbilityLibrary.Get("resurrection").castTime>=2 && AbilityLibrary.Get("resurrection").cooldown>=120,"all 20 abilities are available; Resurrection is a long cast on a long cooldown");
 
         Ok(CharacterSkills.Preset==StartingPreset.None && !CharacterSkills.Knows("arcane_bolt"),"a new character has no preset and no abilities");
         Ok(CharacterSkills.Name=="Delver" && !CharacterSkills.Named && !CharacterSkills.Rename(" x ",out _) && CharacterSkills.Rename("  Ser <Aldric> the-Bold of Kista!! ",out var named) && CharacterSkills.Name=="Ser Aldric the-Bol" && CharacterSkills.Named,$"a character can be named; the name is cleaned and limited to {CharacterSkills.NameLimit} letters ({CharacterSkills.Name})");
