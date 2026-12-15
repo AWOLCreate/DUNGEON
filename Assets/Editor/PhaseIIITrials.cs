@@ -120,6 +120,8 @@ public static partial class PhaseIIITest
     public static void AimedArena()=>Begin("aimed",PhaseIIIBuild.Court);
     static IEnumerator Trials()
     {
+        // Bleeding and the other afflictions would interrupt the carving and change exact damage: this trial predates them.
+        StatusTuning.Live.enabled=false;
         Random.InitState(129);
         var lab=Object.FindAnyObjectByType<HuntArena>();
         Check(!bag.persistRun,"sandbox");
