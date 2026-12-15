@@ -312,12 +312,15 @@ public static partial class PhaseIIITest
         Face(7);
         var picks=new List<string>();int peakHazards=0;float idleSince=Time.time;var rests=new List<float>();
         string current=null;
+        float lowKing=99,lowMe=99;bool strayed=false;
         float until=Time.time+40;
         while(Time.time<until && picks.Count<12)
         {
             if(king.Attack!=null && current==null){current=king.Ability;picks.Add(king.Ability+"@"+king.Attack.id);rests.Add(Time.time-idleSince);}
             if(king.Attack==null && current!=null && !king.Awakening){current=null;idleSince=Time.time;}
             peakHazards=Mathf.Max(peakHazards,RoyalHazard.Live.Count(h=>h.Occupies));
+            lowKing=Mathf.Min(lowKing,hall.InverseTransformPoint(king.transform.position).y);lowMe=Mathf.Min(lowMe,hall.InverseTransformPoint(p.transform.position).y);
+            strayed|=!KistaWorld.Live.InHall(king.transform.position,0) || !KistaWorld.Live.InHall(p.transform.position,0);
             // Wander so range changes.
             if(Random.value<.004f)MoveK(Away(king.transform.position,Random.Range(3f,12f)));
             yield return null;
@@ -330,6 +333,12 @@ public static partial class PhaseIIITest
         Check(!repeats,"no ability straight after itself");
         Check(!Enumerable.Range(1,Mathf.Max(0,chosen.Count-1)).Any(i=>chosen[i]=="Coronation" && chosen[i-1]=="Coronation"),"no ultimate twice in a row");
         Check(peakHazards<=king.director.maxHazards,"hazards stay under the cap");
+        var second=king.director.options.Where(o=>o.phase==2).Select(o=>o.id).Distinct().ToList();// Phase I's moves are fixed in KistaSovereign; two of them (the Decree and Crownfall) are kept in Phase II on purpose.
+        var first=new List<string>{"Descent","Thronebreaker","Advance","Reap","Return","Crownfall1","Crownfall2","Crownfall3","Edict","Reprisal"};var fresh=second.Except(first).ToList();int freshPicks=chosen.Count(fresh.Contains);
+        Debug.Log($"III unbound library phase I [{string.Join(" ",first)}] phase II [{string.Join(" ",second)}] low king {lowKing:F2} player {lowMe:F2} strayed {strayed}");
+        Check(fresh.Count>=6 && fresh.Count*3>=second.Count*2 && chosen.All(second.Contains) && freshPicks*2>chosen.Count,$"Phase II fights from a largely new library: {fresh.Count} of its {second.Count} abilities do not exist in Phase I ({string.Join(", ",fresh)}), and {freshPicks} of {chosen.Count} moves he chose were new ones");
+        Check(lowKing>-.3f && lowMe>-.3f,$"nobody sinks through the floor in a free fight (lowest: King {lowKing:F2} m, player {lowMe:F2} m)");
+        Check(!strayed,"neither the King nor the player leaves the hall's walls in a free fight");
         Check(rests.Skip(1).All(r=>r>=.3f),"he recovers between abilities");
         // Aim spreads across players: two stand-ins at equal distance are each aimed at.
         var a1=new GameObject("Stand-in A").AddComponent<Health>();var a2=new GameObject("Stand-in B").AddComponent<Health>();
