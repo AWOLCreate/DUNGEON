@@ -105,7 +105,7 @@ public static class ShapeCheck
             p.Extend(profile,-1);
             Debug.Log($"PROBE day {day}: {p.rooms.Count} rooms, {p.ways.Count} ways");
         }
-        for(int i=0;i<p.rooms.Count;i++){var r=p.rooms[i];Debug.Log($"PROBE room {i} {r.id} {r.theme} day {r.day} at {r.center} {r.width}x{r.length} yaw {r.yaw:F1}");}
+        for(int i=0;i<p.rooms.Count;i++){var r=p.rooms[i];Debug.Log($"PROBE room {i} {r.id} {r.theme} day {r.day} at {r.center} {r.width}x{r.length} yaw {r.yaw:F1} form {r.form} flank {r.flank} h {r.height}");}
         foreach(var w in p.ways)
         {
             if(only!=null && w.id!=only)continue;
@@ -187,6 +187,43 @@ public static class ShapeCheck
         }
         Ok(overlooks>=3,$"{overlooks} rooms have walkable ground on more than one storey (3 m or more apart); {stacked} have three or more levels");
         Ok(p.rooms.GroupBy(r=>r.region).Count()>=2 || p.rooms.GroupBy(r=>r.band).Count()>=2,$"the dungeon changes character with depth ({string.Join(", ",p.rooms.GroupBy(r=>r.band).OrderBy(g=>g.Key).Select(g=>"band "+g.Key+" x"+g.Count()))})");
+        // Rooms differ inside: balconies, sunken floors and rough rock chambers among the plain halls.
+        var inside=p.rooms.GroupBy(r=>string.IsNullOrEmpty(r.form)?"plain":r.form).ToDictionary(g=>g.Key,g=>g.Count());
+        Ok(inside.Count>=3,$"rooms take {inside.Count} forms inside ({string.Join(", ",inside.OrderBy(k=>k.Key).Select(k=>k.Value+" "+k.Key))})");
+        // Every balcony can be walked up to and every pit walked down into, from the room's own door.
+        int decks=0,decksReached=0,pits=0,pitsReached=0;
+        bool Walk(Vector3 from,Vector3 to)
+        {
+            var path=new UnityEngine.AI.NavMeshPath();
+            return UnityEngine.AI.NavMesh.SamplePosition(from,out var a,1.2f,UnityEngine.AI.NavMesh.AllAreas) && UnityEngine.AI.NavMesh.SamplePosition(to,out var b,.6f,UnityEngine.AI.NavMesh.AllAreas) &&
+                UnityEngine.AI.NavMesh.CalculatePath(a.position,b.position,UnityEngine.AI.NavMesh.AllAreas,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete;
+        }
+        for(int i=0;i<p.rooms.Count;i++)
+        {
+            var r=p.rooms[i];var room=w.Rooms[i];
+            var door=room.TransformPoint(new Vector3(0,.1f,-r.length*.5f+1.2f));
+            if(r.form=="Mezzanine")
+            {
+                decks++;
+                var deck=room.TransformPoint(new Vector3((r.flank==1?1:-1)*(r.width*.5f-1.8f),KistaWorld.DeckHeight(r.height)+.1f,-r.length*.5f+4));
+                if(Walk(door,deck) && Walk(deck,door))decksReached++;else Debug.LogWarning($"SHAPE balcony of {r.id} {r.theme} {r.width}x{r.length} cannot be walked to");
+            }
+            if(r.form=="Sunken")
+            {
+                pits++;
+                var pit=room.TransformPoint(new Vector3(0,-KistaWorld.PitDepth+.1f,0));
+                if(Walk(door,pit) && Walk(pit,door))pitsReached++;else Debug.LogWarning($"SHAPE pit of {r.id} {r.theme} {r.width}x{r.length} cannot be walked to");
+            }
+        }
+        Ok(decks>0 && decksReached==decks && pitsReached==pits,$"{decksReached} of {decks} balconies and {pitsReached} of {pits} sunken floors can be walked to and back from the room's door");
+        foreach(var form in new[]{"Mezzanine","Sunken","Cavern"})
+        {
+            int at=p.rooms.FindIndex(r=>r.form==form);
+            if(at<0)continue;
+            var r=p.rooms[at];var room=w.Rooms[at];
+            Snap("Form"+form+"A",room.TransformPoint(new Vector3(0,3.4f,-r.length*.5f+1.3f)),room.TransformPoint(new Vector3(r.width*.3f,form=="Sunken"?-1:1.2f,r.length*.4f)),82);
+            Snap("Form"+form+"B",room.TransformPoint(new Vector3(0,3.4f,r.length*.5f-1.3f)),room.TransformPoint(new Vector3(-r.width*.3f,form=="Sunken"?-1:1.2f,-r.length*.4f)),82);
+        }
         // Pictures for a person to look at: along the two most winding passages from a quarter and from three quarters
         // of the way, and the dungeon from above.
         int shot=0;

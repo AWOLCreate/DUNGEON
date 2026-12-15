@@ -21,6 +21,11 @@ public class KistaPlan
         public string id,theme;
         // Biome dressing: the depth region this room belongs to and the module chosen from it. Empty where a biome has no architecture key.
         public string region,module;
+        // What the room is like inside, apart from its theme: empty for a plain hall, or Mezzanine (a balcony along one
+        // flank, reached by a stair), Sunken (a stepped pit in the floor) or Cavern (rough rock, its corners cut off).
+        public string form;
+        // The door index (1 east, 3 west) of the flank a mezzanine stands on; that door stays shut.
+        public int flank=-1;
         public Vector3 center;
         public float width,length,height,yaw,depth;
         public int day;
@@ -223,6 +228,7 @@ public class KistaPlan
         int first=rooms.Count;
         Layout(profile,force);
         Dress(biome,first);
+        Shape(biome,first);
     }
     // Structure stays in 'theme' (Gate, Gallery, Treasury, Vigil, Throne ...); what a biome builds there is 'module'.
     // Its own stream, run after layout, so dressing never moves a room.
@@ -244,6 +250,29 @@ public class KistaPlan
             bool deepest=region==biome.regions[^1] && n>2;
             r.module=i==0?region.themes[0]:r.theme=="Throne"?region.themes[n-1]:r.theme=="Vigil"?region.themes[Mathf.Max(0,n-2)]:
                 region.themes[pick.Next(deepest?n-2:n)];
+        }
+    }
+    // Rooms differ inside as well as in size. Its own stream, run after layout, so shaping never moves a room.
+    // A biome with its own architecture furnishes its rooms by module and keeps them plain here.
+    void Shape(BiomeDefinition biome,int first)
+    {
+        bool own=biome && !string.IsNullOrEmpty(biome.architecture);
+        var mould=Stream(9);
+        for(int i=first;i<rooms.Count;i++)
+        {
+            var r=rooms[i];
+            double roll=mould.NextDouble();int flank=mould.Next(2)==0?1:3;
+            if(own || i==0 || r.azure || r.theme=="Gate" || r.theme=="Gallery")continue;
+            if(roll<.24)
+            {
+                // The balcony takes a flank whose door is not in use.
+                if(!string.IsNullOrEmpty(r.ports[flank].link))flank=4-flank;
+                if(!string.IsNullOrEmpty(r.ports[flank].link))continue;
+                r.form="Mezzanine";r.flank=flank;
+            }
+            // A cell block's bars leave no way round a pit, so prisons and ossuaries keep a whole floor.
+            else if(roll<.46){if(r.theme!="Prison" && r.theme!="Ossuary")r.form="Sunken";}
+            else if(roll<.70)r.form="Cavern";
         }
     }
     void Layout(GenerationProfile profile,int force)
@@ -406,7 +435,7 @@ public class KistaPlan
         {
             int port=flip>0?1:3;
             var gate=rooms[site].ports[port];
-            if(!string.IsNullOrEmpty(gate.link))continue;
+            if(!string.IsNullOrEmpty(gate.link) || rooms[site].flank==port)continue;
             placementAttempts++;
             int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
             float yaw=Mathf.DeltaAngle(0,gate.yaw+swing);
