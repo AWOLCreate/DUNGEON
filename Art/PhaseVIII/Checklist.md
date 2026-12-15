@@ -161,7 +161,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [x] 129. Respecialization | At the guild for 150 gold; returns exactly the points allocated (SK01)
 - [ ] 130. Persistent Character Progression | Partial; abilities, points and preset persist through death (PlayerPrefs); carried loot and shards follow existing loss rules. Guild upgrades still reset on death as before
 - [ ] 131. Campaign and Personal Progression | Partial; each machine keeps its own character; quota stays shared. Not rehearsed across processes
-- [ ] 132. Functional Guild Services | Partial; turn-in, quota, gold, repair (Smith), upgrade stations existed; added skill purchase, shard redemption, attribute respec at the Spellwright's Lectern. Attribute allocation works anywhere from the K menu. No equipment shop yet
+- [ ] 132. Functional Guild Services | Partial; turn-in, quota, gold, repair (Smith), upgrade stations existed; added skill purchase, shard redemption, attribute respec at the Spellwright's Lectern. Attribute allocation works anywhere from the K menu. Armourer's Rack sells every weapon, armour, light and consumable item at twice its value (SK09); guests cannot buy gear yet
 - [ ] 133. Economy Balance | Partial
 - [ ] 134. Creature-Specific Combat Behavior | Partial; Scavenger and Hound now give ground to a wind-up in reach (caution 0.45 / 0.6, never the Brute), hold their nerve for 3 s afterwards and discount wind-ups after being feinted
 - [x] 135. Cooperative Enemy Targeting | Creatures weigh every visible player: distance, reach, recent aggression (fades), wounded prey (Hound), current target bonus, and how many other creatures already press that player. Switching cooldown 2.5 s scaled by a per-creature fickleness (Brute 0.4 stubborn, Hound 1.4). One stray hit never turns it; no instant switch back; a second creature takes the free player (HT01 8/0). Regressions: Arena 26/0, Meet 10/0, Evasion 50/0, Proof 15/0, Expedition 25/0
@@ -178,7 +178,7 @@ Baseline findings, not acceptance. A checked item needs evidence. See Evidence.m
 - [ ] 146. Multiplayer Testing | Partial; two-process crew rehearsal passes end to end with the new cast step (SK11-Crew-P0/P1)
 - [ ] 147. Combat HUD | Partial; health, stamina, posture, mana, ability slots and cooldowns, carry weight, enemy health and posture, telegraph hints. Condition now lists weapon, shield and the most worn armour piece, written out (Worn, BROKEN) as well as coloured, hidden while sound. Not reviewed by eye as one cohesive design
 - [ ] 148. Boss HUD | Partial; name, health and posture appear only once the challenge is accepted; phase indication waits for Phase II, which does not exist
-- [ ] 149. Required Menus | Partial; preset selection, Skills & Magic, character statistics, stat allocation and respec, skill merchant (lectern), inventory and equipment, repair (Smith), destination (expedition table) exist on real data. Added a Controls tab in the K menu read from the live bindings (SK01). Equipment merchant and camp ready-up menu still missing
+- [ ] 149. Required Menus | Partial; preset selection, Skills & Magic, character statistics, stat allocation and respec, skill merchant (lectern), inventory and equipment, repair (Smith), destination (expedition table) exist on real data. Added a Controls tab in the K menu read from the live bindings (SK01). Added the Armourer's Rack equipment merchant (SK09). Camp ready-up menu still missing
 - [ ] 150. Combat Debugging | Partial
 - [ ] 151. Dungeon Debugging | Partial
 - [ ] 152. Boss Debugging | Partial

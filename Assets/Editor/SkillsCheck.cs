@@ -221,6 +221,30 @@ public static class SkillsCheck
         yield return null;
         Ok(panel.IsOpen && !panel.AtMerchant,"the K menu on its own does not trade");
         panel.Close();
+        yield return null;
+
+        // The Armourer's Rack sells real gear for real gold.
+        var rack=Object.FindAnyObjectByType<ArmourerStation>();
+        Ok(rack && Vector3.Distance(rack.transform.position,station.transform.position)>1.5f,"the Armourer's Rack stands in the guild, clear of the lectern");
+        if(!rack)yield break;
+        var names=string.Join(", ",GearShop.Stock.Select(d=>d.displayName));
+        Ok(GearShop.Stock.Any(d=>d.category==ItemKind.Weapon) && GearShop.Stock.Any(d=>d.category==ItemKind.Armor),$"stock comes from the item data ({names})");
+        rack.Press(p);
+        yield return null;
+        var shop=p.GetComponent<GearShopPanel>();
+        Ok(shop && shop.IsOpen,"pressing it opens the shop");
+        var bag=p.GetComponent<Inventory>();
+        var torch=GearShop.Stock.First(d=>d.category==ItemKind.Light);
+        int price=GearShop.Price(torch);
+        bag.gold=price-1;
+        Ok(!GearShop.Buy(bag,torch,out var said) && bag.gold==price-1,$"too little gold is refused ({said})");
+        bag.gold=price+5;
+        int had=bag.items.Count(i=>i.definition==torch);
+        Ok(GearShop.Buy(bag,torch,out said) && bag.gold==5 && bag.items.Count(i=>i.definition==torch)==had+1,$"a purchase takes the gold and gives the item ({said})");
+        Ok(price==Mathf.RoundToInt(torch.value*GearShop.Markup),$"price is twice the guild's buying value ({price} for value {torch.value})");
+        if(shop)shop.Close();
+        yield return null;
+        Ok(!shop.IsOpen && !p.GetComponent<CombatController>().MenuOpen,"closing the shop frees the controls");
     }
     public static void Library()
     {

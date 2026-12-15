@@ -1670,6 +1670,7 @@ public class RunManager : MonoBehaviour
         {
             GuildUpgradeStationDirector.Ensure();
             SkillMerchantStation.Ensure();
+            ArmourerStation.Ensure();
             PostNotice($"{GetGuildProcessSummary()} {GetGuildStationOfferBoardSummary()}");
         }
         else if (scene.name == CampSceneName && pendingCampReturnRecapNotice && !string.IsNullOrWhiteSpace(recentCampReturnSummary))
