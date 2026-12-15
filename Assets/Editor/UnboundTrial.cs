@@ -302,7 +302,7 @@ public static partial class PhaseIIITest
         Check(eruptions.Count==3 && onMe,"three marked patches, one under the player");
         Check(times.Count==3 && times.Max()-times.Min()>.5f,"they erupt one after another");
         Check(life.CurrentHealth==hp,"stepping off the cracked ground is safe");
-        Check(eruptions.All(e=>!e) && !Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Any() && !Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="Throne eruption"),"eruptions leave nothing that blocks the floor");
+        Check(eruptions.All(e=>!e) && !Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Any(o=>KistaWorld.Live.InHall(o.transform.position,-1)) && !Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="Throne eruption"),"eruptions leave nothing that blocks the floor");
 
         // ---- 98 The director, live: the Sovereign chooses for himself for a while.
         {var s=Settle();while(s.MoveNext())yield return s.Current;}

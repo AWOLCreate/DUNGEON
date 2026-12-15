@@ -195,7 +195,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
                 planted=true;
                 var tip=motion.Point("Tip");
                 AudioCuePlayer.Play("Break",tip,Bus.Attacks,.95f);
-                HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(.6f,.56f,.5f),16,Vector3.up);
+                HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(.6f,.56f,.5f),16,Vector3.up);SpellVisual.Nova(new Vector3(tip.x,transform.position.y+.02f,tip.z),new Color(.66f,.62f,.56f),2.4f,.7f);
             }
             if(Age>=1.8f)Enter("Hush");
             return;
@@ -204,7 +204,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         {
             motion.Play("Awaken",0);
             AudioCuePlayer.Quiet(Mathf.Clamp01(Age/.35f));
-            if(Age>=1.3f){Enter("Awaken");AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.96f);}
+            if(Age>=1.3f){Enter("Awaken");AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.96f);SpellVisual.Pillar(transform.position,new Color(.35f,.7f,1),1.6f,6.5f,1.5f);SpellVisual.Wave(transform.position,new Color(.35f,.7f,1),10,1.1f);}
             return;
         }
         motion.Play("Awaken",Age/2.8f);
@@ -474,6 +474,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(Telegraph)Destroy(Telegraph);
         AudioCuePlayer.Play("Break",Landing,Bus.Attacks,.9f);
         HuntCue.Burst(Landing+Vector3.up*.2f,new(.62f,.58f,.52f),18,Vector3.up);
+        SpellVisual.Nova(Landing+Vector3.up*.02f,new Color(.66f,.62f,.56f),3.6f,.9f);SpellVisual.Wave(Landing,new Color(.4f,.75f,1),5.5f,.7f);
         var wave=Strike(move.id=="Fall"?"FallWave":"DescentWave");
         // Everyone near the landing is judged once: inside the blade's ground, or in the ring, or clear.
         foreach(var body in RoyalHazard.Party())

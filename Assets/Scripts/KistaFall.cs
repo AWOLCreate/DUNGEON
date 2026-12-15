@@ -38,7 +38,7 @@ public sealed partial class KistaSovereign
             LightOut=true;
             if(aura)
             {
-                HuntCue.Burst(Chest,new Color(.4f,.78f,1),40,Vector3.up*.5f);
+                HuntCue.Burst(Chest,new Color(.4f,.78f,1),40,Vector3.up*.5f);SpellVisual.Pillar(transform.position,new Color(.4f,.78f,1),1.4f,7,1.6f);SpellVisual.Wave(transform.position,new Color(.4f,.78f,1),9,1.2f);SpellVisual.Burst(Chest,new Color(.4f,.78f,1),2.6f,.9f);
                 AudioCuePlayer.Play("Fracture",transform.position,Bus.World,.7f);
                 Destroy(aura);
             }

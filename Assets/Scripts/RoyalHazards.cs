@@ -147,7 +147,7 @@ public sealed class AzureCrescent:RoyalHazard
         if(Physics.Raycast(from,heading,out var wall,step+.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
            !wall.collider.GetComponentInParent<Health>() && !wall.collider.GetComponentInParent<CharacterController>())
         {
-            HuntCue.Burst(wall.point,new(.4f,.75f,1),10,wall.normal);
+            HuntCue.Burst(wall.point,new(.4f,.75f,1),10,wall.normal);SpellVisual.Burst(wall.point+wall.normal*.05f,new Color(.4f,.75f,1),1.1f,.4f,wall.normal);
             Destroy(gameObject);return;
         }
         transform.position+=heading*step;travelled+=step;
@@ -197,7 +197,7 @@ public sealed class FallenBlade:RoyalHazard
             if(Age<delay)return;
             landed=true;
             AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.8f);
-            HuntCue.Burst(transform.position+Vector3.up*.2f,new(.4f,.75f,1),12,Vector3.up);
+            HuntCue.Burst(transform.position+Vector3.up*.2f,new(.4f,.75f,1),12,Vector3.up);SpellVisual.Burst(transform.position+Vector3.up*.05f,new Color(.4f,.75f,1),1.3f,.45f,Vector3.up);
             foreach(var h in Party())
                 if(Flat(h.transform.position-transform.position).magnitude<strike.reach && Mathf.Abs(h.transform.position.y-transform.position.y)<2)
                     Hurt(h,h.transform.position+Vector3.up,Vector3.down);
@@ -291,7 +291,7 @@ public sealed class KnightEcho:RoyalHazard
         e.motion=new MonsterMotion(e.body,look);
         var mark=new GameObject("Echo mark").transform;mark.SetParent(go.transform,false);
         e.strip=Piece(mark,PrimitiveType.Cube,Spectral,new(s.radius*2,.005f,s.reach),new(0,.04f,s.reach*.5f));
-        HuntCue.Burst(at+Vector3.up,new(.6f,1,.85f),10);
+        HuntCue.Burst(at+Vector3.up,new(.6f,1,.85f),10);SpellVisual.Pillar(at,new Color(.6f,1,.85f),.6f,2.6f,.8f);
         AudioCuePlayer.Play("Arise",at,Bus.Attacks,.5f);
         return e;
     }
@@ -343,6 +343,7 @@ public sealed class ThroneEruption:RoyalHazard
             AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.85f);
             HuntCue.Burst(transform.position+Vector3.up*.3f,new(.55f,.52f,.48f),18,Vector3.up);
             HuntCue.Burst(transform.position+Vector3.up*.5f,new(.4f,.75f,1),8,Vector3.up);
+            SpellVisual.Nova(transform.position+Vector3.up*.02f,new Color(.66f,.62f,.56f),2.6f,.8f);SpellVisual.Pillar(transform.position,new Color(.4f,.75f,1),.7f,3.4f,.7f);
             for(int i=0;i<6;i++)
             {
                 float a=i*60+Random.Range(-15f,15f);
