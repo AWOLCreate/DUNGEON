@@ -131,7 +131,7 @@ public sealed partial class KistaWorld
         sealShown=Time.time+7;
         var source=Resources.Load<Material>("ExpeditionUnlit");
         var azure=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        azure.color=new Color(.3f,.7f,1)*1.8f;
+        azure.color=HallTint*1.8f;
         var r=HallPlan;
         for(int d=0;d<hallDoors.Count;d++)
         {
@@ -155,7 +155,7 @@ public sealed partial class KistaWorld
             }
             var glow=new GameObject("Glow").AddComponent<Light>();
             glow.transform.SetParent(veil.transform,false);glow.transform.localPosition=Vector3.up*2;
-            glow.type=LightType.Point;glow.color=new(.35f,.7f,1);glow.range=6;glow.intensity=2;glow.shadows=LightShadows.None;
+            glow.type=LightType.Point;glow.color=HallTint;glow.range=6;glow.intensity=2;glow.shadows=LightShadows.None;
             sealBars.Add(veil);
         }
         if(hallDoors.Count>0)AudioCuePlayer.Play("Toll",HallDoor(0,0),Bus.World,.7f);
@@ -170,7 +170,7 @@ public sealed partial class KistaWorld
         FallNotice(x,y,width);
         if(!HallSealed)return;
         bool atBars=!InHall(me.transform.position,1.3f) && InHall(me.transform.position,-2.5f);
-        if(atBars)GUI.Box(new(x,y,width,29),"SEALED    /    None inside may leave until the King falls    /    A Passage Stone opens the way");
-        else if(Time.time<sealShown && InHall(me.transform.position,0))GUI.Box(new(x,y,width,29),"THE HALL IS SEALED    /    None may leave until the King falls");
+        if(atBars)GUI.Box(new(x,y,width,29),$"SEALED    /    None inside may leave until {HallFoe} falls    /    A Passage Stone opens the way");
+        else if(Time.time<sealShown && InHall(me.transform.position,0))GUI.Box(new(x,y,width,29),$"THE HALL IS SEALED    /    None may leave until {HallFoe} falls");
     }
 }

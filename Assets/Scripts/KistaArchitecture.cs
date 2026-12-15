@@ -94,6 +94,8 @@ public sealed partial class KistaWorld
         {
             Fire(new(3.6f*s,0,-z+1.68f),hue);
             if(!throne && r.theme!="Gallery")Fire(new(3.6f*s,0,z-1.65f),hue);
+            // A biome with its own architecture furnishes its boss arena itself (HollowdeepDressing.Arena).
+            if(throne && own)continue;
             if(throne)
             {
                 for(int k=-2;k<=2;k++)
@@ -143,7 +145,7 @@ public sealed partial class KistaWorld
                     else Fire(new(s*4,0,3),hue);break;
             }
         }
-        if(throne)
+        if(throne && !own)
         {
             Floor(20,10,2,0,25,true);
             for(int i=0;i<12;i++)Floor(12,.5f,(i+1)/6f,0,14.25f+i*.5f,true);

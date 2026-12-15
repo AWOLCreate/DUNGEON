@@ -891,7 +891,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7dfefc841818df40b4ee639a4662aa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrystalRivalry
-  claim: 7
+  settle: 3
 --- !u!1 &7251816395735476122
 GameObject:
   m_ObjectHideFlags: 0

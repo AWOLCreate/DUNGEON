@@ -156,6 +156,8 @@ public static class CreatureAnatomy
         new(BodyPart.Limb,.8f,.9f,.8f),new(BodyPart.Body,1.1f,1.1f,1),new(BodyPart.Gap,1.6f,1.5f,1.3f)};
     public static readonly PartRule[] DeepcrawlerParts={
         new(BodyPart.Head,1.5f,1.3f,1.4f),new(BodyPart.Plate,.5f,.7f,.45f),new(BodyPart.Limb,.9f,.8f,.9f),new(BodyPart.Body,1.1f,1,1.1f)};
+    public static readonly PartRule[] ColossusParts={
+        new(BodyPart.Head,1.3f,1.2f,1.3f),new(BodyPart.Joint,1.4f,1.6f,1.4f),new(BodyPart.Plate,.3f,.45f,.3f),new(BodyPart.Limb,.75f,.7f,.75f),new(BodyPart.Body,.85f,.8f,.85f),new(BodyPart.Gap,2.2f,2,2.2f)};
     public static readonly PartRule[] SentinelParts={
         new(BodyPart.Head,1.3f,1.2f,1.3f),new(BodyPart.Joint,1.5f,1.7f,1.5f),new(BodyPart.Plate,.35f,.5f,.35f),new(BodyPart.Limb,.7f,.7f,.7f),new(BodyPart.Body,.8f,.8f,.8f),new(BodyPart.Gap,2.2f,2,2.2f)};
     public static readonly PartRule[] BurrowerParts={
@@ -180,6 +182,29 @@ public static class CreatureAnatomy
                 v.Track("Back"+seg,()=>P(seg)+body.up*.22f*(Vector3.Dot(body.up,Vector3.up)>=0?1:-1),.16f,BodyPart.Plate);
             for(int n=0;n<5;n++)
                 foreach(var s in new[]{"L","R"})v.Span("Shin"+n+s,"Leg"+n+s,.5f,.06f,BodyPart.Limb);
+            return true;
+        }
+        if(brain.data.tribe==Tribe.Colossus)
+        {
+            // Seven metres of machine: the cab, the cage, the plates over it, limbs, and the knees and elbows between.
+            v.Span("Neck","Head",.7f,.5f,BodyPart.Head);
+            v.Track("PlateC",()=>P("PlateC")+body.forward*.1f,.8f,BodyPart.Plate);
+            v.Track("PlateB",()=>P("PlateB"),.7f,BodyPart.Plate);
+            v.Track("PlateL",()=>P("PlateL")+body.up*.15f,.7f,BodyPart.Plate);
+            v.Track("PlateR",()=>P("PlateR")+body.up*.15f,.7f,BodyPart.Plate);
+            v.Span("Chest","Neck",.4f,1.1f,BodyPart.Body);
+            v.Span("Pelvis","Chest",.5f,.85f,BodyPart.Body);
+            foreach(var s in new[]{"L","R"})
+            {
+                v.Span("Shoulder"+s,"Fore"+s,.5f,.38f,BodyPart.Limb);
+                v.Track("Elbow"+s,()=>P("Fore"+s),.38f,BodyPart.Joint);
+                v.Span("Fore"+s,"Hand"+s,.5f,.42f,BodyPart.Limb);
+                v.Span("Thigh"+s,"Shin"+s,.5f,.45f,BodyPart.Limb);
+                v.Track("Knee"+s,()=>P("Shin"+s),.38f,BodyPart.Joint);
+                v.Span("Shin"+s,"Foot"+s,.5f,.45f,BodyPart.Limb);
+            }
+            v.Span("HandL","HammerTip",.4f,.6f,BodyPart.Limb);
+            v.Span("HandR","ClawTip",.5f,.4f,BodyPart.Limb);
             return true;
         }
         if(brain.data.tribe==Tribe.Sentinel)

@@ -182,7 +182,7 @@ MonoBehaviour:
     residents: []
     treasure: []
     materials: []
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: 30c35b19d9b01ee4986f6fd6667293b9, type: 2}
   bossSignal: Machinery running white-hot amber and a furnace rumble through the
     rock
   events:

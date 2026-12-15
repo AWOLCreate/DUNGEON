@@ -93,4 +93,31 @@ if 'Deepcrawler' in want:
     emit('Deepcrawler','Curl',.7,lambda t:skitter(t,70,1500,.3)*.6+sum(np.roll(foley(t,'Stone')*.6,int(sr*a)) for a in (.2,.3,.36)))
     emit('Deepcrawler','Descend',.8,lambda t:hiss(t,0,.3)*.7+np.roll(thud(t,70)*1.3+foley(t,'Stone')*.6,int(sr*.22))+voice(t,base*1.3,'Alert')*.3)
     emit('Deepcrawler','Climb',1,lambda t:skitter(t,48,2200)*.8+band(t,5000,3000)*sum(env(t,a,.005) for a in rand(0,.9,10))*.3)
+def chains(t,n=10,span=None):
+    # Hanging chain links knocking together.
+    span=span or t[-1]
+    return sum(osc(t,rand(1800,3200))*env(t,a,.05,.001) for a in rand(0,span,n))*.35
+def roar(t,depth=1,start=0,dur=1):
+    # The great furnace drawing: a deep surging roar.
+    return (band(t,55*depth,40)*1.3+band(t,160*depth,90)*.6+band(t,900,600)*.2)*(.7+.3*osc(t,2.1))*env(t,start,dur,.15)
+def quake(t,f=38,at=0):
+    # A blow that the floor carries: sub thump, debris rattle.
+    return np.roll(thud(t,f)*1.8+thud(t,f*1.6)*.8+foley(t,'Stone')*.9+band(t,2400,1600)*env(t,.05,.6)*.3,int(sr*at))
+if 'Colossus' in want:
+    emit('Colossus','ColossusIdle',2,lambda t:furnace(t,.6)*.6+servo(t,rand(70,80),rand(70,80),2)*.07+chains(t,4))
+    emit('Colossus','ColossusAlert',1.6,lambda t:servo(t,50,260,1.2)*.6+roar(t,1,.2,1.2)*.8+steam(t,.9,.6)*.6+clank(t,200,1.1))
+    emit('Colossus','ColossusHurt',.6,lambda t:clank(t,rand(260,320))*1.1+steam(t,0,.25)*.3)
+    emit('Colossus','ColossusStun',1.4,lambda t:servo(t,240,50,1.2)*.6+clank(t,180,.1)*.6+chains(t,8,1))
+    emit('Colossus','ColossusDeath',4,lambda t:servo(t,200,25,3)*.6+roar(t,.8,0,3)*env(t,0,3.2)*.7+quake(t,34,2.2)+clank(t,150,1.4)+clank(t,190,2.6)*.8+steam(t,2.2,1.6)*.7+chains(t,14,3.5))
+    emit('Colossus','ColossusStep',.7,lambda t:quake(t,rand(42,50))*.9+clank(t,rand(140,170),.02)*.25+chains(t,3,.4),4)
+    emit('Colossus','ColossusWake',6,lambda t:sum(clank(t,rand(160,260),a)*.5 for a in (.4,1.1,1.9,2.4))+servo(t,30,180,5)*.5+roar(t,1,1.5,4.5)*.9+steam(t,3.6,1.5)*.8+np.roll(quake(t,40),int(sr*4.6))*.8+chains(t,16,5.5))
+    emit('Colossus','ColossusStir',2.4,lambda t:servo(t,60,90,1.1)*.25+np.roll(servo(t,90,60,1.1)*.25,int(sr*1.2))+furnace(t,.5)*.5+clank(t,220,.8)*.3+chains(t,5,2.2))
+    emit('Colossus','ColossusHammer',2.8,lambda t:servo(t,120,320,1)*.4+chains(t,8,1)+wind(t,260)*env(t,1.4,.6)*.8+quake(t,36,1.95)*1.2+clank(t,200,1.97)*.6)
+    emit('Colossus','ColossusSweep',2.2,lambda t:servo(t,150,240,1)*.35+wind(t,rand(280,340))*env(t,1.1,.8)+clank(t,260,1.4)*.4+chains(t,6,1.8))
+    emit('Colossus','ColossusAdvance',3.2,lambda t:sum(quake(t,46,a)*.7 for a in (.7,1.25,1.8,2.3))+band(t,1800,1200)*env(t,.6,2.2)*(.5+.5*osc(t,23))*.5+servo(t,90,130,3)*.2+clank(t,210,2.7))
+    emit('Colossus','ColossusFaultline',3,lambda t:servo(t,140,300,1.3)*.4+quake(t,32,1.7)*1.4+band(t,300,200)*env(t,1.75,1.1)*.8+foley(t,'Stone')*env(t,1.8,1)*.6)
+    emit('Colossus','ColossusAssembly',4.4,lambda t:clank(t,230,1.0)*.8+quake(t,48,1.05)*.7+clank(t,260,2.0)*.8+quake(t,48,2.05)*.7+servo(t,120,320,.8)*np.roll(env(t,0,.8),int(sr*2.2))*.4+quake(t,34,3.05)*1.4+clank(t,180,3.07)*.7)
+    emit('Colossus','ColossusArmor',1.4,lambda t:clank(t,300)+clank(t,340,.12)*.9+clank(t,280,.3)*.8+steam(t,.3,.6)*.5+servo(t,200,120,.6)*.3)
+    emit('Colossus','ColossusPlateBreak',1,lambda t:clank(t,420)*1.3+clank(t,600,.04)+band(t,2400,1600)*env(t,0,.2)*.8+np.roll(quake(t,70),int(sr*.45))*.6+chains(t,6,.8))
+    emit('Colossus','FoundryRumble',6,lambda t:roar(t,.7,0,6)*.8+sum(clank(t,rand(120,200),a)*.2 for a in rand(0,5.5,5))+steam(t,rand(1,4),1)*.3)
 print(sorted(p.name for p in root.rglob('*.wav') if p.parent.name in want))

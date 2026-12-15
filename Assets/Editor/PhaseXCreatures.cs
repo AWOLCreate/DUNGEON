@@ -14,7 +14,7 @@ public static class PhaseXCreatures
         {"Basalt",("5a5560",0,.18f,0)},{"Slab",("34363f",.2f,.35f,0)},{"Pumice",("a99b8b",0,.1f,0)},
         {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)},
         {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)},
-        {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)},
+        {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)},{"Steel",("6b7079",.9f,.5f,0)},
         {"Chitin",("3b3330",.1f,.55f,0)},{"Underside",("8c7a63",0,.3f,0)},{"Mineral",("262a33",.3f,.6f,0)},{"Amber",("e0a040",0,.7f,1.2f)},{"Lamp",("5ff2d8",0,.8f,2.5f)},{"Fang",("d9ccb0",0,.5f,0)}};
     static int count,errors;
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
@@ -60,6 +60,7 @@ public static class PhaseXCreatures
             Burrower(spoils);
             Sentinel(spoils);
             Deepcrawler(spoils);
+            Colossus(spoils);
             AssetDatabase.SaveAssets();
         }
         catch(System.Exception e){Ok(false,"build threw "+e);}
@@ -208,6 +209,69 @@ public static class PhaseXCreatures
         string[] cues={"DeepcrawlerIdle","DeepcrawlerAlert","DeepcrawlerHurt","DeepcrawlerStun","DeepcrawlerDeath","DeepcrawlerStep","DeepcrawlerWarn","Lash","BodySweep","Flurry","Curl","Descend","Climb"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, skitter, warning hiss, climbing and every attack have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
+    }
+    // Phase X milestone 14: the Iron Colossus, Hollowdeep's boss, raised in the Eternal Foundry (IronColossus.cs).
+    static void Colossus(Dictionary<string,ItemDefinition> spoils)
+    {
+        var path=Copy("Colossus/Colossus.fbx");
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);
+        importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;
+        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=1;importer.useFileScale=true;
+        importer.SaveAndReimport();
+        var d=Asset<MonsterDefinition>(Dir+"Colossus.asset");
+        // Enormous and deliberate: slow to turn, very hard to stagger, sees the whole hall.
+        d.tribe=Tribe.Colossus;d.title=IronColossus.Title;d.hp=2600;d.speed=2.4f;d.radius=1.6f;d.height=6.5f;d.poise=520;d.poiseDecay=14;d.resist=.9f;d.carveSeconds=6;
+        d.sight=34;d.fov=220;d.memory=40;d.leash=48;d.patrol=0;d.turnSpeed=55;d.hearing=1.4f;d.darkSight=1;d.peripheral=60;d.reachOut=1.6f;
+        d.groundSense=0;d.fleeAt=0;d.fleeSeconds=0;d.territory=0;d.warnSeconds=0;d.warnRange=0;d.caution=0;d.fickle=0;
+        d.finishGap=1.4f;d.finishUnarmed=false;d.executable=false;d.showHealth=false;d.concurrent=2;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
+        d.parts=CreatureAnatomy.ColossusParts;
+        d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
+        string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
+            "Dormant","Stir","Rise","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
+        Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
+        d.attacks=new[]{
+            Move("ColossusHammer","HammerTip",42,4.4f,1.6f,.25f,1.3f,1.5f,1.2f,Defense.Either,0,0,60,5),
+            Move("ColossusSweep","ClawTip",30,5.2f,1.25f,.45f,1.0f,1.3f,1.1f,Defense.Either,0,0,40,5),
+            Move("ColossusAdvance","ClawTip",34,10,1.0f,1.6f,1.0f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
+            Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.3f,2.2f,.8f,Defense.None,0,2.5f,50,9),
+            Move("ColossusAssembly","HammerTip",30,4.6f,1.0f,2.4f,1.4f,1.6f,.7f,Defense.Either,0,0,40,12),
+            Move("ColossusArmor","PlateC",6,3.2f,.5f,1.0f,.6f,1.6f,.5f,Defense.Either,0,0,95,10)};
+        d.attacks[5].armorFrom=0;d.attacks[5].push=3;
+        d.harvest=new[]{
+            new Harvest{item=spoils["FurnaceCore"],min=2,max=3,chance=1,guaranteed=true},
+            new Harvest{item=spoils["BrassFittings"],min=6,max=10,chance=1},
+            new Harvest{item=spoils["SentinelPlate"],min=2,max=3,chance=1}};
+        var root=new GameObject("Colossus");
+        var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
+        PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+        visual.name="Body";
+        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
+        var all=visual.GetComponentsInChildren<Transform>();
+        var bones=all.Select(t=>t.name).ToHashSet();
+        Ok(d.attacks.All(a=>bones.Contains(a.socket)) && new[]{"PlateC","PlateL","PlateR","PlateB","Core","StackL","StackR"}.All(bones.Contains),"every strike socket, plate, stack and the furnace core are bones");
+        Vector3 B(string n)=>all.First(t=>t.name==n).position;
+        float tall=B("Head").y,reach=Mathf.Abs(B("HammerTip").x-B("ClawTip").x);
+        Ok(tall>5 && tall<6.2f && reach>3.4f && B("PlateC").z>B("Core").z && B("PlateB").z<B("Core").z,$"a towering construct facing forward: cab {tall:0.00} m up, hammer and claw {reach:0.00} m apart");
+        // The furnace light: banked while it sleeps, roaring once it wakes.
+        var lamp=new GameObject("Furnace light").AddComponent<Light>();
+        lamp.transform.SetParent(all.First(t=>t.name=="Core"),false);lamp.transform.localPosition=Vector3.zero;
+        lamp.type=LightType.Point;lamp.color=new Color(1,.5f,.18f);lamp.range=12;lamp.intensity=.5f;lamp.shadows=LightShadows.None;
+        var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
+        root.GetComponent<Health>().maxHealth=d.hp;
+        var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=d.height;cap.center=Vector3.up*d.height*.5f;
+        root.AddComponent<IronColossus>();
+        d.prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+"Colossus.prefab");
+        Object.DestroyImmediate(root);
+        EditorUtility.SetDirty(d);
+        Ok(Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Colossus")==d && d.prefab,"the Colossus loads as a creature");
+        // It is the Hollowdeep's boss: a boss site accepted there raises it in place of Kista's sovereign.
+        var biome=Resources.Load<BiomeDefinition>("World/HollowdeepBiome");
+        biome.boss=d;EditorUtility.SetDirty(biome);
+        Ok(biome.boss==d && biome.flames.Length>=3,"the Hollowdeep raises the Colossus as its boss");
+        string[] cues={"ColossusIdle","ColossusAlert","ColossusHurt","ColossusStun","ColossusDeath","ColossusStep","ColossusWake","ColossusStir","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor","ColossusPlateBreak","FoundryRumble"};
+        var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
+        Ok(cues.All(clips.Contains),"its voice, tread, waking, stirring, plates, every attack and the foundry's rumble have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }
     static void Sentinel(Dictionary<string,ItemDefinition> spoils)
     {

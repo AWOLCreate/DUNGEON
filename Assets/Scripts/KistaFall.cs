@@ -81,6 +81,6 @@ public sealed partial class KistaWorld
     {
         if(plan.awake)sawFight=true;
         if(plan.defeated && !sawFall){sawFall=true;if(sawFight)fallShown=Time.time+8;}
-        if(Time.time<fallShown)GUI.Box(new(x,y,width,29),"THE LAST SOVEREIGN HAS FALLEN    /    The hall is open");
+        if(Time.time<fallShown)GUI.Box(new(x,y,width,29),FallLine+"    /    The hall is open");
     }
 }

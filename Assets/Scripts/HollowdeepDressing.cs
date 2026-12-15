@@ -252,7 +252,7 @@ public sealed partial class KistaWorld
     partial void DressModule(KistaPlan.Room r,int index,float x,float z)
     {
         // A night whose growth was rolled back destroyed its rooms; forget what they held before building again.
-        deposits.RemoveAll(d=>d.room>=index);fixtures.RemoveAll(f=>f.room>=index);ladders.RemoveAll(l=>l.room>=index);lifts.RemoveAll(l=>l.room>=index);tracks.RemoveAll(t=>t.room>=index);
+        deposits.RemoveAll(d=>d.room>=index);fixtures.RemoveAll(f=>f.room>=index);ladders.RemoveAll(l=>l.room>=index);lifts.RemoveAll(l=>l.room>=index);tracks.RemoveAll(t=>t.room>=index);Foundries.RemoveAll(f=>f.room>=index);
         taken.Clear();hx=x;hz=z;gallery=r.theme=="Gallery";roomHeight=r.height;roomBand=r.band;
         dress=plan.Stream(1300+index);
         if(r.theme=="Throne"){Arena(r,index);return;}
@@ -325,13 +325,104 @@ public sealed partial class KistaWorld
                 Scatter("Channel",1,2.2f);break;
         }
     }
-    // The boss arena keeps the throne builder's shape (it is replaced by the Eternal Foundry in milestone 14); this lines it with furnaces.
+    // Phase X milestone 14 (section 47): the Eternal Foundry, the Iron Colossus's arena, built in the throne hall's
+    // footprint (40 x 60, 24 high; the way in at -z). Sized to the fight: an open floor 22 m across between two rows of
+    // pillars, raised walkways along both long walls reached by stairs at the entrance end, molten channels between
+    // pillars and walkways, chains from the roof, machinery on the walls, and the great furnace the Colossus stands
+    // before at the far end. Nothing in it is needed to win.
+    public readonly List<(int room,Transform root,BoxCollider[] channels,Transform[] walkways)> Foundries=new();
     void Arena(KistaPlan.Room r,int index)
     {
+        var ember=new Color(1,.45f,.12f);
+        var white=new Color(1,.86f,.62f);
+        var molten=Resources.Load<Material>("World/Hollowdeep/Molten");
+        var wrought=Resources.Load<Material>("World/Hollowdeep/Wrought");
+        var channels=new List<BoxCollider>();var walks=new List<Transform>();
+        // The great furnace and two lesser ones beside it.
+        Solid("Furnace",new(0,0,hz-3.4f),180,3.4f);
+        Glow(new(0,3.2f,hz-7.5f),ember,30,7);
         foreach(int s in new[]{-1,1})
         {
-            var f=Solid("Furnace",new(s*(hx-2.2f),0,-hz+6),s>0?-90:90,1.4f);
-            if(f)Glow(new(s*(hx-4),1.4f,-hz+6),new(1,.42f,.1f),12,3);
+            Solid("Furnace",new(s*10.5f,0,hz-2.6f),180,2.2f);
+            Glow(new(s*10.5f,2,hz-5.4f),ember,14,3.5f);
+            if(kit.ContainsKey("Headframe"))Piece("Headframe",new(s*5.6f,0,hz-2.2f),0,1.6f,2.6f,1.6f);
+        }
+        // Two rows of three pillars framing the open floor; each a pier to the roof.
+        foreach(int s in new[]{-1,1})for(int k=0;k<3;k++)
+        {
+            var at=new Vector3(s*11,0,-14+k*13);
+            Piece("Pier",at,0,2.1f,4,2.1f);
+            Box(at+Vector3.up*12,new(3.2f,24,3.2f));
+            taken.Add((new Vector2(at.x,at.z),2.2f));
+            // Chains hanging from the roof beside each pillar.
+            Chain(at+new Vector3(-s*2.6f,roomHeight,1.5f),roomHeight-7-k*1.5f,wrought);
+        }
+        Chain(new(-4,roomHeight,-2),roomHeight-9,wrought);Chain(new(4,roomHeight,6),roomHeight-11,wrought);Chain(new(0,roomHeight,14),roomHeight-8,wrought);
+        // Raised walkways on both long walls, five metres up, with stairs at the entrance end.
+        const float deck=5,inner=15.4f;
+        foreach(int s in new[]{-1,1})
+        {
+            float cx=s*(hx+inner)/2,w=hx-inner-.4f;
+            var walk=new GameObject("Walkway").transform;walk.SetParent(group,false);
+            walks.Add(walk);
+            Box(new(cx,deck-.15f,2),new(w,.3f,40));
+            for(float z=-17;z<=21;z+=4)
+            {
+                if(kit.ContainsKey("Plank"))Piece("Plank",new(cx,deck-.05f,z),90,w/2.2f,1,1.9f).transform.SetParent(walk,true);
+                if((int)(z+17)%8==0 && kit.ContainsKey("Strut"))Piece("Strut",new(s*(inner+.3f),0,z),0,1.2f,deck/2.4f,1.2f).transform.SetParent(walk,true);
+            }
+            // A rail along the open edge, solid enough to lean on.
+            if(kit.ContainsKey("Pipe"))for(float z=-16;z<=20;z+=6)Piece("Pipe",new(s*(inner+.15f),deck+.55f,z),0,1,1,2.7f).transform.SetParent(walk,true);
+            Box(new(s*(inner+.15f),deck+.5f,2),new(.15f,1,40));
+            // Stairs: ten treads from the floor by the entrance to the deck, over a ramp the feet and the NavMesh follow.
+            var ramp=Box(new(cx,deck*.5f-.2f,-23),new(w,.3f,Mathf.Sqrt(deck*deck+100)));
+            ramp.transform.localRotation=Quaternion.Euler(-Mathf.Atan2(deck,10)*Mathf.Rad2Deg,0,0);
+            for(int t=0;t<10;t++)
+            {
+                float z=-27.5f+t*1,y=(t+1)*.5f;
+                if(kit.ContainsKey("Plank"))Piece("Plank",new(cx,y-.05f,z),90,w/2.2f,1,.5f).transform.SetParent(walk,true);
+            }
+            Glow(new(cx,deck+2.2f,-8),white,10,1.6f);Glow(new(cx,deck+2.2f,12),white,10,1.6f);
+            // Machinery on the wall above: great gears and pipe runs.
+            if(kit.ContainsKey("Gear"))
+            {
+                Piece("Gear",new(s*(hx-.6f),deck+4.5f,-6),s>0?-90:90,3,3,3);
+                Piece("Gear",new(s*(hx-.6f),deck+6,9),s>0?-90:90,2.2f,2.2f,2.2f);
+            }
+            if(kit.ContainsKey("Pipe"))for(int p=0;p<3;p++)Piece("Pipe",new(s*(hx-.5f),deck+9+p*1.2f,2),90,1,1,6);
+            // A molten channel between the pillars and the walkway: it burns whoever stands in it.
+            var bed=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.Destroy(bed.GetComponent<Collider>());
+            bed.name="Molten channel";bed.transform.SetParent(group,false);
+            bed.transform.localPosition=new(s*13.4f,.03f,2);bed.transform.localScale=new(1.3f,.06f,36);
+            if(molten)bed.GetComponent<Renderer>().sharedMaterial=molten;
+            var heat=Box(new(s*13.4f,.6f,2),new(1.3f,1.2f,36));heat.isTrigger=true;heat.name="Channel heat";
+            heat.gameObject.AddComponent<MoltenChannel>();
+            channels.Add(heat);
+            for(float z=-14;z<=18;z+=8)Glow(new(s*13.4f,.8f,z),ember,7,2.2f);
+            if(kit.ContainsKey("Channel"))for(float z=-15;z<=19;z+=17)Piece("Channel",new(s*13.4f,0,z),0,1,1,1);
+        }
+        // The furnace's breath fills the hall.
+        var hum=new GameObject("Foundry rumble");hum.transform.SetParent(group,false);hum.transform.localPosition=new(0,4,hz-6);
+        var clip=Resources.Load<AudioClip>("Resonance/Colossus/FoundryRumble_0");
+        if(clip){var a=hum.AddComponent<AudioSource>();a.clip=clip;a.loop=true;a.spatialBlend=1;a.minDistance=8;a.maxDistance=60;a.volume=.45f;a.playOnAwake=true;a.dopplerLevel=0;}
+        Foundries.Add((index,group,channels.ToArray(),walks.ToArray()));
+    }
+    // A chain of iron links hanging straight down from a point under the roof.
+    void Chain(Vector3 top,float length,Material m)
+    {
+        var root=new GameObject("Chain").transform;root.SetParent(group,false);root.localPosition=top;
+        int links=Mathf.Max(3,Mathf.RoundToInt(length/.42f));
+        for(int i=0;i<links;i++)
+        {
+            var link=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Object.Destroy(link.GetComponent<Collider>());
+            link.transform.SetParent(root,false);
+            link.transform.localPosition=Vector3.down*(i*.42f+.21f);
+            link.transform.localRotation=Quaternion.Euler(0,i%2*90,0);
+            link.transform.localScale=new(.16f,.26f,.06f);
+            if(m)link.GetComponent<Renderer>().sharedMaterial=m;
+            link.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

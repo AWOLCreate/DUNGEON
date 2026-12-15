@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler }
+public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus }
 public enum Defense { Either, WeaponOnly, UnarmedOnly, None }
 
 [System.Serializable]

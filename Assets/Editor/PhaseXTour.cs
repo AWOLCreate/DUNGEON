@@ -52,7 +52,7 @@ public static class PhaseXTour
         Ok(grew && world.plan.day==2 && world.Unreachable==0,$"overnight growth builds and stays reachable (day {world.plan.day}, {world.plan.rooms.Count} rooms, {world.Unreachable} unreachable)");
         grew=world.Grow();
         Ok(grew && world.plan.day==3 && world.Unreachable==0,$"second night builds and stays reachable (day {world.plan.day}, {world.plan.rooms.Count} rooms, {world.Unreachable} unreachable)");
-        Ok(world.plan.boss<0,"no boss site in Hollowdeep until the Colossus exists");
+        Ok(world.plan.boss<0 || world.Colossus,"a Hollowdeep boss site, when there is one, raises the Iron Colossus");
         Ok(world.plan.rooms.Select(r=>r.module).Distinct().Count()>=8,$"three days show a spread of modules ({string.Join(",",world.plan.rooms.Select(r=>r.module).Distinct())})");
         // One look at each kind of room that was built, from a corner.
         foreach(var module in world.plan.rooms.Select(r=>r.module).Distinct().Take(12))

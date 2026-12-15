@@ -247,7 +247,7 @@ public sealed partial class KistaWorld : MonoBehaviour
                 }
             return;
         }
-        if(r.azure){if(i==plan.boss)CreateKing(rooms[i]);return;}
+        if(r.azure){if(i==plan.boss){if(biome.boss && biome.boss.tribe==Tribe.Colossus)CreateColossus(rooms[i]);else CreateKing(rooms[i]);}return;}
         var rng=plan.Stream(i+888);
         int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
         var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos,transform);
@@ -287,6 +287,11 @@ public sealed partial class KistaWorld : MonoBehaviour
         }
     }
     partial void CreateKing(Transform hall);
+    // Phase X: a biome whose boss is the Iron Colossus raises it instead (IronColossus.cs).
+    partial void CreateColossus(Transform hall);
+    // Who holds the sealed hall, for its notices, and the colour of its bars.
+    public string HallFoe="the King",FallLine="THE LAST SOVEREIGN HAS FALLEN";
+    public Color HallTint=new Color(.3f,.7f,1);
     void Update()
     {
         SealHall();
