@@ -55,6 +55,8 @@ public sealed partial class CombatController : MonoBehaviour
     public string LastSignal=>result??"";
     void Surface(Collider other,Vector3 point)
     {
+        // A crate, barrel or pot that takes the blow breaks apart instead of ringing like a wall.
+        if(Breakable.Strike(other,point,transform.forward,ComboIndex<0)){Stop(CombatTuning.Live.stopLight*.6f);return;}
         var material=SurfaceSound.Of(other);
         AudioCuePlayer.Play(material,point,Bus.Combat,.41f);
         HuntCue.Burst(point,material=="Metal"?Color.yellow:material=="Wood"?new Color(.83f,.55f,.28f):Color.gray,5,-transform.forward);
@@ -514,6 +516,8 @@ public sealed partial class CombatController : MonoBehaviour
             for(int i=MonsterVolumes.Active.Count-1;i>=0 && Attack!=null;i--)Meet(this,MonsterVolumes.Active[i].Brain);
         if(Attack==null)return;
         Contact.Sample(Attack,Weapon,Phase==CombatPhase.Active,Apply);
+        // Low props sit under most swings: anything breakable in front of the blow and within its reach breaks with it.
+        if(Phase==CombatPhase.Active && Breakable.Sweep(transform,Attack.range,ComboIndex<0))Stop(CombatTuning.Live.stopLight*.6f);
     }
     void Apply(Health target,Vector3 point)
     {
