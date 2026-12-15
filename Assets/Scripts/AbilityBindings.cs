@@ -1,0 +1,86 @@
+using System.Linq;
+using UnityEngine;
+
+// Phase VIII+ item 121: the four ability slots can be rebound, are kept between sessions, and have gamepad buttons.
+// A key that another control already uses is refused rather than taken away from it; two slots asking for the
+// same key swap. Rebinding is done from the Controls tab of the Skills & Magic menu.
+public static class AbilityBindings
+{
+    const string Store="Dungeon.Controls.Abilities";
+    public static readonly KeyCode[] Defaults={KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4};
+    // Bumpers and the two upper face buttons on a standard pad; triggers and sticks stay with attack, guard and movement.
+    public static readonly KeyCode[] Pad={KeyCode.JoystickButton4,KeyCode.JoystickButton5,KeyCode.JoystickButton2,KeyCode.JoystickButton3};
+    public static readonly string[] PadNames={"LB","RB","X","Y"};
+    static KeyCode[] keys;
+    static KeyCode[] Keys
+    {
+        get
+        {
+            if(keys!=null)return keys;
+            keys=(KeyCode[])Defaults.Clone();
+            var parts=PlayerPrefs.GetString(Store,"").Split(',');
+            if(parts.Length==Defaults.Length)
+                for(int i=0;i<parts.Length;i++)
+                    if(int.TryParse(parts[i],out int code) && System.Enum.IsDefined(typeof(KeyCode),code) && Reserved((KeyCode)code)==null)keys[i]=(KeyCode)code;
+            // A damaged save must not leave two slots on one key.
+            if(keys.Distinct().Count()!=keys.Length)keys=(KeyCode[])Defaults.Clone();
+            return keys;
+        }
+    }
+    public static KeyCode Key(int slot)=>slot>=0 && slot<Defaults.Length?Keys[slot]:KeyCode.None;
+    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (Input.GetKeyDown(Keys[slot]) || Input.GetKeyDown(Pad[slot]));
+    public static string Label(int slot)
+    {
+        var k=Key(slot);
+        if(k>=KeyCode.Alpha0 && k<=KeyCode.Alpha9)return ((int)k-(int)KeyCode.Alpha0).ToString();
+        if(k>=KeyCode.Keypad0 && k<=KeyCode.Keypad9)return "Num"+((int)k-(int)KeyCode.Keypad0);
+        return k switch {KeyCode.Mouse3=>"M4",KeyCode.Mouse4=>"M5",KeyCode.BackQuote=>"`",KeyCode.Tab=>"Tab",KeyCode.CapsLock=>"Caps",_=>k.ToString()};
+    }
+    // What a key is already used for, or null when it is free for an ability.
+    public static string Reserved(KeyCode k)
+    {
+        var r=CombatTuning.Live;
+        if(k==KeyCode.None || k==KeyCode.Escape)return "that key cannot be bound";
+        if(k==KeyCode.W || k==KeyCode.A || k==KeyCode.S || k==KeyCode.D)return "movement";
+        if(k==KeyCode.Space)return "jump";
+        if(k==KeyCode.LeftShift)return "sprint";
+        if(k==KeyCode.LeftControl)return "crouch and the travel shortcuts";
+        if(k==KeyCode.Mouse0)return "attack";
+        if(k==KeyCode.Mouse1)return "guard";
+        if(k==KeyCode.Q)return "draw / sheathe"+(r && r.feintKey==KeyCode.Q?" and feint":"");
+        if(k==KeyCode.F)return "pick up";
+        if(k==KeyCode.E)return "use";
+        if(k==KeyCode.G)return "drop";
+        if(k==KeyCode.I)return "inventory";
+        if(k==KeyCode.K)return "Skills & Magic";
+        if(k==KeyCode.Y)return "spectating";
+        if(k>=KeyCode.F1 && k<=KeyCode.F12)return "the function keys (party, sound, developer tools)";
+        if(k>=KeyCode.JoystickButton0)return "the gamepad buttons, which are fixed";
+        if(r)
+        {
+            if(k==r.dodgeKey)return "dodge";
+            if(k==r.feintKey)return "feint";
+            if(k==r.executeKey)return "finishing strike";
+            if(k==r.left || k==r.right || k==r.high || k==r.low || k==r.thrust)return "attack direction";
+        }
+        return null;
+    }
+    public static bool Rebind(int slot,KeyCode key,out string message)
+    {
+        message="";
+        if(slot<0 || slot>=Defaults.Length){message="No such slot.";return false;}
+        string used=Reserved(key);
+        if(used!=null){message=$"{key} is used for {used}.";return false;}
+        var k=Keys;
+        if(k[slot]==key){message=$"Ability {slot+1} is already on {Label(slot)}.";return true;}
+        int other=System.Array.IndexOf(k,key);
+        if(other>=0){k[other]=k[slot];message=$"Ability {slot+1} and ability {other+1} swapped keys.";}
+        k[slot]=key;
+        if(message=="")message=$"Ability {slot+1} is now on {Label(slot)}.";
+        Save();
+        return true;
+    }
+    public static void ResetDefaults(){keys=(KeyCode[])Defaults.Clone();Save();}
+    public static void Reload(){keys=null;}
+    static void Save(){PlayerPrefs.SetString(Store,string.Join(",",Keys.Select(k=>((int)k).ToString())));PlayerPrefs.Save();}
+}

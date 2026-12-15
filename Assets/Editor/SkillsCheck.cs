@@ -99,10 +99,25 @@ public static partial class SkillsCheck
         purse.gold=10;
         Ok(!CharacterSkills.Purchase("chain_lightning",purse,out w) && purse.gold==10 && !CharacterSkills.Knows("chain_lightning"),$"too little gold buys nothing ({w})");
         // The controls page reads the live bindings.
+        AbilityBindings.ResetDefaults();
         var rows=SkillsPanel.ControlRows();
         string Row(string name){for(int i=0;i<rows.GetLength(0);i++)if(rows[i,0].StartsWith(name))return rows[i,1];return null;}
-        Ok(Row("Dodge")=="Left Alt" && Row("Finishing strike")==CombatTuning.Live.executeKey.ToString() && Row("Abilities")=="1  2  3  4" && Row("Skills & Magic")=="K",
+        Ok(Row("Dodge")=="Left Alt" && Row("Finishing strike")==CombatTuning.Live.executeKey.ToString() && Row("Abilities").StartsWith("1  2  3  4") && Row("Abilities").Contains("LB  RB  X  Y") && Row("Skills & Magic")=="K",
             $"the control reference matches the bindings (dodge {Row("Dodge")}, finish {Row("Finishing strike")})");
+        // Ability keys: rebindable, refused when taken, swapped between slots, kept between sessions.
+        {
+            string said;
+            Ok(AbilityBindings.Key(0)==KeyCode.Alpha1 && AbilityBindings.Label(3)=="4","abilities default to 1 2 3 4");
+            Ok(!AbilityBindings.Rebind(0,KeyCode.W,out said) && said.Contains("movement") && !AbilityBindings.Rebind(0,KeyCode.Mouse0,out _) && !AbilityBindings.Rebind(1,KeyCode.K,out _) &&
+               !AbilityBindings.Rebind(2,CombatTuning.Live.dodgeKey,out _) && !AbilityBindings.Rebind(2,KeyCode.Escape,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"a key another control uses is refused, not taken ({said})");
+            Ok(AbilityBindings.Rebind(0,KeyCode.R,out said) && AbilityBindings.Key(0)==KeyCode.R && AbilityBindings.Label(0)=="R",$"a free key is accepted ({said})");
+            Ok(AbilityBindings.Rebind(1,KeyCode.R,out said) && AbilityBindings.Key(1)==KeyCode.R && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
+            AbilityBindings.Reload();
+            Ok(AbilityBindings.Key(1)==KeyCode.R && AbilityBindings.Key(0)==KeyCode.Alpha2,"the bindings are kept between sessions");
+            Ok(SkillsPanel.ControlRows().Cast<string>().Any(t=>t.StartsWith("2  R  3  4")),"the control reference shows the new keys");
+            AbilityBindings.ResetDefaults();AbilityBindings.Reload();
+            Ok(AbilityBindings.Key(0)==KeyCode.Alpha1 && AbilityBindings.Key(1)==KeyCode.Alpha2,"reset returns to 1 2 3 4");
+        }
         // Attributes and campaign rewards (still in the guild scene).
         CharacterSkills.ResetCharacter();
         Ok(CharacterProgress.Unspent==0 && CharacterProgress.Earned==0,"a new character has no attribute points");

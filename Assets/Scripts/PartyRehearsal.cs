@@ -187,6 +187,14 @@ public sealed partial class DungeonParty
                 float spentBy=Time.realtimeSinceStartup+3;
                 while(mage.Mana>=before-1 && Time.realtimeSinceStartup<spentBy)yield return null;
                 Debug.Log($"CREW guest cast asked={asked} said={caster?.LastResult} mana {before:0} -> {mage.Mana:0} of {mage.MaxMana:0}");
+                // An order for an ability this player did not carry in: the host refuses and says so.
+                {
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    float had=mage.Mana;
+                    Order("cast",AbilityCaster.IndexOf(AbilityLibrary.Get("fireball")));
+                    for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && LastHeard!="Not in your loadout";)yield return null;
+                    Debug.Log($"CREW guest forged cast heard={LastHeard} mana {had:0} -> {mage.Mana:0}");
+                }
                 CharacterSkills.ResetCharacter();
             }
             float nextPunch=0,nextFinish=0;
@@ -265,6 +273,17 @@ public sealed partial class DungeonParty
             while(scene!=Guild || !ack || frozen || !local)yield return null;
             LogState("guild");
             int earnedAtGuild=CharacterSkills.EarnedPoints;
+            // Buying gear as a guest: first with too little gold, then with the gold the host hands over.
+            {
+                var purse=local.GetComponent<Inventory>();
+                var torch=GearShop.Stock.First(d=>d.category==ItemKind.Light);
+                int price=GearShop.Price(torch),had=purse.items.Where(i=>i.definition==torch).Sum(i=>i.quantity);
+                for(float until=Time.realtimeSinceStartup+6;Time.realtimeSinceStartup<until && purse.gold<price;)yield return null;
+                bool asked=GearShop.Buy(purse,torch,out var told);
+                for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until && !LastHeard.StartsWith("Bought");)yield return null;
+                yield return new WaitForSecondsRealtime(.5f);
+                Debug.Log($"CREW guest buy {torch.displayName} price={price} asked={asked} told={told} heard={LastHeard} have {had} -> {purse.items.Where(i=>i.definition==torch).Sum(i=>i.quantity)} gold={purse.gold}");
+            }
             while(RunManager.Instance.CurrentQuotaValue==0)yield return null;
             LogState("sale");
             {
@@ -506,6 +525,8 @@ public sealed partial class DungeonParty
         while(scene!=Guild || !local || frozen)yield return null;
         yield return new WaitForSecondsRealtime(2);
         LogState("guild");
+        foreach(var q in peers)q.pawn.bag.AddGold(80);
+        yield return new WaitForSecondsRealtime(3);
         var tray=FindAnyObjectByType<SellZone>().GetComponent<Collider>().bounds.center;
         bag=local.GetComponent<Inventory>();
         var motor=local.GetComponent<CharacterController>();

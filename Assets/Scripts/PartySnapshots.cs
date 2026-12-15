@@ -24,7 +24,7 @@ public sealed partial class DungeonParty
     }
     [Serializable] class Actor
     {
-        public int id,warp,hp,max,gold,revision,combo,sequence,hits,parries,slips;
+        public int id,warp,hp,max,gold,revision,combo,sequence,hits,parries,slips,saidCount;
         public float charge;
         public Vector3 pos,velocity;
         public float yaw,low,slide,pitch,t,blend,extra,bonus,energy,strain,mana,manaMax;
@@ -32,7 +32,7 @@ public sealed partial class DungeonParty
         public CombatPhase phase;
         public GuardSector sector;
         public bool broken;
-        public string pose,move;
+        public string pose,move,said;
         public Item[] items;
     }
     [Serializable] class Entity
@@ -65,7 +65,16 @@ public sealed partial class DungeonParty
         public Entity[] entities;
         public Sound[] sounds;
     }
-    int eventId,confirmed,parried,slipped;
+    int eventId,confirmed,parried,slipped,heard;
+    public static string LastHeard {get;private set;}="";
+    // The host answered this guest: show it where ability notices go, and in the shop panel if that is open.
+    void Heard(string text)
+    {
+        LastHeard=text;
+        bool good=text.StartsWith("Bought");
+        if(local && local.TryGetComponent<AbilityCaster>(out var caster))caster.Report(text,!good);
+        if(local && local.TryGetComponent<GearShopPanel>(out var shop))shop.Hear(text);
+    }
     readonly List<Sound> events=new();
     // Boss marks and hazards, drawn on guests without their damage.
     public static void Spectacle(string fx)
@@ -101,7 +110,7 @@ public sealed partial class DungeonParty
             low=p?p.low:motor?motor.Posture:0,slide=p?p.slide:motor?motor.SlideBlend:0,
             hp=hp.CurrentHealth,max=hp.maxHealth,gold=bag.gold,bonus=bag.bonusMaxWeight,revision=bag.Revision,
             items=bag.items.Select(x=>new Item(x)).ToArray(),phase=c.Phase,sector=c.Sector,broken=c.Broken,combo=c.ComboIndex,energy=c.Stamina,strain=c.Posture,mana=c.Mana,manaMax=c.MaxMana,
-            strike=c.Attack!=null,move=c.MoveId,rush=c.Momentum>0 || c.Rushing,t=c.Progress,blend=c.Blend,extra=c.ExtraTime,pose=c.ExtraPose,pitch=c.Pitch,sequence=c.Sequence,hits=c.Confirmed,parries=c.Deflections,slips=c.PerfectDodges,charge=c.ChargeShown};
+            strike=c.Attack!=null,move=c.MoveId,rush=c.Momentum>0 || c.Rushing,t=c.Progress,blend=c.Blend,extra=c.ExtraTime,pose=c.ExtraPose,pitch=c.Pitch,sequence=c.Sequence,hits=c.Confirmed,parries=c.Deflections,slips=c.PerfectDodges,charge=c.ChargeShown,said=p?p.said:"",saidCount=p?p.saidCount:0};
     }
     Entity Beast(Transform t,string key,Health hp,EnemyPosture posture,MonsterMotion motion,string state,Health target)
     {
@@ -198,6 +207,9 @@ public sealed partial class DungeonParty
                     if(a.parries>parried)HuntCue.Ring(local.transform.position+Vector3.up+local.transform.forward,local.GetComponent<Inventory>().ActiveWeapon);
                 }
                 if(versions.ContainsKey(a.id) && a.slips>slipped)local.GetComponent<CombatController>().Notice("Perfect dodge");
+                // What the host said to this player about their last order (a refused cast, a purchase).
+                if(versions.ContainsKey(a.id) && a.saidCount!=heard && !string.IsNullOrEmpty(a.said))Heard(a.said);
+                heard=a.saidCount;
                 confirmed=a.hits;parried=a.parries;slipped=a.slips;
                 revision=a.revision;
             }

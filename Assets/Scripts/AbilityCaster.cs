@@ -13,7 +13,6 @@ public sealed class AbilityCaster : MonoBehaviour
     // Every sound an ability asks for, as decided by the game rules (the mixer may still drop a voice).
     public static event System.Action<string> Cued;
     void Cue(string key,Vector3 at,Bus bus,float gain){Cued?.Invoke(key);AudioCuePlayer.Play(key,at,bus,gain);}
-    public KeyCode[] keys={KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4};
     CombatController combat;
     Health health;
     Inventory bag;
@@ -56,6 +55,8 @@ public sealed class AbilityCaster : MonoBehaviour
         notice=text;noticeUntil=Time.time+1.8f;LastResult=text;
         if(denied)AudioCuePlayer.UI("Denied");
     }
+    // Word from the host about an order this guest sent.
+    public void Report(string text,bool denied=true)=>Tell(text,denied);
 
     void Update()
     {
@@ -69,8 +70,8 @@ public sealed class AbilityCaster : MonoBehaviour
         }
         if(pending!=null && Time.time>=releaseAt)Resolve();
         if(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
-        for(int i=0;i<keys.Length && i<CharacterSkills.Slots;i++)
-            if(Input.GetKeyDown(keys[i]))TryCast(i);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+            if(AbilityBindings.Down(i))TryCast(i);
     }
 
     public string Unusable(AbilityDefinition a)
@@ -117,7 +118,7 @@ public sealed class AbilityCaster : MonoBehaviour
         Tell("Casting "+a.displayName,false);
         return true;
     }
-    static int IndexOf(AbilityDefinition a)
+    internal static int IndexOf(AbilityDefinition a)
     {
         var all=AbilityLibrary.All;
         for(int i=0;i<all.Count;i++)if(all[i]==a)return i;
@@ -534,7 +535,7 @@ public sealed class AbilityCaster : MonoBehaviour
             if(cd>0){GUI.color=new Color(0,0,0,.6f);GUI.DrawTexture(new Rect(r.x,r.y+r.height*(1-cd/a.cooldown),r.width,r.height*cd/a.cooldown),Texture2D.whiteTexture);}
             if(pending==a){GUI.color=new Color(1,1,1,.25f);GUI.DrawTexture(r,Texture2D.whiteTexture);}
             GUI.color=Color.white;
-            GUI.Label(new Rect(r.x+3,r.y+2,20,18),(i+1).ToString(),key);
+            GUI.Label(new Rect(r.x+3,r.y+2,44,18),AbilityBindings.Label(i),key);
             GUI.Label(new Rect(r.x,r.y,r.width,r.height-1),cd>0?cd.ToString("0.0"):a.displayName,small);
             if(why!=null && why!="Recovering" && dungeon){GUI.color=new Color(1,.35f,.3f,.9f);GUI.DrawTexture(new Rect(r.x+r.width-8,r.y+5,5,5),Texture2D.whiteTexture);}
         }

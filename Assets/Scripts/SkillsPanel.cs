@@ -65,9 +65,10 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(DungeonParty.Menu || !combat)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(Input.GetKeyDown(toggleKey) && !(open && typing))Toggle();
+        if(Input.GetKeyDown(toggleKey) && !(open && typing) && !Rebinding)Toggle();
         if(!open)typing=false;
-        if(open && Input.GetKeyDown(KeyCode.Escape))Close();
+        if(open && Input.GetKeyDown(KeyCode.Escape) && !Rebinding)Close();
+        if(!open || tab!=2)binding=-1;
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
     {
@@ -192,7 +193,7 @@ public sealed class SkillsPanel : MonoBehaviour
             {"Feint (during a wind-up)",K(r.feintKey)},
             {"Finishing strike",K(r.executeKey)},
             {"Draw / sheathe weapon","Q"},
-            {"Abilities","1  2  3  4"},
+            {"Abilities",string.Join("  ",Enumerable.Range(0,CharacterSkills.Slots).Select(AbilityBindings.Label))+"     gamepad "+string.Join("  ",AbilityBindings.PadNames)},
             {"Pick up","F"},
             {"Use, carve, open (hold for doors)","E"},
             {"Drop last item","G"},
@@ -201,17 +202,32 @@ public sealed class SkillsPanel : MonoBehaviour
             {"Party","F2"},
         };
     }
+    int binding=-1;
     void Controls()
     {
         var rows=ControlRows();
         for(int i=0;i<rows.GetLength(0);i++)
         {
-            float y=70+i*24;
-            if(i%2==0)Fill(new Rect(24,y,836,24),Slate);
-            GUI.Label(new Rect(36,y+2,330,22),rows[i,0],label);
-            GUI.Label(new Rect(372,y+2,480,22),rows[i,1],small);
+            float y=62+i*22;
+            if(i%2==0)Fill(new Rect(24,y,836,22),Slate);
+            GUI.Label(new Rect(36,y+1,330,22),rows[i,0],label);
+            GUI.Label(new Rect(372,y+1,480,22),rows[i,1],small);
+        }
+        // Ability keys can be changed here. Click a slot, then press the new key; Esc cancels.
+        float by=62+rows.GetLength(0)*22+8;
+        GUI.Label(new Rect(36,by+6,150,22),binding>=0?$"Press a key for ability {binding+1}":"Ability keys",binding>=0?small:label);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+            if(Button(new Rect(190+i*120,by,112,32),$"{i+1}:  {(binding==i?"...":AbilityBindings.Label(i))}",binding==i))binding=binding==i?-1:i;
+        if(Button(new Rect(190+CharacterSkills.Slots*120,by,150,32),"Reset to 1 2 3 4")){AbilityBindings.ResetDefaults();binding=-1;notice="Ability keys reset.";}
+        if(binding>=0)
+        {
+            var e=Event.current;
+            KeyCode pressed=e.type==EventType.KeyDown?e.keyCode:e.type==EventType.MouseDown && e.button>=3?KeyCode.Mouse0+e.button:KeyCode.None;
+            if(pressed==KeyCode.Escape){binding=-1;notice="Unchanged.";e.Use();}
+            else if(pressed!=KeyCode.None){bool ok=AbilityBindings.Rebind(binding,pressed,out notice);Say(ok,notice);if(ok)binding=-1;e.Use();}
         }
     }
+    public bool Rebinding=>open && tab==2 && binding>=0;
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
     void Shards(bool guild)
     {

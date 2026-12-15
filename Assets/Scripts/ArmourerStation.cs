@@ -18,11 +18,18 @@ public static class GearShop
         message="";
         if(!bag || !d || !Stock.Contains(d)){message="Not for sale.";return false;}
         if(SceneManager.GetActiveScene().name!="GuildScene"){message="Gear is sold at the guild.";return false;}
-        if(DungeonParty.Guest){message="Buying gear works on the host's machine for now.";return false;}
         int price=Price(d);
         if(bag.gold<price){message=$"Needs {price} gold.";return false;}
         var item=d.Create();
         if(!bag.CanAddItem(item)){message="No room or too heavy to carry.";return false;}
+        // A guest's purse and pack are kept by the host: ask it, and the answer comes back as a notice.
+        if(DungeonParty.Guest)
+        {
+            int index=System.Array.IndexOf(Stock.ToArray(),d);
+            bool asked=DungeonParty.Order("buy",index);
+            message=asked?$"Asking for {d.displayName}...":"Busy, try again.";
+            return asked;
+        }
         bag.gold-=price;
         bag.AddItem(item);
         message=$"Bought {d.displayName} for {price} gold.";
@@ -38,6 +45,7 @@ public sealed class GearShopPanel : MonoBehaviour
     CombatController combat;
     string notice="";
     public bool IsOpen=>open;
+    public void Hear(string text){if(open){notice=text;AudioCuePlayer.UI(text.StartsWith("Bought")?"Confirm":"Denied");}}
     void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
     void OnDisable(){Close();}
     public bool Open()

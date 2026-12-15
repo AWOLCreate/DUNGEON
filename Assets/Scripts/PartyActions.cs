@@ -16,7 +16,7 @@ public sealed partial class DungeonParty
         public string name;
         public float clock,yaw,pitch,low,slide;
         public bool ready,loading,hold,guard,sprinting;
-        public int[] stats;
+        public int[] stats,kit;
         public GuardSector sector;
         public Vector3 pos;
         public Command[] actions;
@@ -75,7 +75,8 @@ public sealed partial class DungeonParty
             guard=active && (Input.GetMouseButton(1) || RehearsingGuard),
             sprinting=active && local.GetComponent<StarterAssets.StarterAssetsInputs>().sprint,
             sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && Input.GetKey(KeyCode.E),actions=commands.ToArray(),
-            stats=Enumerable.Range(0,CharacterStats.Count).Select(CharacterProgress.Allocated).ToArray()};
+            stats=Enumerable.Range(0,CharacterStats.Count).Select(CharacterProgress.Allocated).ToArray(),
+            kit=Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return a==null?-1:AbilityCaster.IndexOf(a);}).ToArray()};
     }
     void Drive(PartyLink link,InputFrame f)
     {
@@ -121,6 +122,8 @@ public sealed partial class DungeonParty
             if(!p.TryGetComponent<CharacterStats>(out var stats))stats=p.gameObject.AddComponent<CharacterStats>();
             stats.Report(f.stats);
         }
+        // The loadout is fixed at the dungeon door, as it is for the player's own menu: later claims are ignored until the party is out.
+        if(f.kit!=null && f.kit.Length==CharacterSkills.Slots && (p.kit==null || scene!=Dungeon))p.kit=f.kit;
         p.holding=f.hold;
         p.fight.SetGuardInput(f.guard && p.low<.01f && p.slide<.05f && (uint)f.sector<=(uint)GuardSector.Low,f.sector);
         if(f.actions!=null && f.actions.Length<=10)
@@ -167,15 +170,33 @@ public sealed partial class DungeonParty
             return;
         }
         if(op.action=="feint"){c.Feint();return;}
+        if(op.action=="buy")
+        {
+            // A guest buys at the Armourer's Rack: the host owns the purse and the pack, so the sale happens here.
+            var stock=GearShop.Stock;
+            if(live.scene!=Guild || (uint)op.a>=(uint)stock.Count){p.Say("Gear is sold at the guild.");return;}
+            GearShop.Buy(bag,stock[op.a],out var sold);
+            p.Say(sold);
+            return;
+        }
         if(op.action=="train"){if(live.scene==Camp && CampHub.Current)CampHub.Current.Ring();return;}
         if(op.action=="finish"){c.Execute();return;}
         if(op.action=="cast")
         {
-            // The guest's own machine holds its character; the host checks everything it can see (scene, mana, weapon, cooldown).
+            // The guest's own machine holds its character. The host checks what it can see: the loadout carried in, scene, mana, weapon, cooldown.
             var all=AbilityLibrary.All;
             if((uint)op.a>=(uint)all.Count)return;
             if(!p.TryGetComponent<AbilityCaster>(out var caster))caster=p.gameObject.AddComponent<AbilityCaster>();
+            if(p.kit==null || System.Array.IndexOf(p.kit,op.a)<0)
+            {
+                p.Say("Not in your loadout");
+#if DEVELOPMENT_BUILD
+                Debug.Log($"CREW host refused cast for slot={p.slot} {all[op.a].id}: not in the loadout carried in");
+#endif
+                return;
+            }
             bool cast=caster.CastFor(all[op.a]);
+            if(!cast)p.Say(caster.LastResult);
 #if DEVELOPMENT_BUILD
             Debug.Log($"CREW host cast for slot={p.slot} {all[op.a].id} ok={cast} said={caster.LastResult} mana={c.Mana:0}");
 #endif

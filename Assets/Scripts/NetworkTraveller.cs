@@ -5,6 +5,11 @@ public sealed class NetworkTraveller : MonoBehaviour
 {
     internal int[] levels=new int[5];
     public int slot;
+    // The four abilities this player carried into the dungeon (indices into the library), and the host's last word to them.
+    [System.NonSerialized] public int[] kit;
+    [System.NonSerialized] public string said="";
+    [System.NonSerialized] public int saidCount;
+    public void Say(string text){said=text??"";saidCount++;}
     public Vector3 velocity, goal;
     public float yaw,pitch,low,slide,skidTime;
     public bool grounded=true,holding;
