@@ -38,6 +38,7 @@ public static partial class PhaseIIITest
             "ixheights"=>HeightsRun(),
             "ixstart"=>StartArmsRun(),
             "ixguards"=>GuardsRun(),
+            "ixmoves"=>MovesRun(),
             _=>IXMore(mode)
         };
         while(run.MoveNext())yield return run.Current;
