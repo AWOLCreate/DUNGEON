@@ -12,7 +12,7 @@ public sealed partial class DungeonParty
     }
     [Serializable] class InputFrame
     {
-        public int hello,epoch,warp;
+        public int hello,epoch,warp,preset;
         public string name;
         public float clock,yaw,pitch,low,slide;
         public bool ready,loading,hold,guard,sprinting;
@@ -68,7 +68,7 @@ public sealed partial class DungeonParty
     {
         var motor=local.GetComponent<StarterAssets.FirstPersonController>();
         bool active=!menu && !local.GetComponent<CombatController>().MenuOpen;
-        return new InputFrame{epoch=epoch,ready=ready,clock=Now,loading=frozen,warp=teleport,
+        return new InputFrame{epoch=epoch,ready=ready,preset=(int)CharacterSkills.Preset,clock=Now,loading=frozen,warp=teleport,
             pos=local.transform.position,yaw=local.transform.eulerAngles.y,
             pitch=local.playerCamera?Mathf.DeltaAngle(0,local.playerCamera.transform.eulerAngles.x):0,
             low=motor?motor.Posture:0,slide=motor?motor.SlideBlend:0,

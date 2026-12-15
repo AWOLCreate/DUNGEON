@@ -238,7 +238,7 @@ public sealed partial class DungeonParty : MonoBehaviour
                     }
                     else if(f.epoch==epoch)
                     {
-                        p.acknowledged=epoch;p.ready=f.ready;p.echo=f.clock;
+                        p.acknowledged=epoch;p.ready=f.ready;p.preset=f.preset;p.echo=f.clock;
                         if(!f.loading && p.pawn && !frozen)Drive(p,f);
                     }
                 }
@@ -335,8 +335,6 @@ public sealed partial class DungeonParty : MonoBehaviour
         panel.Close();
         if(open){panel.Toggle();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
     }
-    string Members()=>Clean(display)+"   /   host   "+(ready?"ready":"waiting")+"\n"+
-        string.Join("\n",peers.Select(p=>(p.name??"Connecting")+"   /   "+(p.ready?"ready":"waiting")));
     void OnGUI()
     {
         if(!local)return;
@@ -355,15 +353,16 @@ public sealed partial class DungeonParty : MonoBehaviour
         if(!menu)
         {
             if(scene==Camp && !ExpeditionTable.Reading)
-                GUI.Box(new Rect(Screen.width-181,Screen.height-42,170,26),Host||Guest?"F2   /   Party & readiness":"F2   /   Host or join");
+                GUI.Box(new Rect(Screen.width-181,Screen.height-42,170,26),Host||Guest?"F2   /   Muster & readiness":"F2   /   Muster, host or join");
             return;
         }
-        GUILayout.BeginArea(new Rect(Screen.width*.5f-180,Mathf.Max(0,Screen.height*.5f-185),360,370),GUI.skin.box);
+        GUILayout.BeginArea(new Rect(Screen.width*.5f-190,Mathf.Max(0,Screen.height*.5f-250),380,500),GUI.skin.box);
         GUILayout.Label("D U N G E O N     /     EXPEDITION PARTY           F2");
         GUILayout.Label(status);
         if(!Host && !Guest && pending==null)
         {
-            if(GUILayout.Button("Play Solo"))Panel(false);
+            if(scene==Camp)MusterPanel();
+            else if(GUILayout.Button("Play Solo"))Panel(false);
             if(scene==Camp)
             {
                 GUILayout.Label("Display name");
@@ -378,10 +377,12 @@ public sealed partial class DungeonParty : MonoBehaviour
         }
         else
         {
-            GUILayout.Label(Host?Members():roster);
-            GUILayout.Label(DestinationDefinition.Active.title+"   /   "+scene);
-            if(scene==Camp && GUILayout.Button(ready?"Cancel ready":"Ready up"))ready=!ready;
-            GUILayout.Label("Host confirms at the map or caravan.");
+            if(scene==Camp)MusterPanel();
+            else
+            {
+                GUILayout.Label(Host?Members():roster);
+                GUILayout.Label(DestinationDefinition.Active.title+"   /   "+scene);
+            }
             if(GUILayout.Button("Disconnect"))StopParty("Disconnected");
             if(GUILayout.Button("Return to Main Menu")){StopParty("Offline");showMain=true;}
         }

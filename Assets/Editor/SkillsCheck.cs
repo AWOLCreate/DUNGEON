@@ -328,6 +328,23 @@ public static partial class SkillsCheck
         for(int i=0;i<5;i++)yield return null;
         Ok(!DungeonParty.LocalReady,"changing the equipped weapon withdraws readiness");
         ready.SetValue(party,false);
+        // Item 149: the camp ready-up menu reads the live party.
+        {
+            var rows=DungeonParty.MusterRows();
+            Ok(rows.Count==1 && rows[0].you && rows[0].preset=="Mage" && rows[0].ready && DungeonParty.DepartBlock()=="",$"alone, the muster lists you with your preset and nothing blocks departure ({rows.Count} row, {(rows.Count>0?rows[0].preset:"")})");
+            var read=(System.Collections.Generic.List<DungeonParty.MusterRow>)typeof(DungeonParty).GetMethod("ReadRoster",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)
+                .Invoke(null,new object[]{"Aldric   /   host   /   Knight   /   ready\nMira   /   Mage   /   waiting\nConnecting   /   no preset   /   waiting","Mira"});
+            Ok(read.Count==3 && read[0].host && read[0].ready && read[0].preset=="Knight" && !read[1].host && !read[1].ready && read[1].preset=="Mage" && read[1].you && !read[0].you && read[2].preset=="no preset",
+                "a guest reads every member's preset and readiness from the host's roster");
+            DungeonParty.OpenMuster();
+            for(int i=0;i<3;i++)yield return null;
+            Ok(DungeonParty.MusterOpen && Cursor.visible,"the muster opens as a menu at camp");
+            bool left=false;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded+=(_,_)=>left=true;
+            Ok(DungeonParty.DepartFromMuster() && !DungeonParty.MusterOpen,"the lone player can give the order to depart from the menu");
+            for(float until=Time.realtimeSinceStartup+20;Time.realtimeSinceStartup<until && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="DungeonScene";)yield return null;
+            Ok(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="DungeonScene",$"departing from the menu travels to the dungeon ({UnityEngine.SceneManagement.SceneManager.GetActiveScene().name})");
+        }
     }
     public static void Library()
     {

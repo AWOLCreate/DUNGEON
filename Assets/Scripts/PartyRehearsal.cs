@@ -92,6 +92,7 @@ public sealed partial class DungeonParty
                 CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out _);
                 yield return new WaitForSecondsRealtime(1.2f);
                 Debug.Log($"CREW guest readiness before={was} after changing preset={ready}");
+                Debug.Log($"CREW guest muster menu: {string.Join(" | ",MusterRows().Select(r=>r.name+(r.host?" host":"")+" "+r.preset+" "+(r.ready?"ready":"waiting")+(r.you?" (you)":"")))} :: {DepartBlock()} :: guest may depart={DepartFromMuster()}");
                 ready=true;
             }
             var cc=local.GetComponent<CharacterController>();
@@ -307,7 +308,7 @@ public sealed partial class DungeonParty
             pawn.fight.Started+=attack=>Debug.Log($"CREW server opener id={pawn.slot} move={attack.clip} speed={pawn.velocity.magnitude} context={attack.context} airborne={pawn.fight.Airborne} floor={pawn.grounded}");
         }
         float watchUntil=Time.realtimeSinceStartup+19;
-        int withdrawals=0;bool guestWas=true,blockedThen=false;
+        int withdrawals=0;string musterThen="";bool guestWas=true,blockedThen=false;
         var walker=peers.First(p=>p.id==1).pawn;
         int level=0;
         bool held=false,stepping=false,withdrawn=false;
@@ -322,12 +323,13 @@ public sealed partial class DungeonParty
             if(stepping && walker.fight.Phase==CombatPhase.Dodge)stepped=Vector3.Distance(from,walker.transform.position);
             {
                 bool guestReady=peers.First(p=>p.id==1).ready;
-                if(guestWas && !guestReady){withdrawals++;blockedThen=!CanDepart();}
+                if(guestWas && !guestReady){withdrawals++;blockedThen=!CanDepart();musterThen=string.Join(" | ",MusterRows().Select(r=>r.name+(r.host?" host":"")+" "+r.preset+" "+(r.ready?"ready":"waiting")))+" :: "+DepartBlock();}
                 guestWas=guestReady;
             }
             yield return null;
         }
         Debug.Log($"CREW server footwork id=1 steps={walker.fight.Dodges} moved={stepped:F2} feints={walker.fight.Feints} sawFeint={withdrawn} charging={held} level={level} stamina={walker.fight.Stamina:F0}");
+        Debug.Log($"CREW host muster menu when the guest withdrew: {musterThen}  ||  now: {string.Join(" | ",MusterRows().Select(r=>r.name+" "+r.preset+" "+(r.ready?"ready":"waiting")))} :: block=\"{DepartBlock()}\"");
         Debug.Log($"CREW host readiness: guest withdrew {withdrawals} time(s), departure blocked meanwhile={blockedThen}, guest ready now={guestWas}, can depart={CanDepart()}");
         foreach(var p in peers)Debug.Log($"CREW traveller {p.id} pos={p.pawn.transform.position} attack={p.pawn.fight.Sequence} camera={p.pawn.GetComponentInChildren<Camera>()!=null}");
         // Camp hub: the host rings the sparring bell, lets the guest see the partner, and ends the bout.

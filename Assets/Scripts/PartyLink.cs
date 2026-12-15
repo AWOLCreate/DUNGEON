@@ -21,7 +21,7 @@ internal sealed class PartyLink : IDisposable
     readonly System.Collections.Generic.Queue<(float time,object value)> delayed=new();
 #endif
     Task writing=Task.CompletedTask;
-    public int id, acknowledged,sent;
+    public int id, acknowledged,sent,preset;
     public float echo;
     public string name;
     public bool ready;
