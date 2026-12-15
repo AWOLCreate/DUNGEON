@@ -111,7 +111,7 @@ public sealed class MineralDeposit : Interactable
         var face=FaceToward(owner.transform.position);
         // The stroke is the held tool's own swing: the whole body moves, not a hand.
         if(owner.TryGetComponent<CombatController>(out var combat))combat.Request(false);
-        AudioCuePlayer.Play("Stone",face,Bus.Combat,.5f+.08f*tier,false,24);
+        AudioCuePlayer.Play("PickStrike",face,Bus.Combat,.5f+.08f*tier,false,24);
         HuntCue.Burst(face,mineral.crystal?mineral.vein:new Color(1,.8f,.55f),4+tier,(owner.transform.position-face).normalized);
         // Harder rock and heavier tools ring further and shake more. Whether anything comes is up to who is listening.
         float jitter=.85f+UnityEngine.Random.value*.3f;
@@ -145,7 +145,7 @@ public sealed class MineralDeposit : Interactable
         DungeonFixtures.Remember(this);
         if(Depleted)
         {
-            AudioCuePlayer.Play("Stone",face,Bus.Combat,.75f,false,12);
+            AudioCuePlayer.Play("OreCrack",face,Bus.Combat,.75f,false,12);
             Tremor.Emit(face,30,owner.transform);
             Look();Stop();
         }

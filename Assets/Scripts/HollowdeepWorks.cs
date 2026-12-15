@@ -41,7 +41,7 @@ public sealed class MineEngine : Interactable
         int i=Part(who);
         if(i<0 || !bag.Remove(i,1))return;
         Power(true);
-        AudioCuePlayer.Play("Portcullis",transform.position+Vector3.up,Bus.Environment,.6f);
+        AudioCuePlayer.Play("EngineStart",transform.position+Vector3.up,Bus.Environment,.6f);
         Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Mechanism,48);
         Tremor.Emit(transform.position,26,transform);
     }
@@ -69,7 +69,7 @@ public sealed class MineLever : Interactable
     {
         on=!on;
         foreach(var t in targets)if(t is IMechanism m)m.Drive(on);
-        AudioCuePlayer.Play("Door",transform.position+Vector3.up,Bus.Environment,.55f);
+        AudioCuePlayer.Play("Lever",transform.position+Vector3.up,Bus.Environment,.55f);
         Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Mechanism);
     }
     public override int State=>on?1:0;
@@ -481,7 +481,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
             HuntCue.Burst(p,new Color(.55f,.5f,.44f),6,Vector3.down);
             if(s>60)Grit(p);
         }
-        if(s>60)AudioCuePlayer.Play("Door",room.position+Vector3.up*(r.height-1),Bus.Environment,.25f+.2f*(s-60)/40,false,90);
+        if(s>60)AudioCuePlayer.Play("Groan",room.position+Vector3.up*(r.height-1),Bus.Environment,.25f+.2f*(s-60)/40,false,90);
     }
     // A few pebbles that fall and roll: harmless, and gone in a while.
     void Grit(Vector3 at)
@@ -548,7 +548,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
             var block=rubble.gameObject.AddComponent<NavMeshObstacle>();block.shape=NavMeshObstacleShape.Box;block.center=wall.center;block.size=wall.size;block.carving=true;
             rubble.gameObject.AddComponent<SoundBarrier>();
             Collapsed.Add((w.id,rubble.gameObject));
-            AudioCuePlayer.Play("Portcullis",mid,Bus.Environment,.95f,false,10);
+            AudioCuePlayer.Play("Collapse",mid,Bus.Environment,.95f,false,10);
             HuntCue.Burst(mid+Vector3.up*2,new Color(.55f,.5f,.44f),24,Vector3.down);
             Stimulus.Emit(mid,rubble,NoiseKind.Shout,85,1);
             return true;
@@ -556,7 +556,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
         // Nothing may come down: the roof sheds grit and settles.
         var at=world.Rooms[room].position+Vector3.up*(plan.rooms[room].height-.5f);
         for(int k=0;k<4;k++)Grit(at+Random.insideUnitSphere*2);
-        AudioCuePlayer.Play("Door",at,Bus.Environment,.5f);
+        AudioCuePlayer.Play("Groan",at,Bus.Environment,.5f);
         return false;
     }
 }

@@ -121,7 +121,7 @@ public sealed class Minecart : Interactable
         if(DungeonParty.Guest || !Fits(item,out _))return false;
         var into=cargo.FirstOrDefault(c=>c.Matches(item) && c.quantity+item.quantity<=c.Limit);
         if(into!=null)into.quantity+=item.quantity;else cargo.Add(item.Clone());
-        AudioCuePlayer.Play("Stone",transform.position,Bus.World,.35f,false,60);
+        AudioCuePlayer.Play("CartLoad",transform.position,Bus.World,.35f,false,60);
         Weigh();
         return true;
     }
@@ -179,7 +179,7 @@ public sealed class Minecart : Interactable
                 else rollVelocity=Mathf.MoveTowards(rollVelocity,0,brake*dt);
                 float next=Mathf.Clamp(railS+rollVelocity*dt,half.z+.25f,track.Length-half.z-.25f);
                 if(Blocked(track.At(next)-track.At(railS)))next=railS;
-                if(Mathf.Approximately(next,railS) && Mathf.Abs(rollVelocity)>.01f){if(Mathf.Abs(rollVelocity)>1.2f)AudioCuePlayer.Play("Stone",transform.position,Bus.World,.4f,false,60);rollVelocity=0;}
+                if(Mathf.Approximately(next,railS) && Mathf.Abs(rollVelocity)>.01f){if(Mathf.Abs(rollVelocity)>1.2f)AudioCuePlayer.Play("CartBump",transform.position,Bus.World,.4f,false,60);rollVelocity=0;}
                 Speed=Mathf.Abs(next-railS)/dt;railS=next;
                 var p=track.At(railS);p.y=transform.position.y;
                 transform.SetPositionAndRotation(p,Quaternion.LookRotation(axis*(Vector3.Dot(transform.forward,axis)>=0?1:-1)));

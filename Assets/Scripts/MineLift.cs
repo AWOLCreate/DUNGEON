@@ -81,7 +81,7 @@ public sealed class MineLift:MonoBehaviour,IWorldSynced
         if(carry && delta>0)cc.Move(Vector3.up*delta);
         cage.localPosition=Vector3.up*(Position*rise);
         if(carry && delta<0)cc.Move(Vector3.up*delta+Vector3.down*.01f);
-        if(Moving && Mathf.Approximately(before,Target==1?0:1))AudioCuePlayer.Play("Portcullis",cage.position,Bus.Environment,.55f);
+        if(Moving && Mathf.Approximately(before,Target==1?0:1))AudioCuePlayer.Play("LiftWinch",cage.position,Bus.Environment,.55f);
     }
     bool BlockedByBody(Vector3 probe)
     {
