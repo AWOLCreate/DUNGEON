@@ -72,6 +72,9 @@ public sealed partial class DungeonParty
     IEnumerator Rehearse(int index,int count)
     {
         display="P"+index;
+        // Rehearsals never touch a real character.
+        CharacterSkills.StorageKey="Dungeon.Character.Skills.Crew"+index;
+        CharacterSkills.ResetCharacter();
         while(!local)yield return null;
         if(index!=0)
         {
@@ -80,6 +83,17 @@ public sealed partial class DungeonParty
             while(!ack || replicas.Count<count-1)yield return null;
             ready=true;
             LogState("joined");
+            // Readiness: changing the preset after readying withdraws it here, and the host must see that before anyone leaves.
+            {
+                CharacterSkills.StorageKey="Dungeon.Character.Skills.Crew"+index;
+                CharacterSkills.ResetCharacter();
+                yield return new WaitForSecondsRealtime(1.2f);
+                bool was=ready;
+                CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out _);
+                yield return new WaitForSecondsRealtime(1.2f);
+                Debug.Log($"CREW guest readiness before={was} after changing preset={ready}");
+                ready=true;
+            }
             var cc=local.GetComponent<CharacterController>();
             var keys=local.GetComponent<StarterAssets.StarterAssetsInputs>();
             var combat=local.GetComponent<CombatController>();
@@ -148,6 +162,13 @@ public sealed partial class DungeonParty
             Debug.Log($"CREW guest camp hub={hubSeen} partners seen={sparSeen}");
             cc=local.GetComponent<CharacterController>();
             LogState("entered");
+            // Resurrection: the host strikes this player down and raises them. Controls must come back, and the fall is remembered.
+            {
+                var myLife=local.GetComponent<Health>();bool died=false;
+                for(float until=Time.realtimeSinceStartup+14;Time.realtimeSinceStartup<until && !(died && !myLife.IsDead);){died|=myLife.IsDead;yield return null;}
+                yield return new WaitForSecondsRealtime(.6f);
+                Debug.Log($"CREW guest fell={died} standing={!myLife.IsDead} hp={myLife.CurrentHealth} controls={local.enabled && local.GetComponent<CharacterController>().enabled} fall remembered={RunManager.Instance.FellThisExpedition}");
+            }
             // A guest's ability goes to the host as an order; the mana the host spends comes back in the snapshot.
             {
                 CharacterSkills.StorageKey="Dungeon.Character.Skills.Crew"+index;
@@ -266,7 +287,8 @@ public sealed partial class DungeonParty
             var pawn=link.pawn;
             pawn.fight.Started+=attack=>Debug.Log($"CREW server opener id={pawn.slot} move={attack.clip} speed={pawn.velocity.magnitude} context={attack.context} airborne={pawn.fight.Airborne} floor={pawn.grounded}");
         }
-        float watchUntil=Time.realtimeSinceStartup+16;
+        float watchUntil=Time.realtimeSinceStartup+19;
+        int withdrawals=0;bool guestWas=true,blockedThen=false;
         var walker=peers.First(p=>p.id==1).pawn;
         int level=0;
         bool held=false,stepping=false,withdrawn=false;
@@ -279,9 +301,15 @@ public sealed partial class DungeonParty
             withdrawn|=walker.fight.Phase==CombatPhase.Feint;
             if(walker.fight.Phase==CombatPhase.Dodge && !stepping){stepping=true;from=walker.transform.position;}
             if(stepping && walker.fight.Phase==CombatPhase.Dodge)stepped=Vector3.Distance(from,walker.transform.position);
+            {
+                bool guestReady=peers.First(p=>p.id==1).ready;
+                if(guestWas && !guestReady){withdrawals++;blockedThen=!CanDepart();}
+                guestWas=guestReady;
+            }
             yield return null;
         }
         Debug.Log($"CREW server footwork id=1 steps={walker.fight.Dodges} moved={stepped:F2} feints={walker.fight.Feints} sawFeint={withdrawn} charging={held} level={level} stamina={walker.fight.Stamina:F0}");
+        Debug.Log($"CREW host readiness: guest withdrew {withdrawals} time(s), departure blocked meanwhile={blockedThen}, guest ready now={guestWas}, can depart={CanDepart()}");
         foreach(var p in peers)Debug.Log($"CREW traveller {p.id} pos={p.pawn.transform.position} attack={p.pawn.fight.Sequence} camera={p.pawn.GetComponentInChildren<Camera>()!=null}");
         // Camp hub: the host rings the sparring bell, lets the guest see the partner, and ends the bout.
         {
@@ -298,6 +326,25 @@ public sealed partial class DungeonParty
         while(scene!=Dungeon || !local || frozen || !KistaWorld.Live)yield return null;
         yield return new WaitForSecondsRealtime(2);
         LogState("entered");
+        // Resurrection across the party: the guest's body falls and the host raises it.
+        {
+            var fallen=peers.First(p=>p.id==1).pawn;
+            CharacterSkills.Learn("resurrection",out _);
+            var mine=local.GetComponent<AbilityCaster>();
+            fallen.life.TakeDamage(999999);
+            yield return new WaitForSecondsRealtime(1.5f);
+            var legs=local.GetComponent<CharacterController>();var back=local.transform.position;
+            legs.enabled=false;local.transform.position=fallen.transform.position+Vector3.right*1.2f;legs.enabled=true;
+            yield return null;
+            bool wasDead=fallen.life.IsDead;
+            bool began=mine.CastFor(AbilityLibrary.Get("resurrection"));
+            for(float until=Time.realtimeSinceStartup+6;Time.realtimeSinceStartup<until && fallen.life.IsDead;)yield return null;
+            Debug.Log($"CREW resurrection fallen={wasDead} began={began} raised={!fallen.life.IsDead} hp={fallen.life.CurrentHealth}/{fallen.life.maxHealth} result={mine.LastResult}");
+            yield return new WaitForSecondsRealtime(1.2f);
+            fallen.life.RestoreFullHealth();local.GetComponent<CombatController>().RefillReserves();
+            legs.enabled=false;local.transform.position=back;legs.enabled=true;
+            yield return new WaitForSecondsRealtime(.5f);
+        }
         var run=RunManager.Instance;
         var at=KistaWorld.Live.Rooms[0].position;
         var specimen=Instantiate(KistaWorld.Live.biomeResidents[0].prefab,at,Quaternion.identity).GetComponent<MonsterBrain>();

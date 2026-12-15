@@ -112,8 +112,8 @@ public static class AbilityLibrary
                 a=>{a.radius=9;a.amount=22;a.price=260;a.pose="Draw";}),
             Edit(A("purification","Purification",D,AbilityTargeting.AroundSelf,18,10,"Cleanse yourself and nearby companions of slowing effects."),
                 a=>{a.radius=9;a.price=140;a.pose="Draw";a.impactCue="Rest";}),
-            Edit(A("resurrection","Resurrection",D,AbilityTargeting.Ally,80,120,"Raise a fallen companion."),
-                a=>{a.range=3;a.price=600;a.pose="Draw";a.unavailable="Needs the incapacitation and revival system, which does not exist yet.";}),
+            Edit(A("resurrection","Resurrection",D,AbilityTargeting.Ally,80,120,"Stand over a fallen companion and raise them at a third of their health. A long cast. Their fall still costs them what death costs on the return to camp."),
+                a=>{a.range=3.5f;a.amount=35;a.castTime=2.2f;a.recovery=.5f;a.price=600;a.pose="Draw";a.impactCue="Toll";}),
         };
         byId=new Dictionary<string,AbilityDefinition>();
         foreach(var a in all)byId[a.id]=a;

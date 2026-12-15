@@ -47,13 +47,14 @@ public static partial class SkillsCheck
         Ok(all.Where(a=>a.category!=AbilityCategory.Martial).All(a=>a.resource==AbilityResource.Mana),"arcane and divine abilities cost mana");
         foreach(StartingPreset p in new[]{StartingPreset.Knight,StartingPreset.Mage,StartingPreset.Priest})
             Ok(AbilityLibrary.Get(AbilityLibrary.StartingAbility(p))!=null,$"{p} has a starting ability");
-        Ok(AbilityLibrary.Get("resurrection").unavailable!=null,"Resurrection is shown but cannot be learned until revival exists");
+        Ok(AbilityLibrary.All.All(a=>a.unavailable==null) && AbilityLibrary.Get("resurrection").castTime>=2 && AbilityLibrary.Get("resurrection").cooldown>=120,"all 18 abilities are available; Resurrection is a long cast on a long cooldown");
 
         Ok(CharacterSkills.Preset==StartingPreset.None && !CharacterSkills.Knows("arcane_bolt"),"a new character has no preset and no abilities");
         Ok(CharacterSkills.Name=="Delver" && !CharacterSkills.Named && !CharacterSkills.Rename(" x ",out _) && CharacterSkills.Rename("  Ser <Aldric> the-Bold of Kista!! ",out var named) && CharacterSkills.Name=="Ser Aldric the-Bol" && CharacterSkills.Named,$"a character can be named; the name is cleaned and limited to {CharacterSkills.NameLimit} letters ({CharacterSkills.Name})");
         CharacterSkills.StorageKey=Store;
         Ok(CharacterSkills.Name=="Ser Aldric the-Bol","the name is kept with the character");
-        Ok(!CharacterSkills.Learn("resurrection",out _),"Resurrection cannot be learned");
+        Ok(CharacterSkills.Learn("resurrection",out _) && CharacterSkills.Knows("resurrection"),"Resurrection can be learned");
+        CharacterSkills.ResetCharacter();
         Ok(CharacterSkills.ChoosePreset(StartingPreset.Mage,null,out var m) && CharacterSkills.Knows("arcane_bolt") && CharacterSkills.Slot(0)=="arcane_bolt",$"Mage starts with Arcane Bolt in slot 1 ({m})");
         Ok(!CharacterSkills.ChoosePreset(StartingPreset.Knight,null,out _) && CharacterSkills.Preset==StartingPreset.Mage && !CharacterSkills.Knows("shield_bash"),"a second preset choice is refused");
         // A Mage can become a hybrid: martial and divine abilities are open to every preset.
@@ -321,7 +322,13 @@ public static partial class SkillsCheck
         for(float end=Time.time+.5f;Time.time<end;)yield return null;
         if(!combat.Weapon)bag.ToggleDraw();
         for(float end=Time.time+1f;Time.time<end && !combat.Weapon;)yield return null;
-        Ok(combat.Weapon,"a one-handed sword is drawn for the weapon abilities, the off hand is free");
+        // The Knight now starts with a shield. Spells need a free hand, so it comes off for this trial.
+        {
+            int ward=bag.items.FindIndex(i=>i.definition && i.equipped && i.definition.slot==GearSlot.OffHand);
+            for(float end=Time.time+3;Time.time<end && ward>=0 && !bag.Unequip(ward);)yield return null;
+            for(float end=Time.time+.6f;Time.time<end;)yield return null;
+        }
+        Ok(combat.Weapon && bag.Gear(GearSlot.OffHand)==null,"a one-handed sword is drawn for the weapon abilities, the off hand is free");
         var scavenger=Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab;
 
         foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink"})
@@ -393,6 +400,101 @@ public static partial class SkillsCheck
         }
         AbilityCaster.Cued-=Listen;
 
+        // Resurrection: a fallen companion is raised at a third of their health; nothing else qualifies.
+        {
+            var res=AbilityLibrary.Get("resurrection");
+            Home();hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
+            CharacterSkills.Equip(0,"resurrection",out _);
+            yield return null;
+            Ok(!caster.TryCast(0) && caster.LastResult.Contains("No fallen companion") && Mathf.Approximately(combat.Mana,combat.MaxMana),$"with nobody fallen, Resurrection is refused and costs nothing ({caster.LastResult})");
+            // A second delver: the same body the host gives a guest in a party.
+            var traveller=(NetworkTraveller)typeof(NetworkTraveller).GetMethod("Spawn",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)
+                .Invoke(null,new object[]{7,p,home+new Vector3(.4f,0,1.6f)});
+            var mate=traveller.gameObject;
+            var mateLife=traveller.life;var mateFight=traveller.fight;
+            for(int i=0;i<5;i++)yield return null;
+            Ok(!caster.TryCast(0) && caster.LastResult.Contains("No fallen companion"),"a living companion cannot be the target");
+            mateLife.Invulnerable=false;
+            mateLife.TakeDamage(999999);
+            for(int i=0;i<5;i++)yield return null;
+            Ok(mateLife.IsDead && mateFight.Phase==CombatPhase.Disabled,"the companion falls");
+            // Too far.
+            motor.enabled=false;p.transform.position=home+new Vector3(0,0,-8);motor.enabled=true;
+            yield return null;
+            Ok(!caster.TryCast(0),"out of reach it is refused");
+            Home();Face(mate.transform.position+Vector3.up*.4f);
+            yield return null;
+            float mana=combat.Mana,t0=Time.time;int raised=caster.Raised;
+            bool began=caster.TryCast(0);
+            Ok(began && Mathf.Abs(mana-combat.Mana-res.cost)<.5f,$"the cast begins and costs {res.cost} mana ({caster.LastResult})");
+            for(int i=0;i<10;i++)yield return null;
+            Ok(mateLife.IsDead && caster.Pending==res,"the companion is still down during the long cast");
+            for(float end=Time.time+5;Time.time<end && caster.Raised==raised;)yield return null;
+            float took=Time.time-t0;
+            for(int i=0;i<5;i++)yield return null;
+            int third=Mathf.RoundToInt(mateLife.maxHealth*res.amount/100f);
+            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health");
+            Ok(mateFight.Phase!=CombatPhase.Disabled,"and can fight again");
+            Ok(caster.Cooldown(res)>100 && caster.Unusable(res)!=null,$"Resurrection then waits {caster.Cooldown(res):0}s");
+            // An interrupted cast raises nobody.
+            mateLife.TakeDamage(999999);caster.ResetCooldowns();combat.RefillReserves();
+            for(int i=0;i<45;i++)yield return null;
+            raised=caster.Raised;
+            bool again=caster.TryCast(0);
+            if(again)
+            {
+                for(int i=0;i<12;i++)yield return null;
+                hp.TakeDamage(15);
+                for(float end=Time.time+4;Time.time<end && caster.Pending!=null;)yield return null;
+            }
+            for(int i=0;i<10;i++)yield return null;
+            Ok(again && caster.Raised==raised && mateLife.IsDead && caster.LastResult.Contains("interrupted"),$"being hit during the cast breaks it and nobody is raised ({caster.LastResult})");
+            Object.Destroy(mate);
+            yield return null;
+        }
+
+        // Walls: Blink stops short of one, and a Gravity Well does not reach through one.
+        {
+            Home();hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
+            var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.name="Trial wall";
+            wall.transform.position=home+new Vector3(0,1.5f,3.2f);wall.transform.localScale=new Vector3(18,4,.5f);
+            Physics.SyncTransforms();
+            var blink=AbilityLibrary.Get("blink");
+            CharacterSkills.Equip(0,"blink",out _);
+            Face(home+Vector3.forward*6+Vector3.up*1.4f);
+            for(int i=0;i<5;i++)yield return null;
+            int done=caster.Casts;
+            for(float end=Time.time+5;Time.time<end && caster.Casts==done;){if(caster.Pending==null)caster.TryCast(0);yield return null;}
+            for(int i=0;i<8;i++)yield return null;
+            float z=p.transform.position.z-home.z,near=3.2f-.25f-motor.radius;
+            Ok(caster.Casts>done && z>1 && z<=near+.02f && blink.range>near,$"Blink toward a wall {3.2f-.25f:F2} m away stops in front of it ({z:F2} m of {blink.range} m)");
+            Ok(Physics.OverlapCapsule(p.transform.position+Vector3.up*(motor.radius+.1f),p.transform.position+Vector3.up*(motor.height-motor.radius),motor.radius*.9f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).All(c=>c.transform.IsChildOf(p.transform) || c.gameObject!=wall),"and the caster is not inside the wall");
+            // Standing against the wall there is no room at all.
+            motor.enabled=false;p.transform.position=home+new Vector3(0,0,3.2f-.25f-motor.radius-.3f);motor.enabled=true;Physics.SyncTransforms();
+            caster.ResetCooldowns();combat.RefillReserves();
+            for(int i=0;i<30;i++)yield return null;
+            float mana=combat.Mana;
+            Ok(!caster.TryCast(0) && caster.LastResult=="No room" && Mathf.Approximately(mana,combat.Mana),$"against the wall Blink is refused and costs nothing ({caster.LastResult})");
+            // Gravity Well: the creature behind the wall is neither dragged nor hurt; the one on this side is.
+            Home();caster.ResetCooldowns();combat.RefillReserves();
+            var well=AbilityLibrary.Get("gravity_well");
+            CharacterSkills.Equip(0,"gravity_well",out _);
+            var behind=Object.Instantiate(scavenger,home+new Vector3(0,-.14f,4.6f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+            var front=Object.Instantiate(scavenger,home+new Vector3(1.6f,-.14f,2.0f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+            for(int i=0;i<3;i++)yield return null;
+            // Both stay awake (a sleeping creature is not a target); the wall is wide enough that neither gets round it in time.
+            Vector3 behindAt=behind.transform.position;int behindHp=behind.Life.CurrentHealth,frontHp=front.Life.CurrentHealth;
+            Face(home+new Vector3(0,0,2.6f));
+            for(int i=0;i<5;i++)yield return null;
+            done=caster.Casts;
+            for(float end=Time.time+5;Time.time<end && caster.Casts==done;){if(caster.Pending==null)caster.TryCast(0);yield return null;}
+            for(float end=Time.time+2.5f;Time.time<end;)yield return null;
+            Ok(caster.Casts>done && front.Life.CurrentHealth<frontHp,$"a Gravity Well at the foot of the wall hurts the creature on this side ({frontHp} -> {front.Life.CurrentHealth})");
+            Ok(behind.Life.CurrentHealth==behindHp && behind.transform.position.z>home.z+3.45f && (behindAt-(home+new Vector3(0,0,2.6f))).magnitude<well.radius,$"the creature {(behind.transform.position-(home+new Vector3(0,0,2.6f))).magnitude:F1} m away behind the wall (radius {well.radius}) is neither dragged through nor hurt");
+            Object.Destroy(behind.gameObject);Object.Destroy(front.gameObject);Object.Destroy(wall);
+            yield return null;
+        }
+
         // Attribute scaling: the same Arcane Bolt hits harder with Intelligence.
         int Bolt(out MonsterBrain m)
         {
@@ -441,7 +543,7 @@ public static partial class SkillsCheck
             Ok(CharacterProgress.Unspent==10,$"a simulated campaign grants its reward ({tools.Said})");
             Ok(!tools.RepeatCampaign() && CharacterProgress.Unspent==10,$"repeating it is refused ({tools.Said})");
             tools.LearnAll();
-            Ok(CharacterSkills.Knows("chain_lightning") && !CharacterSkills.Knows("resurrection"),"learn every available ability");
+            Ok(CharacterSkills.Knows("chain_lightning") && CharacterSkills.Knows("resurrection"),"learn every available ability");
             combat.SpendMana(40);caster.ResetCooldowns();
             CharacterSkills.Equip(0,"arcane_bolt",out _);
             tools.Refill();
@@ -470,7 +572,7 @@ public static partial class SkillsCheck
         try
         {
             Time.captureFramerate=30;
-            if(Time.time>(SessionState.GetString(Key,"")=="presets"?300:80))throw new TimeoutException();
+            if(Time.time>(SessionState.GetString(Key,"")=="presets"?300:SessionState.GetString(Key,"")=="library"?160:80))throw new TimeoutException();
             job??=SessionState.GetString(Key,"") switch {"dungeon"=>Placement(),"guild"=>Lectern(),"library"=>Every(),"camp"=>Readiness(),"hub"=>Hub(),"gear"=>Gear(),"presets"=>PresetRun(),"campaign"=>CampaignRun(),_=>Cast()};
             if(job.MoveNext())return;
         }

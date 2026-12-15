@@ -158,6 +158,10 @@ public class RunManager : MonoBehaviour
     [SerializeField] private bool cycleResolved;
     // Fresh for every campaign, so its attribute reward can be granted only once.
     [SerializeField] private string cycleToken;
+    // Set when this machine's player dies in the dungeon. Being raised by Resurrection does not clear it: the fall is still paid for at camp.
+    [SerializeField] private bool fellThisExpedition;
+    public bool FellThisExpedition => fellThisExpedition;
+    public void NoteFall() { if (SceneManager.GetActiveScene().name == DungeonSceneName) fellThisExpedition = true; }
     [SerializeField] private bool lastCycleSucceeded;
     [SerializeField] private string cycleSummary = "Cycle active.";
     [SerializeField] private bool hasRecentCycleResult;
@@ -1223,7 +1227,9 @@ public class RunManager : MonoBehaviour
 
         if (SceneManager.GetActiveScene().name == DungeonSceneName && sceneName == CampSceneName)
         {
-            bool playerDiedInDungeon = savedPlayerCurrentHealth <= 0;
+            bool raised = fellThisExpedition && savedPlayerCurrentHealth > 0;
+            bool playerDiedInDungeon = savedPlayerCurrentHealth <= 0 || fellThisExpedition;
+            fellThisExpedition = false;
             BankDangerContractBonusFromCurrentExpedition();
             savedTemporaryDungeonDamageBonus = 0;
 
@@ -1237,6 +1243,7 @@ public class RunManager : MonoBehaviour
                 recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
                     ? "Returned to camp revived at full health. No stat bonuses were active to lose."
                     : $"Returned to camp revived at full health. Lost: {recentDeathPenaltySummary}.";
+                if (raised) recentCampReturnSummary = "You fell in the dungeon and were raised. " + recentCampReturnSummary;
             }
             else
             {

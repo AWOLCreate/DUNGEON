@@ -106,6 +106,7 @@ public class PlayerDeathHandler : MonoBehaviour
         Cursor.visible = true;
 
         Debug.Log("Player died. Run continues unless all players are dead.");
+        if (RunManager.Instance != null) RunManager.Instance.NoteFall();
 
         if (RunManager.Instance != null)
         {

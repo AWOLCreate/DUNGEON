@@ -137,6 +137,11 @@ public sealed class AbilityCaster : MonoBehaviour
             target=HealTarget(a);
             if(target.CurrentHealth>=target.maxHealth)why=target==health?"Already at full health":"They are at full health";
         }
+        if(why==null && a.id=="resurrection")
+        {
+            target=Fallen(a);
+            if(!target)why="No fallen companion within reach";
+        }
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null){Tell(why);return false;}
         if(!combat.BeginCast(a.castTime,a.pose)){Tell("Busy");return false;}
@@ -225,6 +230,38 @@ public sealed class AbilityCaster : MonoBehaviour
             if(h!=health && !Clear(Chest,c.transform.position+Vector3.up*1.2f,c.transform))continue;
             yield return h;
         }
+    }
+    // Resurrection: the fallen companion nearest the line of sight, within reach. The dead are not found by Allies().
+    public int Raised {get;private set;}
+    Health Fallen(AbilityDefinition a)
+    {
+        Health best=null;float score=float.MaxValue;
+        var eye=Eye?Eye.transform.position:Chest;
+        foreach(var c in FindObjectsByType<CombatController>())
+        {
+            if(c==combat || !c.TryGetComponent<Health>(out var h) || !h.IsDead)continue;
+            float gap=(c.transform.position-transform.position).magnitude;
+            if(gap>a.range)continue;
+            float x=gap+Vector3.Angle(Look,c.transform.position+Vector3.up*.4f-eye)*.02f;
+            if(x<score){score=x;best=h;}
+        }
+        return best;
+    }
+    void Raise(AbilityDefinition a,Health target)
+    {
+        if(!target || !target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1.5f)
+        {
+            // Nothing happened: the mana comes back and the long wait does not start.
+            combat.RestoreMana(a.cost);readyAt[a.id]=Time.time+2;
+            Tell("Lost the target");return;
+        }
+        target.Revive(Mathf.Clamp01(a.amount/100f));
+        Raised++;
+        var at=target.transform.position+Vector3.up;
+        Cue(a.impactCue,at,Bus.Combat,.6f);
+        HuntCue.Burst(at,a.tint,26,Vector3.up);
+        SpellEffect.Flash(a,at,4,.6f);
+        combat.Announce("Raised a companion");
     }
     Health HealTarget(AbilityDefinition a)
     {
@@ -338,6 +375,7 @@ public sealed class AbilityCaster : MonoBehaviour
                 combat.Announce(a.displayName);
                 break;
             case AbilityTargeting.Ally:
+                if(a.id=="resurrection"){Raise(a,pendingTarget);break;}
                 var target=pendingTarget?pendingTarget:health;
                 if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Tell("Lost the target");return;}
                 Mend(target,a,a.amount);
