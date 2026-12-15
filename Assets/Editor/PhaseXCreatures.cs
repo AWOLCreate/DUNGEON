@@ -231,13 +231,15 @@ public static class PhaseXCreatures
             "Dormant","Stir","Rise","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
         Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
-            Move("ColossusHammer","HammerTip",42,4.4f,1.6f,.25f,1.3f,1.5f,1.2f,Defense.Either,0,0,60,5),
+            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,0,60,5),
             Move("ColossusSweep","ClawTip",30,5.2f,1.25f,.45f,1.0f,1.3f,1.1f,Defense.Either,0,0,40,5),
-            Move("ColossusAdvance","ClawTip",34,10,1.0f,1.6f,1.0f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
-            Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.3f,2.2f,.8f,Defense.None,0,2.5f,50,9),
-            Move("ColossusAssembly","HammerTip",30,4.6f,1.0f,2.4f,1.4f,1.6f,.7f,Defense.Either,0,0,40,12),
-            Move("ColossusArmor","PlateC",6,3.2f,.5f,1.0f,.6f,1.6f,.5f,Defense.Either,0,0,95,10)};
+            Move("ColossusAdvance","ClawTip",34,10,2.6f,.4f,.6f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
+            Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.0f,2.2f,.8f,Defense.None,0,2.5f,50,9),
+            Move("ColossusAssembly","HammerTip",30,4.6f,3.5f,.35f,1.15f,1.6f,.7f,Defense.Either,0,0,40,12),
+            Move("ColossusArmor","PlateC",6,3.2f,.6f,1.6f,.6f,1.6f,.5f,Defense.Either,0,0,95,10)};
         d.attacks[5].armorFrom=0;d.attacks[5].push=3;
+        // The hammer throws whoever it lands on; once the advance is under way it barely turns (section 53).
+        d.attacks[0].push=6;d.attacks[2].turn=6;
         d.harvest=new[]{
             new Harvest{item=spoils["FurnaceCore"],min=2,max=3,chance=1,guaranteed=true},
             new Harvest{item=spoils["BrassFittings"],min=6,max=10,chance=1},

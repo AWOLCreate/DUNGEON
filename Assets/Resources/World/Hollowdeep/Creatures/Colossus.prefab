@@ -166,6 +166,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronColossus
   sealMargin: 1.6
   rise: 5
+  plateHealth: 260
+  plateReach: 1.4
+  stancePlateWear: 0.25
+  stanceBreakPressure: 40
+  shockRadius: 5.5
+  faultLength: 10
+  faultWidth: 1.3
 --- !u!1 &529611685871183860
 GameObject:
   m_ObjectHideFlags: 0

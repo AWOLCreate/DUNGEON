@@ -9,7 +9,7 @@ using UnityEngine;
 // The camera is never taken. When it falls the furnace gutters, the hall opens and the boss is gone for good.
 // Its Phase I and II fighting (armour, director, Furnace Breach) is built on top of this in milestones 15 and 16.
 [RequireComponent(typeof(MonsterBrain))]
-public sealed class IronColossus : MonoBehaviour
+public sealed partial class IronColossus : MonoBehaviour
 {
     public enum Phase { Dormant, Rising, Fighting, Fallen }
     public static IronColossus Live {get;private set;}
@@ -48,8 +48,9 @@ public sealed class IronColossus : MonoBehaviour
         Brain=GetComponent<MonsterBrain>();
         furnace=GetComponentInChildren<Light>();
         Live=this;
+        PhaseOneAwake();
     }
-    void OnDestroy(){if(Live==this)Live=null;}
+    void OnDestroy(){if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
     public void Bind(KistaWorld world,Transform hall)
     {
         World=world;Hall=hall;facing=transform.rotation;
@@ -67,7 +68,7 @@ public sealed class IronColossus : MonoBehaviour
     void Update()
     {
         if(Brain.Motion==null || !World)return;
-        if(!ready){ready=true;if(Now==Phase.Dormant)Sleep();}
+        if(!ready){ready=true;PhaseOneReady();if(Now==Phase.Dormant)Sleep();}
         if(Brain.Life.IsDead && Now!=Phase.Fallen){Fall();return;}
         switch(Now)
         {
@@ -126,8 +127,9 @@ public sealed class IronColossus : MonoBehaviour
     }
     void Fighting()
     {
-        if(furnace)furnace.intensity=3.6f+.6f*Mathf.Sin(Time.time*5);
+        if(furnace)furnace.intensity=3.6f+.6f*Mathf.Sin(Time.time*5)+flare;
         Smoke(.9f);
+        PhaseOne();
         // Nobody left inside: it waits where it is, burning.
         if(!Brain.Target)
         {

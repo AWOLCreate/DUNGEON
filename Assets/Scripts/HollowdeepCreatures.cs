@@ -134,6 +134,18 @@ public sealed partial class MonsterBrain
             Enter(State==HuntState.Search?HuntState.Investigate:HuntState.Listen);
         }
     }
+    // A boss may commit to a blow from beyond the range the brain closes to: a charge, a rupture along the floor.
+    public bool Ready(MonsterStrike attack)=>!reuse.TryGetValue(attack,out var until) || Time.time>=until;
+    public bool Commit(MonsterStrike attack)
+    {
+        if(attack==null || !enabled || Life==null || Life.IsDead || !Target || Committed || !Ready(attack))return false;
+        if(State is not (HuntState.Pursue or HuntState.Position or HuntState.Alert or HuntState.Investigate))return false;
+        Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
+        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
+        if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
+        return true;
+    }
     // Moves the place it guards and wanders about, such as onto a seam it feeds from.
     public void Rehome(Vector3 at){Origin=at;}
     // Sends it to stand somewhere else, walking: a guard's round, or back to its post.
