@@ -79,6 +79,7 @@ public class Carvable : MonoBehaviour
         AudioCuePlayer.PlayCarve(transform.position);
         if(!keep)Destroy(gameObject);
     }
+    public static int ShardsCarved;
     System.Collections.Generic.List<LootItemData> results;
     bool HarvestItems()
     {
@@ -89,6 +90,11 @@ public class Carvable : MonoBehaviour
                 if(row.item && row.item.worldPrefab && (RunManager.Instance?RunManager.Instance.cycleNumber:1)>=row.firstCycle &&
                     (row.guaranteed || Random.value<row.chance))
                     results.Add(row.item.Create(Random.Range(row.min,Mathf.Max(row.min,row.max)+1)));
+            // Rarely, a creature of the dungeon has swallowed a Skill Shard.
+            if(KistaWorld.Live && SkillShards.FromCreature(def.tribe,Random.value,new System.Random(Random.Range(0,int.MaxValue))) is ItemDefinition shard && shard.worldPrefab)
+            {
+                results.Add(shard.Create());ShardsCarved++;
+            }
         }
         if(results.Count==0)return false;
         var locations=new System.Collections.Generic.List<Vector3>();

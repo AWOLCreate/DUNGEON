@@ -17,6 +17,12 @@ public static class SkillShards
         var pool=All.Where(d=>{var a=AbilityLibrary.Get(d.teaches);return a.unavailable==null && a.price>0;}).ToList();
         return pool.Count==0?null:pool[rng.Next(pool.Count)];
     }
+    // Rare creature reward: the chance that carving one in the dungeon also yields a shard. Stronger creatures carry more.
+    public static float CarveChance(Tribe tribe)=>tribe==Tribe.Brute?.08f:tribe==Tribe.Hound?.03f:.015f;
+    public static ItemDefinition FromCreature(Tribe tribe,float roll,System.Random rng)=>roll<CarveChance(tribe)?Pick(rng):null;
+    // The undercroft below a gallery is the dungeon's hidden level: a shard is sometimes tucked under the head of its stair.
+    public const float UndercroftChance=.3f;
+    public static readonly Vector3 UndercroftSpot=new(7.65f,-3.3f,2.86f);
     public static bool AtGuild=>SceneManager.GetActiveScene().name=="GuildScene";
     public static bool Redeem(Inventory bag,int index,out string message)
     {

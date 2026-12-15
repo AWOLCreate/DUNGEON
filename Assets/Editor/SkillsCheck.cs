@@ -76,9 +76,20 @@ public static partial class SkillsCheck
 
         // Skill Shards and the guild.
         var shards=SkillShards.All;
-        Ok(shards.Count==14,$"one shard for each of the 14 bought abilities ({shards.Count})");
+        Ok(shards.Count==15,$"one shard for each of the 15 bought abilities ({shards.Count})");
         Ok(shards.All(d=>d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.rarity=="Rare" && d.stackLimit==1),"every shard has a pickup, icon, weight, value and rarity");
-        Ok(SkillShards.For("arcane_bolt")==null && SkillShards.For("resurrection")==null,"no shard for a starting ability or for Resurrection");
+        Ok(SkillShards.For("arcane_bolt")==null && SkillShards.For("resurrection")!=null,"no shard for a starting ability; Resurrection has one");
+        {
+            var crystal=shards[0].worldPrefab.GetComponentInChildren<MeshFilter>().sharedMesh;
+            var box=shards[0].worldPrefab.GetComponent<BoxCollider>();
+            var view=shards[0].worldPrefab.GetComponentInChildren<MeshFilter>().transform;
+            var size=Vector3.Scale(crystal.bounds.size,view.localScale);
+            Ok(crystal.name=="Shard" && crystal.vertexCount>100 && AssetDatabase.GetAssetPath(crystal).EndsWith("Shard.fbx"),$"the pickup uses the modelled crystal ({crystal.vertexCount} vertices from {System.IO.Path.GetFileName(AssetDatabase.GetAssetPath(crystal))})");
+            Ok(size.y>.3f && size.y<.42f && size.x<.34f && size.z<.34f && shards[0].worldPrefab.GetComponentInChildren<Light>(),$"it is hand sized and gives off light ({size.x:0.00} x {size.y:0.00} x {size.z:0.00} m, collider {box.size.y:0.00} m tall)");
+            int brute=0,scav=0;var dice=new System.Random(11);
+            for(int k=0;k<20000;k++){if(SkillShards.FromCreature(Tribe.Brute,(float)dice.NextDouble(),dice)!=null)brute++;if(SkillShards.FromCreature(Tribe.Scavenger,(float)dice.NextDouble(),dice)!=null)scav++;}
+            Ok(brute>1300 && brute<1900 && scav>200 && scav<420 && SkillShards.CarveChance(Tribe.Hound)>SkillShards.CarveChance(Tribe.Scavenger),$"creatures rarely carry one, stronger ones more often (Brute {brute/200f:0.0}%, Scavenger {scav/200f:0.0}% of 20000 carves)");
+        }
         var rng=new System.Random(3);
         Ok(Enumerable.Range(0,50).All(_=>SkillShards.Pick(rng) is ItemDefinition d && AbilityLibrary.Get(d.teaches).price>0),"the dungeon only places learnable, non-starting shards");
         var purse=new GameObject("Purse").AddComponent<Inventory>();
@@ -180,7 +191,7 @@ public static partial class SkillsCheck
         var dest=DestinationDefinition.Active;
         Object.Destroy(live.gameObject);
         yield return null;
-        int worlds=0,shards=0,treasuries=0,misplaced=0,invalid=0;
+        int worlds=0,shards=0,treasuries=0,misplaced=0,invalid=0,hidden=0,galleries=0,blocked=0,high=0;
         for(int seed=1;seed<=40;seed++)
         {
             SessionState.SetInt("Kista.Seed",seed);
@@ -190,9 +201,21 @@ public static partial class SkillsCheck
                 if(day>0 && !world.Grow())break;
                 worlds++;
                 treasuries+=world.plan.rooms.Count(r=>r.theme=="Treasury" && r.depth>.45f);
+                galleries+=world.plan.rooms.Count(r=>r.theme=="Gallery" && r.depth>.3f && !r.azure);
+                Physics.SyncTransforms();
                 foreach(var loot in world.GetComponentsInChildren<LootItem>())
                 {
                     if(!loot.definition || string.IsNullOrEmpty(loot.definition.teaches))continue;
+                    if(loot.name.Contains(".hidden.shard"))
+                    {
+                        hidden++;
+                        // Hidden means below the gallery floor, and it must rest on the undercroft floor clear of the masonry.
+                        var box=loot.GetComponent<BoxCollider>();
+                        var inWay=Physics.OverlapBox(loot.transform.position,box.size*.5f,Quaternion.identity,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).FirstOrDefault(c=>!c.transform.IsChildOf(loot.transform) && !c.GetComponentInParent<LootItem>());
+                        if(inWay){if(blocked++==0)Debug.Log($"SK hidden shard blocked by {inWay.name} ({inWay.GetType().Name}) at local {loot.transform.localPosition}");}
+                        if(!Physics.Raycast(loot.transform.position,Vector3.down,out var floor,1.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || loot.transform.localPosition.y-world.transform.InverseTransformPoint(floor.point).y>1.1f)high++;
+                        continue;
+                    }
                     shards++;
                     var a=AbilityLibrary.Get(loot.definition.teaches);
                     if(a==null || a.unavailable!=null || a.price<=0)invalid++;
@@ -207,7 +230,10 @@ public static partial class SkillsCheck
         Ok(shards>0,$"shards are found in generated dungeons ({shards} in {worlds} days)");
         Ok(shards<=treasuries,$"never more shards than deep treasuries ({shards} <= {treasuries})");
         Ok(invalid==0,"every placed shard teaches a learnable, non-starting ability");
-        Ok(misplaced==0,"shards come only from the treasury roll");
+        Ok(misplaced==0,"treasury shards come only from the treasury roll");
+        Debug.Log($"SK hidden shards {hidden} under {galleries} galleries");
+        Ok(hidden>0 && hidden<galleries,$"some gallery undercrofts hide a shard, most do not ({hidden} of {galleries})");
+        Ok(blocked==0 && high==0,$"a hidden shard rests on the undercroft floor, clear of the masonry (blocked {blocked}, unsupported {high})");
     }
     public static void Guild()
     {

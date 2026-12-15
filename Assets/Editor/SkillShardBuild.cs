@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using System.Linq;
 using UnityEngine;
 
 // Builds the Skill Shard items: one definition per learnable ability that is not a starting ability, a shared
@@ -65,6 +66,46 @@ public static class SkillShardBuild
         AssetDatabase.SaveAssets();
         Debug.Log($"SHARDS made {made} shard definitions in {Dir}");
         if(Application.isBatchMode)EditorApplication.Exit(made>0?0:1);
+    }
+    // Item 117: swap the generated octahedron for the modelled crystal (Art/PhaseVIII/shard.py -> Shard.fbx) and add
+    // a shard for any bought ability that has none yet. Existing shard assets are left as they are.
+    // Run once:  -executeMethod SkillShardBuild.Remodel
+    public static void Remodel()
+    {
+        AssetDatabase.Refresh();
+        string fbx=Dir+"Shard.fbx";
+        var import=(ModelImporter)AssetImporter.GetAtPath(fbx);
+        if(!import)throw new System.Exception("Shard.fbx missing");
+        import.materialImportMode=ModelImporterMaterialImportMode.None;import.importAnimation=false;import.importCameras=false;import.importLights=false;
+        import.importNormals=ModelImporterNormals.Calculate;import.normalSmoothingAngle=1;import.isReadable=false;
+        import.SaveAndReimport();
+        var mesh=AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>().First();
+        var prefabPath=Dir+"ShardPickup.prefab";
+        var edit=PrefabUtility.LoadPrefabContents(prefabPath);
+        var view=edit.transform.Find("Crystal");
+        view.GetComponent<MeshFilter>().sharedMesh=mesh;
+        view.localScale=Vector3.one;view.localPosition=Vector3.zero;view.localRotation=Quaternion.identity;
+        edit.GetComponent<BoxCollider>().size=new Vector3(.2f,.36f,.2f);
+        PrefabUtility.SaveAsPrefabAsset(edit,prefabPath);
+        PrefabUtility.UnloadPrefabContents(edit);
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        int made=0;
+        foreach(var a in AbilityLibrary.All)
+        {
+            string path=Dir+"Shard_"+a.id+".asset";
+            if(a.unavailable!=null || a.price<=0 || AssetDatabase.LoadAssetAtPath<ItemDefinition>(path))continue;
+            var d=ScriptableObject.CreateInstance<ItemDefinition>();
+            d.id="dungeon.shard."+a.id;
+            d.displayName=a.displayName+" Shard";
+            d.description=$"A {a.category.ToString().ToLower()} Skill Shard. Carry it out of the dungeon and redeem it at the guild to learn {a.displayName}.";
+            d.rarity="Rare";d.category=ItemKind.Valuable;
+            d.icon=AssetDatabase.LoadAssetAtPath<Texture2D>(Dir+a.category+"ShardIcon.asset");
+            d.weight=.5f;d.value=Mathf.RoundToInt(a.price*.35f);d.stackLimit=1;d.teaches=a.id;d.worldPrefab=prefab;
+            AssetDatabase.CreateAsset(d,path);made++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log($"SHARDS remodelled: mesh {mesh.name} {mesh.vertexCount} vertices, bounds {mesh.bounds.size}, {made} new definition(s)");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
     }
     // An elongated octahedron with flat shading.
     static Mesh Crystal()

@@ -274,6 +274,17 @@ public sealed partial class KistaWorld : MonoBehaviour
             drop.name=r.id+".shard "+shard.displayName;
             drop.GetComponent<LootItem>().SetData(shard.Create());
         }
+        // The undercroft of a gallery past the outer halls sometimes hides one under the head of its stair. Its own stream, so nothing else moves.
+        if(r.theme=="Gallery" && r.depth>.3f)
+        {
+            var hidden=plan.Stream(i+4242);
+            if(hidden.NextDouble()<SkillShards.UndercroftChance && SkillShards.Pick(hidden) is ItemDefinition secret && secret.worldPrefab)
+            {
+                var drop=Instantiate(secret.worldPrefab,pos+SkillShards.UndercroftSpot,Quaternion.identity,transform);
+                drop.name=r.id+".hidden.shard "+secret.displayName;
+                drop.GetComponent<LootItem>().SetData(secret.Create());
+            }
+        }
     }
     partial void CreateKing(Transform hall);
     void Update()
