@@ -91,11 +91,12 @@ class Prop:
         if mat not in self.mats: self.mats.append(mat)
         return self.mats.index(mat)
 
-    def add(self, src, mat, at=(0, 0, 0), euler_deg=(0, 0, 0), size=(1, 1, 1), tile=1.0, smooth=True, sharp=35, uvrot=False):
+    def add(self, src, mat, at=(0, 0, 0), euler_deg=(0, 0, 0), size=(1, 1, 1), tile=1.0, smooth=True, sharp=35, uvrot=False, R=None, pre=None):
         """Copy a unit bmesh into the prop. UVs are box-projected in the part's scaled local frame, one repeat per
         1/tile metres, so texel density matches across parts and the grain of wood runs along the part's y axis."""
         s = self.slot(mat)
-        R = euler(euler_deg); T = M.Translation(V(at))
+        R = R if R is not None else euler(euler_deg); T = M.Translation(V(at))
+        if pre is not None: T = pre @ T
         verts = {}
         for v in src.verts:
             local = V((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
@@ -115,9 +116,23 @@ class Prop:
             self._sharp = sharp
         return self
 
+    def between(self, src, mat, a, b, thick, **kw):
+        """A unit part (y from -1 to 1) stretched from point a to point b, thick metres across."""
+        a = V(a); b = V(b); d = b - a
+        R = V((0, 1, 0)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        return self.add(src, mat, at=(a + b) / 2, size=(thick, d.length / 2, thick), R=R, **kw)
+
+    def raw(self, points, faces, uvs, mat, smooth=True):
+        """Faces given directly in Unity space with one UV per point."""
+        s = self.slot(mat)
+        vs = [self.bm.verts.new(to_blender(p)) for p in points]
+        for f in faces:
+            nf = self.bm.faces.new([vs[i] for i in f]); nf.material_index = s; nf.smooth = smooth
+            for loop, i in zip(nf.loops, f): loop[self.uv].uv = uvs[i]
+        return self
+
     def done(self, folder):
         bm = self.bm
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         for e in bm.edges:
             if len(e.link_faces) == 2:
                 a, b = e.link_faces
@@ -196,8 +211,8 @@ def rock(seed, detail=2, rough=.22):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
-def log(n=10, seed=0, rings=4, bend=.0, wobble=.06):
-    bm = unit_cyl(n=n, rings=rings, wobble=wobble, seed=seed)
+def log(n=10, seed=0, rings=4, bend=.0, wobble=.06, caps=True):
+    bm = unit_cyl(n=n, rings=rings, wobble=wobble, seed=seed, caps=caps)
     rng = random.Random(seed)
     for v in bm.verts:
         v.co.x += bend * (1 - v.co.y * v.co.y) * rng.uniform(.7, 1)
@@ -242,3 +257,11 @@ def review(path, objects, cam_at, look_at, ortho=None, res=(960, 600)):
         if o.type == 'MESH': o.hide_render = o not in objects
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+def bx(size, bevel=.015):
+    """A box of the given size in metres with edges bevelled by a fixed amount, so thin boards stay crisp."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = V((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    b = min(bevel, min(size) / 2.5)
+    if b > .001: bmesh.ops.bevel(bm, geom=list(bm.edges), offset=b, segments=1, affect='EDGES', profile=.5)
+    return bm
