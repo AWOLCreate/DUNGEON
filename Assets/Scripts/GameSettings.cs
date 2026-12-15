@@ -1,0 +1,230 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using System.Collections.Generic;
+using System.Linq;
+
+// Phase X sections 185-186: settings that change the game, saved per machine (not per campaign).
+// Escape opens them when no other menu is open. Every option does something:
+//   Graphics      resolution, display mode, frame-rate limit, vertical sync, texture quality, shadow quality, render
+//                 scale, lighting quality (lights per object), anti-aliasing.
+//   Audio         master, combat, creatures, world and ambience, interface (the existing mixer buses).
+//   Controls      mouse and controller look sensitivity (ability keys are rebound in the Skills panel).
+//   Accessibility hit-stop on or off, captions for warning sounds (what and from which side), larger interface text
+//                 on the panels that draw through GameSettings.Scale.
+// The camera stays stable whatever is chosen (no shake or bob is added anywhere).
+public static class GameSettings
+{
+    public static string StorageKey="Dungeon.Settings";
+    static int I(string k,int d)=>PlayerPrefs.GetInt(StorageKey+"."+k,d);
+    static float F(string k,float d)=>PlayerPrefs.GetFloat(StorageKey+"."+k,d);
+    static void SetI(string k,int v){PlayerPrefs.SetInt(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
+    static void SetF(string k,float v){PlayerPrefs.SetFloat(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
+
+    public static readonly int[] FrameLimits={30,60,90,120,144,0};
+    public static readonly string[] ShadowNames={"Off","Low","Medium","High"};
+    public static readonly string[] TextureNames={"Full","Half","Quarter"};
+    public static readonly string[] LightingNames={"Low","Medium","High"};
+    public static readonly int[] AntiAliasing={1,2,4,8};
+    public static readonly FullScreenMode[] Modes={FullScreenMode.FullScreenWindow,FullScreenMode.ExclusiveFullScreen,FullScreenMode.Windowed};
+
+    public static int Resolution {get=>I("Resolution",-1);set=>SetI("Resolution",value);}
+    public static int DisplayMode {get=>I("Display",0);set=>SetI("Display",Mathf.Clamp(value,0,Modes.Length-1));}
+    public static int FrameLimit {get=>I("FrameLimit",1);set=>SetI("FrameLimit",Mathf.Clamp(value,0,FrameLimits.Length-1));}
+    public static bool VSync {get=>I("VSync",1)==1;set=>SetI("VSync",value?1:0);}
+    public static int Textures {get=>I("Textures",0);set=>SetI("Textures",Mathf.Clamp(value,0,2));}
+    public static int Shadows {get=>I("Shadows",2);set=>SetI("Shadows",Mathf.Clamp(value,0,3));}
+    public static float RenderScale {get=>F("RenderScale",1);set=>SetF("RenderScale",Mathf.Clamp(value,.5f,1.5f));}
+    public static int Lighting {get=>I("Lighting",2);set=>SetI("Lighting",Mathf.Clamp(value,0,2));}
+    public static int AA {get=>I("AA",1);set=>SetI("AA",Mathf.Clamp(value,0,AntiAliasing.Length-1));}
+    public static float MouseLook {get=>F("Mouse",1);set=>SetF("Mouse",Mathf.Clamp(value,.2f,3));}
+    public static float PadLook {get=>F("Pad",1);set=>SetF("Pad",Mathf.Clamp(value,.2f,3));}
+    public static bool HitStop {get=>I("HitStop",1)==1;set=>SetI("HitStop",value?1:0);}
+    public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
+    public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
+
+    // ---- Applying ---------------------------------------------------------------------------------------------------------
+    static UniversalRenderPipelineAsset own;
+    // The pipeline asset is copied once, so settings never write into the project's own asset.
+    public static UniversalRenderPipelineAsset Pipeline
+    {
+        get
+        {
+            if(own)return own;
+            var source=(QualitySettings.renderPipeline??GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
+            if(!source)return null;
+            own=Object.Instantiate(source);own.name=source.name+" (settings)";
+            QualitySettings.renderPipeline=own;
+            return own;
+        }
+    }
+    public static Resolution[] Resolutions=>Screen.resolutions.GroupBy(r=>(r.width,r.height)).Select(g=>g.Last()).ToArray();
+    public static void Apply()
+    {
+        QualitySettings.vSyncCount=VSync?1:0;
+        Application.targetFrameRate=VSync?-1:FrameLimits[FrameLimit]==0?-1:FrameLimits[FrameLimit];
+        QualitySettings.globalTextureMipmapLimit=Textures;
+        var p=Pipeline;
+        if(p)
+        {
+            p.renderScale=RenderScale;
+            p.msaaSampleCount=AntiAliasing[AA];
+            p.shadowDistance=new[]{0f,25,50,80}[Shadows];
+            p.shadowCascadeCount=new[]{1,1,2,4}[Shadows];
+            p.maxAdditionalLightsCount=new[]{2,4,8}[Lighting];
+        }
+        if(!Application.isEditor)
+        {
+            var rs=Resolutions;
+            var mode=Modes[DisplayMode];
+            if(Resolution>=0 && Resolution<rs.Length)Screen.SetResolution(rs[Resolution].width,rs[Resolution].height,mode);
+            else Screen.fullScreenMode=mode;
+        }
+        Applied++;
+    }
+    public static int Applied {get;private set;}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        Apply();
+        var go=new GameObject("Settings");Object.DontDestroyOnLoad(go);go.AddComponent<SettingsMenu>();
+    }
+}
+
+public sealed class SettingsMenu:MonoBehaviour
+{
+    public static SettingsMenu Live {get;private set;}
+    public bool Open {get;private set;}
+    int page;bool menuLastFrame;CombatController owner;CursorLockMode savedLock;bool savedVisible;
+    readonly Dictionary<StarterAssets.FirstPersonController,float> baseSpeed=new();
+    readonly List<(string text,float until)> captions=new();
+    void Awake(){Live=this;AudioCuePlayer.Played+=Heard;}
+    void OnDestroy(){AudioCuePlayer.Played-=Heard;}
+    void Update()
+    {
+        var me=DungeonParty.Local<CombatController>();
+        bool menu=me && me.MenuOpen;
+        var kb=UnityEngine.InputSystem.Keyboard.current;
+        if(kb!=null && kb.escapeKey.wasPressedThisFrame)
+        {
+            if(Open)Show(false);
+            else if(!menu && !menuLastFrame)Show(true);
+        }
+        menuLastFrame=menu && !Open;
+        Look();
+    }
+    public void Show(bool open)
+    {
+        if(open==Open)return;
+        if(open)
+        {
+            owner=DungeonParty.Local<CombatController>();
+            if(owner && !owner.TryOpenMenu())return;
+            if(owner)owner.MenuOpen=true;
+            savedLock=Cursor.lockState;savedVisible=Cursor.visible;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        }
+        else
+        {
+            if(owner)owner.MenuOpen=false;
+            Cursor.lockState=savedLock;Cursor.visible=savedVisible;
+        }
+        Open=open;AudioCuePlayer.UI(open?"PackOpen":"PackClose");
+    }
+    // Look sensitivity on top of each controller's own speed, by the device in use.
+    void Look()
+    {
+        foreach(var c in FindObjectsByType<StarterAssets.FirstPersonController>(FindObjectsSortMode.None))
+        {
+            if(!baseSpeed.TryGetValue(c,out float b))baseSpeed[c]=b=c.RotationSpeed;
+            var input=c.GetComponent<UnityEngine.InputSystem.PlayerInput>();
+            bool pad=input && input.currentControlScheme!=null && input.currentControlScheme!="KeyboardMouse";
+            c.RotationSpeed=b*(pad?GameSettings.PadLook:GameSettings.MouseLook);
+        }
+    }
+    public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
+    // Captions: warnings and creature sounds near the party, with the side they come from.
+    static readonly Dictionary<string,string> Words=new(){{"Warning","Warning"},{"Collapse","Rock giving way"},{"Quake","The ground shakes"},{"Growl","A growl"},{"Roar","A roar"},{"Screech","A screech"},{"Burrow","Digging in the rock"},{"Alarm","An alarm"}};
+    public IReadOnlyList<(string text,float until)> Captions=>captions;
+    void Heard(string key,Bus bus,AudioSource source)
+    {
+        if(!GameSettings.Captions || !source)return;
+        if(bus!=Bus.Monsters && bus!=Bus.Environment && key!="Warning")return;
+        var cam=Camera.main;if(!cam)return;
+        Vector3 to=source.transform.position-cam.transform.position;
+        if(to.sqrMagnitude>30*30)return;
+        string word=Words.FirstOrDefault(w=>key.Contains(w.Key)).Value??(bus==Bus.Monsters?"A creature":"A sound");
+        float side=Vector3.Dot(cam.transform.right,to.normalized),ahead=Vector3.Dot(cam.transform.forward,to.normalized);
+        string where=to.sqrMagnitude<9?"close":ahead>.7f?"ahead":ahead<-.7f?"behind":side>0?"right":"left";
+        string text=$"[{word}, {where}]";
+        captions.RemoveAll(c=>c.until<Time.unscaledTime || c.text==text);
+        captions.Add((text,Time.unscaledTime+2.5f));
+        if(captions.Count>4)captions.RemoveAt(0);
+    }
+    void OnGUI()
+    {
+        float s=GameSettings.Scale;
+        if(GameSettings.Captions && captions.Count>0)
+        {
+            var st=new GUIStyle(GUI.skin.box){fontSize=Mathf.RoundToInt(16*s),alignment=TextAnchor.MiddleCenter};
+            float y=Screen.height-160*s;
+            foreach(var c in captions.Where(c=>c.until>Time.unscaledTime)){GUI.Box(new Rect(Screen.width*.5f-180*s,y,360*s,28*s),c.text,st);y-=32*s;}
+        }
+        if(!Open)return;
+        GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
+        float w=Screen.width/s,h=Screen.height/s;
+        var box=new Rect(w*.5f-310,h*.5f-250,620,500);
+        GUI.Box(box,"");GUI.Box(box,"");
+        var head=new GUIStyle(GUI.skin.label){fontSize=18,fontStyle=FontStyle.Bold};
+        var body=new GUIStyle(GUI.skin.label){fontSize=14};
+        string[] pages={"Graphics","Audio","Controls","Accessibility"};
+        for(int i=0;i<pages.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*148,box.y+12,140,28),page==i,pages[i],GUI.skin.button))page=i;
+        float y0=box.y+56;var r=new Rect(box.x+24,y0,box.width-48,box.height-110);
+        float row=0;
+        void Line(string label,string value,System.Action less,System.Action more)
+        {
+            float y=r.y+row*34;row++;
+            GUI.Label(new Rect(r.x,y,220,26),label,body);
+            if(GUI.Button(new Rect(r.x+230,y,30,26),"<"))less();
+            GUI.Label(new Rect(r.x+266,y,230,26),value,new GUIStyle(body){alignment=TextAnchor.MiddleCenter});
+            if(GUI.Button(new Rect(r.x+502,y,30,26),">"))more();
+        }
+        if(page==0)
+        {
+            var rs=GameSettings.Resolutions;int ri=GameSettings.Resolution;
+            Line("Resolution",ri>=0 && ri<rs.Length?$"{rs[ri].width} x {rs[ri].height}":$"{Screen.width} x {Screen.height} (current)",()=>GameSettings.Resolution=Mathf.Max(-1,ri-1),()=>GameSettings.Resolution=Mathf.Min(rs.Length-1,ri+1));
+            Line("Display mode",new[]{"Borderless","Fullscreen","Windowed"}[GameSettings.DisplayMode],()=>GameSettings.DisplayMode--,()=>GameSettings.DisplayMode++);
+            Line("Vertical sync",GameSettings.VSync?"On":"Off",()=>GameSettings.VSync=!GameSettings.VSync,()=>GameSettings.VSync=!GameSettings.VSync);
+            Line("Frame-rate limit",GameSettings.VSync?"(vertical sync)":GameSettings.FrameLimits[GameSettings.FrameLimit]==0?"Unlimited":GameSettings.FrameLimits[GameSettings.FrameLimit]+" fps",()=>GameSettings.FrameLimit--,()=>GameSettings.FrameLimit++);
+            Line("Texture quality",GameSettings.TextureNames[GameSettings.Textures],()=>GameSettings.Textures++,()=>GameSettings.Textures--);
+            Line("Shadow quality",GameSettings.ShadowNames[GameSettings.Shadows],()=>GameSettings.Shadows--,()=>GameSettings.Shadows++);
+            Line("Lighting quality",GameSettings.LightingNames[GameSettings.Lighting],()=>GameSettings.Lighting--,()=>GameSettings.Lighting++);
+            Line("Render scale",$"{GameSettings.RenderScale:P0}",()=>GameSettings.RenderScale-=.1f,()=>GameSettings.RenderScale+=.1f);
+            Line("Anti-aliasing",GameSettings.AntiAliasing[GameSettings.AA]==1?"Off":$"MSAA {GameSettings.AntiAliasing[GameSettings.AA]}x",()=>GameSettings.AA--,()=>GameSettings.AA++);
+        }
+        else if(page==1)
+        {
+            foreach(var (bus,label) in new[]{(Bus.Master,"Master"),(Bus.Combat,"Combat"),(Bus.Monsters,"Creatures"),(Bus.World,"World"),(Bus.Ambience,"Ambience"),(Bus.UI,"Interface")})
+            {
+                var b=bus;float v=AudioCuePlayer.Level(b);
+                Line(label,$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
+            }
+            GUI.Label(new Rect(r.x,r.y+row*34+6,r.width,40),"There is no voice chat, so there is no voice volume.",body);
+        }
+        else if(page==2)
+        {
+            Line("Mouse look",$"{GameSettings.MouseLook:0.0}x",()=>GameSettings.MouseLook-=.1f,()=>GameSettings.MouseLook+=.1f);
+            Line("Controller look",$"{GameSettings.PadLook:0.0}x",()=>GameSettings.PadLook-=.1f,()=>GameSettings.PadLook+=.1f);
+            GUI.Label(new Rect(r.x,r.y+row*34+6,r.width,60),"Ability keys are rebound in the Skills panel (K). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
+        }
+        else
+        {
+            Line("Hit-stop",GameSettings.HitStop?"On":"Off",()=>GameSettings.HitStop=!GameSettings.HitStop,()=>GameSettings.HitStop=!GameSettings.HitStop);
+            Line("Captions for warning sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
+            Line("Settings text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
+        }
+        if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
+        GUI.Label(new Rect(box.xMax-220,box.yMax-40,200,24),"Escape to close",new GUIStyle(body){alignment=TextAnchor.MiddleRight});
+        GUI.matrix=Matrix4x4.identity;
+    }
+}

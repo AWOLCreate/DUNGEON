@@ -99,6 +99,8 @@ public sealed class CombatTuning : ScriptableObject
     // further off the chosen line a blow may come and still be caught.
     public float shieldFrom=.1f,shieldArc=40,shieldLean=.5f;
     public bool hitStop=true;
+    // Phase X 185: the player may turn hit-stop off in the settings.
+    public bool HitStopOn=>hitStop && GameSettings.HitStop;
     [Min(0)] public float stopLight=.03f, stopHeavy=.055f, stopGuard=.05f, stopClash=.055f, stopBreak=.075f, stopLimit=.09f;
     [Header("Contact quality")]
     public bool contactQuality=true;

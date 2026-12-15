@@ -37,7 +37,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     // Presentation only: the pose holds for a moment. Attacks in progress are never held, so their timing is untouched.
     public void Stun(float seconds)
     {
-        if(CombatTuning.Live.hitStop && seconds>0)heldPose=Mathf.Max(heldPose,Time.time+Mathf.Min(seconds,CombatTuning.Live.stopLimit));
+        if(CombatTuning.Live.HitStopOn && seconds>0)heldPose=Mathf.Max(heldPose,Time.time+Mathf.Min(seconds,CombatTuning.Live.stopLimit));
     }
     public bool Posing=>Time.time<heldPose;
     // A blow thrown off its line by a weapon: its damage window closes and it costs some balance.

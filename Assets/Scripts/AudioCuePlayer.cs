@@ -98,6 +98,9 @@ public sealed class AudioCuePlayer : MonoBehaviour
     }
     void OnDestroy(){SceneManager.activeSceneChanged-=Scene;if(live==this)live=null;}
     // A held breath: ambience, world and environment sink by this fraction without touching the saved mix.
+    // Phase X 185: the settings menu's sliders (the same saved mix the F9 panel edits).
+    public static float Level(Bus b)=>live?live.levels[(int)b]:PlayerPrefs.GetFloat("Mix."+b,b==Bus.Master?.8f:1);
+    public static void Level(Bus b,float v){v=Mathf.Clamp01(v);PlayerPrefs.SetFloat("Mix."+b,v);PlayerPrefs.Save();if(live){live.levels[(int)b]=v;live.Set((int)b);}}
     public static float Hush {get;private set;}
     public static void Quiet(float amount)
     {

@@ -36,7 +36,7 @@ public sealed partial class CombatController
     public float StopLeft=>Mathf.Max(0,stopUntil-Time.time);
     public void Stop(float seconds)
     {
-        if(!CombatTuning.Live.hitStop || seconds<=0 || Attack==null)return;
+        if(!CombatTuning.Live.HitStopOn || seconds<=0 || Attack==null)return;
         if(Time.time>=stopUntil)stopAt=Progress;
         stopUntil=Mathf.Max(stopUntil,Time.time+Mathf.Min(seconds,CombatTuning.Live.stopLimit));
         Stops++;
