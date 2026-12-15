@@ -227,3 +227,4 @@ Run in the Phase IX worktree, which is its own test copy (`Art/PhaseIX/ix-run.ps
 - Items 26 and 29: Guards 6/0 (IXW120); after the shield change CombatLab 147/0, ClashBlade 23/0, Presets 50/0, Reserves 9/0, Gear 9/0 (IXW119).
 - Item 58: Lengths 5/0 (IXW133); Library 67/0 (IXW134), Casting 24/0 (IXW135; 24 with 1 failure once in IXW134, Healing Light, not repeated). SkillsCheck.Cast hung and was stopped; not counted.
 - Weapon grip check (2026-12-15): Grips 27/0 (IXW143), sheets in Art/PhaseVIII/Evidence/Grips. After it: Guards 6/0, Gear 9/0, Arms 13/0, ArmsCheck 21/0, CombatLab 147/0, Lengths 5/0 (IXW144).
+- Item 115: Balance 5/0 (IXW145).
