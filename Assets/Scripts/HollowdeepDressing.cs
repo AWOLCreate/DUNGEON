@@ -352,7 +352,7 @@ public sealed partial class KistaWorld
         {
             var at=new Vector3(s*11,0,-14+k*13);
             Piece("Pier",at,0,2.1f,4,2.1f);
-            Box(at+Vector3.up*12,new(3.2f,24,3.2f));
+            Box(at+Vector3.up*12,new(3.2f,24,3.2f)).gameObject.name="Pillar";
             taken.Add((new Vector2(at.x,at.z),2.2f));
             // Chains hanging from the roof beside each pillar.
             Chain(at+new Vector3(-s*2.6f,roomHeight,1.5f),roomHeight-7-k*1.5f,wrought);

@@ -16,7 +16,7 @@ public sealed partial class IronColossus
 {
     public static readonly string[] PlateBones={"PlateC","PlateL","PlateR","PlateB"};
     public const int Plates=4;
-    public const string ShedPlate="World/Hollowdeep/Creatures/SentinelPlate";
+    public const string ShedPlate="World/Hollowdeep/Creatures/HollowsteelPlate";
     [Header("Phase I")]
     public float plateHealth=260,plateReach=1.4f,stancePlateWear=.25f,stanceBreakPressure=40;
     public float shockRadius=5.5f,faultLength=10,faultWidth=1.3f;
@@ -132,6 +132,7 @@ public sealed partial class IronColossus
         foreach(var g in Telegraph)if(g)Destroy(g);
         Telegraph.Clear();
         current=m;stage=0;landed=false;waveStruck.Clear();
+        Begin2(m);
         if(m==null)return;
         committedFacing=transform.rotation;committedFrom=transform.position;AdvanceTurn=0;
         if(m.id=="ColossusFaultline")Fault(true);
@@ -309,6 +310,17 @@ public sealed partial class IronColossus
     {
         if(Brain.Life.IsDead || plates==null)return;
         recent.Add((Time.time,hit.damage));
+        // The blow that crosses the threshold starts the breach at once; nothing after it lands until the breach is over.
+        if(Now==Phase.Fighting && Brain.Life.HealthPercent<=breachAt){BeginBreach();return;}
+        // Phase II: spent after a charge or an overdrive, its bared core takes half as much again, and the charge's sag
+        // costs it posture. The bonus is its own hit, not a repeat of this one.
+        if(CoreBare && (Exhausted || ChargeSpent) && (hit.part==BodyPart.Gap || (hit.point-Brain.Motion.Point("Core")).magnitude<1.6f))
+        {
+            CoreBonusHits++;
+            Brain.Life.ReceiveHit(Mathf.Max(1,Mathf.RoundToInt(hit.damage*coreBonus)),hit.point);
+            HuntCue.Burst(hit.point,new Color(1,.7f,.3f),16,Vector3.up);
+            if(ChargeSpent)Brain.posture.Add(hit.damage*.8f,hit.point);
+        }
         bool behind=Vector3.Dot(Flat(hit.point-transform.position).normalized,transform.forward)<-.35f;
         // In its armoured configuration the plates are locked; joints and its back become the places to strike.
         if(Stance && (hit.part is BodyPart.Joint or BodyPart.Gap || behind))
@@ -382,6 +394,12 @@ public sealed partial class IronColossus
     }
     void LateUpdate()
     {
+        // Phase II's stance replaces the ordinary one whenever it is not in a blow or reeling.
+        if(Now==Phase.Uncontained && Brain.Strike==null && Brain.State is not (HuntState.Flinch or HuntState.Stagger or HuntState.Dead))
+        {
+            float v=Brain.Velocity.magnitude;
+            Brain.Motion.Play(v>2.6f?"BreachRun":v>.2f?"BreachWalk":"BreachIdle",-1);
+        }
         Confine();
         if(plates==null)return;
         for(int i=0;i<Plates;i++)

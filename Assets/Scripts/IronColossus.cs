@@ -11,7 +11,7 @@ using UnityEngine;
 [RequireComponent(typeof(MonsterBrain))]
 public sealed partial class IronColossus : MonoBehaviour
 {
-    public enum Phase { Dormant, Rising, Fighting, Fallen }
+    public enum Phase { Dormant, Rising, Fighting, Breaching, Uncontained, Fallen }
     public static IronColossus Live {get;private set;}
     public const string Title="The Iron Colossus",Subtitle="The Furnace That Never Died";
     public Phase Now {get;private set;}=Phase.Dormant;
@@ -49,6 +49,7 @@ public sealed partial class IronColossus : MonoBehaviour
         furnace=GetComponentInChildren<Light>();
         Live=this;
         PhaseOneAwake();
+        PhaseTwoAwake();
     }
     void OnDestroy(){if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
     public void Bind(KistaWorld world,Transform hall)
@@ -75,9 +76,11 @@ public sealed partial class IronColossus : MonoBehaviour
             case Phase.Dormant:Dormant();break;
             case Phase.Rising:Rising();break;
             case Phase.Fighting:Fighting();break;
+            case Phase.Breaching:Breaching();break;
+            case Phase.Uncontained:Uncontained();break;
             case Phase.Fallen:Fallen();break;
         }
-        if(Now is Phase.Rising or Phase.Fighting)Seal();
+        if(Now is Phase.Rising or Phase.Fighting or Phase.Breaching or Phase.Uncontained)Seal();
     }
     IEnumerable<Health> Party()=>RoyalHazard.Party();
     void Dormant()
@@ -130,6 +133,7 @@ public sealed partial class IronColossus : MonoBehaviour
         if(furnace)furnace.intensity=3.6f+.6f*Mathf.Sin(Time.time*5)+flare;
         Smoke(.9f);
         PhaseOne();
+        if(Brain.Life.HealthPercent<=breachAt)BeginBreach();
         // Nobody left inside: it waits where it is, burning.
         if(!Brain.Target)
         {
@@ -139,6 +143,9 @@ public sealed partial class IronColossus : MonoBehaviour
     }
     void Fall()
     {
+        ClearHazards();Brain.Life.Invulnerable=false;
+        for(int i=0;i<(hallLights?.Length??0);i++)if(hallLights[i])hallLights[i].intensity=hallBase[i];
+        if(rumble)rumble.pitch=1;
         Now=Phase.Fallen;FellAt=Time.time;
         World.plan.defeated=true;World.plan.awake=false;bound.Clear();
         AudioCuePlayer.Play("ColossusDeath",transform.position+Vector3.up*3,Bus.Combat,.95f,false,20);
@@ -194,13 +201,13 @@ public sealed partial class IronColossus : MonoBehaviour
     // ---- The boss bar, shown to whoever is in the fight ----
     void OnGUI()
     {
-        if(Now is not (Phase.Rising or Phase.Fighting) || !World)return;
+        if(Now is not (Phase.Rising or Phase.Fighting or Phase.Breaching or Phase.Uncontained) || !World)return;
         var me=DungeonParty.Local<PlayerAttack>();
         if(!me || !World.InHall(me.transform.position,-2))return;
         float width=Mathf.Min(Screen.width*.56f,620),x=(Screen.width-width)/2,y=22;
         float fill=Now==Phase.Rising?Mathf.Clamp01((Time.time-RoseAt)/rise):Brain.Life.HealthPercent;
         GUI.color=new Color(1,.9f,.75f);
-        GUI.Label(new Rect(x,y,width,20),Title.ToUpperInvariant()+"    /    "+Subtitle);
+        GUI.Label(new Rect(x,y,width,20),Title.ToUpperInvariant()+"    /    "+(Now is Phase.Breaching or Phase.Uncontained?PhaseTwoTitle:Subtitle));
         GUI.color=new Color(.08f,.06f,.05f,.9f);GUI.DrawTexture(new Rect(x,y+22,width,12),Texture2D.whiteTexture);
         GUI.color=new Color(1,.5f,.15f);GUI.DrawTexture(new Rect(x+2,y+24,(width-4)*fill,8),Texture2D.whiteTexture);
         GUI.color=Color.white;

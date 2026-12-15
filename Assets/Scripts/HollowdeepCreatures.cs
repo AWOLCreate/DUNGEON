@@ -134,6 +134,8 @@ public sealed partial class MonsterBrain
             Enter(State==HuntState.Search?HuntState.Investigate:HuntState.Listen);
         }
     }
+    // A scripted moment (a boss transition) ends the blow under way at once: nothing more of it lands.
+    public void Halt(){if(Strike==null)return;Strike=null;resolved.Clear();Enter(HuntState.Position);}
     // A boss may commit to a blow from beyond the range the brain closes to: a charge, a rupture along the floor.
     public bool Ready(MonsterStrike attack)=>!reuse.TryGetValue(attack,out var until) || Time.time>=until;
     public bool Commit(MonsterStrike attack)

@@ -173,6 +173,16 @@ MonoBehaviour:
   shockRadius: 5.5
   faultLength: 10
   faultWidth: 1.3
+  floorHalfWidth: 7.6
+  breachAt: 0.5
+  breachSeconds: 6
+  hazardLimit: 10
+  poolSeconds: 5
+  debrisSeconds: 1.6
+  coreBonus: 0.5
+  ringSpeed: 8
+  ringWidth: 1.1
+  ringReach: 12
 --- !u!1 &529611685871183860
 GameObject:
   m_ObjectHideFlags: 0

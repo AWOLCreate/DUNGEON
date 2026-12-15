@@ -85,7 +85,13 @@ public static class PhaseXCreatures
             ("BrassFittings","hollowdeep.sentinel.fittings","Brass Fittings",ItemKind.Material,"Common",.5f,10,20,"Bolts, collars and pins from a Sentinel's joints. Good brass; any smith will take it."),
             ("CrawlerCarapace","hollowdeep.deepcrawler.carapace","Crawler Carapace",ItemKind.Material,"Uncommon",1.4f,24,6,"A back plate off a Deepcrawler, half shell and half stone. Light, and it turns a blade."),
             ("CrawlerMandible","hollowdeep.deepcrawler.mandible","Crawler Mandible",ItemKind.Material,"Common",.3f,10,10,"A hooked jaw. Still sharp enough to cut a careless thumb."),
-            ("LampEye","hollowdeep.deepcrawler.eye","Lamp Eye",ItemKind.Valuable,"Rare",.1f,70,8,"One of a Deepcrawler's four eyes. It keeps a faint teal light for days.")})
+            ("LampEye","hollowdeep.deepcrawler.eye","Lamp Eye",ItemKind.Valuable,"Rare",.1f,70,8,"One of a Deepcrawler's four eyes. It keeps a faint teal light for days."),
+            ("ColossusCore","hollowdeep.colossus.core","Colossus Core",ItemKind.Valuable,"Legendary",6,600,1,"The Iron Colossus's furnace in its cage. It has burned since before the foundry had a name, and it is burning still."),
+            ("FurnaceHeart","hollowdeep.colossus.heart","Ancient Furnace Heart",ItemKind.Valuable,"Epic",2,320,1,"A heart of slag and soot from deep inside the Colossus. Hold it and you feel it beat."),
+            ("HollowsteelPlate","hollowdeep.colossus.plate","Hollowsteel Plate",ItemKind.Material,"Rare",5,90,4,"A plate of the Colossus's armour: pale steel, lighter than iron and harder than any forged since."),
+            ("JointFragment","hollowdeep.colossus.joint","Mechanical Joint Fragment",ItemKind.Material,"Uncommon",1.5f,35,8,"A toothed gear from one of its great joints, the axle snapped. The teeth are still true."),
+            ("EmberstoneCluster","hollowdeep.colossus.emberstone","Emberstone Cluster",ItemKind.Material,"Rare",1,60,10,"Stone that grew in the furnace's heat, ember crystals pushing through it. It stays warm for weeks."),
+            ("ResonantAlloy","hollowdeep.colossus.alloy","Resonant Alloy",ItemKind.Material,"Epic",1.2f,150,6,"An ingot of the violet-sheened metal its frame was cast in. It rings like a bell when set down.")})
         {
             var f=meshes[key];
             var root=new GameObject(title);
@@ -102,7 +108,7 @@ public static class PhaseXCreatures
             Object.DestroyImmediate(root);
             made[key]=item;
         }
-        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"thirteen creature spoils with pickups and icons (Crystalback, Burrower, Sentinel and Deepcrawler)");
+        Ok(made.Values.All(i=>i.worldPrefab && i.icon),"nineteen creature spoils with pickups and icons (Crystalback, Burrower, Sentinel, Deepcrawler and the Iron Colossus)");
         return made;
     }
     static void Crystalback(Dictionary<string,ItemDefinition> spoils)
@@ -228,7 +234,7 @@ public static class PhaseXCreatures
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
         var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
         string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
-            "Dormant","Stir","Rise","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
+            "Dormant","Stir","Rise","Breach","BreachIdle","BreachWalk","BreachRun","ColossusBarrage","ColossusEruption","ColossusCharge","ColossusRuin","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
         Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
             Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,0,60,5),
@@ -240,10 +246,29 @@ public static class PhaseXCreatures
         d.attacks[5].armorFrom=0;d.attacks[5].push=3;
         // The hammer throws whoever it lands on; once the advance is under way it barely turns (section 53).
         d.attacks[0].push=6;d.attacks[2].turn=6;
+        // Phase II, "The Uncontained Furnace" (sections 59-67): held back (weight 0) until the Furnace Breach brings them out.
+        // Each blow's defences: thermal hazards (barrage, eruption, discharge, the Last Furnace) cannot be blocked or
+        // parried and are dodged or outrun; the physical ones (charge, ruin, overdrive) can be blocked and parried. All
+        // carry hyperarmour against light blows. Their hazards are dealt by IronColossus, not by these contacts.
+        var two=new[]{
+            Move("ColossusBarrage","Core",1,22,1.0f,1.9f,.7f,.05f,1,Defense.None,0,4,70,8),
+            Move("ColossusEruption","Core",1,9,2.35f,.5f,.75f,.05f,1,Defense.None,0,0,90,9),
+            Move("ColossusCharge","ClawTip",40,16,.9f,1.4f,1.1f,1.4f,1,Defense.Either,14,6,80,9),
+            Move("ColossusRuin","HammerTip",34,5.5f,1.85f,.3f,1.05f,1.6f,1,Defense.Either,0,0,60,10),
+            Move("ColossusDischarge","Core",1,20,1.9f,1.4f,.9f,.05f,1,Defense.None,0,5,80,10),
+            Move("ColossusOverdrive","ClawTip",30,4.6f,3.3f,.25f,2.45f,1.6f,1,Defense.Either,0,0,50,12),
+            Move("ColossusLastFurnace","HammerTip",50,24,6.4f,.3f,1.3f,2,1,Defense.None,0,0,120,40)};
+        foreach(var m in two){m.weight=0;m.armorFrom=0;}
+        two[2].turn=4;two[2].push=7;two[6].turn=0;
+        d.attacks=d.attacks.Concat(two).ToArray();
         d.harvest=new[]{
-            new Harvest{item=spoils["FurnaceCore"],min=2,max=3,chance=1,guaranteed=true},
-            new Harvest{item=spoils["BrassFittings"],min=6,max=10,chance=1},
-            new Harvest{item=spoils["SentinelPlate"],min=2,max=3,chance=1}};
+            new Harvest{item=spoils["ColossusCore"],min=1,max=1,chance=1,guaranteed=true},
+            new Harvest{item=spoils["FurnaceHeart"],min=1,max=1,chance=1,guaranteed=true},
+            new Harvest{item=spoils["HollowsteelPlate"],min=1,max=2,chance=1},
+            new Harvest{item=spoils["JointFragment"],min=2,max=4,chance=1},
+            new Harvest{item=spoils["EmberstoneCluster"],min=2,max=4,chance=1},
+            new Harvest{item=spoils["ResonantAlloy"],min=1,max=2,chance=.6f},
+            new Harvest{item=spoils["BrassFittings"],min=4,max=8,chance=1}};
         var root=new GameObject("Colossus");
         var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
         PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
@@ -271,7 +296,7 @@ public static class PhaseXCreatures
         var biome=Resources.Load<BiomeDefinition>("World/HollowdeepBiome");
         biome.boss=d;EditorUtility.SetDirty(biome);
         Ok(biome.boss==d && biome.flames.Length>=3,"the Hollowdeep raises the Colossus as its boss");
-        string[] cues={"ColossusIdle","ColossusAlert","ColossusHurt","ColossusStun","ColossusDeath","ColossusStep","ColossusWake","ColossusStir","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor","ColossusPlateBreak","FoundryRumble"};
+        string[] cues={"ColossusIdle","ColossusAlert","ColossusHurt","ColossusStun","ColossusDeath","ColossusStep","ColossusWake","ColossusStir","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor","ColossusPlateBreak","FoundryRumble","ColossusBreach","ColossusBreachIdle","ColossusBarrage","MoltenSplash","ColossusEruption","ColossusCharge","ColossusRuin","DebrisFall","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","FurnaceWarning"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, tread, waking, stirring, plates, every attack and the foundry's rumble have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }

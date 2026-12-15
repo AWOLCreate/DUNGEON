@@ -75,6 +75,41 @@ done('CrawlerMandible')
 ball((0,0,.03),(.035,.035,.035),lamp)
 ball((0,0,.0),(.045,.045,.012),plm)
 done('LampEye')
+# ---- The Iron Colossus's rewards (Phase X milestone 16, section 68) ----
+ironm=mat('ColIron','4a4f55');steelm=mat('Hollowsteel','8a93a3');ember=mat('Ember','ff6a1a');heart=mat('Heart','ffb347');alloy=mat('Alloy','b7a4d8');sootm=mat('ColSoot','1d1a18')
+# Colossus Core: the furnace sphere in its iron cage, still glowing.
+ball((0,0,.16),(.14,.14,.14),ember)
+for a in range(6):
+    x,y=math.cos(a*math.pi/3)*.15,math.sin(a*math.pi/3)*.15
+    tube([(x,y,.02,.015),(x*1.08,y*1.08,.16,.015),(x,y,.3,.015)],ironm,'',6)
+tube([(0,0,.0,.17),(0,0,.03,.17)],ironm,'',12);tube([(0,0,.29,.12),(0,0,.32,.1)],ironm,'',12)
+done('ColossusCore')
+# Ancient Furnace Heart: a smaller ember-gold heart of slag wrapped in soot-black fins.
+ball((0,0,.09),(.08,.07,.09),heart)
+for a in range(5):
+    x,y=math.cos(a*1.2566)*.07,math.sin(a*1.2566)*.07
+    tube([(x,y,.02,.02),(x*1.5,y*1.5,.1,.012),(x,y,.17,.004)],sootm,'',5)
+done('FurnaceHeart')
+# Hollowsteel Plate: a broad curved plate, pale steel, rivets round the edge.
+ball((0,0,.03),(.26,.18,.03),steelm)
+for a in range(8):ball((math.cos(a*.785)*.22,math.sin(a*.785)*.15,.055),(.015,.015,.01),ironm)
+done('HollowsteelPlate')
+# Mechanical Joint Fragment: a toothed gear with a broken axle.
+tube([(0,0,.0,.12),(0,0,.04,.12)],ironm,'',16)
+for a in range(12):
+    x,y=math.cos(a*math.pi/6),math.sin(a*math.pi/6)
+    ball((x*.13,y*.13,.02),(.022,.022,.02),ironm)
+tube([(0,0,.04,.03),(.01,0,.14,.025),(.03,.01,.17,.012)],steelm,'',8)
+done('JointFragment')
+# Emberstone Cluster: dark stone with glowing ember crystals pushing through.
+ball((0,0,.04),(.11,.09,.05),sootm)
+for dx,dy,h in [(0,0,.14),(.04,.03,.1),(-.05,.02,.09),(.02,-.05,.08)]:
+    tube([(dx,dy,.04,.025),(dx*1.2,dy*1.2,.04+h,.002)],ember,'',6)
+done('EmberstoneCluster')
+# Resonant Alloy: a violet-sheened ingot.
+ball((0,0,.03),(.12,.05,.03),alloy)
+ball((0,0,.055),(.1,.04,.012),alloy)
+done('ResonantAlloy')
 b.ops.object.select_all(action='DESELECT')
 for o in models:o.select_set(True)
 b.ops.wm.save_as_mainfile(filepath=os.path.join(out,'CreatureSpoils.blend'))

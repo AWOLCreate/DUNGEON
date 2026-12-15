@@ -186,4 +186,77 @@ for k in 'LR':knees['Thigh'+k]=(-75,0,0);knees['Shin'+k]=(100,0,0)
 fall={'Pelvis':(-60,0,0),'move':(0,-1.2,-2.0),'Chest':(-20,0,8),'Neck':(-20,0,0),'ShoulderL':(-120,0,20),'ShoulderR':(-120,0,-20),'ThighL':(-90,0,0),'ThighR':(-80,0,0),'ShinL':(100,0,0),'ShinR':(90,0,0)}
 action('Death',120,guard,(.12,hurt),(.3,stance(14,6,-.4,-14,14,24)),(.55,knees),(.82,fall),fall)
 action('Dead',2,fall,fall)
+# ---- Phase II: the Uncontained Furnace ----
+# Its new stance: lower and wider, chest thrust open with the breast plate hinged away from the core, pauldrons
+# flared, arms held out from the body like a furnace venting through its own frame.
+def hot(pitch=16,yaw=0,dip=-.4,knee=20,tremble=0):
+    p=stance(pitch,yaw,dip,-20,6,knee)
+    p['ShoulderL']=(-30,0,-30+tremble);p['ShoulderR']=(-30,0,30-tremble);p['ForeL']=(-25,0,0);p['ForeR']=(-25,0,0)
+    p['PlateC']=(-62,0,0);p['PlateL']=(0,-10,-28);p['PlateR']=(0,10,28);p['PlateB']=(30,0,0)
+    return p
+action('BreachIdle',40,hot(),hot(18,3,-.44,22,4),hot(15,-3,-.38,19,-3),hot())
+def hotgait(quick):
+    keys=[]
+    A=26 if quick else 18
+    for i in range(9):
+        t=i/8
+        u=hot(18+3*math.sin(4*math.pi*t),5*math.sin(2*math.pi*t),-.42-.1*abs(math.sin(2*math.pi*t)),20)
+        for k,off in [('L',0),('R',.5)]:
+            ph=2*math.pi*(t+off)
+            a=A*math.sin(ph);lift=max(0,-math.cos(ph))
+            u['Thigh'+k]=(-14-a-lift*22,0,0);u['Shin'+k]=(20+lift*40,0,0);u['Foot'+k]=(-lift*16,0,0)
+        keys.append(u)
+    action('BreachRun' if quick else 'BreachWalk',28 if quick else 40,*keys)
+hotgait(False);hotgait(True)
+# Furnace Breach: instability (shudders left and right), it sags low onto bent knees, the plates are forced open
+# one by one as the core floods with heat, it rears back with arms thrown wide, then settles into the new stance.
+shudderL=dict(guard,Chest=(14,6,8),ShoulderL=(-24,0,10));shudderR=dict(guard,Chest=(12,-6,-8),ShoulderR=(-24,0,-10))
+sag=stance(30,0,-1.0,10,20,46);sag['ShoulderL']=(-20,0,-10);sag['ShoulderR']=(-20,0,10)
+burstC=dict(sag,PlateC=(-75,0,0),Chest=(18,0,0))
+burstS=dict(burstC,PlateL=(0,-20,-45),PlateR=(0,20,45),PlateB=(45,0,0))
+roar=stance(-28,0,.1,-60,-24,0);roar['ShoulderL']=(-150,0,-40);roar['ShoulderR']=(-150,0,40)
+roar.update(PlateC=(-80,0,0),PlateL=(0,-20,-40),PlateR=(0,20,40),PlateB=(40,0,0))
+action('Breach',180,guard,(.08,shudderL),(.14,shudderR),(.2,shudderL),(.26,shudderR),(.38,sag),(.48,burstC),(.56,burstS),
+    (.62,dict(burstS,Chest=(24,4,0))),(.76,roar),(.86,roar),hot())
+H=hot()
+# Molten Barrage: leans back and heaves its chest up three times, flinging gouts of slag from the open core.
+heaveU=dict(H,Chest=(-26,0,0),Waist=(-10,0,0),Neck=(10,0,0))
+heaveD=dict(H,Chest=(8,0,0))
+action('ColossusBarrage',90,H,(.2,heaveD),(.32,heaveU),(.44,heaveD),(.56,heaveU),(.68,heaveD),(.8,heaveU),(.92,H),H)
+# Furnace Eruption: draws its arms tight around the core, crouching, then throws them open as the wave goes out.
+coil=hot(26,0,-.8,36);coil['ShoulderL']=(-60,0,40);coil['ShoulderR']=(-60,0,-40);coil['ForeL']=(-80,0,0);coil['ForeR']=(-80,0,0)
+burst=hot(-18,0,0,4);burst['ShoulderL']=(-90,0,-70);burst['ShoulderR']=(-90,0,70);burst['ForeL']=(0,0,0);burst['ForeR']=(0,0,0)
+action('ColossusEruption',96,H,(.45,coil),(.6,coil),(.66,burst),(.84,burst),H)
+# Overheated Charge: a deep hunch, then a lurching run with the claw low, ending in a braced stop and a sag.
+hunch=hot(34,0,-.7,34);hunch['ShoulderR']=(-80,0,20)
+dashA=dict(hunch,ThighL=(-60,0,0),ShinL=(50,0,0),ThighR=(20,0,0));dashB=dict(hunch,ThighR=(-60,0,0),ShinR=(50,0,0),ThighL=(20,0,0))
+stop=hot(-6,0,-.2,10);stop['ShoulderR']=(-120,0,0)
+slump=hot(36,0,-.9,40);slump['ShoulderL']=(-5,0,-10);slump['ShoulderR']=(-5,0,10)
+action('ColossusCharge',84,H,(.22,hunch),(.32,dashA),(.42,dashB),(.52,dashA),(.62,dashB),(.7,stop),(.78,slump),(.94,slump),H)
+# Foundry Ruin: turns and swings the hammer sideways, high, into a pillar or the machinery on the wall.
+ruinW=hot(4,40,-.3,16);ruinW['ShoulderL']=(-120,40,-60);ruinW['ForeL']=(-30,0,0)
+ruinS=hot(14,-50,-.4,22);ruinS['ShoulderL']=(-100,-50,40);ruinS['ForeL']=(-5,0,0)
+action('ColossusRuin',90,H,(.42,ruinW),(.58,ruinS),(.8,ruinS),H)
+# Core Discharge: plants its feet wide, drags its arms back to bare the core, and aims its whole chest.
+aim=hot(4,0,-.55,30);aim['ShoulderL']=(-10,0,-80);aim['ShoulderR']=(-10,0,80);aim['Neck']=(10,0,0)
+recoil=dict(aim,Chest=(-16,0,0),move=(0,.3,-.5))
+action('ColossusDischarge',108,H,(.3,aim),(.42,aim),(.48,recoil),(.82,recoil),(.9,H),H)
+# Mechanical Overdrive: hammer, claw, hammer, claw, each faster, the frame recoiling, then it collapses exhausted.
+oh1=hot(30,14,-.5,26);oh1['ShoulderL']=(-60,0,0)
+oh2=hot(30,-14,-.5,26);oh2['ShoulderR']=(-60,0,0)
+up1=hot(-14,-10,-.2,10);up1['ShoulderL']=(-170,0,0)
+up2=hot(-14,10,-.2,10);up2['ShoulderR']=(-170,0,0)
+spent=stance(40,0,-1.1,-30,30,52)
+for k in 'LR':spent['Shoulder'+k]=(0,0,0);spent['Fore'+k]=(-10,0,0)
+spent.update(PlateC=(-70,0,0))
+action('ColossusOverdrive',168,H,(.1,up1),(.18,oh1),(.26,up2),(.33,oh2),(.39,up1),(.45,oh1),(.5,up2),(.55,oh2),(.62,spent),(.92,spent),H)
+# The Last Furnace: it rises to full height with arms raised, the core blazing, and drives the floor three times,
+# then a final kneeling slam with both fists.
+crown=hot(-30,0,.15,0);crown['ShoulderL']=(-175,0,-20);crown['ShoulderR']=(-175,0,20)
+drive=hot(30,0,-.7,32);drive['ShoulderL']=(-40,0,0);drive['ShoulderR']=(-40,0,0)
+final=stance(44,0,-1.2,40,20,60)
+for k in 'LR':final['Fore'+k]=(0,0,0)
+final.update(PlateC=(-75,0,0))
+action('ColossusLastFurnace',240,H,(.14,crown),(.24,crown),(.3,drive),(.38,crown),(.46,drive),(.54,crown),(.62,drive),(.72,crown),(.8,final),(.92,final),H)
+
 finish()
