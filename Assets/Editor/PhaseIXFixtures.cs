@@ -162,6 +162,8 @@ public static partial class PhaseIIITest
         hp.ConfigureState(900,900,false);
         foreach(var _ in Run(Rest()))yield return null;
         SenseTuning.Live.hearing=false;
+        // The traps are measured by their own damage here; what they leave behind (a curse, a bleed) is checked at the end.
+        StatusTuning.Live.enabled=false;
         var key=Resources.Load<ItemDefinition>("Loadout/AncientKey");
 
         // --- A rune -------------------------------------------------------------------------------------
@@ -305,5 +307,22 @@ public static partial class PhaseIIITest
         PlacePlayer(place+Vector3.right*4+Vector3.forward*1.5f);
         a.Use(p);b.Use(p);
         Check(gave && a.Outcome!=0 && a.Outcome==b.Outcome,"a shrine of fortune gives up a real item; a risky shrine's answer is fixed by the expedition's seed, not by when it is asked");
+        // What they leave on whoever they catch.
+        StatusTuning.Live.enabled=true;
+        hp.ConfigureState(900,900,false);
+        var mark=arena+new Vector3(-14,0,8);
+        var curse=DungeonFixtures.Rune(null,"t.curse",mark);curse.warn=.2f;
+        PlacePlayer(mark);
+        foreach(var _ in Wait(1))yield return null;
+        var carried=StatusBearer.Of(p);
+        bool cursed=curse.Bursts==1 && carried.Has(StatusKind.Cursed);
+        Object.Destroy(curse.gameObject);
+        var edge=DungeonFixtures.Blade(null,"t.edge",mark+Vector3.right*8,Quaternion.identity);
+        PlacePlayer(mark+Vector3.right*8);
+        foreach(var _ in Wait(3.4f))yield return null;
+        bool bleeds=edge.Cuts>=1 && carried.Has(StatusKind.Bleeding);
+        Object.Destroy(edge.gameObject);
+        carried.Cleanse();
+        Check(cursed && bleeds,"with statuses on, a rune's burst leaves a curse and a blade's cut leaves a bleed");
     }
 }
