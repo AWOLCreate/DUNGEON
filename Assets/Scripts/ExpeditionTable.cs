@@ -38,7 +38,12 @@ public sealed class ExpeditionTable : MonoBehaviour
         if(!inventory || combat.MenuOpen || maps.Length==0)return;
         inventory.Toggle();panel=combat.MenuOpen;
     }
-    void Update(){if(panel && (!combat || !combat.MenuOpen))panel=false;}
+    void Update()
+    {
+        if(panel && (!combat || !combat.MenuOpen))panel=false;
+        // Developer builds: F6 at the open table ignores guild rank until ranks and contracts exist.
+        if(Reading && Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
+    }
     public void Confirm()
     {
         if(!Reading || !maps[page].Available(out _))return;
@@ -66,6 +71,7 @@ public sealed class ExpeditionTable : MonoBehaviour
             (map.requiredRank>GuildRank.F?"   /   Guild rank "+map.requiredRank:"")+"\n"+map.days+" days   /   "+(map.travelCost==0?"No fare":map.travelCost+" gold"),body);
         if(GUI.Button(new(24,399,140,39),"Cancel"))inventory.Close();
         if(maps.Length>1 && GUI.Button(new(178,399,156,39),"Next destination"))page=(page+1)%maps.Length;
+        if(Debug.isDebugBuild)GUI.Label(new(360,372,380,24),"Developer: F6 "+(DestinationDefinition.IgnoreRank?"rank ignored":"to ignore guild rank"));
         GUI.enabled=map.Available(out var why);
         bool depart=GUI.Button(new(360,399,370,39),GUI.enabled?"Confirm expedition":why);
         GUI.enabled=true;GUI.matrix=prev;

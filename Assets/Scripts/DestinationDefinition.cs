@@ -37,7 +37,22 @@ public sealed class DestinationDefinition:ScriptableObject
     public static Func<string,bool> ContractDone=_=>false;
 
     public static DestinationDefinition Selected {get;internal set;}
-    public static DestinationDefinition Active => Selected ? Selected : Resources.Load<DestinationDefinition>("Kista/Ruins");
+    // A guest builds whatever destination the host's accepted plan names, whatever it had selected at its own table.
+    public static DestinationDefinition Active
+    {
+        get
+        {
+            var accepted=DungeonParty.Guest?DungeonParty.Accepted:null;
+            if(accepted!=null && !string.IsNullOrEmpty(accepted.destination) && (!Selected || Selected.id!=accepted.destination))
+            {
+                var hosted=All().FirstOrDefault(d=>d.id==accepted.destination);
+                if(hosted)return hosted;
+            }
+            return Selected ? Selected : Resources.Load<DestinationDefinition>("Kista/Ruins");
+        }
+    }
+    // Developer builds only: lets the expedition table ignore guild rank until ranks and contracts exist (F6 at the table).
+    public static bool IgnoreRank;
 
     public bool Built => playable && biome && biome.kit!=null && biome.kit.Length>0 && biome.generation;
     public bool Available(out string why)
@@ -45,7 +60,7 @@ public sealed class DestinationDefinition:ScriptableObject
         why=null;
         if(!Built)why="Uncharted";
         else if(!unlocked)why="Locked";
-        else if(Standing()<requiredRank && !(unlockContract!="" && unlockContract!=null && ContractDone(unlockContract)))
+        else if(Standing()<requiredRank && !(IgnoreRank && Debug.isDebugBuild) && !(unlockContract!="" && unlockContract!=null && ContractDone(unlockContract)))
             why="Requires guild rank "+requiredRank;
         else if(travelCost!=0)why="Fare not payable";
         return why==null;

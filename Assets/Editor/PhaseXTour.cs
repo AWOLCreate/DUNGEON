@@ -35,28 +35,32 @@ public static class PhaseXTour
         var live=KistaWorld.Live;
         var root=live.transform.parent;var at=live.transform.position;
         Object.DestroyImmediate(live.gameObject);
-        var kista=Resources.Load<DestinationDefinition>("Kista/Ruins");
         var mines=Resources.Load<DestinationDefinition>("World/Hollowdeep");
-        var probe=Object.Instantiate(mines);
-        var biome=probe.biome=Object.Instantiate(mines.biome);
-        biome.residents=kista.biome.residents;biome.spoils=kista.biome.spoils;biome.boss=kista.biome.boss;
-        Ok(biome.kit.Length>=19 && biome.generation,"the probe has the Hollowdeep kit and profile");
-        var world=KistaWorld.Create(root,at,probe);
-        Ok(world.plan.rooms.Count>=9,$"day 1 builds from the Hollowdeep kit ({world.plan.rooms.Count} rooms)");
+        Ok(mines.biome.kit.Length>=41 && mines.biome.generation && mines.biome.spoils.Length>=6 && mines.biome.residents.Length>=3,"Hollowdeep has its kit, props, profile, spoils and residents");
+        int seed=SessionState.GetInt("Kista.Seed",7);
+        var world=KistaWorld.Create(root,at,mines);
+        Ok(world.plan.destination=="hollowdeep" && world.plan.rooms.Count>=9,$"day 1 builds Hollowdeep from its own definition ({world.plan.rooms.Count} rooms)");
         Ok(world.Unreachable==0,$"day 1: every room is reachable on the NavMesh ({world.Unreachable} unreachable)");
         Ok(world.plan.rooms.All(r=>!string.IsNullOrEmpty(r.module)),"every built room carries its module");
-        Shot(world,"Engine1-Adit",world.plan.rooms[0].center+new Vector3(-5,2.2f,-7),world.plan.rooms[0].center+new Vector3(1,2.6f,4));
+        int Count(string n)=>world.GetComponentsInChildren<MeshFilter>(true).Count(m=>m.sharedMesh && m.sharedMesh.name==n);
+        Ok(Count("Crate")+Count("Barrel")+Count("Cart")>0,$"the works are furnished as a mine (crates {Count("Crate")}, barrels {Count("Barrel")}, carts {Count("Cart")}, rails {Count("Rail")})");
+        Ok(world.deposits.Count(d=>d.lode)>0,$"deposits are laid against walls ({world.deposits.Count(d=>d.lode)} on day 1)");
+        Shot(world,"Dress1-Adit",world.plan.rooms[0].center+new Vector3(-5,2.2f,-7),world.plan.rooms[0].center+new Vector3(1,1.6f,4));
         var way=world.plan.ways[0];
-        Shot(world,"Engine2-Passage",way.steps[0]+new Vector3(0,1.7f,-3),way.steps[^1]+Vector3.up*1.5f);
-        var third=world.plan.rooms[Mathf.Min(3,world.plan.rooms.Count-1)];
-        Shot(world,"Engine3-"+third.module,third.center+new Vector3(-6,3,-8),third.center+new Vector3(2,2,4));
+        Shot(world,"Dress2-Passage",way.steps[0]+new Vector3(0,1.7f,-3),way.steps[^1]+Vector3.up*1.5f);
         bool grew=world.Grow();
         Ok(grew && world.plan.day==2 && world.Unreachable==0,$"overnight growth builds and stays reachable (day {world.plan.day}, {world.plan.rooms.Count} rooms, {world.Unreachable} unreachable)");
         grew=world.Grow();
         Ok(grew && world.plan.day==3 && world.Unreachable==0,$"second night builds and stays reachable (day {world.plan.day}, {world.plan.rooms.Count} rooms, {world.Unreachable} unreachable)");
-        var deep=world.plan.rooms.OrderByDescending(r=>r.band).First();
-        Shot(world,"Engine4-"+deep.module,deep.center+new Vector3(-6,3,-8),deep.center+new Vector3(2,2,4));
-        Ok(!mines.Built,"Hollowdeep itself is still uncharted");
+        Ok(world.plan.boss<0,"no boss site in Hollowdeep until the Colossus exists");
+        Ok(world.plan.rooms.Select(r=>r.module).Distinct().Count()>=8,$"three days show a spread of modules ({string.Join(",",world.plan.rooms.Select(r=>r.module).Distinct())})");
+        // One look at each kind of room that was built, from a corner.
+        foreach(var module in world.plan.rooms.Select(r=>r.module).Distinct().Take(12))
+        {
+            var r=world.plan.rooms.First(x=>x.module==module);
+            Shot(world,"Dress-"+module,r.Local(-r.width*.42f,2.4f,-r.length*.42f),r.Local(r.width*.2f,1.2f,r.length*.2f));
+        }
+        Ok(mines.Built,"Hollowdeep is charted");
     }
     static void Shot(KistaWorld world,string name,Vector3 at,Vector3 look)
     {

@@ -39,7 +39,7 @@ public sealed partial class KistaWorld
         bool own=!string.IsNullOrEmpty(biome.architecture);
         bool court=!own && r.depth<.3f,deep=r.depth>.45f,royal=r.azure,throne=r.theme=="Throne";
         float x=r.width/2,z=r.length/2,h=r.height;
-        int hue=royal?2:deep?1:0;
+        int hue=royal?2:own?(r.band>=4?1:0):deep?1:0;
         bool seam=own && (r.module=="Seam" || r.module=="CrystalSeam"),damp=own && (r.module=="Grotto" || r.module=="Cavern");
         var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):deep?"Vault":court?"Moss":"Court";
         if(r.theme=="Gallery")Undercroft(x,z,deep);
@@ -116,7 +116,8 @@ public sealed partial class KistaWorld
                 Piece(broken?"Ruin":"Pier",new(a,0,v),0,1,broken?1:h/6);
                 Box(new(a,1,v),new(1.24f,2,1.24f));
             }
-            switch(r.theme)
+            // A biome with its own architecture is furnished by module (DressModule) instead of by Kista theme.
+            if(!own)switch(r.theme)
             {
                 case "Prison":case "Ossuary":
                     for(int k=0;k<2;k++)
@@ -165,7 +166,9 @@ public sealed partial class KistaWorld
         }
         if(!court && !throne)
             for(int k=-1;k<=1;k++)Piece(royal?"Crown":"Rib",new(0,0,k*z*.57f),0,(x-2.4f)/2,h/6);
+        if(own)DressModule(r,index,x,z);
     }
+    partial void DressModule(KistaPlan.Room r,int index,float x,float z);
     void Undercroft(float x,float z,bool deep)
     {
         // Cut the shaft out of the floor instead of covering the stairs with a collider.

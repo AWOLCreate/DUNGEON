@@ -32,6 +32,10 @@ public static class PhaseXWorld
         b.kit??=new GameObject[0];b.spoils??=new ItemDefinition[0];b.residents??=new MonsterDefinition[0];
         return d;
     }
+    // Hollowdeep goes on the expedition table once milestone 4 has validated it (tour, build and two-process rehearsal).
+    public const bool Charted=true;
+    // Hollowdeep has no boss sites until the Iron Colossus exists (milestone 14).
+    public const bool Colossus=false;
     public static void Build()
     {
         if(!AssetDatabase.IsValidFolder("Assets/Resources/World"))AssetDatabase.CreateFolder("Assets/Resources","World");
@@ -65,9 +69,14 @@ public static class PhaseXWorld
                 Region("below","The Excavation Below",5,5,"e8f4ff","The dig that found something. Monumental machinery over exposed ancient structure.","Dig","Exposure","Pit","Approach","EternalFoundry")},
             "Machinery running white-hot amber and a furnace rumble through the rock",
             new[]{"Cave-in","Gas pocket","Machinery waking","Burrower hunt"});
+        var hollow=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset");
+        hollow.playable=Charted;hollow.unlockContract="intro.hollowdeep";EditorUtility.SetDirty(hollow);
         // Deeper and longer than Kista: one more spine room on the first day and larger overnight additions.
         var depths=Asset<GenerationProfile>(Dir+"HollowdeepDepths.asset");
-        depths.spine=9;depths.additions=new[]{1,.35f,.45f};depths.opportunity=new[]{.04f,.12f,.28f,.50f};
+        depths.spine=9;depths.additions=new[]{1,.35f,.45f};
+        // No boss site until the Iron Colossus exists (milestone 14); then .04 / .12 / .28 / .50 by band.
+        depths.opportunity=Colossus?new[]{.04f,.12f,.28f,.50f}:new[]{0f,0f,0f,0f};
+        EditorUtility.SetDirty(depths);
         AssetDatabase.LoadAssetAtPath<BiomeDefinition>(Dir+"HollowdeepBiome.asset").generation=depths;
 
         Place("Cathedral","cathedral","The Drowned Cathedral",2,3,5,GuildRank.C,
@@ -289,7 +298,15 @@ public static class PhaseXWorld
         }
         Ok(sound,$"Hollowdeep's generation profile lays out and validates for 60 seeds over 3 days ({least} to {most} rooms)");
         Ok(deep>=30,$"most three-day Hollowdeep expeditions reach the foundry or below ({deep} of 60)");
-        Ok(!mines.Built && !DestinationDefinition.Charted().Contains(mines),"Hollowdeep stays off the expedition table until its kit exists");
+        Ok(mines.Built==Charted && DestinationDefinition.Charted().Contains(mines)==Charted,"Hollowdeep is on the expedition table exactly when charted ("+Charted+")");
+        if(Charted)
+        {
+            Ok(DestinationDefinition.Charted()[1]==mines,"Hollowdeep is second on the expedition table, after Kista");
+            Ok(!mines.Available(out var lockReason) && lockReason=="Requires guild rank D",$"a new adventurer is refused Hollowdeep until rank D ({lockReason})");
+            var standing0=DestinationDefinition.Standing;DestinationDefinition.Standing=()=>GuildRank.D;
+            Ok(mines.Available(out _),"a rank D adventurer may enter Hollowdeep");
+            DestinationDefinition.Standing=standing0;
+        }
         Ok(same,"a biome's dressing never changes the generated layout (40 seeds, 3 days)");
         Ok(repeat,"the same seed dresses the same way twice");
         Ok(bare,"Kista rooms carry no biome module");

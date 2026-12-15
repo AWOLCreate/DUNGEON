@@ -25,11 +25,11 @@ MonoBehaviour:
   preview: {fileID: 0}
   biome: {fileID: 11400000, guid: fb623ee8b66a9be4f922684fac0526f6, type: 2}
   order: 1
-  playable: 0
+  playable: 1
   difficultyMin: 2
   difficultyMax: 4
   requiredRank: 2
-  unlockContract: 
+  unlockContract: intro.hollowdeep
   identity: 'Abandoned underground mining civilization: narrow timbered tunnels,
     cart tracks, vast crystal caverns, vertical shafts and a buried foundry.'
   mechanics:
