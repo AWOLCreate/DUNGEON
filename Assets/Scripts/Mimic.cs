@@ -263,6 +263,8 @@ public sealed class Mimic : MonoBehaviour
 
 public sealed partial class MonsterBrain
 {
+    // A bone of its body by name, for whatever needs to know where a part of it is.
+    public Transform Bone(string name)=>motion?.Joint(name);
     // Strikes at once at someone within reach, without the circling that comes before a blow.
     public bool Ambush(Health prey,string move)
     {
