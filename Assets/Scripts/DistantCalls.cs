@@ -1,7 +1,7 @@
 using System.Linq;
 using UnityEngine;
 
-// Extraction tension: creatures too far away to hear are, now and then, heard anyway. A faint, lowered echo of a
+// Extraction tension: creatures too far away to hear are, now and then, heard anyway. A faint echo of a
 // real living creature's own voice arrives from its direction. Nothing is invented: with nothing alive out of
 // earshot, the dungeon is silent. Calls come more often as the day runs toward nightfall and as the danger rises.
 public sealed class DistantCalls:MonoBehaviour
@@ -68,8 +68,8 @@ public sealed class DistantCalls:MonoBehaviour
         var toward=(at-ear).normalized;
         // Placed at the edge of hearing in the creature's direction, so walls between muffle it like any other sound.
         var from=ear+toward*(Earshot-3);
-        var voice=AudioCuePlayer.Play(tribe+(roused?"Alert":"Idle"),from,Bus.Voices,roused?.2f:.15f,false,150);
-        if(voice){voice.pitch*=.82f;voice.reverbZoneMix=1;}
+        // The creature's own clean voice, only quieter: the mixer's occlusion and room reflections do the rest. No pitch or reverb tricks.
+        AudioCuePlayer.Play(tribe+(roused?"Alert":"Idle"),from,Bus.Voices,roused?.2f:.15f,false,150);
         Calls++;LastCall=tribe+(roused?" roused":" idle");LastFrom=from;
         return true;
     }
