@@ -82,10 +82,14 @@ public static class VfxReview
             made.Add(SpellVisual.Gather(null,origin+new Vector3(.6f,1.3f,0),arcane,.6f));
             made.Add(SpellVisual.Slash(origin+new Vector3(3.2f,1.1f,0),Vector3.back,new Color(.9f,.92f,1),1.5f));
             made.Add(SpellVisual.Wave(origin+new Vector3(7,0,0),blood,2.2f));
+            made.Add(SpellVisual.Impact(origin+new Vector3(5,1.4f,0),Vector3.back,new Color(1,.62f,.3f),1.4f));
             for(int i=0;i<3;i++)yield return null;
             Ok(made.All(m=>m && m.Layers>=2),$"every momentary effect is built from two or more layers at age {age}");
             cam.transform.position=origin+new Vector3(0,3.6f,-19);cam.transform.rotation=Quaternion.LookRotation(origin+new Vector3(0,1,0)-cam.transform.position);
             CombatLabCheck.Capture(cam,$"Hunt/VfxMoment{Mathf.RoundToInt(age*100):00}",origin,999,1);
+            // A weapon's impact, close, as the striker sees it.
+            cam.transform.position=origin+new Vector3(5,1.6f,-2.2f);cam.transform.rotation=Quaternion.LookRotation(origin+new Vector3(5,1.4f,0)-cam.transform.position);
+            CombatLabCheck.Capture(cam,$"Hunt/VfxImpact{Mathf.RoundToInt(age*100):00}",origin,999,1);
             foreach(var m in made)if(m)UnityEngine.Object.Destroy(m.gameObject);
             UnityEngine.Object.Destroy(carrier.gameObject);
             made.Clear();
@@ -102,7 +106,7 @@ public static class VfxReview
             foreach(var m in made)if(m)UnityEngine.Object.Destroy(m.gameObject);
             yield return null;
         }
-        Ok(SpellVisual.Made-before==30,$"thirty effects were made for the review ({SpellVisual.Made-before})");
+        Ok(SpellVisual.Made-before==33,$"thirty-three effects were made for the review ({SpellVisual.Made-before})");
         // Lifetime: a momentary effect removes itself; a held one stays until ended, then dissolves and goes.
         SpellVisual.TestAge=-1;
         yield return null;

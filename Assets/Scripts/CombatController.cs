@@ -557,6 +557,7 @@ public sealed partial class CombatController : MonoBehaviour
         WearWeapon(heavy?rules.wearHeavy:rules.wearHit);
         AudioCuePlayer.Play(target.IsDead?"Fatal":heavy?"Heavy":Weapon?"Slash":"Punch",point,Bus.Combat,.69f,false,32);
         HuntCue.Burst(point,target.IsDead?Color.yellow:new Color(1,.74f,.52f),heavy?9:5,transform.forward);
+        SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy || finishing?1.4f:.9f);
         if(target.TryGetComponent<MonsterBrain>(out var monster) && monster.data.tribe==Tribe.Brute)
             AudioCuePlayer.Play("Stone",point,Bus.Combat,.22f);
         if(target.IsDead)Signal("Defeated");

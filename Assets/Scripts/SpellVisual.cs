@@ -234,6 +234,20 @@ public sealed class SpellVisual : MonoBehaviour
         e.layers[^1].turn=sweep*.65f;e.layers[^1].shape.localPosition=Vector3.down*.08f;
         return e;
     }
+    // A weapon landing: over in a blink. A hot pop, and a small crown of shards thrown back toward the striker, so the
+    // hit reads as a star from where they stand. Heavier blows are larger.
+    public static SpellVisual Impact(Vector3 at,Vector3 towardStriker,Color tint,float size=1)
+    {
+        if(!Ready)return null;
+        var e=Begin("Impact",at,.2f+.05f*size);
+        if(towardStriker.sqrMagnitude>.01f)e.transform.rotation=Quaternion.FromToRotation(Vector3.up,towardStriker.normalized);
+        var pop=e.Shell(.06f*size,.2f*size,Hot(tint),0,1);
+        Set(pop,"_Scale",3,3);Set(pop,"_CutStart",-.3f);Set(pop,"_CutEnd",1);Set(pop,"_Rough",.4f);Set(pop,"_Additive",.95f);
+        var star=e.Wrapped("Crown",.1f*size,.6f*size,.04f*size,.3f*size,tint,-.3f,1);
+        Set(star,"_Scale",9,1.5f);Set(star,"_Cells",1);Set(star,"_CutStart",-.2f);Set(star,"_CutEnd",1);Set(star,"_Rough",.3f);Set(star,"_Additive",.35f);
+        e.layers[^1].turn=40;
+        return e;
+    }
     // Cold or stone breaking out of the ground around a point: a wave with a crown of shards that rise and crumble.
     public static SpellVisual Nova(Vector3 at,Color tint,float radius,float seconds=.8f)
     {
