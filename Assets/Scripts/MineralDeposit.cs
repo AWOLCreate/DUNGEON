@@ -138,7 +138,7 @@ public sealed class MineralDeposit : Interactable
             var dir=Vector3.ProjectOnPlane(owner.transform.position-face,Vector3.up).normalized;
             var piece=Instantiate(item.worldPrefab,face+dir*.45f+Vector3.up*.15f,UnityEngine.Random.rotation,KistaWorld.Live?KistaWorld.Live.transform:null);
             piece.name=id+".ore "+item.displayName;
-            piece.GetComponent<LootItem>().SetData(item.Create());
+            piece.GetComponent<LootItem>().SetData(item.Create(ThiefArts.Ore()));
             if(piece.TryGetComponent<Rigidbody>(out var rb))rb.linearVelocity=dir*1.6f+Vector3.up*1.2f;
             Stimulus.Emit(face,owner.transform,NoiseKind.Drop,22);
         }

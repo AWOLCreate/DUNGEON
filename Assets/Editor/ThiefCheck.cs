@@ -104,6 +104,17 @@ public static class ThiefCheck
         Ok(find.unknown && find.enchant=="" && find.itemName.StartsWith("Unidentified"),"a rare find is veiled: "+find.itemName);
         bag.AddItem(find);
         Ok(ItemLore.IdentifyAll(bag,out var shown)==1 && bag.items.Any(i=>i.enchant=="keen" && !i.unknown),"Identify reveals it: "+shown);
+        // Many talents across playstyles, each asking for an attribute; some teach a skill.
+        Ok(ThiefLedger.Talents.Length>=30 && ThiefLedger.Talents.All(t=>t.min>=5) && ThiefLedger.Talents.Select(t=>t.need).Distinct().Count()>=6,$"{ThiefLedger.Talents.Length} talents across {ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()} branches, every one asking for an attribute");
+        Ok(ThiefLedger.Talents.Select(t=>t.id).Distinct().Count()==ThiefLedger.Talents.Length && ThiefLedger.Talents.Where(t=>t.grants!=null).All(t=>AbilityLibrary.Get(t.grants)!=null),"talent ids are unique and every taught skill exists");
+        ThiefLedger.Grant(20);
+        Ok(ThiefLedger.Spend("pathfinder",out var taught) && CharacterSkills.Knows("recall"),"a talent teaches a skill: "+taught);
+        var life=me.GetComponent<Health>();int hp=life.maxHealth;
+        ThiefArts.Force=true;
+        me.GetComponent<CharacterStats>().Apply();
+        Ok(life.maxHealth>=hp+30 && ThiefArts.Mastery(Resources.Load<ItemDefinition>("Loadout/Mace"))>1.2f && ThiefArts.Haggle<1,$"Stout, Crusher and Haggler take effect (health {hp} to {life.maxHealth})");
+        ThiefArts.Force=null;
+        me.GetComponent<CharacterStats>().Apply();
         // Balance: the Thief preset's daggers sit with the other starting weapons in an open fight.
         float Pace(string path)=>Resources.Load<ItemDefinition>(path) is ItemDefinition d?d.damage*d.speed:0;
         float pace=Pace("Loadout/Dagger")*(1+ThiefArts.CritChance(4)*(ThiefArts.Critical-1));

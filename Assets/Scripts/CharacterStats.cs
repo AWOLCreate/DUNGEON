@@ -50,8 +50,8 @@ public sealed class CharacterStats : MonoBehaviour
     public static int Points(Attribute a,int[] pending=null)=>CharacterProgress.Allocated((int)a)+(pending!=null?pending[(int)a]:0);
     // How much stronger an ability is for this character, by its category.
     public static float AbilityPower(AbilityCategory category)=>1+category switch {
-        AbilityCategory.Martial=>MartialPower(Points(Attribute.Strength)),
-        AbilityCategory.Arcane=>ArcanePower(Points(Attribute.Intelligence)),
+        AbilityCategory.Martial=>MartialPower(Points(Attribute.Strength))+ThiefArts.Martial,
+        AbilityCategory.Arcane=>ArcanePower(Points(Attribute.Intelligence))+ThiefArts.Arcane,
         _=>DivinePower(Points(Attribute.Faith))+ThiefArts.Devotion-1};
 
     // Derived statistics as shown in the Character tab, with any pending points included.
@@ -77,18 +77,18 @@ public sealed class CharacterStats : MonoBehaviour
         combat=GetComponent<CombatController>();health=GetComponent<Health>();bag=GetComponent<Inventory>();
         if(GetComponent<NetworkTraveller>())return;
         Apply();
-        CharacterSkills.Changed+=Apply;
+        CharacterSkills.Changed+=Apply;ThiefLedger.Changed+=Apply;
     }
-    void OnDestroy(){CharacterSkills.Changed-=Apply;}
+    void OnDestroy(){CharacterSkills.Changed-=Apply;ThiefLedger.Changed-=Apply;}
     public void Apply()
     {
-        if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality)));
-        if(TryGetComponent<StarterAssets.FirstPersonController>(out var body))body.SpeedScale=MoveSpeed(Own(Attribute.Dexterity));
-        if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution));
+        if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality))+(remote==null?ThiefArts.Rank("stout")*10:0));
+        if(TryGetComponent<StarterAssets.FirstPersonController>(out var body))body.SpeedScale=MoveSpeed(Own(Attribute.Dexterity))*(remote==null?1+ThiefArts.Rank("fleet")*.03f:1);
+        if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution))+(remote==null?ThiefArts.Rank("packmule")*8:0);
         if(combat)
         {
-            combat.StaminaBonus=StaminaBonus(Own(Attribute.Endurance));
-            combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence));
+            combat.StaminaBonus=StaminaBonus(Own(Attribute.Endurance))+(remote==null?ThiefArts.Rank("marathon")*12:0);
+            combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence))+(remote==null?ThiefArts.Rank("deepwell")*15:0);
             combat.PhysicalBonus=PhysicalDamage(Own(Attribute.Strength));
             combat.FinesseBonus=FinesseDamage(Own(Attribute.Dexterity));
             combat.SwingSpeed=AttackSpeed(Own(Attribute.Dexterity));

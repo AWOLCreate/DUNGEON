@@ -8,7 +8,7 @@ public sealed class ThiefPanel : MonoBehaviour
 {
     public static ThiefPanel Live {get;private set;}
     public bool Open {get;private set;}
-    string notice="";
+    string notice="";int tab;
     CursorLockMode savedLock;bool savedVisible;
     GUIStyle label,small,smallText,title,button;
     static readonly Color Ink=new(.06f,.06f,.07f,.92f), Slate=new(.13f,.13f,.15f,.95f), Brass=new(.86f,.72f,.42f), Pale=new(.85f,.85f,.82f);
@@ -108,25 +108,26 @@ public sealed class ThiefPanel : MonoBehaviour
         GUI.Label(new Rect(r.x+24,r.y+14,600,34),"Talents",title);
         GUI.Label(new Rect(r.x+24,r.y+52,1072,44),$"Renown {ThiefLedger.Notoriety}. Every {ThiefLedger.Per} renown is a talent point: {ThiefLedger.Unspent} to spend. Any character may learn any talent its attributes allow. Renown comes from deeds below and from finished campaigns.",label);
         var branches=ThiefLedger.Talents.Select(t=>t.branch).Distinct().ToArray();
+        tab=Mathf.Clamp(tab,0,branches.Length-1);
         for(int b=0;b<branches.Length;b++)
         {
-            var col=new Rect(r.x+24+b*216,r.y+104,206,440);
-            Fill(col,Slate);
-            GUI.Label(new Rect(col.x+10,col.y+6,190,28),branches[b],title);
-            int row=0;
-            foreach(var t in ThiefLedger.Talents.Where(x=>x.branch==branches[b]))
-            {
-                var cell=new Rect(col.x+10,col.y+42+row*132,186,126);
-                int rank=ThiefLedger.Talent(t.id);
-                bool able=ThiefLedger.Attribute(t.need)>=t.min;
-                GUI.Label(new Rect(cell.x,cell.y,186,20),$"{t.name}  {rank}/{t.ranks}   {CharacterStats.Short[(int)t.need]} {t.min}",small);
-                GUI.Label(new Rect(cell.x,cell.y+20,186,72),t.text,smallText);
-                GUI.enabled=able && ThiefLedger.Unspent>0 && rank<t.ranks;
-                if(GUI.Button(new Rect(cell.x,cell.y+94,186,28),rank>=t.ranks?"Learned":!able?$"Needs {CharacterStats.Short[(int)t.need]} {t.min}":"Learn rank "+(rank+1),button))
-                    ThiefLedger.Spend(t.id,out notice);
-                GUI.enabled=true;
-                row++;
-            }
+            int ranks=ThiefLedger.Talents.Where(x=>x.branch==branches[b]).Sum(x=>ThiefLedger.Talent(x.id));
+            if(GUI.Toggle(new Rect(r.x+24+b*107,r.y+100,103,30),tab==b,branches[b]+(ranks>0?$" ({ranks})":""),button))tab=b;
+        }
+        int n=0;
+        foreach(var t in ThiefLedger.Talents.Where(x=>x.branch==branches[tab]))
+        {
+            var cell=new Rect(r.x+24+(n%3)*358,r.y+140+(n/3)*136,350,128);
+            Fill(cell,Slate);
+            int rank=ThiefLedger.Talent(t.id);
+            bool able=ThiefLedger.Attribute(t.need)>=t.min;
+            GUI.Label(new Rect(cell.x+10,cell.y+6,330,22),$"{t.name}   {rank}/{t.ranks}   needs {CharacterStats.Short[(int)t.need]} {t.min}"+(t.grants!=null?"   teaches "+(AbilityLibrary.Get(t.grants)?.displayName??t.grants):""),small);
+            GUI.Label(new Rect(cell.x+10,cell.y+28,330,60),t.text,smallText);
+            GUI.enabled=able && ThiefLedger.Unspent>0 && rank<t.ranks;
+            if(GUI.Button(new Rect(cell.x+10,cell.y+92,330,28),rank>=t.ranks?"Learned":!able?$"Needs {CharacterStats.Short[(int)t.need]} {t.min} (you have {ThiefLedger.Attribute(t.need)})":"Learn rank "+(rank+1),button))
+                ThiefLedger.Spend(t.id,out notice);
+            GUI.enabled=true;
+            n++;
         }
         var me=Me;var bag=me?me.GetComponent<Inventory>():null;
         int unknown=bag?bag.items.Count(i=>i.unknown):0;

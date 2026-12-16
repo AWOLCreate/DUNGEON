@@ -34,7 +34,7 @@ public static class ThiefArts
         int stab=T("backstab");
         bool back=dagger && stab>0 && AbilityCaster.Unaware(foe);
         bool crit=back || Roll()<CritChance(Dex)+T("blade")*.03f;
-        float scale=(back?BackstabScale[stab]:1)*(crit?Critical:1)*(1+T("brawler")*.05f);
+        float scale=(back?BackstabScale[stab]:1)*(crit?Critical:1)*(1+T("brawler")*.05f)*Mastery(c.Weapon);
         LastBlow=back?"Backstab":crit?"Critical":"";
         if(LastBlow!="")c.Announce(LastBlow+"!");
         ThiefLedger.Deed(back?"backstab":crit?"critical":"");
@@ -48,6 +48,8 @@ public static class ThiefArts
         if(amount<=1 || !c || Me==null || c.gameObject!=Me.gameObject)return amount;
         int hide=T("hide");
         if(hide>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-hide*.05f)));
+        if(c.Guarding && T("bulwark")>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("bulwark")*.08f)));
+        if(T("martyr")>0 && c.TryGetComponent<Health>(out var life) && life.CurrentHealth<life.maxHealth/3f)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("martyr")*.1f)));
         int slip=T("evasion");
         if(slip<=0 || !Light(c) || Roll()>=.02f+slip*.06f)return amount;
         c.Announce("Grazed");
@@ -70,7 +72,9 @@ public static class ThiefArts
     // Fence's Friend: what the local player turns in at the guild pays 5% more per rank.
     public static float Fence(Inventory bag){var me=Me;return bag && me && bag.gameObject==me.gameObject?1+T("fence")*.05f:1;}
     // Devotion: divine abilities and healing.
-    public static float Devotion=>1+T("devout")*.05f;
+    public static float Devotion=>1+T("devout")*.05f+T("vigil")*.04f;
+    public static float Martial=>T("discipline")*.05f;
+    public static float Arcane=>T("arcanist")*.05f;
     // With Shadowed, the local player's own steps are half as loud.
     public static float Hush(Transform source,NoiseKind kind)
     {
@@ -79,4 +83,19 @@ public static class ThiefArts
         return me && source==me.transform?QuietSteps:1;
     }
     public static int Rank(string id)=>T(id);
+    // Weapon masteries: each weapon family has its own talent.
+    public static float Mastery(ItemDefinition w)=>!w?1:w.weapon switch{
+        WeaponClass.Sword=>1+T("swordsman")*.06f,
+        WeaponClass.Mace or WeaponClass.Hammer or WeaponClass.Axe=>1+T("crusher")*.07f,
+        WeaponClass.Polearm=>1+T("spearman")*.06f,
+        WeaponClass.Greatsword=>1+T("greatblade")*.07f,
+        _=>1};
+    // Marksman: the local player's arrows.
+    public static int Arrow(Transform from,int damage){var me=Me;return me && from==me.transform?Mathf.RoundToInt(damage*(1+T("marksman")*.08f)):damage;}
+    // Prospector: how many come from one lump.
+    public static int Ore(){int p=T("prospector");return p>0 && Roll()<p*.15f?2:1;}
+    // Haggler: the armourer's price.
+    public static float Haggle=>1-T("haggler")*.05f;
+    // Night Eyes: the faint light around the player reaches further.
+    public static float NightEyes=>T("nighteyes");
 }

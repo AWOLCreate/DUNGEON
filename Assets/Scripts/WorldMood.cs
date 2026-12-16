@@ -210,7 +210,7 @@ public sealed class WorldMood : MonoBehaviour
             near=go.AddComponent<Light>();near.type=LightType.Point;near.shadows=LightShadows.None;near.color=new Color(.62f,.66f,.78f);
             LightLife.Skip.Add(near);
         }
-        near.enabled=!outside;near.range=5.5f;near.intensity=Mathf.Lerp(.18f,.45f,GameSettings.Brightness);
+        near.enabled=!outside;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f;
     }
     void Apply(in Mood m,bool outside)
     {

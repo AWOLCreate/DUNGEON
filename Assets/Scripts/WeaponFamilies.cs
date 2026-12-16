@@ -252,7 +252,7 @@ public sealed class Arrow : MonoBehaviour
     public float Speed=>velocity.magnitude;
     public void Loose(Transform from,ItemDefinition what,Vector3 at,Vector3 speed,int damage,StatusKind? status)
     {
-        owner=from;item=what;velocity=speed;amount=damage;leaves=status;born=Time.time;
+        owner=from;item=what;velocity=speed;amount=ThiefArts.Arrow(from,damage);leaves=status;born=Time.time;
         transform.position=at;Face();
         foreach(var c in GetComponentsInChildren<Collider>())c.enabled=false;
     }
