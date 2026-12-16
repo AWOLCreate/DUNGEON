@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Apprentice Sandals
   description: Light robes. They do not help or hinder casting.
   rarity: Common
-  icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
+  icon: {fileID: 2800000, guid: 75fa116e28c05e64e9175ee3e42b8208, type: 2}
   category: 3
   slot: 7
-  worldPrefab: {fileID: 0}
-  equippedModel: {fileID: 0}
+  worldPrefab: {fileID: 8436146400336463948, guid: 475b6c5c894ce994fb848aa2117c0699, type: 3}
+  equippedModel: {fileID: 2188212721726486842, guid: 07eb9ae0c52c10845b3d0b9bdf782b13, type: 3}
   weight: 0.4
   value: 2
   stackLimit: 1

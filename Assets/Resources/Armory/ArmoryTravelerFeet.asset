@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Traveler's Boots
   description: 'Plain travelling clothes: almost no protection and almost no weight.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 0156fef48ec2bac4a85e95b09581cd79, type: 2}
+  icon: {fileID: 2800000, guid: 4057df652a83dc2498e675ac6b93dc16, type: 2}
   category: 3
   slot: 7
-  worldPrefab: {fileID: 0}
-  equippedModel: {fileID: 0}
+  worldPrefab: {fileID: 2003448119656647440, guid: 48bcf6f1a841b4b44b22ba8d3a6ce5a0, type: 3}
+  equippedModel: {fileID: 5665941443671168905, guid: 5d81e9339c0f3aa4a8dae3442ee440f9, type: 3}
   weight: 0.3
   value: 2
   stackLimit: 1

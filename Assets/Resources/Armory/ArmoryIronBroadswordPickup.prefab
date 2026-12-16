@@ -104,6 +104,11 @@ MonoBehaviour:
   quantity: 1
   wear: 0
   enchant: 
+  unknown: 0
+  hiddenEnchant: 
+  hiddenName: 
+  curse: 
+  curseKnown: 0
   grade: 0
   Loose: 0
   hasRolledValue: 1

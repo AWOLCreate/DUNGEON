@@ -17,11 +17,11 @@ MonoBehaviour:
   description: High protection. Heavy, and every action costs a little more stamina.
     Never stops abilities.
   rarity: Common
-  icon: {fileID: 2800000, guid: 42f4a5a2d46f3974aa063b512c37a4c9, type: 2}
+  icon: {fileID: 2800000, guid: de143ad67e11f224fb25fd367d0154f2, type: 2}
   category: 3
   slot: 5
-  worldPrefab: {fileID: 0}
-  equippedModel: {fileID: 0}
+  worldPrefab: {fileID: 8019033143052340256, guid: 1e8a109fccdee9d4ebdbd98c5ca5740c, type: 3}
+  equippedModel: {fileID: 3531644444592107724, guid: e0423d25db23e9e47a00ed713c7bf46f, type: 3}
   weight: 6.9
   value: 36
   stackLimit: 1

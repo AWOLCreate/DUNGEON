@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Leather Gloves
   description: Light protection that barely gets in the way.
   rarity: Common
-  icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
+  icon: {fileID: 2800000, guid: ca99514ac173dc24fa1e35999eabab4c, type: 2}
   category: 3
   slot: 6
-  worldPrefab: {fileID: 0}
-  equippedModel: {fileID: 0}
+  worldPrefab: {fileID: 7365030695658423878, guid: c968854fc2c434a45b965ad8ab10eaf0, type: 3}
+  equippedModel: {fileID: 5494014199899297505, guid: b01e4c253d85ed2439a63276f3bed307, type: 3}
   weight: 0.96
   value: 6
   stackLimit: 1

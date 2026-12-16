@@ -88,7 +88,7 @@ public static class StartingArmory
     // A suggested kit for each preset (presets only suggest; section 30).
     public static Kit Suggest(StartingPreset preset)=>preset switch {
         StartingPreset.Knight=>new Kit{items=new(){"ArmoryIronSword","ArmoryWoodenShield","ArmoryChainmailChest","ArmoryChainmailHead","ArmoryTravelerLegs","ArmoryTravelerFeet"},skill="shield_bash"},
-        StartingPreset.Mage=>new Kit{items=new(){"ArmoryApprenticeStaff","ArmoryApprenticeChest","ArmoryApprenticeHead","ArmoryApprenticeLegs","ArmoryApprenticeFeet","ArmoryApprenticeHands","ArmoryIronDagger"},skill="arcane_bolt"},
+        StartingPreset.Mage=>new Kit{items=new(){"ArmoryApprenticeStaff","ArmoryApprenticeChest","ArmoryApprenticeLegs","ArmoryApprenticeFeet","ArmoryApprenticeHands","ArmoryIronDagger"},skill="arcane_bolt"},
         StartingPreset.Priest=>new Kit{items=new(){"ArmoryPilgrimScepter","ArmoryWoodenShield","ArmoryPaddedChest","ArmoryPaddedLegs","ArmoryPaddedHead","ArmoryTravelerFeet"},skill="healing_light"},
         StartingPreset.Thief=>new Kit{items=new(){"ArmoryIronDagger","ArmoryLeatherChest","ArmoryLeatherHands","ArmoryLeatherFeet","ArmoryLeatherLegs","SmokeBomb","Lockpicks","Caltrops","ArmoryWoodenBow","Arrow"},skill=null},
         _=>new Kit()};

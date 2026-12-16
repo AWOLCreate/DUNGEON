@@ -16,12 +16,12 @@ MonoBehaviour:
   displayName: Traveler's Clothes
   description: 'Plain travelling clothes: almost no protection and almost no weight.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 0156fef48ec2bac4a85e95b09581cd79, type: 2}
+  icon: {fileID: 2800000, guid: 6602580e6a06ac544a4283c63f95b0ca, type: 2}
   category: 3
   slot: 4
-  worldPrefab: {fileID: 2596881157793134254, guid: 04e1b4001a9f51944868f64ab0a7ae34, type: 3}
-  equippedModel: {fileID: 672844211498568316, guid: e6371f10d0c691b42b8e0bef3c179bc2, type: 3}
-  weight: 1.2
+  worldPrefab: {fileID: 6885746906466613247, guid: d6bd1205bc934164f9ca5f0f73dff99c, type: 3}
+  equippedModel: {fileID: 2465123174938089913, guid: 6f387ce5e85bdba49ba0f4ba70dbae14, type: 3}
+  weight: 1.65
   value: 2
   stackLimit: 1
   weapon: 0
@@ -40,7 +40,7 @@ MonoBehaviour:
   faithScale: 0
   speed: 1
   reach: 1.5
-  defense: 0.012
+  defense: 0.016
   blockBonus: 0
   durability: 60
   clash: 1

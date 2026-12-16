@@ -65,7 +65,8 @@ public static partial class PhaseIIITest
             var pieces=armory.Where(d=>d.outfit==key).ToArray();
             var slots=pieces.Select(p=>p.slot).Distinct().Count();
             float w=pieces.Sum(p=>p.weight),def=pieces.Sum(p=>p.defense),eff=pieces.Sum(p=>p.effort);int price=pieces.Sum(p=>p.starterCost);
-            if(pieces.Length!=5 || slots!=5)outfitsWrong.Add($"{key} has {pieces.Length} pieces in {slots} slots");
+            int expect=key=="Traveler" || key=="Apprentice"?4:5;
+            if(pieces.Length!=expect || slots!=expect)outfitsWrong.Add($"{key} has {pieces.Length} pieces in {slots} slots");
             if(Mathf.Abs(w-weight)>.06f)outfitsWrong.Add($"{key} weighs {w:0.##} not {weight}");
             if(price!=cost)outfitsWrong.Add($"{key} costs {price} not {cost}");
             if(pieces.Any(p=>p.armorClass!=kind || p.category!=ItemKind.Armor || p.durability<=0 || !string.IsNullOrEmpty(p.set)))outfitsWrong.Add(key+" pieces are not plain "+kind+" armor");
@@ -74,7 +75,7 @@ public static partial class PhaseIIITest
             lastDefense=def;
             Debug.Log($"III outfit {key}: {w:0.##} lb, {def:P0} protection, +{eff:P0} stamina, {price} credits; leaves {50-w:0.#} lb of 50");
         }
-        Check(outfitsWrong.Count==0,"six outfits of head, chest, hands, legs and feet, with the spec's weights and prices, protection rising with weight"+(outfitsWrong.Count>0?": "+string.Join("; ",outfitsWrong):""));
+        Check(outfitsWrong.Count==0,"six outfits of head (none for Traveler and Apprentice), chest, hands, legs and feet, with the spec's weights and prices, protection rising with weight"+(outfitsWrong.Count>0?": "+string.Join("; ",outfitsWrong):""));
         var plate=armory.Where(d=>d.outfit=="IronPlate").ToArray();var leather=armory.Where(d=>d.outfit=="Leather").ToArray();
         Check(plate.Sum(p=>p.effort)>leather.Sum(p=>p.effort) && plate.Sum(p=>p.effort)<=.15f,$"plate costs more stamina than leather, and only a little (+{plate.Sum(p=>p.effort):P0})");
         // Saves find items by asset name, so no starter item may share a name or id with another item.
@@ -132,5 +133,23 @@ public static partial class PhaseIIITest
         // Armor effort reaches every action.
         foreach(var p in plate){bag.AddItem(p.Create());int at=bag.items.FindIndex(i=>i.definition==p);for(float until=Time.time+3;!bag.items[at].equipped && Time.time<until;){bag.Equip(at,p.slot);yield return null;}}
         Check(Mathf.Abs(bag.Effort-plate.Sum(p=>p.effort))<.001f && bag.Defense>=plate.Sum(p=>p.defense)-.001f,$"a full suit of plate is worn: +{bag.Effort:P0} stamina, {bag.Defense:P0} protection");
+        // Every piece is worn on the body (Agent 3's fitted models through WornArmor), outfit by outfit.
+        var unworn=new List<string>();
+        foreach(var (key,_,_,_) in SpecOutfits)
+        {
+            for(int i=bag.items.Count-1;i>=0;i--)if(!bag.items[i].equipped && bag.items[i].definition && bag.items[i].definition.category==ItemKind.Armor)bag.Remove(i,bag.items[i].quantity);
+            foreach(var p in armory.Where(d=>d.outfit==key))
+            {
+                if(!WornArmor.Piece(p)){unworn.Add(p.name+" has no fitted model");continue;}
+                int at=bag.items.FindIndex(i=>i.definition==p);
+                if(at<0){bag.AddItem(p.Create());at=bag.items.FindIndex(i=>i.definition==p);}
+                for(float until=Time.time+3;at>=0 && !bag.items[at].equipped && Time.time<until;){bag.Equip(at,p.slot);yield return null;}
+            }
+            yield return null;yield return null;
+            var worn=p.GetComponentInChildren<WornArmor>();
+            foreach(var piece in armory.Where(d=>d.outfit==key))
+                if(!worn || !worn.Worn.TryGetValue(piece.slot,out var skin) || !skin || !skin.enabled || !skin.gameObject.activeInHierarchy)unworn.Add(piece.name+" is not shown on the body");
+        }
+        Check(unworn.Count==0,"every Armory armor piece shows on the body when worn"+(unworn.Count>0?": "+string.Join("; ",unworn):""));
     }
 }

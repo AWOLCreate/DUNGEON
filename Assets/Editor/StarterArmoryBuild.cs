@@ -85,7 +85,7 @@ public static class StarterArmoryBuild
             {
                 var (slot,part,_,share)=Pieces[i];
                 // The chest takes what rounding leaves, so the pieces add up to the outfit's price.
-                int cost=slot==GearSlot.Chest?0:Mathf.RoundToInt(o.cost*share);
+                int cost=slot==GearSlot.Chest || slot==GearSlot.Head && Hatless(o)?0:Mathf.RoundToInt(o.cost*share);
                 if(slot!=GearSlot.Chest)spent+=cost;
                 Piece(o,i,cost);
             }
@@ -132,19 +132,34 @@ public static class StarterArmoryBuild
         Dress(d,"WoodenShield");
         EditorUtility.SetDirty(d);
     }
+    // Agent 3's worn armour (Assets/Resources/Starter/<Set><Slot>Model): the hands piece is the "Arms" model.
+    static string ModelPart(GearSlot slot)=>slot==GearSlot.Hands?"Arms":slot.ToString();
+    static GameObject ArmourModel(string key,GearSlot slot)=>AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Resources/Starter/{key}{ModelPart(slot)}Model.prefab");
+    // Traveler's and Apprentice's clothes have no head piece: their chest carries the head's share instead.
+    static bool Hatless(Outfit o)=>!ArmourModel(o.key,GearSlot.Head) && ArmourModel(o.key,GearSlot.Chest);
     static void Piece(Outfit o,int i,int cost)
     {
         var (slot,part,_,share)=Pieces[i];
+        string path=$"{Folder}/Armory{o.key}{part}";
+        if(slot==GearSlot.Head && Hatless(o)){AssetDatabase.DeleteAsset(path+".asset");AssetDatabase.DeleteAsset(path+"Pickup.prefab");return;}
+        if(slot==GearSlot.Chest && Hatless(o))share+=Pieces[0].share;
         var from=Resources.Load<ItemDefinition>("Loadout/"+o.from);
         var d=Make($"Armory{o.key}{part}",from);
         d.id=$"dungeon.armory.{o.key.ToLowerInvariant()}.{part.ToLowerInvariant()}";
         d.displayName=$"{o.name} {Words[o.key][i]}";d.rarity="Common";d.description=o.text;
         d.category=ItemKind.Armor;d.slot=slot;d.weapon=WeaponClass.None;d.moveset=null;d.damage=0;d.bonusDamage=0;d.scaled=false;
-        // Only the chest has a model so far; the other pieces are worn without one until theirs are made.
-        if(slot!=GearSlot.Chest){d.equippedModel=null;d.worldPrefab=null;}
         d.weight=Mathf.Round(o.weight*share*100)/100f;d.defense=Mathf.Round(o.defense*share*1000)/1000f;d.effort=Mathf.Round(o.effort*share*1000)/1000f;
         d.durability=o.durability;d.armorClass=o.kind;d.outfit=o.key;d.starterCost=cost;d.value=Mathf.Max(2,cost*3);
         d.blockBonus=0;d.arcane=d.divine=0;d.set="";d.needStrength=d.needDexterity=0;d.stamina=d.posture=d.recovery=1;
+        var worn=ArmourModel(o.key,slot);
+        if(worn)
+        {
+            d.equippedModel=worn;
+            var icon=AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Resources/Starter/{o.key}{ModelPart(slot)}Icon.asset");
+            if(icon)d.icon=icon;
+            d.worldPrefab=Pickup(d,worn,Quaternion.identity);
+        }
+        else{Debug.LogWarning($"ARMORY no worn model for {o.key} {slot}");if(slot!=GearSlot.Chest){d.equippedModel=null;d.worldPrefab=null;}}
         EditorUtility.SetDirty(d);
     }
     // Grip numbers for the starter models (Art/PhaseXII/Grips.md): roll, and where along the blade the hit sweep runs.
@@ -164,9 +179,14 @@ public static class StarterArmoryBuild
         if(icon)d.icon=icon;
         if(model=="WoodenShield"){d.gripOffset=new Vector3(-.01f,.05f,.06f);d.gripEuler=new Vector3(308,-312,-44);d.gripRoll=0;}
         else if(Grips.TryGetValue(model,out var g)){d.gripOffset=new Vector3(-.029f,.082f,.003f);d.gripEuler=new Vector3(77,180,0);d.gripRoll=g.roll;d.sweepStart=g.start;d.sweepEnd=g.end;}
+        d.worldPrefab=Pickup(d,held,Quaternion.Euler(0,0,-90));
+    }
+    // A pickup that shows the model, sized to it.
+    static GameObject Pickup(ItemDefinition d,GameObject held,Quaternion turn)
+    {
         var pick=new GameObject(d.name+"Pickup");
         var show=(GameObject)PrefabUtility.InstantiatePrefab(held);show.transform.SetParent(pick.transform,false);show.name="Model";
-        show.transform.localRotation=Quaternion.Euler(0,0,-90);
+        show.transform.localRotation=turn;
         var parts=show.GetComponentsInChildren<Renderer>();
         var rb=parts.Length>0?parts[0].bounds:new Bounds(show.transform.position,Vector3.one*.2f);
         foreach(var r in parts)rb.Encapsulate(r.bounds);
@@ -174,8 +194,9 @@ public static class StarterArmoryBuild
         var box=pick.AddComponent<BoxCollider>();box.size=Vector3.Max(rb.size,new Vector3(.08f,.05f,.08f));
         pick.AddComponent<Rigidbody>().mass=Mathf.Max(.5f,d.weight);
         pick.AddComponent<LootItem>().SetData(d.Create());
-        d.worldPrefab=PrefabUtility.SaveAsPrefabAsset(pick,$"{Folder}/{d.name}Pickup.prefab");
+        var saved=PrefabUtility.SaveAsPrefabAsset(pick,$"{Folder}/{d.name}Pickup.prefab");
         Object.DestroyImmediate(pick);
+        return saved;
     }
     static void Offer(string path,int cost)
     {

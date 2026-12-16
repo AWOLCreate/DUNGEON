@@ -16,12 +16,12 @@ MonoBehaviour:
   displayName: Apprentice Robe
   description: Light robes. They do not help or hinder casting.
   rarity: Common
-  icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
+  icon: {fileID: 2800000, guid: 7955898faf00a5c4baf1bf914bace98c, type: 2}
   category: 3
   slot: 4
-  worldPrefab: {fileID: 1173076788792788066, guid: 892b3fb64bfc048479b885de95c994d4, type: 3}
-  equippedModel: {fileID: 4040201716582540548, guid: 6e39794358b18694bb0f71258dc63208, type: 3}
-  weight: 1.6
+  worldPrefab: {fileID: 1767539025241118745, guid: 90f89369f98271441853f25a4fe42137, type: 3}
+  equippedModel: {fileID: 6849920978738831658, guid: 9ace9a3236218894d93c8729875148e2, type: 3}
+  weight: 2.2
   value: 2
   stackLimit: 1
   weapon: 0
@@ -40,7 +40,7 @@ MonoBehaviour:
   faithScale: 0
   speed: 1
   reach: 1.5
-  defense: 0.016
+  defense: 0.022
   blockBonus: 0
   durability: 70
   clash: 1
@@ -64,5 +64,5 @@ MonoBehaviour:
   effort: 0
   needStrength: 0
   needDexterity: 0
-  starterCost: 2
+  starterCost: 3
   outfit: Apprentice

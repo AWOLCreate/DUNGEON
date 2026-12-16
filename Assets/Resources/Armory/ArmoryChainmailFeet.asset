@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Chainmail Boots
   description: Medium protection at a moderate weight.
   rarity: Common
-  icon: {fileID: 2800000, guid: 42f4a5a2d46f3974aa063b512c37a4c9, type: 2}
+  icon: {fileID: 2800000, guid: 4fdd2c2eefa8741468d5cc896e4d89ae, type: 2}
   category: 3
   slot: 7
-  worldPrefab: {fileID: 0}
-  equippedModel: {fileID: 0}
+  worldPrefab: {fileID: 4570863263944634692, guid: a812966f5c5d0244e9b1a6c8f1fdc3e1, type: 3}
+  equippedModel: {fileID: 809842240445573296, guid: 193c1115526fa24458b8ccfa6db27d71, type: 3}
   weight: 2
   value: 12
   stackLimit: 1

@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Leather Jerkin
   description: Light protection that barely gets in the way.
   rarity: Common
-  icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
+  icon: {fileID: 2800000, guid: fd0f72c945d163040b421831dba7452a, type: 2}
   category: 3
   slot: 4
-  worldPrefab: {fileID: 1173076788792788066, guid: 978cc92e22c446b687c2800e05d15197, type: 3}
-  equippedModel: {fileID: 4040201716582540548, guid: c9cc9bf92f7e4a5b8957137d5abb3705, type: 3}
+  worldPrefab: {fileID: 7451591576215408808, guid: 21a1312958a3e114fb002bd6244dd327, type: 3}
+  equippedModel: {fileID: 1171753647077317031, guid: 3f9dc49c9eec66a468df8789f837d636, type: 3}
   weight: 3.2
   value: 2
   stackLimit: 1
