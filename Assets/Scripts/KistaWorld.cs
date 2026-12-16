@@ -216,6 +216,8 @@ public sealed partial class KistaWorld : MonoBehaviour
             new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)});
         burn.color=heat;
         var main=ps.main;main.startColor=new ParticleSystem.MinMaxGradient(new Color(1,1,1),new Color(.82f,.82f,.82f));
+        // Already burning when the room appears: without it a fire seen at once was one fresh tongue, a pale egg (guild hall).
+        main.loop=true;main.prewarm=true;
         var tongue=Resources.Load<Material>("FlameTongue");
         if(!tongue){burn.enabled=false;main.startColor=Color.white;}
         // Instanced mesh particles take their colour from a shader variant the build leaves out: in Dungeon.exe every

@@ -68,7 +68,11 @@ public sealed class GuildHall:MonoBehaviour
         o.transform.localRotation=Quaternion.Euler(-90,0,0);
         var r=o.GetComponent<ParticleSystemRenderer>();
         r.renderMode=ParticleSystemRenderMode.Mesh;r.mesh=Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        flame=KistaWorld.Heat(ps,l.color,flame);
+        // In the lit hall the fire's 2.4x lift over its pale lamp colour burned to white eggs (zone review):
+        // a deeper colour and a gentler lift, as the title's braziers.
+        bool made=flame;
+        flame=KistaWorld.Heat(ps,new Color(1,.46f,.13f),flame);
+        if(!made && flame.HasProperty("_BaseColor"))flame.SetColor("_BaseColor",Color.white*1.9f);
         r.sharedMaterial=flame;
         ps.Play();
     }
