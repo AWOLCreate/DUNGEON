@@ -39,6 +39,8 @@ public static class CharacterSkills
             record.unspent=Mathf.Clamp(record.unspent,0,Mathf.Max(0,record.earned-record.attributes.Sum()));
             record.learned.RemoveAll(id=>AbilityLibrary.Get(id)==null);
             for(int i=0;i<Slots;i++)if(!Knows(record.loadout[i]))record.loadout[i]=null;
+            // Older characters chose a preset before starting points existed: they get them once.
+            if(record.preset!=StartingPreset.None && !record.rewarded.Contains(StartToken)){record.rewarded.Add(StartToken);record.unspent+=CharacterProgress.StartPoints;record.earned+=CharacterProgress.StartPoints;}
             return record;
         }
     }
@@ -48,6 +50,7 @@ public static class CharacterSkills
         PlayerPrefs.Save();
         Changed?.Invoke();
     }
+    const string StartToken="start-points";
     public static StartingPreset Preset=>Data.preset;
     // The character's own name: kept with the character, shown in the Character tab and to the party.
     public const int NameLimit=18;
@@ -75,6 +78,7 @@ public static class CharacterSkills
         if(preset==StartingPreset.None){message="Choose a preset.";return false;}
         if(Data.preset!=StartingPreset.None){message="This character already chose "+Data.preset+".";return false;}
         Data.preset=preset;
+        if(!Data.rewarded.Contains(StartToken)){Data.rewarded.Add(StartToken);Data.unspent+=CharacterProgress.StartPoints;Data.earned+=CharacterProgress.StartPoints;}
         string start=AbilityLibrary.StartingAbility(preset);
         if(!Data.learned.Contains(start))Data.learned.Add(start);
         Data.loadout[0]=start;
@@ -84,7 +88,7 @@ public static class CharacterSkills
         if(asked)DungeonParty.AskForKit(preset);
         else if(bag)granted=GrantStartingGear(preset,bag);
         Save();
-        message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted):asked?"; your gear is on its way":"")+".";
+        message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted)+"; "+CharacterProgress.StartPoints+" attribute points to spend":asked?"; your gear is on its way":"")+".";
         return true;
     }
     public static List<string> GrantStartingGear(StartingPreset preset,Inventory bag)
@@ -217,7 +221,7 @@ public static class CharacterSkills
 // Attribute points: earned by finishing quota campaigns, allocated in the Character tab, redistributed at the guild.
 public static partial class CharacterProgress
 {
-    public const int CampaignReward=5;
+    public const int CampaignReward=3, StartPoints=3;
     public static int RespecPrice=>CombatTuning.Live.respecPrice;
     public static int Allocated(int attribute)=>CharacterSkills.AttributeRecord(attribute);
     public static int Unspent=>CharacterSkills.UnspentPoints;

@@ -62,7 +62,7 @@ public static partial class SkillsCheck
             Ok(CharacterSkills.Knows(e.ability) && CharacterSkills.Slot(0)==e.ability && Enumerable.Range(1,CharacterSkills.Slots-1).All(s=>CharacterSkills.Slot(s)==null) &&
                AbilityLibrary.All.Count(a=>CharacterSkills.Knows(a.id))==1 && start.category==e.school,$"{e.preset}: one starting ability, {start.displayName} ({start.category}), in slot 1");
             // Initial attributes: every preset starts level, at the base, with no points; the difference is gear and ability.
-            Ok(Enumerable.Range(0,CharacterStats.Count).All(a=>CharacterProgress.Allocated(a)==0) && CharacterProgress.Unspent==0 && CharacterProgress.Earned==0,$"{e.preset}: attributes at the base of {CharacterStats.Base}, no points");
+            Ok(Enumerable.Range(0,CharacterStats.Count).All(a=>CharacterProgress.Allocated(a)==0) && CharacterProgress.Unspent==CharacterProgress.StartPoints && CharacterProgress.Earned==CharacterProgress.StartPoints,$"{e.preset}: attributes at the base of {CharacterStats.Base}, {CharacterProgress.StartPoints} points to spend");
             Ok(life.maxHealth==life.BaseMaxHealth && Mathf.Approximately(fight.MaxMana,AbilityLibrary.ManaMaximum),$"{e.preset}: base health {life.maxHealth} and mana {fight.MaxMana:0}");
             // No duplicate preset rewards.
             int items=held.Count;
@@ -180,18 +180,18 @@ public static partial class SkillsCheck
         fresh.Invoke(run,null);
         quota.SetValue(run,run.quotaTarget-1);
         run.ResolveCycleAtGuildExit();
-        Ok(run.CycleResolved && !run.LastCycleSucceeded && CharacterProgress.Earned==0 && CharacterProgress.Unspent==0,$"one short of the quota is a failure with no points ({run.CycleSummary})");
+        Ok(run.CycleResolved && !run.LastCycleSucceeded && CharacterProgress.Earned==CharacterProgress.StartPoints && CharacterProgress.Unspent==CharacterProgress.StartPoints,$"one short of the quota is a failure with no points ({run.CycleSummary})");
         // A legitimate success: the quota is met at the guild door.
         fresh.Invoke(run,null);
         quota.SetValue(run,run.quotaTarget);
         run.ResolveCycleAtGuildExit();
         Ok(run.CycleResolved && run.LastCycleSucceeded && run.CycleSummary.Contains("Quota met"),$"meeting the quota is recognised ({run.CycleSummary})");
-        Ok(CharacterProgress.Earned==CharacterProgress.CampaignReward && CharacterProgress.Unspent==CharacterProgress.CampaignReward,$"it grants {CharacterProgress.CampaignReward} attribute points");
+        Ok(CharacterProgress.Earned==CharacterProgress.StartPoints+CharacterProgress.CampaignReward && CharacterProgress.Unspent==CharacterProgress.StartPoints+CharacterProgress.CampaignReward,$"it grants {CharacterProgress.CampaignReward} attribute points");
         // One-time issuance.
         run.ResolveCycleAtGuildExit();
         resolved.SetValue(run,false);
         run.ResolveCycleAtGuildExit();
-        Ok(CharacterProgress.Earned==CharacterProgress.CampaignReward && !CharacterSkills.AwardCampaign(run.RewardToken,CharacterProgress.CampaignReward,out _),"resolving the same campaign again grants nothing");
+        Ok(CharacterProgress.Earned==CharacterProgress.StartPoints+CharacterProgress.CampaignReward && !CharacterSkills.AwardCampaign(run.RewardToken,CharacterProgress.CampaignReward,out _),"resolving the same campaign again grants nothing");
         // Individual eligibility: another character on another machine claims the same campaign once for itself.
         string token=run.RewardToken;
         CharacterSkills.StorageKey=Store+".Second";
@@ -200,25 +200,25 @@ public static partial class SkillsCheck
         Ok(second && !twice && CharacterProgress.Earned==CharacterProgress.CampaignReward,"a second character is rewarded for the same campaign, once, on its own record");
         CharacterSkills.ResetCharacter();
         CharacterSkills.StorageKey=Store;
-        Ok(CharacterProgress.Earned==CharacterProgress.CampaignReward && CharacterSkills.Preset==StartingPreset.Knight,"and the first character's record is untouched by it");
+        Ok(CharacterProgress.Earned==CharacterProgress.StartPoints+CharacterProgress.CampaignReward && CharacterSkills.Preset==StartingPreset.Knight,"and the first character's record is untouched by it");
         // Allocation and derived statistics.
         var add=new int[CharacterStats.Count];
         add[(int)CharacterStats.Attribute.Vitality]=2;add[(int)CharacterStats.Attribute.Intelligence]=2;add[(int)CharacterStats.Attribute.Endurance]=1;
-        var over=new int[CharacterStats.Count];over[0]=CharacterProgress.CampaignReward+1;
-        Ok(!CharacterSkills.Allocate(over,out _) && CharacterProgress.Unspent==CharacterProgress.CampaignReward,"more points than earned cannot be spent");
-        Ok(CharacterSkills.Allocate(add,out _) && CharacterProgress.Unspent==0 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2,"five points are allocated as planned");
+        var over=new int[CharacterStats.Count];over[0]=CharacterProgress.StartPoints+CharacterProgress.CampaignReward+1;
+        Ok(!CharacterSkills.Allocate(over,out _) && CharacterProgress.Unspent==CharacterProgress.StartPoints+CharacterProgress.CampaignReward,"more points than earned cannot be spent");
+        Ok(CharacterSkills.Allocate(add,out _) && CharacterProgress.Unspent==CharacterProgress.StartPoints+CharacterProgress.CampaignReward-5 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2,"five points are allocated as planned");
         for(int i=0;i<8;i++)yield return null;
         Debug.Log($"SK campaign derived hp {hp0}->{life.maxHealth} mana {mana0:0}->{fight.MaxMana:0} stamina {stamina0:0}->{fight.MaxStamina:0}");
         Ok(life.maxHealth>hp0 && fight.MaxMana>mana0 && fight.MaxStamina>stamina0,$"health, mana and stamina rise with them ({hp0}->{life.maxHealth}, {mana0:0}->{fight.MaxMana:0}, {stamina0:0}->{fight.MaxStamina:0})");
         int hp1=life.maxHealth;
         // Persistence: the record is read back from storage.
         CharacterSkills.StorageKey=Store;
-        Ok(CharacterProgress.Earned==CharacterProgress.CampaignReward && CharacterProgress.Allocated((int)CharacterStats.Attribute.Intelligence)==2 && CharacterSkills.Knows("shield_bash") && CharacterSkills.Preset==StartingPreset.Knight,"after a reload from storage the character is the same");
+        Ok(CharacterProgress.Earned==CharacterProgress.StartPoints+CharacterProgress.CampaignReward && CharacterProgress.Allocated((int)CharacterStats.Attribute.Intelligence)==2 && CharacterSkills.Knows("shield_bash") && CharacterSkills.Preset==StartingPreset.Knight,"after a reload from storage the character is the same");
         // Death: the body dies, the character keeps what it earned.
         life.Invulnerable=false;
         life.TakeDamage(999999);
         for(int i=0;i<10;i++)yield return null;
-        Ok(life.IsDead && CharacterProgress.Earned==CharacterProgress.CampaignReward && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2 && CharacterSkills.Knows("shield_bash"),"death takes no points, attributes or abilities");
+        Ok(life.IsDead && CharacterProgress.Earned==CharacterProgress.StartPoints+CharacterProgress.CampaignReward && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2 && CharacterSkills.Knows("shield_bash"),"death takes no points, attributes or abilities");
         // What a dead return to camp does: guild stat bonuses are lost (the existing rule), the character is not.
         typeof(RunManager).GetMethod("ResetPersistentStatBonuses",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(run,null);
         life.Revive(1);life.RestoreFullHealth();
@@ -226,12 +226,12 @@ public static partial class SkillsCheck
         Ok(life.maxHealth==hp1,"and the derived health is the same after returning");
         // Respecialisation: only at the guild, for a price, never creating points.
         bag.AddGold(CharacterProgress.RespecPrice);
-        Ok(!CharacterSkills.Respec(bag,out var where) && CharacterProgress.Unspent==0,$"attributes are not redistributed at camp ({where})");
+        Ok(!CharacterSkills.Respec(bag,out var where) && CharacterProgress.Unspent==CharacterProgress.StartPoints+CharacterProgress.CampaignReward-5,$"attributes are not redistributed at camp ({where})");
         // A new campaign rewards again; a failed one does not.
         fresh.Invoke(run,null);
         quota.SetValue(run,run.quotaTarget+50);
         run.ResolveCycleAtGuildExit();
-        Ok(CharacterProgress.Earned==2*CharacterProgress.CampaignReward && CharacterProgress.Unspent==CharacterProgress.CampaignReward && run.RewardToken!=token,"the next campaign has its own reward");
+        Ok(CharacterProgress.Earned==CharacterProgress.StartPoints+2*CharacterProgress.CampaignReward && CharacterProgress.Unspent==CharacterProgress.StartPoints+2*CharacterProgress.CampaignReward-5 && run.RewardToken!=token,"the next campaign has its own reward");
         fresh.Invoke(run,null);
         CharacterSkills.ResetCharacter();
     }

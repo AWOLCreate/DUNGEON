@@ -63,6 +63,9 @@ public static class ThiefCheck
         Debug.Log($"THIEF balance: Thief open-fight pace {thief:F1}, others {string.Join(", ",others.Select(v=>v.ToString("F1")))}");
         Ok(others.Length>0 && thief<=others.Max()*1.25f && thief>=others.Min()*.8f,"in an open fight the Thief's pace sits with the other starting weapons");
         Ok(ThiefLedger.Talents.Length==6 && ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()==3,"three talent branches of two talents each");
+        // Stats (person's ask): every attribute starts at 4, three points to spend, and the first points are felt.
+        Ok(CharacterStats.Base==4 && CharacterProgress.StartPoints==3 && CharacterProgress.Unspent==3,"a new character starts at 4 in every attribute with 3 points to spend");
+        Ok(CharacterStats.HealthBonus(1)>=10 && CharacterStats.FinesseDamage(1)>=1 && CharacterStats.AttackSpeed(0)==1 && CharacterStats.AttackSpeed(1)>1.02f && CharacterStats.MoveSpeed(3)>1.04f,"one point is felt: health +"+CharacterStats.HealthBonus(1)+", Dexterity quickens swings and steps");
         MonsterBrain foe=null;
         var kind=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault();
         if(kind)CreatureVariants.Spawn(kind,me.transform.position+me.transform.forward*1.6f,me.transform.rotation);

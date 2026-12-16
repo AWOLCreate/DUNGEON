@@ -10,6 +10,8 @@ public sealed partial class CombatController
     // Strength and Dexterity add to weapon damage; set by CharacterStats.
     public int PhysicalBonus {get; set;}
     public int FinesseBonus {get; set;}
+    // Dexterity quickens swings (CharacterStats.AttackSpeed).
+    public float SwingSpeed {get; set;}=1;
     int AttributeDamage=>PhysicalBonus+(Weapon && (Weapon.weapon==WeaponClass.Sword || Weapon.weapon==WeaponClass.Dagger)?FinesseBonus:0);
     float manaRestAt, fortifyUntil, fortifyShare, barrierUntil;
     public float Barrier {get; private set;}

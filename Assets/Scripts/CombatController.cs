@@ -413,7 +413,7 @@ public sealed partial class CombatController : MonoBehaviour
         if(TryGetComponent<NetworkTraveller>(out var peer))Pitch=peer.pitch;
         DeepClip="Deep_"+Attack.clip;
         AimClip=(Pitch>0?"Down_":"High_")+Attack.clip;
-        duration=Attack.duration/Mathf.Clamp(Weapon?Weapon.speed:1,.2f,3);
+        duration=Attack.duration/Mathf.Clamp((Weapon?Weapon.speed:1)*SwingSpeed,.2f,3);
         Phase=CombatPhase.Startup;
         reaction=null;
         readyUntil=Time.time+duration+2.4f;
@@ -429,7 +429,7 @@ public sealed partial class CombatController : MonoBehaviour
         {
             if(Attack!=null)
             {
-                float speed=Weapon?Weapon.speed:1;
+                float speed=(Weapon?Weapon.speed:1)*SwingSpeed;
                 Progress=Mathf.Min(replicaLimit,Progress+Time.deltaTime*speed/Attack.duration);
             }
             return;

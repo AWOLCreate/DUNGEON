@@ -16,6 +16,8 @@ namespace StarterAssets
 		public float MoveSpeed = 4.0f;
 		[Tooltip("Sprint speed of the character in m/s")]
 		public float SprintSpeed = 6.0f;
+		[Tooltip("Dexterity's step bonus (CharacterStats.MoveSpeed)")]
+		public float SpeedScale = 1;
 		[Tooltip("Rotation speed of the character")]
 		public float RotationSpeed = 1.0f;
 		[Tooltip("Acceleration and deceleration")]
@@ -167,7 +169,7 @@ namespace StarterAssets
 			Vector2 stick=combat && combat.MenuOpen?Vector2.zero:Vector2.ClampMagnitude(_input.move,1);
 			float allowance=combat?combat.Movement:1;
 			bool sprint=_input.sprint && (allowance>=1 || combat && combat.Rushing) && !IsLow && stick.sqrMagnitude>.01f && (!combat || combat.CanSprint);
-			float maxSpeed=sprint?SprintSpeed:MoveSpeed;
+			float maxSpeed=(sprint?SprintSpeed:MoveSpeed)*SpeedScale;
 			if(IsLow)maxSpeed=Mathf.Min(crouchSpeed,MoveSpeed);
 			DesiredVelocity=transform.TransformDirection(new Vector3(stick.x,0,stick.y))*(maxSpeed*allowance);
 			if(Sliding)

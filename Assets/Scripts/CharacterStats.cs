@@ -2,16 +2,17 @@ using UnityEngine;
 
 // Seven attributes and what they do. Each derived bonus follows cap * (1 - e^(-points / softness)):
 // early points count most and no amount of points gives unbounded damage, health or protection.
-// Dexterity adds finesse damage only; it never touches attack speed, so strike timing and parry windows are unchanged.
+// Every attribute starts at Base (4); a new character gets StartPoints (3) to spend, and each campaign more.
+// Curves are steep (softness 6): the first points are clearly felt. Dexterity also quickens swings and steps, a little.
 [DefaultExecutionOrder(-160)]
 public sealed class CharacterStats : MonoBehaviour
 {
     public enum Attribute { Strength, Dexterity, Vitality, Endurance, Intelligence, Faith, Constitution }
-    public const int Count=7, Base=10;
+    public const int Count=7, Base=4;
     public static readonly string[] Short={"STR","DEX","VIT","END","INT","FTH","CON"};
     public static readonly string[] Meaning={
         "Weapon damage and martial abilities",
-        "Sword and dagger damage (never attack speed)",
+        "Sword and dagger damage, attack speed and movement speed",
         "Maximum health",
         "Maximum stamina",
         "Maximum mana and arcane power",
@@ -19,15 +20,18 @@ public sealed class CharacterStats : MonoBehaviour
         "Carrying capacity"};
     static float Curve(int points,float cap,float softness)=>points<=0?0:cap*(1-Mathf.Exp(-points/softness));
 
-    public static int PhysicalDamage(int str)=>Mathf.RoundToInt(Curve(str,12,14));
-    public static int FinesseDamage(int dex)=>Mathf.RoundToInt(Curve(dex,9,12));
-    public static int HealthBonus(int vit)=>Mathf.RoundToInt(Curve(vit,80,15));
-    public static float StaminaBonus(int end)=>Mathf.Round(Curve(end,60,15));
-    public static float ManaBonus(int intel)=>Mathf.Round(Curve(intel,80,15));
-    public static float ArcanePower(int intel)=>Curve(intel,.6f,15);
-    public static float DivinePower(int faith)=>Curve(faith,.6f,15);
-    public static float MartialPower(int str)=>Curve(str,.4f,15);
-    public static float CarryBonus(int con)=>Mathf.Round(Curve(con,30,14));
+    public static int PhysicalDamage(int str)=>Mathf.RoundToInt(Curve(str,12,6));
+    public static int FinesseDamage(int dex)=>Mathf.RoundToInt(Curve(dex,9,6));
+    public static int HealthBonus(int vit)=>Mathf.RoundToInt(Curve(vit,80,6));
+    public static float StaminaBonus(int end)=>Mathf.Round(Curve(end,60,6));
+    public static float ManaBonus(int intel)=>Mathf.Round(Curve(intel,80,6));
+    public static float ArcanePower(int intel)=>Curve(intel,.6f,6);
+    public static float DivinePower(int faith)=>Curve(faith,.6f,6);
+    public static float MartialPower(int str)=>Curve(str,.4f,6);
+    public static float CarryBonus(int con)=>Mathf.Round(Curve(con,30,6));
+    // Dexterity: up to 15% quicker swings and 12% quicker steps.
+    public static float AttackSpeed(int dex)=>1+Curve(dex,.15f,6);
+    public static float MoveSpeed(int dex)=>1+Curve(dex,.12f,6);
 
     // A guest's pawn on the host uses the points that guest reports; everyone else uses this machine's character.
     int[] remote;
@@ -59,6 +63,7 @@ public sealed class CharacterStats : MonoBehaviour
                $"Mana   +{ManaBonus(Get(Attribute.Intelligence)):0}\n"+
                $"Carry   +{CarryBonus(Get(Attribute.Constitution)):0} lb\n"+
                $"Weapon damage   +{PhysicalDamage(Get(Attribute.Strength))}   (+{FinesseDamage(Get(Attribute.Dexterity))} sword or dagger)\n"+
+               $"Attack speed   +{AttackSpeed(Get(Attribute.Dexterity))-1:P0}   Movement +{MoveSpeed(Get(Attribute.Dexterity))-1:P0}\n"+
                $"Martial abilities   +{MartialPower(Get(Attribute.Strength)):P0}\n"+
                $"Arcane abilities   +{ArcanePower(Get(Attribute.Intelligence)):P0}\n"+
                $"Divine abilities and healing   +{DivinePower(Get(Attribute.Faith)):P0}";
@@ -78,6 +83,7 @@ public sealed class CharacterStats : MonoBehaviour
     public void Apply()
     {
         if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality)));
+        if(TryGetComponent<StarterAssets.FirstPersonController>(out var body))body.SpeedScale=MoveSpeed(Own(Attribute.Dexterity));
         if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution));
         if(combat)
         {
@@ -85,6 +91,7 @@ public sealed class CharacterStats : MonoBehaviour
             combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence));
             combat.PhysicalBonus=PhysicalDamage(Own(Attribute.Strength));
             combat.FinesseBonus=FinesseDamage(Own(Attribute.Dexterity));
+            combat.SwingSpeed=AttackSpeed(Own(Attribute.Dexterity));
         }
     }
 }
