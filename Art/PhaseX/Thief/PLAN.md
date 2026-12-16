@@ -19,3 +19,9 @@ Steps, each committed:
 5. Guild and camp: a Fence at the guild (sells thief kit, buys valuables at a better rate for Thieves), Burglary
    contracts if GuildContracts allows; camp Thief's den tie-in (training facility discount?).
 6. Balance trial against Knight/Mage/Priest (damage per stamina, survivability), ThiefCheck, photos, rebuild.
+
+## Status (2026-12-16)
+
+Done: steps 1-4 and the guild part of 5 (commits 786e2f9, d43b927, 939cf06, plus the balance check). Keys: T rob, B smoke bomb, Z caltrops, U Thief's Ledger. ThiefCheck 38/0 (KB306). Balance: open-fight pace (damage x speed, with crit average) Thief 16.9 against Knight 22.0, Priest 18.4, Mage 13.3; the Thief's edge is backstabs (x2.5, always critical) and stealth.
+
+Not done yet: own icons and models for lockpicks, smoke bombs and caltrops (they reuse the key model and icon); Thief-specific animations (Agent 3 owns player animation; the Thief uses the dagger moveset); a camp tie-in; no photos of the Ledger screen; not hand-played.

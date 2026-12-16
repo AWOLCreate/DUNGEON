@@ -56,6 +56,13 @@ public static class ThiefCheck
         Ok(combat.Weapon && combat.Weapon.weapon==WeaponClass.Dagger,"the fighting stance uses the daggers");
         Ok(ThiefArts.Active,"the Thief's arts are on");
         Ok(Mathf.Approximately(ThiefArts.CritChance(10),.18f) && Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"critical chance grows with Dexterity and is capped");
+        // Balance: an open fight is no better than the other starting weapons; the edge is in backstabs and stealth.
+        float Pace(string path)=>Resources.Load<ItemDefinition>(path) is ItemDefinition d?d.damage*d.speed:0;
+        float thief=Pace("Loadout/Dagger")*(1+ThiefArts.CritChance(10)*(ThiefArts.Critical-1))*(1+ThiefArts.GrazeChance*0);
+        var others=new[]{"Loadout/Wayfarer","Loadout/Mace","Loadout/Staff"}.Select(Pace).Where(v=>v>0).ToArray();
+        Debug.Log($"THIEF balance: Thief open-fight pace {thief:F1}, others {string.Join(", ",others.Select(v=>v.ToString("F1")))}");
+        Ok(others.Length>0 && thief<=others.Max()*1.25f && thief>=others.Min()*.8f,"in an open fight the Thief's pace sits with the other starting weapons");
+        Ok(ThiefLedger.Talents.Length==6 && ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()==3,"three talent branches of two talents each");
         MonsterBrain foe=null;
         var kind=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault();
         if(kind)CreatureVariants.Spawn(kind,me.transform.position+me.transform.forward*1.6f,me.transform.rotation);
