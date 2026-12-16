@@ -10,6 +10,9 @@ This folder rebuilds cues as shaped noise and resonances (no samples, no downloa
 - swords.py: swings (blade-speed whoosh), ClashSteel, Steel, Block, Glance, Armor, Slash, Heavy,
   Fatal, Draw, Sheathe, GreatswordSwing/Heavy.
 - hounds.py: the Hound (wolf) voice set through an 18 cm vocal tract model.
+- weapons.py: axe, maul, spear, dagger and fist swings, wood and fist clashes, the bow (a plucked-string model).
+- creatures.py: Scavenger and Brute voices (vowel formants scaled by body size, rough strained sources), steps from real recordings.
+- recorded.py: cues built from real recordings (LICENSES.md). Run it after swords.py.
 - analyse.py: waveform + spectrogram sheets and measures (centroid, flatness, partial count).
   Review/*.png compare old (odd rows) and new (even rows).
 
