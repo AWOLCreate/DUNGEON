@@ -154,7 +154,9 @@ public sealed class InventoryPanel : MonoBehaviour
             title.normal.textColor=plain;
             GUI.Label(new Rect(581,245,278,25),$"{item.quantity} units     {item.TotalWeight:0.#} lb     {item.TotalValue} gold",label);
             // An enchanted thing says what its enchantments do in place of the long description.
-            GUI.Label(new Rect(581,274,278,80),(item.grade>0?EnchantTuning.Describe(item)+(def && def.damage>0?"\n"+def.damage+" base damage":""):def?def.description+(def.damage>0?"\n"+def.damage+" base damage":""):"Dungeon salvage")+EquipmentSets.Line(bag,def),label);
+            // Weapons show the damage the character would deal with them now, and every worn thing its condition (WeaponScaling.Brief).
+            string brief=WeaponScaling.Brief(item,bag);
+            GUI.Label(new Rect(581,274,278,86),(item.grade>0?EnchantTuning.Describe(item):def?def.description:"Dungeon salvage")+(brief!=""?"\n"+brief:"")+EquipmentSets.Line(bag,def),label);
             if(def && def.slot!=GearSlot.None && Button(new Rect(581,363,278,36),item.equipped?"Unequip":"Equip",true))
                 Result(item.equipped?bag.Unequip(selected):bag.Equip(selected,def.slot));
             if(item.quantity>1 && Button(new Rect(581,404,134,36),"Split half"))Result(bag.Split(selected,item.quantity/2));

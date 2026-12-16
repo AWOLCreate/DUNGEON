@@ -71,6 +71,22 @@ public static class WeaponScaling
         return Damage(item,CharacterStats.PhysicalDamage(P(CharacterStats.Attribute.Strength)),CharacterStats.FinesseDamage(P(CharacterStats.Attribute.Dexterity)),
             P(CharacterStats.Attribute.Intelligence),P(CharacterStats.Attribute.Faith),BaseDamage(item));
     }
+    // The short inventory line: total damage and each part, with condition. The same numbers combat uses.
+    public static string Brief(LootItemData item,Inventory bag)
+    {
+        var d=item?.definition;
+        if(!d)return "";
+        var s=new System.Text.StringBuilder();
+        if(d.category==ItemKind.Weapon && d.damage>0)
+        {
+            var g=Of(d);var b=ForCharacter(d);
+            s.Append($"Weapon damage {b.Total:0.0} = {b.baseDamage:0} base");
+            void Part(string n,ScaleGrade x,float v){if(x!=ScaleGrade.None)s.Append($" + {n} {Letter(x)} {v:0.0}");}
+            Part("STR",g.str,b.str);Part("DEX",g.dex,b.dex);Part("INT",g.intel,b.intel);Part("FTH",g.faith,b.faith);
+        }
+        if(d.durability>0 && bag)s.Append(s.Length>0?"\n":"").Append($"Durability {Mathf.RoundToInt(bag.Condition(item)*d.durability)}/{d.durability}");
+        return s.ToString();
+    }
     // The tooltip lines (section 43), from the same numbers combat uses.
     public static string Describe(ItemDefinition item,int[] pending=null)
     {
