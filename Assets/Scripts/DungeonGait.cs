@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
@@ -317,6 +317,15 @@ public sealed class DungeonGait
                     Sample(strikes.clips[combat.ExtraPose],time,amount*Mathf.Clamp01(Mathf.Min(time*9,(1-time)*5)));
                 else Layer(combat.ExtraPose,time,Mathf.Clamp01(Mathf.Sin(time*Mathf.PI)*3));
             }
+        }
+        // The person's playtest: a hit taken outside the fighting stance showed no reaction at all, because reactions only
+        // layered over the stance. A flinch or stagger now also plays over standing and walking: upper body only on the
+        // move, so the feet keep their step; the whole body when standing.
+        if(combat && combat.Attack==null && (combat.ExtraPose=="Flinch" || combat.ExtraPose=="Stagger") && HasPose(combat.ExtraPose) && (!combat.Style || combat.Blend<1))
+        {
+            float time=combat.ExtraTime,loose=combat.Style?1-combat.Blend:1;
+            float w=loose*Mathf.Clamp01(Mathf.Min(time*8,(1-time)*3));
+            Sample(strikes.clips[combat.ExtraPose],time,w,move>.15f);
         }
         bool low=(remote?remote.low>0:motor && motor.Posture>0) && HasPose("LowIdle");
         if(low)

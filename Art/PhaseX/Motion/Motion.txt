@@ -1,0 +1,12 @@
+rows: idle, walk, run, strafe, backpedal, jump, hurt standing, hurt walking, dodge forward, dodge side, hurt on guard; columns 1-8 side view over the move, 9-10 first person
+MOTION idle: hips bob 0.2 cm, body rise 0 cm, state -2089788878, speed 0.00
+MOTION walk: hips bob 6.4 cm, body rise 0 cm, state -2089788878, speed 0.50
+MOTION run: hips bob 6.5 cm, body rise 0 cm, state -2089788878, speed 2.00
+MOTION strafe: hips bob 3.9 cm, body rise 0 cm, state -2089788878, speed 1.00
+MOTION backpedal: hips bob 7.7 cm, body rise 0 cm, state -2089788878, speed 0.00
+MOTION jump: hips bob 16.2 cm, body rise -2 cm, state 137525990, speed 0.00
+MOTION hurt standing: hips bob 8.2 cm, body rise 0 cm, state -2089788878, speed 0.00
+MOTION hurt walking: hips bob 5.4 cm, body rise 0 cm, state -2089788878, speed 0.50
+MOTION dodge forward: hips bob 12.9 cm, body rise 0 cm, state -2089788878, speed 0.00
+MOTION dodge side: hips bob 15.3 cm, body rise 0 cm, state -2089788878, speed 0.00
+MOTION hurt on guard: hips bob 3.1 cm, body rise 0 cm, state -2089788878, speed 0.00
