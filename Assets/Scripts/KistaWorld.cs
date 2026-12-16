@@ -248,6 +248,8 @@ public sealed partial class KistaWorld : MonoBehaviour
     // 0 to 1: how far the royal (azure) braziers have flared. The Sovereign raises it when he awakens.
     public static float RoyalSurge;
     public float RoyalLight=>fires.Where(f=>f.hue==2).Select(f=>f.lamp.intensity).DefaultIfEmpty(0).Max();
+    static System.Collections.Generic.Dictionary<string,ItemDefinition> supplies;
+    static ItemDefinition EarlySupply(string id){supplies??=Resources.LoadAll<ItemDefinition>("Loadout").Where(d=>d && !string.IsNullOrEmpty(d.id)).GroupBy(d=>d.id).ToDictionary(g=>g.Key,g=>g.First());return supplies.TryGetValue(id,out var d)?d:null;}
     void Populate(int i)
     {
         var r=plan.rooms[i];var pos=rooms[i].position;
@@ -271,8 +273,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         // RR-008: a new character's first day (NoviceGrace) meets no Brute, and every other den past the first rooms stays empty.
         bool grace=NoviceGrace.Active && plan.day<=1;
         if(grace && rank==2)rank=1;
-        // Early campaigns ramp up after the first day: day two keeps every other Brute den, day three two in three.
-        else if(rank==2 && NoviceGrace.Ramping && (plan.day<=2?(i/2)%2!=0:(i/2)%3==2))rank=1;
+        // Early campaigns ramp up after the first day: days two and three keep every other Brute den (more deep rooms by day three).
+        else if(rank==2 && NoviceGrace.Ramping && (i/2)%2!=0)rank=1;
         bool quiet=grace && i>=3 && i%2==1;
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
@@ -328,6 +330,24 @@ public sealed partial class KistaWorld : MonoBehaviour
             var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(kind.plan=="Terrace"?new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),KistaRooms.Terrace+.4f,r.length*.5f-4.8f):new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),DeckHeight(r.height)+.4f,r.length*.5f-2.5f)),Quaternion.identity,transform);
             drop.name=r.id+".balcony "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
+        }
+        // Early campaigns (NoviceGrace.Ramping): one room in three past the entrance holds a fallen party's remedy, a
+        // bandage most often, an antidote against Scavenger poison or a salve. Its own stream, so nothing else moves.
+        if(NoviceGrace.Ramping && i>=2)
+        {
+            // Spread seeds apart and drop the first draws: neighbouring seeds give near-equal first values.
+            var aid=plan.Stream((i+1)*104729+6060);aid.Next();aid.Next();
+            if(aid.NextDouble()<NoviceGrace.SupplyChance)
+            {
+                double pick=aid.NextDouble();
+                string id=pick<.6?Professions.Bandage:pick<.85?Professions.Antidote:Professions.Salve;
+                if(EarlySupply(id) is ItemDefinition remedy && remedy.worldPrefab)
+                {
+                    var drop=Instantiate(remedy.worldPrefab,rooms[i].TransformPoint(new Vector3(1.5f,.4f+sink,sink!=0?.5f:-1.5f)),Quaternion.identity,transform);
+                    drop.name=r.id+".supply "+remedy.displayName;
+                    drop.GetComponent<LootItem>().SetData(remedy.Create());
+                }
+            }
         }
         // A deep treasury sometimes holds a Skill Shard. Its own roll, after the spoils, so they are unchanged.
         if(r.theme=="Treasury" && r.depth>.45f && rng.NextDouble()<.4 && SkillShards.Pick(rng) is ItemDefinition shard && shard.worldPrefab)

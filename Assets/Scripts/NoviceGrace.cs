@@ -22,8 +22,10 @@ public static class NoviceGrace
     // campaigns won; from the fourth campaign on the guild pays in full. Quota progress counts full value.
     public static float[] EarlyPay={.5f,.65f,.8f};
     public static float Pay=>CampaignsWon<EarlyPay.Length?EarlyPay[CampaignsWon]:1;
-    // Dens after the first day ramp up over the first campaigns: on day two every other deep room keeps its
-    // Brute, on day three two in three (KistaWorld). Revert with EarlyRamp=false.
+    // Dens after the first day ramp up over the first campaigns: on days two and three every other deep room keeps its
+    // Brute, and a night brings at most one Brute (KistaWorld, DungeonPressure). Revert with EarlyRamp=false.
     public static bool EarlyRamp=true;
     public static bool Ramping=>EarlyRamp && CampaignsWon<EarlyPay.Length;
+    // Early campaigns: the chance a room past the entrance holds a remedy (KistaWorld). Revert with 0.
+    public static float SupplyChance=1/3f;
 }
