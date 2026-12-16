@@ -98,7 +98,7 @@ public static class BeginnerCampaignCheck
         foreach(var _ in Travel("DungeonScene"))yield return null;
         for(int i=0;i<600 && !KistaWorld.Live;i++)yield return null;
         foreach(var _ in Wait(1))yield return null;
-        var seen=new HashSet<int>();int spoils=0,keptOvernight=0;
+        var seen=new HashSet<int>();int spoils=0,keptOvernight=0;var brutes=new int[rm.maxDays+1];
         for(int day=1;day<=rm.maxDays;day++)
         {
             var world=KistaWorld.Live;
@@ -115,6 +115,8 @@ public static class BeginnerCampaignCheck
                 Ok(!dens.ContainsKey(Tribe.Brute),"and meets no Brute");
             }
             else Ok(!NoviceGrace.Active,$"day {day} has no grace");
+            brutes[day]=dens.TryGetValue(Tribe.Brute,out var nb)?nb:0;
+            if(day>1)Ok(brutes[day]>=brutes[day-1] && brutes[day]-brutes[day-1]<=3,$"Brute dens ramp up gently ({brutes[day-1]} on day {day-1}, {brutes[day]} on day {day})");
             var zone=Object.FindAnyObjectByType<CaravanZone>();
             Ok(zone,"the caravan waits at the entrance");
             if(!zone)break;
@@ -160,6 +162,7 @@ public static class BeginnerCampaignCheck
         Note($"turn-in: {rm.CurrentQuotaValue}/{rm.quotaTarget}, {earned} gold earned at the tray; {rm.CycleSummary}");
         rm.ResolveCycleAtGuildExit();
         Ok(rm.LastCycleSucceeded,$"the first quota is met ({rm.CurrentQuotaValue}/{quota})");
+        Ok(earned>0 && earned<=Mathf.CeilToInt(onTray*.5f*NoviceGrace.EarlyPay[0])+1,$"a first campaign pays at the early rate ({earned} gold for {onTray} value, rate x{NoviceGrace.EarlyPay[0]})");
         earned=bag().gold-goldBefore;
         Ok(NoviceGrace.CampaignsWon==1 && !NoviceGrace.Active,$"one campaign won ends the grace ({NoviceGrace.CampaignsWon} won)");
 
