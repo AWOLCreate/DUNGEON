@@ -284,6 +284,7 @@ public sealed partial class KistaWorld
     // Lanterns take on their region's light: Hollowdeep's ember lanterns turn amber in the works, cyan in the hollows,
     // deep orange in the foundry and pale in the dig below. The royal azure flames are never changed; play reads them.
     int tinted;
+    readonly System.Collections.Generic.Dictionary<Color,Material> flameTints=new();
     public void TintLanterns()
     {
         if(tinted>fires.Count)tinted=0;
@@ -295,7 +296,23 @@ public sealed partial class KistaWorld
             if(RegionLight(MoodAt(f.lamp.transform.position)) is Color c)
             {
                 f.lamp.color=Color.Lerp(biome.flames[f.hue],c,.6f);
-                if(f.plume){var main=f.plume.main;main.startColor=Color.Lerp(main.startColor.color,c,.6f);}
+                if(f.plume)
+                {
+                    var main=f.plume.main;main.startColor=Color.Lerp(main.startColor.color,c,.6f);
+                    // The flame meshes draw with an unlit material coloured from the base flame, so they stayed yellow
+                    // (lime under the hollows' blue). Each region's tint gets its own copy, shared by its lanterns.
+                    var render=f.plume.GetComponent<Renderer>();
+                    if(render && render.sharedMaterial)
+                    {
+                        var key=f.lamp.color;
+                        if(!flameTints.TryGetValue(key,out var m))
+                        {
+                            m=flameTints[key]=new Material(render.sharedMaterial){name="Flame "+ColorUtility.ToHtmlStringRGB(key)};
+                            m.color=key*3;
+                        }
+                        render.sharedMaterial=m;
+                    }
+                }
             }
         }
         tinted=fires.Count;
