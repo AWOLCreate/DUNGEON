@@ -1,5 +1,5 @@
 columns: front, side, back, three-quarter
-  idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 53 mm)
+  idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 52 mm)
   idle: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)

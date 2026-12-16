@@ -48,27 +48,27 @@ Traveler   hurt: TravelerArms skin through 0.00% (deepest 0 mm), floating 0 vert
 Traveler   hurt: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Traveler   hurt: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Traveler row 9: hurt
-Apprentice   idle: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.02% of 24156, skirt seen by 10061 (furthest 10 mm) Hips-bmidLo6
+Apprentice   idle: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.02% of 24156, skirt seen by 10067 (furthest 10 mm) Hips-bmidLo6
 Apprentice   idle: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   idle: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   idle: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 0: idle
-Apprentice   walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10120 (furthest 8 mm) RightUpperLeg+fmidLo2
+Apprentice   walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10131 (furthest 8 mm) RightUpperLeg+fmidLo2
 Apprentice   walk: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   walk: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   walk: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 1: walk
-Apprentice   sprint: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.02% of 24156, skirt seen by 11903 (furthest 95 mm) LeftLowerLeg+fmidLo670 LeftUpperLeg+fmidLo192 Hips+fmidLo99 RightUpperLeg+fmidLo7 (deep-crouch allowance)
+Apprentice   sprint: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.04% of 24156, skirt seen by 11904 (furthest 95 mm) LeftLowerLeg+fmidLo668 LeftUpperLeg+fmidLo198 Hips+fmidLo100 RightUpperLeg+fmidLo7 (deep-crouch allowance)
 Apprentice   sprint: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   sprint: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   sprint: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 2: sprint
-Apprentice   crouch: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 3.13% of 24156, skirt seen by 10959 (furthest 74 mm) LeftUpperLeg+fmidLo270 RightUpperLeg+fmidLo177 RightLowerLeg+fmidLo157 LeftLowerLeg+fmidLo91 (deep-crouch allowance)
+Apprentice   crouch: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 3.18% of 24156, skirt seen by 10962 (furthest 74 mm) LeftUpperLeg+fmidLo268 RightUpperLeg+fmidLo188 RightLowerLeg+fmidLo160 LeftLowerLeg+fmidLo92 (deep-crouch allowance)
 Apprentice   crouch: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   crouch: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   crouch: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 3: crouch
-Apprentice   crouched walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.60% of 24156, skirt seen by 11477 (furthest 94 mm) LeftUpperLeg+fmidLo347 LeftLowerLeg+fmidLo318 RightUpperLeg+fmidLo169 RightLowerLeg+fmidLo115 (deep-crouch allowance)
+Apprentice   crouched walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.62% of 24156, skirt seen by 11477 (furthest 94 mm) LeftUpperLeg+fmidLo348 LeftLowerLeg+fmidLo319 RightUpperLeg+fmidLo169 RightLowerLeg+fmidLo116 (deep-crouch allowance)
 Apprentice   crouched walk: ApprenticeArms skin through 0.02% (deepest 17 mm), floating 0 verts (furthest 0 mm)
 Apprentice   crouched walk: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   crouched walk: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -83,22 +83,22 @@ Apprentice   light dungeon.Cut: ApprenticeArms skin through 0.00% (deepest 0 mm)
 Apprentice   light dungeon.Cut: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   light dungeon.Cut: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 6: light dungeon.Cut
-Apprentice   heavy dungeon.Cleave: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.67% of 24156, skirt seen by 10215 (furthest 29 mm) Hips+fmidLo107 LeftUpperLeg+fmidLo45 RightUpperLeg+fmidLo9
+Apprentice   heavy dungeon.Cleave: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.66% of 24156, skirt seen by 10212 (furthest 29 mm) Hips+fmidLo106 LeftUpperLeg+fmidLo45 RightUpperLeg+fmidLo9
 Apprentice   heavy dungeon.Cleave: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   heavy dungeon.Cleave: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   heavy dungeon.Cleave: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 7: heavy dungeon.Cleave
-Apprentice   dodge: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.27% of 24156, skirt seen by 9867 (furthest 14 mm) RightUpperLeg+fmidLo61 Hips-bmidLo4
+Apprentice   dodge: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.27% of 24156, skirt seen by 9866 (furthest 14 mm) RightUpperLeg+fmidLo61 Hips-bmidLo4
 Apprentice   dodge: ApprenticeArms skin through 0.02% (deepest 9 mm), floating 0 verts (furthest 0 mm)
 Apprentice   dodge: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   dodge: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 8: dodge
-Apprentice   hurt: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10133 (furthest 9 mm) Hips-bmidLo3
+Apprentice   hurt: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10136 (furthest 9 mm) Hips-bmidLo3
 Apprentice   hurt: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   hurt: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice   hurt: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Apprentice row 9: hurt
-Leather   idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 53 mm)
+Leather   idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 52 mm)
 Leather   idle: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Leather   idle: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Leather   idle: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -158,7 +158,7 @@ Leather   hurt: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts 
 Leather   hurt: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Leather   hurt: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Leather row 9: hurt
-Padded   idle: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9093 (furthest 10 mm) Hips-bmidLo10
+Padded   idle: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9091 (furthest 10 mm) Hips-bmidLo12
 Padded   idle: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   idle: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   idle: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -170,55 +170,55 @@ Padded   walk: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (f
 Padded   walk: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   walk: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 1: walk
-Padded   sprint: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9323 (furthest 9 mm) Hips-bmidLo10
+Padded   sprint: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9325 (furthest 9 mm) Hips-bmidLo10
 Padded   sprint: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   sprint: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   sprint: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   sprint: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 2: sprint
-Padded   crouch: PaddedChest skin through 0.03% (deepest 56 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.34% of 24156, skirt seen by 9950 (furthest 68 mm) LeftUpperLeg+fmidLo223 RightUpperLeg+fmidLo189 Hips+fmidLo72 RightLowerLeg+fmidLo54 (deep-crouch allowance)
+Padded   crouch: PaddedChest skin through 0.03% (deepest 57 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.52% of 24156, skirt seen by 9992 (furthest 69 mm) LeftUpperLeg+fmidLo235 RightUpperLeg+fmidLo195 Hips+fmidLo83 RightLowerLeg+fmidLo62 (deep-crouch allowance)
 Padded   crouch: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouch: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouch: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouch: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 3: crouch
-Padded   crouched walk: PaddedChest skin through 0.03% (deepest 64 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.80% of 24156, skirt seen by 9920 (furthest 85 mm) RightUpperLeg+fmidLo341 Hips+fmidLo190 LeftLowerLeg-bmidLo79 LeftUpperLeg+fmidLo64 (deep-crouch allowance)
+Padded   crouched walk: PaddedChest skin through 0.03% (deepest 64 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.79% of 24156, skirt seen by 9922 (furthest 85 mm) RightUpperLeg+fmidLo341 Hips+fmidLo190 LeftLowerLeg-bmidLo77 LeftUpperLeg+fmidLo64 (deep-crouch allowance)
 Padded   crouched walk: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouched walk: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouched walk: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   crouched walk: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 4: crouched walk
-Padded   guard: PaddedChest skin through 0.03% (deepest 69 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.11% of 24156, skirt seen by 9407 (furthest 13 mm) LeftUpperLeg+fmidLo18 Hips-bmidLo7 RightUpperLeg+fmidLo1
+Padded   guard: PaddedChest skin through 0.03% (deepest 69 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.10% of 24156, skirt seen by 9404 (furthest 13 mm) LeftUpperLeg+fmidLo18 Hips-bmidLo7
 Padded   guard: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   guard: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   guard: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   guard: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 5: guard
-Padded   light dungeon.Cut: PaddedChest skin through 0.01% (deepest 74 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.42% of 24156, skirt seen by 9145 (furthest 37 mm) Hips+fmidLo100 RightUpperLeg+fmidLo2
+Padded   light dungeon.Cut: PaddedChest skin through 0.01% (deepest 74 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.42% of 24156, skirt seen by 9147 (furthest 37 mm) Hips+fmidLo100 RightUpperLeg+fmidLo2
 Padded   light dungeon.Cut: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   light dungeon.Cut: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   light dungeon.Cut: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   light dungeon.Cut: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 6: light dungeon.Cut
-Padded   heavy dungeon.Cleave: PaddedChest skin through 0.03% (deepest 82 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.85% of 24156, skirt seen by 9293 (furthest 37 mm) Hips+fmidLo139 LeftUpperLeg+fmidLo52 RightUpperLeg+fmidLo12 Hips-bmidLo3
+Padded   heavy dungeon.Cleave: PaddedChest skin through 0.03% (deepest 82 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.86% of 24156, skirt seen by 9293 (furthest 37 mm) Hips+fmidLo139 LeftUpperLeg+fmidLo53 RightUpperLeg+fmidLo12 Hips-bmidLo3
 Padded   heavy dungeon.Cleave: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   heavy dungeon.Cleave: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   heavy dungeon.Cleave: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   heavy dungeon.Cleave: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 7: heavy dungeon.Cleave
-Padded   dodge: PaddedChest skin through 0.03% (deepest 33 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.17% of 24156, skirt seen by 9046 (furthest 15 mm) RightUpperLeg+fmidLo30 Hips-bmidLo10
+Padded   dodge: PaddedChest skin through 0.03% (deepest 33 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.16% of 24156, skirt seen by 9044 (furthest 14 mm) RightUpperLeg+fmidLo29 Hips-bmidLo10
 Padded   dodge: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   dodge: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   dodge: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   dodge: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 8: dodge
-Padded   hurt: PaddedChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9163 (furthest 10 mm) Hips-bmidLo11 LeftUpperLeg+fmidLo1
+Padded   hurt: PaddedChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9162 (furthest 10 mm) Hips-bmidLo11 LeftUpperLeg+fmidLo1
 Padded   hurt: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   hurt: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   hurt: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded   hurt: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Padded row 9: hurt
-Chainmail   idle: ChainmailChest skin through 0.01% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.06% of 24156, skirt seen by 9821 (furthest 11 mm) Hips-bmidLo15
+Chainmail   idle: ChainmailChest skin through 0.01% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.07% of 24156, skirt seen by 9818 (furthest 11 mm) Hips-bmidLo16
 Chainmail   idle: ChainmailArms skin through 0.04% (deepest 60 mm), floating 3 verts (furthest 87 mm)
 Chainmail   idle: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   idle: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -230,43 +230,43 @@ Chainmail   walk: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 ve
 Chainmail   walk: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   walk: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 1: walk
-Chainmail   sprint: ChainmailChest skin through 0.01% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 10058 (furthest 10 mm) Hips-bmidLo9
+Chainmail   sprint: ChainmailChest skin through 0.01% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 10043 (furthest 10 mm) Hips-bmidLo10
 Chainmail   sprint: ChainmailArms skin through 0.04% (deepest 63 mm), floating 3 verts (furthest 95 mm)
 Chainmail   sprint: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   sprint: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   sprint: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 2: sprint
-Chainmail   crouch: ChainmailChest skin through 0.02% (deepest 16 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.58% of 24156, skirt seen by 10606 (furthest 67 mm) LeftUpperLeg+fmidLo221 RightUpperLeg+fmidLo186 RightLowerLeg+fmidLo112 LeftLowerLeg+fmidLo64 (deep-crouch allowance)
-Chainmail   crouch: ChainmailArms skin through 0.08% (deepest 60 mm), floating 4 verts (furthest 144 mm)
+Chainmail   crouch: ChainmailChest skin through 0.02% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.99% of 24156, skirt seen by 10719 (furthest 70 mm) LeftUpperLeg+fmidLo237 RightUpperLeg+fmidLo200 RightLowerLeg+fmidLo135 LeftLowerLeg+fmidLo87 (deep-crouch allowance)
+Chainmail   crouch: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 146 mm)
 Chainmail   crouch: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   crouch: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   crouch: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 3: crouch
-Chainmail   crouched walk: ChainmailChest skin through 0.02% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.89% of 24156, skirt seen by 10554 (furthest 88 mm) LeftUpperLeg+fmidLo313 Hips+fmidLo130 RightLowerLeg-bmidLo97 RightUpperLeg+fmidLo81 (deep-crouch allowance)
-Chainmail   crouched walk: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 149 mm)
+Chainmail   crouched walk: ChainmailChest skin through 0.02% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.82% of 24156, skirt seen by 10537 (furthest 88 mm) LeftUpperLeg+fmidLo312 Hips+fmidLo131 RightLowerLeg-bmidLo93 RightUpperLeg+fmidLo77 (deep-crouch allowance)
+Chainmail   crouched walk: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 148 mm)
 Chainmail   crouched walk: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   crouched walk: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   crouched walk: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 4: crouched walk
-Chainmail   guard: ChainmailChest skin through 0.01% (deepest 23 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.15% of 24156, skirt seen by 10131 (furthest 14 mm) LeftUpperLeg+fmidLo30 Hips-bmidLo7
-Chainmail   guard: ChainmailArms skin through 0.04% (deepest 57 mm), floating 4 verts (furthest 138 mm)
+Chainmail   guard: ChainmailChest skin through 0.01% (deepest 23 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.15% of 24156, skirt seen by 10133 (furthest 14 mm) LeftUpperLeg+fmidLo30 Hips-bmidLo7
+Chainmail   guard: ChainmailArms skin through 0.04% (deepest 58 mm), floating 4 verts (furthest 138 mm)
 Chainmail   guard: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   guard: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   guard: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 5: guard
-Chainmail   light dungeon.Cut: ChainmailChest skin through 0.01% (deepest 42 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.36% of 24156, skirt seen by 9829 (furthest 34 mm) Hips+fmidLo84 RightUpperLeg+fmidLo2 Hips-bmidLo1
+Chainmail   light dungeon.Cut: ChainmailChest skin through 0.01% (deepest 42 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.35% of 24156, skirt seen by 9829 (furthest 34 mm) Hips+fmidLo82 RightUpperLeg+fmidLo2 Hips-bmidLo1
 Chainmail   light dungeon.Cut: ChainmailArms skin through 0.06% (deepest 57 mm), floating 4 verts (furthest 215 mm)
 Chainmail   light dungeon.Cut: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   light dungeon.Cut: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   light dungeon.Cut: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 6: light dungeon.Cut
-Chainmail   heavy dungeon.Cleave: ChainmailChest skin through 0.02% (deepest 36 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.80% of 24156, skirt seen by 9939 (furthest 31 mm) Hips+fmidLo122 LeftUpperLeg+fmidLo55 RightUpperLeg+fmidLo14 Hips-bmidLo3
+Chainmail   heavy dungeon.Cleave: ChainmailChest skin through 0.02% (deepest 36 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.82% of 24156, skirt seen by 9942 (furthest 32 mm) Hips+fmidLo123 LeftUpperLeg+fmidLo57 RightUpperLeg+fmidLo14 Hips-bmidLo3
 Chainmail   heavy dungeon.Cleave: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 256 mm)
 Chainmail   heavy dungeon.Cleave: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   heavy dungeon.Cleave: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   heavy dungeon.Cleave: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 7: heavy dungeon.Cleave
-Chainmail   dodge: ChainmailChest skin through 0.01% (deepest 27 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.28% of 24156, skirt seen by 9636 (furthest 15 mm) RightUpperLeg+fmidLo54 Hips-bmidLo11 LeftUpperLeg+fmidLo2
+Chainmail   dodge: ChainmailChest skin through 0.01% (deepest 27 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.29% of 24156, skirt seen by 9639 (furthest 15 mm) RightUpperLeg+fmidLo55 Hips-bmidLo11 LeftUpperLeg+fmidLo4
 Chainmail   dodge: ChainmailArms skin through 0.02% (deepest 25 mm), floating 4 verts (furthest 99 mm)
 Chainmail   dodge: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   dodge: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -278,61 +278,61 @@ Chainmail   hurt: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 ve
 Chainmail   hurt: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail   hurt: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 Chainmail row 9: hurt
-IronPlate   idle: IronPlateChest skin through 0.08% (deepest 126 mm), floating 7 verts (furthest 220 mm)
-IronPlate   idle: IronPlateArms skin through 0.02% (deepest 9 mm), floating 0 verts (furthest 0 mm)
+IronPlate   idle: IronPlateChest skin through 0.06% (deepest 126 mm), floating 7 verts (furthest 220 mm)
+IronPlate   idle: IronPlateArms skin through 0.01% (deepest 9 mm), floating 0 verts (furthest 0 mm)
 IronPlate   idle: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   idle: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   idle: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 0: idle
-IronPlate   walk: IronPlateChest skin through 0.08% (deepest 127 mm), floating 7 verts (furthest 223 mm)
-IronPlate   walk: IronPlateArms skin through 0.02% (deepest 9 mm), floating 0 verts (furthest 0 mm)
+IronPlate   walk: IronPlateChest skin through 0.06% (deepest 127 mm), floating 7 verts (furthest 223 mm)
+IronPlate   walk: IronPlateArms skin through 0.01% (deepest 9 mm), floating 0 verts (furthest 0 mm)
 IronPlate   walk: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   walk: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   walk: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 1: walk
-IronPlate   sprint: IronPlateChest skin through 0.07% (deepest 125 mm), floating 7 verts (furthest 215 mm)
-IronPlate   sprint: IronPlateArms skin through 0.02% (deepest 9 mm), floating 0 verts (furthest 0 mm)
+IronPlate   sprint: IronPlateChest skin through 0.06% (deepest 125 mm), floating 7 verts (furthest 215 mm)
+IronPlate   sprint: IronPlateArms skin through 0.01% (deepest 9 mm), floating 0 verts (furthest 0 mm)
 IronPlate   sprint: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   sprint: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   sprint: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 2: sprint
-IronPlate   crouch: IronPlateChest skin through 0.08% (deepest 119 mm), floating 7 verts (furthest 235 mm)
+IronPlate   crouch: IronPlateChest skin through 0.05% (deepest 114 mm), floating 7 verts (furthest 242 mm)
 IronPlate   crouch: IronPlateArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouch: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouch: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouch: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 3: crouch
-IronPlate   crouched walk: IronPlateChest skin through 0.53% (deepest 109 mm), floating 7 verts (furthest 267 mm)
+IronPlate   crouched walk: IronPlateChest skin through 0.40% (deepest 109 mm), floating 7 verts (furthest 267 mm)
 IronPlate   crouched walk: IronPlateArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouched walk: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouched walk: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   crouched walk: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 4: crouched walk
-IronPlate   guard: IronPlateChest skin through 0.08% (deepest 59 mm), floating 7 verts (furthest 300 mm)
-IronPlate   guard: IronPlateArms skin through 0.16% (deepest 14 mm), floating 0 verts (furthest 0 mm)
+IronPlate   guard: IronPlateChest skin through 0.07% (deepest 59 mm), floating 7 verts (furthest 300 mm)
+IronPlate   guard: IronPlateArms skin through 0.08% (deepest 14 mm), floating 0 verts (furthest 0 mm)
 IronPlate   guard: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   guard: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   guard: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 5: guard
-IronPlate   light dungeon.Cut: IronPlateChest skin through 0.19% (deepest 107 mm), floating 9 verts (furthest 362 mm)
-IronPlate   light dungeon.Cut: IronPlateArms skin through 0.05% (deepest 21 mm), floating 1 verts (furthest 100 mm)
+IronPlate   light dungeon.Cut: IronPlateChest skin through 0.16% (deepest 107 mm), floating 9 verts (furthest 362 mm)
+IronPlate   light dungeon.Cut: IronPlateArms skin through 0.03% (deepest 21 mm), floating 1 verts (furthest 100 mm)
 IronPlate   light dungeon.Cut: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   light dungeon.Cut: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   light dungeon.Cut: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 6: light dungeon.Cut
-IronPlate   heavy dungeon.Cleave: IronPlateChest skin through 0.22% (deepest 108 mm), floating 11 verts (furthest 440 mm)
-IronPlate   heavy dungeon.Cleave: IronPlateArms skin through 0.05% (deepest 23 mm), floating 1 verts (furthest 109 mm)
+IronPlate   heavy dungeon.Cleave: IronPlateChest skin through 0.18% (deepest 109 mm), floating 11 verts (furthest 439 mm)
+IronPlate   heavy dungeon.Cleave: IronPlateArms skin through 0.03% (deepest 23 mm), floating 1 verts (furthest 109 mm)
 IronPlate   heavy dungeon.Cleave: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   heavy dungeon.Cleave: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   heavy dungeon.Cleave: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 7: heavy dungeon.Cleave
-IronPlate   dodge: IronPlateChest skin through 0.07% (deepest 59 mm), floating 7 verts (furthest 218 mm)
+IronPlate   dodge: IronPlateChest skin through 0.07% (deepest 60 mm), floating 7 verts (furthest 218 mm)
 IronPlate   dodge: IronPlateArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   dodge: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   dodge: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   dodge: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate row 8: dodge
-IronPlate   hurt: IronPlateChest skin through 0.05% (deepest 87 mm), floating 7 verts (furthest 166 mm)
+IronPlate   hurt: IronPlateChest skin through 0.04% (deepest 87 mm), floating 7 verts (furthest 165 mm)
 IronPlate   hurt: IronPlateArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   hurt: IronPlateLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 IronPlate   hurt: IronPlateFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)

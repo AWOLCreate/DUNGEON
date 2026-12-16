@@ -1,5 +1,5 @@
 columns: front, side, back, three-quarter
-  idle: ChainmailChest skin through 0.01% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.06% of 24156, skirt seen by 9821 (furthest 11 mm) Hips-bmidLo15
+  idle: ChainmailChest skin through 0.01% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.07% of 24156, skirt seen by 9818 (furthest 11 mm) Hips-bmidLo16
   idle: ChainmailArms skin through 0.04% (deepest 60 mm), floating 3 verts (furthest 87 mm)
   idle: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -11,43 +11,43 @@ row 0: idle
   walk: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   walk: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 1: walk
-  sprint: ChainmailChest skin through 0.01% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 10058 (furthest 10 mm) Hips-bmidLo9
+  sprint: ChainmailChest skin through 0.01% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 10043 (furthest 10 mm) Hips-bmidLo10
   sprint: ChainmailArms skin through 0.04% (deepest 63 mm), floating 3 verts (furthest 95 mm)
   sprint: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 2: sprint
-  crouch: ChainmailChest skin through 0.02% (deepest 16 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.58% of 24156, skirt seen by 10606 (furthest 67 mm) LeftUpperLeg+fmidLo221 RightUpperLeg+fmidLo186 RightLowerLeg+fmidLo112 LeftLowerLeg+fmidLo64 (deep-crouch allowance)
-  crouch: ChainmailArms skin through 0.08% (deepest 60 mm), floating 4 verts (furthest 144 mm)
+  crouch: ChainmailChest skin through 0.02% (deepest 19 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.99% of 24156, skirt seen by 10719 (furthest 70 mm) LeftUpperLeg+fmidLo237 RightUpperLeg+fmidLo200 RightLowerLeg+fmidLo135 LeftLowerLeg+fmidLo87 (deep-crouch allowance)
+  crouch: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 146 mm)
   crouch: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 3: crouch
-  crouched walk: ChainmailChest skin through 0.02% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.89% of 24156, skirt seen by 10554 (furthest 88 mm) LeftUpperLeg+fmidLo313 Hips+fmidLo130 RightLowerLeg-bmidLo97 RightUpperLeg+fmidLo81 (deep-crouch allowance)
-  crouched walk: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 149 mm)
+  crouched walk: ChainmailChest skin through 0.02% (deepest 20 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.82% of 24156, skirt seen by 10537 (furthest 88 mm) LeftUpperLeg+fmidLo312 Hips+fmidLo131 RightLowerLeg-bmidLo93 RightUpperLeg+fmidLo77 (deep-crouch allowance)
+  crouched walk: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 148 mm)
   crouched walk: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 4: crouched walk
-  guard: ChainmailChest skin through 0.01% (deepest 23 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.15% of 24156, skirt seen by 10131 (furthest 14 mm) LeftUpperLeg+fmidLo30 Hips-bmidLo7
-  guard: ChainmailArms skin through 0.04% (deepest 57 mm), floating 4 verts (furthest 138 mm)
+  guard: ChainmailChest skin through 0.01% (deepest 23 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.15% of 24156, skirt seen by 10133 (furthest 14 mm) LeftUpperLeg+fmidLo30 Hips-bmidLo7
+  guard: ChainmailArms skin through 0.04% (deepest 58 mm), floating 4 verts (furthest 138 mm)
   guard: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   guard: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   guard: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 5: guard
-  light dungeon.Cut: ChainmailChest skin through 0.01% (deepest 42 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.36% of 24156, skirt seen by 9829 (furthest 34 mm) Hips+fmidLo84 RightUpperLeg+fmidLo2 Hips-bmidLo1
+  light dungeon.Cut: ChainmailChest skin through 0.01% (deepest 42 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.35% of 24156, skirt seen by 9829 (furthest 34 mm) Hips+fmidLo82 RightUpperLeg+fmidLo2 Hips-bmidLo1
   light dungeon.Cut: ChainmailArms skin through 0.06% (deepest 57 mm), floating 4 verts (furthest 215 mm)
   light dungeon.Cut: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 6: light dungeon.Cut
-  heavy dungeon.Cleave: ChainmailChest skin through 0.02% (deepest 36 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.80% of 24156, skirt seen by 9939 (furthest 31 mm) Hips+fmidLo122 LeftUpperLeg+fmidLo55 RightUpperLeg+fmidLo14 Hips-bmidLo3
+  heavy dungeon.Cleave: ChainmailChest skin through 0.02% (deepest 36 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.82% of 24156, skirt seen by 9942 (furthest 32 mm) Hips+fmidLo123 LeftUpperLeg+fmidLo57 RightUpperLeg+fmidLo14 Hips-bmidLo3
   heavy dungeon.Cleave: ChainmailArms skin through 0.08% (deepest 61 mm), floating 4 verts (furthest 256 mm)
   heavy dungeon.Cleave: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: ChainmailHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 7: heavy dungeon.Cleave
-  dodge: ChainmailChest skin through 0.01% (deepest 27 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.28% of 24156, skirt seen by 9636 (furthest 15 mm) RightUpperLeg+fmidLo54 Hips-bmidLo11 LeftUpperLeg+fmidLo2
+  dodge: ChainmailChest skin through 0.01% (deepest 27 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.29% of 24156, skirt seen by 9639 (furthest 15 mm) RightUpperLeg+fmidLo55 Hips-bmidLo11 LeftUpperLeg+fmidLo4
   dodge: ChainmailArms skin through 0.02% (deepest 25 mm), floating 4 verts (furthest 99 mm)
   dodge: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   dodge: ChainmailFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)

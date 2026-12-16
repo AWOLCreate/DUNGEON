@@ -260,26 +260,32 @@
    "rigid": true
   },
   "IronPlateChest": {
-   "tris": 33856,
+   "tris": 44880,
    "materials": [
     "ArmourPlate",
-    "ArmourPlateEdge"
+    "ArmourPlateEdge",
+    "ArmourChain",
+    "ArmourIron"
    ],
    "rigid": true
   },
   "IronPlateArms": {
-   "tris": 11316,
+   "tris": 21746,
    "materials": [
     "ArmourPlate",
-    "ArmourPlateEdge"
+    "ArmourPlateEdge",
+    "ArmourChain",
+    "ArmourIron"
    ],
    "rigid": true
   },
   "IronPlateLegs": {
-   "tris": 21456,
+   "tris": 32104,
    "materials": [
     "ArmourPlate",
-    "ArmourPlateEdge"
+    "ArmourPlateEdge",
+    "ArmourChain",
+    "ArmourIron"
    ],
    "rigid": true
   },

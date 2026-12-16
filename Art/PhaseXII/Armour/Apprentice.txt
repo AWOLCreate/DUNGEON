@@ -1,25 +1,25 @@
 columns: front, side, back, three-quarter
-  idle: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.02% of 24156, skirt seen by 10061 (furthest 10 mm) Hips-bmidLo6
+  idle: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.02% of 24156, skirt seen by 10067 (furthest 10 mm) Hips-bmidLo6
   idle: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 0: idle
-  walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10120 (furthest 8 mm) RightUpperLeg+fmidLo2
+  walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10131 (furthest 8 mm) RightUpperLeg+fmidLo2
   walk: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   walk: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   walk: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 1: walk
-  sprint: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.02% of 24156, skirt seen by 11903 (furthest 95 mm) LeftLowerLeg+fmidLo670 LeftUpperLeg+fmidLo192 Hips+fmidLo99 RightUpperLeg+fmidLo7 (deep-crouch allowance)
+  sprint: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.04% of 24156, skirt seen by 11904 (furthest 95 mm) LeftLowerLeg+fmidLo668 LeftUpperLeg+fmidLo198 Hips+fmidLo100 RightUpperLeg+fmidLo7 (deep-crouch allowance)
   sprint: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 2: sprint
-  crouch: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 3.13% of 24156, skirt seen by 10959 (furthest 74 mm) LeftUpperLeg+fmidLo270 RightUpperLeg+fmidLo177 RightLowerLeg+fmidLo157 LeftLowerLeg+fmidLo91 (deep-crouch allowance)
+  crouch: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 3.18% of 24156, skirt seen by 10962 (furthest 74 mm) LeftUpperLeg+fmidLo268 RightUpperLeg+fmidLo188 RightLowerLeg+fmidLo160 LeftLowerLeg+fmidLo92 (deep-crouch allowance)
   crouch: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 3: crouch
-  crouched walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.60% of 24156, skirt seen by 11477 (furthest 94 mm) LeftUpperLeg+fmidLo347 LeftLowerLeg+fmidLo318 RightUpperLeg+fmidLo169 RightLowerLeg+fmidLo115 (deep-crouch allowance)
+  crouched walk: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 4.62% of 24156, skirt seen by 11477 (furthest 94 mm) LeftUpperLeg+fmidLo348 LeftLowerLeg+fmidLo319 RightUpperLeg+fmidLo169 RightLowerLeg+fmidLo116 (deep-crouch allowance)
   crouched walk: ApprenticeArms skin through 0.02% (deepest 17 mm), floating 0 verts (furthest 0 mm)
   crouched walk: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -34,17 +34,17 @@ row 5: guard
   light dungeon.Cut: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 6: light dungeon.Cut
-  heavy dungeon.Cleave: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.67% of 24156, skirt seen by 10215 (furthest 29 mm) Hips+fmidLo107 LeftUpperLeg+fmidLo45 RightUpperLeg+fmidLo9
+  heavy dungeon.Cleave: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.66% of 24156, skirt seen by 10212 (furthest 29 mm) Hips+fmidLo106 LeftUpperLeg+fmidLo45 RightUpperLeg+fmidLo9
   heavy dungeon.Cleave: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 7: heavy dungeon.Cleave
-  dodge: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.27% of 24156, skirt seen by 9867 (furthest 14 mm) RightUpperLeg+fmidLo61 Hips-bmidLo4
+  dodge: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.27% of 24156, skirt seen by 9866 (furthest 14 mm) RightUpperLeg+fmidLo61 Hips-bmidLo4
   dodge: ApprenticeArms skin through 0.02% (deepest 9 mm), floating 0 verts (furthest 0 mm)
   dodge: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   dodge: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 8: dodge
-  hurt: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10133 (furthest 9 mm) Hips-bmidLo3
+  hurt: ApprenticeChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.01% of 24156, skirt seen by 10136 (furthest 9 mm) Hips-bmidLo3
   hurt: ApprenticeArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   hurt: ApprenticeLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   hurt: ApprenticeFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)

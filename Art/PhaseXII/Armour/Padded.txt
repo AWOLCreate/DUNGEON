@@ -1,5 +1,5 @@
 columns: front, side, back, three-quarter
-  idle: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9093 (furthest 10 mm) Hips-bmidLo10
+  idle: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9091 (furthest 10 mm) Hips-bmidLo12
   idle: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   idle: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
@@ -11,49 +11,49 @@ row 0: idle
   walk: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   walk: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 1: walk
-  sprint: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9323 (furthest 9 mm) Hips-bmidLo10
+  sprint: PaddedChest skin through 0.03% (deepest 46 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.04% of 24156, skirt seen by 9325 (furthest 9 mm) Hips-bmidLo10
   sprint: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   sprint: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 2: sprint
-  crouch: PaddedChest skin through 0.03% (deepest 56 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.34% of 24156, skirt seen by 9950 (furthest 68 mm) LeftUpperLeg+fmidLo223 RightUpperLeg+fmidLo189 Hips+fmidLo72 RightLowerLeg+fmidLo54 (deep-crouch allowance)
+  crouch: PaddedChest skin through 0.03% (deepest 57 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.52% of 24156, skirt seen by 9992 (furthest 69 mm) LeftUpperLeg+fmidLo235 RightUpperLeg+fmidLo195 Hips+fmidLo83 RightLowerLeg+fmidLo62 (deep-crouch allowance)
   crouch: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouch: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 3: crouch
-  crouched walk: PaddedChest skin through 0.03% (deepest 64 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.80% of 24156, skirt seen by 9920 (furthest 85 mm) RightUpperLeg+fmidLo341 Hips+fmidLo190 LeftLowerLeg-bmidLo79 LeftUpperLeg+fmidLo64 (deep-crouch allowance)
+  crouched walk: PaddedChest skin through 0.03% (deepest 64 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 2.79% of 24156, skirt seen by 9922 (furthest 85 mm) RightUpperLeg+fmidLo341 Hips+fmidLo190 LeftLowerLeg-bmidLo77 LeftUpperLeg+fmidLo64 (deep-crouch allowance)
   crouched walk: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   crouched walk: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 4: crouched walk
-  guard: PaddedChest skin through 0.03% (deepest 69 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.11% of 24156, skirt seen by 9407 (furthest 13 mm) LeftUpperLeg+fmidLo18 Hips-bmidLo7 RightUpperLeg+fmidLo1
+  guard: PaddedChest skin through 0.03% (deepest 69 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.10% of 24156, skirt seen by 9404 (furthest 13 mm) LeftUpperLeg+fmidLo18 Hips-bmidLo7
   guard: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   guard: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   guard: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   guard: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 5: guard
-  light dungeon.Cut: PaddedChest skin through 0.01% (deepest 74 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.42% of 24156, skirt seen by 9145 (furthest 37 mm) Hips+fmidLo100 RightUpperLeg+fmidLo2
+  light dungeon.Cut: PaddedChest skin through 0.01% (deepest 74 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.42% of 24156, skirt seen by 9147 (furthest 37 mm) Hips+fmidLo100 RightUpperLeg+fmidLo2
   light dungeon.Cut: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   light dungeon.Cut: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 6: light dungeon.Cut
-  heavy dungeon.Cleave: PaddedChest skin through 0.03% (deepest 82 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.85% of 24156, skirt seen by 9293 (furthest 37 mm) Hips+fmidLo139 LeftUpperLeg+fmidLo52 RightUpperLeg+fmidLo12 Hips-bmidLo3
+  heavy dungeon.Cleave: PaddedChest skin through 0.03% (deepest 82 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.86% of 24156, skirt seen by 9293 (furthest 37 mm) Hips+fmidLo139 LeftUpperLeg+fmidLo53 RightUpperLeg+fmidLo12 Hips-bmidLo3
   heavy dungeon.Cleave: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   heavy dungeon.Cleave: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 7: heavy dungeon.Cleave
-  dodge: PaddedChest skin through 0.03% (deepest 33 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.17% of 24156, skirt seen by 9046 (furthest 15 mm) RightUpperLeg+fmidLo30 Hips-bmidLo10
+  dodge: PaddedChest skin through 0.03% (deepest 33 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.16% of 24156, skirt seen by 9044 (furthest 14 mm) RightUpperLeg+fmidLo29 Hips-bmidLo10
   dodge: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   dodge: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   dodge: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   dodge: PaddedHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
 row 8: dodge
-  hurt: PaddedChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9163 (furthest 10 mm) Hips-bmidLo11 LeftUpperLeg+fmidLo1
+  hurt: PaddedChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm), legs out of the skirt 0.05% of 24156, skirt seen by 9162 (furthest 10 mm) Hips-bmidLo11 LeftUpperLeg+fmidLo1
   hurt: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   hurt: PaddedLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
   hurt: PaddedFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)

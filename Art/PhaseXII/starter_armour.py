@@ -279,20 +279,24 @@ piece('ChainmailFeet',feet(.5),const(.034),.014,M['DarkLeather'],M['Iron'],targe
 sets.append(('Chainmail',['ChainmailHead','ChainmailChest','ChainmailArms','ChainmailLegs','ChainmailFeet']))
 
 # ---- Iron Plate Armor: a rounded helm, breast and back plates with faulds and pauldrons, rerebraces and vambraces,
-# cuisses and greaves, sabatons. Every plate is rigid on one bone.
+# cuisses and greaves, sabatons. Every plate is rigid on one bone; mail beneath (shirt, sleeves, chausses) bends with the skin.
 piece('IronPlateHead',AND(HEAD,lambda i:CO[i].z>2.95 or (CO[i].y>-.05 and CO[i].z>2.7)),const(.05),.022,M['Plate'],M['PlateEdge'],target=1800,rigid=True,smooth=4)
 p=[piece('IronPlateChest~a',OR(has('Chest'),AND(has('Spine'),z_in(1.62,9))),const(.055),.022,M['Plate'],M['PlateEdge'],rigid=True,smooth=5,owners={'Spine':'Chest','Neck':'Chest','LeftShoulder':'Chest','RightShoulder':'Chest'}),
    piece('IronPlateChest~f',AND(OR(has('Hips'),has('Spine')),z_in(1.36,1.6)),const(.06),.018,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,owners={'Spine':'Hips','LeftUpperLeg':'Hips','RightUpperLeg':'Hips'}),
    # Spaulders ride the collarbone and cap the shoulder; the arm lame beneath rides the upper arm and slides under
    # them, so lifting the arm opens no gap and drives no plate into the body.
    piece('IronPlateChest~p',AND(has('Shoulder'),lambda i:abs(CO[i].x)>.2,z_in(2.2,9)),const(.09),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,owners={'LeftUpperArm':'LeftShoulder','RightUpperArm':'RightShoulder','Chest':'Chest'}),
-   piece('IronPlateChest~q',AND(UPPER,z_in(2.08,9)),const(.065),.018,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,target=1200)]
+   piece('IronPlateChest~q',AND(UPPER,z_in(2.08,9)),const(.065),.018,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,target=1200),
+   # A mail shirt under the plates, so the waist and the gaps between plates show mail, not skin (gear audit).
+   piece('IronPlateChest~m',torso(1.3,1.95),const(.03),.012,M['Chain'],M['Iron'])]
 join('IronPlateChest',p)
 p=[piece('IronPlateArms~u',AND(UPPER,z_in(1.98,2.1)),const(.06),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,target=1200),
-   piece('IronPlateArms~l',AND(LOWER,z_in(1.52,1.86)),const(.05),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,target=1400)]
+   piece('IronPlateArms~l',AND(LOWER,z_in(1.52,1.86)),const(.05),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=4,target=1400),
+   piece('IronPlateArms~m',OR(AND(UPPER,z_in(0,1.99)),AND(LOWER,z_in(1.5,9))),const(.03),.012,M['Chain'],M['Iron'])]
 join('IronPlateArms',p)
 p=[piece('IronPlateLegs~u',AND(THIGH,z_in(1.0,1.4)),const(.05),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=5),
-   piece('IronPlateLegs~l',AND(SHIN,z_in(.42,.8)),const(.05),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=5)]
+   piece('IronPlateLegs~l',AND(SHIN,z_in(.42,.8)),const(.05),.02,M['Plate'],M['PlateEdge'],rigid=True,smooth=5),
+   piece('IronPlateLegs~m',legs(.36),const(.026),.012,M['Chain'],M['Iron'])]
 join('IronPlateLegs',p)
 # Sabatons: an ankle cuff rides the shin, the foot plate the foot, and a toe cap the toes, lapping over it, so the
 # ankle and toes bend in the stride.
