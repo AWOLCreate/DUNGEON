@@ -77,7 +77,7 @@ public static class StartingArmory
             case AbilityRequirement.MeleeWeapon: if(!main || main.weapon==WeaponClass.Bow)n.Add($"{a.displayName} needs a melee weapon in hand.");break;
             case AbilityRequirement.FreeHand: if(!CastPose.HandFree(main,off))n.Add($"{a.displayName} needs a free hand or a catalyst; {main?.displayName} and {off?.displayName} fill both.");break;
         }
-        if(main && main.weapon==WeaponClass.Bow && !kit.Items.Any(d=>d.id==main.ammo))n.Add($"{main.displayName} needs arrows.");
+        if(main && main.weapon==WeaponClass.Bow && !kit.Items.Any(d=>d.id==main.ammo))n.Add($"{main.displayName} comes with 10 arrows; buy more for 5 credits.");
         if(!main)n.Add("No weapon: you start with your fists.");
         if(kit.Weight>capacity*.9f && kit.Weight<=capacity)n.Add("Nearly at your carry limit before any loot.");
         if(kit.Left>0)n.Add($"{kit.Left} credits unspent. They are not kept and do not become gold.");
@@ -133,6 +133,9 @@ public static class StartingArmory
             if(d.slot==GearSlot.MainHand && bag.Gear(GearSlot.MainHand)!=null)continue;
             if(d.slot!=GearSlot.None)bag.Outfit(at);
         }
+        // A bow comes with a quiver of its arrows when none were bought (section 61: ranged weapons start with ammunition).
+        var bow=kit.Items.FirstOrDefault(d=>d.weapon==WeaponClass.Bow && !string.IsNullOrEmpty(d.ammo));
+        if(bow && !kit.Items.Any(d=>d.id==bow.ammo) && Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d.id==bow.ammo) is ItemDefinition quiver && bag.AddItem(quiver.Create(10)))got.Add(quiver.displayName+" x10 (with the bow)");
         var off=kit.OffHand;int oi=off?bag.items.FindLastIndex(i=>i.definition==off && !i.equipped):-1;
         if(oi>=0)bag.Equip(oi,GearSlot.OffHand);
         string learned="";
