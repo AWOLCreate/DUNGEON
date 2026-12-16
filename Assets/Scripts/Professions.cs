@@ -434,8 +434,11 @@ public sealed class Mending : MonoBehaviour
         var m=h.GetComponent<Mending>();
         if(!m)m=h.gameObject.AddComponent<Mending>();
         if(m.life!=h){if(m.life)m.life.DamageTaken-=m.Hit;m.life=h;h.DamageTaken+=m.Hit;}
-        m.left=total;m.perSecond=total/Mathf.Max(.5f,seconds);m.owed=0;m.enabled=true;
-        return total;
+        // A second dressing adds to what the first has still to close (never past what is missing).
+        float still=m.enabled && m.left>0?m.left:0;
+        int added=Mathf.Max(0,Mathf.Min(total,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth-still)));
+        m.left=still+added;m.perSecond=m.left/Mathf.Max(.5f,seconds);if(still<=0)m.owed=0;m.enabled=true;
+        return added;
     }
     float owed;
     void Hit(int amount){if(amount>0 && left>0){left=0;enabled=false;}}
