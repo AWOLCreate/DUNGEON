@@ -178,9 +178,6 @@ if __name__ == '__main__':
     emit('Contact', 'Block', 3, lambda i: block())
     emit('Contact', 'Glance', 3, lambda i: glance())
     emit('Contact', 'Armor', 3, lambda i: armour_hit())
-    emit('Contact', 'Slash', 3, lambda i: blade_hit())
-    emit('Contact', 'Heavy', 3, lambda i: blade_hit(heavy=True))
-    emit('Contact', 'Fatal', 3, lambda i: blade_hit(heavy=True, fatal=True))
-    emit('Contact', 'Draw', 3, lambda i: draw())
     emit('Contact', 'Sheathe', 3, lambda i: draw(sheathe=True))
+    # Slash, Heavy, Fatal and Draw are built in recorded.py from real recordings layered over these models.
     print('swords written')

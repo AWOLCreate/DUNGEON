@@ -30,7 +30,7 @@ def r(a, b):
 
 
 def clock(d):
-    return np.arange(int(round(SR * d))) / SR
+    return np.arange(int(SR * d)) / SR
 
 
 def noise(n):
@@ -45,8 +45,11 @@ def fftconv(a, b):
 
 def spectral(x, gain):
     """Static filter: gain(freq array) -> magnitude."""
-    f = np.fft.rfftfreq(len(x), 1 / SR)
-    return np.fft.irfft(np.fft.rfft(x) * gain(f), len(x))
+    # Zero-padded so a filter's ringing never wraps from the end of the sound back to its start.
+    n = len(x)
+    m = 1 << (2 * n - 1).bit_length()
+    f = np.fft.rfftfreq(m, 1 / SR)
+    return np.fft.irfft(np.fft.rfft(x, m) * gain(f), m)[:n]
 
 
 def bandnoise(n, lo, hi, tilt=0.0):
