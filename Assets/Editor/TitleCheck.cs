@@ -95,6 +95,8 @@ public static class TitleCheck
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name==TitleScreen.SceneName))yield return null;
         foreach(var _ in Wait(.5f))yield return null;
         Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && File.Exists(SaveVault.MainPath) && Time.timeScale==1,"Quit to title saves and returns to the title");
+        var huds=UnityEngine.Object.FindObjectsByType<RunStatusUI>(FindObjectsSortMode.None);
+        Ok(FirstSteps.Objective()=="" && huds.All(h=>!h.GetComponent<Canvas>() || !h.GetComponent<Canvas>().enabled),$"no contract line or first-steps hint over the title menu ({huds.Length} run HUDs, all hidden)");
         TitleScreen.Continue();
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name=="CampScene" && DungeonParty.Local<Health>()))yield return null;
         Ok(SceneManager.GetActiveScene().name=="CampScene","Continue goes to camp");

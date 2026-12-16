@@ -39,7 +39,7 @@ public sealed class FirstSteps : MonoBehaviour
     // What the line says now, or "" when nothing is shown.
     public static string Objective()
     {
-        if(!GameSettings.Objectives || DungeonParty.Guest)return "";
+        if(!GameSettings.Objectives || DungeonParty.Guest || SceneManager.GetActiveScene().name==TitleScreen.SceneName)return "";
         if(CharacterSkills.Preset==StartingPreset.None)return "Choose a starting kit: press K";
         if(StartingArmory.Enabled && !StartingArmory.Claimed)return "Pick your gear in the Starting Armory: press K";
         if(Reached<Stage.SetOut)

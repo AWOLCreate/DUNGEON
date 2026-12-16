@@ -74,6 +74,12 @@ public class RunStatusUI : MonoBehaviour
             return;
         }
 
+        // The title menu is not play: no contract line or notices over it.
+        bool onTitle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == TitleScreen.SceneName;
+        Canvas own = GetComponent<Canvas>();
+        if (own != null && own.enabled == onTitle) own.enabled = !onTitle;
+        if (onTitle) return;
+
         // RR-010: the objective is rebuilt four times a second, not every frame.
         if (Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + 0.25f;
