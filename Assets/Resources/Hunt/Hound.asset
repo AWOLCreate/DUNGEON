@@ -35,7 +35,7 @@ MonoBehaviour:
   - {fileID: 7456477738032007237, guid: e54a9f66d30cc4148835804947657669, type: 3}
   - {fileID: 8258680117737976322, guid: e54a9f66d30cc4148835804947657669, type: 3}
   - {fileID: 8970766327858971168, guid: e54a9f66d30cc4148835804947657669, type: 3}
-  hp: 85
+  hp: 70
   concurrent: 1
   height: 1.08
   radius: 0.37
@@ -68,13 +68,13 @@ MonoBehaviour:
   attacks:
   - id: Bite
     socket: Muzzle
-    damage: 12
+    damage: 9
     minimum: 0
     reach: 1.35
     startup: 0.319
     active: 0.17
     recovery: 0.31
-    cooldown: 0.56
+    cooldown: 1
     advance: 0
     turn: 35
     radius: 0.155
@@ -91,7 +91,7 @@ MonoBehaviour:
     effect: {fileID: 0}
   - id: Lunge
     socket: Muzzle
-    damage: 20
+    damage: 15
     minimum: 1.58
     reach: 2.95
     startup: 0.5
@@ -114,13 +114,13 @@ MonoBehaviour:
     effect: {fileID: 0}
   - id: Swipe
     socket: PawR
-    damage: 12
+    damage: 9
     minimum: 0
     reach: 1.33
     startup: 0.401
     active: 0.217
     recovery: 0.35
-    cooldown: 0.6
+    cooldown: 1
     advance: 0
     turn: 35
     radius: 0.201

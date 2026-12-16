@@ -95,9 +95,11 @@ public sealed class StatusTuning
         // Phase X disciplines.
         ("meteor",StatusKind.Burning),("flame_wall",StatusKind.Burning),("ice_lance",StatusKind.Frostbite),("blizzard",StatusKind.Frostbite),("thunderstrike",StatusKind.Shocked),("storm_field",StatusKind.Shocked),("lightning_dash",StatusKind.Shocked),("soul_drain",StatusKind.Weakened),("piercing_assault",StatusKind.Bleeding),("blade_tempest",StatusKind.Bleeding),
     };
+    // What a creature's own blow leaves lasts this share of the status's full time: a bite bleeds for four seconds, not eight (RR-008).
+    [Range(.1f,1)] public float strikeSeconds=.5f;
     public (Tribe tribe,StatusKind kind,float chance)[] strikes=
     {
-        (Tribe.Scavenger,StatusKind.Poisoned,.25f),(Tribe.Hound,StatusKind.Bleeding,.3f),(Tribe.Brute,StatusKind.Weakened,.2f),
+        (Tribe.Scavenger,StatusKind.Poisoned,.25f),(Tribe.Hound,StatusKind.Bleeding,.2f),(Tribe.Brute,StatusKind.Weakened,.2f),
     };
     public StatusDefinition For(StatusKind kind){foreach(var d in defs)if(d.kind==kind)return d;return null;}
     public float Keep(MonsterBrain m,StatusDefinition d)
@@ -279,7 +281,7 @@ public sealed class StatusBearer : MonoBehaviour
         if(!m || !victim || victim.IsDead)return;
         CreatureVariants.Bitten(m,victim,dice);
         foreach(var s in StatusTuning.Live.strikes)
-            if(s.tribe==m.data.tribe && (dice!=null?dice.NextDouble():Random.value)<s.chance)Apply(victim,s.kind);
+            if(s.tribe==m.data.tribe && (dice!=null?dice.NextDouble():Random.value)<s.chance)Apply(victim,s.kind,StatusTuning.Live.strikeSeconds);
     }
     public static void FromAbility(Component target,string ability)
     {
