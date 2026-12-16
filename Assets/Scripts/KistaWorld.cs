@@ -205,9 +205,19 @@ public sealed partial class KistaWorld : MonoBehaviour
     // tongues were one flat colour from birth to death and a lit brazier read as a solid lump). The particle colour
     // carries the heat; the material (a particle shader, Resources/FlameTongue) lifts it past white for the bloom.
     // Returns a material for the fire, the old flat one if the particle material is missing.
+    // A pale amber lamp (Hollowdeep's 1/.69/.29) lights well but, lifted for the bloom, its tongues burned to white blobs:
+    // a warm colour whose green runs above .45 of its red is deepened along its own hue. Red, blue and white flames are kept.
+    public static Color Deeper(Color c)
+    {
+        if(c.r<=0 || c.r<c.g || c.r<c.b || c.b/c.r>.6f)return c;
+        float g=c.g/c.r;if(g<=.45f)return c;
+        float k=Mathf.Log(.45f)/Mathf.Log(g);
+        return new Color(c.r,c.r*Mathf.Pow(g,k),c.r*Mathf.Pow(c.b/c.r,k),c.a);
+    }
     public static Material Heat(ParticleSystem ps,Color color,Material reuse=null)
     {
         var burn=ps.colorOverLifetime;burn.enabled=true;
+        color=Deeper(color);
         var heat=new Gradient();
         // The material lifts every colour 2.4 times for the bloom, so a birth three-quarters white burned to plain white and
         // a lit brazier read as a white egg in the build: born only a little whiter than the fire, and in its colour soon.
