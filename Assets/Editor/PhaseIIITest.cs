@@ -77,6 +77,7 @@ public static partial class PhaseIIITest
         if(mode=="enemies"){var run=EnemiesRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="scaling"){var run=ScalingRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="catalog"){var run=CatalogRun();while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode=="armory"){var run=ArmoryRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="director"){var run=DirectorRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="scavenge"){var run=ScavengeRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="temper"){var run=TemperRun();while(run.MoveNext())yield return run.Current;yield break;}
