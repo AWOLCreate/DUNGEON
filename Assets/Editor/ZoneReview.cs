@@ -182,6 +182,13 @@ public static class ZoneReview
         var title=Camera.main;
         if(title)foreach(var _ in Shot("Title-Screen",title.transform.position,title.transform.forward))yield return null;
         Drop();
+        if(Only=="Title")
+        {
+            foreach(var _ in View("Title-View"))yield return null;
+            var back=TitleBackdrop.Live;
+            Debug.Log($"ZONES title backdrop {(back?$"{back.Pieces} pieces, {back.Flames} flames":"missing")}");
+            yield break;
+        }
         if(Only=="Hands")
         {
             foreach(var _ in Load("CampScene",null))yield return null;

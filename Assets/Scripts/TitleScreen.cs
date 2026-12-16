@@ -31,7 +31,8 @@ public sealed class TitleScreen : MonoBehaviour
         if(Harness() && !Application.isEditor){SceneManager.LoadScene(FirstScene);return;}
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
-    public static void Continue()=>SceneManager.LoadScene(FirstScene);
+    // Through the loading veil (LoadingVeil.cs, phase-x, visual only): the veil shows before the load freezes the frame.
+    public static void Continue()=>LoadingVeil.Load(FirstScene);
     public static void NewGame()
     {
         SetAside();
