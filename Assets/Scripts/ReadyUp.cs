@@ -9,7 +9,7 @@ public class ReadyUp : MonoBehaviour
 
     private void Update()
     {
-        if (!isReady && Input.GetKeyDown(readyKey))
+        if (!isReady && GameKeys.Down(readyKey))
         {
             isReady = true;
             Debug.Log("Player is ready.");

@@ -35,10 +35,10 @@ public sealed class LadderClimb:MonoBehaviour
         var flat=Vector3.ProjectOnPlane(p-Base,Vector3.up);
         bool atFoot=Mathf.Abs(p.y-Base.y)<.6f && flat.magnitude<.9f;
         bool facing=Vector3.Dot(near.transform.forward,-transform.forward)>.6f;
-        bool pushing=Input.GetKey(KeyCode.W) && facing && flat.magnitude<.55f;
-        if(atFoot && (pushing || Input.GetKeyDown(KeyCode.E) && facing)){near.BeginClimb(this,false);return;}
+        bool pushing=GameKeys.Held(KeyCode.W) && facing && flat.magnitude<.55f;
+        if(atFoot && (pushing || GameKeys.Down(KeyCode.E) && facing)){near.BeginClimb(this,false);return;}
         // Top: E standing at the landing edge, facing the drop.
-        if((p-TopExit).sqrMagnitude<1.2f*1.2f && Mathf.Abs(p.y-TopExit.y)<.6f && Input.GetKeyDown(KeyCode.E))near.BeginClimb(this,true);
+        if((p-TopExit).sqrMagnitude<1.2f*1.2f && Mathf.Abs(p.y-TopExit.y)<.6f && GameKeys.Down(KeyCode.E))near.BeginClimb(this,true);
     }
     void OnGUI()
     {

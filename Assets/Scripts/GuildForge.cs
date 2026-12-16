@@ -240,7 +240,7 @@ public sealed class ForgePanel : MonoBehaviour
         Cursor.lockState=savedLock;Cursor.visible=savedVisible;
         AudioCuePlayer.UI("PackClose");
     }
-    void Update(){if(open && (Input.GetKeyDown(KeyCode.Escape) || SceneManager.GetActiveScene().name!="GuildScene"))Close();}
+    void Update(){if(open && (GameKeys.Down(KeyCode.Escape) || SceneManager.GetActiveScene().name!="GuildScene"))Close();}
     void OnGUI()
     {
         if(!open || !bag)return;

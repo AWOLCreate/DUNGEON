@@ -28,7 +28,7 @@ public static class AbilityBindings
         }
     }
     public static KeyCode Key(int slot)=>slot>=0 && slot<Defaults.Length?Keys[slot]:KeyCode.None;
-    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (Input.GetKeyDown(Keys[slot]) || Input.GetKeyDown(Pad[slot]));
+    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Down(Keys[slot]) || GameKeys.Down(Pad[slot]));
     public static string Label(int slot)
     {
         var k=Key(slot);

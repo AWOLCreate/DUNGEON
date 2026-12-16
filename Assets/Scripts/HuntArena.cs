@@ -18,7 +18,7 @@ public sealed class HuntArena : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.F11))
+        if(GameKeys.Down(KeyCode.F11))
         {
             if(pack)pack.SetActive(false);
             var cc=player.GetComponent<CharacterController>();
@@ -30,7 +30,7 @@ public sealed class HuntArena : MonoBehaviour
             hp.RestoreFullHealth();
             foreach(var target in GetComponentsInChildren<Health>())target.RestoreFullHealth();
         }
-        for(int i=0;i<6;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.F1+i)))Select(i);
+        for(int i=0;i<6;i++)if(GameKeys.Down((KeyCode)((int)KeyCode.F1+i)))Select(i);
     }
     public void Select(int id)
     {

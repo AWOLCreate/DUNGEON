@@ -44,9 +44,9 @@ public sealed partial class CombatController
         var rules=CombatTuning.Live;
         if(rules.modifierKeys)
         {
-            if(Input.GetKey(rules.thrust))return Intent=AttackDirection.Thrust;
-            var keys=new Vector2((Input.GetKey(rules.right)?1:0)-(Input.GetKey(rules.left)?1:0),
-                (Input.GetKey(rules.high)?1:0)-(Input.GetKey(rules.low)?1:0));
+            if(GameKeys.Held(rules.thrust))return Intent=AttackDirection.Thrust;
+            var keys=new Vector2((GameKeys.Held(rules.right)?1:0)-(GameKeys.Held(rules.left)?1:0),
+                (GameKeys.Held(rules.high)?1:0)-(GameKeys.Held(rules.low)?1:0));
             if(keys.sqrMagnitude>0)return Intent=CombatTuning.Sector(keys,Intent,.5f,rules.hysteresis);
         }
 #if ENABLE_INPUT_SYSTEM
@@ -54,7 +54,7 @@ public sealed partial class CombatController
         if(rules.gamepadStick && pad!=null)
         {
             var stick=pad.rightStick.ReadValue();
-            if(pad.rightStickButton.isPressed)return Intent=AttackDirection.Thrust;
+            if(GameKeys.Held(pad.rightStickButton))return Intent=AttackDirection.Thrust;
             if(stick.magnitude>=rules.stickDeadZone)return Intent=CombatTuning.Sector(stick,Intent,rules.stickDeadZone,rules.hysteresis);
         }
 #endif

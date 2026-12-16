@@ -354,8 +354,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(!player)return;
         Portal(player.transform.position);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if(Input.GetKeyDown(KeyCode.F11))debug=!debug;
-        if(debug && Input.GetKeyDown(KeyCode.F12))Dry=!Dry;
+        if(GameKeys.Down(KeyCode.F11))debug=!debug;
+        if(debug && GameKeys.Down(KeyCode.F12))Dry=!Dry;
 #endif
         if(Time.time<tick)return;
         tick=Time.time+.12f;

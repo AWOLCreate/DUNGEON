@@ -215,34 +215,34 @@ public class RunManager : MonoBehaviour
         }
 
         // Number keys belong to the ability slots; debug travel needs Ctrl held.
-        bool travelKeys = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        bool travelKeys = GameKeys.Held(KeyCode.LeftControl) || GameKeys.Held(KeyCode.RightControl);
 
-        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha1))
+        if (travelKeys && GameKeys.Down(KeyCode.Alpha1))
         {
             GoToCamp();
         }
 
-        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha2))
+        if (travelKeys && GameKeys.Down(KeyCode.Alpha2))
         {
             GoToDungeon();
         }
 
-        if (travelKeys && Input.GetKeyDown(KeyCode.Alpha3))
+        if (travelKeys && GameKeys.Down(KeyCode.Alpha3))
         {
             GoToGuild();
         }
 
-        if (Input.GetKeyDown(KeyCode.N))
+        if (GameKeys.Down(KeyCode.N))
         {
             AdvanceDay();
         }
 
-        if (Input.GetKeyDown(KeyCode.R))
+        if (GameKeys.Down(KeyCode.R))
         {
             StartNewCycle();
         }
 
-        if (Input.GetKeyDown(KeyCode.F8))
+        if (GameKeys.Down(KeyCode.F8))
         {
             SetEnemiesTemporarilyDisabled(!enemiesTemporarilyDisabled);
         }

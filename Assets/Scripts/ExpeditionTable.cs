@@ -43,10 +43,10 @@ public sealed class ExpeditionTable : MonoBehaviour
     {
         if(panel && (!combat || !combat.MenuOpen))panel=false;
         // Developer builds: F6 at the open table ignores guild rank until ranks and contracts exist.
-        if(Reading && Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
+        if(Reading && Debug.isDebugBuild && GameKeys.Down(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
         // Phase X 30: [ and ] choose the difficulty for the expedition.
-        if(Reading && Input.GetKeyDown(KeyCode.RightBracket))ExpeditionDifficulty.Cycle(1);
-        if(Reading && Input.GetKeyDown(KeyCode.LeftBracket))ExpeditionDifficulty.Cycle(-1);
+        if(Reading && GameKeys.Down(KeyCode.RightBracket))ExpeditionDifficulty.Cycle(1);
+        if(Reading && GameKeys.Down(KeyCode.LeftBracket))ExpeditionDifficulty.Cycle(-1);
     }
     public void Confirm()
     {

@@ -56,36 +56,36 @@ public class PlayerAttack : MonoBehaviour
         if(motor && (motor.Sliding || motor.SlideBlend>.01f))
         {
             // Only the strike is available from a slide. Doors, loot and guard wait for the feet.
-            if(Input.GetMouseButtonDown(0))combat.Press();
-            if(Input.GetMouseButtonUp(0))combat.Release();
+            if(GameKeys.MouseDown(0))combat.Press();
+            if(GameKeys.MouseUp(0))combat.Release();
             ResetDoorInteraction();
             return;
         }
         
-        if(combat.isActiveAndEnabled && Input.GetMouseButtonDown(1))combat.SetGuardInput(true,combat.ReadGuard());
-        if(Input.GetMouseButtonUp(1))combat.SetGuardInput(false);
+        if(combat.isActiveAndEnabled && GameKeys.MouseDown(1))combat.SetGuardInput(true,combat.ReadGuard());
+        if(GameKeys.MouseUp(1))combat.SetGuardInput(false);
         var rules=CombatTuning.Live;
-        if(Input.GetKeyDown(rules.dodgeKey))
+        if(GameKeys.Down(rules.dodgeKey))
             combat.Dodge(GetComponent<StarterAssets.StarterAssetsInputs>()?.move??Vector2.zero);
-        if(Input.GetKeyDown(rules.executeKey))combat.Execute();
+        if(GameKeys.Down(rules.executeKey))combat.Execute();
         // The same key withdraws a strike that has not committed; otherwise it draws or sheathes.
-        bool withdrew=Input.GetKeyDown(rules.feintKey) && combat.Feint();
-        if(!withdrew && Input.GetKeyDown(KeyCode.Q) && !GetComponent<Inventory>().ToggleDraw())AudioCuePlayer.UI("Denied");
-        if(Input.GetMouseButtonDown(0))Attack();
-        if(Input.GetMouseButtonUp(0))combat.Release();
+        bool withdrew=GameKeys.Down(rules.feintKey) && combat.Feint();
+        if(!withdrew && GameKeys.Down(KeyCode.Q) && !GetComponent<Inventory>().ToggleDraw())AudioCuePlayer.UI("Denied");
+        if(GameKeys.MouseDown(0))Attack();
+        if(GameKeys.MouseUp(0))combat.Release();
         if(!combat.CanInteract){ResetDoorInteraction();return;}
         UpdateDoorInteraction();
 
-        if (Input.GetKeyDown(KeyCode.F))
+        if (GameKeys.Down(KeyCode.F))
         {
             TryPickup();
         }
 
-        if (Input.GetKeyDown(KeyCode.E) && activeDoor == null)
+        if (GameKeys.Down(KeyCode.E) && activeDoor == null)
         {
             TryCarve();
         }
-        if (Input.GetKeyDown(KeyCode.G))
+        if (GameKeys.Down(KeyCode.G))
         {
             DropItem();
         }
@@ -262,7 +262,7 @@ public class PlayerAttack : MonoBehaviour
             activeDoor = door;
         }
 
-        if (!Input.GetKey(KeyCode.E))
+        if (!GameKeys.Held(KeyCode.E))
         {
             if(UsingDoor)AudioCuePlayer.UI("Cancel",.14f);
             activeDoorHoldTime = 0f;

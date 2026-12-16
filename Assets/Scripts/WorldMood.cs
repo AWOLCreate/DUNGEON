@@ -219,7 +219,7 @@ public sealed class WorldMood : MonoBehaviour
     // Developer builds: F4 outside a dungeon moves camp an hour on (the day clock already does this in a dungeon).
     void Update()
     {
-        if(Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F4) && gameObject.scene.name!="DungeonScene")CampHour=Mathf.Repeat(CampHour+1,24);
+        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F4) && gameObject.scene.name!="DungeonScene")CampHour=Mathf.Repeat(CampHour+1,24);
     }
 }
 

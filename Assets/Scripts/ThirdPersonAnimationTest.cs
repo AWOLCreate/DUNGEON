@@ -60,7 +60,7 @@ public sealed class ThirdPersonAnimationTest : MonoBehaviour
     void Update()
     {
         if(GetComponent<CombatController>()?.MenuOpen==true)return;
-        if(Input.GetKeyDown(KeyCode.V))SetThirdPerson(!IsThirdPerson);
+        if(GameKeys.Down(KeyCode.V))SetThirdPerson(!IsThirdPerson);
         if(IsThirdPerson)distance=Mathf.Clamp(distance-Input.mouseScrollDelta.y*.25f,1.5f,6f);
     }
     void LateUpdate()

@@ -200,12 +200,12 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
         if(bed)bed.volume=Mathf.MoveTowards(bed.volume,.116f,Time.unscaledDeltaTime*.126f);
         if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
-        if(Input.GetKeyDown(KeyCode.F9))panel=!panel;
+        if(GameKeys.Down(KeyCode.F9))panel=!panel;
         if(!panel)return;
         int n=labels.Length+flags.Length+1;
-        if(Input.GetKeyDown(KeyCode.DownArrow))row=(row+1)%n;
-        if(Input.GetKeyDown(KeyCode.UpArrow))row=(row+n-1)%n;
-        int delta=Input.GetKeyDown(KeyCode.LeftArrow)?-1:Input.GetKeyDown(KeyCode.RightArrow)?1:0;
+        if(GameKeys.Down(KeyCode.DownArrow))row=(row+1)%n;
+        if(GameKeys.Down(KeyCode.UpArrow))row=(row+n-1)%n;
+        int delta=GameKeys.Down(KeyCode.LeftArrow)?-1:GameKeys.Down(KeyCode.RightArrow)?1:0;
         if(delta!=0)
         {
             if(row<labels.Length)
@@ -222,7 +222,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
             PlayerPrefs.Save();
             UI("Select",.16f);
         }
-        if(Input.GetKeyDown(KeyCode.F10))
+        if(GameKeys.Down(KeyCode.F10))
         {
             UI(keys[index]);
             if(listener)HuntCue.Burst(listener.position+listener.forward*2,Color.yellow,9);

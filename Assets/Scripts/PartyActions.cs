@@ -33,30 +33,30 @@ public sealed partial class DungeonParty
     public static void Controls(PlayerAttack player)
     {
         var combat=player.GetComponent<CombatController>();
-        if(UnityEngine.Input.GetMouseButtonUp(0))Order("up",(int)combat.ReadDirection());
+        if(GameKeys.MouseUp(0))Order("up",(int)combat.ReadDirection());
         if(combat.MenuOpen || Menu)return;
         
         var rules=CombatTuning.Live;
-        if(UnityEngine.Input.GetKeyDown(rules.dodgeKey))
+        if(GameKeys.Down(rules.dodgeKey))
         {
             var stick=player.GetComponent<StarterAssets.StarterAssetsInputs>()?.move??Vector2.zero;
             // Heading in whole degrees, clockwise from straight ahead; 360 means no direction was held.
             if(combat.PredictDodge(stick))
                 Order("dodge",stick.sqrMagnitude<.04f?360:Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(stick.x,stick.y)*Mathf.Rad2Deg,360)));
         }
-        if(UnityEngine.Input.GetKeyDown(rules.executeKey))Order("finish");
+        if(GameKeys.Down(rules.executeKey))Order("finish");
         bool winding=combat.Attack!=null && combat.Progress<combat.Attack.Commit;
-        if(UnityEngine.Input.GetKeyDown(rules.feintKey) && winding)Order("feint");
-        else if(UnityEngine.Input.GetKeyDown(KeyCode.Q))Order("draw");
-        if(UnityEngine.Input.GetKeyDown(KeyCode.G))Order("last");
-        if(UnityEngine.Input.GetKeyDown(KeyCode.E))Order("use");
-        if(UnityEngine.Input.GetKeyDown(KeyCode.F) && player.TryGetCenterHit(out var hit))
+        if(GameKeys.Down(rules.feintKey) && winding)Order("feint");
+        else if(GameKeys.Down(KeyCode.Q))Order("draw");
+        if(GameKeys.Down(KeyCode.G))Order("last");
+        if(GameKeys.Down(KeyCode.E))Order("use");
+        if(GameKeys.Down(KeyCode.F) && player.TryGetCenterHit(out var hit))
         {
             var item=hit.collider.GetComponentInParent<LootItem>();
             if(item)foreach(var pair in live.objects)
                 if(pair.Value.obj==item.gameObject){Order("take",pair.Key);break;}
         }
-        if(UnityEngine.Input.GetMouseButtonDown(0))Order("down",(int)combat.ReadDirection());
+        if(GameKeys.MouseDown(0))Order("down",(int)combat.ReadDirection());
     }
 #if DEVELOPMENT_BUILD
     float testGuardUntil;
@@ -74,9 +74,9 @@ public sealed partial class DungeonParty
             pos=local.transform.position,yaw=local.transform.eulerAngles.y,
             pitch=local.playerCamera?Mathf.DeltaAngle(0,local.playerCamera.transform.eulerAngles.x):0,
             low=motor?motor.Posture:0,slide=motor?motor.SlideBlend:0,
-            guard=active && (Input.GetMouseButton(1) || RehearsingGuard),
+            guard=active && (GameKeys.Mouse(1) || RehearsingGuard),
             sprinting=active && local.GetComponent<StarterAssets.StarterAssetsInputs>().sprint,
-            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && Input.GetKey(KeyCode.E),actions=commands.ToArray(),
+            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && GameKeys.Held(KeyCode.E),actions=commands.ToArray(),
             stats=Enumerable.Range(0,CharacterStats.Count).Select(CharacterProgress.Allocated).ToArray(),
             kit=Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return a==null?-1:AbilityCaster.IndexOf(a);}).ToArray()};
     }

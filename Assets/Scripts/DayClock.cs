@@ -77,7 +77,7 @@ public sealed class DayClock:MonoBehaviour
         if(!Running || !run || DungeonParty.Guest){Benighted=false;return;}
         if(run.currentDay!=clockDay)NewDay();
         // Developer builds: F4 moves the day on an hour, to try the evening without the wait.
-        if(Debug.isDebugBuild && Input.GetKeyDown(KeyCode.F4))SetHourKeepingWarnings(Hour+1);
+        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F4))SetHourKeepingWarnings(Hour+1);
         var who=DungeonParty.Local<PlayerAttack>();
         Underground=who && KistaWorld.Live && KistaWorld.Live.Indoors(who.transform.position);
         Hour=Mathf.Min(Midnight,Hour+Time.deltaTime*Rate*16/Mathf.Max(1,DayLength));

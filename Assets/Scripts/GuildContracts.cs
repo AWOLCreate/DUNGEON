@@ -464,7 +464,7 @@ public sealed class ContractPanel : MonoBehaviour
         Cursor.lockState=savedLock;Cursor.visible=savedVisible;
         AudioCuePlayer.UI("PackClose");
     }
-    void Update(){if(open && (Input.GetKeyDown(KeyCode.Escape) || SceneManager.GetActiveScene().name!="GuildScene"))Close();}
+    void Update(){if(open && (GameKeys.Down(KeyCode.Escape) || SceneManager.GetActiveScene().name!="GuildScene"))Close();}
     static string Where(string id)=>DestinationDefinition.All().FirstOrDefault(d=>d.id==id)?.title??id;
     void Card(Contract c,bool offered)
     {

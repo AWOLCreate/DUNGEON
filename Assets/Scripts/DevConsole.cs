@@ -29,14 +29,14 @@ public sealed class DevConsole : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.F5))Tab=(Tab+1)%(4+DevPages.All.Length);
+        if(GameKeys.Down(KeyCode.F5))Tab=(Tab+1)%(4+DevPages.All.Length);
         if(ExpeditionTable.Reading)return;   // [ and ] at the expedition table choose the difficulty
         if(Tab>=4){PageInput();return;}
         if(Tab!=3)return;
         var list=BossControls();
-        if(Input.GetKeyDown(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
-        if(Input.GetKeyDown(KeyCode.LeftBracket))Choice=(Choice+list.Count-1)%list.Count;
-        if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Run(list[Mathf.Clamp(Choice,0,list.Count-1)]);
+        if(GameKeys.Down(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
+        if(GameKeys.Down(KeyCode.LeftBracket))Choice=(Choice+list.Count-1)%list.Count;
+        if(GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter))Run(list[Mathf.Clamp(Choice,0,list.Count-1)]);
     }
 
     // ---- 150 Combat
@@ -188,9 +188,9 @@ public sealed class DevConsole : MonoBehaviour
     {
         var list=DevPages.All[Tab-4].controls();
         if(list.Count==0)return;
-        if(Input.GetKeyDown(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
-        if(Input.GetKeyDown(KeyCode.LeftBracket))Choice=(Choice+list.Count-1)%list.Count;
-        if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))RunPage(Choice);
+        if(GameKeys.Down(KeyCode.RightBracket))Choice=(Choice+1)%list.Count;
+        if(GameKeys.Down(KeyCode.LeftBracket))Choice=(Choice+list.Count-1)%list.Count;
+        if(GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter))RunPage(Choice);
     }
     public string RunPage(int i)
     {

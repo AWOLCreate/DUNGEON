@@ -65,9 +65,9 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(DungeonParty.Menu || !combat)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(Input.GetKeyDown(toggleKey) && !(open && typing) && !Rebinding)Toggle();
+        if(GameKeys.Down(toggleKey) && !(open && typing) && !Rebinding)Toggle();
         if(!open)typing=false;
-        if(open && Input.GetKeyDown(KeyCode.Escape) && !Rebinding)Close();
+        if(open && GameKeys.Down(KeyCode.Escape) && !Rebinding)Close();
         if(!open || tab!=2)binding=-1;
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)

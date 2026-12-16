@@ -29,7 +29,7 @@ public sealed class SkillDebugPanel : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.F6) && !ExpeditionTable.Reading)open=!open;   // F6 at the expedition table is its rank toggle
+        if(GameKeys.Down(KeyCode.F6) && !ExpeditionTable.Reading)open=!open;   // F6 at the expedition table is its rank toggle
         if(open)Cursor.lockState=CursorLockMode.None;
     }
 

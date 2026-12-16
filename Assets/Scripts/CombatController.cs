@@ -74,10 +74,10 @@ public sealed partial class CombatController : MonoBehaviour
     float ParryTime=>Mathf.Lerp(.42f,1,(Time.time-parryContact)/Mathf.Max(.01f,Style.successRecovery));
     public GuardSector ReadGuard()
     {
-        if(Input.GetKey(Style.guardLeft))return GuardSector.Left;
-        if(Input.GetKey(Style.guardRight))return GuardSector.Right;
-        if(Input.GetKey(Style.guardUp))return GuardSector.High;
-        if(Input.GetKey(Style.guardDown))return GuardSector.Low;
+        if(GameKeys.Held(Style.guardLeft))return GuardSector.Left;
+        if(GameKeys.Held(Style.guardRight))return GuardSector.Right;
+        if(GameKeys.Held(Style.guardUp))return GuardSector.High;
+        if(GameKeys.Held(Style.guardDown))return GuardSector.Low;
         return GuardSector.Front;
     }
     // A sound shield on the off arm.
@@ -422,7 +422,7 @@ public sealed partial class CombatController : MonoBehaviour
     }
     void Update()
     {
-        if(!pawn && Input.GetKeyDown(KeyCode.F7))DebugView=!DebugView;
+        if(!pawn && GameKeys.Down(KeyCode.F7))DebugView=!DebugView;
         if(!pawn && !DungeonParty.Guest && Attack==null)ReadDirection();
         if(DungeonParty.Guest)
         {

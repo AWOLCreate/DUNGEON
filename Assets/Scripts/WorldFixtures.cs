@@ -103,7 +103,7 @@ public sealed class InteractionHands : MonoBehaviour
     {
         Focus=null;why="";
         var who=Interactable.All.Count>0?DungeonParty.Local<PlayerAttack>():null;
-        bool key=Pressed??Input.GetKey(KeyCode.E);
+        bool key=Pressed??GameKeys.Held(KeyCode.E);
         if(!key)spent=false;
         if(!who || who.TryGetComponent<CombatController>(out var combat) && (combat.MenuOpen || !combat.CanInteract)){held=null;Progress=0;return;}
         if(who.TryGetCenterHit(out var hit))Focus=hit.collider.GetComponentInParent<Interactable>();

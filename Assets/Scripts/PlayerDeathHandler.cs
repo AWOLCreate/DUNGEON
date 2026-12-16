@@ -54,7 +54,7 @@ public class PlayerDeathHandler : MonoBehaviour
             return;
         }
 
-        if (!DungeonParty.Guest && !DungeonParty.Host && deathHandled && allowDebugReviveInput && health.IsDead && Input.GetKeyDown(debugReviveKey))
+        if (!DungeonParty.Guest && !DungeonParty.Host && deathHandled && allowDebugReviveInput && health.IsDead && GameKeys.Down(debugReviveKey))
         {
             RevivePlayer();
             return;

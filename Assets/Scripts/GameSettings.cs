@@ -106,6 +106,7 @@ public sealed class SettingsMenu:MonoBehaviour
 {
     public static SettingsMenu Live {get;private set;}
     public bool Open {get;private set;}
+    bool paused;float pausedFrom=1;
     int page;bool menuLastFrame;CombatController owner;CursorLockMode savedLock;bool savedVisible;
     readonly Dictionary<StarterAssets.FirstPersonController,float> baseSpeed=new();
     readonly List<(string text,float until)> captions=new();
@@ -133,10 +134,14 @@ public sealed class SettingsMenu:MonoBehaviour
             if(owner && !owner.TryOpenMenu())return;
             if(owner)owner.MenuOpen=true;
             savedLock=Cursor.lockState;savedVisible=Cursor.visible;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            // The game pauses behind the menu (not for a guest in someone else's session, whose host keeps playing).
+            if(!DungeonParty.Guest){pausedFrom=Time.timeScale;Time.timeScale=0;paused=true;}
         }
         else
         {
             if(owner)owner.MenuOpen=false;
+            if(paused){Time.timeScale=pausedFrom;paused=false;}
+            GameKeys.SettingsClosed();
             Cursor.lockState=savedLock;Cursor.visible=savedVisible;
         }
         Open=open;AudioCuePlayer.UI(open?"PackOpen":"PackClose");

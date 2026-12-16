@@ -46,8 +46,22 @@ public static class MenuKeysCheck
         Ok(settings.Open && !pack.IsOpen,"the pack key does nothing while settings are open");
         pack.Close();yield return null;
         Ok(settings.Open && combat.MenuOpen,"closing the pack (as Escape does) leaves settings open");
-        settings.Show(false);yield return null;
-        Ok(!settings.Open && !combat.MenuOpen,"settings close cleanly");
+        Ok(GameKeys.Blocked && Time.timeScale==0,"with the Escape menu open every other key is ignored and the game is paused");
+        float t0=Time.time;foreach(var _ in Wait(.3f))yield return null;
+        Ok(Mathf.Approximately(Time.time,t0),"no game time passes behind it");
+        settings.Show(false);
+        Ok(GameKeys.Blocked,"the Escape that closes it reaches nothing else that frame");
+        yield return null;
+        Ok(!settings.Open && !combat.MenuOpen && !GameKeys.Blocked && Time.timeScale==1,"settings close cleanly, keys answer again and the game runs");
+        // Every key the game reads goes through GameKeys (the settings menu itself reads Escape directly).
+        var raw=new List<string>();
+        foreach(var path in System.IO.Directory.GetFiles("Assets/Scripts","*.cs"))
+        {
+            var name=System.IO.Path.GetFileName(path);if(name is "GameKeys.cs" or "GameSettings.cs")continue;
+            var text=System.IO.File.ReadAllText(path);
+            if(System.Text.RegularExpressions.Regex.IsMatch(text,@"Input\.Get(Key|MouseButton|Button)(Down|Up)?\(|\.wasPressedThisFrame|\.wasReleasedThisFrame|\.isPressed\b"))raw.Add(name);
+        }
+        Ok(raw.Count==0,$"no script reads a key around the Escape menu ({string.Join(", ",raw)})");
         pack.Toggle();yield return null;
         Ok(pack.IsOpen && combat.MenuOpen,"the pack opens on its own key");
         settings.Show(false);pack.Close();yield return null;

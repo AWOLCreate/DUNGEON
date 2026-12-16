@@ -34,11 +34,11 @@ public sealed class AppearanceMirror : MonoBehaviour
         var k=UnityEngine.InputSystem.Keyboard.current;
         if(!open)
         {
-            if(k!=null && k.oKey.wasPressedThisFrame && Allowed)Open();
+            if(k!=null && GameKeys.Pressed(k.oKey) && Allowed)Open();
             return;
         }
-        if((k!=null && (k.escapeKey.wasPressedThisFrame || k.oKey.wasPressedThisFrame)) || !Allowed || !who || (combat && combat.Phase==CombatPhase.Disabled)){Cancel();return;}
-        if(k!=null){if(k.leftArrowKey.isPressed)turn+=120*Time.unscaledDeltaTime;if(k.rightArrowKey.isPressed)turn-=120*Time.unscaledDeltaTime;}
+        if((k!=null && (GameKeys.Pressed(k.escapeKey) || GameKeys.Pressed(k.oKey))) || !Allowed || !who || (combat && combat.Phase==CombatPhase.Disabled)){Cancel();return;}
+        if(k!=null){if(GameKeys.Held(k.leftArrowKey))turn+=120*Time.unscaledDeltaTime;if(GameKeys.Held(k.rightArrowKey))turn-=120*Time.unscaledDeltaTime;}
         Aim();
     }
     public bool Open()

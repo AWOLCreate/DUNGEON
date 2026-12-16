@@ -68,7 +68,7 @@ public sealed class GearShopPanel : MonoBehaviour
     }
     void Update()
     {
-        if(open && (Input.GetKeyDown(KeyCode.Escape) || combat.Phase==CombatPhase.Disabled || SceneManager.GetActiveScene().name!="GuildScene"))Close();
+        if(open && (GameKeys.Down(KeyCode.Escape) || combat.Phase==CombatPhase.Disabled || SceneManager.GetActiveScene().name!="GuildScene"))Close();
     }
     void OnGUI()
     {

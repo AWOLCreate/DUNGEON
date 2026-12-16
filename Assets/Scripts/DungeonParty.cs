@@ -186,8 +186,8 @@ public sealed partial class DungeonParty : MonoBehaviour
         if(!local)local=Local<PlayerAttack>();
         if(!local)return;
         if(showMain){showMain=false;Panel(true);}
-        if(Input.GetKeyDown(KeyCode.F2) || menu && Input.GetKeyDown(KeyCode.Escape))Panel(!menu);
-        if(Input.GetKeyDown(KeyCode.F3))debug=!debug;
+        if(GameKeys.Down(KeyCode.F2) || menu && GameKeys.Down(KeyCode.Escape))Panel(!menu);
+        if(GameKeys.Down(KeyCode.F3))debug=!debug;
         GuardReadiness();
         try
         {

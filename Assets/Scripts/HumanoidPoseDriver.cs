@@ -130,7 +130,7 @@ public class HumanoidPoseDriver : MonoBehaviour
 
     private void Update()
     {
-        if (driveMode == DriveMode.Player && Input.GetMouseButtonDown(0))
+        if (driveMode == DriveMode.Player && GameKeys.MouseDown(0))
         {
             attackBlend = 1f;
         }

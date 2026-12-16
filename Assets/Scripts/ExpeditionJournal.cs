@@ -63,7 +63,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
     }
     void Update()
     {
-        if(UnityEngine.InputSystem.Keyboard.current!=null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame){if(open)Close();else OpenAt(tab);}
+        if(UnityEngine.InputSystem.Keyboard.current!=null && GameKeys.Pressed(UnityEngine.InputSystem.Keyboard.current.jKey)){if(open)Close();else OpenAt(tab);}
         if(Time.time<nextLook)return;
         nextLook=Time.time+.4f;
         var w=KistaWorld.Live;
