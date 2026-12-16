@@ -268,12 +268,16 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(r.azure){if(i==plan.boss){if(biome.boss && biome.boss.tribe==Tribe.Colossus)CreateColossus(rooms[i]);else CreateKing(rooms[i]);}return;}
         var rng=plan.Stream(i+888);
         int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
+        // RR-008: a new character's first day (NoviceGrace) meets no Brute, and every other den past the first rooms stays empty.
+        bool grace=NoviceGrace.Active && plan.day<=1;
+        if(grace && rank==2)rank=1;
+        bool quiet=grace && i>=3 && i%2==1;
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
         var kind=plainBiome?KistaRooms.Of(r.form):null;
         float sink=kind==null?0:kind.rise-kind.pit;
-        var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
-        spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;
+        if(!quiet){var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
+        spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;}
         int count=r.theme=="Treasury"?3:2,usual=count;
         // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
         var extra=plan.Stream(i+5150);

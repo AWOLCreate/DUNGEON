@@ -102,7 +102,7 @@ public static class ExpeditionDifficulty
         {
             int a=inner!=null?inner(hit,amount):amount;
             bool foe=hit.source && (hit.source.GetComponentInParent<MonsterBrain>() || hit.source.GetComponentInParent<KistaSovereign>() || hit.source.GetComponentInParent<BossVariant>());
-            return foe?Mathf.RoundToInt(a*Live.damage):a;
+            return foe?Mathf.Max(1,Mathf.RoundToInt(a*Live.damage*NoviceGrace.Factor)):a;
         };
     }
     sealed class DifficultyMark:MonoBehaviour{}
