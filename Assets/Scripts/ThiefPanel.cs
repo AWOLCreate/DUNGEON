@@ -1,16 +1,16 @@
 using System.Linq;
 using UnityEngine;
 
-// The Thief's own screen (Art/PhaseX/Thief/PLAN.md), for a character who began as a Thief:
+// Talents and the stealth bar (Art/PhaseX/Thief/PLAN.md), for any character:
 //   an eye at the bottom of the screen that says whether you are hidden, seen or hunted, with the tools in the pack;
-//   U opens the Thief's Ledger: notoriety, talent points and the three talent branches.
+//   U opens Talents, for every character: renown, talent points and the branches (ThiefLedger).
 public sealed class ThiefPanel : MonoBehaviour
 {
     public static ThiefPanel Live {get;private set;}
     public bool Open {get;private set;}
     string notice="";
     CursorLockMode savedLock;bool savedVisible;
-    GUIStyle label,small,title,button;
+    GUIStyle label,small,smallText,title,button;
     static readonly Color Ink=new(.06f,.06f,.07f,.92f), Slate=new(.13f,.13f,.15f,.95f), Brass=new(.86f,.72f,.42f), Pale=new(.85f,.85f,.82f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -37,7 +37,7 @@ public sealed class ThiefPanel : MonoBehaviour
         var combat=Combat;
         if(!combat)return;
         if(Open){Close();return;}
-        if(!ThiefArts.Active || combat.MenuOpen || !combat.TryOpenMenu())return;
+        if(combat.MenuOpen || !combat.TryOpenMenu())return;
         Open=true;combat.MenuOpen=true;notice="";
         savedLock=Cursor.lockState;savedVisible=Cursor.visible;
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -55,8 +55,9 @@ public sealed class ThiefPanel : MonoBehaviour
     void Update()
     {
         var combat=Combat;
-        if(Open && (!combat || !combat.MenuOpen || !ThiefArts.Active)){Open=false;return;}
-        if(!ThiefArts.Active || DungeonParty.Menu)return;
+        if(Open && (!combat || !combat.MenuOpen)){Open=false;return;}
+        if(CharacterSkills.Preset!=StartingPreset.None)ThiefLedger.Start();
+        if(DungeonParty.Menu)return;
         if(GameKeys.Down(KeyCode.U))Toggle();
         else if(Open && GameKeys.Down(KeyCode.Escape))Close();
     }
@@ -65,13 +66,14 @@ public sealed class ThiefPanel : MonoBehaviour
         if(label!=null)return;
         label=new GUIStyle(GUI.skin.label){fontSize=15,wordWrap=true,normal={textColor=Pale}};
         small=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
+        smallText=new GUIStyle(label){fontSize=11};
         title=new GUIStyle(label){fontSize=24,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
         button=new GUIStyle(GUI.skin.button){fontSize=13,wordWrap=true};
     }
     static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
     void OnGUI()
     {
-        if(!ThiefArts.Active || SettingsMenu.Live && SettingsMenu.Live.Open)return;
+        if(SettingsMenu.Live && SettingsMenu.Live.Open)return;
         var me=Me;
         if(!me)return;
         Styles();
@@ -79,7 +81,7 @@ public sealed class ThiefPanel : MonoBehaviour
         float s=Screen.height/1080f;
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=Screen.width/s;
-        Hud(me,w);
+        if(Sneaky(me))Hud(me,w);
         if(Open)Ledger(w);
         GUI.matrix=matrix;
     }
@@ -93,33 +95,46 @@ public sealed class ThiefPanel : MonoBehaviour
         int N(string id)=>bag?bag.items.Where(i=>i.definition && i.definition.id==id).Sum(i=>i.quantity):0;
         GUI.Label(new Rect(r.x+14,r.y+5,320,22),$"{eye}   picks {N(ThiefTools.Picks)}  smoke {N(ThiefTools.Smoke)}  caltrops {N(ThiefTools.Caltrops)}",small);
     }
+    // The stealth bar shows for a character with Shadowed or Light Fingers, or carrying tools.
+    static bool Sneaky(PlayerAttack me)
+    {
+        var bag=me.GetComponent<Inventory>();
+        return ThiefArts.Rank("shadow")>0 || ThiefArts.Rank("fingers")>0 || bag && bag.items.Any(i=>i.definition && i.definition.id is ThiefTools.Picks or ThiefTools.Smoke or ThiefTools.Caltrops);
+    }
     void Ledger(float w)
     {
-        var r=new Rect(w*.5f-430,170,860,560);
+        var r=new Rect(w*.5f-560,140,1120,640);
         Fill(r,Ink);
-        GUI.Label(new Rect(r.x+24,r.y+16,600,34),"The Thief's Ledger",title);
-        GUI.Label(new Rect(r.x+24,r.y+56,812,44),$"Notoriety {ThiefLedger.Notoriety}. Every {ThiefLedger.Per} earns a talent point: {ThiefLedger.Unspent} to spend. Backstabs, picked pockets, opened locks and sprung traps all count.",label);
+        GUI.Label(new Rect(r.x+24,r.y+14,600,34),"Talents",title);
+        GUI.Label(new Rect(r.x+24,r.y+52,1072,44),$"Renown {ThiefLedger.Notoriety}. Every {ThiefLedger.Per} renown is a talent point: {ThiefLedger.Unspent} to spend. Any character may learn any talent its attributes allow. Renown comes from deeds below and from finished campaigns.",label);
         var branches=ThiefLedger.Talents.Select(t=>t.branch).Distinct().ToArray();
         for(int b=0;b<branches.Length;b++)
         {
-            var col=new Rect(r.x+24+b*278,r.y+112,266,360);
+            var col=new Rect(r.x+24+b*216,r.y+104,206,440);
             Fill(col,Slate);
-            GUI.Label(new Rect(col.x+12,col.y+8,240,28),branches[b],title);
+            GUI.Label(new Rect(col.x+10,col.y+6,190,28),branches[b],title);
             int row=0;
             foreach(var t in ThiefLedger.Talents.Where(x=>x.branch==branches[b]))
             {
-                var cell=new Rect(col.x+12,col.y+48+row*150,242,140);
+                var cell=new Rect(col.x+10,col.y+42+row*132,186,126);
                 int rank=ThiefLedger.Talent(t.id);
-                GUI.Label(new Rect(cell.x,cell.y,242,22),$"{t.name}  {rank}/{ThiefLedger.Ranks}",small);
-                GUI.Label(new Rect(cell.x,cell.y+24,242,70),t.text,label);
-                GUI.enabled=ThiefLedger.Unspent>0 && rank<ThiefLedger.Ranks;
-                if(GUI.Button(new Rect(cell.x,cell.y+98,242,32),rank>=ThiefLedger.Ranks?"Mastered":"Learn rank "+(rank+1),button))
+                bool able=ThiefLedger.Attribute(t.need)>=t.min;
+                GUI.Label(new Rect(cell.x,cell.y,186,20),$"{t.name}  {rank}/{t.ranks}   {CharacterStats.Short[(int)t.need]} {t.min}",small);
+                GUI.Label(new Rect(cell.x,cell.y+20,186,72),t.text,smallText);
+                GUI.enabled=able && ThiefLedger.Unspent>0 && rank<t.ranks;
+                if(GUI.Button(new Rect(cell.x,cell.y+94,186,28),rank>=t.ranks?"Learned":!able?$"Needs {CharacterStats.Short[(int)t.need]} {t.min}":"Learn rank "+(rank+1),button))
                     ThiefLedger.Spend(t.id,out notice);
                 GUI.enabled=true;
                 row++;
             }
         }
-        GUI.Label(new Rect(r.x+24,r.y+484,812,24),notice,small);
-        GUI.Label(new Rect(r.x+24,r.y+514,812,24),"T rob an unaware creature    B smoke bomb    Z caltrops    picks open locks    U or Escape closes",small);
+        var me=Me;var bag=me?me.GetComponent<Inventory>():null;
+        int unknown=bag?bag.items.Count(i=>i.unknown):0;
+        GUI.enabled=ThiefLedger.Has("identify") && unknown>0;
+        if(GUI.Button(new Rect(r.x+24,r.y+552,300,30),unknown>0?$"Identify {unknown} unknown find(s)":"Nothing unidentified in the pack",button))
+            ItemLore.IdentifyAll(bag,out notice);
+        GUI.enabled=true;
+        GUI.Label(new Rect(r.x+340,r.y+556,756,24),notice,small);
+        GUI.Label(new Rect(r.x+24,r.y+596,1072,24),"T rob an unaware creature    B smoke bomb    Z caltrops    E with lockpicks opens locks    U or Escape closes",small);
     }
 }

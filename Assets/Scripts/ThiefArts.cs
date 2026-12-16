@@ -1,16 +1,15 @@
 using UnityEngine;
 
-// The Thief's way of fighting, for a character who began as a Thief (Art/PhaseX/Thief/PLAN.md).
-// Backstabs: a dagger blow on a creature that has not noticed you, or from behind, lands far harder.
-// Critical hits: a chance from Dexterity, sure on a backstab. Evasion: some blows that land only graze.
-// Stealth: low and in shade, creatures see you from less far, and your steps are quieter.
+// Arts any character can learn as talents (ThiefLedger): backstabs, critical hits, grazes, hiding in shade, quiet
+// steps, poison, heavier blows, a thicker hide. No preset owns them; a Thief preset only starts with daggers for them.
 public static class ThiefArts
 {
-    public const float Backstab=2.5f, Critical=1.75f, CritBase=.08f, CritPerDex=.01f, CritCap=.35f;
-    public const float GrazeChance=.2f, GrazeTaken=.25f, Shade=.35f, HiddenSight=.55f, QuietSteps=.5f;
-    // Tests set this to try the Thief without choosing a preset on the real character.
+    public const float Critical=1.75f, CritBase=.04f, CritPerDex=.01f, CritCap=.35f;
+    public const float GrazeTaken=.25f, Shade=.35f, HiddenSight=.55f, QuietSteps=.5f;
+    public static readonly float[] BackstabScale={1,1.8f,2.2f,2.5f};
+    // Tests set this: true gives every talent its full effect without learning it; false switches the arts off.
     public static bool? Force;
-    public static bool Active=>Force ?? CharacterSkills.Preset==StartingPreset.Thief;
+    static int T(string id)=>Force==true?ThiefLedger.Get(id).ranks:Force==false?0:ThiefLedger.Talent(id);
     // What the last blow was, for the screen and for tests.
     public static string LastBlow="";
     public static System.Func<float> Roll=()=>Random.value;
@@ -22,53 +21,62 @@ public static class ThiefArts
         var chest=bag?bag.Gear(GearSlot.Chest):null;
         return chest==null || chest.definition==null || chest.definition.defense<=.08f;
     }
+    // Everyone lands critical hits now and then; Dexterity and Keen Edge make them likelier.
     public static float CritChance(int dex)=>Mathf.Min(CritCap,CritBase+CritPerDex*Mathf.Max(0,dex));
-    static int Dex=>CharacterStats.Points(CharacterStats.Attribute.Dexterity)+10;
+    static int Dex=>ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity);
 
     // Called for each of the local player's weapon blows, after gear effects.
     public static int Strike(CombatController c,Health target,int amount)
     {
         LastBlow="";
-        if(!Active || !c || !target || !target.TryGetComponent<MonsterBrain>(out var foe))return amount;
+        if(!c || !target || !target.TryGetComponent<MonsterBrain>(out var foe))return amount;
         bool dagger=c.Weapon && c.Weapon.weapon==WeaponClass.Dagger;
-        bool back=dagger && AbilityCaster.Unaware(foe);
-        bool crit=back || Roll()<CritChance(Dex)+ThiefLedger.Talent("blade")*.03f;
-        float scale=(back?Backstab:1)*(crit?Critical:1);
+        int stab=T("backstab");
+        bool back=dagger && stab>0 && AbilityCaster.Unaware(foe);
+        bool crit=back || Roll()<CritChance(Dex)+T("blade")*.03f;
+        float scale=(back?BackstabScale[stab]:1)*(crit?Critical:1)*(1+T("brawler")*.05f);
         LastBlow=back?"Backstab":crit?"Critical":"";
-        if(LastBlow!="" && c.TryGetComponent<CombatController>(out var me))me.Announce(LastBlow+"!");
+        if(LastBlow!="")c.Announce(LastBlow+"!");
         ThiefLedger.Deed(back?"backstab":crit?"critical":"");
-        // Daggers sometimes carry poison; Venom makes it likelier.
-        if(dagger && Roll()<.25f+ThiefLedger.Talent("venom")*.1f)StatusBearer.Apply(target,StatusKind.Poisoned,1+ThiefLedger.Talent("venom")*.25f);
+        int venom=T("venom");
+        if(dagger && venom>0 && Roll()<.05f+venom*.1f)StatusBearer.Apply(target,StatusKind.Poisoned,1+venom*.25f);
         return Mathf.Max(1,Mathf.RoundToInt(amount*scale));
     }
-    // Called for each blow that reaches the local Thief: in light armour, one in five only grazes.
+    // Called for each blow that reaches the local player.
     public static int Graze(CombatController c,int amount)
     {
-        if(!Active || amount<=1 || !c || Me==null || c.gameObject!=Me.gameObject || !Light(c))return amount;
-        if(Roll()>=GrazeChance+ThiefLedger.Talent("evasion")*.05f)return amount;
+        if(amount<=1 || !c || Me==null || c.gameObject!=Me.gameObject)return amount;
+        int hide=T("hide");
+        if(hide>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-hide*.05f)));
+        int slip=T("evasion");
+        if(slip<=0 || !Light(c) || Roll()>=.02f+slip*.06f)return amount;
         c.Announce("Grazed");
         return Mathf.Max(1,Mathf.RoundToInt(amount*GrazeTaken));
     }
-    // Low and in shade: how far eyes reach the point, scaled. Smoke and this do not compound below smoke.
+    // Low and in shade, with Shadowed: how far eyes reach the point, scaled.
     public static float Concealment(Vector3 at)
     {
-        if(!Active)return 1;
+        int shadow=T("shadow");
+        if(shadow<=0)return 1;
         var me=Me;
         if(!me || (me.transform.position-at).sqrMagnitude>1)return 1;
-        return Hidden(me)?HiddenSight-ThiefLedger.Talent("shadow")*.08f:1;
+        return Hidden(me)?HiddenSight-(shadow-1)*.08f:1;
     }
     public static bool Hidden(PlayerAttack me)
     {
         var body=me?me.GetComponent<StarterAssets.FirstPersonController>():null;
         return body && body.IsLow && LightProbe.At(me.transform.position+Vector3.up)<Shade;
     }
-    // Fence's Friend: what the local Thief turns in at the guild pays 5% more per rank.
-    public static float Fence(Inventory bag){var me=Me;return bag && me && bag.gameObject==me.gameObject?1+ThiefLedger.Talent("fence")*.05f:1;}
-    // The local Thief's own steps are half as loud.
+    // Fence's Friend: what the local player turns in at the guild pays 5% more per rank.
+    public static float Fence(Inventory bag){var me=Me;return bag && me && bag.gameObject==me.gameObject?1+T("fence")*.05f:1;}
+    // Devotion: divine abilities and healing.
+    public static float Devotion=>1+T("devout")*.05f;
+    // With Shadowed, the local player's own steps are half as loud.
     public static float Hush(Transform source,NoiseKind kind)
     {
-        if(!Active || !source || kind is not (NoiseKind.Sneak or NoiseKind.Footstep or NoiseKind.Landing))return 1;
+        if(T("shadow")<=0 || !source || kind is not (NoiseKind.Sneak or NoiseKind.Footstep or NoiseKind.Landing))return 1;
         var me=Me;
         return me && source==me.transform?QuietSteps:1;
     }
+    public static int Rank(string id)=>T(id);
 }

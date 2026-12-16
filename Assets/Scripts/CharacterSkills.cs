@@ -78,6 +78,7 @@ public static class CharacterSkills
         if(preset==StartingPreset.None){message="Choose a preset.";return false;}
         if(Data.preset!=StartingPreset.None){message="This character already chose "+Data.preset+".";return false;}
         Data.preset=preset;
+        ThiefLedger.Start();
         if(!Data.rewarded.Contains(StartToken)){Data.rewarded.Add(StartToken);Data.unspent+=CharacterProgress.StartPoints;Data.earned+=CharacterProgress.StartPoints;}
         string start=AbilityLibrary.StartingAbility(preset);
         if(!Data.learned.Contains(start))Data.learned.Add(start);
@@ -163,6 +164,7 @@ public static class CharacterSkills
         if(Data.rewarded.Contains(token)){message="This campaign was already rewarded.";return false;}
         Data.rewarded.Add(token);
         if(Data.rewarded.Count>200)Data.rewarded.RemoveAt(0);
+        ThiefLedger.Grant(ThiefLedger.CampaignRenown);
         Data.unspent+=points;Data.earned+=points;
         Save();
         message=$"Campaign complete: {points} attribute points to spend.";

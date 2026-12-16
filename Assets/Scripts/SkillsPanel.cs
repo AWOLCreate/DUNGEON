@@ -116,7 +116,7 @@ public sealed class SkillsPanel : MonoBehaviour
             (StartingPreset.Knight,"Knight","Sword, ward and a steel hauberk. Starts with Shield Bash: heavy posture pressure, staggers."),
             (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Carries an Apprentice's Staff and Robe, which strengthen arcane abilities."),
             (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Carries a Pilgrim's Mace, Holy Symbol and Vestments, which strengthen divine abilities."),
-            (StartingPreset.Thief,"Thief","Twin Fangs and Shadow Leathers, smoke bombs and lockpicks. Starts with Ambush. Backstabs and critical hits with daggers, blows that only graze, and hiding low in shade. Earns notoriety for talents.")};
+            (StartingPreset.Thief,"Thief","Twin Fangs, Shadow Leathers, smoke bombs, caltrops and lockpicks. Starts with Ambush. The daggers suit talents such as Backstab, Shadowed and Light Fingers, which any character can learn.")};
         for(int i=0;i<options.Length;i++)
         {
             var (preset,name,text)=options[i];

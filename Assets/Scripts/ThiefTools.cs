@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The Thief's tools (Art/PhaseX/Thief/PLAN.md), for the local player who began as a Thief:
-//   T  pick the pocket of a creature that has not noticed you, close behind it (once per creature)
+// Tools any character may use (Art/PhaseX/Thief/PLAN.md); some ask for a talent (ThiefLedger):
+//   T  pick the pocket of a creature that has not noticed you, close by (Light Fingers talent; once per creature)
 //   B  throw a smoke bomb where you look: eyes inside or through the cloud lose you
 //   Z  scatter caltrops at your feet: what walks in bleeds and is slowed
-//   Lockpicks open what wants a key (see Interactable.Usable): a third of the time a pick breaks.
+//   Lockpicks open what wants a key with the Lockpicking talent (see Interactable.Usable); some picks snap.
 // Dagger blows sometimes poison (ThiefArts.Strike).
 public sealed class ThiefTools : MonoBehaviour
 {
@@ -41,7 +41,7 @@ public sealed class ThiefTools : MonoBehaviour
     void Update()
     {
         TickTraps();
-        if(!ThiefArts.Active || DungeonParty.Guest)return;
+        if(DungeonParty.Guest)return;
         var me=Me;
         if(!Free(me))return;
         if(GameKeys.Down(KeyCode.T))Pocket(me,out _);
@@ -62,16 +62,17 @@ public sealed class ThiefTools : MonoBehaviour
         message="";
         var bag=me?me.GetComponent<Inventory>():null;
         var mark=Mark(me);
+        if(ThiefArts.Rank("fingers")<=0){message="Picking pockets takes the Light Fingers talent (U).";Say(me,message);return false;}
         if(!bag || !mark){message="Nobody unaware close enough to rob.";Say(me,message);return false;}
         picked.Add(mark);
         // Hidden thieves are surer; Light Fingers too.
-        float chance=(ThiefArts.Hidden(me)?.9f:.7f)+ThiefLedger.Talent("fingers")*.04f;
+        float chance=(ThiefArts.Hidden(me)?.9f:.7f)+ThiefArts.Rank("fingers")*.04f;
         if(Roll()>=chance)
         {
             Stimulus.Emit(me.transform.position,me.transform,NoiseKind.Voice);
             message="Caught! It turns on you.";Say(me,message);return false;
         }
-        int gold=Mathf.RoundToInt(Random.Range(6,15)*(1+ThiefLedger.Talent("fingers")/3f)*Mathf.Max(1,mark.Life.BaseMaxHealth/60f));
+        int gold=Mathf.RoundToInt(Random.Range(6,15)*(1+ThiefArts.Rank("fingers")/3f)*Mathf.Max(1,mark.Life.BaseMaxHealth/60f));
         bag.AddGold(gold);
         ThiefLedger.Deed("pick");
         message=$"Lifted {gold} gold.";Say(me,message);
@@ -102,11 +103,11 @@ public sealed class ThiefTools : MonoBehaviour
         return true;
     }
     // Locks: a Thief with picks may try what wants a key. Returns true when the lock gives.
-    public static bool CanPick(PlayerAttack who)=>ThiefArts.Active && who && who==Me && Count(who.GetComponent<Inventory>(),Picks)>0;
+    public static bool CanPick(PlayerAttack who)=>ThiefArts.Rank("lockpicking")>0 && who && who==Me && Count(who.GetComponent<Inventory>(),Picks)>0;
     public static bool Pick(PlayerAttack who)
     {
         var bag=who.GetComponent<Inventory>();
-        if(Roll()<PickBreak-ThiefLedger.Talent("fingers")*.05f){Spend(bag,Picks);Say(who,"The pick snaps.");AudioCuePlayer.Play("Drop",who.transform.position);return false;}
+        if(Roll()<PickBreak-(ThiefArts.Rank("lockpicking")-1)*.1f){Spend(bag,Picks);Say(who,"The pick snaps.");AudioCuePlayer.Play("Drop",who.transform.position);return false;}
         ThiefLedger.Deed("lock");
         Say(who,"Picked.");
         return true;

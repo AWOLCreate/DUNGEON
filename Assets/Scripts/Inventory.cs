@@ -46,7 +46,7 @@ public class Inventory : MonoBehaviour
     public float Defense { get; private set; }
     public float BlockBonus { get; private set; }
     public int Revision {get;private set;}
-    void Refresh()
+    public void Refresh()
     {
         currentWeight=0;
         DamageBonus=0;

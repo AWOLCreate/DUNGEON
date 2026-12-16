@@ -52,7 +52,7 @@ public sealed class CharacterStats : MonoBehaviour
     public static float AbilityPower(AbilityCategory category)=>1+category switch {
         AbilityCategory.Martial=>MartialPower(Points(Attribute.Strength)),
         AbilityCategory.Arcane=>ArcanePower(Points(Attribute.Intelligence)),
-        _=>DivinePower(Points(Attribute.Faith))};
+        _=>DivinePower(Points(Attribute.Faith))+ThiefArts.Devotion-1};
 
     // Derived statistics as shown in the Character tab, with any pending points included.
     public static string Describe(int[] pending)

@@ -442,7 +442,7 @@ public sealed class TreasureChest : Interactable
             var drop=Instantiate(item.definition.worldPrefab,at,Quaternion.identity,transform.parent);
             drop.name=id+".forged"+i+" "+item.itemName;
             var pickup=drop.GetComponent<LootItem>();
-            pickup.SetData(item);
+            pickup.SetData(ItemLore.Veil(item));
             Spilled.Add(pickup);
         }
         forged.Clear();

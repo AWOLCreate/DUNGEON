@@ -11,6 +11,9 @@ public class LootItemData
     public float wear;
     // Enchantment ids, comma separated, and the rarity tier (Rarity) they make it. Empty and 0 for ordinary things.
     public string enchant="";
+    // A rare find not yet identified (ItemLore): its enchantment is kept hidden here and does nothing.
+    public bool unknown;
+    public string hiddenEnchant="",hiddenName="";
     public int grade;
     public int Limit => definition ? (definition.slot==GearSlot.None?Mathf.Max(1,definition.stackLimit):1) : 20;
     public int TotalValue => value*quantity;
@@ -43,6 +46,7 @@ public class LootItemData
         clone.sheathed=sheathed;
         clone.wear=wear;
         clone.enchant=enchant;clone.grade=grade;
+        clone.unknown=unknown;clone.hiddenEnchant=hiddenEnchant;clone.hiddenName=hiddenName;
         clone.hasLocalTransform = hasLocalTransform;
         clone.localPosition = localPosition;
         clone.localRotation = localRotation;
