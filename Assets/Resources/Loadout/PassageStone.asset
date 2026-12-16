@@ -14,22 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: kista.Passage
   displayName: Passage Stone
-  description: Opens the sealed throne hall for its bearer, once. Spent as they
-    cross a barred doorway.
+  description: Opens the sealed throne hall for its bearer, once. Spent as they cross
+    a barred doorway.
   rarity: Rare
   icon: {fileID: 2800000, guid: 9d44cb80719f5f4418abe74c8967298b, type: 3}
   category: 4
   slot: 0
-  worldPrefab: {fileID: 1966469071753549991, guid: a0ec71a9ee11a854d80c66234abc1479, type: 3}
+  worldPrefab: {fileID: 4737151850528109007, guid: 5d05f99879e46004b86fee416bce8e63, type: 3}
   equippedModel: {fileID: 0}
   weight: 0.5
   value: 60
   stackLimit: 2
   weapon: 0
   twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0
@@ -43,5 +52,18 @@ MonoBehaviour:
   sweepEnd: 0.87
   light: 0
   thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 

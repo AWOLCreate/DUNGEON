@@ -19,24 +19,50 @@ MonoBehaviour:
   icon: {fileID: 0}
   category: 7
   slot: 0
-  worldPrefab: {fileID: 5898099138676425595, guid: 3a8fa3a663c17a8459df307ee4a236ec, type: 3}
+  worldPrefab: {fileID: 6574640471218073618, guid: f14d83e937736a84fb3082776e6a1da0, type: 3}
   equippedModel: {fileID: 0}
   weight: 2
   value: 420
   stackLimit: 1
   weapon: 0
   twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0
   blockBonus: 0
+  durability: 0
+  clash: 1
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 0
   sweepStart: 0.095
   sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 

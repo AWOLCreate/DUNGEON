@@ -66,6 +66,27 @@ public class LootItem : MonoBehaviour
         maxValue = data.value;
         weight = data.weight;
         hasRolledValue = true;
+        Colour();
+    }
+    // The 47 skill shards share one crystal: each glows its ability's colour, so a Fireball shard reads apart from a Mass Heal one
+    // on the floor. The crystal's material is not changed, only this copy's property block and light.
+    static MaterialPropertyBlock block;
+    public Color? Tint {get;private set;}
+    void Colour()
+    {
+        if(!definition || string.IsNullOrEmpty(definition.teaches))return;
+        var ability=AbilityLibrary.Get(definition.teaches);
+        if(ability==null)return;
+        var c=ability.tint;c.a=1;
+        Tint=c;
+        block??=new MaterialPropertyBlock();
+        foreach(var r in GetComponentsInChildren<Renderer>(true))
+        {
+            r.GetPropertyBlock(block);
+            block.SetColor("_BaseColor",Color.Lerp(c,Color.white,.25f));block.SetColor("_EmissionColor",c*1.6f);
+            r.SetPropertyBlock(block);
+        }
+        foreach(var l in GetComponentsInChildren<Light>(true))l.color=c;
     }
 
     public void Pickup()

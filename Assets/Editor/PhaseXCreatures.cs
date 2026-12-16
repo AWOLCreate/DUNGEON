@@ -15,7 +15,31 @@ public static class PhaseXCreatures
         {"Quartz",("7fe0d6",0,.75f,.55f)},{"Gland",("62ffe9",0,.6f,2.2f)},{"Glint",("ffb347",0,.6f,1.6f)},{"Horn",("3a3530",0,.3f,0)},
         {"Pallor",("d8cfc4",0,.3f,0)},{"Membrane",("c97c86",0,.55f,.15f)},{"Pit",("3a2a30",0,.2f,0)},{"Ivory",("e8dcc0",0,.45f,0)},{"Nail",("4a4038",0,.4f,0)},{"Milk",("eef3f2",0,.8f,.2f)},
         {"Iron",("4a4f55",.85f,.4f,0)},{"Rust",("8a4a2a",.4f,.25f,0)},{"Stone",("7b7468",0,.15f,0)},{"Fitting",("b08a3c",.9f,.55f,0)},{"Furnace",("ff6a1a",0,.5f,3)},{"Soot",("1d1a18",.3f,.1f,0)},{"Steel",("6b7079",.9f,.5f,0)},
-        {"Chitin",("3b3330",.1f,.55f,0)},{"Underside",("8c7a63",0,.3f,0)},{"Mineral",("262a33",.3f,.6f,0)},{"Amber",("e0a040",0,.7f,1.2f)},{"Lamp",("5ff2d8",0,.8f,2.5f)},{"Fang",("d9ccb0",0,.5f,0)}};
+        {"Chitin",("3b3330",.1f,.55f,0)},{"Underside",("8c7a63",0,.3f,0)},{"Mineral",("262a33",.3f,.6f,0)},{"Amber",("e0a040",0,.7f,1.2f)},{"Lamp",("5ff2d8",0,.8f,2.5f)},{"Fang",("d9ccb0",0,.5f,0)},
+        // The Iron Colossus's spoils (visual review: these six were missing, so the core, plate, joint, alloy, heart and
+        // ember cluster were built in the magenta fallback).
+        {"ColIron",("3e4349",.85f,.38f,0)},{"ColSoot",("1f1c1a",.3f,.12f,0)},{"Hollowsteel",("5d7180",.9f,.6f,0)},
+        {"Alloy",("a8b6c4",.95f,.7f,.35f)},{"Ember",("ff7a24",0,.55f,2.4f)},{"Heart",("ff5a14",0,.6f,3)}};
+    // Rebuild only the materials, from the table, without reimporting the creatures.  -executeMethod PhaseXCreatures.Recolour
+    public static void Recolour()
+    {
+        int n=0;
+        foreach(var path in AssetDatabase.FindAssets("t:Material",new[]{Dir.TrimEnd('/')}).Select(AssetDatabase.GUIDToAssetPath))
+        {
+            var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!m || !m.name.StartsWith("Creature"))continue;
+            string key=m.name.Substring("Creature".Length);
+            if(!Colours.ContainsKey(key))continue;
+            var before=m.GetColor("_BaseColor");
+            if(before!=new Color(1,0,1,1))continue;   // only the magenta fallbacks
+            var shell=new Material(m){name=key};
+            Paint(shell);n++;
+            Debug.Log("X recoloured "+m.name+" -> "+m.GetColor("_BaseColor"));
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log($"X recolour done {n}");
+        EditorApplication.Exit(0);
+    }
     static int count,errors;
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
     static T Asset<T>(string path) where T:ScriptableObject

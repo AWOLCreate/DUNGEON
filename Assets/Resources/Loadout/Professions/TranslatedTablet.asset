@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: c56a2e05e485b22439de1f9a5e3640f7, type: 3}
   category: 7
   slot: 0
-  worldPrefab: {fileID: 8650473261511834242, guid: 16829a7858c0cb247a69c3464895dea9, type: 3}
+  worldPrefab: {fileID: 6102641591667821196, guid: 02d91a79f7bc3e84e9564c8fd00afd6a, type: 3}
   equippedModel: {fileID: 0}
   weight: 1.5
   value: 120
@@ -58,3 +58,12 @@ MonoBehaviour:
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
