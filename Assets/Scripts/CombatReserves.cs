@@ -74,7 +74,9 @@ public sealed partial class CombatController
     void DrawReserves()
     {
         if(MenuOpen || Phase==CombatPhase.Disabled || DungeonParty.Menu)return;
-        var saved=GUI.color;
+        var saved=GUI.color;var unscaled=GUI.matrix;
+        // Laid out for 1080 lines; grows from the bottom centre with the ability bar and mana above it (AbilityCaster).
+        GUIUtility.ScaleAroundPivot(Vector2.one*GameSettings.HudScale,new Vector2(Screen.width*.5f,Screen.height));
         void Meter(float value,string label,int y,Color ink,float full=100)
         {
             float x=Screen.width*.5f-98;
@@ -87,6 +89,6 @@ public sealed partial class CombatController
         }
         if(Stamina<MaxStamina)Meter(Stamina,"Stamina",Screen.height-49,new Color(.55f,.94f,.65f),MaxStamina);
         if(Posture>0 || Broken)Meter(Posture,Broken?"Guard broken":"Posture",Screen.height-72,new Color(1,.7f,.24f));
-        GUI.color=saved;
+        GUI.color=saved;GUI.matrix=unscaled;
     }
 }
