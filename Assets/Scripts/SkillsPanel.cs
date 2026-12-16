@@ -135,7 +135,7 @@ public sealed class SkillsPanel : MonoBehaviour
             GUI.Label(new Rect(r.x+12,r.y+10,184,34),name,new GUIStyle(title){fontSize=20});
             GUI.Label(new Rect(r.x+12,r.y+46,180,64),text,small);
             var kit=StartingArmory.Suggest(preset);
-            string skill=armory?(string.IsNullOrEmpty(kit.skill)?"none (pick one in the Armory)":AbilityLibrary.Get(kit.skill)?.displayName??kit.skill):AbilityLibrary.Get(AbilityLibrary.StartingAbility(preset))?.displayName;
+            string skill=armory?(string.IsNullOrEmpty(kit.skill)?"Your pick, in the Armory":AbilityLibrary.Get(kit.skill)?.displayName??kit.skill):AbilityLibrary.Get(AbilityLibrary.StartingAbility(preset))?.displayName;
             string pieces=string.Join(", ",kit.Items.Take(5).Select(d=>d.displayName));
             GUI.Label(new Rect(r.x+12,r.y+114,180,20),"Suggested skill",dim);
             GUI.Label(new Rect(r.x+12,r.y+132,180,22),skill,label);
