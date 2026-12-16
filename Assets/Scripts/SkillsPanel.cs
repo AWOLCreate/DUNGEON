@@ -97,7 +97,13 @@ public sealed class SkillsPanel : MonoBehaviour
         GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
         if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
-        else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)ArmoryPanel.Draw(bag,Say);
+        else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)
+        {
+            // Attributes and the kit are set together before setting out (spec 30, 41, 42): the Character page stays reachable.
+            if(Button(new Rect(452,19,84,32),"Armory",tab!=1))tab=0;
+            if(Button(new Rect(540,19,124,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(tab==1)Character();else ArmoryPanel.Draw(bag,Say);
+        }
         else
         {
             if(Button(new Rect(452,19,84,32),"Skills",tab==0))tab=0;
