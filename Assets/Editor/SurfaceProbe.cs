@@ -50,6 +50,50 @@ public static class SurfaceProbe
         }
         foreach(var kv in count)Debug.Log($"SURFACE {place}: {kv.Key} x{kv.Value}  ({string.Join(", ",names[kv.Key])})");
     }
+    // Art: the largest untextured, colourless surfaces in view of play: a plain material with no base map and a grey
+    // colour, or Unity's default. Logs GREY <place>: the top groups by surface area, name pattern and material.
+    static void Grey(string place)
+    {
+        var groups=new Dictionary<string,(float area,int n)>();
+        foreach(var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            if(!r.enabled || !r.gameObject.activeInHierarchy || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer)continue;
+            foreach(var m in r.sharedMaterials)
+            {
+                if(!m)continue;
+                bool textured=(m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap")) || (m.HasProperty("_MainTex") && m.GetTexture("_MainTex"));
+                var c=m.HasProperty("_BaseColor")?m.GetColor("_BaseColor"):m.HasProperty("_Color")?m.color:Color.white;
+                Color.RGBToHSV(c,out _,out float sat,out _);
+                bool plain=m.name.StartsWith("Default") || m.name=="Lit" || (!textured && sat<.1f && !m.shader.name.Contains("Vfx") && !m.shader.name.Contains("Sky"));
+                if(!plain)continue;
+                var b=r.bounds.size;float area=b.x*b.z+b.x*b.y+b.y*b.z;
+                string key=System.Text.RegularExpressions.Regex.Replace(r.name,@"[_ ]?\(?-?\d+\)?","#")+" ["+m.name.Replace(" (Instance)","")+"]";
+                groups[key]=groups.TryGetValue(key,out var g)?(g.area+area,g.n+1):(area,1);
+            }
+        }
+        foreach(var kv in groups.OrderByDescending(k=>k.Value.area).Take(14))Debug.Log($"GREY {place}: {kv.Key} x{kv.Value.n}, {kv.Value.area:0} m2");
+    }
+    // A picture of each named object from a standing player's eye, about four metres off, toward the player's spawn.
+    static void Look(string place,params string[] names)
+    {
+        string folder=SessionState.GetString(Key+".Folder","Art/PhaseX/Logs/Shots");Directory.CreateDirectory(folder);
+        var cam=new GameObject("Probe camera").AddComponent<Camera>();cam.fieldOfView=60;cam.enabled=false;
+        var me=DungeonParty.Local<PlayerAttack>().transform.position;
+        var rt=new RenderTexture(960,540,24);cam.targetTexture=rt;
+        foreach(var n in names)
+        {
+            var o=GameObject.Find(n);
+            if(!o){Debug.Log($"GREY {place}: no {n} to look at");continue;}
+            var c=o.TryGetComponent<Renderer>(out var r)?r.bounds.center:o.transform.position;
+            var away=me-c;away.y=0;if(away.sqrMagnitude<1)away=Vector3.back;
+            cam.transform.position=c+away.normalized*4+Vector3.up*(1.65f-c.y+o.transform.position.y);
+            cam.transform.LookAt(c);
+            cam.Render();cam.Render();
+            var tex=new Texture2D(960,540,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,960,540),0,0);tex.Apply();RenderTexture.active=null;
+            File.WriteAllBytes(Path.Combine(folder,$"Look{place}{n}.png"),tex.EncodeToPNG());
+        }
+        cam.targetTexture=null;Object.Destroy(rt);Object.Destroy(cam.gameObject);
+    }
     static IEnumerable<Vector3> Grid(Vector3 c,float half,float step){for(float x=-half;x<=half;x+=step)for(float z=-half;z<=half;z+=step)yield return c+new Vector3(x,0,z);}
     static IEnumerable<object> Load(string scene,string dest)
     {
@@ -79,15 +123,22 @@ public static class SurfaceProbe
         var me=DungeonParty.Local<PlayerAttack>().transform.position;
         Report("Kista approach (spawn, 40 m grid)",Grid(me,20,2));
         Report("Kista rooms",KistaWorld.Live.Rooms.SelectMany(r=>Grid(r.position,4,2)));
+        Grey("Kista");
+        Look("Kista","StayOvernightButton","Cube");
         foreach(var _ in Beds("Kista"))yield return null;
         foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
         me=DungeonParty.Local<PlayerAttack>().transform.position;
         Report("Hollowdeep spawn (20 m grid)",Grid(me,10,2));
         Report("Hollowdeep halls",KistaWorld.Live.Rooms.SelectMany(r=>Grid(r.position,4,2)));
+        Grey("Hollowdeep");
         foreach(var _ in Beds("Hollowdeep"))yield return null;
         foreach(var _ in Load("CampScene",null))yield return null;
         Report("Camp (40 m grid)",Grid(DungeonParty.Local<PlayerAttack>().transform.position,20,2));
+        Grey("Camp");
+        Look("Camp","TravelToDungeonButton","CaravanFloor","Plane");
         foreach(var _ in Load("GuildScene",null))yield return null;
         Report("Guild (24 m grid)",Grid(DungeonParty.Local<PlayerAttack>().transform.position,12,2));
+        Grey("Guild");
+        Look("Guild","SellZone","SellButton","CaravanFloor");
     }
 }

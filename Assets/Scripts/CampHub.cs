@@ -189,6 +189,9 @@ public sealed class CampHub : MonoBehaviour
         var ground=Part(transform,"Ground",PrimitiveType.Cube,Centre+Vector3.down*.26f,new(Extent.x*2,.5f,Extent.z*2),Earth,default,true);
         var soil=Resources.Load<Material>("Art/Materials/Ground");
         if(soil)ground.GetComponent<Renderer>().sharedMaterial=soil;
+        // The old grey platform stays as the floor's collider; the soil is drawn just below it.
+        if(GameObject.Find("Plane") is {} plane && plane.TryGetComponent<Renderer>(out var pr))pr.enabled=false;
+        KistaApproach.Planks();
         // Palisade: four solid walls, dressed with logs.
         float x=Extent.x-.3f,z0=Centre.z-Extent.z+.3f,z1=Centre.z+Extent.z-.3f;
         Barrier("Palisade N",new(0,1.6f,z1),new(Extent.x*2,3.2f,.6f));

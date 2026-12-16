@@ -276,7 +276,34 @@ public static class KistaApproach
     // its colour, which the posts use to show their state, and gains grain: a light wood texture that the colour
     // multiplies. Only untextured lit materials within the field are touched.
     static Texture2D grain;
-    public static void Grain(Vector3 centre,Vector2 half)
+    // Outside the dungeon (camp, guild hall) the caravan's deck and the controls on it kept Unity's default grey:
+    // the same planks and grained wood as in the field, and the guild's selling ground becomes a red rug.
+    public static void Planks()
+    {
+        var plank=Resources.Load<Material>("Breakables/Plank");
+        if(!plank)return;
+        GrainTexture();
+        void Dress(Renderer r,Vector3 size,string name)
+        {
+            if(!r || r.sharedMaterial && r.sharedMaterial.mainTexture)return;
+            var m=new Material(plank){name=name,mainTexture=grain};
+            m.mainTextureScale=new Vector2(Mathf.Max(1,Mathf.Round(Mathf.Max(size.x,size.z)/1.2f)),1);
+            m.SetFloat("_Smoothness",.15f);
+            r.sharedMaterial=m;
+        }
+        var deck=GameObject.Find("CaravanFloor");
+        if(deck)Dress(deck.GetComponent<Renderer>(),deck.transform.lossyScale,"CaravanDeck");
+        foreach(var b in Object.FindObjectsByType<TravelButton>(FindObjectsSortMode.None))Dress(b.GetComponent<Renderer>(),b.transform.lossyScale,"ControlWood");
+        foreach(var b in Object.FindObjectsByType<SellButton>(FindObjectsSortMode.None))Dress(b.GetComponent<Renderer>(),b.transform.lossyScale,"ControlWood");
+        var sell=Object.FindAnyObjectByType<SellZone>();
+        if(sell && sell.TryGetComponent<Renderer>(out var rug) && !(rug.sharedMaterial && rug.sharedMaterial.mainTexture))
+        {
+            var m=Lit("SellRug",new Color(.46f,.13f,.1f));
+            m.mainTexture=grain;m.mainTextureScale=new Vector2(14,1);m.SetFloat("_Smoothness",0);
+            rug.sharedMaterial=m;
+        }
+    }
+    static void GrainTexture()
     {
         if(!grain)
         {
@@ -295,6 +322,10 @@ public static class KistaApproach
                 }
             grain.SetPixels(px);grain.Apply(true);
         }
+    }
+    public static void Grain(Vector3 centre,Vector2 half)
+    {
+        GrainTexture();
         // The caravan's deck: planks.
         var deck=GameObject.Find("CaravanFloor");
         var plank=Resources.Load<Material>("Breakables/Plank");

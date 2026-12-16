@@ -79,6 +79,7 @@ public sealed class GuildHall:MonoBehaviour
         // The old ground plane stays as the floor's collider; the flagstones are drawn over it.
         var plane=GameObject.Find("Plane");
         if(plane && plane.TryGetComponent<Renderer>(out var pr))pr.enabled=false;
+        KistaApproach.Planks();
         float width=East-West,depth=North-South;
         int nx=Mathf.RoundToInt(width/Module),nz=Mathf.RoundToInt(depth/Module);
         for(int i=0;i<nx;i++)
