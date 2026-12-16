@@ -105,6 +105,22 @@ public static class ZoneReview
         Debug.Log($"ZONES {name}: {string.Join(", ",seen)}");
         eye.targetTexture=null;Object.Destroy(rt);Object.Destroy(tex);shots++;
     }
+    // What the player sees through their own camera, view-model arms and held things included (the review eye hides those).
+    static IEnumerable<object> View(string name)
+    {
+        Drop();
+        foreach(var _ in Wait(3))yield return null;
+        var game=Camera.main;
+        if(!game){Debug.Log("ZONES no player camera for "+name);yield break;}
+        string folder=SessionState.GetString(Key+".Folder","Art/PhaseX/Logs/Zones");Directory.CreateDirectory(folder);
+        var rt=new RenderTexture(1280,720,24);var keep=game.targetTexture;
+        game.targetTexture=rt;game.Render();game.Render();
+        var tex=new Texture2D(1280,720,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1280,720),0,0);tex.Apply();RenderTexture.active=null;
+        File.WriteAllBytes(Path.Combine(folder,name+".png"),tex.EncodeToPNG());
+        game.targetTexture=keep;Object.Destroy(rt);Object.Destroy(tex);shots++;
+        var arms=Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Where(r=>r.gameObject.name=="FirstPersonViewModel").ToList();
+        foreach(var a in arms)Debug.Log($"ZONES view arms {a.name}: material {a.sharedMaterial?.name} colour {(a.sharedMaterial&&a.sharedMaterial.HasProperty("_BaseColor")?a.sharedMaterial.GetColor("_BaseColor").ToString():"-")} texture {(a.sharedMaterial&&a.sharedMaterial.HasProperty("_BaseMap")?a.sharedMaterial.GetTexture("_BaseMap")?.name:"-")}");
+    }
     static void Drop(){if(eye)Object.Destroy(eye.gameObject);eye=null;}
     static IEnumerable<object> Round(string place)
     {
@@ -166,6 +182,14 @@ public static class ZoneReview
         var title=Camera.main;
         if(title)foreach(var _ in Shot("Title-Screen",title.transform.position,title.transform.forward))yield return null;
         Drop();
+        if(Only=="Hands")
+        {
+            foreach(var _ in Load("CampScene",null))yield return null;
+            foreach(var _ in View("Hands-Camp"))yield return null;
+            foreach(var _ in Load("DungeonScene","kista"))yield return null;
+            foreach(var _ in View("Hands-Kista"))yield return null;
+            yield break;
+        }
         if(Only==""){
         foreach(var _ in Load("CampScene",null))yield return null;
         foreach(var _ in Round("Camp"))yield return null;

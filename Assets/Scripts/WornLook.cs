@@ -14,7 +14,6 @@ public sealed class WornLook : MonoBehaviour
     readonly List<Renderer> parts=new();
     Camera own;
     int shown=-1;
-    Color clay;bool clayRead;
     void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Hide;
     void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Hide;
     void Hide(ScriptableRenderContext context,Camera camera)
@@ -59,10 +58,9 @@ public sealed class WornLook : MonoBehaviour
                 }
             }
         }
-        // Skin: the first tone is the body's own clay, left as it is.
+        // Skin: every tone, the default included, is painted (Appearance.Skins).
         var body=Skin.material;
-        if(!clayRead){clay=body.HasProperty("_BaseColor")?body.GetColor("_BaseColor"):Color.white;clayRead=true;}
-        Paint(body,look.skin==0?clay:Appearance.Skins[look.skin].colour);
+        Paint(body,Appearance.Skins[look.skin].colour);
         foreach(var arms in FindObjectsByType<FirstPersonViewModel>())
             if(arms.TryGetComponent<SkinnedMeshRenderer>(out var a) && a.sharedMesh)
                 a.sharedMaterial=body;

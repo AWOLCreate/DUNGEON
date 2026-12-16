@@ -69,8 +69,9 @@ public static class AppearanceCheck
         if(!w || !w.Skin)yield break;
         Ok(AppearanceParts.Set && AppearanceParts.Set.pieces.Length==Appearance.Pieces.Length && Appearance.Pieces.All(p=>AppearanceParts.Set.transform.Find(p.id)),
             $"every piece in the catalogue is in the built model ({AppearanceParts.Set?.pieces.Length})");
-        Ok(w.Worn.Count==0,"the default is the plain clay figure");
+        Ok(w.Worn.Count==0,"the default is the plain figure");
         var clay=w.Skin.material.GetColor("_BaseColor");
+        Ok(clay==Appearance.Skins[0].colour,$"the default skin is the natural first tone, not the grey-blue clay ({clay})");
         var head=Bone(w,"Head");var chest=Bone(w,"Chest");var hips=Bone(w,"Hips");
         var look=new Appearance.Look{hair="Hair_Topknot",face="Face_Brows",cloak="Cloak_Short",extra="Acc_Pouch",skin=2,hairColour=3,dye=2,trim=1};
         Appearance.Preview(look);
@@ -168,9 +169,9 @@ public static class AppearanceCheck
         Ok(shots.Count==looks.Length*3,$"{shots.Count} mirror photographs");
         mirror.Cancel();
         Ok(Appearance.Shown.Same(Appearance.Saved),"closing the mirror leaves the kept look on");
-        Ok(clay.a>0,"the clay colour was read");
+        Ok(clay.a>0,"the default colour was read");
         Appearance.ResetAppearance();yield return null;yield return null;
-        Ok(w.Worn.Count==0 && w.Skin.material.GetColor("_BaseColor")==clay,"a reset look is the plain clay figure again");
+        Ok(w.Worn.Count==0 && w.Skin.material.GetColor("_BaseColor")==clay,"a reset look is the plain figure in the default tone again");
     }
     static Texture2D Shoot(Camera cam)
     {

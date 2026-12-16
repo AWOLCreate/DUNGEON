@@ -5,7 +5,7 @@ using UnityEngine;
 // Phase X milestone 23: how the character looks, chosen at the guild's mirror (AppearanceMirror, O).
 // The pieces are modelled on the DUNGEON body itself (Art/PhaseX/Appearance/cosmetics.py) and ride the bone that
 // region of skin is weighted to (WornLook), so every animation the body plays carries them. Purely cosmetic: nothing
-// here changes damage, defence, weight or any other number. The plain clay figure with nothing on is the default.
+// here changes damage, defence, weight or any other number. The plain figure with nothing on is the default.
 public static class Appearance
 {
     [System.Serializable] public sealed class Look
@@ -30,8 +30,9 @@ public static class Appearance
         new(Slot.Cloak,"Cloak_Short","Short cloak"),new(Slot.Cloak,"Cloak_Long","Long cloak","rank:C"),new(Slot.Cloak,"Cloak_Mantle","Collared mantle","contracts:3"),
         new(Slot.Extra,"Acc_Scarf","Scarf"),new(Slot.Extra,"Acc_Pouch","Belt and pouch"),new(Slot.Extra,"Acc_Pauldron","Shoulder guard","gold:150"),
     };
-    // Index 0 of Skins leaves the body's own clay colour untouched.
-    public static readonly Swatch[] Skins={new("Clay","a6b3ba"),new("Sand","d9b48f"),new("Umber","8a5a3c"),new("Rose","e3a99a"),new("Olive","a99a64"),new("Deep","5b3a29")};
+    // Index 0 is the default tone. It used to be the body's own grey-blue clay, which read as an untextured mannequin on
+    // the first-person hands (release review); the clay is still offered, last, for anyone who wants that look.
+    public static readonly Swatch[] Skins={new("Fair","e2bc9c"),new("Sand","d9b48f"),new("Umber","8a5a3c"),new("Rose","e3a99a"),new("Olive","a99a64"),new("Deep","5b3a29"),new("Clay","a6b3ba")};
     public static readonly Swatch[] HairColours={new("Chestnut","5a3b28"),new("Black","1f1a1c"),new("Ash","b8b2a7"),new("Copper","a4512a"),new("Straw","d6b45c"),new("Frost","e9eef2","bestiary:8")};
     public static readonly Swatch[] Dyes={new("Slate blue","5d6f8a"),new("Moss","5e6b3a"),new("Russet","8a4b2e"),new("Undyed","b9ad94"),new("Crimson","8e1f26","boss"),
         new("Hollow teal","2f8a86","bestiary:8"),new("Royal violet","5b3a86","gold:120"),new("Guild gold","b88a2a","rank:C")};
