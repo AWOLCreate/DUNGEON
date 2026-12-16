@@ -22,7 +22,17 @@ public static partial class PhaseIIITest
         ("Padded",ArmorClass.Light,12,15),("Chainmail",ArmorClass.Medium,20,35),("IronPlate",ArmorClass.Heavy,30,50)};
     static string Code(ItemDefinition d){var g=WeaponScaling.Of(d);string L(ScaleGrade x)=>x==ScaleGrade.None?"N":x.ToString();return L(g.str)+L(g.dex)+L(g.intel)+L(g.faith);}
 
+    // A character of its own with 7 Strength and 7 Dexterity (base 4 and 3 points each), so every weapon's requirement is met.
     static IEnumerator CatalogRun()
+    {
+        string was=CharacterSkills.StorageKey;
+        CharacterSkills.UseStore("Dungeon.CatalogCheck.Character");CharacterSkills.ResetCharacter();
+        CharacterSkills.AwardCampaign("catalog-check",6,out _);
+        var add=new int[CharacterStats.Count];add[(int)CharacterStats.Attribute.Strength]=3;add[(int)CharacterStats.Attribute.Dexterity]=3;CharacterSkills.Allocate(add,out _);
+        try{var run=CatalogSteps();while(run.MoveNext())yield return run.Current;}
+        finally{CharacterSkills.ResetCharacter();CharacterSkills.UseStore(was);}
+    }
+    static IEnumerator CatalogSteps()
     {
         var armory=Resources.LoadAll<ItemDefinition>("Armory");
         var weapons=armory.Where(d=>d.category==ItemKind.Weapon).ToArray();

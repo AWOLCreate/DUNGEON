@@ -107,6 +107,11 @@ public static class StarterArmoryBuild
         def.name=name;
         return def;
     }
+    // Attribute values (base 4) a weapon asks for. A new character has 4 in each and 3 points to spend, so every one of
+    // these can be met at the start, but only by putting points where the weapon wants them (spec 38: nothing undisclosed).
+    static readonly Dictionary<string,(int str,int dex)> Needs=new(){
+        ["IronGreatsword"]=(6,0),["IronGreataxe"]=(7,0),["IronWarhammer"]=(7,0),["IronHalberd"]=(6,0),["IronBattleaxe"]=(5,0),
+        ["IronLongsword"]=(5,0),["IronGlaive"]=(5,5),["IronRapier"]=(0,6),["IronKatana"]=(0,6),["IronScimitar"]=(0,5)};
     static void Weapon1(Weapon w)
     {
         var from=Resources.Load<ItemDefinition>("Loadout/"+w.from);
@@ -115,7 +120,7 @@ public static class StarterArmoryBuild
         d.damage=w.damage;d.bonusDamage=0;d.scaled=true;d.strScale=w.str;d.dexScale=w.dex;d.intScale=w.intel;d.faithScale=w.faith;
         d.weight=w.weight;d.speed=w.speed;d.recovery=w.recovery;d.reach=w.reach;d.stamina=w.stamina;d.posture=w.posture;d.clash=w.clash;
         d.durability=w.durability;d.blockBonus=w.block;d.defense=0;d.starterCost=w.cost;d.value=Mathf.Max(10,w.cost*3);
-        d.needStrength=d.needDexterity=0;d.set="";d.outfit="";d.armorClass=ArmorClass.Unarmored;d.effort=0;
+        (d.needStrength,d.needDexterity)=Needs.TryGetValue(w.key,out var need)?need:(0,0);d.set="";d.outfit="";d.armorClass=ArmorClass.Unarmored;d.effort=0;
         // Catalysts strengthen learned abilities; that is never added as flat weapon damage.
         d.arcane=w.intel!=ScaleGrade.None?.2f:0;d.divine=w.faith!=ScaleGrade.None?.2f:0;
         d.inflictChance=0;

@@ -173,7 +173,8 @@ public class Inventory : MonoBehaviour
     }
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
     // An item that asks more Strength or Dexterity than the character has cannot be equipped.
-    public static bool MeetsNeeds(ItemDefinition def)=>!def || CharacterStats.Points(CharacterStats.Attribute.Strength)>=def.needStrength && CharacterStats.Points(CharacterStats.Attribute.Dexterity)>=def.needDexterity;
+    // Requirements are attribute values (the base 4 plus points spent), as talents read them (QA L2).
+    public static bool MeetsNeeds(ItemDefinition def,int[] pending=null)=>!def || CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Strength,pending)>=def.needStrength && CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity,pending)>=def.needDexterity;
     public bool Outfit(int index)
     {
         if(DungeonParty.Guest || !Valid(index))return false;

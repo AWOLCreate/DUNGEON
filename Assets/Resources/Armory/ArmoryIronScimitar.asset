@@ -63,6 +63,6 @@ MonoBehaviour:
   armorClass: 0
   effort: 0
   needStrength: 0
-  needDexterity: 0
+  needDexterity: 5
   starterCost: 25
   outfit: 

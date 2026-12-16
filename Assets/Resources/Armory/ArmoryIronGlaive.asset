@@ -62,7 +62,7 @@ MonoBehaviour:
   recovery: 1
   armorClass: 0
   effort: 0
-  needStrength: 0
-  needDexterity: 0
+  needStrength: 5
+  needDexterity: 5
   starterCost: 30
   outfit: 
