@@ -1311,9 +1311,12 @@ public class RunManager : MonoBehaviour
 
             if (playerDiedInDungeon)
             {
-                recentDeathPenaltySummary = BuildPersistentBonusLossSummary();
+                // What a death costs is set in DeathRules; by default the purchased bonuses go and the gear stays.
+                recentDeathPenaltySummary = DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
+                string gearLost = DeathRules.Apply(savedItems);
+                if (gearLost != "") recentDeathPenaltySummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary) ? gearLost : recentDeathPenaltySummary + ", " + gearLost;
                 AudioCuePlayer.UI(string.IsNullOrWhiteSpace(recentDeathPenaltySummary)?"Revive":"Lost");
-                ResetPersistentStatBonuses();
+                if (DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses();
                 pendingCampReturnTargetHealth = savedPlayerBaseMaxHealth;
                 pendingCampReturnHealthEnforcementFrames = 45;
                 recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
