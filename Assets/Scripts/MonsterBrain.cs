@@ -430,6 +430,27 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Desired=dir*speed*Chill;
         Step(Desired);
     }
+    // Balance (play safe): a heavy blow that reached nobody leaves its maker open, and a creature in reach takes the opening
+    // at once, without its usual pause between attacks. Trials switch these off to measure the rest.
+    public static bool Punishing=true,Circling=true;
+    public static int Punished;
+    bool Punish(float range,Vector3 dir)
+    {
+        if(!Punishing || Committed || !Target || !Target.TryGetComponent<CombatController>(out var foe) || !foe.OpenAfterWhiff || !Token())return false;
+        if(!Clear(Target.transform.position+Vector3.up*.84f,Target.transform))return false;
+        var attack=Pick(range);
+        if(attack==null)return false;
+        Turn(dir,data.turnSpeed*4);
+        Launch(attack);Punished++;
+        return true;
+    }
+    // Another creature of the group is close to the same target.
+    bool Busy()
+    {
+        foreach(var other in group)
+            if(other!=this && other.Target==Target && !other.Life.IsDead && Flat(other.Pos-Target.transform.position).magnitude<other.Size+3)return true;
+        return false;
+    }
     bool Token()
     {
         int n=0;
@@ -520,6 +541,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Stalk(diff,range))return;
         if(Ambush(diff,range))return;
         Watch(range,dir);
+        if(Punish(range,dir))return;
         if(State==HuntState.Retreat && Age<(hound?.67f:.38f))
         {
             Turn(dir,data.turnSpeed);Go(Pos+transform.right*side-dir*1.4f,data.speed*.57f,false);return;
@@ -548,6 +570,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(available>0 && Token() && range>available-.14f)
             Go(Target.transform.position,data.speed*.48f,false);
         else if(range>Size+.66f && Age>.29f && Token())Go(Target.transform.position,data.speed*.62f,false);
+        // Balance (teamwork): while a packmate keeps the target busy, a Hound works round to the target's back.
+        else if(hound && Circling && Busy())Go(Target.transform.position-Flat(Target.transform.forward).normalized*preferred+transform.right*side*.3f,data.speed*.7f,false);
         else if(range<preferred || !Token() || hound)Go(Pos+transform.right*side*1.3f-dir*.16f,data.speed*.36f,false);
     }
     void Attack()

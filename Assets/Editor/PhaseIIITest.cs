@@ -80,6 +80,7 @@ public static partial class PhaseIIITest
         if(mode=="armory"){var run=ArmoryRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="persist"){var run=PersistRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="novice"){var run=NoviceRun();while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode=="punish"){var run=PunishRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="director"){var run=DirectorRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="scavenge"){var run=ScavengeRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="temper"){var run=TemperRun();while(run.MoveNext())yield return run.Current;yield break;}

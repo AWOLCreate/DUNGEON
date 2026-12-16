@@ -38,6 +38,9 @@ public sealed partial class CombatController : MonoBehaviour
     Health health;
     float readyUntil, heldSince, duration, remaining, span;
     bool pressed, heavyQueued, blocking;
+    // Balance (play safe): a heavy blow that reached nobody leaves an opening creatures take (MonsterBrain.Punish).
+    bool landedThisSwing;
+    public bool OpenAfterWhiff=>Attack!=null && ComboIndex<0 && !landedThisSwing && Phase==CombatPhase.Recovery;
     Vector3 impulse;
     string reaction;
     public string ExtraPose => reaction;
@@ -405,7 +408,7 @@ public sealed partial class CombatController : MonoBehaviour
         Direction=strike.direction;
         if(strike.context==AttackContext.Air)airStrikes++;
         owed=strike.context==AttackContext.Air;
-        owedHeavy=strike.heavy;
+        owedHeavy=strike.heavy;landedThisSwing=false;
         touched=false;
         momentumLive=carried;
         entrySpeed=speed;
@@ -544,6 +547,7 @@ public sealed partial class CombatController : MonoBehaviour
         int before=target.CurrentHealth;
         target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback,null,default,Contact.Part,zone.posture));
         if(before<=target.CurrentHealth)return;
+        landedThisSwing=true;
         Stimulus.Emit(point,transform,NoiseKind.Combat);
         bool heavy=ComboIndex<0;
         float hold=Attack.hitStop>=0?Mathf.Min(Attack.hitStop,rules.stopLimit):heavy || finishing?rules.stopHeavy:rules.stopLight;
