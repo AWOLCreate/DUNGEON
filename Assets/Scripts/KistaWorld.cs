@@ -271,6 +271,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         // RR-008: a new character's first day (NoviceGrace) meets no Brute, and every other den past the first rooms stays empty.
         bool grace=NoviceGrace.Active && plan.day<=1;
         if(grace && rank==2)rank=1;
+        // Early campaigns ramp up after the first day: day two keeps every other Brute den, day three two in three.
+        else if(rank==2 && NoviceGrace.Ramping && (plan.day<=2?(i/2)%2!=0:(i/2)%3==2))rank=1;
         bool quiet=grace && i>=3 && i%2==1;
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
