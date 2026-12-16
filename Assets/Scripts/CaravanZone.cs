@@ -101,15 +101,44 @@ public class CaravanZone : MonoBehaviour
         {
             var rack=new GameObject("Cargo Rack "+(i+1));rack.transform.SetParent(transform,true);
             rack.transform.position=new Vector3(b.min.x-.7f,b.min.y,b.center.z+(i-1)*1.3f);
+            // Real crates, lit by the camp's light, each set a little askew (zone review: flat unlit cubes read as grey blocks).
+            var model=Resources.Load<GameObject>("World/Hollowdeep/Props/Crate");
+            float y=0;
             for(int k=0;k<3;k++)
             {
-                var crate=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(crate.GetComponent<Collider>());
-                crate.name="Crate";crate.transform.SetParent(rack.transform,false);
-                crate.transform.localPosition=new Vector3(0,.3f+k*.58f,0);crate.transform.localScale=new Vector3(.9f,.55f,1.1f);
-                crate.GetComponent<Renderer>().sharedMaterial=wood;
+                GameObject crate;
+                if(model)
+                {
+                    crate=Instantiate(model,rack.transform);
+                    foreach(var c in crate.GetComponentsInChildren<Collider>())Destroy(c);
+                    foreach(var m in crate.GetComponentsInChildren<MonoBehaviour>())Destroy(m);
+                    var size=Size(crate);float fit=size.y>0?.55f/size.y:1;
+                    crate.transform.localScale=Vector3.one*fit*(k==2?.85f:1);
+                    crate.transform.localRotation=Quaternion.Euler(0,(i*37+k*53)%17-8+(k==1?90:0),0);
+                    crate.transform.localPosition=new Vector3(0,y,0);
+                    // Its foot on the one below, wherever the model's own pivot is.
+                    float foot=Bottom(crate)-rack.transform.position.y;
+                    crate.transform.localPosition+=Vector3.up*(y-foot);
+                    y+=size.y*fit*(k==2?.85f:1);
+                }
+                else
+                {
+                    crate=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(crate.GetComponent<Collider>());
+                    crate.transform.SetParent(rack.transform,false);
+                    crate.transform.localPosition=new Vector3(0,.3f+k*.58f,0);crate.transform.localScale=new Vector3(.9f,.55f,1.1f);
+                    crate.GetComponent<Renderer>().sharedMaterial=wood;
+                }
+                crate.name="Crate";
             }
             RackCount++;
         }
+    }
+
+    static float Bottom(GameObject o){var rs=o.GetComponentsInChildren<Renderer>();float m=float.MaxValue;foreach(var r in rs)m=Mathf.Min(m,r.bounds.min.y);return rs.Length>0?m:o.transform.position.y;}
+    static Vector3 Size(GameObject o)
+    {
+        var rs=o.GetComponentsInChildren<Renderer>();if(rs.Length==0)return Vector3.one;
+        var b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);return b.size;
     }
 
     public int CurrentCargoValue

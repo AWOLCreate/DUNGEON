@@ -51,6 +51,36 @@ public class TravelButton : MonoBehaviour
         cachedAccentColors = false;
     }
 
+    // The caravan's travel posts (CampCaravan prefab) were bare plank pillars that said nothing (zone review): each gets
+    // a small sign on its head with where it goes. Words only; what it does is unchanged.
+    private void Start()
+    {
+        if (action != TravelButtonAction.Travel || stateLabel != null || !TryGetComponent<Renderer>(out var body)) return;
+        string where = destinationScene == "GuildScene" ? "Guild Hall" : destinationScene == "DungeonScene" ? "Expedition" : destinationScene == "CampScene" ? "Camp" : "";
+        if (where.Length == 0) return;
+        var b = body.bounds;
+        var holder = transform.parent ? transform.parent : transform;
+        var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(board.GetComponent<Collider>());
+        board.name = "Travel Sign";
+        board.transform.SetParent(holder, true);
+        var across = holder.right;
+        board.transform.SetPositionAndRotation(new Vector3(b.center.x, b.max.y + 0.17f, b.center.z), Quaternion.LookRotation(across, Vector3.up));
+        board.transform.localScale = new Vector3(0.64f, 0.22f, 0.05f);
+        var wood = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.34f, 0.23f, 0.14f) };
+        board.GetComponent<Renderer>().sharedMaterial = wood;
+        // Written on both faces (world text turns to its reader; the board hides the far face's copy).
+        foreach (float face in new[] { -1f, 1f })
+        {
+            var words = new GameObject("Label");
+            words.transform.SetParent(holder, true);
+            words.transform.SetPositionAndRotation(board.transform.position + across * (0.03f * face), board.transform.rotation);
+            var label = words.AddComponent<TextMesh>();
+            label.text = where; label.anchor = TextAnchor.MiddleCenter; label.alignment = TextAlignment.Center;
+            label.fontSize = 40; label.characterSize = 0.022f; label.fontStyle = FontStyle.Bold; label.color = new Color(0.96f, 0.93f, 0.84f);
+        }
+    }
+
     private void Update()
     {
         if (action == TravelButtonAction.CaravanSelectReturnToCamp ||
