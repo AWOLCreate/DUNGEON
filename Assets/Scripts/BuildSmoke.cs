@@ -83,7 +83,12 @@ public sealed class BuildSmoke : MonoBehaviour
             Ok(worn.Worn.Count==3,$"a look shows on the body ({worn.Worn.Count} pieces)");
             // The wearer's own camera never draws the look: photograph it in the mirror.
             var mirror=AppearanceMirror.Live;
-            Ok(mirror && mirror.Open(),"the guild mirror opens");
+            // A player still settling after the scene load (landing, a swing, a menu closing) cannot open a menu that frame:
+            // try for three seconds, and say why if it never opens.
+            bool opened=false;
+            for(float until=Time.realtimeSinceStartup+3;mirror && !(opened=mirror.Open()) && Time.realtimeSinceStartup<until;)yield return null;
+            var cc=me?me.GetComponent<CombatController>():null;
+            Ok(opened,"the guild mirror opens"+(opened?"":$" (mirror {(mirror?"present":"missing")}, menu open {cc && cc.MenuOpen}, phase {(cc?cc.Phase.ToString():"none")})"));
             if(mirror && mirror.IsOpen)
             {
                 mirror.Choose(new Appearance.Look{hair="Hair_Topknot",face="Face_Brows",cloak="Cloak_Short",hairColour=3,dye=2});
