@@ -647,16 +647,17 @@ public static partial class SkillsCheck
         Ok(tools,"the developer panel is on the player in the editor");
         if(tools)
         {
+            int held=CharacterProgress.Unspent;
             tools.GrantPoints(5);
-            Ok(CharacterProgress.Unspent==0,"outside the sandbox nothing is granted");
+            Ok(CharacterProgress.Unspent==held,"outside the sandbox nothing is granted");
             tools.EnterSandbox();
             tools.ClearSandbox();
             Ok(CharacterSkills.Sandbox && CharacterSkills.StorageKey==CharacterSkills.SandboxKey,"the sandbox uses its own save slot");
             tools.GrantPoints(5);
             Ok(CharacterProgress.Unspent==5,"+5 test points");
             tools.SimulateCampaign();
-            Ok(CharacterProgress.Unspent==10,$"a simulated campaign grants its reward ({tools.Said})");
-            Ok(!tools.RepeatCampaign() && CharacterProgress.Unspent==10,$"repeating it is refused ({tools.Said})");
+            Ok(CharacterProgress.Unspent==5+CharacterProgress.CampaignReward,$"a simulated campaign grants its reward ({tools.Said})");
+            Ok(!tools.RepeatCampaign() && CharacterProgress.Unspent==5+CharacterProgress.CampaignReward,$"repeating it is refused ({tools.Said})");
             tools.LearnAll();
             Ok(CharacterSkills.Knows("chain_lightning") && CharacterSkills.Knows("resurrection"),"learn every available ability");
             combat.SpendMana(40);caster.ResetCooldowns();
