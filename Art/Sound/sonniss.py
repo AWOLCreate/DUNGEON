@@ -178,5 +178,77 @@ def build():
     print('SONNISS written: Hound voices and attacks, landed hits, clashes, weapon swings, Brute voices')
 
 
-if __name__ == '__main__' and not sys.argv[1:]:
+def loop(x, d, at, blend=1.5):
+    """d seconds of x from at, its end crossfaded into its start so it loops without a seam."""
+    n, b = int(d * SR), int(blend * SR)
+    y = x[int(at * SR):int(at * SR) + n + b].copy()
+    ramp = np.linspace(0, 1, b)
+    head = y[:b] * ramp + y[n:n + b] * (1 - ramp)
+    return np.concatenate([head, y[b:n]])
+
+
+def build2():
+    seed(131)
+    orc = trim(load('Epic Stock Media - Humanoid*/*Orc*'))
+    pain = trim(load('Epic Stock Media - Humanoid*/*Sea Beast*'))
+    death = trim(load('Epic Stock Media - Humanoid*/*Death Vocal*'))
+    screech = trim(load('Epic Stock Media - Humanoid*/*Screeching*'))
+    huff = trim(load('SoundBits - Vox B*/*Violent*'))
+    # ---- Scavengers: small, quick humanoids: the same voices, higher and shorter. ----
+    emit('Scavenger', 'ScavengerAlert', 3, lambda i: mix((0, fit(pitch(screech, [1.15, 1.25, 1.08][i]), 0.5), 0.7),
+                                                         (0.08, loudest(pitch(orc, [1.35, 1.45, 1.3][i]), 0.5), 1.0)))
+    emit('Scavenger', 'ScavengerIdle', 3, lambda i: fit(pitch(huff, [1.1, 1.2, 1.0][i]), 0.6))
+    emit('Scavenger', 'ScavengerHurt', 3, lambda i: piece(pitch(pain, [1.3, 1.4, 1.25][i]), [0.3, 1.2, 2.2][i], 0.3))
+    emit('Scavenger', 'ScavengerDeath', 3, lambda i: fit(pitch(death, [1.2, 1.28, 1.14][i]), 1.27))
+    emit('Scavenger', 'ScavengerStun', 3, lambda i: fit(pitch(screech, [0.95, 1.0, 0.9][i]), 0.57))
+
+    rex = trim(load('344 Audio - Dinosaurs Vol. 1/*T Rex*'))
+    roar = takes('344 Audio - Dinosaurs Vol. 2/*Herbivore*')
+    raptor = trim(load('344 Audio - Dinosaurs Vol. 1/*Raptor*'))
+    hatch = takes('344 Audio - Dinosaurs Vol. 1/*Hatchling*', -40)
+    gurgle = trim(load('SoundBits - Vox B*/*Aquatic*'))
+    insect = trim(load('SoundBits - Vox B*/*Insectoid*'))
+    ghost = trim(load('SoundBits - Vox B*/*Ethereal*'))
+    # ---- Crystalback: a heavy quadruped: a great herbivore's roar and a deep reptile's rumble. ----
+    emit('Crystalback', 'CrystalbackAlert', 3, lambda i: loudest(pitch(roar[1], [1.0, 0.94, 1.06][i]), 1.3))
+    emit('Crystalback', 'CrystalbackIdle', 3, lambda i: piece(pitch(rex, [1.0, 0.92, 1.08][i]), [0.3, 1.9, 3.4][i], 1.2))
+    emit('Crystalback', 'CrystalbackHurt', 3, lambda i: loudest(pitch(roar[0], [1.25, 1.32, 1.18][i]), 0.45))
+    emit('Crystalback', 'CrystalbackDeath', 3, lambda i: fit(pitch(roar[0], [0.9, 0.86, 0.94][i]), 2.2))
+    emit('Crystalback', 'CrystalbackStun', 3, lambda i: piece(pitch(rex, [1.15, 1.2, 1.1][i]), [1.0, 2.5, 4.0][i], 0.6))
+    glass = trim(load('Epic Stock Media - Elemental*/*Glass*'))
+    emit('Crystalback', 'CrystalBreak', 3, lambda i: fit(pitch(glass, [1.0, 0.9, 1.1][i]), 0.9))
+    # ---- Burrower: a digger: a raptor's flare, a wet gurgle, a young reptile's cry. ----
+    emit('Burrower', 'BurrowerAlert', 3, lambda i: fit(pitch(raptor, [0.8, 0.74, 0.86][i]), 1.0))
+    emit('Burrower', 'BurrowerIdle', 3, lambda i: piece(pitch(gurgle, [0.7, 0.66, 0.75][i]), [0.2, 1.4, 2.6][i], 1.0))
+    emit('Burrower', 'BurrowerHurt', 3, lambda i: fit(pitch(hatch[i % len(hatch)], [0.8, 0.75, 0.85][i]), 0.4))
+    emit('Burrower', 'BurrowerDeath', 3, lambda i: fit(pitch(roar[0], [1.15, 1.1, 1.2][i]), 1.4))
+    emit('Burrower', 'BurrowerStun', 3, lambda i: piece(pitch(gurgle, [0.85, 0.8, 0.9][i]), [0.5, 1.6, 2.4][i], 0.55))
+    # ---- Deepcrawler: a long segmented crawler: insect trembles and a grim, hollow cry. ----
+    emit('Deepcrawler', 'DeepcrawlerAlert', 3, lambda i: fit(pitch(insect, [0.85, 0.8, 0.9][i]), 1.2))
+    emit('Deepcrawler', 'DeepcrawlerIdle', 3, lambda i: piece(pitch(insect, [0.7, 0.66, 0.75][i]), [0.2, 0.9, 1.6][i], 0.8))
+    emit('Deepcrawler', 'DeepcrawlerHurt', 3, lambda i: piece(pitch(insect, [1.15, 1.2, 1.1][i]), [0.1, 0.6, 1.2][i], 0.35))
+    emit('Deepcrawler', 'DeepcrawlerDeath', 3, lambda i: fit(pitch(ghost, [0.8, 0.76, 0.84][i]), 1.6))
+    emit('Deepcrawler', 'DeepcrawlerStun', 3, lambda i: piece(pitch(insect, [1.0, 0.95, 1.05][i]), [0.4, 1.0, 1.5][i], 0.55))
+    # ---- Sentinel: an armoured construct: a bowed metal moan, struck plates. ----
+    bowed = trim(load('The Noisery*/*Bowed*'))
+    clang = trim(load('The Noisery*/*Thud*'))
+    emit('Sentinel', 'SentinelAlert', 3, lambda i: piece(pitch(bowed, [1.2, 1.1, 1.3][i]), [1.0, 4.0, 7.0][i], 1.2))
+    emit('Sentinel', 'SentinelIdle', 3, lambda i: piece(pitch(bowed, [1.0, 0.94, 1.06][i]), [9.0, 11.0, 2.5][i], 1.1))
+    emit('Sentinel', 'SentinelHurt', 3, lambda i: fit(pitch(clang, [1.4, 1.5, 1.3][i]), 0.5))
+    emit('Sentinel', 'SentinelDeath', 3, lambda i: mix((0, fit(pitch(clang, 0.9 + 0.05 * i), 1.8), 1.0),
+                                                       (0.1, piece(pitch(bowed, 0.8), 5.0 + i, 1.6), 0.6)))
+    emit('Sentinel', 'SentinelStun', 3, lambda i: fit(pitch(clang, [1.2, 1.25, 1.15][i]), 0.6))
+
+    # ---- The camp: a campfire crackles under its air (the bed keeps what it had). ----
+    fire = load('Ivo Vicic - Campfire - Bonfire FX/24*')
+    old, _ = read(BANK / 'Beds/Camp_0.wav')
+    crackle = eq(loop(fire, len(old) / SR, 40.0), low=120)
+    crackle = crackle / (np.abs(crackle).max() + 1e-9)
+    emit('Beds', 'Camp', 1, lambda i: old / (np.abs(old).max() + 1e-9) + 0.4 * crackle, edges=False)
+    print('SONNISS 2 written: Scavenger, Crystalback, Burrower, Deepcrawler, Sentinel voices; CrystalBreak; camp fire')
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['2']:
+    build2()
+elif __name__ == '__main__' and not sys.argv[1:]:
     build()
