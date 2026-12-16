@@ -187,7 +187,8 @@ public static class ThiefLedger
     public static Def[] Mentors(int cycle)
     {
         var rng=new System.Random(cycle*7919+17);
-        return Talents.OrderBy(_=>rng.Next()).Take(Offers).ToArray();
+        // The cycle's order is fixed; talents already known are passed over, so no slot is wasted (QA L3).
+        return Talents.OrderBy(_=>rng.Next()).ToList().Where(t=>!Discovered(t.id)).Take(Offers).ToArray();
     }
     public static bool Study(string id,Inventory bag,out string message)
     {

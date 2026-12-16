@@ -73,6 +73,24 @@ public static class ThiefCheck
         int purse=bag.gold;
         Ok(!ThiefLedger.Study(offers.First(t=>!ThiefLedger.Discovered(t.id)).id,bag,out var away) && bag.gold==purse,"mentors teach only at the guild: "+away);
         Ok(ThiefLedger.DiscoverFrom(12345,"A manual in the chest",out var manual),"a chest manual discovers a talent: "+manual);
+        // QA L3: mentors pass over what is known; a felled creature is a deed.
+        foreach(var t in ThiefLedger.Mentors(5))ThiefLedger.Discover(t.id,"test",out _);
+        var fresh=ThiefLedger.Mentors(5);
+        Ok(fresh.Length==ThiefLedger.Offers && fresh.All(t=>!ThiefLedger.Discovered(t.id)),"mentors never offer a talent already known");
+        int fame=ThiefLedger.Notoriety;ThiefLedger.Deed("kill");
+        Ok(ThiefLedger.Notoriety==fame+ThiefLedger.Worth["kill"] && System.IO.File.ReadAllText("Assets/Scripts/ExpeditionJournal.cs").Contains("Deed(\"kill\")"),"felling a creature earns renown");
+        // QA M3: camp storage keeps a piece's own weight and value (a curse's pounds, a forged worth).
+        string campWas=CampWorks.StorageKey;CampWorks.StorageKey="Dungeon.ThiefCheck.Camp";CampWorks.ResetCamp();CampWorks.Reload();
+        PlayerPrefs.SetInt(CampWorks.StorageKey+".Level.warehouse",1);
+        var axe=Resources.Load<ItemDefinition>("Loadout/Dagger").Create();Professions.Curse(axe,"leaden");axe.value=999;
+        float heavy=axe.weight;bag.AddItem(axe);int at=bag.items.Count-1;
+        bool stored=CampWorks.Deposit(bag,at,out var storeSaid),back=CampWorks.Withdraw(bag,0,out var backSaid);
+        var again=bag.items.LastOrDefault();
+        Ok(stored && back && again!=null && Mathf.Approximately(again.weight,heavy) && again.value==999 && again.curse=="leaden",$"stored and taken back, a cursed piece keeps its weight and value ({storeSaid} {backSaid} {again?.weight} lb, {again?.value})");
+        Professions.Lift(again);
+        Ok(Mathf.Approximately(again.weight,Resources.Load<ItemDefinition>("Loadout/Dagger").Create().weight),"and lifting the curse gives back the true weight, no lighter");
+        bag.Remove(bag.items.IndexOf(again),1);
+        CampWorks.ResetCamp();CampWorks.StorageKey=campWas;CampWorks.Reload();
         // Daggers bought anywhere: a Knight with daggers backstabs as well as a Thief.
         var dagger=Resources.Load<ItemDefinition>("Loadout/Dagger");
         bag.ClearItems();   // the Knight puts down sword, ward and hauberk for paired daggers and no armour

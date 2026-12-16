@@ -170,7 +170,8 @@ public sealed class ThiefPanel : MonoBehaviour
         {
             var item=unknown[i];
             var at=new Rect(r.x+260+i*280,r.y+472,272,32);
-            if(canIdentify){if(GUI.Button(at,$"Study {item.itemName} ({ItemLore.Chance(item)*100:0}%)",button))ItemLore.Begin(Combat,bag,item,out notice);}
+            // At the guild the paid appraiser is open to everyone, Identify or not (QA L4).
+            if(canIdentify && !ItemLore.AtGuild){if(GUI.Button(at,$"Study {item.itemName} ({ItemLore.Chance(item)*100:0}%)",button))ItemLore.Begin(Combat,bag,item,out notice);}
             else{GUI.enabled=ItemLore.AtGuild && bag && bag.gold>=ItemLore.GuildFee(item);
                 if(GUI.Button(at,ItemLore.AtGuild?$"Appraiser: {item.itemName}, {ItemLore.GuildFee(item)} gold":item.itemName+" (appraiser at the guild)",button))ItemLore.Appraiser(bag,item,out notice);
                 GUI.enabled=true;}

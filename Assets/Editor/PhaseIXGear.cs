@@ -187,6 +187,7 @@ public static partial class PhaseIIITest
 
         // --- Out in the world -----------------------------------------------------------------------------------------
         var prize=GearForge.With(axe,Rarity.Epic,"giantsbane","storms","leaden");
+        string wantEnchant=prize.enchant,wantName=prize.itemName; // the chest veils the piece itself as it sets it out
         var box=DungeonFixtures.Chest(null,"g.chest",arena+new Vector3(10,0,6),Quaternion.identity);
         box.forged.Add(prize);
         DungeonFixtures.Arm(box,new System.Random(11),new FixtureTuning{arms=1,armour=1,arrows=0},1);
@@ -195,13 +196,15 @@ public static partial class PhaseIIITest
         yield return null;
         box.Use(p);
         yield return null;
-        var lying=box.Spilled.FirstOrDefault(l=>l && l.enchant==prize.enchant);
-        bool spilled=box.Opened && box.Spilled.Count>=3 && lying && lying.grade==(int)Rarity.Epic && lying.itemName==prize.itemName;
+        // Chest finds come veiled since 1b194cb (and three in ten cursed): identify it and lift any curse, then it is the same piece.
+        var lying=box.Spilled.FirstOrDefault(l=>l && (l.enchant==wantEnchant || l.hiddenEnchant==wantEnchant));
+        bool spilled=box.Opened && box.Spilled.Count>=3 && lying && lying.grade==(int)Rarity.Epic && (lying.itemName==wantName || lying.hiddenName==wantName);
         int slots=bag.items.Count;
         bool got=lying && bag.Collect(lying);
         var mine=bag.items.LastOrDefault();
+        if(mine!=null){Professions.Lift(mine);ItemLore.Identify(mine);}
         string says=mine!=null?EnchantTuning.Describe(mine):"";
-        Check(held==3 && spilled && got && bag.items.Count==slots+1 && mine.enchant==prize.enchant && mine.grade==(int)Rarity.Epic && mine.itemName==prize.itemName && mine.value==prize.value && Mathf.Approximately(mine.weight,axe.weight+3) &&
+        Check(held==3 && spilled && got && bag.items.Count==slots+1 && mine.enchant==wantEnchant && mine.grade==(int)Rarity.Epic && mine.itemName==wantName && mine.value==prize.value && Mathf.Approximately(mine.weight,axe.weight+3) &&
             says.StartsWith("Epic") && says.Contains("Brutes") && says.Contains("3 lb heavier") && EnchantTuning.Colour(mine)==rules.Tier(Rarity.Epic).colour,
             $"a chest sets its enchanted things out with the rest; \"{(mine!=null?mine.itemName:"")}\" picked up from the floor is still epic with its three enchantments, its worth and its weight, and the pack describes it: {says.Replace("\n"," | ")}");
         Object.Destroy(box.gameObject);Object.Destroy(post0);

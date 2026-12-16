@@ -64,6 +64,8 @@ public sealed class ExpeditionJournal:MonoBehaviour
     void Update()
     {
         if(UnityEngine.InputSystem.Keyboard.current!=null && GameKeys.Pressed(UnityEngine.InputSystem.Keyboard.current.jKey)){if(open)Close();else OpenAt(tab);}
+        // QA M4: Escape closes the journal too, like every other panel.
+        if(open && UnityEngine.InputSystem.Keyboard.current!=null && GameKeys.Pressed(UnityEngine.InputSystem.Keyboard.current.escapeKey))Close();
         if(Time.time<nextLook)return;
         nextLook=Time.time+.4f;
         var w=KistaWorld.Live;
@@ -126,6 +128,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
     {
         var e=Entry(d);if(e==null)return;
         e.felled++;if(Current!=null)Current.felled++;
+        ThiefLedger.Deed("kill"); // QA L3: felling a creature counts toward renown, as the deed table says
         Save();
     }
     void Begin(KistaWorld w)
