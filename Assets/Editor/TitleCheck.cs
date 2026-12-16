@@ -70,6 +70,7 @@ public static class TitleCheck
         foreach(var _ in Wait(1))yield return null;
         Ok(EditorBuildSettings.scenes.Length>0 && EditorBuildSettings.scenes[0].path==TitleSceneBuild.Path && EditorBuildSettings.scenes[0].enabled,"the title scene is first in the build list");
         Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && UnityEngine.Object.FindAnyObjectByType<TitleScreen>(),"the game opens on the title screen");
+        foreach(var _ in Wait(2.5f))yield return null;
         Ok(!TitleScreen.HasSave,"no save: Continue is hidden");
         Ok(TitleScreen.Harness(),"test runs (batch mode, -smoke, -perf, -hudshot, -destination) skip the title in a build");
         // A campaign in progress.

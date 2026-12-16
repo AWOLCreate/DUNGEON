@@ -273,7 +273,7 @@ public static class SaveVault
             backup.prefs.Add(new Entry{key=key,kind=kind,value=value});
             if(!Readable(kind,value)){damaged++;Debug.LogWarning("Save: legacy store "+key+" is damaged; kept as it was and in the backup");}
         }
-        if(backup.prefs.Count==0){LastResult="new game: nothing to migrate";Save("first save");return;}
+        if(backup.prefs.Count==0){LastResult="new game: nothing to migrate";if(!OnTitle)Save("first save");return;}
         try{Directory.CreateDirectory(Folder);backup.check=Checksum(backup);File.WriteAllText(LegacyBackupPath,JsonUtility.ToJson(backup,true));}
         catch(Exception e){LastResult="legacy backup failed, nothing migrated: "+e.Message;Debug.LogWarning("Save: "+LastResult);return;}
         Migrations++;
@@ -294,6 +294,7 @@ public static class SaveVault
     public static void Quit(){Gather();Save("closing");}
     // Spec 160: gold changed hands for something kept in a store (a fitting, a facility, a skill, a contract paid). Both are
     // written to the file together within a second, so a crash cannot keep the purchase and give the gold back, or the reverse.
+    static bool OnTitle=>SceneManager.GetActiveScene().name==TitleScreen.SceneName;
     public static void Soon(string why){if(Enabled && !DungeonParty.Guest)Keeper.Soon(why);}
     public static bool Pending=>Keeper.Pending;
     // The running scene's pack, cargo and health go into RunManager first, as a scene change would.
@@ -312,6 +313,8 @@ public static class SaveVault
         public static void Done()=>due=-1;
         void Update()
         {
+            // The title menu is not play: nothing is written there by itself, so a first launch does not offer Continue.
+            if(OnTitle){due=-1;next=Time.unscaledTime+120;return;}
             if(due>0 && Time.unscaledTime>=due){due=-1;Save(why);next=Time.unscaledTime+120;}
             if(Time.unscaledTime>=next){next=Time.unscaledTime+120;Gather();Save("autosave");}
         }
