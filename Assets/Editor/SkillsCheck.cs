@@ -30,8 +30,10 @@ public static partial class SkillsCheck
     public static void Rules()
     {
         count=errors=0;
+        bool armory=StartingArmory.Enabled;StartingArmory.Enabled=false; // the rule checks cover presets that teach (the Armory has its own checks)
         try{RuleChecks();}
         catch(Exception e){Debug.LogException(e);errors++;}
+        finally{StartingArmory.Enabled=armory;}
         Finish();
     }
     static void RuleChecks()
@@ -127,11 +129,11 @@ public static partial class SkillsCheck
                !AbilityBindings.Rebind(2,CombatTuning.Live.dodgeKey,out _) && !AbilityBindings.Rebind(2,KeyCode.Escape,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"a key another control uses is refused, not taken ({said})");
             Ok(!AbilityBindings.Rebind(0,KeyCode.R,out said) && !AbilityBindings.Rebind(0,KeyCode.N,out _) && !AbilityBindings.Rebind(0,KeyCode.Tab,out _) && !AbilityBindings.Rebind(0,KeyCode.V,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"keys that still drive developer shortcuts, the view toggle and the old ready-up are refused ({said})");
             Ok(!AbilityBindings.Rebind(0,KeyCode.J,out said) && !AbilityBindings.Rebind(0,KeyCode.O,out _) && AbilityBindings.Key(0)==KeyCode.Alpha1,$"the journal (J) and mirror (O) keys are refused ({said})");
-            Ok(AbilityBindings.Rebind(0,KeyCode.T,out said) && AbilityBindings.Key(0)==KeyCode.T && AbilityBindings.Label(0)=="T",$"a free key is accepted ({said})");
-            Ok(AbilityBindings.Rebind(1,KeyCode.T,out said) && AbilityBindings.Key(1)==KeyCode.T && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
+            Ok(AbilityBindings.Rebind(0,KeyCode.P,out said) && AbilityBindings.Key(0)==KeyCode.P && AbilityBindings.Label(0)=="P",$"a free key is accepted ({said})");
+            Ok(AbilityBindings.Rebind(1,KeyCode.P,out said) && AbilityBindings.Key(1)==KeyCode.P && AbilityBindings.Key(0)==KeyCode.Alpha2,$"two slots asking for one key swap ({said})");
             AbilityBindings.Reload();
-            Ok(AbilityBindings.Key(1)==KeyCode.T && AbilityBindings.Key(0)==KeyCode.Alpha2,"the bindings are kept between sessions");
-            Ok(SkillsPanel.ControlRows().Cast<string>().Any(t=>t.StartsWith("2  T  3  4")),"the control reference shows the new keys");
+            Ok(AbilityBindings.Key(1)==KeyCode.P && AbilityBindings.Key(0)==KeyCode.Alpha2,"the bindings are kept between sessions");
+            Ok(SkillsPanel.ControlRows().Cast<string>().Any(t=>t.StartsWith("2  P  3  4")),"the control reference shows the new keys");
             AbilityBindings.ResetDefaults();AbilityBindings.Reload();
             Ok(AbilityBindings.Key(0)==KeyCode.Alpha1 && AbilityBindings.Key(1)==KeyCode.Alpha2,"reset returns to 1 2 3 4");
         }

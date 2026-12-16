@@ -81,8 +81,10 @@ public static class CharacterSkills
         ThiefLedger.Start(preset);
         if(!Data.rewarded.Contains(StartToken)){Data.rewarded.Add(StartToken);Data.unspent+=CharacterProgress.StartPoints;Data.earned+=CharacterProgress.StartPoints;}
         string start=AbilityLibrary.StartingAbility(preset);
-        if(!Data.learned.Contains(start))Data.learned.Add(start);
-        Data.loadout[0]=start;
+        // QA H2 (spec 30, 37, 59.10): with the Starting Armory the preset only suggests. The starting skill is picked there
+        // with the kit, so a Knight who leaves the shield behind does not keep Shield Bash. Without the Armory it is taught.
+        bool teach=!StartingArmory.Enabled || DungeonParty.Guest;
+        if(teach){if(!Data.learned.Contains(start))Data.learned.Add(start);Data.loadout[0]=start;}
         // A guest's pack is kept by the host, which hands over the gear when asked.
         var granted=new List<string>();
         bool asked=bag && DungeonParty.Guest;
@@ -91,7 +93,7 @@ public static class CharacterSkills
         else if(StartingArmory.Enabled)StartingArmory.Begin();
         else if(bag)granted=GrantStartingGear(preset,bag);
         Save();
-        message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted)+"; "+CharacterProgress.StartPoints+" attribute points to spend":asked?"; your gear is on its way":"")+".";
+        message=$"{preset} chosen."+(teach?$" Learned {AbilityLibrary.Get(start).displayName}":" Pick your kit and starting skill in the Armory")+(granted.Count>0?"; received "+string.Join(", ",granted)+"; "+CharacterProgress.StartPoints+" attribute points to spend":asked?"; your gear is on its way":"")+".";
         return true;
     }
     public static List<string> GrantStartingGear(StartingPreset preset,Inventory bag)
