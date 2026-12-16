@@ -170,8 +170,12 @@ public sealed class DayClock:MonoBehaviour
         // Top left, under the day and health readouts (the health bar is on a 1920x1080 canvas, so its bottom is
         // found through that canvas's scale); the top centre belongs to the run status line.
         if(!healthCanvas)healthCanvas=FindAnyObjectByType<HealthBarUI>()?.GetComponent<Canvas>();
-        float x=16,top=Mathf.Max(124,(152+24+10)*(healthCanvas?healthCanvas.scaleFactor:Screen.height/1080f));
-        GUI.BeginGroup(new Rect(0,top-124,Screen.width,Screen.height));
+        // Drawn at 1080p size, scaled to the screen and the text size setting (RR-005), so it reads at 1440p and up.
+        float scale=Mathf.Max(1,Screen.height/1080f)*GameSettings.Scale;
+        var matrix=GUI.matrix;
+        GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+        float x=16,top=Mathf.Max(124,(152+24+10)*(healthCanvas?healthCanvas.scaleFactor:Screen.height/1080f)/scale);
+        GUI.BeginGroup(new Rect(0,top-124,Screen.width/scale,Screen.height/scale));
         GUI.Box(new Rect(x,124,160,42),GUIContent.none);
         var tint=FaceColor(Hour);
         var old=GUI.color;
@@ -189,6 +193,7 @@ public sealed class DayClock:MonoBehaviour
             GUI.color=new Color(.98f,.9f,.72f);GUI.Label(new Rect(x+6,168,420,22),ExpeditionModifiers.Banner);
         }
         GUI.EndGroup();
+        GUI.matrix=matrix;
         if(Benighted)
         {
             // The dark closes in at the edges of the view.
@@ -199,7 +204,9 @@ public sealed class DayClock:MonoBehaviour
         if(Time.unscaledTime<warningUntil && Warning!="")
         {
             GUI.color=FaceColor(Mathf.Max(Hour,20));
-            GUI.Box(new Rect(Screen.width*.5f-260,124,520,34),Warning,banner);
+            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+            GUI.Box(new Rect(Screen.width*.5f/scale-260,124,520,34),Warning,banner);
+            GUI.matrix=matrix;
         }
         GUI.color=old;
     }
