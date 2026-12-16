@@ -4,7 +4,8 @@ Written 2026-12-15 for the first manual playtest after Phase X. Single player on
 
 ## Starting the game
 
-- **Build:** `C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Test\Dungeon.exe` is the one build to play: a Windows development build made from master (`a4677eb`) at 8:21 PM Central on 2026-12-15. Older builds under `.IXWork` and `.XWork` are out of date; do not play them. Its smoke run passed 16 of 16. It starts at camp. It does not include anything Agent 3 merges for milestone 32 after that.
+- **Build:** `C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Test\Dungeon.exe` is the one build to play: a Windows development build made from master (`e9c84ba`) at 6:36 AM Central on 2026-12-16. Older builds under `.IXWork` and `.XWork` are out of date; do not play them. Its smoke run passed 16 of 16 with 0 errors. It opens on the title screen (Continue, New Game, Settings, Quit). It does not include anything merged after that commit.
+  - The release build is `Art\PhaseX\Release\Dungeon.exe`: DUNGEON by Xero Studios, V0.1.0, without developer keys. It keeps its save under `Xero Studios\DUNGEON` and copies your existing save and settings there on its first launch, leaving the old ones as a backup.
   - To go straight to Hollowdeep without earning guild rank D first, start it from a shortcut or a terminal with `-destination hollowdeep`. You can also press **F6** at the expedition table, which works in development builds only.
 - **Editor:** open the project in Unity 6000.4.1f1, open `Assets/Scenes/CampScene.unity` and press Play.
 - **Saves:** progress saves itself to `dungeon.save`. The build keeps it in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Dungeon\Saves` and the editor keeps it in `Library\DungeonSaves`. To start from scratch, close the game and move that file aside. Settings are kept separately, per machine.
