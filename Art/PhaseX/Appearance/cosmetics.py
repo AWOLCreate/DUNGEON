@@ -133,11 +133,21 @@ join('Helm_Crested',[shell('Helm_Crested','Metal',1.12,lambda d:d.z>.05,.045),
     sheet('Crest','Cloth',[[(0,y,C.z+((.47**2-(y-C.y)**2)**.5 if abs(y-C.y)<.47 else 0)+h) for y in [C.y-.3+.12*i for i in range(6)]] for h in (.02,.2)],.05,'Head')])
 # ---- Cloaks: hung from the shoulders down the back.
 def cape(length,flare,name,collar=False):
-    rows=[]
-    for k in range(6):
-        t=k/5;z=2.3-t*length;w=.5+flare*t
-        rows.append([(x*w,.26+.06*t+.08*t*t+.06*(1-abs(x))*t,z) for x in (-1,-.7,-.35,0,.35,.7,1)])
-    parts=[sheet(name,'Cloth',rows,.035)]
+    # Cloth, not a board: it wraps forward over the shoulders, falls in soft pleats that deepen toward the hem, and the
+    # hem lifts a little at the sides; a trim cord runs along the hem.
+    rows=[];N=16;cols=[-1+2*i/24 for i in range(25)];folds=3.5+length*1.5
+    for k in range(N+1):
+        t=k/N;z=2.31-t*length;w=.47+flare*t
+        row=[]
+        for x in cols:
+            y=.26+.06*t+.08*t*t+.06*(1-abs(x))*t
+            y-=.2*abs(x)**2.2*(1-t)**3                        # over the shoulders
+            y+=.045*max(0,1-t/.45)*(1-abs(x)**2)              # clear of a breastplate's back
+            y+=(.004+.03*t**1.2)*math.cos(x*pi*folds)*(1-.35*abs(x))  # pleats
+            row.append((x*w*(1-.04*math.cos(x*pi*folds)*t),y,z+.07*abs(x)**2*t))
+        rows.append(row)
+    parts=[sheet(name,'Cloth',rows,.028)]
+    hem=rows[-1];parts.append(tube(name+'Hem','Trim',[(p[0],p[1]+.012,p[2]+.008,.016) for p in hem],'Chest',6))
     parts+=[blob(name+'Clasp%d'%s,'Trim',(s*.3,-.17,2.3),(.05,.035,.05),'Chest') for s in (-1,1)]
     if collar:parts.append(sheet(name+'Collar','Trim',[[(x*.5,.0+.2*abs(x)**2,2.32) for x in (-1,-.5,0,.5,1)],[(x*.55,.1+.2*abs(x)**2,2.5) for x in (-1,-.5,0,.5,1)]],.03))
     return join(name,parts)
