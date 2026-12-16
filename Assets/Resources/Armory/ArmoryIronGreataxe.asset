@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ArmoryIronGreataxe
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.armory.irongreataxe
+  displayName: Iron Greataxe
+  description: 'The heaviest axe: the strongest single blows and a long recovery.
+    Pure Strength.'
+  rarity: Common
+  icon: {fileID: 2800000, guid: d185636ba6fe2894abd4691e739d6d65, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 2643662948592942620, guid: 9fed5dc00289534428aa5361ffbf10d9, type: 3}
+  equippedModel: {fileID: 2170136094241119955, guid: 8893620fea27ddf47a304ea45beedf34, type: 3}
+  weight: 10
+  value: 120
+  stackLimit: 1
+  weapon: 7
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 4
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: eb594399fa0694d45b53bff303097a15, type: 2}
+  damage: 33
+  bonusDamage: 0
+  scaled: 1
+  strScale: 6
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.74
+  reach: 1.95
+  defense: 0
+  blockBonus: 0
+  durability: 230
+  clash: 1.7
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 270
+  sweepStart: 0.6
+  sweepEnd: 1.02
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1.3
+  posture: 1.35
+  recovery: 0.8
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 40
+  outfit: 

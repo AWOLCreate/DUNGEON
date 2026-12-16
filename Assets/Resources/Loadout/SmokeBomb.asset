@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.SmokeBomb
   displayName: Smoke Bomb
-  description: A clay ball of soot and saltpetre. A Thief throws it (B) where they look: eyes in or through the cloud lose sight.
+  description: 
   rarity: Common
   icon: {fileID: 2800000, guid: baaceb4a25f470640873240b663011c8, type: 3}
   category: 6
@@ -26,9 +26,18 @@ MonoBehaviour:
   stackLimit: 5
   weapon: 0
   twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0
@@ -43,7 +52,17 @@ MonoBehaviour:
   light: 0
   thrown: 0
   teaches: 
+  set: 
   arcane: 0
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 5
+  outfit: 

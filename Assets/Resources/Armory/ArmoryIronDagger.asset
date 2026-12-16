@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ArmoryIronDagger
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.armory.irondagger
+  displayName: Iron Daggers
+  description: 'A pair of short blades: the fastest strikes, the shortest reach,
+    little posture damage.'
+  rarity: Common
+  icon: {fileID: 2800000, guid: 47090c89f76fab446b3f2d720d232f72, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 415258612003959301, guid: 08ee89c5d44ed2448a7b14d3803ad59d, type: 3}
+  equippedModel: {fileID: 513344506027536104, guid: af8faea3bd50dc5419078a03ba37d703, type: 3}
+  weight: 1.6
+  value: 30
+  stackLimit: 1
+  weapon: 2
+  twoHanded: 1
+  paired: 1
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: be0ec462d60222242a145b8bd92dcc8c, type: 2}
+  damage: 11
+  bonusDamage: 0
+  scaled: 1
+  strScale: 1
+  dexScale: 5
+  intScale: 0
+  faithScale: 0
+  speed: 1.35
+  reach: 1.15
+  defense: 0
+  blockBonus: 0
+  durability: 110
+  clash: 0.55
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.08
+  sweepEnd: 0.36
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 0.7
+  posture: 0.6
+  recovery: 1.3
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 10
+  outfit: 
