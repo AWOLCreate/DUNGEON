@@ -479,7 +479,7 @@ public class RunManager : MonoBehaviour
     public int GetGuildPayoutEstimate(int submittedValue)
     {
         int clampedValue = Mathf.Max(0, submittedValue);
-        return Mathf.RoundToInt(clampedValue * GetEffectiveGuildTurnInGoldReturnRate());
+        return Mathf.RoundToInt(clampedValue * GetEffectiveGuildTurnInGoldReturnRate()*NoviceGrace.Pay);
     }
 
     public int GetOvernightHealPercent()
@@ -496,7 +496,7 @@ public class RunManager : MonoBehaviour
 
     public int GetQuotaSuccessGoldReward()
     {
-        return Mathf.Max(0, Mathf.RoundToInt(GetBaseQuotaSuccessGoldReward() * ExpeditionModifiers.Live.reward) + savedPendingDangerContractBonus);
+        return Mathf.Max(0, Mathf.RoundToInt(GetBaseQuotaSuccessGoldReward() * ExpeditionModifiers.Live.reward * NoviceGrace.Pay) + savedPendingDangerContractBonus);
     }
 
     public string GetCaravanDecisionDisplayName(CaravanDecisionAction decision)
@@ -1085,7 +1085,7 @@ public class RunManager : MonoBehaviour
             ?Mathf.Clamp(guildTurnInGoldReturnRate+peer.levels[2]*payoutUpgradeAmount,.4f,.5f)
             :GetEffectiveGuildTurnInGoldReturnRate();
         int goldPayout = Mathf.RoundToInt(clampedAmount * rate);
-        goldPayout=Mathf.RoundToInt(goldPayout*ThiefArts.Fence(inventory));
+        goldPayout=Mathf.RoundToInt(goldPayout*ThiefArts.Fence(inventory)*NoviceGrace.Pay);
 
         if (inventory != null && goldPayout > 0)
         {

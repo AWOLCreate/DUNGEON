@@ -16,4 +16,14 @@ public static class NoviceGrace
     public static bool Active=>Enabled && (Forced || ExpeditionDifficulty.Live.tier==ExpeditionDifficulty.Tier.Novice && CampaignsWon==0
         && RunManager.Instance && RunManager.Instance.currentDay<=1);
     public static float Factor=>Active?Damage:1;
+
+    // Early-campaign balance (2026-12-16, revert by setting EarlyPay to {1,1,1}): the guild pays less for the first
+    // campaigns, so a new character stays modest in gold and kit until it has a few wins behind it. Indexed by
+    // campaigns won; from the fourth campaign on the guild pays in full. Quota progress counts full value.
+    public static float[] EarlyPay={.5f,.65f,.8f};
+    public static float Pay=>CampaignsWon<EarlyPay.Length?EarlyPay[CampaignsWon]:1;
+    // Dens after the first day ramp up over the first campaigns: on day two every other deep room keeps its
+    // Brute, on day three two in three (KistaWorld). Revert with EarlyRamp=false.
+    public static bool EarlyRamp=true;
+    public static bool Ramping=>EarlyRamp && CampaignsWon<EarlyPay.Length;
 }
