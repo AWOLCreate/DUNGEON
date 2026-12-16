@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Rendering;
 
 // Shows the chest piece and the helm a body has equipped. Each piece is rigid and rides the torso: its place and
@@ -28,6 +28,7 @@ public sealed class WornGear : MonoBehaviour
     bool Bind()
     {
         bag=GetComponent<Inventory>();
+        if(!GetComponent<WornArmor>())gameObject.AddComponent<WornArmor>();
         var a=GetComponentInChildren<Animator>();
         if(!bag || !a || !a.isHuman)return false;
         chest=a.GetBoneTransform(HumanBodyBones.Chest)??a.GetBoneTransform(HumanBodyBones.Spine);
@@ -52,14 +53,15 @@ public sealed class WornGear : MonoBehaviour
     {
         if(!bound && !(bound=Bind()))return;
         var def=bag.Gear(GearSlot.Chest)?.definition;
-        if(def && !def.equippedModel)def=null;
+        // Fitted armour is worn by WornArmor on the body's own bones.
+        if(def && (!def.equippedModel || WornArmor.Piece(def)))def=null;
         if(def!=Worn)
         {
             if(Piece)Destroy(Piece.gameObject);
             Worn=def;Piece=Put(def,out parts);
         }
         var cap=bag.Gear(GearSlot.Head)?.definition;
-        if(cap && !cap.equippedModel)cap=null;
+        if(cap && (!cap.equippedModel || WornArmor.Piece(cap)))cap=null;
         if(cap!=HelmWorn)
         {
             if(Helm)Destroy(Helm.gameObject);

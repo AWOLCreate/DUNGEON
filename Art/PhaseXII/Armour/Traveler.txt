@@ -1,0 +1,51 @@
+columns: front, side, back, three-quarter
+  idle: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: TravelerArms skin through 0.04% (deepest 22 mm), floating 0 verts (furthest 0 mm)
+  idle: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 0: idle
+  walk: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: TravelerArms skin through 0.04% (deepest 23 mm), floating 0 verts (furthest 0 mm)
+  walk: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 1: walk
+  sprint: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: TravelerArms skin through 0.04% (deepest 22 mm), floating 2 verts (furthest 43 mm)
+  sprint: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 2: sprint
+  crouch: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: TravelerArms skin through 0.04% (deepest 26 mm), floating 3 verts (furthest 71 mm)
+  crouch: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 3: crouch
+  crouched walk: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: TravelerArms skin through 0.04% (deepest 29 mm), floating 3 verts (furthest 79 mm)
+  crouched walk: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 4: crouched walk
+  guard: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: TravelerArms skin through 0.04% (deepest 16 mm), floating 3 verts (furthest 71 mm)
+  guard: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 5: guard
+  light dungeon.Cut: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: TravelerArms skin through 0.01% (deepest 10 mm), floating 3 verts (furthest 115 mm)
+  light dungeon.Cut: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 6: light dungeon.Cut
+  heavy dungeon.Cleave: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: TravelerArms skin through 0.04% (deepest 25 mm), floating 3 verts (furthest 135 mm)
+  heavy dungeon.Cleave: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 7: heavy dungeon.Cleave
+  dodge: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: TravelerArms skin through 0.01% (deepest 9 mm), floating 3 verts (furthest 48 mm)
+  dodge: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 8: dodge
+  hurt: TravelerChest skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: TravelerArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: TravelerLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 9: hurt

@@ -1,0 +1,61 @@
+columns: front, side, back, three-quarter
+  idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 54 mm)
+  idle: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 0: idle
+  walk: LeatherChest skin through 0.01% (deepest 18 mm), floating 2 verts (furthest 51 mm)
+  walk: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 1: walk
+  sprint: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 53 mm)
+  sprint: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 2: sprint
+  crouch: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 51 mm)
+  crouch: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 3: crouch
+  crouched walk: LeatherChest skin through 0.01% (deepest 39 mm), floating 3 verts (furthest 60 mm)
+  crouched walk: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 4: crouched walk
+  guard: LeatherChest skin through 0.01% (deepest 19 mm), floating 3 verts (furthest 67 mm)
+  guard: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 5: guard
+  light dungeon.Cut: LeatherChest skin through 0.01% (deepest 28 mm), floating 1 verts (furthest 93 mm)
+  light dungeon.Cut: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 6: light dungeon.Cut
+  heavy dungeon.Cleave: LeatherChest skin through 0.01% (deepest 39 mm), floating 1 verts (furthest 106 mm)
+  heavy dungeon.Cleave: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 7: heavy dungeon.Cleave
+  dodge: LeatherChest skin through 0.01% (deepest 35 mm), floating 3 verts (furthest 57 mm)
+  dodge: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 8: dodge
+  hurt: LeatherChest skin through 0.01% (deepest 9 mm), floating 0 verts (furthest 0 mm)
+  hurt: PaddedArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: ChainmailLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: TravelerFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: IronPlateHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 9: hurt

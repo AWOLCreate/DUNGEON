@@ -1,0 +1,61 @@
+columns: front, side, back, three-quarter
+  idle: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 53 mm)
+  idle: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  idle: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 0: idle
+  walk: LeatherChest skin through 0.01% (deepest 19 mm), floating 2 verts (furthest 54 mm)
+  walk: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  walk: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 1: walk
+  sprint: LeatherChest skin through 0.01% (deepest 18 mm), floating 2 verts (furthest 51 mm)
+  sprint: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  sprint: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 2: sprint
+  crouch: LeatherChest skin through 0.01% (deepest 33 mm), floating 1 verts (furthest 54 mm)
+  crouch: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouch: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 3: crouch
+  crouched walk: LeatherChest skin through 0.01% (deepest 35 mm), floating 1 verts (furthest 62 mm)
+  crouched walk: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  crouched walk: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 4: crouched walk
+  guard: LeatherChest skin through 0.01% (deepest 19 mm), floating 3 verts (furthest 68 mm)
+  guard: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  guard: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 5: guard
+  light dungeon.Cut: LeatherChest skin through 0.01% (deepest 28 mm), floating 1 verts (furthest 93 mm)
+  light dungeon.Cut: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  light dungeon.Cut: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 6: light dungeon.Cut
+  heavy dungeon.Cleave: LeatherChest skin through 0.01% (deepest 39 mm), floating 1 verts (furthest 106 mm)
+  heavy dungeon.Cleave: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  heavy dungeon.Cleave: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 7: heavy dungeon.Cleave
+  dodge: LeatherChest skin through 0.01% (deepest 35 mm), floating 3 verts (furthest 57 mm)
+  dodge: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  dodge: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 8: dodge
+  hurt: LeatherChest skin through 0.01% (deepest 9 mm), floating 0 verts (furthest 0 mm)
+  hurt: LeatherArms skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: LeatherLegs skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: LeatherFeet skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+  hurt: LeatherHead skin through 0.00% (deepest 0 mm), floating 0 verts (furthest 0 mm)
+row 9: hurt
