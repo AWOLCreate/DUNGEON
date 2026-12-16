@@ -492,6 +492,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             Target=null;Seen=false;Calm();Enter(HuntState.Return);return;
         }
+        Crumb();
         if(!Target)
         {
             if(Quarrel())return;
@@ -529,9 +530,11 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         if(!Seen)
         {
+            if(Scent())return;
             Trail();
             return;
         }
+        scentFrom=-1;
         Vector3 diff=Flat(Target.transform.position-Pos),dir=diff.normalized;
         float range=diff.magnitude;
         bool hound=data.tribe==Tribe.Hound;
