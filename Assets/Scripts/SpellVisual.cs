@@ -44,11 +44,14 @@ public sealed class SpellVisual : MonoBehaviour
     static float EaseOut(float t){t=1-Mathf.Clamp01(t);return 1-t*t*t;}
     static float EaseIn(float t){t=Mathf.Clamp01(t);return t*t*t;}
     static float EaseInOut(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
-    // The colour used inside and behind: across the wheel and darker, so depth reads at a glance.
+    // The colour used inside and behind: the same family, deeper and more saturated, nudged toward a warmer or a
+    // colder neighbour (fire to blood red, frost to deep blue), so a ramp runs white core, colour, deep shade. A hue
+    // from across the wheel muddied every effect (fire showed indigo blotches).
     public static Color Contrast(Color c)
     {
         Color.RGBToHSV(c,out float h,out float s,out float v);
-        return Color.HSVToRGB(Mathf.Repeat(h+.62f,1),Mathf.Clamp01(s*.9f+.25f),Mathf.Clamp01(v*.55f));
+        float warm=h<.17f || h>.8f?-1:1;   // reds and oranges lean redder; greens, blues and violets lean deeper blue
+        return Color.HSVToRGB(Mathf.Repeat(h+warm*.045f,1),Mathf.Clamp01(s*1.1f+.2f),Mathf.Clamp01(v*.42f));
     }
     public static Color Hot(Color c)=>Color.Lerp(c,Color.white,.38f);
 
@@ -204,24 +207,31 @@ public sealed class SpellVisual : MonoBehaviour
         if(!Ready)return null;
         var e=Begin("Wave",at,seconds);
         var ring=e.Disc(radius*.15f,radius,tint,0,1);
-        Set(ring,"_Scale",6,6);Set(ring,"_Ring",.85f,.16f,1);Set(ring,"_Swirl",.8f);Set(ring,"_CutStart",.06f);Set(ring,"_CutEnd",.7f);Set(ring,"_Rough",1);Set(ring,"_Additive",.7f);
+        Set(ring,"_Scale",6,6);Set(ring,"_Ring",.82f,.26f,1);Set(ring,"_Swirl",.8f);Set(ring,"_CutStart",.06f);Set(ring,"_CutEnd",.7f);Set(ring,"_Rough",1);Set(ring,"_Additive",.7f);
         var dust=e.Tube(false,radius*.15f,radius*.95f,.05f,.55f,Color.Lerp(tint,Color.white,.3f),.15f,1,.05f);
         Set(dust,"_Scroll",.3f,-1.6f);Set(dust,"_Vertical",1,0);Set(dust,"_CutStart",.12f);Set(dust,"_CutEnd",.85f);Set(dust,"_Rough",1);Set(dust,"_Additive",.6f);
         return e;
     }
     // A blade's arc hanging in the air for a moment: a crescent that sweeps and burns away from its tail.
+    static int cuts;
     public static SpellVisual Slash(Vector3 at,Vector3 forward,Color tint,float radius,float sweep=110,float seconds=.32f)
     {
         if(!Ready)return null;
         var e=Begin("Slash",at,seconds);
         forward.y=0;
-        e.transform.rotation=Quaternion.LookRotation(forward.sqrMagnitude>.001f?forward.normalized:Vector3.forward)*Quaternion.Euler(0,-sweep*.5f,0);
+        // The arc lies along the swing, tilted off the ground plane, so it is never seen edge-on as a hairline from eye
+        // height; successive cuts tilt the other way, like a forehand and a backhand. A full spin tilts less.
+        float roll=(sweep>250?14:32)*(++cuts%2==0?1:-1);
+        e.transform.rotation=Quaternion.LookRotation(forward.sqrMagnitude>.001f?forward.normalized:Vector3.forward)*Quaternion.Euler(0,0,roll)*Quaternion.Euler(0,-sweep*.5f,0);
         var arc=e.Wrapped("Crescent",radius*.8f,radius,1,1,Hot(tint),0,1);
         Set(arc,"_Scale",6,1.5f);Set(arc,"_Scroll",-7,0);Set(arc,"_CutStart",-.1f);Set(arc,"_CutEnd",1);Set(arc,"_Rough",.6f);Set(arc,"_Additive",.85f);Set(arc,"_Band",.3f);
         e.layers[^1].turn=sweep;
         var wake=e.Wrapped("Crescent",radius*.7f,radius*1.08f,1,1,tint,.15f,1,.06f);
         Set(wake,"_Cells",1);Set(wake,"_Scale",8,2);Set(wake,"_Scroll",-4,0);Set(wake,"_CutStart",.1f);Set(wake,"_CutEnd",1);Set(wake,"_Rough",1);Set(wake,"_Additive",.6f);
         e.layers[^1].turn=sweep*.8f;e.layers[^1].shape.localPosition=Vector3.down*.04f;
+        var shade=e.Wrapped("Crescent",radius*.62f,radius*.95f,1,1,Contrast(tint)*1.6f,.25f,1,.1f);
+        Set(shade,"_Cells",1);Set(shade,"_Scale",5,1.5f);Set(shade,"_Scroll",-3,0);Set(shade,"_CutStart",.15f);Set(shade,"_CutEnd",1);Set(shade,"_Rough",.9f);Set(shade,"_Additive",.25f);
+        e.layers[^1].turn=sweep*.65f;e.layers[^1].shape.localPosition=Vector3.down*.08f;
         return e;
     }
     // Cold or stone breaking out of the ground around a point: a wave with a crown of shards that rise and crumble.
