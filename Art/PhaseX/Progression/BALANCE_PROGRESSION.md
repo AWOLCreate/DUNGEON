@@ -68,3 +68,14 @@ Healing Light (32) and Mass Heal (22) now heal a companion fully but the caster 
 - SkillsCheck Library is 80/0. It now casts Healing Light on oneself and checks it gives at most half.
 - The Presets trial is 50/0. The Priest's starting heal healed 13 on itself.
 - MasteryCheck is 19/0.
+
+## Left alone on purpose
+
+**Attribute curves** (CharacterStats):
+- Three starting points in Vitality give +31 health, which is front-loaded.
+- Making the curve gentler would break the spec's "one point is felt" rule (ThiefCheck: one point gives at least +10 health) and the Dexterity tiers the spec fixes (+1/+4/+6/+8).
+- The early ramp is held back instead by how few points arrive: 3 at the start and 3 per campaign.
+
+**Arcane Bolt** (12 mana, 14 damage, 26 m):
+- It is the safe ranged option, which is the play the goal asks for.
+- A full pool is eight bolts, then about 16 s per bolt.
