@@ -38,13 +38,18 @@ public static partial class PhaseIIITest
         Check(StartingArmory.Problems(KitOf(null,"ArmoryIronPlateChest","ArmoryIronPlateLegs"),10).Any(s=>s.StartsWith("Too heavy")),"a kit heavier than the character can carry is refused");
         Check(StartingArmory.Problems(KitOf("whirlwind","ArmoryIronSword"),50).Any(s=>s.Contains("skill")),"an advanced skill cannot be chosen at the start");
         var heavy=ScriptableObject.CreateInstance<ItemDefinition>();heavy.needStrength=99;
-        Check(!Inventory.MeetsNeeds(heavy) && Inventory.MeetsNeeds(Resources.Load<ItemDefinition>("Armory/ArmoryIronSword")),"an item's attribute requirement is enforced; starter gear asks none");
+        Check(!Inventory.MeetsNeeds(heavy) && Inventory.MeetsNeeds(Resources.Load<ItemDefinition>("Armory/ArmoryIronSword")),"an item's attribute requirement is enforced; the Iron Sword asks none");
+        // QA L2: requirements are attribute values (base 4 plus points), met at the start only by spending points on them.
+        var great=Resources.Load<ItemDefinition>("Armory/ArmoryIronGreatsword");var pend=new int[CharacterStats.Count];pend[(int)CharacterStats.Attribute.Strength]=3;
+        Check(great.needStrength>CharacterStats.Base && great.needStrength<=CharacterStats.Base+3 && !Inventory.MeetsNeeds(great) && Inventory.MeetsNeeds(great,pend) && StartingArmory.Problems(KitOf(null,"ArmoryIronGreatsword"),50).Any(s=>s.Contains("needs")),
+            $"the greatsword asks for {great.needStrength} Strength: refused at the base 4, met with the 3 start points in Strength");
+        Check(StartingArmory.Offered.Where(d=>d.needStrength>0 || d.needDexterity>0).All(d=>d.needStrength<=CharacterStats.Base+3 && d.needDexterity<=CharacterStats.Base+3),"no Armory item asks for more than a new character can reach");
         var none=KitOf(null);
         Check(StartingArmory.Problems(none,50).Count==0 && StartingArmory.Notes(none,50).Any(s=>s.Contains("not kept")),"nothing at all is allowed, and unspent credits are said to be lost, not turned into gold");
         Check(StartingArmory.Notes(KitOf("shield_bash","ArmoryIronSword"),50).Any(s=>s.Contains("shield")) && StartingArmory.Notes(KitOf(null,"ArmoryWoodenBow"),50).Any(s=>s.Contains("arrows")),"the screen warns when a chosen skill or weapon lacks what it needs");
         var viable=new[]{
             KitOf(null,"ArmoryIronSword","ArmoryWoodenShield","ArmoryLeatherChest","ArmoryLeatherLegs"),
-            KitOf(null,"ArmoryIronGreatsword","ArmoryChainmailChest"),
+            KitOf(null,"ArmoryIronSpear","ArmoryChainmailChest"),
             KitOf(null,"ArmoryWoodenBow","Arrow","ArmoryIronDagger","ArmoryLeatherChest","ArmoryLeatherFeet"),
             KitOf(null,"ArmoryApprenticeStaff","ArmoryApprenticeChest","ArmoryApprenticeLegs","ArmoryPaddedHead"),
             KitOf(null,"ArmoryIronMace","ArmoryIronPlateChest","ArmoryIronPlateHead"),
@@ -56,6 +61,8 @@ public static partial class PhaseIIITest
         bag.ClearItems();yield return null;
         Check(CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out var chose) && bag.items.Count(i=>i!=null && i.definition)==0 && !StartingArmory.Claimed,$"choosing a preset no longer hands out gear; the Armory is open ({chose})");
         bool knewBash=CharacterSkills.Knows("shield_bash");
+        // QA H2: the preset only suggests; it teaches nothing, so the Armory's skill choice is open and suggests the preset's skill.
+        Check(!AbilityLibrary.All.Any(a=>CharacterSkills.Knows(a.id)) && StartingArmory.Suggest(StartingPreset.Knight).skill=="shield_bash","a preset teaches no skill when the Armory is on; the Armory suggests Shield Bash and lets it be changed");
         var kit=KitOf(null,"ArmoryIronSword","ArmoryWoodenShield","ArmoryLeatherChest","ArmoryLeatherLegs","ArmoryIronDagger","Arrow");
         float w0=bag.currentWeight;
         bool got=StartingArmory.Claim(kit,bag,out var said);
