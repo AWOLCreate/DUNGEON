@@ -10,10 +10,9 @@ Bone_1 -2.0
 Bone_2 1.3
 BowLoose_1 1.1
 BowLoose_2 -1.6
-BruteAlert_2 1.5
 BruteDeath_0 2.4
 BruteHurt_0 2.5
-BruteIdle_2 3.0
+BruteIdle_2 -1.1
 BruteStep_0 -2.6
 BruteStun_0 2.1
 BruteStun_2 -2.2
@@ -56,11 +55,10 @@ ColossusStep_2 -2.5
 ColossusStep_3 -1.6
 Crash_0 1.3
 Creep_2 -1.6
-CrystalbackAlert_1 2.2
+CrystalbackAlert_1 1.3
 CrystalbackDeath_1 1.5
 CrystalbackDeath_2 -1.4
 CrystalbackHurt_1 2.6
-CrystalbackIdle_1 2.3
 CrystalbackStep_0 1.7
 CrystalbackStep_1 3.0
 CrystalbackStep_2 -2.9

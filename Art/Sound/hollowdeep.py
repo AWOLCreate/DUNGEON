@@ -88,13 +88,18 @@ def crystalback(tag):
     v = dict(size=1.85, jitter=0.08, shimmer=0.3, sub=0.5, breath=0.6, flutter=0.3, flutter_hz=15)
     tinkle = lambda d: sum(at(int(d * SR), crystal(0.6, r(1400, 2600), 1), r(0, d * 0.6), r(0.2, 0.5)) for _ in range(3))
     voices = {
-        'Alert': ([(0, 55), (0.3, 85), (1, 60)], [(0, 'o'), (0.3, 'a'), (1, 'o')]),
-        'Idle': ([(0, 48), (1, 45)], [(0, 'u'), (1, 'o')]),
+        # The calls are lifted into a bellow's range and roughened less (audio pass 2): at 45-85 Hz with full
+        # roughness they held a pitch 10% of the time and read as rumble.
+        'Alert': ([(0, 72), (0.3, 112), (1, 80)], [(0, 'o'), (0.3, 'a'), (1, 'o')]),
+        'Idle': ([(0, 66), (1, 61)], [(0, 'u'), (1, 'o')]),
         'Hurt': ([(0, 90), (0.2, 110), (1, 60)], [(0, 'a'), (1, '@')]),
         'Stun': ([(0, 60), (0.5, 70), (1, 50)], [(0, 'u'), (1, 'u')]),
         'Death': ([(0, 85), (0.2, 95), (1, 35)], [(0, 'a'), (0.6, 'o'), (1, 'u')]),
     }
     f0, vw = voices[tag]
+
+    if tag in ('Alert', 'Idle'):
+        v = {**v, 'jitter': 0.04, 'shimmer': 0.17, 'sub': 0.28, 'breath': 0.4, 'flutter': 0.18}
 
     def make(d, i):
         y = vocal(d, f0, vw, [(0, 0), (0.12, 1), (0.8, 0.8), (1, 0)], **v)

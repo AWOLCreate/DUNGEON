@@ -126,20 +126,24 @@ def sc_step(i):
 # ---------------------------------------------------------------- Brute
 
 BR = dict(size=1.45, jitter=0.09, shimmer=0.3, sub=0.5, breath=0.55, flutter=0.4, flutter_hz=18, rasp=0.3)
+# The bellow and the grumble (audio pass 2): with the roughness above, only 11-17% of these calls held a pitch and the
+# roar read as noise. Same throat and size, rough enough to be a beast, voiced enough to be a voice.
+BR_CALL = {**BR, 'jitter': 0.04, 'shimmer': 0.17, 'sub': 0.28, 'breath': 0.38, 'flutter': 0.22, 'rasp': 0.18}
 
 
 def br_alert(i):
     """A roar: a deep, rough, open-throated bellow that swells and breaks."""
-    return vocal(0.66 * r(0.95, 1.05), [(0, 70), (0.3, 105), (0.7, 95), (1, 65)],
+    return vocal(0.66 * r(0.95, 1.05), [(0, 82), (0.3, 125), (0.7, 112), (1, 74)],
                  [(0, 'o'), (0.3, 'a'), (0.8, 'a'), (1, 'o')],
-                 [(0, 0), (0.15, 1), (0.75, 0.9), (1, 0)], **BR)
+                 [(0, 0), (0.15, 1), (0.75, 0.9), (1, 0)], **BR_CALL)
 
 
 def br_idle(i):
-    """Heavy breathing through a big chest, with a low grumble."""
+    """Heavy breathing through a big chest, with a low grumble voiced under it."""
     if i == 2:
-        return vocal(0.82, [(0, 60), (1, 55)], [(0, 'u'), (1, 'o')], [(0, 0), (0.3, 0.7), (0.8, 0.6), (1, 0)],
-                     **{**BR, 'breath': 0.9})
+        return vocal(0.82, [(0, 72), (1, 66)], [(0, 'u'), (1, 'o')], [(0, 0), (0.3, 0.7), (0.8, 0.6), (1, 0)],
+                     **{**BR_CALL, 'breath': 0.6})
+    grumble = vocal(0.82, [(0, 70), (0.5, 78), (1, 64)], [(0, 'u'), (1, 'o')], [(0, 0), (0.25, 0.6), (0.85, 0.5), (1, 0)], **BR_CALL)
     t = clock(0.82)
     y = np.zeros(len(t))
     for a, L, g in [(0.02, 0.34, 1.0), (0.42, 0.36, 0.7)]:
@@ -147,7 +151,7 @@ def br_idle(i):
         b = bandnoise(len(seg), 150, 2500, tilt=0.8) * np.sin(np.pi * seg / L) ** 1.3
         b = shape(b, lambda f, tt: formants(f, [(380, 200, 1), (900, 300, 0.5)], 0.05))
         y[int(a * SR):int(a * SR) + len(b)] += g * b / (np.abs(b).max() + 1e-9)
-    return y
+    return y + 0.8 * grumble[:len(y)] / (np.abs(grumble).max() + 1e-9)
 
 
 def br_hurt(i):
