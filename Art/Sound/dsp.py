@@ -230,7 +230,7 @@ def match(y, old_path):
     return y
 
 
-def emit(folder, key, takes, make, d=None):
+def emit(folder, key, takes, make, d=None, edges=True):
     """Write takes of a cue. make(i) -> signal. Keeps the old cue's loudness."""
     found = sorted(BANK.rglob(f'{key}_0.wav'))
     if found:
@@ -239,7 +239,8 @@ def emit(folder, key, takes, make, d=None):
         raise SystemExit(f'{key} exists in more than one folder')
     for i in range(takes):
         p = BANK / folder / f'{key}_{i}.wav'
-        y = fade(np.asarray(make(i), float))
+        y = np.asarray(make(i), float)
+        y = fade(y) if edges else y  # loops keep their ends: a fade would dip at the seam
         ref = p if p.exists() else BANK / folder / f'{key}_0.wav'
         y = match(y, ref)
         with wave.open(str(p), 'wb') as w:

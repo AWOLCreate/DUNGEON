@@ -13,6 +13,7 @@ This folder rebuilds cues as shaped noise and resonances (no samples, no downloa
 - weapons.py: axe, maul, spear, dagger and fist swings, wood and fist clashes, the bow (a plucked-string model).
 - creatures.py: Scavenger and Brute voices (vowel formants scaled by body size, rough strained sources), steps from real recordings.
 - recorded.py: cues built from real recordings (LICENSES.md). Run it after swords.py.
+- world.py: footsteps on grass, gravel, sand, water, metal, bone, glass and hide; the camp, guild and dungeon beds (quiet floors, sparse real-world events, seamless loops).
 - analyse.py: waveform + spectrogram sheets and measures (centroid, flatness, partial count).
   Review/*.png compare old (odd rows) and new (even rows).
 
