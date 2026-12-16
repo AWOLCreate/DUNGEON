@@ -74,7 +74,7 @@ public static class CampWorks
     public static int Respec(int basic)=>Level("laboratory")>0?basic/2:basic;
     public static int WarehouseSlots=>new[]{0,12,24,40}[Mathf.Clamp(Level("warehouse"),0,3)];
 
-    [System.Serializable] public sealed class Stored{public string item;public int quantity;public float wear;public int grade;public string enchant;}
+    [System.Serializable] public sealed class Stored{public string item;public int quantity;public float wear;public int grade;public string enchant;public string itemName,hiddenEnchant,hiddenName,curse;public bool unknown,curseKnown;}
     [System.Serializable] sealed class Store{public List<Stored> items=new();}
     static Store store;
     static Store Data=>store??=JsonUtility.FromJson<Store>(PlayerPrefs.GetString(StorageKey+".Stored","{}"))??new Store();
@@ -90,7 +90,7 @@ public static class CampWorks
         if(it.equipped){message="Take it off first.";return false;}
         if(!it.definition || SkillShards.IsShard(it)){message="That cannot be stored.";return false;}
         if(Data.items.Count>=WarehouseSlots && !Data.items.Any(s=>s.item==it.definition.name && it.Limit>1)){message="The warehouse is full.";return false;}
-        var copy=new Stored{item=it.definition.name,quantity=it.quantity,wear=it.wear,grade=it.grade,enchant=it.enchant};
+        var copy=new Stored{item=it.definition.name,quantity=it.quantity,wear=it.wear,grade=it.grade,enchant=it.enchant,itemName=it.itemName,unknown=it.unknown,hiddenEnchant=it.hiddenEnchant,hiddenName=it.hiddenName,curse=it.curse,curseKnown=it.curseKnown};
         if(!bag.Remove(index,it.quantity)){message="Could not take it from the pack.";return false;}
         var same=it.Limit>1?Data.items.FirstOrDefault(s=>s.item==copy.item):null;
         if(same!=null)same.quantity+=copy.quantity;else Data.items.Add(copy);
@@ -104,6 +104,8 @@ public static class CampWorks
         var def=Resources.LoadAll<ItemDefinition>("").FirstOrDefault(d=>d.name==s.item);
         if(!def){message=s.item+" can no longer be made out; it stays stored.";return false;}
         var item=def.Create();item.quantity=s.quantity;item.wear=s.wear;item.grade=s.grade;item.enchant=s.enchant??"";
+        if(!string.IsNullOrEmpty(s.itemName))item.itemName=s.itemName;
+        item.unknown=s.unknown;item.hiddenEnchant=s.hiddenEnchant??"";item.hiddenName=s.hiddenName??"";item.curse=s.curse??"";item.curseKnown=s.curseKnown;
         if(!bag.CanAddItem(item)){message="No room in the pack.";return false;}
         Data.items.RemoveAt(index);SaveStore();
         bag.AddItem(item);

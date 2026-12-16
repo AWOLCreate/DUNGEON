@@ -35,7 +35,8 @@ public static class ThiefArts
         int stab=T("backstab");
         bool back=dagger && stab>0 && AbilityCaster.Unaware(foe);
         bool crit=back || Roll()<CritChance(Dex);
-        float scale=(back?BackstabScale[stab]:1)*(crit?Critical+T("surgical")*.1f:1)*(1+T("brawler")*.05f+T("holystrike")*.04f)*Mastery(c.Weapon)*Spellblade(c);
+        float scale=(back?BackstabScale[stab]:1)*(crit?Critical+T("surgical")*.1f:1)*(1+T("brawler")*.05f+T("holystrike")*.04f)*Mastery(c.Weapon)*Spellblade(c)*Professions.CurseDealt(c);
+        Professions.Venomed(target);
         LastBlow=back?"Backstab":crit?"Critical":"";
         if(LastBlow!="")c.Announce(LastBlow+"!");
         ThiefLedger.Deed(back?"backstab":crit?"critical":"");
@@ -47,6 +48,7 @@ public static class ThiefArts
     public static int Graze(CombatController c,int amount)
     {
         if(amount<=1 || !c || Me==null || c.gameObject!=Me.gameObject)return amount;
+        amount=Mathf.Max(1,Mathf.RoundToInt(amount*Professions.CurseTaken(c)));
         int hide=T("hide");
         if(hide>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-hide*.05f)));
         if(c.Guarding && T("bulwark")+T("unbreakable")>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("bulwark")*.08f-T("unbreakable")*.06f)));

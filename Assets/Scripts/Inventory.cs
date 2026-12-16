@@ -328,7 +328,7 @@ public class Inventory : MonoBehaviour
         if(!rules.durability || DungeonParty.Guest || item==null || !item.definition || item.definition.durability<=0 || !(points>0))return false;
         float before=Condition(item);
         if(before<=0)return false;
-        item.wear=Mathf.Min(item.definition.durability,item.wear+points);
+        item.wear=Mathf.Min(item.definition.durability,item.wear+points*Professions.Wear(this));
         float after=Condition(item);
         bool mine=!GetComponent<NetworkTraveller>();
         // Guests and the saved run hear of it a whole percent at a time, not every swing.
@@ -353,7 +353,7 @@ public class Inventory : MonoBehaviour
         return true;
     }
     public int RepairCost(LootItemData item)=>item==null || !item.definition || item.definition.durability<=0 || item.wear<=0?0:
-        Mathf.Max(1,Mathf.CeilToInt(item.definition.value*CombatTuning.Live.repairRate*Mathf.Clamp01(item.wear/item.definition.durability)));
+        Mathf.Max(1,Mathf.CeilToInt(item.definition.value*CombatTuning.Live.repairRate*Professions.RepairRate(this)*Mathf.Clamp01(item.wear/item.definition.durability)));
     public int RepairCost()
     {
         int total=0;

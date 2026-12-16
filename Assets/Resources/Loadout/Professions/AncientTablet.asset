@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: AncientTablet
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.AncientTablet
+  displayName: Ancient Tablet
+  description: A slab cut with a script nobody at the guild reads. Someone with Decipher
+    could.
+  rarity: Common
+  icon: {fileID: 2800000, guid: b519caf93ba5a9b46980625576814d3e, type: 3}
+  category: 7
+  slot: 0
+  worldPrefab: {fileID: 4067254374004724382, guid: 506e468c9862f1242a01629692032b2d, type: 3}
+  equippedModel: {fileID: 0}
+  weight: 1.5
+  value: 40
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 1
+  reach: 1.5
+  defense: 0
+  blockBonus: 0
+  durability: 0
+  clash: 1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}

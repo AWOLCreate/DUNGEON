@@ -41,3 +41,18 @@ Agent 2 owns weapon scaling (Part II), starter weapon/armour data and the Starti
   Dexterity adds only with Critical Precision. Professions are a summary of learned talents by branch.
 - Not built (no mechanic to hook yet): blacksmithing, alchemy, medicine supplies, cursed items, deciphering, cargo damage,
   most of the section 14 active skill list. These need those systems first.
+
+## Profession systems (Agent 1, after the coordinator asked for the skipped ones)
+
+- Guild Workbench (`Professions.cs`, beside the forge): Medicine (bandages, salves: anyone), Alchemy (healing draught,
+  stamina tonic, mana philter, antidote, blade venom: needs the Brew Potion skill), Salvage (unworn weapon or armour
+  into iron), Chaplain (lifts a known curse for 60 gold). Ingredients are carved parts by kind (hide, bone, soft part,
+  crystal); crystal is Hollowdeep's.
+- Remedies are used anywhere with H; Shift+H picks which. Bottom right shows the chosen one and any venom left.
+- Curses: 3 in 10 veiled chest finds carry one (dull, frail, leaden). They act while worn, known or not; a clear
+  identification (or Curse Detection, or the guild appraiser) reveals it; Curse Removal (FTH 6) or the chaplain lifts it.
+- Ancient tablets: about one chest in four. Decipher (INT 6) reads one (4 s, 10 mana): it tells of an undiscovered
+  talent and becomes a Translated Tablet worth three times as much.
+- Smithing talents act on Agent 2's forge (Efficient Forging, Precision Forging), on mending (Master Repair) and on
+  wear (Reinforced Craft); Metal Recovery on salvage.
+- 63 talents and skills in 14 branches. Trial: ProfessionCheck.Run (guild, in play) 41/0.

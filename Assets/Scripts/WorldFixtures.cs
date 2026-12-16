@@ -448,6 +448,12 @@ public sealed class TreasureChest : Interactable
         // About one chest in four keeps a manual: it teaches whoever opens it of one talent or skill not yet discovered.
         int seed=0;foreach(var ch in id??"")seed=seed*31+ch;
         if((seed&3)==0 && who && who==DungeonParty.Local<PlayerAttack>() && ThiefLedger.DiscoverFrom(seed>>2,"A manual in the chest",out var found) && who.TryGetComponent<CombatController>(out var reader))reader.Announce(found);
+        // About one in four holds an ancient tablet, for whoever can read it (Professions).
+        if(((seed>>2)&3)==1 && Professions.Item(Professions.Tablet) is ItemDefinition tablet && tablet.worldPrefab)
+        {
+            var drop=Instantiate(tablet.worldPrefab,transform.TransformPoint(new Vector3(0,.5f,2.2f)),Quaternion.identity,transform.parent);
+            drop.name=id+".tablet";var pickup=drop.GetComponent<LootItem>();pickup.SetData(tablet.Create());Spilled.Add(pickup);
+        }
         forged.Clear();
         loot.Clear();
     }

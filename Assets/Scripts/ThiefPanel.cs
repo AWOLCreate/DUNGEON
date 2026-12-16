@@ -175,7 +175,22 @@ public sealed class ThiefPanel : MonoBehaviour
                 if(GUI.Button(at,ItemLore.AtGuild?$"Appraiser: {item.itemName}, {ItemLore.GuildFee(item)} gold":item.itemName+" (appraiser at the guild)",button))ItemLore.Appraiser(bag,item,out notice);
                 GUI.enabled=true;}
         }
-        if(ThiefLedger.Has("appraise") && bag)GUI.Label(new Rect(r.x+24,r.y+516,1072,24),$"Appraise: your pack would fetch about {ItemLore.Appraise(bag)} gold at the guild.",small);
+        // Decipher a tablet and lift a known curse: skills used here.
+        var tablet=bag?bag.items.FirstOrDefault(i=>i.definition && i.definition.id==Professions.Tablet):null;
+        var cursed=bag?bag.items.FirstOrDefault(i=>!string.IsNullOrEmpty(i.curse) && i.curseKnown):null;
+        if(tablet!=null)
+        {
+            bool can=ThiefLedger.Has("decipher");GUI.enabled=can && ItemLore.Studying==null;
+            if(GUI.Button(new Rect(r.x+24,r.y+512,350,30),can?$"Decipher {tablet.itemName} ({Professions.DecipherChance*100:0}%, 10 mana)":"An ancient tablet: reading it takes Decipher",button))ItemLore.BeginDecipher(Combat,bag,tablet,out notice);
+            GUI.enabled=true;
+        }
+        if(cursed!=null)
+        {
+            bool can=ThiefLedger.Has("uncurse");GUI.enabled=can;
+            if(GUI.Button(new Rect(r.x+384,r.y+512,350,30),can?$"Lift the curse on {cursed.itemName} (25 mana)":cursed.itemName+": the chaplain at the workbench lifts curses",button))Professions.Uncurse(Combat,bag,cursed,out notice);
+            GUI.enabled=true;
+        }
+        if(ThiefLedger.Has("appraise") && bag)GUI.Label(new Rect(r.x+744,r.y+516,352,24),$"Appraise: the pack fetches about {ItemLore.Appraise(bag)} gold",small);
         GUI.Label(new Rect(r.x+24,r.y+548,1072,48),notice,label);
         GUI.Label(new Rect(r.x+24,r.y+680,1072,24),"Learned abilities go on the hotbar from the Skills screen (K). Skills here (Identify, Appraise) are used from this screen and take no hotbar slot.    T rob    B smoke    Z caltrops    U or Escape closes",small);
     }

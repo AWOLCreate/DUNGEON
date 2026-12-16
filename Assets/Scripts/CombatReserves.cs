@@ -36,6 +36,7 @@ public sealed partial class CombatController
         restAt=Mathf.Max(restAt,Time.time+.8f);
         return true;
     }
+    public void RestoreStamina(float amount){if(!DungeonParty.Guest && amount>0 && float.IsFinite(amount))Stamina=Mathf.Min(MaxStamina,Stamina+amount);}
     public void SprintStep(float dt)
     {
         if(DungeonParty.Guest || dt<=0 || !CanSprint)return;

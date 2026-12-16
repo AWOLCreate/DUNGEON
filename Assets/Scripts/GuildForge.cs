@@ -114,14 +114,14 @@ public static class GuildForge
             item.grade=Mathf.Max(item.grade+1,(int)Rarity.Uncommon);
             var first=all.FirstOrDefault(x=>x.prefix);var last=all.FirstOrDefault(x=>!x.prefix);
             item.itemName=(first!=null?first.name+" ":"")+d.displayName+(last!=null?" "+last.name:"");
-            item.value=Mathf.RoundToInt(d.value*EnchantTuning.Live.Tier((Rarity)item.grade).value);
+            item.value=Mathf.RoundToInt(d.value*EnchantTuning.Live.Tier((Rarity)item.grade).value*Professions.Precision);
             item.weight=d.weight+all.Sum(x=>x.weight);
             message=$"{item.itemName}: {e.description}";
         }
         // The inputs (all checked above, so this cannot stop half way).
         foreach(var (mineral,count) in r.inputs)
         {
-            var d=Mineral(mineral);int left=count;
+            var d=Mineral(mineral);int left=Professions.Saved(count);   // Efficient Forging may spare one
             while(left>0)
             {
                 int at=bag.items.FindIndex(i=>i.definition==d && !i.equipped);

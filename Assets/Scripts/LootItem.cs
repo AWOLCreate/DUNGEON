@@ -12,6 +12,8 @@ public class LootItem : MonoBehaviour
     // Durability used so far. Travels with the item through drop and pick-up, so putting a blade down is not a repair.
     [Min(0)] public float wear;
     public string enchant="";
+    // What an unidentified or cursed find keeps hidden (ItemLore), carried through pickup and drop.
+    public bool unknown;public string hiddenEnchant="",hiddenName="",curse="";public bool curseKnown;
     public int grade;
     public bool Claimed { get; private set; }
     // Put down by a player during an expedition. Only such things interest a thief: what the dungeon laid out stays where it is.
@@ -48,7 +50,7 @@ public class LootItem : MonoBehaviour
     public LootItemData GetData()
     {
         RollValueIfNeeded();
-        return new LootItemData(itemName, value, weight){definition=definition,quantity=quantity,wear=wear,enchant=enchant??"",grade=grade};
+        return new LootItemData(itemName, value, weight){definition=definition,quantity=quantity,wear=wear,enchant=enchant??"",grade=grade,unknown=unknown,hiddenEnchant=hiddenEnchant??"",hiddenName=hiddenName??"",curse=curse??"",curseKnown=curseKnown};
     }
 
     public void SetData(LootItemData data)
@@ -58,6 +60,7 @@ public class LootItem : MonoBehaviour
         quantity=Mathf.Max(1,data.quantity);
         wear=Mathf.Max(0,data.wear);
         enchant=data.enchant??"";grade=data.grade;
+        unknown=data.unknown;hiddenEnchant=data.hiddenEnchant??"";hiddenName=data.hiddenName??"";curse=data.curse??"";curseKnown=data.curseKnown;
         value = data.value;
         minValue = data.value;
         maxValue = data.value;

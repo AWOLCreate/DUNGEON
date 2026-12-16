@@ -59,6 +59,7 @@ public static class ThiefLedger
         D("devout","Faith","Devotion",3,"Divine abilities and healing 5% stronger per rank. Rank 3 teaches Healing Light.",N(FTH,6)).Teach("healing_light"),
         D("martyr","Faith","Martyr's Resolve",3,"Below a third of your health, blows are 10% lighter per rank.",N(FTH,6)),
         D("vigil","Faith","Vigil",2,"Divine abilities 4% stronger per rank; rank 2 teaches Divine Light.",N(FTH,5)).Teach("divine_light"),
+        D("uncurse","Faith","Curse Removal",1,"A skill: lift a known curse from a carried piece (25 mana), from the Talents screen.",N(FTH,6)).Skill(),
         D("resilience","Faith","Divine Resilience",3,"8 more health per rank.",N(VIT,5),N(FTH,5)),
         // Arcane
         D("arcanist","Arcane","Spell Potency",3,"Arcane abilities 5% stronger per rank. Rank 3 teaches Fireball.",N(INT,6)).Teach("fireball"),
@@ -70,13 +71,33 @@ public static class ThiefLedger
         D("artifact","Lore","Artifact Expertise",3,"Identify 12% surer per rank.",N(INT,6)).After("identify"),
         D("rapid","Lore","Rapid Analysis",2,"Identify takes a third less time per rank.",N(INT,6),N(DEX,5)).After("identify"),
         D("relic","Lore","Relic Identification",1,"Identify 20% surer on finds of high grade.",N(INT,6),N(FTH,5)).After("identify"),
+        D("cursedetect","Lore","Curse Detection",1,"Identifying a find always shows a curse on it.",N(INT,6),N(FTH,5)).After("identify"),
+        D("decipher","Lore","Decipher",1,"A skill: read an ancient tablet from the dungeon (4 seconds, 10 mana). It tells of a talent and is worth more translated.",N(INT,6)).Skill(),
+        D("scholar","Lore","Ancient Scholar",2,"Deciphering 15% surer per rank.",N(INT,7)).After("decipher"),
+        D("historian","Lore","Historical Knowledge",2,"Translated tablets worth 25% more per rank.",N(INT,6),N(FTH,5)).After("decipher"),
         D("treasure","Lore","Keen Eye",1,"Teaches Detect Treasure.",N(INT,7)).Teach("detect_treasure"),
         // Survival and medicine
         D("nighteyes","Survival","Night Eyes",3,"In the dark you see further around you, per rank. Rank 3 teaches Mage Light.",N(VIT,5)).Teach("mage_light"),
         D("marathon","Survival","Marathon",3,"12 more stamina per rank.",N(END,5)),
         D("fleet","Survival","Fleet Foot",3,"3% quicker steps per rank.",N(END,6)),
         D("pathfinder","Survival","Pathfinder",1,"Teaches Recall: mark a place and return to it.",N(INT,5)).Teach("recall"),
-        D("physician","Survival","Field Physician",3,"Healing you receive from any ability is 8% stronger per rank. Medicine without divine magic.",N(DEX,5),N(INT,5)),
+        D("physician","Medicine","Field Physician",3,"Healing you receive from any ability is 8% stronger per rank. Medicine without divine magic.",N(DEX,5),N(INT,5)),
+        // Medicine: bandages and salves from the workbench (Professions)
+        D("efficienttreat","Medicine","Efficient Treatment",2,"A bandage or salve is not used up 20% of the time per rank.",N(DEX,5)),
+        D("herbal","Medicine","Herbal Medicine",2,"Bandages and salves heal 20% more per rank.",N(INT,5)),
+        D("emergency","Medicine","Emergency Response",2,"Below a third of your health, treatments heal 30% more per rank.",N(VIT,5),N(DEX,5)),
+        // Alchemy: brewing at the workbench
+        D("brew","Alchemy","Brew Potion",1,"A skill: brew draughts, tonics, philters, antidotes and blade venom at the guild's workbench.",N(INT,5)).Skill(),
+        D("potent","Alchemy","Potent Mixtures",3,"Potions you drink work 15% better per rank.",N(INT,6)).After("brew"),
+        D("resourceful","Alchemy","Resourceful Brewer",2,"A brew yields two 20% of the time per rank.",N(INT,5),N(DEX,5)).After("brew"),
+        D("toxicologist","Alchemy","Toxicologist",2,"Blade venom lasts 4 more blows and poisons 10% more often per rank.",N(DEX,5),N(INT,6)).After("brew"),
+        D("antidotespec","Alchemy","Antidote Specialist",1,"Antidotes also restore 25 health.",N(INT,5),N(VIT,5)).After("brew"),
+        // Smithing: the guild forge and mending
+        D("efficientforge","Smithing","Efficient Forging",3,"At the forge, each kind of mineral has a 15% chance per rank of needing one less.",N(STR,5),N(INT,5)),
+        D("precisionforge","Smithing","Precision Forging",2,"Work you do at the forge makes the piece worth 15% more per rank.",N(STR,5),N(DEX,5)).After("efficientforge"),
+        D("masterrepair","Smithing","Master Repair",3,"Mending costs 15% less per rank.",N(STR,5)),
+        D("reinforced","Smithing","Reinforced Craft",3,"Your gear wears 15% slower per rank.",N(STR,6),N(END,5)),
+        D("metalrecovery","Smithing","Metal Recovery",2,"Salvaging at the workbench gives one more iron per rank.",N(STR,5),N(END,5)),
         // Logistics
         D("packmule","Logistics","Pack Mule",3,"Carry 8 lb more per rank.",N(CON,5)),
         D("transport","Logistics","Heavy Transport",2,"Carry 6 lb more and step 2% quicker per rank.",N(CON,5),N(END,5)).After("packmule"),
