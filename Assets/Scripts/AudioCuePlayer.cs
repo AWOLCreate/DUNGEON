@@ -21,6 +21,26 @@ public sealed class AudioCuePlayer : MonoBehaviour
         public float start;
     }
     static AudioCuePlayer live;
+    // Normalised distance (0 at the source, 1 at maxDistance 24 m) to volume: full within 2.6 m,
+    // inverse distance after, faded to silence over the last quarter.
+    static AnimationCurve falloff;
+    static AnimationCurve Falloff
+    {
+        get
+        {
+            if(falloff!=null)return falloff;
+            var keys=new Keyframe[25];
+            for(int i=0;i<keys.Length;i++)
+            {
+                float x=i/(keys.Length-1f),d=x*24,v=d<=2.6f?1:2.6f/d;
+                if(x>.75f)v*=Mathf.SmoothStep(1,0,(x-.75f)/.25f);
+                keys[i]=new Keyframe(x,v);
+            }
+            falloff=new AnimationCurve(keys);
+            for(int i=0;i<keys.Length;i++)falloff.SmoothTangents(i,0);
+            return falloff;
+        }
+    }
     readonly Dictionary<string,Bank> bank=new();
     readonly Voice[] pool=new Voice[32];
     readonly System.Random random=new();
@@ -81,7 +101,10 @@ public sealed class AudioCuePlayer : MonoBehaviour
             t.gameObject.SetActive(false);
             var s=t.gameObject.AddComponent<AudioSource>();
             s.playOnAwake=false;s.dopplerLevel=0;s.minDistance=2.6f;s.maxDistance=24;
-            s.rolloffMode=AudioRolloffMode.Linear;
+            // Sound falls off as it does in air (about 6 dB each time the distance doubles), then fades to
+            // nothing at the edge of hearing, instead of a straight line that keeps far sounds too loud.
+            s.rolloffMode=AudioRolloffMode.Custom;
+            s.SetCustomCurve(AudioSourceCurveType.CustomRolloff,Falloff);
             var f=t.gameObject.AddComponent<AudioLowPassFilter>();
             f.enabled=false;
             t.gameObject.SetActive(true);
@@ -176,22 +199,27 @@ public sealed class AudioCuePlayer : MonoBehaviour
         s.pitch=loop?1:.956f+(float)random.NextDouble()*.088f;
         s.reverbZoneMix=0;
         bool muted=false;
+        float occlusion=1;
         voice.reflection.enabled=false;
         if(spatial && listener)
         {
             var dir=p-listener.position;
             int count=dir.magnitude<1.6f?0:Physics.RaycastNonAlloc(listener.position,dir,surfaces,dir.magnitude-.28f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
-            for(int i=0;i<count;i++)
+            int walls=0;
+            for(int i=0;i<count && walls<2;i++)
             {
                 var hit=surfaces[i].collider;
                 if(hit.GetComponentInParent<Health>() || hit.GetComponentInParent<LootItem>() || hit.attachedRigidbody)continue;
-                muted=true;break;
+                walls++;
             }
+            muted=walls>0;
+            // Through a wall, highs are lost first: one wall leaves a muffled sound, two leave a dull thud.
+            voice.filter.cutoffFrequency=walls>=2?900:1800;
+            occlusion=walls>=2?.38f:walls==1?.58f:1;
             if(KistaWorld.Live)KistaWorld.Live.Reflections(voice.reflection,p,listener.position,key,muted);
         }
         voice.filter.enabled=muted;
-        if(muted)voice.filter.cutoffFrequency=7500;
-        s.volume=gain*(.91f+.09f*(float)random.NextDouble())*(muted?.72f:1);
+        s.volume=gain*(.91f+.09f*(float)random.NextDouble())*occlusion;
         s.Play();
         Played?.Invoke(key,bus,s);
         return s;

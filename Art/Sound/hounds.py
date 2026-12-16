@@ -187,22 +187,28 @@ def stun(i):
     return place(0.57, [(0, yelp(0.12, 900), 0.8), (0.1, whine(0.45, r(650, 800), 0.2), 0.9)])
 
 
+# Attack cues play when the hound starts its wind-up (MonsterBrain.Launch); the bite lands at the
+# move's startup time (Assets/Resources/Hunt/Hound.asset). The growl is the tell, the snap is the hit.
+BITE, LUNGE, SWIPE = 0.319, 0.5, 0.401
+
+
 def bite(i):
-    s = growl(0.22, 140, 1.4, 0.8, flutter=0.7)
-    return place(0.28, [(0, s, 0.9), (r(0.17, 0.2), snap(int(0.1 * SR), 0), 1.0)])
+    s = growl(BITE + 0.02, 130, 1.5, 0.8, flutter=0.7)
+    return place(BITE + 0.2, [(0, s, 0.9), (BITE * r(0.97, 1.03), snap(int(0.1 * SR), 0), 1.0)])
 
 
 def lunge(i):
-    s = voice(0.34, [(0, 150), (0.5, 230), (1, 170)], [(0, 0.3), (0.5, 1.0), (1, 0.5)],
-              [(0, 0), (0.15, 1), (0.85, 0.9), (1, 0)], jitter=0.08, shimmer=0.35, sub=0.4, breath=0.7, flutter=0.5)
-    return place(0.36, [(0, paw(0.2, True), 0.5), (0.02, s, 1.0)])
+    d = LUNGE + 0.12
+    s = voice(d, [(0, 140), (0.75, 240), (1, 180)], [(0, 0.3), (0.75, 1.0), (1, 0.5)],
+              [(0, 0), (0.2, 0.7), (0.75, 1), (1, 0)], jitter=0.08, shimmer=0.35, sub=0.4, breath=0.7, flutter=0.5)
+    return place(d + 0.15, [(0, s, 1.0), (LUNGE - 0.1, paw(0.2, True), 0.5), (LUNGE, snap(int(0.1 * SR), 0), 0.8)])
 
 
 def swipe(i):
-    s = growl(0.3, 130, 1.3, 0.7, flutter=0.6)
+    s = growl(SWIPE + 0.05, 125, 1.3, 0.7, flutter=0.6)
     t = clock(0.3)
     claw = bandnoise(len(t), 1500, 7000) * np.sin(np.pi * t / 0.3) ** 2
-    return place(0.51, [(0, s, 1.0), (0.12, claw, 0.35), (0.3, snap(int(0.15 * SR), 0), 0.6)])
+    return place(SWIPE + 0.25, [(0, s, 1.0), (SWIPE - 0.15, claw, 0.4), (SWIPE + 0.03, snap(int(0.15 * SR), 0), 0.5)])
 
 
 if __name__ == '__main__':

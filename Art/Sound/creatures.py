@@ -108,11 +108,14 @@ def sc_stun(i):
                  [(0, 0), (0.15, 0.9), (0.8, 0.6), (1, 0)], **{**SC, 'jitter': 0.07})
 
 
-def sc_attack(d, v='a'):
-    grunt = vocal(min(0.22, d), [(0, 300), (0.4, 380), (1, 260)], [(0, '@'), (1, v)],
-                  [(0, 0), (0.1, 1), (1, 0)], **SC)
-    whoosh = swing(d, 300, 1700, 1.2, whistle=0.05, peak_at=0.55)
-    return mix((0, grunt, 0.8), (0.03, whoosh, 1.0), d=d)
+def sc_attack(startup, v='a'):
+    """The cue starts with the wind-up (MonsterBrain.Launch): an effort that builds, and the club's
+    whoosh peaking at the move's startup time, when it can hit (Assets/Resources/Hunt/Scavenger.asset)."""
+    d = startup + 0.25
+    grunt = vocal(startup + 0.08, [(0, 260), (0.8, 400), (1, 300)], [(0, '@'), (0.8, v), (1, v)],
+                  [(0, 0), (0.5, 0.6), (0.85, 1), (1, 0)], **SC)
+    whoosh = swing(d, 300, 1700, 1.2, whistle=0.05, peak_at=startup / d)
+    return mix((0, grunt, 0.8), (0, whoosh, 1.0), d=d)
 
 
 def sc_step(i):
@@ -162,11 +165,13 @@ def br_stun(i):
                  [(0, 0), (0.15, 0.9), (0.8, 0.6), (1, 0)], **BR)
 
 
-def br_attack(d, v='a'):
-    roar = vocal(min(0.4, d * 0.8), [(0, 80), (0.5, 115), (1, 85)], [(0, 'o'), (1, v)],
-                 [(0, 0), (0.12, 1), (0.8, 0.9), (1, 0)], **BR)
-    whoosh = swing(d, 140, 800, 2.4, whistle=0.0, peak_at=0.6, rustle=0.5)
-    return mix((0, roar, 0.9), (0.05, whoosh, 1.0), d=d)
+def br_attack(startup, v='a'):
+    """A roar that builds through the wind-up, and the swing peaking at startup (Brute.asset)."""
+    d = startup + 0.3
+    roar = vocal(startup + 0.15, [(0, 70), (0.8, 120), (1, 90)], [(0, 'o'), (0.8, v), (1, v)],
+                 [(0, 0), (0.4, 0.6), (0.85, 1), (1, 0)], **BR)
+    whoosh = swing(d, 140, 800, 2.4, whistle=0.0, peak_at=startup / d, rustle=0.5)
+    return mix((0, roar, 0.9), (0, whoosh, 1.0), d=d)
 
 
 def br_step(i):
@@ -186,17 +191,17 @@ if __name__ == '__main__':
     cue('ScavengerStun', sc_stun)
     cue('ScavengerStep', sc_step)
     # 'Swing' is also the cast cue of the player's martial abilities, so it stays a plain whoosh.
-    cue('Swing', lambda i: swing(0.3 * r(0.93, 1.07), 320, 1800, 1.2, whistle=0.08))
-    cue('Reverse', lambda i: sc_attack(0.36, 'e'))
-    cue('Overhead', lambda i: sc_attack(0.5, 'a'))
+    cue('Swing', lambda i: swing(0.6 * r(0.97, 1.03), 320, 1800, 1.2, whistle=0.08, peak_at=0.445 / 0.6))
+    cue('Reverse', lambda i: sc_attack(0.38, 'e'))
+    cue('Overhead', lambda i: sc_attack(0.93, 'a'))
     cue('BruteAlert', br_alert)
     cue('BruteIdle', br_idle)
     cue('BruteHurt', br_hurt)
     cue('BruteDeath', br_death)
     cue('BruteStun', br_stun)
     cue('BruteStep', br_step)
-    cue('Crush', lambda i: br_attack(0.5, 'a'))
-    cue('Backhand', lambda i: br_attack(0.4, 'o'))
-    cue('Smash', lambda i: br_attack(0.6, 'a'))
-    cue('Drive', lambda i: br_attack(0.5, 'u'))
+    cue('Crush', lambda i: br_attack(0.746, 'a'))
+    cue('Backhand', lambda i: br_attack(0.65, 'o'))
+    cue('Smash', lambda i: br_attack(1.253, 'a'))
+    cue('Drive', lambda i: br_attack(0.79, 'u'))
     print('creatures written')
