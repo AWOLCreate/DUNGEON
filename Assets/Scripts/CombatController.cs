@@ -523,7 +523,7 @@ public sealed partial class CombatController : MonoBehaviour
     void Apply(Health target,Vector3 point)
     {
         if(Attack==null || Phase!=CombatPhase.Active)return;
-        int power=(Weapon?Weapon.damage:11)+player.RunBonus+bag.DamageBonus+AttributeDamage;
+        float power=WeaponScaling.BaseDamage(Weapon)+player.RunBonus+bag.DamageBonus+AttributeDamage;
         // Order: (weapon + run + gear) x strike scale x bounded momentum, then the target's own mitigation.
         float bonus=Momentum*Mathf.Clamp(Attack.healthMomentum,0,CombatTuning.Live.Limit(Attack).x);
         // A charge is only ever gathered by a strike without momentum, so the two multipliers cannot compound.

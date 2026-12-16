@@ -34,6 +34,11 @@ MonoBehaviour:
   moveset: {fileID: 11400000, guid: bf6fa58623fe88f47a0b807653216cfd, type: 2}
   damage: 14
   bonusDamage: 0
+  scaled: 1
+  strScale: 0
+  dexScale: 0
+  intScale: 5
+  faithScale: 0
   speed: 0.95
   reach: 1.9
   defense: 0

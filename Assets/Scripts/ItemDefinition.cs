@@ -27,6 +27,9 @@ public class ItemDefinition : ScriptableObject
     [Range(0,1)] public float inflictChance;
     public CombatMoveset moveset;
     public int damage,bonusDamage;
+    // Attribute scaling (WeaponScaling). Unset (scaled false) follows the weapon family's guideline.
+    public bool scaled;
+    public ScaleGrade strScale,dexScale,intScale,faithScale;
     [Min(.1f)] public float speed=1,reach=1.5f;
     [Range(0,.8f)] public float defense,blockBonus;
     // Points of wear the item takes before it is broken. Zero never wears.

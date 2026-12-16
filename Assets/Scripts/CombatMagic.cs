@@ -12,7 +12,9 @@ public sealed partial class CombatController
     public int FinesseBonus {get; set;}
     // Dexterity quickens swings (CharacterStats.AttackSpeed).
     public float SwingSpeed {get; set;}=1;
-    int AttributeDamage=>PhysicalBonus+(Weapon && (Weapon.weapon==WeaponClass.Sword || Weapon.weapon==WeaponClass.Dagger)?FinesseBonus:0);
+    // What the attributes add to the weapon in hand, by its own scaling grades (WeaponScaling). Kept unrounded.
+    public float AttributeDamage=>WeaponScaling.Damage(Weapon,PhysicalBonus,FinesseBonus,
+        CharacterStats.Points(CharacterStats.Attribute.Intelligence),CharacterStats.Points(CharacterStats.Attribute.Faith),0).Attributes;
     float manaRestAt, fortifyUntil, fortifyShare, barrierUntil;
     public float Barrier {get; private set;}
     public bool Fortified=>Time.time<fortifyUntil;

@@ -192,7 +192,8 @@ public sealed class WeaponArts : MonoBehaviour
         var go=def && def.equippedModel?Instantiate(def.equippedModel):new GameObject("Arrow");
         go.name="Arrow in flight";
         var arrow=go.AddComponent<Arrow>();
-        int power=weapon.damage+(bag?bag.DamageBonus:0);
+        // The bow scales like any weapon (WeaponScaling): base, the attributes by its grades, and gear.
+        float power=weapon.damage+(bag?bag.DamageBonus:0)+combat.AttributeDamage;
         arrow.Loose(transform,def,from,along.normalized*Mathf.Lerp(rules.speed.x,rules.speed.y,t),
             Mathf.Max(1,Mathf.RoundToInt(power*Mathf.Lerp(rules.damage.x,rules.damage.y,t)*combat.Edge)),weapon.inflictChance>0 && Roll(weapon.inflictChance)?weapon.inflicts:(StatusKind?)null);
         Loosed++;Last=arrow;
