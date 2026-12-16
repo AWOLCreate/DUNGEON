@@ -253,6 +253,38 @@ public static class ZoneReview
             foreach(var kv in tally.OrderByDescending(kv=>kv.Value))Debug.Log($"ZONES strip seen {kv.Value}x: {kv.Key}");
             yield break;
         }
+        if(Only=="Third")
+        {
+            // Third person: level, looking up, looking down, and with the back to a wall (the camera pressed in).
+            foreach(var _ in Load("DungeonScene","kista"))yield return null;
+            var me=DungeonParty.Local<PlayerAttack>();var third=me.GetComponent<ThirdPersonAnimationTest>();
+            if(!third){Debug.Log("ZONES no third-person view");yield break;}
+            third.SetThirdPerson(true);
+            var pitch=typeof(StarterAssets.FirstPersonController).GetField("_cinemachineTargetPitch",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+            var fpc=me.GetComponent<StarterAssets.FirstPersonController>();
+            var target=fpc?fpc.CinemachineCameraTarget.transform:null;
+            foreach(var (label,deg) in new[]{("Level",0f),("Up",-40f),("Down",40f)})
+            {
+                pitch?.SetValue(fpc,deg);if(target)target.localRotation=Quaternion.Euler(deg,0,0);
+                foreach(var _ in View("Third-"+label))yield return null;
+            }
+            pitch?.SetValue(fpc,0f);if(target)target.localRotation=Quaternion.identity;
+            // Back to the nearest wall: the camera is pressed into the head.
+            RaycastHit wall=default;bool found=false;
+            for(int k=0;k<8 && !found;k++)
+            {
+                var dir=Quaternion.Euler(0,45*k,0)*Vector3.forward;
+                found=Physics.Raycast(me.transform.position+Vector3.up,dir,out wall,25,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && Mathf.Abs(wall.normal.y)<.3f;
+            }
+            if(found)
+            {
+                var cc=me.GetComponent<CharacterController>();if(cc)cc.enabled=false;
+                me.transform.SetPositionAndRotation(wall.point+wall.normal*.6f-Vector3.up*1,Quaternion.LookRotation(Vector3.ProjectOnPlane(wall.normal,Vector3.up)));if(cc)cc.enabled=true;
+                foreach(var _ in View("Third-Wall"))yield return null;
+            }
+            else Debug.Log("ZONES third no wall found");
+            yield break;
+        }
         if(Only=="Hands")
         {
             foreach(var _ in Load("CampScene",null))yield return null;
