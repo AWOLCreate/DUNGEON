@@ -79,6 +79,7 @@ public static partial class PhaseIIITest
         if(mode=="catalog"){var run=CatalogRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="armory"){var run=ArmoryRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="persist"){var run=PersistRun();while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode=="rage"){var run=RageSteps();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="novice"){var run=NoviceRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="punish"){var run=PunishRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="hound"){var run=HoundRun();while(run.MoveNext())yield return run.Current;yield break;}

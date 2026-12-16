@@ -10,6 +10,8 @@ public sealed class HuntSpawner : MonoBehaviour
     public float delay,triggerDistance;
     public bool respawn;
     public float resetAfter=12;
+    // The spoil the first creature from this den guards (MonsterRage: a Brute comes for whoever takes it).
+    public LootItem hoard;
     readonly List<MonsterBrain> actors=new();
     float next;
     int sent;
@@ -37,6 +39,7 @@ public sealed class HuntSpawner : MonoBehaviour
             if(dir.magnitude>.1f)rot=Quaternion.LookRotation(dir);
         }
         var actor=CreatureVariants.Spawn(leader && sent==0?leader:monster,spot,rot,transform);
+        if(hoard && sent==0 && actor && actor.GetComponent<MonsterBrain>() is MonsterBrain keeper)keeper.Hoard=hoard;
         actors.Add(actor);sent++;
         next=Time.time+delay;
     }

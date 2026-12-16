@@ -393,6 +393,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Go(Vector3 goal,float speed,bool face=true)
     {
+        speed*=RageSpeedFactor;
         Goal=goal;
         if(Time.time>=nextPath)
         {
@@ -461,7 +462,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Launch(MonsterStrike attack)
     {
         Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
-        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown*RageCooldownFactor;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
     }
@@ -610,6 +611,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     {
         if(!Life.IsDead)
         {
+            TemperTick();
             Desired=Vector3.zero;
             poise=Mathf.Max(0,poise-Time.deltaTime*data.poiseDecay);
             Step(knock);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
@@ -741,7 +743,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             resolved.Add(h);contacts++;
             if(AudioCuePlayer.Enabled(0) && m.effect)Destroy(Instantiate(m.effect,p,Quaternion.identity),2);
             int weight=h==overpowered?Mathf.Max(1,Mathf.RoundToInt(m.damage*carry)):m.damage;
-            weight=Mathf.Max(1,Mathf.RoundToInt(weight*StatusBearer.DealtBy(this)));
+            weight=Mathf.Max(1,Mathf.RoundToInt(weight*StatusBearer.DealtBy(this)*RageDamageFactor));
             int whole=h.CurrentHealth;
             // A blow taken on a raised guard can chip, but only one that gets past the guard opens a wound (bleeding, poison).
             bool guarded=h.TryGetComponent<CombatController>(out var guard) && guard.Guarding;

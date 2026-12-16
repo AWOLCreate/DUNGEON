@@ -316,7 +316,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
         var kind=plainBiome?KistaRooms.Of(r.form):null;
         float sink=kind==null?0:kind.rise-kind.pit;
-        if(!quiet){var spawner=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
+        HuntSpawner keep=null;
+        if(!quiet){var spawner=keep=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
         spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;}
         int count=r.theme=="Treasury"?3:2,usual=count;
         // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
@@ -366,6 +367,13 @@ public sealed partial class KistaWorld : MonoBehaviour
             var drop=Instantiate(item.worldPrefab,rooms[i].TransformPoint(kind.plan=="Terrace"?new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),KistaRooms.Terrace+.4f,r.length*.5f-4.8f):new Vector3((r.flank==3?-1:1)*(r.width*.5f-1.8f),DeckHeight(r.height)+.4f,r.length*.5f-2.5f)),Quaternion.identity,transform);
             drop.name=r.id+".balcony "+item.displayName;
             drop.GetComponent<LootItem>().SetData(item.Create());
+        }
+        // A Brute's den keeps the room's richest spoil as its hoard (MonsterRage): take it and the Brute comes for you.
+        if(keep && biome.residents[rank].tribe==Tribe.Brute)
+        {
+            LootItem richest=null;
+            foreach(Transform t in transform)if(t.name.StartsWith(r.id+".") && t.TryGetComponent<LootItem>(out var l) && (!richest || l.TotalValue>richest.TotalValue))richest=l;
+            keep.hoard=richest;
         }
         // Early campaigns (NoviceGrace.Ramping): one room in three past the entrance holds a fallen party's remedy, a
         // bandage most often, an antidote against Scavenger poison or a salve. Its own stream, so nothing else moves.
