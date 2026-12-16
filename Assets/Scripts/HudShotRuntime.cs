@@ -35,6 +35,29 @@ public sealed class HudShotRuntime:MonoBehaviour
         Directory.CreateDirectory(folder);
         yield return new WaitForSecondsRealtime(6);
         yield return Shot("Hud"+SceneManager.GetActiveScene().name);
+        // "-panels" also photographs the menus at camp (spec 183: one look across the interface).
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-panels")>=0 && DungeonParty.Local<PlayerAttack>() is PlayerAttack me)
+        {
+            var skills=me.GetComponent<SkillsPanel>();
+            for(int page=0;skills && page<2;page++)
+            {
+                skills.OpenAt(page);yield return new WaitForSecondsRealtime(.6f);
+                yield return Shot("Panel"+(page==0?"Skills":"Character"));
+                skills.Close();yield return new WaitForSecondsRealtime(.3f);
+            }
+            if(me.GetComponent<InventoryPanel>() is InventoryPanel bag)
+            {
+                bag.Toggle();yield return new WaitForSecondsRealtime(.6f);
+                yield return Shot("PanelInventory");
+                bag.Close();yield return new WaitForSecondsRealtime(.3f);
+            }
+            if(FindAnyObjectByType<SettingsMenu>() is SettingsMenu settings)
+            {
+                settings.Show(true);yield return new WaitForSecondsRealtime(.6f);
+                yield return Shot("PanelSettings");
+                settings.Show(false);yield return new WaitForSecondsRealtime(.3f);
+            }
+        }
         if(SceneManager.GetActiveScene().name!="DungeonScene")
         {
             SceneManager.LoadScene("DungeonScene");

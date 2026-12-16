@@ -11,7 +11,7 @@ public sealed class ThiefPanel : MonoBehaviour
     string notice="";int tab;
     CursorLockMode savedLock;bool savedVisible;
     GUIStyle label,small,smallText,title,button;
-    static readonly Color Ink=new(.06f,.06f,.07f,.92f), Slate=new(.13f,.13f,.15f,.95f), Brass=new(.86f,.72f,.42f), Pale=new(.85f,.85f,.82f);
+    static readonly Color Ink=new(.06f,.052f,.045f,.92f), Slate=new(.12f,.105f,.09f,.95f), Brass=new(.86f,.72f,.42f), Pale=new(.85f,.85f,.82f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()

@@ -11,7 +11,7 @@ public static class ArmoryPanel
     static Vector2 scroll;
     static string said="";
     static GUIStyle head,text,note,bad,dim;
-    static readonly Color Brass=new(.98f,.78f,.44f),Slate=new(.11f,.16f,.19f),Chosen=new(.26f,.29f,.23f);
+    static readonly Color Brass=new(.98f,.78f,.44f),Slate=new(.12f,.105f,.09f),Chosen=new(.3f,.235f,.13f);
     static readonly string[] Tabs={"Weapons","Off hand","Armor","Supplies"};
     public static StartingArmory.Kit Kit=>kit;
     // A character who already knows an ability (from the preset) picks no second one here.
@@ -21,7 +21,7 @@ public static class ArmoryPanel
     static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
     static bool Button(Rect r,string label,bool on=false,bool enabled=true)
     {
-        Fill(r,!enabled?new Color(.08f,.1f,.12f):on?Chosen:r.Contains(Event.current.mousePosition)?new Color(.18f,.26f,.3f):Slate);
+        Fill(r,!enabled?new Color(.07f,.064f,.058f):on?Chosen:r.Contains(Event.current.mousePosition)?new Color(.2f,.165f,.12f):Slate);
         GUI.Label(new Rect(r.x+6,r.center.y-10,r.width-8,22),label,enabled?text:dim);
         bool hit=GUI.Button(r,"",GUIStyle.none) && enabled;
         if(hit)AudioCuePlayer.UI("Select",.18f);
@@ -69,7 +69,7 @@ public static class ArmoryPanel
                 y+=rowH;
             }
             var row=new Rect(0,y,456,rowH-3);
-            Fill(row,In(d)?Chosen:inspected==d?new Color(.15f,.2f,.24f):Slate);
+            Fill(row,In(d)?Chosen:inspected==d?new Color(.17f,.145f,.115f):Slate);
             if(d.icon)GUI.DrawTexture(new Rect(4,y+1,25,25),d.icon,ScaleMode.ScaleToFit);
             int n=StartingArmory.Bundle(d);
             GUI.Label(new Rect(34,y+4,250,22),d.displayName+(n>1?$" x{n}":""),text);
@@ -81,7 +81,7 @@ public static class ArmoryPanel
         GUI.EndScrollView();
 
         // The item in view: the same numbers combat uses (WeaponScaling).
-        var panel=new Rect(516,118,344,172);Fill(panel,new Color(.06f,.1f,.12f));
+        var panel=new Rect(516,118,344,172);Fill(panel,new Color(.06f,.052f,.045f));
         if(inspected)
         {
             var d=inspected;
@@ -92,7 +92,7 @@ public static class ArmoryPanel
 
         // The kit as it stands.
         var problems=StartingArmory.Problems(kit,capacity);var notes=StartingArmory.Notes(kit,capacity);
-        Fill(new Rect(516,296,344,218),new Color(.06f,.1f,.12f));
+        Fill(new Rect(516,296,344,218),new Color(.06f,.052f,.045f));
         GUI.Label(new Rect(526,300,330,22),$"Credits left {kit.Left} of {StartingArmory.Budget}      Weight {kit.Weight:0.#} / {capacity:0.#} lb",kit.Left<0 || kit.Weight>capacity?bad:head);
         GUI.Label(new Rect(526,322,330,20),$"Free to carry after setting out: {Mathf.Max(0,capacity-kit.Weight):0.#} lb",dim);
         float sy=344;

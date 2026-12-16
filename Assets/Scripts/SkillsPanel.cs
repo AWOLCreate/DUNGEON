@@ -18,7 +18,7 @@ public sealed class SkillsPanel : MonoBehaviour
     bool typing;
     GUIStyle title,label,small,dim;
     static readonly Color Brass=new(.98f,.78f,.44f);
-    static readonly Color Slate=new(.11f,.16f,.19f);
+    static readonly Color Slate=new(.12f,.105f,.09f);
     public bool IsOpen=>open;
     public bool AtMerchant=>open && merchant;
     static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
@@ -72,7 +72,7 @@ public sealed class SkillsPanel : MonoBehaviour
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
     {
-        Fill(rect,!enabled?new Color(.08f,.1f,.12f):active?new Color(.26f,.29f,.23f):rect.Contains(Event.current.mousePosition)?new Color(.18f,.26f,.3f):Slate);
+        Fill(rect,!enabled?new Color(.07f,.064f,.058f):active?new Color(.3f,.235f,.13f):rect.Contains(Event.current.mousePosition)?new Color(.2f,.165f,.12f):Slate);
         GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,enabled?label:dim);
         bool clicked=GUI.Button(rect,"",GUIStyle.none) && enabled;
         if(clicked)AudioCuePlayer.UI("Select",.18f);
@@ -86,13 +86,13 @@ public sealed class SkillsPanel : MonoBehaviour
         title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
         label??=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true,normal={textColor=Color.white}};
         small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
-        dim??=new GUIStyle(label){normal={textColor=new Color(.55f,.58f,.6f)}};
+        dim??=new GUIStyle(label){normal={textColor=new Color(.62f,.57f,.5f)}};
         GUI.depth=-200;
-        Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.01f,.018f,.028f,.78f));
+        Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.012f,.01f,.008f,.78f));
         var matrix=GUI.matrix;
         float scale=Mathf.Min(Screen.width/920f,Screen.height/610f,1.35f);
         GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width/2f-442*scale,Screen.height/2f-282*scale,0),Quaternion.identity,Vector3.one*scale);
-        Fill(new Rect(0,0,884,564),new Color(.044f,.074f,.094f));
+        Fill(new Rect(0,0,884,564),new Color(.06f,.052f,.045f));
         Fill(new Rect(0,0,884,3),Brass);
         GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
         if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
