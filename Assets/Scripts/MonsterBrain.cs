@@ -714,8 +714,10 @@ public sealed partial class MonsterBrain : MonoBehaviour
             int weight=h==overpowered?Mathf.Max(1,Mathf.RoundToInt(m.damage*carry)):m.damage;
             weight=Mathf.Max(1,Mathf.RoundToInt(weight*StatusBearer.DealtBy(this)));
             int whole=h.CurrentHealth;
+            // A blow taken on a raised guard can chip, but only one that gets past the guard opens a wound (bleeding, poison).
+            bool guarded=h.TryGetComponent<CombatController>(out var guard) && guard.Guarding;
             h.ReceiveHit(new CombatImpact(transform,p,m.id,data.tribe.ToString(),weight,m.stagger,m.push,m,end-previous));
-            if(h.CurrentHealth<whole && !h.TryGetComponent<MonsterBrain>(out _))StatusBearer.Bitten(this,h);
+            if(h.CurrentHealth<whole && !guarded && !h.TryGetComponent<MonsterBrain>(out _))StatusBearer.Bitten(this,h);
         }
     }
 }
