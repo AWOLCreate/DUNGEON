@@ -4,7 +4,7 @@ Written 2026-12-15 for the first manual playtest after Phase X. Single player on
 
 ## Starting the game
 
-- **Build:** `C:\Users\Titan\Documents\Dungeon\.IXWork\Art\PhaseX\Test\Dungeon.exe` is a Windows development build made from master (`47b1ff8`) at 6:10 PM Central on 2026-12-15 for this playtest. Its smoke run passed 16 of 16. It starts at camp. It does not include anything Agent 3 merges for milestone 32 after that.
+- **Build:** `C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Test\Dungeon.exe` is the one build to play: a Windows development build made from master (`a4677eb`) at 8:21 PM Central on 2026-12-15. Older builds under `.IXWork` and `.XWork` are out of date; do not play them. Its smoke run passed 16 of 16. It starts at camp. It does not include anything Agent 3 merges for milestone 32 after that.
   - To go straight to Hollowdeep without earning guild rank D first, start it from a shortcut or a terminal with `-destination hollowdeep`. You can also press **F6** at the expedition table, which works in development builds only.
 - **Editor:** open the project in Unity 6000.4.1f1, open `Assets/Scenes/CampScene.unity` and press Play.
 - **Saves:** progress saves itself to `dungeon.save`. The build keeps it in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Dungeon\Saves` and the editor keeps it in `Library\DungeonSaves`. To start from scratch, close the game and move that file aside. Settings are kept separately, per machine.
