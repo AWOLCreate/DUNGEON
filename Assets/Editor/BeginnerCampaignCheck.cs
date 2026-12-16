@@ -27,7 +27,8 @@ public static class BeginnerCampaignCheck
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
-        SessionState.SetInt("Kista.Seed",11);
+        var a=Environment.GetCommandLineArgs();int at=Array.IndexOf(a,"-beginnerseed");
+        SessionState.SetInt("Kista.Seed",at>=0 && at+1<a.Length && int.TryParse(a[at+1],out var s)?s:11);
         EditorSceneManager.OpenScene("Assets/Scenes/CampScene.unity");
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
@@ -72,7 +73,7 @@ public static class BeginnerCampaignCheck
         var box=zone.GetComponent<Collider>().bounds;int n=zone.CurrentCargoValue>0?Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Count(l=>l && zone.ContainsLoot(l)):0;
         float room=CaravanWorks.Capacity-zone.CargoWeight;
         static float W(LootItem l)=>Mathf.Max(.1f,l.GetData()?.TotalWeight??1);
-        foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l && !l.Claimed && !zone.ContainsLoot(l)).OrderByDescending(l=>l.TotalValue/W(l)).ToList())
+        foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l && !l.Claimed && !zone.ContainsLoot(l) && !(l.GetData()?.definition && l.GetData().definition.category==ItemKind.Consumable)).OrderByDescending(l=>l.TotalValue/W(l)).ToList())
         {
             if(W(l)>room)continue;room-=W(l);
             var rb=l.GetComponent<Rigidbody>();if(rb){rb.linearVelocity=Vector3.zero;rb.angularVelocity=Vector3.zero;rb.isKinematic=true;}
@@ -113,6 +114,9 @@ public static class BeginnerCampaignCheck
             {
                 Ok(NoviceGrace.Active,"the first day of a first expedition carries the grace");
                 Ok(!dens.ContainsKey(Tribe.Brute),"and meets no Brute");
+                var aid=loot.Where(l=>l.GetData()?.definition && l.GetData().definition.category==ItemKind.Consumable).Select(l=>l.GetData().definition.displayName).ToList();
+                Note($"modifiers {string.Join(", ",ExpeditionModifiers.Active.Select(m=>m.name))}; {loot.Count(l=>l.name.Contains(".supply "))} placed early supplies, {world.plan.rooms.Count} rooms, ramping {NoviceGrace.Ramping}");
+                Ok(aid.Count>=1,$"an early expedition finds remedies to bind wounds with ({aid.Count}: {string.Join(", ",aid.GroupBy(x=>x).Select(g=>g.Count()+" "+g.Key))})");
             }
             else Ok(!NoviceGrace.Active,$"day {day} has no grace");
             brutes[day]=dens.TryGetValue(Tribe.Brute,out var nb)?nb:0;
@@ -138,6 +142,7 @@ public static class BeginnerCampaignCheck
 
         // ---- Extraction, the guild tray and the payout. ----
         foreach(var _ in Travel("CampScene"))yield return null;
+        if(Object.FindAnyObjectByType<CaravanZone>() is CaravanZone campHold){var cb=campHold.GetComponent<Collider>().bounds;var near=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l && cb.Intersects(l.GetComponent<Collider>()?l.GetComponent<Collider>().bounds:new Bounds(l.transform.position,Vector3.zero))).ToList();Note($"at camp the caravan holds {campHold.CurrentCargoValue} ({campHold.CargoWeight:F2} of {CaravanWorks.Capacity}); in its bounds {near.Count} spoils: {string.Join(", ",near.Where(l=>!campHold.ContainsLoot(l)).Select(l=>l.itemName+" "+l.TotalValue+" w"+(l.GetData()?.TotalWeight??0)))}");}
         var recap=ExpeditionJournal.Last;
         Ok(recap!=null && recap.outcome=="Extracted",$"the expedition is recorded as extracted ({recap?.outcome}, {recap?.days} days)");
         foreach(var _ in Travel("GuildScene"))yield return null;
