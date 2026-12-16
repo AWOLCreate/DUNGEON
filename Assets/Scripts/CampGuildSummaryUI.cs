@@ -95,7 +95,7 @@ public class CampGuildSummaryUI : MonoBehaviour
         panelRect.sizeDelta = new Vector2(520f, 320f);
 
         panelBackground = panelObject.GetComponent<Image>();
-        panelBackground.color = new Color(0.075f, 0.07f, 0.065f, 0.9f);
+        panelBackground.color = new Color(0.075f, 0.07f, 0.065f, 1f);
 
         titleText = CreateText("TitleText", panelObject.transform, new Vector2(18f, -16f), new Vector2(460f, 30f), 24, FontStyle.Bold);
         bodyText = CreateText("BodyText", panelObject.transform, new Vector2(18f, -54f), new Vector2(482f, 176f), 19, FontStyle.Normal);
@@ -150,19 +150,19 @@ public class CampGuildSummaryUI : MonoBehaviour
         if (activeSceneName == CampSceneName)
         {
             string riskBonusLine = run.PendingDangerContractBonus > 0
-                ? "\nBanked danger pay ready at the guild"
+                ? "\nRisk pay waiting at the guild"
                 : string.Empty;
             panelBackground.color = run.HasRecentCycleResult
                 ? (run.RecentCycleSucceeded
-                    ? new Color(0.1f, 0.16f, 0.12f, 0.82f)
-                    : new Color(0.17f, 0.09f, 0.09f, 0.82f))
-                : new Color(0.075f, 0.07f, 0.065f, 0.9f);
+                    ? new Color(0.1f, 0.16f, 0.12f, 0.97f)
+                    : new Color(0.17f, 0.09f, 0.09f, 0.97f))
+                : new Color(0.075f, 0.07f, 0.065f, 1f);
 
             titleText.text = "Camp Caravan";
             bodyText.text =
-                $"Cycle {run.cycleNumber}\n" +
-                $"Day {run.currentDay}/{run.maxDays}  Quota {run.CurrentQuotaValue}/{run.quotaTarget}  Need {remainingQuota} more\n" +
-                $"Status  {healthSummary}  {currentGold}g  {currentWeight}/{maxWeight} wt" +
+                $"Contract {run.cycleNumber}, day {run.currentDay} of {run.maxDays}\n" +
+                $"Quota {run.CurrentQuotaValue} of {run.quotaTarget}, {remainingQuota} still needed\n" +
+                $"{healthSummary}    {currentGold} gold    Carrying {currentWeight} of {maxWeight}" +
                 riskBonusLine;
 
             if (run.currentDay <= 1)
@@ -171,7 +171,7 @@ public class CampGuildSummaryUI : MonoBehaviour
             }
             else if (run.currentDay >= run.maxDays)
             {
-                footerText.text = "No more delve days remain. Cash out at the guild or the cycle stalls here.";
+                footerText.text = "No days left for the dungeon. Turn in at the guild to finish the contract.";
             }
             else
             {
@@ -199,21 +199,21 @@ public class CampGuildSummaryUI : MonoBehaviour
         int projectedQuota = run.CurrentQuotaValue + trayValue;
         int remainingAfterSale = Mathf.Max(0, run.quotaTarget - projectedQuota);
         string guildRiskBonusLine = run.PendingDangerContractBonus > 0
-            ? "\nBanked danger pay ready"
+            ? "\nRisk pay waiting"
             : string.Empty;
         panelBackground.color = trayCount <= 0
-            ? new Color(0.075f, 0.07f, 0.065f, 0.9f)
+            ? new Color(0.075f, 0.07f, 0.065f, 0.97f)
             : (remainingAfterSale <= 0
-                ? new Color(0.09f, 0.17f, 0.11f, 0.84f)
-                : new Color(0.17f, 0.13f, 0.08f, 0.82f));
+                ? new Color(0.09f, 0.17f, 0.11f, 0.97f)
+                : new Color(0.17f, 0.13f, 0.08f, 0.97f));
 
         titleText.text = "Guild Hall";
         bodyText.text =
-            $"Quota {run.CurrentQuotaValue}/{run.quotaTarget}  Need {remainingQuota} more\n" +
-            $"Tray {trayCount} item(s)  {trayValue} value  {payout}g payout\n" +
-            $"Quota clear reward  {successReward}g\n" +
-            $"After sale  {projectedQuota}/{run.quotaTarget}  Need {remainingAfterSale} more\n" +
-            $"Status  {healthSummary}  {currentGold}g  {currentWeight}/{maxWeight} wt\n" +
+            $"Quota {run.CurrentQuotaValue} of {run.quotaTarget}, {remainingQuota} still needed\n" +
+            $"On the tray: {trayCount} item(s) worth {trayValue}, pays {payout}g\n" +
+            $"Meeting the quota pays {successReward}g more\n" +
+            $"After this turn-in: {projectedQuota} of {run.quotaTarget}, {remainingAfterSale} still needed\n" +
+            $"{healthSummary}    {currentGold} gold    Carrying {currentWeight} of {maxWeight}\n" +
             $"{(string.IsNullOrEmpty(guildRiskBonusLine) ? string.Empty : guildRiskBonusLine.TrimStart('\n') + "\n")}" +
             $"{run.GetGuildStationStatusSummary()}\n" +
             $"{run.GetGuildStationOfferBoardSummary()}";

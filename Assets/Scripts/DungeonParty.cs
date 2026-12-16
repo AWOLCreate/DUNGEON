@@ -352,8 +352,9 @@ public sealed partial class DungeonParty : MonoBehaviour
         }
         if(!menu)
         {
-            if(scene==Camp && !ExpeditionTable.Reading)
-                GUI.Box(new Rect(Screen.width-181,Screen.height-42,170,26),Host||Guest?"F2   /   Muster & readiness":"F2   /   Muster, host or join");
+            // Multiplayer is on hold: a solo player is not told about hosting; a party still sees its muster key.
+            if(scene==Camp && !ExpeditionTable.Reading && (Host||Guest))
+                GUI.Box(new Rect(Screen.width-181,Screen.height-42,170,26),"F2   /   Muster & readiness");
             return;
         }
         GUILayout.BeginArea(new Rect(Screen.width*.5f-190,Mathf.Max(0,Screen.height*.5f-250),380,500),GUI.skin.box);

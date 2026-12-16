@@ -780,7 +780,7 @@ public class RunManager : MonoBehaviour
     {
         EnsureGuildStationStock();
         int soldCount = GetGuildStationSoldCount();
-        return $"Stations {GuildStationIds.Length - soldCount} ready  {soldCount} sold";
+        return soldCount > 0 ? $"The guild stations sell: ({soldCount} sold out this contract)" : "The guild stations sell:";
     }
 
     public string GetGuildStationOfferBoardSummary()
@@ -936,12 +936,12 @@ public class RunManager : MonoBehaviour
 
         if (stationState == null)
         {
-            return $"{GetGuildStationDisplayName(stationId)}: --";
+            return $"{GetGuildStationDisplayName(stationId)}: nothing today";
         }
 
         string offerText = stationState.soldOut
-            ? "Sold Out"
-            : GetGuildUpgradeDisplayName(stationState.offerType);
+            ? "sold out this contract"
+            : $"{GetGuildUpgradeDisplayName(stationState.offerType)} ({GetGuildUpgradeEffectSummary(stationState.offerType)})";
         return $"{GetGuildStationDisplayName(stationId)}: {offerText}";
     }
 
@@ -1776,7 +1776,11 @@ public class RunManager : MonoBehaviour
             DungeonGenerationDirector.RegenerateDungeon();
             DungeonGenerationDirector.SnapPlayerToDungeonCaravanSpawn();
             ApplyEnemyToggleToActiveDungeon();
-            PostNotice($"{GetDungeonProcessSummary()} Buffs: {GetTemporaryRunBuffSummary()}");
+            // Only what applies today; the services themselves explain their effect at their stations.
+            if (savedTemporaryDungeonDamageBonus > 0)
+            {
+                PostNotice($"Carried over from last night: {GetTemporaryRunBuffSummary()}.");
+            }
         }
     }
 
@@ -2025,34 +2029,30 @@ public class RunManager : MonoBehaviour
 
     public string GetCurrentObjectiveText()
     {
+        // One line in plain words: where the contract stands and what to do next.
         string activeSceneName = SceneManager.GetActiveScene().name;
+        string contract = $"Contract {cycleNumber}";
+        string day = currentDay >= maxDays ? $"Day {currentDay} of {maxDays}, the last" : $"Day {currentDay} of {maxDays}";
+        string quota = $"Quota {currentQuotaValue} of {quotaTarget}";
 
         if (activeSceneName == DungeonSceneName)
         {
-            string tempDamageSuffix = savedTemporaryDungeonDamageBonus > 0 ? " | Sharpened" : string.Empty;
-            string caravanChoiceSuffix = $" | {GetCaravanDecisionObjectiveSummary()}";
-
-            if (currentDay >= maxDays)
-            {
-                CaravanZone finalDayCaravanZone = FindAnyObjectByType<CaravanZone>();
-                int finalDayCaravanValue = finalDayCaravanZone != null ? finalDayCaravanZone.CurrentCargoValue : 0;
-                return $"C{cycleNumber} D{currentDay}/{maxDays} | Caravan {finalDayCaravanValue} | Final day{tempDamageSuffix}{caravanChoiceSuffix}";
-            }
-
             CaravanZone caravanZone = FindAnyObjectByType<CaravanZone>();
             int caravanValue = caravanZone != null ? caravanZone.CurrentCargoValue : 0;
-            return $"C{cycleNumber} D{currentDay}/{maxDays} | Caravan {caravanValue}{tempDamageSuffix}{caravanChoiceSuffix}";
+            string sharpened = savedTemporaryDungeonDamageBonus > 0 ? "   Blade sharpened" : string.Empty;
+            return $"{contract}   {day}   Caravan holds {caravanValue} in value   {GetCaravanDecisionObjectiveSummary()}{sharpened}";
         }
+
+        string riskPay = savedPendingDangerContractBonus > 0 ? "   Risk pay waiting at the guild" : string.Empty;
 
         if (activeSceneName == CampSceneName)
         {
             if (currentDay <= 1)
             {
-                return $"C{cycleNumber} | New run | Quota {quotaTarget}";
+                return $"{contract}   Bring back {quotaTarget} in value within {maxDays} days";
             }
 
-            string dangerPayText = savedPendingDangerContractBonus > 0 ? " | Risk Pay Ready" : string.Empty;
-            return $"C{cycleNumber} D{currentDay}/{maxDays} | Quota {currentQuotaValue}/{quotaTarget} | Need {GetRemainingQuotaValue()}{dangerPayText}";
+            return $"{contract}   {day}   {quota}, {GetRemainingQuotaValue()} still needed{riskPay}";
         }
 
         if (activeSceneName == GuildSceneName)
@@ -2060,12 +2060,11 @@ public class RunManager : MonoBehaviour
             SellZone sellZone = FindAnyObjectByType<SellZone>();
             int trayCount = sellZone != null ? sellZone.GetLootCount() : 0;
             int trayValue = sellZone != null ? sellZone.GetLootValue() : 0;
-            int payoutEstimate = GetGuildPayoutEstimate(trayValue);
-            string dangerPayText = savedPendingDangerContractBonus > 0 ? " | Risk Pay Ready" : string.Empty;
-            return $"C{cycleNumber} | Quota {currentQuotaValue}/{quotaTarget} | Tray {trayCount} / {trayValue}v / {payoutEstimate}g | Need {GetRemainingQuotaValue()}{dangerPayText}";
+            string tray = trayCount > 0 ? $"   On the tray: {trayCount} item(s) worth {trayValue}, pays {GetGuildPayoutEstimate(trayValue)}g" : "   Tray empty";
+            return $"{contract}   {quota}, {GetRemainingQuotaValue()} still needed{tray}{riskPay}";
         }
 
-        return $"C{cycleNumber} | Quota {currentQuotaValue}/{quotaTarget}";
+        return $"{contract}   {quota}";
     }
 
     public string GetOvernightPromptSummary()
@@ -2236,15 +2235,15 @@ public class RunManager : MonoBehaviour
     {
         if (selectedCaravanDecision == CaravanDecisionAction.ReturnToCamp)
         {
-            return "Choice Return";
+            return "Tonight: back to camp";
         }
 
         if (currentDay >= maxDays)
         {
-            return "Choice Overnight Locked";
+            return "Tonight: back to camp (last day)";
         }
 
-        return "Choice Overnight";
+        return "Tonight: rest at the caravan";
     }
 
     public void Notify(string message)

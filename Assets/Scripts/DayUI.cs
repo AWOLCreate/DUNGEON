@@ -27,8 +27,8 @@ public class DayUI : MonoBehaviour
         bool finalDay = runManager.currentDay >= runManager.maxDays;
 
         dayText.text = finalDay
-            ? $"Day {runManager.currentDay}/{runManager.maxDays} | Final"
-            : $"Day {runManager.currentDay}/{runManager.maxDays} | {daysRemaining} left";
+            ? $"Day {runManager.currentDay} of {runManager.maxDays}, the last"
+            : $"Day {runManager.currentDay} of {runManager.maxDays}";
 
         dayText.color = finalDay
             ? new Color(1f, 0.76f, 0.72f)

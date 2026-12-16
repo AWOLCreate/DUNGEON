@@ -41,12 +41,12 @@ public class WeightUI : MonoBehaviour
                 loadLabel = "Light";
             }
 
-            weightText.text = "Wt "
+            weightText.text = "Carrying "
                 + inventory.currentWeight.ToString("0")
-                + "/"
+                + " of "
                 + inventory.MaxWeight.ToString("0")
-                + " | "
-                + loadLabel;
+                + ", "
+                + loadLabel.ToLowerInvariant();
 
             if (percent > 0.8f)
                 weightText.color = new Color(1f, 0.48f, 0.4f);

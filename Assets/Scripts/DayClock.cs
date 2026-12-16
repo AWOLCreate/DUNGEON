@@ -32,6 +32,7 @@ public sealed class DayClock:MonoBehaviour
     Light sun;float sunBase;Color sunTint,ambientBase;bool lit;
     GUIStyle face,banner;
     Texture2D fill;
+    Canvas healthCanvas;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -89,8 +90,8 @@ public sealed class DayClock:MonoBehaviour
             Tell(now switch
             {
                 1=>"Dusk. Two hours until nightfall.",
-                2=>"One hour until nightfall. Start back for the surface.",
-                3=>"Night falls in half an hour. Get outside.",
+                2=>Underground?"One hour until nightfall. Start back for the surface.":"One hour until nightfall.",
+                3=>Underground?"Night falls in half an hour. Get outside.":"Night falls in half an hour. Rest in the caravan or return to camp.",
                 4=>Underground?"Night has fallen. The dark is wearing you down. Get outside.":"Night has fallen. Rest in the caravan or return to camp.",
                 _=>Underground?"":"Midnight. Rest in the caravan or return to camp."
             },now>=3);
@@ -166,8 +167,11 @@ public sealed class DayClock:MonoBehaviour
         banner??=new GUIStyle(GUI.skin.box){alignment=TextAnchor.MiddleCenter,fontSize=15,fontStyle=FontStyle.Bold,wordWrap=true};
         if(!fill){fill=new Texture2D(1,1);fill.SetPixel(0,0,Color.white);fill.Apply();}
         var run=RunManager.Instance;
-        // Top left, under the day and health readouts; the top centre belongs to the run status and services lines.
-        float x=16;
+        // Top left, under the day and health readouts (the health bar is on a 1920x1080 canvas, so its bottom is
+        // found through that canvas's scale); the top centre belongs to the run status line.
+        if(!healthCanvas)healthCanvas=FindAnyObjectByType<HealthBarUI>()?.GetComponent<Canvas>();
+        float x=16,top=Mathf.Max(124,(152+24+10)*(healthCanvas?healthCanvas.scaleFactor:Screen.height/1080f));
+        GUI.BeginGroup(new Rect(0,top-124,Screen.width,Screen.height));
         GUI.Box(new Rect(x,124,160,42),GUIContent.none);
         var tint=FaceColor(Hour);
         var old=GUI.color;
@@ -178,7 +182,13 @@ public sealed class DayClock:MonoBehaviour
         GUI.color=new Color(1,1,1,.18f);GUI.DrawTexture(new Rect(x+10,152,140,6),fill);
         GUI.color=tint;GUI.DrawTexture(new Rect(x+10,152,140*Mathf.InverseLerp(Dawn,Nightfall,Hour),6),fill);
         // The expedition's known modifiers, under the clock.
-        if(KistaWorld.Live && ExpeditionModifiers.Banner!=""){GUI.color=new Color(.93f,.86f,.7f);GUI.Label(new Rect(x,168,420,22),ExpeditionModifiers.Banner);}
+        if(KistaWorld.Live && ExpeditionModifiers.Banner!="")
+        {
+            var size=GUI.skin.label.CalcSize(new GUIContent(ExpeditionModifiers.Banner));
+            GUI.color=new Color(0,0,0,.6f);GUI.DrawTexture(new Rect(x,168,size.x+12,22),fill);
+            GUI.color=new Color(.98f,.9f,.72f);GUI.Label(new Rect(x+6,168,420,22),ExpeditionModifiers.Banner);
+        }
+        GUI.EndGroup();
         if(Benighted)
         {
             // The dark closes in at the edges of the view.
