@@ -3,7 +3,7 @@
 Each cue keeps the length of the cue it replaces (timings in the creatures' moves were tuned to
 them). Living creatures get voices (vocal tracts scaled to their size); constructs get materials
 (stone grinding, iron groaning, plates, furnace and steam); the mine and the castle get rock, wood,
-chain, ratchet and bell physics. Magic cues (Arise, Decree) stay as they were.
+chain, ratchet and bell physics. The two magic cues (Arise, Decree) are built from the same matter, below.
 
 Run with Blender's Python:  python -I -B Art/Sound/hollowdeep.py
 """
@@ -266,6 +266,46 @@ MINE = {
     'EngineStart': lambda d, i: fire_roar(d, 1.2) * np.interp(clock(d), [0, d], [0.2, 1]) + 0.5 * steam(d, d * 0.3, d) + 0.3 * metal_groan(d, 1.0),
 }
 
+
+# Magic, made from the same physical matter as the rest so it belongs to the world: no oscillator tones.
+def choir(d, f0, vowel=((700, 180, 1.0), (1150, 200, 0.6), (2800, 300, 0.25)), voices=5):
+    """A wordless chorus: breath shaped through vowel formants over a few detuned glottal pulses."""
+    n = int(d * SR)
+    t = clock(d)
+    out = np.zeros(n)
+    for v in range(voices):
+        f = f0 * r(0.985, 1.015) * (1 + 0.006 * np.sin(2 * np.pi * r(4.5, 5.5) * t + r(0, 6)))
+        ph = np.cumsum(f) / SR
+        pulse = np.maximum(0, np.sin(2 * np.pi * ph)) ** 6   # a glottal train, rich in harmonics
+        out += pulse
+    out = out - out.mean()
+    breath = noise(n) * 0.35
+    return shape(out + breath, lambda ff, tt: formants(ff, vowel, 0.01))
+
+
+def arise(d, i):
+    """The Sovereign rises (also an echo summoned, and the Faith cast): stone grinding loose, air drawn up,
+    a low chorus swelling, and the hall's bronze answering at the crest."""
+    n = int(d * SR)
+    t = clock(d)
+    crest = d * 0.62
+    grind = stick_slip(d * 0.7, (18, 40), plate_modes(r(90, 130), 40, ring=0.2, spread=(1, 14)), rough=0.6) * 0.5   # stone on stone
+    rumble = lowpass(noise(n), 90) * np.interp(t, [0, crest, d], [0.3, 1.4, 0])
+    rise = whoosh(d, 120, 2400, peak_at=crest / d, body=1.4)
+    voice = choir(d, r(98, 110) * (1 + 0.04 * i)) * np.interp(t, [0, crest, d], [0, 1, 0.15]) * 0.5
+    bloom = bell(d - crest, r(62, 70))
+    return add(at(n, grind, 0, 0.8), rumble * 0.7, rise * 0.55, voice * 1.8, at(n, bloom, crest, 1.1))
+
+
+def decree(d, i):
+    """An unanswerable judgement (and the seal, and an order's blessing): a great bronze bell struck once
+    against stone, the strike's iron edge, and the dust it shakes down."""
+    n = int(d * SR)
+    return add(bell(d, r(128, 142) * (1 + 0.03 * i)) * 1.1,
+               rock_hit(min(d, 0.5), 1.6, 1.2) * 0.9,
+               iron_hit(min(d, 0.8), 1.1, 0.4) * 0.35,
+               at(n, rock_fall(d * 0.7, 14, 0.3), 0.12, 0.35))
+
 KISTA = {
     'Portcullis': lambda d, i: add(chain(d, int(d * 35)), ratchet(d * 0.9, int(d * 10), 1.2) * 0.6, at(int(d * SR), iron_hit(min(d, 1.0), 1.4, 0.3), d - 0.6, 1.0)),
     'Toll': lambda d, i: bell(d, r(105, 118)),
@@ -282,6 +322,10 @@ KISTA = {
 if __name__ == '__main__':
     seed(79)
     ONLY = set(sys.argv[1:])
+    if ONLY == {'magic'}:
+        cue('Arise', arise)
+        cue('Decree', decree)
+        sys.exit(0)
     if not ONLY or 'creatures' in ONLY:
         for tag in ['Alert', 'Hurt', 'Death', 'Idle', 'Stun']:
             cue('Burrower' + tag, burrower(tag))
