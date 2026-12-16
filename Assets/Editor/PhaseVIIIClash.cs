@@ -31,6 +31,7 @@ public static partial class PhaseIIITest
     }
     static IEnumerator ClashRun(bool blade)
     {
+        ThiefArts.Roll=()=>.99f;   // no chance criticals or grazes: these trials measure the exchange itself
         foreach(var _ in Run(Arm(blade)))yield return null;
         var rules=CombatTuning.Live;
         var style=c.Style;
@@ -295,6 +296,7 @@ public static partial class PhaseIIITest
     }
     static IEnumerator FinishRun(bool blade)
     {
+        ThiefArts.Roll=()=>.99f;   // no chance criticals or grazes: these trials measure the exchange itself
         foreach(var _ in Run(Arm(blade)))yield return null;
         var rules=CombatTuning.Live;
         var style=c.Style;

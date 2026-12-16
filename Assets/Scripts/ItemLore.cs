@@ -1,10 +1,17 @@
 using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// Unidentified finds (the person's example: Identify, an Intelligence talent, reveals rare unknown items).
-// An enchanted thing found in a chest comes veiled: plain name, no enchantment and no effect, until a character
-// with the Identify talent (ThiefLedger, INT 6) identifies it from the Talents screen.
+// Unidentified finds and the Identify skill (spec section 26).
+// An enchanted thing found in a chest comes veiled: plain name, no enchantment and no effect.
+// Identify is a learned utility skill (ThiefLedger "identify", discovered first, then learned; INT alone never grants it).
+// Using it is deliberate: pick one find in the Talents screen, study it for 3 seconds (less with Rapid Analysis) at
+// 15 mana. Being hit breaks the study. Success depends on Intelligence, Artifact Expertise and Relic Identification
+// against the find's difficulty (its grade). A near miss reveals the name but not the enchantment (partial).
+// Without the skill the guild's appraiser identifies for gold.
 public static class ItemLore
 {
+    public const float Mana=15,Seconds=3;
     public static LootItemData Veil(LootItemData item)
     {
         if(item==null || item.unknown || string.IsNullOrEmpty(item.enchant) || !item.definition)return item;
@@ -18,18 +25,67 @@ public static class ItemLore
         if(item==null || !item.unknown)return false;
         item.enchant=item.hiddenEnchant;item.itemName=string.IsNullOrEmpty(item.hiddenName)?item.itemName:item.hiddenName;
         item.hiddenEnchant="";item.hiddenName="";item.unknown=false;
-        ThiefLedger.Deed("identify");
         return true;
     }
-    public static int IdentifyAll(Inventory bag,out string message)
+    // Partly known: the true name shows, the enchantment stays hidden and asleep.
+    public static bool Partial(LootItemData item)=>item!=null && item.unknown && !item.itemName.StartsWith("Unidentified ");
+    public static float Chance(LootItemData item)
+    {
+        if(item==null)return 0;
+        float c=.45f+.05f*(ThiefLedger.Attribute(CharacterStats.Attribute.Intelligence)-6)+.12f*ThiefLedger.Talent("artifact")-.08f*item.grade;
+        if(ThiefLedger.Has("relic") && item.grade>=2)c+=.2f;
+        return Mathf.Clamp(c,.05f,.95f);
+    }
+    public static float Duration=>Seconds*(1-ThiefLedger.Talent("rapid")/3f);
+    public static int GuildFee(LootItemData item)=>item==null?0:25+15*Mathf.Max(0,item.grade);
+    public static bool AtGuild=>SceneManager.GetActiveScene().name=="GuildScene";
+
+    // The study under way.
+    public static LootItemData Studying {get;private set;}
+    public static float Progress=>Studying==null?0:Mathf.Clamp01((Time.time-began)/Mathf.Max(.1f,length));
+    static float began,length,health;static Inventory pack;
+    public static bool Begin(CombatController me,Inventory bag,LootItemData item,out string message)
     {
         message="";
-        if(!bag){message="No pack.";return 0;}
-        if(!ThiefLedger.Has("identify")){message="Identifying takes the Identify talent (INT 6).";return 0;}
-        var found=bag.items.Where(i=>i.unknown).ToList();
-        foreach(var i in found)Identify(i);
-        if(found.Count>0)bag.Refresh();
-        message=found.Count>0?"Identified: "+string.Join(", ",found.Select(i=>i.itemName)):"Nothing to identify.";
-        return found.Count;
+        if(!ThiefLedger.Has("identify")){message="Identifying takes the Identify skill. The guild's appraiser does it for gold.";return false;}
+        if(item==null || !item.unknown){message="Nothing to identify.";return false;}
+        if(Studying!=null){message="Already studying "+Studying.itemName+".";return false;}
+        if(!me || !me.SpendMana(Mana)){message=$"Identify needs {Mana:0} mana.";return false;}
+        Studying=item;pack=bag;began=Time.time;length=Duration;
+        health=me.TryGetComponent<Health>(out var life)?life.CurrentHealth:0;
+        message=$"Studying {item.itemName}...";
+        return true;
     }
+    // Called every frame by the Talents screen's owner. Returns a message when the study ends.
+    public static string Tick(CombatController me,float roll=-1)
+    {
+        if(Studying==null)return null;
+        if(me && me.TryGetComponent<Health>(out var life) && life.CurrentHealth<health){var lost=Studying;Studying=null;return "The study of "+lost.itemName+" was broken.";}
+        if(Time.time-began<length && roll<0)return null;
+        var item=Studying;Studying=null;
+        return Resolve(item,pack,roll<0?Random.value:roll);
+    }
+    public static string Resolve(LootItemData item,Inventory bag,float roll)
+    {
+        float c=Chance(item);
+        string message;
+        if(roll<c){Identify(item);ThiefLedger.Deed("identify");message="Identified: "+item.itemName+(string.IsNullOrEmpty(item.enchant)?"":" ("+item.enchant+")")+".";}
+        else if(roll<c+.25f && !Partial(item)){item.itemName=item.hiddenName;message=$"Partly identified: it is {item.itemName}, but what sleeps in it escapes you.";}
+        else message="It keeps its secret. Study it again.";
+        if(bag)bag.Refresh();
+        return message;
+    }
+    public static bool Appraiser(Inventory bag,LootItemData item,out string message)
+    {
+        message="";
+        if(!AtGuild){message="The appraiser works at the guild.";return false;}
+        if(!bag || item==null || !item.unknown){message="Nothing to identify.";return false;}
+        int fee=GuildFee(item);
+        if(!bag.SpendGold(fee)){message=$"The appraiser asks {fee} gold.";return false;}
+        Identify(item);bag.Refresh();
+        message=$"The appraiser identifies it for {fee} gold: {item.itemName}.";
+        return true;
+    }
+    // Appraise (a utility skill): what the pack would fetch at the guild.
+    public static int Appraise(Inventory bag)=>bag?Mathf.RoundToInt(bag.items.Sum(i=>i.TotalValue)*ThiefArts.Fence(bag)):0;
 }

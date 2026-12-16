@@ -90,7 +90,7 @@ public class Carvable : MonoBehaviour
             results=new();
             foreach(var row in def.harvest)
                 if(row.item && row.item.worldPrefab && (RunManager.Instance?RunManager.Instance.cycleNumber:1)>=row.firstCycle &&
-                    (row.guaranteed || Random.value<row.chance))
+                    (row.guaranteed || Random.value<row.chance*ThiefArts.Carver))
                     results.Add(row.item.Create(Random.Range(row.min,Mathf.Max(row.min,row.max)+1)));
             // Rarely, a creature of the dungeon has swallowed a Skill Shard.
             if(KistaWorld.Live && SkillShards.FromCreature(def.tribe,Random.value,new System.Random(Random.Range(0,int.MaxValue))) is ItemDefinition shard && shard.worldPrefab)

@@ -445,6 +445,9 @@ public sealed class TreasureChest : Interactable
             pickup.SetData(ItemLore.Veil(item));
             Spilled.Add(pickup);
         }
+        // About one chest in four keeps a manual: it teaches whoever opens it of one talent or skill not yet discovered.
+        int seed=0;foreach(var ch in id??"")seed=seed*31+ch;
+        if((seed&3)==0 && who && who==DungeonParty.Local<PlayerAttack>() && ThiefLedger.DiscoverFrom(seed>>2,"A manual in the chest",out var found) && who.TryGetComponent<CombatController>(out var reader))reader.Announce(found);
         forged.Clear();
         loot.Clear();
     }

@@ -308,7 +308,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a));
+        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a)*ThiefArts.Physician(h));
         int given=Mathf.Min(amount,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
         h.RestoreHealth(given);
         if(AbilityMastery.Mine(this))AbilityMastery.Restored(a,given);

@@ -25,3 +25,19 @@ Agent 2 owns weapon scaling (Part II), starter weapon/armour data and the Starti
 5. Identify becomes such a skill: pick an unknown item, 3 s study, mana cost, success by INT against the item's difficulty, partial result possible; the guild appraiser identifies for gold.
 6. Professions are shown as a summary of learned talents (for example "Smith 2, Healer 1"); never a choice.
 7. Talents with no working mechanic behind them are not added; the catalog is extended only where a hook exists, and the doc lists what is not done.
+
+## Stages 2, 4, 5, 6 as built (Agent 1)
+
+- Stage 2: attributes kept; Dexterity finesse damage capped at +8 (spec tiers). Weapon scaling is Agent 2's (6578592).
+- Stage 4: `ThiefLedger` talents have states Undiscovered, Locked, Eligible, Learned (`StateOf`). Prerequisites are lists of
+  attribute minimums plus earlier talents (`needs`, `after`). Spending a point needs discovery and every prerequisite.
+- Stage 5: sources are the guild's mentors (three talents a campaign, seeded by cycle, for gold, only at the guild),
+  a manual in about one dungeon chest in four (discovers one undiscovered talent, for the local opener), two suggested
+  talents per preset (discovered, not learned), and talents that teach an ability at their last rank.
+- Stage 6: 44 entries in 11 branches, 13 needing two attributes. Identify and Appraise are utility skills used from
+  the U screen (no hotbar slot). Identify studies one find: 15 mana, 3 s (Rapid Analysis shortens), broken by a hit,
+  chance from INT, Artifact Expertise and Relic Identification against the item's grade; a near miss names it but leaves
+  the enchantment hidden. The guild appraiser identifies for 25 + 15 per grade gold. Critical hits: everyone 4%;
+  Dexterity adds only with Critical Precision. Professions are a summary of learned talents by branch.
+- Not built (no mechanic to hook yet): blacksmithing, alchemy, medicine supplies, cursed items, deciphering, cargo damage,
+  most of the section 14 active skill list. These need those systems first.

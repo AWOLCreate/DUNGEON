@@ -21,8 +21,9 @@ public static class ThiefArts
         var chest=bag?bag.Gear(GearSlot.Chest):null;
         return chest==null || chest.definition==null || chest.definition.defense<=.08f;
     }
-    // Everyone lands critical hits now and then; Dexterity and Keen Edge make them likelier.
-    public static float CritChance(int dex)=>Mathf.Min(CritCap,CritBase+CritPerDex*Mathf.Max(0,dex));
+    // Everyone lands a critical hit now and then (4%). Dexterity adds to that only for a character who has learned
+    // Critical Precision (spec section 3: no critical strike talents granted by Dexterity alone).
+    public static float CritChance(int dex)=>Mathf.Min(CritCap,CritBase+(T("blade")>0?CritPerDex*Mathf.Max(0,dex):0)+T("blade")*.03f+T("surgical")*.02f);
     static int Dex=>ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity);
 
     // Called for each of the local player's weapon blows, after gear effects.
@@ -33,8 +34,8 @@ public static class ThiefArts
         bool dagger=c.Weapon && c.Weapon.weapon==WeaponClass.Dagger;
         int stab=T("backstab");
         bool back=dagger && stab>0 && AbilityCaster.Unaware(foe);
-        bool crit=back || Roll()<CritChance(Dex)+T("blade")*.03f;
-        float scale=(back?BackstabScale[stab]:1)*(crit?Critical:1)*(1+T("brawler")*.05f)*Mastery(c.Weapon);
+        bool crit=back || Roll()<CritChance(Dex);
+        float scale=(back?BackstabScale[stab]:1)*(crit?Critical+T("surgical")*.1f:1)*(1+T("brawler")*.05f+T("holystrike")*.04f)*Mastery(c.Weapon)*Spellblade(c);
         LastBlow=back?"Backstab":crit?"Critical":"";
         if(LastBlow!="")c.Announce(LastBlow+"!");
         ThiefLedger.Deed(back?"backstab":crit?"critical":"");
@@ -48,7 +49,7 @@ public static class ThiefArts
         if(amount<=1 || !c || Me==null || c.gameObject!=Me.gameObject)return amount;
         int hide=T("hide");
         if(hide>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-hide*.05f)));
-        if(c.Guarding && T("bulwark")>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("bulwark")*.08f)));
+        if(c.Guarding && T("bulwark")+T("unbreakable")>0)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("bulwark")*.08f-T("unbreakable")*.06f)));
         if(T("martyr")>0 && c.TryGetComponent<Health>(out var life) && life.CurrentHealth<life.maxHealth/3f)amount=Mathf.Max(1,Mathf.RoundToInt(amount*(1-T("martyr")*.1f)));
         int slip=T("evasion");
         if(slip<=0 || !Light(c) || Roll()>=.02f+slip*.06f)return amount;
@@ -73,7 +74,13 @@ public static class ThiefArts
     public static float Fence(Inventory bag){var me=Me;return bag && me && bag.gameObject==me.gameObject?1+T("fence")*.05f:1;}
     // Devotion: divine abilities and healing.
     public static float Devotion=>1+T("devout")*.05f+T("vigil")*.04f;
-    public static float Martial=>T("discipline")*.05f;
+    public static float Martial=>T("discipline")*.05f+(T("holystrike")>0?CharacterStats.DivinePower(CharacterStats.Points(CharacterStats.Attribute.Faith))*.25f:0);
+    // Spellblade: swords and daggers bite harder while more than half the mana is left.
+    public static float Spellblade(CombatController c)=>T("spellblade")>0 && c.Weapon && c.Weapon.weapon is WeaponClass.Sword or WeaponClass.Dagger && c.Mana>c.MaxMana*.5f?1+T("spellblade")*.05f:1;
+    // Field Physician: healing the local player receives.
+    public static float Physician(Health h){var me=Me;return me && h && h.gameObject==me.gameObject?1+T("physician")*.08f:1;}
+    // Expert Carver: how much likelier rare parts come away.
+    public static float Carver=>1+T("carver")*.15f;
     public static float Arcane=>T("arcanist")*.05f;
     // With Shadowed, the local player's own steps are half as loud.
     public static float Hush(Transform source,NoiseKind kind)

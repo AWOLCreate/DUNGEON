@@ -49,16 +49,30 @@ public static class ThiefCheck
         // A Knight learns the Thief's arts: nothing belongs to a preset.
         Ok(CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out var said),"a Knight is chosen: "+said);
         Ok(ThiefLedger.Unspent==1,"every new character starts with one talent point");
+        Ok(ThiefLedger.Discovered("swordsman") && ThiefLedger.Discovered("bulwark") && !ThiefLedger.Discovered("backstab"),"the Knight's preset suggests two talents, discovered from the start");
+        Ok(!ThiefLedger.Spend("backstab",out var hidden) && hidden.Contains("not been discovered") && ThiefLedger.StateOf("backstab")==ThiefLedger.State.Undiscovered,"eligibility is not ownership: an undiscovered talent cannot be learned: "+hidden);
+        Ok(ThiefLedger.Discover("backstab","A test manual",out _) && ThiefLedger.StateOf("backstab")==ThiefLedger.State.Locked,"discovered but locked below its attribute");
         Ok(!ThiefLedger.Spend("backstab",out var need) && need.Contains("DEX 5"),"talents ask for an attribute: "+need);
         var plan=new int[CharacterStats.Count];plan[(int)CharacterStats.Attribute.Dexterity]=1;plan[(int)CharacterStats.Attribute.Intelligence]=2;
         Ok(CharacterSkills.Allocate(plan,out _) && ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity)==5,"one Dexterity point reaches DEX 5");
-        Ok(ThiefLedger.Spend("backstab",out _) && ThiefLedger.Talent("backstab")==1,"the Knight learns Backstab");
+        Ok(ThiefLedger.StateOf("backstab")==ThiefLedger.State.Eligible && ThiefLedger.Spend("backstab",out _) && ThiefLedger.Talent("backstab")==1,"eligible, then learned: the Knight learns Backstab");
         ThiefLedger.Grant(60);
+        foreach(var id in new[]{"lockpicking","fingers","shadow","identify","brawler","pathfinder","surgical"})ThiefLedger.Discover(id,"A test manual",out _);
         foreach(var id in new[]{"lockpicking","fingers","shadow"})ThiefLedger.Spend(id,out _);
         Ok(ThiefLedger.Attribute(CharacterStats.Attribute.Intelligence)==6,"two Intelligence points reach INT 6");
         Ok(ThiefLedger.Spend("identify",out _) && !ThiefLedger.Spend("identify",out _),"Identify is learned once");
         Ok(!ThiefLedger.Spend("brawler",out var might) && might.Contains("STR 6"),"Heavy Hands asks for STR 6: "+might);
-        Ok(Mathf.Approximately(ThiefArts.CritChance(4),.08f) && Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"everyone lands critical hits; Dexterity raises the chance, capped");
+        Ok(Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritBase),"without Critical Precision, Dexterity adds no critical chance");
+        ThiefArts.Force=true;
+        Ok(Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"Critical Precision lets Dexterity raise it, capped");
+        ThiefArts.Force=null;
+        var surgical=ThiefLedger.Get("surgical");
+        Ok(surgical.needs.Length==2 && ThiefLedger.Missing(surgical).Contains("Critical Precision"),"several attributes and an earlier talent as prerequisites: "+string.Join(", ",ThiefLedger.Missing(surgical)));
+        var offers=ThiefLedger.Mentors(3);
+        Ok(offers.Length==ThiefLedger.Offers && offers.Select(t=>t.id).Distinct().Count()==offers.Length && offers.Select(t=>t.id).SequenceEqual(ThiefLedger.Mentors(3).Select(t=>t.id)) && !offers.Select(t=>t.id).SequenceEqual(ThiefLedger.Mentors(4).Select(t=>t.id)),"the guild's mentors offer three talents a campaign, the same all campaign");
+        int purse=bag.gold;
+        Ok(!ThiefLedger.Study(offers.First(t=>!ThiefLedger.Discovered(t.id)).id,bag,out var away) && bag.gold==purse,"mentors teach only at the guild: "+away);
+        Ok(ThiefLedger.DiscoverFrom(12345,"A manual in the chest",out var manual),"a chest manual discovers a talent: "+manual);
         // Daggers bought anywhere: a Knight with daggers backstabs as well as a Thief.
         var dagger=Resources.Load<ItemDefinition>("Loadout/Dagger");
         bag.ClearItems();   // the Knight puts down sword, ward and hauberk for paired daggers and no armour
@@ -103,7 +117,19 @@ public static class ThiefCheck
         ItemLore.Veil(find);
         Ok(find.unknown && find.enchant=="" && find.itemName.StartsWith("Unidentified"),"a rare find is veiled: "+find.itemName);
         bag.AddItem(find);
-        Ok(ItemLore.IdentifyAll(bag,out var shown)==1 && bag.items.Any(i=>i.enchant=="keen" && !i.unknown),"Identify reveals it: "+shown);
+        find=bag.items.First(i=>i.unknown);
+        var copy=blade.Create();copy.enchant="keen";copy.itemName="Keen Wayfarer";ItemLore.Veil(copy);copy.grade=3;
+        Ok(!ItemLore.Appraiser(bag,find,out var fee) && find.unknown,"the appraiser works at the guild only: "+fee);
+        combat.RestoreMana(999);
+        float mana=combat.Mana;
+        Ok(ItemLore.Begin(combat,bag,find,out _) && combat.Mana<=mana-ItemLore.Mana+.01f && ItemLore.Studying==find,"Identify is a deliberate study of one find, paid in mana");
+        Ok(ItemLore.Tick(combat)==null && find.unknown,"the study takes time");
+        var shown=ItemLore.Tick(combat,0);
+        Ok(!find.unknown && find.enchant=="keen" && bag.items.Any(i=>i.enchant=="keen" && !i.unknown),"Identify reveals it: "+shown);
+        float hard=ItemLore.Chance(copy);
+        Ok(hard<ItemLore.Chance(find),"higher-grade finds are harder to identify");
+        var part=ItemLore.Resolve(copy,bag,hard+.1f);
+        Ok(ItemLore.Partial(copy) && copy.enchant=="" && copy.itemName=="Keen Wayfarer","a near miss identifies partly: the name, not the enchantment: "+part);
         // Many talents across playstyles, each asking for an attribute; some teach a skill.
         Ok(ThiefLedger.Talents.Length>=30 && ThiefLedger.Talents.All(t=>t.min>=5) && ThiefLedger.Talents.Select(t=>t.need).Distinct().Count()>=6,$"{ThiefLedger.Talents.Length} talents across {ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()} branches, every one asking for an attribute");
         Ok(ThiefLedger.Talents.Select(t=>t.id).Distinct().Count()==ThiefLedger.Talents.Length && ThiefLedger.Talents.Where(t=>t.grants!=null).All(t=>AbilityLibrary.Get(t.grants)!=null),"talent ids are unique and every taught skill exists");
@@ -123,5 +149,7 @@ public static class ThiefCheck
         Ok(pace<=others.Max()*1.25f && pace>=others.Min()*.8f,"in an open fight the daggers sit with the other starting weapons");
         Ok(CharacterStats.Base==4 && CharacterStats.HealthBonus(1)>=10 && CharacterStats.AttackSpeed(1)>1.02f,"stats start at 4 and one point is felt");
         Ok(ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()>=5 && ThiefLedger.Talents.Select(t=>t.need).Distinct().Count()>=4,"talents span several professions and attributes");
+        Ok(ThiefLedger.Talents.Count(t=>t.needs.Length>1)>=8 && ThiefLedger.Talents.Count(t=>t.skill)>=2,"hybrid talents ask for two attributes; Identify and Appraise are skills");
+        Ok(ThiefLedger.Professions().Contains("Larceny"),"what the character has become: "+ThiefLedger.Professions());
     }
 }

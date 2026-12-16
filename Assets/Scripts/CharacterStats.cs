@@ -21,7 +21,8 @@ public sealed class CharacterStats : MonoBehaviour
     static float Curve(int points,float cap,float softness)=>points<=0?0:cap*(1-Mathf.Exp(-points/softness));
 
     public static int PhysicalDamage(int str)=>Mathf.RoundToInt(Curve(str,12,6));
-    public static int FinesseDamage(int dex)=>Mathf.RoundToInt(Curve(dex,9,6));
+    // Spec tiers +1/+4/+6/+8 at 1/3/6/12 points, at most +8.
+    public static int FinesseDamage(int dex)=>Mathf.Min(8,Mathf.RoundToInt(Curve(dex,9,6)));
     public static int HealthBonus(int vit)=>Mathf.RoundToInt(Curve(vit,80,6));
     public static float StaminaBonus(int end)=>Mathf.Round(Curve(end,60,6));
     public static float ManaBonus(int intel)=>Mathf.Round(Curve(intel,80,6));
@@ -82,13 +83,13 @@ public sealed class CharacterStats : MonoBehaviour
     void OnDestroy(){CharacterSkills.Changed-=Apply;ThiefLedger.Changed-=Apply;}
     public void Apply()
     {
-        if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality))+(remote==null?ThiefArts.Rank("stout")*10:0));
-        if(TryGetComponent<StarterAssets.FirstPersonController>(out var body))body.SpeedScale=MoveSpeed(Own(Attribute.Dexterity))*(remote==null?1+ThiefArts.Rank("fleet")*.03f:1);
-        if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution))+(remote==null?ThiefArts.Rank("packmule")*8:0);
+        if(health)health.SetAttributeHealth(HealthBonus(Own(Attribute.Vitality))+(remote==null?ThiefArts.Rank("stout")*10+ThiefArts.Rank("resilience")*8:0));
+        if(TryGetComponent<StarterAssets.FirstPersonController>(out var body))body.SpeedScale=MoveSpeed(Own(Attribute.Dexterity))*(remote==null?1+ThiefArts.Rank("fleet")*.03f+ThiefArts.Rank("transport")*.02f:1);
+        if(bag)bag.attributeMaxWeight=CarryBonus(Own(Attribute.Constitution))+(remote==null?ThiefArts.Rank("packmule")*8+ThiefArts.Rank("transport")*6:0);
         if(combat)
         {
-            combat.StaminaBonus=StaminaBonus(Own(Attribute.Endurance))+(remote==null?ThiefArts.Rank("marathon")*12:0);
-            combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence))+(remote==null?ThiefArts.Rank("deepwell")*15:0);
+            combat.StaminaBonus=StaminaBonus(Own(Attribute.Endurance))+(remote==null?ThiefArts.Rank("marathon")*12+ThiefArts.Rank("meditation")*10:0);
+            combat.ManaBonus=ManaBonus(Own(Attribute.Intelligence))+(remote==null?ThiefArts.Rank("deepwell")*15+ThiefArts.Rank("meditation")*10:0);
             combat.PhysicalBonus=PhysicalDamage(Own(Attribute.Strength));
             combat.FinesseBonus=FinesseDamage(Own(Attribute.Dexterity));
             combat.SwingSpeed=AttackSpeed(Own(Attribute.Dexterity));

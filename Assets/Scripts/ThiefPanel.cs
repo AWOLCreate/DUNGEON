@@ -56,7 +56,9 @@ public sealed class ThiefPanel : MonoBehaviour
     {
         var combat=Combat;
         if(Open && (!combat || !combat.MenuOpen)){Open=false;return;}
-        if(CharacterSkills.Preset!=StartingPreset.None)ThiefLedger.Start();
+        if(CharacterSkills.Preset!=StartingPreset.None)ThiefLedger.Start(CharacterSkills.Preset);
+        var done=ItemLore.Tick(combat);
+        if(done!=null){notice=done;if(combat)combat.Announce(done);}
         if(DungeonParty.Menu)return;
         if(GameKeys.Down(KeyCode.U))Toggle();
         else if(Open && GameKeys.Down(KeyCode.Escape))Close();
@@ -101,41 +103,80 @@ public sealed class ThiefPanel : MonoBehaviour
         var bag=me.GetComponent<Inventory>();
         return ThiefArts.Rank("shadow")>0 || ThiefArts.Rank("fingers")>0 || bag && bag.items.Any(i=>i.definition && i.definition.id is ThiefTools.Picks or ThiefTools.Smoke or ThiefTools.Caltrops);
     }
+    // Talents and skills (spec section 44): attributes at the top, then a tab per branch. Each discovered card says
+    // whether it is Locked (and what is missing), Eligible (learnable now) or Learned; undiscovered ones are only
+    // counted, never shown. Below: the guild's mentors this campaign, Identify and the appraiser.
     void Ledger(float w)
     {
-        var r=new Rect(w*.5f-560,140,1120,640);
+        var r=new Rect(w*.5f-560,110,1120,720);
         Fill(r,Ink);
-        GUI.Label(new Rect(r.x+24,r.y+14,600,34),"Talents",title);
-        GUI.Label(new Rect(r.x+24,r.y+52,1072,44),$"Renown {ThiefLedger.Notoriety}. Every {ThiefLedger.Per} renown is a talent point: {ThiefLedger.Unspent} to spend. Any character may learn any talent its attributes allow. Renown comes from deeds below and from finished campaigns.",label);
+        GUI.Label(new Rect(r.x+24,r.y+12,600,34),"Talents and skills",title);
+        var attrs=string.Join("   ",System.Enum.GetValues(typeof(CharacterStats.Attribute)).Cast<CharacterStats.Attribute>().Select(a=>CharacterStats.Short[(int)a]+" "+ThiefLedger.Attribute(a)));
+        GUI.Label(new Rect(r.x+520,r.y+20,576,22),attrs,small);
+        GUI.Label(new Rect(r.x+24,r.y+50,1072,44),$"Renown {ThiefLedger.Notoriety}: {ThiefLedger.Unspent} talent point(s) to spend (one per {ThiefLedger.Per} renown, from deeds and finished campaigns). A talent must be discovered before it can be learned; attributes only make it learnable. What you have become: {ThiefLedger.Professions()}.",label);
         var branches=ThiefLedger.Talents.Select(t=>t.branch).Distinct().ToArray();
         tab=Mathf.Clamp(tab,0,branches.Length-1);
+        float tw=1072f/branches.Length;
         for(int b=0;b<branches.Length;b++)
         {
             int ranks=ThiefLedger.Talents.Where(x=>x.branch==branches[b]).Sum(x=>ThiefLedger.Talent(x.id));
-            if(GUI.Toggle(new Rect(r.x+24+b*107,r.y+100,103,30),tab==b,branches[b]+(ranks>0?$" ({ranks})":""),button))tab=b;
+            if(GUI.Toggle(new Rect(r.x+24+b*tw,r.y+100,tw-4,34),tab==b,branches[b]+(ranks>0?$" ({ranks})":""),button))tab=b;
         }
         int n=0;
-        foreach(var t in ThiefLedger.Talents.Where(x=>x.branch==branches[tab]))
+        var inTab=ThiefLedger.Talents.Where(x=>x.branch==branches[tab]).ToArray();
+        foreach(var t in inTab.Where(x=>ThiefLedger.Discovered(x.id)))
         {
-            var cell=new Rect(r.x+24+(n%3)*358,r.y+140+(n/3)*136,350,128);
+            var cell=new Rect(r.x+24+(n%3)*358,r.y+144+(n/3)*136,350,128);
             Fill(cell,Slate);
             int rank=ThiefLedger.Talent(t.id);
-            bool able=ThiefLedger.Attribute(t.need)>=t.min;
-            GUI.Label(new Rect(cell.x+10,cell.y+6,330,22),$"{t.name}   {rank}/{t.ranks}   needs {CharacterStats.Short[(int)t.need]} {t.min}"+(t.grants!=null?"   teaches "+(AbilityLibrary.Get(t.grants)?.displayName??t.grants):""),small);
-            GUI.Label(new Rect(cell.x+10,cell.y+28,330,60),t.text,smallText);
-            GUI.enabled=able && ThiefLedger.Unspent>0 && rank<t.ranks;
-            if(GUI.Button(new Rect(cell.x+10,cell.y+92,330,28),rank>=t.ranks?"Learned":!able?$"Needs {CharacterStats.Short[(int)t.need]} {t.min} (you have {ThiefLedger.Attribute(t.need)})":"Learn rank "+(rank+1),button))
+            var state=ThiefLedger.StateOf(t.id);
+            string kind=t.skill?"Skill":"Talent";
+            string stateText=state switch{ThiefLedger.State.Learned=>"Learned",ThiefLedger.State.Eligible=>"Eligible",_=>"Locked: needs "+string.Join(" + ",ThiefLedger.Missing(t))};
+            GUI.Label(new Rect(cell.x+10,cell.y+4,330,20),$"{t.name}  ({kind}{(t.ranks>1?$", rank {rank}/{t.ranks}":"")})",small);
+            GUI.Label(new Rect(cell.x+10,cell.y+22,330,18),$"Needs {ThiefLedger.Needs(t)}"+(t.grants!=null?"   Teaches "+(AbilityLibrary.Get(t.grants)?.displayName??t.grants):""),smallText);
+            GUI.Label(new Rect(cell.x+10,cell.y+40,330,50),t.text,smallText);
+            GUI.enabled=state==ThiefLedger.State.Eligible && ThiefLedger.Unspent>0;
+            if(GUI.Button(new Rect(cell.x+10,cell.y+92,330,28),state==ThiefLedger.State.Eligible?(ThiefLedger.Unspent>0?(rank>0?"Learn rank "+(rank+1):"Learn")+" (1 point)":"Eligible: no talent points"):stateText,button))
                 ThiefLedger.Spend(t.id,out notice);
             GUI.enabled=true;
             n++;
         }
+        int hidden=inTab.Count(x=>!ThiefLedger.Discovered(x.id));
+        if(hidden>0)GUI.Label(new Rect(r.x+24,r.y+144+((n+2)/3)*136,1072,22),$"{hidden} more in {branches[tab]} not yet discovered. Guild mentors teach a few each campaign; manuals turn up in dungeon chests.",small);
         var me=Me;var bag=me?me.GetComponent<Inventory>():null;
-        int unknown=bag?bag.items.Count(i=>i.unknown):0;
-        GUI.enabled=ThiefLedger.Has("identify") && unknown>0;
-        if(GUI.Button(new Rect(r.x+24,r.y+552,300,30),unknown>0?$"Identify {unknown} unknown find(s)":"Nothing unidentified in the pack",button))
-            ItemLore.IdentifyAll(bag,out notice);
-        GUI.enabled=true;
-        GUI.Label(new Rect(r.x+340,r.y+556,756,24),notice,small);
-        GUI.Label(new Rect(r.x+24,r.y+596,1072,24),"T rob an unaware creature    B smoke bomb    Z caltrops    E with lockpicks opens locks    U or Escape closes",small);
+        // The guild's mentors this campaign.
+        int cycle=RunManager.Instance?RunManager.Instance.cycleNumber:1;
+        GUI.Label(new Rect(r.x+24,r.y+430,300,30),ItemLore.AtGuild?"Guild mentors this campaign:":"Guild mentors (at the guild):",label);
+        int m=0;
+        foreach(var t in ThiefLedger.Mentors(cycle))
+        {
+            bool known=ThiefLedger.Discovered(t.id);
+            GUI.enabled=ItemLore.AtGuild && !known && bag && bag.gold>=t.Price;
+            if(GUI.Button(new Rect(r.x+260+m*280,r.y+428,272,32),known?t.name+" (known)":$"Study {t.name}: {t.Price} gold",button))ThiefLedger.Study(t.id,bag,out notice);
+            GUI.enabled=true;m++;
+        }
+        // Identify: a deliberate study of one find at a time.
+        var unknown=bag?bag.items.Where(i=>i.unknown).Take(3).ToList():new System.Collections.Generic.List<LootItemData>();
+        bool canIdentify=ThiefLedger.Has("identify");
+        GUI.Label(new Rect(r.x+24,r.y+474,300,30),canIdentify?"Identify (15 mana):":"Unidentified finds:",label);
+        if(ItemLore.Studying!=null)
+        {
+            Fill(new Rect(r.x+260,r.y+478,836,24),Slate);
+            Fill(new Rect(r.x+260,r.y+478,836*ItemLore.Progress,24),new Color(.3f,.45f,.75f));
+            GUI.Label(new Rect(r.x+270,r.y+480,820,22),"Studying "+ItemLore.Studying.itemName+"...",small);
+        }
+        else if(unknown.Count==0)GUI.Label(new Rect(r.x+260,r.y+478,836,24),"Nothing unidentified in the pack.",small);
+        else for(int i=0;i<unknown.Count;i++)
+        {
+            var item=unknown[i];
+            var at=new Rect(r.x+260+i*280,r.y+472,272,32);
+            if(canIdentify){if(GUI.Button(at,$"Study {item.itemName} ({ItemLore.Chance(item)*100:0}%)",button))ItemLore.Begin(Combat,bag,item,out notice);}
+            else{GUI.enabled=ItemLore.AtGuild && bag && bag.gold>=ItemLore.GuildFee(item);
+                if(GUI.Button(at,ItemLore.AtGuild?$"Appraiser: {item.itemName}, {ItemLore.GuildFee(item)} gold":item.itemName+" (appraiser at the guild)",button))ItemLore.Appraiser(bag,item,out notice);
+                GUI.enabled=true;}
+        }
+        if(ThiefLedger.Has("appraise") && bag)GUI.Label(new Rect(r.x+24,r.y+516,1072,24),$"Appraise: your pack would fetch about {ItemLore.Appraise(bag)} gold at the guild.",small);
+        GUI.Label(new Rect(r.x+24,r.y+548,1072,48),notice,label);
+        GUI.Label(new Rect(r.x+24,r.y+680,1072,24),"Learned abilities go on the hotbar from the Skills screen (K). Skills here (Identify, Appraise) are used from this screen and take no hotbar slot.    T rob    B smoke    Z caltrops    U or Escape closes",small);
     }
 }

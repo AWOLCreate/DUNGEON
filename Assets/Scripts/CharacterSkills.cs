@@ -78,7 +78,7 @@ public static class CharacterSkills
         if(preset==StartingPreset.None){message="Choose a preset.";return false;}
         if(Data.preset!=StartingPreset.None){message="This character already chose "+Data.preset+".";return false;}
         Data.preset=preset;
-        ThiefLedger.Start();
+        ThiefLedger.Start(preset);
         if(!Data.rewarded.Contains(StartToken)){Data.rewarded.Add(StartToken);Data.unspent+=CharacterProgress.StartPoints;Data.earned+=CharacterProgress.StartPoints;}
         string start=AbilityLibrary.StartingAbility(preset);
         if(!Data.learned.Contains(start))Data.learned.Add(start);
