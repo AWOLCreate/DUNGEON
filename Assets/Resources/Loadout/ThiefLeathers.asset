@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.ThiefLeathers
   displayName: Shadow Leathers
-  description: Soot-dark leather that does not creak. Light protection; while you wear
-    it as a Thief, your steps are quieter and blows that land often only graze.
+  description: Soot-dark leather that does not creak. Light protection, light enough
+    for the Slippery talent.
   rarity: 
   icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
   category: 3

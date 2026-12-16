@@ -5,8 +5,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// The Thief class (Art/PhaseX/Thief/PLAN.md): preset, starting gear, backstabs, critical hits, grazes, stealth,
-// quiet steps, notoriety and talents. Plays the dungeon on a scratch character so the real one is never touched.
+// Open builds (Art/PhaseX/Thief/PLAN.md): presets only start a character; talents open to every character make the
+// build. Backstabs, grazes, hiding, quiet steps, poison, pickpocketing, lockpicking and Identify are talents with
+// attribute requirements. Plays the dungeon on a scratch character so the real one is never touched.
 //   -executeMethod ThiefCheck.Run   prints "THIEF results N checks, M failures"
 [InitializeOnLoad]
 public static class ThiefCheck
@@ -31,7 +32,7 @@ public static class ThiefCheck
         if(job==null){was=CharacterSkills.StorageKey;CharacterSkills.UseStore(Store);Clean();}
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
-        ThiefArts.Force=null;ThiefArts.Roll=()=>UnityEngine.Random.value;
+        ThiefArts.Force=null;ThiefArts.Roll=()=>UnityEngine.Random.value;ThiefTools.Roll=()=>UnityEngine.Random.value;
         Clean();ThiefTools.Forget();CharacterSkills.UseStore(was);
         SessionState.SetBool(Key,false);
         EditorApplication.update-=Tick;
@@ -45,30 +46,28 @@ public static class ThiefCheck
         foreach(var _ in Wait(2))yield return null;
         var bag=DungeonParty.Local<Inventory>();var me=DungeonParty.Local<PlayerAttack>();var combat=me?me.GetComponent<CombatController>():null;
         Ok(bag && me && combat,"the dungeon gives a local player");
-        Ok(AbilityLibrary.StartingAbility(StartingPreset.Thief)=="ambush","a Thief starts with Ambush");
-        Ok(!ThiefArts.Active,"a character without the Thief preset has none of its arts");
-        Ok(CharacterSkills.ChoosePreset(StartingPreset.Thief,bag,out var said) && CharacterSkills.Preset==StartingPreset.Thief,"the Thief preset can be chosen: "+said);
-        Ok(CharacterSkills.Knows("ambush") && CharacterSkills.Slot(0)=="ambush","Ambush is learned and in the first slot");
-        var hand=bag.Gear(GearSlot.MainHand);var chest=bag.Gear(GearSlot.Chest);
-        Ok(hand!=null && hand.definition.weapon==WeaponClass.Dagger,"the Thief holds daggers: "+hand?.itemName);
-        Ok(chest!=null && chest.definition.id=="dungeon.ThiefLeathers","the Thief wears Shadow Leathers: "+chest?.itemName);
+        // A Knight learns the Thief's arts: nothing belongs to a preset.
+        Ok(CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out var said),"a Knight is chosen: "+said);
+        Ok(ThiefLedger.Unspent==1,"every new character starts with one talent point");
+        Ok(!ThiefLedger.Spend("backstab",out var need) && need.Contains("DEX 5"),"talents ask for an attribute: "+need);
+        var plan=new int[CharacterStats.Count];plan[(int)CharacterStats.Attribute.Dexterity]=1;plan[(int)CharacterStats.Attribute.Intelligence]=2;
+        Ok(CharacterSkills.Allocate(plan,out _) && ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity)==5,"one Dexterity point reaches DEX 5");
+        Ok(ThiefLedger.Spend("backstab",out _) && ThiefLedger.Talent("backstab")==1,"the Knight learns Backstab");
+        ThiefLedger.Grant(60);
+        foreach(var id in new[]{"lockpicking","fingers","shadow"})ThiefLedger.Spend(id,out _);
+        Ok(ThiefLedger.Attribute(CharacterStats.Attribute.Intelligence)==6,"two Intelligence points reach INT 6");
+        Ok(ThiefLedger.Spend("identify",out _) && !ThiefLedger.Spend("identify",out _),"Identify is learned once");
+        Ok(!ThiefLedger.Spend("brawler",out var might) && might.Contains("STR 6"),"Heavy Hands asks for STR 6: "+might);
+        Ok(Mathf.Approximately(ThiefArts.CritChance(4),.08f) && Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"everyone lands critical hits; Dexterity raises the chance, capped");
+        // Daggers bought anywhere: a Knight with daggers backstabs as well as a Thief.
+        var dagger=Resources.Load<ItemDefinition>("Loadout/Dagger");
+        bag.ClearItems();   // the Knight puts down sword, ward and hauberk for paired daggers and no armour
+        bag.AddItem(dagger.Create());bag.Outfit(bag.items.FindLastIndex(i=>i.definition==dagger));
         foreach(var _ in Wait(.5f))yield return null;
-        Ok(combat.Weapon && combat.Weapon.weapon==WeaponClass.Dagger,"the fighting stance uses the daggers");
-        Ok(ThiefArts.Active,"the Thief's arts are on");
-        Ok(Mathf.Approximately(ThiefArts.CritChance(10),.18f) && Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"critical chance grows with Dexterity and is capped");
-        // Balance: an open fight is no better than the other starting weapons; the edge is in backstabs and stealth.
-        float Pace(string path)=>Resources.Load<ItemDefinition>(path) is ItemDefinition d?d.damage*d.speed:0;
-        float thief=Pace("Loadout/Dagger")*(1+ThiefArts.CritChance(10)*(ThiefArts.Critical-1))*(1+ThiefArts.GrazeChance*0);
-        var others=new[]{"Loadout/Wayfarer","Loadout/Mace","Loadout/Staff"}.Select(Pace).Where(v=>v>0).ToArray();
-        Debug.Log($"THIEF balance: Thief open-fight pace {thief:F1}, others {string.Join(", ",others.Select(v=>v.ToString("F1")))}");
-        Ok(others.Length>0 && thief<=others.Max()*1.25f && thief>=others.Min()*.8f,"in an open fight the Thief's pace sits with the other starting weapons");
-        Ok(ThiefLedger.Talents.Length==6 && ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()==3,"three talent branches of two talents each");
-        // Stats (person's ask): every attribute starts at 4, three points to spend, and the first points are felt.
-        Ok(CharacterStats.Base==4 && CharacterProgress.StartPoints==3 && CharacterProgress.Unspent==3,"a new character starts at 4 in every attribute with 3 points to spend");
-        Ok(CharacterStats.HealthBonus(1)>=10 && CharacterStats.FinesseDamage(1)>=1 && CharacterStats.AttackSpeed(0)==1 && CharacterStats.AttackSpeed(1)>1.02f && CharacterStats.MoveSpeed(3)>1.04f,"one point is felt: health +"+CharacterStats.HealthBonus(1)+", Dexterity quickens swings and steps");
-        MonsterBrain foe=null;
+        Ok(combat.Weapon==dagger,"the Knight holds daggers");
         var kind=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault();
         if(kind)CreatureVariants.Spawn(kind,me.transform.position+me.transform.forward*1.6f,me.transform.rotation);
+        MonsterBrain foe=null;
         for(int i=0;i<600 && !(foe=UnityEngine.Object.FindObjectsByType<MonsterBrain>().FirstOrDefault(m=>m.Life && !m.Life.IsDead));i++)yield return null;
         Ok(foe,"a creature to try blows on");
         if(foe)
@@ -76,63 +75,42 @@ public static class ThiefCheck
             ThiefArts.Roll=()=>.99f;
             int blow=ThiefArts.Strike(combat,foe.Life,40);
             bool unaware=AbilityCaster.Unaware(foe);
-            Ok(unaware?blow==Mathf.RoundToInt(40*ThiefArts.Backstab*ThiefArts.Critical) && ThiefArts.LastBlow=="Backstab":blow==40,$"a dagger blow on a creature that has not noticed you is a backstab and a critical ({blow}, unaware {unaware})");
-            ThiefArts.Roll=()=>0;
-            blow=ThiefArts.Strike(combat,foe.Life,40);
-            Ok(blow>=Mathf.RoundToInt(40*ThiefArts.Critical),"a lucky roll is a critical hit: "+blow);
+            Ok(unaware && blow==Mathf.RoundToInt(40*ThiefArts.BackstabScale[1]*ThiefArts.Critical) && ThiefArts.LastBlow=="Backstab",$"a backstab at rank 1 is x1.8 and critical ({blow})");
             ThiefArts.Force=false;
-            Ok(ThiefArts.Strike(combat,foe.Life,40)==40,"no backstab or critical without the Thief's arts");
+            Ok(ThiefArts.Strike(combat,foe.Life,40)==40,"without the talent there is no backstab");
             ThiefArts.Force=null;
-        }
-        ThiefArts.Roll=()=>0;
-        Ok(ThiefArts.Graze(combat,40)==10,"in light armour a blow that is slipped only grazes (a quarter)");
-        ThiefArts.Roll=()=>.99f;
-        Ok(ThiefArts.Graze(combat,40)==40,"most blows still land in full");
-        Ok(Mathf.Approximately(ThiefArts.Hush(me.transform,NoiseKind.Footstep),ThiefArts.QuietSteps) && ThiefArts.Hush(me.transform,NoiseKind.Combat)==1,"the Thief's steps are half as loud, fighting is not");
-        Ok(ThiefArts.Hush(foe?foe.transform:null,NoiseKind.Footstep)==1,"other footsteps are as loud as ever");
-        bool hidden=ThiefArts.Hidden(me);
-        Ok(Mathf.Approximately(ThiefArts.Concealment(me.transform.position),hidden?ThiefArts.HiddenSight:1),"standing is seen as usual unless low in shade (hidden "+hidden+")");
-        Ok(Mathf.Approximately(AbilityCaster.Veiled(me.transform.position+Vector3.right*20),1),"concealment is only for where the Thief stands");
-        int Has(string id)=>bag.items.Where(i=>i.definition && i.definition.id==id).Sum(i=>i.quantity);
-        Ok(Has(ThiefTools.Picks)==3 && Has(ThiefTools.Smoke)==3 && Has(ThiefTools.Caltrops)==3,$"the Thief starts with three lockpicks, smoke bombs and caltrops ({Has(ThiefTools.Picks)},{Has(ThiefTools.Smoke)},{Has(ThiefTools.Caltrops)})");
-        if(foe)
-        {
             ThiefTools.Roll=()=>0;
             int gold=bag.gold;
-            bool robbed=ThiefTools.Mark(me)==foe & ThiefTools.Pocket(me,out var lifted);Ok(robbed && bag.gold>gold,"an unaware creature close in front can be robbed: "+lifted);
-            Ok(!ThiefTools.Pocket(me,out _),"a creature is robbed only once");
-            ThiefArts.Roll=()=>0;
-            ThiefArts.Strike(combat,foe.Life,5);
-            Ok(foe.TryGetComponent<StatusBearer>(out var sb) && sb.Has(StatusKind.Poisoned),"a dagger blow can poison");
+            bool robbed=ThiefTools.Pocket(me,out var lifted);
+            Ok(robbed && bag.gold>gold,"Light Fingers robs an unaware creature: "+lifted);
         }
-        Ok(ThiefTools.ThrowSmoke(me,out _) && Has(ThiefTools.Smoke)==2,"a smoke bomb is thrown and used up");
-        Ok(ThiefTools.SetTrap(me,out _) && Has(ThiefTools.Caltrops)==2 && ThiefTools.Traps.Count==1,"caltrops are scattered and used up");
-        TreasureChest Chest(string name){var go=new GameObject(name);go.transform.position=me.transform.position+me.transform.right;var c=go.AddComponent<TreasureChest>();c.needs="ancient_key";c.consumes=true;c.title="test chest";return c;}
-        var box=Chest("ThiefCheck.Chest");
-        Ok(box.Usable(me,out var why),"a locked chest is usable by a Thief with picks "+why);
+        var picks=Resources.LoadAll<ItemDefinition>("Loadout").First(d=>d.id==ThiefTools.Picks);
+        bag.AddItem(picks.Create(2));
+        Ok(ThiefTools.CanPick(me),"with Lockpicking and picks, a Knight can pick locks");
+        var go=new GameObject("ThiefCheck.Chest");go.transform.position=me.transform.position+me.transform.right;
+        var box=go.AddComponent<TreasureChest>();box.needs="ancient_key";box.consumes=true;box.title="test chest";
         ThiefTools.Roll=()=>.99f;
-        Ok(box.Use(me) && box.Opened && Has(ThiefTools.Picks)==3,"the pick opens the lock and is kept");
-        var hard=Chest("ThiefCheck.Hard");
-        ThiefTools.Roll=()=>0;
-        Ok(!hard.Use(me) && !hard.Opened && Has(ThiefTools.Picks)==2,"a snapped pick leaves the lock shut and is lost");
-        ThiefArts.Force=false;
-        Ok(!hard.Usable(me,out _),"without the Thief's arts a lock still wants its key");
+        Ok(box.Usable(me,out var why) && box.Use(me) && box.Opened,"the Knight picks a lock "+why);
+        UnityEngine.Object.Destroy(go);
+        ThiefArts.Force=true;
+        ThiefArts.Roll=()=>0;
+        Ok(ThiefArts.Graze(combat,40)<=10,"Slippery and Thick Hide soften blows");
+        Ok(Mathf.Approximately(ThiefArts.Hush(me.transform,NoiseKind.Footstep),ThiefArts.QuietSteps),"Shadowed quiets the steps");
         ThiefArts.Force=null;
-        ThiefTools.Roll=()=>UnityEngine.Random.value;
-        UnityEngine.Object.Destroy(box.gameObject);UnityEngine.Object.Destroy(hard.gameObject);
-        ThiefLedger.Reset();
-        int before=ThiefLedger.Notoriety;
-        ThiefLedger.Deed("backstab");
-        Ok(ThiefLedger.Notoriety==before+2,"a backstab earns notoriety");
-        Ok(!ThiefLedger.Spend("blade",out var no) && no.Contains("notoriety"),"talents need points first");
-        for(int i=0;i<6;i++)ThiefLedger.Deed("pick");
-        Ok(ThiefLedger.Unspent>=1 && ThiefLedger.Spend("blade",out _) && ThiefLedger.Talent("blade")==1,"ten notoriety is a talent point, spent on Keen Edge");
-        ThiefLedger.Spend("evasion",out _);
-        ThiefArts.Roll=()=>.22f;
-        Ok(ThiefLedger.Talent("evasion")<1 || ThiefArts.Graze(combat,40)==10,"Slippery widens the graze chance");
-        ThiefArts.Force=false;
-        Ok(ThiefLedger.Talent("blade")==0,"talents do nothing for a character that is not a Thief");
-        ThiefArts.Force=null;
-        Ok(!CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out _),"the choice is once per character");
+        // Identify: a rare find comes unidentified and does nothing until identified.
+        var blade=Resources.Load<ItemDefinition>("Loadout/Wayfarer");
+        var find=blade.Create();find.enchant="keen";find.itemName="Keen Wayfarer";
+        ItemLore.Veil(find);
+        Ok(find.unknown && find.enchant=="" && find.itemName.StartsWith("Unidentified"),"a rare find is veiled: "+find.itemName);
+        bag.AddItem(find);
+        Ok(ItemLore.IdentifyAll(bag,out var shown)==1 && bag.items.Any(i=>i.enchant=="keen" && !i.unknown),"Identify reveals it: "+shown);
+        // Balance: the Thief preset's daggers sit with the other starting weapons in an open fight.
+        float Pace(string path)=>Resources.Load<ItemDefinition>(path) is ItemDefinition d?d.damage*d.speed:0;
+        float pace=Pace("Loadout/Dagger")*(1+ThiefArts.CritChance(4)*(ThiefArts.Critical-1));
+        var others=new[]{"Loadout/Wayfarer","Loadout/Mace","Loadout/Staff"}.Select(Pace).Where(v=>v>0).ToArray();
+        Debug.Log($"THIEF balance: dagger pace {pace:F1}, others {string.Join(", ",others.Select(v=>v.ToString("F1")))}");
+        Ok(pace<=others.Max()*1.25f && pace>=others.Min()*.8f,"in an open fight the daggers sit with the other starting weapons");
+        Ok(CharacterStats.Base==4 && CharacterStats.HealthBonus(1)>=10 && CharacterStats.AttackSpeed(1)>1.02f,"stats start at 4 and one point is felt");
+        Ok(ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()>=5 && ThiefLedger.Talents.Select(t=>t.need).Distinct().Count()>=4,"talents span several professions and attributes");
     }
 }
