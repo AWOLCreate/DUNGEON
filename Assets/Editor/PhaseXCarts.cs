@@ -114,6 +114,13 @@ public static class PhaseXCarts
             Ok(cart.Use(me) && cart.Tow==me,"holding E on the cart takes its handle");
             Ok(fpc.MoveSpeed<walk0*.8f,$"towing a loaded cart slows the one pulling it ({walk0:0.0} to {fpc.MoveSpeed:0.0} m/s)");
             s0=Along;noise0=cart.Noises;from=me.transform.position;return true;},2));
+        bool reached=false;
+        steps.Enqueue(("reach for the handle",()=>{
+            // Spec 162: taking hold of the handle plays the authored grab with the arms.
+            var a=me.GetComponentInChildren<Animator>();
+            reached|=a && (a.GetCurrentAnimatorStateInfo(0).IsName("Grab") || a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).IsName("Grab"));
+            if(reached || frames>=20){Ok(reached,"taking the cart's handle reaches out with the arms (the Grab clip)");return true;}
+            return false;},22));
         steps.Enqueue(("tow along",()=>{
             // Walk the handle down the line, the way the player's feet would.
             var axis=me.transform.forward;

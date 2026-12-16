@@ -257,6 +257,9 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
     public void PlayAction(string action)
     {
         if(dead||!animator||!animator.enabled)return;
+        // Interactions named for what they do share the two authored hand clips; the animator has no trigger of their own,
+        // so before this they played nothing.
+        action=action switch{"CaravanConfirm" or "GuildPurchase" or "OpenDoor"=>"Grab","DepositLoot" or "Drop"=>"Pickup",_=>action};
         foreach(var parameter in animator.parameters)
             if(parameter.type==AnimatorControllerParameterType.Trigger)animator.ResetTrigger(parameter.nameHash);
         cancelAt=0;

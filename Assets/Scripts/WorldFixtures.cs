@@ -57,6 +57,8 @@ public abstract class Interactable : MonoBehaviour
         }
         Uses++;
         Act(who);
+        // Spec 162: the hand goes out to what it works (a lever, a cart's handle, a chest). Mining swings the tool instead.
+        if(this is not MineralDeposit && who.TryGetComponent<LiveCharacterAnimation>(out var body))body.PlayAction("Grab");
         DungeonFixtures.Remember(this);
         return true;
     }
