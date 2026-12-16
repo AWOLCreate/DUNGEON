@@ -4,7 +4,8 @@
 // against depth like anything else in the room. Kept in Resources (with WorldText.mat) so it ships in the build.
 Shader "Dungeon/WorldText"
 {
-    // _Color tints the words as the built-in font shader's did: stations tint every renderer they own, label included.
+    // _Color is declared so a station that tints every renderer it owns finds it, but words keep their own colour: tinted,
+    // a station's floating price turned the olive of its feedback light.
     Properties { _MainTex ("Font Texture", 2D) = "white" {} _Color ("Text Color", Color) = (1,1,1,1) }
     SubShader
     {
@@ -24,7 +25,7 @@ Shader "Dungeon/WorldText"
             // Drawn 3 cm nearer the eye than it stands, so words a few millimetres off their own board are never cut by
             // it, while the board itself (seen from behind), a wall or a counter in front of them still hides them.
             v2f vert(appdata v){ v2f o; float3 view=UnityObjectToViewPos(v.vertex); view*=max(0,1-0.03/max(length(view),0.2));
-                o.pos=mul(UNITY_MATRIX_P,float4(view,1)); o.color=v.color*_Color; o.uv=TRANSFORM_TEX(v.uv,_MainTex); UNITY_TRANSFER_FOG(o,o.pos); return o; }
+                o.pos=mul(UNITY_MATRIX_P,float4(view,1)); o.color=v.color; o.uv=TRANSFORM_TEX(v.uv,_MainTex); UNITY_TRANSFER_FOG(o,o.pos); return o; }
             fixed4 frag(v2f i):SV_Target { fixed4 c=i.color; c.a*=tex2D(_MainTex,i.uv).a; UNITY_APPLY_FOG(i.fogCoord,c); return c; }
             ENDCG
         }

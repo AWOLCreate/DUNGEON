@@ -2654,14 +2654,14 @@ public class WorldProcessStation : InteractiveStationBase
             return stationName;
         }
 
+        // The station's name is on its own sign just below (CreateProcessStation); above it floats only what it costs now.
         if (!RunManager.Instance.CanUseWorldProcess(stationId, processType, out _))
         {
-            return $"{stationName}\nUSED";
+            return "Used";
         }
 
         int cost = RunManager.Instance.GetWorldProcessCost(processType);
-        string costText = cost > 0 ? $"{cost}g" : "Free";
-        return $"{stationName}\n{costText}";
+        return cost > 0 ? $"{cost}g" : "Free";
     }
 
     private void EnsureFloatingLabel()
@@ -2673,7 +2673,7 @@ public class WorldProcessStation : InteractiveStationBase
 
         GameObject labelObject = new GameObject("StationLabel");
         labelObject.transform.SetParent(transform, false);
-        labelObject.transform.localPosition = new Vector3(0f, 1.95f, 0f); // clear of the service's own sign board below it
+        labelObject.transform.localPosition = new Vector3(0f, 1.78f, -0.24f); // just above the service's own sign board
         labelObject.transform.localRotation = Quaternion.Euler(18f, 180f, 0f);
         floatingLabel = labelObject.AddComponent<TextMesh>();
         floatingLabel.anchor = TextAnchor.MiddleCenter;
