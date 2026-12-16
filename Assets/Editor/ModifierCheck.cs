@@ -115,7 +115,7 @@ public static class ModifierCheck
         Ok(ExpeditionModifiers.Active.Select(m=>m.id).SequenceEqual(forced=="none"?new string[0]:forced.Split(',')),$"the expedition carries the modifiers asked for ({(forced=="none"?"none":forced)})");
         Ok(w.Unreachable==0,"every room is still reachable");
         var file=Path.Combine(Application.dataPath,"../Logs/ModifierWorld.txt");
-        if(forced=="none"){File.WriteAllText(file,line);Ok(cold==0 && lost==0,"a plain expedition has no cold fires and no lost caches");yield break;}
+        if(forced=="none"){File.WriteAllText(file,line);Ok(lost==0 && fires>0 && cold>0 && cold<(fires+cold)*.8f,$"a plain expedition has no lost caches, and only some fires burn (WorldMood.FireShare): {fires} lit, {cold} cold");yield break;}
         if(!File.Exists(file)){Ok(false,"run the plain world first (-mods none)");yield break;}
         var plain=File.ReadAllText(file).Split(';');
         int pRooms=int.Parse(plain[1]),pLoot=int.Parse(plain[2]),pDens=int.Parse(plain[3]),pFires=int.Parse(plain[4]);

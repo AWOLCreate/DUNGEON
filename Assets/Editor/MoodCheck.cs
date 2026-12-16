@@ -56,7 +56,7 @@ public static class MoodCheck
         Debug.Log($"MOOD shot {scene}-{what} mean brightness {lum:F3}");
         Object.Destroy(t);rt.Release();
     }
-    static float Ambient=>(RenderSettings.ambientSkyColor.r+RenderSettings.ambientSkyColor.g+RenderSettings.ambientSkyColor.b)/3;
+    static float Ambient=>(WorldMood.SenseSky.r+WorldMood.SenseSky.g+WorldMood.SenseSky.b)/3;
     static IEnumerator<object> Play()
     {
         scene=SessionState.GetString(Key+".Scene","camp");folder=SessionState.GetString(Key+".Folder","");

@@ -40,6 +40,16 @@ public sealed class LightLife : MonoBehaviour
         if(h<.70f)return Kind.Crystal;        // cyan and blue
         return Kind.Magic;                    // violet and magenta
     }
+    // Underground, most flames are cold and many of the rest are dying (WorldMood.FireShare, Outage).
+    static bool Underground=>WorldMood.Live && !WorldMood.OpenSky(WorldMood.Live.Place);
+    public static float Deep(Kind kind,float t,float seed)
+    {
+        if(!Underground || kind==Kind.Lava)return 1;
+        // Room fills and glows are cut down too: the deep stays dark between the few real fires.
+        if(kind!=Kind.Flame)return kind==Kind.Steady?Mathf.Lerp(.15f,.5f,GameSettings.Brightness):Mathf.Lerp(.35f,.8f,GameSettings.Brightness);
+        if(Mathf.Repeat(Mathf.Abs(seed)*53.3f,1)>WorldMood.FireShare+.15f)return 0;
+        return WorldMood.Dying(seed)?WorldMood.Outage(t,seed):1;
+    }
     public static float Factor(Kind kind,float t,float seed)
     {
         switch(kind)
@@ -81,8 +91,8 @@ public sealed class LightLife : MonoBehaviour
             var l=e.light;
             if(!l || !l.isActiveAndEnabled)continue;
             if(float.IsNaN(e.wrote) || Mathf.Abs(l.intensity-e.wrote)>.002f*Mathf.Max(1,e.wrote))e.owner=l.intensity;
-            if((l.transform.position-eye).sqrMagnitude>reach){if(!Mathf.Approximately(l.intensity,e.owner))l.intensity=e.owner;e.wrote=l.intensity;continue;}
-            l.intensity=e.owner*Mathf.Max(0,Factor(e.kind,t,e.seed));
+            if((l.transform.position-eye).sqrMagnitude>reach){float far=e.owner*Deep(e.kind,t,e.seed);if(!Mathf.Approximately(l.intensity,far))l.intensity=far;e.wrote=l.intensity;continue;}
+            l.intensity=e.owner*Mathf.Max(0,Factor(e.kind,t,e.seed))*Deep(e.kind,t,e.seed);
             e.wrote=l.intensity;
         }
     }

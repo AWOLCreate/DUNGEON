@@ -42,9 +42,11 @@ public static class GameSettings
     public static bool HitStop {get=>I("HitStop",1)==1;set=>SetI("HitStop",value?1:0);}
     // Atmosphere: bloom, colour grade and vignette from WorldMood. Fog and the day's light stay either way.
     public static bool Atmosphere {get=>I("Atmosphere",1)==1;set=>SetI("Atmosphere",value?1:0);}
+    // Brightness: 0 to 1, how dark the deep is (WorldMood.Darkness). Half by default; never bright underground.
+    public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -216,6 +218,7 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Lighting quality",GameSettings.LightingNames[GameSettings.Lighting],()=>GameSettings.Lighting--,()=>GameSettings.Lighting++);
             Line("Render scale",$"{GameSettings.RenderScale:P0}",()=>GameSettings.RenderScale-=.1f,()=>GameSettings.RenderScale+=.1f);
             Line("Anti-aliasing",GameSettings.AntiAliasing[GameSettings.AA]==1?"Off":$"MSAA {GameSettings.AntiAliasing[GameSettings.AA]}x",()=>GameSettings.AA--,()=>GameSettings.AA++);
+            Line("Brightness",$"{GameSettings.Brightness:P0}",()=>GameSettings.Brightness-=.1f,()=>GameSettings.Brightness+=.1f);
             Line("Atmosphere effects",GameSettings.Atmosphere?"On":"Off",()=>GameSettings.Atmosphere=!GameSettings.Atmosphere,()=>GameSettings.Atmosphere=!GameSettings.Atmosphere);
         }
         else if(page==1)

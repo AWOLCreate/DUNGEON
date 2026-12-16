@@ -184,19 +184,53 @@ public sealed class WorldMood : MonoBehaviour
         Place=place;
         Apply(now,OpenSky(place));
     }
+    // Underground darkness (the person asked for near pitch black, like Lethal Company): ambient and the
+    // cast through the stone fall far down, fog thickens, fires are few, and a faint light around the player keeps
+    // the floor at your feet readable. Brightness (settings) moves it within a narrow band, never back to bright.
+    public static float Darkness=>Mathf.Lerp(.08f,.4f,GameSettings.Brightness);
+    // The ambient creatures judge sight by, before darkening: sneaking and creature sight keep their balance.
+    public static Color SenseSky {get;private set;}=new(.16f,.16f,.18f);
+    // A share of ordinary fires burn; many of those are dying and go out now and then.
+    public const float FireShare=.4f;
+    public static bool Dying(float seed)=>Mathf.Repeat(Mathf.Abs(seed)*91.7f,1)<.45f;
+    public static float Outage(float t,float seed)
+    {
+        float g=Mathf.PerlinNoise(t*.3f,Mathf.Abs(seed)*7.3f+2);
+        return g>.66f?Mathf.Clamp01(1-(g-.66f)*14):1;
+    }
+    Light near;
+    void Near(bool outside)
+    {
+        var cam=Camera.main;
+        if(!cam)return;
+        if(!near || near.transform.parent!=cam.transform)
+        {
+            if(near)Destroy(near.gameObject);
+            var go=new GameObject("NearSight");go.transform.SetParent(cam.transform,false);go.transform.localPosition=new Vector3(0,.2f,.1f);
+            near=go.AddComponent<Light>();near.type=LightType.Point;near.shadows=LightShadows.None;near.color=new Color(.62f,.66f,.78f);
+            LightLife.Skip.Add(near);
+        }
+        near.enabled=!outside;near.range=5.5f;near.intensity=Mathf.Lerp(.18f,.45f,GameSettings.Brightness);
+    }
     void Apply(in Mood m,bool outside)
     {
+        SenseSky=m.sky;
         RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=m.sky;RenderSettings.ambientEquatorColor=m.equator;RenderSettings.ambientGroundColor=m.ground;
-        RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=m.fog;RenderSettings.fogDensity=m.fogDensity;
+        float dark=outside?1:Darkness;
+        Color Floor(Color c)=>outside?c:new Color(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
+        RenderSettings.ambientSkyColor=Floor(m.sky);RenderSettings.ambientEquatorColor=Floor(m.equator);RenderSettings.ambientGroundColor=Floor(m.ground);
+        RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=outside?m.fog:m.fog*dark*.8f;RenderSettings.fogDensity=outside?m.fogDensity:m.fogDensity*1.8f;
+        // Sky reflections would light the stone from nowhere underground.
+        RenderSettings.reflectionIntensity=outside?1:dark*.5f;
+        Near(outside);
         if(key)
         {
-            key.color=m.sun;key.intensity=m.sunPower;
+            key.color=m.sun;key.intensity=outside?m.sunPower:m.sunPower*dark*.5f;
             // Outside the sun moves with the hour; underground the key keeps its old fixed angle, a dim cast through the stone.
             key.transform.rotation=outside?SunAt(Hour,out _):Quaternion.Euler(48,-32,0);
             RenderSettings.sun=key;
         }
-        if(fill){fill.intensity=m.fill;fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
+        if(fill){fill.intensity=outside?m.fill:m.fill*dark;fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
         if(sky)
         {
             if(sky.HasProperty("_SkyTint"))sky.SetColor("_SkyTint",m.skyTint);
@@ -209,7 +243,7 @@ public sealed class WorldMood : MonoBehaviour
         {
             volume.weight=on?1:0;
             bloom.intensity.Override(m.bloom);
-            grade.postExposure.Override(m.exposure);grade.saturation.Override(m.saturation);grade.contrast.Override(m.contrast);grade.colorFilter.Override(m.filter);
+            grade.postExposure.Override(m.exposure+(GameSettings.Brightness-.5f)*(outside?.8f:1.2f));grade.saturation.Override(m.saturation);grade.contrast.Override(m.contrast);grade.colorFilter.Override(m.filter);
             vignette.intensity.Override(m.vignette);vignette.color.Override(m.vignetteTint);
         }
         var cam=Camera.main;

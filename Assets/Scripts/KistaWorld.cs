@@ -228,7 +228,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         }
         ps.GetComponent<Renderer>().sharedMaterial=sparks[hue];
         // A Forsaken expedition: many ordinary fires are cold. Which ones follows from where they stand, so a fire never relights.
-        float burning=ExpeditionModifiers.Live.lights;
+        // Few fires burn even on an ordinary expedition (WorldMood.FireShare): light is something you find.
+        float burning=ExpeditionModifiers.Live.lights*WorldMood.FireShare;
         if(hue!=2 && burning<1)
         {
             var p=cup.transform.position;
@@ -380,7 +381,10 @@ public sealed partial class KistaWorld : MonoBehaviour
             float surge=f.hue==2?RoyalSurge:0;
             float z=f.lamp.transform.position.z;
             // An uneven flame: two speeds of noise instead of one even wave, with the same average and reach as before.
-            f.lamp.intensity=lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge):.45f;
+            // A dying fire gutters out for a few seconds now and then.
+            float gutter=f.hue!=2 && WorldMood.Dying(z)?WorldMood.Outage(Time.time,z):1;
+            lit&=gutter>.05f;
+            f.lamp.intensity=lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f;
             f.lamp.range=10+5*surge;
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();

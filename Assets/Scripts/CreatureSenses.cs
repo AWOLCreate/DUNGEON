@@ -144,7 +144,7 @@ public static class LightProbe
             listed=Time.time;
             lamps=UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude);
         }
-        var sky=RenderSettings.ambientLight;
+        var sky=WorldMood.Live?WorldMood.SenseSky:RenderSettings.ambientLight;
         float level=Mathf.Clamp01((sky.r+sky.g+sky.b)/3*RenderSettings.ambientIntensity)*.6f;
         foreach(var lamp in lamps)
         {
