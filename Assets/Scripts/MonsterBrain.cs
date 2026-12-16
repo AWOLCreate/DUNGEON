@@ -678,13 +678,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
             GUI.color=saved;
         }
         if(State==HuntState.Stagger && !posture.Broken)GUI.Label(new Rect(x+5,y+33,160,22),"Opening   "+Mathf.Max(0,resume-Time.time).ToString("F1")+"s");
-        // The wind-up bar fills as a blow is drawn back, as it always has. No words say when or how to guard
-        // (the person asked for the bar without the hint); only a blow that guarding cannot answer is named (GuardWarning).
-        if(WindUp>=0)
-        {
-            GUI.color=Strike.Eligible(player.Weapon) && player.Style.allowParry?new Color(.51f,1,1):new Color(1,.42f,.15f);
-            GUI.DrawTexture(new Rect(x,y+56,156*WindUp,3),Texture2D.whiteTexture);
-        }
+        // Health and posture bars only. Nothing shows when or how to guard: the wind-up itself is the tell,
+        // and only a blow that guarding cannot answer is named (GuardWarning).
         GUI.color=saved;
         if(debug)
         {
