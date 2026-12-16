@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,11 +23,24 @@ public sealed class DeathScreen : MonoBehaviour
         shown=true;since=Time.unscaledTime;
         var rm=RunManager.Instance;
         string bonuses=rm?rm.DeathLossPreview():"";
-        lost=(string.IsNullOrWhiteSpace(bonuses)?"No purchased stat bonuses were active.":"Purchased stat bonuses: "+bonuses+".")+" The day ends.";
         var bag=DungeonParty.Local<Inventory>();
-        int carried=bag?bag.items.Count:0;
-        kept=bag?$"What you carry ({carried} item{(carried==1?"":"s")}) and {bag.gold} gold. You wake at camp at full health.":"You wake at camp at full health.";
+        Lines(bonuses,bag,out lost,out kept);
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+    }
+    // What the screen lists follows DeathRules, the same rules the return to camp applies.
+    public static void Lines(string bonuses,Inventory bag,out string lost,out string kept)
+    {
+        int worn=bag?bag.items.Count(i=>i!=null && i.equipped):0,carried=bag?bag.items.Count(i=>i!=null && !i.equipped):0;
+        string Pieces(int n,string one)=>$"{n} {one}{(n==1?"":"s")}";
+        var gone=new List<string>();var stay=new List<string>();
+        if(DeathRules.purchasedBonuses==OnDeath.Lost)gone.Add(string.IsNullOrWhiteSpace(bonuses)?"Purchased stat bonuses (none were active)":"Purchased stat bonuses: "+bonuses);
+        else stay.Add("Purchased stat bonuses");
+        (DeathRules.equipment==OnDeath.Lost?gone:stay).Add("What you wear ("+Pieces(worn,"piece")+")");
+        (DeathRules.carriedLoot==OnDeath.Lost?gone:stay).Add("What you carry ("+Pieces(carried,"item")+")");
+        if(bag)stay.Add(bag.gold+" gold");
+        gone.Add("The day");
+        lost=string.Join(". ",gone)+".";
+        kept=string.Join(". ",stay)+". You wake at camp at full health.";
     }
     public static void Confirm()
     {

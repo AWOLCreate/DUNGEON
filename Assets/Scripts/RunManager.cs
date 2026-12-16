@@ -168,7 +168,7 @@ public class RunManager : MonoBehaviour
     [SerializeField] private bool soloDeathPending;
     public bool SoloDeathPending => soloDeathPending;
     public static bool Solo => !DungeonParty.Guest && !DungeonParty.Host;
-    public string DeathLossPreview() => BuildPersistentBonusLossSummary();
+    public string DeathLossPreview() => DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
     public void BeginSoloDeath()
     {
         if (!Solo || soloDeathPending) return;
@@ -198,8 +198,11 @@ public class RunManager : MonoBehaviour
         fellThisExpedition = false;
         BankDangerContractBonusFromCurrentExpedition();
         savedTemporaryDungeonDamageBonus = 0;
-        recentDeathPenaltySummary = BuildPersistentBonusLossSummary();
-        ResetPersistentStatBonuses();
+        // The same rules as the camp-return death branch (DeathRules), so a rule change costs the same either way.
+        recentDeathPenaltySummary = DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
+        string gearLost = DeathRules.Apply(savedItems);
+        if (gearLost != "") recentDeathPenaltySummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary) ? gearLost : recentDeathPenaltySummary + ", " + gearLost;
+        if (DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses();
         pendingCampReturnTargetHealth = savedPlayerBaseMaxHealth;
         pendingCampReturnHealthEnforcementFrames = 45;
         recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)

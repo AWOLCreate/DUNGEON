@@ -77,6 +77,14 @@ public static class DeathCheck
         Ok(!rm.SoloDeathPending && rm.RecentCampReturnSummary.Contains("You died") && rm.currentDay==Mathf.Min(day+1,rm.maxDays),"a death left on the screen is applied at the next start: "+rm.RecentCampReturnSummary);
         // The player text never names the debug revive.
         var src=File.ReadAllText("Assets/Scripts/PlayerDeathHandler.cs");
+        // The screen lists what DeathRules says, so a rule change shows on screen as it does in play (Agent 2's DeathRules).
+        var probeBag=new GameObject("Death lines").AddComponent<Inventory>();
+        DeathScreen.Lines("+5 damage",probeBag,out var lostNow,out var keptNow);
+        Ok(lostNow.Contains("+5 damage") && keptNow.Contains("What you wear") && keptNow.Contains("What you carry"),$"by today's rules bonuses go, gear stays (lost: {lostNow} kept: {keptNow})");
+        DeathRules.equipment=OnDeath.Lost;DeathRules.purchasedBonuses=OnDeath.Kept;
+        DeathScreen.Lines("+5 damage",probeBag,out lostNow,out keptNow);
+        Ok(lostNow.Contains("What you wear") && !lostNow.Contains("+5") && keptNow.Contains("Purchased stat bonuses") && rm.DeathLossPreview()=="",$"a changed rule changes the screen (lost: {lostNow} kept: {keptNow})");
+        DeathRules.Reset();UnityEngine.Object.DestroyImmediate(probeBag.gameObject);
         Ok(!src.Contains("Press Y") && src.Contains("Debug.isDebugBuild"),"Y revives only in development builds and is never named");
     }
 }
