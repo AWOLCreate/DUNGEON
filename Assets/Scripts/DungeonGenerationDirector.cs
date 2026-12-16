@@ -776,6 +776,7 @@ public static class DungeonGenerationDirector
         Vector2 half = new Vector2((ExteriorFieldHalfWidth + 0.5f) * context.TileSize, (front + back) * 0.5f);
         KistaApproach.Weather(context.Root, centre, half);
         KistaApproach.Dress(context.Root, centre, half, context.CaravanWorldPosition.y + FloorHeight, context.OuterDoorWorldPosition, Random.Range(0, int.MaxValue));
+        KistaApproach.Grain(centre, half);
     }
 
     private static void RebuildDungeonNavMesh()

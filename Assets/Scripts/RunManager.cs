@@ -2925,9 +2925,11 @@ public class WorldProcessStationDirector : MonoBehaviour
         WorldProcessStation station = root.GetComponent<WorldProcessStation>();
         station.Configure(stationId, stationName, stationDescription, processType);
 
-        Transform baseBlock = CreatePrimitive(root.transform, "Base", PrimitiveType.Cube, new Vector3(0f, 0.35f, 0f), new Vector3(1.15f, 0.7f, 0.95f), accentColor);
-        Transform top = CreatePrimitive(root.transform, "Top", PrimitiveType.Cube, new Vector3(0f, 0.84f, 0f), new Vector3(1f, 0.14f, 0.72f), new Color(0.78f, 0.76f, 0.71f, 1f));
-        Transform sign = CreatePrimitive(root.transform, "Sign", PrimitiveType.Cube, new Vector3(0f, 1.36f, -0.24f), new Vector3(0.9f, 0.34f, 0.08f), new Color(0.15f, 0.16f, 0.18f, 1f));
+        // RR-006: modelled props (ServiceProps) in place of the coloured boxes, when the kits are there.
+        bool dressed = ServiceProps.Dress(root.transform, processType);
+        Transform baseBlock = dressed ? null : CreatePrimitive(root.transform, "Base", PrimitiveType.Cube, new Vector3(0f, 0.35f, 0f), new Vector3(1.15f, 0.7f, 0.95f), accentColor);
+        Transform top = dressed ? null : CreatePrimitive(root.transform, "Top", PrimitiveType.Cube, new Vector3(0f, 0.84f, 0f), new Vector3(1f, 0.14f, 0.72f), new Color(0.78f, 0.76f, 0.71f, 1f));
+        Transform sign = CreatePrimitive(root.transform, "Sign", PrimitiveType.Cube, new Vector3(0f, 1.36f, -0.24f), new Vector3(0.9f, 0.34f, 0.08f), dressed ? new Color(0.3f, 0.21f, 0.13f, 1f) : new Color(0.15f, 0.16f, 0.18f, 1f));
 
         if (baseBlock != null)
         {

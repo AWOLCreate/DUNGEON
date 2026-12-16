@@ -271,4 +271,55 @@ public static class KistaApproach
             t.rotation=Quaternion.Euler(0,(p.x*37+p.z*11)%360,0);
         }
     }
+
+    // The caravan's own furniture (its floor, the decision posts, the services' signs) was flat colour. Each keeps
+    // its colour, which the posts use to show their state, and gains grain: a light wood texture that the colour
+    // multiplies. Only untextured lit materials within the field are touched.
+    static Texture2D grain;
+    public static void Grain(Vector3 centre,Vector2 half)
+    {
+        if(!grain)
+        {
+            const int n=128;
+            grain=new Texture2D(n,n,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Repeat,name="ApproachGrain",anisoLevel=4};
+            var px=new Color[n*n];
+            for(int y=0;y<n;y++)
+                for(int x=0;x<n;x++)
+                {
+                    float u=x/(float)n,v=y/(float)n;
+                    // Long streaks along u, with knots and a little cross-grain.
+                    float streak=Noise(u*2,v*24,24,31)*.6f+Noise(u*4,v*48,48,32)*.4f;
+                    float knot=Noise(u*6,v*6,6,33);
+                    float k=.78f+.22f*streak-(knot>.8f?(knot-.8f)*1.2f:0);
+                    px[y*n+x]=new Color(k,k*.97f,k*.93f,1);
+                }
+            grain.SetPixels(px);grain.Apply(true);
+        }
+        // The caravan's deck: planks.
+        var deck=GameObject.Find("CaravanFloor");
+        var plank=Resources.Load<Material>("Breakables/Plank");
+        if(deck && plank && deck.TryGetComponent<Renderer>(out var dr))
+        {
+            var m=new Material(plank){name="CaravanDeck"};
+            var size=deck.transform.lossyScale;
+            m.mainTextureScale=new Vector2(Mathf.Max(1,size.x/1.5f),Mathf.Max(1,size.z/1.5f));
+            dr.sharedMaterial=m;
+        }
+        var lit=Shader.Find("Universal Render Pipeline/Lit");
+        foreach(var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        {
+            var p=r.transform.position;
+            if(Mathf.Abs(p.y-centre.y)>8 || Mathf.Abs(p.x-centre.x)>half.x+2 || Mathf.Abs(p.z-centre.z)>half.y+2)continue;
+            if(r.GetComponent<TextMesh>())continue;
+            foreach(var m in r.sharedMaterials)
+            {
+                // Only materials made at run time (negative ids); a project asset such as a breakable's must not change.
+                if(!m || m.GetInstanceID()>0 || m.shader!=lit || m.mainTexture)continue;
+                m.mainTexture=grain;
+                var size=r.transform.lossyScale;
+                m.mainTextureScale=new Vector2(Mathf.Max(1,Mathf.Round(Mathf.Max(size.x,size.z)/1.2f)),1);
+                m.SetFloat("_Smoothness",.15f);
+            }
+        }
+    }
 }
