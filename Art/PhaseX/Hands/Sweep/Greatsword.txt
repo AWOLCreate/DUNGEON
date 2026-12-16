@@ -1,0 +1,11 @@
+columns: right hand outside, right palm side, left hand outside, left palm side, first person
+row 0: idle (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 1: walk (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 2: run (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 3: guard (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 4: light greatsword.Sweep at 0.15 (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 5: light greatsword.Sweep at 0.45 (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 6: light greatsword.Sweep at 0.75 (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 7: heavy greatsword.Cleave at 0.45 (from the nearest old hand shape: left 11 deg, right 7 deg)
+row 8: dodge (from the nearest old hand shape: left 11 deg, right 6 deg)
+row 9: hurt (from the nearest old hand shape: left 0 deg, right 0 deg)

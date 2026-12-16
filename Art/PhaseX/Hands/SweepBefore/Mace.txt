@@ -1,0 +1,12 @@
+columns: right hand outside, right palm side, left hand outside, left palm side, first person
+row 0: idle
+row 1: walk
+row 2: run
+row 3: guard
+row 4: light mace.Chop at 0.15
+row 5: light mace.Chop at 0.45
+row 6: light mace.Chop at 0.75
+row 7: heavy mace.Cleave at 0.45
+row 8: dodge
+row 9: hurt
+row 10: cast

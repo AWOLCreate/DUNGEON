@@ -13,8 +13,8 @@ import bpy,bmesh,math,os,sys
 from mathutils import Vector as V
 def ease(x):
     x=max(0,min(1,x));return x*x*(3-2*x)
-WIDE={'Index':1.32,'Middle':1.3,'Ring':1.3,'Little':1.26,'Thumb':1.18}
-THICK={'Index':1.12,'Middle':1.12,'Ring':1.12,'Little':1.1,'Thumb':1.15}
+WIDE={'Index':1.46,'Middle':1.44,'Ring':1.44,'Little':1.4,'Thumb':1.2}
+THICK={'Index':1.16,'Middle':1.16,'Ring':1.16,'Little':1.14,'Thumb':1.16}
 LONG={'Index':.026,'Middle':.026,'Ring':.026,'Little':.022,'Thumb':.016}
 def reshape(rig,mesh):
     groups=[g.name for g in mesh.vertex_groups]

@@ -71,8 +71,13 @@ public sealed class DungeonGait
     int[][] hands;
     // Review only: shows the Phase VII fist for before-and-after sheets.
     public static bool PhaseVIIFist;
+    // Review only: another fist clip to show in place of Hand_Fist.
+    public static string FistTry;
     // Review only: how far each hand's fingers were from the old fist on the last frame (degrees, left and right).
     public static readonly float[] FistApart=new float[2];
+    static readonly (string was,string now)[] Remaps={("Hand_Boxing","Hand_Fist")};
+    // Only the fist is carried this way: the resting, carrying and reaching hands are sampled from their new versions
+    // directly (below); carrying those again from an old shape they happen to sit near would turn them twice.
     void Fist()
     {
         if(PhaseVIIFist)return;
@@ -83,12 +88,20 @@ public sealed class DungeonGait
             for(int i=0;i<joints.Length;i++)if(fingers[i])sides[joints[i].name.StartsWith("Left")?0:1].Add(i);
             hands=new[]{sides[0].ToArray(),sides[1].ToArray()};
         }
-        var old=strikes.clips["Hand_Boxing"].rotations;var fist=strikes.clips["Hand_Fist"].rotations;
+        // Each hand is carried from whichever Phase VII shape it is nearest (the fist, the guard's open hand, the parry) to
+        // that shape's new version, by the part of the way it is that shape.
         foreach(var hand in hands)
         {
-            float apart=0;
-            foreach(var i in hand)apart+=Quaternion.Angle(joints[i].localRotation,old[i]);
-            apart/=Mathf.Max(1,hand.Length);
+            float apart=float.MaxValue;Quaternion[] old=null,fist=null;
+            foreach(var (was,now) in Remaps)
+            {
+                if(!HasPose(was) || !HasPose(now))continue;
+                var o=strikes.clips[was].rotations;float sum=0;
+                foreach(var i in hand)sum+=Quaternion.Angle(joints[i].localRotation,o[i]);
+                sum/=Mathf.Max(1,hand.Length);
+                if(sum<apart){apart=sum;old=o;fist=strikes.clips[now=="Hand_Fist" && FistTry!=null && HasPose(FistTry)?FistTry:now].rotations;}
+            }
+            if(old==null)continue;
             FistApart[hand==hands[0]?0:1]=apart;
             float w=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,25,apart));
             if(w<=0)continue;
@@ -424,11 +437,11 @@ public sealed class DungeonGait
         if(HasPose("Hand_Rest") && (!combat || combat.Blend<1))
         {
             string key=state.IsName("Pickup")?"Pickup":state.IsName("Carry")?"Carry":action>.2f?"Interact":"Rest";
-            var hand=strikes.clips["Hand_"+key];
+            var hand=strikes.clips[HasPose("Hand_"+key+"X")?"Hand_"+key+"X":"Hand_"+key];
             float w=combat?1-combat.Blend:1;
             // On the move an empty hand closes to a loose curl; a flat open hand reads as a chop.
             float curl=key=="Rest" && HasPose("Hand_Loose")?.75f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,speed)):0;
-            var loose=curl>0?strikes.clips["Hand_Loose"]:null;
+            var loose=curl>0?strikes.clips[HasPose("Hand_LooseX")?"Hand_LooseX":"Hand_Loose"]:null;
             for(int i=0;i<joints.Length;i++)
                 if(fingers[i])joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,loose!=null?Quaternion.Slerp(hand.rotations[i],loose.rotations[i],curl):hand.rotations[i],w);
         }
