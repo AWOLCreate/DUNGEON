@@ -424,7 +424,7 @@ public sealed partial class CombatController : MonoBehaviour
     }
     void Update()
     {
-        if(!pawn && GameKeys.Down(KeyCode.F7))DebugView=!DebugView;
+        if(!pawn && Debug.isDebugBuild && GameKeys.Down(KeyCode.F7))DebugView=!DebugView; // RR-003: development builds only
         if(!pawn && !DungeonParty.Guest && Attack==null)ReadDirection();
         if(DungeonParty.Guest)
         {

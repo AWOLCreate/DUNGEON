@@ -187,7 +187,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         if(!local)return;
         if(showMain){showMain=false;Panel(true);}
         if(GameKeys.Down(KeyCode.F2) || menu && GameKeys.Down(KeyCode.Escape))Panel(!menu);
-        if(GameKeys.Down(KeyCode.F3))debug=!debug;
+        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F3))debug=!debug; // RR-003: development builds only
         GuardReadiness();
         try
         {

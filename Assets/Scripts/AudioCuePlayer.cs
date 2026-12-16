@@ -229,7 +229,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
         if(bed)bed.volume=Mathf.MoveTowards(bed.volume,.116f,Time.unscaledDeltaTime*.126f);
         if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
-        if(GameKeys.Down(KeyCode.F9))panel=!panel;
+        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F9))panel=!panel; // the cue board is a developer tool (RR-003)
         if(!panel)return;
         int n=labels.Length+flags.Length+1;
         if(GameKeys.Down(KeyCode.DownArrow))row=(row+1)%n;

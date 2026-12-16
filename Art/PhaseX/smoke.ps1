@@ -2,10 +2,10 @@
 # Before: copies Saves to Dungeon-polish\save-backup-<time> and renames it Saves.person-hold.
 # After: moves the run's Saves to Dungeon-polish\smoke-saves-<time>, renames the person's back, and checks the hash.
 # Usage: .\Art\PhaseX\smoke.ps1 [-Seconds 25] [-Extra '-arg','v']   prints "SMOKE errors N, save intact, settings intact"
-param([int]$Seconds=25,[string[]]$Extra=@())
+param([int]$Seconds=25,[string[]]$Extra=@(),[string]$Build='Test')
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot)
-$exe=Join-Path $root 'Art\PhaseX\Test\Dungeon.exe'
+$exe=Join-Path $root "Art\PhaseX\$Build\Dungeon.exe"
 $data="$env:USERPROFILE\AppData\LocalLow\DefaultCompany\Dungeon"
 $saves=Join-Path $data 'Saves';$hold=Join-Path $data 'Saves.person-hold'
 $polish=Join-Path (Split-Path $root) 'Dungeon-polish'

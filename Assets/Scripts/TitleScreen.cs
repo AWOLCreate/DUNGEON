@@ -21,6 +21,7 @@ public sealed class TitleScreen : MonoBehaviour
     {
         if(Application.isBatchMode)return true;
         var args=Environment.GetCommandLineArgs();
+        if(!Debug.isDebugBuild)return false; // a release build has no test harnesses (RR-003)
         foreach(var a in HarnessArgs)if(Array.IndexOf(args,a)>=0)return true;
         return false;
     }
