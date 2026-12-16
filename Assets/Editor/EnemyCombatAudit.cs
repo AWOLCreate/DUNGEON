@@ -22,6 +22,7 @@ public static partial class PhaseIIITest
         foreach(var nest in Object.FindObjectsByType<HuntSpawner>(FindObjectsInactive.Exclude))nest.enabled=false;
         foreach(var actor in Object.FindObjectsByType<MonsterBrain>(FindObjectsInactive.Exclude))Object.Destroy(actor.gameObject);
         NightProwlers.Enabled=false;
+        NoParryHint();
         yield return null;
         var sword=Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).First(x=>x.definition && x.definition.weapon==WeaponClass.Sword);
         Check(bag.Collect(sword) && bag.Equip(0,GearSlot.MainHand),"sword in hand");
@@ -34,6 +35,15 @@ public static partial class PhaseIIITest
         }
     }
 
+    // The bar over a creature fills with its wind-up, but no words tell the player when or how to guard.
+    static void NoParryHint()
+    {
+        var src=System.IO.File.ReadAllText("Assets/Scripts/MonsterBrain.cs");
+        int gui=src.IndexOf("void OnGUI(");
+        var overlay=gui<0?"":src.Substring(gui);
+        Check(gui>=0 && !overlay.Contains("Perfect guard") && !overlay.Contains("Block or move") && overlay.Contains("WindUp"),
+            "the bar over a creature fills with its wind-up, with no parry hint beside it");
+    }
     static IEnumerator EnemyOne(string path)
     {
         var d=Resources.Load<MonsterDefinition>(path);
@@ -61,6 +71,7 @@ public static partial class PhaseIIITest
         float aggro=-1,start=Time.time;
         int prepares=0,turnable=0,guarded=0,turned=0,staggeredAfter=0,landed=0,silent=0,quick=0;
         int showers=HuntCue.Showers;
+        float windLow=2,windHigh=-1;
         var seen=new HashSet<string>();
         MonsterStrike last=null;float lastBegan=-1;bool guardedThis=false;int before=m.parries;
         int contacts0=m.contacts;MonsterStrike s0=null;var late=new List<(string id,float at)>();int strikeContacts=0,strikeShocks=0,missedTurn=0;float lastRange=0,gapMin=99;var whiffs=new List<string>();var unturned=new List<string>();
@@ -70,6 +81,7 @@ public static partial class PhaseIIITest
         while(Time.time<until && !m.Life.IsDead && !(turned>=2 && prepares>=3 && only==null))
         {
             if(aggro<0 && m.Target==hp)aggro=Time.time-start;
+            if(m.State==HuntState.Prepare){windLow=Mathf.Min(windLow,m.WindUp);windHigh=Mathf.Max(windHigh,m.WindUp);}
             // Face the creature, as a player would.
             var to=Vector3.ProjectOnPlane(m.transform.position-p.transform.position,Vector3.up);
             if(to.sqrMagnitude>.01f)p.transform.rotation=Quaternion.LookRotation(to);
@@ -120,6 +132,7 @@ public static partial class PhaseIIITest
         Check(prepares>=2 && quick==0 && silent==0,$"{name} winds up where it can be seen and heard ({prepares} wind-ups, {quick} under a quarter second, {silent} without a sound)");
         Check(turnable>0 && turned>0 && missedTurn==0 && staggeredAfter==turned,
             $"{name}: a perfect guard turns every blow it meets and staggers it ({turned} turned, {staggeredAfter} staggered{(missedTurn>0?"; landed through the guard: "+string.Join(", ",unturned.Distinct()):"")})");
+        Check(windLow<.3f && windHigh>.9f,$"{name}: the bar over it fills as it winds up a blow ({windLow:F2} to {windHigh:F2})");
         Check(HuntCue.Showers-showers>=turned && turned>0,$"{name}: every parry throws sparks ({HuntCue.Showers-showers} showers for {turned} parries)");
         Check(whiffs.Count==0,$"{name}: blows thrown in reach reach the player ({(whiffs.Count==0?"none fell short":"fell short: "+string.Join(", ",whiffs.Distinct()))})");
         // The blow arrives as its wind-up ends, as the Hound's and the Brute's do: a guard timed to what is seen and heard is in time.

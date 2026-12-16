@@ -190,6 +190,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Target=null;knock=Vector3.zero;
         shape.height=Size*2;shape.center=Vector3.up*Size;
     }
+    // How far the blow being thrown is drawn back, 0 to 1; -1 when none is. The bar over the creature shows it.
+    public float WindUp=>Strike!=null && (State==HuntState.Prepare || State==HuntState.Active)?Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup)):-1;
     public void Parried(MonsterStrike move)
     {
         if(move!=Strike || State!=HuntState.Active)return;
@@ -676,7 +678,13 @@ public sealed partial class MonsterBrain : MonoBehaviour
             GUI.color=saved;
         }
         if(State==HuntState.Stagger && !posture.Broken)GUI.Label(new Rect(x+5,y+33,160,22),"Opening   "+Mathf.Max(0,resume-Time.time).ToString("F1")+"s");
-        // No cue of when to guard: the wind-up itself is the tell. Only a blow that guarding cannot answer is named (GuardWarning).
+        // The wind-up bar fills as a blow is drawn back, as it always has. No words say when or how to guard
+        // (the person asked for the bar without the hint); only a blow that guarding cannot answer is named (GuardWarning).
+        if(WindUp>=0)
+        {
+            GUI.color=Strike.Eligible(player.Weapon) && player.Style.allowParry?new Color(.51f,1,1):new Color(1,.42f,.15f);
+            GUI.DrawTexture(new Rect(x,y+56,156*WindUp,3),Texture2D.whiteTexture);
+        }
         GUI.color=saved;
         if(debug)
         {
