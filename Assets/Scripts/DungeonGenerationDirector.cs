@@ -199,7 +199,7 @@ public static class DungeonGenerationDirector
             CaravanWorldPosition = caravanFloor.transform.position,
             Origin = caravanFloor.transform.position + new Vector3(0f, InnerDungeonHeightOffset, TileSize * InnerDungeonNorthOffsetCells),
             FloorMaterial = CreateMaterial(new Color(0.25f, 0.27f, 0.31f, 1f), "DungeonFloorRuntime"),
-            ExteriorFloorMaterial = CreateMaterial(new Color(0.41f, 0.38f, 0.32f, 1f), "DungeonExteriorFloorRuntime"),
+            ExteriorFloorMaterial = KistaApproach.Ground(),
             WallMaterial = CreateMaterial(new Color(0.16f, 0.17f, 0.2f, 1f), "DungeonWallRuntime"),
             PillarMaterial = CreateMaterial(new Color(0.28f, 0.29f, 0.33f, 1f), "DungeonPillarRuntime"),
             TrapPlateMaterial = CreateMaterial(new Color(0.31f, 0.2f, 0.19f, 0.96f), "DungeonTrapRuntime"),
@@ -769,49 +769,13 @@ public static class DungeonGenerationDirector
 
     private static void BuildExteriorSetDressing(BuildContext context)
     {
-        Material grassMaterial = CreateMaterial(new Color(0.24f, 0.45f, 0.2f, 1f), "DungeonExteriorGrassRuntime");
-        Material trunkMaterial = CreateMaterial(new Color(0.3f, 0.22f, 0.14f, 1f), "DungeonExteriorTrunkRuntime");
-        Material leavesMaterial = CreateMaterial(new Color(0.18f, 0.36f, 0.18f, 1f), "DungeonExteriorLeavesRuntime");
-
-        for (int i = 0; i < 42; i++)
-        {
-            Vector3 patchPosition = context.CaravanWorldPosition + new Vector3(
-                Random.Range(-ExteriorFieldHalfWidth * context.TileSize * 0.95f, ExteriorFieldHalfWidth * context.TileSize * 0.95f),
-                0f,
-                Random.Range(-ExteriorFieldBackDepth * context.TileSize * 0.95f, ExteriorFieldForwardDepth * context.TileSize * 0.95f));
-
-            if ((patchPosition - context.OuterDoorWorldPosition).sqrMagnitude < context.TileSize * context.TileSize * 2.2f)
-            {
-                continue;
-            }
-
-            CreatePrimitiveChild(context.Root, "GrassPatch", PrimitiveType.Cube, patchPosition + new Vector3(0f, 0.05f, 0f), new Vector3(Random.Range(1.2f, 2.8f), 0.06f, Random.Range(1.2f, 2.8f)), grassMaterial, true);
-        }
-
-        for (int i = 0; i < 12; i++)
-        {
-            Vector3 treePosition = context.CaravanWorldPosition + new Vector3(
-                Random.Range(-ExteriorFieldHalfWidth * context.TileSize * 0.92f, ExteriorFieldHalfWidth * context.TileSize * 0.92f),
-                0f,
-                Random.Range(-ExteriorFieldBackDepth * context.TileSize * 0.92f, ExteriorFieldForwardDepth * context.TileSize * 0.92f));
-
-            if ((treePosition - context.CaravanWorldPosition).sqrMagnitude < context.TileSize * context.TileSize * 3.5f ||
-                (treePosition - context.OuterDoorWorldPosition).sqrMagnitude < context.TileSize * context.TileSize * 3f)
-            {
-                continue;
-            }
-
-            GameObject trunk = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            trunk.name = "TreeTrunk";
-            trunk.transform.SetParent(context.Root, false);
-            trunk.transform.position = treePosition + new Vector3(0f, 1.2f, 0f);
-            trunk.transform.localScale = new Vector3(0.65f, 2.4f, 0.65f);
-            trunk.GetComponent<Renderer>().sharedMaterial = trunkMaterial;
-
-            CreatePrimitiveChild(trunk.transform, "TreeLeavesA", PrimitiveType.Sphere, new Vector3(0f, 1.25f, 0f), new Vector3(2.6f, 2.1f, 2.6f), leavesMaterial, true);
-            CreatePrimitiveChild(trunk.transform, "TreeLeavesB", PrimitiveType.Sphere, new Vector3(0.4f, 1.7f, -0.25f), new Vector3(1.7f, 1.4f, 1.7f), leavesMaterial, true);
-            CreatePrimitiveChild(trunk.transform, "TreeLeavesC", PrimitiveType.Sphere, new Vector3(-0.35f, 1.55f, 0.35f), new Vector3(1.55f, 1.3f, 1.55f), leavesMaterial, true);
-        }
+        // RR-006: ground, forest, hills and stones in place of flat grass tiles and sphere trees (KistaApproach).
+        float front = (ExteriorFieldForwardDepth + 0.5f) * context.TileSize;
+        float back = (ExteriorFieldBackDepth + 0.5f) * context.TileSize;
+        Vector3 centre = context.CaravanWorldPosition + new Vector3(0f, 0f, (front - back) * 0.5f);
+        Vector2 half = new Vector2((ExteriorFieldHalfWidth + 0.5f) * context.TileSize, (front + back) * 0.5f);
+        KistaApproach.Weather(context.Root, centre, half);
+        KistaApproach.Dress(context.Root, centre, half, context.CaravanWorldPosition.y + FloorHeight, context.OuterDoorWorldPosition, Random.Range(0, int.MaxValue));
     }
 
     private static void RebuildDungeonNavMesh()
