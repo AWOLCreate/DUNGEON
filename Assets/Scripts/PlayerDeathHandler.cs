@@ -54,7 +54,8 @@ public class PlayerDeathHandler : MonoBehaviour
             return;
         }
 
-        if (!DungeonParty.Guest && !DungeonParty.Host && deathHandled && allowDebugReviveInput && health.IsDead && GameKeys.Down(debugReviveKey))
+        // The debug revive exists only in development builds (RR-001); players never see it named.
+        if (Debug.isDebugBuild && !DungeonParty.Guest && !DungeonParty.Host && deathHandled && allowDebugReviveInput && health.IsDead && GameKeys.Down(debugReviveKey))
         {
             RevivePlayer();
             return;
@@ -110,7 +111,9 @@ public class PlayerDeathHandler : MonoBehaviour
 
         if (RunManager.Instance != null)
         {
-            RunManager.Instance.PostNotice("You died. If the party returns to camp with you dead, you revive at full health but lose purchased stat bonuses. Press Y to debug-revive.");
+            // Alone, the expedition ends: the death screen (DeathScreen) takes over. In a party, the others can carry you home.
+            if (RunManager.Solo) { RunManager.Instance.BeginSoloDeath(); DeathScreen.Show(); }
+            else RunManager.Instance.PostNotice("You are down. If the party returns to camp with you, you revive at full health but lose purchased stat bonuses.");
         }
     }
 

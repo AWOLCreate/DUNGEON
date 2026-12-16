@@ -162,6 +162,47 @@ public class RunManager : MonoBehaviour
     [SerializeField] private bool fellThisExpedition;
     public bool FellThisExpedition => fellThisExpedition;
     public void NoteFall() { if (SceneManager.GetActiveScene().name == DungeonSceneName) fellThisExpedition = true; }
+
+    // RR-001: a solo death ends the expedition. The death is written to the save at once, so quitting on the death
+    // screen cannot dodge it: the next launch applies the same return to camp.
+    [SerializeField] private bool soloDeathPending;
+    public bool SoloDeathPending => soloDeathPending;
+    public static bool Solo => !DungeonParty.Guest && !DungeonParty.Host;
+    public string DeathLossPreview() => BuildPersistentBonusLossSummary();
+    public void BeginSoloDeath()
+    {
+        if (!Solo || soloDeathPending) return;
+        NoteFall();
+        soloDeathPending = true;
+        SaveVault.Gather();
+        SaveVault.Save("solo death");
+    }
+    public void ConfirmSoloDeath()
+    {
+        if (!soloDeathPending) return;
+        soloDeathPending = false;
+        TravelToScene(SceneManager.GetActiveScene().name == DungeonSceneName ? CampSceneName : SceneManager.GetActiveScene().name);
+    }
+    // The game was closed on the death screen: the expedition is still lost.
+    private void ApplyPendingSoloDeath()
+    {
+        soloDeathPending = false;
+        fellThisExpedition = false;
+        BankDangerContractBonusFromCurrentExpedition();
+        savedTemporaryDungeonDamageBonus = 0;
+        recentDeathPenaltySummary = BuildPersistentBonusLossSummary();
+        ResetPersistentStatBonuses();
+        pendingCampReturnTargetHealth = savedPlayerBaseMaxHealth;
+        pendingCampReturnHealthEnforcementFrames = 45;
+        recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
+            ? "You died in the dungeon and woke at camp at full health. No stat bonuses were active to lose."
+            : $"You died in the dungeon and woke at camp at full health. Lost: {recentDeathPenaltySummary}.";
+        pendingCampReturnRecapNotice = true;
+        AdvanceDayFromDungeonReturn();
+        ResetExpeditionDanger();
+        Notify(recentCampReturnSummary);
+        SaveVault.Soon("death applied");
+    }
     [SerializeField] private bool lastCycleSucceeded;
     [SerializeField] private string cycleSummary = "Cycle active.";
     [SerializeField] private bool hasRecentCycleResult;
@@ -1670,6 +1711,7 @@ public class RunManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (soloDeathPending && scene.name != DungeonSceneName && !DungeonParty.Guest) ApplyPendingSoloDeath();
         if (scene.name == CampSceneName)
         {
             savedCampVisitCounter++;
