@@ -380,6 +380,7 @@ public static partial class SkillsCheck
         void Home(){motor.enabled=false;p.transform.SetPositionAndRotation(home,Quaternion.identity);motor.enabled=true;Physics.SyncTransforms();}
         Home();
         yield return null;
+        StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
         CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out _);
         foreach(var a in AbilityLibrary.All)if(a.unavailable==null)CharacterSkills.Learn(a.id,out _);
         int sword=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.MainHand);
@@ -714,6 +715,7 @@ public static partial class SkillsCheck
         void Face(Vector3 at){var d=at-look.position;float flat=new Vector2(d.x,d.z).magnitude;look.localRotation=Quaternion.Euler(Mathf.Atan2(-d.y,flat)*Mathf.Rad2Deg,0,0);}
         yield return null;
 
+        StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
         Ok(!caster.TryCast(0),$"an empty slot does nothing ({caster.LastResult})");
         Ok(CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out var granted),$"Knight preset: {granted}");
         foreach(var id in new[]{"arcane_bolt","healing_light","frost_nova"})CharacterSkills.Learn(id,out _);

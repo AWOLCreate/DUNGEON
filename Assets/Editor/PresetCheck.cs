@@ -51,6 +51,7 @@ public static partial class SkillsCheck
             life.RestoreFullHealth();fight.RefillReserves();
             for(int i=0;i<3;i++)yield return null;
             Ok(CharacterSkills.Preset==StartingPreset.None && bag.items.Count(i=>i!=null && i.definition)==0,$"{e.preset}: a new character starts with nothing");
+            StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
             Ok(CharacterSkills.ChoosePreset(e.preset,bag,out var said),$"{e.preset}: {said}");
             for(int i=0;i<6;i++)yield return null;
             // Correct starting equipment, and nothing else.
@@ -168,6 +169,7 @@ public static partial class SkillsCheck
         var life=p.GetComponent<Health>();
         var run=RunManager.Instance;
         for(int i=0;i<30;i++)yield return null;
+        StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
         bag.ClearItems();
         CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out _);
         for(int i=0;i<5;i++)yield return null;

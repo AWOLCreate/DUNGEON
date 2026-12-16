@@ -54,6 +54,7 @@ public sealed class HudShotRuntime:MonoBehaviour
             CharacterSkills.UseStore(CharacterSkills.SandboxKey);
             CharacterSkills.ResetCharacter();
             DayClock.SetHour(13);
+            StartingArmory.Enabled=false; // the screenshots show the Knight kit
             CharacterSkills.ChoosePreset(StartingPreset.Knight,who.GetComponent<Inventory>(),out _);
             foreach(string id in new[]{"arcane_bolt","healing_light","whirlwind"})CharacterSkills.Learn(id,out _);
             var kind=Resources.Load<MonsterDefinition>("Hunt/Scavenger");

@@ -81,6 +81,7 @@ public static partial class SkillsCheck
         for(int i=0;i<10;i++)yield return null;
         Post(CampPost.Muster).Press(p);yield return null;
         Ok(skills.IsOpen && CharacterSkills.Preset==StartingPreset.None,"the Muster Roll opens the preset choice for a new character");
+        StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
         CharacterSkills.ChoosePreset(StartingPreset.Knight,p.GetComponent<Inventory>(),out var said);
         skills.Close();yield return null;
         // The starting sword and hauberk go on; give the draw a moment.
@@ -209,6 +210,7 @@ public static partial class SkillsCheck
         {
             CharacterSkills.ResetCharacter();
             bag.ClearItems();
+            StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
             for(int i=0;i<3;i++)yield return null;
             Ok(CharacterSkills.ChoosePreset(e.preset,bag,out var said),$"{e.preset}: {said}");
             for(int i=0;i<6;i++)yield return null;
