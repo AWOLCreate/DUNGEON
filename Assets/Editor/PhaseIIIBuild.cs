@@ -65,7 +65,7 @@ public static partial class PhaseIIIBuild
         Creature(Tribe.Scavenger,"Dungeon Scavenger",60,3.5f,.285f,1.38f,13,1.55f,
             Cut("Swing","Tip",10,1.36f,.445f,.22f,.40f,.185f,2),
             Cut("Reverse","Tip",10,1.35f,.38f,.23f,.39f,.18f,1.6f),
-            Cut("Overhead","Tip",18,1.24f,.77f,.24f,.52f,.2f,.72f,Defense.WeaponOnly));
+            Cut("Overhead","Tip",18,1.24f,.93f,.08f,.52f,.2f,.72f,Defense.WeaponOnly));
         AssetDatabase.SaveAssets();
     }
 }

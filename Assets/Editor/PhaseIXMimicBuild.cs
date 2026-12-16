@@ -156,9 +156,9 @@ public static class PhaseIXMimicBuild
             "Dormant","Shiver","Reveal","Settle","Chomp","Lash","Gulp","Crash"};
         Ok(needed.All(names.Contains),$"the Mimic has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
-            Move("Chomp","LidTip",16,2f,.45f,.16f,.5f,.45f,1.4f),
-            Move("Lash","TongueTip",12,4.2f,.5f,.18f,.6f,.35f,1,Defense.Either,0,2.2f,0,3),
-            Move("Gulp","LidTip",30,2.3f,.75f,.2f,.65f,.55f,.5f,Defense.Either,1.2f,0,20,6),
+            Move("Chomp","LidTip",16,1.5f,.57f,.08f,.5f,.45f,1.4f),
+            Move("Lash","TongueTip",12,2f,.5f,.18f,.6f,.35f,1,Defense.Either,0,1.3f,0,3),
+            Move("Gulp","LidTip",30,2.3f,.9f,.08f,.65f,.55f,.5f,Defense.Either,1.2f,0,20,6),
             Move("Crash","Body",22,3.2f,.8f,.2f,.6f,1f,.7f,Defense.None,2.6f,1.6f,30,7)};
         d.harvest=new[]{
             new Harvest{item=spoils["MimicBark"],min=1,max=2,chance=1,guaranteed=true},

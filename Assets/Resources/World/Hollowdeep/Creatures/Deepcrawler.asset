@@ -151,6 +151,7 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 0
     blockable: 1
+    flank: 1
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: Flurry
@@ -183,7 +184,7 @@ MonoBehaviour:
     socket: Croup
     damage: 4
     minimum: 0
-    reach: 1.4
+    reach: 0.9
     startup: 0.3
     active: 1.1
     recovery: 0.5

@@ -183,13 +183,14 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 0
     blockable: 1
+    flank: 1
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: Quake
     socket: FootL
     damage: 26
     minimum: 0
-    reach: 3.2
+    reach: 3
     startup: 0.95
     active: 0.15
     recovery: 0.8
@@ -215,7 +216,7 @@ MonoBehaviour:
     socket: Crystal2
     damage: 10
     minimum: 0
-    reach: 2.4
+    reach: 1.8
     startup: 0.6
     active: 0.3
     recovery: 0.55

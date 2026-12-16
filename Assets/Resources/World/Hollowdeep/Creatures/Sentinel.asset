@@ -112,10 +112,10 @@ MonoBehaviour:
   - id: Hammerfall
     socket: FistTipL
     damage: 28
-    minimum: 0
-    reach: 2.6
-    startup: 0.85
-    active: 0.2
+    minimum: 1.2
+    reach: 2.7
+    startup: 1.03
+    active: 0.08
     recovery: 0.8
     cooldown: 1.2
     advance: 0
@@ -139,7 +139,7 @@ MonoBehaviour:
     socket: FistTipR
     damage: 22
     minimum: 0
-    reach: 3
+    reach: 2.4
     startup: 0.7
     active: 0.25
     recovery: 0.65

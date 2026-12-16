@@ -18,6 +18,8 @@ public class MonsterStrike
     public LayerMask targets=~0;
     public Defense defense;
     public bool blockable=true;
+    // Sweeps its flanks (a tail, a turning body): thrown only at someone beside or behind it, without turning to face them.
+    public bool flank;
     public AudioClip cue;
     public GameObject effect;
     public float Duration=>startup+active+recovery;

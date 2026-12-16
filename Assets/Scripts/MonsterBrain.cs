@@ -366,6 +366,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         for(int i=0;i<n;i++)
         {
             var hit=obstacles[i];
+            // Standing a little sunk into the floor (set down by a drop or a spawn a few centimetres low), the floor itself is not a wall.
+            if(hit.distance<=0 && hit.collider.bounds.max.y<Pos.y+.3f)continue;
             if(!hit.collider.GetComponentInParent<MonsterBrain>() && !hit.collider.GetComponentInParent<LootItem>() && hit.normal.y<.64f)return false;
         }
         return true;
@@ -433,13 +435,20 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(other!=this && other.Target==Target && other.Committed && ++n>=data.concurrent)return false;
         return true;
     }
-    MonsterStrike Pick(float range)
+    void Launch(MonsterStrike attack)
+    {
+        Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
+        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
+        if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
+    }
+    MonsterStrike Pick(float range,bool flanks=false)
     {
         MonsterStrike choice=null;
         float total=0;
         foreach(var move in data.attacks)
         {
-            if(range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
+            if(move.flank!=flanks || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
             if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
             float w=move.weight*(move==priorMove?.14f:1);
             if(w>0 && Random.value*(total+=w)<w)choice=move;
@@ -484,6 +493,17 @@ public sealed partial class MonsterBrain : MonoBehaviour
             return;
         }
         if(Lurk())return;
+        // A blow that sweeps its flanks (a tail, a turning body) is for someone beside or behind it, never thrown at someone in front.
+        // It needs no sight of them: what stands against its flank is felt.
+        if(!Committed && Time.time>=delay && Token())
+        {
+            var side0=Flat(Target.transform.position-Pos);
+            if(side0.magnitude<=Size+2.2f && Vector3.Angle(transform.forward,side0)>60 && Clear(Target.transform.position+Vector3.up*.84f,Target.transform))
+            {
+                var flank=Pick(side0.magnitude,true);
+                if(flank!=null){Launch(flank);return;}
+            }
+        }
         if(!Seen)
         {
             Trail();
@@ -519,10 +539,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             var attack=Pick(range);
             if(attack!=null)
             {
-                Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
-                began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
-                warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
-                if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
+                Launch(attack);
                 return;
             }
         }
@@ -544,7 +561,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         if(t<m.startup)
         {
-            if(Target)Turn(Flat(Target.transform.position-Pos),m.turn);
+            if(Target && !m.flank)Turn(Flat(Target.transform.position-Pos),m.turn);
             if(t>m.startup*.57f)Step(transform.forward*m.advance/(m.startup*.43f+m.active));
         }
         else if(t<=m.startup+m.active || State==HuntState.Prepare)

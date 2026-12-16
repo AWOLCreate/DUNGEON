@@ -39,6 +39,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
     public static bool Enabled(int i)=>!live || live.flags[i];
     public static int Peak {get;private set;}
     public static int Count=>live?live.bank.Count:0;
+    public static bool Has(string key)=>live && live.bank.ContainsKey(key);
     public static event System.Action<string,Bus,AudioSource> Played;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

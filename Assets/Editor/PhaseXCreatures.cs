@@ -46,7 +46,7 @@ public static class PhaseXCreatures
     }
     static MonsterStrike Move(string id,string socket,int dmg,float reach,float start,float active,float recovery,float radius,float weight=1,
         Defense defense=Defense.Either,float advance=0,float minimum=0,float armor=0,float cooldown=-1)=>new(){
-        id=id,socket=socket,damage=dmg,reach=reach,minimum=minimum,startup=start,active=active,recovery=recovery,radius=radius,weight=weight,
+        id=id,flank=id is "Tailsweep" or "BodySweep",socket=socket,damage=dmg,reach=reach,minimum=minimum,startup=start,active=active,recovery=recovery,radius=radius,weight=weight,
         defense=defense,advance=advance,armor=armor,stagger=dmg>=18?1:.4f,push=dmg*.07f,cooldown=cooldown>=0?cooldown:recovery+.4f,
         blockable=defense!=Defense.None,clash=defense==Defense.None?0:1.4f};
     public static void Build()
@@ -133,8 +133,8 @@ public static class PhaseXCreatures
             Move("Headbutt","HornTip",18,2.3f,.55f,.2f,.5f,.36f,1.4f),
             Move("Charge","HornTip",30,8.5f,.75f,.6f,.7f,.5f,1,Defense.None,6.5f,3.6f,40,6),
             Move("Tailsweep","ClubTip",20,2.9f,.6f,.25f,.55f,.45f,1.2f),
-            Move("Quake","FootL",26,3.2f,.95f,.15f,.8f,1.6f,.9f,Defense.None,0,0,35,5),
-            Move("Bristle","Crystal2",10,2.4f,.6f,.3f,.55f,1.3f,.6f,Defense.Either,0,0,60,6)};
+            Move("Quake","FootL",26,3f,.95f,.15f,.8f,1.6f,.9f,Defense.None,0,0,35,5),
+            Move("Bristle","Crystal2",10,1.8f,.6f,.3f,.55f,1.3f,.6f,Defense.Either,0,0,60,6)};
         d.attacks[4].armorFrom=0;
         d.harvest=new[]{
             new Harvest{item=spoils["CrystalbackScale"],min=1,max=2,chance=1,guaranteed=true},
@@ -186,7 +186,7 @@ public static class PhaseXCreatures
             Move("Lash","MawTip",15,3.6f,.5f,.2f,.55f,.38f,1.3f,Defense.Either,2.4f,1.6f,0,2.5f),
             Move("BodySweep","TailTip",14,2.4f,.55f,.25f,.6f,.6f,1),
             Move("Flurry","MawTip",7,1.9f,.45f,.75f,.6f,.35f,1.1f),
-            Move("Curl","Croup",4,1.4f,.3f,1.1f,.5f,.6f,.4f,Defense.Either,0,0,100,6),
+            Move("Curl","Croup",4,.9f,.3f,1.1f,.5f,.6f,.4f,Defense.Either,0,0,100,6),
             Move("Descend","MawTip",24,2.8f,.15f,.25f,.75f,.9f,0,Defense.None,0,0,30,1)};
         d.attacks[3].armorFrom=0;d.attacks[3].push=2.5f;
         d.harvest=new[]{
@@ -237,12 +237,12 @@ public static class PhaseXCreatures
             "Dormant","Stir","Rise","Breach","BreachIdle","BreachWalk","BreachRun","ColossusBarrage","ColossusEruption","ColossusCharge","ColossusRuin","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
         Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
-            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,0,60,5),
+            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,3.2f,60,5),
             Move("ColossusSweep","ClawTip",30,5.2f,1.25f,.45f,1.0f,1.3f,1.1f,Defense.Either,0,0,40,5),
             Move("ColossusAdvance","ClawTip",34,10,2.6f,.4f,.6f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
             Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.0f,2.2f,.8f,Defense.None,0,2.5f,50,9),
             Move("ColossusAssembly","HammerTip",30,4.6f,3.5f,.35f,1.15f,1.6f,.7f,Defense.Either,0,0,40,12),
-            Move("ColossusArmor","PlateC",6,3.2f,.6f,1.6f,.6f,1.6f,.5f,Defense.Either,0,0,95,10)};
+            Move("ColossusArmor","PlateC",6,3.2f,.6f,1.6f,.6f,2f,.5f,Defense.Either,0,0,95,10)};
         d.attacks[5].armorFrom=0;d.attacks[5].push=3;
         // The hammer throws whoever it lands on; once the advance is under way it barely turns (section 53).
         d.attacks[0].push=6;d.attacks[2].turn=6;
@@ -320,8 +320,8 @@ public static class PhaseXCreatures
             "Dormant","Wake","Hammerfall","ArmSweep","Bulwark","Slam","Vent","Advance"};
         Ok(needed.All(names.Contains),$"Sentinel has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
-            Move("Hammerfall","FistTipL",28,2.6f,.85f,.2f,.8f,.55f,1.2f),
-            Move("ArmSweep","FistTipR",22,3,.7f,.25f,.65f,.5f,1.2f),
+            Move("Hammerfall","FistTipL",28,2.7f,1.03f,.08f,.8f,.55f,1.2f,Defense.Either,0,1.2f),
+            Move("ArmSweep","FistTipR",22,2.4f,.7f,.25f,.65f,.5f,1.2f),
             Move("Bulwark","PlateC",6,1.8f,.4f,.9f,.5f,.8f,.7f,Defense.Either,0,0,95,7),
             Move("Slam","FistTipL",26,3.4f,.95f,.15f,.85f,1.8f,.9f,Defense.None,0,0,40,6),
             Move("Vent","Vent",14,2.4f,.7f,.7f,.7f,1.6f,.8f,Defense.None,0,0,0,7),

@@ -44,7 +44,7 @@ public static partial class PhaseIIITest
         try
         {
             Time.captureFramerate=30;
-            if(Time.time>(mode=="unbound"?260:95))throw new TimeoutException();
+            if(Time.time>(mode=="unbound"?260:mode=="enemies" || mode=="enemyreach"?600:95))throw new TimeoutException();
             RecordFrame();
             job??=Suite(mode);
             if(job.MoveNext())return;
@@ -73,6 +73,8 @@ public static partial class PhaseIIITest
         int captured=0;
         if(mode.StartsWith("meet") || mode=="wear"){var run=mode=="wear"?WearRun():MeetRun(mode.EndsWith("blade"));while(run.MoveNext())yield return run.Current;yield break;}
         if(mode.StartsWith("ix")){var run=IXRun(mode);while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode=="enemyreach"){var run=EnemyReachRun();while(run.MoveNext())yield return run.Current;yield break;}
+        if(mode=="enemies"){var run=EnemiesRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="director"){var run=DirectorRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="scavenge"){var run=ScavengeRun();while(run.MoveNext())yield return run.Current;yield break;}
         if(mode=="temper"){var run=TemperRun();while(run.MoveNext())yield return run.Current;yield break;}

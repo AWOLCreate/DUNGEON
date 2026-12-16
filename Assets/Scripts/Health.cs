@@ -22,6 +22,8 @@ public class Health : MonoBehaviour
     private Coroutine damageFlashRoutine;
 
     public event Action<int> DamageTaken;
+    // Any body taking any damage: the floating numbers listen here.
+    public static event Action<Health,int> AnyDamage;
     public event Action Died;
     public event Action Revived;
 
@@ -84,6 +86,7 @@ public class Health : MonoBehaviour
         currentHealth = Mathf.Max(0, currentHealth);
         if(Debug.isDebugBuild)Debug.Log(gameObject.name + " took damage: " + amount);
         DamageTaken?.Invoke(amount);
+        AnyDamage?.Invoke(this,amount);
         TriggerDamageFlash();
         if(currentHealth>0 && !TryGetComponent<MonsterBrain>(out _))AudioCuePlayer.PlayHurt(transform.position);
 
