@@ -37,6 +37,8 @@ public static class ThiefArts
         LastBlow=back?"Backstab":crit?"Critical":"";
         if(LastBlow!="" && c.TryGetComponent<CombatController>(out var me))me.Announce(LastBlow+"!");
         ThiefLedger.Deed(back?"backstab":crit?"critical":"");
+        // Daggers sometimes carry poison; Venom makes it likelier.
+        if(dagger && Roll()<.25f+ThiefLedger.Talent("venom")*.1f)StatusBearer.Apply(target,StatusKind.Poisoned,1+ThiefLedger.Talent("venom")*.25f);
         return Mathf.Max(1,Mathf.RoundToInt(amount*scale));
     }
     // Called for each blow that reaches the local Thief: in light armour, one in five only grazes.

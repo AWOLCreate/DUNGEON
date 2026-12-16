@@ -98,6 +98,8 @@ public sealed partial class AbilityCaster
     // Smoke clouds: where they hang and until when. Creatures beyond arm's reach see a body inside one at a fifth of the range.
     static readonly List<(Vector3 at,float radius,float until)> veils=new();
     public const float VeilSight=.2f;
+    // A thrown smoke bomb (ThiefTools) makes the same cloud as Smoke Veil.
+    public static void Veil(Vector3 at,float radius,float seconds)=>veils.Add((at,radius,Time.time+seconds));
     public static float Veiled(Vector3 at)
     {
         for(int i=veils.Count-1;i>=0;i--)

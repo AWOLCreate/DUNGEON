@@ -32,7 +32,7 @@ public static class ThiefCheck
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
         ThiefArts.Force=null;ThiefArts.Roll=()=>UnityEngine.Random.value;
-        Clean();CharacterSkills.UseStore(was);
+        Clean();ThiefTools.Forget();CharacterSkills.UseStore(was);
         SessionState.SetBool(Key,false);
         EditorApplication.update-=Tick;
         Debug.Log($"THIEF results {count} checks, {errors} failures");
@@ -58,7 +58,7 @@ public static class ThiefCheck
         Ok(Mathf.Approximately(ThiefArts.CritChance(10),.18f) && Mathf.Approximately(ThiefArts.CritChance(90),ThiefArts.CritCap),"critical chance grows with Dexterity and is capped");
         MonsterBrain foe=null;
         var kind=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault();
-        if(kind)CreatureVariants.Spawn(kind,me.transform.position+me.transform.forward*2.2f,me.transform.rotation);
+        if(kind)CreatureVariants.Spawn(kind,me.transform.position+me.transform.forward*1.6f,me.transform.rotation);
         for(int i=0;i<600 && !(foe=UnityEngine.Object.FindObjectsByType<MonsterBrain>().FirstOrDefault(m=>m.Life && !m.Life.IsDead));i++)yield return null;
         Ok(foe,"a creature to try blows on");
         if(foe)
@@ -83,6 +83,34 @@ public static class ThiefCheck
         bool hidden=ThiefArts.Hidden(me);
         Ok(Mathf.Approximately(ThiefArts.Concealment(me.transform.position),hidden?ThiefArts.HiddenSight:1),"standing is seen as usual unless low in shade (hidden "+hidden+")");
         Ok(Mathf.Approximately(AbilityCaster.Veiled(me.transform.position+Vector3.right*20),1),"concealment is only for where the Thief stands");
+        int Has(string id)=>bag.items.Where(i=>i.definition && i.definition.id==id).Sum(i=>i.quantity);
+        Ok(Has(ThiefTools.Picks)==3 && Has(ThiefTools.Smoke)==3 && Has(ThiefTools.Caltrops)==3,$"the Thief starts with three lockpicks, smoke bombs and caltrops ({Has(ThiefTools.Picks)},{Has(ThiefTools.Smoke)},{Has(ThiefTools.Caltrops)})");
+        if(foe)
+        {
+            ThiefTools.Roll=()=>0;
+            int gold=bag.gold;
+            bool robbed=ThiefTools.Mark(me)==foe & ThiefTools.Pocket(me,out var lifted);Ok(robbed && bag.gold>gold,"an unaware creature close in front can be robbed: "+lifted);
+            Ok(!ThiefTools.Pocket(me,out _),"a creature is robbed only once");
+            ThiefArts.Roll=()=>0;
+            ThiefArts.Strike(combat,foe.Life,5);
+            Ok(foe.TryGetComponent<StatusBearer>(out var sb) && sb.Has(StatusKind.Poisoned),"a dagger blow can poison");
+        }
+        Ok(ThiefTools.ThrowSmoke(me,out _) && Has(ThiefTools.Smoke)==2,"a smoke bomb is thrown and used up");
+        Ok(ThiefTools.SetTrap(me,out _) && Has(ThiefTools.Caltrops)==2 && ThiefTools.Traps.Count==1,"caltrops are scattered and used up");
+        TreasureChest Chest(string name){var go=new GameObject(name);go.transform.position=me.transform.position+me.transform.right;var c=go.AddComponent<TreasureChest>();c.needs="ancient_key";c.consumes=true;c.title="test chest";return c;}
+        var box=Chest("ThiefCheck.Chest");
+        Ok(box.Usable(me,out var why),"a locked chest is usable by a Thief with picks "+why);
+        ThiefTools.Roll=()=>.99f;
+        Ok(box.Use(me) && box.Opened && Has(ThiefTools.Picks)==3,"the pick opens the lock and is kept");
+        var hard=Chest("ThiefCheck.Hard");
+        ThiefTools.Roll=()=>0;
+        Ok(!hard.Use(me) && !hard.Opened && Has(ThiefTools.Picks)==2,"a snapped pick leaves the lock shut and is lost");
+        ThiefArts.Force=false;
+        Ok(!hard.Usable(me,out _),"without the Thief's arts a lock still wants its key");
+        ThiefArts.Force=null;
+        ThiefTools.Roll=()=>UnityEngine.Random.value;
+        UnityEngine.Object.Destroy(box.gameObject);UnityEngine.Object.Destroy(hard.gameObject);
+        ThiefLedger.Reset();
         int before=ThiefLedger.Notoriety;
         ThiefLedger.Deed("backstab");
         Ok(ThiefLedger.Notoriety==before+2,"a backstab earns notoriety");

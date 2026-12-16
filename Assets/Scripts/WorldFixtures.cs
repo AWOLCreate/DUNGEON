@@ -41,14 +41,16 @@ public abstract class Interactable : MonoBehaviour
         why="";
         if(!who || !who.TryGetComponent<Health>(out var life) || life.IsDead)return false;
         if(!Near(who)){why="Too far";return false;}
-        if(needs!="" && Find(who,needs)<0){why="Needs "+Need;return false;}
+        if(needs!="" && Find(who,needs)<0 && !ThiefTools.CanPick(who)){why="Needs "+Need;return false;}
         return true;
     }
     public string Need=>needs=="ancient_key"?"an Ancient Key":needs;
     public bool Use(PlayerAttack who)
     {
         if(DungeonParty.Guest || !isActiveAndEnabled || !Usable(who,out _))return false;
-        if(consumes && needs!="")
+        // A Thief with no key may pick the lock instead; a failed pick leaves it shut.
+        if(needs!="" && Find(who,needs)<0){if(!ThiefTools.Pick(who))return false;}
+        else if(consumes && needs!="")
         {
             var bag=who.GetComponent<Inventory>();
             if(!bag.Remove(Find(who,needs),1))return false;

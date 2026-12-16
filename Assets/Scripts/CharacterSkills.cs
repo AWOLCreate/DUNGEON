@@ -91,7 +91,7 @@ public static class CharacterSkills
     {
         var granted=new List<string>();
         foreach(var path in StartingGear(preset))
-            if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create()))
+            if(Resources.Load<ItemDefinition>(path) is ItemDefinition def && bag.AddItem(def.Create(def.stackLimit>1?Mathf.Min(def.stackLimit,3):1)))
             {
                 granted.Add(def.displayName);
                 // Worn at once where the slot is free, so a new character is not sent out bare.
@@ -106,7 +106,7 @@ public static class CharacterSkills
         if(preset==StartingPreset.Knight){yield return "Loadout/Wayfarer";yield return "Loadout/Ward";yield return "Loadout/Hauberk";}
         if(preset==StartingPreset.Mage){yield return "Loadout/Staff";yield return "Loadout/Robe";}
         if(preset==StartingPreset.Priest){yield return "Loadout/Mace";yield return "Loadout/Symbol";yield return "Loadout/Vestment";}
-        if(preset==StartingPreset.Thief){yield return "Loadout/Dagger";yield return "Loadout/ThiefLeathers";yield return "Loadout/SmokeBomb";yield return "Loadout/Lockpicks";}
+        if(preset==StartingPreset.Thief){yield return "Loadout/Dagger";yield return "Loadout/ThiefLeathers";yield return "Loadout/SmokeBomb";yield return "Loadout/Lockpicks";yield return "Loadout/Caltrops";}
     }
     public static bool Learn(string id,out string message)
     {
