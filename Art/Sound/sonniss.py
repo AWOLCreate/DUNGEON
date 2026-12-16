@@ -1,0 +1,182 @@
+"""Cues built from the Sonniss #GameAudioGDC 2026 bundle (licence: Art/Sound/LICENSES.md).
+
+The person downloaded the bundle to C:/Users/Titan/Documents/Sonniss-GDC2026 (outside the repository; the raw
+recordings never enter it). This script cuts single events out of the long multi-take recordings, varies and
+filters them, and writes the game's cues at the loudness of the cue each replaces (dsp.emit).
+
+Run with Blender's Python:  python -I Art/Sound/sonniss.py [analyse]
+"""
+import struct
+import sys
+from pathlib import Path
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+from dsp import *  # noqa: F401,F403
+from recorded import trim, pitch, fit, eq, mix
+
+SRC = Path('C:/Users/Titan/Documents/Sonniss-GDC2026/x')
+
+
+def load(rel):
+    """A WAV of any PCM width and rate, as mono float at the bank's rate."""
+    p = next(SRC.glob(rel)) if any(c in rel for c in '*?') else SRC / rel
+    b = p.read_bytes()
+    i, fmt, data = 12, None, None
+    while i < len(b) - 8:
+        cid = b[i:i + 4]; sz = struct.unpack('<I', b[i + 4:i + 8])[0]
+        if cid == b'fmt ':
+            fmt = struct.unpack('<HHIIHH', b[i + 8:i + 24])
+        elif cid == b'data':
+            data = b[i + 8:i + 8 + sz]
+        i += 8 + sz + (sz & 1)
+    tag, ch, sr, _, _, bits = fmt
+    n = len(data) // (bits // 8)
+    if bits == 24:
+        a = np.frombuffer(data[:n * 3], np.uint8).reshape(-1, 3).astype(np.int32)
+        x = (a[:, 0] | (a[:, 1] << 8) | (a[:, 2] << 16)); x = np.where(x >= 1 << 23, x - (1 << 24), x) / float(1 << 23)
+    elif bits == 16:
+        x = np.frombuffer(data[:n * 2], '<i2') / 32768.0
+    elif tag == 3:
+        x = np.frombuffer(data[:n * 4], '<f4').astype(float)
+    else:
+        x = np.frombuffer(data[:n * 4], '<i4') / float(1 << 31)
+    x = x[:len(x) // ch * ch].reshape(-1, ch)[:, :min(ch, 2)].mean(1)
+    if sr != SR:
+        # Band-limit, then resample: the bank is 44.1 kHz and these are 96 or 192 kHz.
+        X = np.fft.rfft(x); m = int(len(x) * SR / sr)
+        x = np.fft.irfft(X[:m // 2 + 1], m) * m / len(x)
+    return x
+
+
+def events(x, floor_db=-32, gap=0.09, least=0.05):
+    """Single events in a multi-take recording: (start, end) in samples, loud enough and apart by a gap."""
+    hop = int(0.005 * SR)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, 'same')[::hop] + 1e-12)
+    on = 20 * np.log10(e / e.max()) > floor_db
+    out, s, quiet = [], None, 0
+    for j, v in enumerate(on):
+        if v:
+            if s is None: s = j
+            quiet = 0
+        elif s is not None:
+            quiet += 1
+            if quiet * 0.005 > gap:
+                end = j - quiet
+                if (end - s) * 0.005 >= least: out.append((s * hop, end * hop + int(0.04 * SR)))
+                s, quiet = None, 0
+    if s is not None: out.append((s * hop, len(x)))
+    return out
+
+
+def cut(x, ev, pre=0.004, tail=0.06):
+    a, b = ev
+    y = x[max(0, a - int(pre * SR)):min(len(x), b + int(tail * SR))].copy()
+    f = min(int(0.03 * SR), len(y) // 4); y[-f:] *= np.linspace(1, 0, f)
+    return y
+
+
+def centroid(y):
+    S = np.abs(np.fft.rfft(y)); f = np.fft.rfftfreq(len(y), 1 / SR)
+    return float((S * f).sum() / (S.sum() + 1e-9))
+
+
+def analyse(rel):
+    x = load(rel)
+    ev = events(x)
+    print(f'== {rel[:90]}  {len(x)/SR:.1f}s  {len(ev)} events')
+    for k, e in enumerate(ev[:40]):
+        y = x[e[0]:e[1]]
+        print(f'  {k:2d} at {e[0]/SR:7.2f}s  {(e[1]-e[0])/SR:5.2f}s  peak {20*np.log10(np.abs(y).max()+1e-9):6.1f}dB  centroid {centroid(y):6.0f}Hz')
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['analyse']:
+    for rel in sys.argv[2:]:
+        analyse(rel)
+
+
+def at_peak(y, before=0.03):
+    """The impact of a swing-to-hit take: from just before its loudest moment."""
+    i = int(np.argmax(np.abs(y)))
+    return y[max(0, i - int(before * SR)):]
+
+
+def before_peak(y, before=0.012):
+    """The swing of a swing-to-hit take: everything up to just before the hit, faded out."""
+    i = int(np.argmax(np.abs(y)))
+    s = y[:max(int(0.08 * SR), i - int(before * SR))].copy()
+    f = min(int(0.02 * SR), len(s) // 3); s[-f:] *= np.linspace(1, 0, f)
+    return s
+
+
+def piece(y, a, d):
+    """d seconds of y from a seconds in, faded at both ends."""
+    s = y[int(a * SR):int((a + d) * SR)].copy()
+    f = min(int(0.015 * SR), len(s) // 4); s[:f] *= np.linspace(0, 1, f); s[-f:] *= np.linspace(1, 0, f)
+    return s
+
+
+def loudest(y, d):
+    """The loudest d seconds of y."""
+    w = int(d * SR)
+    c = np.convolve(y ** 2, np.ones(w), 'valid')
+    return piece(y, int(np.argmax(c)) / SR, d)
+
+
+def takes(path, floor_db=-32):
+    x = load(path)
+    return [cut(x, e) for e in events(x, floor_db)]
+
+
+def build():
+    seed(97)
+    # ---- Hounds: a real dog, lowered toward a wolf's size. ----
+    barks = takes('344 Audio - Dog*/*Barks*')                       # four barks
+    grunts = takes('344 Audio - Dog*/*Shuffle*', -30)               # grunts, huffs and a settle
+    grunts = sorted(grunts, key=lambda y: -np.abs(y).max())[:4]
+    growl = trim(load('Epic Stock Media - Halloween*/*Werewolf*'))  # one long menacing growl
+    emit('Hound', 'HoundAlert', 3, lambda i: eq(pitch(barks[[2, 0, 1][i]], [0.84, 0.8, 0.88][i]), low=90))
+    emit('Hound', 'HoundIdle', 3, lambda i: piece(pitch(growl, [1.0, 0.94, 1.06][i]), [0.4, 1.8, 3.2][i], 1.1))
+    emit('Hound', 'HoundHurt', 3, lambda i: fit(pitch(barks[[3, 1, 0][i]], [1.32, 1.4, 1.26][i]), 0.26))
+    emit('Hound', 'HoundStun', 3, lambda i: fit(pitch(grunts[i], [1.05, 0.95, 1.1][i]), 0.6))
+    emit('Hound', 'HoundDeath', 3, lambda i: mix((0, pitch(barks[i], 1.2), 0.8), (0.18, pitch(grunts[(i + 1) % 4], 0.9), 1.0)))
+    emit('Hound', 'Lunge', 3, lambda i: loudest(pitch(growl, [0.96, 1.04, 0.9][i]), 0.7))
+    punches = takes('344 Audio - Cinematic Fight*/*Punch*')
+    emit('Hound', 'Bite', 3, lambda i: mix((0, loudest(pitch(growl, [1.12, 1.2, 1.05][i]), 0.4), 1.0),
+                                           (0.05, eq(punches[i], high=2500), 0.45)))
+
+    # ---- Blades and blunt arms: recorded melee weapons. ----
+    heavy = takes('David*/*SWING IMPACTS*')                         # 21 heavy swings that land with a thud
+    scrape = trim(load('David*/*SWING SCRAPE*'))                    # a long blade swung with a metal scrape
+    ring = trim(load('David*/*METAL SWING HIT*'))                   # a swing onto metal with a resonant tail
+    cuts = sorted(takes('344 Audio - Historical*/*Sword Slide*'), key=lambda y: -np.abs(y).max())
+    wood = sorted(takes('344 Audio - Historical*/*Spear*'), key=lambda y: -np.abs(y).max())
+    emit('Contact', 'Slash', 3, lambda i: mix((0, fit(cuts[i], 0.48), 1.0), (0.004, eq(at_peak(heavy[i + 3]), high=1800), 0.35)))
+    emit('Contact', 'Heavy', 3, lambda i: fit(at_peak(heavy[[10, 13, 2][i]]), 0.55))
+    emit('Contact', 'Thud', 3, lambda i: fit(eq(pitch(at_peak(heavy[[15, 7, 8][i]]), 0.86), high=3000), 0.6))
+    emit('Combat', 'ClashSteel', 3, lambda i: fit(pitch(ring, [1.0, 0.93, 1.08][i])[int(0.0 * SR):], 1.1))
+    emit('Combat', 'ClashWood', 3, lambda i: fit(wood[i], 0.4))
+    emit('Combat', 'ClashFist', 3, lambda i: fit(punches[i + 1], 0.32))
+    emit('Arms', 'GreatswordSwing', 3, lambda i: fit(pitch(scrape, [0.92, 0.86, 0.98][i]), 0.6))
+    emit('Arms', 'GreatswordHeavy', 3, lambda i: fit(pitch(scrape, [0.78, 0.74, 0.82][i]), 0.72))
+    emit('Arms', 'DaggerSlash', 3, lambda i: fit(pitch(scrape, [1.5, 1.6, 1.42][i]), 0.24))
+    emit('Arms', 'DaggerHeavy', 3, lambda i: fit(pitch(scrape, [1.25, 1.3, 1.2][i]), 0.34))
+    emit('Arms', 'AxeSwing', 3, lambda i: fit(before_peak(heavy[[0, 4, 9][i]]), 0.45))
+    emit('Arms', 'AxeHeavy', 3, lambda i: fit(pitch(before_peak(heavy[[1, 5, 11][i]]), 0.9), 0.55))
+    emit('Arms', 'MaulSwing', 3, lambda i: fit(pitch(before_peak(heavy[[6, 12, 16][i]]), 0.85), 0.5))
+    emit('Arms', 'MaulHeavy', 3, lambda i: fit(pitch(before_peak(heavy[[17, 18, 19][i]]), 0.78), 0.66))
+
+    # ---- The brute: a designed orc and a monstrous pain and death. ----
+    orc = trim(load('Epic Stock Media - Humanoid*/*Orc*'))
+    pain = trim(load('Epic Stock Media - Humanoid*/*Sea Beast*'))
+    death = trim(load('Epic Stock Media - Humanoid*/*Death Vocal*'))
+    huff = trim(load('SoundBits - Vox B*/*Violent*'))
+    emit('Brute', 'BruteAlert', 3, lambda i: loudest(pitch(orc, [0.86, 0.8, 0.92][i]), 0.9))
+    emit('Brute', 'BruteHurt', 3, lambda i: piece(pitch(pain, [0.8, 0.76, 0.84][i]), [0.2, 1.4, 2.6][i], 0.42))
+    emit('Brute', 'BruteDeath', 3, lambda i: fit(pitch(death, [0.78, 0.74, 0.82][i]), 1.6))
+    emit('Brute', 'BruteIdle', 3, lambda i: fit(pitch(huff, [0.62, 0.58, 0.66][i]), 0.82))
+    print('SONNISS written: Hound voices and attacks, landed hits, clashes, weapon swings, Brute voices')
+
+
+if __name__ == '__main__' and not sys.argv[1:]:
+    build()
