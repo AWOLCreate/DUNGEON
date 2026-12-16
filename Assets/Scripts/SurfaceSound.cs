@@ -11,8 +11,13 @@ public sealed class SurfaceSound : MonoBehaviour
         if(c.TryGetComponent<SurfaceSound>(out var tag))return names[(int)tag.material];
         var key=c.sharedMaterial?c.sharedMaterial.name:c.name;
         foreach(string s in names)if(key.IndexOf(s,System.StringComparison.OrdinalIgnoreCase)>=0)return s;
-        if(key.Contains("Caravan") || key.Contains("Door") || key.Contains("Desk"))return "Wood";
-        if(key.Contains("Camp"))return "Dirt";
+        bool Has(string w)=>key.IndexOf(w,System.StringComparison.OrdinalIgnoreCase)>=0;
+        if(Has("Caravan") || Has("Door") || Has("Desk") || Has("Table") || Has("Seat") || Has("Bench") || Has("Crate") || Has("Bunk"))return "Wood";
+        // The places themselves (SurfaceProbe found every one of them answering Stone): the grass field before the
+        // dungeons, the camp's trodden earth, and the Hollowdeep mines' loose rock; Kista's halls and the guild stay stone.
+        if(Has("Exterior"))return "Grass";
+        if(Has("Camp") || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="CampScene" && (Has("Ground") || Has("Plane")))return "Dirt";
+        if(Has("Hull") && KistaWorld.Live && KistaWorld.Live.plan!=null && KistaWorld.Live.plan.destination=="hollowdeep")return "Gravel";
         return "Stone";
     }
     public static string Under(Vector3 foot)
