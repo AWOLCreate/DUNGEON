@@ -16,7 +16,7 @@ public sealed class MonsterMotion
     internal string Clip=>playing;
     internal float Sample {get;private set;}
     string playing;
-    float fade,cycle;
+    float fade,cycle,blend=.1f;
     bool warned;
     public MonsterMotion(GameObject visual,MonsterDefinition def)
     {
@@ -41,6 +41,16 @@ public sealed class MonsterMotion
     public Vector3 Point(string socket)=>sockets[socket].position;
     public Transform Joint(string name)=>sockets.TryGetValue(name,out var t)?t:null;
     public float Length(string id)=>clips[id].length;
+    // How long a change of clip blends, by what it changes to: a blow lands at once, a gait shift is quick, settling
+    // into a rest or a guard takes its time.
+    internal static float Blend(string id)=>id switch
+    {
+        "Flinch" or "HeavyHit" or "Parried" or "Death"=>.05f,
+        "Walk" or "Run" or "Start" or "Stop" or "TurnLeft" or "TurnRight"=>.14f,
+        "Idle" or "Guard" or "Alert" or "Stunned" or "Recover"=>.24f,
+        _=>.1f
+    };
+    static bool Gait(string id)=>id=="Walk" || id=="Run";
     public void Play(string id,float progress=-1,float speed=1)
     {
         var clip=clips[id];
@@ -51,18 +61,21 @@ public sealed class MonsterMotion
                 from[i]=joints[i].localRotation;
                 start[i]=joints[i].localPosition;
             }
-            fade=cycle=0;playing=id;
+            // Walk and run share the footfall: the new gait picks up where the feet are instead of from its first frame.
+            cycle=playing!=null && Gait(playing) && Gait(id) && progress<0?Sample*clip.length:0;
+            fade=0;blend=Blend(id);playing=id;
         }
         cycle+=Time.deltaTime*speed;
         Sample=progress<0?cycle%clip.length/clip.length:Mathf.Clamp01(progress);
         Apply(clip,Sample);
-        fade+=Time.deltaTime*10;
+        fade+=Time.deltaTime/blend;
         if(fade>=1)return;
+        float w=fade*fade*(3-2*fade);
         for(int i=0;i<joints.Length;i++)
         {
             var j=joints[i];
-            j.localRotation=Quaternion.Slerp(from[i],j.localRotation,fade);
-            j.localPosition=Vector3.Lerp(start[i],j.localPosition,fade);
+            j.localRotation=Quaternion.Slerp(from[i],j.localRotation,w);
+            j.localPosition=Vector3.Lerp(start[i],j.localPosition,w);
         }
     }
 }
