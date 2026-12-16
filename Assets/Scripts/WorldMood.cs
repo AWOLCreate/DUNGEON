@@ -296,7 +296,12 @@ public sealed partial class KistaWorld
             if(RegionLight(MoodAt(f.lamp.transform.position)) is Color c)
             {
                 f.lamp.color=Color.Lerp(biome.flames[f.hue],c,.6f);
-                if(f.plume)
+                // A flame that burns hot to ember (KistaWorld.Heat, the FlameTongue particle material) is re-heated in the
+                // region's colour; a flat start colour and a triple-bright copy of its material drew it as a solid blob.
+                var tongue=f.plume?f.plume.GetComponent<Renderer>():null;
+                if(tongue && tongue.sharedMaterial && tongue.sharedMaterial.shader.name.Contains("Particle"))
+                    KistaWorld.Heat(f.plume,f.lamp.color,tongue.sharedMaterial);
+                else if(f.plume)
                 {
                     var main=f.plume.main;main.startColor=Color.Lerp(main.startColor.color,c,.6f);
                     // The flame meshes draw with an unlit material coloured from the base flame, so they stayed yellow

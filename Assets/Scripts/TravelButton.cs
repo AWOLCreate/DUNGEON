@@ -374,6 +374,7 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
         Transform pedestal = CreatePrimitive(root.transform, "Pedestal", PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(1.15f, 0.9f, 0.92f), accentColor);
         Transform top = CreatePrimitive(root.transform, "Top", PrimitiveType.Cube, new Vector3(0f, 0.97f, 0f), new Vector3(0.96f, 0.12f, 0.7f), new Color(0.76f, 0.74f, 0.7f, 1f));
         Transform sign = CreatePrimitive(root.transform, "Sign", PrimitiveType.Cube, new Vector3(0f, 1.45f, -0.18f), new Vector3(0.9f, 0.34f, 0.08f), new Color(0.15f, 0.16f, 0.18f, 1f));
+        SignPosts(root.transform, 1.45f - 0.17f, 0.4f);
         TextMesh stateLabel = null;
         TextMesh detailLabel = null;
 
@@ -413,6 +414,7 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
         Transform baseBlock = CreatePrimitive(root.transform, "Base", PrimitiveType.Cube, new Vector3(0f, 0.5f, 0f), new Vector3(1.2f, 1f, 0.96f), accentColor);
         Transform plate = CreatePrimitive(root.transform, "Plate", PrimitiveType.Cylinder, new Vector3(0f, 1.08f, 0f), new Vector3(0.26f, 0.05f, 0.26f), new Color(0.92f, 0.83f, 0.38f, 1f));
         Transform sign = CreatePrimitive(root.transform, "Sign", PrimitiveType.Cube, new Vector3(0f, 1.62f, -0.18f), new Vector3(0.96f, 0.38f, 0.08f), new Color(0.17f, 0.17f, 0.2f, 1f));
+        SignPosts(root.transform, 1.62f - 0.19f, 0.43f);
         TextMesh stateLabel = null;
         TextMesh detailLabel = null;
 
@@ -433,6 +435,14 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
         }
 
         button.ConfigureRuntimeCaravanVisuals(root.GetComponentsInChildren<Renderer>(), stateLabel, detailLabel);
+    }
+
+    // The sign stands on two posts rising from the crate's top, so it does not float in the air (zone review).
+    private void SignPosts(Transform root, float signBottom, float apart)
+    {
+        const float from = 0.9f;
+        foreach (float side in new[] { -1f, 1f })
+            CreatePrimitive(root, "Sign Post", PrimitiveType.Cube, new Vector3(side * apart, (from + signBottom + 0.12f) * 0.5f, -0.2f), new Vector3(0.06f, signBottom + 0.12f - from, 0.06f), new Color(0.3f, 0.2f, 0.13f, 1f));
     }
 
     private Transform CreatePrimitive(Transform parent, string objectName, PrimitiveType primitiveType, Vector3 localPosition, Vector3 localScale, Color color)

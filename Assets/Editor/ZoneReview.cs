@@ -103,6 +103,17 @@ public static class ZoneReview
                 if(!seen.Contains(n))seen.Add(n);
             }
         Debug.Log($"ZONES {name}: {string.Join(", ",seen)}");
+        // What glows: renderers in view whose centre draws near white or saturated bright (lamps, flames, stray bright parts).
+        var planes=GeometryUtility.CalculateFrustumPlanes(eye);var bright=new List<string>();
+        foreach(var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            if(!r.enabled || !r.gameObject.activeInHierarchy || r is ParticleSystemRenderer || !GeometryUtility.TestPlanesAABB(planes,r.bounds))continue;
+            var v=eye.WorldToViewportPoint(r.bounds.center);if(v.z<=0 || v.x<0 || v.x>1 || v.y<0 || v.y>1 || v.z>30)continue;
+            var px=tex.GetPixel((int)(v.x*1279),(int)(v.y*719));
+            if(Mathf.Max(px.r,px.g,px.b)<.85f)continue;
+            var o=r.transform;bright.Add($"{o.name}<{(o.parent?o.parent.name:"")} [{(r.sharedMaterial?r.sharedMaterial.name:"none")}] {r.bounds.size.x:0.0}x{r.bounds.size.y:0.0}x{r.bounds.size.z:0.0}");
+        }
+        if(bright.Count>0)Debug.Log($"ZONES {name} bright: {string.Join(" | ",bright.Distinct().Take(12))}");
         eye.targetTexture=null;Object.Destroy(rt);Object.Destroy(tex);shots++;
     }
     // What the player sees through their own camera, view-model arms and held things included (the review eye hides those).
