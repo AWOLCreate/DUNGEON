@@ -102,6 +102,7 @@ public static class DevPagesCheck
         Ok(said.Contains("scratch") && PlayerPrefs.GetInt(GuildStanding.StorageKey+".Reputation")==realRep,$"no grants outside the scratch profile ({said})");
         Run(2,"Use a scratch profile");
         Ok(DevPages.Scratch && !SaveVault.Enabled && GuildStanding.StorageKey.Contains("Scratch"),"the scratch profile moves the stores and pauses saving");
+        Run(2,"Wipe the scratch profile");   // another trial may have left it in use
         said=Run(2,"+50");Run(2,"Every camp facility");
         Ok(PlayerPrefs.GetInt(GuildStanding.StorageKey+".Reputation")==50 && CampWorks.Level("training")==1,$"grants land in the scratch profile ({said})");
         Ok(DevPages.All[2].text().Contains("SCRATCH"),"the page says so");

@@ -61,6 +61,7 @@ public static class LedgerCheck
         Ok(apart && GuildStanding.Has("trial:one") && !GuildStanding.Has("other:only") && !PlayerPrefs.GetString(mine+".Done").Contains("other:only"),"switching profiles switches the ledger: nothing leaks between them");
         DevPages.SetScratch(true);
         GuildStanding.Award("dev:scratch-only",50,"trial");
+        GuildStanding.ResetStanding();   // leave the scratch profile as it was found
         DevPages.SetScratch(false);
         Ok(!GuildStanding.Has("dev:scratch-only") && !PlayerPrefs.GetString(mine+".Done").Contains("dev:"),"the developer scratch profile never reaches the real ledger");
         GuildContracts.Refresh(true);

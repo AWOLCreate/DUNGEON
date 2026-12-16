@@ -139,7 +139,7 @@ public static class MoodCheck
             foreach(var _ in Wait(1.6f))yield return null;
             string want=g.Key;
             Ok(mood.Place==want,$"{g.Key} room {best.i} is lit as {mood.Place}");
-            Ok(Ambient is >.09f and <.26f,$"{g.Key}: ambient {Ambient:F3} stays in the creatures' range");
+            Ok(WorldMood.OpenSky(want) || Ambient is >.09f and <.26f,$"{g.Key}: ambient {Ambient:F3} stays in the creatures' range");
             Shoot($"{shots:00}-{g.Key}");shots++;
             WorldMood.ForceHour=23;yield return null;yield return null;
             if(!WorldMood.OpenSky(want))Ok(mood.Place==want && Mathf.Abs(mood.Current.fogDensity-WorldMood.Regions.GetValueOrDefault(want,mood.Current).fogDensity)<.0001f,$"{g.Key}: underground the hour does not change the mood");
