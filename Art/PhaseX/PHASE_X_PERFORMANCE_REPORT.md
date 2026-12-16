@@ -87,6 +87,7 @@ The soak turns off the novice grace, because a fresh profile would otherwise fin
 | Soak 1 (grace on) | 30 min, 14 cycles | 0 | 0.10 to 0.27 s (first camp 1.0 s) | +29 MB, flat from cycle 10 | +9 MB |
 | Soak 2 | 30 min, 14 cycles | 0 | 0.10 to 0.2 s | +18 MB | +15 MB, about +1 MB a cycle at first, slowing |
 | Soak 3 (names growing collections) | 12 min, 6 cycles | 0 | same | +6 to +35 MB, moving up and down | +7 MB |
+| Soak 4 (2 hours, 01:04 to 03:05 Central) | 2 h, 55 cycles | 0 | same | 352 to 404 MB, within 368 to 387 MB for cycles 5 to 54 | 20 to 48 MB: +12 MB in the first 5 cycles, then about +0.3 MB a cycle, still rising slowly |
 
 - **Frame rate while playing:** 260 to 560 fps average. The 99th percentile was under 16.7 ms whenever the window was focused.
 - **Garbage collection:** about one collection every 75 to 90 frames.

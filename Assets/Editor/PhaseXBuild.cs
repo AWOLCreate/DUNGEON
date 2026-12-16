@@ -6,19 +6,31 @@ using System.IO;
 public static class PhaseXBuild
 {
     // RR-003: the release profile. No development flag (no watermark, developer keys and debug revive off, since every one of
-    // them checks Debug.isDebugBuild), and the Burst debug folder that must not ship is removed. Product and company names
-    // are left as they are until the person chooses them (a company rename moves the save folder: it needs a migration).
+    // them checks Debug.isDebugBuild), and the Burst debug folder that must not ship is removed. It carries the names the
+    // person chose (2026-12-16): DUNGEON by Xero Studios, version 0.1.0 (shown as V0.1.0). Those names move the save folder
+    // and the settings key; SaveMigration copies the old ones over on the first launch. Development builds keep the old
+    // names for now, so every worker's save-safety script still guards the folder they write.
+    public const string Product="DUNGEON",Company="Xero Studios",Version="0.1.0";
     public static void Release()
+    {
+        string product=PlayerSettings.productName,company=PlayerSettings.companyName,version=PlayerSettings.bundleVersion;
+        PlayerSettings.productName=Product;PlayerSettings.companyName=Company;PlayerSettings.bundleVersion=Version;
+        bool ok=false;
+        try{ok=ReleaseBuild();}
+        finally{PlayerSettings.productName=product;PlayerSettings.companyName=company;PlayerSettings.bundleVersion=version;AssetDatabase.SaveAssets();}
+        UnityEditor.EditorApplication.Exit(ok?0:1);
+    }
+    static bool ReleaseBuild()
     {
         MonsterPoseBake.Run();
         var path=Path.GetFullPath(Directory.Exists("Art/PhaseX")?"Art/PhaseX/Release/Dungeon.exe":"../Art/PhaseX/Release/Dungeon.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/TitleScene.unity","Assets/Scenes/CampScene.unity","Assets/Scenes/DungeonScene.unity","Assets/Scenes/GuildScene.unity"},
             path,BuildTarget.StandaloneWindows64,BuildOptions.None);
-        if(report.summary.result!=BuildResult.Succeeded){UnityEngine.Debug.LogError("X release build failed "+report.summary.result);UnityEditor.EditorApplication.Exit(1);return;}
+        if(report.summary.result!=BuildResult.Succeeded){UnityEngine.Debug.LogError("X release build failed "+report.summary.result);return false;}
         foreach(var dir in Directory.GetDirectories(Path.GetDirectoryName(path),"*_DoNotShip"))Directory.Delete(dir,true);
         UnityEngine.Debug.Log("X release build ok "+report.summary.totalSize+" at "+path);
-        UnityEditor.EditorApplication.Exit(0);
+        return true;
     }
     public static void Windows()
     {

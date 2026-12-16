@@ -87,7 +87,7 @@ public sealed class TitleScreen : MonoBehaviour
             if(GUI.Button(new Rect(x,y+140,340,56),"Quit",button))Application.Quit();
             if(SaveProblem!="")GUI.Label(new Rect(w*.5f-420,y+230,840,60),SaveProblem,note);
         }
-        GUI.Label(new Rect(w-260,1080-44,240,30),Application.version,new GUIStyle(body){fontSize=14,alignment=TextAnchor.MiddleRight});
+        GUI.Label(new Rect(w-260,1080-44,240,30),"V"+Application.version,new GUIStyle(body){fontSize=14,alignment=TextAnchor.MiddleRight});
         GUI.matrix=Matrix4x4.identity;
     }
 }

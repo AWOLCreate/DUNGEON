@@ -6,7 +6,9 @@ param([int]$Seconds=25,[string[]]$Extra=@(),[string]$Build='Test',[string]$DataF
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot)
 $exe=Join-Path $root "Art\PhaseX\$Build\Dungeon.exe"
-$data=if($DataFolder){$DataFolder}else{"$env:USERPROFILE\AppData\LocalLow\DefaultCompany\Dungeon"}   # -DataFolder: tests of this script only
+# The release build carries the chosen names (RR-003), so its saves and settings live under them; development builds keep the old.
+$identity=if($Build -eq 'Release'){'Xero Studios\DUNGEON'}else{'DefaultCompany\Dungeon'}
+$data=if($DataFolder){$DataFolder}else{"$env:USERPROFILE\AppData\LocalLow\$identity"}   # -DataFolder: tests of this script only
 $saves=Join-Path $data 'Saves';$hold=Join-Path $data 'Saves.person-hold'
 $polish=Join-Path (Split-Path $root) 'Dungeon-polish'
 $stamp=(Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmss')
@@ -24,6 +26,10 @@ if(Test-Path $hold)
     Remove-Item $lock -ErrorAction SilentlyContinue
     "SMOKE recovered the person's save from an earlier run that did not restore it"
 }
+# A release run copies the old-name save on launch: never while a development run has the person's save set aside.
+if($Build -eq 'Release' -and !$DataFolder -and (Test-Path "$env:USERPROFILE\AppData\LocalLow\DefaultCompany\Dungeon\Saves.person-hold")){throw "A development run has the person's save set aside; try the release run when it ends."}
+$hadData=Test-Path $data   # a release build's folder does not exist until its first launch: leave it that way afterwards
+New-Item -ItemType Directory -Force $data|Out-Null
 Set-Content $lock $PID
 $before=$null
 if(Test-Path $saves)
@@ -35,10 +41,11 @@ if(Test-Path $saves)
 }
 # The person's settings and progression stores (PlayerPrefs) live in the registry: export the key, remove it for the run,
 # keep what the run wrote as evidence, and import the person's copy back.
-$regKey='HKCU\Software\DefaultCompany\Dungeon';$regPs='HKCU:\Software\DefaultCompany\Dungeon'
+$regKey="HKCU\Software\$identity";$regPs="HKCU:\Software\$identity"
 $regBackup=Join-Path $polish "prefs-backup-$stamp.reg";$hadPrefs=Test-Path $regPs
 if($hadPrefs){New-Item -ItemType Directory -Force $polish|Out-Null;& reg.exe export $regKey $regBackup /y|Out-Null;if($LASTEXITCODE -ne 0 -or !(Test-Path $regBackup)){if(Test-Path $hold){Rename-Item $hold 'Saves'};throw "Could not export $regKey; nothing was run."};Remove-Item $regPs -Recurse -Force}
 $prefsBefore=if($hadPrefs){(Get-FileHash $regBackup).Hash}else{""}
+$note=Join-Path $data 'migrated-from-DefaultCompany.txt';$hadNote=Test-Path $note
 $log=Join-Path $env:TEMP "smoke-$stamp.log"
 try
 {
@@ -50,11 +57,14 @@ try
 finally
 {
     if(Test-Path $saves){$out=Join-Path $polish "smoke-saves-$stamp";Move-Item $saves $out}
+    # A release run migrates the old save into its own folder; that note must not stop the person's own first launch from migrating.
+    if(!$hadNote -and (Test-Path $note)){New-Item -ItemType Directory -Force $polish|Out-Null;Move-Item $note (Join-Path $polish "smoke-migration-note-$stamp.txt")}
     if(Test-Path $hold){Rename-Item $hold 'Saves'}
     if(Test-Path $regPs){& reg.exe export $regKey (Join-Path $polish "smoke-prefs-$stamp.reg") /y|Out-Null;Remove-Item $regPs -Recurse -Force}
     if($hadPrefs){$null=cmd.exe /c "reg import `"$regBackup`" >nul 2>&1"}
     Remove-Item $lock -ErrorAction SilentlyContinue
 }
+if(!$hadData -and (Test-Path $data) -and !(Test-Path $hold)){Move-Item $data (Join-Path $polish "smoke-data-folder-$stamp")}
 $errors=(Select-String -Path $log -Pattern 'Exception|Error' -ErrorAction SilentlyContinue|Where-Object{$_.Line -notmatch 'without errors|exceptions logged: 0'}|Measure-Object).Count
 $intact=$true
 if($before){$intact=((Get-FileHash "$saves\dungeon.save").Hash -eq $before)}

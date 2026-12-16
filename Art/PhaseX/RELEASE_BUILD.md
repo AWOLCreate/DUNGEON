@@ -15,11 +15,19 @@ Run `-executeMethod PhaseXBuild.Release` (in the mirror: `.\Art\PhaseX\x-mirror.
 - **Removed after the build:** the `*_BurstDebugInformation_DoNotShip` folder.
 - **Checked on 2026-12-15 at 10:40 PM:** the release build boots to the title with 0 errors in the log. Your save and settings were set aside for the run and came back intact.
 
-## Waiting on the person
+## Names (chosen by the person, 2026-12-16)
 
-- **Product name:** still `Dungeon`. It is shown on the title screen through `Application.productName`, so a new name appears there automatically.
-- **Company name:** still `DefaultCompany`. Changing it moves the save folder, from `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Dungeon` to a new folder, and moves the settings registry key. Existing saves would seem to vanish. Rename it only together with a one-time migration that copies `Saves` and the registry key to the new place on first launch.
-- **Version:** still `0.1.0`.
+- **Product:** DUNGEON. **Company:** Xero Studios. **Version:** 0.1.0, shown as V0.1.0 on the title.
+- `PhaseXBuild.Release` sets them for the release build only and puts the old ones back after, so development builds
+  (and every worker's save-safety routine) keep using `DefaultCompany\Dungeon` for now.
+- **Save migration:** the new names move the save folder to `%USERPROFILE%\AppData\LocalLow\Xero Studios\DUNGEON` and the
+  settings to `HKCU\Software\Xero Studios\DUNGEON`. On the first launch `SaveMigration` copies the old `Saves` folder and
+  the old settings key there, checks each file by SHA-256 and every setting by name, and writes
+  `migrated-from-DefaultCompany.txt`. It copies, never moves: the old save and settings stay as a backup. If the new
+  folder already holds a save, nothing is copied over it. MigrationCheck 8/0.
+- **Checked 2026-12-16, 6:33 AM:** a release smoke run migrated the person's real save (3 files, all hashes matched)
+  and 247 settings, loaded the campaign, 0 errors. The smoke script then set the run's copy aside and removed the new
+  folder and key, so the person's own first launch still migrates; the old save and settings were unchanged.
 - **F2 (party menu):** still reachable, because multiplayer is on hold rather than removed. The F2 hint on the solo HUD belongs to RR-005.
 
 ## Proposed hardware targets (RR-010, for approval)
