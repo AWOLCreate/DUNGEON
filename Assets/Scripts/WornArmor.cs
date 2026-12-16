@@ -28,12 +28,22 @@ public sealed class WornArmor : MonoBehaviour
     // A piece's model, if the item has one made for the body.
     public static ArmorPiece Piece(ItemDefinition def)=>def && def.equippedModel?def.equippedModel.GetComponent<ArmorPiece>():null;
 
+    bool manual;
+    // A body dressed by hand (GearPreview's figure): pieces come and go only through Wear.
+    public void Manual(SkinnedMeshRenderer skin){manual=true;Skin=skin;Map();}
     bool Bind()
     {
         bag=GetComponent<Inventory>();
         var visual=transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");
         Skin=visual?visual.GetComponentInChildren<SkinnedMeshRenderer>():GetComponentInChildren<SkinnedMeshRenderer>();
         if(!Skin || !Skin.sharedMesh)return false;
+        Map();
+        var player=GetComponent<PlayerAttack>();own=player?player.playerCamera:null;
+        look=GetComponent<WornLook>();
+        return true;
+    }
+    void Map()
+    {
         boneByName=new();bindByName=new();
         var binds=Skin.sharedMesh.bindposes;
         for(int i=0;i<Skin.bones.Length;i++)
@@ -41,12 +51,10 @@ public sealed class WornArmor : MonoBehaviour
             var b=Skin.bones[i];if(!b)continue;
             boneByName[b.name]=b;if(i<binds.Length)bindByName[b.name]=binds[i];
         }
-        var player=GetComponent<PlayerAttack>();own=player?player.playerCamera:null;
-        look=GetComponent<WornLook>();
-        return true;
     }
     void LateUpdate()
     {
+        if(manual)return;
         if(!Skin && !Bind())return;
         foreach(var slot in Slots)
         {
@@ -68,6 +76,7 @@ public sealed class WornArmor : MonoBehaviour
         if(Worn.TryGetValue(slot,out var old) && old)Destroy(old.gameObject);
         Worn.Remove(slot);wearing[slot]=def;
         var piece=Piece(def);
+        if(manual)HideHair(Skin.transform.parent);
         if(!piece)return;
         var go=Instantiate(def.equippedModel,Skin.transform.parent,false);
         go.name="Armour "+def.displayName;
@@ -81,6 +90,13 @@ public sealed class WornArmor : MonoBehaviour
         smr.localBounds=Skin.localBounds;smr.updateWhenOffscreen=Skin.updateWhenOffscreen;
         smr.shadowCastingMode=Skin.shadowCastingMode;
         Worn[slot]=smr;
+    }
+    // Hair and hoods of the chosen look stay under a helm (on a figure dressed by hand).
+    void HideHair(Transform root)
+    {
+        bool helm=Worn.ContainsKey(GearSlot.Head) || wearing.TryGetValue(GearSlot.Head,out var d) && Piece(d);
+        foreach(var t in root.GetComponentsInChildren<Transform>(true))
+            if(t.name.StartsWith("Look Hair")||t.name.StartsWith("Look Hood")||t.name.StartsWith("Look Helm"))t.gameObject.SetActive(!helm);
     }
     // The piece's mesh with the body's own bind poses for its bones (shared by every wearer).
     Mesh Fit(Mesh mesh,string[] names)
