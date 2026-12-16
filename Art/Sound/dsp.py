@@ -232,17 +232,25 @@ def match(y, old_path):
 
 def emit(folder, key, takes, make, d=None, edges=True):
     """Write takes of a cue. make(i) -> signal. Keeps the old cue's loudness."""
-    found = sorted(BANK.rglob(f'{key}_0.wav'))
-    if found:
+    if folder is None:
+        found = sorted(BANK.rglob(f'{key}_0.wav'))
+        if len(found) != 1:
+            raise SystemExit(f'{key}: found in {len(found)} folders; name the folder')
         folder = found[0].parent.relative_to(BANK)
-    if len(found) > 1:
-        raise SystemExit(f'{key} exists in more than one folder')
     for i in range(takes):
         p = BANK / folder / f'{key}_{i}.wav'
         y = np.asarray(make(i), float)
         y = fade(y) if edges else y  # loops keep their ends: a fade would dip at the seam
         ref = p if p.exists() else BANK / folder / f'{key}_0.wav'
         y = match(y, ref)
+        rate = SR
+        if ref.exists():
+            with wave.open(str(ref), 'rb') as w:
+                if w.getframerate() == 48000:   # cues made at 48 kHz stay at 48 kHz (RefineCheck holds them to it)
+                    rate = 48000
+        if rate != SR:
+            m = int(round(len(y) * rate / SR))
+            y = np.fft.irfft(np.fft.rfft(y), m) * m / len(y) if m > len(y) else np.fft.irfft(np.fft.rfft(y)[:m // 2 + 1], m) * m / len(y)
         with wave.open(str(p), 'wb') as w:
-            w.setparams((1, 2, SR, 0, 'NONE', 'not compressed'))
+            w.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
             w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
