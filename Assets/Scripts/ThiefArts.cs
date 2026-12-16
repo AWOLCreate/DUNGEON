@@ -62,6 +62,8 @@ public static class ThiefArts
         var body=me?me.GetComponent<StarterAssets.FirstPersonController>():null;
         return body && body.IsLow && LightProbe.At(me.transform.position+Vector3.up)<Shade;
     }
+    // Fence's Friend: what the local Thief turns in at the guild pays 5% more per rank.
+    public static float Fence(Inventory bag){var me=Me;return bag && me && bag.gameObject==me.gameObject?1+ThiefLedger.Talent("fence")*.05f:1;}
     // The local Thief's own steps are half as loud.
     public static float Hush(Transform source,NoiseKind kind)
     {

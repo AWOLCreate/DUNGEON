@@ -1032,6 +1032,7 @@ public class RunManager : MonoBehaviour
             ?Mathf.Clamp(guildTurnInGoldReturnRate+peer.levels[2]*payoutUpgradeAmount,.4f,.5f)
             :GetEffectiveGuildTurnInGoldReturnRate();
         int goldPayout = Mathf.RoundToInt(clampedAmount * rate);
+        goldPayout=Mathf.RoundToInt(goldPayout*ThiefArts.Fence(inventory));
 
         if (inventory != null && goldPayout > 0)
         {

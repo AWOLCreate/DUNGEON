@@ -10,7 +10,7 @@ public static class GearShop
     public static float Markup=>CombatTuning.Live.shopMarkup;
     static ItemDefinition[] stock;
     public static IReadOnlyList<ItemDefinition> Stock=>stock??=Resources.LoadAll<ItemDefinition>("Loadout")
-        .Where(d=>d.worldPrefab && (d.category==ItemKind.Weapon || d.category==ItemKind.Armor || d.category==ItemKind.Light || d.category==ItemKind.Consumable))
+        .Where(d=>d.worldPrefab && (d.category==ItemKind.Weapon || d.category==ItemKind.Armor || d.category==ItemKind.Light || d.category==ItemKind.Consumable || d.id is ThiefTools.Picks or ThiefTools.Smoke or ThiefTools.Caltrops))
         .OrderBy(d=>d.category).ThenBy(d=>d.value).ToArray();
     public static int Price(ItemDefinition d)=>d?Mathf.Max(1,Mathf.RoundToInt(d.value*Markup)):0;
     public static bool Buy(Inventory bag,ItemDefinition d,out string message)

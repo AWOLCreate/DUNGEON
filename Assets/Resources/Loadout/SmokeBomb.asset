@@ -19,7 +19,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: baaceb4a25f470640873240b663011c8, type: 3}
   category: 6
   slot: 0
-  worldPrefab: {fileID: 0}
+  worldPrefab: {fileID: 8288034699775438750, guid: 4907ae2b2c5d497aa6be83024ceaf523, type: 3}
   equippedModel: {fileID: 0}
   weight: 0.2
   value: 14
