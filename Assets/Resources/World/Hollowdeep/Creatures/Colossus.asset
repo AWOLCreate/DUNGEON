@@ -124,7 +124,7 @@ MonoBehaviour:
   - id: ColossusHammer
     socket: HammerTip
     damage: 42
-    minimum: 3.2
+    minimum: 0
     reach: 4.4
     startup: 1.75
     active: 0.25

@@ -676,14 +676,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             GUI.color=saved;
         }
         if(State==HuntState.Stagger && !posture.Broken)GUI.Label(new Rect(x+5,y+33,160,22),"Opening   "+Mathf.Max(0,resume-Time.time).ToString("F1")+"s");
-        if(State==HuntState.Prepare || State==HuntState.Active)
-        {
-            bool can=Strike.Eligible(player.Weapon) && player.Style.allowParry;
-            GUI.color=can?new Color(.51f,1,1):new Color(1,.42f,.15f);
-            string hint=can?"RMB  Perfect guard":Strike.blockable?"Block or move":"Move";
-            GUI.Box(new Rect(x,y+34,156,23),hint);
-            GUI.DrawTexture(new Rect(x,y+56,156*Mathf.Clamp01(AttackTime/Strike.startup),3),Texture2D.whiteTexture);
-        }
+        // No cue of when to guard: the wind-up itself is the tell. Only a blow that guarding cannot answer is named (GuardWarning).
         GUI.color=saved;
         if(debug)
         {

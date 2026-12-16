@@ -96,8 +96,8 @@ MonoBehaviour:
     damage: 20
     minimum: 0
     reach: 4.1
-    startup: 0.7335
-    active: 0.39119998
+    startup: 0.91
+    active: 0.21
     recovery: 0.5053
     cooldown: 0
     advance: 0
@@ -122,8 +122,8 @@ MonoBehaviour:
     damage: 32
     minimum: 0
     reach: 4.1
-    startup: 1.0215
-    active: 0.5448
+    startup: 1.28
+    active: 0.285
     recovery: 0.7037
     cooldown: 0
     advance: 0
@@ -330,8 +330,8 @@ MonoBehaviour:
     damage: 22
     minimum: 0
     reach: 4.1
-    startup: 0.62
-    active: 0.3
+    startup: 0.85
+    active: 0.1
     recovery: 0.22
     cooldown: 0
     advance: 0

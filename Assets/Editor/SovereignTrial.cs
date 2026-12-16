@@ -53,6 +53,7 @@ public static partial class PhaseIIITest
         }
         for(int i=0;i<600 && king.Phase=="Rise";i++)yield return null;
         Check(king.Phase!="Throne" && king.Phase!="Rise","Sovereign awake for the trials");
+        if(System.Environment.GetCommandLineArgs().Contains("-guards")){var g=SovereignGuards(w,hall);while(g.MoveNext())yield return g.Current;yield break;}
         {
             yield return null;
             var seat=p.GetComponent<Health>();

@@ -186,7 +186,7 @@ public static class PhaseXCreatures
             Move("Lash","MawTip",15,3.6f,.5f,.2f,.55f,.38f,1.3f,Defense.Either,2.4f,1.6f,0,2.5f),
             Move("BodySweep","TailTip",14,2.4f,.55f,.25f,.6f,.6f,1),
             Move("Flurry","MawTip",7,1.9f,.45f,.75f,.6f,.35f,1.1f),
-            Move("Curl","Croup",4,.9f,.3f,1.1f,.5f,.6f,.4f,Defense.Either,0,0,100,6),
+            Move("Curl","Croup",4,1.2f,.3f,1.1f,.5f,1f,.4f,Defense.Either,0,0,100,6),
             Move("Descend","MawTip",24,2.8f,.15f,.25f,.75f,.9f,0,Defense.None,0,0,30,1)};
         d.attacks[3].armorFrom=0;d.attacks[3].push=2.5f;
         d.harvest=new[]{
@@ -237,7 +237,7 @@ public static class PhaseXCreatures
             "Dormant","Stir","Rise","Breach","BreachIdle","BreachWalk","BreachRun","ColossusBarrage","ColossusEruption","ColossusCharge","ColossusRuin","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
         Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
         d.attacks=new[]{
-            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,3.2f,60,5),
+            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,0,60,5),
             Move("ColossusSweep","ClawTip",30,5.2f,1.25f,.45f,1.0f,1.3f,1.1f,Defense.Either,0,0,40,5),
             Move("ColossusAdvance","ClawTip",34,10,2.6f,.4f,.6f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
             Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.0f,2.2f,.8f,Defense.None,0,2.5f,50,9),
@@ -325,7 +325,7 @@ public static class PhaseXCreatures
             Move("Bulwark","PlateC",6,1.8f,.4f,.9f,.5f,.8f,.7f,Defense.Either,0,0,95,7),
             Move("Slam","FistTipL",26,3.4f,.95f,.15f,.85f,1.8f,.9f,Defense.None,0,0,40,6),
             Move("Vent","Vent",14,2.4f,.7f,.7f,.7f,1.6f,.8f,Defense.None,0,0,0,7),
-            Move("Advance","FistTipL",20,6.5f,.6f,1.2f,.8f,.6f,.8f,Defense.Either,4.5f,2.5f,50,8)};
+            Move("Advance","FistTipL",20,6.5f,.6f,1.2f,.8f,.6f,.8f,Defense.None,4.5f,2.5f,50,8)};
         d.attacks[2].armorFrom=0;d.attacks[2].push=3;
         d.harvest=new[]{
             new Harvest{item=spoils["BrassFittings"],min=2,max=4,chance=1,guaranteed=true},

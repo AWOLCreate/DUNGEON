@@ -11,7 +11,7 @@ public static partial class PhaseIIITest
 {
     public static void Enemies()=>Begin("enemies",CombatLabBuild.Scene);
     // Blows whose animation cannot reach a standing player. Reported on every run, never counted as passing.
-    static readonly HashSet<string> AnimationGaps=new(){"ColossusSweep"};
+    static readonly HashSet<string> AnimationGaps=new(){"ColossusSweep","ColossusHammer"};
 
     static readonly string[] Roster={"Hunt/Hound","Hunt/Brute","Hunt/Scavenger","Mimic/Mimic",
         "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel",
@@ -60,6 +60,7 @@ public static partial class PhaseIIITest
         int numbers0=DamageNumbers.Shown,warned0=GuardWarning.Warned+GuardWarning.Cautioned;
         float aggro=-1,start=Time.time;
         int prepares=0,turnable=0,guarded=0,turned=0,staggeredAfter=0,landed=0,silent=0,quick=0;
+        int showers=HuntCue.Showers;
         var seen=new HashSet<string>();
         MonsterStrike last=null;float lastBegan=-1;bool guardedThis=false;int before=m.parries;
         int contacts0=m.contacts;MonsterStrike s0=null;var late=new List<(string id,float at)>();int strikeContacts=0,strikeShocks=0,missedTurn=0;float lastRange=0,gapMin=99;var whiffs=new List<string>();var unturned=new List<string>();
@@ -119,6 +120,7 @@ public static partial class PhaseIIITest
         Check(prepares>=2 && quick==0 && silent==0,$"{name} winds up where it can be seen and heard ({prepares} wind-ups, {quick} under a quarter second, {silent} without a sound)");
         Check(turnable>0 && turned>0 && missedTurn==0 && staggeredAfter==turned,
             $"{name}: a perfect guard turns every blow it meets and staggers it ({turned} turned, {staggeredAfter} staggered{(missedTurn>0?"; landed through the guard: "+string.Join(", ",unturned.Distinct()):"")})");
+        Check(HuntCue.Showers-showers>=turned && turned>0,$"{name}: every parry throws sparks ({HuntCue.Showers-showers} showers for {turned} parries)");
         Check(whiffs.Count==0,$"{name}: blows thrown in reach reach the player ({(whiffs.Count==0?"none fell short":"fell short: "+string.Join(", ",whiffs.Distinct()))})");
         // The blow arrives as its wind-up ends, as the Hound's and the Brute's do: a guard timed to what is seen and heard is in time.
         float inTime=c.Style.parryWindow-.072f+.035f;
@@ -149,10 +151,56 @@ public static partial class PhaseIIITest
             }
             Check(thrown && hit,$"{name}: its {flank.id} catches someone standing beside it ({(thrown?hit?"lands":"thrown, falls short":"never thrown")})");
         }
+        // Every blow in its book that can be parried is parried, not only those it chose above: each is called up
+        // in front of the player, in the middle of its reach, and met with a guard raised as its wind-up ends.
+        {
+            var reuseField=typeof(MonsterBrain).GetField("reuse",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+            var failed=new List<string>();int forced=0;
+            // The Colossus is left out: its blows run through its phase scripts, and PhaseXColossusOne and Two meet each of them.
+            foreach(var s in d.attacks.Where(a=>a.blockable && a.Eligible(true) && !a.flank && d.tribe!=Tribe.Colossus))
+            {
+                if(m.Life.IsDead)break;
+                bool ok=false;string why="never thrown";
+                for(int tries=0;tries<3 && !ok;tries++)
+                {
+                    for(float hold=Time.time+4;(m.Committed || m.State is HuntState.Stagger or HuntState.Flinch) && Time.time<hold;)yield return null;
+                    hp.ConfigureState(5000,5000,false);c.Guard(false);
+                    float r=Mathf.Clamp(Mathf.Max(s.minimum+.3f,m.Size+.6f),0,Mathf.Max(s.minimum,s.reach-.4f));
+                    var home=m.transform.position;var ahead=Vector3.ProjectOnPlane(m.transform.forward,Vector3.up).normalized;
+                    PlacePlayer(new Vector3(home.x,arena.y,home.z)+ahead*r,0);
+                    p.transform.rotation=Quaternion.LookRotation(-ahead);
+                    Physics.SyncTransforms();
+                    (reuseField.GetValue(m) as System.Collections.IDictionary)?.Clear();
+                    yield return null;
+                    int parries0=m.parries;float health0=hp.CurrentHealth;
+                    if(!m.Ambush(hp,s.id)){why="refused";continue;}
+                    bool raised=false;
+                    while(m.Committed && m.Strike!=null && m.Strike.id==s.id)
+                    {
+                        var face=Vector3.ProjectOnPlane(m.transform.position-p.transform.position,Vector3.up);
+                        if(face.sqrMagnitude>.01f)p.transform.rotation=Quaternion.LookRotation(face);
+                        if(!raised && m.State==HuntState.Prepare && m.AttackTime>=s.startup-.072f)raised=c.Guard(true);
+                        if(m.parries>parries0){ok=true;break;}
+                        yield return null;
+                    }
+                    ok|=m.parries>parries0;
+                    if(!ok)why=hp.CurrentHealth<health0?"landed through the guard":"never reached the guard";
+                    c.Guard(false);
+                    Debug.Log($"III trace {name} called up {s.id} at {r:F1} m: {(ok?"turned":why)}");
+                }
+                forced++;
+                if(!ok)failed.Add($"{s.id} ({why})");
+            }
+            if(d.tribe!=Tribe.Colossus)Check(forced>0 && failed.Count==0,$"{name}: every blow it can be parried on is turned by a timed guard ({forced} called up{(failed.Count>0?"; not turned: "+string.Join(", ",failed):"")})");
+            hp.ConfigureState(5000,5000,false);
+        }
         // Posture, flinch and the number on every hit.
         if(m.Life.IsDead){Check(false,name+" died before it could be struck");yield break;}
         var wait=Time.time+3;
         while(Time.time<wait && m.Committed)yield return null;
+        // A break from the parries above leaves a short guard on its posture; let it pass, as a player would.
+        for(float hold=Time.time+8;(m.posture.Broken || m.State is HuntState.Stagger) && Time.time<hold;)yield return null;
+        for(float hold=Time.time+.8f;Time.time<hold;)yield return null;
         float posture=m.posture.Value;int breaks=m.posture.Breaks;
         bool flinched=false;int health=m.Life.CurrentHealth;
         for(int k=0;k<14 && !m.Life.IsDead && !flinched;k++)

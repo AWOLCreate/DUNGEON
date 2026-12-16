@@ -261,7 +261,7 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    defense: 0
+    defense: 3
     blockable: 1
     cue: {fileID: 0}
     effect: {fileID: 0}
