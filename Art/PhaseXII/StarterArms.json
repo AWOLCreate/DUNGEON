@@ -1,0 +1,442 @@
+{
+ "IronSword": {
+  "grip": [
+   -0.05,
+   0.05
+  ],
+  "note": "Arming sword: one hand, straight double edge",
+  "tris": 1756,
+  "z": [
+   -0.084,
+   0.792
+  ],
+  "x": [
+   -0.09,
+   0.09
+  ],
+  "y": [
+   -0.018,
+   0.018
+  ]
+ },
+ "IronBroadsword": {
+  "grip": [
+   -0.0525,
+   0.0525
+  ],
+  "note": "Broad blade, rounder point, heavier",
+  "tris": 1784,
+  "z": [
+   -0.104,
+   0.835
+  ],
+  "x": [
+   -0.1,
+   0.1
+  ],
+  "y": [
+   -0.023,
+   0.023
+  ]
+ },
+ "IronLongsword": {
+  "grip": [
+   -0.1,
+   0.1
+  ],
+  "note": "Hand-and-a-half grip",
+  "tris": 2264,
+  "z": [
+   -0.152,
+   1.022
+  ],
+  "x": [
+   -0.11,
+   0.11
+  ],
+  "y": [
+   -0.025,
+   0.025
+  ]
+ },
+ "IronShortsword": {
+  "grip": [
+   -0.0475,
+   0.0475
+  ],
+  "note": "Short, stiff, a stabbing point",
+  "tris": 1628,
+  "z": [
+   -0.079,
+   0.57
+  ],
+  "x": [
+   -0.075,
+   0.075
+  ],
+  "y": [
+   -0.024,
+   0.024
+  ]
+ },
+ "IronGreatsword": {
+  "grip": [
+   -0.16,
+   0.16
+  ],
+  "note": "Two hands; ricasso above the cross",
+  "tris": 2896,
+  "z": [
+   -0.22,
+   1.39
+  ],
+  "x": [
+   -0.17,
+   0.17
+  ],
+  "y": [
+   -0.032,
+   0.032
+  ]
+ },
+ "IronKatana": {
+  "grip": [
+   -0.12,
+   0.12
+  ],
+  "note": "Two-hand grip possible; single edge, curve toward the edge side",
+  "tris": 3248,
+  "z": [
+   -0.132,
+   0.85
+  ],
+  "x": [
+   -0.037,
+   0.035
+  ],
+  "y": [
+   -0.031,
+   0.031
+  ]
+ },
+ "IronScimitar": {
+  "grip": [
+   -0.055,
+   0.055
+  ],
+  "note": "One hand; strong curve, widening toward the point",
+  "tris": 1520,
+  "z": [
+   -0.095,
+   0.775
+  ],
+  "x": [
+   -0.086,
+   0.06
+  ],
+  "y": [
+   -0.018,
+   0.018
+  ]
+ },
+ "IronSabre": {
+  "grip": [
+   -0.055,
+   0.06
+  ],
+  "note": "One hand; knuckle bow on the edge side",
+  "tris": 3612,
+  "z": [
+   -0.077,
+   0.826
+  ],
+  "x": [
+   -0.043,
+   0.066
+  ],
+  "y": [
+   -0.019,
+   0.019
+  ]
+ },
+ "IronRapier": {
+  "grip": [
+   -0.05,
+   0.05
+  ],
+  "note": "One hand; thrusting blade, ring guard",
+  "tris": 9008,
+  "z": [
+   -0.098,
+   1.04
+  ],
+  "x": [
+   -0.11,
+   0.11
+  ],
+  "y": [
+   -0.02,
+   0.02
+  ]
+ },
+ "IronDagger": {
+  "grip": [
+   -0.045,
+   0.045
+  ],
+  "note": "One of a pair",
+  "tris": 784,
+  "z": [
+   -0.057,
+   0.289
+  ],
+  "x": [
+   -0.04,
+   0.04
+  ],
+  "y": [
+   -0.016,
+   0.016
+  ]
+ },
+ "IronBattleaxe": {
+  "grip": [
+   -0.13,
+   0.12
+  ],
+  "note": "Long haft; bit toward +X",
+  "tris": 2700,
+  "z": [
+   -0.33,
+   1.016
+  ],
+  "x": [
+   -0.129,
+   0.27
+  ],
+  "y": [
+   -0.021,
+   0.021
+  ]
+ },
+ "IronGreataxe": {
+  "grip": [
+   -0.16,
+   0.14
+  ],
+  "note": "Two hands; second grip high on the haft",
+  "tris": 3684,
+  "z": [
+   -0.45,
+   1.19
+  ],
+  "x": [
+   -0.09,
+   0.34
+  ],
+  "y": [
+   -0.025,
+   0.025
+  ]
+ },
+ "IronWarhammer": {
+  "grip": [
+   -0.14,
+   0.12
+  ],
+  "note": "Two hands; face toward +X",
+  "tris": 3600,
+  "z": [
+   -0.33,
+   1.12
+  ],
+  "x": [
+   -0.175,
+   0.089
+  ],
+  "y": [
+   -0.038,
+   0.038
+  ]
+ },
+ "IronMace": {
+  "grip": [
+   -0.08,
+   0.08
+  ],
+  "note": "One hand",
+  "tris": 2146,
+  "z": [
+   -0.23,
+   0.575
+  ],
+  "x": [
+   -0.055,
+   0.055
+  ],
+  "y": [
+   -0.049,
+   0.049
+  ]
+ },
+ "IronSpear": {
+  "grip": [
+   -0.12,
+   0.12
+  ],
+  "note": "Two hands, or one with the bearer's guard",
+  "tris": 3086,
+  "z": [
+   -0.81,
+   1.58
+  ],
+  "x": [
+   -0.039,
+   0.038
+  ],
+  "y": [
+   -0.019,
+   0.019
+  ]
+ },
+ "IronHalberd": {
+  "grip": [
+   -0.14,
+   0.12
+  ],
+  "note": "Two hands; long reach",
+  "tris": 3700,
+  "z": [
+   -0.65,
+   1.7
+  ],
+  "x": [
+   -0.15,
+   0.22
+  ],
+  "y": [
+   -0.019,
+   0.019
+  ]
+ },
+ "IronGlaive": {
+  "grip": [
+   -0.14,
+   0.12
+  ],
+  "note": "Two hands; edge toward +X",
+  "tris": 3336,
+  "z": [
+   -0.63,
+   1.78
+  ],
+  "x": [
+   -0.05,
+   0.027
+  ],
+  "y": [
+   -0.02,
+   0.02
+  ]
+ },
+ "WoodenBow": {
+  "grip": [
+   -0.06,
+   0.06
+  ],
+  "note": "Left hand holds; string between the stave ends",
+  "tris": 1332,
+  "z": [
+   -0.792,
+   0.792
+  ],
+  "x": [
+   -0.094,
+   0.023
+  ],
+  "y": [
+   -0.023,
+   0.023
+  ]
+ },
+ "IronArrow": {
+  "grip": [
+   0,
+   0
+  ],
+  "note": "Six to a sheaf",
+  "tris": 140,
+  "z": [
+   -0.375,
+   0.41
+  ],
+  "x": [
+   -0.011,
+   0.02
+  ],
+  "y": [
+   -0.018,
+   0.018
+  ]
+ },
+ "ApprenticeStaff": {
+  "grip": [
+   -0.1,
+   0.12
+  ],
+  "note": "Two hands or one; catalyst",
+  "tris": 2852,
+  "z": [
+   -0.86,
+   1.08
+  ],
+  "x": [
+   -0.03,
+   0.035
+  ],
+  "y": [
+   -0.03,
+   0.03
+  ]
+ },
+ "PilgrimsScepter": {
+  "grip": [
+   -0.07,
+   0.07
+  ],
+  "note": "One hand; catalyst",
+  "tris": 2612,
+  "z": [
+   -0.17,
+   0.487
+  ],
+  "x": [
+   -0.077,
+   0.077
+  ],
+  "y": [
+   -0.018,
+   0.018
+  ]
+ },
+ "WoodenShield": {
+  "grip": [
+   0,
+   0
+  ],
+  "note": "Board faces -Y; fist on the grip at the origin",
+  "tris": 3600,
+  "z": [
+   -0.276,
+   0.276
+  ],
+  "x": [
+   -0.276,
+   0.276
+  ],
+  "y": [
+   -0.113,
+   -0.012
+  ]
+ }
+}

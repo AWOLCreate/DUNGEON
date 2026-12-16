@@ -97,12 +97,24 @@ public static class HandSweep
                 foreach(var _ in Wait(.3f))yield return null;
             }
             DungeonGait.FistTry=load.Contains('#') && !load.EndsWith("#0")?"Hand_FistTry"+load.Split('#')[1]:null;
+            // Starter-model stand-ins from earlier loadouts are put away, so the bag never fills.
+            bag.items.RemoveAll(i=>i.definition && i.definition.name.Contains('='));
             var parts=load.Split('#')[0].Split('+');
             for(int k=0;k<parts.Length;k++)
             {
                 if(parts[k]=="Unarmed")continue;
-                var d=Resources.Load<ItemDefinition>("Loadout/"+parts[k]);
+                // "Item=Model": the item as it is, holding a starter model instead (Resources/Starter/<Model>Model).
+                var spec=parts[k].Split('=');
+                var d=Resources.Load<ItemDefinition>("Loadout/"+spec[0]);
                 if(!d){Debug.LogError("HANDS no item "+parts[k]);fails++;continue;}
+                if(spec.Length>1)
+                {
+                    var look=Resources.Load<GameObject>("Starter/"+spec[1]+"Model");
+                    if(!look){Debug.LogError("HANDS no model "+spec[1]);fails++;continue;}
+                    var twin=bag.items.Select(i=>i.definition).FirstOrDefault(x=>x && x.name==d.name+"="+spec[1]);
+                    if(!twin){twin=UnityEngine.Object.Instantiate(d);twin.name=d.name+"="+spec[1];twin.equippedModel=look;}
+                    d=twin;
+                }
                 if(!bag.items.Any(i=>i.definition==d))bag.AddItem(d.Create());
                 var slot=k==0?GearSlot.MainHand:GearSlot.OffHand;
                 float until=Time.time+4;
