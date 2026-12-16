@@ -32,7 +32,7 @@ finally
     if(Test-Path $saves){$out=Join-Path $polish "smoke-saves-$stamp";Move-Item $saves $out}
     if(Test-Path $hold){Rename-Item $hold 'Saves'}
 }
-$errors=(Select-String -Path $log -Pattern 'Exception|Error' -ErrorAction SilentlyContinue|Measure-Object).Count
+$errors=(Select-String -Path $log -Pattern 'Exception|Error' -ErrorAction SilentlyContinue|Where-Object{$_.Line -notmatch 'without errors'}|Measure-Object).Count
 $intact=$true
 if($before){$intact=((Get-FileHash "$saves\dungeon.save").Hash -eq $before)}
 "SMOKE errors $errors, save intact $intact, log $log"
