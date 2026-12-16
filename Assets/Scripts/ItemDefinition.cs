@@ -4,6 +4,7 @@ public enum ItemKind { Material, Loot, Weapon, Armor, Consumable, Quest, Craft, 
 public enum GearSlot { None, MainHand, OffHand, Head, Chest, Legs, Hands, Feet, Accessory1, Accessory2 }
 // New classes are appended: the number is what saved definitions hold.
 public enum WeaponClass { None, Sword, Dagger, Greatsword, Mace, Polearm, Hammer, Axe, Bow }
+public enum ArmorClass { Unarmored, Light, Medium, Heavy }
 
 [CreateAssetMenu(menuName="Dungeon/Item")]
 public class ItemDefinition : ScriptableObject
@@ -52,5 +53,19 @@ public class ItemDefinition : ScriptableObject
     [Range(0,1)] public float arcane, divine;
     public AudioClip sound;
     public GameObject impact;
+
+    // Handling of a weapon beyond its moveset (1 = as the moveset is authored): stamina each strike costs,
+    // posture each blow deals, and how fast the recovery after the blow passes (above 1 is quicker).
+    [Min(.1f)] public float stamina=1, posture=1, recovery=1;
+    // Armor: its class, and extra stamina each action costs while it is worn (.02 = +2%). Never blocks abilities.
+    public ArmorClass armorClass;
+    [Range(0,.5f)] public float effort;
+    // Attribute points (above the base) the item asks before it can be equipped; zero asks nothing.
+    [Min(0)] public int needStrength, needDexterity;
+    // What the item costs in the Starting Armory; below zero, it is not offered there. Credits are not gold.
+    public int starterCost=-1;
+    // The starter outfit (StartingArmory) a piece belongs to, offered as a bundle; empty for anything else.
+    public string outfit;
+    public bool InArmory=>starterCost>=0;
     public LootItemData Create(int count=1) => new LootItemData(displayName,value,weight){definition=this,quantity=count};
 }

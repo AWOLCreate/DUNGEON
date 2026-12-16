@@ -353,7 +353,7 @@ public sealed partial class CombatController : MonoBehaviour
     // Contact speed can only be lower than the speed the strike was accepted at, except in a fall.
     public float Momentum=>!momentumLive || Attack==null?0:
         Attack.Momentum(Attack.axis==MomentumAxis.Descent?fallSpeed:Mathf.Min(entrySpeed,LiveSpeed));
-    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*ChargeScale.y*
+    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*(Weapon?Weapon.posture:1)*ChargeScale.y*
         (1+Momentum*Mathf.Clamp(Attack.postureMomentum,0,CombatTuning.Live.Limit(Attack).y))*GearEffects.Posture(this);
     public int Sequence {get;private set;}
     float replicaTime,replicaLimit;
@@ -388,7 +388,8 @@ public sealed partial class CombatController : MonoBehaviour
         strike??=heavy?Style.heavy:Style.combo[index];
         float speed=opener && strike.minSpeed>0?EntrySpeed(strike):0;
         bool carried=opener && strike.minSpeed>0 && (strike.axis==MomentumAxis.Descent || strike.Momentum(speed)>0);
-        if(!Spend(strike.stamina)){Signal("Exhausted");return false;}
+        // The weapon in hand makes each strike cheaper or dearer (ItemDefinition.stamina).
+        if(!Spend(strike.stamina*(Weapon?Weapon.stamina:1))){Signal("Exhausted");return false;}
         ClearStrike();
         ComboIndex=index;Sequence++;
         if(opener)morphsUsed=0;
@@ -449,7 +450,8 @@ public sealed partial class CombatController : MonoBehaviour
         {
             // Sample both contact boundaries even if a slow frame straddles the window.
             // A charged strike pays for its weight in the recovery.
-            float pace=Progress>=Attack.active.y?1+CombatTuning.Live.chargeRecovery*ChargeLevel:1;
+            // The weapon sets how quickly the recovery passes (ItemDefinition.recovery); a charged strike slows it.
+            float pace=Progress>=Attack.active.y?(1+CombatTuning.Live.chargeRecovery*ChargeLevel)/Mathf.Clamp(Weapon?Weapon.recovery:1,.4f,2.5f):1;
             float next=Progress+Time.deltaTime/(duration*pace);
             if(Progress<Attack.active.x)next=Mathf.Min(next,Attack.active.x);
             else if(Progress<Attack.active.y)next=Mathf.Min(next,Attack.active.y);

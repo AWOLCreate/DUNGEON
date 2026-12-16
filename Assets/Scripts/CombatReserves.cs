@@ -29,7 +29,8 @@ public sealed partial class CombatController
     }
     bool Spend(float cost)
     {
-        cost*=GearEffects.Effort(this);
+        // Armor asks a little more of every action, by its class (ItemDefinition.effort).
+        cost*=GearEffects.Effort(this)*(1+(bag?bag.Effort:0));
         if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Stamina)return false;
         Stamina-=cost;
         winded|=Stamina<=0;

@@ -45,12 +45,14 @@ public class Inventory : MonoBehaviour
     public int DamageBonus { get; private set; }
     public float Defense { get; private set; }
     public float BlockBonus { get; private set; }
+    // Extra stamina each action costs for the armor worn (ItemDefinition.effort), summed.
+    public float Effort { get; private set; }
     public int Revision {get;private set;}
     public void Refresh()
     {
         currentWeight=0;
         DamageBonus=0;
-        Defense=BlockBonus=0;
+        Defense=BlockBonus=Effort=0;
         foreach(var entry in items)
         {
             currentWeight+=entry.TotalWeight;
@@ -59,6 +61,7 @@ public class Inventory : MonoBehaviour
             DamageBonus+=entry.definition.bonusDamage;
             Defense+=entry.definition.defense*sound;
             BlockBonus+=entry.definition.blockBonus*sound;
+            Effort+=entry.definition.effort;
         }
         GearEffects.Gear(this);
         Defense+=GearEffects.Guard(this);
@@ -155,6 +158,7 @@ public class Inventory : MonoBehaviour
         var item=items[index];
         var def=item.definition;
         if(!def||def.slot!=slot||item.equipped||item.quantity!=1)return false;
+        if(!MeetsNeeds(def))return false;
         // A light is carried in the off hand, where a shield would be: one or the other.
         bool lamp=slot==GearSlot.OffHand && def.light!=LightKind.None && def.equippedModel;
         if(slot!=GearSlot.MainHand && def.category!=ItemKind.Armor && !lamp)return false;
@@ -168,6 +172,8 @@ public class Inventory : MonoBehaviour
         return Commit("Equip");
     }
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
+    // An item that asks more Strength or Dexterity than the character has cannot be equipped.
+    public static bool MeetsNeeds(ItemDefinition def)=>!def || CharacterStats.Points(CharacterStats.Attribute.Strength)>=def.needStrength && CharacterStats.Points(CharacterStats.Attribute.Dexterity)>=def.needDexterity;
     public bool Outfit(int index)
     {
         if(DungeonParty.Guest || !Valid(index))return false;
