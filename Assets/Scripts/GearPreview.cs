@@ -72,6 +72,7 @@ public sealed class GearPreview : MonoBehaviour
     {
         public GameObject clone;public Transform[] from,to;public Camera cam;public RenderTexture rt;public float asked;
         public WornArmor worn;public Transform right,left;public string kitKey;public Transform source;public float yaw;
+        public ItemDefinition shield;
     }
     Figure figure;
     public static float Turn;
@@ -135,6 +136,8 @@ public sealed class GearPreview : MonoBehaviour
         }
         Hold(f.right,kit.FirstOrDefault(d=>d.slot==GearSlot.MainHand),false);
         Hold(f.left,kit.FirstOrDefault(d=>d.slot==GearSlot.OffHand),true);
+        var offItem=kit.FirstOrDefault(d=>d.slot==GearSlot.OffHand);
+        f.shield=offItem && offItem.light==LightKind.None && offItem.category==ItemKind.Armor?offItem:null;
         foreach(var r in f.clone.GetComponentsInChildren<Renderer>(true))r.gameObject.layer=Layer;
     }
 
@@ -200,6 +203,8 @@ public sealed class GearPreview : MonoBehaviour
                 f.to[i].localScale=f.from[i].localScale;
             }
             var root=f.clone.transform.parent;
+            // A shield hangs on the arm as the player's own does (MeleeContact.Strapped).
+            if(f.shield && f.left && f.left.childCount>0)f.left.GetChild(0).rotation=MeleeContact.Strapped(f.left,f.shield,root);
             var skin=f.worn.Skin;
             var b=skin?skin.bounds:new Bounds(root.position+Vector3.up,Vector3.one*2);
             float height=Mathf.Max(1,b.size.y);

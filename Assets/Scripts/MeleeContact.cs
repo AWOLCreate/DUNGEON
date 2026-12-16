@@ -123,7 +123,7 @@ public sealed class MeleeContact
     {
         if(off==item)return;
         if(OffModel){OffModel.gameObject.SetActive(false);UnityEngine.Object.Destroy(OffModel.gameObject);OffModel=null;}
-        off=item;offRenderers=null;
+        off=item;offRenderers=null;strapSet=false;
         if(!item || !item.equippedModel)return;
         OffModel=UnityEngine.Object.Instantiate(item.equippedModel,left,false).transform;
         offLight=OffModel.GetComponent<LightSource>();
@@ -138,7 +138,16 @@ public sealed class MeleeContact
     public void Steady(bool striking=false)
     {
         Carry(striking);
-        // Only a flame is kept upright; a shield or a symbol turns with the hand that holds it.
+        if(OffModel && off && off.light==LightKind.None && off.category==ItemKind.Armor)
+        {
+            var target=Strapped(left,off,owner,out float hung);
+            float k=1-Mathf.Exp(-14*Time.deltaTime);
+            strap=strapSet?Quaternion.Slerp(strap,target,k):target;strapHung=strapSet?Mathf.Lerp(strapHung,hung,k):hung;strapSet=true;
+            OffModel.rotation=strap;
+            // Hung on the arm, the shield stands off the back of the hand, so the fist never shows through its face.
+            OffModel.position=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z))+strap*Vector3.forward*(.08f*strapHung);
+        }
+        // Only a flame is kept upright; a symbol turns with the hand that holds it.
         if(!OffModel || !off || off.light==LightKind.None)return;
         var lean=off.light==LightKind.Lantern?Vector3.up:(Vector3.up+owner.forward*.22f).normalized;
         var upright=Quaternion.LookRotation(Vector3.ProjectOnPlane(owner.forward,lean).normalized,lean);
@@ -146,6 +155,20 @@ public sealed class MeleeContact
         OffModel.rotation=Quaternion.Slerp(left.rotation*Quaternion.Euler(off.gripEuler.x,-off.gripEuler.y,-off.gripEuler.z),upright,off.light==LightKind.Lantern?.92f:.8f);
         OffModel.position=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z));
         if(offLight)offLight.Feed();
+    }
+    // A shield is strapped to the forearm and stays upright on it (gear audit): held up, ready or on guard, it is as the
+    // hand holds it; once the hand turns it past upright (the arm hanging, or swung across the body in a strike) it hangs
+    // upright on the arm instead, its face out to the left and forward, rather than lying flat like a tray or cutting
+    // through the thigh. Also used by GearPreview's figure.
+    Quaternion strap;bool strapSet;float strapHung;
+    public static Quaternion Strapped(Transform hand,ItemDefinition item,Transform owner)=>Strapped(hand,item,owner,out _);
+    public static Quaternion Strapped(Transform hand,ItemDefinition item,Transform owner,out float hung)
+    {
+        var held=hand.rotation*Quaternion.Euler(item.gripEuler.x,-item.gripEuler.y,-item.gripEuler.z)*Quaternion.Euler(0,item.gripRoll,0);
+        var carry=Quaternion.LookRotation(Vector3.Slerp(owner.forward,-owner.right,.55f),Vector3.up);
+        float keep=Mathf.InverseLerp(.55f,.85f,Vector3.Dot(held*Vector3.up,Vector3.up));
+        hung=1-keep;
+        return Quaternion.Slerp(carry,held,keep);
     }
     public void Attach(ItemDefinition item,bool sheathed)
     {
