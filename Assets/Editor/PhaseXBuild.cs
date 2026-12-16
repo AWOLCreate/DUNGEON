@@ -11,7 +11,7 @@ public static class PhaseXBuild
         // A worktree carries its own Art folder: build there, so parallel workers never overwrite each other's build.
         var path=Path.GetFullPath(Directory.Exists("Art/PhaseX")?"Art/PhaseX/Test/Dungeon.exe":"../Art/PhaseX/Test/Dungeon.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/CampScene.unity","Assets/Scenes/DungeonScene.unity","Assets/Scenes/GuildScene.unity"},
+        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/TitleScene.unity","Assets/Scenes/CampScene.unity","Assets/Scenes/DungeonScene.unity","Assets/Scenes/GuildScene.unity"},
             path,BuildTarget.StandaloneWindows64,BuildOptions.Development);
         if(report.summary.result!=BuildResult.Succeeded){UnityEngine.Debug.LogError("X build failed "+report.summary.result);UnityEditor.EditorApplication.Exit(1);return;}
         UnityEngine.Debug.Log("X build ok "+report.summary.totalSize);

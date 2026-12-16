@@ -40,7 +40,7 @@ public sealed class DeathScreen : MonoBehaviour
         // Revived (development builds) or already away from the dungeon: nothing to show.
         var life=DungeonParty.Local<Health>();
         if(life && !life.IsDead || SceneManager.GetActiveScene().name!="DungeonScene"){shown=false;return;}
-        if(Time.unscaledTime-since>=Delay && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)))Confirm();
+        if(Time.unscaledTime-since>=Delay && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space)))Confirm();
     }
     void OnGUI()
     {

@@ -177,6 +177,14 @@ public class RunManager : MonoBehaviour
         SaveVault.Gather();
         SaveVault.Save("solo death");
     }
+    // A development-build revive undoes the death: nothing is left pending for the next extraction (QA H1).
+    public void CancelSoloDeath()
+    {
+        if (!soloDeathPending) return;
+        soloDeathPending = false;
+        fellThisExpedition = false;
+        SaveVault.Soon("death undone");
+    }
     public void ConfirmSoloDeath()
     {
         if (!soloDeathPending) return;

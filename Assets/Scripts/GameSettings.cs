@@ -159,6 +159,12 @@ public sealed class SettingsMenu:MonoBehaviour
             c.RotationSpeed=b*(pad?GameSettings.PadLook:GameSettings.MouseLook);
         }
     }
+    public void QuitToTitle()
+    {
+        Show(false);
+        SaveVault.Gather();SaveVault.Save("quit to title");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(TitleScreen.SceneName);
+    }
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
     // Captions: warnings and creature sounds near the party, with the side they come from.
     static readonly Dictionary<string,string> Words=new(){{"Warning","Warning"},{"Collapse","Rock giving way"},{"Quake","The ground shakes"},{"Growl","A growl"},{"Roar","A roar"},{"Screech","A screech"},{"Burrow","Digging in the rock"},{"Alarm","An alarm"}};
@@ -190,13 +196,13 @@ public sealed class SettingsMenu:MonoBehaviour
         if(!Open)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=Screen.width/s,h=Screen.height/s;
-        var box=new Rect(w*.5f-310,h*.5f-250,620,500);
+        var box=new Rect(w*.5f-310,h*.5f-270,620,540);
         GUI.Box(box,"");GUI.Box(box,"");
         var head=new GUIStyle(GUI.skin.label){fontSize=18,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14};
         string[] pages={"Graphics","Audio","Controls","Accessibility"};
         for(int i=0;i<pages.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*148,box.y+12,140,28),page==i,pages[i],GUI.skin.button))page=i;
-        float y0=box.y+56;var r=new Rect(box.x+24,y0,box.width-48,box.height-110);
+        float y0=box.y+56;var r=new Rect(box.x+24,y0,box.width-48,box.height-150);
         float row=0;
         void Line(string label,string value,System.Action less,System.Action more)
         {
@@ -242,6 +248,10 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Captions for warning sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
             Line("Settings text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
         }
+        // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
+        bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
+        if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Quit to title"))QuitToTitle();
+        if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),"Quit to desktop"))Application.Quit();
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
         GUI.Label(new Rect(box.xMax-220,box.yMax-40,200,24),"Escape to close",new GUIStyle(body){alignment=TextAnchor.MiddleRight});
         GUI.matrix=Matrix4x4.identity;

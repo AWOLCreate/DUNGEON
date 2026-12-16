@@ -123,6 +123,7 @@ public class PlayerDeathHandler : MonoBehaviour
         {
             return;
         }
+        if (RunManager.Instance != null) RunManager.Instance.CancelSoloDeath();
 
         health.Revive(reviveHealthPercent);
         RestoreControls();

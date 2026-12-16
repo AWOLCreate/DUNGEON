@@ -46,6 +46,12 @@ public static class DeathCheck
         foreach(var _ in Wait(2))yield return null;
         var rm=RunManager.Instance;var life=DungeonParty.Local<Health>();
         Ok(rm && life && RunManager.Solo,"a solo player in the dungeon");
+        // QA H1: a development revive undoes the death completely.
+        life.TakeDamage(99999);
+        for(int i=0;i<300 && !DeathScreen.Showing;i++)yield return null;
+        life.GetComponent<PlayerDeathHandler>().RevivePlayer();
+        foreach(var _ in Wait(.3f))yield return null;
+        Ok(!rm.SoloDeathPending && !DeathScreen.Showing && !life.IsDead && !(bool)typeof(RunManager).GetField("fellThisExpedition",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(rm),"a development revive leaves no death pending for the next extraction");
         int day=rm.currentDay;
         life.TakeDamage(99999);
         float fell=Time.realtimeSinceStartup;
