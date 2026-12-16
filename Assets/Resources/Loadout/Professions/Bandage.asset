@@ -57,3 +57,12 @@ MonoBehaviour:
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 5
+  outfit: 
