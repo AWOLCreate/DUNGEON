@@ -56,7 +56,7 @@ public static class ThiefCheck
         var plan=new int[CharacterStats.Count];plan[(int)CharacterStats.Attribute.Dexterity]=1;plan[(int)CharacterStats.Attribute.Intelligence]=2;
         Ok(CharacterSkills.Allocate(plan,out _) && ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity)==5,"one Dexterity point reaches DEX 5");
         Ok(ThiefLedger.StateOf("backstab")==ThiefLedger.State.Eligible && ThiefLedger.Spend("backstab",out _) && ThiefLedger.Talent("backstab")==1,"eligible, then learned: the Knight learns Backstab");
-        ThiefLedger.Grant(60);
+        ThiefLedger.Grant(6*ThiefLedger.Per); // six talent points
         foreach(var id in new[]{"lockpicking","fingers","shadow","identify","brawler","pathfinder","surgical"})ThiefLedger.Discover(id,"A test manual",out _);
         foreach(var id in new[]{"lockpicking","fingers","shadow"})ThiefLedger.Spend(id,out _);
         Ok(ThiefLedger.Attribute(CharacterStats.Attribute.Intelligence)==6,"two Intelligence points reach INT 6");

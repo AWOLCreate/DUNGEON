@@ -112,10 +112,10 @@ public static class Professions
         {
             case Bandage:
                 if(!hurt && !status.Has(StatusKind.Bleeding)){message="Nothing to bind.";return false;}
-                status.Clear(StatusKind.Bleeding);message=$"Bandaged: {Heal(20*Treatment(life))} health.";break;
+                status.Clear(StatusKind.Bleeding);message=$"Bandaged: {Mending.Begin(life,20*Treatment(life),MendSeconds)} health over {MendSeconds:0} s. A blow stops it.";break;
             case Salve:
                 if(!hurt && !status.Has(StatusKind.Bleeding) && !status.Has(StatusKind.Poisoned)){message="Nothing to treat.";return false;}
-                status.Clear(StatusKind.Bleeding);status.Clear(StatusKind.Poisoned);message=$"Salved: {Heal(30*Treatment(life))} health.";break;
+                status.Clear(StatusKind.Bleeding);status.Clear(StatusKind.Poisoned);message=$"Salved: {Mending.Begin(life,30*Treatment(life),MendSeconds)} health over {MendSeconds:0} s. A blow stops it.";break;
             case Draught:
                 if(!hurt){message="Already whole.";return false;}
                 message=$"Drank a healing draught: {Heal(45*Potency*ThiefArts.Physician(life))} health.";break;
@@ -140,6 +140,9 @@ public static class Professions
         return true;
     }
     // Blade venom: called for each of the local player's weapon blows.
+    // Balance (early campaigns, play safe): field dressings close wounds slowly, and a blow taken undoes the rest, so they
+    // are used after a fight or behind a friend, not in the middle of one. Draughts stay instant and dear.
+    public const float MendSeconds=6;
     public static void Venomed(Health target)
     {
         if(Coated<=0 || !target)return;
@@ -415,4 +418,36 @@ public sealed class RemedyBelt : MonoBehaviour
         GUI.Box(r,"");
         GUI.Label(new Rect(r.x+8,r.y+3,r.width-12,22),$"H  {Professions.Item(id)?.displayName} x{n}{coat}");
     }
+}
+
+// A wound closing over time (bandages, salves). Stopped by the next blow taken; a new dressing replaces the old.
+public sealed class Mending : MonoBehaviour
+{
+    Health life;float left,perSecond;
+    public static bool Active(Health h)=>h && h.TryGetComponent<Mending>(out var m) && m.enabled && m.left>0;
+    // Returns the health it will close (at most what is missing).
+    public static int Begin(Health h,float amount,float seconds)
+    {
+        if(!h)return 0;
+        int total=Mathf.Min(Mathf.RoundToInt(amount),Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
+        if(total<=0)return 0;
+        var m=h.GetComponent<Mending>();
+        if(!m)m=h.gameObject.AddComponent<Mending>();
+        if(m.life!=h){if(m.life)m.life.DamageTaken-=m.Hit;m.life=h;h.DamageTaken+=m.Hit;}
+        m.left=total;m.perSecond=total/Mathf.Max(.5f,seconds);m.owed=0;m.enabled=true;
+        return total;
+    }
+    float owed;
+    void Hit(int amount){if(amount>0 && left>0){left=0;enabled=false;}}
+    void Update()
+    {
+        if(!life || life.IsDead || left<=0){enabled=false;return;}
+        owed+=perSecond*Time.deltaTime;
+        int n=Mathf.Min(Mathf.FloorToInt(owed),Mathf.CeilToInt(left));
+        if(n<=0)return;
+        owed-=n;left-=n;
+        life.RestoreHealth(n);
+        if(life.CurrentHealth>=life.maxHealth)left=0;
+    }
+    void OnDestroy(){if(life)life.DamageTaken-=Hit;}
 }

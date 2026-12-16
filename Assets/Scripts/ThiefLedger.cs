@@ -10,7 +10,9 @@ using UnityEngine;
 // (The class keeps its old name; it began as the Thief's ledger.)
 public static class ThiefLedger
 {
-    public const int Per=10, StartRenown=10, CampaignRenown=10, Offers=3;
+    // Balance (early campaigns weak): a talent point every 20 renown. A new character starts with one, each finished campaign
+    // gives one, and deeds (kills, backstabs, locks) fill the rest at half the old pace.
+    public const int Per=20, StartRenown=20, CampaignRenown=20, Offers=3;
     public enum State {Undiscovered,Locked,Eligible,Learned}
     public readonly struct Need {public readonly CharacterStats.Attribute a;public readonly int min;public Need(CharacterStats.Attribute a,int min){this.a=a;this.min=min;}}
     public sealed class Def

@@ -82,7 +82,18 @@ public static class ProfessionCheck
         int before=life.CurrentHealth;
         StatusBearer.Apply(me,StatusKind.Bleeding);
         int at=bag.items.FindIndex(i=>i.definition && i.definition.id==Professions.Bandage);
-        Ok(Professions.Use(combat,bag,at,out var used) && life.CurrentHealth>before && !StatusBearer.Of(me).Has(StatusKind.Bleeding) && Count(bag,Professions.Bandage)==2,"a bandage stops the bleeding and closes wounds: "+used);
+        Ok(Professions.Use(combat,bag,at,out var used) && !StatusBearer.Of(me).Has(StatusKind.Bleeding) && Count(bag,Professions.Bandage)==2 && life.CurrentHealth<before+5 && Mending.Active(life),"a bandage stops the bleeding at once and starts closing wounds: "+used);
+        foreach(var _ in Wait(Professions.MendSeconds+.5f))yield return null;
+        Ok(life.CurrentHealth>=before+18 && !Mending.Active(life),$"over {Professions.MendSeconds} s it closes its wounds ({before} to {life.CurrentHealth})");
+        // Balance: a blow stops a dressing, so it is used out of the fight.
+        life.TakeDamage(30);StatusBearer.Of(me).Clear(StatusKind.Bleeding);
+        at=bag.items.FindIndex(i=>i.definition && i.definition.id==Professions.Bandage);
+        Professions.Use(combat,bag,at,out _);
+        foreach(var _ in Wait(1.5f))yield return null;
+        int mid=life.CurrentHealth;life.TakeDamage(1);
+        foreach(var _ in Wait(2f))yield return null;
+        Ok(!Mending.Active(life) && life.CurrentHealth<=mid,$"a blow stops the dressing ({mid-1} after the blow, {life.CurrentHealth} two seconds later)");
+        bag.AddItem(Resources.Load<ItemDefinition>("Loadout/Professions/Bandage")?.Create());
         before=life.CurrentHealth;
         at=bag.items.FindIndex(i=>i.definition && i.definition.id==Professions.Draught);
         Ok(Professions.Use(combat,bag,at,out used) && life.CurrentHealth>=before+40 && Count(bag,Professions.Draught)==0,"a healing draught: "+used);
