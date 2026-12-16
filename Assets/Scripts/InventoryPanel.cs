@@ -7,6 +7,10 @@ public sealed class InventoryPanel : MonoBehaviour
     CombatController combat;
     SkillsPanel skills;
     bool Elsewhere=>skills && skills.IsOpen;
+    // The pack is drawn only when it is the menu that was opened. Other menus (settings, the journal, the guild boards)
+    // also hold CombatController.MenuOpen, and the pack used to appear under them.
+    bool open;
+    public bool IsOpen=>open;
     CursorLockMode savedLock;
     bool savedVisible;
     Rect hovered;
@@ -29,7 +33,8 @@ public sealed class InventoryPanel : MonoBehaviour
     void OnDisable(){Close();}
     public void Close()
     {
-        if(!combat || !combat.MenuOpen || Elsewhere)return;
+        if(!open || !combat || Elsewhere)return;
+        open=false;
         combat.MenuOpen=false;
         drag=-1;dragging=false;
         AudioCuePlayer.UI("PackClose");
@@ -39,8 +44,9 @@ public sealed class InventoryPanel : MonoBehaviour
     }
     public void Toggle()
     {
-        if(combat.MenuOpen){Close();return;}
-        if(!combat.TryOpenMenu())return;
+        if(open){Close();return;}
+        if(combat.MenuOpen || !combat.TryOpenMenu())return;   // another menu is open: it closes first
+        open=true;
         savedLock=Cursor.lockState;
         savedVisible=Cursor.visible;
         combat.MenuOpen=true;
@@ -56,7 +62,8 @@ public sealed class InventoryPanel : MonoBehaviour
         if(Elsewhere)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
         if(Input.GetKeyDown(KeyCode.I))Toggle();
-        if(Input.GetKeyDown(KeyCode.Escape))Close();
+        if(open && !combat.MenuOpen)open=false;   // closed by its owner (the table, the party panel)
+        if(open && Input.GetKeyDown(KeyCode.Escape))Close();
     }
     bool Button(Rect rect,string text,bool active=false)
     {
@@ -85,7 +92,7 @@ public sealed class InventoryPanel : MonoBehaviour
                 $"Bag {bag.items.Count}   {bag.currentWeight:0.#}/{bag.MaxWeight} lb    Gear +{bag.DamageBonus} damage  {bag.Defense:P0} defense\n"+
                 "Scene: velocity blue / request green / trajectory yellow / contact cyan");
         }
-        if(!combat.MenuOpen || Elsewhere || DungeonParty.Menu || ExpeditionTable.Reading)return;
+        if(!open || !combat.MenuOpen || Elsewhere || DungeonParty.Menu || ExpeditionTable.Reading)return;
         title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
         label??=new GUIStyle(GUI.skin.label){fontSize=14,clipping=TextClipping.Clip,normal={textColor=Color.white}};
         small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};

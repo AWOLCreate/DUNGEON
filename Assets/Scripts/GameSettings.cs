@@ -36,7 +36,7 @@ public static class GameSettings
     public static int Shadows {get=>I("Shadows",2);set=>SetI("Shadows",Mathf.Clamp(value,0,3));}
     public static float RenderScale {get=>F("RenderScale",1);set=>SetF("RenderScale",Mathf.Clamp(value,.5f,1.5f));}
     public static int Lighting {get=>I("Lighting",2);set=>SetI("Lighting",Mathf.Clamp(value,0,2));}
-    public static int AA {get=>I("AA",1);set=>SetI("AA",Mathf.Clamp(value,0,AntiAliasing.Length-1));}
+    public static int AA {get=>I("AA",2);set=>SetI("AA",Mathf.Clamp(value,0,AntiAliasing.Length-1));}
     public static float MouseLook {get=>F("Mouse",1);set=>SetF("Mouse",Mathf.Clamp(value,.2f,3));}
     public static float PadLook {get=>F("Pad",1);set=>SetF("Pad",Mathf.Clamp(value,.2f,3));}
     public static bool HitStop {get=>I("HitStop",1)==1;set=>SetI("HitStop",value?1:0);}
@@ -81,11 +81,19 @@ public static class GameSettings
             var rs=Resolutions;
             var mode=Modes[DisplayMode];
             if(Resolution>=0 && Resolution<rs.Length)Screen.SetResolution(rs[Resolution].width,rs[Resolution].height,mode);
+            // No resolution chosen: the display's own. Unity otherwise reuses the last window size it saved, which can be
+            // small (a test run left 1424 x 714), and stretched across the screen that looks blurred.
+            else if(!CommandLineSize)
+            {
+                int w=Display.main.systemWidth,h=Display.main.systemHeight;
+                if(w>0 && h>0 && (Screen.width!=w || Screen.height!=h || Screen.fullScreenMode!=mode))Screen.SetResolution(w,h,mode);
+            }
             else Screen.fullScreenMode=mode;
         }
         Applied++;
     }
     public static int Applied {get;private set;}
+    static bool CommandLineSize=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-screen-width")>=0;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {

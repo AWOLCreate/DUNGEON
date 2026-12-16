@@ -30,6 +30,7 @@ public sealed class DevConsole : MonoBehaviour
     void Update()
     {
         if(Input.GetKeyDown(KeyCode.F5))Tab=(Tab+1)%(4+DevPages.All.Length);
+        if(ExpeditionTable.Reading)return;   // [ and ] at the expedition table choose the difficulty
         if(Tab>=4){PageInput();return;}
         if(Tab!=3)return;
         var list=BossControls();
