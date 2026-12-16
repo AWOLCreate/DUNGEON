@@ -106,6 +106,7 @@ public static class CharacterSkills
         if(preset==StartingPreset.Knight){yield return "Loadout/Wayfarer";yield return "Loadout/Ward";yield return "Loadout/Hauberk";}
         if(preset==StartingPreset.Mage){yield return "Loadout/Staff";yield return "Loadout/Robe";}
         if(preset==StartingPreset.Priest){yield return "Loadout/Mace";yield return "Loadout/Symbol";yield return "Loadout/Vestment";}
+        if(preset==StartingPreset.Thief){yield return "Loadout/Dagger";yield return "Loadout/ThiefLeathers";yield return "Loadout/SmokeBomb";yield return "Loadout/Lockpicks";}
     }
     public static bool Learn(string id,out string message)
     {

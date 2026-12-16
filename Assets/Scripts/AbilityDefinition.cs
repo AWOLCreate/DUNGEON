@@ -7,7 +7,7 @@ public enum AbilityResource { Stamina, Mana }
 public enum AbilityRequirement { None, Shield, MeleeWeapon, FreeHand, Unarmed }
 // Phase X Part Q: the schools an ability belongs to. Only for finding and grouping them: any character may learn any mix.
 public enum AbilityDiscipline { WeaponArts, MartialArts, ShadowArts, Arcana, Pyromancy, Cryomancy, StormMagic, GravityMagic, Necromancy, DivineMagic, UtilityMagic }
-public enum StartingPreset { None, Knight, Mage, Priest }
+public enum StartingPreset { None, Knight, Mage, Priest, Thief }
 
 // One learnable ability. Numbers are first-pass balance; see Art/PhaseVIII/SKILLS_AND_MAGIC.md.
 [System.Serializable]
@@ -67,7 +67,7 @@ public static class AbilityLibrary
         return id!=null && byId.TryGetValue(id,out var a)?a:null;
     }
     public static string StartingAbility(StartingPreset preset)=>preset switch {
-        StartingPreset.Knight=>"shield_bash", StartingPreset.Mage=>"arcane_bolt", StartingPreset.Priest=>"healing_light", _=>null};
+        StartingPreset.Knight=>"shield_bash", StartingPreset.Mage=>"arcane_bolt", StartingPreset.Priest=>"healing_light", StartingPreset.Thief=>"ambush", _=>null};
     internal static AbilityDefinition A(string id,string name,AbilityCategory cat,AbilityTargeting t,float cost,float cooldown,string text)
     {
         return new AbilityDefinition{id=id,displayName=name,category=cat,targeting=t,cost=cost,cooldown=cooldown,description=text,

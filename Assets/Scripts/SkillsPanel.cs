@@ -115,15 +115,16 @@ public sealed class SkillsPanel : MonoBehaviour
         var options=new[]{
             (StartingPreset.Knight,"Knight","Sword, ward and a steel hauberk. Starts with Shield Bash: heavy posture pressure, staggers."),
             (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Carries an Apprentice's Staff and Robe, which strengthen arcane abilities."),
-            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Carries a Pilgrim's Mace, Holy Symbol and Vestments, which strengthen divine abilities.")};
+            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Carries a Pilgrim's Mace, Holy Symbol and Vestments, which strengthen divine abilities."),
+            (StartingPreset.Thief,"Thief","Twin Fangs and Shadow Leathers, smoke bombs and lockpicks. Starts with Ambush. Backstabs and critical hits with daggers, blows that only graze, and hiding low in shade. Earns notoriety for talents.")};
         for(int i=0;i<options.Length;i++)
         {
             var (preset,name,text)=options[i];
-            var r=new Rect(24+i*282,124,270,300);
+            var r=new Rect(24+i*209,124,201,300);
             Fill(r,Slate);
             GUI.Label(new Rect(r.x+14,r.y+12,240,36),name,title);
-            GUI.Label(new Rect(r.x+14,r.y+58,244,170),text,label);
-            if(Button(new Rect(r.x+14,r.y+246,242,40),"Begin as "+name,true))
+            GUI.Label(new Rect(r.x+12,r.y+52,180,190),text,small);
+            if(Button(new Rect(r.x+12,r.y+246,177,40),"Begin as "+name,true))
                 Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
         }
     }

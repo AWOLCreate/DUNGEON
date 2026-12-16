@@ -48,7 +48,7 @@ public sealed partial class DungeonParty
             }
             case "kit":
             {
-                if(p.kitted || op.a<=0 || op.a>(int)StartingPreset.Priest)return true;
+                if(p.kitted || op.a<=0 || op.a>(int)StartingPreset.Thief)return true;
                 p.kitted=true;
                 var got=CharacterSkills.GrantStartingGear((StartingPreset)op.a,bag);
                 p.Say(got.Count>0?"Received "+string.Join(", ",got)+".":"No room for the starting gear.");

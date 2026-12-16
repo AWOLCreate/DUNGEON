@@ -14,7 +14,7 @@ public sealed partial class DungeonParty
         public bool host,ready,you;
     }
     const string Gap="   /   ";
-    static string PresetName(int p)=>p>0 && p<=(int)StartingPreset.Priest?((StartingPreset)p).ToString():"no preset";
+    static string PresetName(int p)=>p>0 && p<=(int)StartingPreset.Thief?((StartingPreset)p).ToString():"no preset";
     // One roster line per member: name / [host /] preset / ready|waiting.
     string Members()=>Clean(display)+Gap+"host"+Gap+PresetName((int)CharacterSkills.Preset)+Gap+(ready?"ready":"waiting")+"\n"+
         string.Join("\n",peers.Select(p=>(p.name??"Connecting")+Gap+PresetName(p.preset)+Gap+(p.ready?"ready":"waiting")));

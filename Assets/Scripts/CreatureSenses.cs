@@ -71,6 +71,7 @@ public static class Stimulus
         // The host's world is the only one that listens.
         if(!rules.hearing || DungeonParty.Guest || !Application.isPlaying)return;
         if(intensity<0)intensity=rules.loudness[(int)kind];
+        intensity*=ThiefArts.Hush(source,kind);
         intensity=Mathf.Clamp(intensity,0,100);
         if(intensity<=0)return;
         var e=new NoiseEvent{position=at,source=source,kind=kind,intensity=intensity,duration=duration,time=Time.time,

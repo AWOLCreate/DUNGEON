@@ -107,7 +107,7 @@ public sealed partial class AbilityCaster
             var d=at-v.at;d.y=0;
             if(d.magnitude<=v.radius && Mathf.Abs(at.y-v.at.y)<2.5f)return VeilSight;
         }
-        return 1;
+        return ThiefArts.Concealment(at);
     }
     public static float TickEvery(AbilityDefinition a)=>a.id=="gravity_well" || a.id=="singularity"?0:1;
 

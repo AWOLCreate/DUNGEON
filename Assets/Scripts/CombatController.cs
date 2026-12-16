@@ -214,6 +214,7 @@ public sealed partial class CombatController : MonoBehaviour
     }
     public int ResolveIncoming(int amount,Vector3 source,float stagger,float push,bool blockable=true,Vector3 incoming=default)
     {
+        amount=ThiefArts.Graze(this,amount);
         var dir=Vector3.ProjectOnPlane(source-transform.position,Vector3.up).normalized;
         bool blocked=blockable && Guarding && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(GuardArc*.5f*Mathf.Deg2Rad);
         if(Guarding)parryStart=float.NegativeInfinity;
@@ -536,6 +537,7 @@ public sealed partial class CombatController : MonoBehaviour
         // Then region, contact quality and weapon condition. A finishing strike that connects ends an eligible creature outright.
         int amount=finishing?target.CurrentHealth:Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*(1+bonus)*ChargeScale.x*zone.health*quality*Edge));
         if(!finishing)amount=GearEffects.Strike(this,target,amount);
+        if(!finishing && player && player==DungeonParty.Local<PlayerAttack>())amount=ThiefArts.Strike(this,target,amount);
         LastPart=Contact.Part;LastQuality=quality;
         int before=target.CurrentHealth;
         target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback,null,default,Contact.Part,zone.posture));
