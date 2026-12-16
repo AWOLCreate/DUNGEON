@@ -27,13 +27,15 @@ public static partial class PhaseIIITest
         // --- Every ability has a role, and every role has more than one ability ---------------------------------------
         var roles=new Dictionary<string,string[]>
         {
-            ["offensive damage"]=new[]{"power_strike","piercing_thrust","whirlwind","arcane_bolt","fireball","chain_lightning"},
-            ["posture pressure"]=new[]{"shield_bash","power_strike"},
-            ["defensive utility"]=new[]{"iron_guard","divine_barrier","divine_light","mage_light"},
+            ["offensive damage"]=new[]{"power_strike","piercing_thrust","whirlwind","arcane_bolt","fireball","chain_lightning","meteor","ice_lance","thunderstrike","soul_drain","divine_smite","rising_dragon","piercing_assault","ambush","iron_fist","earthshatter"},
+            ["posture pressure"]=new[]{"shield_bash","power_strike","gravity_crush","divine_smite","iron_fist","earthshatter"},
+            ["defensive utility"]=new[]{"iron_guard","divine_barrier","divine_light","mage_light","frozen_barrier","bone_armor","counter_stance","smoke_veil"},
             ["healing"]=new[]{"healing_light","mass_heal","consecration"},
-            ["positioning"]=new[]{"phantom_step","blink","gravity_well"},
-            ["crowd control"]=new[]{"shield_bash","frost_nova","gravity_well","divine_light"},
-            ["cooperative support"]=new[]{"healing_light","mass_heal","purification","resurrection","consecration"},
+            ["positioning"]=new[]{"phantom_step","blink","gravity_well","lightning_dash","shadow_step","repulsion"},
+            ["crowd control"]=new[]{"shield_bash","frost_nova","gravity_well","divine_light","flame_wall","blizzard","storm_field","singularity","repulsion","blade_tempest"},
+            ["cooperative support"]=new[]{"healing_light","mass_heal","purification","resurrection","consecration","sanctuary","guardian_spirit"},
+            ["empowerment"]=new[]{"fire_infusion","summon_wraith"},
+            ["exploration"]=new[]{"telekinesis","detect_treasure","recall","mage_light"},
         };
         var without=all.Where(a=>!roles.Values.Any(r=>r.Contains(a.id))).Select(a=>a.displayName).ToList();
         var unknown=roles.Values.SelectMany(r=>r).Where(id=>AbilityLibrary.Get(id)==null).Distinct().ToList();
@@ -46,7 +48,7 @@ public static partial class PhaseIIITest
         var schools=new[]{AbilityCategory.Martial,AbilityCategory.Arcane,AbilityCategory.Divine};
         var breadth=schools.Select(s=>roles.Count(r=>r.Value.Any(id=>AbilityLibrary.Get(id).category==s))).ToArray();
         Check(without.Count==0 && unknown.Count==0 && honest && thin==0 && breadth.All(b=>b>=3),
-            $"all {all.Count} abilities have a role and each of the 7 roles has at least two ({string.Join(", ",roles.Select(r=>r.Key+" "+r.Value.Length))}); "+
+            $"all {all.Count} abilities have a role and each of the {roles.Count} roles has at least two ({string.Join(", ",roles.Select(r=>r.Key+" "+r.Value.Length))}); "+
             $"martial covers {breadth[0]} roles, arcane {breadth[1]}, divine {breadth[2]}"+(without.Count>0?"; WITHOUT a role: "+string.Join(", ",without):""));
 
         // --- No ability is a plain better copy of another -------------------------------------------------------------
@@ -58,7 +60,9 @@ public static partial class PhaseIIITest
         {
             if(a==b)continue;
             // b is no worse than a in anything a player would choose it for.
-            bool noWorse=b.amount>=a.amount && b.posture>=a.posture && b.stagger>=a.stagger && b.cost<=a.cost && b.cooldown<=a.cooldown && Far(b)>=Far(a) && (Many(b) || !Many(a)) && b.duration>=a.duration && b.castTime<=a.castTime;
+            // Pulling foes in (Gravity Well, Singularity) is a reason to choose an ability that the numbers do not show.
+            static bool Pulls(AbilityDefinition x)=>x.id is "gravity_well" or "singularity";
+            bool noWorse=b.amount>=a.amount && b.posture>=a.posture && b.stagger>=a.stagger && b.cost<=a.cost && b.cooldown<=a.cooldown && Far(b)>=Far(a) && (Many(b) || !Many(a)) && (Pulls(b) || !Pulls(a)) && b.duration>=a.duration && b.castTime<=a.castTime;
             bool sameNeed=b.requirement==a.requirement && b.resource==a.resource;
             if(noWorse && sameNeed)beaten.Add($"{a.displayName} by {b.displayName}");
         }

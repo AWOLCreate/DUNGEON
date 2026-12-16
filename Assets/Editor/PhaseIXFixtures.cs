@@ -232,13 +232,15 @@ public static partial class PhaseIIITest
         bag.AddItem(key.Create());
         bool opened=box.Use(p);
         foreach(var _ in Wait(.8f))yield return null;
-        bool two=box.Spilled.Count==2 && box.Spilled.All(x=>x && !x.Claimed && x.definition) && box.Spilled[0].definition==spoils[0] && box.Spilled[1].definition==spoils[1];
+        // About one chest in four also holds an ancient tablet (Professions); this chest's name may be one of them.
+        var held=box.Spilled.Where(x=>!(x && x.definition && x.definition.id==Professions.Tablet)).ToList();int spilt=box.Spilled.Count;
+        bool two=held.Count==2 && spilt-held.Count<=1 && held.All(x=>x && !x.Claimed && x.definition) && held[0].definition==spoils[0] && held[1].definition==spoils[1];
         bool gone=!bag.items.Any(i=>i.definition==key);
-        bool empty=!box.Use(p) && box.Spilled.Count==2;
+        bool empty=!box.Use(p) && box.Spilled.Count==spilt;
         int packed=bag.items.Count;
-        bool took=two && bag.Collect(box.Spilled[0]) && bag.items.Count==packed+1;
+        bool took=two && bag.Collect(held[0]) && bag.items.Count==packed+1;
         CombatLabCheck.Capture(p.playerCamera,"Hunt/Fix_Chest",box.transform.position+Vector3.up*.5f,150,2.2f);
-        Check(refused && opened && two && gone && empty && took,"a locked chest wants its key; opened, it sets out exactly what it held, once, as ordinary pickups, and is empty afterwards");
+        Check(refused && opened && two && gone && empty && took,"a locked chest wants its key; opened, it sets out exactly what it held, once, as ordinary pickups, and is empty afterwards"+$" (refused {refused}, opened {opened}, two {two}: {box.Spilled.Count} {string.Join("+",box.Spilled.Select(x=>x && x.definition?x.definition.name:"none"))}, key gone {gone}, empty {empty}, took {took}, clue {box.Clue})");
         var other=DungeonFixtures.Chest(null,"t.chest2",arena+Vector3.right*3,Quaternion.identity);
         other.loot.Add(spoils[0]);
         other.Restore(1);
