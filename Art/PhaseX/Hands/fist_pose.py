@@ -8,6 +8,9 @@ def x(a):return Q((1,0,0),radians(a))
 def y(a):return Q((0,1,0),radians(a))
 def z(a):return Q((0,0,1),radians(a))
 FIST_THUMB=((1.6,.2,0),(1.2,1.5,1.1),(.3,.4,.3))
+# The fist's thumb as measured by thumb_tune.py (swing, fold and roll in degrees per joint, base to tip): no skin inside
+# the fingers or palm, the pad resting on the front of the index and middle fingers.
+FIST_THUMB_FOUND=((70.8,25.0,15.0),(-10.0,70.0,57.0),(40.0,-27.5,18.8))
 # A relaxed thumb lies along the side of the index finger, bending only a little at each joint.
 EASY_THUMB=((.9,.2,0),(.2,1.0,1.2),(.3,.4,.3))
 def graded(base,step):
@@ -16,7 +19,7 @@ def graded(base,step):
 STYLES={
  # Chosen in game from trial fists side by side (HandSweep HAND_TRIES): fingers gathered together so the closed hand is
  # one block, the last joints not curled back on themselves, the thumb lying across the fingers instead of hooking over.
- 'Fist':dict(curl=graded((95,205,265),1.5),gather={'Index':20,'Middle':7,'Ring':-7,'Little':-20},thumb=(50,FIST_THUMB)),
+ 'Fist':dict(curl=graded((95,205,265),1.5),gather={'Index':20,'Middle':7,'Ring':-7,'Little':-20},thumb=(1,FIST_THUMB_FOUND)),
  'Open':dict(curl=graded((4,8,11),1),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(6,EASY_THUMB)),
  'Rest':dict(curl=graded((14,32,46),3),gather={'Index':3,'Middle':1,'Ring':-1,'Little':-4},thumb=(14,EASY_THUMB)),
  'Defend':dict(curl=graded((16,34,48),3),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(12,EASY_THUMB)),
