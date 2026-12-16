@@ -94,6 +94,8 @@ public static class StarterArmoryBuild
         }
         // Existing supplies offered as they are, in bundles (StartingArmory.Bundle): twenty arrows, three of each tool.
         Offer("Loadout/Arrow",5);Offer("Loadout/Torch",2);Offer("Loadout/Lockpicks",5);Offer("Loadout/SmokeBomb",5);Offer("Loadout/Caltrops",5);
+        // Three bandages: each stops bleeding and closes 20 health (RR-008: a careful beginner can bind wounds between fights).
+        Offer("Loadout/Professions/Bandage",5);
         AssetDatabase.SaveAssets();
         Debug.Log($"ARMORY built {Weapons.Length} weapons, a shield and {Outfits.Length*Pieces.Length} armor pieces");
         if(Application.isBatchMode)EditorApplication.Exit(0);
