@@ -141,8 +141,26 @@ public sealed class AudioCuePlayer : MonoBehaviour
         foreach(var v in pool)if(v.source.loop && v.source!=bed)v.source.Stop();
         listener=null;
         old=bed;
-        var key=current.name.Contains("Guild")?"Guild":current.name.Contains("Camp")?"Camp":"Dungeon";
-        bed=Play(key,default,Bus.Ambience,0,true,32);
+        bedKey=current.name.Contains("Guild")?"Guild":current.name.Contains("Camp")?"Camp":PlaceBed();
+        bed=Play(bedKey,default,Bus.Ambience,0,true,32);
+    }
+    string bedKey;
+    // In the dungeon scene the bed follows the player: open air on the field before the gates, Kista's halls, or the mines.
+    static string PlaceBed()
+    {
+        if(!KistaWorld.Live)return "Dungeon";
+        var who=DungeonParty.Local<PlayerAttack>();
+        if(!who || !KistaWorld.Live.Indoors(who.transform.position))return "Field";
+        return KistaWorld.Live.plan!=null && KistaWorld.Live.plan.destination=="hollowdeep"?"Mines":"Dungeon";
+    }
+    void FollowPlace()
+    {
+        if(bedKey!="Dungeon" && bedKey!="Field" && bedKey!="Mines")return;
+        string want=PlaceBed();
+        if(want==bedKey)return;
+        if(old)old.Stop();
+        old=bed;bedKey=want;
+        bed=Play(want,default,Bus.Ambience,0,true,32);
     }
     public static AudioSource Play(string key,Vector3 point,Bus bus=Bus.World,float gain=.48f,bool loop=false,int priority=128,AudioClip custom=null)
     {
@@ -226,6 +244,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
     }
     void Update()
     {
+        if(Time.frameCount%15==0)FollowPlace();
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
         if(bed)bed.volume=Mathf.MoveTowards(bed.volume,.116f,Time.unscaledDeltaTime*.126f);
         if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}

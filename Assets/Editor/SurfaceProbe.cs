@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,7 +9,8 @@ using Object=UnityEngine.Object;
 
 // Audio: which footstep surface each place reports (SurfaceSound.Under), on a grid round the spawn and in every room.
 //   -executeMethod SurfaceProbe.Run
-// Logs SURFACE <place>: counts per surface, and the collider names behind each.
+// Logs SURFACE <place>: counts per surface, and the collider names behind each; and SURFACE bed: the ambience at the
+// spawn outside and inside a room.
 [InitializeOnLoad]
 public static class SurfaceProbe
 {
@@ -58,16 +59,32 @@ public static class SurfaceProbe
         for(int i=0;i<600;i++){if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==scene && DungeonParty.Local<PlayerAttack>() && (scene!="DungeonScene" || KistaWorld.Live && KistaWorld.Live!=old && KistaWorld.Live.Rooms.Length>0))break;yield return null;}
         foreach(var _ in Wait(2))yield return null;
     }
+    static IEnumerable<object> Beds(string dungeon)
+    {
+        var f=typeof(AudioCuePlayer).GetField("bedKey",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+        var live=Object.FindAnyObjectByType<AudioCuePlayer>();
+        foreach(var _ in Wait(1))yield return null;
+        string outside=live?(string)f.GetValue(live):"none";
+        var me=DungeonParty.Local<PlayerAttack>();var cc=me.GetComponent<CharacterController>();
+        var start=me.transform.position;
+        cc.enabled=false;me.transform.position=KistaWorld.Live.Rooms[1].position+Vector3.up*.1f;cc.enabled=true;
+        foreach(var _ in Wait(1))yield return null;
+        string inside=live?(string)f.GetValue(live):"none";
+        cc.enabled=false;me.transform.position=start;cc.enabled=true;
+        Debug.Log($"SURFACE bed {dungeon}: outside {outside}, inside {inside}");
+    }
     static IEnumerator<object> Play()
     {
         foreach(var _ in Load("DungeonScene","kista"))yield return null;
         var me=DungeonParty.Local<PlayerAttack>().transform.position;
         Report("Kista approach (spawn, 40 m grid)",Grid(me,20,2));
         Report("Kista rooms",KistaWorld.Live.Rooms.SelectMany(r=>Grid(r.position,4,2)));
+        foreach(var _ in Beds("Kista"))yield return null;
         foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
         me=DungeonParty.Local<PlayerAttack>().transform.position;
         Report("Hollowdeep spawn (20 m grid)",Grid(me,10,2));
         Report("Hollowdeep halls",KistaWorld.Live.Rooms.SelectMany(r=>Grid(r.position,4,2)));
+        foreach(var _ in Beds("Hollowdeep"))yield return null;
         foreach(var _ in Load("CampScene",null))yield return null;
         Report("Camp (40 m grid)",Grid(DungeonParty.Local<PlayerAttack>().transform.position,20,2));
         foreach(var _ in Load("GuildScene",null))yield return null;

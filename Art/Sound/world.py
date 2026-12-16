@@ -1,4 +1,4 @@
-"""Footsteps on every surface, and the camp, guild and dungeon ambience beds.
+"""Footsteps on every surface, and the camp, guild and dungeon ambience beds (camp, guild, Kista's halls, the open field outside, the mines).
 
 Steps: the real boot recordings (Kenney, CC0) carry the heel-and-toe of each step; each surface adds
 what the material itself does (grass blades, gravel stones, splash and bubbles, plate ring, bone
@@ -203,12 +203,76 @@ def bed_guild(d):
     return 0.06 * tone + hall
 
 
+def chirp(d, f0, f1, wob=0.0):
+    """One bird note: a fast pitch sweep with a little warble, softly enveloped."""
+    t = clock(d)
+    f = np.interp(t, [0, d], [f0, f1]) * (1 + wob * np.sin(2 * np.pi * 38 * t))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 2
+
+
+def bed_field(d):
+    """Open air before the dungeon gates: wind across the grass, leaves in the treeline, distant birds."""
+    n = int(d * SR)
+    wind = shape(noise(n), lambda f, tt: formants(f, [(250 + 150 * np.sin(tt * 0.4), 500, 1), (1200, 1800, 0.35)], 0.02))
+    wind *= 0.35 + 0.65 * drift(n, 0.1)
+    grass = bandnoise(n, 2500, 9000) * (0.2 + 0.8 * drift(n, 0.25)) * 0.25
+    leaves = grains(d, int(d * 30), 3000, 10000, width=(0.001, 0.006), span=(0, d)) * (0.15 + drift(n, 0.18))
+    birds = np.zeros(n)
+    for _ in range(int(r(3, 5))):                      # a far song: a few notes, then quiet
+        a = r(0.3, d - 2)
+        f = r(2600, 4200)
+        for j in range(int(r(3, 7))):
+            dd = r(0.06, 0.16)
+            c = chirp(dd, f * r(0.9, 1.15), f * r(0.7, 1.3), r(0, 0.04))
+            i = int((a + j * r(0.12, 0.22)) * SR)
+            birds[i:i + len(c)] += c[:n - i] * r(0.3, 0.7)
+    birds = lowpass(birds, 6000)
+    birds = room(birds, rt60=0.9, bright=5000, wet=0.5)
+    return 0.22 * wind / (np.abs(wind).max() + 1e-9) + 0.03 * grass + 0.05 * leaves + 0.3 * birds / (np.abs(birds).max() + 1e-9)
+
+
+def bed_mines(d):
+    """The Hollowdeep: dripping water, timbers taking the weight, loose rock trickling, a far pick at work."""
+    n = int(d * SR)
+    tone = brown(n, 120)
+    tone /= np.abs(tone).max() + 1e-9
+    events = np.zeros(n)
+    for _ in range(int(r(8, 12))):                      # drips, quicker than Kista's
+        a = r(0.2, d - 0.5)
+        dd = bubble(0.25, r(1100, 2600), 0.0)
+        i = int(a * SR)
+        events[i:i + len(dd)] += dd[:n - i] / (np.abs(dd).max() + 1e-9) * r(0.15, 0.35)
+    for _ in range(int(r(1, 3))):                      # a timber prop creaks under load
+        from matter import wood_creak
+        c = wood_creak(r(0.6, 1.1), r(1.2, 1.8))
+        i = int(r(0.5, d - 1.5) * SR)
+        events[i:i + len(c)] += c[:n - i] / (np.abs(c).max() + 1e-9) * r(0.2, 0.3)
+    for _ in range(int(r(1, 3))):                      # pebbles trickle down a face
+        from matter import rock_fall
+        c = rock_fall(r(0.6, 1.2), int(r(6, 14)), 0.25)
+        i = int(r(0.5, d - 1.5) * SR)
+        events[i:i + len(c)] += c[:n - i] / (np.abs(c).max() + 1e-9) * r(0.12, 0.2)
+    a = r(1, d - 4)
+    for j in range(int(r(3, 5))):                      # a far pick, a few strokes
+        from matter import rock_hit
+        c = lowpass(rock_hit(0.3, 0.8, 1.6), 2000)
+        i = int((a + j * r(0.9, 1.2)) * SR)
+        events[i:i + len(c)] += c[:n - i] / (np.abs(c).max() + 1e-9) * 0.18
+    return 0.035 * tone + room(events, rt60=2.6, bright=2200, wet=0.7)
+
+
 if __name__ == '__main__':
     seed(67)
     STEPS = [k(f'footstep0{i}') for i in range(10)]
+    if sys.argv[1:] == ['places']:              # only the field and mine beds
+        cue('Field', lambda i: loop(bed_field), edges=False)
+        cue('Mines', lambda i: loop(bed_mines), edges=False)
+        sys.exit(0)
     for s in 'Grass Gravel Sand Water Metal Bone Glass Hide'.split():
         cue(s, lambda i, s=s: surface(s, i))
     cue('Dungeon', lambda i: loop(bed_dungeon), edges=False)
     cue('Camp', lambda i: loop(bed_camp), edges=False)
     cue('Guild', lambda i: loop(bed_guild), edges=False)
+    cue('Field', lambda i: loop(bed_field), edges=False)
+    cue('Mines', lambda i: loop(bed_mines), edges=False)
     print('world written')
