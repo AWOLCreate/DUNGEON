@@ -9,7 +9,7 @@ argv=sys.argv[sys.argv.index('--')+1:]
 out=os.path.abspath(argv[0]);src=argv[1] if len(argv)>1 else os.path.join(os.path.dirname(__file__),'fist_pose.py')
 here=os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=os.path.join(here,'../../../Assets/CharacterValidation/DungeonMotion.fbx'))
+bpy.ops.import_scene.fbx(filepath=os.environ.get('FIST_BODY') or os.path.join(here,'../../../Assets/CharacterValidation/DungeonMotion.fbx'))
 rig=[o for o in bpy.data.objects if o.type=='ARMATURE'][0];mesh=[o for o in bpy.data.objects if o.type=='MESH'][0]
 spec=importlib.util.spec_from_file_location('pose',src);pose=importlib.util.module_from_spec(spec);spec.loader.exec_module(pose)
 D=pose.table(rig.data.bones)
