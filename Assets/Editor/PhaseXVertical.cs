@@ -76,11 +76,15 @@ public static class PhaseXVertical
         // Batch frames run far faster than real time: fix each frame at 1/30 s so step limits mean game seconds.
         Time.captureFramerate=30;
         steps.Enqueue(("mount the ladder",()=>{Put(lad.Base);return me.BeginClimb(lad,false);},5));
-        steps.Enqueue(("climb up",()=>{me.ClimbAxisOverride=1;return !me.Climbing;},900));
+        float gesture=0;var hands=new HashSet<string>();
+        steps.Enqueue(("climb up",()=>{me.ClimbAxisOverride=1;gesture=Mathf.Max(gesture,ClimbGesture.WeightOf(me.GetComponent<LiveCharacterAnimation>()));
+            var side=ClimbGesture.Reaching(me.GetComponent<LiveCharacterAnimation>());if(side!="")hands.Add(side);return !me.Climbing;},900));
         steps.Enqueue(("arrive on the platform",()=>{me.ClimbAxisOverride=null;
             Ok(Mathf.Abs(me.transform.position.y-lad.TopExit.y)<.35f && Vector3.Distance(me.transform.position,lad.TopExit)<.8f,$"climbing up ends standing on the platform (height {me.transform.position.y-lad.Base.y:0.00} of {lad.Height})");return true;},1));
         steps.Enqueue(("settle",()=>frames>30,40));
-        steps.Enqueue(("stays on the platform",()=>{Ok(Mathf.Abs(me.transform.position.y-lad.TopExit.y)<.35f,"the player stays on the platform after climbing");return true;},1));
+        steps.Enqueue(("stays on the platform",()=>{Ok(Mathf.Abs(me.transform.position.y-lad.TopExit.y)<.35f,"the player stays on the platform after climbing");
+            Ok(gesture>.95f && hands.Count==2,$"the climb goes hand over hand (pose weight {gesture:0.00}, hands reaching: {string.Join(", ",hands)})");
+            Ok(ClimbGesture.WeightOf(me.GetComponent<LiveCharacterAnimation>())==0,"the arms let go of the climbing pose on the landing");return true;},1));
         steps.Enqueue(("mount from the top",()=>me.BeginClimb(lad,true),5));
         steps.Enqueue(("climb down",()=>{me.ClimbAxisOverride=-1;return !me.Climbing;},900));
         steps.Enqueue(("arrive on the floor",()=>{me.ClimbAxisOverride=null;

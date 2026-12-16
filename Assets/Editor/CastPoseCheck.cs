@@ -42,7 +42,7 @@ public static class CastPoseCheck
         foreach(var m in MonsterBrain.Living.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);
         foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
         string[] names={"CastHandReady","CastHandRelease","CastSymbolReady","CastSymbolRelease","CastRaiseReady","CastRaiseRelease","CastBothReady","CastBothRelease","CastBroken","CastBrokenRaise"};
-        Ok(CastPose.Authored==10 && names.All(CastPose.Has),$"ten authored poses load ({CastPose.Authored})");
+        Ok(CastPose.Authored==12 && names.All(CastPose.Has) && CastPose.Has("ClimbLeftHigh") && CastPose.Has("ClimbRightHigh"),$"twelve authored poses load, ten casting and two climbing ({CastPose.Authored})");
         Ok(CastPose.Local("CastHandReady","LeftIndex2",out _) && CastPose.Local("CastBothReady","RightLowerArm",out _) && CastPose.Local("CastBothReady","LeftThumb1",out _) && !CastPose.Local("CastRaiseReady","RightIndex1",out _),
             "free-hand poses carry the fingers; the weapon hand keeps its grip");
         // Equipment decides the gesture.

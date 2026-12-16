@@ -52,6 +52,14 @@ def left(upper,lower,hand,roll,fingers,thumb,spread=0):
 def right(upper,lower,hand,roll):
     # The weapon hand keeps the grip the weapon gives it: arm only.
     return dict(side='Right',upper=upper,lower=lower,hand=hand,roll=roll,curl=None)
+def gripping(side,upper,lower,hand,roll,fingers=78,thumb=42):
+    # Spec 162, ladders: a hand closed round a rung (the right hand too; a held weapon is not drawn while climbing).
+    return dict(side=side,upper=upper,lower=lower,hand=hand,roll=roll,curl=fingers,thumb=thumb,spread=0)
+def mirror(v):return (-v[0],v[1],v[2])
+# Left-hand directions (upper arm, forearm, hand, palm roll). High: reaching forward and up to the rung above the head,
+# elbow soft. Low: pulling at the chest, forearm turned in toward the middle of the ladder, knuckles up.
+HIGH=((.14,-.56,.82),(-.06,-.62,.78),(-.04,-.74,.67),(0,0,1))
+LOW=((.22,-.42,-.88),(-.36,-.88,.31),(-.2,-.96,.2),(0,0,-1))
 POSES={
  # Free hand: power gathered in a cupped palm at the ribs, then pushed out through an open hand.
  'CastHandReady':  [left((.34,-.12,-1),(-.42,-.86,.30),(-.45,-.85,.25),(0,0,1),38,20)],
@@ -68,6 +76,10 @@ POSES={
  # Interrupted: the casting arm is knocked wide and the fingers fly open.
  'CastBroken':     [left((.86,.16,-.48),(.62,-.30,.72),(.5,-.1,.86),(0,-1,0),10,0,12)],
  'CastBrokenRaise':[right((-.86,.16,-.48),(-.62,-.30,.72),(-.5,-.1,.86),(0,-1,0))],
+ # Ladder: hand over hand. One hand reaches high for the next rung while the other pulls at the chest; the climb
+ # alternates between the two.
+ 'ClimbLeftHigh':[gripping('Left',*HIGH),gripping('Right',*map(mirror,LOW[:3]),LOW[3])],
+ 'ClimbRightHigh':[gripping('Right',*map(mirror,HIGH[:3]),HIGH[3]),gripping('Left',*LOW)],
 }
 cam=bpy.data.cameras.new('CastReview');camo=bpy.data.objects.new('CastReview',cam);bpy.context.scene.collection.objects.link(camo)
 bpy.context.scene.camera=camo
@@ -107,11 +119,12 @@ import numpy as np
 names=list(POSES)
 w,h=sc.render.resolution_x,sc.render.resolution_y
 for view in ('front','side'):
-    sheet=np.zeros((h*2,w*5,4),dtype=np.float32)
+    cols=(len(names)+1)//2
+    sheet=np.zeros((h*2,w*cols,4),dtype=np.float32)
     for i,n in enumerate(names):
         im=bpy.data.images.load(os.path.join(review,n+'_'+view+'.png'))
         px=np.array(im.pixels[:],dtype=np.float32).reshape(h,w,4)
         r,c=1-i%2,i//2
         sheet[r*h:(r+1)*h,c*w:(c+1)*w]=px
-    o=bpy.data.images.new('Sheet_'+view,w*5,h*2);o.pixels[:]=sheet.ravel().tolist();o.filepath_raw=os.path.join(review,'CastSheet_'+view+'.png');o.file_format='PNG';o.save()
-print('CAST saved',len(out),'poses; sheet columns',[names[i]+' / '+names[i+1] for i in range(0,10,2)])
+    o=bpy.data.images.new('Sheet_'+view,w*cols,h*2);o.pixels[:]=sheet.ravel().tolist();o.filepath_raw=os.path.join(review,'CastSheet_'+view+'.png');o.file_format='PNG';o.save()
+print('CAST saved',len(out),'poses; sheet columns',[names[i]+' / '+names[i+1] for i in range(0,len(names)-1,2)])
