@@ -145,5 +145,13 @@ if __name__ == '__main__':
     # tightened grip and a low ring of the blade at full charge (Primed). No tones beyond the blade's.
     cue('Gather', lambda d, i: mix((0, vocal(d, [(0, 110), (1, 110)], [(0, 'u'), (1, 'a')], [(0, 0), (0.7, 1), (1, 0)], size=1.0, breath=3.0, jitter=0.0), 0.6),
                                    (0, swing(d, 200, 1400, 0.6, whistle=0.0, peak_at=0.85, rustle=0.6), 0.8), d=d))
-    cue('Primed', lambda d, i: mix((0, trim(k('handleSmallLeather')), 0.6), (0.02, fftconv(exciter(300, width=0.002, hp=1500), modal(int(d * SR), [(f, d * 0.8, 1 / (j + 1)) for j, f in enumerate((1180, 3240, 6350))]))[:int(d * SR)], 0.35), d=d))
+    # Primed is both a heavy blow at full charge and the cast of an Arcane ability (AbilityDefinition), so it is
+    # neither a blade nor a beep: a short in-drawn rush of air that settles into a struck crystal's shimmer.
+    def primed(d, i):
+        n = int(d * SR)
+        t = clock(d)
+        rush = bandnoise(n, 1200, 9000) * np.interp(t, [0, d * 0.35, d * 0.5, d], [0, 1, 0.25, 0])
+        from matter import crystal
+        return mix((0, rush, 0.7), (d * 0.3, crystal(d * 0.7, r(1500, 1700), 3), 0.45), d=d)
+    cue('Primed', primed)
     print('body written')
