@@ -17,7 +17,7 @@ public sealed class FirstSteps : MonoBehaviour
     static bool setupDone;
     static FirstSteps live;
     int pickedAtEntry=-1;bool mirrorShown;
-    GUIStyle line;
+    GUIStyle line,small;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -60,6 +60,22 @@ public sealed class FirstSteps : MonoBehaviour
         };
     }
     public static bool Showing=>Objective()!="";
+    // RR-004: the controls the next step needs, under the objective, so a new player never has to open the controls list.
+    public static string Hint()
+    {
+        string text=Objective();
+        if(text=="")return "";
+        if(text.EndsWith("press K"))return "K opens Skills & Magic. Its Controls tab lists every key.";
+        string scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        string dodge=CombatTuning.Live?CombatTuning.Live.dodgeKey switch{KeyCode.LeftAlt=>"Left Alt",KeyCode.Space=>"Space",var k=>k.ToString()}:"Left Alt";
+        return Reached switch
+        {
+            Stage.SetOut=>"W A S D to move, Left Shift to sprint. Look at the expedition table and click Plan expedition.",
+            Stage.Carve=>$"Left mouse attacks, right mouse guards, {dodge} dodges. Press E on a fallen creature to carve it; F picks things up.",
+            Stage.Extract=>scene=="DungeonScene"?"Walk back out the way you came. At the caravan, look at Return to Camp and click.":"I opens your pack.",
+            _=>""
+        };
+    }
     void Update()
     {
         if(DungeonParty.Guest)return;
@@ -95,5 +111,14 @@ public sealed class FirstSteps : MonoBehaviour
         line.fontSize=Mathf.RoundToInt(15*s);
         float w=line.CalcSize(new GUIContent(text)).x+40;
         GUI.Box(new Rect(Screen.width*.5f-w*.5f,Screen.height*.085f,w,28*s),text,line);
+        string hint=Hint();
+        if(hint=="")return;
+        small??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,wordWrap=false,normal={textColor=new Color(.9f,.88f,.82f)}};
+        small.fontSize=Mathf.RoundToInt(13*s);
+        float hw=small.CalcSize(new GUIContent(hint)).x+24;
+        var shade=GUI.color;GUI.color=new Color(0,0,0,.55f);
+        GUI.DrawTexture(new Rect(Screen.width*.5f-hw*.5f,Screen.height*.085f+29*s,hw,22*s),Texture2D.whiteTexture);
+        GUI.color=shade;
+        GUI.Label(new Rect(Screen.width*.5f-hw*.5f,Screen.height*.085f+29*s,hw,22*s),hint,small);
     }
 }

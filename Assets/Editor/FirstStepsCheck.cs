@@ -63,14 +63,17 @@ public static class FirstStepsCheck
         skills.Toggle();
         foreach(var _ in Wait(.3f))yield return null;
         Ok(FirstSteps.Objective().StartsWith("Go to the expedition table"),"then: "+FirstSteps.Objective());
+        Ok(FirstSteps.Hint().Contains("W A S D") && FirstSteps.Hint().Contains("expedition table"),"with the keys it needs underneath: "+FirstSteps.Hint());
         SceneManager.LoadScene("DungeonScene");
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name=="DungeonScene" && DungeonParty.Local<Inventory>(),60))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
         Ok(FirstSteps.Reached==FirstSteps.Stage.Carve && FirstSteps.Objective().StartsWith("Fell a creature"),"in Kista: "+FirstSteps.Objective());
+        Ok(FirstSteps.Hint().Contains("Left mouse") && FirstSteps.Hint().Contains("guards") && FirstSteps.Hint().Contains("Press E on a fallen creature"),"and the fighting and carving keys: "+FirstSteps.Hint());
         bag=DungeonParty.Local<Inventory>();
         bag.AddItem(Resources.Load<ItemDefinition>("Loadout/Dagger").Create());
         foreach(var _ in Wait(.3f))yield return null;
         Ok(FirstSteps.Reached==FirstSteps.Stage.Extract && FirstSteps.Objective().StartsWith("Find the way out"),"something taken, now: "+FirstSteps.Objective());
+        Ok(FirstSteps.Hint().Contains("Return to Camp"),"and how to leave: "+FirstSteps.Hint());
         SceneManager.LoadScene("CampScene");
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name=="CampScene" && DungeonParty.Local<Inventory>(),60))yield return null;
         foreach(var _ in Wait(1))yield return null;
