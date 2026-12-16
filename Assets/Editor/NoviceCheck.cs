@@ -8,20 +8,28 @@ using UnityEngine;
 // (KistaWorld under NoviceGrace: the two Scavenger rooms, then three Hound dens, one at a time; no Brute) with no
 // healing between them but three bandages, used between fights below 70 health. The novice walks in, swings when in reach, guards four blows in ten and dodges three in ten, each at a random
 // moment of the wind-up (so most are late or early, never a practised parry), and lets the rest land.
-// Ten seeds; the target is at least seven survivals.
+// Three beginners, ten seeds each: careful on day one (target at least 7 survive), reckless on day one (swings only, no
+// bandages; target at least 3 fewer than careful, so careful play pays off), and careful on day two with the grace over
+// and the deep Brute back (measured, not checked). Pass -noviceonly careful|reckless to run one. On 2026-12-16: 9, 4 and 2 of 10.
 //   Unity -batchmode -executeMethod PhaseIIITest.Novice     prints "III results N checks, M failures"
 public static partial class PhaseIIITest
 {
     public static void Novice()=>Begin("novice",CombatLabBuild.Scene);
     static readonly string[][] DayOne={new[]{"Scavenger"},new[]{"Scavenger"},new[]{"Hound"},new[]{"Hound"},new[]{"Hound"}};
+    // Day two of a first expedition: the grace is over and the Kista dens are as the game places them, the deep Brute included.
+    static readonly string[][] DayTwo={new[]{"Scavenger"},new[]{"Scavenger"},new[]{"Hound"},new[]{"Hound"},new[]{"Hound"},new[]{"Hound"},new[]{"Brute"}};
     static IEnumerator NoviceRun()
     {
         string was=CharacterSkills.StorageKey;
         CharacterSkills.UseStore("Dungeon.NoviceCheck.Character");CharacterSkills.ResetCharacter();
-        try{var run=NoviceSteps();while(run.MoveNext())yield return run.Current;}
+        var args=System.Environment.GetCommandLineArgs();string only=args.SkipWhile(a=>a!="-noviceonly").Skip(1).FirstOrDefault();
+        // Careful: guards, dodges and bandages. Reckless: swings and nothing else. Careful play should pay off.
+        var profiles=new[]{("careful day one",DayOne,true,true),("reckless day one",DayOne,true,false),("careful day two",DayTwo,false,true)};
+        try{foreach(var pr in profiles){if(only!=null && !pr.Item1.StartsWith(only))continue;var run=NoviceSteps(pr.Item1,pr.Item2,pr.Item3,pr.Item4);while(run.MoveNext())yield return run.Current;CharacterSkills.ResetCharacter();}}
         finally{NoviceGrace.Forced=false;CharacterSkills.ResetCharacter();CharacterSkills.UseStore(was);}
     }
-    static IEnumerator NoviceSteps()
+    static readonly Dictionary<string,int> NoviceSurvived=new();
+    static IEnumerator NoviceSteps(string label,string[][] route,bool grace,bool careful)
     {
         // The kit: a sword in hand and light armor on.
         bag.bonusMaxWeight+=50;
@@ -32,7 +40,7 @@ public static partial class PhaseIIITest
             for(float t=Time.time+3;!bag.items[at].equipped && Time.time<t;){bag.Equip(at,d.slot);yield return null;}
         }
         // The first day of a first expedition, as the game runs it (ExpeditionDifficulty and NoviceGrace).
-        ExpeditionDifficulty.Guard(hp);NoviceGrace.Forced=true;
+        ExpeditionDifficulty.Guard(hp);NoviceGrace.Forced=grace;
         var motor=p.GetComponent<CharacterController>();
         int survived=0;var lines=new List<string>();
         int bandaged=0,dodges=0,blows=0,blowDamage=0,ticks=0,tickDamage=0,swings=0,landed=0;float fightTime=0;
@@ -52,13 +60,13 @@ public static partial class PhaseIIITest
             hp.ConfigureState(100,100,false);
             // Three bandages, as the Armory sells them; a careful beginner binds wounds between fights below 70 health.
             for(int i=bag.items.Count-1;i>=0;i--)if(bag.items[i].definition && bag.items[i].definition.id==Professions.Bandage)bag.Remove(i,bag.items[i].quantity);
-            var roll=Resources.LoadAll<ItemDefinition>("Loadout").First(d=>d.id==Professions.Bandage);bag.AddItem(roll.Create(3));
+            if(careful){var roll=Resources.LoadAll<ItemDefinition>("Loadout").First(d=>d.id==Professions.Bandage);bag.AddItem(roll.Create(3));}
             if(StatusBearer.Of(hp,false) is StatusBearer clean)foreach(StatusKind k in System.Enum.GetValues(typeof(StatusKind)))clean.Clear(k);
             var arena=new Vector3(0,.12f,-12);
             PlacePlayer(arena,0);
             int fights=0;string fell="";
             var taken=new Dictionary<string,int>();
-            foreach(var group in DayOne)
+            foreach(var group in route)
             {
                 if(hp.IsDead)break;
                 var foes=new List<MonsterBrain>();
@@ -81,7 +89,7 @@ public static partial class PhaseIIITest
                     float reach=(c.Weapon?c.Weapon.reach:1.2f)+m.Size*.5f;
                     // Guard or dodge, at a random moment of the wind-up; a guard is held until the blow is past.
                     var threat=foes.FirstOrDefault(x=>x && !x.Life.IsDead && x.Strike!=null && x.State==HuntState.Prepare);
-                    if(threat!=null)
+                    if(threat!=null && careful)
                     {
                         float began=Time.time-threat.AttackTime;
                         if(threat.Strike!=last || Mathf.Abs(began-lastBegan)>.05f)
@@ -114,14 +122,17 @@ public static partial class PhaseIIITest
             bool alive=!hp.IsDead;
             if(alive)survived++;
             lines.Add($"seed {seed}: {(alive?"survived with "+hp.CurrentHealth:"fell to "+fell)} ({string.Join(", ",taken.Select(kv=>kv.Key+" -"+kv.Value))})");
-            Debug.Log("III novice "+lines.Last());
+            Debug.Log($"III novice {label} "+lines.Last());
             if(hp.IsDead){var death=p.GetComponent<PlayerDeathHandler>();if(death)death.RevivePlayer();}
             for(int i=0;i<10;i++)yield return null;
         }
         hp.Impact-=onImpact;Health.AnyDamage-=onDamage;
         foreach(var (frame,a) in hurt){if(struck.Contains(frame)){blows++;blowDamage+=a;}else{ticks++;tickDamage+=a;}}
-        Debug.Log("III novice blows by source: "+string.Join(", ",bySource.OrderByDescending(kv=>kv.Value).Select(kv=>kv.Key+" "+kv.Value)));
-        Debug.Log($"III novice totals: {blows} blows for {blowDamage}, {ticks} status ticks for {tickDamage}, {swings} swings, {landed} landed, {dodges} dodges, {bandaged} bandages, {fightTime:F0} s fighting");
-        Check(survived>=7,$"a novice survives day one in at least 7 of 10 seeds ({survived} of 10)");
+        Debug.Log($"III novice {label} blows by source: "+string.Join(", ",bySource.OrderByDescending(kv=>kv.Value).Select(kv=>kv.Key+" "+kv.Value)));
+        Debug.Log($"III novice {label} totals: {blows} blows for {blowDamage}, {ticks} status ticks for {tickDamage}, {swings} swings, {landed} landed, {dodges} dodges, {bandaged} bandages, {fightTime:F0} s fighting");
+        NoviceSurvived[label]=survived;
+        if(label=="careful day one")Check(survived>=7,$"a careful novice survives day one in at least 7 of 10 seeds ({survived} of 10)");
+        if(label=="reckless day one")Check(survived<=NoviceSurvived.GetValueOrDefault("careful day one",10)-3,$"careful play pays off: a reckless novice survives day one at least 3 seeds fewer ({survived} of 10)");
+        if(label=="careful day two")Debug.Log($"III novice day two without the grace: {survived} of 10 (measured)");
     }
 }
