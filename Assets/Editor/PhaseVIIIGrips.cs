@@ -38,6 +38,7 @@ public static partial class PhaseIIITest
         var body=p.GetComponentInChildren<Animator>();
         var me=p.transform;
         string folder=System.IO.Path.Combine(Directory.GetCurrentDirectory(),"Art","PhaseIX","Logs");
+        Directory.CreateDirectory(folder);   // run logs are not committed, so a fresh checkout has no such folder
         var names=new[]{"Wayfarer","Wayfarer+Ward","Mace","Mace+Symbol","Wayfarer+Torch","Wayfarer+Lantern","Staff","Greatsword","Spear","Warhammer","Dagger","Battleaxe","Longbow"};
         var only=System.Environment.GetEnvironmentVariable("GRIPS_ONLY");
         if(!string.IsNullOrEmpty(only))names=only.Split(',');
