@@ -1,7 +1,7 @@
 columns: right hand outside, right palm side, left hand outside, left palm side, first person
-row 0: idle (from the nearest old hand shape: left 81 deg, right 51 deg)
-row 1: walk (from the nearest old hand shape: left 84 deg, right 47 deg)
-row 2: run (from the nearest old hand shape: left 111 deg, right 26 deg)
+row 0: idle (from the nearest old hand shape: left 7 deg, right 7 deg)
+row 1: walk (from the nearest old hand shape: left 7 deg, right 7 deg)
+row 2: run (from the nearest old hand shape: left 13 deg, right 13 deg)
 row 3: guard (from the nearest old hand shape: left 0 deg, right 0 deg)
 row 4: light dungeon.Jab at 0.15 (from the nearest old hand shape: left 0 deg, right 0 deg)
 row 5: light dungeon.Jab at 0.45 (from the nearest old hand shape: left 0 deg, right 0 deg)

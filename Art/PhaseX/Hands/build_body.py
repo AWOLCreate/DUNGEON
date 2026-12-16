@@ -13,6 +13,8 @@ rig=bpy.data.objects['DUNGEON_Humanoid'];mesh=next(o for o in bpy.context.scene.
 for pb in rig.pose.bones:pb.matrix_basis.identity()
 bpy.context.view_layer.update()
 print('HANDS moved',hx.reshape(rig,mesh))
+print('HANDS palm',hx.thin_palm(rig,mesh))
+print('HANDS reweighted',hx.reweight(rig,mesh))
 bpy.ops.object.select_all(action='DESELECT')
 for o in (mesh,rig):o.hide_set(False);o.select_set(True)
 bpy.context.view_layer.objects.active=rig

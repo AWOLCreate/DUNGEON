@@ -75,9 +75,13 @@ public sealed class DungeonGait
     public static string FistTry;
     // Review only: how far each hand's fingers were from the old fist on the last frame (degrees, left and right).
     public static readonly float[] FistApart=new float[2];
-    static readonly (string was,string now)[] Remaps={("Hand_Boxing","Hand_Fist")};
-    // Only the fist is carried this way: the resting, carrying and reaching hands are sampled from their new versions
-    // directly (below); carrying those again from an old shape they happen to sit near would turn them twice.
+    static readonly (string was,string now)[] Remaps={("Hand_Boxing","Hand_Fist"),("Hand_Grip","Hand_GripX"),("Hand_Support","Hand_SupportX"),
+        ("Hand_Defend","Hand_DefendX"),("Hand_Parry","Hand_ParryX"),("Hand_Loose","Hand_LooseX"),("Hand_Open","Hand_OpenX"),("Hand_Rest","Hand_RestX"),
+        ("Hand_Pickup","Hand_PickupX"),("Hand_Carry","Hand_CarryX"),("Hand_Interact","Hand_InteractX")};
+    // Every Phase VII hand shape baked into the strike, guard and weapon clips is carried to its new version (fingers that
+    // close about the knuckle line and never into the palm or each other: Art/PhaseX/Hands/hand_wall.py). A hand already
+    // nearer a new shape than any old one (the resting, carrying and reaching hands sampled below) is left as it is,
+    // so it is never turned twice.
     void Fist()
     {
         if(PhaseVIIFist)return;
@@ -92,26 +96,142 @@ public sealed class DungeonGait
         // that shape's new version, by the part of the way it is that shape.
         foreach(var hand in hands)
         {
-            float apart=float.MaxValue;Quaternion[] old=null,fist=null;
-            foreach(var (was,now) in Remaps)
-            {
-                if(!HasPose(was) || !HasPose(now))continue;
-                var o=strikes.clips[was].rotations;float sum=0;
-                foreach(var i in hand)sum+=Quaternion.Angle(joints[i].localRotation,o[i]);
-                sum/=Mathf.Max(1,hand.Length);
-                if(sum<apart){apart=sum;old=o;fist=strikes.clips[now=="Hand_Fist" && FistTry!=null && HasPose(FistTry)?FistTry:now].rotations;}
-            }
-            if(old==null)continue;
-            FistApart[hand==hands[0]?0:1]=apart;
-            float w=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,25,apart));
-            if(w<=0)continue;
+            float apart=CarryFist(joints,hand);
+            if(apart>=0)FistApart[hand==hands[0]?0:1]=apart;
+        }
+    }
+    // Carries one hand from whichever old shape it is nearest to that shape's new version; returns how far it was (degrees),
+    // or -1 with nothing to carry. Shared with HandWall, which holds every pose of every clip to the hand's walls.
+    public static float CarryFist(Transform[] joints,int[] hand)
+    {
+        float apart=float.MaxValue;Quaternion[] old=null,fist=null;
+        foreach(var (was,now) in Remaps)
+        {
+            if(!HasPose(was) || !HasPose(now))continue;
+            var o=strikes.clips[was].rotations;float sum=0;
+            foreach(var i in hand)sum+=Quaternion.Angle(joints[i].localRotation,o[i]);
+            sum/=Mathf.Max(1,hand.Length);
+            if(sum<apart){apart=sum;old=o;fist=strikes.clips[now=="Hand_Fist" && FistTry!=null && HasPose(FistTry)?FistTry:now].rotations;}
+        }
+        if(old==null)return -1;
+        foreach(var (_,now) in Remaps)
+        {
+            if(!HasPose(now))continue;
+            var o=strikes.clips[now].rotations;float sum=0;
+            foreach(var i in hand)sum+=Quaternion.Angle(joints[i].localRotation,o[i]);
+            if(sum/Mathf.Max(1,hand.Length)<apart)return apart;
+        }
+        float w=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(12,30,apart));
+        if(w>0)
             foreach(var i in hand)
             {
+                // Near the old shape the hand takes the new one exactly (the old clips' small differences in a curled
+                // thumb are what put it through a finger); further off, the clip's own difference is carried along.
                 var q=joints[i].localRotation;
-                joints[i].localRotation=Quaternion.Slerp(q,q*Quaternion.Inverse(old[i])*fist[i],w);
+                var carried=Quaternion.Slerp(fist[i],q*Quaternion.Inverse(old[i])*fist[i],Mathf.InverseLerp(12,30,apart));
+                joints[i].localRotation=Quaternion.Slerp(q,carried,w);
+            }
+        return apart;
+    }
+    // Every pose of every baked clip, for tests: the bone names, then (clip, frame, rotations in name order).
+    public static string[] PoseNames {get{HasPose("Hand_Fist");return strikes?.names;}}
+    public static IEnumerable<(string clip,int frame,Quaternion[] rotations)> AllPoses()
+    {
+        HasPose("Hand_Fist");
+        bank ??= new Bank(Resources.Load<TextAsset>("DungeonGait"));
+        foreach(var source in new[]{bank,strikes})
+        {
+            if(source==null)continue;
+            int n=source.names.Length;
+            foreach(var entry in source.clips)
+                for(int f=0;f<=entry.Value.frames;f++)
+                {
+                    var r=new Quaternion[n];
+                    Array.Copy(entry.Value.rotations,f*n,r,0,n);
+                    yield return (entry.Key,f,r);
+                }
+        }
+    }
+    // The person's hand rig spec: every finger joint has an anatomical range, enforced on every frame after all clips,
+    // blends and shape carries. Fingers flex only about their knuckle line, the knuckle 0-90 degrees, the middle joint
+    // 0-100, the tip joint 0-80 (never past straight); sideways and twist at most 15 degrees at the knuckle and 6 at the
+    // others. Thumb joints turn at most 80, 65 and 85 degrees from their bind (base to tip). Measured on the skin's bind.
+    public sealed class HandJoints
+    {
+        public static readonly float[] Flex={90,100,80},Side={15,6,6},Thumb={80,65,85};
+        readonly List<(int i,Quaternion bind,Vector3 axis,float sign,int j,bool thumb)> list=new();
+        public HandJoints(string[] names,Transform[] joints,SkinnedMeshRenderer skin)
+        {
+            var bones=skin.bones;var bp=skin.sharedMesh.bindposes;
+            Matrix4x4 Mesh(string n){int b=Array.FindIndex(bones,t=>t && t.name==n);return b<0?Matrix4x4.identity:bp[b].inverse;}
+            Quaternion fist=Quaternion.identity;
+            foreach(var side in new[]{"Left","Right"})
+            {
+                var K=(Vector3)(Mesh(side+"Index1").GetColumn(3)-Mesh(side+"Little1").GetColumn(3));
+                foreach(var d in new[]{"Thumb","Index","Middle","Ring","Little"})
+                    for(int j=1;j<=3;j++)
+                    {
+                        var n=side+d+j;int i=Array.IndexOf(names,n);if(i<0)continue;
+                        var parent=j==1?side+"Hand":side+d+(j-1);
+                        var cr=Mesh(n).rotation;var pr=Mesh(parent).rotation;
+                        var bind=Quaternion.Inverse(pr)*cr;
+                        var axis=(Quaternion.Inverse(cr)*K).normalized;
+                        // Which way is toward the palm: the way the fist clip turns this joint.
+                        float sign=1;
+                        if(HasPose("Hand_Fist") && d!="Thumb")
+                        {
+                            var dev=Quaternion.Inverse(bind)*strikes.clips["Hand_Fist"].rotations[i];
+                            sign=Mathf.Sign(Vector3.Dot(new Vector3(dev.x,dev.y,dev.z),axis))*Mathf.Sign(dev.w);
+                            if(sign==0)sign=1;
+                        }
+                        list.Add((i,bind,axis,sign,j-1,d=="Thumb"));
+                    }
+            }
+        }
+        public void Apply(Transform[] joints)
+        {
+            foreach(var (i,bind,axis,sign,j,thumb) in list)
+            {
+                var t=joints[i];var dev=Quaternion.Inverse(bind)*t.localRotation;
+                if(dev.w<0)dev=new Quaternion(-dev.x,-dev.y,-dev.z,-dev.w);
+                if(thumb)
+                {
+                    float angle=Quaternion.Angle(Quaternion.identity,dev);
+                    if(angle>Thumb[j])t.localRotation=bind*Quaternion.Slerp(Quaternion.identity,dev,Thumb[j]/angle);
+                    continue;
+                }
+                // Swing-twist about the knuckle line: the twist is the flexion, the swing the sideways turn.
+                var v=new Vector3(dev.x,dev.y,dev.z);var p=Vector3.Dot(v,axis)*axis;
+                var twist=new Quaternion(p.x,p.y,p.z,dev.w);
+                float m=Mathf.Sqrt(twist.x*twist.x+twist.y*twist.y+twist.z*twist.z+twist.w*twist.w);
+                twist=m<1e-6f?Quaternion.identity:new Quaternion(twist.x/m,twist.y/m,twist.z/m,twist.w/m);
+                var swing=dev*Quaternion.Inverse(twist);
+                float flex=2*Mathf.Atan2(Vector3.Dot(new Vector3(twist.x,twist.y,twist.z),axis),twist.w)*Mathf.Rad2Deg*sign;
+                float keep=Mathf.Clamp(flex,0,Flex[j]);
+                float sw=Quaternion.Angle(Quaternion.identity,swing);
+                if(Mathf.Abs(keep-flex)<.01f && sw<=Side[j])continue;
+                if(sw>Side[j])swing=Quaternion.Slerp(Quaternion.identity,swing,Side[j]/sw);
+                t.localRotation=bind*swing*Quaternion.AngleAxis(keep*sign,axis);
+            }
+        }
+        // Each finger joint's flexion now (degrees, toward the palm positive), for tests.
+        public IEnumerable<(int i,float flex,float side,bool thumb,int j)> Measure(Transform[] joints)
+        {
+            foreach(var (i,bind,axis,sign,j,thumb) in list)
+            {
+                var dev=Quaternion.Inverse(bind)*joints[i].localRotation;
+                if(dev.w<0)dev=new Quaternion(-dev.x,-dev.y,-dev.z,-dev.w);
+                if(thumb){yield return (i,Quaternion.Angle(Quaternion.identity,dev),0,true,j);continue;}
+                var v=new Vector3(dev.x,dev.y,dev.z);var p=Vector3.Dot(v,axis)*axis;
+                var twist=new Quaternion(p.x,p.y,p.z,dev.w);
+                float m=Mathf.Sqrt(twist.x*twist.x+twist.y*twist.y+twist.z*twist.z+twist.w*twist.w);
+                twist=m<1e-6f?Quaternion.identity:new Quaternion(twist.x/m,twist.y/m,twist.z/m,twist.w/m);
+                var swing=dev*Quaternion.Inverse(twist);
+                yield return (i,2*Mathf.Atan2(Vector3.Dot(new Vector3(twist.x,twist.y,twist.z),axis),twist.w)*Mathf.Rad2Deg*sign,Quaternion.Angle(Quaternion.identity,swing),false,j);
             }
         }
     }
+    public HandJoints Joints;
     CombatController combat;
     readonly StarterAssets.FirstPersonController motor;
     readonly ThirdPersonAnimationTest third;
@@ -160,6 +280,7 @@ public sealed class DungeonGait
     {
         bank ??= new Bank(Resources.Load<TextAsset>("DungeonGait"));
         this.animator=animator;
+        var skin=animator.GetComponentInChildren<SkinnedMeshRenderer>();
         this.controller=controller;
         remote=controller.GetComponent<NetworkTraveller>();
         motor=controller.GetComponent<StarterAssets.FirstPersonController>();
@@ -183,6 +304,7 @@ public sealed class DungeonGait
             if(!joints[i]) throw new InvalidDataException("Missing gait bone "+name);
         }
         for(int i=0;i<joints.Length;i++) upper[i]=joints[i].IsChildOf(joints[spine]);
+        if(skin && HasPose("Hand_Fist"))Joints=new HandJoints(bank.names,joints,skin);
         hips=joints[Array.IndexOf(bank.names,"Hips")];
         bind=hips.localPosition;
         // Sole points relative to the ankle and ball in the selected FBX bind.
@@ -446,6 +568,7 @@ public sealed class DungeonGait
                 if(fingers[i])joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,loose!=null?Quaternion.Slerp(hand.rotations[i],loose.rotations[i],curl):hand.rotations[i],w);
         }
         Fist();
+        Joints?.Apply(joints);
         // Rotation blending can lower the sole between two otherwise valid poses.
         // Only lift the visual pelvis; never pin a swinging foot or move gameplay.
         if((remote?remote.grounded:controller.isGrounded) && dt>0)
