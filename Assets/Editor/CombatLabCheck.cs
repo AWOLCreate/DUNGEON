@@ -243,6 +243,10 @@ public static class CombatLabCheck
         c.Request(false);
         while(c.Attack!=null)yield return null;
         Check(target.CurrentHealth==priorTarget-22 && other.CurrentHealth==278,"two targets once each");
+        // Audio pass 2: a fight ducks the place's bed, and the final mix carries the limiter.
+        Check(AudioCuePlayer.Ducked,"a landed blow ducks the ambience bed");
+        var ear=UnityEngine.Object.FindAnyObjectByType<AudioListener>();
+        Check(ear && ear.GetComponent<MasterLimiter>(),"the listener carries the master limiter");
         Object.Destroy(second);
         Check(bag.Unequip(0)&&!c.Weapon && !c.Contact.Model && bag.currentWeight==9,"unequip");
         while(!c.CanInteract)yield return null;

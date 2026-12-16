@@ -188,8 +188,19 @@ public sealed class AudioCuePlayer : MonoBehaviour
     public static void PlayStationUse(Vector3 p)=>Play("Buy",p);
     public static void PlayStationLocked(Vector3 p)=>UI("Denied");
 
+    float duckUntil;
+    public static bool Ducked=>live && Time.unscaledTime<live.duckUntil;
+    // Every listener the scene uses carries the limiter that keeps the final mix from clipping.
+    AudioListener heard;
+    void Limit()
+    {
+        if(heard && heard.isActiveAndEnabled)return;
+        heard=FindAnyObjectByType<AudioListener>();
+        if(heard && !heard.GetComponent<MasterLimiter>())heard.gameObject.AddComponent<MasterLimiter>();
+    }
     AudioSource Emit(string key,Vector3 p,Bus bus,float gain,bool loop,int rank,AudioClip clip)
     {
+        if(bus==Bus.Combat || bus==Bus.Attacks)duckUntil=Time.unscaledTime+1.2f;
         bool spatial=bus!=Bus.UI && bus!=Bus.Ambience;
         if(!listener && Camera.main)listener=Camera.main.transform;
         if(spatial && listener && (listener.position-p).sqrMagnitude>=576)return null;
@@ -255,9 +266,10 @@ public sealed class AudioCuePlayer : MonoBehaviour
     }
     void Update()
     {
-        if(Time.frameCount%15==0)FollowPlace();
+        if(Time.frameCount%15==0){FollowPlace();Limit();}
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
-        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,.116f,Time.unscaledDeltaTime*.126f);
+        // The place's bed steps back about 5 dB while a fight is sounding, so blows and warnings are never under it.
+        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,Time.unscaledTime<duckUntil?.064f:.116f,Time.unscaledDeltaTime*.126f);
         if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
         if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F9))panel=!panel; // the cue board is a developer tool (RR-003)
         if(!panel)return;
