@@ -125,7 +125,10 @@ public sealed class TitleBackdrop : MonoBehaviour
         var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.21f;shape.angle=6;
         var size=ps.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,0));
         var render=ps.GetComponent<ParticleSystemRenderer>();render.renderMode=ParticleSystemRenderMode.Mesh;render.mesh=Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        render.sharedMaterial=KistaWorld.Heat(ps,lamp.color);
+        // Close to the camera the fire's 2.4x lift burned pale yellow in the build: deeper colour, gentler lift.
+        var fire=KistaWorld.Heat(ps,new Color(1,.48f,.14f));
+        if(fire.HasProperty("_BaseColor"))fire.SetColor("_BaseColor",Color.white*1.9f);
+        render.sharedMaterial=fire;
         ps.Play();Flames++;
     }
     void LateUpdate()

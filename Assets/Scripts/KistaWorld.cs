@@ -209,13 +209,21 @@ public sealed partial class KistaWorld : MonoBehaviour
     {
         var burn=ps.colorOverLifetime;burn.enabled=true;
         var heat=new Gradient();
-        heat.SetKeys(new[]{new GradientColorKey(Color.Lerp(color,Color.white,.75f),0),new GradientColorKey(Color.Lerp(color,Color.white,.25f),.25f),
-                new GradientColorKey(color,.6f),new GradientColorKey(color*.35f,1)},
+        // The material lifts every colour 2.4 times for the bloom, so a birth three-quarters white burned to plain white and
+        // a lit brazier read as a white egg in the build: born only a little whiter than the fire, and in its colour soon.
+        heat.SetKeys(new[]{new GradientColorKey(Color.Lerp(color,Color.white,.35f),0),new GradientColorKey(Color.Lerp(color,Color.white,.08f),.2f),
+                new GradientColorKey(color*.85f,.6f),new GradientColorKey(color*.3f,1)},
             new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)});
         burn.color=heat;
         var main=ps.main;main.startColor=new ParticleSystem.MinMaxGradient(new Color(1,1,1),new Color(.82f,.82f,.82f));
         var tongue=Resources.Load<Material>("FlameTongue");
         if(!tongue){burn.enabled=false;main.startColor=Color.white;}
+        // Instanced mesh particles take their colour from a shader variant the build leaves out: in Dungeon.exe every
+        // tongue drew plain white. Drawn without instancing, the colour rides the mesh as it does in the editor.
+        var drawn=ps.GetComponent<ParticleSystemRenderer>();if(drawn)drawn.enableGPUInstancing=false;
+        // Each tongue thins as it rises and dies to a point, so a fire is a crown of separate tongues, not one round egg.
+        var thin=ps.sizeOverLifetime;thin.enabled=true;
+        thin.size=new ParticleSystem.MinMaxCurve(1,new AnimationCurve(new Keyframe(0,.75f),new Keyframe(.2f,1),new Keyframe(1,.15f)));
         if(reuse)return reuse;
         var m=new Material(tongue?tongue:Resources.Load<Material>("ExpeditionUnlit"));
         if(!tongue)m.color=color*3;
