@@ -56,6 +56,8 @@ public sealed class WornArmor : MonoBehaviour
     {
         if(manual)return;
         if(!Skin && !Bind())return;
+        // RR-010: gear changes are looked for every few frames, and the hair/helm check runs only when a helm comes or goes.
+        if(((Time.frameCount+GetInstanceID())&3)!=0)return;
         foreach(var slot in Slots)
         {
             var def=bag?bag.Gear(slot)?.definition:null;
@@ -68,9 +70,12 @@ public sealed class WornArmor : MonoBehaviour
         if(look)
         {
             bool helm=Worn.ContainsKey(GearSlot.Head);
+            if(helm==lastHelm && look.Worn.Count==lastWorn && (Time.frameCount&31)>3)return;
+            lastHelm=helm;lastWorn=look.Worn.Count;
             foreach(var w in look.Worn)if(w && (w.name.StartsWith("Look Hair")||w.name.StartsWith("Look Hood")||w.name.StartsWith("Look Helm")))w.SetActive(!helm);
         }
     }
+    bool lastHelm;int lastWorn=-1;
     public void Wear(GearSlot slot,ItemDefinition def)
     {
         if(Worn.TryGetValue(slot,out var old) && old)Destroy(old.gameObject);

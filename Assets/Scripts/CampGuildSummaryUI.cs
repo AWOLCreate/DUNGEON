@@ -42,8 +42,14 @@ public class CampGuildSummaryUI : MonoBehaviour
         instance.BuildUI();
     }
 
+    private float nextRefresh;
+    private int sceneHandle = -1;
     private void Update()
     {
+        // RR-010: rebuilt four times a second (and at once after a scene change), not every frame.
+        int handle = SceneManager.GetActiveScene().handle;
+        if (Time.unscaledTime < nextRefresh && handle == sceneHandle) return;
+        nextRefresh = Time.unscaledTime + 0.25f; sceneHandle = handle;
         if (RunManager.Instance == null)
         {
             SetVisible(false);

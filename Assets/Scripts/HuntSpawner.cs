@@ -17,8 +17,9 @@ public sealed class HuntSpawner : MonoBehaviour
     void Start(){next=Time.time+delay;}
     void Update()
     {
+        if(!monster || !monster.prefab || Time.time<next)return;
         actors.RemoveAll(a=>!a || a.Life.IsDead);
-        if(!monster || !monster.prefab || Time.time<next || actors.Count>=maximum)return;
+        if(actors.Count>=maximum)return;
         if(Complete)
         {
             if(!respawn){enabled=false;return;}
@@ -27,7 +28,7 @@ public sealed class HuntSpawner : MonoBehaviour
         if(sent>=count || RunManager.Instance && RunManager.Instance.EnemiesTemporarilyDisabled)return;
         if(DungeonParty.Guest)return;
         var player=DungeonParty.Nearest(transform.position);
-        if(triggerDistance>0 && (!player || Vector3.Distance(player.transform.position,transform.position)>triggerDistance))return;
+        if(triggerDistance>0 && (!player || Vector3.Distance(player.transform.position,transform.position)>triggerDistance)){next=Time.time+.3f;return;} // RR-010: an idle den looks again a few times a second, not every frame
         if(!Space(transform.position,monster.radius,monster.height,out var spot)){next=Time.time+1;return;}
         var rot=transform.rotation;
         if(player)

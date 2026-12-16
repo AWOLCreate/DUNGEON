@@ -16,10 +16,17 @@ using System.Linq;
 public static class GameSettings
 {
     public static string StorageKey="Dungeon.Settings";
-    static int I(string k,int d)=>PlayerPrefs.GetInt(StorageKey+"."+k,d);
-    static float F(string k,float d)=>PlayerPrefs.GetFloat(StorageKey+"."+k,d);
-    static void SetI(string k,int v){PlayerPrefs.SetInt(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
-    static void SetF(string k,float v){PlayerPrefs.SetFloat(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
+    // RR-010: settings are read every frame (look speed, brightness, captions): values are cached so reading them makes
+    // no garbage. Writing goes through SetI/SetF; ResetAll and a change of StorageKey drop the cache.
+    static readonly System.Collections.Generic.Dictionary<string,int> ints=new();
+    static readonly System.Collections.Generic.Dictionary<string,float> floats=new();
+    static string cachedFor;
+    static void Fresh(){if(cachedFor!=StorageKey){ints.Clear();floats.Clear();cachedFor=StorageKey;}}
+    static int I(string k,int d){Fresh();if(!ints.TryGetValue(k,out int v))ints[k]=v=PlayerPrefs.GetInt(StorageKey+"."+k,d);return v;}
+    static float F(string k,float d){Fresh();if(!floats.TryGetValue(k,out float v))floats[k]=v=PlayerPrefs.GetFloat(StorageKey+"."+k,d);return v;}
+    static void SetI(string k,int v){Fresh();ints[k]=v;PlayerPrefs.SetInt(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
+    static void SetF(string k,float v){Fresh();floats[k]=v;PlayerPrefs.SetFloat(StorageKey+"."+k,v);PlayerPrefs.Save();Apply();}
+    public static void Forget(){ints.Clear();floats.Clear();}
 
     public static readonly int[] FrameLimits={30,60,90,120,144,0};
     public static readonly string[] ShadowNames={"Off","Low","Medium","High"};
@@ -47,7 +54,7 @@ public static class GameSettings
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -152,8 +159,10 @@ public sealed class SettingsMenu:MonoBehaviour
     // Look sensitivity on top of each controller's own speed, by the device in use.
     void Look()
     {
-        foreach(var c in FindObjectsByType<StarterAssets.FirstPersonController>(FindObjectsSortMode.None))
+        if(Time.unscaledTime>=nextLook){nextLook=Time.unscaledTime+.5f;controllers=FindObjectsByType<StarterAssets.FirstPersonController>(FindObjectsSortMode.None);}
+        foreach(var c in controllers)
         {
+            if(!c)continue;
             if(!baseSpeed.TryGetValue(c,out float b))baseSpeed[c]=b=c.RotationSpeed;
             var input=c.GetComponent<UnityEngine.InputSystem.PlayerInput>();
             bool pad=input && input.currentControlScheme!=null && input.currentControlScheme!="KeyboardMouse";
@@ -166,6 +175,7 @@ public sealed class SettingsMenu:MonoBehaviour
         SaveVault.Gather();SaveVault.Save("quit to title");
         UnityEngine.SceneManagement.SceneManager.LoadScene(TitleScreen.SceneName);
     }
+    float nextLook;StarterAssets.FirstPersonController[] controllers=new StarterAssets.FirstPersonController[0];
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
     // Captions: warnings and creature sounds near the party, with the side they come from.
     static readonly Dictionary<string,string> Words=new(){{"Warning","Warning"},{"Collapse","Rock giving way"},{"Quake","The ground shakes"},{"Growl","A growl"},{"Roar","A roar"},{"Screech","A screech"},{"Burrow","Digging in the rock"},{"Alarm","An alarm"}};

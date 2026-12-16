@@ -100,6 +100,8 @@ public sealed class WorldMood : MonoBehaviour
     }
     public void Use(Light key,Light fill){this.key=key;this.fill=fill;}
     void OnEnable(){Live=this;}
+    // RR-010: Scene.name makes a new string each time it is read; this object never changes scene.
+    string sceneName;string SceneName=>sceneName??=gameObject.scene.name;
     void OnDisable(){if(Live==this)Live=null;}
     void OnDestroy()
     {
@@ -123,13 +125,13 @@ public sealed class WorldMood : MonoBehaviour
     // The mood for where the local player is now, at this hour.
     public Mood Target(out string place)
     {
-        bool dungeon=gameObject.scene.name=="DungeonScene";
+        bool dungeon=SceneName=="DungeonScene";
         Hour=ForceHour>=0?ForceHour:dungeon && DayClock.Running?DayClock.Hour:CampHour;
         if(dungeon && DayClock.Running)dungeonHour=DayClock.Hour;
         place=ForcePlace;
         if(place=="")
         {
-            if(gameObject.scene.name=="GuildScene")place="guild";
+            if(SceneName=="GuildScene")place="guild";
             else if(!dungeon)place="day";
             else
             {
@@ -212,13 +214,13 @@ public sealed class WorldMood : MonoBehaviour
         }
         near.enabled=!outside;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f;
     }
+    static Color Floor(Color c,bool outside,float dark)=>outside?c:new Color(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
     void Apply(in Mood m,bool outside)
     {
         SenseSky=m.sky;
         RenderSettings.ambientMode=AmbientMode.Trilight;
         float dark=outside?1:Darkness;
-        Color Floor(Color c)=>outside?c:new Color(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
-        RenderSettings.ambientSkyColor=Floor(m.sky);RenderSettings.ambientEquatorColor=Floor(m.equator);RenderSettings.ambientGroundColor=Floor(m.ground);
+        RenderSettings.ambientSkyColor=Floor(m.sky,outside,dark);RenderSettings.ambientEquatorColor=Floor(m.equator,outside,dark);RenderSettings.ambientGroundColor=Floor(m.ground,outside,dark);
         RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=outside?m.fog:m.fog*dark*.8f;RenderSettings.fogDensity=outside?m.fogDensity:m.fogDensity*1.8f;
         // Sky reflections would light the stone from nowhere underground.
         RenderSettings.reflectionIntensity=outside?1:dark*.5f;
@@ -253,7 +255,7 @@ public sealed class WorldMood : MonoBehaviour
     // Developer builds: F4 outside a dungeon moves camp an hour on (the day clock already does this in a dungeon).
     void Update()
     {
-        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F4) && gameObject.scene.name!="DungeonScene")CampHour=Mathf.Repeat(CampHour+1,24);
+        if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F4) && SceneName!="DungeonScene")CampHour=Mathf.Repeat(CampHour+1,24);
     }
 }
 

@@ -66,6 +66,7 @@ public class RunStatusUI : MonoBehaviour
         }
     }
 
+    private float nextRefresh;
     private void Update()
     {
         if (objectiveText == null || RunManager.Instance == null)
@@ -73,7 +74,11 @@ public class RunStatusUI : MonoBehaviour
             return;
         }
 
-        objectiveText.text = RunManager.Instance.GetCurrentObjectiveText();
+        // RR-010: the objective is rebuilt four times a second, not every frame.
+        if (Time.unscaledTime < nextRefresh) return;
+        nextRefresh = Time.unscaledTime + 0.25f;
+        string text = RunManager.Instance.GetCurrentObjectiveText();
+        if (objectiveText.text != text) objectiveText.text = text;
     }
 
     private void BuildUI()
