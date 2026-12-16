@@ -17,11 +17,11 @@ MonoBehaviour:
   description: 'The heaviest axe: the strongest single blows and a long recovery.
     Pure Strength.'
   rarity: Common
-  icon: {fileID: 2800000, guid: d185636ba6fe2894abd4691e739d6d65, type: 2}
+  icon: {fileID: 2800000, guid: 16c5ea3c65a586640918ae9fc4e98f2e, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 2643662948592942620, guid: 9fed5dc00289534428aa5361ffbf10d9, type: 3}
-  equippedModel: {fileID: 2170136094241119955, guid: 8893620fea27ddf47a304ea45beedf34, type: 3}
+  worldPrefab: {fileID: 307634864023696045, guid: 5cd78a97acffa8749b7623a4fea8ff4e, type: 3}
+  equippedModel: {fileID: 3022704094754066476, guid: ad9def174e485e4439f65f00f2d748f6, type: 3}
   weight: 10
   value: 120
   stackLimit: 1
@@ -48,8 +48,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 270
-  sweepStart: 0.6
-  sweepEnd: 1.02
+  sweepStart: 0.88
+  sweepEnd: 1.17
   light: 0
   thrown: 0
   teaches: 

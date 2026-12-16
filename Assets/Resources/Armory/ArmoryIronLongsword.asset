@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Longsword
   description: Long reach for a sword; rewards Strength and Dexterity alike.
   rarity: Common
-  icon: {fileID: 2800000, guid: 87ecabae5aaa0bd469ead237f592f531, type: 2}
+  icon: {fileID: 2800000, guid: 0e5e758b5aa9c4942a44d451b12a1b25, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 469010020716116134, guid: fac100a36d98c9941bc28f26aeb9dec3, type: 3}
-  equippedModel: {fileID: 865558577766468539, guid: 5e1d402a8427ac64b98186a4242f8675, type: 3}
+  worldPrefab: {fileID: 3647872361343794575, guid: 01647ba8a26e97146a6680b00f758e49, type: 3}
+  equippedModel: {fileID: 6627916553278442183, guid: 13a15bef4d6dacd4eb1eaeebaa4717c5, type: 3}
   weight: 4.5
   value: 90
   stackLimit: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
-  sweepStart: 0.095
-  sweepEnd: 0.87
+  sweepStart: 0.13
+  sweepEnd: 1.02
   light: 0
   thrown: 0
   teaches: 

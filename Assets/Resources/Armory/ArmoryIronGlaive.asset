@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Glaive
   description: A bladed polearm that rewards Strength and Dexterity together.
   rarity: Common
-  icon: {fileID: 2800000, guid: 6ed3c0cd6e4840f46b6e8cbabd94978e, type: 2}
+  icon: {fileID: 2800000, guid: 99f456b714d85c4408e22e51507fa4f7, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 7216128690173153985, guid: 8a64aa31d0b335e43922ff2133ae8470, type: 3}
-  equippedModel: {fileID: 2120469237653789104, guid: 11f63bb77a20a7d4ea440835b5b7d1cb, type: 3}
+  worldPrefab: {fileID: 7696080755854584621, guid: 8c55c3f12a4bf3647928c6fa510fda3d, type: 3}
+  equippedModel: {fileID: 1947693710849834846, guid: 83f599a77d70a81448c9d310ece30e16, type: 3}
   weight: 5.5
   value: 90
   stackLimit: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
-  sweepStart: 1.05
-  sweepEnd: 1.6
+  sweepStart: 1.24
+  sweepEnd: 1.78
   light: 0
   thrown: 0
   teaches: 

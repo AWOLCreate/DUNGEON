@@ -17,11 +17,11 @@ MonoBehaviour:
   description: 'A broad blade: heavier, slower to recover, and it hits harder and
     shakes a guard.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 87ecabae5aaa0bd469ead237f592f531, type: 2}
+  icon: {fileID: 2800000, guid: a6c6c4130c42a2c42b6db4fbceb727e1, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 469010020716116134, guid: fac100a36d98c9941bc28f26aeb9dec3, type: 3}
-  equippedModel: {fileID: 865558577766468539, guid: 5e1d402a8427ac64b98186a4242f8675, type: 3}
+  worldPrefab: {fileID: 5731347175622460430, guid: 584a8e1e7ef70334e8f64265bc2f0a29, type: 3}
+  equippedModel: {fileID: 4083509582306950127, guid: 37077d2b55dfa5b458aaf2318138600d, type: 3}
   weight: 5
   value: 75
   stackLimit: 1
@@ -48,8 +48,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
-  sweepStart: 0.095
-  sweepEnd: 0.87
+  sweepStart: 0.08
+  sweepEnd: 0.83
   light: 0
   thrown: 0
   teaches: 

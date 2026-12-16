@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Sabre
   description: 'A cavalry blade between sword and scimitar: quick, with a fair edge.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 87ecabae5aaa0bd469ead237f592f531, type: 2}
+  icon: {fileID: 2800000, guid: 2b5c1c2aad161c84fb19292a1f45bf17, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 469010020716116134, guid: fac100a36d98c9941bc28f26aeb9dec3, type: 3}
-  equippedModel: {fileID: 865558577766468539, guid: 5e1d402a8427ac64b98186a4242f8675, type: 3}
+  worldPrefab: {fileID: 5285707488953186213, guid: 8dbbd7c62651acb4eada7be51b05d49c, type: 3}
+  equippedModel: {fileID: 182970909596839292, guid: 752f672b8b90d1e4fb98ddc24ae7ad44, type: 3}
   weight: 3.5
   value: 75
   stackLimit: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
-  sweepStart: 0.095
-  sweepEnd: 0.87
+  sweepStart: 0.08
+  sweepEnd: 0.83
   light: 0
   thrown: 0
   teaches: 

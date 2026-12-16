@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Scimitar
   description: Light curved slashes that commit little and cost little stamina.
   rarity: Common
-  icon: {fileID: 2800000, guid: 87ecabae5aaa0bd469ead237f592f531, type: 2}
+  icon: {fileID: 2800000, guid: 30d86fb99b360f547b739169793b4296, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 469010020716116134, guid: fac100a36d98c9941bc28f26aeb9dec3, type: 3}
-  equippedModel: {fileID: 865558577766468539, guid: 5e1d402a8427ac64b98186a4242f8675, type: 3}
+  worldPrefab: {fileID: 2191009784694233524, guid: 00fba5eee9137f54a99ccf34aecbf75f, type: 3}
+  equippedModel: {fileID: 3284530024959360923, guid: f841b063edaf04c45a63e8a2e98aabaa, type: 3}
   weight: 3
   value: 75
   stackLimit: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
-  sweepStart: 0.095
-  sweepEnd: 0.87
+  sweepStart: 0.08
+  sweepEnd: 0.77
   light: 0
   thrown: 0
   teaches: 

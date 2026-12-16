@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Mace
   description: A dependable one-handed impact weapon, good against guards.
   rarity: Common
-  icon: {fileID: 2800000, guid: e0ee5d9d14662584094648da320dd267, type: 2}
+  icon: {fileID: 2800000, guid: 0c83e1c24e4412344b20e135a35c3a70, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 7660285011794874265, guid: ef88bf0ceb59c57418fd0d3603da44f8, type: 3}
-  equippedModel: {fileID: 1666048705682239559, guid: 938aa48763b64aa47924b4a23ca15f9b, type: 3}
+  worldPrefab: {fileID: 1408607217541798412, guid: 251ee4cdada5915478d98d112255fe70, type: 3}
+  equippedModel: {fileID: 8694496332343300147, guid: 743bdb4bceacc3a46b045f7008c85a98, type: 3}
   weight: 5
   value: 60
   stackLimit: 1
@@ -48,7 +48,7 @@ MonoBehaviour:
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
   sweepStart: 0.38
-  sweepEnd: 0.7
+  sweepEnd: 0.57
   light: 0
   thrown: 0
   teaches: 

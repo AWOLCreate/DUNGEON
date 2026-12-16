@@ -17,11 +17,11 @@ MonoBehaviour:
   description: A plain round shield for the off hand. Steadies the guard and makes
     shield abilities usable.
   rarity: Common
-  icon: {fileID: 2800000, guid: fce17c1897971cd489f51f799ee9aff1, type: 2}
+  icon: {fileID: 2800000, guid: a9052864f5bbe5944a79f0bdc196a811, type: 2}
   category: 3
   slot: 2
-  worldPrefab: {fileID: 8688064067381964941, guid: 41261c62b7fa58a4087dced92aabae4e, type: 3}
-  equippedModel: {fileID: 102233346664731456, guid: 453549b89cdb8084ba7d5e306a0b8263, type: 3}
+  worldPrefab: {fileID: 8867719101038068432, guid: 9c3c7896518595e438d2f649e1ec92f2, type: 3}
+  equippedModel: {fileID: 4708517632564487043, guid: 09807916fca698d4a8ead9825d45af3e, type: 3}
   weight: 3
   value: 40
   stackLimit: 1

@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Iron Warhammer
   description: Built to break posture and stagger, not to cut.
   rarity: Common
-  icon: {fileID: 2800000, guid: 5c67f0e88d35bc04d8691cf9d3041778, type: 2}
+  icon: {fileID: 2800000, guid: a242fceb672badc40ba7ac49d3225900, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 2148271715021260742, guid: 0e5f1aac5f161a34783752fee70544b6, type: 3}
-  equippedModel: {fileID: 225579789987859158, guid: 12bb34568ac041846824f240705cf1e7, type: 3}
+  worldPrefab: {fileID: 8857219385614301913, guid: 111ae85a141f8a64fb03fe96a2db187f, type: 3}
+  equippedModel: {fileID: 8509300045005286937, guid: 8537c6dc884770a448f46436f5e2a46e, type: 3}
   weight: 10
   value: 120
   stackLimit: 1
@@ -47,8 +47,8 @@ MonoBehaviour:
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 270
-  sweepStart: 0.85
-  sweepEnd: 1.1
+  sweepStart: 0.9
+  sweepEnd: 1.05
   light: 0
   thrown: 0
   teaches: 

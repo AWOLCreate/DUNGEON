@@ -17,11 +17,11 @@ MonoBehaviour:
   description: 'A basic arcane catalyst: strengthens arcane abilities you have learned,
     and strikes harder with Intelligence.'
   rarity: Common
-  icon: {fileID: 2800000, guid: a381bb1a1640c5d4dbabe5059763316a, type: 2}
+  icon: {fileID: 2800000, guid: b39b7759c4447674a829a6f6b638151a, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 5908896325933648448, guid: 53c5c67fe56b33f479e17302adf667bf, type: 3}
-  equippedModel: {fileID: 8209486047663842169, guid: ac3977ed56ac4884e859e6cf02c4ff9a, type: 3}
+  worldPrefab: {fileID: 2099492789757318094, guid: f4cf4a00867c4834fa5ec9c0a78b9bdb, type: 3}
+  equippedModel: {fileID: 3534136894320883119, guid: b2dfb350e000fee479bf3b0c02436f43, type: 3}
   weight: 3
   value: 60
   stackLimit: 1
@@ -49,7 +49,7 @@ MonoBehaviour:
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
   sweepStart: 0.45
-  sweepEnd: 1.36
+  sweepEnd: 1.08
   light: 0
   thrown: 0
   teaches: 

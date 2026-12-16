@@ -118,7 +118,7 @@ public static partial class PhaseIIITest
         {
             r=Hold(w);while(r.MoveNext())yield return r.Current;
             for(float until=Time.time+3;(c.Attack!=null || c.Stamina<99) && Time.time<until;)yield return null;
-            float s=Cost(w,out float p);spend[w]=(s,p);
+            float s=-1,p=0;for(float until=Time.time+4;s<0 && Time.time<until;){s=Cost(w,out p);if(s<0)yield return null;}spend[w]=(s,p);
             Debug.Log($"III strike {w.displayName}: {s:0.0} stamina, posture x{p:0.00}");
             for(float until=Time.time+3;c.Attack!=null && Time.time<until;)yield return null;
         }
@@ -127,6 +127,8 @@ public static partial class PhaseIIITest
         Check(spend[hammer].posture>spend[sword].posture && spend[sword].posture>spend[rapier].posture,
             $"the warhammer breaks posture faster than the sword, and the sword faster than the rapier (x{spend[hammer].posture:0.00}, x{spend[sword].posture:0.00}, x{spend[rapier].posture:0.00})");
 
+        // Make room in the pack: the spare weapons go.
+        for(int i=bag.items.Count-1;i>=0;i--)if(!bag.items[i].equipped && bag.items[i].definition && bag.items[i].definition.category==ItemKind.Weapon)bag.Remove(i,bag.items[i].quantity);
         // Armor effort reaches every action.
         foreach(var p in plate){bag.AddItem(p.Create());int at=bag.items.FindIndex(i=>i.definition==p);for(float until=Time.time+3;!bag.items[at].equipped && Time.time<until;){bag.Equip(at,p.slot);yield return null;}}
         Check(Mathf.Abs(bag.Effort-plate.Sum(p=>p.effort))<.001f && bag.Defense>=plate.Sum(p=>p.defense)-.001f,$"a full suit of plate is worn: +{bag.Effort:P0} stamina, {bag.Defense:P0} protection");

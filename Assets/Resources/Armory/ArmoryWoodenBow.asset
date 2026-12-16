@@ -16,11 +16,11 @@ MonoBehaviour:
   displayName: Wooden Bow
   description: A plain bow. Needs arrows.
   rarity: Common
-  icon: {fileID: 2800000, guid: 900b030b57dc5384fa51b7802fd608aa, type: 2}
+  icon: {fileID: 2800000, guid: 6553f1bfcbf5a2940b9b15f5852f7e87, type: 2}
   category: 2
   slot: 1
-  worldPrefab: {fileID: 7015583294565203138, guid: 9894a370f8673af439b3484df3e43e2a, type: 3}
-  equippedModel: {fileID: 6028869083100046862, guid: 95fc37dbce303624197368139f68ca3a, type: 3}
+  worldPrefab: {fileID: 2409102421052881143, guid: ebcef2034b31f7d44bad5708302cf5fc, type: 3}
+  equippedModel: {fileID: 1091500606665966168, guid: ea8aedd1a1ee1c643a36c536cf76123f, type: 3}
   weight: 2
   value: 75
   stackLimit: 1
