@@ -461,7 +461,9 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
 
     private TextMesh CreateLabel(Transform parent, string text)
     {
-        return CreateLabel(parent, text, new Vector3(0f, 0.62f, -0.54f), 38, 0.055f);
+        // Written on the pedestal's face, under its top plate (it stood half above the box and half inside the plate,
+        // so from behind it showed over the top, cut through), and small enough to fit the face (it overhung both sides).
+        return CreateLabel(parent, text, new Vector3(0f, 0.22f, -0.54f), 38, 0.034f);
     }
 
     private TextMesh CreateLabel(Transform parent, string text, Vector3 localPosition, int fontSize, float characterSize)

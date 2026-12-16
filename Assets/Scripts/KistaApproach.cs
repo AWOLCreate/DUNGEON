@@ -292,7 +292,14 @@ public static class KistaApproach
             r.sharedMaterial=m;
         }
         var deck=GameObject.Find("CaravanFloor");
-        if(deck)Dress(deck.GetComponent<Renderer>(),deck.transform.lossyScale,"CaravanDeck");
+        if(deck)
+        {
+            var size=deck.transform.lossyScale;
+            Dress(deck.GetComponent<Renderer>(),size,"CaravanDeck");
+            // Boards about 30 cm wide running the deck's length, not one board stretched over it.
+            if(deck.TryGetComponent<Renderer>(out var dr) && dr.sharedMaterial && dr.sharedMaterial.name=="CaravanDeck")
+                dr.sharedMaterial.mainTextureScale=new Vector2(Mathf.Max(1,size.x/2.4f),Mathf.Max(1,size.z/1.2f));
+        }
         foreach(var b in Object.FindObjectsByType<TravelButton>(FindObjectsSortMode.None))Dress(b.GetComponent<Renderer>(),b.transform.lossyScale,"ControlWood");
         foreach(var b in Object.FindObjectsByType<SellButton>(FindObjectsSortMode.None))Dress(b.GetComponent<Renderer>(),b.transform.lossyScale,"ControlWood");
         var sell=Object.FindAnyObjectByType<SellZone>();
@@ -318,6 +325,9 @@ public static class KistaApproach
                     float streak=Noise(u*2,v*24,24,31)*.6f+Noise(u*4,v*48,48,32)*.4f;
                     float knot=Noise(u*6,v*6,6,33);
                     float k=.78f+.22f*streak-(knot>.8f?(knot-.8f)*1.2f:0);
+                    // Four boards to a tile, with a dark seam between them, so a deck reads as planks at a distance.
+                    float seam=Mathf.Abs(v*4-Mathf.Round(v*4));
+                    if(seam<.035f)k*=.45f+.55f*seam/.035f;
                     px[y*n+x]=new Color(k,k*.97f,k*.93f,1);
                 }
             grain.SetPixels(px);grain.Apply(true);

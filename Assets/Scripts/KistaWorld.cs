@@ -201,6 +201,26 @@ public sealed partial class KistaWorld : MonoBehaviour
         o.localRotation=Quaternion.Euler(0,yaw,0);
         var box=o.gameObject.AddComponent<BoxCollider>();box.size=size;return box;
     }
+    // Each tongue of flame is born white-hot, burns the fire's colour and dies to a dull ember (visual review: the
+    // tongues were one flat colour from birth to death and a lit brazier read as a solid lump). The particle colour
+    // carries the heat; the material (a particle shader, Resources/FlameTongue) lifts it past white for the bloom.
+    // Returns a material for the fire, the old flat one if the particle material is missing.
+    public static Material Heat(ParticleSystem ps,Color color,Material reuse=null)
+    {
+        var burn=ps.colorOverLifetime;burn.enabled=true;
+        var heat=new Gradient();
+        heat.SetKeys(new[]{new GradientColorKey(Color.Lerp(color,Color.white,.75f),0),new GradientColorKey(Color.Lerp(color,Color.white,.25f),.25f),
+                new GradientColorKey(color,.6f),new GradientColorKey(color*.35f,1)},
+            new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)});
+        burn.color=heat;
+        var main=ps.main;main.startColor=new ParticleSystem.MinMaxGradient(new Color(1,1,1),new Color(.82f,.82f,.82f));
+        var tongue=Resources.Load<Material>("FlameTongue");
+        if(!tongue){burn.enabled=false;main.startColor=Color.white;}
+        if(reuse)return reuse;
+        var m=new Material(tongue?tongue:Resources.Load<Material>("ExpeditionUnlit"));
+        if(!tongue)m.color=color*3;
+        return m;
+    }
     void Fire(Vector3 at,int hue)
     {
         var cup=Piece("FireCup",at);
@@ -221,11 +241,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         main.startRotation=new ParticleSystem.MinMaxCurve(-.4f,.4f);
         source.transform.localRotation=Quaternion.Euler(-90,0,0);
         var size=ps.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,0));
-        if(!sparks[hue])
-        {
-            var m=sparks[hue]=new Material(Resources.Load<Material>("ExpeditionUnlit"));
-            m.color=lamp.color*3;
-        }
+        sparks[hue]=Heat(ps,lamp.color,sparks[hue]);
         ps.GetComponent<Renderer>().sharedMaterial=sparks[hue];
         // A Forsaken expedition: many ordinary fires are cold. Which ones follows from where they stand, so a fire never relights.
         // Few fires burn even on an ordinary expedition (WorldMood.FireShare): light is something you find.

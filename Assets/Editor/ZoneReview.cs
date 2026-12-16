@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using Object=UnityEngine.Object;
+
+// Art: a look at every playable place as the player sees it, through the game's own camera (its lighting, fog and
+// post effects), from a standing player's eye.   -executeMethod ZoneReview.Run [-shotFolder <dir>]
+// Title; the Camp and the Guild hall from the spawn, four ways round; Kista's approach and Hollowdeep's adit four ways
+// round, then one look into each kind of room and down the first passages. Writes <folder>/<Place>-<View>.png.
+[InitializeOnLoad]
+public static class ZoneReview
+{
+    const string Key="Dungeon.ZoneReview";
+    static IEnumerator<object> job;
+    static int shots;
+    static ZoneReview(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
+    public static void Run()
+    {
+        var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-shotFolder");
+        SessionState.SetString(Key+".Folder",at>=0?args[at+1]:"Art/PhaseX/Logs/Zones");
+        EditorSceneManager.OpenScene("Assets/Scenes/TitleScene.unity");
+        SessionState.SetBool(Key,true);
+        EditorApplication.EnterPlaymode();
+    }
+    // The brazier flame material, kept as an asset so the particle shader ships in the build.  -executeMethod ZoneReview.Flame
+    public static void Flame()
+    {
+        var m=new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")){name="FlameTongue"};
+        m.SetColor("_BaseColor",new Color(2.4f,2.4f,2.4f));
+        AssetDatabase.CreateAsset(m,"Assets/Resources/FlameTongue.mat");
+        AssetDatabase.SaveAssets();
+        Debug.Log("ZONES flame material "+m.shader.name);
+        EditorApplication.Exit(0);
+    }
+    // The depth-tested world text material.  -executeMethod ZoneReview.Text
+    public static void Text()
+    {
+        AssetDatabase.ImportAsset("Assets/Resources/WorldText.shader");
+        var sh=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/WorldText.shader");
+        var m=new Material(sh){name="WorldText"};
+        AssetDatabase.CreateAsset(m,"Assets/Resources/WorldText.mat");
+        AssetDatabase.SaveAssets();
+        Debug.Log("ZONES text material "+(sh?sh.name:"none")+" supported "+(sh && sh.isSupported));
+        EditorApplication.Exit(0);
+    }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying)return;
+        try{job??=Play();if(job.MoveNext())return;}
+        catch(Exception e){Debug.LogException(e);}
+        SessionState.SetBool(Key,false);
+        EditorApplication.update-=Tick;
+        Debug.Log($"ZONES done, {shots} shots");
+        EditorApplication.Exit(0);
+    }
+    static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
+    static IEnumerable<object> Load(string scene,string dest)
+    {
+        if(dest!=null)typeof(DestinationDefinition).GetProperty("Selected").SetValue(null,DestinationDefinition.All().FirstOrDefault(d=>d.id==dest));
+        Drop();
+        var old=KistaWorld.Live;
+        SceneManager.LoadScene(scene);
+        for(int i=0;i<900;i++){if(SceneManager.GetActiveScene().name==scene && DungeonParty.Local<PlayerAttack>() && (scene!="DungeonScene" || KistaWorld.Live && KistaWorld.Live!=old && KistaWorld.Live.Rooms.Length>0))break;yield return null;}
+        foreach(var _ in Wait(2.5f))yield return null;
+    }
+    // A copy of the game's camera (its lighting, fog and post effects) stands at the eye and becomes the main camera
+    // for a few frames, so everything that turns to face the player (signs, labels, boards) turns to it; then it renders.
+    static Camera eye;
+    static IEnumerable<object> Shot(string name,Vector3 at,Vector3 look)
+    {
+        var game=Camera.main;
+        if(!game && !eye){Debug.Log("ZONES no camera for "+name);yield break;}
+        if(!eye)
+        {
+            eye=new GameObject("Review eye").AddComponent<Camera>();
+            eye.CopyFrom(game);
+            var from=game.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            var to=eye.GetUniversalAdditionalCameraData();
+            if(from){to.renderPostProcessing=from.renderPostProcessing;to.antialiasing=from.antialiasing;to.volumeLayerMask=from.volumeLayerMask;to.renderShadows=from.renderShadows;}
+            eye.fieldOfView=Mathf.Max(game.fieldOfView,60);
+            game.tag="Untagged";eye.tag="MainCamera";
+        }
+        string folder=SessionState.GetString(Key+".Folder","Art/PhaseX/Logs/Zones");Directory.CreateDirectory(folder);
+        eye.transform.SetPositionAndRotation(at,Quaternion.LookRotation(look.sqrMagnitude>0?look:Vector3.forward));
+        for(int i=0;i<4;i++)yield return null;
+        var rt=new RenderTexture(1280,720,24);
+        eye.targetTexture=rt;eye.Render();eye.Render();
+        var tex=new Texture2D(1280,720,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1280,720),0,0);tex.Apply();RenderTexture.active=null;
+        File.WriteAllBytes(Path.Combine(folder,name+".png"),tex.EncodeToPNG());
+        // What the view is made of: the objects under a 7x4 grid of rays, nearest first, to name what a picture shows.
+        var seen=new List<string>();
+        for(int y=0;y<4;y++)for(int x=0;x<7;x++)
+            if(Physics.Raycast(eye.ViewportPointToRay(new Vector3((x+.5f)/7,(y+.5f)/4)),out var hit,40,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            {
+                var o=hit.collider.transform;string n=o.name+(o.parent?"<"+o.parent.name:"");
+                if(!seen.Contains(n))seen.Add(n);
+            }
+        Debug.Log($"ZONES {name}: {string.Join(", ",seen)}");
+        eye.targetTexture=null;Object.Destroy(rt);Object.Destroy(tex);shots++;
+    }
+    static void Drop(){if(eye)Object.Destroy(eye.gameObject);eye=null;}
+    static IEnumerable<object> Round(string place)
+    {
+        var me=DungeonParty.Local<PlayerAttack>().transform;
+        var stand=me.position+Vector3.up*1.65f;
+        var f=Vector3.ProjectOnPlane(me.forward,Vector3.up).normalized;
+        string[] ways={"Ahead","Right","Behind","Left"};
+        for(int i=0;i<4;i++)foreach(var _ in Shot($"{place}-{ways[i]}",stand,Quaternion.Euler(0,90*i,0)*f-Vector3.up*.08f))yield return null;
+    }
+    // The halls show what is near the player (rooms out of reach are put away), so the player walks there first.
+    static IEnumerable<object> Stand(Vector3 floor)
+    {
+        var me=DungeonParty.Local<PlayerAttack>();var cc=me.GetComponent<CharacterController>();
+        if(cc)cc.enabled=false;me.transform.position=floor+Vector3.up*.05f;if(cc)cc.enabled=true;
+        foreach(var _ in Wait(1.2f))yield return null;
+    }
+    static IEnumerable<object> Halls(string place)
+    {
+        var world=KistaWorld.Live;var at=world.transform;
+        // One look into each kind of room; where rooms carry no module (Kista), the first ten rooms.
+        var picks=world.plan.rooms.Where(r=>!string.IsNullOrEmpty(r.module)).GroupBy(r=>r.module).Select(g=>(g.Key,g.First())).Take(14).ToList();
+        if(picks.Count<3)picks=world.plan.rooms.Take(10).Select((r,i)=>("Room"+i,r)).ToList();
+        foreach(var (label,r) in picks)
+        {
+            // From a corner toward the middle; if a pillar or rock stands there, the first clear spot nearer the middle.
+            Vector3 from=default,aim=r.Local(r.width*.15f,1.2f,r.length*.15f);
+            foreach(float k in new[]{.38f,.3f,.22f,.14f,.06f,0f})
+            {
+                from=r.Local(-r.width*k,1.65f,-r.length*k-(k==0?r.length*.3f:0));
+                if(!Physics.CheckSphere(at.TransformPoint(from),.45f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))break;
+            }
+            foreach(var _ in Stand(at.TransformPoint(from)-Vector3.up*1.65f))yield return null;
+            foreach(var _ in Shot($"{place}-Room-{label}",at.TransformPoint(from),at.TransformDirection(aim-from)))yield return null;
+        }
+        foreach(var (way,i) in world.plan.ways.Take(3).Select((w,i)=>(w,i)))
+        {
+            if(way.steps.Length<2)continue;
+            Vector3 a=way.steps[0]+Vector3.up*1.65f,b=way.steps[Mathf.Min(way.steps.Length-1,3)]+Vector3.up*1.5f;
+            foreach(var _ in Stand(at.TransformPoint(way.steps[0])))yield return null;
+            foreach(var _ in Shot($"{place}-Passage{i}",at.TransformPoint(a),at.TransformDirection(b-a)))yield return null;
+        }
+    }
+    static IEnumerator<object> Play()
+    {
+        foreach(var _ in Wait(3))yield return null;
+        var title=Camera.main;
+        if(title)foreach(var _ in Shot("Title-Screen",title.transform.position,title.transform.forward))yield return null;
+        Drop();
+        foreach(var _ in Load("CampScene",null))yield return null;
+        foreach(var _ in Round("Camp"))yield return null;
+        foreach(var _ in Load("GuildScene",null))yield return null;
+        foreach(var _ in Round("Guild"))yield return null;
+        foreach(var _ in Load("DungeonScene","kista"))yield return null;
+        foreach(var _ in Round("Kista"))yield return null;
+        // The caravan's decision posts, from the side the player works them.
+        var post=GameObject.Find("caravan_select_camp");
+        if(post)foreach(var _ in Shot("Kista-CaravanPosts",post.transform.TransformPoint(new Vector3(0,1.6f,-3.2f)),post.transform.TransformDirection(new Vector3(0,-.25f,1))))yield return null;
+        foreach(var _ in Halls("Kista"))yield return null;
+        foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
+        foreach(var _ in Round("Hollowdeep"))yield return null;
+        foreach(var _ in Halls("Hollowdeep"))yield return null;
+    }
+}

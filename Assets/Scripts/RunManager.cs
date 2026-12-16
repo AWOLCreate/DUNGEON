@@ -2673,7 +2673,7 @@ public class WorldProcessStation : InteractiveStationBase
 
         GameObject labelObject = new GameObject("StationLabel");
         labelObject.transform.SetParent(transform, false);
-        labelObject.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+        labelObject.transform.localPosition = new Vector3(0f, 1.95f, 0f); // clear of the service's own sign board below it
         labelObject.transform.localRotation = Quaternion.Euler(18f, 180f, 0f);
         floatingLabel = labelObject.AddComponent<TextMesh>();
         floatingLabel.anchor = TextAnchor.MiddleCenter;

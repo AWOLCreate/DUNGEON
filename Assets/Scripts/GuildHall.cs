@@ -68,7 +68,7 @@ public sealed class GuildHall:MonoBehaviour
         o.transform.localRotation=Quaternion.Euler(-90,0,0);
         var r=o.GetComponent<ParticleSystemRenderer>();
         r.renderMode=ParticleSystemRenderMode.Mesh;r.mesh=Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        flame??=new Material(Resources.Load<Material>("ExpeditionUnlit")){color=l.color*3};
+        flame=KistaWorld.Heat(ps,l.color,flame);
         r.sharedMaterial=flame;
         ps.Play();
     }
