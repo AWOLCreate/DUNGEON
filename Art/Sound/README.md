@@ -1,0 +1,18 @@
+# DUNGEON sound redesign
+
+Why the old sounds read as beeps: Art/PhaseIV/foley.py built every cue from pure sine oscillators,
+3 to 5 overtones and a tanh. Measured on the old files: the parry ring (Steel) has 4 spectral peaks,
+the sword hit (Slash) 5, and the swings are narrow-band whistles (spectral flatness 0.003 to 0.005).
+
+This folder rebuilds cues as shaped noise and resonances (no samples, no downloads):
+- dsp.py: modal synthesis (dozens of inharmonic damped modes), time-varying STFT filters,
+  irregular glottal pulse trains, loudness matching to the cue being replaced.
+- swords.py: swings (blade-speed whoosh), ClashSteel, Steel, Block, Glance, Armor, Slash, Heavy,
+  Fatal, Draw, Sheathe, GreatswordSwing/Heavy.
+- hounds.py: the Hound (wolf) voice set through an 18 cm vocal tract model.
+- analyse.py: waveform + spectrogram sheets and measures (centroid, flatness, partial count).
+  Review/*.png compare old (odd rows) and new (even rows).
+
+Rebuild: "<Blender>/5.3/python/bin/python.exe" -I Art/Sound/swords.py (and hounds.py).
+Nobody has listened to these yet; they are checked by measurement only.
+Provenance: all generated here, original signal generation, no third-party audio.
