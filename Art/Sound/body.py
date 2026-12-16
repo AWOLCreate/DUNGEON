@@ -141,4 +141,9 @@ if __name__ == '__main__':
     cue('Enter', lambda d, i: trim(k('doorOpen_2')))
     cue('Leave', lambda d, i: trim(k('doorClose_1')))
     cue('Fitting', lambda d, i: mix((0, trim(k(['clothBelt', 'clothBelt2', 'beltHandle2'][i % 3])), 1.0), (0.1, trim(k('metalClick')), 0.4), d=d))
+    # Charging a heavy blow: a drawn breath and a rising rush of air (Gather), then the held,
+    # tightened grip and a low ring of the blade at full charge (Primed). No tones beyond the blade's.
+    cue('Gather', lambda d, i: mix((0, vocal(d, [(0, 110), (1, 110)], [(0, 'u'), (1, 'a')], [(0, 0), (0.7, 1), (1, 0)], size=1.0, breath=3.0, jitter=0.0), 0.6),
+                                   (0, swing(d, 200, 1400, 0.6, whistle=0.0, peak_at=0.85, rustle=0.6), 0.8), d=d))
+    cue('Primed', lambda d, i: mix((0, trim(k('handleSmallLeather')), 0.6), (0.02, fftconv(exciter(300, width=0.002, hp=1500), modal(int(d * SR), [(f, d * 0.8, 1 / (j + 1)) for j, f in enumerate((1180, 3240, 6350))]))[:int(d * SR)], 0.35), d=d))
     print('body written')
