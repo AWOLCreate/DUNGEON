@@ -500,6 +500,25 @@ public sealed partial class CombatController : MonoBehaviour
         }
         Blend=Mathf.MoveTowards(Blend,Ready?1:0,Time.deltaTime*(Attack!=null?15:6));
     }
+    // A landed weapon sounds like the kind of weapon it is: axes chop, mauls and clubs thud, spears and daggers
+    // pierce, swords cut; a killing blow keeps its kind and has the fatal crunch beneath. Fists punch.
+    public static string Wound(AttackDefinition attack,ItemDefinition weapon,bool heavy,bool dead)
+    {
+        string cue=attack!=null?attack.swingCue??"":"";
+        string kind=!weapon?null:cue.StartsWith("Axe")?"Chop":cue.StartsWith("Maul")?"Thud":cue.StartsWith("Spear") || cue.StartsWith("Dagger")?"Pierce":null;
+        if(kind!=null)return kind;
+        if(dead)return "Fatal";
+        return !weapon?"Punch":heavy?"Heavy":"Slash";
+    }
+    public static (string cue,float gain)? Hide(Tribe tribe)=>tribe switch
+    {
+        Tribe.Brute=>("Stone",.22f),
+        Tribe.Sentinel or Tribe.Colossus=>("Armor",.26f),
+        Tribe.Crystalback=>("Glass",.3f),
+        Tribe.Deepcrawler=>("Bone",.28f),
+        Tribe.Mimic=>("ClashWood",.24f),
+        _=>null
+    };
     public Vector3 ConsumeImpulse(float dt)
     {
         var result=impulse*dt;
@@ -555,11 +574,14 @@ public sealed partial class CombatController : MonoBehaviour
         Stop(hold);
         if(foe)foe.Stun(hold);
         WearWeapon(heavy?rules.wearHeavy:rules.wearHit);
-        AudioCuePlayer.Play(target.IsDead?"Fatal":heavy?"Heavy":Weapon?"Slash":"Punch",point,Bus.Combat,.69f,false,32);
+        string wound=Wound(Attack,Weapon,heavy,target.IsDead);
+        AudioCuePlayer.Play(wound,point,Bus.Combat,.69f,false,32);
+        if(target.IsDead && wound!="Fatal")AudioCuePlayer.Play("Fatal",point,Bus.Combat,.3f,false,32);
         HuntCue.Burst(point,target.IsDead?Color.yellow:new Color(1,.74f,.52f),heavy?9:5,transform.forward);
         SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy || finishing?1.4f:.9f);
-        if(target.TryGetComponent<MonsterBrain>(out var monster) && monster.data.tribe==Tribe.Brute)
-            AudioCuePlayer.Play("Stone",point,Bus.Combat,.22f);
+        // What the body is made of sounds under the wound: stone hide, iron plate, crystal, chitin, a chest's boards.
+        if(target.TryGetComponent<MonsterBrain>(out var monster) && Hide(monster.data.tribe) is var (hide,gain))
+            AudioCuePlayer.Play(hide,point,Bus.Combat,gain);
         if(target.IsDead)Signal("Defeated");
         if(finishing)
         {

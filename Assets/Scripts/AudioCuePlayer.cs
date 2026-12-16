@@ -60,6 +60,8 @@ public sealed class AudioCuePlayer : MonoBehaviour
     public static int Peak {get;private set;}
     public static int Count=>live?live.bank.Count:0;
     public static bool Has(string key)=>live && live.bank.ContainsKey(key);
+    readonly Dictionary<string,float> trims=new();
+    public static float Trim(AudioClip clip)=>live && clip && live.trims.TryGetValue(clip.name,out var t)?t:1;
     public static event System.Action<string,Bus,AudioSource> Played;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -91,6 +93,15 @@ public sealed class AudioCuePlayer : MonoBehaviour
             if(clip.loadState==AudioDataLoadState.Unloaded && !clip.LoadAudioData())Debug.LogError("Could not preload "+clip.name);
             b.clips.Add(clip);
         }
+        // Unity raises every take to full peak on import, so takes of one cue came out up to 8 dB apart; each take's
+        // correction to its cue's median (Art/Sound/trim.py) is applied as it plays.
+        if(Resources.Load<TextAsset>("Resonance/Trims") is {} trimText)
+            foreach(var line in trimText.text.Split('\n'))
+            {
+                var w=line.Trim().Split(' ');
+                if(w.Length==2 && float.TryParse(w[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var db))
+                    trims[w[0]]=Mathf.Pow(10,db/20);
+            }
         keys=new string[bank.Count];
         bank.Keys.CopyTo(keys,0);
         System.Array.Sort(keys);
@@ -237,7 +248,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
             if(KistaWorld.Live)KistaWorld.Live.Reflections(voice.reflection,p,listener.position,key,muted);
         }
         voice.filter.enabled=muted;
-        s.volume=gain*(.91f+.09f*(float)random.NextDouble())*occlusion;
+        s.volume=gain*(.91f+.09f*(float)random.NextDouble())*occlusion*Trim(clip);
         s.Play();
         Played?.Invoke(key,bus,s);
         return s;

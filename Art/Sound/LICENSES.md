@@ -15,7 +15,8 @@ under Assets/Resources/Resonance.
   Original page: https://kenney.nl/assets/rpg-audio
 - Converted from OGG to 44.1 kHz mono WAV with Blender's audaspace (aud module).
 - Used in: Surfaces/Wood, Stone, Dirt, Coin; Contact/Door, Latch, Draw, Slash, Heavy, Fatal;
-  Mimic/MimicCreak; Foley/Cloth, PackOpen, PackClose; Contact/Equip, Unequip, Drop.
+  Mimic/MimicCreak; Foley/Cloth, PackOpen, PackClose; Contact/Equip, Unequip, Drop;
+  Contact/Chop (chop), Thud (dropLeather), Pierce (knifeSlice, knifeSlice2), built by impacts.py.
 - Credit (optional, given gladly): sounds by Kenney (www.kenney.nl).
 
 ## Sonniss, #GameAudioGDC 2026 bundle
