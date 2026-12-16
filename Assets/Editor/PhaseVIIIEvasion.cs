@@ -40,7 +40,11 @@ public static partial class PhaseIIITest
         shell=p.GetComponent<CharacterController>();
         if(!blade)yield break;
         var sword=Object.FindObjectsByType<LootItem>().First(x=>x.definition && x.definition.weapon==WeaponClass.Sword);
-        Check(bag.Collect(sword) && bag.Equip(0,GearSlot.MainHand),"sword equipped");
+        // By item, not by slot: the pack may already hold other things.
+        var kind=sword.definition;
+        bool got=bag.Collect(sword);
+        int at=bag.items.FindLastIndex(i=>i.definition==kind);
+        Check(got && at>=0 && bag.Equip(at,GearSlot.MainHand),"sword equipped");
         while(!c.Weapon || !c.CanInteract)yield return null;
     }
     // Follows the strike in progress to its end: exactly one contact for exactly the expected damage.
