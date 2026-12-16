@@ -53,3 +53,18 @@ These are enemy-side numbers, which are Agent 2's:
 | SkillsCheck Library | 77/0 |
 | SkillsCheck Rules | 67/0 |
 | SkillsCheck Presets | 50/0 |
+
+## Teamwork lever: healers mend themselves at half strength (second pass)
+
+Healing Light (32) and Mass Heal (22) now heal a companion fully but the caster only at half.
+
+**Why:**
+- Before, a lone priest could close 32 health every 3 s for 22 mana: four heals from a full pool.
+- That made a solo priest the strongest way to play the first campaigns, and it made a companion unnecessary.
+- Now the priest's strength is in a party.
+- Alone, a priest still has dressings, caution and a half-strength light.
+
+**Tests:**
+- SkillsCheck Library is 80/0. It now casts Healing Light on oneself and checks it gives at most half.
+- The Presets trial is 50/0. The Priest's starting heal healed 13 on itself.
+- MasteryCheck is 19/0.

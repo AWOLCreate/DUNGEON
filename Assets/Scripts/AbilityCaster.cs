@@ -305,10 +305,15 @@ public sealed partial class AbilityCaster : MonoBehaviour
         HuntCue.Burst(point,a.tint,8,-dir);
         Cue(a.impactCue,point,Bus.Attacks,.5f);
     }
+    // Balance (teamwork): a healer mends a companion fully and themself at half. A lone priest leans on dressings and
+    // caution; a party with a priest leans on the priest.
+    public const float SelfMend=.5f;
+    public static int Mended(int amount,bool self)=>self?Mathf.Max(1,Mathf.RoundToInt(amount*SelfMend)):amount;
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
         amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a)*ThiefArts.Physician(h));
+        amount=Mended(amount,h==health);
         int given=Mathf.Min(amount,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
         h.RestoreHealth(given);
         if(AbilityMastery.Mine(this))AbilityMastery.Restored(a,given);

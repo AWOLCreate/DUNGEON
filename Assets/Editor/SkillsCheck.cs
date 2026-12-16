@@ -405,7 +405,7 @@ public static partial class SkillsCheck
         AbilityCaster.Cued+=Hear;Application.logMessageReceived+=Complaint;
         int voiced=0,landed=0,strikes=0,tried=0;
 
-        foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink"})
+        foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink","healing_light"})
         {
             var a=AbilityLibrary.Get(id);
             Home();
@@ -416,7 +416,7 @@ public static partial class SkillsCheck
             yield return null;
             Face(moves?home+Vector3.forward*5+Vector3.up*1.4f:a.targeting==AbilityTargeting.Ground?mob.transform.position:mob.Center);
             CharacterSkills.Equip(0,id,out _);
-            if(id=="mass_heal")hp.TakeDamage(30);
+            if(id=="mass_heal" || id=="healing_light")hp.TakeDamage(30);
             yield return null;
             int mobBefore=mob.Life.CurrentHealth,hpBefore=hp.CurrentHealth,done=caster.Casts;
             sounds.Clear();tried++;
@@ -439,6 +439,7 @@ public static partial class SkillsCheck
                 case "iron_guard":Ok(combat.Fortified,"Iron Guard sets the guard");break;
                 case "divine_barrier":Ok(combat.Barrier>=a.amount-1,$"Divine Barrier raises a shell ({combat.Barrier:0})");break;
                 case "mass_heal":Ok(hp.CurrentHealth>hpBefore,$"Mass Heal heals ({hpBefore} -> {hp.CurrentHealth})");break;
+                case "healing_light":Ok(hp.CurrentHealth>hpBefore && hp.CurrentHealth-hpBefore<=Mathf.CeilToInt(a.amount*AbilityCaster.SelfMend*1.6f) && AbilityCaster.Mended(32,false)==32 && AbilityCaster.Mended(32,true)==16,$"Healing Light on oneself mends at half strength ({hpBefore} -> {hp.CurrentHealth}); a companion gets it all");break;
                 case "purification":break;
                 case "phantom_step":
                 case "blink":
