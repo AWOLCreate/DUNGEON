@@ -570,7 +570,10 @@ public sealed partial class AbilityCaster : MonoBehaviour
         if(!combat || combat.MenuOpen || DungeonParty.Menu || combat.Phase==CombatPhase.Disabled)return;
         small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=HudTheme.Parchment}};
         key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};
-        var saved=GUI.color;
+        var saved=GUI.color;var unscaled=GUI.matrix;
+        // The bar is laid out for 1080 lines and grows from the bottom centre with the screen (as the canvas meters
+        // under it do) and with the text size setting.
+        GUIUtility.ScaleAroundPivot(Vector2.one*GameSettings.HudScale,new Vector2(Screen.width*.5f,Screen.height));
         bool dungeon=AnyScene || CampHub.Sparring || SceneManager.GetActiveScene().name=="DungeonScene";
         if(CharacterSkills.Preset==StartingPreset.None && !FirstSteps.Showing)
             GUI.Label(new Rect(Screen.width*.5f-160,Screen.height-150,320,22),"Press K to choose a starting kit",key);
@@ -603,6 +606,6 @@ public sealed partial class AbilityCaster : MonoBehaviour
             GUI.Label(new Rect(x+8,yy-3,180,22),"Mana   "+Mathf.FloorToInt(combat.Mana)+(combat.Barrier>0?$"     Barrier {Mathf.CeilToInt(combat.Barrier)}":"")+(combat.Fortified?"     Iron Guard":""));
         }
         if(Time.time<noticeUntil)GUI.Label(new Rect(Screen.width*.5f-160,y-24,320,22),notice,key);
-        GUI.color=saved;
+        GUI.color=saved;GUI.matrix=unscaled;
     }
 }

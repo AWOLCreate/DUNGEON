@@ -62,8 +62,11 @@ public sealed class GuardWarning:MonoBehaviour
         face??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,fontSize=14};
         face.normal.textColor=grave?new Color(1,.36f,.24f):new Color(1,.74f,.34f);
         float w=grave?300:330,x=Screen.width*.5f-w*.5f,y=Screen.height*.5f+46;
+        var unscaled=GUI.matrix;
+        GUIUtility.ScaleAroundPivot(Vector2.one*GameSettings.HudScale,new Vector2(Screen.width*.5f,y));
         GUI.Box(new Rect(x,y,w,26),GUIContent.none);
         GUI.Label(new Rect(x,y,w,26),Text,face);
+        GUI.matrix=unscaled;
         if(!grave)return;
         // A red bar on the side of the screen the blow comes from.
         var saved=GUI.color;

@@ -686,7 +686,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         var screen=cam.WorldToScreenPoint(Pos+Vector3.up*(data.height+.16f));
         if(screen.z<.1f)return;
         float x=screen.x-78,y=Mathf.Max(50,Screen.height-screen.y);
-        var saved=GUI.color;
+        var saved=GUI.color;var unscaled=GUI.matrix;
+        GUIUtility.ScaleAroundPivot(Vector2.one*GameSettings.HudScale,new Vector2(screen.x,y+24));
         if(data.showHealth)
         {
             GUI.Box(new Rect(x,y,156,24),data.title);
@@ -712,6 +713,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
                 $"v {Velocity.magnitude:F1}/{Desired.magnitude:F1}   {player.Phase} active {player.Deflecting} +{player.Deflections} -{player.Misses}";
             GUI.Box(new Rect(x-88,y+50,332,62),info);
         }
+        GUI.matrix=unscaled;
     }
     void OnDrawGizmos()
     {

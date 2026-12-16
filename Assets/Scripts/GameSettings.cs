@@ -64,6 +64,9 @@ public static class GameSettings
             foreach(var k in new[]{"Shadows","Textures","Lighting","AA"})PlayerPrefs.SetInt(StorageKey+"."+k,ints[k]);PlayerPrefs.SetFloat(StorageKey+".RenderScale",floats["RenderScale"]);PlayerPrefs.Save();Apply();}
     }
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
+    // Text drawn straight to the screen (warnings, captions, nameplates) grows with the screen above 1080 lines and with
+    // the text size setting, as the canvas HUD already grows with the screen.
+    public static float HudScale=>Mathf.Max(1,Screen.height/1080f)*Scale;
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
@@ -189,16 +192,14 @@ public sealed class SettingsMenu:MonoBehaviour
     float nextLook;StarterAssets.FirstPersonController[] controllers=new StarterAssets.FirstPersonController[0];
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
     // Captions: warnings and creature sounds near the party, with the side they come from.
-    static readonly Dictionary<string,string> Words=new(){{"Warning","Warning"},{"Collapse","Rock giving way"},{"Quake","The ground shakes"},{"Growl","A growl"},{"Roar","A roar"},{"Screech","A screech"},{"Burrow","Digging in the rock"},{"Alarm","An alarm"}};
     public IReadOnlyList<(string text,float until)> Captions=>captions;
     void Heard(string key,Bus bus,AudioSource source)
     {
         if(!GameSettings.Captions || !source)return;
-        if(bus!=Bus.Monsters && bus!=Bus.Environment && key!="Warning")return;
+        string word=SoundCaptions.Describe(key,bus);if(word==null)return;
         var cam=Camera.main;if(!cam)return;
         Vector3 to=source.transform.position-cam.transform.position;
         if(to.sqrMagnitude>30*30)return;
-        string word=Words.FirstOrDefault(w=>key.Contains(w.Key)).Value??(bus==Bus.Monsters?"A creature":"A sound");
         float side=Vector3.Dot(cam.transform.right,to.normalized),ahead=Vector3.Dot(cam.transform.forward,to.normalized);
         string where=to.sqrMagnitude<9?"close":ahead>.7f?"ahead":ahead<-.7f?"behind":side>0?"right":"left";
         string text=$"[{word}, {where}]";
@@ -211,9 +212,11 @@ public sealed class SettingsMenu:MonoBehaviour
         float s=GameSettings.Scale;
         if(GameSettings.Captions && captions.Count>0)
         {
+            s=GameSettings.HudScale;
             var st=new GUIStyle(GUI.skin.box){fontSize=Mathf.RoundToInt(16*s),alignment=TextAnchor.MiddleCenter};
             float y=Screen.height-160*s;
             foreach(var c in captions.Where(c=>c.until>Time.unscaledTime)){GUI.Box(new Rect(Screen.width*.5f-180*s,y,360*s,28*s),c.text,st);y-=32*s;}
+            s=GameSettings.Scale;
         }
         if(!Open)return;
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
@@ -270,7 +273,7 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Hit-stop",GameSettings.HitStop?"On":"Off",()=>GameSettings.HitStop=!GameSettings.HitStop,()=>GameSettings.HitStop=!GameSettings.HitStop);
             Line("Captions for warning sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
             Line("First-expedition objective line",GameSettings.Objectives?"On":"Off",()=>GameSettings.Objectives=!GameSettings.Objectives,()=>GameSettings.Objectives=!GameSettings.Objectives);
-            Line("Settings text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
+            Line("Text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;

@@ -92,6 +92,16 @@ public static class SettingsCheck
         foreach(var _ in Wait(.1f))yield return null;
         var said=SettingsMenu.Live.Captions.Select(c=>c.text).ToList();
         Ok(said.Any(c=>c.Contains("Warning") && c.Contains("right")),$"a warning sound is captioned with its side ({string.Join(", ",said)})");
+        AudioCuePlayer.Play("HoundAlert",cam.transform.position-cam.transform.right*6,Bus.Voices,.5f);
+        AudioCuePlayer.Play("Lunge",cam.transform.position+cam.transform.forward*6,Bus.Attacks,.5f);
+        AudioCuePlayer.Play("Door",cam.transform.position-cam.transform.forward*6,Bus.Environment,.5f);
+        foreach(var _ in Wait(.1f))yield return null;
+        said=SettingsMenu.Live.Captions.Select(c=>c.text).ToList();
+        Ok(said.Any(c=>c.Contains("hound") && c.Contains("left")),$"a creature's voice is captioned by kind and side ({string.Join(", ",said)})");
+        Ok(said.Any(c=>c.Contains("Attack: lunge") && c.Contains("ahead")),"a creature's attack is captioned");
+        Ok(said.Any(c=>c.Contains("A door") && c.Contains("behind")),"a door is named, not just 'a sound'");
+        Ok(SoundCaptions.Describe("Swing",Bus.Combat)==null && SoundCaptions.Describe("HoundStep",Bus.Footfalls)==null,"the player's own swings and creature steps get no caption");
+        Ok(GameSettings.HudScale>=GameSettings.Scale,"on-screen warnings grow with the text size setting");
         // ---- RR-010: presets and the shadow budget ----
         GameSettings.ResetAll();
         Ok(GameSettings.Preset==1,"the default settings are the Medium preset");

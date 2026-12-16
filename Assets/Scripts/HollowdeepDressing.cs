@@ -417,18 +417,61 @@ public sealed partial class KistaWorld
             Object.Destroy(bed.GetComponent<Collider>());
             bed.name="Molten channel";bed.transform.SetParent(group,false);
             bed.transform.localPosition=new(s*13.4f,.03f,2);bed.transform.localScale=new(1.3f,.06f,36);
-            if(molten)bed.GetComponent<Renderer>().sharedMaterial=molten;
+            if(molten)bed.GetComponent<Renderer>().sharedMaterial=MoltenBed(molten);
+            Crust(bed.transform.localPosition,36,index*7+s);
             var heat=Box(new(s*13.4f,.6f,2),new(1.3f,1.2f,36));heat.isTrigger=true;heat.name="Channel heat";
             heat.gameObject.AddComponent<MoltenChannel>();
             channels.Add(heat);
             for(float z=-14;z<=18;z+=8)Glow(new(s*13.4f,.8f,z),ember,7,2.2f);
-            if(kit.ContainsKey("Channel"))for(float z=-15;z<=19;z+=17)Piece("Channel",new(s*13.4f,0,z),0,1,1,1);
+            if(kit.ContainsKey("Channel"))for(float z=-15;z<=19;z+=17)
+            {
+                // The trough's own melt burns as dull as the bed beside it.
+                var trough=Piece("Channel",new(s*13.4f,0,z),0,1,1,1);
+                foreach(var render in trough.GetComponentsInChildren<Renderer>())
+                {
+                    var mats=render.sharedMaterials;bool hot=false;
+                    for(int m=0;m<mats.Length;m++)if(mats[m] && mats[m].name.StartsWith("Molten") && mats[m]!=moltenBed){mats[m]=MoltenBed(mats[m]);hot=true;}
+                    if(hot)render.sharedMaterials=mats;
+                }
+            }
         }
         // The furnace's breath fills the hall.
         var hum=new GameObject("Foundry rumble");hum.transform.SetParent(group,false);hum.transform.localPosition=new(0,4,hz-6);
         var clip=Resources.Load<AudioClip>("Resonance/Colossus/FoundryRumble_0");
         if(clip){var a=hum.AddComponent<AudioSource>();a.clip=clip;a.loop=true;a.spatialBlend=1;a.minDistance=8;a.maxDistance=60;a.volume=.45f;a.playOnAwake=true;a.dopplerLevel=0;}
         Foundries.Add((index,group,channels.ToArray(),walks.ToArray()));
+    }
+    // The molten channel was one flat box at three times its colour in light: the bloom flattened it into an even yellow
+    // slab that read as a stray strip from across the hall (zone review). Its bed now burns duller, and dark crust
+    // floats on it in broken plates, so the bright melt shows only in the seams between them.
+    static Material moltenBed,crust;
+    static Material MoltenBed(Material hot)
+    {
+        if(moltenBed)return moltenBed;
+        moltenBed=new Material(hot){name="Molten bed"};
+        if(hot.HasProperty("_EmissionColor"))moltenBed.SetColor("_EmissionColor",hot.GetColor("_EmissionColor")*.55f);
+        return moltenBed;
+    }
+    void Crust(Vector3 centre,float length,int seed)
+    {
+        if(!crust)
+        {
+            crust=new Material(Shader.Find("Universal Render Pipeline/Lit")){name="Molten crust"};
+            crust.SetColor("_BaseColor",new Color(.07f,.045f,.035f));crust.SetFloat("_Smoothness",.15f);
+            crust.EnableKeyword("_EMISSION");crust.SetColor("_EmissionColor",new Color(.25f,.06f,.01f));
+        }
+        var rng=new System.Random(seed);float R(float a,float b)=>a+(float)rng.NextDouble()*(b-a);
+        var root=new GameObject("Molten crust").transform;root.SetParent(group,false);
+        for(float z=-length*.5f+.4f;z<length*.5f-.3f;z+=R(.7f,1.3f))
+        {
+            var plate=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.Destroy(plate.GetComponent<Collider>());
+            plate.name="Crust";plate.transform.SetParent(root,false);
+            plate.transform.localPosition=centre+new Vector3(R(-.28f,.28f),.035f+R(0,.02f),z);
+            plate.transform.localRotation=Quaternion.Euler(R(-3,3),R(-35,35),R(-3,3));
+            plate.transform.localScale=new Vector3(R(.45f,.95f),R(.03f,.06f),R(.4f,.9f));
+            var render=plate.GetComponent<Renderer>();render.sharedMaterial=crust;render.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
     }
     // A chain of iron links hanging straight down from a point under the roof.
     void Chain(Vector3 top,float length,Material m)

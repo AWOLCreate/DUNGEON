@@ -142,11 +142,11 @@ public static class ZoneReview
         for(int i=0;i<4;i++)foreach(var _ in Shot($"{place}-{ways[i]}",stand,Quaternion.Euler(0,90*i,0)*f-Vector3.up*.08f))yield return null;
     }
     // The halls show what is near the player (rooms out of reach are put away), so the player walks there first.
-    static IEnumerable<object> Stand(Vector3 floor)
+    static IEnumerable<object> Stand(Vector3 floor,float settle=1.2f)
     {
         var me=DungeonParty.Local<PlayerAttack>();var cc=me.GetComponent<CharacterController>();
         if(cc)cc.enabled=false;me.transform.position=floor+Vector3.up*.05f;if(cc)cc.enabled=true;
-        foreach(var _ in Wait(1.2f))yield return null;
+        foreach(var _ in Wait(settle))yield return null;
     }
     static IEnumerable<object> Halls(string place)
     {
@@ -198,6 +198,59 @@ public static class ZoneReview
             foreach(var _ in View("Title-View"))yield return null;
             var back=TitleBackdrop.Live;
             Debug.Log($"ZONES title backdrop {(back?$"{back.Pieces} pieces, {back.Flames} flames":"missing")}");
+            yield break;
+        }
+        if(Only=="Foundry")
+        {
+            // The Colossus hall's molten channels, from the floor and from across the hall.
+            for(int run=0;run<6;run++)
+            {
+                foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
+                var world=KistaWorld.Live;if(!world)continue;var at=world.transform;
+                var hall=world.plan.rooms.FirstOrDefault(r=>r.module=="Throne" || r.theme=="Throne");if(hall==null)continue;
+                foreach(var _ in Stand(at.TransformPoint(hall.center)+Vector3.up*.1f,2))yield return null;
+                var bed=at.GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name=="Molten channel");
+                if(!bed){Debug.Log("ZONES foundry no channel");continue;}
+                var c=bed.position;
+                foreach(var _ in Shot("Foundry-Channel-Near",c+bed.right*-2.2f+bed.forward*-6+Vector3.up*1.7f,c+bed.forward*3-(c+bed.right*-2.2f+bed.forward*-6+Vector3.up*1.7f)))yield return null;
+                var hallMid=at.TransformPoint(hall.center);
+                foreach(var _ in Shot("Foundry-Channel-Far",hallMid+Vector3.up*1.7f-(c-hallMid).normalized*4,c-(hallMid+Vector3.up*1.7f-(c-hallMid).normalized*4)))yield return null;
+                yield break;
+            }
+            yield break;
+        }
+        if(Only=="Strip")
+        {
+            // Bright flat things in Hollowdeep, over many layouts: every room is visited (rooms build near the player) and
+            // every renderer whose material is unlit or emissive and bright, with one thin side and one long one, is logged.
+            int runs=int.TryParse(SessionState.GetString(Key+".Runs","32"),out var n)?n:32;
+            var tally=new Dictionary<string,int>();
+            for(int run=0;run<runs;run++)
+            {
+                foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
+                var world=KistaWorld.Live;if(!world)continue;var at=world.transform;
+                foreach(var r in world.plan.rooms)
+                {
+                    foreach(var _ in Stand(at.TransformPoint(r.center)+Vector3.up*.1f,.25f))yield return null;
+                    foreach(var rend in at.GetComponentsInChildren<Renderer>())
+                    {
+                        if(rend is ParticleSystemRenderer || !rend.enabled || !rend.sharedMaterial)continue;
+                        var m=rend.sharedMaterial;var sz=rend.bounds.size;
+                        float thin=Mathf.Min(sz.x,Mathf.Min(sz.y,sz.z)),longest=Mathf.Max(sz.x,Mathf.Max(sz.y,sz.z));
+                        if(thin>.25f || longest<1f)continue;
+                        Color c=m.HasProperty("_BaseColor")?m.GetColor("_BaseColor"):m.color;
+                        Color e=m.IsKeywordEnabled("_EMISSION") && m.HasProperty("_EmissionColor")?m.GetColor("_EmissionColor"):Color.black;
+                        bool unlit=m.shader.name.Contains("Unlit");
+                        float glow=Mathf.Max(e.r,Mathf.Max(e.g,e.b)),bright=Mathf.Max(c.r,Mathf.Max(c.g,c.b));
+                        if(!(glow>.3f || unlit && bright>.6f))continue;
+                        var t=rend.transform;string path=t.name;for(var q=t.parent;q && q!=at;q=q.parent)path=q.name+"/"+path;
+                        string key=$"{path} [{m.name} | {m.shader.name}] {sz.x:0.0}x{sz.y:0.0}x{sz.z:0.0}";
+                        if(!tally.ContainsKey(key))Debug.Log($"ZONES strip run {run} room {r.id} {r.module}: {key} colour {c} emission {e}");
+                        tally[key]=tally.GetValueOrDefault(key)+1;
+                    }
+                }
+            }
+            foreach(var kv in tally.OrderByDescending(kv=>kv.Value))Debug.Log($"ZONES strip seen {kv.Value}x: {kv.Key}");
             yield break;
         }
         if(Only=="Hands")

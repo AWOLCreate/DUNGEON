@@ -54,11 +54,11 @@ public sealed class DamageNumbers : MonoBehaviour
             var s=eye.WorldToScreenPoint(world);
             if(s.z<=0)continue;
             float alpha=age<.6f?1:1-(age-.6f)/.4f;
-            int size=m.heavy?24:18;
+            int size=Mathf.RoundToInt((m.heavy?24:18)*GameSettings.HudScale);
             face.fontSize=shade.fontSize=size;
             face.normal.textColor=m.heavy?new Color(1,.62f,.3f,alpha):new Color(.97f,.94f,.86f,alpha);
             shade.normal.textColor=new Color(0,0,0,alpha*.8f);
-            var r=new Rect(s.x-40,Screen.height-s.y-14,80,28);
+            float k=GameSettings.HudScale;var r=new Rect(s.x-40*k,Screen.height-s.y-14*k,80*k,28*k);
             string text=m.amount.ToString();
             GUI.Label(new Rect(r.x+1.5f,r.y+1.5f,r.width,r.height),text,shade);
             GUI.Label(r,text,face);
