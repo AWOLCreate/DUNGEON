@@ -87,6 +87,8 @@ public static class CharacterSkills
         var granted=new List<string>();
         bool asked=bag && DungeonParty.Guest;
         if(asked)DungeonParty.AskForKit(preset);
+        // With the Starting Armory the preset only suggests a kit; the gear is chosen there (StartingArmory).
+        else if(StartingArmory.Enabled)StartingArmory.Begin();
         else if(bag)granted=GrantStartingGear(preset,bag);
         Save();
         message=$"{preset} chosen. Learned {AbilityLibrary.Get(start).displayName}"+(granted.Count>0?"; received "+string.Join(", ",granted)+"; "+CharacterProgress.StartPoints+" attribute points to spend":asked?"; your gear is on its way":"")+".";

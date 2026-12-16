@@ -97,6 +97,7 @@ public sealed class SkillsPanel : MonoBehaviour
         GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
         if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
+        else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)ArmoryPanel.Draw(bag,Say);
         else
         {
             if(Button(new Rect(452,19,84,32),"Skills",tab==0))tab=0;
