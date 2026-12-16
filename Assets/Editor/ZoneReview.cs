@@ -24,6 +24,7 @@ public static class ZoneReview
     {
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-shotFolder");
         SessionState.SetString(Key+".Folder",at>=0?args[at+1]:"Art/PhaseX/Logs/Zones");
+        at=Array.IndexOf(args,"-only");SessionState.SetString(Key+".Only",at>=0?args[at+1]:"");
         EditorSceneManager.OpenScene("Assets/Scenes/TitleScene.unity");
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
@@ -125,7 +126,7 @@ public static class ZoneReview
         var world=KistaWorld.Live;var at=world.transform;
         // One look into each kind of room; where rooms carry no module (Kista), the first ten rooms.
         var picks=world.plan.rooms.Where(r=>!string.IsNullOrEmpty(r.module)).GroupBy(r=>r.module).Select(g=>(g.Key,g.First())).Take(14).ToList();
-        if(picks.Count<3)picks=world.plan.rooms.Take(10).Select((r,i)=>("Room"+i,r)).ToList();
+        if(picks.Count<3)picks=world.plan.rooms.Take(Only=="Kista"?16:10).Select((r,i)=>($"Room{i}-{r.theme}",r)).ToList();
         foreach(var (label,r) in picks)
         {
             // From a corner toward the middle; if a pillar or rock stands there, the first clear spot nearer the middle.
@@ -137,6 +138,18 @@ public static class ZoneReview
             }
             foreach(var _ in Stand(at.TransformPoint(from)-Vector3.up*1.65f))yield return null;
             foreach(var _ in Shot($"{place}-Room-{label}",at.TransformPoint(from),at.TransformDirection(aim-from)))yield return null;
+            // Room dressing: a close look at the floor clutter nearest the middle of the room.
+            if(Only=="Kista")
+            {
+                var mid=at.TransformPoint(r.center);
+                var near=at.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Clutter ") && !RoomClutter.Marks.Any(m=>t.name.EndsWith(m)))
+                    .OrderBy(t=>(t.position-mid).sqrMagnitude).FirstOrDefault();
+                if(near)
+                {
+                    var eye=near.position+(mid-near.position).normalized*2.4f+Vector3.up*1.5f;eye.y=near.position.y+1.5f;
+                    foreach(var _ in Shot($"{place}-Close-{label}",eye,near.position-eye))yield return null;
+                }
+            }
         }
         foreach(var (way,i) in world.plan.ways.Take(3).Select((w,i)=>(w,i)))
         {
@@ -146,22 +159,27 @@ public static class ZoneReview
             foreach(var _ in Shot($"{place}-Passage{i}",at.TransformPoint(a),at.TransformDirection(b-a)))yield return null;
         }
     }
+    static string Only=>SessionState.GetString(Key+".Only","");
     static IEnumerator<object> Play()
     {
         foreach(var _ in Wait(3))yield return null;
         var title=Camera.main;
         if(title)foreach(var _ in Shot("Title-Screen",title.transform.position,title.transform.forward))yield return null;
         Drop();
+        if(Only==""){
         foreach(var _ in Load("CampScene",null))yield return null;
         foreach(var _ in Round("Camp"))yield return null;
         foreach(var _ in Load("GuildScene",null))yield return null;
         foreach(var _ in Round("Guild"))yield return null;
+        }
         foreach(var _ in Load("DungeonScene","kista"))yield return null;
         foreach(var _ in Round("Kista"))yield return null;
         // The caravan's decision posts, from the side the player works them.
         var post=GameObject.Find("caravan_select_camp");
         if(post)foreach(var _ in Shot("Kista-CaravanPosts",post.transform.TransformPoint(new Vector3(0,1.6f,-3.2f)),post.transform.TransformDirection(new Vector3(0,-.25f,1))))yield return null;
         foreach(var _ in Halls("Kista"))yield return null;
+        Debug.Log($"ZONES clutter placed {RoomClutter.Placed}, refused {RoomClutter.Refused}");
+        if(Only=="Kista")yield break;
         foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
         foreach(var _ in Round("Hollowdeep"))yield return null;
         foreach(var _ in Halls("Hollowdeep"))yield return null;

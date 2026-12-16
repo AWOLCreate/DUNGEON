@@ -340,5 +340,7 @@ public sealed partial class KistaWorld
         }
         // Breakable crates, barrels and pots along the walls (Breakable.cs, phase-x); its own random numbers.
         Breakable.Furnish(group,r.id,dress,x,z,pit);
+        // Small things on the floor and marks on it that say what the room was for (RoomClutter.cs, phase-x); visual only.
+        RoomClutter.Furnish(group,r.id,r.theme,dress,x,z,pit);
     }
 }

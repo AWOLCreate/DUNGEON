@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // RR-006: the dungeon's two caravan services were coloured boxes with a ball on top. They are dressed here from
 // the game's own modelled kits: the Field Clinic as a small canvas shelter over a supply crate and jars, the
@@ -26,6 +26,9 @@ public static class ServiceProps
         o.localRotation=Quaternion.Euler(0,yaw,0);
         o.localPosition=at-Quaternion.Euler(0,yaw,0)*new Vector3(centre.x*k,0,centre.z*k)-Vector3.up*low;
         foreach(var c in o.GetComponentsInChildren<Collider>())Object.Destroy(c);
+        // A crate or jar dressing a service is scenery: it is not one of the dungeon's breakable props (it has no hull now,
+        // and Breakable.All would count it). Disabled at once so it leaves the list this frame, then removed.
+        foreach(var prop in o.GetComponentsInChildren<Breakable>()){prop.enabled=false;Object.Destroy(prop);}
         return o;
     }
 

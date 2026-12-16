@@ -38,7 +38,8 @@ public static class BreakableCheck
     {
         if(++frames<900 || !KistaWorld.Live || Breakable.All.Count==0){if(frames>2400){Ok(false,"no props appeared in the dungeon");Done();}return;}
         Debug.Log("X note refused: "+string.Join(", ",Breakable.Refused.Select(kv=>kv.Key+" "+kv.Value)));
-        var props=Breakable.All.ToList();
+        // Only the dungeon's own props: each has its hull (scenery copies elsewhere drop theirs).
+        var props=Breakable.All.Where(b=>b && b.GetComponent<BoxCollider>()).ToList();
         var kinds=props.GroupBy(b=>b.name.Replace("(Clone)","")).Select(g=>$"{g.Key} {g.Count()}");
         Ok(props.Count>=6,$"the dungeon's first day holds {props.Count} breakable props ({string.Join(", ",kinds)})");
         int floating=0,buried=0,crowded=0;
