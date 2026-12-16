@@ -53,6 +53,16 @@ public static class GameSettings
     public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
+    // RR-010: Low, Medium and High set shadows, render scale, light count, anti-aliasing and textures together; any other
+    // combination shows as Custom. Low is the setting for the proposed minimum machine.
+    public static readonly string[] PresetNames={"Low","Medium","High","Custom"};
+    static readonly int[,] Presets={{1,1,0,0,75},{2,0,2,2,100},{3,0,2,3,100}}; // Medium is the default set // shadows, textures, lighting, AA, render scale %
+    public static int Preset
+    {
+        get{for(int i=0;i<3;i++)if(Shadows==Presets[i,0] && Textures==Presets[i,1] && Lighting==Presets[i,2] && AA==Presets[i,3] && Mathf.RoundToInt(RenderScale*100)==Presets[i,4])return i;return 3;}
+        set{int i=Mathf.Clamp(value,0,2);Fresh();ints["Shadows"]=Presets[i,0];ints["Textures"]=Presets[i,1];ints["Lighting"]=Presets[i,2];ints["AA"]=Presets[i,3];floats["RenderScale"]=Presets[i,4]/100f;
+            foreach(var k in new[]{"Shadows","Textures","Lighting","AA"})PlayerPrefs.SetInt(StorageKey+"."+k,ints[k]);PlayerPrefs.SetFloat(StorageKey+".RenderScale",floats["RenderScale"]);PlayerPrefs.Save();Apply();}
+    }
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
@@ -85,6 +95,7 @@ public static class GameSettings
             p.shadowDistance=new[]{0f,25,50,80}[Shadows];
             p.shadowCascadeCount=new[]{1,1,2,4}[Shadows];
             p.maxAdditionalLightsCount=new[]{2,4,8}[Lighting];
+            p.additionalLightsShadowmapResolution=ShadowBudget.Atlas[Shadows]; // RR-010: the budget's lights always fit
         }
         if(!Application.isEditor)
         {
@@ -217,7 +228,7 @@ public sealed class SettingsMenu:MonoBehaviour
         float row=0;
         void Line(string label,string value,System.Action less,System.Action more)
         {
-            float y=r.y+row*34;row++;
+            float y=r.y+row*31;row++;
             GUI.Label(new Rect(r.x,y,220,26),label,body);
             if(GUI.Button(new Rect(r.x+230,y,30,26),"<"))less();
             GUI.Label(new Rect(r.x+266,y,230,26),value,new GUIStyle(body){alignment=TextAnchor.MiddleCenter});
@@ -230,6 +241,7 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Display mode",new[]{"Borderless","Fullscreen","Windowed"}[GameSettings.DisplayMode],()=>GameSettings.DisplayMode--,()=>GameSettings.DisplayMode++);
             Line("Vertical sync",GameSettings.VSync?"On":"Off",()=>GameSettings.VSync=!GameSettings.VSync,()=>GameSettings.VSync=!GameSettings.VSync);
             Line("Frame-rate limit",GameSettings.VSync?"(vertical sync)":GameSettings.FrameLimits[GameSettings.FrameLimit]==0?"Unlimited":GameSettings.FrameLimits[GameSettings.FrameLimit]+" fps",()=>GameSettings.FrameLimit--,()=>GameSettings.FrameLimit++);
+            Line("Graphics preset",GameSettings.PresetNames[GameSettings.Preset],()=>GameSettings.Preset=Mathf.Max(0,(GameSettings.Preset==3?2:GameSettings.Preset)-1),()=>GameSettings.Preset=GameSettings.Preset==3?2:GameSettings.Preset+1);
             Line("Texture quality",GameSettings.TextureNames[GameSettings.Textures],()=>GameSettings.Textures++,()=>GameSettings.Textures--);
             Line("Shadow quality",GameSettings.ShadowNames[GameSettings.Shadows],()=>GameSettings.Shadows--,()=>GameSettings.Shadows++);
             Line("Lighting quality",GameSettings.LightingNames[GameSettings.Lighting],()=>GameSettings.Lighting--,()=>GameSettings.Lighting++);
@@ -245,13 +257,13 @@ public sealed class SettingsMenu:MonoBehaviour
                 var b=bus;float v=AudioCuePlayer.Level(b);
                 Line(label,$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
-            GUI.Label(new Rect(r.x,r.y+row*34+6,r.width,40),"There is no voice chat, so there is no voice volume.",body);
+            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice volume.",body);
         }
         else if(page==2)
         {
             Line("Mouse look",$"{GameSettings.MouseLook:0.0}x",()=>GameSettings.MouseLook-=.1f,()=>GameSettings.MouseLook+=.1f);
             Line("Controller look",$"{GameSettings.PadLook:0.0}x",()=>GameSettings.PadLook-=.1f,()=>GameSettings.PadLook+=.1f);
-            GUI.Label(new Rect(r.x,r.y+row*34+6,r.width,60),"Ability keys are rebound in the Skills panel (K). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
+            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,60),"Ability keys are rebound in the Skills panel (K). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
         }
         else
         {

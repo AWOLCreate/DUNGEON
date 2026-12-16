@@ -92,6 +92,26 @@ public static class SettingsCheck
         foreach(var _ in Wait(.1f))yield return null;
         var said=SettingsMenu.Live.Captions.Select(c=>c.text).ToList();
         Ok(said.Any(c=>c.Contains("Warning") && c.Contains("right")),$"a warning sound is captioned with its side ({string.Join(", ",said)})");
+        // ---- RR-010: presets and the shadow budget ----
+        GameSettings.ResetAll();
+        Ok(GameSettings.Preset==1,"the default settings are the Medium preset");
+        GameSettings.Preset=0;
+        Ok(GameSettings.Preset==0 && GameSettings.Shadows==1 && Mathf.Approximately(GameSettings.RenderScale,.75f) && GameSettings.Lighting==0 && GameSettings.Pipeline.additionalLightsShadowmapResolution==ShadowBudget.Atlas[1] && Mathf.Approximately(GameSettings.Pipeline.renderScale,.75f),"Low sets low shadows, 75% render scale and fewer lights together");
+        GameSettings.Preset=2;
+        Ok(GameSettings.Preset==2 && GameSettings.Shadows==3,"High raises them");
+        GameSettings.Lighting=0;
+        Ok(GameSettings.Preset==3,"a change of one setting shows as Custom");
+        GameSettings.Preset=1;
+        var eye=Camera.main;var torches=new List<Light>();
+        for(int i=0;i<6;i++){var l=new GameObject("budget torch "+i).AddComponent<Light>();l.type=LightType.Point;l.shadows=LightShadows.Soft;l.range=6;l.transform.position=(eye?eye.transform.position:Vector3.zero)+new Vector3(i*1.5f-4,1,3+i);torches.Add(l);}
+        foreach(var _ in Wait(1.6f))yield return null;
+        int casting=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>(l.type==LightType.Point || l.type==LightType.Spot) && l.shadows!=LightShadows.None && l.isActiveAndEnabled);
+        Ok(ShadowBudget.TierSet && ShadowBudget.Allowed==2 && casting<=2 && casting>0,$"at Medium at most {ShadowBudget.Allowed} point lights cast shadows, with 6 more torches lit ({casting} do)");
+        GameSettings.Shadows=0;
+        foreach(var _ in Wait(.6f))yield return null;
+        Ok(torches.All(l=>l.shadows==LightShadows.None),"with shadows off, none do");
+        foreach(var l in torches)Object.Destroy(l.gameObject);
+        GameSettings.ResetAll();
         // ---- The menu ----
         var me=DungeonParty.Local<CombatController>();
         SettingsMenu.Live.Show(true);

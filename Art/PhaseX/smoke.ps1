@@ -40,7 +40,7 @@ finally
     if(Test-Path $regPs){& reg.exe export $regKey (Join-Path $polish "smoke-prefs-$stamp.reg") /y|Out-Null;Remove-Item $regPs -Recurse -Force}
     if($hadPrefs){$null=cmd.exe /c "reg import `"$regBackup`" >nul 2>&1"}
 }
-$errors=(Select-String -Path $log -Pattern 'Exception|Error' -ErrorAction SilentlyContinue|Where-Object{$_.Line -notmatch 'without errors'}|Measure-Object).Count
+$errors=(Select-String -Path $log -Pattern 'Exception|Error' -ErrorAction SilentlyContinue|Where-Object{$_.Line -notmatch 'without errors|exceptions logged: 0'}|Measure-Object).Count
 $intact=$true
 if($before){$intact=((Get-FileHash "$saves\dungeon.save").Hash -eq $before)}
 $check="$env:TEMP\prefs-check-$stamp.reg"
