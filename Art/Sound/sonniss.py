@@ -248,7 +248,112 @@ def build2():
     print('SONNISS 2 written: Scavenger, Crystalback, Burrower, Deepcrawler, Sentinel voices; CrystalBreak; camp fire')
 
 
-if __name__ == '__main__' and sys.argv[1:2] == ['2']:
+def hits(x, n, d, pre=0.02, apart=1.0):
+    """The n loudest separate strikes in a long recording, d seconds each from just before the strike."""
+    hop = int(0.01 * SR)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, 'same')[::hop] + 1e-12)
+    rise = np.maximum(np.diff(np.log(e + 1e-9), prepend=0), 0) * e   # loud and sudden
+    order, picked = np.argsort(-rise), []
+    for j in order:
+        if all(abs(j - k) * 0.01 > apart for k in picked):
+            picked.append(j)
+        if len(picked) == n: break
+    picked.sort(key=lambda j: -e[j:j + 20].max())
+    return [piece(x, max(0, j * 0.01 - pre), d) for j in picked]
+
+
+def build3():
+    seed(173)
+    wood = load('344 Audio - Haunting Ambiences Vol. 3/WOOD*')
+    whacks = hits(wood, 8, 1.0)                       # heavy dark wooden blows (a vampire's prison door)
+    metal = load('344 Audio - Haunting Ambiences Vol. 3/METL*')
+    bangs = hits(metal, 10, 1.6)                      # metal bangs on doors
+    growl = trim(load('Epic Stock Media - Halloween*/*Werewolf*'))
+    eat = takes('344 Audio - Dinosaurs Vol. 2/*Eating*')
+    eat = sorted(eat, key=lambda y: -np.abs(y).max())
+    whip = trim(load('David*/*WHIP*'))
+    roar = takes('344 Audio - Dinosaurs Vol. 2/*Herbivore*')
+    gurgle = trim(load('SoundBits - Vox B*/*Aquatic*'))
+    pain = trim(load('Epic Stock Media - Humanoid*/*Sea Beast*'))
+    # ---- Mimic: a chest that is a mouth: heavy wood, a wet growl, meat. ----
+    emit('Mimic', 'MimicAlert', 3, lambda i: mix((0, eq(whacks[i], high=4000), 0.8), (0.05, loudest(pitch(growl, [0.8, 0.76, 0.84][i]), 0.75), 1.0)))
+    emit('Mimic', 'MimicReveal', 3, lambda i: mix((0, whacks[i + 3], 1.0), (0.12, loudest(pitch(growl, [0.72, 0.7, 0.78][i]), 0.85), 0.9)))
+    emit('Mimic', 'MimicIdle', 3, lambda i: piece(pitch(growl, [0.62, 0.6, 0.66][i]), [0.5, 2.0, 3.5][i], 1.0))
+    emit('Mimic', 'MimicHurt', 3, lambda i: mix((0, fit(whacks[i + 5], 0.3), 0.6), (0, piece(pitch(pain, 0.9), 0.3 + i, 0.3), 1.0)))
+    emit('Mimic', 'MimicStun', 3, lambda i: piece(pitch(gurgle, [0.6, 0.56, 0.64][i]), [0.4, 1.4, 2.4][i], 0.7))
+    emit('Mimic', 'MimicDeath', 3, lambda i: mix((0, fit(pitch(roar[0], 0.8 + 0.04 * i), 1.5), 1.0), (0.6, whacks[(i + 2) % 8], 0.8)))
+    emit('Mimic', 'MimicSettle', 3, lambda i: mix((0, fit(whacks[(i + 4) % 8], 0.6), 0.7), (0.25, fit(pitch(whacks[(i + 1) % 8], 1.2), 0.9), 0.4)))
+    emit('Mimic', 'MimicStep', 3, lambda i: fit(eq(pitch(whacks[i + 1], 1.3), high=2500), 0.22))
+    emit('Mimic', 'Chomp', 3, lambda i: mix((0, fit(eat[i], 0.6), 1.0), (0, fit(whacks[i], 0.6), 0.7)))
+    emit('Mimic', 'Gulp', 3, lambda i: fit(eat[i + 3], 0.9))
+    emit('Mimic', 'Crash', 3, lambda i: mix((0, fit(whacks[i + 2], 0.9), 1.0), (0.03, fit(bangs[i], 0.9), 0.35)))
+    emit('Mimic', 'Lash', 3, lambda i: fit(eq(pitch(whip, [0.7, 0.66, 0.74][i]), high=5000), 0.7))
+
+    # ---- The Colossus: a walking foundry: struck iron, groaning metal, fire and thunder. ----
+    bowed = trim(load('The Noisery*/*Bowed*'))
+    clang = trim(load('The Noisery*/*Thud*'))
+    grind = trim(load('The Noisery*/*Scrape*'))
+    drag = trim(load('344 Audio - Extreme Winds Vol. 1/METL*'))
+    thunder = trim(load('Jake Fielding*/THUN*'))
+    rex = trim(load('344 Audio - Dinosaurs Vol. 1/*T Rex*'))
+    flare = trim(load('Epic Stock Media - Elemental*/FIRE*'))
+    splash = trim(load('344 Audio - Elemental Palette*/WATR*'))
+    swoosh = trim(load('344 Audio - Elemental Palette*/METL*'))
+    emit('Colossus', 'ColossusStep', 3, lambda i: fit(eq(pitch(clang, [0.7, 0.66, 0.74][i]), high=1500), 0.7))
+    emit('Colossus', 'ColossusHurt', 3, lambda i: fit(bangs[i], 0.6))
+    emit('Colossus', 'ColossusArmor', 3, lambda i: fit(bangs[i + 3], 1.4))
+    emit('Colossus', 'ColossusPlateBreak', 3, lambda i: mix((0, fit(bangs[i + 6], 1.0), 1.0), (0, fit(pitch(swoosh, 0.8), 1.0), 0.4)))
+    emit('Colossus', 'ColossusHammer', 3, lambda i: mix((0, fit(pitch(clang, 0.8 + 0.05 * i), 2.8), 1.0), (0, fit(bangs[i], 2.8), 0.7),
+                                                         (0.05, fit(thunder, 2.8), 0.4)))
+    emit('Colossus', 'ColossusAlert', 3, lambda i: mix((0, piece(pitch(bowed, 0.7 + 0.04 * i), 2 + 3 * i, 1.6), 0.8),
+                                                        (0.05, loudest(pitch(rex, 0.7 + 0.03 * i), 1.5), 1.0)))
+    emit('Colossus', 'ColossusIdle', 3, lambda i: piece(pitch(grind, [0.8, 0.76, 0.84][i]), [0.4, 2.0, 3.4][i], 2.0))
+    emit('Colossus', 'ColossusStir', 3, lambda i: mix((0, piece(grind, 1 + i, 2.4), 1.0), (0.2, piece(pitch(bowed, 0.6), 6 + 2 * i, 2.2), 0.5)))
+    emit('Colossus', 'ColossusStun', 3, lambda i: mix((0, fit(bangs[(i + 1) % 10], 1.4), 1.0), (0.2, piece(pitch(bowed, 0.9), 9 + i, 1.2), 0.5)))
+    emit('Colossus', 'ColossusDeath', 3, lambda i: mix((0, piece(pitch(bowed, 0.55 + 0.03 * i), 3 + 2 * i, 4.0), 0.8), (0, fit(bangs[i + 2], 1.6), 1.0),
+                                                        (0.8, piece(drag, 10 + 8 * i, 3.2), 0.7), (1.5, fit(thunder, 2.5), 0.6)))
+    emit('Colossus', 'ColossusSweep', 3, lambda i: mix((0, fit(pitch(swoosh, [0.55, 0.5, 0.6][i]), 2.2), 1.0), (0.1, piece(grind, 2 + i, 2.0), 0.5)))
+    emit('Colossus', 'ColossusCharge', 3, lambda i: mix((0, piece(drag, 5 + 9 * i, 3.4), 1.0), (0.3, loudest(pitch(rex, 0.65), 1.6), 0.7)))
+    emit('Colossus', 'ColossusFaultline', 3, lambda i: mix((0, piece(drag, 20 + 7 * i, 3.0), 1.0), (0, fit(thunder, 3.0), 0.7)))
+    emit('Colossus', 'ColossusEruption', 3, lambda i: mix((0, fit(pitch(flare, [0.6, 0.56, 0.64][i]), 3.6), 1.0), (0.1, fit(thunder, 3.4), 0.7)))
+    emit('Colossus', 'DebrisFall', 3, lambda i: mix((0, fit(bangs[(i + 4) % 10], 1.6), 0.6), (0, fit(pitch(whacks[i], 0.8), 1.6), 0.8)))
+    emit('Colossus', 'MoltenSplash', 3, lambda i: mix((0, fit(pitch(splash, [0.6, 0.56, 0.64][i]), 1.2), 1.0), (0, fit(pitch(flare, 0.9), 1.2), 0.6)))
+    emit('Colossus', 'FoundryRumble', 3, lambda i: mix((0, fit(pitch(thunder, 0.8 + 0.05 * i), 6.0), 1.0), (0, piece(grind, 0.5, 5.5), 0.3)))
+
+    # ---- Kista: the citadel's bell, a dragged gate, the sovereign's iron. ----
+    bell = load('Ivo Vicic - Church Bells/04*')
+    far = load('Ivo Vicic - Church Bells/25*')
+    tolls = hits(bell, 3, 2.6, apart=3.0)
+    emit('Kista', 'Toll', 3, lambda i: tolls[i])
+    emit('Kista', 'Funeral', 3, lambda i: eq(hits(far, 3, 2.6, apart=3.0)[i], high=3000))
+    emit('Kista', 'Portcullis', 3, lambda i: mix((0, piece(drag, 30 + 6 * i, 2.0), 1.0), (1.7, fit(bangs[i], 0.3), 0.5)))
+    emit('Kista', 'SovereignStep', 3, lambda i: fit(eq(pitch(clang, [0.95, 1.0, 0.9][i]), high=2500), 0.45))
+    emit('Kista', 'SovereignPlate', 3, lambda i: fit(bangs[(i + 7) % 10], 0.5))
+
+    # ---- The mines: picks on rock, a lever, a winch, groaning props, a fall of rock. ----
+    tap = trim(load('Epic Stock Media - HD Game*/METLImpt*'))
+    latch = trim(load('Epic Stock Media - HD Lock*/MECHLtch*'))
+    reel = takes('Epic Stock Media - HD Lock*/MECHMisc*')
+    spring = trim(load('Epic Stock Media - HD Lock*/METLTonl*'))
+    emit('Mine', 'PickStrike', 3, lambda i: mix((0, fit(pitch(tap, [0.8, 0.75, 0.86][i]), 0.5), 1.0), (0, fit(whacks[i], 0.5), 0.35)))
+    emit('Mine', 'Lever', 3, lambda i: fit(pitch(latch, [0.7, 0.66, 0.75][i]), 0.6))
+    emit('Mine', 'LiftWinch', 3, lambda i: fit(pitch(reel[1], [0.6, 0.56, 0.64][i]), 1.4))
+    emit('Mine', 'Groan', 3, lambda i: piece(pitch(grind, [1.1, 1.0, 1.2][i]), [0.6, 2.2, 3.6][i], 1.6))
+    emit('Mine', 'Collapse', 3, lambda i: mix((0, fit(pitch(thunder, 1.1), 2.6), 1.0), (0.1, fit(whacks[i], 1.0), 0.7), (0.5, fit(whacks[i + 3], 1.0), 0.5)))
+    emit('Mine', 'CartBump', 3, lambda i: fit(pitch(bangs[i], 1.3), 0.7))
+    emit('Mine', 'CartLoad', 3, lambda i: mix((0, fit(whacks[i + 4], 0.6), 0.7), (0.02, fit(pitch(spring, 0.7), 0.6), 0.6)))
+
+    # ---- Bare hands and traps ----
+    punches = takes('344 Audio - Cinematic Fight*/*Punch*')
+    emit('Contact', 'Punch', 3, lambda i: fit(punches[i], 0.44))
+    emit('Contact', 'Palm', 3, lambda i: fit(pitch(punches[i + 1], 1.2), 0.44))
+    emit('Contact', 'Trap', 3, lambda i: mix((0, fit(pitch(latch, [0.9, 0.85, 0.95][i]), 0.44), 1.0), (0.01, fit(spring, 0.44), 0.6)))
+    print('SONNISS 3 written: Mimic, Colossus, Kista bell/gate/sovereign, mine works, punches, traps')
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['3']:
+    build3()
+elif __name__ == '__main__' and sys.argv[1:2] == ['2']:
     build2()
 elif __name__ == '__main__' and not sys.argv[1:]:
     build()
