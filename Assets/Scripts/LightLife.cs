@@ -27,7 +27,8 @@ public sealed class LightLife : MonoBehaviour
     {
         if(Live)return;
         var o=new GameObject("Light Life");DontDestroyOnLoad(o);Live=o.AddComponent<LightLife>();
-        SceneManager.sceneLoaded+=(_,_)=>{if(Live)Live.scanAt=0;};
+        // Lights from the last scene are gone; their entries in Skip would otherwise pile up over a long session.
+        SceneManager.sceneLoaded+=(_,_)=>{Skip.RemoveWhere(l=>!l);if(Live)Live.scanAt=0;};
     }
     public static Kind Classify(Color c)
     {

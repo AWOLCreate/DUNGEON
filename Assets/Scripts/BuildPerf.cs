@@ -98,12 +98,33 @@ public sealed class BuildPerf : MonoBehaviour
             yield return new WaitForSecondsRealtime(1);
             long now=Profiler.GetTotalAllocatedMemoryLong(),mono=Profiler.GetMonoUsedSizeLong();
             if(cycle==1){first=now;firstMono=mono;}
+            Growth(cycle==1);
             Line($"cycle {cycle} memory after collection: allocated {Mb(now)} ({(now-first)/1048576f:+0;-0;0} MB since cycle 1), managed {Mb(mono)} ({(mono-firstMono)/1048576f:+0;-0;0} MB), objects {FindObjectsByType<GameObject>(FindObjectsSortMode.None).Length}, audio sources {FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length}, problems logged so far {errors}");
         }
         Line($"Soak done: {cycle} cycles. Problems logged: {errors}");
         File.WriteAllLines(Path.Combine(folder,"Soak.txt"),report);
         Debug.Log("PERF done");
         Application.Quit(0);
+    }
+    // Every static collection in the game's own code, counted each cycle: the ones that keep growing are where a long
+    // session's managed memory goes.
+    readonly Dictionary<System.Reflection.FieldInfo,int> baseline=new();
+    void Growth(bool first)
+    {
+        const System.Reflection.BindingFlags any=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic;
+        var grew=new List<(string name,int was,int now)>();
+        foreach(var type in typeof(BuildPerf).Assembly.GetTypes())
+        {
+            if(type.ContainsGenericParameters)continue;
+            foreach(var field in type.GetFields(any))
+            {
+                if(field.IsLiteral || !typeof(System.Collections.ICollection).IsAssignableFrom(field.FieldType))continue;
+                int count;try{count=field.GetValue(null) is System.Collections.ICollection c?c.Count:0;}catch{continue;}
+                if(first || !baseline.ContainsKey(field)){baseline[field]=count;continue;}
+                if(count>baseline[field])grew.Add((type.Name+"."+field.Name,baseline[field],count));
+            }
+        }
+        if(!first)Line("  growing since cycle 1: "+(grew.Count==0?"none":string.Join(", ",grew.OrderByDescending(g=>g.now-g.was).Take(8).Select(g=>$"{g.name} {g.was} to {g.now}"))));
     }
     IEnumerator Play(string name,float seconds)
     {

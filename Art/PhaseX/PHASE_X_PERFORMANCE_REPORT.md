@@ -61,3 +61,45 @@ The next run (KB262) logged 0 errors.
 - **AI scheduling (178):** not profiled separately, because too few creatures were awake to load the AI.
 - **Environment optimisation (179):** not audited. Draw calls, shadow-casting lights and LODs need a profiler capture.
 - **Network performance (181):** multiplayer is on hold.
+
+## Long-session soak (section 182), 2026-12-16
+
+**How to run it:**
+
+```
+Dungeon.exe -perf <folder> -soak <minutes>
+```
+
+Run it through `Art/PhaseX/smoke.ps1 -Extra '-perf',$folder,'-soak','30'` so the save and settings are set aside.
+
+**What each cycle does:**
+1. Loads camp.
+2. Loads Kista and plays for 60 s: it tours room by room and swings at any creature within 3 m, with health topped up.
+3. Does the same for Hollowdeep.
+4. Runs a full collection and writes a memory line.
+
+The soak turns off the novice grace, because a fresh profile would otherwise find most dens empty. It also counts every static collection in the game's code and names the ones that grew since cycle 1.
+
+**Results, all on the development machine with a development build:**
+
+| Run | Length | Problems logged | Loads | Allocated after collection | Managed after collection |
+|---|---|---|---|---|---|
+| Soak 1 (grace on) | 30 min, 14 cycles | 0 | 0.10 to 0.27 s (first camp 1.0 s) | +29 MB, flat from cycle 10 | +9 MB |
+| Soak 2 | 30 min, 14 cycles | 0 | 0.10 to 0.2 s | +18 MB | +15 MB, about +1 MB a cycle at first, slowing |
+| Soak 3 (names growing collections) | 12 min, 6 cycles | 0 | same | +6 to +35 MB, moving up and down | +7 MB |
+
+- **Frame rate while playing:** 260 to 560 fps average. The 99th percentile was under 16.7 ms whenever the window was focused.
+- **Garbage collection:** about one collection every 75 to 90 frames.
+
+**No unbounded static collection.** Every static list that grew follows the current scene and comes back down:
+- creatures (`MonsterBrain.group`), interactables, burrows, carts and tracks, and the noise list.
+- The rest are bounded caches: `MonsterPoseBank.cache` (5 to 9) and `CreatureVariants.made` (3 to 5).
+
+**Leak fixed:** `LightLife.Skip` kept the destroyed lamps of every dungeon. It is now pruned on each scene load.
+
+**Not settled:** whether the managed rise (about 15 MB over 30 minutes, slowing) levels off over several hours or is Mono heap fragmentation. A 2-hour soak would show it.
+
+**Not covered:**
+- Boss fights.
+- Hand play.
+- The release build. Its harnesses are off by design, so a soak of it needs a development build.
