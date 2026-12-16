@@ -1068,6 +1068,7 @@ public class RunManager : MonoBehaviour
 
     public void CommitGuildTurnIn(int amount, Inventory inventory)
     {
+        FirstSteps.TurnedIn(); // RR-004: the first loop ends at the first turn-in
         if (cycleResolved)
         {
             Notify("Cycle already resolved. Press R to start a new cycle.");

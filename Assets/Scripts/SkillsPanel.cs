@@ -110,22 +110,32 @@ public sealed class SkillsPanel : MonoBehaviour
         GUI.Label(new Rect(24,526,836,26),notice,small);
         GUI.matrix=matrix;
     }
+    // RR-004 and RR-011: the presets are starting kits. Each card says what it suggests (a skill, a kit and its weight, and
+    // the Armory budget it uses); the Armory comes next, where every piece and the skill can be changed.
     void Presets()
     {
-        GUI.Label(new Rect(24,64,830,44),"Choose how this character starts. It is a starting point, not a class: any ability can be learned later, whatever you choose. You choose once.",label);
+        bool armory=StartingArmory.Enabled;
+        GUI.Label(new Rect(24,64,830,44),armory?"Choose a starting kit. It is a starting point, not a class: next, in the Armory, you can change every piece and the skill, and any ability can be learned later.":"Choose a starting kit. It is a starting point, not a class: any ability can be learned later, whatever you choose. You choose once.",label);
         var options=new[]{
-            (StartingPreset.Knight,"Knight","Sword, ward and a steel hauberk. Starts with Shield Bash: heavy posture pressure, staggers."),
-            (StartingPreset.Mage,"Mage","Starts with Arcane Bolt: a ranged bolt that costs mana. Carries an Apprentice's Staff and Robe, which strengthen arcane abilities."),
-            (StartingPreset.Priest,"Priest","Starts with Healing Light: heals you or a companion. Carries a Pilgrim's Mace, Holy Symbol and Vestments, which strengthen divine abilities."),
-            (StartingPreset.Thief,"Thief","Twin Fangs, Shadow Leathers, smoke bombs, caltrops and lockpicks. Starts with Ambush. The daggers suit talents such as Backstab, Shadowed and Light Fingers, which any character can learn.")};
+            (StartingPreset.Knight,"Knight's kit","Sword, ward and mail. Holds the line and breaks posture."),
+            (StartingPreset.Mage,"Mage's kit","Staff and robes that strengthen arcane abilities. Fights at range on mana."),
+            (StartingPreset.Priest,"Priest's kit","Mace, holy symbol and padded vestments. Heals and endures."),
+            (StartingPreset.Thief,"Thief's kit","Daggers, leathers, lockpicks, smoke and caltrops. Strikes from behind, opens what is locked.")};
         for(int i=0;i<options.Length;i++)
         {
             var (preset,name,text)=options[i];
             var r=new Rect(24+i*209,124,201,300);
             Fill(r,Slate);
-            GUI.Label(new Rect(r.x+14,r.y+12,240,36),name,title);
-            GUI.Label(new Rect(r.x+12,r.y+52,180,190),text,small);
-            if(Button(new Rect(r.x+12,r.y+246,177,40),"Begin as "+name,true))
+            GUI.Label(new Rect(r.x+12,r.y+10,184,34),name,new GUIStyle(title){fontSize=20});
+            GUI.Label(new Rect(r.x+12,r.y+46,180,64),text,small);
+            var kit=StartingArmory.Suggest(preset);
+            string skill=armory?(string.IsNullOrEmpty(kit.skill)?"none (pick one in the Armory)":AbilityLibrary.Get(kit.skill)?.displayName??kit.skill):AbilityLibrary.Get(AbilityLibrary.StartingAbility(preset))?.displayName;
+            string pieces=string.Join(", ",kit.Items.Take(5).Select(d=>d.displayName));
+            GUI.Label(new Rect(r.x+12,r.y+114,180,20),"Suggested skill",dim);
+            GUI.Label(new Rect(r.x+12,r.y+132,180,22),skill,label);
+            GUI.Label(new Rect(r.x+12,r.y+158,180,20),armory?$"Kit: {kit.Cost} of {StartingArmory.Budget} credits, {kit.Weight:0.#} lb":"Kit",dim);
+            GUI.Label(new Rect(r.x+12,r.y+176,180,66),pieces,small);
+            if(Button(new Rect(r.x+12,r.y+246,177,40),armory?"Start from this kit":"Begin with this kit",true))
                 Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
         }
     }

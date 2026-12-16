@@ -39,7 +39,7 @@ public sealed class TitleScreen : MonoBehaviour
         CharacterSkills.ResetCharacter();ThiefLedger.Reset();StartingArmory.Forget();
         GuildStanding.ResetStanding();GuildContracts.Forget();CaravanWorks.ResetCaravan();
         CampWorks.ResetCamp();CampWorks.Reload();BossVariants.Records.Forget();ExpeditionJournal.ResetJournal();
-        ExpeditionModifiers.ForgetDiscoveries();Appearance.ResetAppearance();
+        ExpeditionModifiers.ForgetDiscoveries();Appearance.ResetAppearance();FirstSteps.Reset();
         PlayerPrefs.Save();
         // The campaign starts over from the camp scene's own RunManager, as on a first install.
         var rm=FindAnyObjectByType<RunManager>();

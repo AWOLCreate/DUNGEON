@@ -161,7 +161,7 @@ public class CampGuildSummaryUI : MonoBehaviour
 
             if (run.currentDay <= 1)
             {
-                footerText.text = "Head to the dungeon to start the cycle. The guild stays locked on day 1. Returning from the dungeon recovers some health. Dead players return at full health but lose their stat bonuses. Overnighting helps you recover, but the next day is harsher.";
+                footerText.text = "Set out from the expedition table. The guild opens tomorrow."; // RR-004: short; the objective line leads
             }
             else if (run.currentDay >= run.maxDays)
             {
@@ -169,7 +169,7 @@ public class CampGuildSummaryUI : MonoBehaviour
             }
             else
             {
-                footerText.text = "Another delve is available. Returning from the dungeon recovers some health. Dead players return at full health but lose their stat bonuses. Overnighting helps you recover, but the next day is harsher.";
+                footerText.text = "Another delve is possible, or sell at the guild. Each night out makes the next day harsher.";
             }
 
             if (run.HasRecentCycleResult)

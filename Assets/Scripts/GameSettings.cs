@@ -45,6 +45,7 @@ public static class GameSettings
     // Brightness: 0 to 1, how dark the deep is (WorldMood.Darkness). Half by default; never bright underground.
     public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
+    public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);Apply();}
 
@@ -246,6 +247,7 @@ public sealed class SettingsMenu:MonoBehaviour
         {
             Line("Hit-stop",GameSettings.HitStop?"On":"Off",()=>GameSettings.HitStop=!GameSettings.HitStop,()=>GameSettings.HitStop=!GameSettings.HitStop);
             Line("Captions for warning sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
+            Line("First-expedition objective line",GameSettings.Objectives?"On":"Off",()=>GameSettings.Objectives=!GameSettings.Objectives,()=>GameSettings.Objectives=!GameSettings.Objectives);
             Line("Settings text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).

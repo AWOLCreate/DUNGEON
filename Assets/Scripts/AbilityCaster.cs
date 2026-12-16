@@ -567,8 +567,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
         key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};
         var saved=GUI.color;
         bool dungeon=AnyScene || CampHub.Sparring || SceneManager.GetActiveScene().name=="DungeonScene";
-        if(CharacterSkills.Preset==StartingPreset.None)
-            GUI.Label(new Rect(Screen.width*.5f-160,Screen.height-150,320,22),"Press K to choose a starting preset",key);
+        if(CharacterSkills.Preset==StartingPreset.None && !FirstSteps.Showing)
+            GUI.Label(new Rect(Screen.width*.5f-160,Screen.height-150,320,22),"Press K to choose a starting kit",key);
         // The slots sit above the mana, posture and stamina meters, so nothing covers their names.
         float x0=Screen.width*.5f-(4*66-4)*.5f, y=Screen.height-154;
         bool any=false;
