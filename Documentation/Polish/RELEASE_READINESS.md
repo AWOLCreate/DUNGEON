@@ -4,12 +4,13 @@ Owner: the Polish and Release Readiness director (a Claude worker that writes do
 Work orders go to the coordinator, who assigns Agent 1 (progression, talents, professions, builds), Agent 2 (weapon scaling, Starting Armory, enemy combat) and Agent 3 (hands, weapon and armour models, animation).
 A separate QA reviewer owns the bug list. This file is about player experience, polish and what stands between DUNGEON and a release.
 
-Last cycle: **C1, 2026-12-16 (baseline).** Master at `76d3d5e` when written.
+Last cycle: **C2, 2026-12-16** (C1 was the baseline). Test build: rebuilt from master `76d3d5e` at 9:36 PM Central on 2026-12-15.
 
 ## Continuation checkpoint (read first)
 
-- Cycle C1 is finished: baseline scores, evidence and work orders RR-001 to RR-012 below. Nothing is assigned yet; the coordinator holds them.
-- Next cycle (C2): 1) read the coordinator's assignment of RR orders and the claims file; 2) when a new integrated build lands at `Art\PhaseX\Test\Dungeon.exe`, repeat the C1 evidence runs (procedure below) and compare; 3) validate any RR order marked done against its acceptance criteria; 4) audit areas C1 did not reach (inventory screen, guild stations, journal, death screen, Hollowdeep, the Sovereign fight).
+- C1 (baseline) and C2 (first re-run on the `76d3d5e` build) are finished. See "Cycle log" below.
+- Assignments (coordinator, 2026-12-16): Agent 1 has RR-001, 002, 004, 010, 011; Agent 2 has RR-008, 012; Agent 3 has RR-005, 006, 009 after its armour models; RR-003 waits for the person's company and product name. RR-007 is done and validated.
+- Next cycle (C3): validate whichever RR order is reported done; otherwise audit areas not yet reached (inventory screen, guild stations and turn-in, journal, the death screen, Hollowdeep, the Sovereign fight). Use `Art\PhaseX\smoke.ps1` style save handling (below).
 - The person's own save lives in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Dungeon\Saves`. Any test run of the build writes there. Before a run: copy that folder to `C:\Users\Titan\Documents\Dungeon-polish\save-backup-<time>` and rename `Saves` to `Saves.person-hold`; after: move the test `Saves` out and rename `Saves.person-hold` back, then compare `dungeon.save` with the backup. The C1 backup (with the person's play log from their session) is `Dungeon-polish\save-backup-20261216T0340`.
 - Live input to the game window needs full-screen control, which takes over the person's screen. In C1 the person was using the computer, so it was handed back after one key press. Ask for it only when the person is away, or ask them to play a set route.
 
@@ -220,11 +221,25 @@ Format per the director brief. All are **open, sent to the coordinator in C1**, 
 
 ## Active work orders
 
-RR-001 to RR-012: open, sent to the coordinator 2026-12-16, unassigned.
+| Order | Owner | State (C2) |
+|---|---|---|
+| RR-001 solo death | Agent 1 | Assigned |
+| RR-002 front door | Agent 1 | Assigned |
+| RR-003 release build | waits on the person | Blocked: company and product name |
+| RR-004 first launch | Agent 1 | Assigned |
+| RR-005 HUD | Agent 3 | Assigned, after armour models. C2 adds item 9 below |
+| RR-006 spaces | Agent 3 | Assigned, after armour models |
+| RR-008 difficulty | Agent 2 | Assigned |
+| RR-009 audio listen | Agent 3 + the person | Assigned |
+| RR-010 targets | Agent 1 | Assigned |
+| RR-011 starting kits | Agent 1 | Assigned |
+| RR-012 smoke mirror | Agent 2 | Assigned. C2: smoke 16/16 on an empty profile once (see cycle log); one more clean run closes it |
+
+RR-005 item 9 (C2): "Night falls in half an hour. Get outside." now shows at 1:00 PM while the player stands outside Kista (`Evidence/C2/Hud/HudCombat.png`). In C1 it appeared only at dusk. The permanent "Dungeon services" banner from C1 is gone in the same shot.
 
 ## Completed and validated work orders
 
-None yet.
+- **RR-007 rebuild** (Agent 1, build from `76d3d5e` at 9:36 PM): validated in C2. Data files in `Art\PhaseX\Test\Dungeon_Data` dated 21:36:53; `-smoke` 16/16, 0 errors heard, on an empty profile. Note: the HUD harness runs with the Armory off (`8b74586`), so its first-person shots still show the old cube-guard sword; the new starter models must be checked through the Armory by hand (C3).
 
 ## Reopened work orders
 
@@ -248,11 +263,15 @@ Note: the earlier smoke run at 1280x720 (`Art/PhaseX/Smoke/Smoke.txt`) gave 602 
 
 ## Regression history
 
-None recorded yet (C1 is the baseline).
+- C2: dusk warning "Get outside" shown at 1:00 PM outdoors (was dusk-only in C1). Added to RR-005.
 
 ## Recent improvements (from git, before C1)
 
 Hand rig rebuilt with joint limits; starter weapon models; weapon scaling grades; classless progression stages; parry sparks and enemy combat audit; darker underground with a brightness setting; Escape menu pauses the game.
+
+## Save-handling incident (2026-12-15 evening)
+
+Agent 1's smoke runs at about 9:07 PM and 9:36 PM ran the build against the person's real save without setting it aside; the person's last real play was about 8:22 PM. The newest surviving copy is the 9:08 PM save (from the 9:07 run), which is what sits in the live `Saves` folder now (md5 `4404743c…`, also in `Dungeon-polish\save-backup-20261216T0340`). The 9:36 run's save is kept in `Dungeon-polish\save-backup-C2`. No copy from before 9:07 PM was found except `dungeon.v1-backup.json` (4:24 PM), so the 8:22 PM state may be lost. Agent 1 now uses `Art\PhaseX\smoke.ps1`, which backs up, holds and restores the save. RR-003's release build should also stop test harnesses from touching a player's save at all.
 
 ## Known limitations of this evaluation
 
@@ -260,7 +279,12 @@ Hand rig rebuilt with joint limits; starter weapon models; weapon scaling grades
 - Live hand-play needs full-screen control of the person's computer; C1 had one key press.
 - Multiplayer is on hold and was not evaluated.
 
-## Next evaluation priorities (C2)
+## Cycle log
+
+- **C1** (baseline): first launch, `-hudshot`, `-smoke`, the person's play log. Smoke 15/16 (mirror). Possibly ran while the 9:36 PM rebuild was being written, so C1 screenshots may mix builds.
+- **C2**: same runs on the `76d3d5e` build (`Evidence/C2`). Smoke 16/16. RR-007 validated. One regression (dusk warning). Scores unchanged: nothing assigned has landed yet.
+
+## Next evaluation priorities (C3)
 
 1. Re-run the C1 evidence set on the next integrated build (RR-007) and compare.
 2. Inventory, guild trading and turn-in, journal, death screen: by hand if the person is away and allows it.
