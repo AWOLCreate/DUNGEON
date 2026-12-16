@@ -21,9 +21,12 @@ public sealed class BuildPerf : MonoBehaviour
         int at=Array.IndexOf(args,"-perf");
         if(at<0 || at+1>=args.Length)return;
         var o=new GameObject("Build perf");DontDestroyOnLoad(o);
-        o.AddComponent<BuildPerf>().folder=args[at+1];
+        var perf=o.AddComponent<BuildPerf>();perf.folder=args[at+1];
+        // "-soak N": instead of the tour, N minutes of scripted play round camp, Kista and Hollowdeep, memory sampled each cycle.
+        int soak=Array.IndexOf(args,"-soak");
+        if(soak>=0 && soak+1<args.Length && float.TryParse(args[soak+1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var minutes))perf.soakMinutes=minutes;
     }
-    string folder;int errors;
+    string folder;int errors;float soakMinutes;
     readonly List<string> report=new();
     void OnEnable()=>Application.logMessageReceived+=Heard;
     void OnDisable()=>Application.logMessageReceived-=Heard;
@@ -69,6 +72,62 @@ public sealed class BuildPerf : MonoBehaviour
             var cc=me.GetComponent<CharacterController>();cc.enabled=false;me.transform.position=room.position+Vector3.up*.1f;cc.enabled=true;
         });
     }
+    // Long-session soak: scripted play for soakMinutes. Each cycle: camp, then Kista, then Hollowdeep, each toured room by
+    // room for 60 s while the player swings at any creature in reach (health kept topped up, so the run never ends in a death).
+    // Every cycle writes load times, frame rate, collections and memory, so growth over the session shows.
+    IEnumerator Soak()
+    {
+        // A fresh profile is a first campaign on Novice, whose grace empties most dens; the soak wants the creatures.
+        NoviceGrace.Enabled=false;
+        Line($"Soak: {soakMinutes:0} minutes of scripted play");
+        float until=Time.realtimeSinceStartup+soakMinutes*60;
+        long first=0;long firstMono=0;int cycle=0;
+        while(Time.realtimeSinceStartup<until)
+        {
+            cycle++;
+            yield return Load("CampScene",$"cycle {cycle}: camp");
+            yield return Sample($"cycle {cycle}: camp, standing",5);
+            foreach(var place in new[]{"kista","hollowdeep"})
+            {
+                if(Time.realtimeSinceStartup>=until)break;
+                DestinationDefinition.Selected=DestinationDefinition.All().FirstOrDefault(d=>d.id==place);
+                yield return Load("DungeonScene",$"cycle {cycle}: {place}");
+                yield return Play($"cycle {cycle}: {place}, playing",60);
+            }
+            Resources.UnloadUnusedAssets();GC.Collect();
+            yield return new WaitForSecondsRealtime(1);
+            long now=Profiler.GetTotalAllocatedMemoryLong(),mono=Profiler.GetMonoUsedSizeLong();
+            if(cycle==1){first=now;firstMono=mono;}
+            Line($"cycle {cycle} memory after collection: allocated {Mb(now)} ({(now-first)/1048576f:+0;-0;0} MB since cycle 1), managed {Mb(mono)} ({(mono-firstMono)/1048576f:+0;-0;0} MB), objects {FindObjectsByType<GameObject>(FindObjectsSortMode.None).Length}, audio sources {FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length}, problems logged so far {errors}");
+        }
+        Line($"Soak done: {cycle} cycles. Problems logged: {errors}");
+        File.WriteAllLines(Path.Combine(folder,"Soak.txt"),report);
+        Debug.Log("PERF done");
+        Application.Quit(0);
+    }
+    IEnumerator Play(string name,float seconds)
+    {
+        var w=KistaWorld.Live;var me=DungeonParty.Local<PlayerAttack>();
+        var life=me?me.GetComponent<Health>():null;var fighter=me?me.GetComponent<CombatController>():null;
+        int i=0;float next=0;
+        yield return Sample(name,seconds,()=>
+        {
+            if(!w || !me)return;
+            if(life && life.CurrentHealth<life.maxHealth*.6f)life.RestoreFullHealth();
+            var foe=MonsterBrain.Living.Where(m=>m && m.Life && !m.Life.IsDead).OrderBy(m=>(m.transform.position-me.transform.position).sqrMagnitude).FirstOrDefault();
+            if(foe && (foe.transform.position-me.transform.position).sqrMagnitude<9)
+            {
+                var to=Vector3.ProjectOnPlane(foe.transform.position-me.transform.position,Vector3.up);
+                if(to.sqrMagnitude>.01f)me.transform.rotation=Quaternion.LookRotation(to);
+                if(fighter && fighter.Attack==null)fighter.Request(false);
+                return;
+            }
+            if(Time.realtimeSinceStartup<next)return;
+            next=Time.realtimeSinceStartup+3;
+            var room=w.Rooms[++i%w.Rooms.Length];
+            var cc=me.GetComponent<CharacterController>();cc.enabled=false;me.transform.position=room.position+Vector3.up*.1f;cc.enabled=true;
+        });
+    }
     IEnumerator Start()
     {
         Directory.CreateDirectory(folder);
@@ -79,6 +138,7 @@ public sealed class BuildPerf : MonoBehaviour
         Line($"Screen {Screen.width}x{Screen.height} {Screen.fullScreenMode}, vsync {QualitySettings.vSyncCount}, frame limit {Application.targetFrameRate}, quality {QualitySettings.names[QualitySettings.GetQualityLevel()]}, render scale {GameSettings.RenderScale:P0}, shadows {GameSettings.ShadowNames[GameSettings.Shadows]}");
         QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
         Line("Measured with vertical sync off and no frame limit.");
+        if(soakMinutes>0){yield return Soak();yield break;}
         yield return Load("CampScene","Camp");
         yield return Sample("Camp, standing",8);
         DestinationDefinition.Selected=DestinationDefinition.All().FirstOrDefault(d=>d.id=="kista");
