@@ -111,7 +111,7 @@ public static class EquipmentCasting
         var o=new HandOccupancy();
         if(!actor)return o;
         var bag=actor.GetComponent<Inventory>();
-        if(!bag){o.main=actor.Weapon;o.mainFree=!o.main;o.offFree=true;return o;}
+        if(!bag){o.main=actor.Weapon;o.mainFree=o.mainEmpty=!o.main;o.offFree=o.offEmpty=true;return o;}
         var main=bag.Gear(GearSlot.MainHand);var off=bag.Gear(GearSlot.OffHand);
         bool mainIn=main!=null && !main.sheathed, offIn=off!=null && !off.sheathed;
         if(offIn && off.twoHands && Grips.TwoHandOk(off.definition))
@@ -128,6 +128,7 @@ public static class EquipmentCasting
         if(offIn && !o.mainTwoHanded && o.off==null)o.off=off.definition;
         o.mainFree=o.main==null && !o.offTwoHanded;
         o.offFree=o.off==null && !o.mainTwoHanded;
+        o.mainEmpty=o.mainFree; o.offEmpty=o.offFree;
         return o;
     }
 

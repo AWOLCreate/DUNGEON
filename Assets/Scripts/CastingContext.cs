@@ -12,6 +12,7 @@ public struct HandOccupancy
     public ItemDefinition main, off;   // items actually in hand (stowed gear is not here)
     public bool mainTwoHanded, offTwoHanded;
     public bool mainFree, offFree;      // free = may swing, balance, or assist a cast
+    public bool mainEmpty, offEmpty;    // physically empty: nothing held, nothing gripping it (rig poses from this)
     public override string ToString()=>$"main {(main?main.displayName:"-")}{(mainTwoHanded?" 2H":"")} off {(off?off.displayName:"-")}{(offTwoHanded?" 2H":"")} free {(mainFree?"M":"")}{(offFree?"O":"")}";
 }
 
@@ -48,6 +49,7 @@ public static class CastingContext
         o.off=off!=null?off.definition:null;
         o.offFree=CastPose.HandFree(o.main,o.off);
         o.mainFree=!o.main;
+        o.mainEmpty=!o.main && !o.offTwoHanded; o.offEmpty=!o.off && !o.mainTwoHanded;
         return o;
     }
 
