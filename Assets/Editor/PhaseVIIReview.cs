@@ -17,7 +17,9 @@ public static class PhaseVIIReview
         columns.TryGetValue(key,out var i);
         if(i>=times.Length || c.Progress<times[i])return;
         bool revised=DungeonGait.HasPose("Hand_Rest");
-        string folder=Path.GetFullPath("../Art/PhaseVII/Review/");
+        // Inside the running project's own Logs folder: test copies sit beside the main checkout, and "../Art" made every batch
+        // run rewrite the person's checkout (and fail when an image there was open).
+        string folder=Path.GetFullPath("Logs/PhaseVII/Review/");
         Directory.CreateDirectory(folder);
         var filename=folder+key+".png";
         if(i==0)
