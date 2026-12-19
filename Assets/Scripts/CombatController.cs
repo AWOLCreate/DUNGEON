@@ -73,7 +73,7 @@ public sealed partial class CombatController : MonoBehaviour
     public int Misses {get;private set;}
     float Elapsed=>Time.time-parryStart;
     public float GuardAge=>Elapsed;
-    public bool Deflecting=>Guarding && Elapsed>=0 && Elapsed<Style.parryWindow;
+    public bool Deflecting=>Guarding && Elapsed>=0 && Elapsed<Style.parryWindow*Held.parry;
     float ParryTime=>Mathf.Lerp(.42f,1,(Time.time-parryContact)/Mathf.Max(.01f,Style.successRecovery));
     public GuardSector ReadGuard()
     {
@@ -89,7 +89,7 @@ public sealed partial class CombatController : MonoBehaviour
         get
         {
             var worn=bag?bag.Gear(GearSlot.OffHand):null;
-            return worn!=null && worn.definition && worn.definition.category==ItemKind.Armor && worn.definition.blockBonus>=CombatTuning.Live.shieldFrom && !bag.Broken(GearSlot.OffHand);
+            return worn!=null && !worn.sheathed && worn.definition && worn.definition.category==ItemKind.Armor && worn.definition.blockBonus>=CombatTuning.Live.shieldFrom && !bag.Broken(GearSlot.OffHand);
         }
     }
     // Degrees in front that a raised guard covers: the weapon's own arc, wider behind a shield.
@@ -133,6 +133,7 @@ public sealed partial class CombatController : MonoBehaviour
         bag=GetComponent<Inventory>();
         health=GetComponent<Health>();
         if(!GetComponent<WornGear>())gameObject.AddComponent<WornGear>();
+        if(!GetComponent<HandGrip>())gameObject.AddComponent<HandGrip>();
         boxing=Resources.Load<CombatMoveset>("Loadout/Boxing");
         if(!boxing || !boxing.Valid || !bag || !health)
         {
@@ -161,18 +162,29 @@ public sealed partial class CombatController : MonoBehaviour
         if(bag)bag.Changed-=RefreshGear;
         if(health){health.Died-=DisableCombat;health.Revived-=Revive;health.DamageTaken-=OnHurt;}
     }
+    // The final numbers for what is in hand and how it is held (EquipmentStats). Read by every blow, guard and parry.
+    public HeldStats Held {get;private set;}=HeldStats.Bare;
+    public bool HeldTwoHanded=>Held.twoHanded;
     void RefreshGear()
     {
         var equipped=bag.Gear(GearSlot.MainHand);
-        Contact.Attach(equipped?.definition, equipped?.sheathed==true);
         var other=bag.Gear(GearSlot.OffHand);
-        Contact.AttachOff(other!=null && other.definition && other.definition.equippedModel?other.definition:null);
+        // Sections 7-8: an off-hand item held in both hands is swung from the weapon hand; the main weapon it displaced
+        // is stowed, like an off-hand item a two-handed main grip puts away. Stowed gear is carried, never held.
+        bool offTwo=other!=null && other.twoHands && !other.sheathed && other.definition && other.definition.category==ItemKind.Weapon;
+        if(offTwo)Contact.Attach(other.definition,false);
+        else Contact.Attach(equipped?.definition, equipped?.sheathed==true);
+        Contact.AttachOff(!offTwo && other!=null && !other.sheathed && other.definition && other.definition.equippedModel?other.definition:null);
+        Contact.Stow(offTwo?equipped?.definition:other!=null && other.sheathed?other.definition:null);
         WeaponArts.Gear(this,bag.ActiveWeapon);
         var weapon=bag.ActiveWeapon;
-        if(Style && weapon==Weapon)return;
+        var entry=bag.ActiveEntry;
+        bool two=weapon && (Grips.MustTwoHand(weapon) || entry!=null && entry.twoHands && Grips.TwoHandOk(weapon));
+        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon)return;
         var prior=Style;
         Weapon=weapon;
-        Style=weapon?weapon.moveset:boxing;
+        Held=EquipmentStats.For(weapon,two);
+        Style=weapon?(Held.moveset?Held.moveset:weapon.moveset):boxing;
         if(prior && !health.IsDead)Timed(CombatPhase.Switching,.31f,weapon?Style.draw:prior.draw);
     }
     void ClearStrike()
@@ -222,7 +234,7 @@ public sealed partial class CombatController : MonoBehaviour
         bool blocked=blockable && Guarding && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(GuardArc*.5f*Mathf.Deg2Rad);
         if(Guarding)parryStart=float.NegativeInfinity;
         if(blocked && (!Matches(incoming,false) || StrainGuard(amount,stagger)))blocked=false;
-        float reduction=blocked?Mathf.Clamp(Style.mitigation+bag.BlockBonus,0,.9f):0;
+        float reduction=blocked?Mathf.Clamp(Style.mitigation*Held.guard+bag.BlockBonus,0,.9f):0;
         direction=transform.InverseTransformDirection(dir);
         edgeUntil=Time.time+.29f;
         if(blocked)
@@ -356,7 +368,7 @@ public sealed partial class CombatController : MonoBehaviour
     // Contact speed can only be lower than the speed the strike was accepted at, except in a fall.
     public float Momentum=>!momentumLive || Attack==null?0:
         Attack.Momentum(Attack.axis==MomentumAxis.Descent?fallSpeed:Mathf.Min(entrySpeed,LiveSpeed));
-    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*(Weapon?Weapon.posture:1)*ChargeScale.y*
+    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*Held.posture*ChargeScale.y*
         (1+Momentum*Mathf.Clamp(Attack.postureMomentum,0,CombatTuning.Live.Limit(Attack).y))*GearEffects.Posture(this);
     public int Sequence {get;private set;}
     float replicaTime,replicaLimit;
@@ -372,7 +384,7 @@ public sealed partial class CombatController : MonoBehaviour
         Direction=Attack?.direction??AttackDirection.None;
         Context=Attack?.context??AttackContext.Standing;
         // Extrapolate at most one snapshot interval; never run hit logic here.
-        float horizon=attack?.055f*(Weapon?Weapon.speed:1)/Attack.duration:0;
+        float horizon=attack?.055f*Held.speed/Attack.duration:0;
         replicaLimit=Mathf.Min(1,progress+horizon);
         Progress=attack && sequence==Sequence?Mathf.Clamp(Progress,progress,replicaLimit):progress;
         Sequence=sequence;
@@ -392,7 +404,7 @@ public sealed partial class CombatController : MonoBehaviour
         float speed=opener && strike.minSpeed>0?EntrySpeed(strike):0;
         bool carried=opener && strike.minSpeed>0 && (strike.axis==MomentumAxis.Descent || strike.Momentum(speed)>0);
         // The weapon in hand makes each strike cheaper or dearer (ItemDefinition.stamina).
-        if(!Spend(strike.stamina*(Weapon?Weapon.stamina:1))){Signal("Exhausted");return false;}
+        if(!Spend(strike.stamina*Held.stamina)){Signal("Exhausted");return false;}
         ClearStrike();
         ComboIndex=index;Sequence++;
         if(opener)morphsUsed=0;
@@ -417,7 +429,7 @@ public sealed partial class CombatController : MonoBehaviour
         if(TryGetComponent<NetworkTraveller>(out var peer))Pitch=peer.pitch;
         DeepClip="Deep_"+Attack.clip;
         AimClip=(Pitch>0?"Down_":"High_")+Attack.clip;
-        duration=Attack.duration/Mathf.Clamp((Weapon?Weapon.speed:1)*SwingSpeed,.2f,3);
+        duration=Attack.duration/Mathf.Clamp(Held.speed*SwingSpeed,.2f,3);
         Phase=CombatPhase.Startup;
         reaction=null;
         readyUntil=Time.time+duration+2.4f;
@@ -433,7 +445,7 @@ public sealed partial class CombatController : MonoBehaviour
         {
             if(Attack!=null)
             {
-                float speed=(Weapon?Weapon.speed:1)*SwingSpeed;
+                float speed=Held.speed*SwingSpeed;
                 Progress=Mathf.Min(replicaLimit,Progress+Time.deltaTime*speed/Attack.duration);
             }
             return;
@@ -454,7 +466,7 @@ public sealed partial class CombatController : MonoBehaviour
             // Sample both contact boundaries even if a slow frame straddles the window.
             // A charged strike pays for its weight in the recovery.
             // The weapon sets how quickly the recovery passes (ItemDefinition.recovery); a charged strike slows it.
-            float pace=Progress>=Attack.active.y?(1+CombatTuning.Live.chargeRecovery*ChargeLevel)/Mathf.Clamp(Weapon?Weapon.recovery:1,.4f,2.5f):1;
+            float pace=Progress>=Attack.active.y?(1+CombatTuning.Live.chargeRecovery*ChargeLevel)/Mathf.Clamp(Held.recovery,.4f,2.5f):1;
             float next=Progress+Time.deltaTime/(duration*pace);
             if(Progress<Attack.active.x)next=Mathf.Min(next,Attack.active.x);
             else if(Progress<Attack.active.y)next=Mathf.Min(next,Attack.active.y);
@@ -547,7 +559,9 @@ public sealed partial class CombatController : MonoBehaviour
     void Apply(Health target,Vector3 point)
     {
         if(Attack==null || Phase!=CombatPhase.Active)return;
-        float power=WeaponScaling.BaseDamage(Weapon)+player.RunBonus+bag.DamageBonus+AttributeDamage;
+        // One calculation (EquipmentStats): base x grip profile + attributes by the grip's grades + run + gear.
+        float power=EquipmentStats.Strike(Held,PhysicalBonus,FinesseBonus,CharacterStats.Points(CharacterStats.Attribute.Intelligence),
+            CharacterStats.Points(CharacterStats.Attribute.Faith),player.RunBonus,bag.DamageBonus).Total;
         // Order: (weapon + run + gear) x strike scale x bounded momentum, then the target's own mitigation.
         float bonus=Momentum*Mathf.Clamp(Attack.healthMomentum,0,CombatTuning.Live.Limit(Attack).x);
         // A charge is only ever gathered by a strike without momentum, so the two multipliers cannot compound.
@@ -564,7 +578,7 @@ public sealed partial class CombatController : MonoBehaviour
         if(!finishing && player && player==DungeonParty.Local<PlayerAttack>())amount=ThiefArts.Strike(this,target,amount);
         LastPart=Contact.Part;LastQuality=quality;
         int before=target.CurrentHealth;
-        target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback,null,default,Contact.Part,zone.posture));
+        target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback*Held.knockback,null,default,Contact.Part,zone.posture));
         if(before<=target.CurrentHealth)return;
         landedThisSwing=true;
         Stimulus.Emit(point,transform,NoiseKind.Combat);
