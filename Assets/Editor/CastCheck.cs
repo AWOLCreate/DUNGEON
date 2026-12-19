@@ -8,7 +8,10 @@ using UnityEngine.LowLevel;
 using Object=UnityEngine.Object;
 
 // Super-prompt sections 15-18 and 51B: casting reliability.
-//   Unity -batchmode -executeMethod CastCheck.Baseline   the old public surface, pressed from inside the frame as a key is
+//   Unity -batchmode -executeMethod CastCheck.Baseline      TryCast called from inside the frame, as a key press is
+//   Unity -batchmode -executeMethod CastCheck.Reliability   100 key presses at 30, 60, 120 and 240 frames a second
+//   Unity -batchmode -executeMethod CastCheck.Spells        every ability, pressed once through its key
+//   Unity -batchmode -executeMethod CastCheck.Boundaries    taps, holds, buffer, cooldown and mana edges, pause, menus, gear, death
 // The trial's steps run at the head of the frame's Update phase (a player-loop system), which is where a key press is
 // seen: before AbilityCaster.Update and CombatController.Update of the same frame. Trials stepped from
 // EditorApplication.update sit outside the frame and do not show the same timing.
@@ -26,6 +29,9 @@ public static partial class CastCheck
     {
         Hook(false);
         Time.captureFramerate=0;
+        AbilityBindings.SimClear();
+        if(installed){CastingContext.Resolve=priorResolve;installed=false;}
+        if(SettingsMenu.Live && SettingsMenu.Live.Open)SettingsMenu.Live.Show(false);
         Debug.Log($"CAST results {count} checks, {errors} failures");
         CharacterSkills.ResetCharacter();
         CharacterSkills.StorageKey="Dungeon.Character.Skills";
@@ -41,6 +47,9 @@ public static partial class CastCheck
         EditorApplication.EnterPlaymode();
     }
     public static void Baseline()=>Begin("baseline");
+    public static void Reliability()=>Begin("reliability");
+    public static void Spells()=>Begin("spells");
+    public static void Boundaries()=>Begin("boundaries");
 
     static void Hook(bool on)
     {
@@ -72,16 +81,15 @@ public static partial class CastCheck
             if(job==null)
             {
                 limit=Time.realtimeSinceStartup+1200;
-                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),_=>Jobs()};
+                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),_=>Nothing()};
             }
+            Pins();
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
         job=null;
         Finish();
     }
-    static partial void MoreJobs(ref IEnumerator run);
-    static IEnumerator Jobs(){IEnumerator run=null;MoreJobs(ref run);return run??Nothing();}
     static IEnumerator Nothing(){yield break;}
 
     // The surface that existed before this pass (TryCast, Pending, Casts, LastResult), called from inside the frame.

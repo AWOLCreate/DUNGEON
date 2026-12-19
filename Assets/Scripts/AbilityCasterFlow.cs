@@ -191,11 +191,13 @@ public sealed partial class AbilityCaster
         if(t==null)return;
         // A channel whose key has already been let go is never started late.
         if(t.rule.mode==CastMode.Hold && !t.held){End(t,CastEnd.Expired,"Released before it could start");return;}
-        if(Time.time>t.expires){Tell(t.why,true,t.slot);End(t,CastEnd.Expired,t.why);return;}
         string why=Start(t);
         if(why==null){buffered=null;return;}
-        if(Waits(t.a,why))t.why=why;
-        else{buffered=null;Reject(t,why);}
+        if(!Waits(t.a,why)){buffered=null;Reject(t,why);return;}
+        t.why=why;
+        // Tried first, then timed out: the frame on which the buffer runs out still gets its try, so a slow frame rate
+        // does not shorten the window.
+        if(Time.time>=t.expires){Tell(why,true,t.slot);End(t,CastEnd.Expired,why);}
     }
     void Reject(Attempt t,string why)
     {
@@ -217,6 +219,15 @@ public sealed partial class AbilityCaster
         if(a!=null && toggles.ContainsKey(a.id)){EndToggle(a,"Let go");End(t,CastEnd.Completed,"Toggled off");return true;}
         string why=Start(t);
         if(why==null)return true;
+        // A call made in the last moment of the cooldown is kept as a key press would be, and answered yes: it will be
+        // cast when the cooldown ends. A busy body is answered no at once, so a caller can tell and ask again.
+        if(why==Recovering && Waits(a,why))
+        {
+            if(buffered!=null)End(buffered,CastEnd.Expired,"Replaced by a newer press");
+            buffered=t;t.why=why;t.expires=Time.time+CastRules.Buffer;
+            CastTrace.Step(t.id,CastStage.Buffered);
+            return true;
+        }
         Reject(t,why);
         return false;
     }
