@@ -1,0 +1,191 @@
+# Super-prompt pass: QA baseline and reproductions (section 51)
+
+Worker: dungeon-qa. Branch `sp/qa` at master `8d8e0ff`. Unity copy `.QAMirror` (Unity 6000.4.1f1, batch mode).
+Logs: `C:\Users\Titan\Documents\Dungeon-logs\QBnn.log` (not committed). Date: 2026-12-19.
+
+Command used for every run:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File <tree>\Art\Super\sp.ps1 -Tree C:\Users\Titan\Documents\Dungeon\.SP-qa -Mirror C:\Users\Titan\Documents\Dungeon\.QAMirror -Method <Class.Method> -Log QBnn [-Extra ...]
+```
+
+Every log also contains one `ArgumentOutOfRangeException` from `UnityEditor.Search.SearchDatabase` (editor search
+indexing at start-up). It is the editor's, not the game's, and it does not affect results.
+
+## 1. Baseline on master 8d8e0ff
+
+| Area | Method | Log | Result line | Notes |
+| --- | --- | --- | --- | --- |
+| Combat / posture | PhaseIIITest.Posture | QB01 | `III results 10 checks, 0 failures` | |
+| Combat / evasion | PhaseIIITest.Evasion | QB02 | `III results 50 checks, 0 failures` | |
+| Combat lab | CombatLabCheck.Run | QB03 | `COMBAT checks 149, failures 0` | |
+| Grips | PhaseIIITest.Grips | QB04 | `III results 27 checks, 0 failures` | `.QAMirror\Art\PhaseIX\Logs` created first |
+| Arms | ArmsCheck.Run | QB05 | `X results 21 checks, 0 failures` | |
+| Casting | SkillsCheck.Casting | QB06 | `SK results 24 checks, 0 failures` | calls `TryCast` at 30 fps only |
+| Skill rules | SkillsCheck.Rules | QB07 | `SK results 67 checks, 0 failures` | |
+| Generation | ShapeCheck.Seeds | QB08 | `SEEDS results 15 checks, 0 failures` | 300 seeds, plans only |
+| Lighting | MoodCheck.Run `-moodScene kista -shotFolder Logs/QAMood` | QB09 | `MOOD results 16 checks, 0 failures` | Kista seed 11 |
+| Traps (fixtures) | PhaseIIITest.Traps | QB10 | `III results 14 checks, 0 failures` | runes/blades/plates, not tripwires or pits |
+| Creatures / scent | PhaseIIITest.Hound | QB11 | `III results 1 checks, 0 failures` | |
+| Factions / corpse | PhaseIIITest.Kin | QB12 | `III results 11 checks, 0 failures` | asserts a Brute-killed corpse IS carvable (contradicts section 37) |
+| Generation, built | PhaseIIITest.Strata | QB13 | `III results 105 checks, 0 failures` | 100 seeds x 3 nights |
+| Saves | SaveCheck.Run | QB14 | `SAVE results 22 checks, 0 failures` | editor saves in the mirror only |
+| Campaign | CampaignCheck.Run `-destination hollowdeep` | QB15 | `CAMPAIGN results 23 checks, 0 failures` | |
+| Darkness / light fixtures | PhaseIIITest.Dark | QB16, QB20 | `III results 11 checks, 1 failures` (both runs) | FAIL `looked at and E held, the hand kindles it` |
+| Ecosystem / harvest | PhaseXEcosystem.Run | QB17 | `X results 10 checks, 0 failures` | asserts a monster kill is "carvable for the same spoils as one the player killed" |
+
+Totals: 17 trials, 576 checks, 1 failure. No run exceeded 1.2 minutes; none was skipped.
+
+**Failure that was already there.** `PhaseIIITest.Dark` failed the same check twice in a row (QB16, QB20), so it is
+repeatable and not a one-off. Documentation.md section 13 records the whole suite passing at KB205 (2026-12-15), so
+this broke after that run (inspection: commits 8215deb..8d8e0ff). The check (PhaseIXDark.cs:158-168) wants
+`InteractionHands.Live.Focus` on the cold brazier, and the brazier kindled after E is held for 0.8 s. The test falls
+back to `cold.Use(p)`, and every other brazier check passes. So the fault is in the focus/hold interaction path, not
+in the brazier. Its owner has not been decided (lead).
+
+**Trials that encode behaviour section 37 now forbids:** PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run line 149.
+They will need changing when the corpse rule lands. Their owners must change them; QA does not edit them.
+
+## 2. Reproduction trials (Assets/Editor/SuperCheck.cs, new)
+
+Class `SuperCheck`, modes `Hands`, `Cast`, `Dark`, `Traps`, `Corpse`. Lines start `SUPER PASS` / `SUPER FAIL` /
+`SUPER data`, and each run ends with `SUPER results N checks, M failures`. A FAIL means the reported defect or a spec rule
+was reproduced. Pictures and CSV files go to `.QAMirror\Logs\SuperCheck` (not committed).
+
+### (c) Cast reliability: CONFIRMED (two defects)
+
+`SuperCheck.Cast`, QB24 and QB26 (both runs gave the same numbers). Scene: CombatLab, unarmed, `arcane_bolt` (Press, castTime 0.35 s,
+recovery 0.25, cooldown 1.20 s, 12 mana, FreeHand). The target is a Scavenger with its brain off and 9,000,000 HP, so
+nothing hits the caster. Mana is refilled before every press. Each press calls `AbilityCaster.TryCast(0)`, which is
+exactly what `AbilityCaster.Update` does on a key-down frame. Legacy `Input.GetKeyDown` cannot be injected in batch
+mode, so the key read itself is not covered.
+
+| Frame rate | Press timing | requested | accepted | committed | spawned | hit | billed | interrupted | duplicates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | when ready | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 0 |
+| 60 | when ready | 100 | 100 | **42** | 42 | 42 | 100 | **58** | 0 |
+| 120 | when ready | 100 | 100 | **40** | 40 | 40 | 100 | **60** | 0 |
+| 144 | when ready | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 0 |
+| 30 | up to 150 ms before the cooldown ends | 100 | **20** | 20 | 20 | 20 | 20 | 0 | 0 (refused "Recovering" x80) |
+| 60 | up to 150 ms before the cooldown ends | 100 | **11** | 11 | 11 | 11 | 11 | 0 | 0 (refused "Recovering" x89) |
+
+1. **Accepted casts end as "Cast interrupted" with nothing interrupting them, at 60 and 120 fps.** The mana is charged,
+   half is refunded, and no bolt is fired. Diagnostic lines (QB26): `combat cast state gone after 0.3500 s (21 frames) while
+   the ability still waited to release at +0.35 s; phase Ready` (60 fps; 42 frames at 120 fps).
+   Inspection only, not verified: two timers run the same cast. `CombatController` counts `remaining -= Time.deltaTime`
+   for the Switching phase (CombatController.cs:491-494), and `AbilityCaster` resolves when `Time.time >= releaseAt`
+   (AbilityCaster.cs:75). AbilityCaster runs first (DefaultExecutionOrder -140). On the frame both should expire, a
+   float rounding of `Time.time` can leave AbilityCaster one frame short while CombatController ends the phase. Next
+   frame `Resolve()` sees `!combat.Casting` and treats the cast as interrupted (AbilityCaster.cs:171-178). Whether it
+   happens depends on the frame rate: 30 and 144 fps were clean.
+   Owner: dungeon-casting (sections 15 and 17).
+2. **No input buffer.** A press made up to 150 ms before the cooldown ends is refused ("Recovering") and lost. Spec 17
+   asks for a 120-200 ms buffer. Owner: dungeon-casting.
+
+### (d) Darkness: CONFIRMED
+
+`SuperCheck.Dark`, QB22. Kista seed 11 (14 rooms, no boss). Route: NavMesh path from room 0 to the deepest reachable
+room (room 13, band 4), 344.7 m, 21 corners, passing rooms 0(b0) 3(b1) 7(b3) 11(b4) 13(b4). Driven at 1.6 m/s walking
+out, then 6 m/s sprinting back, capture 30 fps. `WorldMood.BlendSeconds` was left at its default of 2.2 s.
+
+- At 149.5 m the place changes from `outer` to `crimson`, and **in one frame** ambient sky drops 0.2843 to 0.0682,
+  key light 0.637 to 0.076, reflection 1.00 to 0.12, and fog density rises 0.0158 to 0.0285. Rendered mean brightness
+  falls 0.193 to 0.106 within 1 m. Sprinting back gives the reverse step (0.0353 to 0.1475 in one frame).
+- `gate` to `outer` at 19.1 m blends smoothly (ambient 0.3154 to 0.3148).
+- Inspection only: `WorldMood.LateUpdate` blends the mood colours over time, but `Apply(now, OpenSky(place))` switches
+  the `outside` flag at once. That flag swaps the underground darkness factor (1 to `WorldMood.Darkness` = 0.24), the
+  key-light, fog and reflection multipliers, and the NearSight light (WorldMood.cs:184-187, 218-235). The route also
+  goes straight from band 1 (`outer`, open sky) into band 3 (`crimson`), skipping `buried`.
+- The other drops in rendered brightness (12 walking, 5 sprinting, all inside `crimson`) come from passing individual
+  fires. They are listed in the log, but they are not clearly defects.
+- Owner: dungeon-lighting (section 24).
+
+Rows from the half-metre table (`.QAMirror\Logs\SuperCheck\Dark-seed11.csv`):
+
+```
+pass,metre,place,outside,ambSky,ambEq,fogDensity,fogLum,keyIntensity,reflection,nearLight,nearRange,nearIntensity,seen
+walk,149.0,outer,True,0.2843,0.2551,0.0158,0.3065,0.637,1.00,3.9,10.0,4.91,0.193
+walk,149.5,crimson,False,0.0681,0.0611,0.0285,0.0587,0.076,0.12,3.5,10.0,4.39,-1.000
+walk,150.0,crimson,False,0.0678,0.0607,0.0287,0.0583,0.076,0.12,3.1,10.0,4.55,0.106
+```
+
+### (e) Traps in generation: CONFIRMED (none generated)
+
+`SuperCheck.Traps`, QB21. DungeonScene, seeds 1-10 via `Kista.Seed` + `DungeonGenerationDirector.RegenerateDungeon()`,
+counted on day 1 and again after `KistaWorld.Grow()` (day 2).
+
+- Tripwires 0, spike floors 0, pits 0 in all 20 dungeon states, and no object named tripwire/spike/falsefloor.
+- Present: rune traps 1-4 per run, swing blades 0-3, pressure plates 0-1. Example: `TRAPS seed 4 day 1: 20 rooms;
+  tripwires 0, spike floors 0, pits 0; rune traps 3, swing blades 1, pressure plates 0`.
+- Inspection only: the prototype tripwire, spike and pit builders (`CreateTripwireTrap`, `CreateSpikeTrap` and
+  `CreatePitTrap` in DungeonGenerationDirector.cs) are reached only through `BuildPropsAndTraps` on the legacy path.
+  When a destination with a biome kit is active, `GenerateDungeonInternal` builds `KistaWorld` and returns at line 229
+  before that call. `DungeonFixtures` (the Kista path) places runes, blades, plates, chests and caches only.
+- Owner: dungeon-traps (sections 38-40).
+
+### (f) Corpse rule: CONFIRMED (untouched monster kill is harvestable)
+
+`SuperCheck.Corpse`, QB19. CombatLab: a Brute and a Scavenger (24 HP) behind a wall, Random seed 11, as in
+PhaseIIITest.Kin. The carve is done through the real interaction (`Carvable.Begin(player)`, then hold until it finishes).
+
+| Case | Player damage | Killed by | CanCarve | Items dropped | Harvest | Spec 37 | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Untouched Scavenger, Brute kills it | 0 | Brute's own strikes | True | 3 | Scavenger Ear x1, Crude Fang x2, Tattered Hide x1 | ineligible | **FAIL** |
+| Player hits it for 3, then the Brute kills it | 3 | Brute's own strikes | True | 2 | Scavenger Ear x1, Tattered Hide x1 | eligible | PASS |
+
+Inspection only: `Carvable` (Begin, Update, HarvestItems) has no attribution check at all. Every dead monster is
+carvable. The trap-kill and environment-kill cases are not covered yet. Owner: dungeon-ecology (section 37).
+
+### (b) Thumb distal bend: REPRODUCED IN NUMBERS, PICTURES INCONCLUSIVE
+
+`SuperCheck.Hands`, QB25 and QB27. The palm side of each hand is taken from the curled index, middle and ring fingers in
+the fist pose. Finger curl magnitude was 1.02, and it agreed with the knuckle cross product at +0.85. `curl` is how far
+the distal thumb tip has moved toward the palm side compared with its bind-relative direction (+ = flexed, - = bent
+back). The rig has no thumb-tip bone, so the tip direction is the distal bone carrying the chain axis (bind IP angle 0).
+
+| Pose | Left IP / curl | Right IP / curl |
+| --- | --- | --- |
+| Fist (unarmed guard) | 62.6 deg / **-0.75** | 62.6 deg / **-0.75** |
+| Open (unarmed idle) | 62.5 deg / **-0.75** | 62.6 deg / **-0.75** |
+| Wayfarer, Staff, Dagger grip (rest and guard; right hand holds) | 34.8 deg / +0.42 | 69.3 deg / +0.02 |
+| Ward on the left, right hand empty | 26.0 deg / +0.17 | 62.6 deg / -0.75 (QB27); 3.5 deg / +0.00 (QB25) |
+
+- In both unarmed poses, both thumbs have the same distal rotation, 62 degrees off bind, toward the back of the hand.
+  The fist and the open hand do not differ, so a fixed procedural thumb pose is likely (inspection hint:
+  LiveCharacterAnimation.cs:187 `CoverDigit(...ThumbIntermediate...)`).
+- In the weapon grip the right thumb's IP joint bends 69 degrees, almost entirely sideways (curl +0.02). That is
+  neither flexed nor bent back.
+- I looked at the close-up pictures (`Thumb00..04-*.png`). They are hard to read at this framing. The open-hand
+  left close-up shows torn or spiky finger geometry. They neither confirm nor rule out the defect. Owner: dungeon-rig
+  (section 3).
+
+### (a) Left hand with one-handed weapons and an empty off hand: NOT REPRODUCED (rest, guard, light strike)
+
+`SuperCheck.Hands`, QB27. 14 one-handed weapons found (Loadout + Armory). 10 were tested: Apprentice Staff, Iron
+Broadsword, Iron Mace, Iron Sabre, Iron Shortsword, Iron Sword, Pilgrim's Scepter, Mace, Staff, Wayfarer. Not tested:
+Iron Katana, Longsword, Rapier, Scimitar, which the test character lacks the STR/DEX for (`Inventory.MeetsNeeds`).
+
+- For every tested weapon, `CastingContext.HandsOf` reports `free O`. In third person the left wrist sits about
+  (-0.10, +0.86, +0.34) m in the body frame, 0.33 m clear of the torso. It moves 0.6-0.9 cm per second with breathing,
+  so it is not frozen. Switching from the Greatsword returns it to within 0.5-1.3 cm of its fresh pose, so nothing
+  stale is carried over. Bone scale is unchanged, and the skin and first-person arms renderers are on.
+- First person, level gaze: the left wrist is in view (viewport 0.18, 0.18) for every weapon, and on 17-25 of 17-25
+  frames of a light strike. I looked at `Hands-Wayfarer-first.png`: the left hand is visible at the lower left as a
+  loose fist. `Hands-Wayfarer-third.png` (from behind) shows the left hand in front of the body.
+- Observation: the first-person left wrist sits at exactly the same viewport point (0.180, 0.180, depth 0.360) for
+  every weapon. Those are FirstPersonViewModel's clamp limits (FirstPersonViewModel.cs:130-134), so its place comes
+  from the clamp, not the body.
+- Not covered: walking, running, after a grip switch, inside the dungeon, other FOVs. The defect may live there.
+
+## 3. Rerun commands
+
+```
+sp.ps1 ... -Method SuperCheck.Cast   -Log QBnn [-Extra '-superSpell','fireball','-superPresses','100']
+sp.ps1 ... -Method SuperCheck.Dark   -Log QBnn [-Extra '-superSeed','11']
+sp.ps1 ... -Method SuperCheck.Traps  -Log QBnn
+sp.ps1 ... -Method SuperCheck.Corpse -Log QBnn
+sp.ps1 ... -Method SuperCheck.Hands  -Log QBnn [-Extra '-superWeapons','Wayfarer,Mace']
+```
+
+Not run in this batch: performance captures (BuildPerf needs a build, and the exe is never run on a real save),
+multiplayer (on hold), and the section 51A two-day expedition.
