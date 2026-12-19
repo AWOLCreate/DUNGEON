@@ -28,7 +28,23 @@ public static class AbilityBindings
         }
     }
     public static KeyCode Key(int slot)=>slot>=0 && slot<Defaults.Length?Keys[slot]:KeyCode.None;
-    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Down(Keys[slot]) || GameKeys.Down(Pad[slot]));
+    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Down(Keys[slot]) || GameKeys.Down(Pad[slot]) || SimDown(slot));
+    // Still down: Hold and Charge abilities read it. While a menu owns the keyboard nothing is held.
+    public static bool Held(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Held(Keys[slot]) || GameKeys.Held(Pad[slot]) || SimHeld(slot));
+#if UNITY_EDITOR
+    // Trials press the ability keys here (CastCheck), so they go through the same reads, in the same frame order and
+    // behind the same menu ownership as a real key. Editor only: none of this is in a build.
+    static readonly int[] simDownFrame={-1,-1,-1,-1};
+    static readonly bool[] simHeld=new bool[4];
+    public static void SimPress(int slot){simDownFrame[slot]=Time.frameCount;simHeld[slot]=true;}
+    public static void SimRelease(int slot){simHeld[slot]=false;}
+    public static void SimClear(){for(int i=0;i<4;i++){simDownFrame[i]=-1;simHeld[i]=false;}}
+    static bool SimDown(int slot)=>!GameKeys.Blocked && simDownFrame[slot]==Time.frameCount;
+    static bool SimHeld(int slot)=>!GameKeys.Blocked && simHeld[slot];
+#else
+    static bool SimDown(int slot)=>false;
+    static bool SimHeld(int slot)=>false;
+#endif
     public static string Label(int slot)
     {
         var k=Key(slot);

@@ -26,12 +26,22 @@ public sealed partial class CombatController
     CastPose castGesture;
     public CastPose CastGesture=>castGesture??=new CastPose(transform.Find("CharacterGroundOffset/AnimatedCharacterVisual") is Transform body?body:transform);
     public bool Casting=>casting && Phase==CombatPhase.Switching;
-    public bool SpendMana(float cost)
+    // gesture: the payment that opens a cast raises the casting arm; the pulses of a channel already have it raised.
+    public bool SpendMana(float cost,bool gesture=true)
     {
         if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Mana)return false;
         Mana-=cost;
         manaRestAt=Time.time+AbilityLibrary.ManaDelay;
-        if(casting){var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
+        if(casting && gesture){var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
+        return true;
+    }
+    // What a toggle feeds on, second by second. It does not hold back the slow recovery of mana as a cast does;
+    // false once there is not enough left to feed it.
+    public bool DrainMana(float amount)
+    {
+        if(DungeonParty.Guest || !float.IsFinite(amount) || amount<=0)return true;
+        if(amount>Mana){Mana=0;return false;}
+        Mana-=amount;
         return true;
     }
     public bool SpendStamina(float cost)=>Spend(cost);
@@ -46,13 +56,31 @@ public sealed partial class CombatController
     // Slow on purpose: mana is not refilled between encounters.
     public void RecoverMana(float dt){if(!DungeonParty.Guest && Time.time>=manaRestAt && dt>0)Mana=Mathf.Min(MaxMana,Mana+AbilityLibrary.ManaRegen*dt);}
     // Holds the body in a cast for the given time. A hit or stagger in that window replaces the phase, which interrupts the cast.
-    public bool BeginCast(float seconds,string pose)
+    // steady: a light blow (a flinch) does not take the cast from the body; AbilityCaster decides and calls ResumeCast.
+    public bool BeginCast(float seconds,string pose,bool steady=false)
     {
         if(!CanCast)return false;
+        Timed(CombatPhase.Switching,Mathf.Max(.05f,seconds),pose);
+        casting=true;castSteady=steady;
+        return true;
+    }
+    bool castSteady;
+    // The caster owns the length of the cast: while it is still winding up, charging or channelling it calls this every
+    // frame, and the body's own window cannot run out first. (The window is started by the caster's Update and counted
+    // down by this component's Update later in the same frame, so left alone it closed a frame before the caster
+    // released, and a cast begun from a key ended as "interrupted".) If the caster stops calling, the window closes by
+    // itself a moment later: nothing is left held.
+    internal void SustainCast(){if(casting && Phase==CombatPhase.Switching)remaining=Mathf.Max(remaining,Time.deltaTime*2+.02f);}
+    // A light blow has landed on a steady cast: the body takes the cast back for what is left of it.
+    internal bool ResumeCast(float seconds,string pose)
+    {
+        if(!casting || !castSteady || Phase!=CombatPhase.Hit || health.IsDead)return false;
         Timed(CombatPhase.Switching,Mathf.Max(.05f,seconds),pose);
         casting=true;
         return true;
     }
+    // The body's cast window was taken by a flinch and nothing heavier.
+    public bool CastFlinched=>casting && castSteady && Phase==CombatPhase.Hit;
     public void EndCast(float recovery,string pose)
     {
         if(!Casting)return;
@@ -65,7 +93,7 @@ public sealed partial class CombatController
     void PoseCast()
     {
         if(castGesture==null)return;
-        if(casting && Phase!=CombatPhase.Switching)castGesture.Break();
+        if(casting && Phase!=CombatPhase.Switching && !CastFlinched)castGesture.Break();
         castGesture.Apply(Time.deltaTime);
     }
     public void Announce(string text)=>Signal(text);

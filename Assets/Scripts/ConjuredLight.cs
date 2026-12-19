@@ -46,6 +46,16 @@ public sealed class ConjuredLight : MonoBehaviour
         if(source.Lamp)source.Lamp.shadows=LightShadows.None;
         return light;
     }
+    // Fed by its caster (a toggle): it does not run down this frame.
+    public void Sustain(){if(Source)Source.Sustain();}
+    // Let go by its caster: it goes out now.
+    public void End()
+    {
+        All.Remove(this);
+        if(Source)Source.Set(false);
+        HuntCue.Burst(transform.position,Source && Source.Lamp?Source.Lamp.color:Color.white,6,Vector3.up);
+        Destroy(gameObject);
+    }
     void OnEnable(){All.Add(this);born=Time.time;}
     void OnDisable(){All.Remove(this);}
     void LateUpdate()

@@ -8,6 +8,7 @@ public sealed class SpellEffect : MonoBehaviour
     Mode mode;
     AbilityCaster caster;
     AbilityDefinition ability;
+    CastPower power;
     Vector3 direction;
     float travelled, ends, nextTick;
     LineRenderer line;
@@ -30,6 +31,8 @@ public sealed class SpellEffect : MonoBehaviour
         go.transform.position=at;
         var e=go.AddComponent<SpellEffect>();
         e.caster=by;e.ability=a;e.mode=mode;
+        // What the cast was committed with travels with what it left in the world.
+        e.power=by?by.LivePower:CastPower.One;
         if(glowRange>0)
         {
             e.glow=go.AddComponent<Light>();
@@ -109,7 +112,7 @@ public sealed class SpellEffect : MonoBehaviour
         if(Time.time>=ends){Destroy(gameObject);return;}
         if(mode!=Mode.Area || !caster || Time.time<nextTick)return;
         nextTick=Time.time+AbilityCaster.TickEvery(ability);
-        caster.AreaTick(ability,transform.position);
+        caster.AreaTick(ability,power,transform.position);
     }
     void OnDestroy()
     {
@@ -132,7 +135,7 @@ public sealed class SpellEffect : MonoBehaviour
         {
             var h=hits[pick];
             var point=h.point==Vector3.zero?transform.position+direction*h.distance:h.point;
-            caster.ProjectileImpact(ability,point,h.normal,h.collider.GetComponentInParent<MonsterBrain>(),direction);
+            caster.ProjectileImpact(ability,power,point,h.normal,h.collider.GetComponentInParent<MonsterBrain>(),direction);
             Destroy(gameObject);
             return;
         }
@@ -140,7 +143,7 @@ public sealed class SpellEffect : MonoBehaviour
         travelled+=step;
         if(travelled>=ability.range || !caster)
         {
-            if(caster && ability.radius>0)caster.ProjectileImpact(ability,transform.position,-direction,null,direction);
+            if(caster && ability.radius>0)caster.ProjectileImpact(ability,power,transform.position,-direction,null,direction);
             Destroy(gameObject);
         }
     }

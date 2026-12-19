@@ -111,6 +111,8 @@ public sealed class LightSource : MonoBehaviour
         if(Left<4)Lamp.intensity=rule.intensity*Mathf.Clamp01(Left/4);
         if(Left<=0)Set(false);
     }
+    // A light that is being fed (a toggled Mage's Light) does not run down: called each frame by whoever feeds it.
+    public void Sustain(){if(rule!=null && rule.seconds>0 && Lit)Left=rule.seconds;}
     void LateUpdate(){if(!carried)Feed();}
     // Adds this frame's share of flame where the head is now.
     public void Feed()

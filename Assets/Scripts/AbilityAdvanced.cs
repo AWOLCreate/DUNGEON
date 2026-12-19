@@ -136,6 +136,50 @@ public sealed partial class AbilityCaster
         health.Impact+=OnStruck;
     }
     void OnDestroy(){if(watching){if(combat)combat.Hit-=OnWeaponHit;if(health)health.Impact-=OnStruck;}if(wraith)Destroy(wraith.gameObject);}
+    // The power each lasting effect was committed with.
+    CastPower infusedPower=CastPower.One,wraithPower=CastPower.One;
+    // Things a cast put in the world that a routine of this component was going to take away again (a falling stone and
+    // its mark, a smoke cloud, a charge's glow). If the component is switched off the routine dies with it, so they are
+    // taken away here instead of being left standing.
+    readonly List<UnityEngine.Object> owned=new();
+    T Own<T>(T thing) where T:UnityEngine.Object
+    {
+        owned.RemoveAll(o=>!o);
+        if(thing)owned.Add(thing);
+        return thing;
+    }
+    void Disown()
+    {
+        foreach(var o in owned)
+        {
+            if(!o)continue;
+            if(o is SpellVisual v)v.End();
+            else Destroy(o);
+        }
+        owned.Clear();
+        if(infusion)infusion.enabled=false;
+        infusedUntil=stanceUntil=0;
+        if(wraith)Destroy(wraith.gameObject);
+    }
+    // One pull of a channel. share is how much of the ability's amount it carries; the opening pull carries it all.
+    bool PulseReady(AbilityDefinition a)=>a.id!="soul_drain" || Aimed(a.range);
+    void Pulse(AbilityDefinition a,float share)
+    {
+        if(a.id=="soul_drain")Drain(a,share);
+    }
+    bool Drain(AbilityDefinition a,float share)
+    {
+        var m=Aimed(a.range);
+        if(!m)return false;
+        int before=Mathf.CeilToInt(m.Life.CurrentHealth);
+        Hurt(m,a,Mathf.Max(1,Mathf.RoundToInt(a.amount*share)),m.Center,Flat(m.transform.position-transform.position));
+        int taken=Mathf.Max(0,before-Mathf.CeilToInt(Mathf.Max(0,m.Life.CurrentHealth)));
+        int gain=Mathf.Min(taken/2,Mathf.CeilToInt(health.maxHealth-health.CurrentHealth));
+        if(gain>0){health.RestoreHealth(gain);HuntCue.Burst(Chest,a.tint,10,Vector3.up);}
+        LastStruck=gain;
+        SpellEffect.Arc(a,new List<Vector3>{m.Center,HandPoint});
+        return true;
+    }
 
     // Checks that need the world, before anything is paid.
     string Refuse(AbilityDefinition a)
@@ -233,7 +277,7 @@ public sealed partial class AbilityCaster
         {
             case "flame_wall":
             {
-                if(!GroundPoint(a,out var at)){Tell("No ground there");return true;}
+                if(!GroundPoint(a,out var at)){Fail("No ground there");return true;}
                 var across=Vector3.Cross(Vector3.up,look);
                 int lit=0;
                 for(int i=-2;i<=2;i++)
@@ -245,26 +289,27 @@ public sealed partial class AbilityCaster
                     zone.seconds=a.duration;zone.enabled=false;zone.enabled=true;
                     lit++;
                 }
+                if(lit==0){Fail("No ground there");return true;}
                 StatusZone.Kindle(at,a.radius*4);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
-                combat.Announce(lit>0?a.displayName:"No ground there");
+                combat.Announce(a.displayName);
                 return true;
             }
             case "meteor":
             {
-                if(!GroundPoint(a,out var at)){Tell("No ground there");return true;}
+                if(!GroundPoint(a,out var at)){Fail("No ground there");return true;}
                 StartCoroutine(Fall(a,at,1.1f,true));
                 return true;
             }
             case "thunderstrike":
             {
-                if(!GroundPoint(a,out var at)){Tell("No ground there");return true;}
+                if(!GroundPoint(a,out var at)){Fail("No ground there");return true;}
                 StartCoroutine(Fall(a,at,.6f,false));
                 return true;
             }
             case "fire_infusion":
                 Watch();
-                infusedUntil=Time.time+a.duration;
+                infusedUntil=Time.time+a.duration;infusedPower=live;
                 if(!infusion)
                 {
                     infusion=new GameObject("Fire Infusion").AddComponent<Light>();
@@ -277,7 +322,7 @@ public sealed partial class AbilityCaster
                 return true;
             case "frozen_barrier":
             {
-                if(!BarrierSpot(a,out var at,out var turn)){Tell("No room");return true;}
+                if(!BarrierSpot(a,out var at,out var turn)){Fail("No room");return true;}
                 var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 slab.name="Frozen Barrier";slab.transform.SetPositionAndRotation(at+Vector3.up*1.15f,turn);
                 slab.transform.localScale=new Vector3(a.radius*2,2.3f,.4f);
@@ -292,7 +337,7 @@ public sealed partial class AbilityCaster
             }
             case "lightning_dash":
             {
-                if(!Room(a,out var spot)){Tell("No room");return true;}
+                if(!Room(a,out var spot)){Fail("No room");return true;}
                 var from=transform.position;
                 var path=spot-from;
                 // The body travels by the ordinary collision step, so nothing it is stopped by is crossed.
@@ -308,7 +353,7 @@ public sealed partial class AbilityCaster
             case "gravity_crush":
             {
                 var m=Aimed(a.range);
-                if(!m){combat.Announce("No target");return true;}
+                if(!m){Fail("No target");return true;}
                 Hurt(m,a,a.amount,m.Center,Vector3.down);
                 SpellVisual.Wave(m.transform.position,a.tint,m.Size+1.2f,.5f);
                 SpellVisual.Pillar(m.transform.position,a.tint,m.Size+.3f,m.data.height+1,.5f);
@@ -317,15 +362,7 @@ public sealed partial class AbilityCaster
             }
             case "soul_drain":
             {
-                var m=Aimed(a.range);
-                if(!m){combat.Announce("No target");return true;}
-                int before=Mathf.CeilToInt(m.Life.CurrentHealth);
-                Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));
-                int taken=Mathf.Max(0,before-Mathf.CeilToInt(Mathf.Max(0,m.Life.CurrentHealth)));
-                int gain=Mathf.Min(taken/2,Mathf.CeilToInt(health.maxHealth-health.CurrentHealth));
-                if(gain>0){health.RestoreHealth(gain);HuntCue.Burst(Chest,a.tint,10,Vector3.up);}
-                LastStruck=gain;
-                SpellEffect.Arc(a,new List<Vector3>{m.Center,HandPoint});
+                if(!Drain(a,1)){Fail("No target");return true;}
                 combat.Announce(a.displayName);
                 return true;
             }
@@ -346,7 +383,7 @@ public sealed partial class AbilityCaster
             }
             case "singularity":case "blizzard":case "storm_field":case "sanctuary":
             {
-                if(!GroundPoint(a,out var at)){Tell("No ground there");return true;}
+                if(!GroundPoint(a,out var at)){Fail("No ground there");return true;}
                 SpellEffect.Area(this,a,at);
                 Cue(a.impactCue,at,Bus.Attacks,.5f);
                 combat.Announce(a.displayName);
@@ -357,7 +394,7 @@ public sealed partial class AbilityCaster
                 if(wraith)Destroy(wraith.gameObject);
                 var at=transform.position+look*1.2f+Vector3.up*1.3f;
                 if(!Clear(Chest,at))at=Chest;
-                wraith=WraithAlly.Make(this,a,at);
+                wraith=WraithAlly.Make(this,a,at);wraithPower=live;
                 SpellVisual.Pillar(transform.position+look*1.2f,a.tint,.6f,2.4f,.8f);
                 Cue(a.impactCue,at,Bus.Combat,.5f);
                 combat.Announce(a.displayName);
@@ -371,7 +408,7 @@ public sealed partial class AbilityCaster
             case "guardian_spirit":
             {
                 var target=HealTarget(a);
-                if(!target || target.IsDead){Tell("Lost the target");return true;}
+                if(!target || target.IsDead){Fail("Lost the target");return true;}
                 if(target.TryGetComponent<CombatController>(out var guarded))guarded.Shelter(a.amount,a.duration);
                 SpellVisual.Pillar(target.transform.position,a.tint,.7f,2.6f,1);
                 HuntCue.Burst(target.transform.position+Vector3.up*1.2f,a.tint,14,Vector3.up);
@@ -429,7 +466,7 @@ public sealed partial class AbilityCaster
             }
             case "shadow_step":
             {
-                if(!BehindFoe(a,out var foe,out var spot)){Tell("No room");return true;}
+                if(!BehindFoe(a,out var foe,out var spot)){Fail("No room");return true;}
                 SpellEffect.Flash(a,Chest,2,.25f);
                 bool was=body && body.enabled;
                 if(body)body.enabled=false;
@@ -443,7 +480,7 @@ public sealed partial class AbilityCaster
             case "smoke_veil":
             {
                 veils.Add((transform.position,a.radius,Time.time+a.duration));
-                var cloud=SpellVisual.Zone(transform.position,a.tint,a.radius);
+                var cloud=Own(SpellVisual.Zone(transform.position,a.tint,a.radius));
                 if(cloud)StartCoroutine(Fade(cloud,a.duration));
                 for(int i=0;i<6;i++)HuntCue.Burst(transform.position+Random.insideUnitSphere*a.radius*.6f+Vector3.up,a.tint,10,Vector3.up);
                 Cue(a.impactCue,Chest,Bus.Combat,.5f);
@@ -470,7 +507,7 @@ public sealed partial class AbilityCaster
             case "telekinesis":
             {
                 var item=Lift(a);
-                if(!item){Tell("Nothing loose to lift there");return true;}
+                if(!item){Fail("Nothing loose to lift there");return true;}
                 var to=transform.position+look*1.1f+Vector3.up*.6f;
                 if(!Clear(Chest,to))to=Chest+look*.4f;
                 var rb=item.GetComponent<Rigidbody>();
@@ -499,7 +536,7 @@ public sealed partial class AbilityCaster
                 {
                     RecallMark=transform.position;
                     // Setting the mark is the cheap half: the long wait comes with the return.
-                    readyAt[a.id]=Time.time+2;
+                    Wait(a,2);
                     SpellVisual.Pillar(transform.position,a.tint,.4f,2,1.5f);
                     combat.Announce("Recall mark set");
                     return true;
@@ -534,7 +571,8 @@ public sealed partial class AbilityCaster
     IEnumerator Fall(AbilityDefinition a,Vector3 at,float warning,bool stone)
     {
         // The mark shows where it will land, long enough to step out of.
-        var mark=SpellVisual.Zone(at,a.tint,a.radius,true);
+        var power=live;
+        var mark=Own(SpellVisual.Zone(at,a.tint,a.radius,true));
         Cue("Primed",at,Bus.Attacks,.4f);
         GameObject rock=null;
         if(stone)
@@ -543,6 +581,7 @@ public sealed partial class AbilityCaster
             Destroy(rock.GetComponent<Collider>());
             rock.name="Meteor";rock.transform.localScale=Vector3.one*.9f;
             rock.GetComponent<Renderer>().sharedMaterial=Interactable.Glow(a.tint);
+            Own(rock);
         }
         for(float t=0;t<warning;t+=Time.deltaTime)
         {
@@ -553,7 +592,9 @@ public sealed partial class AbilityCaster
         if(mark)mark.End();
         if(!this || health.IsDead)yield break;
         int n=0;
+        var keep=live;live=power;
         foreach(var m in Foes(at+Vector3.up*.3f,a.radius,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));n++;}
+        live=keep;
         if(stone){StatusZone.Kindle(at,a.radius);SpellVisual.Wave(at,a.tint,a.radius,.6f);}
         else{SpellEffect.Arc(a,new List<Vector3>{at+Vector3.up*12,at+Vector3.up*6+Random.insideUnitSphere,at});SpellVisual.Pillar(at,a.tint,.5f,8,.35f);}
         SpellEffect.Flash(a,at+Vector3.up*.5f,a.radius*3,.35f);
@@ -596,7 +637,9 @@ public sealed partial class AbilityCaster
         if(!Infused || !h || h.IsDead || !h.TryGetComponent<MonsterBrain>(out var m))return;
         var a=AbilityLibrary.Get("fire_infusion");
         StatusBearer.Apply(m,StatusKind.Burning);
+        var keep=live;live=infusedPower;
         Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));
+        live=keep;
     }
     // Struck while in the stance: the first creature to land a blow is struck back, once.
     void OnStruck(CombatImpact hit)
@@ -639,7 +682,7 @@ public sealed partial class AbilityCaster
         }
         return false;
     }
-    public void WraithStrike(MonsterBrain m,AbilityDefinition a)=>Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));
+    public void WraithStrike(MonsterBrain m,AbilityDefinition a){var keep=live;live=wraithPower;Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));live=keep;}
     public MonsterBrain WraithTarget(Vector3 at,float range)
     {
         MonsterBrain best=null;float near=float.MaxValue;

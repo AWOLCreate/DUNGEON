@@ -22,15 +22,12 @@ public sealed partial class AbilityCaster : MonoBehaviour
     Transform hand;
     readonly Dictionary<string,float> readyAt=new();
     readonly Dictionary<MonsterBrain,float> wellHurt=new();
-    AbilityDefinition pending;
     Health pendingTarget;
-    float releaseAt, dashLeft;
+    float dashLeft;
     Vector3 dash;
-    string notice;
-    float noticeUntil;
     GUIStyle small,key;
-    public AbilityDefinition Pending=>pending;
-    public int Casts {get;private set;}
+    // The last answer the caster gave, in words. For the spell menu, the host's word to a guest, trials and development
+    // diagnostics: it is never drawn over the fight.
     public string LastResult {get;private set;}
 
     void Awake()
@@ -48,36 +45,29 @@ public sealed partial class AbilityCaster : MonoBehaviour
     Vector3 Chest=>transform.position+Vector3.up*1.35f;
     Vector3 Look=>pawn?Quaternion.Euler(pawn.pitch,pawn.yaw,0)*Vector3.forward:Eye?Eye.transform.forward:transform.forward;
     Vector3 Flat(Vector3 v){v.y=0;return v.sqrMagnitude<.0001f?transform.forward:v.normalized;}
-    public void ResetCooldowns()=>readyAt.Clear();
+    public void ResetCooldowns(){readyAt.Clear();waitOf.Clear();}
     public float Cooldown(AbilityDefinition a)=>a!=null && readyAt.TryGetValue(a.id,out var t)?Mathf.Max(0,t-Time.time):0;
-    void Tell(string text,bool denied=true)
+    // No words over the fight: a refusal is a short sound (never a burst of them) and a flash on the slot that asked.
+    void Tell(string text,bool denied=true,int slot=-1)
     {
-        notice=text;noticeUntil=Time.time+1.8f;LastResult=text;
-        if(denied)AudioCuePlayer.UI("Denied");
+        LastResult=text;
+        if(!denied || quiet)return;
+        if(slot>=0 && slot<deniedAt.Length)deniedAt[slot]=Time.unscaledTime;
+        if(Time.unscaledTime<nextDeny)return;
+        nextDeny=Time.unscaledTime+.4f;
+        AudioCuePlayer.UI("Denied");
     }
     // Word from the host about an order this guest sent.
     public void Report(string text,bool denied=true)=>Tell(text,denied);
-
-    void Update()
+    internal static int IndexOf(AbilityDefinition a)
     {
-        if(!combat || !combat.isActiveAndEnabled)return;
-        combat.RecoverMana(Time.deltaTime);
-        if(dashLeft>0)
-        {
-            float dt=Mathf.Min(dashLeft,Time.deltaTime);
-            dashLeft-=dt;
-            if(body && body.enabled)body.Move(dash*dt);
-            if(pawn)pawn.Moved();
-#if DEVELOPMENT_BUILD
-            if(pawn && dashLeft<=0)Debug.Log($"CREW dash ended at {transform.position} body={body && body.enabled} dash={dash}");
-#endif
-        }
-        if(pending!=null && Time.time>=releaseAt)Resolve();
-        if(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading)return;
-        for(int i=0;i<CharacterSkills.Slots;i++)
-            if(AbilityBindings.Down(i))TryCast(i);
+        var all=AbilityLibrary.All;
+        for(int i=0;i<all.Count;i++)if(all[i]==a)return i;
+        return -1;
     }
 
+    // The first reason this ability cannot be cast now, or null. Hands, grip and conduit are asked of the casting
+    // context (equipment's answer), never read from the gear slots here.
     public string Unusable(AbilityDefinition a)
     {
         if(a==null)return "Empty slot";
@@ -85,104 +75,16 @@ public sealed partial class AbilityCaster : MonoBehaviour
         if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this))return "Silenced";
         if(!pawn && !CharacterSkills.Knows(a.id))return "Not learned";
         if(!AnyScene && !CampHub.Sparring && SceneManager.GetActiveScene().name!="DungeonScene")return "Abilities are for the dungeon";
-        switch(a.requirement)
-        {
-            case AbilityRequirement.Shield:
-                var shield=bag?bag.Gear(GearSlot.OffHand):null;
-                if(shield==null || !shield.definition || shield.definition.category!=ItemKind.Armor)return "Needs a shield";
-                if(bag.Broken(GearSlot.OffHand))return "Shield is broken";
-                break;
-            case AbilityRequirement.MeleeWeapon:
-                if(!combat.Weapon)return "Draw a weapon";
-                break;
-            case AbilityRequirement.Unarmed:
-                if(combat.Weapon)return "Put the weapon away";
-                break;
-            case AbilityRequirement.FreeHand:
-                // A catalyst is a casting hand: a staff or blessed weapon, or a holy symbol in the off hand.
-                var carried=bag?bag.Gear(GearSlot.OffHand):null;
-                if(!CastPose.HandFree(combat.Weapon,carried!=null?carried.definition:null))return "Both hands are full";
-                break;
-        }
+        string hands=Hands(a);
+        if(hands!=null)return hands;
+        var context=CastingContext.For(combat,a);
+        if(!context.valid)return context.reason??"The hands do not fit this";
         float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
         if(have<Cost(a))return a.resource==AbilityResource.Mana?"Not enough mana":"Not enough stamina";
         if(Cooldown(a)>0)return "Recovering";
         return null;
     }
 
-    public bool TryCast(int slot)
-    {
-        var a=AbilityLibrary.Get(CharacterSkills.Slot(slot));
-        return DungeonParty.Guest?Request(a):CastFor(a);
-    }
-    // A guest asks the host to cast. Checks that need the host (targets, room) happen there.
-    bool Request(AbilityDefinition a)
-    {
-        string why=Unusable(a);
-        if(why==null && !combat.ReadyToCast)why="Busy";
-        int index=a==null?-1:IndexOf(a);
-        if(why==null && (index<0 || !DungeonParty.Order("cast",index)))why="Busy";
-        if(why!=null){Tell(why);return false;}
-        readyAt[a.id]=Time.time+a.castTime+AbilityMastery.Cooldown(a);
-        Requests++;
-        Tell("Casting "+a.displayName,false);
-        return true;
-    }
-    internal static int IndexOf(AbilityDefinition a)
-    {
-        var all=AbilityLibrary.All;
-        for(int i=0;i<all.Count;i++)if(all[i]==a)return i;
-        return -1;
-    }
-    public int Requests {get;private set;}
-    // Solo, host, or the host acting for a guest's pawn.
-    public bool CastFor(AbilityDefinition a)
-    {
-        if(DungeonParty.Guest)return false;
-        string why=Unusable(a);
-        if(why==null && pending!=null)why="Already casting";
-        if(why==null && !combat.CanCast)why="Busy";
-        Health target=null;
-        if(why==null && a.id=="healing_light")
-        {
-            target=HealTarget(a);
-            if(target.CurrentHealth>=target.maxHealth)why=target==health?"Already at full health":"They are at full health";
-        }
-        if(why==null && a.id=="resurrection")
-        {
-            target=Fallen(a);
-            if(!target)why="No fallen companion within reach";
-        }
-        if(why==null)why=Refuse(a);
-        if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
-        if(why!=null){Tell(why);return false;}
-        if(!combat.BeginCast(a.castTime,a.pose)){Tell("Busy");return false;}
-        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(Cost(a)):combat.SpendStamina(Cost(a));
-        if(!paid){combat.ClearCast();Tell("Not enough "+a.resource.ToString().ToLower());return false;}
-        pending=a;pendingTarget=target;releaseAt=Time.time+a.castTime;
-        Cue(a.castCue,Chest,Bus.Combat,.4f);
-        if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,a.castTime+.1f);
-        return true;
-    }
-
-    void Resolve()
-    {
-        var a=pending;pending=null;
-        if(!combat.Casting || health.IsDead)
-        {
-            combat.ClearCast();
-            // Half of the cost comes back: an interrupted cast is a loss, not a free retry.
-            if(a.resource==AbilityResource.Mana)combat.RestoreMana(Cost(a)*.5f);
-            readyAt[a.id]=Time.time+1;
-            Tell("Cast interrupted");
-            return;
-        }
-        combat.EndCast(a.recovery,a.pose);
-        readyAt[a.id]=Time.time+AbilityMastery.Cooldown(a);
-        Casts++;
-        LastResult="Cast "+a.displayName;
-        Release(a);
-    }
 
     Vector3 HandPoint
     {
@@ -195,6 +97,59 @@ public sealed partial class AbilityCaster : MonoBehaviour
             // Seen from behind the shoulder, it leaves the caster and not the camera.
             return hand?hand.position+transform.forward*.15f:Chest+transform.forward*.5f;
         }
+    }
+    // Where a missile leaves from: the casting hand, unless something solid stands between the eye and the hand (the
+    // caster is pressed to a wall and the hand is in it or past it); then from just in front of the eye.
+    Vector3 Muzzle()
+    {
+        var eye=Eye?Eye.transform.position:Chest;
+        var at=HandPoint;
+        return Clear(eye,at)?at:eye+Look*.3f;
+    }
+    // A missile spell, delivered the way the hands deliver it. What is aimed at is what the eye's line meets; the path
+    // from the hand is checked against it, so nothing starts inside a wall, beyond one, or into a corner the eye clears.
+    void Loose(AbilityDefinition a)
+    {
+        var eye=Eye?Eye.transform.position:Chest;
+        var from=Muzzle();
+        bool aimed=Aim(a.range,out var hit);
+        var aimAt=aimed?hit.point:eye+Look*a.range;
+        var struck=aimed?hit.collider.GetComponentInParent<MonsterBrain>():null;
+        switch(live.manifestation)
+        {
+            case Manifestation.Beam:
+                // At once, along the aim; it ends where the aim ends.
+                SpellEffect.Arc(a,new List<Vector3>{from,aimAt});
+                if(aimed)ProjectileImpact(a,live,hit.point,hit.normal,struck,Look);
+                else Cue(a.impactCue,aimAt,Bus.Attacks,.3f);
+                return;
+            case Manifestation.Area:
+            {
+                // Set down on the ground aimed at, with no flight.
+                if(!GroundPoint(a,out var ground)){Fail("No ground there");return;}
+                Blast(a,ground,Vector3.up,Mathf.Max(a.radius,1.5f));
+                return;
+            }
+            case Manifestation.Melee:
+                // Let go at arm's length: a short burst in front of the fist.
+                Blast(a,Chest+Flat(Look)*1.3f,-Flat(Look),Mathf.Max(a.radius*.6f,1.3f));
+                return;
+            case Manifestation.Self:
+                Blast(a,transform.position+Vector3.up*.4f,Vector3.up,Mathf.Max(a.radius,2));
+                return;
+        }
+        // A wall or a body nearer than the hand: it bursts there at once.
+        if(aimed && Vector3.Dot(hit.point-from,Look)<.3f){ProjectileImpact(a,live,hit.point,hit.normal,struck,Look);return;}
+        var dir=aimAt-from;
+        if(dir.sqrMagnitude<.01f)dir=Look;
+        // Something solid in the hand's way that is not in the eye's way: it leaves along the eye's line instead.
+        if(!Clear(from,from+dir.normalized*Mathf.Min(1.5f,dir.magnitude)))
+        {
+            from=eye+Look*.35f;
+            dir=aimAt-from;
+            if(dir.sqrMagnitude<.01f)dir=Look;
+        }
+        SpellEffect.Projectile(this,a,from,dir);
     }
     bool Mine(Collider c)=>c.transform.IsChildOf(transform);
     // Nearest solid thing along the view, ignoring the caster.
@@ -269,9 +224,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
     {
         if(!target || !target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1.5f)
         {
-            // Nothing happened: the mana comes back and the long wait does not start.
-            combat.RestoreMana(Cost(a));readyAt[a.id]=Time.time+2;
-            Tell("Lost the target");return;
+            // Nothing happened: the cast fails as a whole (the cost comes back and the long wait does not start).
+            Fail("Lost the target");return;
         }
         target.Revive(Mathf.Clamp01(a.amount/100f));
         Raised++;
@@ -296,9 +250,9 @@ public sealed partial class AbilityCaster : MonoBehaviour
     void Hurt(MonsterBrain m,AbilityDefinition a,int amount,Vector3 point,Vector3 dir)
     {
         if(!m || m.Life.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Damage(a));
+        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Damage(a)*live.charge);
         // Posture is given as a heavy blow's worth, whatever the weapon combo is doing.
-        float pressure=Mathf.Max(.01f,a.posture)*AbilityMastery.Posture(a)*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
+        float pressure=Mathf.Max(.01f,a.posture)*AbilityMastery.Posture(a)*live.charge*(combat.ComboIndex<0?1:m.posture.heavy/Mathf.Max(1,m.posture.light));
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
         if(AbilityMastery.Mine(this))AbilityMastery.Struck(a,m,amount);
         if(!m.Life.IsDead)StatusBearer.FromAbility(m,a.id);
@@ -382,14 +336,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 Around(a);
                 break;
             case AbilityTargeting.Projectile:
-            {
-                var from=HandPoint;
-                var aimAt=Aim(a.range,out var hit)?hit.point:(Eye?Eye.transform.position:Chest)+Look*a.range;
-                var dir=aimAt-from;
-                if(dir.sqrMagnitude<.01f)dir=Look;
-                SpellEffect.Projectile(this,a,from,dir);
+                Loose(a);
                 break;
-            }
             case AbilityTargeting.Chain:
                 Chain(a);
                 break;
@@ -400,7 +348,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 else
                 {
                     var probe=Aim(a.range,out hit)?hit.point-Look*.3f:(Eye?Eye.transform.position:Chest)+Look*a.range;
-                    if(!Physics.Raycast(probe,Vector3.down,out var floor,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){Tell("No ground there");return;}
+                    if(!Physics.Raycast(probe,Vector3.down,out var floor,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){Fail("No ground there");return;}
                     point=floor.point;
                 }
                 SpellEffect.Area(this,a,point);
@@ -410,7 +358,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
             case AbilityTargeting.Self:
                 if(a.id=="iron_guard"){combat.Fortify(.33f,a.duration);StatusBearer.Apply(this,StatusKind.Fortified);}
                 else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
-                else if(a.id=="mage_light")ConjuredLight.Cast(transform,LightKind.MageLight);
+                else if(a.id=="mage_light")toggles[a.id]=ConjuredLight.Cast(transform,LightKind.MageLight);
                 else if(a.id=="divine_light")ConjuredLight.Cast(transform,LightKind.DivineLight);
                 Cue(a.impactCue,Chest,Bus.Combat,.45f);
                 HuntCue.Burst(Chest,a.tint,12,Vector3.up);
@@ -419,14 +367,14 @@ public sealed partial class AbilityCaster : MonoBehaviour
             case AbilityTargeting.Ally:
                 if(a.id=="resurrection"){Raise(a,pendingTarget);break;}
                 var target=pendingTarget?pendingTarget:health;
-                if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Tell("Lost the target");return;}
+                if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Fail("Lost the target");return;}
                 Mend(target,a,a.amount);
                 Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.45f);
                 combat.Announce(target==health?"Healed":"Healed companion");
                 break;
             case AbilityTargeting.Movement:
                 if(a.id=="phantom_step"){dash=Flat(Moving())*a.range/.15f;dashLeft=.15f;break;}
-                if(!Room(a,out var spot)){Tell("No room");return;}
+                if(!Room(a,out var spot)){Fail("No room");return;}
                 SpellEffect.Flash(a,Chest,3,.3f);
                 bool was=body && body.enabled;
                 if(body)body.enabled=false;
@@ -513,8 +461,21 @@ public sealed partial class AbilityCaster : MonoBehaviour
         }
         SpellEffect.Arc(a,points);
     }
+    // What a cast left in the world calls back with the power it was committed with.
+    void With(CastPower power,System.Action act)
+    {
+        var keep=live;live=power;
+        try{act();}
+        finally{live=keep;}
+    }
     // Lingering areas call back here: the well pulls every frame, consecration ticks every second.
-    internal void AreaTick(AbilityDefinition a,Vector3 at)
+    internal void AreaTick(AbilityDefinition a,CastPower power,Vector3 at)
+    {
+        var keep=live;live=power;
+        try{AreaTick(a,at);}
+        finally{live=keep;}
+    }
+    void AreaTick(AbilityDefinition a,Vector3 at)
     {
         if(TickAdvanced(a,at))return;
         if(a.id=="gravity_well")
@@ -532,42 +493,69 @@ public sealed partial class AbilityCaster : MonoBehaviour
             foreach(var h in Allies(at,a.radius))Mend(h,a,Mathf.Max(1,a.amount/2));
         }
     }
-    internal void ProjectileImpact(AbilityDefinition a,Vector3 point,Vector3 normal,MonsterBrain direct,Vector3 dir)
+    internal void ProjectileImpact(AbilityDefinition a,CastPower power,Vector3 point,Vector3 normal,MonsterBrain direct,Vector3 dir)
     {
-        SpellEffect.Flash(a,point+normal*.2f,a.radius>0?a.radius*2:2.5f,.3f);
-        if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,a.radius);
-        if(a.radius<=0)
+        var keep=live;live=power;
+        try
         {
-            if(direct)Hurt(direct,a,a.amount,point,dir);
-            else{HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
-            return;
+            if(a.radius<=0)
+            {
+                SpellEffect.Flash(a,point+normal*.2f,2.5f,.3f);
+                if(direct)Hurt(direct,a,a.amount,point,dir);
+                else{HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
+            }
+            else Blast(a,point,normal,a.radius);
         }
+        finally{live=keep;}
+    }
+    // A burst at a point: everything hostile within the radius that the point can see.
+    void Blast(AbilityDefinition a,Vector3 point,Vector3 normal,float radius)
+    {
+        SpellEffect.Flash(a,point+normal*.2f,radius*2,.3f);
+        if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,radius);
         var origin=point+normal*.25f;
-        foreach(var m in Foes(origin,a.radius,a.radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
+        foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
         HuntCue.Burst(point,a.tint,16,normal);
         Cue(a.impactCue,point,Bus.Attacks,.6f);
     }
 
-    // A guest's pawn uses the attributes that guest reported; until then, none.
-    // A staff, a holy symbol, robes: equipped gear that strengthens one school.
-    public static float GearPower(Inventory pack,AbilityCategory c)
+    // A staff, a holy symbol, robes: equipped gear that strengthens one school. The item named in except is left out:
+    // the conduit a cast is made through gives its strength as conductivity, once, and not here as well.
+    public static float GearPower(Inventory pack,AbilityCategory c,ItemDefinition except=null)
     {
         float bonus=0;
         if(pack)foreach(var i in pack.items)
-            if(i.equipped && i.definition)bonus+=c==AbilityCategory.Arcane?i.definition.arcane:c==AbilityCategory.Divine?i.definition.divine:0;
+            if(i.equipped && i.definition && i.definition!=except)bonus+=c==AbilityCategory.Arcane?i.definition.arcane:c==AbilityCategory.Divine?i.definition.divine:0;
         return 1+bonus;
     }
     // What this caster pays: mastery first, then any set that makes mana cheaper (EquipmentSets).
     public float Cost(AbilityDefinition a)=>AbilityMastery.Cost(a)*(a.resource==AbilityResource.Mana?GearEffects.Mana(this):1);
+    // Base power, plus what the attributes add times the conductivity of the conduit the cast was committed through
+    // (1 until equipment says otherwise), applied once. A guest's pawn uses the attributes that guest reported.
     float Power(AbilityCategory c)
     {
         if(!stats)stats=GetComponent<CharacterStats>();
-        return (stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c))*GearPower(bag,c);
+        float attributes=stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c);
+        if(c==AbilityCategory.Martial)return attributes*GearPower(bag,c);
+        return (1+(attributes-1)*live.conduct)*GearPower(bag,c,live.conduit);
     }
+    public float PowerNow(AbilityCategory c)=>Power(c);
+
+    static void Box(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);}
+    int hudFrame=-1;
+    readonly string[] hudWhy=new string[CharacterSkills.Slots];
+    // The ability bar. Everything a fight needs to know about a slot is drawn on the slot: no sentences.
+    //   top-right mark     how the key works: none press, two bars hold, a ring toggle (filled while on), steps charge
+    //   white rising fill  the wind-up, from the frame the cast is accepted
+    //   arc over the slot  the charge, with a notch where the wind-up ends
+    //   dark falling fill  the cooldown, with its seconds
+    //   red pulse          the press was refused
+    //   corner mark        why it cannot be cast now: bar = resource, square = hands or conduit, cross = silenced, dot = anything else
     void OnGUI()
     {
         if(pawn)return;
         if(!combat || combat.MenuOpen || DungeonParty.Menu || combat.Phase==CombatPhase.Disabled)return;
+        if(Event.current.type!=EventType.Repaint)return;
         small??=new GUIStyle(GUI.skin.label){fontSize=11,alignment=TextAnchor.LowerCenter,wordWrap=true,normal={textColor=HudTheme.Parchment}};
         key??=new GUIStyle(GUI.skin.label){fontSize=12,fontStyle=FontStyle.Bold,normal={textColor=new Color(.98f,.78f,.44f)}};
         var saved=GUI.color;var unscaled=GUI.matrix;
@@ -580,32 +568,89 @@ public sealed partial class AbilityCaster : MonoBehaviour
         // The slots sit above the mana, posture and stamina meters, so nothing covers their names.
         float x0=Screen.width*.5f-(4*66-4)*.5f, y=Screen.height-154;
         bool any=false;
+        bool fresh=hudFrame!=Time.frameCount;hudFrame=Time.frameCount;
+        var brass=new Color(.98f,.78f,.44f);
         for(int i=0;i<CharacterSkills.Slots;i++)
         {
             var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
             if(a==null)continue;
             any=true;
             var r=new Rect(x0+i*66,y,62,54);
-            string why=dungeon?Unusable(a):null;
-            GUI.color=new Color(.06f,.09f,.11f,.9f);GUI.DrawTexture(r,Texture2D.whiteTexture);
-            GUI.color=why==null?a.tint:a.tint*.45f;GUI.DrawTexture(new Rect(r.x,r.y,r.width,3),Texture2D.whiteTexture);
+            if(fresh)hudWhy[i]=dungeon?Unusable(a):null;
+            string why=hudWhy[i];
+            var rule=CastRules.For(a);
+            bool on=Sustaining(a),mine=current!=null && current.a==a;
+            Box(r,new Color(.06f,.09f,.11f,.9f));
+            Box(new Rect(r.x,r.y,r.width,3),why==null || on?a.tint:a.tint*.45f);
             float cd=Cooldown(a);
-            if(cd>0){GUI.color=new Color(0,0,0,.6f);GUI.DrawTexture(new Rect(r.x,r.y+r.height*(1-cd/a.cooldown),r.width,r.height*cd/a.cooldown),Texture2D.whiteTexture);}
-            if(pending==a){GUI.color=new Color(1,1,1,.25f);GUI.DrawTexture(r,Texture2D.whiteTexture);}
+            float whole=waitOf.TryGetValue(a.id,out var w) && w>0?w:Mathf.Max(.01f,a.cooldown);
+            float share=Mathf.Clamp01(cd/whole);
+            if(cd>0)Box(new Rect(r.x,r.y+r.height*(1-share),r.width,r.height*share),new Color(0,0,0,.6f));
+            if(mine)
+            {
+                // Accepted: the slot fills as the wind-up runs, and stays lit while a channel is held.
+                float span=Mathf.Max(.01f,a.castTime);
+                float fill=stage==CastStage.Windup?Mathf.Clamp01(1-(current.windupEnds-Time.time)/span):1;
+                Box(new Rect(r.x,r.y+r.height*(1-fill),r.width,r.height*fill),new Color(1,1,1,.14f+.14f*fill));
+                if(stage==CastStage.Sustained)Box(new Rect(r.x,r.yMax-3,r.width,3),a.tint);
+                if(rule.mode==CastMode.Charge)
+                {
+                    // An arc of twelve marks over the slot: the first four are the wind-up, the rest the charge.
+                    float done=fill>=1?4+8*current.charge:4*fill;
+                    var pivot=new Vector2(r.center.x,r.y+30);
+                    var before=GUI.matrix;
+                    for(int k=0;k<12;k++)
+                    {
+                        GUIUtility.RotateAroundPivot(-66+12*k,pivot);
+                        Box(new Rect(pivot.x-2,pivot.y-44,4,k==3?9:6),k<done?(k<4?Color.white:brass):new Color(1,1,1,.18f));
+                        GUI.matrix=before;
+                    }
+                }
+            }
+            if(buffered!=null && buffered.a==a)Box(new Rect(r.x,r.yMax-2,r.width,2),new Color(1,1,1,.7f));
+            if(on)
+            {
+                // A toggle that is on: a lit frame.
+                var lit=new Color(a.tint.r,a.tint.g,a.tint.b,.95f);
+                Box(new Rect(r.x,r.y,2,r.height),lit);Box(new Rect(r.xMax-2,r.y,2,r.height),lit);Box(new Rect(r.x,r.yMax-2,r.width,2),lit);
+            }
+            float denied=Time.unscaledTime-deniedAt[i];
+            if(denied<.3f)Box(r,new Color(1,.25f,.2f,.45f*(1-denied/.3f)));
             GUI.color=Color.white;
             GUI.Label(new Rect(r.x+3,r.y+2,44,18),AbilityBindings.Label(i),key);
-            GUI.Label(new Rect(r.x,r.y,r.width,r.height-1),cd>0?cd.ToString("0.0"):a.displayName,small);
-            if(why!=null && why!="Recovering" && dungeon){GUI.color=new Color(1,.35f,.3f,.9f);GUI.DrawTexture(new Rect(r.x+r.width-8,r.y+5,5,5),Texture2D.whiteTexture);}
+            GUI.Label(new Rect(r.x,r.y,r.width,r.height-1),cd>0 && !mine?cd.ToString("0.0"):a.displayName,small);
+            // How the key works.
+            float mx=r.xMax-9,my=r.y+16;
+            var ink=new Color(.98f,.78f,.44f,.9f);
+            if(rule.mode==CastMode.Hold){Box(new Rect(mx-3,my,9,2),ink);Box(new Rect(mx-3,my+4,9,2),ink);}
+            else if(rule.mode==CastMode.Toggle)
+            {
+                Box(new Rect(mx-3,my,8,1),ink);Box(new Rect(mx-3,my+7,8,1),ink);Box(new Rect(mx-3,my,1,8),ink);Box(new Rect(mx+4,my,1,8),ink);
+                if(on)Box(new Rect(mx-1,my+2,4,4),ink);
+            }
+            else if(rule.mode==CastMode.Charge){Box(new Rect(mx-3,my+5,3,3),ink);Box(new Rect(mx,my+3,3,5),ink);Box(new Rect(mx+3,my,3,8),ink);}
+            // Why it cannot be cast now (not shown for a cooldown, which has its own fill).
+            if(why!=null && why!=Recovering && dungeon && !on)
+            {
+                var red=new Color(1,.35f,.3f,.95f);
+                float px=r.xMax-10,py=r.y+5;
+                if(why.StartsWith("Not enough"))Box(new Rect(px-2,py+2,9,3),a.resource==AbilityResource.Mana?new Color(.45f,.6f,1):new Color(.95f,.8f,.3f));
+                else if(why=="Silenced"){Box(new Rect(px,py+3,7,1),red);Box(new Rect(px+3,py,1,7),red);}
+                else if(Hands(a)!=null || !CastingContext.For(combat,a).valid)
+                {
+                    Box(new Rect(px,py,7,1),red);Box(new Rect(px,py+6,7,1),red);Box(new Rect(px,py,1,7),red);Box(new Rect(px+6,py,1,7),red);
+                }
+                else Box(new Rect(px+1,py+1,5,5),red);
+            }
         }
         if(any || combat.Mana<combat.MaxMana)
         {
             float x=Screen.width*.5f-98, yy=Screen.height-95;
-            GUI.color=new Color(.09f,.075f,.06f,.88f);GUI.DrawTexture(new Rect(x,yy,196,20),Texture2D.whiteTexture);
-            GUI.color=new Color(.45f,.6f,1);GUI.DrawTexture(new Rect(x+2,yy+16,192*combat.Mana/combat.MaxMana,3),Texture2D.whiteTexture);
+            Box(new Rect(x,yy,196,20),new Color(.09f,.075f,.06f,.88f));
+            Box(new Rect(x+2,yy+16,192*combat.Mana/combat.MaxMana,3),new Color(.45f,.6f,1));
             GUI.color=Color.white;
             GUI.Label(new Rect(x+8,yy-3,180,22),"Mana   "+Mathf.FloorToInt(combat.Mana)+(combat.Barrier>0?$"     Barrier {Mathf.CeilToInt(combat.Barrier)}":"")+(combat.Fortified?"     Iron Guard":""));
         }
-        if(Time.time<noticeUntil)GUI.Label(new Rect(Screen.width*.5f-160,y-24,320,22),notice,key);
         GUI.color=saved;GUI.matrix=unscaled;
     }
 }

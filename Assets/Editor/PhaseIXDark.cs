@@ -53,21 +53,25 @@ public static partial class PhaseIIITest
         float jumped=orb?Vector3.Distance(orb.transform.position,p.transform.position):99;
         Check(apart<2.6f && followed<2.6f && jumped<2.6f && orb.transform.position.y>p.transform.position.y+1.5f,
             $"the orb rides over the shoulder ({apart:F1} m off), drifts after a walk ({followed:F1} m) and comes straight back after a long jump ({jumped:F1} m)");
-        // Renewed, not doubled; and it ends.
+        // Super-prompt section 16: Mage's Light is a toggle. Fed, it does not run down; a second press lets it go and
+        // never makes a second orb; and with no mana left to feed on it goes out by itself.
         caster.ResetCooldowns();
-        var rule=rules.For(LightKind.MageLight);float keep=rule.seconds;
-        rule.seconds=3;
-        float spentBefore=orb.Source.Left;
-        bool again=caster.CastFor(mage);
-        foreach(var _ in Hold(mage.castTime+.3f))yield return null;
+        float fed=orb.Source.Left,whole=rules.For(LightKind.MageLight).seconds;
         int orbs=ConjuredLight.All.Count(o=>o && o.bearer==p.transform && o.Kind==LightKind.MageLight);
+        bool sustained=caster.Sustaining(mage) && fed>whole-1;
+        bool again=caster.CastFor(mage);
+        yield return null;yield return null;
+        bool letGo=again && !caster.Sustaining(mage) && !ConjuredLight.Of(p.transform,LightKind.MageLight) && LightProbe.At(Chest())<.05f;
+        caster.ResetCooldowns();c.RestoreMana(999);
+        bool relit=caster.CastFor(mage);
+        foreach(var _ in Hold(mage.castTime+.4f))yield return null;
         var second=ConjuredLight.Of(p.transform,LightKind.MageLight);
-        bool renewed=again && orbs==1 && second && second!=orb && second.Source.Left<=3 && spentBefore>50;
-        foreach(var _ in Hold(3.6f))yield return null;
-        yield return null;
-        Check(renewed && !ConjuredLight.Of(p.transform,LightKind.MageLight) && !second && LightProbe.At(Chest())<.05f,
-            $"cast again it is renewed, never doubled ({orbs} orb); when its time is up it fades, goes out and is gone, and the dark is back");
-        rule.seconds=keep;
+        bool burning=second && caster.Sustaining(mage);
+        c.SpendMana(c.Mana);
+        foreach(var _ in Hold(.3f))yield return null;
+        Check(sustained && orbs==1 && letGo && relit && burning && !ConjuredLight.Of(p.transform,LightKind.MageLight) && !caster.Sustaining(mage) && caster.LastToggleEnd=="Depleted" && LightProbe.At(Chest())<.05f,
+            $"fed, the orb does not run down ({fed:F0} of {whole:F0} s left after several seconds); pressed again it is let go and the dark is back, never a second orb ({orbs}); lit again and starved of mana it goes out by itself ({caster.LastToggleEnd})");
+        c.RestoreMana(999);
 
         // --- Divine Light ------------------------------------------------------------------------------------
         caster.ResetCooldowns();
