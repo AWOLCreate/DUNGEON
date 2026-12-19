@@ -99,6 +99,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         return true;
     }
     const float Scale=.61f;
+    float offFree,offEngage;
     // Reframe only the owner's presentation bones. Use the knuckle plane rather
     // than assuming either mirrored wrist has a particular local roll axis.
     void Frame(Arm arm,Quaternion basis,float ready,float action,float fov,float run)
@@ -107,6 +108,9 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         // An arm carrying a light is held up where its bearer can see it, as the body holds it.
         float carry=s<0 && combat.Contact!=null?combat.Contact.Held:0;
         ready=Mathf.Max(ready,carry);
+        // An empty off hand beside a one-handed weapon is not held up in the view (it was clamped into the lower corner,
+        // a fist closed on nothing): it hangs and swings as the bare arm does, and comes up only for what it takes part in.
+        if(s<0)ready=Mathf.Lerp(ready,ready*offEngage,offFree);
         var wrist=arm.wrist.position;
         var local=basis*(wrist-actor.position-Vector3.up*(1.23f-motor.EyeDrop));
         var current=actor.InverseTransformPoint(wrist);
@@ -251,6 +255,11 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float fov=Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
         float pace=body?Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude:0;
         moving=Mathf.Lerp(moving,Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,pace)),1-Mathf.Exp(-8*Time.deltaTime));
+        offFree=Mathf.MoveTowards(offFree,DungeonGait.FreeOffHand(combat)?1:0,Time.deltaTime*6);
+        float taking=Mathf.Max(action,combat.Guarding?1:0);
+        var gesture=combat.CastGesture;
+        if(gesture.Weight>0 && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Both))taking=Mathf.Max(taking,gesture.Weight);
+        offEngage=Mathf.Lerp(offEngage,taking,1-Mathf.Exp(-14*Time.deltaTime));
         // The weapon hand first: an off hand on the same weapon is placed from it.
         Frame(sides[1],basis,combat.Blend,action,fov,moving);Frame(sides[0],basis,combat.Blend,action,fov,moving);
         for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i]);

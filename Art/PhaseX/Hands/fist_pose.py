@@ -25,21 +25,23 @@ REST_GATHER={'Index':3,'Middle':1,'Ring':-1,'Little':-4}
 # Each finger's flexion per joint (knuckle, middle, tip), never all at their limits together: a fist closes the knuckle
 # and middle joints most and the tip joints about two thirds as far.
 # Thumbs from hand_wall.py thumb (an opposing digit within THUMB_LIMIT, wrapped over the curled fingers for the
-# closed hands); the closed hands' fingers 5% short of where they meet the palm, for a margin.
+# closed hands); 'tip' is the tip joint's flexion about its hinge (hand_wall.py tip / thumbtip: the earlier search turned
+# the tip joint freely, which bent it sideways and back by up to 74 degrees; the fist's base and middle joint were
+# searched again with the hinged tip, the others keep theirs); the closed hands' fingers 5% short of where they meet the palm, for a margin.
 STYLES={
  # Each finger closed until it meets the palm (hand_wall.py close): these fingers are long for the palm, so they stop
  # about three quarters of the way to the joint limits, fingertips against the palm.
- 'Fist':dict(flex={'Index': (56, 67, 41), 'Middle': (57, 68, 42), 'Ring': (59, 69, 42), 'Little': (58, 64, 41)},gather=GATHER,thumb=(1,((78.3, 33.9, 20.7), (-6.6, 24.9, 70.9), (4.1, -24.1, 31.8)))),
- 'Open':dict(flex=graded((3,4,3),.5),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((5.4, 1.2, 0), (1.2, 6.0, 7.2), (1.8, 2.4, 1.8)))),
- 'Rest':dict(flex=graded((10,18,13),2),gather=REST_GATHER,thumb=(1,((12.6, 2.8, 0), (2.8, 14.0, 16.8), (4.2, 5.6, 4.2)))),
- 'Defend':dict(flex=graded((12,20,14),2),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((10.8, 2.4, 0), (2.4, 12.0, 14.4), (3.6, 4.8, 3.6)))),
- 'Interact':dict(flex=graded((20,28,20),2),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((19.5, 4.4, 0.7), (4.0, 20.0, 23.8), (6.0, 8.0, 6.0)))),
- 'Parry':dict(flex=graded((30,40,28),3),gather={'Index':4,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((24.9, 5.6, -0.1), (5.2, 26.1, 31.1), (14.5, 10.4, 7.8)))),
- 'Pickup':dict(flex=graded((30,44,32),4),gather={'Index':2,'Middle':2,'Ring':-2,'Little':-4},thumb=(1,((42.8, -9.5, -0.4), (34.5, 42.0, 30.7), (17.3, 29.0, 8.5)))),
- 'Carry':dict(flex={'Index': (46, 59, 40), 'Middle': (49, 63, 44), 'Ring': (53, 66, 48), 'Little': (51, 63, 46)},gather={'Index':0,'Middle':0,'Ring':-2,'Little':-2},thumb=(1,((31.3, 8.0, 23.5), (39.7, 23.2, 62.4), (30.6, 67.6, 2.3)))),
- 'Support':dict(flex={'Index': (49, 62, 41), 'Middle': (53, 65, 45), 'Ring': (56, 68, 48), 'Little': (54, 65, 46)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((27.5, 14.4, 26.1), (25.3, 45.0, 59.5), (69.7, 25.7, -8.3)))),
- 'Grip':dict(flex={'Index': (49, 63, 41), 'Middle': (53, 66, 44), 'Ring': (56, 68, 47), 'Little': (53, 64, 44)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((47.2, 1.8, -2.3), (24.2, 15.1, 76.4), (52.2, 22.1, -22.4)))),
- 'Loose':dict(flex={'Index': (43, 65, 41), 'Middle': (47, 68, 45), 'Ring': (50, 72, 48), 'Little': (49, 68, 47)},gather=REST_GATHER,thumb=(1,((32.1, 44.1, 38.8), (10.4, 40.5, 50.7), (48.3, 24.5, 0.4)))),
+ 'Fist':dict(flex={'Index': (56, 67, 41), 'Middle': (57, 68, 42), 'Ring': (59, 69, 42), 'Little': (58, 64, 41)},gather=GATHER,thumb=(1,((78.3, 31.5, 20.7), (-7.7, 26.0, 70.9), (10.8, -6.7, 31.8))),tip=19),
+ 'Open':dict(flex=graded((3,4,3),.5),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((5.4, 1.2, 0), (1.2, 6.0, 7.2), (1.8, 2.4, 1.8))),tip=2),
+ 'Rest':dict(flex=graded((10,18,13),2),gather=REST_GATHER,thumb=(1,((12.6, 2.8, 0), (2.8, 14.0, 16.8), (4.2, 5.6, 4.2))),tip=4),
+ 'Defend':dict(flex=graded((12,20,14),2),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((10.8, 2.4, 0), (2.4, 12.0, 14.4), (3.6, 4.8, 3.6))),tip=3),
+ 'Interact':dict(flex=graded((20,28,20),2),gather={'Index':2,'Middle':0,'Ring':-1,'Little':-3},thumb=(1,((19.5, 4.4, 0.7), (4.0, 20.0, 23.8), (6.0, 8.0, 6.0))),tip=5),
+ 'Parry':dict(flex=graded((30,40,28),3),gather={'Index':4,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((24.9, 5.6, -0.1), (5.2, 26.1, 31.1), (14.5, 10.4, 7.8))),tip=6),
+ 'Pickup':dict(flex=graded((30,44,32),4),gather={'Index':2,'Middle':2,'Ring':-2,'Little':-4},thumb=(1,((42.8, -9.5, -0.4), (34.5, 42.0, 30.7), (17.3, 29.0, 8.5))),tip=0),
+ 'Carry':dict(flex={'Index': (46, 59, 40), 'Middle': (49, 63, 44), 'Ring': (53, 66, 48), 'Little': (51, 63, 46)},gather={'Index':0,'Middle':0,'Ring':-2,'Little':-2},thumb=(1,((31.3, 8.0, 23.5), (39.7, 23.2, 62.4), (30.6, 67.6, 2.3))),tip=68),
+ 'Support':dict(flex={'Index': (49, 62, 41), 'Middle': (53, 65, 45), 'Ring': (56, 68, 48), 'Little': (54, 65, 46)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((27.5, 14.4, 26.1), (25.3, 45.0, 59.5), (69.7, 25.7, -8.3))),tip=24),
+ 'Grip':dict(flex={'Index': (49, 63, 41), 'Middle': (53, 66, 44), 'Ring': (56, 68, 47), 'Little': (53, 64, 44)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((47.2, 1.8, -2.3), (24.2, 15.1, 76.4), (52.2, 22.1, -22.4))),tip=64),
+ 'Loose':dict(flex={'Index': (43, 65, 41), 'Middle': (47, 68, 45), 'Ring': (50, 72, 48), 'Little': (49, 68, 47)},gather=REST_GATHER,thumb=(1,((32.1, 44.1, 38.8), (10.4, 40.5, 50.7), (48.3, 24.5, 0.4))),tip=20),
 }
 over=os.environ.get('FIST_SCALE')
 def clamp_flex(f):
@@ -62,4 +64,33 @@ def table(B,style=None):
         a,t=S['thumb']
         for j in (1,2,3):
             D[prefix+'Thumb'+str(j)]=z(-s*a*t[0][j-1])@x(a*t[1][j-1])@y(s*a*t[2][j-1])
+        # The thumb's tip joint is a hinge (super-prompt section 3): it only closes about its own axis, carried by the
+        # joint below. 'tip' is that flexion in degrees; the third column of 'thumb' is then not used.
+        tip=os.environ.get('HAND_TIP') if style==os.environ.get('HAND_TIP_STYLE',style) else None
+        tip=float(tip) if tip not in (None,'') else S.get('tip')
+        if tip is not None and not os.environ.get('HAND_TIP_OFF'):
+            D[prefix+'Thumb3']=D[prefix+'Thumb2']@Q(tip_hinge(B,prefix),radians(max(0,min(THUMB_LIMIT[2],tip))))
     return D
+# The tip joint's hinge in armature space, from joint positions alone so that it is the same on any import of the body:
+# measured from the hand's first authored shapes (the imported hand's own thumb bends, which all close about one axis),
+# it lies 23 degrees from the palm's normal. Coordinates along the thumb (T), the palm normal made square to it, and
+# their cross; the right hand's is the mirror image.
+TIP_HINGE=(-.211,.897,.389)
+def tip_hinge(B,prefix):
+    K=(B[prefix+'Index1'].head_local-B[prefix+'Little1'].head_local).normalized()
+    F=(B[prefix+'Middle2'].head_local-B[prefix+'Middle1'].head_local).normalized()
+    N=K.cross(F).normalized()
+    T=(B[prefix+'Thumb3'].head_local-B[prefix+'Thumb2'].head_local).normalized()
+    n=(N-T*N.dot(T)).normalized();c=T.cross(n)
+    m=1 if prefix=='Left' else -1
+    return (T*(TIP_HINGE[0]*m)+n*TIP_HINGE[1]+c*(TIP_HINGE[2]*m)).normalized()
+# How far a style's own third column closes the tip about that hinge, and how far it turns it any other way.
+def tip_now(B,style,prefix='Right'):
+    from math import degrees,atan2
+    S=STYLES[style];a,t=S['thumb'];s=1 if prefix=='Left' else -1
+    T=[z(-s*a*t[0][j])@x(a*t[1][j])@y(s*a*t[2][j]) for j in (1,2)]
+    r=T[0].inverted()@T[1]
+    if r.w<0:r=-r
+    h=tip_hinge(B,prefix);v=r.x*h.x+r.y*h.y+r.z*h.z
+    tw=Q((r.w,h.x*v,h.y*v,h.z*v)).normalized();sw=r@tw.inverted()
+    return degrees(2*atan2(v,r.w)),degrees(sw.angle)

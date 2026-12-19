@@ -1,0 +1,96 @@
+# Rig audit (super-prompt sections 2-6)
+
+Worker: dungeon-rig, branch `sp/rig`. Trial: `Assets/Editor/RigCheck.cs` (`RigCheck.Run`, or `Hands` / `Lean` / `View` / `Energy`).
+Logs: `C:\Users\Titan\Documents\Dungeon-logs\RG02.log`, `RG03.log` (before), `RG06.log` (after). Captures: `Art/Super/Rig/before`, `Art/Super/Rig/after`.
+
+## The rig
+
+- Humanoid avatar `DungeonMotionAvatar`: 51 mapped bones, 55 skeleton entries, no custom muscle limits (all default), arm and leg stretch 0, root motion off, culling AlwaysAnimate.
+- Pelvis, spine and chest local axes match the body's (x right, y up, z forward) to within 2.5 degrees. The hands are mirrored: the left and right thumb hinges are mirror images, not the same signed axis (left tip hinge (0.795, 0.550, 0.255) in the bone's frame, right (0.795, -0.550, -0.255)). Every limit below is measured per hand.
+- The Animator does not pose the body in play. The pose comes from baked local rotations (`Assets/Resources/Dungeon*.bytes`, written from Blender) that one class samples and writes.
+- No bone is scaled or stretched by anything: RigCheck measures every bone's length and scale in every case (0.0000 mm change).
+
+## Who writes which bone, in order, each frame
+
+All in `LateUpdate`, after the Animator.
+
+| Order | Writer | Bones | When |
+|---|---|---|---|
+| 1 | Animator (interaction clips) | upper body only, blended in by `action` | pickup, carry, interact states |
+| 2 | `DungeonGait.Evaluate` (called by `LiveCharacterAnimation.LateUpdate`) | visual root yaw, pelvis position, every joint | always. Layers inside it, in order: locomotion, jump/land, stance, guard, strike (+aim, deep, charge), flinch/stagger, low posture and slide, whole-body strike, enter/leave blends, **free off-hand arm (new)**, **lean and cast body drive (new, replaces the old spine-only term)**, relaxed finger overlay, old-to-new hand shape carry, **relaxed fingers of a free off hand (new)**, finger limits including **the thumb-tip hinge (new)**, pelvis floor lift, planted-foot IK (`GroundedFeet`) |
+| 3 | `WeaponHold.After` | both arms | two-handed, paired and bow families only |
+| 4 | `CombatController.AfterPose` | cast arm and fingers (`CastPose.Apply`), off-arm light carry and shield strap (`MeleeContact.Steady`) | casting; torch, lantern, shield |
+| 5 | `ClimbGesture.After` | arms | climbing |
+| 6 | `DungeonGait.LimitTips` (**new**, one call) | thumb tips only | always; holds the hinge after 4 and 5 |
+| later | `FirstPersonController.LateUpdate` | camera pitch and body yaw, from look input only | always |
+| 10900-10960 | `WornGear`, `WornLook`, `WornArmor` | worn items, not bones | always |
+| 11000 | `FirstPersonViewModel` | its own proxy arm bones (a copy placed against the camera) | first person |
+
+`HumanoidPoseDriver` is legacy and disabled. Death hands the body to the ragdoll.
+
+The camera (`MainCamera` under `PlayerCameraRoot` under the player root) is not under any animated bone. Nothing in steps 1-6 can move it.
+
+## Off hand with a one-handed weapon: what was wrong
+
+Reproduced with Wayfarer (sword), Pilgrim's Mace, Pilgrim's Scepter and Apprentice's Staff, all with nothing in the off hand (RG03):
+
+- External view: the left hand was a full grip (fingers 163 closed, the same as the weapon hand at 162), held up in front of the chest (wrist 35 cm above the pelvis, elbow bent to 80 degrees), and almost did not swing on the run (5 cm fore and aft against 47 cm bare-handed).
+- First person: `FirstPersonViewModel.Frame` clamped that hand into the lower left corner of the view at every moment a weapon was drawn, so the player saw a fist closed on nothing.
+
+Causes:
+
+1. The one-handed stance, guard and strike clips were authored with a second hand closed on the weapon (`Hand_Support`), and with a weapon drawn the fighting layer owns the whole upper body (`CombatController.Blend` is 1 for as long as the weapon is out), so the relaxed-hand overlay never ran.
+2. Nothing asked whether the hand held anything.
+3. The first-person arm placement clamps the off hand into the view whenever the stance is up.
+
+It is not a stale IK target or cached equip state: the pose is the same straight after switching from a Greatsword (case `SwordAfterGreatsword`).
+
+## Thumb tip: what was wrong
+
+The newer hand shapes (`Hand_Fist`, `Hand_GripX`, `Hand_SupportX`, `Hand_CarryX`, `Hand_LooseX`, `Hand_PickupX`) turned the tip joint sideways and about its own length, not about its hinge:
+
+| Shape | Tip closed about the hinge | Turned any other way (before) | After |
+|---|---|---|---|
+| Hand_Fist | 31 | 74 | 19 closed, 0 off |
+| Hand_CarryX | 68 | 55 | 68, 0 |
+| Hand_GripX | 65 | 34 | 64, 0 |
+| Hand_SupportX | 24 | 40 | 24, 0 |
+| Hand_PickupX | -4 (bent back) | 29 | 0, 0 |
+| Hand_LooseX | 17 | 16 | 20, 0 |
+
+Source: `Art/PhaseX/Hands/hand_wall.py`'s thumb search treated the tip as a free three-axis joint limited only by total angle, and `Art/PhaseX/Hands/fist_pose.py` stored the result. The runtime limiter (`DungeonGait.HandJoints`) also limited thumbs by total angle only. The first authored shapes (`Hand_Grip`, `Hand_Boxing`, `Hand_Support`, `Hand_Loose`) all close the tip about one axis, 23 degrees from the palm's normal; that axis is the hinge used.
+
+Not the cause: `LiveCharacterAnimation` `CoverDigit` (it only adds hit colliders). The tips are 4 degrees from the skin's bind in the open hand and 19 in the fist, so the "62 degrees off bind in both poses" reading in the QA report is not a reading against the skin's bind; it is most likely Humanoid muscle space, whose zero is not this rig's bind.
+
+## What changed
+
+- `fist_pose.py`: each style has a `tip` flexion; the tip joint is the middle joint's turn plus that flexion about the hinge (`tip_hinge`, built from joint positions so it is the same on any import). `hand_wall.py` gained `tip` and `thumbtip` searches. The fist's base and middle joint were searched again with a hinged tip (base moved 7 degrees, middle 15, so the tip still lies across the fingers without turning sideways); the other shapes keep their base and middle joint exactly. `DungeonHands.bytes` rebuilt by `Art/PhaseVIII/fist.py`; a bone-by-bone diff shows only the thumbs changed (tips, plus the fist's two lower joints). Both hands, every shape: 0 walls broken (`hand_wall.py measure`).
+- `DungeonGait.HandJoints`: the tip joint is held to its hinge (0-80 closed, 3 degrees any other way), per hand, from measured axes. Run inside the limiter and once more at the end of the frame.
+- `DungeonGait`: free off hand (asks `CastingContext.HandsOf`), lean, cast body drive. Review switches `GripFreeHand`, `LegacyLean`, `StillCast`, `HandJoints.FreeThumbTip` show the old behaviour for comparison sheets.
+- `FirstPersonViewModel`: a free off hand is not held up in the view; it comes up for a strike, a guard and a free-hand cast.
+
+## Lean table (degrees, pelvis-to-neck line, measured from standing)
+
+| Move | Wanted | Before, bare | After, bare | Before, sword | After, sword |
+|---|---|---|---|---|---|
+| Walk 2 m/s | 3 to 6 | 0.6 | 4.9 | 0.0 | 3.9 |
+| Run 4 m/s | 7 to 12 | 4.7 | 9.5 | 0.4 | 9.2 |
+| Sprint 6 m/s | 15 to 22 | 8.0 | 18.1 | 0.1 | 19.0 |
+| Backpedal | -3 to -7 | 0.3 | -4.6 | -0.4 | -4.0 |
+| Strafe | 5 to 10 aside | 0.0 | 7.1 | -1.2 | 7.3 |
+| Sprint turn 90 deg/s | 8 to 15 aside | 2.9 | 10.8 | 1.8 | 11.0 |
+
+Before, all of it was in the spine and chest (pelvis 0.0); after, the pelvis takes part (sprint: pelvis/spine/chest lines 4.4/16.6/29.1 against the vertical, which add up to the 18 overall). Feet stay on the floor (lowest sole 1.8 cm or more above it). 30 against 120 frames a second: 17.2 against 18.1 degrees, reached in 0.43 s both.
+
+## Camera
+
+Fixed look input, pitch/yaw/roll and reticle direction logged every frame to `Logs/Combat/Rig/View_*.csv` in the Unity copy: turn-away cast, sprint turn (120 deg/s), heavy hit (40 damage, thrown 3.45 m), execution (SwordFinisher on a Scavenger). In all four the camera moved by 0.0000 degrees other than the commanded yaw, and the eye moved 0.00 mm in the body's frame, while the shoulders turned by up to 41 degrees.
+
+## Not done, or only measured
+
+- A free main hand beside an occupied off hand (for example a conduit carried in the left hand only) still uses the old pose. That needs equipment's resolver.
+- Crouching or sliding with a free off hand: the arm follows the armed low clips (fingers relaxed).
+- The thumb's middle joint still turns 42-45 degrees off its own hinge in the grip shapes. The brief says to keep the thumb base; this was left alone.
+- Attack clips were measured, not changed: light against heavy and dagger against hammer already differ in wind-up time, pelvis sink and hip turn (see the `energy` lines).
+- Schools do not yet have their own body gestures; the cast drive is one profile for all.
+- Network play is unverified (multiplayer on hold).
