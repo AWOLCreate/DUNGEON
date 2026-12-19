@@ -23,11 +23,15 @@ if (-not $NoSync -and $Tree -ine $Mirror) {
         if ($LASTEXITCODE -ge 8) { throw "robocopy $d failed ($LASTEXITCODE)" }
     }
 }
+# Silent and off-screen: the person uses the monitor for other work. Audio is disabled in the test copy only (never in the
+# worktree or the main project), Unity runs in batch mode (no window), and nothing here starts a player build or game window.
+$am = Join-Path $Mirror 'ProjectSettings\AudioManager.asset'
+if (Test-Path $am) { (Get-Content $am -Raw) -replace 'm_DisableAudio: 0','m_DisableAudio: 1' | Set-Content $am -NoNewline }
 $file = Join-Path $logs "$Log.log"
 # -Method compile only compiles and imports, then quits.
 $args2 = if ($Method -eq 'compile') { @('-batchmode','-quit','-projectPath',$Mirror,'-logFile',$file) } else { @('-batchmode','-projectPath',$Mirror,'-executeMethod',$Method,'-logFile',$file) }
 if ($Extra) { $args2 += $Extra }
-$p = Start-Process $unity -ArgumentList $args2 -PassThru
+$p = Start-Process $unity -ArgumentList $args2 -PassThru -WindowStyle Hidden
 if (-not $p.WaitForExit($Timeout * 1000)) { $p.Kill(); "TIMEOUT after $Timeout s" }
 "exit $($p.ExitCode)  log $file"
 Select-String -Path $file -Pattern 'results \d+ checks', ' FAIL', 'error CS\d+', 'Exception', 'executeMethod' |
