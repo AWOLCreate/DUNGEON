@@ -173,7 +173,7 @@ public static class EquipmentCasting
         bool handFree=h.offFree || h.mainFree;
         // A spell cast by gesture needs a free hand, or a conduit in hand to cast through.
         if(spell.requirement==AbilityRequirement.FreeHand && !handFree && best==null)
-        {c.reason=h.mainTwoHanded || h.offTwoHanded?"Both hands are on the weapon":"Both hands are full";return c;}
+        {c.reason=need!=ConduitNeed.None && Stowed(bag,spell)?"The Magic Conduit is stowed":h.mainTwoHanded || h.offTwoHanded?"Both hands are on the weapon":"Both hands are full";return c;}
         if(need!=ConduitNeed.None && best==null)
         {
             c.reason=Stowed(bag,spell)?"The Magic Conduit is stowed":need==ConduitNeed.Specific?"Needs "+string.Join(" or ",SpellConduits.Kinds(spell)).ToLower()+" in hand":"Needs a Magic Conduit in hand";

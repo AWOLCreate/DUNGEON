@@ -198,7 +198,8 @@ public static class Grips
     {
         if(!item)return (ConduitKind.None,0,0);
         string id=(item.id??"").ToLowerInvariant();
-        if(id.Contains("apprenticestaff"))return (ConduitKind.Staff,.85f,1f);            // Apprentice staff
+        // Both staffs in the game are apprentice staffs (the Loadout "Apprentice's Staff" and the Armory "Apprentice Staff").
+        if(id.Contains("staff") && (id.Contains("apprentice") || (item.displayName??"").Contains("Apprentice")))return (ConduitKind.Staff,.85f,1f);
         if(id.Contains("staff"))return (ConduitKind.Staff,1f,1.2f);                      // Standard staff
         if(id=="dungeon.symbol")return (ConduitKind.Seal,1f,0);                          // Sacred seal
         if(id.Contains("scepter"))return (ConduitKind.Scepter,.9f,1f);                   // no row: between seal and staff
