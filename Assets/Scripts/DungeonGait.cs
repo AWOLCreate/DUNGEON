@@ -160,6 +160,13 @@ public sealed class DungeonGait
     {
         public static readonly float[] Flex={90,100,80},Side={15,6,6},Thumb={80,65,85};
         readonly List<(int i,Quaternion bind,Vector3 axis,float sign,int j,bool thumb)> list=new();
+        // The thumb's tip joint is a hinge (super-prompt section 3). Its axis is measured, per hand, from the hand's first
+        // authored shapes, which all close it about one line; its zero is the open hand. Closed 0-80 degrees, never back
+        // past straight, and at most TipSide degrees any other way.
+        readonly List<(int i,Quaternion open,Vector3 hinge)> tips=new();
+        public const float TipSide=3;
+        // Review only: leaves the thumb tips as the clips have them, for before-and-after sheets.
+        public static bool FreeThumbTip;
         public HandJoints(string[] names,Transform[] joints,SkinnedMeshRenderer skin)
         {
             var bones=skin.bones;var bp=skin.sharedMesh.bindposes;
@@ -185,6 +192,18 @@ public sealed class DungeonGait
                             if(sign==0)sign=1;
                         }
                         list.Add((i,bind,axis,sign,j-1,d=="Thumb"));
+                        if(d=="Thumb" && j==3 && HasPose("Hand_Open"))
+                        {
+                            var open=strikes.clips["Hand_Open"].rotations[i];var sum=Vector3.zero;
+                            foreach(var closed in new[]{"Hand_Grip","Hand_Boxing","Hand_Support","Hand_Loose"})
+                            {
+                                if(!HasPose(closed))continue;
+                                var q=Quaternion.Inverse(open)*strikes.clips[closed].rotations[i];
+                                if(q.w<0)q=new Quaternion(-q.x,-q.y,-q.z,-q.w);
+                                sum+=new Vector3(q.x,q.y,q.z).normalized;
+                            }
+                            if(sum.sqrMagnitude>.25f)tips.Add((i,open,sum.normalized));
+                        }
                     }
             }
         }
@@ -212,6 +231,28 @@ public sealed class DungeonGait
                 if(Mathf.Abs(keep-flex)<.01f && sw<=Side[j])continue;
                 if(sw>Side[j])swing=Quaternion.Slerp(Quaternion.identity,swing,Side[j]/sw);
                 t.localRotation=bind*swing*Quaternion.AngleAxis(keep*sign,axis);
+            }
+            Tips(joints);
+        }
+        // Holds each thumb's tip joint to its hinge. Part of Apply; also run once more after the poses that are laid over
+        // the limited hand (a cast's fingers, a carried light's grip), so nothing reaches the screen past it.
+        public void Tips(Transform[] joints)
+        {
+            if(FreeThumbTip)return;
+            foreach(var (i,open,hinge) in tips)
+            {
+                var t=joints[i];var dev=Quaternion.Inverse(open)*t.localRotation;
+                if(dev.w<0)dev=new Quaternion(-dev.x,-dev.y,-dev.z,-dev.w);
+                var p=Vector3.Dot(new Vector3(dev.x,dev.y,dev.z),hinge)*hinge;
+                var twist=new Quaternion(p.x,p.y,p.z,dev.w);
+                float m=Mathf.Sqrt(twist.x*twist.x+twist.y*twist.y+twist.z*twist.z+twist.w*twist.w);
+                twist=m<1e-6f?Quaternion.identity:new Quaternion(twist.x/m,twist.y/m,twist.z/m,twist.w/m);
+                var swing=dev*Quaternion.Inverse(twist);
+                float flex=2*Mathf.Atan2(Vector3.Dot(new Vector3(twist.x,twist.y,twist.z),hinge),twist.w)*Mathf.Rad2Deg;
+                float keep=Mathf.Clamp(flex,0,Thumb[2]>80?80:Thumb[2]),sw=Quaternion.Angle(Quaternion.identity,swing);
+                if(Mathf.Abs(keep-flex)<.01f && sw<=TipSide)continue;
+                if(sw>TipSide)swing=Quaternion.Slerp(Quaternion.identity,swing,TipSide/sw);
+                t.localRotation=open*swing*Quaternion.AngleAxis(keep,hinge);
             }
         }
         // Each finger joint's flexion now (degrees, toward the palm positive), for tests.
@@ -267,6 +308,76 @@ public sealed class DungeonGait
         }
         public float Height => bone.TransformPoint(local).y;
     }
+    // ---- Super-prompt sections 3, 4 and 6: the free off hand, the body's lean and a cast's body drive -------------------
+    // Review only: the pose as it was before each (the support grip on an empty hand; the spine-only lean; no cast drive).
+    public static bool GripFreeHand,LegacyLean,StillCast;
+    // An off hand with nothing in it beside a one-handed weapon: asked of the shared contract, never of the gear slots.
+    public static bool FreeOffHand(CombatController actor)
+    {
+        if(!actor || GripFreeHand)return false;
+        var h=CastingContext.HandsOf(actor);
+        if(!h.main || h.off || !h.offFree || h.mainTwoHanded || h.offTwoHanded)return false;
+        // Until equipment installs its resolver the fallback answers "may cast", which a two-handed catalyst also may.
+        return CastingContext.Hands!=null || !(h.main.twoHanded || h.main.paired);
+    }
+    // What the pose writer last applied, for trials: overall lean (degrees forward, right), the share of the body's own
+    // (clip) lean it took out, the free hand's weights and the cast drive (-1 gathered .. +1 driven through).
+    public Vector2 LeanShown {get;private set;}
+    public float FreeHand=>freeHand;
+    public float FreeArm=>freeHand*Mathf.SmoothStep(0,1,freeArm);
+    public float CastDrive=>castNow;
+    readonly int[] armL=new int[4],legs=new int[6];
+    readonly int chest,neck,hipsIndex;
+    Quaternion looseUpper,looseLower,looseHand;
+    float freeHand,freeArm;
+    Vector2 flat,leanNow,leanRate,leanBase,leanRef;
+    float leanScale=1,leanOwn=1,castNow,castRate;
+    bool leanBegun;
+    // Overall lean for a speed straight ahead (m/s): the person's table, walk 3-6, run 7-12, sprint 15-22 degrees.
+    static float LeanAhead(float s)=>s<=2?2.3f*s:s<=4?4.6f+2.5f*(s-2):Mathf.Min(20,9.6f+4.5f*(s-4));
+    // A damped spring stepped exactly, so the motion is the same at any frame rate.
+    static void Spring(ref float x,ref float v,float target,float w,float z,float dt)
+    {
+        if(dt<=0)return;
+        float d=x-target,wd=w*Mathf.Sqrt(1-z*z),e=Mathf.Exp(-z*w*dt),c=Mathf.Cos(wd*dt),s=Mathf.Sin(wd*dt),b=(v+z*w*d)/wd;
+        x=target+e*(d*c+b*s);
+        v=e*((b*wd-z*w*d)*c-(d*wd+z*w*b)*s);
+        if(Mathf.Abs(x-target)<.01f && Mathf.Abs(v)<.05f){x=target;v=0;}
+    }
+    // The line from pelvis to neck against the body's own frame: degrees forward, degrees to the right.
+    Vector2 Line(Transform visual)
+    {
+        var u=visual.InverseTransformDirection(joints[neck].position-hips.position);
+        return new Vector2(Mathf.Atan2(u.z,u.y),Mathf.Atan2(u.x,u.y))*Mathf.Rad2Deg;
+    }
+    // Where the bank's pose puts a joint against the pelvis's parent (no transforms read: the pose is not applied yet).
+    Quaternion Posed(int i)
+    {
+        var q=pose[i];
+        for(var t=joints[i].parent;t && t!=hips.parent;t=t.parent)
+        {
+            int k=Array.IndexOf(joints,t);
+            q=(k<0?t.localRotation:pose[k])*q;
+        }
+        return q;
+    }
+    static void Leg(Transform hip,Transform knee,Transform foot,Vector3 target,Quaternion aim,Vector3 forward)
+    {
+        var h=hip.position;
+        float a=Vector3.Distance(h,knee.position),b=Vector3.Distance(knee.position,foot.position);
+        var to=target-h;
+        float d=Mathf.Clamp(to.magnitude,Mathf.Abs(a-b)+.001f,a+b-.0005f);
+        var axis=to.normalized;
+        float along=(a*a-b*b+d*d)/(2*d);
+        var pole=Vector3.ProjectOnPlane(knee.position-h,axis);
+        if(pole.sqrMagnitude<1e-6f)pole=Vector3.ProjectOnPlane(forward,axis);
+        var k=h+axis*along+pole.normalized*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
+        hip.rotation=Quaternion.FromToRotation(knee.position-h,k-h)*hip.rotation;
+        knee.rotation=Quaternion.FromToRotation(foot.position-knee.position,h+axis*d-knee.position)*knee.rotation;
+        foot.rotation=aim;
+    }
+    // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
+    public void LimitTips()=>Joints?.Tips(joints);
     Vector3 center;
     Vector2 direction=Vector2.up;
     float phase, idle, speed, air, landing, load;
@@ -296,6 +407,11 @@ public sealed class DungeonGait
         upper=new bool[joints.Length];
         var transforms=animator.GetComponentsInChildren<Transform>();
         spine=Array.IndexOf(bank.names,"Spine");
+        chest=Array.IndexOf(bank.names,"Chest");neck=Array.IndexOf(bank.names,"Neck");hipsIndex=Array.IndexOf(bank.names,"Hips");
+        var arm=new[]{"LeftShoulder","LeftUpperArm","LeftLowerArm","LeftHand"};
+        for(int i=0;i<4;i++)armL[i]=Array.IndexOf(bank.names,arm[i]);
+        var leg=new[]{"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"};
+        for(int i=0;i<6;i++)legs[i]=Array.IndexOf(bank.names,leg[i]);
         for(int i=0;i<joints.Length;i++)
         {
             var name=bank.names[i];
@@ -417,6 +533,9 @@ public sealed class DungeonGait
                 landing=Mathf.Max(0,landing-dt);
             }
         }
+        // The free off hand's arm is the body's own traversal arm (hanging at rest, swinging with the stride, thrown by a
+        // jump or a landing), remembered here before the fighting layers put the weapon stance over the upper body.
+        looseUpper=Posed(armL[1]);looseLower=pose[armL[2]];looseHand=pose[armL[3]];
         if(combat && combat.Style && combat.Blend>0)
         {
             float amount=combat.Blend;
@@ -534,7 +653,7 @@ public sealed class DungeonGait
         // Every frame, so that a strike can start from whatever was on screen.
         Array.Copy(pose,previousPose,pose.Length);
         priorCenter=center;
-        pose[spine]*=Quaternion.Euler(8*load+lean.z*.26f,0,-lean.x*.25f-Mathf.Clamp(turnSpeed*.018f,-5,5)*move);
+        if(LegacyLean)pose[spine]*=Quaternion.Euler(8*load+lean.z*.26f,0,-lean.x*.25f-Mathf.Clamp(turnSpeed*.018f,-5,5)*move);
         var state=animator.GetCurrentAnimatorStateInfo(0);
         float action=ActionWeight(state);
         float transition=0;
@@ -555,6 +674,95 @@ public sealed class DungeonGait
             var joint=joints[i];
             joint.localRotation=upper[i] && action>0?Quaternion.Slerp(pose[i],joint.localRotation,action):pose[i];
         }
+        bool grounded=remote?remote.grounded:controller.isGrounded;
+        bool skidding=remote?remote.slide>0:motor && motor.SlideBlend>0;
+        bool engaged=combat && (combat.Attack!=null || combat.Guarding || combat.ExtraPose!=null);
+        // ---- Section 3: an empty off hand beside a one-handed weapon. The stance, guard and strike clips were authored
+        // with a second hand closed on the weapon; with nothing in that hand it showed as a raised fist gripping air.
+        // Out of an action the arm is the body's traversal arm; in a strike, guard or reaction it keeps the clip's arm,
+        // which balances the blow; the fingers are relaxed throughout (below, after the hand shapes are carried).
+        bool offEmpty=FreeOffHand(combat) && combat.Blend>0;
+        freeHand=Mathf.MoveTowards(freeHand,offEmpty?1:0,dt*6);
+        freeArm=Mathf.MoveTowards(freeArm,offEmpty && !engaged && !low && !skidding?1:0,dt*(engaged?9:3.2f));
+        if(freeHand>0 && freeArm>0)
+        {
+            float w=freeHand*Mathf.SmoothStep(0,1,freeArm)*(1-action);
+            var upperArm=joints[armL[1]];
+            upperArm.rotation=Quaternion.Slerp(upperArm.rotation,hips.parent.rotation*looseUpper,w);
+            joints[armL[2]].localRotation=Quaternion.Slerp(joints[armL[2]].localRotation,looseLower,w);
+            joints[armL[3]].localRotation=Quaternion.Slerp(joints[armL[3]].localRotation,looseHand,w);
+        }
+        // ---- Section 4: lean and weight transfer. The overall lean (pelvis to neck) follows the body's own smoothed
+        // velocity, its acceleration and braking, and its turn rate, through a damped spring; it is shared between pelvis,
+        // spine and chest, and the legs are solved back onto the feet the gait placed.
+        if(!LegacyLean)
+        {
+            flat=Vector2.Lerp(flat,new Vector2(v.x,v.z),1-Mathf.Exp(-10*dt));
+            float ahead=flat.y>=0?LeanAhead(flat.y):-5.2f*Mathf.Clamp(-flat.y/4,0,1.25f);
+            float aside=7.6f*Mathf.Clamp(flat.x/4,-1.25f,1.25f);
+            // Into a turn, by how hard the path curves; with and against a change of speed; into a slope; under a load.
+            aside+=Mathf.Clamp(turnSpeed*flat.magnitude*.023f,-13,13);
+            ahead+=Mathf.Clamp(lean.z*.3f,-4,4)+5*load;
+            aside+=Mathf.Clamp(lean.x*.25f,-3,3);
+            if(grounded && actual>.6f)ahead+=Mathf.Clamp(v.y/actual*12,-4,6);
+            var want=new Vector2(ahead,aside);
+            // A settling dead zone, then one limit for any direction (22 degrees ahead, 15 aside).
+            float size=want.magnitude;
+            want=size<.4f?Vector2.zero:want*((size-.4f)/size);
+            float over=want.x*want.x/(22f*22f)+want.y*want.y/(15f*15f);
+            if(over>1)want/=Mathf.Sqrt(over);
+            // Actions own their own body: a strike, guard, reaction, crouch, slide, jump or landing takes most of the lean
+            // out and keeps the clip's own; a cast keeps some.
+            bool casting=combat && combat.CastGesture.Weight>0;
+            float scale=skidding?0:engaged?(combat.Guarding?.45f:combat.Attack!=null?.35f:.2f):!grounded?.4f:landing>0?.6f:low?.5f:casting?.6f:1;
+            bool own=!engaged && !skidding && !low && grounded && landing<=0 && action<=0;
+            leanScale=Mathf.MoveTowards(leanScale,scale,dt*4);
+            leanOwn=Mathf.MoveTowards(leanOwn,own?1:0,dt*4);
+            Spring(ref leanNow.x,ref leanRate.x,want.x*leanScale,9,.62f,dt);
+            Spring(ref leanNow.y,ref leanRate.y,want.y*leanScale,9,.62f,dt);
+            // The clips lean too (a run by 5 degrees bare-handed, by none under a weapon stance). The lean shown is
+            // measured from the standing pose, so what the clip already has is taken out of what is added.
+            var line=Line(visual);
+            if(!leanBegun){leanBegun=true;leanBase=leanRef=line;}
+            leanBase=Vector2.Lerp(leanBase,line,1-Mathf.Exp(-30*dt));
+            if(own && move<.02f && pivot<.02f)leanRef=Vector2.Lerp(leanRef,line,1-Mathf.Exp(-3*dt));
+            var add=Vector2.ClampMagnitude(leanNow-(leanBase-leanRef)*leanOwn,24);
+            LeanShown=leanNow;
+            // ---- Section 6: a cast gathers (the stance lowers, the hips turn a little away, the casting shoulder is
+            // drawn back) and drives back through on release, then recovers. A quick cast only has time for a short one.
+            var gesture=combat?combat.CastGesture:null;
+            float drive=0;
+            if(gesture!=null && gesture.Weight>0 && !StillCast)
+                drive=gesture.Showing.EndsWith("Ready")?-gesture.Weight:gesture.Showing.EndsWith("Release")?gesture.Weight:0;
+            Spring(ref castNow,ref castRate,drive,13,.6f,dt);
+            float gather=Mathf.Max(0,-castNow),through=Mathf.Max(0,castNow);
+            // The casting side: the free or catalyst hand is the left; a raised weapon is the right.
+            float sideOf=gesture!=null && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Symbol)?-1:1;
+            float hipTurn=sideOf*(9*gather-5*through),chestTurn=sideOf*(8*gather-7*through),sink=.045f*gather-.004f*through;
+            add.x+=1.5f*gather+5*through;
+            if(add.sqrMagnitude>1e-4f || Mathf.Abs(castNow)>1e-3f)
+            {
+                var sp=joints[spine];var ch=joints[chest];var nk=joints[neck];
+                float whole=Mathf.Max(.01f,(nk.position-hips.position).magnitude);
+                float upper1=(nk.position-sp.position).magnitude/whole,upper2=(nk.position-ch.position).magnitude/whole;
+                // Shares of the whole: 30% at the pelvis, 35% at the spine, 35% at the chest, scaled so the line from
+                // pelvis to neck turns by the amount asked and no joint takes it all.
+                float unit=1/(.3f+.35f*upper1+.35f*upper2);
+                Quaternion Turn(float share,float about)=>Quaternion.AngleAxis(about,visual.up)*
+                    Quaternion.AngleAxis(add.x*share*unit,visual.right)*Quaternion.AngleAxis(-add.y*share*unit,visual.forward);
+                var lf=joints[legs[2]];var rf=joints[legs[5]];
+                Vector3 lp=lf.position,rp=rf.position;Quaternion lr=lf.rotation,rr=rf.rotation;
+                hips.rotation=Turn(.3f,hipTurn)*hips.rotation;
+                sp.rotation=Turn(.35f,chestTurn*.5f)*sp.rotation;
+                ch.rotation=Turn(.35f,chestTurn*.5f)*ch.rotation;
+                // The head rides the lean but keeps some of its level: nearly half of the forward lean comes back at the neck.
+                nk.rotation=Quaternion.AngleAxis(-Mathf.Clamp(add.x,-8,20)*.45f,visual.right)*Quaternion.AngleAxis(-(hipTurn+chestTurn)*.6f,visual.up)*nk.rotation;
+                // Weight goes with the lean: the pelvis travels a little the way the body leans, and lowers for a gather.
+                hips.position+=visual.rotation*new Vector3(add.y*.0012f,-sink,add.x*.0012f);
+                Leg(joints[legs[0]],joints[legs[1]],lf,lp,lr,visual.forward);
+                Leg(joints[legs[3]],joints[legs[4]],rf,rp,rr,visual.forward);
+            }
+        }
         // Keep the imported digit bends independent of interaction upper-body masks.
         if(HasPose("Hand_Rest") && (!combat || combat.Blend<1))
         {
@@ -568,6 +776,14 @@ public sealed class DungeonGait
                 if(fingers[i])joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,loose!=null?Quaternion.Slerp(hand.rotations[i],loose.rotations[i],curl):hand.rotations[i],w);
         }
         Fist();
+        if(freeHand>0 && HasPose("Hand_RestX") && HasPose("Hand_LooseX"))
+        {
+            // Relaxed and slightly curled; a little closer on the move and in the effort of a strike.
+            float curl=Mathf.Clamp01(.2f+.55f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,speed))+(combat && combat.Attack!=null?.3f:0));
+            var open=strikes.clips["Hand_RestX"].rotations;var closed=strikes.clips["Hand_LooseX"].rotations;
+            for(int i=armL[3]+1;i<joints.Length && fingers[i] && joints[i].name.StartsWith("Left");i++)
+                joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,Quaternion.Slerp(open[i],closed[i],curl),freeHand);
+        }
         Joints?.Apply(joints);
         // Rotation blending can lower the sole between two otherwise valid poses.
         // Only lift the visual pelvis; never pin a swinging foot or move gameplay.

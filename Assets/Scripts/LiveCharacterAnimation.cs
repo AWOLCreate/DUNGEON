@@ -316,6 +316,8 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
             WeaponHold.After(GetComponent<CombatController>());
             GetComponent<CombatController>()?.AfterPose();
             ClimbGesture.After(this);
+            // The cast, carry and climb poses are laid over the limited hand: the thumb tips are held to their hinge last.
+            gait?.LimitTips();
         }
     }
 }
