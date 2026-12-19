@@ -84,7 +84,8 @@ public static class GripCheck
                 var p=Grips.Profile(i,true);
                 bool ok=Near(two.damage*Mean(two.moveset,a=>a.damageScale),p.damage*Mean(i.moveset,a=>a.damageScale),.002f) &&
                         Near(two.stamina*Mean(two.moveset,a=>a.stamina),i.stamina*p.stamina*Mean(i.moveset,a=>a.stamina),.01f) &&
-                        Near(Mean(two.moveset,a=>a.duration)/two.speed,Mean(i.moveset,a=>a.duration)/(i.speed*p.attackSpeed),.002f);
+                        Near(Mean(two.moveset,a=>a.duration)/two.speed,Mean(i.moveset,a=>a.duration)/(i.speed*p.attackSpeed),.002f) &&
+                        Near(two.posture*Mean(two.moveset,a=>a.postureScale>0?a.postureScale:1),i.posture*p.posture*Mean(i.moveset,a=>a.postureScale>0?a.postureScale:1),.002f);
                 if(ok)fold++;else misses.Add(i.name+" fold");
             }
             string Cond(bool t){var p=Grips.Profile(i,t);return !p.supported?"-":Grips.IsConduit(i)?$"{p.conductivity:P0}":"";}
@@ -98,7 +99,7 @@ public static class GripCheck
         Check(fold==versatile && versatile>=10,$"{fold}/{versatile} versatile items: the two-handed combo set's own scale, timing and stamina are folded back so only the profile's percentages apply");
         // Section 9 table on the real swords: two hands on the arming sword is +10% damage, +15% posture, +15% guard.
         var arming=Def("Armory/ArmoryIronSword");var a2=EquipmentStats.For(arming,true);var p2=Grips.Profile(arming,true);
-        Check(Near(p2.damage,1.10f) && Near(p2.posture,1.15f) && Near(p2.guard,1.15f) && Near(a2.posture,arming.posture*1.15f) && a2.moveset && a2.moveset.name=="MovesGreatsword",
+        Check(Near(p2.damage,1.10f) && Near(p2.posture,1.15f) && Near(p2.guard,1.15f) && Near(a2.posture,arming.posture*1.15f*a2.foldPosture) && a2.moveset && a2.moveset.name=="MovesGreatsword",
             $"Iron Sword two-handed: damage x{p2.damage:0.00}, posture x{a2.posture:0.00}, guard x{p2.guard:0.00}, moves {a2.moveset?.name}");
         var w1=EquipmentStats.ForCharacter(EquipmentStats.For(arming,false));var w2=EquipmentStats.ForCharacter(a2);
         Check(Near(w1.weapon,arming.damage) && Near(w2.weapon,arming.damage*a2.damage) && Near(w2.Total-w2.weapon-w2.Attributes,0),$"one damage line: {w1} | {w2}");
@@ -193,7 +194,9 @@ public static class GripCheck
         var ctx=CastingContext.For(c,fireball);
         Check(ctx.valid && ctx.conduit==staff && ctx.hand==CastHand.Off && !ctx.twoHanded && Near(ctx.conductivity,.85f) && ctx.manifestation==Manifestation.Projectile,
             $"Fireball through the one-handed staff in the off hand: {ctx.hand} {ctx.conductivity:P0} {ctx.manifestation}");
-        float heldWas=c.Held.damage;
+        float heldWas=c.Held.damage;int shot=0;
+        System.IO.Directory.CreateDirectory("Logs/Combat/Grip");
+        CombatLabCheck.Capture(p.playerCamera,"Grip/0_pair",p.transform.position+Vector3.up*1.05f+p.transform.forward*.15f,p.transform.eulerAngles.y+145,1.15f);
         // The spec's sequence: pair, two-handed sword, pair, two-handed staff, two-handed sword, pair.
         var steps=new (HandGrip.Hand hand,Func<bool> want,string name)[]{
             (HandGrip.Hand.Main,SwordTwo,"two-handed sword"),(HandGrip.Hand.Main,Pair,"original pair"),(HandGrip.Hand.Off,StaffTwo,"two-handed staff"),
@@ -204,6 +207,10 @@ public static class GripCheck
             // The swap happens once, at acceptance; the body then spends the change-of-gear moment and cannot strike.
             bool switching=c.Phase==CombatPhase.Switching && !c.CanInteract;
             t=0;while(grip.Busy && t<3){t+=Time.deltaTime;yield return null;}
+            // Captures of each grip from the front left (Logs/Combat/Grip in the Unity copy), after the blend has settled.
+            for(int k=0;k<12;k++)yield return null;
+            System.IO.Directory.CreateDirectory("Logs/Combat/Grip");
+            CombatLabCheck.Capture(p.playerCamera,$"Grip/{++shot}_{s.name.Replace(' ','_')}",p.transform.position+Vector3.up*1.05f+p.transform.forward*.15f,p.transform.eulerAngles.y+145,1.15f);
             Check(took && switching && s.want(),$"{(s.hand==HandGrip.Hand.Main?"main":"off")} grip -> {s.name}: {State()}");
             if(s.name=="two-handed sword" && s.hand==HandGrip.Hand.Main && heldWas>0)
             {

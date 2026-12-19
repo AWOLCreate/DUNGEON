@@ -36,6 +36,8 @@ public static class SpellConduits
     static readonly HashSet<string> free=new()
     {
         "arcane_bolt","healing_light","mage_light","divine_light","blink","purification","telekinesis","detect_treasure","recall",
+        // Blade arts: the weapon in hand is the medium (a conduit in hand still lends its conductivity).
+        "fire_infusion","divine_smite",
     };
     public static ConduitNeed Need(AbilityDefinition a)
     {
@@ -65,7 +67,8 @@ public static class SpellConduits
             AbilityTargeting.Projectile=>Manifestation.Projectile,
             AbilityTargeting.Chain=>Manifestation.Beam,
             AbilityTargeting.Melee=>Manifestation.Melee,
-            AbilityTargeting.Ground or AbilityTargeting.AroundSelf=>a.duration>0?Manifestation.Sustained:Manifestation.Area,
+            AbilityTargeting.Ground=>a.duration>0?Manifestation.Sustained:Manifestation.Area,
+            AbilityTargeting.AroundSelf=>a.id=="consecration" || a.id=="smoke_veil"?Manifestation.Sustained:Manifestation.Area,
             _=>Manifestation.Self};
     }
     // The delivery through this conduit held this way: an item-and-grip override for this spell, else one for every

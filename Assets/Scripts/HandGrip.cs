@@ -35,7 +35,7 @@ public sealed class HandGrip : MonoBehaviour
     void Update()
     {
         if(!combat || !bag)return;
-        if(Local && !combat.MenuOpen && !DungeonParty.Menu)
+        if(Local && !combat.MenuOpen && !DungeonParty.Menu && !ExpeditionTable.Reading)
         {
             bool shift=GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift);
             if(GameKeys.Down(GripBindings.Key))Request(shift?Hand.Off:Hand.Main);

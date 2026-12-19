@@ -16,7 +16,7 @@ public readonly struct HeldStats
     // Weapon damage multiplier on the item's base damage, and the moveset fold-backs it already contains.
     public readonly float damage, speed, stamina, posture, recovery, reach, guard, knockback, parry, movement;
     public readonly float critical, execution, charge, hyperarmor;
-    public readonly float foldDamage, foldSpeed, foldStamina, foldGuard;
+    public readonly float foldDamage, foldSpeed, foldStamina, foldPosture, foldGuard;
     public HeldStats(ItemDefinition item,bool twoHanded,GripProfile p,CombatMoveset own,CombatMoveset used)
     {
         this.item=item;this.twoHanded=twoHanded;profile=p;supported=p.supported;
@@ -25,19 +25,20 @@ public readonly struct HeldStats
         str=p.strScale!=ScaleGrade.None?p.strScale:g.str;
         dex=p.dexScale!=ScaleGrade.None?p.dexScale:g.dex;
         intel=g.intel;faith=g.faith;
-        foldDamage=foldSpeed=foldStamina=foldGuard=1;
+        foldDamage=foldSpeed=foldStamina=foldPosture=foldGuard=1;
         if(own && used && own!=used)
         {
             foldDamage=Ratio(Mean(own,a=>a.damageScale),Mean(used,a=>a.damageScale));
             foldSpeed=Ratio(Mean(used,a=>a.duration),Mean(own,a=>a.duration));
             foldStamina=Ratio(Mean(own,a=>a.stamina),Mean(used,a=>a.stamina));
+            foldPosture=Ratio(Mean(own,a=>a.postureScale>0?a.postureScale:1),Mean(used,a=>a.postureScale>0?a.postureScale:1));
             foldGuard=Ratio(own.mitigation,used.mitigation);
         }
         float bSpeed=item?item.speed:1,bStamina=item?item.stamina:1,bPosture=item?item.posture:1,bRecovery=item?item.recovery:1,bReach=item?item.reach:1.5f;
         damage=p.damage*foldDamage;
         speed=bSpeed*p.attackSpeed*foldSpeed;
         stamina=bStamina*p.stamina*foldStamina;
-        posture=bPosture*p.posture;
+        posture=bPosture*p.posture*foldPosture;
         recovery=bRecovery*p.recovery;
         reach=bReach*p.reach;
         guard=p.guard*foldGuard;
