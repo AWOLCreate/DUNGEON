@@ -33,15 +33,36 @@ public class Inventory : MonoBehaviour
     [Min(1)] public int capacity=24;
     public bool persistRun=true;
     public event System.Action Changed;
-    public LootItemData Gear(GearSlot slot) => items.Find(i=>i.equipped && i.definition && i.definition.slot==slot);
+    // The slot an equipped item fills: its own, or the off hand for a main-hand conduit carried there (section 8).
+    public static GearSlot SlotOf(LootItemData i)=>i==null || !i.definition?GearSlot.None:i.offHand?GearSlot.OffHand:i.definition.slot;
+    public LootItemData Gear(GearSlot slot) => items.Find(i=>i.equipped && i.definition && SlotOf(i)==slot);
+    // The weapon actually swung: the off-hand item while it is held in both hands, otherwise the drawn main-hand one.
     public ItemDefinition ActiveWeapon
     {
         get
         {
+            var off=Gear(GearSlot.OffHand);
+            if(off!=null && off.twoHands && !off.sheathed && off.definition.category==ItemKind.Weapon)return off.definition;
             var hand=Gear(GearSlot.MainHand);
             return hand!=null && !hand.sheathed?hand.definition:null;
         }
     }
+    // The item in the weapon hand's place (main, or the off-hand item held in both hands), with its instance data.
+    public LootItemData ActiveEntry
+    {
+        get
+        {
+            var off=Gear(GearSlot.OffHand);
+            if(off!=null && off.twoHands && !off.sheathed && off.definition.category==ItemKind.Weapon)return off;
+            var hand=Gear(GearSlot.MainHand);
+            return hand!=null && !hand.sheathed?hand:null;
+        }
+    }
+    // A main-hand item that may be carried in the off hand instead: a one-handed or versatile Magic Conduit weapon.
+    public static bool CarriesInOffHand(ItemDefinition def)=>def && def.slot==GearSlot.MainHand && def.category==ItemKind.Weapon &&
+        Grips.OneHandOk(def) && Grips.IsConduit(def) && def.moveset && def.equippedModel;
+    // Grip switches (HandGrip) change the flags and then commit here once: the single swap point.
+    public bool GripCommit(){if(DungeonParty.Guest)return false;return Commit(null);}
     public int DamageBonus { get; private set; }
     public float Defense { get; private set; }
     public float BlockBonus { get; private set; }
@@ -58,7 +79,8 @@ public class Inventory : MonoBehaviour
             currentWeight+=entry.TotalWeight;
             if(!entry.equipped || entry.sheathed || !entry.definition)continue;
             float sound=Condition(entry)>0?1:CombatTuning.Live.brokenScale;
-            DamageBonus+=entry.definition.bonusDamage;
+            // A weapon carried in the off hand (a staff beside a sword) adds nothing to the blows of the other.
+            if(!(entry.offHand && !entry.twoHands && entry.definition.category==ItemKind.Weapon))DamageBonus+=entry.definition.bonusDamage;
             Defense+=entry.definition.defense*sound;
             BlockBonus+=entry.definition.blockBonus*sound;
             Effort+=entry.definition.effort;
@@ -157,18 +179,26 @@ public class Inventory : MonoBehaviour
         if(!Valid(index)||slot==GearSlot.None||!CanSwitch())return false;
         var item=items[index];
         var def=item.definition;
-        if(!def||def.slot!=slot||item.equipped||item.quantity!=1)return false;
+        // A main-hand conduit (a staff) may be carried in the off hand beside a weapon (section 8).
+        bool offWeapon=slot==GearSlot.OffHand && CarriesInOffHand(def);
+        if(!def||(def.slot!=slot && !offWeapon)||item.equipped||item.quantity!=1)return false;
         if(!MeetsNeeds(def))return false;
         // A light is carried in the off hand, where a shield would be: one or the other.
         bool lamp=slot==GearSlot.OffHand && def.light!=LightKind.None && def.equippedModel;
-        if(slot!=GearSlot.MainHand && def.category!=ItemKind.Armor && !lamp)return false;
+        if(slot!=GearSlot.MainHand && def.category!=ItemKind.Armor && !lamp && !offWeapon)return false;
         if(slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon||!def.moveset||!def.moveset.Valid||!def.equippedModel))return false;
-        if(def.twoHanded && (slot!=GearSlot.MainHand||Gear(GearSlot.OffHand)!=null))return false;
-        if(slot==GearSlot.OffHand && Gear(GearSlot.MainHand)?.definition.twoHanded==true)return false;
+        // An item that needs both hands reserves both (section 7).
+        if(Grips.MustTwoHand(def) && (slot!=GearSlot.MainHand||Gear(GearSlot.OffHand)!=null))return false;
+        var main=Gear(GearSlot.MainHand);
+        if(slot==GearSlot.OffHand && main!=null && Grips.MustTwoHand(main.definition))return false;
         var previous=Gear(slot);
-        if(previous!=null)previous.equipped=previous.sheathed=false;
+        if(previous!=null)previous.equipped=previous.sheathed=previous.offHand=previous.twoHands=false;
+        // A change of gear in either hand returns both hands to the plain pair: nothing stays stowed or two-handed.
+        Regrip();
         item.equipped=true;
         item.sheathed=false;
+        item.offHand=offWeapon;
+        item.twoHands=false;
         return Commit("Equip");
     }
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
@@ -182,21 +212,39 @@ public class Inventory : MonoBehaviour
         if(!def || def.slot==GearSlot.None || item.equipped || item.quantity!=1 || Gear(def.slot)!=null)return false;
         if(def.slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon || !def.moveset || !def.moveset.Valid || !def.equippedModel))return false;
         if(def.slot!=GearSlot.MainHand && def.category!=ItemKind.Armor)return false;
-        item.equipped=true;item.sheathed=false;
+        item.equipped=true;item.sheathed=false;item.offHand=item.twoHands=false;
         return Commit();
     }
     public bool Unequip(int index)
     {
         if(DungeonParty.Guest)return DungeonParty.Order("off",index);
         if(!Valid(index)||!items[index].equipped||!CanSwitch())return false;
-        items[index].equipped=items[index].sheathed=false;
+        var gone=items[index];
+        // Whatever a grip had put away comes back into the hand it left, if it is still carried (section 8).
+        if(gone.twoHands || SlotOf(gone)==GearSlot.MainHand || SlotOf(gone)==GearSlot.OffHand)Regrip();
+        gone.equipped=gone.sheathed=gone.offHand=gone.twoHands=false;
         return Commit("Unequip");
+    }
+    // Both hands back to the plain pair: nothing held in two hands, the off hand's stowed item back in it, and a weapon
+    // that an off-hand two-handed grip had stowed drawn again.
+    void Regrip()
+    {
+        var main=Gear(GearSlot.MainHand);var off=Gear(GearSlot.OffHand);
+        if(off!=null)
+        {
+            if(off.twoHands && main!=null)main.sheathed=false;
+            off.twoHands=false;off.sheathed=false;
+        }
+        if(main!=null && !Grips.MustTwoHand(main.definition))main.twoHands=false;
     }
     public bool ToggleDraw()
     {
         var hand=Gear(GearSlot.MainHand);
         if(DungeonParty.Guest)return DungeonParty.Order("draw");
         if(hand==null||!CanSwitch())return false;
+        // With the off-hand item in both hands, drawing the weapon is a return to the pair.
+        var off=Gear(GearSlot.OffHand);
+        if(off!=null && off.twoHands){Regrip();return Commit("Draw");}
         hand.sheathed=!hand.sheathed;
         return Commit(hand.sheathed?"Sheathe":"Draw");
     }

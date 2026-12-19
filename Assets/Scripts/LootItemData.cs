@@ -7,6 +7,9 @@ public class LootItemData
     public ItemDefinition definition;
     public int quantity=1;
     public bool equipped, sheathed;
+    // Sections 7-8: carried in the off hand although its slot is the main hand (a staff beside a sword), and held in
+    // both hands. A sheathed off-hand item was stowed by a grip switch: it weighs what it weighs and does nothing.
+    public bool offHand, twoHands;
     // Wear taken so far, in the definition's durability points.
     public float wear;
     // Enchantment ids, comma separated, and the rarity tier (Rarity) they make it. Empty and 0 for ordinary things.
@@ -46,6 +49,7 @@ public class LootItemData
         clone.quantity=quantity;
         clone.equipped=equipped;
         clone.sheathed=sheathed;
+        clone.offHand=offHand;clone.twoHands=twoHands;
         clone.wear=wear;
         clone.enchant=enchant;clone.grade=grade;
         clone.unknown=unknown;clone.hiddenEnchant=hiddenEnchant;clone.hiddenName=hiddenName;clone.curse=curse;clone.curseKnown=curseKnown;

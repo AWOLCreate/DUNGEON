@@ -123,7 +123,8 @@ public static class ArmoryPanel
         s.Append($"{d.rarity} {(d.category==ItemKind.Weapon?"Weapon":d.category==ItemKind.Armor?(d.slot==GearSlot.OffHand?"Shield":d.armorClass+" Armor"):"Supply")}");
         if(d.category==ItemKind.Weapon)
         {
-            s.Append(d.twoHanded?", two hands":", one hand").Append('\n');
+            var rule=Grips.Rule(d);
+            s.Append(d.paired?", a pair":rule==HandRule.TwoHanded?", two hands":rule==HandRule.Versatile?", one or two hands":", one hand").Append('\n');
             s.Append(WeaponScaling.Describe(d)).Append('\n');
             s.Append($"Speed x{d.speed:0.00}  Recovery x{d.recovery:0.00}  Reach {d.reach:0.0} m\nStamina x{d.stamina:0.00}  Posture x{d.posture:0.00}  Stagger {d.clash:0.0}\n");
         }
@@ -132,8 +133,18 @@ public static class ArmoryPanel
         if(d.blockBonus>0)s.Append($"Guard +{d.blockBonus:P0}  ");
         if(d.effort>0)s.Append($"Stamina +{d.effort:P0}");
         if(d.defense>0 || d.blockBonus>0 || d.effort>0)s.Append('\n');
-        if(d.arcane>0)s.Append($"Arcane abilities +{d.arcane:P0}\n");
-        if(d.divine>0)s.Append($"Divine abilities +{d.divine:P0}\n");
+        // A Magic Conduit says how well it channels in each grip (section 13); worn pieces keep their flat bonus.
+        if(Grips.IsConduit(d))
+        {
+            float one=Grips.Profile(d,false).supported?Grips.Profile(d,false).conductivity:0,two=Grips.Profile(d,true).supported?Grips.Profile(d,true).conductivity:0;
+            var aff=Grips.Affinity(d);
+            s.Append($"Magic Conduit ({Grips.Conduit(d)}{(aff==ConduitAffinity.Any?"":", "+aff.ToString().ToLower())})  conductivity {(one>0?$"{one:P0} one hand":"")}{(one>0 && two>0?", ":"")}{(two>0?$"{two:P0} two hands":"")}\n");
+        }
+        else
+        {
+            if(d.arcane>0)s.Append($"Arcane abilities +{d.arcane:P0}\n");
+            if(d.divine>0)s.Append($"Divine abilities +{d.divine:P0}\n");
+        }
         s.Append($"Weight {d.weight:0.##} lb   Durability {(d.durability>0?$"{d.durability}/{d.durability}":"unbreakable")}   Cost {d.starterCost} cr");
         if(d.needStrength>0 || d.needDexterity>0)s.Append($"\nNeeds {d.needStrength} STR {d.needDexterity} DEX");
         return s.ToString();

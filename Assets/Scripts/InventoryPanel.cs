@@ -140,8 +140,8 @@ public sealed class InventoryPanel : MonoBehaviour
         {
             var item=bag.Gear(slot);
             int source=dragging?drag:selected;
-            bool fits=source>=0 && source<bag.items.Count && bag.items[source].definition && bag.items[source].definition.slot==slot;
-            if(Button(new Rect(581,104+((int)slot-1)*40,278,35),slot+"    "+(item?.itemName??"Empty")+(item?.sheathed==true?" (stowed)":""),fits) && item!=null)
+            bool fits=source>=0 && source<bag.items.Count && bag.items[source].definition && (bag.items[source].definition.slot==slot || slot==GearSlot.OffHand && Inventory.CarriesInOffHand(bag.items[source].definition));
+            if(Button(new Rect(581,104+((int)slot-1)*40,278,35),slot+"    "+(item?.itemName??"Empty")+(item?.sheathed==true?" (stowed)":item?.twoHands==true || item!=null && Grips.MustTwoHand(item.definition) && !item.definition.paired?" (two hands)":""),fits) && item!=null)
                 selected=bag.items.IndexOf(item);
         }
         if(selected<bag.items.Count)
@@ -157,7 +157,13 @@ public sealed class InventoryPanel : MonoBehaviour
             // Weapons show the damage the character would deal with them now, and every worn thing its condition (WeaponScaling.Brief).
             string brief=WeaponScaling.Brief(item,bag);
             GUI.Label(new Rect(581,274,278,86),(item.grade>0?EnchantTuning.Describe(item):def?def.description:"Dungeon salvage")+(brief!=""?"\n"+brief:"")+EquipmentSets.Line(bag,def),label);
-            if(def && def.slot!=GearSlot.None && Button(new Rect(581,363,278,36),item.equipped?"Unequip":"Equip",true))
+            // A Magic Conduit weapon (a staff) can go in either hand: beside a sword it is carried in the off hand.
+            if(def && !item.equipped && Inventory.CarriesInOffHand(def))
+            {
+                if(Button(new Rect(581,363,136,36),"Main hand",true))Result(bag.Equip(selected,GearSlot.MainHand));
+                if(Button(new Rect(723,363,136,36),"Off hand",true))Result(bag.Equip(selected,GearSlot.OffHand));
+            }
+            else if(def && def.slot!=GearSlot.None && Button(new Rect(581,363,278,36),item.equipped?"Unequip":"Equip",true))
                 Result(item.equipped?bag.Unequip(selected):bag.Equip(selected,def.slot));
             if(item.quantity>1 && Button(new Rect(581,404,134,36),"Split half"))Result(bag.Split(selected,item.quantity/2));
             if(Button(new Rect(721,404,138,36),moveFrom<0?"Move / merge":"Cancel"))moveFrom=moveFrom<0?selected:-1;
@@ -167,7 +173,7 @@ public sealed class InventoryPanel : MonoBehaviour
                 Result(bag.Drop(selected,item.quantity,transform.position+Vector3.up*.72f+transform.forward*1.05f));
             }
         }
-        GUI.Label(new Rect(581,510,280,25),"Q   Draw / sheathe     G   Drop one",small);
+        GUI.Label(new Rect(581,510,280,25),$"Q  Draw / sheathe   G  Drop one   {GripBindings.Key}  Two hands (Shift: off hand)",small);
         if(dragging && drag>=0 && drag<bag.items.Count)
         {
             var mouse=Event.current.mousePosition;
