@@ -27,9 +27,9 @@ Test Framework 1.6, custom TCP/JSON netcode; multiplayer on hold by the person s
 |---|---|---|---|---|---|---|---|
 | lead (main) | claude-opus-5-5 | claude-opus-5-5 | 1, integration | master | active | | |
 | dungeon-rig | claude-fable-5-2 | | 2-6 | sp/rig .ArtTest | running (general-purpose, model pinned) | | |
-| dungeon-equipment | claude-opus-5-5 | | 7-14 | sp/equipment .MotionTest | running (general-purpose, model pinned) | | |
+| dungeon-equipment | claude-opus-5-5 | opus (pinned on call) | 7-14 | sp/equipment .MotionTest | batch 1 done, merged 9bd59c8 | GripCheck 42/0, Grips 27/0, Scaling 14/0, Armory 30/0, Catalog 19/0, StartingGear 29/0, ArmsCheck 21/0 | casting must apply SpellPower/Delivery; 2H staff not visible in capture; migration not run |
 | dungeon-casting | claude-fable-5-2 | | 15-18 | sp/casting .PhaseXTest | running (general-purpose, model pinned) | | |
-| dungeon-executions | claude-opus-5-5 | | 19-23 | | defined | | |
+| dungeon-executions | claude-opus-5-5 | registered type | 19-23 | sp/executions .SPM-b | running (invoked by type) | | |
 | dungeon-lighting | claude-opus-5-5 | | 24-25 | sp/lighting .SPM-a | running | | |
 | dungeon-injury | claude-opus-5-5 | | 26-32 | | defined | | |
 | dungeon-ecology | claude-fable-5-2 | | 33-37, 49-50 | | defined | | |
@@ -48,14 +48,14 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 4 | Directional lean and weight transfer | rig | Not started | |
 | 5 | Camera independence | rig | Not started | |
 | 6 | Full-body combat energy | rig | Not started | |
-| 7 | Hand requirements per item | equipment | Not started | |
-| 8 | Grip switching in either hand | equipment | Not started | |
-| 9 | Independent grip profiles | equipment | Not started | |
-| 10 | Grip-specific movesets | equipment | Not started | |
-| 11 | Magic Conduit term | equipment | Not started | |
-| 12 | Compatible equipment requirements | equipment | Not started | |
-| 13 | Magic scaling by item and grip | equipment | Not started | |
-| 14 | Manifestations and authoring tools | equipment | Not started | |
+| 7 | Hand requirements per item | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
+| 8 | Grip switching in either hand | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
+| 9 | Independent grip profiles | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
+| 10 | Grip-specific movesets | equipment | Partial: 2H selects a distinct combo set; no new clips | GripCheck 42/0 (merge 9bd59c8) |
+| 11 | Magic Conduit term | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
+| 12 | Compatible equipment requirements | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
+| 13 | Magic scaling by item and grip | equipment | Implemented (casting must apply) | GripCheck 42/0 (merge 9bd59c8) |
+| 14 | Manifestations and authoring tools | equipment | Implemented (data + Inspector) | GripCheck 42/0 (merge 9bd59c8) |
 | 15 | Diagnose failed casts | casting | Not started | |
 | 16 | Standardize activation | casting | Not started | |
 | 17 | Reliable commitment | casting | Not started | |
@@ -103,6 +103,9 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 ## Merge log
 - cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
 
+- 9bd59c8 sp/equipment: grip profiles, HandGrip (C / Shift+C; G is drop), EquipmentStats, MagicConduits, item Inspector, validator.
+
 ## Known test conflicts
+- Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
 - PhaseIIITest.Dark brazier E-hold fails since 2026-12-15 (given to lighting).
