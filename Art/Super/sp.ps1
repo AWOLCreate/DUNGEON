@@ -1,0 +1,34 @@
+# Super-prompt pass tooling: run one static editor method for a worker.
+#   powershell -ExecutionPolicy Bypass -File Art\Super\sp.ps1 -Tree <worktree> -Mirror <unity copy> -Method Class.Method -Log Name [-Extra '-a','b'] [-Timeout 1500]
+# Copies the worker's Assets/Packages/ProjectSettings into its own Unity copy (never the main project), runs Unity in batch
+# mode there, and prints the result lines. Logs go to C:\Users\Titan\Documents\Dungeon-logs\<Log>.log (outside the repo).
+# Refuses to start if a Unity process already has that copy open.
+param([Parameter(Mandatory)][string]$Tree, [Parameter(Mandatory)][string]$Mirror, [Parameter(Mandatory)][string]$Method,
+      [Parameter(Mandatory)][string]$Log, [string[]]$Extra, [int]$Timeout = 1500, [switch]$NoSync)
+
+$unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe'
+$main  = 'C:\Users\Titan\Documents\Dungeon'
+$logs  = 'C:\Users\Titan\Documents\Dungeon-logs'
+New-Item -ItemType Directory -Force $logs | Out-Null
+$Tree = (Resolve-Path $Tree).Path.TrimEnd('\'); $Mirror = (Resolve-Path $Mirror).Path.TrimEnd('\')
+if ($Mirror -ieq $main) { throw 'never run Unity on the main project (the person keeps an editor on it)' }
+
+$busy = Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine -like "*$Mirror*" }
+if ($busy) { throw "Unity already has $Mirror open (pid $($busy.ProcessId)); wait for it" }
+Remove-Item (Join-Path $Mirror 'Temp\UnityLockfile') -ErrorAction SilentlyContinue
+
+if (-not $NoSync -and $Tree -ine $Mirror) {
+    foreach ($d in 'Assets','Packages','ProjectSettings') {
+        robocopy (Join-Path $Tree $d) (Join-Path $Mirror $d) /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "robocopy $d failed ($LASTEXITCODE)" }
+    }
+}
+$file = Join-Path $logs "$Log.log"
+$args2 = @('-batchmode','-projectPath',$Mirror,'-executeMethod',$Method,'-logFile',$file)
+if ($Extra) { $args2 += $Extra }
+$p = Start-Process $unity -ArgumentList $args2 -PassThru
+if (-not $p.WaitForExit($Timeout * 1000)) { $p.Kill(); "TIMEOUT after $Timeout s" }
+"exit $($p.ExitCode)  log $file"
+Select-String -Path $file -Pattern 'results \d+ checks', ' FAIL', 'error CS\d+', 'Exception', 'executeMethod' |
+    Select-Object -Last 60 | ForEach-Object { $_.Line }
+exit $p.ExitCode
