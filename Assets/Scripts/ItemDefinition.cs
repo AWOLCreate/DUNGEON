@@ -49,7 +49,9 @@ public class ItemDefinition : ScriptableObject
     public string teaches;
     // The equipment set this piece belongs to (EquipmentSets), or empty.
     public string set;
-    // Added to the power of arcane or divine abilities while the item is equipped (0.2 = +20%).
+    // Added to the power of arcane or divine abilities while the item is equipped (0.2 = +20%). On a Magic Conduit held in
+    // the hand this is no longer a flat bonus: the conduit's conductivity per grip replaces it (section 13) and these
+    // values only say which magic it channels best (Grips.Affinity). Worn pieces (robes) keep the flat bonus.
     [Range(0,1)] public float arcane, divine;
     public AudioClip sound;
     public GameObject impact;
@@ -66,6 +68,15 @@ public class ItemDefinition : ScriptableObject
     public int starterCost=-1;
     // The starter outfit (StartingArmory) a piece belongs to, offered as a bundle; empty for anything else.
     public string outfit;
+    // Sections 7, 9, 11 and 13 (GripProfile.cs). Hand rule Auto derives it from the family (Grips.Rule); twoHanded above
+    // stays as saved data and is read by the derivation. Until profilesAuthored is set the two profiles and the conduit
+    // are derived (Grips.Default), which keeps every item doing what it did before profiles existed.
+    // Base data above is never written at runtime: a grip only chooses which profile is read.
+    public HandRule handRule;
+    public bool profilesAuthored;
+    public GripProfile oneHand=new(), twoHand=new();
+    [Tooltip("Magic Conduit kind. Only explicit conduit data lets an item channel spells.")]
+    public ConduitKind conduit;
     public bool InArmory=>starterCost>=0;
     public LootItemData Create(int count=1) => new LootItemData(displayName,value,weight){definition=this,quantity=count};
 }

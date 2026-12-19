@@ -170,6 +170,25 @@ public sealed class MeleeContact
         hung=1-keep;
         return Quaternion.Slerp(carry,held,keep);
     }
+    // Section 8: the item a grip switch put away hangs at the left hip, opposite the sheath: carried and seen, never held.
+    // Its lights are out and its colliders off; it never strikes, blocks or casts.
+    public Transform StowedModel {get;private set;}
+    ItemDefinition stowedItem;
+    public void Stow(ItemDefinition item)
+    {
+        if(stowedItem==item && (StowedModel || !item))return;
+        if(StowedModel){StowedModel.gameObject.SetActive(false);UnityEngine.Object.Destroy(StowedModel.gameObject);StowedModel=null;}
+        stowedItem=item;
+        if(!item || !item.equippedModel)return;
+        StowedModel=UnityEngine.Object.Instantiate(item.equippedModel,hip,false).transform;
+        StowedModel.name=item.equippedModel.name+" (stowed)";
+        StowedModel.localPosition=new Vector3(-.243f,.055f,-.07f);
+        StowedModel.localRotation=Quaternion.Euler(153,0,0);
+        foreach(var l in StowedModel.GetComponentsInChildren<Light>(true))l.enabled=false;
+        foreach(var s in StowedModel.GetComponentsInChildren<LightSource>(true))s.enabled=false;
+        foreach(var c in StowedModel.GetComponentsInChildren<Collider>(true))c.enabled=false;
+        foreach(var p in StowedModel.GetComponentsInChildren<ParticleSystem>(true))p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
     public void Attach(ItemDefinition item,bool sheathed)
     {
         if(equipped==item && stowed==sheathed)return;
