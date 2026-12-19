@@ -112,7 +112,7 @@ def measure(D,detail=False):
     return total,worst,rep
 if os.environ.get("WALL_SHAPES"):print("SHAPES",{k:(round(v[0]*1000,1),round(v[1]*1000,1)) for k,v in SHAPE.items()})
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['measure','Fist']
-if args[0] in ('thumb','close'):pass
+if args[0] in ('thumb','close','tip'):pass
 elif args[0]=='measure':
     for s in args[1:]:
         t,w,r=measure(pose.table(B,s));print('WALL',s,t,'worst %.1fmm'%(w*1000),' | '.join(r))
@@ -208,3 +208,71 @@ if args[0]=='close':
             else:lo2=x
         out[d]=(round(lo,3),round(lo2,1))
         print('CLOSE',name,d,'closes to %.2f of'%lo,base['flex'][d],'or tip joint %.0f with the others full'%lo2,flush=True)
+
+# Tip hinge: blender -b -P hand_wall.py -- tip <Style> ...  The thumb's base and middle joint stay as the style has them;
+# the tip joint closes only about its hinge (fist_pose.tip_hinge). For each flexion 0..80 prints the walls broken (alone
+# and half-way to the relaxed hand), and for a grasp how far the tip's pad is from the fingers it rests on; then
+# "TIP best <style> <degrees>": no walls first, then the pad resting on the fingers, then nearest the old tip's own flexion.
+if args[0]=='tip':
+    relaxed=pose.table(B,'Rest')
+    for name in args[1:]:
+        base=pose.STYLES[name];was,off=pose.tip_now(B,name,SIDE)
+        grasp=name in ('Fist','Grip','Support','Carry','Loose')
+        os.environ['HAND_TIP_OFF']='1';m0=measure(pose.table(B,name));del os.environ['HAND_TIP_OFF']
+        rows=[]
+        for flex in range(0,81,4):
+            S=dict(base);S['tip']=flex;pose.STYLES['W']=S;D=pose.table(B,'W')
+            m=measure(D);h=measure({k:D[k].slerp(relaxed.get(k,Q()),.5) for k in D})
+            apply(D);a,b,r=capsule('Thumb',3);gap=0
+            if name=='Pickup':
+                a2,b2,r2=capsule('Index',3);gap=seg_dist(a,b,a2,b2)-(r+r2)
+            elif grasp:
+                gap=min(seg_dist(a,b,*capsule(f,2)[:2])-(r+capsule(f,2)[2]) for f in ('Index','Middle'))
+            rows.append((flex,m[0]+h[0],max(m[1],h[1]),gap,m[2]+h[2]))
+        for r in rows:print('TIP',name,'flex %2d walls %d worst %.1fmm pad gap %.1fmm'%(r[0],r[1],r[2]*1000,r[3]*1000),' | '.join(r[4]))
+        want=max(0,min(80,was))
+        best=min(rows,key=lambda r:(r[1],round(max(0,abs(r[3])-.002)*400) if (grasp or name=='Pickup') else 0,abs(r[0]-want)))
+        print('TIP best',name,best[0],'(was %.0f closed, %.0f off the hinge; walls before %d, now %d; pad gap %.1fmm)'%(was,off,m0[0],best[1],best[3]*1000))
+# Thumb search with a hinged tip: blender -b -P hand_wall.py -- thumbtip <Style>. As 'thumb', but the tip joint only
+# closes about its hinge (one number, 0..80) while the base and middle joint are searched; the base is held closest to
+# what the style has (it reads correctly: section 3 keeps it). Prints "THUMBTIP best <style> thumb (...) tip <deg>".
+if args[0]=='thumbtip':
+    import math
+    name=args[1];base=pose.STYLES[name];a0,t0=base['thumb']
+    th=[[a0*t0[k][j] for k in range(3)] for j in range(2)];tip=[max(0,min(80,pose.tip_now(B,name,SIDE)[0]))]
+    relaxed=pose.table(B,'Rest')
+    def build():
+        S=dict(base);S['thumb']=(1,tuple(tuple(th[j][k] if j<2 else 0 for j in range(3)) for k in range(3)));S['tip']=tip[0];pose.STYLES['W']=S;return pose.table(B,'W')
+    def limits(D):
+        T=[D[SIDE+'Thumb'+str(j)] for j in (1,2,3)];lim=pose.THUMB_LIMIT
+        over=max(0,abs(math.degrees(T[0].angle))-lim[0])
+        r=T[0].inverted()@T[1];over+=max(0,math.degrees(r.angle)-lim[1])
+        return over
+    grasp=name in ('Fist','Grip','Support','Carry','Loose')
+    def contact(D):
+        apply(D)
+        a,b,r=capsule('Thumb',3)
+        if name=='Pickup':
+            a2,b2,r2=capsule('Index',3);return abs(seg_dist(a,b,a2,b2)-(r+r2))
+        if not grasp:return 0
+        g=[seg_dist(a,b,*capsule(f,2)[:2])-(r+capsule(f,2)[2]) for f in ('Index','Middle')]
+        return abs(min(g))+.3*abs(max(g))
+    start=[list(r) for r in th]
+    def cost():
+        D=build();m=measure(D);h=measure({k:D[k].slerp(relaxed.get(k,Q()),.5) for k in D})
+        dev=sum(abs(th[0][k]-start[0][k]) for k in range(3))*.03+sum(abs(th[1][k]-start[1][k]) for k in range(3))*.006
+        return (m[0]+h[0])*5+(m[1]+h[1])*500+limits(D)*3+contact(D)*(400 if os.environ.get('TIP_CONTACT','1')=='1' else 0)+dev,m,h
+    best,m,h=cost();print('THUMBTIP start',name,'cost %.2f walls'%best,m[0],h[0],flush=True)
+    random.seed(int(os.environ.get('WALL_SEED','7')))
+    for it in range(int(os.environ.get('WALL_ITER','700'))):
+        save=([list(r) for r in th],tip[0])
+        r=random.random();k=18 if it<300 else 7
+        if r<.3:tip[0]=max(0,min(80,tip[0]+random.uniform(-1,1)*k))
+        else:
+            j=1 if random.random()<.7 else 0;q=random.randrange(3);th[j][q]+=random.uniform(-1,1)*(k if j else k*.5)
+            if random.random()<.3:tip[0]=max(0,min(80,tip[0]+random.uniform(-1,1)*k*.5))
+        c,m2,h2=cost()
+        if c<best:best,m,h=c,m2,h2
+        else:th,tip[0]=save[0],save[1]
+    D=build()
+    print('THUMBTIP best',name,'thumb',tuple(tuple(round(th[j][k],1) if j<2 else 0 for j in range(3)) for k in range(3)),'tip %.0f'%tip[0],'walls',m[0],h[0],'limit over %.1f'%limits(D),'contact %.1fmm'%(contact(D)*1000),'base moved',[round(th[0][k]-start[0][k],1) for k in range(3)],'middle moved',[round(th[1][k]-start[1][k],1) for k in range(3)],' | '.join(m[2]+h[2]))
