@@ -24,7 +24,8 @@ if (-not $NoSync -and $Tree -ine $Mirror) {
     }
 }
 $file = Join-Path $logs "$Log.log"
-$args2 = @('-batchmode','-projectPath',$Mirror,'-executeMethod',$Method,'-logFile',$file)
+# -Method compile only compiles and imports, then quits.
+$args2 = if ($Method -eq 'compile') { @('-batchmode','-quit','-projectPath',$Mirror,'-logFile',$file) } else { @('-batchmode','-projectPath',$Mirror,'-executeMethod',$Method,'-logFile',$file) }
 if ($Extra) { $args2 += $Extra }
 $p = Start-Process $unity -ArgumentList $args2 -PassThru
 if (-not $p.WaitForExit($Timeout * 1000)) { $p.Kill(); "TIMEOUT after $Timeout s" }
