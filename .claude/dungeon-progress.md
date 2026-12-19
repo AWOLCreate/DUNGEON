@@ -6,7 +6,13 @@ Test Framework 1.6, custom TCP/JSON netcode; multiplayer on hold by the person s
 
 ## Resume checkpoint
 - 2026-12-19: agents defined in `.claude/agents/`; runner `Art/Super/sp.ps1`; worktrees `.SP-<role>` on branches `sp/<role>`.
-- Next action: see the Batches section.
+- Delegation limitation (verified 2026-12-19): the ten definitions were written during this session; Claude Code only discovers
+  project agent types at session start, so `subagent_type: dungeon-qa` returned "not found". Each role is therefore launched as a
+  general-purpose agent whose brief is its role file, with the model pinned on the call (opus = claude-opus-5-5, fable =
+  claude-fable-5-2). The definitions stay in place and will be invocable by type in the next session.
+- Batch 1 launched 2026-12-19 ~23:20 UTC: qa (.SP-qa/.QAMirror), rig (.SP-rig/.ArtTest), equipment (.SP-equipment/.MotionTest),
+  casting (.SP-casting/.PhaseXTest). Lead contract `Assets/Scripts/CastingContext.cs` on master 8d8e0ff.
+- Next action: review batch 1 reports, merge, then batch 2 (executions, lighting, injury).
 
 ## How work is run
 - Each worker: own git worktree `C:\Users\Titan\Documents\Dungeon\.SP-<role>` (branch `sp/<role>`) and its own Unity copy
@@ -20,16 +26,16 @@ Test Framework 1.6, custom TCP/JSON netcode; multiplayer on hold by the person s
 | Agent | Requested model | Observed | Sections | Branch / Unity copy | Status | Evidence | Next |
 |---|---|---|---|---|---|---|---|
 | lead (main) | claude-opus-5-5 | claude-opus-5-5 | 1, integration | master | active | | |
-| dungeon-rig | claude-fable-5-2 | | 2-6 | | defined | | |
-| dungeon-equipment | claude-opus-5-5 | | 7-14 | | defined | | |
-| dungeon-casting | claude-fable-5-2 | | 15-18 | | defined | | |
+| dungeon-rig | claude-fable-5-2 | | 2-6 | sp/rig .ArtTest | running (general-purpose, model pinned) | | |
+| dungeon-equipment | claude-opus-5-5 | | 7-14 | sp/equipment .MotionTest | running (general-purpose, model pinned) | | |
+| dungeon-casting | claude-fable-5-2 | | 15-18 | sp/casting .PhaseXTest | running (general-purpose, model pinned) | | |
 | dungeon-executions | claude-opus-5-5 | | 19-23 | | defined | | |
-| dungeon-lighting | claude-opus-5-5 | | 24-25 | | defined | | |
+| dungeon-lighting | claude-opus-5-5 | | 24-25 | sp/lighting .SPM-a | running | | |
 | dungeon-injury | claude-opus-5-5 | | 26-32 | | defined | | |
 | dungeon-ecology | claude-fable-5-2 | | 33-37, 49-50 | | defined | | |
 | dungeon-traps | claude-opus-5-5 | | 38-43 | | defined | | |
 | dungeon-ambushes | claude-opus-5-5 | | 44-48 | | defined | | |
-| dungeon-qa | claude-opus-5-5 | | 51 | | defined | | |
+| dungeon-qa | claude-opus-5-5 | opus (pinned on call) | 51 | sp/qa .QAMirror | batch 1 done, merged cc491a6 | baseline 17 trials 576 checks 1 fail (Dark brazier E-hold); repros: cast loss 60/120 fps + no buffer, darkness step at 149.5 m seed 11, 0 tripwires/pits over 20 states, untouched monster kill carvable | verify batches |
 
 ## Sections
 Status: Not started / In progress / Implemented / Verified in Unity / Verified by other tests / Unverified / Deferred / Blocked.
@@ -95,3 +101,8 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 4. Integration, two-day expedition, performance, corrective passes, final report.
 
 ## Merge log
+- cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
+
+## Known test conflicts
+- PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
+- PhaseIIITest.Dark brazier E-hold fails since 2026-12-15 (given to lighting).
