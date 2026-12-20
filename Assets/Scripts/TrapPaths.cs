@@ -23,7 +23,21 @@ public static class TrapPaths
         return a;
     }
     // The way a creature plans: plain costs, except the floor of traps its group knows.
-    public static NavMeshQueryFilter Filter(MonsterBrain m)=>Filter(m && m.data?m.data.tribe.ToString():"");
+    // One filter a tribe, kept (section 49.10: a brain plans often, and building the filter is 32 lookups and an array).
+    // Rebuilt when the known-trap cost changes and every few seconds, in case the project's area costs were changed.
+    static readonly Dictionary<Tribe,NavMeshQueryFilter> kept=new();
+    static NavMeshQueryFilter plain;static bool plainSet;static float keptCost=-1,keptUntil;
+    public static int FiltersBuilt {get;private set;}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget(){kept.Clear();plainSet=false;areas.Clear();keptCost=-1;}
+    public static NavMeshQueryFilter Filter(MonsterBrain m)
+    {
+        float cost=TrapTuning.Live.knownTrapCost;
+        if(cost!=keptCost || Time.unscaledTime>keptUntil){kept.Clear();plainSet=false;keptCost=cost;keptUntil=Time.unscaledTime+5;}
+        if(!m || !m.data){if(!plainSet){plain=Filter("");plainSet=true;FiltersBuilt++;}return plain;}
+        if(!kept.TryGetValue(m.data.tribe,out var f)){f=Filter(m.data.tribe.ToString());kept[m.data.tribe]=f;FiltersBuilt++;}
+        return f;
+    }
     public static NavMeshQueryFilter Filter(string tribe)
     {
         var f=new NavMeshQueryFilter{agentTypeID=0,areaMask=NavMesh.AllAreas};

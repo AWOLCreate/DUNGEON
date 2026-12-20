@@ -38,7 +38,7 @@ public sealed partial class MonsterBrain
         {
             hoardSet=false;Hoard=null;HoardsTaken++;
             Health thief=null;float best=30*30;
-            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            foreach(var p in LivingPlayers.Bodies)
                 if(p.TryGetComponent<Health>(out var h) && !h.IsDead && (p.transform.position-hoardSpot).sqrMagnitude<best){best=(p.transform.position-hoardSpot).sqrMagnitude;thief=h;}
             if(thief)
             {

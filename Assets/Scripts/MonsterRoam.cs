@@ -86,6 +86,7 @@ public sealed partial class MonsterBrain
     }
     // Does the walk from here to there pass a trap it knows? Roaming is unhurried: it goes another way or stays.
     static NavMeshPath trapWay;
+    public bool RouteClear(Vector3 to)=>!TrapOnWay(to);
     bool TrapOnWay(Vector3 to)
     {
         if(TrapMechanism.All.Count==0)return false;
@@ -96,20 +97,47 @@ public sealed partial class MonsterBrain
         foreach(var t in TrapMechanism.All)
         {
             if(!KnowsTrap(t))continue;
-            var at=t.transform.position;
+            // The trap's floor (a wire's whole span, a pit's cover), not the post it hangs from.
+            var at=t.transform.position;float reach=berth;
+            if(TrapPaths.Footprint(t,out var centre,out _,out var size)){at=centre;reach=berth+Mathf.Max(size.x,size.z)*.5f;}
             for(int i=1;i<corners.Length;i++)
             {
                 var seg=corners[i]-corners[i-1];float len=seg.sqrMagnitude;
                 var near=len<.0001f?corners[i]:corners[i-1]+seg*Mathf.Clamp01(Vector3.Dot(at-corners[i-1],seg)/len);
-                if(Mathf.Abs(near.y-at.y)<2.5f && Flat(near-at).sqrMagnitude<berth*berth)return true;
+                if(Mathf.Abs(near.y-at.y)<2.5f && Flat(near-at).sqrMagnitude<reach*reach)return true;
             }
         }
         return false;
+    }
+    // Sections 49.2 and 49.3: a room whose keepers have just died is noticed by the neighbours. After a while (not into the
+    // fight) the creatures next door think of moving sooner than they would have, and the empty room draws them.
+    static readonly Dictionary<int,float> vacated=new();
+    static int vacatedFor=-1;
+    public static int Drawn {get;private set;}
+    public static void Vacated(int room)
+    {
+        if(room<0 || !RoomGraph.Ready)return;
+        if(vacatedFor!=RoomGraph.Version){vacated.Clear();vacatedFor=RoomGraph.Version;}
+        vacated[room]=Time.time;
+        float wait=EcologyTuning.Live.vacancyDelay;
+        if(wait<=0)return;
+        var near=RoomGraph.Neighbours(room);
+        foreach(var m in group)
+        {
+            if(!m || m.Life.IsDead || m.Target || m.migrating || m.Senses.roamRooms<=0)continue;
+            int at=RoomGraph.RoomOf(m.Origin);bool beside=false;
+            foreach(int n in near)if(n==at){beside=true;break;}
+            if(!beside)continue;
+            float soon=Time.time+wait*Random.Range(.8f,1.6f);
+            if(m.nextRoam>soon){m.nextRoam=soon;Drawn++;}
+        }
     }
     // Without a quarry, with nothing to listen to and nothing to pick up: time to move on?
     bool Roam()
     {
         var row=Senses;
+        // Where it first stood is its home ground, whether or not its kind roams (KnowsTrap reads it).
+        if(!DungeonParty.Guest)Rooted();
         if(row.roamRooms<=0 || DungeonParty.Guest || !RoomGraph.Ready)return false;
         if(migrating){travelled=true;return false;}
         if(State!=HuntState.Idle && State!=HuntState.Patrol)return false;
@@ -140,6 +168,7 @@ public sealed partial class MonsterBrain
                 if(peer!=this && !peer.Life.IsDead && !(row.packRoam && peer.data.tribe==data.tribe && (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange) &&
                     RoomGraph.RoomOf(peer.Origin)==next)kept++;
             float w=1f/(1+kept*2);
+            if(kept==0 && vacatedFor==RoomGraph.Version && vacated.ContainsKey(next))w*=Mathf.Max(1,EcologyTuning.Live.vacancyPull);
             options.Add(next);weights.Add(w);total+=w;
         }
         if(options.Count==0)return false;

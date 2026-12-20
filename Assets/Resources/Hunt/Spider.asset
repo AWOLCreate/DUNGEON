@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Spider
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 10
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  pitch: 1.25
+  voice: Deepcrawler
+  title: Vault Spider
+  prefab: {fileID: 846602916688892297, guid: c0bbfdd731da41f459beaf6236ed94ca, type: 3}
+  clips:
+  - {fileID: 7400000, guid: 2acc2d24d32ac2a458da5afd9785727b, type: 2}
+  - {fileID: 7400000, guid: 9b219db113d9da64fa9541a9f6a51654, type: 2}
+  - {fileID: 7400000, guid: a6b2450e00fb09842b940c61ad4f9f0c, type: 2}
+  - {fileID: 7400000, guid: 75acc809ededb3f4d9a758a8d45439da, type: 2}
+  - {fileID: 7400000, guid: 691b7ecbe8f229346bc59c8ccee3255a, type: 2}
+  - {fileID: 7400000, guid: 55bac9db97378094f919a78d51eab6b9, type: 2}
+  - {fileID: 7400000, guid: fb0bf8161597bfb4eb6a47b5cec8aec2, type: 2}
+  - {fileID: 7400000, guid: 4f55ee0adfafbf5419809d0edae2c725, type: 2}
+  - {fileID: 7400000, guid: 5a6d9a2edd7d2244b91c99fa4847a94a, type: 2}
+  - {fileID: 7400000, guid: 0cc59952910b4b94aabc6ee15bb09a72, type: 2}
+  - {fileID: 7400000, guid: 67035ece96ecd9f43a8268aeac7b62be, type: 2}
+  - {fileID: 7400000, guid: 88cf2bd9625f0464aa601d9a29d558db, type: 2}
+  - {fileID: 7400000, guid: 5f051a9c3c17bfb44ae298959b05917d, type: 2}
+  - {fileID: 7400000, guid: 8fd431ae9a4c8184e98d6d0d39f80af0, type: 2}
+  - {fileID: 7400000, guid: 957924f2553571f42ad99c2e50970ab0, type: 2}
+  - {fileID: 7400000, guid: 53a03460e26e3f5439e8e319a71dc993, type: 2}
+  - {fileID: 7400000, guid: 21a5e732bb945074da861f26e5f2825a, type: 2}
+  - {fileID: 7400000, guid: e4dac027e36a4074bbcdcdc595a662ab, type: 2}
+  hp: 70
+  concurrent: 1
+  height: 0.7
+  radius: 0.5
+  speed: 4.6
+  poise: 18
+  poiseDecay: 8
+  resist: 0.1
+  carveSeconds: 2
+  sight: 6
+  fov: 220
+  memory: 5
+  leash: 20
+  patrol: 1.5
+  turnSpeed: 340
+  hearing: 0.7
+  darkSight: 1
+  groundSense: 2.4
+  peripheral: 60
+  reachOut: 1.3
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0
+  fleeSeconds: 0
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.2
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0.2
+  fickle: 0.5
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.5
+    posture: 1.3
+    stagger: 1.4
+  - part: 2
+    health: 0.8
+    posture: 0.9
+    stagger: 0.9
+  - part: 0
+    health: 1.1
+    posture: 1
+    stagger: 1.1
+  nerve: 3
+  attacks:
+  - id: Lash
+    socket: Fang
+    damage: 11
+    minimum: 1.3
+    reach: 2.8
+    startup: 0.5
+    active: 0.2
+    recovery: 0.55
+    cooldown: 1.05
+    advance: 1.8
+    turn: 35
+    radius: 0.3
+    stagger: 0.6
+    push: 0.65999997
+    opening: 1.2
+    weight: 1.2
+    clash: 1.2
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Flurry
+    socket: Fang
+    damage: 5
+    minimum: 0
+    reach: 1.7
+    startup: 0.42
+    active: 0.6
+    recovery: 0.55
+    cooldown: 1.05
+    advance: 0
+    turn: 35
+    radius: 0.3
+    stagger: 0.3
+    push: 0.29999998
+    opening: 1.2
+    weight: 1
+    clash: 1.2
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: a11e2e2012ec3be4290e748099e09bf8, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 987fe1e988c300144907db348b6e75ac, type: 2}
+    min: 1
+    max: 1
+    chance: 0.5
+    firstCycle: 0
+    guaranteed: 0
