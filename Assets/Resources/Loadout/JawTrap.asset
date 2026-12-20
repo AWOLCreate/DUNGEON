@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.JawTrap
   displayName: Jaw Trap
-  description: Iron jaws on a chain. Set one with Shift+Z (Trapper); what it catches is yours.
+  description: Iron jaws on a chain. Set one with Shift+Z (Trapper); what it catches
+    is yours.
   rarity: Common
-  icon: {fileID: 2800000, guid: baaceb4a25f470640873240b663011c8, type: 3}
+  icon: {fileID: 2800000, guid: 1bbcd33e33dcb524898c36a587ceef91, type: 3}
   category: 6
   slot: 0
-  worldPrefab: {fileID: 3042832854307542392, guid: 5405a668c4c318d4db575dcc3bfd1bd0, type: 3}
+  worldPrefab: {fileID: 2888539355625685701, guid: 74784e3c6c38a8d44be0b43d705b8a32, type: 3}
   equippedModel: {fileID: 0}
   weight: 2.5
   value: 35
@@ -66,3 +67,61 @@ MonoBehaviour:
   needDexterity: 0
   starterCost: 5
   outfit: 
+  handRule: 0
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0
