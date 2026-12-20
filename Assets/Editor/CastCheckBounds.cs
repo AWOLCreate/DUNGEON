@@ -272,6 +272,8 @@ public static partial class CastCheck
             var d=Since(before);
             Ok(flinched && d[3]==1 && d[10]==0,$"a light blow during a short wind-up (Arcane Bolt, {bolt.castTime} s) is ridden out: the bolt is still cast ({Show(d)})");
 
+            // Chip damage flinches at most once per HitTuning.chipGap seconds (the injury rules): let that pass first.
+            foreach(var _ in Seconds(HitTuning.Live.chipGap+.3f))yield return null;
             Fresh();foreach(var _ in Ready())yield return null;
             before=Counts();float mana=combat.Mana;
             foreach(var _ in Tap(1))yield return null;

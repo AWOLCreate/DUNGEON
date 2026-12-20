@@ -17,7 +17,12 @@ using UnityEngine.SceneManagement;
 //   ScentLedger.Prune(now)                 drops expired records (also done as records are added)
 //   ScentLedger.TileOf                     world position -> tile (5.5 m dungeon cells by default; replaceable)
 //   ScentLedger.Clear()                    on scene change (a new expedition instance)
+//   ScentLedger.UnloadTile(tile, persisted) a streamer that unloads a tile: persisted keeps its records, otherwise they go
+//   Records on destroyed ground are dropped by Prune; on deactivated (persisted) ground they stay. ScentRecord.ground says
+//   what the drop landed on (water: no mark, weaker and shorter scent).
 public enum ScentKind { Blood, Dressing }
+// What the drop landed on (section 32): ordinary ground, standing water (no visible mark; weaker, shorter scent), or a moving body.
+public enum ScentGround { Floor, Water, Moving, None }
 
 [Serializable]
 public struct ScentRecord
@@ -32,6 +37,11 @@ public struct ScentRecord
     public float expiry;       // Time.time when it is gone
     public ScentKind kind;
     public string wound;       // what caused it, e.g. "Bleeding x2 (Hound)"
+    public ScentGround ground;
+    // The collider (or water) it lies on. Tile unloading (section 32): ground that is only deactivated is persisted and keeps
+    // its records; ground that is destroyed is gone, and so are the records anchored to it. Unanchored records stay until expiry.
+    [NonSerialized] public UnityEngine.Object anchor;
+    public bool anchored;
 }
 
 public static class ScentLedger
@@ -53,13 +63,16 @@ public static class ScentLedger
         SceneManager.activeSceneChanged+=(_,_)=>Clear();
     }
     public static ScentRecord Add(Component owner,Vector3 at,float intensity,float seconds,ScentKind kind,string wound)
+        =>Add(owner,at,intensity,seconds,kind,wound,ScentGround.Floor,null);
+    public static int Unloaded {get;private set;}
+    public static ScentRecord Add(Component owner,Vector3 at,float intensity,float seconds,ScentKind kind,string wound,ScentGround ground,UnityEngine.Object anchor)
     {
         Hook();
         float now=Time.time;
         Prune(now);
         var h=owner?owner.GetComponentInParent<Health>():null;
         var r=new ScentRecord{id=nextId++,owner=h?h.GetInstanceID():0,ownerName=h?h.name:"",position=at,tile=TileOf(at),time=now,
-            intensity=Mathf.Max(0,intensity),expiry=now+Mathf.Max(.1f,seconds),kind=kind,wound=wound??""};
+            intensity=Mathf.Max(0,intensity),expiry=now+Mathf.Max(.1f,seconds),kind=kind,wound=wound??"",ground=ground,anchor=anchor,anchored=anchor!=null};
         if(records.Count>=Capacity)records.RemoveAt(0);
         records.Add(r);Laid++;
         Deposited?.Invoke(r);
@@ -78,10 +91,12 @@ public static class ScentLedger
         if(n>0)records.RemoveRange(0,n);
         // Expiry is time+seconds with seconds possibly differing by kind: sweep the rest too (cheap at this size).
         for(int i=records.Count-1;i>=0;i--)if(records[i].expiry<=now)records.RemoveAt(i);
+        // Ground that was destroyed (an unloaded, unpersisted tile) takes its records with it.
+        for(int i=records.Count-1;i>=0;i--)if(records[i].anchored && records[i].anchor==null){records.RemoveAt(i);Unloaded++;}
     }
     public static int Near(Vector3 p,float radius,List<ScentRecord> into,int owner=0,ScentKind? kind=null)
     {
-        into.Clear();float now=Time.time,r2=radius*radius;
+        into.Clear();float now=Time.time,r2=radius*radius;Prune(now);
         foreach(var r in records)
             if(r.expiry>now && (owner==0 || r.owner==owner) && (kind==null || r.kind==kind) && (r.position-p).sqrMagnitude<=r2)into.Add(r);
         into.Sort((a,b)=>b.time.CompareTo(a.time));
@@ -89,7 +104,7 @@ public static class ScentLedger
     }
     public static bool Freshest(Vector3 p,float radius,out ScentRecord best,int owner=0)
     {
-        best=default;float now=Time.time,r2=radius*radius,top=0;bool found=false;
+        best=default;float now=Time.time,r2=radius*radius,top=0;bool found=false;Prune(now);
         foreach(var r in records)
         {
             if(r.expiry<=now || owner!=0 && r.owner!=owner || (r.position-p).sqrMagnitude>r2)continue;
@@ -100,13 +115,19 @@ public static class ScentLedger
     }
     public static bool Next(in ScentRecord from,float radius,out ScentRecord next)
     {
-        next=default;float now=Time.time,r2=radius*radius,soonest=float.MaxValue;bool found=false;
+        next=default;float now=Time.time,r2=radius*radius,soonest=float.MaxValue;bool found=false;Prune(now);
         foreach(var r in records)
         {
             if(r.owner!=from.owner || r.time<=from.time || r.expiry<=now || (r.position-from.position).sqrMagnitude>r2)continue;
             if(r.time<soonest){soonest=r.time;next=r;found=true;}
         }
         return found;
+    }
+    // For a tile streamer: a persisted tile keeps its records while unloaded; one that is not persisted loses them.
+    public static int UnloadTile(Vector2Int tile,bool persisted)
+    {
+        if(persisted)return 0;
+        int n=records.RemoveAll(r=>r.tile==tile);Unloaded+=n;return n;
     }
     public static void Clear(){records.Clear();}
 }

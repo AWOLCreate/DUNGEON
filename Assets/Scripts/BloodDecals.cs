@@ -3,7 +3,8 @@ using UnityEngine;
 
 // Section 32: pooled blood marks. A thin quad laid on the ground hit by a raycast, aligned to the surface normal, varied in
 // size and rotation, darkening as it ages and fading before it expires. At most InjuryTuning.decalPool exist: the oldest is
-// reused first. A mark whose ground is unloaded or deactivated is released (the scent record in ScentLedger is not).
+// reused first. A mark whose ground is destroyed is released; one whose ground is deactivated (a kept, unloaded tile) is hidden until it
+// returns. Neither touches the scent records in ScentLedger (they follow their own anchor rule).
 // Marks on moving bodies (a collider with a Rigidbody) ride with them. All cosmetic: gameplay truth is ScentLedger.
 public static class BloodDecals
 {
@@ -20,6 +21,11 @@ public static class BloodDecals
     public static int Placed {get;private set;}
     public static int Recycled {get;private set;}
     public static int Culled {get;private set;}
+    public static int Hidden {get;private set;}
+    public static int Shown {get;private set;}
+    public static int Visible{get{int n=0;foreach(var m in live)if(m.go && m.go.activeInHierarchy)n++;return n;}}
+    // The newest mark (trials: where and how big it was laid).
+    public static Transform Newest=>live.Count==0?null:live[^1].go.transform;
     public static readonly Color Fresh=new(.42f,.02f,.03f,.92f),Old=new(.16f,.02f,.02f,.85f);
 
     static void Ready()
@@ -114,8 +120,14 @@ public static class BloodDecals
         {
             var m=live[i];
             if(!m.go){live.RemoveAt(i);continue;}
-            bool gone=m.ground==null || !m.ground || !m.ground.gameObject.activeInHierarchy;
+            // Ground destroyed (an unloaded tile that is not kept): the mark goes. Ground only deactivated (a tile kept while
+            // unloaded): the mark is hidden and keeps ageing, and shows again if its ground returns before it expires.
+            bool gone=m.ground==null;
             if(now>=m.until || gone){if(gone)Culled++;Release(m);live.RemoveAt(i);continue;}
+            bool away=!m.ground.gameObject.activeInHierarchy;
+            if(away && m.go.activeSelf){m.go.SetActive(false);Hidden++;}
+            else if(!away && !m.go.activeSelf){m.go.SetActive(true);Shown++;}
+            if(away)continue;
             Tint(m,(now-m.born)/Mathf.Max(.01f,m.until-m.born));
         }
     }
