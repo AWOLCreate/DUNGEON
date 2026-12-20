@@ -632,8 +632,14 @@ public static partial class SuperCheck
     {
         var at=OpenFloor(out float yaw);
         var results=new List<string>();bool okA=false,okB=false;
+        // The rule is tested on a quiet floor: by now (after A20's night) roaming creatures can reach the open floor and hit the
+        // player mid-carve, which breaks the carve off (QC408 seed 3). The bystanders are stilled for the test and woken after.
+        var hushed=Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None).Where(m=>m && m.enabled && (m.transform.position-at).sqrMagnitude<50*50).ToList();
+        foreach(var m in hushed)m.enabled=false;
+        Data($"HARVEST {hushed.Count} bystanders within 50 m stilled for the test");
         foreach(bool playerFirst in new[]{false,true})
         {
+            float hp0=hp.CurrentHealth;
             Feet(at);p.transform.rotation=Quaternion.Euler(0,yaw,0);
             var brute=Make("Brute",at+p.transform.forward*8,-p.transform.forward);
             var prey=Make("Scavenger",at+p.transform.forward*5,p.transform.forward);
@@ -660,12 +666,13 @@ public static partial class SuperCheck
             }
             int gained=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Length-loot;
             var right=KillCredit.Of(prey);
-            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible before the carve {elig}, player damage {pdmg}, after {(right?right.playerDamage+(right.Eligible?" eligible":" spent"):"no record")}, CanCarve {can}, carved {began}, items {gained}, second carve {again}");
+            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible before the carve {elig}, player damage {pdmg}, after {(right?right.playerDamage+(right.Eligible?" eligible":" spent"):"no record")}, CanCarve {can}, carved {began}, items {gained}, second carve {again}, player hurt meanwhile {hp0-hp.CurrentHealth:0}");
             if(playerFirst)okB=elig && pdmg>0 && can && began && gained>0 && !again;else okA=!elig && !can && !began && gained==0;
             Object.Destroy(brute.gameObject);if(prey)Object.Destroy(prey.gameObject);
             foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if(l && (l.transform.position-at).sqrMagnitude<400 && !bag.items.Any(i=>i==l.GetData()))Object.Destroy(l.gameObject);
             foreach(var _ in Wait(.5f))yield return null;
         }
+        foreach(var m in hushed)if(m)m.enabled=true;
         foreach(var r in results)Data("HARVEST "+r);
         Ok(okA,"[A21] a monster kills an untouched creature: no harvest, so nothing that could count toward the quota: "+results[0]);
         Ok(okB,"[A22] after player damage, the harvest happens exactly once (the second carve is refused): "+results[1]);
