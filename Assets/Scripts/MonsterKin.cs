@@ -208,7 +208,7 @@ public sealed partial class MonsterBrain
         if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas))
         {
             var way=new NavMeshPath();
-            if(!NavMesh.SamplePosition(spot,out var b,1.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,way) ||
+            if(!NavMesh.SamplePosition(spot,out var b,1.5f,NavMesh.AllAreas) || !TrapPaths.Path(this,a.position,b.position,way) ||
                 way.status!=NavMeshPathStatus.PathComplete)return false;
         }
         if(Carrying)Fumble();

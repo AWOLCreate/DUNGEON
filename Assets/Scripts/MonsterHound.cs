@@ -76,7 +76,7 @@ public sealed partial class MonsterBrain
         if(!NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas))return true;
         if(!NavMesh.SamplePosition(to,out var b,2,NavMesh.AllAreas))return false;
         sniffPath??=new NavMeshPath();
-        return NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,sniffPath) && sniffPath.status==NavMeshPathStatus.PathComplete;
+        return TrapPaths.Path(this,a.position,b.position,sniffPath) && sniffPath.status==NavMeshPathStatus.PathComplete;
     }
     // The strongest deposit within reach of its nose that it can walk to; of one bleeder if it has chosen one.
     bool Whiff(int owner,Vector3 around,float radius,out ScentRecord best)

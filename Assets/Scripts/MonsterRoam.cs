@@ -64,6 +64,8 @@ public sealed partial class MonsterBrain
     public int RoutesRefused {get;private set;}
     // Off: roamers take no notice of traps or of the day's losses (for comparison runs; the game leaves it on).
     public static bool TrapWary=true;
+    // Going about unhurried: no quarry, not running for its life, not thrown about. What it knows of its own ground counts then.
+    public bool AtAWalk=>!Target && !Tracking && State!=HuntState.Flee && State!=HuntState.Pursue && State!=HuntState.Flinch && State!=HuntState.Stagger && knock.sqrMagnitude<.0001f;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void TrapSense(){learned.Clear();learnedFor="";TrapDamage.Struck-=Learn;TrapDamage.Struck+=Learn;}
     static void Learn(TrapHit hit)
@@ -77,7 +79,7 @@ public sealed partial class MonsterBrain
     public bool KnowsTrap(TrapMechanism t)
     {
         if(!t || !t.Live)return false;
-        if(t.Knows(this))return true;
+        if(t.owner!="" && t.owner==data.tribe.ToString())return true;
         float ground=EcologyTuning.Live.homeGround;
         if(homeSet && (t.transform.position-Home).sqrMagnitude<=ground*ground)return true;
         return learnedFor==TrapLedger.Expedition && learned.TryGetValue(data.tribe,out var set) && set.Contains(t.id);
@@ -89,7 +91,7 @@ public sealed partial class MonsterBrain
         if(TrapMechanism.All.Count==0)return false;
         trapWay??=new NavMeshPath();
         if(!NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas) || !NavMesh.SamplePosition(to,out var b,3,NavMesh.AllAreas) ||
-            !NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,trapWay) || trapWay.status!=NavMeshPathStatus.PathComplete)return false;
+            !TrapPaths.Path(this,a.position,b.position,trapWay) || trapWay.status!=NavMeshPathStatus.PathComplete)return false;
         var corners=trapWay.corners;float berth=EcologyTuning.Live.trapBerth;
         foreach(var t in TrapMechanism.All)
         {
@@ -191,7 +193,7 @@ public sealed partial class MonsterBrain
         {
             farWay=null;
             if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas) && NavMesh.SamplePosition(Origin,out var b,1.5f,NavMesh.AllAreas) &&
-                NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete)farWay=path.corners;
+                TrapPaths.Path(this,a.position,b.position,path) && path.status==NavMeshPathStatus.PathComplete)farWay=path.corners;
             // No whole way any more (the floor changed): it stays where it has got to. It is never put anywhere.
             if(farWay==null){migrating=false;Origin=Pos;Enter(HuntState.Idle);return true;}
             farAt=1;farGoal=Origin;

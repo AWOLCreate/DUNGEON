@@ -398,7 +398,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             nextPath=Time.time+.32f;
             corners=null;corner=1;
             if(NavMesh.SamplePosition(Pos,out var a,1,NavMesh.AllAreas) && NavMesh.SamplePosition(goal,out var b,1.2f,NavMesh.AllAreas)
-               && NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path))corners=path.corners;
+               && TrapPaths.Path(this,a.position,b.position,path))corners=path.corners;
         }
         while(corners!=null && corner<corners.Length-1 && Flat(corners[corner]-Pos).magnitude<.32f)corner++;
         Vector3 dir=Flat((corners!=null && corner<corners.Length?corners[corner]:goal)-Pos);

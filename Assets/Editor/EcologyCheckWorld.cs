@@ -329,9 +329,11 @@ public static partial class EcologyCheck
         var deep=PopulationLedger.Regions.Where(r=>r.initial>=3).OrderByDescending(r=>r.band).FirstOrDefault();
         Ok(deep!=null,$"regions are the plan's depth bands: {string.Join(" | ",PopulationLedger.Regions.OrderBy(r=>r.band).Select(r=>$"band {r.band} initial {r.initial} living {r.living} in dens {r.pending}"))}");
         if(deep==null)yield break;
-        // The player clears most of the deepest region (real blows, with the player's name on them).
-        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && a2.group!=0 && a2.band==deep.band && !a2.unique).ToList();
-        int kill=Mathf.Max(1,Mathf.CeilToInt(victims.Count*.7f));
+        // The player clears the deepest region to a known count: two under its target, whoever has wandered into it since
+        // the day began (real blows, with the player's name on them).
+        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && a2.band==deep.band && !a2.unique).ToList();
+        int heldThen=deep.living+deep.pending,leave=Mathf.Max(1,PopulationLedger.Target(deep.initial,plan.day)-2);
+        int kill=Mathf.Clamp(heldThen-leave,1,victims.Count);
         foreach(var v in victims.Take(kill))
         {
             v.actor.Life.Invulnerable=false;
@@ -340,7 +342,7 @@ public static partial class EcologyCheck
         yield return null;
         PopulationLedger.Census(true);
         int target=PopulationLedger.Target(deep.initial,plan.day);
-        Data($"POPULATION band {deep.band}: initial {deep.initial}, target {target}, the player kills {kill}: living {deep.living}, in dens {deep.pending}; {PopulationLedger.Summary()}");
+        Data($"POPULATION band {deep.band}: initial {deep.initial}, target {target}, the region held {heldThen}; the player kills {kill} to leave {leave}: living {deep.living}, in dens {deep.pending}; {PopulationLedger.Summary()}");
         float killedAt=fake;
         int evals=PopulationLedger.Evaluations;
         var off=new List<string>();

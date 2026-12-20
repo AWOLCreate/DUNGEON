@@ -322,3 +322,8 @@ Report from the lead: EcologyCheck.World 30/1 on merged master, "8 of 12 alive",
 - **Result** on the thinned dungeon (12 living, cap 1): EC75WorldG 11 of 12, EC80WorldG1 30/0 with 15 routes refused and no death to the ruins. The 75 % floor is unchanged.
 - **Switch for comparison:** `MonsterBrain.TrapWary` (static, on in the game); harness `-ecoWary off`, `-ecoGrace forced`.
 - **For traps pass 3:** roam routes are planned in `MonsterRoam.cs` (`TrapOnWay`, and `Resettle` in `MonsterKin.cs`) with `NavMesh.AllAreas`. When the Trap area cost exists these two calls should use it; `KnowsTrap` can then feed which tiles a group knows. No trap file was edited.
+
+### TrapPaths in the brain's planning (after traps pass 3 was merged)
+- Every `NavMesh.CalculatePath(..., NavMesh.AllAreas, ...)` a brain makes now goes through `TrapPaths.Path(this, a, b, path)`: `MonsterBrain.Go`, the far-tier road and the roam route check in `MonsterRoam.cs`, the Hound's scent path in `MonsterHound.cs`, and `Resettle` in `MonsterKin.cs`. A creature therefore plans round the floor of traps its own tribe laid (area "Trap <tribe>", cost `TrapTuning.knownTrapCost`).
+- The area cost only covers a tribe's own traps. Traps of the ruins that a creature knows because they lie on its home ground, or because one of its kind was struck, are kept clear of by the roam route check (`KnowsTrap`, `TrapOnWay`), which refuses the route instead of costing it.
+- `TrapMechanism.Knows(m)` narrowed: its own tribe's traps never catch it; home-ground traps are safe only while `MonsterBrain.AtAWalk` (no quarry, not tracking, not pursuing or fleeing, not flinching, staggered or being knocked about). A resident chasing a player through its own room can now be caught by the room's trap.
