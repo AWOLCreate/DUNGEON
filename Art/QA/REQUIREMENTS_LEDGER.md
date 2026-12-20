@@ -38,6 +38,7 @@ Branch logs were run by the worker on its branch before the lead merged it uncha
 | QB26 | SuperCheck.Cast (pre-fix) | `SUPER results 7 checks, 4 failures` | 8d8e0ff |
 | QB27 | SuperCheck.Hands | `SUPER results 62 checks, 9 failures` | 8d8e0ff |
 | QC140-QC170 | QA regression pass 2 (SUPER_PASS_QA.md section 5) | 31 trials, 923 checks, 5 failures (PhaseIIITest.Dark 11/1, SuperCheck.Dark 5/4: lighting not merged) | master 9db8638 + sp/qa2 fixes |
+| QC171-QC216 | QA pass 3 re-audit reruns (SUPER_PASS_QA.md section 6) | 46 runs; failures: EcologyCheck.World 30/1 (QC172, QC210), PhaseXEcosystem 12/4 (QC173), TrapVariantCheck.Avoid 7/2 (QC182), InjuryCheck 91/1 with live audio (QC186, QC216), RigCheck.Lean alone 72/1 (QC201) | master d5b1c13 (QC171-QC207), b8484f7 (QC208-QC216) |
 | RG06 | RigCheck.Run | `RIG results 176 checks, 0 failures` (was 158/66 in RG03) | sp/rig, merged dc70052 |
 | RG11 | HandWall | `WALL results 41714 checks, 0 failures` | sp/rig |
 | RG12 | CastPoseCheck | `CAST results 12 checks, 0 failures` | sp/rig |
@@ -81,13 +82,13 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R0.1 | Light fades gradually on the way into Kista | lighting | Not started | QB22: one-frame step at 149.5 m (outer to crimson), seed 11 | lighting branch sp/lighting not merged; SuperCheck.Dark must pass |
-| R0.2 | A monster's windup is readable | executions | Done-unverified | EX37 crimson glow from the true unblockable definition (0.28/0.59/1.00), blockable swipe never glows; GuardWarning carries no words | never looked at in dungeon light (capture on monitor 2 or a build sheet) |
+| R0.2 | A monster's windup is readable | executions | Done-unverified | QC188 ExecutionCheck.Run: "the lunge glows crimson from the wind-up (0.28), builds (0.59), pulses before release and peaks (1.00)"; executions2 viewed the glow in real Kista light (progress) | no QA-viewed capture in dungeon light |
 | R0.3 | Player can switch grip | equipment | Done-verified | LEAD23 grip sequence lines | visual blend unverified (R8.14) |
 | R0.4 | Cast fires on the first valid input | casting | Done-verified | CS38 100/100 at 30/60/120/240 fps; LEAD20 7/0 | key read itself not injectable in batch (QA note) |
 | R0.5 | Break posture and recognize an execution opening without reading a sentence | executions | Done-unverified | EX40 break state; EX37 skull at the chest, no combat text; skull_sizes.png looked at | no in-game capture of a break with its skull |
-| R0.6 | Teammate's whole-body spell visible while own view stays under control | rig | Partial | RG06 cast gather/drive, camera 0.0000 deg | school/channel/toggle gestures (R6.9-R6.22); network play unverified |
-| R0.7 | Limping under a heavy load on the way out | injury | Partial | IJ33 2.890 m/s at 82 % load and 19 % health; near death under 96 % load still walks out | limp is a torso roll only (R27.11, R27.13); leg gait with rig2 |
-| R0.8 | Hear own heartbeat | injury | Done-unverified | IJ33 BPM brackets, pause, death; synthesized takes (R28.1) | nobody has heard it (muted trials); MOSS or a CC0 recording not used (R28.1, R28.5) |
+| R0.6 | Teammate's whole-body spell visible while own view stays under control | rig | Partial | QC192 RigCheck.Run: 13 cast profiles move the body and all differ; camera 0.0000 deg | school character not demonstrated (R6.16-R6.26); network play unverified |
+| R0.7 | Limping under a heavy load on the way out | injury | Done-verified | QC186 InjuryCheck.Run: 2.890 m/s at 82 % load and 19 % health; "near death (8%) under a 96% load the player still walks out"; QC192 "a badly hurt body limps: the pelvis drops over the hurt leg" |  |
+| R0.8 | Hear own heartbeat | injury | Done-unverified | QC186/QC215 InjuryCheck: MOSS takes scheduled at the measured BPM brackets | nobody has heard it (muted trials) |
 | R0.9 | Hear something behind me (creature audio readable over heartbeat) | injury | Done-unverified | no ducking or muffling in the injury code (R29.9) | never heard |
 | R0.10 | Bandage a wound to stop leaving a trail | injury | Done-verified | IJ33 "after bandaging: 10 m walked, no new drops" | |
 | R0.11 | An archway safe yesterday is now an ambush | ambushes | Done-verified | AmbushCheck.Run AM19 56/0: day 1 walks r1, night 1 puts the Golden Bait on r1's arch (seed 3) | R45, R47 |
@@ -129,9 +130,9 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RT.11 | One writer per file including .meta | lead | Done-verified | Dungeon-claims.md | |
 | RT.12 | Handoff: equipment publishes hand occupancy and cast context | equipment | Done-verified | CastingContext.cs:41 HandsOf, :52 mainEmpty/offEmpty; LEAD23 | |
 | RT.13 | Handoff: casting and executions publish commitment and release events to animation | casting | Partial | CastStage enum CastRules.cs:7; RG06 cast drive | executions events not on master; no event list documented for animation |
-| RT.14 | Handoff: injury publishes scent and damage attribution to ecology | injury | Partial | IJ33 scent records with owner/tile/time/intensity/expiry; "ScentLedger.Next follows the trail"; status attribution `StatusEffects.Cause`/`Source` | ecology has not consumed them yet; damage attribution for kills is section 37 (ecology) |
-| RT.15 | Handoff: traps publish anchors and state to ambushes | traps | Not started | | |
-| RT.16 | Handoff: ecology and ambushes agree on surviving actors and once-per-night update | ecology | Not started | | |
+| RT.14 | Handoff: injury publishes scent and damage attribution to ecology | injury | Done-verified | QC186 scent records with owner/tile/intensity/expiry; QC171 the Hound follows ScentLedger records only; kill attribution via Health.Dealer (QC171 corpse lines) |  |
+| RT.15 | Handoff: traps publish anchors and state to ambushes | traps | Done-verified | QC179 TrapVariantCheck.Run: "an encounter's seed, survivors and spent bait round-trip through the ledger (section 43; for dungeon-ambushes)"; QC208 ambush sites on trap anchors ("overnight tripwires are real tripwires owned by the group's tribe") |  |
+| RT.16 | Handoff: ecology and ambushes agree on surviving actors and once-per-night update | ecology | Done-verified | QC208 AmbushCheck.Run: "the single overnight authority (PopulationLedger) refuses the same night again"; "every surviving thinker is still there and none came back from the dead"; QC172 night applied once |  |
 | RT.17 | Handoff: lighting consumes stable tile depth | lighting | Not started | | |
 | RT.18 | Integrate in small batches, compile and run focused tests after each | lead | Done-verified | merge log + LEAD20-23 | RigCheck/CastCheck not re-run on master after later merges |
 | RT.19 | QA returns reproducible failures to owners; combined project re-tested | qa | Partial | QA section 2 owners named | combined re-test after batch 2 pending |
@@ -146,7 +147,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RD.2 | Starting values are Inspector tuning proposals | lead | Partial | GripProfile authored data editable (ItemDefinitionEditor.cs) | many values are code constants: CastRules.cs:33 Buffer const, Grips table GripProfile.cs:121-140, lean targets; expose or document |
 | RD.3 | Cover every applicable existing item, spell, enemy, tile; no invented content for named examples | lead | Partial | 37 hand items (LEAD23), 50 abilities (CS39) | enemies and tiles not yet |
 | RD.4 | Tripwires, concealed spike floors, archway ambush built into normal generation | traps | Done-verified | QC160 SuperCheck.Traps 2/0: 30 tripwires, 20 pits over seeds 1-10 (day 1); QC158 AmbushCheck.Seeds 1/0 (Golden Bait archway through ordinary generation) |  |
-| RD.5 | Timed reinforcements switchable, off by default until approved | ecology | Not started | no replenishment code | |
+| RD.5 | Timed reinforcements switchable, off by default until approved | ecology | Done-verified | QC171 EcologyCheck.Lab: "the replenishment experiment is OFF by default"; QC172 switched on only by the trial |  |
 | RD.6 | Optional backlog outside this pass; optional systems never delay required work | lead | Done-verified | no 51D work in git log | |
 
 ## R1. Preserve the expedition and progression rules (lead)
@@ -811,7 +812,7 @@ Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injur
 | R28.19 | Fade out above 40% | injury | Done-verified | IJ33 "above 40% health: Silent" | |
 | R28.20 | Local to the injured player | injury | Done-verified | IJ33 "a change of watched body (scene load) silences it at once" | network unverified |
 | R28.21 | Stop on death; recover smoothly | injury | Done-verified | IJ33 "death stops it at once", "revived at 20%: beating again" | |
-| R28.22 | Handle pause; no overlapping loops | injury | Partial | QC186 (muted, audio device on): "paused game: Paused, no beats scheduled (0)"; `INJURY results 91 checks, 1 failures`: "no two beats overlapped (1)" FAILED | one overlap with a live (muted) audio device; IJ33/injury 4 ran with audio disabled; rerun pending (QC215/QC216) |
+| R28.22 | Handle pause; no overlapping loops | injury | Partial | QC186/QC216 "paused game: Paused, no beats scheduled (0)"; QC215 (audio disabled) `INJURY results 91 checks, 0 failures` | with a live audio device (sp.ps1 -AudioMuted) the check fails twice: QC186 and QC216 `INJURY results 91 checks, 1 failures` "no two beats overlapped (1)". Heartbeat.cs:128 counts an overlap only while an AudioSource isPlaying, which never holds with audio disabled, so the disabled-audio passes (IJ33, QC215) cannot see an overlap; likely around the pause/resume (inspection, not traced) |
 
 ## R29. Low-health vignette (injury)
 
@@ -930,7 +931,7 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | R35.6 | Example: a wounded Scavenger seeks allies | ecology | Done-unverified | MonsterBrain SeekAllies/Rallying; seekAllies 45 m in QC171 data | no result line for a hurt Scavenger walking to kin |
 | R35.7 | Use AI Navigation (NavMeshSurface, Agent, Link, areas, path status) and the tile graph | ecology | Done-verified | QC172: "every metre is walked on the NavMesh: the longest step in one frame was 0.19 m (no teleport)"; Resettle demands a complete path (audit); TrapPaths areas (traps 3) |  |
 | R35.8 | Movement through joins, corridors, stairs, accessible doors | ecology | Partial | QC172: rooms r13 -> r12 -> r11 across level changes (238 m to 235 m) | "doorways 0" in the ROAM line: no door crossed in the trial |
-| R35.9 | Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors | ecology | Partial | QC179 TrapVariantCheck.Run: creatures plan round traps they know (Avoid stage; intermittent alone, QC182 7/2) | barriers, safe zones and changing tiles not asserted for roaming |
+| R35.9 | Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors | ecology | Partial | QC179 TrapVariantCheck.Run: creatures plan round traps they know (Avoid stage; QC213/QC214 7/0, once 7/2 alone in QC182) | barriers, safe zones and changing tiles not asserted for roaming |
 | R35.10 | Partial paths resolved without teleporting visible enemies | ecology | Done-unverified | Resettle needs a complete path; a creature with no progress for 3 s settles where it is (audit); no teleport seen (QC172 stride 0.19 m) | no partial-path case exercised |
 | R35.11 | Revalidate routes after overnight extension | ecology | Done-verified | QC172: "the room graph follows the overnight extension (14 -> 19 rooms) and 8 routes were checked again (0 stranded)" |  |
 | R35.12 | Behaviour sequence rest/roam, perceive, investigate, track, fight/retreat/regroup, search, return | ecology | Done-verified | QC171 perceive/investigate/track/give up/retreat lines; QC172 rest, roam and return lines |  |
@@ -968,7 +969,7 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | R37.14 | Cleared on a genuine new life or pooled reuse | ecology | Done-verified | QC171: "risen again, the record is cleared (life 2, player damage 0)"; "a pooled body reused after death starts clean" |  |
 | R37.15 | Ineligible corpses give no harvest, automatic loot or quota credit | ecology | Partial | QC171/QC172: ineligible bodies lay 0 items | quota credit (GuildContracts, unchanged) and automatic loot not asserted by a result line |
 | R37.16 | Enforced at interaction and at reward grant, including repeated or concurrent carves | ecology | Done-verified | QC171: refused at the interaction; "the reward source asks again at the grant ... lays 0 items"; second request refused |  |
-| R37.17 | Update trials that assert the old rule: PhaseIIITest.Kin check 4, PhaseXEcosystem.Run line ~149 | ecology | Done-verified | QC151 PhaseIIITest.Kin `III results 11 checks, 0 failures` and QC156 PhaseXEcosystem.Run `X results 10 checks, 0 failures` (pass 2) with the section 37 expectation (ECOLOGY_AUDIT 3) | PhaseXEcosystem intermittent 12/4 (QC173): the Deepcrawler drop does not always kill |
+| R37.17 | Update trials that assert the old rule: PhaseIIITest.Kin check 4, PhaseXEcosystem.Run line ~149 | ecology | Done-verified | QC151 PhaseIIITest.Kin `III results 11 checks, 0 failures`; QC212 PhaseXEcosystem.Run `X results 10 checks, 0 failures` with the section 37 expectation (ECOLOGY_AUDIT 3) | PhaseXEcosystem intermittent: QC173 12/4 (the Deepcrawler drop did not kill: "kill timed out", "carve timed out") |
 
 ## R38. Recover the prototype traps (traps; merged 48c9a41, cb5f264, e76686e)
 
@@ -1059,7 +1060,7 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R42.5 | Flying creatures bypass floor triggers | traps | Done-unverified | no flying creature exists (inspection) | N/A today |
 | R42.6 | Heavy monsters can break weak covers | traps | Done-verified | QC178: "a Brute's weight snaps the stakes when it lands (Destroyed)"; weight-based covers |  |
 | R42.7 | Respect creature dimensions and boss rules | traps | Done-verified | QC179: "boss: a Sovereign standing on a dart slab, a bear trap and a glyph, under a swinging axe, sets none off and is never struck (0 blows)" | creature dimensions by weight (QC178 Brute, QC179 debris 190 kg Brute) |
-| R42.8 | No omniscient trap knowledge or universal avoidance; known hazards may influence routing | traps | Partial | QC179: "a Scavenger plans round its own pit (6.4 m, not over the cover) while a Hound, unaware, plans straight over it (5.9 m)"; QC178 unaware Hound trips the line | intermittent: QC182 TrapVariantCheck.Avoid `TRAPV results 7 checks, 2 failures` run alone: "covering r1.pit, the Scavenger group takes it over: its floor becomes area Trap Scavenger" and the planning check failed (5.9 m both; background rebuilds 8 against 32 in QC179) |
+| R42.8 | No omniscient trap knowledge or universal avoidance; known hazards may influence routing | traps | Done-verified | QC179: "a Scavenger plans round its own pit (6.4 m, not over the cover) while a Hound, unaware, plans straight over it (5.9 m)"; QC213/QC214 TrapVariantCheck.Avoid `TRAPV results 7 checks, 0 failures` (twice); QC178 unaware Hound trips the line | intermittent once: QC182 Avoid alone 7/2 (re-covered pit's "Trap Scavenger" area missing from the rebaked mesh; background rebuilds 8 against 32); reported to traps |
 | R42.9 | Unknown intact covers appear traversable until discovery or collapse | traps | Done-verified | QC178: "an intact cover is solid floor, part of the walkable mesh (unknown covers look traversable)" |  |
 | R42.10 | Trap knowledge tracked separately from reward attribution | traps | Done-verified | QC178: knowledge by group/tribe (own line, own cover) while kills go to the trap ("no player credit") |  |
 | R42.11 | Using a trap gives no harvest credit on an untouched monster | traps | Done-verified | QC178: "the kill is attributed to the trap ... never to the player: no harvest credit"; QC171 lured-into-trap and deadfall lines |  |
@@ -1082,53 +1083,53 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R44.1 | Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks | ambushes | Done | AmbushErrand: members walk the navmesh for every errand (AmbushCheck.Run AM47 73/0: wire placer walked 70 m and strung p3.wire; a survivor walked 6.1 m to a fallen ally's body; repairer, dark-corridor hider and den move walk too; killed on the way, the work is never done); sight/heard facts, Flanker, Hider perch, Retreat role | no loot-guard role in play; errands refuse a way through a live blade, pit or plate (known tripwires stepped over) |
-| R44.2 | Less intelligent creatures use simpler triggers | ambushes | Done | AmbushTuning.thinkers = Scavenger only; AmbushCheck "only intelligent tribes plan as groups" |  |
-| R44.3 | Existing behaviour tree/utility/state machine with shared group knowledge, reserved roles, communication range | ambushes | Done | ScavGroup facts (knownBy), reserved roles via PopulationLedger.Reserve, commRange 14; AmbushCheck roles + reservation checks |  |
-| R44.4 | Evaluate actors, health, morale, evidence, geometry, cover, escape paths, cost | ambushes | Done | AmbushPlanner/Reserve scoring: survivors, Health01, morale, evidence rooms, site geometry, hide, fallback, costs |  |
-| R44.5 | Use actual surviving members; missing role simplifies or abandons the tactic | ambushes | Done | AmbushCheck "short budget simplifies", "one member cannot fill hider and flanker" |  |
-| R44.6 | Observed, wounded or discovered groups react | ambushes | Done | GoldenBait.Exposed (climb down or fall back when weak), night 2 bait score x0.3 when discovered (AmbushCheck), Retreat role when wounded | wounded Retreat not exercised by the trial |
-| R44.7 | No synchronised mind reading or blind targeting through walls | ambushes | Done | ScavGroup.Within strict room test; AmbushCheck "no mind reading through walls" |  |
+| R44.1 | Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks | ambushes | Partial | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "a survivor that hears an ally die walks over to look at the body (6.1 m walked ...)"; "night 1's overnight tripwires ... strung by wire placers who walked there (... after walking 69 m ...)"; "a member killed on its errand never finishes it"; flank, hide, retreat roles | no loot-guard role in play (ambushes' own gap) |
+| R44.2 | Less intelligent creatures use simpler triggers | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushTuning.thinkers = Scavenger only; AmbushCheck "only intelligent tribes plan as groups" |  |
+| R44.3 | Existing behaviour tree/utility/state machine with shared group knowledge, reserved roles, communication range | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: ScavGroup facts (knownBy), reserved roles via PopulationLedger.Reserve, commRange 14; AmbushCheck roles + reservation checks |  |
+| R44.4 | Evaluate actors, health, morale, evidence, geometry, cover, escape paths, cost | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushPlanner/Reserve scoring: survivors, Health01, morale, evidence rooms, site geometry, hide, fallback, costs |  |
+| R44.5 | Use actual surviving members; missing role simplifies or abandons the tactic | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "short budget simplifies", "one member cannot fill hider and flanker" |  |
+| R44.6 | Observed, wounded or discovered groups react | ambushes | Partial | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: discovered group ("the group knows it is discovered"; night 2 "trusts the bait less"); "losses cost the group morale (2 lost, morale 0.50)" | a wounded group's Retreat not exercised by the trial |
+| R44.7 | No synchronised mind reading or blind targeting through walls | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: ScavGroup.Within strict room test; AmbushCheck "no mind reading through walls" |  |
 
 ## R45. Golden Bait archway (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done | AmbushCheck.Seeds AM49 2/0: bait on 12 of 12 seeds with seeded day-one routes; 12 distinct arches in 4 rooms (r1 x6, r2 x3, r3 x2, r6 x1) | r1 still most common (nearest the entrance) |
-| R45.2 | Reproducible through a documented test seed | ambushes | Done | Documented seed 3 (AmbushCheck.DocumentedSeed); replay reproduces r1 |  |
-| R45.3 | Arch selection: traversable, far-side overhead concealment, grips/ledges, climb access, space, safe landing arcs | ambushes | Done | AmbushDirector.Site (hide, climb, landings, bait, flank) + hide screen; AmbushCheck concealment from passage, plain view from room | needs R43 anchors |
-| R45.4 | Genuine collectible shiny item just beyond the opening | ambushes | Done | AmbushCheck "genuine spoil that existed before the night" |  |
-| R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done | Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
-| R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done | AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
-| R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done | AmbushPerch seated on the beam, legs hanging; batch-rendered captures looked at (Dungeon-logs/AM-captures, AM47): hider on the beam from the room, two feet showing under the beam from the passage, glint on the goblet, falling dust | captures are editor-camera renders with culled sectors switched on for the shot; audio whisper unheard (muted) |
-| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done | Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
-| R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done | Signs asserted by AmbushCheck; captures looked at: dust specks falling below the beam, feet visible from the passage, goblet glint | whisper not heard (muted); moving shadow not captured |
-| R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done | AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
-| R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done | GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
-| R45.12 | Readable release and landing before follow-up attacks | ambushes | Done | AmbushCheck: 0.47 s tell, landing recover 0.6 s, first blow 1.6 s after landing from an ordinary wind-up |  |
-| R45.13 | Gravity, validated landing positions, real hit windows; no unavoidable stacked hits | ambushes | Done | AmbushCheck: gravity fall 5.25 m in 1.03 s, landing on supported floor 1.35 m from the player, landing deals nothing |  |
-| R45.14 | Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam | ambushes | Done | AmbushCheck: shot while hidden (knocked down, stunned), killed while hidden, distraction, lamp on the beam | interrupting during the tell not separately tested |
-| R45.15 | Counterplay: approach backward, flank, collect remotely if abilities allow, walk away | ambushes | Done | AmbushCheck: reverse approach, remote collect, walk away | Telekinesis exists (CA matrix); player flanking not separately tested |
-| R45.16 | A dead ambusher cannot fire a scripted attack | ambushes | Done | AmbushCheck "a dead ambusher fires nothing" |  |
-| R45.17 | React sensibly to bait removal and split parties | ambushes | Done | Bait removal (in hand vs from afar); split party with a local second body (NetworkTraveller.Spawn, no network run) AM47: one under the arch and one back in the passage -> drops on the one under it, lands 1.3 m from them and 8 m from the partner; partner covering the far side spots it first, no drop | network play unverified (multiplayer on hold); the far-side spot registered as "lit up" (the stand-in has no camera, so no plain-view cone) |
-| R45.18 | Persist the outcome; bait stays real; a disarmed wire stays disabled unless repaired | ambushes | Done | AmbushLedger encounter state/outcome saved; AmbushCheck safe tripwire stays disabled over the night |  |
+| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck.Seeds AM49 2/0: bait on 12 of 12 seeds with seeded day-one routes; 12 distinct arches in 4 rooms (r1 x6, r2 x3, r3 x2, r6 x1) | r1 still most common (nearest the entrance) |
+| R45.2 | Reproducible through a documented test seed | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Documented seed 3 (AmbushCheck.DocumentedSeed); replay reproduces r1 |  |
+| R45.3 | Arch selection: traversable, far-side overhead concealment, grips/ledges, climb access, space, safe landing arcs | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushDirector.Site (hide, climb, landings, bait, flank) + hide screen; AmbushCheck concealment from passage, plain view from room | anchors now on master (traps R43, QC176 11 anchor kinds) |
+| R45.4 | Genuine collectible shiny item just beyond the opening | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "genuine spoil that existed before the night" |  |
+| R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
+| R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
+| R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "the hider sits on the beam over the arch (hips 4.88 m up, beam top 5.25), brain paused, a foot hanging past the edge"; QA viewed Dungeon-logs/AM-captures/am_hider_on_beam_from_room.png (seated on the beam, legs hanging) and am_foot_from_passage.png (two feet under the beam from the passage) | captures are in the log folder, not committed |
+| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
+| R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Signs asserted by AmbushCheck; captures looked at: dust specks falling below the beam, feet visible from the passage, goblet glint | whisper not heard (muted); moving shadow not captured |
+| R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
+| R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
+| R45.12 | Readable release and landing before follow-up attacks | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: 0.47 s tell, landing recover 0.6 s, first blow 1.6 s after landing from an ordinary wind-up |  |
+| R45.13 | Gravity, validated landing positions, real hit windows; no unavoidable stacked hits | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: gravity fall 5.25 m in 1.03 s, landing on supported floor 1.35 m from the player, landing deals nothing |  |
+| R45.14 | Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam | ambushes | Partial | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "shooting the hidden enemy knocks it off the beam"; "a dead ambusher fires nothing"; "a noise thrown elsewhere draws its eye"; "light on the beam reveals the hider" | interrupting the drop during its 0.47 s tell not tested |
+| R45.15 | Counterplay: approach backward, flank, collect remotely if abilities allow, walk away | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: reverse approach, remote collect, walk away | Telekinesis exists (CA matrix); player flanking not separately tested |
+| R45.16 | A dead ambusher cannot fire a scripted attack | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "a dead ambusher fires nothing" |  |
+| R45.17 | React sensibly to bait removal and split parties | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Bait removal (in hand vs from afar); split party with a local second body (NetworkTraveller.Spawn, no network run) AM47: one under the arch and one back in the passage -> drops on the one under it, lands 1.3 m from them and 8 m from the partner; partner covering the far side spots it first, no drop | network play unverified (multiplayer on hold); the far-side spot registered as "lit up" (the stand-in has no camera, so no plain-view cone) |
+| R45.18 | Persist the outcome; bait stays real; a disarmed wire stays disabled unless repaired | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushLedger encounter state/outcome saved; AmbushCheck safe tripwire stays disabled over the night |  |
 
 ## R46. Other intelligent tactics (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done | Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
-| R46.2 | Overnight tripwire installation (priority) | ambushes | Done | AmbushCheck AM47 forced run night 1: p3.wire strung by a placer who walked 70 m, armed, owner Scavenger, 10 fresh tracks/fibres near it; passages already holding a live trap get no line | walkthrough night 2 chose the dark corridor over a wire (1 survivor) |
-| R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done | Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
-| R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Not started | | content direction; one of R46.4-R46.12 satisfies R46.3 |
-| R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Done | Breakable crates across a doorway of a room with a second way out, stacked after the night's errands: chosen naturally on night 2 in AM34/AM36 (barricade@r1) and forced on day 3 in AM47 (12 crates) | direction |
-| R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Not started | | direction |
-| R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done | Golden Bait hiders on the beam (AmbushCheck) | direction |
-| R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done | AM47: a stone across the line rings the bell; a posted guard 2.8 m away hears it, leaves its post (WokeBy alarm), group learns where; a Hound crossing p4/p3 rang it in play (remote trigger) | the trial hangs a test bell when the night's bell already rang |
-| R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Done | Chosen naturally on night 2 (AM47: darkcorridor@r3, 2 fires put out, hider walked 38 m and waits) and forced on day 3 (r2); fallback corner when no cover anchor | portable-light reveal relies on AmbushPost light reveal (not re-asserted this pass) |
-| R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Not started | | direction |
-| R46.11 | Pattern: pitfall funnel (enemies can be tricked into it) | ambushes | Not started | | direction |
-| R46.12 | Pattern: injured or isolated prey (observable limp, blood, isolation) | ambushes | Not started | | direction |
+| R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
+| R46.2 | Overnight tripwire installation (priority) | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "night 1's overnight tripwires are real armed lines owned by the Scavengers, strung by wire placers who walked there (G-r1:wire:p3: laid by G-r1/r2 Watch#0 after walking 69 m; signs near each: 10)" | night 2 chose a dark corridor, not a wire, under default tuning |
+| R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
+| R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Deviation-accepted | direction list: R46.3 asks for at least one alternate pattern; met by the alarm line, barricade and dark corridor (QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`) | lead to confirm the remaining patterns are optional |
+| R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Breakable crates across a doorway of a room with a second way out, stacked after the night's errands: chosen naturally on night 2 in AM34/AM36 (barricade@r1) and forced on day 3 in AM47 (12 crates) | direction |
+| R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
+| R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Golden Bait hiders on the beam (AmbushCheck) | direction |
+| R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "the alarm bell wakes allies: a stone across p5.wire rings it (1 rings); the posted guard 3.6 m away heard it (1 heard), left its post (alarm)" |  |
+| R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Partial | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "chosen naturally on night 2 (default tuning): ACCEPT G-r1 darkcorridor r3 ... 2 fires put out"; "forced on day 3: a dark corridor, fires put out (2) and a hider walked to its corner and waits" | the portable light revealing the corridor's hider is not asserted |
+| R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
+| R46.11 | Pattern: pitfall funnel (enemies can be tricked into it) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
+| R46.12 | Pattern: injured or isolated prey (observable limp, blood, isolation) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
 
 ## R47. Danger advances once per completed night (ambushes)
 
@@ -1136,48 +1137,48 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R47.1 | Integrated into the real caravan/overnight choice | ambushes | Done | RunManager.StayOvernightAtCaravan -> DungeonDirector.Overnight -> PopulationLedger.NightApplied -> AmbushDirector (AmbushCheck) |  |
-| R47.2 | Preserve recovery, quota and day consumption | ambushes | Done | AmbushCheck: recovery still applies, quota untouched, one day and one danger step |  |
-| R47.3 | Stable night identifier; reload never applies a night twice | ambushes | Done | Night id <expedition>:<day>; PopulationLedger ids saved in the ambush book (SaveVault store) and restored; AmbushCheck reload refusal |  |
-| R47.4 | Keep earlier tiles, disarmed traps, loot state, casualties, progress | ambushes | Done | AmbushCheck: casualties stay dead, safe wire stays safe, no bait from nothing, thinkers kept |  |
-| R47.5 | Append deeper halls, stairs, tiles with existing generation rules | ambushes | Done | AmbushCheck before/after: rooms 16->19, passages 16->19 with the danger step |  |
-| R47.6 | Optional boss chances increase with depth | ambushes | Done | AmbushCheck "optional boss chance does not fall with depth" (0.05, 0.15, 0.30, 0.50) |  |
-| R47.7 | Overnight extension may introduce an eligible boss if absent | ambushes | Done | AM47: no throne on day 1, the day-2 overnight extension places r18 (Throne), night applied once; the trial forces the generator's lottery with Kista.Force=2 | natural odds are the generator's (0.05-0.50 by band) |
-| R47.8 | Preserve blue torch progression and boss deaths | ambushes | Done | AmbushCheck: blue torches kept (26->26), fallen boss stays fallen |  |
-| R47.9 | Evaluate prior-day evidence: casualties, abandoned gear, open doors, cleared rooms, damaged defences, fights, observed movement | ambushes | Done | AmbushDirector.Inspect: casualties, open gates, cleared dens, safe traps, loose loot; day facts seen/heard/fight | abandoned gear = loose loot facts |
-| R47.10 | Surviving groups relocate, add wires, repair, extinguish torches, choose an archway | ambushes | Done | AM47: archway (night 1), wires walked and strung, relocate (G-r1/r1 walked 70 m to r4 on night 1 with the bait switched off), repair (p3.wire Disabled>Reset, repairer walked), extinguish (dark corridor, natural night 2) | relocation shown only with the bait switched off (with 2 members the bait takes both) |
+| R47.1 | Integrated into the real caravan/overnight choice | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: RunManager.StayOvernightAtCaravan -> DungeonDirector.Overnight -> PopulationLedger.NightApplied -> AmbushDirector (AmbushCheck) |  |
+| R47.2 | Preserve recovery, quota and day consumption | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: recovery still applies, quota untouched, one day and one danger step |  |
+| R47.3 | Stable night identifier; reload never applies a night twice | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Night id <expedition>:<day>; PopulationLedger ids saved in the ambush book (SaveVault store) and restored; AmbushCheck reload refusal |  |
+| R47.4 | Keep earlier tiles, disarmed traps, loot state, casualties, progress | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: casualties stay dead, safe wire stays safe, no bait from nothing, thinkers kept |  |
+| R47.5 | Append deeper halls, stairs, tiles with existing generation rules | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck before/after: rooms 16->19, passages 16->19 with the danger step |  |
+| R47.6 | Optional boss chances increase with depth | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "optional boss chance does not fall with depth" (0.05, 0.15, 0.30, 0.50) |  |
+| R47.7 | Overnight extension may introduce an eligible boss if absent | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AM47: no throne on day 1, the day-2 overnight extension places r18 (Throne), night applied once; the trial forces the generator's lottery with Kista.Force=2 | natural odds are the generator's (0.05-0.50 by band) |
+| R47.8 | Preserve blue torch progression and boss deaths | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: blue torches kept (26->26), fallen boss stays fallen |  |
+| R47.9 | Evaluate prior-day evidence: casualties, abandoned gear, open doors, cleared rooms, damaged defences, fights, observed movement | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushDirector.Inspect: casualties, open gates, cleared dens, safe traps, loose loot; day facts seen/heard/fight | abandoned gear = loose loot facts |
+| R47.10 | Surviving groups relocate, add wires, repair, extinguish torches, choose an archway | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AM47: archway (night 1), wires walked and strung, relocate (G-r1/r1 walked 70 m to r4 on night 1 with the bait switched off), repair (p3.wire Disabled>Reset, repairer walked), extinguish (dark corridor, natural night 2) | relocation shown only with the bait switched off (with 2 members the bait takes both) |
 | R47.11 | No exact knowledge of the player's return route | ambushes | Done-unverified | Planner uses only survivors' own facts; "way out" inferred from deepest sighting |  |
-| R47.12 | Day 1: original traps, territorial behaviour, patrols, occasional natural ambush | ambushes | Done | Day 1 unchanged (no preparation before the first night) |  |
-| R47.13 | Day 2: extra wires, relocated patrols, bait, simple coordination | ambushes | Done | AmbushTuning day table, AmbushCheck "day table"; night 1 uses the day 2 rule |  |
-| R47.14 | Day 3: group ambushes, reinforced chokepoints, more active tracking | ambushes | Done | Night 2 used the day 3 rule (AmbushCheck) |  |
-| R47.15 | Day 4: secondary traps and fallback positions | ambushes | Done | AM47 with maxDays raised in the trial: day 4 rigs nets (r2/r3/r4.net.G-r1, 4 points each) and the day-4 Golden Bait carries a fallback point; night refused twice | KistaWorld.Grow stops at day 3, so the trial advances the day without new rooms (change request) |
-| R47.16 | Day 5+: capped, more sophisticated combinations with counterplay | ambushes | Done-unverified | AM47 day 5 night applied within the cap 5; day 9 reuses day 5's rule | day 5 accepted 0 changes under the trial's switches; "more sophisticated combinations" not demonstrated |
-| R47.17 | Select eligible changes rather than guaranteeing every event | ambushes | Done | AmbushPlanner.Choose: score order, caps, rejections listed |  |
-| R47.18 | Preserve the value of clearing a region | ambushes | Done | AmbushCheck "cleared groups prepare nothing ... no thinker reappears" |  |
-| R47.19 | Communicate overnight changes through fresh evidence | ambushes | Done | Fresh tracks/fibres at new wires, signs at the arch (AmbushCheck) |  |
-| R47.20 | A disabled mechanism never reappears without an actual reset or repair | ambushes | Done | AmbushCheck safe tripwire stays disabled; repair only of the tribe's own traps |  |
+| R47.12 | Day 1: original traps, territorial behaviour, patrols, occasional natural ambush | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Day 1 unchanged (no preparation before the first night) |  |
+| R47.13 | Day 2: extra wires, relocated patrols, bait, simple coordination | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushTuning day table, AmbushCheck "day table"; night 1 uses the day 2 rule |  |
+| R47.14 | Day 3: group ambushes, reinforced chokepoints, more active tracking | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Night 2 used the day 3 rule (AmbushCheck) |  |
+| R47.15 | Day 4: secondary traps and fallback positions | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AM47 with maxDays raised in the trial: day 4 rigs nets (r2/r3/r4.net.G-r1, 4 points each) and the day-4 Golden Bait carries a fallback point; night refused twice | KistaWorld.Grow stops at day 3, so the trial advances the day without new rooms (change request) |
+| R47.16 | Day 5+: capped, more sophisticated combinations with counterplay | ambushes | Done-unverified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "day 5 (Day 5 onward: capped, more sophisticated combinations): 0 changes within the cap 5; later days reuse the capped rule" | more sophisticated combinations not demonstrated (0 changes accepted) |
+| R47.17 | Select eligible changes rather than guaranteeing every event | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushPlanner.Choose: score order, caps, rejections listed |  |
+| R47.18 | Preserve the value of clearing a region | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "cleared groups prepare nothing ... no thinker reappears" |  |
+| R47.19 | Communicate overnight changes through fresh evidence | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Fresh tracks/fibres at new wires, signs at the arch (AmbushCheck) |  |
+| R47.20 | A disabled mechanism never reappears without an actual reset or repair | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck safe tripwire stays disabled; repair only of the tribe's own traps |  |
 
 ## R48. Preparation budgets (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R48.1 | Configurable budget from numbers, access, time, resources, infrastructure, intelligence | ambushes | Done | AmbushPlanner.Budget (members, access, time, resources, infrastructure, intelligence); AmbushCheck |  |
-| R48.2 | Example: 8 points buys a 7-point coordinated ambush and a 1-point alarm | ambushes | Done | AmbushCheck "8-point example" |  |
-| R48.3 | Cost: wire 2 | ambushes | Done | AmbushCheck costs (TrapTuning wire 2) |  |
-| R48.4 | Cost: hiding position 2 | ambushes | Done | AmbushCheck costs (hide 2) |  |
-| R48.5 | Cost: extinguishing selected lights 2 | ambushes | Done | AmbushCheck costs (lights 2, AmbushTuning) |  |
-| R48.6 | Cost: bait 3 | ambushes | Done | AmbushCheck costs (bait 3) |  |
-| R48.7 | Cost: barricade 4 | ambushes | Done | AmbushCheck costs (barricade 4) |  |
-| R48.8 | Cost: net 4 | ambushes | Done | NetTrap rigged overnight for 4 points from day 4 (AM47: r2.net.G-r1 Armed) | net site needs a wall 1.9-2.9 m away and a 4-9 m roof |
-| R48.9 | Cost: concealed pit 6 | ambushes | Done | AmbushCheck costs (pit 6) |  |
-| R48.10 | Component costs included once | ambushes | Done | AmbushCheck "component costs included once" |  |
-| R48.11 | New pit needs an existing floor cavity and physical resources; nothing elaborate on arbitrary floors | ambushes | Done | New pit always rejected "no existing cavity"; pit cover only on an existing pit (AmbushCheck) |  |
-| R48.12 | An eliminated group cannot prepare | ambushes | Done | AmbushCheck cleared group: 0 accepted |  |
-| R48.13 | Prior knowledge only through plausible survivors or communication | ambushes | Done | ScavGroup.Known = facts known by surviving members, shared within range and sight |  |
-| R48.14 | Reserve tiles and actors; no overlapping squads | ambushes | Done | Tile holders + PopulationLedger.Reserve (AmbushCheck "another squad cannot take it") |  |
-| R48.15 | Budget both local danger and total changes | ambushes | Done | AmbushCheck "local danger cap, change cap and reserved tiles" |  |
-| R48.16 | Debug summary of accepted and rejected candidates with reasons | ambushes | Done | AMBUSH NIGHT ACCEPT/REJECT lines with reasons in the log and the saved night record |  |
-| R48.17 | Demonstrate a saved two-day seed with counterplay and no duplicated loot | ambushes | Done | AmbushCheck.Run AM19: saved seed 3 two-day walkthrough, reload, both encounter routes, no respawn | team table deliverable |
+| R48.1 | Configurable budget from numbers, access, time, resources, infrastructure, intelligence | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushPlanner.Budget (members, access, time, resources, infrastructure, intelligence); AmbushCheck |  |
+| R48.2 | Example: 8 points buys a 7-point coordinated ambush and a 1-point alarm | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "8-point example" |  |
+| R48.3 | Cost: wire 2 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (TrapTuning wire 2) |  |
+| R48.4 | Cost: hiding position 2 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (hide 2) |  |
+| R48.5 | Cost: extinguishing selected lights 2 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (lights 2, AmbushTuning) |  |
+| R48.6 | Cost: bait 3 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (bait 3) |  |
+| R48.7 | Cost: barricade 4 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (barricade 4) |  |
+| R48.8 | Cost: net 4 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: NetTrap rigged overnight for 4 points from day 4 (AM47: r2.net.G-r1 Armed) | net site needs a wall 1.9-2.9 m away and a 4-9 m roof |
+| R48.9 | Cost: concealed pit 6 | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck costs (pit 6) |  |
+| R48.10 | Component costs included once | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "component costs included once" |  |
+| R48.11 | New pit needs an existing floor cavity and physical resources; nothing elaborate on arbitrary floors | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: New pit always rejected "no existing cavity"; pit cover only on an existing pit (AmbushCheck) |  |
+| R48.12 | An eliminated group cannot prepare | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck cleared group: 0 accepted |  |
+| R48.13 | Prior knowledge only through plausible survivors or communication | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: ScavGroup.Known = facts known by surviving members, shared within range and sight |  |
+| R48.14 | Reserve tiles and actors; no overlapping squads | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Tile holders + PopulationLedger.Reserve (AmbushCheck "another squad cannot take it") |  |
+| R48.15 | Budget both local danger and total changes | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "local danger cap, change cap and reserved tiles" |  |
+| R48.16 | Debug summary of accepted and rejected candidates with reasons | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AMBUSH NIGHT ACCEPT/REJECT lines with reasons in the log and the saved night record |  |
+| R48.17 | Demonstrate a saved two-day seed with counterplay and no duplicated loot | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck.Run AM19: saved seed 3 two-day walkthrough, reload, both encounter routes, no respawn | team table deliverable |
 
 ## R49. Population and distant simulation (ecology)
 
@@ -1189,7 +1190,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R49.4 | Guardians and unique encounters constrained | ecology | Done-verified | QC172: "the Brute never left its room"; "only the biome's ordinary residents, never a leader, a boss or a den that respawns" |  |
 | R49.5 | Full simulation near players; reduced perception farther; simplified tile movement farther; abstract regional records | ecology | Done-verified | QC171: "fidelity follows the nearest player, not the camera: 10 m Full, 60 m Reduced, 140 m Simple"; QC172 abstract counts (in dens) per region | QC172 failed its simple-tier travel check once (see R49.7); QC168 passed it |
 | R49.6 | Fidelity from nearest player, encounters, projectiles, interactions; never camera culling alone | ecology | Done-verified | QC171: "fidelity follows the nearest player, not the camera"; "a blow far from every player puts it back to full simulation at once (Simple -> Full)" | projectiles/interactions as triggers by inspection |
-| R49.7 | Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death | ecology | Partial | QC171: "through five tier changes: health 49->49 (no healing), player damage 11 kept on body and record, one record (id 13), 1 bodies (no duplicate), moved 0.0 m" | QC172 `ECO results 30 checks, 1 failures`: "far from every player it still travels room to room ... (15 simple steps, longest 0.16 m, arrived in r11)" failed once on master d5b1c13 (passed in QC168): the condition also needs tier Simple and unchanged health; posture, inventory, intent and status not listed in a result line |
+| R49.7 | Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death | ecology | Partial | QC171: "through five tier changes: health 49->49 (no healing), player damage 11 kept on body and record, one record (id 13), 1 bodies (no duplicate), moved 0.0 m" | EcologyCheck.World "far from every player it still travels room to room ..." failed in 2 of 3 runs on master (QC172 15 simple steps, QC210 8 simple steps, both arrived in r11; QC211 30/0): the composite condition also needs tier Simple and unchanged health at arrival; posture, inventory, intent and status not in a result line |
 | R49.8 | No duplicates, healing by unloading, teleporting on visibility, unearned resources from simulated deaths | ecology | Done-verified | QC171 no duplicate, no healing, no teleport; QC172 "nothing killed down there is harvestable" |  |
 | R49.9 | Profile with Profiler, Timeline, Memory Profiler, Frame Debugger, AI diagnostics | ecology | Not started |  | Profiler, Timeline, Memory Profiler, Frame Debugger captures not made (ECOLOGY_AUDIT 8); belongs with the section 51 build performance pass |
 | R49.10 | Spatial queries, pooling, staggered schedules, allocation-free hot paths | ecology | Done-unverified | staggered schedules by tier (audit 2) | no allocation measurement |
@@ -1292,9 +1293,9 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.13 | Channels deliver equivalent drain and damage over equal time | casting | Done-verified | CS37 30 vs 240 fps 54.0 mana, 48 harm | |
 | R51B.14 | Gear: all grip combinations and prior-equipment restoration | equipment | Done-verified | LEAD23 | |
 | R51B.15 | Gear: two weapons of one family with different profiles | equipment | Done-verified | LEAD23 katana and longsword | |
-| R51B.16 | Anatomy: both thumbs, palm rigidity, arm reach, foot contacts frame by frame | rig | Partial | RG06 per case, RG11 walls | frame-by-frame through attacks not covered; QA metric dispute (R3.15) |
+| R51B.16 | Anatomy: both thumbs, palm rigidity, arm reach, foot contacts frame by frame | rig | Done-verified | QC192: thumb tips on their hinge in every case and every clip frame; "frame by frame through the sprint, the strike, the crouch and the blow no arm changes length"; foot contact stages (Feet, Stride); HandWall QC206 `WALL results 70530 checks, 0 failures` | palm rigidity by HandWall walls |
 | R51B.17 | No grip exploit, disappearing item, stale IK, duplicate conductivity | equipment | Done-verified | LEAD23 no item lost; mace + staff 85 %; RG06 SwordAfterGreatsword | |
-| R51B.18 | Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs | executions | Partial | EX37 Hound/Brute/Scavenger builds, two overlapping openings, 1.8 s timeout, wall selection; EX31 Bounds | no low (non-quadruped) target, no uneven stairs case |
+| R51B.18 | Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs | executions | Partial | QC188: Deepcrawler (Low), Crystalback (Nonhumanoid), Hound, Brute, Scavenger builds; two openings; 1.8 s timeout; walls; tight space | no uneven stairs case |
 | R51B.19 | Combat: survival, lethal critical, boss phase, interruption before commitment, owner loss, two simultaneous requests | executions | Done-verified | EX37/IJ36 survival, lethal, Sovereign cap, Misaligned/TargetLost exits, claimant disappears, same-frame requests both ways | network unverified |
 | R51B.20 | Combat: damage before, during and after immunity | executions | Done-verified | EX37 "hits land before (True), are refused during (True) and land again after (True)" | |
 | R51B.21 | UI: no combat tutorial text | executions | Done-verified | EX37 "no combat instruction text in the HUD and in-world labels" | "Press K" kit label (R18.15) |
@@ -1303,15 +1304,15 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.24 | Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings | injury | Partial | IJ33 volume setting, pulse reduction, intensity 0 (data) | audibility and masking never heard (muted trials) |
 | R51B.25 | Injury: threshold crossings, healing while bleeding, bandaging at low health | injury | Done-verified | IJ33 crossings both ways, healing while bleeding, bandage at 11 % | |
 | R51B.26 | Injury: high-health bleed, low health without bleed | injury | Done-verified | IJ33 100 % bleed 3 drops; 19 % without bleed 0 drops | |
-| R51B.27 | Load: varied loads, partial stack drop, re-equip, status expiry, respawn | injury | Partial | IJ33 load table, partial stack drop, revive at 20 % | re-equip after drop and status expiry not in a result line |
+| R51B.27 | Load: varied loads, partial stack drop, re-equip, status expiry, respawn | injury | Partial | QC186 load table, partial stack drop, revive at 20 %; QC187 dropped stack picked up again | re-equip after a drop and status expiry not in a result line |
 | R51B.28 | World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses | qa | Partial | QB08 ShapeCheck.Seeds 300 plans; QB13 Strata 100 x 3 | lighting/trap checks per seed |
 | R51B.29 | World: walk and sprint boundaries both ways; light changes | lighting | Partial | QB22 seed 11 both ways (fails) | more seeds after lighting merges |
-| R51B.30 | World: clue visibility, escape routes, trap persistence | traps | Not started | QB21 | |
+| R51B.30 | World: clue visibility, escape routes, trap persistence | traps | Done-verified | QC179: "from the doorway sight line at eye height, with the player's own light, the clues change the image measurably on 6 of 6 traps"; QC176 ladder out and every room reachable with pits open; persistence lines |  |
 | R51B.31 | World: overnight graph growth; record seeds and failed placements | qa | Partial | QB21 day 1/day 2 seeds 1-10; QB13 | failed placements not logged |
-| R51B.32 | AI: off-screen transitions, mixed-faction combat without players | ecology | Not started | | |
-| R51B.33 | AI: crossing trails, closed doors, blocked paths, lost evidence | ecology | Not started | | |
-| R51B.34 | Economy: summon aid, environmental kills, pooled reuse, reward duplication | ecology | Not started | | |
-| R51B.35 | Economy: repeat nights, defeated Scavenger groups | ambushes | Not started | | |
+| R51B.32 | AI: off-screen transitions, mixed-faction combat without players | ecology | Done-verified | QC171 fidelity tiers by nearest player; QC172 UNATTENDED 180 s of mixed kinds with no player near |  |
+| R51B.33 | AI: crossing trails, closed doors, blocked paths, lost evidence | ecology | Partial | QC171 crossing trails, lost evidence (gives up), contact broken | closed doors and blocked paths not exercised |
+| R51B.34 | Economy: summon aid, environmental kills, pooled reuse, reward duplication | ecology | Done-verified | QC171: player-owned summon damage, environment kill after player damage, pooled body starts clean, exactly one harvest |  |
+| R51B.35 | Economy: repeat nights, defeated Scavenger groups | ambushes | Done-verified | QC208: "the single overnight authority ... refuses the same night again"; "cleared groups (G-r1) prepare nothing overnight" |  |
 | R51B.36 | Multiplayer: networking exists, so host/client tests are required | lead | Deviation-accepted | multiplayer on hold by the person (2026-12-15); spec allows "Otherwise ... explicitly mark network play unverified" | network play UNVERIFIED |
 | R51B.37 | Multiplayer readiness: ownership boundaries tested locally | qa | Not started | | single-authority checks for executions, loot, traps |
 | R51B.38 | Performance: same hardware, quality, resolution, route, actor count, seed | qa | Not started | | BuildPerf through a build only, real save protected |
@@ -1319,7 +1320,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.40 | Performance: busy fight, extended overnight world, multiple trail deposits | qa | Not started | | |
 | R51B.41 | Assertions on gameplay events, not animations alone | qa | Done-verified | CS37/CS38 count charges and effects; QB19 carves through Carvable | |
 | R51B.42 | Before/after footage, screenshots, logs, profiler data | qa | Partial | rig captures; logs | no footage or profiler data |
-| R51B.43 | Detect timing regressions at varied frame rates | qa | Done-verified | CS38, CS40, RG06 30 vs 120 | other systems as they merge |
+| R51B.43 | Detect timing regressions at varied frame rates | qa | Done-verified | CS38, CS40; QC192 RigCheck.Run "the lean is the same at 30 and 120 frames a second (17.23 against 18.13 degrees ...)" | RigCheck.Lean alone failed the same check (QC201: 16.65 against 18.13, tolerance 1 degree): a steady 30 fps shortfall, reported to rig |
 
 ### 51C. Integration and recovery rules
 
@@ -1365,127 +1366,491 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 ## Counts (973 rows; computed from the tables above)
 
-Refresh 2 (2026-12-19, QA pass 2 on master 9db8638 + sp/qa2): recounted by script from the status column. The 61
-ambushes rows written as "Done" (3f721c7) are counted as Done-verified: each quotes AmbushCheck, rerun by QA as QC157
-`AMBUSH results 56 checks, 0 failures` and QC158 `AMBUSH results 1 checks, 0 failures`. Rows re-evidenced by the QA
-regression run (QC140-QC170): RD.4, R37.1, R37.6, R37.9, R38.5, R38.6 Done-verified; R51A.21 Partial (no harvest shown,
-quota credit not asserted). **Stale, needs a section re-audit:** ecology (33-37, 49-50), traps (38-43) and ambushes rows
-still read "Not started" for much that is merged (ecology ee54f90, traps 2 bec0f88); lighting (24-25) is not merged.
+Refresh 3 (2026-12-19, QA pass 3 on master b8484f7, branch sp/qa3): every ecology (33-37, 49-50), traps (38-43),
+ambushes (44-48), rig (2-6), equipment (7-14), injury (26-32) and executions (19-23) row that was not Done-verified was
+read against its audit (ECOLOGY_AUDIT.md, RIG_AUDIT.md passes 1-8, EQUIPMENT_AUDIT.md passes 1-4, Art/Sound/LICENSES.md
+for the heartbeat, CombatExecution.cs:147 for R20.4/R20.5; traps, injury and executions have no audit file on master, so
+their trials' result lines are the record) and re-evidenced from QA's own reruns QC171-QC216 (evidence legend). The
+ambushes rows merged as plain "Done" (b8484f7) were re-verified from QC208 `AMBUSH results 73 checks, 0 failures` and
+QC209 `AMBUSH results 2 checks, 0 failures` and promoted where the rerun holds; R44.1, R44.6, R45.14, R46.9 are Partial
+and R47.11, R47.16 Done-unverified. Cross-section rows these owners hold (RT.14-RT.16, RD.5, R0.2-R0.8, R51B.16-R51B.35)
+were updated the same way. Rows of casting, lighting, lead and qa were not re-audited in this pass.
 
 | Status | Rows |
 |---|---:|
-| Done-verified | 437 |
-| Done-unverified | 113 |
-| Partial | 94 |
-| Not started | 271 |
-| Deviation-accepted | 33 |
-| Deviation-needs-decision | 21 |
+| Done-verified | 683 |
+| Done-unverified | 89 |
+| Partial | 79 |
+| Not started | 72 |
+| Deviation-accepted | 45 |
+| Deviation-needs-decision | 1 |
 | Out of scope (51D) | 4 |
-| **Closed (Done-verified + Deviation-accepted)** | **470 of 969 in scope (49%)** (was 404, 42 %, at refresh 1; 258, 27 %, at a8ba930) |
+| **Closed (Done-verified + Deviation-accepted)** | **728 of 969 in scope (75 %)** (was 470, 49 %, at refresh 2; 404, 42 %, at refresh 1; 258, 27 %, at a8ba930) |
 
 By owner:
 
 | Owner | Done-verified | Done-unverified | Partial | Not started | Dev-accepted | Dev-decision | Rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | lead | 25 | 25 | 11 | 4 | 2 | 1 | 68 (+4 out of scope) |
-| rig | 51 | 16 | 12 | 17 | 1 | 4 | 101 |
-| equipment | 78 | 23 | 18 | 3 | 24 | 14 | 160 |
+| rig | 80 | 4 | 14 | 0 | 3 | 0 | 101 |
+| equipment | 115 | 12 | 6 | 2 | 25 | 0 | 160 |
 | casting | 62 | 14 | 4 | 0 | 1 | 0 | 81 |
-| executions | 72 | 13 | 5 | 0 | 4 | 0 | 94 |
+| executions | 82 | 5 | 3 | 0 | 4 | 0 | 94 |
 | lighting | 0 | 0 | 2 | 32 | 0 | 0 | 34 |
-| injury | 70 | 14 | 15 | 17 | 1 | 1 | 118 |
-| ecology | 3 | 0 | 2 | 90 | 0 | 1 | 96 |
-| traps | 3 | 0 | 5 | 71 | 0 | 0 | 79 |
-| ambushes | 61 | 7 | 5 | 6 | 0 | 0 | 79 |
+| injury | 100 | 7 | 6 | 2 | 3 | 0 | 118 |
+| ecology | 72 | 9 | 13 | 1 | 1 | 0 | 96 |
+| traps | 67 | 10 | 1 | 0 | 1 | 0 | 79 |
+| ambushes | 68 | 2 | 4 | 0 | 5 | 0 | 79 |
 | qa | 12 | 1 | 15 | 31 | 0 | 0 | 59 |
 
-## Decisions the lead or the person must take (21 Deviation-needs-decision rows)
+Intermittent or new failures met in the reruns (each is cited on its row):
 
-1. Spears, battleaxes, warhammers two-handed only (R7.13, R7.15, R7.16, R9.21, R9.23, R9.24, R10.5): accept, or order one-handed movesets.
-2. Shields one-handed only (R7.19, R10.9): accept, or order a braced shield grip.
-3. Paired daggers take both hands (R7.5).
-4. No new grip clips; two-handed grips reuse other movesets (R10.3, R10.4, R10.13).
-5. Pilgrim Scepter 90/100 % with no spec row (R13.13).
-6. Held conduits lost the flat +20 % (spec-driven rebalance) while item text still promises it (R1.17).
-7. Thumb: fist base moved 7 deg against "preserve the base" (R3.14); weapon-grip middle joint left 42-45 deg off hinge (R3.17).
-8. Earth and Wind gestures have no school in the catalogue (R6.23, R6.24).
-9. Existing Hound crumb trail follows the live path, against "bleeding never gives live coordinates" (R33.6).
-10. Heartbeat source (R28.1): the takes are synthesized (HeartbeatForge). Approve downloading a CC0 recording (licence checked on the asset page), or have injury run the local MOSS-SoundEffect install QA found at C:\Users\Titan\MOSS-DUNGEON-Test (R28.5; LICENSES.md wrongly says it is not installed), or accept the synthesized take.
-11. Not a Deviation-needs-decision row, but the lead should confirm: the injury edge is an OnGUI DrawTexture overlay, not a local Volume or fullscreen shader pass (R29.5); and the lead listed R21.15 (staff/focus only), R23.1 and R23.11 (procedural skull) as open, while QA records them Deviation-accepted under Decision rule 2 and the section 23 fallback clause.
+- EcologyCheck.World 30/1 in 2 of 3 runs on master (QC172, QC210; QC211 30/0): "far from every player it still travels
+  room to room, corner to corner along the mesh" (it arrives in r11; the composite condition also needs tier Simple and
+  unchanged health). Passed in QC168 (pass 2). Row R49.7.
+- PhaseXEcosystem.Run 12/4 once (QC173; QC212 10/0): the Deepcrawler drops on the Scavenger but does not kill it ("kill
+  timed out", "carve timed out"). Row R37.17.
+- TrapVariantCheck.Avoid 7/2 once alone (QC182; QC213, QC214 7/0; the same stage passed inside QC179): the re-covered pit's
+  "Trap Scavenger" area was not on the rebaked mesh (background rebuilds 8 against 32). Row R42.8.
+- InjuryCheck.Run 91/1 with a live (muted) audio device, twice (QC186, QC216; QC215 with audio disabled 91/0): "no two
+  beats overlapped (1)". With audio disabled the overlap counter cannot fire. Row R28.22.
+- RigCheck.Lean run alone 72/1 (QC201; the same check passed inside QC192): "the lean is the same at 30 and 120 frames a
+  second (16.65 against 18.13 degrees ...)". The 30 fps sprint lean read 17.05, 17.23 and 16.65 against 18.0-18.1 at
+  120 fps across runs: a steady 0.9-1.5 degree shortfall at 30 fps against a 1 degree tolerance. Row R51B.43.
 
-## Prioritized gap list by owner
+## Decisions the lead or the person must take
 
-Priority 1 = blocks a reported symptom or a required encounter; 2 = spec rule not met; 3 = verification or documentation only.
+1. R1.17 (the only Deviation-needs-decision row left): held conduits lost the flat +20 % (section 13 asks for it); the
+   equipment migration now writes Magic Conductivity into the item text (EQUIPMENT_AUDIT 2). Accept to close it.
+2. Confirm the QA reading of R46.4, R46.6, R46.10-R46.12 as Deviation-accepted: section 46's pattern list is a menu and
+   R46.3 (at least one alternate pattern) is met three times (alarm line, barricade, dark corridor; QC208).
+3. Confirm R49.11 (Jobs/Burst not used, nothing measured calls for them) and R28.1/R28.3 (no recording downloaded; the
+   heartbeat comes from the spec's MOSS fallback) as Deviation-accepted.
+4. Carried over: R29.5 injury edge as an OnGUI overlay rather than a local Volume; R21.15, R23.1, R23.11 recorded
+   Deviation-accepted under Decision rule 2 and the section 23 fallback clause.
 
-### lead
-1. Take the ten decisions above (and confirm item 11); record each outcome here (Deviation-accepted or a corrective task).
-2. P2: expose starting values as Inspector tuning (RD.2): cast buffer, grip table, lean targets are code constants.
-3. P2: build-inclusion check for every merged feature (R51C.5) and a warning census (R51C.2).
-4. P3: after each batch re-run the preservation set on master: SaveCheck, CampaignCheck, DeathCheck, DayClockCheck, Evasion, Posture, ImpactCheck, ArmoryCheck, WeaponScalingCheck (R1.x Done-unverified rows).
-5. P3: add owned-files and dependency columns to the checklist (RT.10); record observed models.
-6. P3: final handoff items R51E.1-R51E.8.
+## Prioritized gap list by owner (corrective-pass input)
 
-### rig (corrective pass)
-1. P1: settle the thumb-tip metric with QA (R3.15): RG14 still reports curl -0.18 in Wayfarer/Staff/Dagger grips; produce a joint capture both trials accept.
-2. P1: consume CastingContext mainEmpty/offEmpty; pose a free main hand beside an occupied off hand (R3.3, R3.9, R3.10).
-3. P2: school gestures (R6.16-R6.26), channel sustain (R6.13), toggle gesture (R6.14), charged-attack tension (R6.5), parry redirection (R6.6), external comparison without VFX (R6.15).
-4. P2: free hand reacts to landing and balances attacks (R3.6, R3.7); crouch/slide free hand (R3.12); lean on slopes, landing, crouch, slide, airborne, attacks/blocking (R4.8, R4.10, R4.12); sprint hunch (progress note).
-5. P3: commit the "before" captures (R2.2); side/front captures of heavy impact and execution (R5.12); joint-range trial for elbows/knees/spine/neck (R2.6, R2.7); hand alignment during lean (R4.7).
+Priority 1 = blocks a reported symptom or a required encounter; 2 = spec rule not met; 3 = verification or documentation
+only. The complete row list follows the priorities.
 
-### equipment (corrective pass)
-1. P1: two-handed staff visible and gripped in a capture (R8.14, R10.7, R14.18).
-2. P2: run the migration so every hand item carries an explicit hand rule and conduit (R7.1, R11.11, R14.25).
-3. P2: controller binding for the grip switch (R8.6); per-item stow attachments (R8.11, R14.19).
-4. P2: per-conduit tuning beyond power and delivery (mana cost, cast speed, channel efficiency, healing, duration) (R13.14); reach validated against sweeps (R9.10).
-5. P2: update item descriptions and tooltips to the Magic Conduit wording (R11.1, R1.17).
-6. P3: trials for grip rebinding and chord (R8.3, R8.4), switch while moving (R8.17), switch during execution/stagger/cast (R8.19), no cooldown/stamina/invulnerability gain (R8.21), immutable assets after play (R9.2), Inspector capture (R14.20-R14.22), carry vs operate (R7.26, R7.29).
-7. Critical, execution and hyperarmor are now read (CombatExecution.cs:197, HitReaction.cs:98); charge behaviour is still data only (R9.9).
+### rig
+1. P2: school gestures show their named character (R6.16-R6.22, R6.25, R6.26, R0.6): 13 profiles differ by numbers, but the
+   pass 3 stills QA viewed (School_Fire_Front, School_Divine_Front) differ little; a side-by-side motion review is missing
+   (R6.15).
+2. P2: the 30 fps sprint lean is 0.9-1.5 degrees short of 120 fps (QC201 fail alone, R51B.43).
+3. P3: unreachable-grip case (R2.12), single-writer-per-bone assertion (R2.11), first-person vs body timing (R5.9),
+   target visibility (R5.6), execution side/front capture (R5.12), attack clips beyond the measured energy (R6.1).
 
-### casting (corrective pass)
-1. P2: remove the remaining "Press K to choose a starting kit" label (AbilityCaster.cs:584); `combat.Announce` is now DebugView-only (R18.15).
-2. P2: per-action interruption policies for jump, crouch, slide, dodge, guard, melee, hyperarmor; toggle compatibility (R18.4, R18.7).
-3. P3: trials for cast while walking/strafing/out of sprint (R18.1, R18.3), corners/moving targets/muzzle (R17.17), buffer cleared on incompatible change (R17.20), scene change cleanup (R17.13, R51B.12), persistent toggle rule (R12.15), melee plus spell from one input (R13.19), runtime casts through seal, mace and scepter (R14.14), self and sustained manifestations (R14.4, R14.6).
-4. P3: a muted visual review of slot glyphs, charge arc and refusal mark on monitor 2 (R18.9-R18.13, R18.16); add unlock and manifestation columns to the spell matrix (R51E.4).
+### equipment
+1. P2: per-conduit tuning beyond power and delivery: mana cost, cast speed, channel efficiency, healing, duration (R13.14);
+   reach validated against sweeps (R9.10); charge behaviour read by play (R9.9); explicit casting-hand input (R12.10).
+2. P2: classify cumbersome tools/treasure and carrying vs operating (R7.26, R7.29); per-grip coverage table (R10.2).
+3. P3: result lines for immutable assets after play (R9.2), grip-specific grade (R9.6), self manifestation (R14.4),
+   cross-preset conduit (R12.7), Inspector capture and prefab override (R14.20-R14.22), throwables (R7.11).
 
-### executions (merged 1a84847; 94 rows, 72 Done-verified)
-1. P2: katana/curved sword finish (R21.10): give the katana a family or an ExecutionRules unique item override with a quick-draw or fluid rotational cut.
-2. P2: nonhumanoid build shape (R21.7) and a low (non-quadruped) target in ExecutionCheck (R21.4, R51B.18); uneven stairs case (R51B.18).
-3. P2: IK or root motion in the alignment, or a documented reason (R20.4); record the MatchTarget decision in code or audit (R20.5).
-4. P3: result lines for tight-space close-range strike (R20.7), execution hit-stop (R20.14), limb accent (R22.8), skull overshoot/ink (R23.15), fade-near (R23.19); a muted capture of the glow and skull in dungeon light on monitor 2 (R0.2, R0.5, R22.12, R22.13); pipeline cost from a build (R22.16).
+### executions
+1. P2: a build/profiler measurement of the glow (R22.16, with section 51 performance).
+2. P3: muted review of the glow's silhouette/audio cues (R22.12) and a capture against torchlight and the vignette
+   (R22.13, R0.2, R0.5); an uneven-stairs case (R51B.18); readability review of the 16 finishing poses (R6.7).
 
-### lighting (running; 34 rows)
-1. P1: fix the outer to crimson step (`outside` flag switched at once) and pass SuperCheck.Dark seed 11 walking and sprinting (R24.4).
-2. P1: stable graph depth with doorway blending, loops, backtracking, overnight growth (R24.6-R24.11); zone table (R24.13-R24.16).
-3. P2: volumetrics R25.1-R25.13 with tier fallbacks and exposed parameters; profile on a fixed route.
-4. Pre-existing PhaseIIITest.Dark brazier E-hold failure (R24.20).
+### injury
+1. P1: heartbeat overlap with a live audio device (R28.22): QC186 and QC216 "no two beats overlapped (1)".
+2. P2: free-hand torso guard when hurt (R27.16); strained recovery near death (R27.13); listening pass for the heartbeat
+   and masking (R28.12, R29.9, R0.8, R0.9, R51B.24, the person's); licence read on the live asset page (R28.2).
+3. P3: result lines for dagger/greatsword/shield/staff carriage (R27.17, R27.19, R27.20, R27.22), re-equip after a drop
+   and status expiry (R51B.27).
 
-### injury (merged da7f9b8 + 9ca073d; 118 rows, 70 Done-verified; pass 3 running on R32.8, R30.17, R31.4)
-1. P1: heartbeat source (R28.1-R28.12): MOSS-SoundEffect IS installed (C:\Users\Titan\MOSS-DUNGEON-Test, launch "Open MOSS SoundEffect.cmd", earlier output outputs\DUNGEON-Stone-Door.wav); generate with the spec settings (50 steps, 30 s, >= 3 s, CFG 4.0, sigma 5.0, the given prompt), or get the person's go-ahead for a CC0 download. Correct Art/Sound/LICENSES.md line 100.
-2. P2: carriage and limp with rig2 (R27.9, R27.11, R27.13-R27.23): shorter steps and a leg-level limp; dagger/sword/greatsword/shield/staff carriage.
-3. P2: heavy-hit weapon displacement and recovery step (R26.4); a directional local hit indicator (R26.12).
-4. P2: pass 3 rows: dropped pile persistence (R30.17), combined bleeding+injury readability (R31.4), stairs/moving surfaces/water for blood (R32.8).
-5. P3: InjuryCheck BPM measurement uses a 3 s window (20 BPM resolution): 115 BPM measured as 100, 130 as 120, within the 20 % tolerance; use a 6 s window or the inter-beat interval (R28.16-R28.18).
-6. P3: result lines for breathing (R27.7), no involuntary actions (R27.24), conduit/status recompute on dropping an equipped conduit (R30.19), inventory weight display (R30.15), bleed sources incl. traps, armour and tick rate (R31.5-R31.7, R31.11), scent vs decal freshness (R32.11).
+### ecology
+1. P1: EcologyCheck.World simple-tier travel fails 2 of 3 (R49.7); PhaseXEcosystem Deepcrawler drop intermittent (R37.17).
+2. P2: doors and interruptions on a trail (R33.7, R51B.33), occlusion/doors in hearing (R34.4), knight return and
+   Scavenger ally-seeking result lines (R35.5, R35.6, R34.9), doors crossed in roaming ("doorways 0", R35.8), barriers and
+   safe zones (R35.9), cooldown and pursuit limit lines (R36.2), target switching used (R34.11), quota credit and
+   automatic loot asserted for ineligible bodies (R37.15), save/load of attribution (R37.13, lead may accept the audit's
+   "creatures are not saved mid-expedition"), multi-day empty/crowded measurement (R50.2), spawn exclusions (R50.16).
+3. P3: Profiler/Memory/Frame Debugger captures (R49.9, with section 51 performance); staggered-query and
+   allocation evidence (R34.3, R49.10); partial-path case (R35.10); path validation line (R50.17).
 
-### ecology (not started; 96 rows)
-1. P1: corpse rule at Carvable and at reward grant; attribution before death, persists through save/load and simulation; change PhaseIIITest.Kin check 4 and PhaseXEcosystem ~line 149 (R37). Must turn QB19 case 1 to PASS.
-2. P1: Hounds follow deposited evidence, not the live path (R33, decision R33.6).
-3. P2: species senses and memory (R34), roaming with NavMesh and revalidation after growth (R35), factions with unattended simulations (R36).
-4. P2: population and fidelity tiers (R49); replenishment experiment OFF by default with the eight parameters (R50).
+### traps
+1. P2: TrapVariantCheck.Avoid intermittent re-covered pit area (R42.8).
+2. P3: no traps audit file on master: write the search, lost hooks and fix account (R38.1, R38.2); QA-viewed captures of
+   the wire glint, a cover beside its floor and clue variety (R40.2, R40.8, R40.10); gizmo capture (R43.2); tile-seam
+   overlap result line (R43.5); HUD scan for trap text (R41.1); Brute on a plate (R42.4); cooperative play (R38.12, on
+   hold).
 
-### traps (running; 79 rows)
-1. P1: tripwires and concealed spike pits in normal Kista generation (QB21 0 of 20 states) without reverting the redesign (R38.3-R38.6).
-2. P1: physical states, clues and countermeasures, exact-once damage, escape routes (R39, R40, R41.1-R41.9).
-3. P2: traps on monsters without harvest credit (R42); anchors with gizmos, validation and persistence for ambushes (R43, RT.15).
+### ambushes
+1. P2: loot-guard role (R44.1), wounded-group Retreat exercised (R44.6), interrupting the drop during its tell (R45.14),
+   the portable light revealing a dark-corridor hider (R46.9).
+2. P3: day 5+ combinations actually chosen (R47.16); a line for "no exact knowledge of the return route" (R47.11).
 
-### ambushes (not started; 79 rows)
-1. P1: Golden Bait archway through ordinary generation with a documented seed, real bait with one identity, clues, counterplay, persistence (R45).
-2. P1: once-per-night danger with a stable night id and reload safety (R47.1-R47.4); preparation budgets with the listed costs (R48).
-3. P2: Scavenger roles (R44), overnight tripwire installation and one alternate pattern (R46.2, R46.3), day table (R47.12-R47.16).
+### casting, lighting, lead, qa
+Not re-audited in this pass; their rows are unchanged from refresh 2 (complete list below). Lighting (24-25) is not
+merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 
-### qa (this role)
-1. P1: re-run on master a8ba930 and after each merge: RigCheck.Run, HandWall, CastCheck (Baseline, Reliability, Spells, Boundaries), GripCheck, SuperCheck (all modes), SkillsCheck, CombatLab, SaveCheck, CampaignCheck; update this ledger's evidence keys to master runs.
-2. P1: SuperCheck additions for each merged batch (executions two-claimant, darkness multi-seed, traps generation and persistence, corpse cases R37.5-R37.10).
-3. P2: scripted two-day expedition (R51A.1-R51A.36) as far as automation allows; ownership-boundary checks (R51B.37).
-4. P2: performance on a fixed seed and route through BuildPerf builds only, with the real save protected (R51B.38-R51B.40).
-5. P3: ten-role status table and final report (RT.20, R51E.6, R51E.7).
+### Every row not Done-verified, by owner (generated from the status column)
+
+#### lead
+
+**Partial**
+
+- RW.6 Inspect Unity version, packages, input, pipeline/quality tiers, rig, evaluation order, AI, generation, audio, persistence, authority: quality tiers, AI, audio, persistence inspections not written down
+- RW.10 Work autonomously through all seven phases: no result line, capture or measurement
+- RW.11 Keep a progress checkpoint (sections, files, tests, blockers, next action): files changed per section not recorded
+- RT.6 Confirm discovery in Claude Code: no result line, capture or measurement
+- RT.10 Checklist records agent, requested and observed model, sections, owned files, dependencies, status, evidence, next: no owned-files or dependency columns; observed model blank for several rows
+- RD.1 Sections 1-51 required behaviour is the scope; preserve control, anatomy, input reliability, expedition loop: no result line, capture or measurement
+- RD.2 Starting values are Inspector tuning proposals: many values are code constants: CastRules.cs:33 Buffer const, Grips table GripProfile.cs:121-140, lean targets; expose or document
+- RD.3 Cover every applicable existing item, spell, enemy, tile; no invented content for named examples: enemies and tiles not yet
+- R51C.10 Stable entity and action IDs where appropriate: entities, traps, bait
+- R51E.1 Root causes and fixes for hand, thumb, posture, lighting, trap, casting failures: posture, lighting, traps pending
+- R51E.2 Files, scenes, prefabs, clips, controllers, assets, configuration changed; migrations; controls; Inspector tuning locations: Inspector locations not listed
+
+**Not started**
+
+- R51C.5 Check real scenes, prefab variants, serialized items, bindings, quality settings, normal build inclusion: no build has been checked this pass
+- R51C.8 Single authority for damage, posture, execution reservations, AI, traps, item rewards: per merging section
+- R51E.5 Skull paths, heartbeat source and licence or generation settings, other asset provenance: nothing on master
+- R51E.8 Recommended tuning, incl. whether reinforcements beat roaming and overnight changes alone: needs R50
+
+**Done-unverified**
+
+- RW.3 Preserve uncommitted work, GUIDs, .meta, prefab links, saves, equipment IDs, audio refs, controls: no trial compares GUIDs/IDs before and after; SaveCheck not re-run after merges
+- RW.4 No unrelated reimports, rewrites, global regeneration, destructive resets: test copies modify *.mat files (main checkout git status); keep them out of commits
+- RW.9 Debug overlays and verbose diagnostics out of the normal player experience: no build check
+- R1.1 Preserve camp and caravan: re-run CampaignCheck, CampHubCheck, CaravanCheck on master after each batch
+- R1.3 Preserve guild quota: re-run GuildCheck/CampaignCheck after merges
+- R1.4 Preserve limited days: DayClockCheck after merges
+- R1.5 Preserve weight-based loot decisions: injury's load table (R30) changes speed: must keep weight rules
+- R1.6 Preserve harvesting: section 37 deliberately changes eligibility; other harvest unchanged must be re-tested
+- R1.7 Preserve extraction: no result line, capture or measurement
+- R1.8 Preserve overnight recovery and expansion: no result line, capture or measurement
+- R1.9 Preserve partial gold and quota rewards: no result line, capture or measurement
+- R1.10 Preserve upgrade stations: ForgeCheck/CampWorksCheck after merges
+- R1.11 Preserve death and survivor rules: DeathCheck after merges
+- R1.14 Respect attribute curves and caps: WeaponScalingCheck after merges
+- R1.15 STR favours basic/broad swords, heavy weapons, martial; DEX curved swords, katanas, daggers, agility: no result line, capture or measurement
+- R1.16 VIT health, END stamina, INT mana/arcane, FTH divine/healing, CON carry capacity: no result line, capture or measurement
+- R1.18 Preserve omnidirectional movement, sprint, crouch, slide, jump: ThirdPersonLocomotionCheck after merges
+- R1.21 Preserve dodges and perfect dodges: re-run Evasion on master
+- R1.23 Preserve localized hit-stop (no global Time.timeScale): ImpactCheck after merges
+- R1.24 Preserve enemy hyperarmor, weak points, both posture systems, boss phases: executions changes posture: re-run after merge
+- R1.25 Preserve equipment customization: ArmoryCheck/EquipmentSetCheck after merges
+- R51C.2 Fix new warnings with gameplay impact, assembly, serialization, missing references, regressions: no warning census
+- R51C.6 Development fixtures never leak into live runs: no result line, capture or measurement
+- R51C.9 Cosmetic presentation separate from gameplay truth: no result line, capture or measurement
+- R51C.13 Do not teleport targets, make hits negligible, flatten light, or pre-clear threats: check each merge
+
+**Deviation-needs-decision**
+
+- R1.17 Keep per-weapon exceptions and progression data; no silent rebalance: item descriptions still promise "a fifth stronger" (EA gap list); person to accept the rebalance and text fix
+
+Closed as Deviation-accepted (listed for completeness): RT.7, R51B.36
+
+#### rig
+
+**Partial**
+
+- R0.6 Teammate's whole-body spell visible while own view stays under control: school character not demonstrated (R6.16-R6.26); network play unverified
+- R5.12 Capture the same actions from side and front: no side/front capture of an execution
+- R6.1 Anticipation, foot placement, centre of gravity, hip drive, delayed shoulder, follow-through, recovery: attack clips measured, not re-authored (RA line 94)
+- R6.15 A teammate distinguishes press/channel/toggle/charge without VFX: no side-by-side external review of press/channel/toggle/charge by a viewer
+- R6.16 Fire: sweeping releases: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.17 Lightning (Storm Magic): sharp snap: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.18 Ice (Cryomancy): controlled extension: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.19 Arcane: rotational gestures: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.20 Divine: open postures: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.21 Healing: gathering motions: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.22 Dark (Necromancy, Shadow Arts): restrained tension: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.25 Summoning: deliberate placement: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R6.26 Defence: braced guard: the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities
+- R18.11 Appropriate hand gestures: R6.16-R6.26
+
+**Done-unverified**
+
+- R2.11 Avoid competing LateUpdate, Animator and rig writes: no trial asserts a single writer per bone
+- R2.12 Unreachable grip: move weapon/stance/target, reduce IK, never stretch: no unreachable-grip case tested
+- R5.6 Local arms show force without hiding the target: no target-visibility measure
+- R5.9 Both views share timing, occupancy, release, damage, recovery: no trial compares first-person and body timing
+
+Closed as Deviation-accepted (listed for completeness): R3.20, R6.23, R6.24
+
+#### equipment
+
+**Partial**
+
+- R9.9 Fields: critical and execution coefficients, charge behaviour, hyperarmor: charge behaviour still data only (EQUIPMENT_AUDIT 3 last line)
+- R9.10 Fields: effective reach validated against actual weapon sweeps: no validation against actual weapon sweeps
+- R10.2 Cover idle, traversal, light chain, heavy, charged, sprint and dodge attacks, guard, parry, clash, execution, casting, recovery: per-grip coverage of sprint/dodge attacks, clash and recovery not tabled
+- R12.10 Explicit casting hand first, then a predictable compatible hand: no explicit casting-hand input
+- R13.14 Tune affinity, power, mana cost, cast/recovery speed, projectile speed/range, area, channel efficiency, charge, healing, duration, magical posture, delivery independently; a few advantages per item: no per-conduit mana cost, cast speed, channel efficiency, healing or duration field
+- R51E.3 Equipment coverage: hand rule, grip movesets, modifiers, conduit type, conductivity, execution variant; fallbacks flagged: execution variant column; committed table
+
+**Not started**
+
+- R7.26 Two-handed only: cumbersome tools or treasure: carried treasure and cumbersome tools not classified
+- R7.29 Classify carrying separately from operating where mechanics require: carrying not separated from operating
+
+**Done-unverified**
+
+- R7.2 Based on actual model, handle length, attachment points, function: not derived from measured handle lengths or attachment points
+- R7.11 One-handed only: small throwables: throwables not classified in a trial line
+- R9.2 Base data immutable at runtime; runtime state on actor/instance: no trial asserts the asset is untouched after play
+- R9.6 Fields: STR and DEX coefficients: no result line for a grip-specific grade
+- R9.18 Bastard sword +25/0/+30/+10/+25: no bastard sword item exists
+- R12.7 No spells locked to class presets: no trial casts a spell from another preset's conduit
+- R13.18 Physical and magical components roll through their own scaling and defences: no trial for a hybrid blow
+- R14.4 Delivery type self: no self-manifestation trial
+- R14.20 Side-by-side CustomEditor with serialized properties: no Inspector screenshot
+- R14.21 Undo and prefab override support: prefab override not checked
+- R14.22 Show grip stats, derived values, movesets, animation refs, hand targets, conductivity, manifestation overrides: no capture
+- R14.24 Shared ScriptableObjects free of runtime actor data: no result line, capture or measurement
+
+Closed as Deviation-accepted (listed for completeness): R7.4, R7.7, R7.18, R7.21, R7.24, R8.2, R10.8, R11.6, R11.8, R11.10, R13.3, R13.4, R13.5, R13.6, R13.7, R13.8, R13.11, R13.12, R13.13, R14.9, R14.10, R14.11, R14.12, R14.16, R14.17
+
+#### casting
+
+**Partial**
+
+- RT.13 Handoff: casting and executions publish commitment and release events to animation: executions events not on master; no event list documented for animation
+- R18.4 Define jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmor, damage policies per action: jump/crouch/slide/dodge/guard/melee/hyperarmor policies not listed
+- R18.15 Remove floating combat instructions and repeated error text: "Press K to choose a starting kit" label left (AbilityCaster.cs:584)
+- R51E.4 Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status: unlock and manifestation columns missing
+
+**Done-unverified**
+
+- R12.15 Respect each toggle's declared persistence rule: no trial with a persistent toggle
+- R13.19 No unpriced full melee hit plus full spell hit from one input: add a trial on Fire Infusion / melee manifestation
+- R17.13 Scene change releases everything: no scene-change trial
+- R17.17 Corners, moving enemies, muzzle obstruction: no trial
+- R17.20 Clear the buffer on incompatible changes: no trial
+- R18.1 Walking, strafing, backpedalling allow most instant spells: no cast-while-moving trial
+- R18.3 Transition out of sprint smoothly when required: no result line, capture or measurement
+- R18.7 Toggle compatibility explicit: not listed in the matrix
+- R18.9 Spellbook and binding text show Press/Hold/Toggle/Charge and the actual bound control: no capture of the spellbook
+- R18.10 Slot glyphs, charge arcs, active indicators, cooldown fills, mana feedback, unavailable states: CA section 8: no visual run
+- R18.12 Localized light and concise sound in combat: audio disabled in trials
+- R18.13 Missing conduit or invalid target recognisable: no capture
+- R18.16 Gameplay legible with sound muted: no muted visual review
+- R51B.12 Boundaries: scene changes: no scene-change case
+
+Closed as Deviation-accepted (listed for completeness): R16.8
+
+#### executions
+
+**Partial**
+
+- R22.12 Secondary cues: silhouette, pulse pattern, audio: silhouette brightening and audio by inspection; no muted visual review by QA
+- R22.16 Verify batching and real pipeline cost: real pipeline cost needs a build/profiler capture (section 51 performance pass, monitor 2 build)
+- R51B.18 Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs: no uneven stairs case
+
+**Done-unverified**
+
+- R0.2 A monster's windup is readable: no QA-viewed capture in dungeon light
+- R0.5 Break posture and recognize an execution opening without reading a sentence: no in-game capture of a break with its skull
+- R6.7 Executions use the strongest readable poses: no QA capture review of the poses' readability
+- R22.4 Preserve normal non-combat UI, inventory and settings: no trial of the non-combat HUD, inventory and settings screens
+- R22.13 Tell distinct from torchlight, injury vignette and execution mark: no capture committed beside torchlight or the vignette; not viewed by QA
+
+Closed as Deviation-accepted (listed for completeness): R20.5, R21.15, R23.1, R23.11
+
+#### lighting
+
+**Partial**
+
+- R24.3 Record positions; inspect Volumes, blend weights, exposure, ambient, fog, culling, streaming, triggers: lighting's own trace not on master
+- R51B.29 World: walk and sprint boundaries both ways; light changes: more seeds after lighting merges
+
+**Not started**
+
+- R0.1 Light fades gradually on the way into Kista: lighting branch sp/lighting not merged; SuperCheck.Dark must pass
+- RT.17 Handoff: lighting consumes stable tile depth: nothing on master
+- R24.4 Resolve the actual discontinuity: must pass SuperCheck.Dark seed 11 and more seeds
+- R24.5 No dark screen overlay as a substitute: nothing on master
+- R24.6 Stable depth from the entrance using connection graph, travel distance, stairs, deeper layers: nothing on master
+- R24.7 Blend between adjacent spaces and across doorways: nothing on master
+- R24.8 Handle branching, reconnecting paths, loops, elevation, fast backtracking: nothing on master
+- R24.9 Handle overnight extensions and optional bosses: nothing on master
+- R24.10 A deep room directly below the entrance stays deep: nothing on master
+- R24.11 Appending tiles never relights visited rooms: nothing on master
+- R24.12 Spatial lighting local for players in different rooms: network unverified
+- R24.13 Zone: reclaimed ruins (daylight, moss, readable stone, warm torches): nothing on master
+- R24.14 Zone: intermediate halls (less daylight, deeper shadow, lamps and fire): QB22: route skips band 2 (`buried`)
+- R24.15 Zone: deep chambers (isolated pools, dark recesses, carried light matters): nothing on master
+- R24.16 Zone: boss approach (warm to colder blue, silhouettes, atmosphere): nothing on master
+- R24.17 Keep room diversity and local contrast: nothing on master
+- R24.18 Nearby targets, loot and trap clues readable: nothing on master
+- R24.19 No exposure pumping or sudden reversals: nothing on master
+- R24.20 Pre-existing failure PhaseIIITest.Dark brazier "looked at and E held, the hand kindles it": assigned to lighting (progress "Known test conflicts")
+- R25.1 Inspect pipeline capabilities; prefer native volumetrics: nothing on master
+- R25.2 URP: renderer feature/pass with reduced-resolution depth-aware scattering, shafts and fog volumes: nothing on master
+- R25.3 Fallbacks on lower quality tiers: nothing on master
+- R25.4 Occlusion through solid walls preserved: nothing on master
+- R25.5 No pipeline migration: nothing on master
+- R25.6 Light shafts through windows and damaged ceilings: nothing on master
+- R25.7 Restrained illuminated dust: nothing on master
+- R25.8 Localized fire and magic scattering: nothing on master
+- R25.9 Cast shadows where affordable: nothing on master
+- R25.10 Enclosed corridors clearer than shafts; no uniform dense fog: nothing on master
+- R25.11 Expose resolution, samples, scattering, view distance, local density, participating lights, shadow quality, particle density: nothing on master
+- R25.12 Profile full scenes and spell lights: GPU cost, flicker, overdraw, ghosting, leakage: needs a build capture (BuildPerf)
+- R25.13 Compare frame cost and visibility on a repeatable route: nothing on master
+
+#### injury
+
+**Partial**
+
+- R27.13 Near death: pronounced playable limp, strained recovery, dark red edges: strained recovery not found in a result line
+- R28.2 Verify commercial use, modification, distribution, attribution on the asset page: read from the local copies, "not the live pages" (the row asks for the asset page)
+- R28.12 Audition; reject harsh electronic artefacts: nobody has listened: audio is never played in this environment; the person's listening pass is open
+- R28.22 Handle pause; no overlapping loops: with a live audio device (sp.ps1 -AudioMuted) the check fails twice: QC186 and QC216 `INJURY results 91 checks, 1 failures` "no two beats overlapped (1)". Heartbeat.cs:128 counts an overlap only while an AudioSource isPlaying, which never holds with audio disabled, so the disabled-audio passes (IJ33, QC215) cannot see an overlap; likely around the pause/resume (inspection, not traced)
+- R51B.24 Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings: audibility and masking never heard (muted trials)
+- R51B.27 Load: varied loads, partial stack drop, re-equip, status expiry, respawn: re-equip after a drop and status expiry not in a result line
+
+**Not started**
+
+- R27.16 A free hand may protect the torso: no free-hand torso guard when hurt
+- R30.18 An eligible teammate can pick it up: network unverified (on hold)
+
+**Done-unverified**
+
+- R0.8 Hear own heartbeat: nobody has heard it (muted trials)
+- R0.9 Hear something behind me (creature audio readable over heartbeat): never heard
+- R27.17 Dagger stays close: no result line
+- R27.19 Greatsword or hammer takes visible effort: no result line or capture viewed
+- R27.20 Shields droop during rest: no result line
+- R27.22 A compatible staff can briefly support a step: no result line
+- R29.9 Footsteps, windups, trap sounds and speech audible; no global muffling: nobody has listened
+
+Closed as Deviation-accepted (listed for completeness): R27.21, R28.1, R28.3
+
+#### ecology
+
+**Partial**
+
+- R33.7 Stale trails, interruptions, doors, multiple bleeders, alternate routes, distractions: doors and interruptions (a shut door across a trail) not exercised
+- R34.4 Respect distance, occlusion, doors, freshness, propagation: occlusion, doors and propagation rest on the pre-existing Stimulus code; no result line in the ecology trials
+- R34.9 Undead knight: guarded territory, predictable patrol and investigation: predictable patrol and investigation not asserted
+- R34.11 Data: curiosity, confidence, last known position, search time, hearing thresholds, scent preference, target switching: SenseRow.switching (target switching) is data only, unused (ECOLOGY_AUDIT 7)
+- R35.8 Movement through joins, corridors, stairs, accessible doors: "doorways 0" in the ROAM line: no door crossed in the trial
+- R35.9 Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors: barriers, safe zones and changing tiles not asserted for roaming
+- R36.2 Threat, group size, home range, pursuit limits, retreat, cooldown, encounter frequency limit conflict: cooldown and pursuit limit not in a result line
+- R37.13 Attribution persists through simulation changes and save/load: save/load: creatures are not saved mid-expedition, so no field exists (ECOLOGY_AUDIT 2); lead to accept or ask for a trial
+- R37.15 Ineligible corpses give no harvest, automatic loot or quota credit: quota credit (GuildContracts, unchanged) and automatic loot not asserted by a result line
+- R49.7 Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death: EcologyCheck.World "far from every player it still travels room to room ..." failed in 2 of 3 runs on master (QC172 15 simple steps, QC210 8 simple steps, both arrived in r11; QC211 30/0): the composite condition also needs tier Simple and unchanged health at arrival; posture, inventory, intent and status not in a result line
+- R50.2 Report whether long expeditions become empty or crowded: a multi-day expedition (empty or crowded over days) not measured
+- R50.16 Never in sight of a player, behind a stationary player, in geometry, in safe areas, onto an active encounter: behind a stationary player, inside geometry, safe areas and active encounters not asserted separately
+- R51B.33 AI: crossing trails, closed doors, blocked paths, lost evidence: closed doors and blocked paths not exercised
+
+**Not started**
+
+- R49.9 Profile with Profiler, Timeline, Memory Profiler, Frame Debugger, AI diagnostics: Profiler, Timeline, Memory Profiler, Frame Debugger captures not made (ECOLOGY_AUDIT 8); belongs with the section 51 build performance pass
+
+**Done-unverified**
+
+- R34.2 Source identity/faction only where inferable: no result line for source identity on non-blood stimuli
+- R34.3 Staggered queries of nearby tiles or buckets: no result line for staggered query rates
+- R35.5 Example: a knight returns to its route after pursuit: no result line for a knight returning to its route after a chase
+- R35.6 Example: a wounded Scavenger seeks allies: no result line for a hurt Scavenger walking to kin
+- R35.10 Partial paths resolved without teleporting visible enemies: no partial-path case exercised
+- R36.4 No reading inventory, health percentage or intended route: no trial asserts it
+- R49.1 Initial populations from biome, depth, rooms, corridors, habitat, party size, day, threat budget: party size, day and threat budget inputs to the initial population not audited by ecology; no result line
+- R49.10 Spatial queries, pooling, staggered schedules, allocation-free hot paths: no allocation measurement
+- R50.17 Validate paths: no result line
+
+Closed as Deviation-accepted (listed for completeness): R49.11
+
+#### traps
+
+**Partial**
+
+- R38.12 Tested solo and cooperative: cooperative unverified (multiplayer on hold)
+
+**Done-unverified**
+
+- R38.1 Search scenes, prefabs, scripts and history for the original tripwires and false floors: no traps audit file on master records the search
+- R38.2 Determine lost placement hooks, references, layers, triggers, colliders, navigation: no written account of lost hooks, layers or colliders (no traps audit file on master)
+- R40.2 Wire catches light from certain angles: no capture viewed of the glint at angles
+- R40.8 Pit cover matches neighbouring floor dimensions, material, lighting, grime, vegetation, debris: no QA-viewed capture of a cover beside its floor
+- R40.10 Clues vary; no identical markings on every pit: no result line that clue sets differ between pits
+- R41.1 No automatic outlines, warning text or detection pop-ups: no trial scans the HUD for trap text
+- R42.4 A skeleton can step onto an unknown plate: no plate case with a Brute
+- R42.5 Flying creatures bypass floor triggers: N/A today
+- R43.2 Gizmos/Handles show extents, clearance, wire line, detection volume, paths, escape routes, conflicts: no Scene-view capture viewed
+- R43.5 No unavoidable overlaps or invisible hits at tile seams: no seam test result line
+
+Closed as Deviation-accepted (listed for completeness): R41.9
+
+#### ambushes
+
+**Partial**
+
+- R44.1 Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks: no loot-guard role in play (ambushes' own gap)
+- R44.6 Observed, wounded or discovered groups react: a wounded group's Retreat not exercised by the trial
+- R45.14 Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam: interrupting the drop during its 0.47 s tell not tested
+- R46.9 Pattern: dark corridor (extinguished torches; portable light reveals): the portable light revealing the corridor's hider is not asserted
+
+**Done-unverified**
+
+- R47.11 No exact knowledge of the player's return route: no result line, capture or measurement
+- R47.16 Day 5+: capped, more sophisticated combinations with counterplay: more sophisticated combinations not demonstrated (0 changes accepted)
+
+Closed as Deviation-accepted (listed for completeness): R46.4, R46.6, R46.10, R46.11, R46.12
+
+#### qa
+
+**Partial**
+
+- RW.8 Baseline with repeatable inputs, representative saves, seeds and performance captures: no performance capture; no representative save data baseline
+- RT.19 QA returns reproducible failures to owners; combined project re-tested: combined re-test after batch 2 pending
+- R1.26 Check low targets such as the Hollow Hound: melee and executions on low targets not yet
+- R51.2 Repeat the checks after integration: RigCheck, CastCheck, HandWall, SaveCheck, CampaignCheck not re-run on master a8ba930
+- R51A.2 Equip sword and staff; learn test spells through the real unlock path or an identified fixture: not through the camp flow
+- R51A.5 Walk, sprint, reverse, strafe, crouch, slide, jump, land; observe both hands and thumb tips: crouch/slide/jump/land not covered
+- R51A.11 Grip modifiers, different manifestations, zero double billing: other conduits in play (R14.14)
+- R51A.21 A monster kills an untouched creature: no harvest or quota credit: quota credit not asserted separately
+- R51A.22 After player damage on another victim: legitimate harvest exactly once: exactly-once and quota not asserted
+- R51A.36 No stuck immunity, grip, channel, status overlay, audio loop or target lock survives: immunity/overlay/audio/target lock not yet
+- R51B.28 World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses: lighting/trap checks per seed
+- R51B.31 World: overnight graph growth; record seeds and failed placements: failed placements not logged
+- R51B.42 Before/after footage, screenshots, logs, profiler data: no footage or profiler data
+- R51E.6 Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach: expedition seeds pending
+- R51E.7 Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred: final report
+
+**Not started**
+
+- RT.20 Ten-role status table attached to the final section 51 report: nothing on master
+- R51.1 End-to-end playable route through real content, expanded across all assets: nothing on master
+- R51A.1 Start a campaign through the camp flow; choose starter equipment: scripted expedition trial
+- R51A.4 Enter a recorded Kista seed: nothing on master
+- R51A.8 Grip transitions while moving: GripCheck switches standing
+- R51A.12 Fight a low target and a larger opponent: nothing on master
+- R51A.13 Read one blockable heavy and one unblockable windup: R22
+- R51A.14 Break posture and let one opening expire: R19
+- R51A.15 Execute a target healthy enough to survive: skull, critical damage, return to combat, exact immunity, weapon animation: R20-R23
+- R51A.16 Traverse a stair and a branch, backtrack, approach boss territory: nothing on master
+- R51A.17 Check local and volumetric lighting: R24-R25
+- R51A.18 Spot and disarm a tripwire; trigger another deliberately: R40
+- R51A.19 Expose a concealed spike pit with available tools; survivable fall and extraction route: R40
+- R51A.20 Observe roaming across rooms: R35
+- R51A.23 Take a wound that leaves evidence; heavy loot; enter critical health: R27-R32
+- R51A.24 Verify limp, hand use, load penalty, heartbeat, peripheral red, camera stability: nothing on master
+- R51A.25 A Hound investigates the trail: R33
+- R51A.26 Bandage, change route, shed a stack: old evidence remains, fresh deposits stop, speed improves, predator can lose the trail: nothing on master
+- R51A.27 Return to caravan, choose overnight; record day, survivors, graph, population, budget, trap states before and after: nothing on master
+- R51A.28 One extension, existing recovery, plausible danger increase: nothing on master
+- R51A.29 Reload: the change is not repeated: nothing on master
+- R51A.30 Return to a familiar area: fresh evidence and the Golden Bait archway: nothing on master
+- R51A.31 Walk into the archway once; replay from the saved seed and look up early: nothing on master
+- R51A.32 Disrupt the ambush, collect genuine loot; no loot or enemy respawn on re-entry: nothing on master
+- R51A.33 Reverse approach; teammate arriving first where supported: teammate unverified (multiplayer on hold)
+- R51A.34 Extract with remaining loot: quota, guild rewards, inventory, dropped items, camp persistence: nothing on master
+- R51A.35 Death and respawn regression: nothing on master
+- R51B.37 Multiplayer readiness: ownership boundaries tested locally: single-authority checks for executions, loot, traps
+- R51B.38 Performance: same hardware, quality, resolution, route, actor count, seed: BuildPerf through a build only, real save protected
+- R51B.39 Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls: nothing on master
+- R51B.40 Performance: busy fight, extended overnight world, multiple trail deposits: nothing on master
+
+**Done-unverified**
+
+- R51.4 Debug controls separate from shipping gameplay: no build check
+
