@@ -170,10 +170,12 @@ public sealed class PopulationLedger : MonoBehaviour
         if(!rec.killedByCreature && rec.playerDamage==0 && rec.cause.StartsWith("trap:"))otherDeaths++;
         if(regions.TryGetValue(rec.band,out var region))region.lastDeath=rec.diedAt;
         if(!rec.unique)MonsterBrain.Vacated(room);
+        // Section 37.13: who earned this body is on the save from the moment it falls.
+        CreatureSave.Store(KistaWorld.Live);
     }
     static void OnCarved(Carvable body,MonsterDefinition def,List<LootItemData> got)
     {
-        if(body && body.TryGetComponent<MonsterBrain>(out var brain) && byBrain.TryGetValue(brain,out var rec))rec.harvested=true;
+        if(body && body.TryGetComponent<MonsterBrain>(out var brain) && byBrain.TryGetValue(brain,out var rec)){rec.harvested=true;CreatureSave.Store(KistaWorld.Live);}
     }
 
     // ---- Records ----------------------------------------------------------------------------------------------------
@@ -350,6 +352,7 @@ public sealed class PopulationLedger : MonoBehaviour
         LastNight=report;
         Debug.Log($"Population night {id}: {report.survivors} alive, {report.pending} in dens, {report.dead} dead ({report.killedByPlayers} to players, {report.killedByCreatures} to creatures), groups {report.groupsAlive} alive / {report.groupsGone} gone, routes checked {report.revalidated}, stranded {report.stranded}");
         NightApplied?.Invoke(report);
+        CreatureSave.Store(world);
         return true;
     }
 
@@ -408,7 +411,8 @@ public sealed class PopulationLedger : MonoBehaviour
         foreach(var region in regions.Values)
         {
             if(region.initial<=0){region.lastVerdict="no initial population";continue;}
-            int target=Target(region.initial,day),have=region.living+region.pending;
+            // Section 51D: every den site destroyed in the region takes its share off what the region is filled back up to.
+            int target=Mathf.FloorToInt(Target(region.initial,day)*DenSite.Share(region.band)+.001f),have=region.living+region.pending;
             if(!rules.enabled){region.lastVerdict="experiment off";continue;}
             int cap=Mathf.FloorToInt(target*rules.livingCap+.001f);
             int budget=Mathf.CeilToInt(region.initial*rules.dayBudget)-region.dayAdded;
@@ -424,21 +428,59 @@ public sealed class PopulationLedger : MonoBehaviour
         return sent;
     }
     // A way in: the frontier, a room a stair leads down from, a crypt or a den.
-    static bool Entrance(KistaPlan plan,int room)
+    public static bool Entrance(KistaPlan plan,int room)
     {
         if(room==plan.last)return true;
         var r=plan.rooms[room];
+        // Section 51D: a crypt or a nest that has been destroyed lets nothing more in.
+        if(DenSite.Ruined(room))return false;
         if(r.theme=="Ossuary" || r.theme=="Den")return true;
         foreach(var w in plan.ways)
             if((w.a==room || w.b==room) && w.steps!=null && w.steps.Length>1 && Mathf.Abs(w.steps[0].y-w.steps[^1].y)>.5f)return true;
         return false;
+    }
+    // Section 50.16/50.17: why nothing may arrive at this room now, or "" when it may. One reason at a time, nearest first:
+    // a player near (whichever way they face, moving or not), a safe area, a player's line of sight, a fight or a hunt in
+    // the room, no clear floor (inside geometry), no complete walk from there to the gate.
+    public static string Refusal(KistaWorld world,int i,out MonsterDefinition kind,out Vector3 spot)
+    {
+        var rules=EcologyTuning.Live.replenish;var plan=world.plan;var rooms=world.Rooms;var residents=world.biomeResidents;
+        kind=null;spot=default;
+        if(residents==null || residents.Length==0)return "no ordinary residents";
+        var r=plan.rooms[i];var at=rooms[i].position;
+        if(NearestPlayer(at)<rules.playerDistance)return "a player within "+rules.playerDistance+" m of every entrance";
+        var zone=FindAnyObjectByType<CaravanZone>();
+        if(zone && (at-zone.transform.position).sqrMagnitude<NightProwlers.CaravanClear*NightProwlers.CaravanClear)return "entrance by the caravan";
+        // In sight of nobody: a clear line from any player's eyes rules the place out however far it is.
+        foreach(var p in party)
+            if(!Physics.Linecast(p+Vector3.up*1.6f,at+Vector3.up*1.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return "entrance in a player's sight";
+        // Not onto a fight, and not into a room something is being hunted through.
+        foreach(var a in actors)
+            if(a.Alive && a.actor && a.room==i && (a.actor.Target || a.actor.Committed || a.actor.Tracking))return "an encounter at the entrance";
+        int rank=Mathf.Min(residents.Length-1,r.depth>.68f?2:i<3?0:1);
+        if(rank==2 && NoviceGrace.Ramping)rank=1;
+        while(rank>0 && !RoomGraph.Suits(residents[rank],i))rank--;
+        kind=residents[rank];
+        if(!HuntSpawner.Space(at,kind.radius,kind.height,out spot))return "no clear floor at the entrance";
+        // The whole way from the entrance to the gate has to be walkable: nothing is sent into a sealed pocket.
+        return Walkable(spot,rooms[0].position)?"":"no walkable way from the entrance";
+    }
+    public static int PathsChecked {get;private set;}
+    public static int PathsRefused {get;private set;}
+    public static bool Walkable(Vector3 from,Vector3 to)
+    {
+        PathsChecked++;
+        var way=new NavMeshPath();
+        bool ok=NavMesh.SamplePosition(from,out var a0,2,NavMesh.AllAreas) && NavMesh.SamplePosition(to,out var b0,3,NavMesh.AllAreas) &&
+            NavMesh.CalculatePath(a0.position,b0.position,NavMesh.AllAreas,way) && way.status==NavMeshPathStatus.PathComplete;
+        if(!ok)PathsRefused++;
+        return ok;
     }
     static bool Send(KistaWorld world,RegionRecord region,int size,out string why)
     {
         var rules=EcologyTuning.Live.replenish;var plan=world.plan;var rooms=world.Rooms;var residents=world.biomeResidents;
         why="no ordinary residents";
         if(residents==null || residents.Length==0)return false;
-        var zone=FindAnyObjectByType<CaravanZone>();
         why="no valid entrance in the region";
         int tried=0;
         for(int i=plan.rooms.Count-1;i>0;i--)
@@ -446,28 +488,8 @@ public sealed class PopulationLedger : MonoBehaviour
             var r=plan.rooms[i];
             if(r.band!=region.band || !RoomGraph.Suits(residents[0],i) || !Entrance(plan,i))continue;
             tried++;
-            var at=rooms[i].position;
-            if(NearestPlayer(at)<rules.playerDistance){why="a player within "+rules.playerDistance+" m of every entrance";continue;}
-            if(zone && (at-zone.transform.position).sqrMagnitude<NightProwlers.CaravanClear*NightProwlers.CaravanClear){why="entrance by the caravan";continue;}
-            // In sight of nobody: a clear line from any player's eyes rules the place out however far it is.
-            bool seen=false;
-            foreach(var p in party)
-                if(!Physics.Linecast(p+Vector3.up*1.6f,at+Vector3.up*1.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){seen=true;break;}
-            if(seen){why="entrance in a player's sight";continue;}
-            // Not onto a fight, and not into a room something is being hunted through.
-            bool busy=false;
-            foreach(var a in actors)
-                if(a.Alive && a.actor && a.room==i && (a.actor.Target || a.actor.Committed || a.actor.Tracking)){busy=true;break;}
-            if(busy){why="an encounter at the entrance";continue;}
-            int rank=Mathf.Min(residents.Length-1,r.depth>.68f?2:i<3?0:1);
-            if(rank==2 && NoviceGrace.Ramping)rank=1;
-            while(rank>0 && !RoomGraph.Suits(residents[rank],i))rank--;
-            var kind=residents[rank];
-            if(!HuntSpawner.Space(at,kind.radius,kind.height,out var spot)){why="no clear floor at the entrance";continue;}
-            // The whole way from the entrance to the gate has to be walkable: nothing is sent into a sealed pocket.
-            var way=new NavMeshPath();
-            if(!NavMesh.SamplePosition(spot,out var a0,2,NavMesh.AllAreas) || !NavMesh.SamplePosition(rooms[0].position,out var b0,3,NavMesh.AllAreas) ||
-                !NavMesh.CalculatePath(a0.position,b0.position,NavMesh.AllAreas,way) || way.status!=NavMeshPathStatus.PathComplete){why="no walkable way from the entrance";continue;}
+            why=Refusal(world,i,out var kind,out var spot);
+            if(why.Length>0)continue;
             var den=HuntSpawner.Place(kind.tribe,spot,world.transform);
             // Ordinary creatures only: never a leader, a boss or anything unique.
             den.monster=CreatureVariants.Pick(kind,r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i+9000+Reinforcements),DungeonDarkness.IsDark(plan,i),true,out _);
@@ -477,12 +499,27 @@ public sealed class PopulationLedger : MonoBehaviour
             Reinforcements++;
             dens.Add(den);
             Reinforced?.Invoke(den,region);
-            Debug.Log($"Replenishment: {size} {kind.name} at {r.id} ({r.theme}), band {region.band}, {NearestPlayer(at):0} m from the nearest player");
+            Debug.Log($"Replenishment: {size} {kind.name} at {r.id} ({r.theme}), band {region.band}, {NearestPlayer(spot):0} m from the nearest player");
             why="";
             return true;
         }
         if(tried==0)why="no valid entrance in the region";
         return false;
+    }
+    // ---- Section 37.13: a saved expedition taken up again ------------------------------------------------------------
+    public static void RestoreCounters(int feud,int other,IEnumerable<string> applied){feudDeaths=feud;otherDeaths=other;if(applied!=null)foreach(var n in applied)Remember(n);}
+    // The record of a creature as it was saved: laid over the fresh record of its body, or kept alone when the body is gone
+    // (carved and cleared away). Who hurt it, who killed it and whether it was harvested come back exactly.
+    public static ActorRecord Restore(ActorRecord saved,MonsterBrain body)
+    {
+        ActorRecord rec;
+        if(body){rec=Record(body);if(rec==null)return null;}
+        else{rec=new ActorRecord{id=nextId++,name=saved.name,tribe=saved.tribe,position=saved.position,health=saved.health,maxHealth=saved.maxHealth};actors.Add(rec);}
+        rec.group=saved.group;rec.groupName=saved.groupName;rec.band=saved.band;rec.homeRoom=saved.homeRoom;rec.room=saved.room;rec.den=saved.den;
+        rec.addition=saved.addition;rec.unique=saved.unique;rec.dead=saved.dead;rec.harvested=saved.harvested;
+        rec.killedBy=saved.killedBy;rec.killedByCreature=saved.killedByCreature;rec.cause=saved.cause;rec.diedIn=saved.diedIn;
+        rec.playerDamage=saved.playerDamage;rec.life=saved.life;rec.diedAt=saved.dead?Clock():-1;
+        return rec;
     }
     // The kinds a region may be reinforced with: the biome's ordinary residents.
     public static IEnumerable<Tribe> Ordinary(KistaWorld world){if(world && world.biomeResidents!=null)foreach(var r in world.biomeResidents)if(r)yield return r.tribe;}

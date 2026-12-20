@@ -138,4 +138,45 @@ public static class DenRules
         spent[band]=had+den.threat;
         Log.Add($"{id} band {band}: kind {den.rank} x{den.count} threat {den.threat:0.#} ({spent[band]:0.#}/{Budget(band):0.#}) {den.why}");
     }
+    // ---- Habitat (sections 34 and 49.1) and den sites (section 51D) ------------------------------------------------
+    public static int Habitats {get;private set;}
+    public static int Sites {get;private set;}
+    public static readonly List<string> HabitatLog=new();
+    // Who keeps a room of this theme instead of the biome's resident of that rank, if anyone. A crypt keeps Skeletons, with a
+    // Grave Knight over them in the deep; a chapel in the deep a Grave Knight; a den Spiders; a gallery's high vault Bats.
+    public static MonsterDefinition HabitatKind(string theme,int rank,out MonsterDefinition leader)
+    {
+        leader=null;
+        string kind=theme=="Ossuary"?"Skeleton":theme=="Chapel" && rank>=2?"Knight":theme=="Den" && rank>=1?"Spider":theme=="Gallery" && rank==0?"Bat":null;
+        if(kind==null)return null;
+        if(theme=="Ossuary" && rank>=2)leader=Resources.Load<MonsterDefinition>("Hunt/Knight");
+        // Section 51D.4: deep down the den is a Brood Mother's, her Spiders about her.
+        if(theme=="Den" && rank>=2)leader=Resources.Load<MonsterDefinition>("Hunt/Broodmother");
+        return Resources.Load<MonsterDefinition>("Hunt/"+kind);
+    }
+    public static bool SiteTheme(string theme)=>theme is "Ossuary" or "Prison" or "Chapel" or "Shrine" or "Den" or "Barracks" or "Guard";
+    // Called for each room's own den as it is placed. The number and the threat stay what the rules gave: only who it is changes.
+    public static void Habitat(Transform world,HuntSpawner den,KistaPlan plan,int i,int rank,Transform room,bool plain,bool sunk)
+    {
+        var rules=EcologyTuning.Live.spawn;var r=plan.rooms[i];
+        if(habitatPlan!=plan.expedition){habitatPlan=plan.expedition;Habitats=Sites=0;HabitatLog.Clear();}
+        if(rules.habitats && plain)
+        {
+            var kind=HabitatKind(r.theme,rank,out var leader);
+            if(kind && kind.prefab)
+            {
+                den.monster=kind;den.leader=leader;Habitats++;
+                HabitatLog.Add($"{r.id} ({r.theme}, kind {rank}): {den.count} x {kind.title}{(leader?" under a "+leader.title:"")}");
+            }
+        }
+        if(rules.sites && SiteTheme(r.theme))
+        {
+            float off=sunk?1.7f:2.7f;
+            var site=DenSite.Place(DenSite.For(r.theme),r.id+" "+DenSite.For(r.theme),den.transform.position-room.forward*off-room.right*off,room.rotation,world,den,i,r.band);
+            if(site)Sites++;
+        }
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetHabitat(){Habitats=Sites=0;HabitatLog.Clear();habitatPlan="";}
+    static string habitatPlan="";
 }

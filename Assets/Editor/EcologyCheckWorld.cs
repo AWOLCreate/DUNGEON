@@ -177,6 +177,36 @@ public static partial class EcologyCheck
         Ok(fought && scav.Yields>=1 && !scav.Life.IsDead && brute.Spared>=1 && !brute.Feud,
             $"a trespasser brought to {low}/300 breaks off and the Brute lets it go (yields {scav.Yields}, spared {brute.Spared}, both alive: {!scav.Life.IsDead && !brute.Life.IsDead})");
         Ok(scav.Life.CurrentHealth==low || scav.Life.CurrentHealth>0 && Flat(scav.transform.position,brute.transform.position)>4,$"it gets away ({Flat(scav.transform.position,brute.transform.position):0.0} m apart, health {scav.Life.CurrentHealth})");
+        // ---- Cooldown (section 36.2): after a fight both leave others alone for ConflictRules.cooldown, whoever stands near.
+        {
+            float rest=EcologyTuning.Live.conflict.cooldown;int feuds=brute.Feuds+scav.Feuds;float b0=brute.FeudRest,s0=scav.FeudRest;
+            scav.transform.position=den+Vector3.forward*4;Physics.SyncTransforms();
+            bool again=false;
+            for(float until=Time.time+14;Time.time<until;){again|=brute.Feud || scav.Feud;yield return null;}
+            Ok(b0>0 && s0>0 && !again && brute.Feuds+scav.Feuds==feuds,
+                $"cooldown: for {rest:0} s after a fight neither starts another, though the trespasser is set down 4 m from the Brute again and left 14 s (rest left when it ended: Brute {b0:0} s, Scavenger {s0:0} s; fights begun since: {brute.Feuds+scav.Feuds-feuds})");
+        }
+        // ---- Pursuit limit (section 36.2): nobody follows a squabble far from its own den.
+        {
+            Object.Destroy(scav.gameObject);Object.Destroy(brute.gameObject);yield return null;
+            var keeper=Spawn("Brute",den,0);var runner=Spawn("Scavenger",den+Vector3.forward*5,180);
+            yield return null;yield return null;
+            runner.Life.ConfigureState(6000,6000,false);
+            for(float until=Time.time+60;Time.time<until && !keeper.Feud;)yield return null;
+            bool began=keeper.Feud;int spared=keeper.Spared;
+            float limit=keeper.Leash*EcologyTuning.Live.conflict.pursuitShare,furthest=0,drawn=0;
+            // The trespasser is drawn steadily away, quicker than the Brute walks, until the Brute lets it go.
+            var at=runner.transform.position;
+            for(float until=Time.time+40;Time.time<until && keeper.Spared==spared && at.x<19;)
+            {
+                at+=Vector3.right*3.2f*Time.deltaTime;runner.transform.position=at;
+                drawn=Flat(at,den);furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;
+            }
+            for(float until=Time.time+4;Time.time<until;){runner.transform.position=at;furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;}
+            Ok(began && keeper.Spared>spared && !keeper.Feud && furthest<=limit+2.5f && drawn>limit-.5f,
+                $"pursuit limit: a Brute fighting a trespasser lets it go once it is {drawn:0.0} m from the Brute's den (limit {limit:0.0} m: leash {keeper.Leash:0.#} x share {EcologyTuning.Live.conflict.pursuitShare}); the Brute itself went no further than {furthest:0.0} m and is no longer fighting (spared {keeper.Spared-spared})");
+            Object.Destroy(runner.gameObject);Object.Destroy(keeper.gameObject);yield return null;
+        }
         // ---- Threat and group size.
         Clear();yield return null;
         KinTuning.Live.rules=new[]{new KinRule(Tribe.Scavenger,Tribe.Brute,Relation.Hostile)};

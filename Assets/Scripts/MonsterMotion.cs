@@ -94,7 +94,8 @@ sealed class MonsterPoseBank
     public static MonsterPoseBank Load(MonsterDefinition def)
     {
         string key=null;TextAsset data=null;
-        foreach(var folder in Folders){key=folder+def.name+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
+        string called=def.borrowed?def.frame.ToString():def.name;
+        foreach(var folder in Folders){key=folder+called+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
         if(!data)return null;
         return cache[key]=new MonsterPoseBank(data.bytes);
     }

@@ -113,7 +113,7 @@ public sealed partial class MonsterBrain
         Stimulus.Emit(Eye,transform,NoiseKind.Shout);
         foreach(var peer in group)
         {
-            if(peer==this || peer.Life.IsDead || peer.Target || peer.data.tribe!=data.tribe || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange)continue;
+            if(peer==this || peer.Life.IsDead || peer.Target || !(peer.data.tribe==data.tribe || KinTuning.Live.Of(peer.data.tribe,data.tribe)==Relation.Allied) || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange)continue;
             if(peer.State==HuntState.Flinch || peer.State==HuntState.Stagger || peer.Committed)continue;
             if(peer.Carrying)peer.Fumble();
             peer.wanted=null;

@@ -43,6 +43,8 @@ public static partial class EcologyCheck
     public static void Spawn()=>Begin("spawn",Dungeon);
     public static void TrapRoute()=>Begin("traproute",Dungeon);
     public static void Vacancy()=>Begin("vacancy",Dungeon);
+    public static void Save()=>Begin("save",Dungeon);
+    public static void Sites()=>Begin("sites",Dungeon);
     public static void Asset()
     {
         const string path="Assets/Resources/Ecology/EcologyTuning.asset";
@@ -75,7 +77,7 @@ public static partial class EcologyCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>2100)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
-            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():null;
+            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():mode=="kinds"?KindsRun():mode=="save"?SaveRun():mode=="sites"?SitesRun():mode=="profile"?ProfileRun():null;
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
@@ -151,20 +153,21 @@ public static partial class EcologyCheck
         var hound=eco.Of(Tribe.Hound);var scavRow=eco.Of(Tribe.Scavenger);var bruteRow=eco.Of(Tribe.Brute);var blind=eco.Of(Tribe.Burrower);
         var spider=eco.Of(Tribe.Deepcrawler);var guard=eco.Of(Tribe.Sentinel);
         var defs=new Dictionary<Tribe,MonsterDefinition>();
-        foreach(var path in new[]{"Hunt/Hound","Hunt/Scavenger","Hunt/Brute","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Colossus","Mimic/Mimic"})
+        foreach(var path in new[]{"Hunt/Hound","Hunt/Scavenger","Hunt/Brute","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Colossus","Mimic/Mimic","Hunt/Skeleton","Hunt/Spider","Hunt/Knight","Hunt/Bat"})
             if(Resources.Load<MonsterDefinition>(path) is MonsterDefinition found)defs[found.tribe]=found;
         Data("SENSES "+string.Join(" | ",eco.senses.Select(r=>$"{r.tribe}: sight {(defs.TryGetValue(r.tribe,out var d)?d.sight*r.sight:0):0.#} m, hearing {(d?d.hearing*r.hearing:0):0.##}, tremor {(d?d.groundSense:0):0.#}, smell {r.smell:0.#} m{(r.tracks?" tracks":"")}, memory {(d?d.memory:0):0.#} s, search {r.searchSeconds:0.#} s, confidence -{r.confidenceLoss:0.##}/s, roam {r.roamRooms} rooms, pursuit x{r.pursuit:0.#}")));
         Ok(eco.name!="EcologyTuning (defaults)",$"the tuning is an asset the Inspector can change (Resources/{EcologyTuning.Path}: '{eco.name}')");
         Ok(hound.smell>=12 && hound.tracks && hound.packSearch && defs[Tribe.Hound].hearing>=1.5f && hound.Interest(StimulusClass.Blood)>1,
             $"Hollow Hound: strong smell ({hound.smell} m, tracks, pack search) and hearing ({defs[Tribe.Hound].hearing})");
-        Ok(bruteRow.smell==0 && bruteRow.Interest(StimulusClass.Blood)==0 && defs[Tribe.Brute].sight>0 && defs[Tribe.Brute].hearing>0,
-            $"Skeleton row (the Brute here): basic sight {defs[Tribe.Brute].sight} m and hearing {defs[Tribe.Brute].hearing}, no scent at all");
+        var skRow=eco.Of(Tribe.Skeleton);var spRow=eco.Of(Tribe.Spider);var knRow=eco.Of(Tribe.Knight);
+        Ok(defs.ContainsKey(Tribe.Skeleton) && skRow.tribe==Tribe.Skeleton && skRow.smell==0 && !skRow.tracks && skRow.Interest(StimulusClass.Blood)==0 && defs[Tribe.Skeleton].sight>0 && defs[Tribe.Skeleton].hearing>0 && defs[Tribe.Skeleton].groundSense==0,
+            $"Crypt Skeleton: basic sight {(defs.ContainsKey(Tribe.Skeleton)?defs[Tribe.Skeleton].sight:0)} m and hearing {(defs.ContainsKey(Tribe.Skeleton)?defs[Tribe.Skeleton].hearing:0)}, no scent at all (smell {skRow.smell} m, blood interest {skRow.Interest(StimulusClass.Blood)})");
         Ok(scavRow.smell>0 && scavRow.smell<hound.smell*.5f && !scavRow.tracks && defs[Tribe.Scavenger].sight>=15 && scavRow.seekAllies>0,
             $"Scavenger: good vision ({defs[Tribe.Scavenger].sight} m), hearing {defs[Tribe.Scavenger].hearing}, limited direct tracking (smell {scavRow.smell} m, does not follow a trail), seeks allies within {scavRow.seekAllies} m");
-        Ok(defs.ContainsKey(Tribe.Deepcrawler) && defs[Tribe.Deepcrawler].groundSense>0 && spider.smell==0,
-            $"Spider (the Deepcrawler): movement and vibration (tremor sense {(defs.ContainsKey(Tribe.Deepcrawler)?defs[Tribe.Deepcrawler].groundSense:0)}), no scent");
-        Ok(guard.roamRooms==0 && eco.Of(Tribe.Crystalback).roamRooms==0 && bruteRow.roamRooms==0 && defs[Tribe.Brute].territory>0,
-            $"Undead knight row (Sentinel at its post, Brute on its ground {defs[Tribe.Brute].territory} m): guarded territory, no roaming");
+        Ok(defs.ContainsKey(Tribe.Spider) && spRow.tribe==Tribe.Spider && defs[Tribe.Spider].groundSense>=2 && spRow.smell==0 && defs[Tribe.Spider].prefab.GetComponent<GroundSense>() && defs.ContainsKey(Tribe.Deepcrawler) && defs[Tribe.Deepcrawler].groundSense>0 && spider.smell==0,
+            $"Vault Spider: movement and vibration (tremor sense {(defs.ContainsKey(Tribe.Spider)?defs[Tribe.Spider].groundSense:0)}: a clear tread is a quarry, unseen), no scent; the Deepcrawler feels the rock too ({(defs.ContainsKey(Tribe.Deepcrawler)?defs[Tribe.Deepcrawler].groundSense:0)})");
+        Ok(defs.ContainsKey(Tribe.Knight) && knRow.tribe==Tribe.Knight && knRow.roamRooms==0 && defs[Tribe.Knight].territory>0 && defs[Tribe.Knight].prefab.GetComponent<GraveKnight>() && guard.roamRooms==0 && bruteRow.roamRooms==0,
+            $"Grave Knight (the undead knight): guarded territory {(defs.ContainsKey(Tribe.Knight)?defs[Tribe.Knight].territory:0)} m, a fixed round, no roaming, pursuit x{knRow.pursuit}; the Sentinel and the Brute keep their ground as well");
         Ok(defs.ContainsKey(Tribe.Burrower) && blind.smell>=8 && blind.tracks && defs[Tribe.Burrower].sight<=2.5f && defs[Tribe.Burrower].groundSense>=2,
             $"Blind predator (the Burrower): sight {(defs.ContainsKey(Tribe.Burrower)?defs[Tribe.Burrower].sight:0)} m (touch only), scent {blind.smell} m, tremor {(defs.ContainsKey(Tribe.Burrower)?defs[Tribe.Burrower].groundSense:0)}");
         Ok(Enum.GetNames(typeof(StimulusClass)).Length==8 && EcologyTuning.ClassOf(NoiseKind.Mechanism)==StimulusClass.Traps && EcologyTuning.ClassOf(NoiseKind.Drop)==StimulusClass.Equipment &&

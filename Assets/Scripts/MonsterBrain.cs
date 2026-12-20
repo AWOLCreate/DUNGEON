@@ -63,7 +63,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     public Vector3 Velocity {get;private set;}
     public Vector3 Desired {get;private set;}
     Vector3 Pos=>transform.position;
-    Vector3 Eye=>Pos+Vector3.up*data.height*.73f;
+    Vector3 Eye=>Pos+Vector3.up*(data.aloft+data.height*.73f);
     Vector3 last,prior,previous,knock;
     float entered,began,lost,delay,poise,immune,nextScan,nextPath,side,stuck,resume,stop;
     bool parried,heavy,walking;
@@ -82,7 +82,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Voice(string cue,float gain=.4f)
     {
-        var said=AudioCuePlayer.Play(data.tribe.ToString()+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
+        var said=AudioCuePlayer.Play(data.Voice+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
         if(said && voicePitch!=1)said.pitch*=voicePitch;
         nextVoice=Time.time+6+Mathf.Repeat(GetInstanceID()*.73f,4);
     }
@@ -99,7 +99,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             float dy=height-lastHeight[i];
             if(height<.29f && trend[i]<0 && dy>=0 && Time.time>nextFoot)
             {
-                float gain=data.tribe==Tribe.Brute?.56f:data.tribe==Tribe.Hound?.29f:.23f;
+                float gain=data.Body==Tribe.Brute?.56f:data.Body==Tribe.Hound?.29f:.23f;
                 AudioCuePlayer.Play(footKey,foot,Bus.Footfalls,gain,false,164);
                 nextFoot=Time.time+(feet.Length>2?.09f:.135f);
             }
@@ -121,7 +121,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Awake()
     {
         Life=GetComponent<Health>();
-        if(posture==null || posture.maximum<=0)posture=new EnemyPosture(data?(int)data.tribe:0);
+        if(posture==null || posture.maximum<=0)posture=new EnemyPosture(data?(int)data.Body:0);
         Life.Died+=Die;
         Life.Impact+=React;
         shape=GetComponent<CapsuleCollider>();
@@ -134,9 +134,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Origin=prior=Goal=Pos;
         // Section 34: each creature looks on its own beat, so a room full of them never all scan in the same frame.
         nextScan=Time.time+Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
-        feet=data.tribe==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
+        feet=data.Body==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
         lastHeight=new float[feet.Length];trend=new float[feet.Length];
-        footKey=data.tribe+"Step";
+        footKey=data.Voice+"Step";if(data.pitch!=1)voicePitch*=data.pitch;
         nextVoice=Time.time+2+Mathf.Repeat(GetInstanceID()*.73f,5);
         motion=new MonsterMotion(visual,data);
         gameObject.AddComponent<MonsterVolumes>().Bind(this,motion);
@@ -157,7 +157,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(state!=HuntState.Forage && state!=HuntState.Carry)wanted=null;
         if(state==HuntState.Active && Strike!=null)
         {
-            AudioCuePlayer.Play(data.tribe==Tribe.Hound?"Hook":data.tribe==Tribe.Brute?"Haymaker":"Sweep",Eye,Bus.Attacks,.43f);
+            AudioCuePlayer.Play(data.Body==Tribe.Hound?"Hook":data.Body==Tribe.Brute?"Haymaker":"Sweep",Eye,Bus.Attacks,.43f);
         }
         if(state==HuntState.Recovery && Strike?.id=="Smash")
         {
@@ -408,6 +408,10 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         if(best<float.MaxValue)transform.position=at;
     }
+    // Trials switch the walk-round off to show what it is for.
+    public static bool PeerSlide=true;
+    public static int Slides;
+    public float Aloft=>data?data.aloft:0;
     void Go(Vector3 goal,float speed,bool face=true)
     {
         speed*=RageSpeedFactor;
@@ -423,12 +427,23 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Vector3 dir=Flat((corners!=null && corner<corners.Length?corners[corner]:goal)-Pos);
         if(dir.magnitude<.075f)return;
         dir.Normalize();
+        var way=dir;
         foreach(var peer in group)
         {
             if(peer==this || peer.Life.IsDead)continue;
             var gap=Pos-peer.Pos;
             float near=Size+peer.Size+.48f;
-            if(gap.sqrMagnitude<near*near)dir+=Flat(gap).normalized*((near-gap.magnitude)*1.8f);
+            if(gap.sqrMagnitude>=near*near)continue;
+            var push=Flat(gap).normalized*((near-gap.magnitude)*1.8f);
+            // Going somewhere with nobody to fight, a peer standing in the way is walked round, not backed away from: the
+            // part of the push that points back along the way is turned sideways (it stood still for good where the two
+            // cancelled: QC220, a beaten Crystalback whose way to its new seam led past the winner).
+            if(PeerSlide && !Target && Vector3.Dot(push,way)<0)
+            {
+                float strength=push.magnitude;push-=way*Vector3.Dot(push,way);
+                push=(push.sqrMagnitude>.0004f?push.normalized:Vector3.Cross(Vector3.up,way)*side)*strength;Slides++;
+            }
+            dir+=push;
         }
         dir.Normalize();
         if(!Free(dir,.13f))
@@ -556,7 +571,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         scentFrom=-1;
         Vector3 diff=Flat(Target.transform.position-Pos),dir=diff.normalized;
         float range=diff.magnitude;
-        bool hound=data.tribe==Tribe.Hound;
+        bool hound=data.Body==Tribe.Hound;
         if(State==HuntState.Alert && Age<.35f){Turn(dir,data.turnSpeed);return;}
         if(Flee(diff,range))return;
         if(Guard(diff,range))return;
@@ -568,7 +583,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             Turn(dir,data.turnSpeed);Go(Pos+transform.right*side-dir*1.4f,data.speed*.57f,false);return;
         }
-        float preferred=Size+(hound?2.4f:data.tribe==Tribe.Brute?1.04f:.83f);
+        float preferred=Size+(hound?2.4f:data.Body==Tribe.Brute?1.04f:.83f);
         float available=0;
         foreach(var candidate in data.attacks)
             if(candidate.weight>0 && (!reuse.TryGetValue(candidate,out var when) || Time.time>=when))
@@ -620,8 +635,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         else if(t<m.Duration)Enter(HuntState.Recovery);
         else
         {
-            bool retreat=data.tribe==Tribe.Hound || data.tribe==Tribe.Scavenger && attempts%2==0;
-            delay=Time.time+(retreat?.71f:data.tribe==Tribe.Brute?.58f:.1f);
+            bool retreat=data.Body==Tribe.Hound || data.Body==Tribe.Scavenger && attempts%2==0;
+            delay=Time.time+(retreat?.71f:data.Body==Tribe.Brute?.58f:.1f);
             Enter(retreat?HuntState.Retreat:HuntState.Position);
         }
     }

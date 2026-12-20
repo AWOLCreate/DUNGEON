@@ -333,6 +333,8 @@ public sealed partial class KistaWorld : MonoBehaviour
         HuntSpawner keep=null;
         if(!quiet){var spawner=keep=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
         spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;spawner.count=Mathf.Max(1,denPlan.count);spawner.maximum=Mathf.Max(spawner.maximum,spawner.count);}
+        // Habitat (sections 34, 49.1): what the room is decides who keeps it. Section 51D: and its den stands there to be destroyed.
+        if(keep)DenRules.Habitat(transform,keep,plan,i,rank,rooms[i],plainBiome,sink!=0);
         int count=r.theme=="Treasury"?3:2,usual=count;
         // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
         var extra=plan.Stream(i+5150);
