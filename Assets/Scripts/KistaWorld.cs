@@ -463,14 +463,16 @@ public sealed partial class KistaWorld : MonoBehaviour
         {
             float d=(f.lamp.transform.position-p).sqrMagnitude;
             bool lit=f.hue!=2 || !plan.defeated;
+            // Section 24: a fire's light fades in over its last 6 m of reach (27..33 m) instead of popping on at 33 m.
             f.lamp.enabled=d<33*33;
+            float reach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(33,27,Mathf.Sqrt(d)));
             float surge=f.hue==2?RoyalSurge:0;
             float z=f.lamp.transform.position.z;
             // An uneven flame: two speeds of noise instead of one even wave, with the same average and reach as before.
             // A dying fire gutters out for a few seconds now and then.
             float gutter=f.hue!=2 && WorldMood.Dying(z)?WorldMood.Outage(Time.time,z):1;
             lit&=gutter>.05f;
-            f.lamp.intensity=lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f;
+            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f)*reach;
             f.lamp.range=10+5*surge;
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();
