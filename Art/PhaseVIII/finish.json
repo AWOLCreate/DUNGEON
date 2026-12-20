@@ -89,6 +89,12 @@
   "mode": "stand",
   "sword": false
  },
+ "FinishDraw": {
+  "frames": 22,
+  "prep": 0.26,
+  "mode": "stand",
+  "sword": true
+ },
  "FinishPlunge": {
   "frames": 28,
   "prep": 0.34,

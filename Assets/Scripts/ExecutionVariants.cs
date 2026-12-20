@@ -4,7 +4,8 @@ using UnityEngine;
 // Section 21: one finishing strike per weapon family and grip, built on the moveset's own finisher (cost, contact
 // shape, sounds) and varied in pose, timing, approach, delivery height and recovery. The target's build adapts it:
 // a low or four-legged body is finished downward, a large one upward at its core.
-public enum ExecutionFamily { Unarmed, Shield, Blade, Longblade, Greatblade, Dagger, Paired, Spear, Polearm, Axe, Greataxe, Mace, Hammer, Focus, Bow }
+// Curved: katana and other curved swords (R21.10). Appended last so serialized values keep their meaning.
+public enum ExecutionFamily { Unarmed, Shield, Blade, Longblade, Greatblade, Dagger, Paired, Spear, Polearm, Axe, Greataxe, Mace, Hammer, Focus, Bow, Curved }
 
 public readonly struct ExecutionVariant
 {
@@ -55,8 +56,13 @@ public static class ExecutionVariants
         {ExecutionFamily.Unarmed,   ("Displacing combination","FinishCombination",.35f,1.2f,.95f,.44f,.10f,1.00f,.95f)},
         // Shield on the arm, one-handed weapon or none: shield-driven follow-up.
         {ExecutionFamily.Shield,    ("Shield drive","FinishShield",.45f,1.1f,1.0f,.44f,.12f,1.05f,1.0f)},
+        // Katana, curved sword: a quick drawing cut, the blade carried round in one fluid rotation.
+        {ExecutionFamily.Curved,    ("Drawing cut","FinishDraw",.6f,1.05f,.88f,.4f,.10f,1.05f,.95f)},
     };
-    // Target adaptations by build. Low and four-legged bodies are finished downward, large bodies upward.
+    // Target adaptations by build. Low and four-legged bodies are finished downward, large bodies upward, and bodies with
+    // no person's or beast's torso (crystal hides, burrowers, mimics) are driven straight into their core joint: blades
+    // and shafts by a full extension, heavy heads by a planted crush, a focus by its discharge, bare hands by the shield
+    // drive's shoulder.
     static string Adapt(ExecutionFamily f,ExecutionShape s,string clip)
     {
         if(s==ExecutionShape.Low || s==ExecutionShape.Quadruped)
@@ -64,7 +70,16 @@ public static class ExecutionVariants
                 ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer or ExecutionFamily.Focus=>"FinishDrop",_=>"FinishPlunge"};
         if(s==ExecutionShape.Large)
             return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Bow=>clip,_=>"FinishRise"};
+        if(s==ExecutionShape.Nonhumanoid)
+            return f switch{ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer=>"FinishCrush",
+                ExecutionFamily.Focus=>"FinishDischarge",ExecutionFamily.Bow=>"FinishStave",ExecutionFamily.Unarmed or ExecutionFamily.Shield=>"FinishShield",_=>"FinishExtend"};
         return clip;
+    }
+    // Katana, scimitar, sabre and other curved swords, by item id (they share WeaponClass.Sword).
+    public static bool Curved(ItemDefinition w)
+    {
+        string id=(w && w.id!=null?w.id:"").ToLowerInvariant();
+        return id.Contains("katana") || id.Contains("scimitar") || id.Contains("sabre") || id.Contains("saber") || id.Contains("curved");
     }
     public static ExecutionFamily Family(ItemDefinition w,bool twoHanded,bool shielded)
     {
@@ -72,7 +87,7 @@ public static class ExecutionVariants
         if(w.conduit!=ConduitKind.None && w.weapon==WeaponClass.None)return ExecutionFamily.Focus;
         return w.weapon switch
         {
-            WeaponClass.Sword=>twoHanded?ExecutionFamily.Longblade:shielded?ExecutionFamily.Shield:ExecutionFamily.Blade,
+            WeaponClass.Sword=>Curved(w)?ExecutionFamily.Curved:twoHanded?ExecutionFamily.Longblade:shielded?ExecutionFamily.Shield:ExecutionFamily.Blade,
             WeaponClass.Greatsword=>ExecutionFamily.Greatblade,
             WeaponClass.Dagger=>w.paired?ExecutionFamily.Paired:ExecutionFamily.Dagger,
             WeaponClass.Polearm=>twoHanded?ExecutionFamily.Polearm:ExecutionFamily.Spear,
@@ -83,11 +98,12 @@ public static class ExecutionVariants
             _=>w.conduit!=ConduitKind.None?ExecutionFamily.Focus:ExecutionFamily.Blade
         };
     }
-    public static ExecutionShape ShapeOf(float height,float radius,bool quadruped)
+    public static ExecutionShape ShapeOf(float height,float radius,bool quadruped)=>ShapeOf(height,radius,quadruped,false);
+    public static ExecutionShape ShapeOf(float height,float radius,bool quadruped,bool nonhumanoid)
     {
         if(height<1.05f)return quadruped?ExecutionShape.Quadruped:ExecutionShape.Low;
         if(height>2.35f || radius>.9f)return ExecutionShape.Large;
-        return quadruped?ExecutionShape.Quadruped:ExecutionShape.Humanoid;
+        return quadruped?ExecutionShape.Quadruped:nonhumanoid?ExecutionShape.Nonhumanoid:ExecutionShape.Humanoid;
     }
     // The code defaults, as Inspector rows (ExecutionRules.families).
     public static List<ExecutionRules.FamilyTuning> Defaults()
@@ -110,10 +126,10 @@ public static class ExecutionVariants
             if(!string.IsNullOrEmpty(unique.name))r.name=unique.name;
             r.weight*=Mathf.Max(0,unique.weight);
         }
-        float aim=shape switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.58f,_=>.66f};
+        float aim=shape switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.58f,ExecutionShape.Nonhumanoid=>.5f,_=>.66f};
         // A downward finish lands a touch later (the drop), an upward one on a large body needs a longer step in.
         float pace=r.pace*(shape==ExecutionShape.Low || shape==ExecutionShape.Quadruped?1.05f:1);
-        float standoff=r.standoff*(shape==ExecutionShape.Large?1.15f:shape==ExecutionShape.Low?.85f:1);
+        float standoff=r.standoff*(shape==ExecutionShape.Large?1.15f:shape==ExecutionShape.Low?.85f:shape==ExecutionShape.Nonhumanoid?1.1f:1);
         return new ExecutionVariant(f,shape,twoHanded,r.name+(shape==ExecutionShape.Humanoid?"":" ("+shape.ToString().ToLowerInvariant()+")"),
             Adapt(f,shape,r.clip),standoff,r.lunge,pace,r.impact,r.stop,r.weight,r.recovery,aim);
     }
