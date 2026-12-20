@@ -53,7 +53,7 @@ public static partial class SuperCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>(mode=="expedition"?2700:1380))throw new TimeoutException("SuperCheck "+mode+" ran out of time");
-            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),"expedition"=>ExpeditionRun(),_=>null};
+            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),"expedition"=>ExpeditionRun(),"authority"=>AuthorityRun(),_=>null};
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
