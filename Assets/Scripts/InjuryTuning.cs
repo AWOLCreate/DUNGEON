@@ -36,6 +36,29 @@ public sealed class InjuryTuning : ScriptableObject
     public AnimationCurve moveByHealth=new(new Keyframe(0,.75f),new Keyframe(.15f,.75f),new Keyframe(.3f,.85f),new Keyframe(.5f,.95f),new Keyframe(.7f,1),new Keyframe(1,1));
     [Tooltip("R27.7: degrees both shoulders are drawn up at full breathing weight (Wounded 0.5, Near death 1). Not with a two-handed grip.")]
     [Range(0,8)] public float shoulderTension=4f;
+    [Tooltip("R27.16: how far a free hand comes in to protect the torso when hurt (0 off, 1 full at Near death; Injured about half). Out of any strike, guard, reaction, cast or interaction only.")]
+    [Range(0,1)] public float torsoGuard=1f;
+    [Tooltip("R27.16: where the protecting hand rests, from the chest bone in the body's frame (metres: outward to its own side, up, forward).")]
+    public Vector3 torsoGuardAt=new(.11f,-.08f,.17f);
+    [Tooltip("R27.21: how far a grimoire in hand is drawn toward the chest when hurt (share of the way to the held-close point, at Near death).")]
+    [Range(0,1)] public float grimoireDraw=.7f;
+    [Tooltip("R27.21: the held-close point for a grimoire, from the chest bone in the body's frame (metres: outward, up, forward).")]
+    public Vector3 grimoireAt=new(.09f,-.08f,.24f);
+    [Tooltip("R27.17: how far a dagger hand (both, when paired) is drawn in close when hurt (share of the way, at Near death).")]
+    [Range(0,1)] public float daggerDraw=.6f;
+    [Tooltip("R27.17: the close point for a dagger hand, from the chest bone (metres: outward, up, forward).")]
+    public Vector3 daggerAt=new(.13f,-.12f,.21f);
+    [Tooltip("R27.19: extra degrees a hurt body hunches to carry a greatsword or hammer (or any two-handed weapon at least heavyWeight) out of a strike or guard, at Near death.")]
+    public float heavyEffort=5f;
+    public float heavyWeight=8f;
+    [Tooltip("R27.20: degrees a shield arm droops at rest when hurt (Near death; none while moving or guarding).")]
+    public float shieldDroop=16f;
+    [Tooltip("R27.22: most metres a staff's hand is lowered (its foot set toward the ground) while a limping step bears weight.")]
+    public float staffSupport=.3f;
+    [Tooltip("R27.22: most degrees the staff is swung steeper about its hand so its foot meets the ground for a limping step.")]
+    public float staffSwing=55f;
+    [Tooltip("R27.22: most metres the staff slides down through the hand (the hand moving up the shaft) for its foot to meet the ground.")]
+    public float staffSlide=.25f;
     [Tooltip("Seconds-ish rate the body presentation (breathing, guard, limp, red edge) eases toward a band's targets.")]
     [Min(.1f)] public float presentationEase=2.5f;
 

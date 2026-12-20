@@ -28,6 +28,7 @@ public static class InjuryCheck
     public static string Captures=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Dungeon-logs","injury");
     static InjuryCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
     static void Ok(bool pass,string what){count++;if(!pass){errors++;Debug.LogError("INJURY FAIL "+what);}else Debug.Log("INJURY PASS "+what);}
+    static void Note(string s)=>Debug.Log("INJURY NOTE "+s);
     static bool Near(float a,float b,float e=.01f)=>Mathf.Abs(a-b)<=e;
     public static void Run()
     {
@@ -180,6 +181,21 @@ public static class InjuryCheck
             string textAfter=readout && readout.weightText?readout.weightText.text:"";
             Ok(readout && textBefore.Contains(weightBefore.ToString("0")) && textAfter.Contains(bag.currentWeight.ToString("0")) && textAfter!=textBefore,
                 $"the HUD pack readout follows the drop: \"{textBefore}\" -> \"{textAfter}\" (the pack panel adds load band, injury share and walking m/s, as InventoryPanel draws)");
+            // R51B.27: the dropped weapon picked up and equipped again restores the hands, the load and the speed.
+            float walkDropped=feet.Walk;
+            var lying=UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).FirstOrDefault(l=>l.Loose && l.definition==weapon && !l.Claimed);
+            int changedBack=0;void Back(CombatController c){if(c==combat)changedBack++;}
+            CastingContext.Changed+=Back;
+            bool regot=lying && bag.Collect(lying);
+            yield return null;
+            int wi=bag.items.FindIndex(i=>i.definition==weapon);
+            bool reEquipped=false;for(float until=Time.realtimeSinceStartup+3;wi>=0 && Time.realtimeSinceStartup<until && !(reEquipped=bag.items[wi].equipped || bag.Equip(wi,GearSlot.MainHand));)yield return null;
+            for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !combat.CanInteract;)yield return null;
+            foreach(var _ in Frames(3))yield return null;
+            CastingContext.Changed-=Back;
+            var handsBack=CastingContext.HandsOf(combat);feet.Apply();
+            Ok(regot && reEquipped && combat.Weapon==weapon && handsBack.main==weapon && changedBack>0 && Mathf.Abs(bag.currentWeight-weightBefore)<.01f && Mathf.Abs(feet.LoadShare-shareBefore)<.001f,
+                $"R51B.27: the dropped {weapon.displayName} picked up again and re-equipped: hands {handsBack} (CastingContext.Changed {changedBack}x), load back to {feet.LoadShare:P1} (was {shareBefore:P1}), walking {walkDropped:0.00} -> {feet.Walk:0.00} m/s; one in the pack, none on the floor ({bag.items.Count(i=>i.definition==weapon)}/{UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).Count(l=>l.Loose && l.definition==weapon && !l.Claimed)})");
         }
         else Ok(false,"no light main-hand weapon found under Resources/Loadout");
         // An injured, heavily loaded player still walks out under their own control.
@@ -398,6 +414,17 @@ public static class InjuryCheck
         foreach(var _ in Wait(2.2f))yield return null;
         Ok(react.Suppressed>sup && react.Flinches==fl && combat.Phase!=CombatPhase.Hit,$"bleeding ticks hurt without flinching ({react.Suppressed-sup} ticks suppressed, {react.Flinches-fl} flinches)");
         status.Cleanse();
+        // R51B.27: a status that is never treated runs out by itself: it ends on time, the ticks and the evidence stop.
+        {
+            status.Give(StatusKind.Bleeding,.2f);   // a fifth of the configured duration
+            float left0=status.Left(StatusKind.Bleeding);float t0=Time.time;
+            for(float until=Time.realtimeSinceStartup+5;Time.realtimeSinceStartup<until && status.Has(StatusKind.Bleeding);)yield return null;
+            float lasted=Time.time-t0;bool expired=!status.Has(StatusKind.Bleeding);
+            int hpEnd=hp.CurrentHealth,dropsEnd=trail.Drops;
+            foreach(var _ in Wait(2f))yield return null;
+            Ok(expired && Mathf.Abs(lasted-left0)<.35f && hp.CurrentHealth==hpEnd && trail.Drops==dropsEnd && state.MoveFactor==InjuryRules.MoveFactor(state.Band),
+                $"R51B.27: an untreated Bleeding of {left0:0.0} s expires by itself after {lasted:0.00} s; afterwards no tick ({hpEnd} -> {hp.CurrentHealth}) and no new blood ({trail.Drops-dropsEnd} drops in 2 s); movement follows the band alone ({state.MoveFactor:0.00})");
+        }
         // ---- Rows QA downgraded to Done-unverified: result lines ------------------------------------------------------------
         {
             // R27.7: Wounded breathes harder and draws the shoulders up; Healthy does neither.
@@ -518,7 +545,48 @@ public static class InjuryCheck
         Time.timeScale=1;
         foreach(var _ in Wait(1.2f))yield return null;
         Ok(heart.State==Heartbeat.Mode.Beating && heart.Beats>frozen,"resumes beating after the pause");
-        Ok(heart.Overlaps==0,$"no two beats overlapped ({heart.Overlaps})");
+        // R28.22: pause exactly while a beat is scheduled but not started, and again in the middle of a sounding beat; each
+        // resume must start the next beat only after the frozen remainder (a scheduled source would otherwise fire on resume).
+        var pauses=new List<string>();int cancelledWas=heart.Cancelled;
+        for(int k=0;k<2;k++)
+        {
+            bool pending=k==0;
+            for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !(pending?heart.Pending:heart.MidBeat && !heart.Pending);)yield return null;
+            bool hit=pending?heart.Pending:heart.MidBeat;
+            Time.timeScale=0;
+            foreach(var _ in Wait(.6f))yield return null;
+            Time.timeScale=1;
+            int ov=heart.Overlaps,heard=heart.HeardOverlaps;
+            foreach(var _ in Wait(1.5f))yield return null;
+            pauses.Add($"{(pending?"pending":"mid-beat")} pause (caught {hit}): overlaps +{heart.Overlaps-ov}, heard +{heart.HeardOverlaps-heard}");
+        }
+        Ok(heart.Cancelled>cancelledWas && pauses.All(s=>s.Contains("caught True")),$"pausing cancels a scheduled beat ({heart.Cancelled-cancelledWas}) and freezes a sounding one: "+string.Join("; ",pauses));
+        // The reproduction: the same pending pause through the old pause/resume, heard on a live device.
+        int legacyHeard=0;
+        if(heart.AudioLive)
+        {
+            Heartbeat.LegacyPause=true;int caught=0;
+            for(int k=0;k<3;k++)
+            {
+                for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !heart.Pending;)yield return null;
+                if(heart.Pending)caught++;
+                int h0=heart.HeardOverlaps;
+                Time.timeScale=0;foreach(var _ in Wait(.6f))yield return null;Time.timeScale=1;
+                foreach(var _ in Wait(1.2f))yield return null;
+                legacyHeard+=heart.HeardOverlaps-h0;
+            }
+            Heartbeat.LegacyPause=false;
+            foreach(var _ in Wait(1f))yield return null;
+            Note($"R28.22 reproduction: the old pause/resume, paused {caught} of 3 times with a beat scheduled and not started, was heard with two voices sounding at once in {legacyHeard} frames");
+        }
+        // Load the clock with hitches (frames of 70-150 ms, longer than the 62 ms gap at 130 BPM) to show a late frame cannot
+        // shave a gap away.
+        hp.ConfigureState(100,5,false);foreach(var _ in Wait(1.5f))yield return null;
+        int ovH=heart.Overlaps,heardH=heart.HeardOverlaps,beatsH=heart.Beats;
+        for(float until=Time.realtimeSinceStartup+4;Time.realtimeSinceStartup<until;){System.Threading.Thread.Sleep(70+(int)(UnityEngine.Random.value*80));yield return null;}
+        Ok(heart.Overlaps==ovH && heart.HeardOverlaps==heardH && heart.Beats>beatsH+4,$"frame hitches of 70-150 ms at 130 BPM: {heart.Beats-beatsH} beats, overlaps +{heart.Overlaps-ovH}, heard +{heart.HeardOverlaps-heardH}");
+        Ok(heart.Overlaps==0 && heart.HeardOverlaps-legacyHeard==0,$"no two beats overlapped ({heart.Overlaps} on the schedule, {heart.HeardOverlaps-legacyHeard} heard outside the reproduction; audio device {(heart.AudioLive?"live":"disabled")}, a voice heard in {heart.Sounding} frames, {heart.Pushed} beats nudged by the DSP guard, {heart.Cancelled} cancelled by pauses)");
+        if(heart.AudioLive)Ok(heart.Sounding>50,$"with a live device the voices were really heard ({heart.Sounding} frames), so the heard count above is a measurement");
         hp.TakeDamage(1000);yield return null;
         frozen=heart.Beats;
         foreach(var _ in Wait(1.5f))yield return null;
