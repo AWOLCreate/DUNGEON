@@ -49,9 +49,9 @@ public static partial class AmbushCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("AmbushCheck runs in batch mode");
         SessionState.SetString(Key,mode);
-        SessionState.SetInt("Kista.Seed",mode=="seeds"?1:Seed);
+        SessionState.SetInt("Kista.Seed",mode=="seeds"?1:mode=="resume"?PatternSeed+500:mode=="quit"?int.Parse(Arg("-patternSeed",PatternSeed.ToString())):Seed);
         SessionState.SetString("Dungeon.Modifiers.Force","none");
-        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        EditorSceneManager.OpenScene(mode=="resume"?"Assets/Scenes/TitleScene.unity":"Assets/Scenes/DungeonScene.unity");
         EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -93,6 +93,7 @@ public static partial class AmbushCheck
 
     static IEnumerator Suite(string mode)
     {
+        if(mode=="resume"){var rr=ResumeRun();while(rr.MoveNext())yield return rr.Current;yield break;}
         for(int i=0;i<1800 && (!(p=Object.FindAnyObjectByType<PlayerAttack>()) || !KistaWorld.Live);i++)yield return null;
         foreach(var _ in Wait(2))yield return null;
         p=Object.FindAnyObjectByType<PlayerAttack>();hp=p.GetComponent<Health>();cc=p.GetComponent<CharacterController>();fpc=p.GetComponent<StarterAssets.FirstPersonController>();
@@ -104,6 +105,7 @@ public static partial class AmbushCheck
             while(sweep.MoveNext())yield return sweep.Current;
             yield break;
         }
+        if(mode=="quit"){var qr=QuitRun();while(qr.MoveNext())yield return qr.Current;yield break;}
         if(mode=="patterns"){var ps=PatternSuite(int.Parse(Arg("-patternSeed",PatternSeed.ToString())));while(ps.MoveNext())yield return ps.Current;yield break;}
         Rules();
         var walk=Walkthrough(Seed);
