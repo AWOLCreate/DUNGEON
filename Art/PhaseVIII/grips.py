@@ -84,4 +84,17 @@ moves={
  (22,26,.44,.08,-44,6,-50,12,18,20),
  (46,24,.42,.14,-42,50,-54,80,12,30),
  (16,16,.26,.05,-38,10,-70,34,-30,16),sword=True,step=((.04,-.1,.08),(0,0,0))),
+# --- A shield braced in both hands (section 10, suitable shield): the shield arm across the chest, the other hand behind
+# its rim, knees bent and the weight forward. Held poses for the stance and the guard; a deliberate shoulder charge.
+'BraceStance':S(20,1,.3,0,*[(-14,10,.12,-.04,0,0,0,0,0,6)]*5,hold=True,hand='Grip',
+ arms=((-60,32,-86,-50,-14),(-52,-38,-94,44,-24))),
+'BraceGuard':S(20,1,.3,0,*[(-20,16,.2,-.07,0,0,0,0,0,10)]*5,hold=True,hand='Grip',
+ arms=((-75,30,-78,-50,-10),(-65,-40,-86,46,-20))),
+'ShieldCharge':S(22,1,.3,0,
+ (-26,14,.24,-.12,0,0,0,0,0,8),
+ (-10,22,.26,.02,0,0,0,0,0,16),
+ (14,30,.24,.18,0,0,0,0,0,30),
+ (18,28,.22,.2,0,0,0,0,0,32),
+ (0,16,.16,.06,0,0,0,0,0,14),hand='Grip',step=((.02,-.26,.12),(0,-.08,.06)),
+ arms=((-75,30,-78,-50,-10),(-65,-40,-86,46,-20))),
 }

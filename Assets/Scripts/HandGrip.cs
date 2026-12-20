@@ -87,6 +87,8 @@ public sealed class HandGrip : MonoBehaviour
             return null;
         }
         if(off==null)return "Nothing in the off hand";
+        // A medium or tower shield is braced in both hands (section 10); a small one, a seal or a light is held in one hand.
+        if(Grips.Braceable(off.definition))return Grips.TwoHandOk(off.definition)?null:$"{off.definition.displayName} is held in one hand";
         if(off.definition.category!=ItemKind.Weapon || !Grips.TwoHandOk(off.definition) || !off.definition.moveset)return $"{off.definition.displayName} is held in one hand";
         return null;
     }
@@ -147,7 +149,6 @@ public sealed class HandGrip : MonoBehaviour
         Switches++;
         LastResult=done;
         AudioCuePlayer.UI("Equip");
-        CastingContext.RaiseChanged(combat);
         return true;
     }
     void Say(string text){LastResult=text;notice=text;noticeUntil=Time.time+1.6f;AudioCuePlayer.UI("Denied");}

@@ -237,6 +237,8 @@ def pose(kind,t):
     if (not sword and active==-1 and mode in ('stand','air')) or (active==1 and mode=='crouch'):
         base=base[:5]+(-base[5],base[6],-base[7])+base[8:]
     def at(q):
+        # A held pose (a braced guard): the first key throughout, no excursion from the stance.
+        if m.get('hold'):return tuple(load)
         # A move entered mid-strike (clash recoil, withdrawn strike) opens on its first key. Opening on the guard
         # made it snap up to 96 degrees at the elbow inside one sample; the game blends in from the strike itself.
         first=load if m.get('thrown') else base

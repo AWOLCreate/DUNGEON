@@ -23,9 +23,9 @@ public sealed partial class CombatController : MonoBehaviour
     bool InSlide=>motor && (motor.Sliding || motor.SlideBlend>.01f);
     public bool CanLower=>(CanInteract || HoldLow) && !MenuOpen && !player.UsingDoor;
     public bool CanInteract => !pressed && Attack==null && (Phase==CombatPhase.Idle || Phase==CombatPhase.Ready);
-    public float Movement => Phase==CombatPhase.Charging?Mathf.Min(Attack.movement,CombatTuning.Live.chargeMovement):
+    public float Movement => BraceMove*(Phase==CombatPhase.Charging?Mathf.Min(Attack.movement,CombatTuning.Live.chargeMovement):
         Attack!=null?Attack.movement:Guarding?.52f:Phase==CombatPhase.Stagger?.15f:Phase==CombatPhase.Landing?.4f:Phase==CombatPhase.Recoil?.3f:
-        Phase==CombatPhase.Dodge?DodgeMovement:Phase==CombatPhase.Feint?.6f:1;
+        Phase==CombatPhase.Dodge?DodgeMovement:Phase==CombatPhase.Feint?.6f:1);
     public float Rotation => Attack?.rotation??1;
     public CombatMoveset Style { get; private set; }
     public ItemDefinition Weapon { get; private set; }
@@ -168,6 +168,7 @@ public sealed partial class CombatController : MonoBehaviour
     public bool HeldTwoHanded=>Held.twoHanded;
     void RefreshGear()
     {
+        NoteHands();
         var equipped=bag.Gear(GearSlot.MainHand);
         var other=bag.Gear(GearSlot.OffHand);
         // Sections 7-8: an off-hand item held in both hands is swung from the weapon hand; the main weapon it displaced
@@ -181,11 +182,13 @@ public sealed partial class CombatController : MonoBehaviour
         var weapon=bag.ActiveWeapon;
         var entry=bag.ActiveEntry;
         bool two=weapon && (Grips.MustTwoHand(weapon) || entry!=null && entry.twoHands && Grips.TwoHandOk(weapon));
-        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon)return;
+        var shield=weapon?null:BraceOf(bag);
+        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon && shield==BracedShield)return;
         var prior=Style;
         Weapon=weapon;
         Held=EquipmentStats.For(weapon,two);
-        Style=weapon?(Held.moveset?Held.moveset:weapon.moveset):boxing;
+        var braceSet=BraceStyle(shield);
+        Style=weapon?(Held.moveset?Held.moveset:weapon.moveset):braceSet?braceSet:boxing;
         if(prior && !health.IsDead)Timed(CombatPhase.Switching,.31f,weapon?Style.draw:prior.draw);
     }
     void ClearStrike()
@@ -235,10 +238,10 @@ public sealed partial class CombatController : MonoBehaviour
     {
         amount=ThiefArts.Graze(this,amount);
         var dir=Vector3.ProjectOnPlane(source-transform.position,Vector3.up).normalized;
-        bool blocked=blockable && Guarding && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(GuardArc*.5f*Mathf.Deg2Rad);
+        bool blocked=blockable && (Guarding || ShieldCovers) && Vector3.Dot(dir,transform.forward)>=Mathf.Cos(GuardArc*.5f*Mathf.Deg2Rad);
         if(Guarding)parryStart=float.NegativeInfinity;
         if(blocked && (!Matches(incoming,false) || StrainGuard(amount,stagger)))blocked=false;
-        float reduction=blocked?Mathf.Clamp(Style.mitigation*Held.guard+bag.BlockBonus,0,.9f):0;
+        float reduction=blocked?Mathf.Clamp(Style.mitigation*Held.guard+bag.BlockBonus*BraceGuard,0,.9f):0;
         direction=transform.InverseTransformDirection(dir);
         edgeUntil=Time.time+.29f;
         if(blocked)
@@ -374,7 +377,7 @@ public sealed partial class CombatController : MonoBehaviour
     // Contact speed can only be lower than the speed the strike was accepted at, except in a fall.
     public float Momentum=>!momentumLive || Attack==null?0:
         Attack.Momentum(Attack.axis==MomentumAxis.Descent?fallSpeed:Mathf.Min(entrySpeed,LiveSpeed));
-    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*Held.posture*ChargeScale.y*
+    public float PostureScale=>Attack==null?1:(Attack.postureScale>0?Attack.postureScale:1)*Held.posture*ChargePressure*ChargeScale.y*
         (1+Momentum*Mathf.Clamp(Attack.postureMomentum,0,CombatTuning.Live.Limit(Attack).y))*GearEffects.Posture(this);
     public int Sequence {get;private set;}
     float replicaTime,replicaLimit;

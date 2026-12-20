@@ -373,6 +373,131 @@ public static class GripArmsBuild
         if(!t){t=ScriptableObject.CreateInstance<GripTuning>();AssetDatabase.CreateAsset(t,"Assets/Resources/GripTuning.asset");}
         EditorUtility.SetDirty(t);
     }
+    // --- Pass 3 (sp/equipment3): braced shields, the remaining section 13 staffs and an enchanted sword ----------------
+    // Run: GripArmsBuild.BuildMore (batch). Leaves the items built above untouched.
+    static GameObject FromModel(GameObject src,Vector3 scale)
+    {
+        var root=new GameObject();
+        var copy=(GameObject)Object.Instantiate(src,root.transform);copy.name="Base";
+        copy.transform.localScale=Vector3.Scale(copy.transform.localScale,scale);
+        return root;
+    }
+    static GameObject Save(GameObject m,string dir,string key)
+    {
+        m.name=key+"Model";
+        var held=PrefabUtility.SaveAsPrefabAsset(m,dir+key+"Model.prefab");
+        Object.DestroyImmediate(m);
+        return held;
+    }
+    static void BuildBraceSets()
+    {
+        var boxing=Load("Boxing");
+        // Braced defence: a held stance and guard, a wide steady block, no parry; the strikes are a deliberate shield charge
+        // from the shield arm (contact around the shield), heavy on posture and light on damage.
+        foreach(var (name,tower) in new[]{("MovesShieldBrace",false),("MovesTowerBrace",true)})
+        {
+            float slow=tower?1.18f:1;
+            var m=Moves(name,boxing,"brace.",new[]{new S("Charge","ShieldCharge",.64f*slow,.55f,16,.36f,.58f)},new S("Drive","ShieldCharge",.8f*slow,.75f,24,.4f,.62f),
+                a=>{a.source=StrikeSource.LeftHand;a.radius=tower?.4f:.32f;a.range=.7f;a.postureScale=a.heavy?3.6f:3f;a.stagger=a.heavy?.8f:.6f;a.knockback=a.heavy?3.2f:2.4f;
+                    a.movement=1;a.rotation=.25f;a.morphs=null;a.swingCue="";a.interrupt=Interrupt.Damage;if(tower)a.postureScale*=1.15f;},
+                s=>{s.stance="BraceStance";s.guard="BraceGuard";s.draw="";s.allowParry=false;s.mitigation=tower?.7f:.62f;s.guardArc=tower?170:150;
+                    s.blockEffort=tower?.25f:.35f;s.blockPressure=tower?.6f:.8f;s.rushLight=null;s.rushHeavy=null;s.moves=new AttackDefinition[0];});
+        }
+    }
+    static void BuildMoreItems()
+    {
+        var staff=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+"Staff.asset");
+        var sword=AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Resources/Armory/ArmoryIronSword.asset");
+        var ward=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+"Ward.asset");
+        var wooden=AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/Resources/Armory/ArmoryWoodenShield.asset");
+        if(!staff || !sword || !ward || !wooden)throw new Exception("A source item is missing");
+        var made=new List<string>();
+        ItemDefinition Make(string path,ItemDefinition like,GameObject model)
+        {
+            var d=Asset<ItemDefinition>(path);
+            string keep=d.name;
+            EditorUtility.CopySerialized(like,d);d.name=keep;
+            d.equippedModel=model;d.handRule=HandRule.Auto;d.profilesAuthored=false;d.oneHand=new GripProfile();d.twoHand=new GripProfile();d.stow=StowPoint.Auto;
+            d.starterCost=-1;d.outfit="";d.set="";d.teaches="";d.rarity="";
+            return d;
+        }
+        void Finish(ItemDefinition d,string dir,string key,GameObject model)
+        {
+            d.icon=Icon(dir+key+"Icon.asset",model);
+            d.worldPrefab=Pickup(dir+key+"Pickup.prefab",model,d);
+            EditorUtility.SetDirty(d);made.Add(d.displayName);
+        }
+        // A standard staff (100/120) and an archmage staff (115/140): section 13 rows.
+        {
+            var m=FromModel(staff.equippedModel,Vector3.one);float top=Top(m);
+            Part(m,PrimitiveType.Cylinder,new(0,top-.1f,0),new(.05f,.025f,.05f),Vector3.zero,"Brass");
+            Part(m,PrimitiveType.Cylinder,new(0,top*.5f,0),new(.045f,.02f,.045f),Vector3.zero,"Brass");
+            var model=Save(m,Conduits,"OakheartStaff");
+            var d=Make(Conduits+"ConduitStaff.asset",staff,model);
+            d.id="dungeon.conduit.staff";d.displayName="Oakheart Staff";d.conduit=ConduitKind.Staff;
+            d.description="A Magic Conduit: a seasoned oak staff bound in brass, a journeyman's staff. Range and power; braced in both hands Fireball becomes a wider, slower blast. Magic Conductivity 100% in one hand, 120% in both.";
+            d.value=130;d.damage=Mathf.RoundToInt(staff.damage*1.1f);d.durability=Mathf.RoundToInt(staff.durability*1.2f);d.arcane=.2f;
+            Finish(d,Conduits,"ConduitStaff",model);
+        }
+        {
+            var m=FromModel(staff.equippedModel,new(1.05f,1.08f,1.05f));float top=Top(m);
+            Part(m,PrimitiveType.Sphere,new(0,top+.07f,0),new(.12f,.12f,.12f),Vector3.zero,"Crystal");
+            Part(m,PrimitiveType.Cylinder,new(0,top-.03f,0),new(.07f,.03f,.07f),Vector3.zero,"Brass");
+            Part(m,PrimitiveType.Sphere,new(0,top+.07f,0),new(.05f,.05f,.05f),Vector3.zero,"FlameCore");
+            Part(m,PrimitiveType.Cylinder,new(0,top*.6f,0),new(.05f,.02f,.05f),Vector3.zero,"Brass");
+            Part(m,PrimitiveType.Cylinder,new(0,top*.3f,0),new(.05f,.02f,.05f),Vector3.zero,"Brass");
+            var model=Save(m,Conduits,"ArchmageStaff");
+            var d=Make(Conduits+"ConduitArchmageStaff.asset",staff,model);
+            d.id="dungeon.conduit.archmagestaff";d.displayName="Archmage's Staff";d.conduit=ConduitKind.Staff;d.rarity="Rare";
+            d.description="A Magic Conduit: a master's staff, brass-ringed, a crystal around a living flame at its crown. High magical scaling. Magic Conductivity 115% in one hand, 140% in both.";
+            d.value=320;d.damage=Mathf.RoundToInt(staff.damage*1.15f);d.durability=Mathf.RoundToInt(staff.durability*1.5f);d.arcane=.25f;d.weight=staff.weight*1.15f;
+            if(d.intScale<ScaleGrade.S)d.intScale=d.intScale+1;
+            Finish(d,Conduits,"ConduitArchmageStaff",model);
+        }
+        // An enchanted sword (75/85): an iron sword with an ember-veined fuller.
+        {
+            var m=FromModel(sword.equippedModel,Vector3.one);
+            Part(m,PrimitiveType.Cube,new(0,sword.sweepEnd*.55f,0),new(.012f,sword.sweepEnd*.6f,.006f),Vector3.zero,"Ember");
+            Part(m,PrimitiveType.Sphere,new(0,-.02f,0),new(.035f,.035f,.035f),Vector3.zero,"Crystal");
+            var model=Save(m,Conduits,"Emberbrand");
+            var d=Make(Conduits+"ConduitEmberbrand.asset",sword,model);
+            d.id="dungeon.conduit.emberbrand";d.displayName="Emberbrand";d.conduit=ConduitKind.EnchantedBlade;
+            d.description="An enchanted sword and a Magic Conduit: an ember vein runs down the fuller. Elemental blade actions; Fireball leaves it as a fiery arc. Magic Conductivity 75% in one hand, 85% in both.";
+            d.value=170;d.arcane=.15f;d.divine=0;d.intScale=staff.intScale;
+            Finish(d,Conduits,"ConduitEmberbrand",model);
+        }
+        // A tower shield: braced in both hands it has its own set (MovesTowerBrace); heavy, wide, slow.
+        {
+            string dir=Dir+"Shields/";
+            if(!AssetDatabase.IsValidFolder(dir.TrimEnd('/')))AssetDatabase.CreateFolder("Assets/Resources/Loadout","Shields");
+            var m=FromModel(ward.equippedModel,new(1.4f,1.4f,1.4f));
+            var model=Save(m,dir,"TowerShield");
+            var d=Make(dir+"TowerShield.asset",ward,model);
+            d.id="dungeon.shield.tower";d.displayName="Iron Tower Shield";
+            d.description="A tall iron-faced shield. In one hand a broad, heavy guard; braced in both hands (Shift + the grip key) a near-wall defence with a slow, crushing shield charge, at a walking pace.";
+            d.blockBonus=.2f;d.defense=Mathf.Max(ward.defense,.08f);d.weight=7;d.value=150;d.durability=Mathf.Max(ward.durability,200);
+            Finish(d,dir,"TowerShield",model);
+        }
+        // The two shields already in the game are medium shields: versatile now, braced by the off-hand grip.
+        foreach(var s in new[]{ward,wooden})
+        {
+            s.handRule=HandRule.Versatile;s.twoHand=Grips.Default(s,true).Clone();s.profilesAuthored=true;
+            if(s.oneHand==null || !s.oneHand.supported)s.oneHand=new GripProfile();
+            EditorUtility.SetDirty(s);made.Add(s.displayName+" (braceable)");
+        }
+        Debug.Log($"GRIPARMS more items {made.Count}: {string.Join(", ",made)}");
+    }
+    public static void BuildMore()
+    {
+        AssetDatabase.Refresh();
+        BuildTuning();
+        BuildBraceSets();
+        AssetDatabase.SaveAssets();
+        BuildMoreItems();
+        AssetDatabase.SaveAssets();
+        Debug.Log("GRIPARMS more built");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
     public static void Build()
     {
         AssetDatabase.Refresh();
