@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.SceneManagement;
@@ -31,8 +33,9 @@ public sealed class SuperPerf : MonoBehaviour
         var perf=o.AddComponent<SuperPerf>();perf.folder=args[at+1];
         int s=Array.IndexOf(args,"-superSeed");if(s>=0 && s+1<args.Length)int.TryParse(args[s+1],out perf.seed);
         int l=Array.IndexOf(args,"-superLabel");if(l>=0 && l+1<args.Length)perf.label=args[l+1];
+        perf.onlyEntrance=Array.IndexOf(args,"-superEntrance")>=0;
     }
-    string folder,label="run";int seed=3,errors;
+    string folder,label="run";int seed=3,errors;bool onlyEntrance;
     readonly List<string> report=new();
     void OnEnable()=>Application.logMessageReceived+=Heard;
     void OnDisable()=>Application.logMessageReceived-=Heard;
@@ -75,6 +78,41 @@ public sealed class SuperPerf : MonoBehaviour
              $" | GC {GC.CollectionCount(0)-gc0} collections, {(n>0?allocSum/n:0)} B/frame avg, {allocMax} B worst"+
              $" | draws {(drawSum>0?(drawSum/n).ToString():"n/a")} batches {(batchSum>0?(batchSum/n).ToString():"n/a")} setpass {(n>0?passSum/n:0)}"+
              $" | memory {Mb(Profiler.GetTotalAllocatedMemoryLong())} MB allocated, {Mb(Profiler.GetMonoUsedSizeLong())} MB managed | lights {lights} creatures {creatures} | frames {frame.Count}");
+    }
+    // Attribution (pass 5): every profiler marker the player has registered that measures time, recorded per frame over a
+    // separate sample (the plain samples above stay unrecorded), written whole to SuperPerf-<label>-attr-<name>.txt and the
+    // heaviest 30 to the report, so two builds can be compared marker by marker at the same place. The counters of the Render
+    // category (draw calls, batches and the like) are listed with their per-frame averages next to it, by the names this
+    // player actually registers.
+    IEnumerator Attribute(string name,string file,float seconds)
+    {
+        var handles=new List<ProfilerRecorderHandle>();ProfilerRecorderHandle.GetAvailable(handles);
+        var timed=new List<(string name,string cat,ProfilerRecorder r)>();var counts=new List<(string name,string cat,ProfilerRecorder r)>();
+        foreach(var h in handles)
+        {
+            var d=ProfilerRecorderHandle.GetDescription(h);
+            if(d.UnitType==ProfilerMarkerDataUnit.TimeNanoseconds && timed.Count<4000)timed.Add((d.Name,d.Category.Name,new ProfilerRecorder(h,1,ProfilerRecorderOptions.Default)));
+            else if(d.UnitType==ProfilerMarkerDataUnit.Count && (d.Category==ProfilerCategory.Render || d.Name.IndexOf("Draw",StringComparison.OrdinalIgnoreCase)>=0 || d.Name.IndexOf("Batch",StringComparison.OrdinalIgnoreCase)>=0))
+                counts.Add((d.Name,d.Category.Name,new ProfilerRecorder(h,1,ProfilerRecorderOptions.Default)));
+        }
+        foreach(var t in timed)t.r.Start();foreach(var c in counts)c.r.Start();
+        var sum=new double[timed.Count];var max=new long[timed.Count];var hit=new int[timed.Count];var csum=new double[counts.Count];
+        yield return null;yield return null;
+        int n=0;float end=Time.realtimeSinceStartup+seconds;
+        while(Time.realtimeSinceStartup<end)
+        {
+            yield return null;n++;
+            for(int i=0;i<timed.Count;i++){long v=timed[i].r.LastValue;sum[i]+=v;if(v>max[i])max[i]=v;if(v>0)hit[i]++;}
+            for(int i=0;i<counts.Count;i++)csum[i]+=counts[i].r.LastValue;
+        }
+        foreach(var t in timed)t.r.Dispose();foreach(var c in counts)c.r.Dispose();
+        var rows=Enumerable.Range(0,timed.Count).Where(i=>hit[i]>0).OrderByDescending(i=>sum[i]).Select(i=>$"{sum[i]/n/1e6,9:0.0000} ms/frame  max {max[i]/1e6,8:0.000}  in {hit[i]*100f/n,5:0}% of frames  [{timed[i].cat}] {timed[i].name}").ToList();
+        var crow=Enumerable.Range(0,counts.Count).Select(i=>$"{csum[i]/Math.Max(1,n),12:0.0} per frame  [{counts[i].cat}] {counts[i].name}").ToList();
+        File.WriteAllLines(Path.Combine(folder,$"SuperPerf-{label}-attr-{file}.txt"),new[]{$"{name}: {n} frames, {timed.Count} time markers recorded ({rows.Count} active), {counts.Count} counters"}.Concat(rows).Append("Counters:").Concat(crow));
+        Line($"ATTRIBUTION {name}: {n} frames, {timed.Count} time markers ({rows.Count} active), {counts.Count} render counters; heaviest 30:");
+        foreach(var r in rows.Take(30))Line("  "+r);
+        foreach(var c in crow.Where(c=>!c.TrimStart().StartsWith("0.0 ")))Line("  counter "+c.Trim());
+        Line($"  (render counters that read 0: {crow.Count(c=>c.TrimStart().StartsWith("0.0 "))})");
     }
     IEnumerator Load(string scene,string what)
     {
@@ -126,6 +164,7 @@ public sealed class SuperPerf : MonoBehaviour
         if(RunManager.Instance){Line($"Campaign as loaded: day {RunManager.Instance.currentDay}/{RunManager.Instance.maxDays}; set to day 1 for the fixed script");RunManager.Instance.currentDay=1;}
         yield return Load("CampScene","Camp");
         yield return Sample("Camp, standing",6);
+        yield return Attribute("Camp, standing","camp",4);
         var kista=DestinationDefinition.All().FirstOrDefault(d=>d.id=="kista");
         if(kista && kista.biome && kista.biome.generation)kista.biome.generation.seedOverride=seed;
         DestinationDefinition.Selected=kista;
@@ -135,6 +174,8 @@ public sealed class SuperPerf : MonoBehaviour
         var w=KistaWorld.Live;
         Put(w.Rooms[0].position);
         yield return Sample("Kista, entrance standing",6);
+        yield return Attribute("Kista, entrance standing","entrance",6);
+        if(onlyEntrance){Line("SUPERPERF done (-superEntrance: entrance only)");yield return new WaitForSecondsRealtime(.5f);Application.Quit(0);yield break;}
         yield return Route("Kista day 1, fixed route",30);
         // Creature cost: the same spot with the creatures thinking, then with their brains switched off.
         Put(w.Rooms[Mathf.Min(1,w.Rooms.Length-1)].position);

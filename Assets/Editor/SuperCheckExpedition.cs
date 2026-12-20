@@ -412,7 +412,7 @@ public static partial class SuperCheck
         bool lowSkull=ExecutionMark.Marked(low),lowBegun=c.Execute();
         foreach(var _ in TrialWait.Until(()=>c.Attack==null || c.Attack.context!=AttackContext.Execution,6f))yield return null;
         var lowVariant=ExecutionVariants.For(c.Weapon,c.HeldTwoHanded,c.Shielded,low.Physique);
-        Ok(lowSkull && lowBegun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && c.LastExecutionDamage>0,$"[A15][R1.26] a low target (Hollow Hound, size {low.Size:F2}) is executed too: {c.LastEnd}, {c.LastExecutionDamage} damage, variant {lowVariant}");
+        Ok(lowSkull && lowBegun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && c.LastExecutionDamage>0,$"[A15][R1.26] a low target (Hollow Hound, size {low.Size:F2}) is executed too: skull {lowSkull}, begun {lowBegun}, landed {c.ExecutionLanded}, {c.LastEnd}, {c.LastExecutionDamage} damage, variant {lowVariant}");
         Object.Destroy(low.gameObject);
     }
 

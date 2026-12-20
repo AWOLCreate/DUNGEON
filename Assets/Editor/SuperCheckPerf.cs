@@ -13,7 +13,11 @@ using UnityEngine;
 public static class SuperCheckPerf
 {
     static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
-    public static void Build()
+    // R51.4: the same scratch identity, but a NON-development player, with the define QA_SHIP_PROBE for this build only so
+    // SuperShipProbe is compiled in (and nowhere else).   -executeMethod SuperCheckPerf.BuildShip -superOut <folder>
+    public static void BuildShip()=>Make(false);
+    public static void Build()=>Make(true);
+    static void Make(bool development)
     {
         string outDir=Arg("-superOut","");
         int fail=1;
@@ -27,9 +31,9 @@ public static class SuperCheckPerf
             Directory.CreateDirectory(full);
             PlayerSettings.companyName="DungeonQA";PlayerSettings.productName="DungeonSuperPerf";PlayerSettings.enableFrameTimingStats=true;
             var scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
-            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(full,"Dungeon.exe"),target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development});
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(full,"Dungeon.exe"),target=BuildTarget.StandaloneWindows64,options=development?BuildOptions.Development:BuildOptions.None,extraScriptingDefines=development?null:new[]{"QA_SHIP_PROBE"}});
             var s=report.summary;
-            Debug.Log($"PERFBUILD {s.result}: {s.totalErrors} errors, {s.totalWarnings} warnings, {s.totalSize/1048576f:0} MB in {s.totalTime.TotalSeconds:0} s to {full}; scenes {string.Join(", ",scenes)}");
+            Debug.Log($"PERFBUILD {(development?"development":"non-development (QA_SHIP_PROBE)")} {s.result}: {s.totalErrors} errors, {s.totalWarnings} warnings, {s.totalSize/1048576f:0} MB in {s.totalTime.TotalSeconds:0} s to {full}; scenes {string.Join(", ",scenes)}");
             fail=s.result==BuildResult.Succeeded?0:1;
         }
         catch(Exception e){Debug.LogException(e);}
