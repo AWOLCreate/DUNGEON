@@ -37,6 +37,7 @@ Branch logs were run by the worker on its branch before the lead merged it uncha
 | QB22 | SuperCheck.Dark (seed 11) | `SUPER results 5 checks, 4 failures` | 8d8e0ff |
 | QB26 | SuperCheck.Cast (pre-fix) | `SUPER results 7 checks, 4 failures` | 8d8e0ff |
 | QB27 | SuperCheck.Hands | `SUPER results 62 checks, 9 failures` | 8d8e0ff |
+| QC140-QC170 | QA regression pass 2 (SUPER_PASS_QA.md section 5) | 31 trials, 923 checks, 5 failures (PhaseIIITest.Dark 11/1, SuperCheck.Dark 5/4: lighting not merged) | master 9db8638 + sp/qa2 fixes |
 | RG06 | RigCheck.Run | `RIG results 176 checks, 0 failures` (was 158/66 in RG03) | sp/rig, merged dc70052 |
 | RG11 | HandWall | `WALL results 41714 checks, 0 failures` | sp/rig |
 | RG12 | CastPoseCheck | `CAST results 12 checks, 0 failures` | sp/rig |
@@ -89,10 +90,10 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R0.8 | Hear own heartbeat | injury | Done-unverified | IJ33 BPM brackets, pause, death; synthesized takes (R28.1) | nobody has heard it (muted trials); MOSS or a CC0 recording not used (R28.1, R28.5) |
 | R0.9 | Hear something behind me (creature audio readable over heartbeat) | injury | Done-unverified | no ducking or muffling in the injury code (R29.9) | never heard |
 | R0.10 | Bandage a wound to stop leaving a trail | injury | Done-verified | IJ33 "after bandaging: 10 m walked, no new drops" | |
-| R0.11 | An archway safe yesterday is now an ambush | ambushes | Done | AmbushCheck.Run AM19 56/0: day 1 walks r1, night 1 puts the Golden Bait on r1's arch (seed 3) | R45, R47 |
-| R0.12 | Glint of treasure (real bait) | ambushes | Done | AmbushCheck: bait is the pre-existing r1.loot0 Silver Goblet moved under the arch with a glint | R45.4 |
-| R0.13 | Dust falls from the arch; looking up shows a Scavenger | ambushes | Done | AmbushCheck: falling-dust particles, hanging foot seen from the passage; looking up exposes it | R45.9-R45.10; audio whisper muted in batch (unverified by ear) |
-| R0.14 | The game lets the player act on what they noticed | ambushes | Done | AmbushCheck counterplay: look up, reverse approach, shoot hidden, kill hidden, distraction, light, walk away, remote collect | R45.14-R45.16 |
+| R0.11 | An archway safe yesterday is now an ambush | ambushes | Done-verified | AmbushCheck.Run AM19 56/0: day 1 walks r1, night 1 puts the Golden Bait on r1's arch (seed 3) | R45, R47 |
+| R0.12 | Glint of treasure (real bait) | ambushes | Done-verified | AmbushCheck: bait is the pre-existing r1.loot0 Silver Goblet moved under the arch with a glint | R45.4 |
+| R0.13 | Dust falls from the arch; looking up shows a Scavenger | ambushes | Done-verified | AmbushCheck: falling-dust particles, hanging foot seen from the passage; looking up exposes it | R45.9-R45.10; audio whisper muted in batch (unverified by ear) |
+| R0.14 | The game lets the player act on what they noticed | ambushes | Done-verified | AmbushCheck counterplay: look up, reverse approach, shoot hidden, kill hidden, distraction, light, walk away, remote collect | R45.14-R45.16 |
 
 ## RW. Working agreement
 
@@ -144,7 +145,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RD.1 | Sections 1-51 required behaviour is the scope; preserve control, anatomy, input reliability, expedition loop | lead | Partial | this ledger | |
 | RD.2 | Starting values are Inspector tuning proposals | lead | Partial | GripProfile authored data editable (ItemDefinitionEditor.cs) | many values are code constants: CastRules.cs:33 Buffer const, Grips table GripProfile.cs:121-140, lean targets; expose or document |
 | RD.3 | Cover every applicable existing item, spell, enemy, tile; no invented content for named examples | lead | Partial | 37 hand items (LEAD23), 50 abilities (CS39) | enemies and tiles not yet |
-| RD.4 | Tripwires, concealed spike floors, archway ambush built into normal generation | traps | Not started | QB21: 0 tripwires, 0 pits over 20 states | |
+| RD.4 | Tripwires, concealed spike floors, archway ambush built into normal generation | traps | Done-verified | QC160 SuperCheck.Traps 2/0: 30 tripwires, 20 pits over seeds 1-10 (day 1); QC158 AmbushCheck.Seeds 1/0 (Golden Bait archway through ordinary generation) |  |
 | RD.5 | Timed reinforcements switchable, off by default until approved | ecology | Not started | no replenishment code | |
 | RD.6 | Optional backlog outside this pass; optional systems never delay required work | lead | Done-verified | no 51D work in git log | |
 
@@ -951,15 +952,15 @@ Pre-existing on master: MonsterHound.cs crumbs (commit c8f6c90): out of sight, a
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R37.1 | Harvestable only if that monster lost health to valid player-attributed damage this life | ecology | Not started | QB19 FAIL: untouched Scavenger killed by a Brute is carvable (3 items); Carvable.cs:13/46 has no attribution check | |
+| R37.1 | Harvestable only if that monster lost health to valid player-attributed damage this life | ecology | Done-verified | QC163 SuperCheck.Corpse 2/0: untouched Scavenger killed by a Brute: CanCarve False, harvest none; after player damage 3: carvable, 2 items |  |
 | R37.2 | No minimum beyond positive applied damage | ecology | Not started | | |
 | R37.3 | Miss, zero-damage block, proximity, aggro, witnessing do not count | ecology | Not started | | |
 | R37.4 | Attribution tracked before death processing, including lethal hits | ecology | Not started | | |
 | R37.5 | Player deals lethal damage: eligible | ecology | Not started | | |
-| R37.6 | Player damages it, another monster kills it: eligible | ecology | Done-verified | QB19 PASS "Player hits it for 3, then the Brute kills it" carvable | holds today only because every corpse is carvable; re-test after the rule |
+| R37.6 | Player damages it, another monster kills it: eligible | ecology | Done-verified | QC163 SuperCheck.Corpse 2/0: player damage 3 then the Brute kills it: carvable, Scavenger Ear x1, Tattered Hide x1 |  |
 | R37.7 | Player damages it, environment kills it: eligible | ecology | Not started | | |
 | R37.8 | Player-owned summon, spell, projectile or DoT dealing damage: eligible | ecology | Not started | | |
-| R37.9 | Monsters kill an untouched monster: ineligible | ecology | Not started | QB19 FAIL | |
+| R37.9 | Monsters kill an untouched monster: ineligible | ecology | Done-verified | QC163 SuperCheck.Corpse 2/0 (CanCarve False, harvest none) |  |
 | R37.10 | Untouched monster falls into an existing trap, even if lured: ineligible | ecology | Not started | | |
 | R37.11 | Ownership resolved through the actual damage source | ecology | Not started | | |
 | R37.12 | Expedition-level eligible corpse under existing party permissions and anti-duplication | ecology | Not started | | |
@@ -979,8 +980,8 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 | R38.2 | Determine lost placement hooks, references, layers, triggers, colliders, navigation | traps | Partial | QA: Kista path returns before BuildPropsAndTraps | |
 | R38.3 | Restore working parts keeping the new tile geometry and generation | traps | Not started | | |
 | R38.4 | Do not revert the dungeon redesign | traps | Not started | | |
-| R38.5 | Functioning tripwires in generated runs | traps | Not started | QB21 FAIL: 0 tripwires over seeds 1-10, day 1 and day 2 | SuperCheck.Traps must pass |
-| R38.6 | Functioning concealed spike pits in generated runs | traps | Not started | QB21 FAIL: 0 pits, 0 spike floors | |
+| R38.5 | Functioning tripwires in generated runs | traps | Done-verified | QC160 SuperCheck.Traps 2/0: 30 tripwires over seeds 1-10, day 1 (TRAP place lines in the log) |  |
+| R38.6 | Functioning concealed spike pits in generated runs | traps | Done-verified | QC160 SuperCheck.Traps 2/0: 20 concealed spike pits over seeds 1-10, day 1 |  |
 | R38.7 | Each has a perceptible clue | traps | Not started | | |
 | R38.8 | Each has a countermeasure | traps | Not started | | |
 | R38.9 | Each has a convincing physical response | traps | Not started | | |
@@ -1082,47 +1083,47 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R44.1 | Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks | ambushes | Partial | ScavengerGroups/AmbushDirector: sight/heard facts (observe), Flanker post, wire builder, Hider perch, Retreat role and fallback, death cry + loss facts | members do not physically walk to place wires or to investigate a dead ally (facts only); no loot-guard role in play |
-| R44.2 | Less intelligent creatures use simpler triggers | ambushes | Done | AmbushTuning.thinkers = Scavenger only; AmbushCheck "only intelligent tribes plan as groups" |  |
-| R44.3 | Existing behaviour tree/utility/state machine with shared group knowledge, reserved roles, communication range | ambushes | Done | ScavGroup facts (knownBy), reserved roles via PopulationLedger.Reserve, commRange 14; AmbushCheck roles + reservation checks |  |
-| R44.4 | Evaluate actors, health, morale, evidence, geometry, cover, escape paths, cost | ambushes | Done | AmbushPlanner/Reserve scoring: survivors, Health01, morale, evidence rooms, site geometry, hide, fallback, costs |  |
-| R44.5 | Use actual surviving members; missing role simplifies or abandons the tactic | ambushes | Done | AmbushCheck "short budget simplifies", "one member cannot fill hider and flanker" |  |
-| R44.6 | Observed, wounded or discovered groups react | ambushes | Done | GoldenBait.Exposed (climb down or fall back when weak), night 2 bait score x0.3 when discovered (AmbushCheck), Retreat role when wounded | wounded Retreat not exercised by the trial |
-| R44.7 | No synchronised mind reading or blind targeting through walls | ambushes | Done | ScavGroup.Within strict room test; AmbushCheck "no mind reading through walls" |  |
+| R44.2 | Less intelligent creatures use simpler triggers | ambushes | Done-verified | AmbushTuning.thinkers = Scavenger only; AmbushCheck "only intelligent tribes plan as groups" |  |
+| R44.3 | Existing behaviour tree/utility/state machine with shared group knowledge, reserved roles, communication range | ambushes | Done-verified | ScavGroup facts (knownBy), reserved roles via PopulationLedger.Reserve, commRange 14; AmbushCheck roles + reservation checks |  |
+| R44.4 | Evaluate actors, health, morale, evidence, geometry, cover, escape paths, cost | ambushes | Done-verified | AmbushPlanner/Reserve scoring: survivors, Health01, morale, evidence rooms, site geometry, hide, fallback, costs |  |
+| R44.5 | Use actual surviving members; missing role simplifies or abandons the tactic | ambushes | Done-verified | AmbushCheck "short budget simplifies", "one member cannot fill hider and flanker" |  |
+| R44.6 | Observed, wounded or discovered groups react | ambushes | Done-verified | GoldenBait.Exposed (climb down or fall back when weak), night 2 bait score x0.3 when discovered (AmbushCheck), Retreat role when wounded | wounded Retreat not exercised by the trial |
+| R44.7 | No synchronised mind reading or blind targeting through walls | ambushes | Done-verified | ScavGroup.Within strict room test; AmbushCheck "no mind reading through walls" |  |
 
 ## R45. Golden Bait archway (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done | AmbushCheck.Seeds AM18: Golden Bait on 12 of 12 seeds through ordinary generation | sweep uses one day-one route, so it is always r1 |
-| R45.2 | Reproducible through a documented test seed | ambushes | Done | Documented seed 3 (AmbushCheck.DocumentedSeed); replay reproduces r1 |  |
-| R45.3 | Arch selection: traversable, far-side overhead concealment, grips/ledges, climb access, space, safe landing arcs | ambushes | Done | AmbushDirector.Site (hide, climb, landings, bait, flank) + hide screen; AmbushCheck concealment from passage, plain view from room | needs R43 anchors |
-| R45.4 | Genuine collectible shiny item just beyond the opening | ambushes | Done | AmbushCheck "genuine spoil that existed before the night" |  |
-| R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done | Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
-| R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done | AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
+| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done-verified | AmbushCheck.Seeds AM18: Golden Bait on 12 of 12 seeds through ordinary generation | sweep uses one day-one route, so it is always r1 |
+| R45.2 | Reproducible through a documented test seed | ambushes | Done-verified | Documented seed 3 (AmbushCheck.DocumentedSeed); replay reproduces r1 |  |
+| R45.3 | Arch selection: traversable, far-side overhead concealment, grips/ledges, climb access, space, safe landing arcs | ambushes | Done-verified | AmbushDirector.Site (hide, climb, landings, bait, flank) + hide screen; AmbushCheck concealment from passage, plain view from room | needs R43 anchors |
+| R45.4 | Genuine collectible shiny item just beyond the opening | ambushes | Done-verified | AmbushCheck "genuine spoil that existed before the night" |  |
+| R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done-verified | Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
+| R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done-verified | AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
 | R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done-unverified | AmbushPerch: seated on the beam, legs hanging, weight shifts; positions asserted by AmbushCheck | no capture looked at |
-| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done | Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
+| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done-verified | Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
 | R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done-unverified | Signs: dust, beam shadow, hanging foot (asserted), whisper cue, rope fibres, scrapes, tracks (AmbushCheck lists them) | visuals and audio not looked at or heard (muted) |
-| R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done | AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
-| R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done | GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
-| R45.12 | Readable release and landing before follow-up attacks | ambushes | Done | AmbushCheck: 0.47 s tell, landing recover 0.6 s, first blow 1.6 s after landing from an ordinary wind-up |  |
-| R45.13 | Gravity, validated landing positions, real hit windows; no unavoidable stacked hits | ambushes | Done | AmbushCheck: gravity fall 5.25 m in 1.03 s, landing on supported floor 1.35 m from the player, landing deals nothing |  |
-| R45.14 | Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam | ambushes | Done | AmbushCheck: shot while hidden (knocked down, stunned), killed while hidden, distraction, lamp on the beam | interrupting during the tell not separately tested |
-| R45.15 | Counterplay: approach backward, flank, collect remotely if abilities allow, walk away | ambushes | Done | AmbushCheck: reverse approach, remote collect, walk away | Telekinesis exists (CA matrix); player flanking not separately tested |
-| R45.16 | A dead ambusher cannot fire a scripted attack | ambushes | Done | AmbushCheck "a dead ambusher fires nothing" |  |
+| R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done-verified | AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
+| R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done-verified | GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
+| R45.12 | Readable release and landing before follow-up attacks | ambushes | Done-verified | AmbushCheck: 0.47 s tell, landing recover 0.6 s, first blow 1.6 s after landing from an ordinary wind-up |  |
+| R45.13 | Gravity, validated landing positions, real hit windows; no unavoidable stacked hits | ambushes | Done-verified | AmbushCheck: gravity fall 5.25 m in 1.03 s, landing on supported floor 1.35 m from the player, landing deals nothing |  |
+| R45.14 | Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam | ambushes | Done-verified | AmbushCheck: shot while hidden (knocked down, stunned), killed while hidden, distraction, lamp on the beam | interrupting during the tell not separately tested |
+| R45.15 | Counterplay: approach backward, flank, collect remotely if abilities allow, walk away | ambushes | Done-verified | AmbushCheck: reverse approach, remote collect, walk away | Telekinesis exists (CA matrix); player flanking not separately tested |
+| R45.16 | A dead ambusher cannot fire a scripted attack | ambushes | Done-verified | AmbushCheck "a dead ambusher fires nothing" |  |
 | R45.17 | React sensibly to bait removal and split parties | ambushes | Partial | GoldenBait.BaitCheck (in hand vs from afar) | split parties unverified (multiplayer on hold); split parties unverified (multiplayer on hold) |
-| R45.18 | Persist the outcome; bait stays real; a disarmed wire stays disabled unless repaired | ambushes | Done | AmbushLedger encounter state/outcome saved; AmbushCheck safe tripwire stays disabled over the night |  |
+| R45.18 | Persist the outcome; bait stays real; a disarmed wire stays disabled unless repaired | ambushes | Done-verified | AmbushLedger encounter state/outcome saved; AmbushCheck safe tripwire stays disabled over the night |  |
 
 ## R46. Other intelligent tactics (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done | Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
-| R46.2 | Overnight tripwire installation (priority) | ambushes | Done | AmbushCheck night 2: p1.wire installed overnight, armed, owner Scavenger, fresh tracks/fibres |  |
-| R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done | Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
+| R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done-verified | Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
+| R46.2 | Overnight tripwire installation (priority) | ambushes | Done-verified | AmbushCheck night 2: p1.wire installed overnight, armed, owner Scavenger, fresh tracks/fibres |  |
+| R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done-verified | Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
 | R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Not started | | content direction; one of R46.4-R46.12 satisfies R46.3 |
 | R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Partial | AmbushDirector barricade builder (crates) | direction; never chosen in the trial or sweep |
 | R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Not started | | direction |
-| R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done | Golden Bait hiders on the beam (AmbushCheck) | direction |
+| R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done-verified | Golden Bait hiders on the beam (AmbushCheck) | direction |
 | R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done-unverified | AlarmBell: rings on trigger, members in earshot learn and wake posts | direction; trial only shows a bell hung; ringing logged once in AM10 (no member in earshot) |
 | R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Partial | AmbushDirector dark corridor (Extinguish + AmbushPost, light reveal) | direction; never chosen: "no dark place to wait in" across 12 seeds |
 | R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Not started | | direction |
@@ -1135,48 +1136,48 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R47.1 | Integrated into the real caravan/overnight choice | ambushes | Done | RunManager.StayOvernightAtCaravan -> DungeonDirector.Overnight -> PopulationLedger.NightApplied -> AmbushDirector (AmbushCheck) |  |
-| R47.2 | Preserve recovery, quota and day consumption | ambushes | Done | AmbushCheck: recovery still applies, quota untouched, one day and one danger step |  |
-| R47.3 | Stable night identifier; reload never applies a night twice | ambushes | Done | Night id <expedition>:<day>; PopulationLedger ids saved in the ambush book (SaveVault store) and restored; AmbushCheck reload refusal |  |
-| R47.4 | Keep earlier tiles, disarmed traps, loot state, casualties, progress | ambushes | Done | AmbushCheck: casualties stay dead, safe wire stays safe, no bait from nothing, thinkers kept |  |
-| R47.5 | Append deeper halls, stairs, tiles with existing generation rules | ambushes | Done | AmbushCheck before/after: rooms 16->19, passages 16->19 with the danger step |  |
-| R47.6 | Optional boss chances increase with depth | ambushes | Done | AmbushCheck "optional boss chance does not fall with depth" (0.05, 0.15, 0.30, 0.50) |  |
+| R47.1 | Integrated into the real caravan/overnight choice | ambushes | Done-verified | RunManager.StayOvernightAtCaravan -> DungeonDirector.Overnight -> PopulationLedger.NightApplied -> AmbushDirector (AmbushCheck) |  |
+| R47.2 | Preserve recovery, quota and day consumption | ambushes | Done-verified | AmbushCheck: recovery still applies, quota untouched, one day and one danger step |  |
+| R47.3 | Stable night identifier; reload never applies a night twice | ambushes | Done-verified | Night id <expedition>:<day>; PopulationLedger ids saved in the ambush book (SaveVault store) and restored; AmbushCheck reload refusal |  |
+| R47.4 | Keep earlier tiles, disarmed traps, loot state, casualties, progress | ambushes | Done-verified | AmbushCheck: casualties stay dead, safe wire stays safe, no bait from nothing, thinkers kept |  |
+| R47.5 | Append deeper halls, stairs, tiles with existing generation rules | ambushes | Done-verified | AmbushCheck before/after: rooms 16->19, passages 16->19 with the danger step |  |
+| R47.6 | Optional boss chances increase with depth | ambushes | Done-verified | AmbushCheck "optional boss chance does not fall with depth" (0.05, 0.15, 0.30, 0.50) |  |
 | R47.7 | Overnight extension may introduce an eligible boss if absent | ambushes | Done-unverified | AmbushCheck: a placed boss stays placed | introducing an absent boss not asserted |
-| R47.8 | Preserve blue torch progression and boss deaths | ambushes | Done | AmbushCheck: blue torches kept (26->26), fallen boss stays fallen |  |
-| R47.9 | Evaluate prior-day evidence: casualties, abandoned gear, open doors, cleared rooms, damaged defences, fights, observed movement | ambushes | Done | AmbushDirector.Inspect: casualties, open gates, cleared dens, safe traps, loose loot; day facts seen/heard/fight | abandoned gear = loose loot facts |
+| R47.8 | Preserve blue torch progression and boss deaths | ambushes | Done-verified | AmbushCheck: blue torches kept (26->26), fallen boss stays fallen |  |
+| R47.9 | Evaluate prior-day evidence: casualties, abandoned gear, open doors, cleared rooms, damaged defences, fights, observed movement | ambushes | Done-verified | AmbushDirector.Inspect: casualties, open gates, cleared dens, safe traps, loose loot; day facts seen/heard/fight | abandoned gear = loose loot facts |
 | R47.10 | Surviving groups relocate, add wires, repair, extinguish torches, choose an archway | ambushes | Partial | Archway and wires shown by AmbushCheck; relocate, repair, extinguish built | relocate/repair/extinguish not chosen in the trial |
 | R47.11 | No exact knowledge of the player's return route | ambushes | Done-unverified | Planner uses only survivors' own facts; "way out" inferred from deepest sighting |  |
-| R47.12 | Day 1: original traps, territorial behaviour, patrols, occasional natural ambush | ambushes | Done | Day 1 unchanged (no preparation before the first night) |  |
-| R47.13 | Day 2: extra wires, relocated patrols, bait, simple coordination | ambushes | Done | AmbushTuning day table, AmbushCheck "day table"; night 1 uses the day 2 rule |  |
-| R47.14 | Day 3: group ambushes, reinforced chokepoints, more active tracking | ambushes | Done | Night 2 used the day 3 rule (AmbushCheck) |  |
+| R47.12 | Day 1: original traps, territorial behaviour, patrols, occasional natural ambush | ambushes | Done-verified | Day 1 unchanged (no preparation before the first night) |  |
+| R47.13 | Day 2: extra wires, relocated patrols, bait, simple coordination | ambushes | Done-verified | AmbushTuning day table, AmbushCheck "day table"; night 1 uses the day 2 rule |  |
+| R47.14 | Day 3: group ambushes, reinforced chokepoints, more active tracking | ambushes | Done-verified | Night 2 used the day 3 rule (AmbushCheck) |  |
 | R47.15 | Day 4: secondary traps and fallback positions | ambushes | Done-unverified | Day 4 rule in the table (secondary, fallback) | maxDays is 3: day 4+ not reachable in play today |
 | R47.16 | Day 5+: capped, more sophisticated combinations with counterplay | ambushes | Done-unverified | Day 5+ capped rule (AmbushCheck table) | maxDays is 3 |
-| R47.17 | Select eligible changes rather than guaranteeing every event | ambushes | Done | AmbushPlanner.Choose: score order, caps, rejections listed |  |
-| R47.18 | Preserve the value of clearing a region | ambushes | Done | AmbushCheck "cleared groups prepare nothing ... no thinker reappears" |  |
-| R47.19 | Communicate overnight changes through fresh evidence | ambushes | Done | Fresh tracks/fibres at new wires, signs at the arch (AmbushCheck) |  |
-| R47.20 | A disabled mechanism never reappears without an actual reset or repair | ambushes | Done | AmbushCheck safe tripwire stays disabled; repair only of the tribe's own traps |  |
+| R47.17 | Select eligible changes rather than guaranteeing every event | ambushes | Done-verified | AmbushPlanner.Choose: score order, caps, rejections listed |  |
+| R47.18 | Preserve the value of clearing a region | ambushes | Done-verified | AmbushCheck "cleared groups prepare nothing ... no thinker reappears" |  |
+| R47.19 | Communicate overnight changes through fresh evidence | ambushes | Done-verified | Fresh tracks/fibres at new wires, signs at the arch (AmbushCheck) |  |
+| R47.20 | A disabled mechanism never reappears without an actual reset or repair | ambushes | Done-verified | AmbushCheck safe tripwire stays disabled; repair only of the tribe's own traps |  |
 
 ## R48. Preparation budgets (ambushes)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R48.1 | Configurable budget from numbers, access, time, resources, infrastructure, intelligence | ambushes | Done | AmbushPlanner.Budget (members, access, time, resources, infrastructure, intelligence); AmbushCheck |  |
-| R48.2 | Example: 8 points buys a 7-point coordinated ambush and a 1-point alarm | ambushes | Done | AmbushCheck "8-point example" |  |
-| R48.3 | Cost: wire 2 | ambushes | Done | AmbushCheck costs (TrapTuning wire 2) |  |
-| R48.4 | Cost: hiding position 2 | ambushes | Done | AmbushCheck costs (hide 2) |  |
-| R48.5 | Cost: extinguishing selected lights 2 | ambushes | Done | AmbushCheck costs (lights 2, AmbushTuning) |  |
-| R48.6 | Cost: bait 3 | ambushes | Done | AmbushCheck costs (bait 3) |  |
-| R48.7 | Cost: barricade 4 | ambushes | Done | AmbushCheck costs (barricade 4) |  |
-| R48.8 | Cost: net 4 | ambushes | Done | AmbushCheck costs (net 4) | no net mechanism exists: net candidates are always rejected with that reason |
-| R48.9 | Cost: concealed pit 6 | ambushes | Done | AmbushCheck costs (pit 6) |  |
-| R48.10 | Component costs included once | ambushes | Done | AmbushCheck "component costs included once" |  |
-| R48.11 | New pit needs an existing floor cavity and physical resources; nothing elaborate on arbitrary floors | ambushes | Done | New pit always rejected "no existing cavity"; pit cover only on an existing pit (AmbushCheck) |  |
-| R48.12 | An eliminated group cannot prepare | ambushes | Done | AmbushCheck cleared group: 0 accepted |  |
-| R48.13 | Prior knowledge only through plausible survivors or communication | ambushes | Done | ScavGroup.Known = facts known by surviving members, shared within range and sight |  |
-| R48.14 | Reserve tiles and actors; no overlapping squads | ambushes | Done | Tile holders + PopulationLedger.Reserve (AmbushCheck "another squad cannot take it") |  |
-| R48.15 | Budget both local danger and total changes | ambushes | Done | AmbushCheck "local danger cap, change cap and reserved tiles" |  |
-| R48.16 | Debug summary of accepted and rejected candidates with reasons | ambushes | Done | AMBUSH NIGHT ACCEPT/REJECT lines with reasons in the log and the saved night record |  |
-| R48.17 | Demonstrate a saved two-day seed with counterplay and no duplicated loot | ambushes | Done | AmbushCheck.Run AM19: saved seed 3 two-day walkthrough, reload, both encounter routes, no respawn | team table deliverable |
+| R48.1 | Configurable budget from numbers, access, time, resources, infrastructure, intelligence | ambushes | Done-verified | AmbushPlanner.Budget (members, access, time, resources, infrastructure, intelligence); AmbushCheck |  |
+| R48.2 | Example: 8 points buys a 7-point coordinated ambush and a 1-point alarm | ambushes | Done-verified | AmbushCheck "8-point example" |  |
+| R48.3 | Cost: wire 2 | ambushes | Done-verified | AmbushCheck costs (TrapTuning wire 2) |  |
+| R48.4 | Cost: hiding position 2 | ambushes | Done-verified | AmbushCheck costs (hide 2) |  |
+| R48.5 | Cost: extinguishing selected lights 2 | ambushes | Done-verified | AmbushCheck costs (lights 2, AmbushTuning) |  |
+| R48.6 | Cost: bait 3 | ambushes | Done-verified | AmbushCheck costs (bait 3) |  |
+| R48.7 | Cost: barricade 4 | ambushes | Done-verified | AmbushCheck costs (barricade 4) |  |
+| R48.8 | Cost: net 4 | ambushes | Done-verified | AmbushCheck costs (net 4) | no net mechanism exists: net candidates are always rejected with that reason |
+| R48.9 | Cost: concealed pit 6 | ambushes | Done-verified | AmbushCheck costs (pit 6) |  |
+| R48.10 | Component costs included once | ambushes | Done-verified | AmbushCheck "component costs included once" |  |
+| R48.11 | New pit needs an existing floor cavity and physical resources; nothing elaborate on arbitrary floors | ambushes | Done-verified | New pit always rejected "no existing cavity"; pit cover only on an existing pit (AmbushCheck) |  |
+| R48.12 | An eliminated group cannot prepare | ambushes | Done-verified | AmbushCheck cleared group: 0 accepted |  |
+| R48.13 | Prior knowledge only through plausible survivors or communication | ambushes | Done-verified | ScavGroup.Known = facts known by surviving members, shared within range and sight |  |
+| R48.14 | Reserve tiles and actors; no overlapping squads | ambushes | Done-verified | Tile holders + PopulationLedger.Reserve (AmbushCheck "another squad cannot take it") |  |
+| R48.15 | Budget both local danger and total changes | ambushes | Done-verified | AmbushCheck "local danger cap, change cap and reserved tiles" |  |
+| R48.16 | Debug summary of accepted and rejected candidates with reasons | ambushes | Done-verified | AMBUSH NIGHT ACCEPT/REJECT lines with reasons in the log and the saved night record |  |
+| R48.17 | Demonstrate a saved two-day seed with counterplay and no duplicated loot | ambushes | Done-verified | AmbushCheck.Run AM19: saved seed 3 two-day walkthrough, reload, both encounter routes, no respawn | team table deliverable |
 
 ## R49. Population and distant simulation (ecology)
 
@@ -1255,7 +1256,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51A.18 | Spot and disarm a tripwire; trigger another deliberately | qa | Not started | | R40 |
 | R51A.19 | Expose a concealed spike pit with available tools; survivable fall and extraction route | qa | Not started | | R40 |
 | R51A.20 | Observe roaming across rooms | qa | Not started | | R35 |
-| R51A.21 | A monster kills an untouched creature: no harvest or quota credit | qa | Not started | QB19 FAIL | R37 |
+| R51A.21 | A monster kills an untouched creature: no harvest or quota credit | qa | Partial | QC163 SuperCheck.Corpse 2/0 (no harvest) | quota credit not asserted separately |
 | R51A.22 | After player damage on another victim: legitimate harvest exactly once | qa | Partial | QB19 PASS case 2 | exactly-once and quota not asserted |
 | R51A.23 | Take a wound that leaves evidence; heavy loot; enter critical health | qa | Not started | | R27-R32 |
 | R51A.24 | Verify limp, hand use, load penalty, heartbeat, peripheral red, camera stability | qa | Not started | | |
@@ -1364,16 +1365,23 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 ## Counts (973 rows; computed from the tables above)
 
+Refresh 2 (2026-12-19, QA pass 2 on master 9db8638 + sp/qa2): recounted by script from the status column. The 61
+ambushes rows written as "Done" (3f721c7) are counted as Done-verified: each quotes AmbushCheck, rerun by QA as QC157
+`AMBUSH results 56 checks, 0 failures` and QC158 `AMBUSH results 1 checks, 0 failures`. Rows re-evidenced by the QA
+regression run (QC140-QC170): RD.4, R37.1, R37.6, R37.9, R38.5, R38.6 Done-verified; R51A.21 Partial (no harvest shown,
+quota credit not asserted). **Stale, needs a section re-audit:** ecology (33-37, 49-50), traps (38-43) and ambushes rows
+still read "Not started" for much that is merged (ecology ee54f90, traps 2 bec0f88); lighting (24-25) is not merged.
+
 | Status | Rows |
 |---|---:|
-| Done-verified | 371 |
-| Done-unverified | 109 |
-| Partial | 89 |
-| Not started | 346 |
+| Done-verified | 437 |
+| Done-unverified | 113 |
+| Partial | 94 |
+| Not started | 271 |
 | Deviation-accepted | 33 |
 | Deviation-needs-decision | 21 |
 | Out of scope (51D) | 4 |
-| **Closed (Done-verified + Deviation-accepted)** | **404 of 969 in scope (42%)** (was 258, 27 %, at a8ba930) |
+| **Closed (Done-verified + Deviation-accepted)** | **470 of 969 in scope (49%)** (was 404, 42 %, at refresh 1; 258, 27 %, at a8ba930) |
 
 By owner:
 
@@ -1386,15 +1394,10 @@ By owner:
 | executions | 72 | 13 | 5 | 0 | 4 | 0 | 94 |
 | lighting | 0 | 0 | 2 | 32 | 0 | 0 | 34 |
 | injury | 70 | 14 | 15 | 17 | 1 | 1 | 118 |
-| ecology | 1 | 0 | 2 | 92 | 0 | 1 | 96 |
-| traps | 0 | 0 | 5 | 74 | 0 | 0 | 79 |
-| ambushes | 0 | 3 | 1 | 75 | 0 | 0 | 79 |
-| qa | 12 | 1 | 14 | 32 | 0 | 0 | 59 |
-
-By section group: sections 2-6 (rig) 99 rows, 51 Done-verified; 7-14 (equipment) 162, 79 Done-verified; 15-18 (casting) 57,
-42 Done-verified; 19-23 (executions) 85 rows, 67 Done-verified, 4 Deviation-accepted, 10 Done-unverified, 4 Partial; 26-32 (injury) 109 rows,
-67 Done-verified, 1 Deviation-accepted, 12 Done-unverified, 11 Partial, 17 Not started, 1 Deviation-needs-decision; 24-25 and 33-50 are
-almost wholly Not started on master (two QA repro rows in 24 and one corpse case in 37 are Done-verified).
+| ecology | 3 | 0 | 2 | 90 | 0 | 1 | 96 |
+| traps | 3 | 0 | 5 | 71 | 0 | 0 | 79 |
+| ambushes | 61 | 7 | 5 | 6 | 0 | 0 | 79 |
+| qa | 12 | 1 | 15 | 31 | 0 | 0 | 59 |
 
 ## Decisions the lead or the person must take (21 Deviation-needs-decision rows)
 

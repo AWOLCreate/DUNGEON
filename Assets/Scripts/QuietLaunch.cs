@@ -11,7 +11,7 @@ public static class QuietLaunch
     {
         foreach (var a in System.Environment.GetCommandLineArgs())
             if (a == "-mute") Muted = true;
-        if (Muted) AudioListener.volume = 0f;
+        if (Muted) { AudioListener.volume = 0f; Debug.Log("QuietLaunch: -mute, AudioListener.volume " + AudioListener.volume); }
     }
 
     // AudioListener.volume is global; anything that later writes it should go through here so a muted run stays muted.

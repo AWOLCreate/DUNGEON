@@ -213,3 +213,66 @@ and a watchdog moves a Hound that has wound up nothing and not left its spot aft
 issue at that spot: inspection only, not diagnosed further; the creature owner may want the spot from QC88's note.
 
 Frame-count waits: see Art/QA/FRAME_WAITS.md, section "Applied" (43 trials converted, before/after QC01-QC77).
+
+## 5. QA pass 2: standing failures cleared (2026-12-19, branch sp/qa2 on master 9db8638)
+
+**Runner: `-AudioMuted`** (Art/Super/sp.ps1). The copy keeps its audio device on (m_DisableAudio 0) and Unity gets
+`-mute`. QuietLaunch's BeforeSceneLoad hook does run in editor play mode (the log shows "QuietLaunch: -mute,
+AudioListener.volume 0"). The new editor script QuietPlay (Assets/Editor/QuietPlay.cs) keeps the editor master mute on
+and pins AudioListener.volume to 0 every editor tick in play mode. It logs "QUIET AudioListener.volume == 0 (...)" at the
+start of each play session, and the runner prints a WARNING if that line is missing. Runs without the switch still
+disable audio, as before. **SettingsCheck.Run and BossAudit.Run need `-AudioMuted`.** Without it their mixer check and
+cue check cannot pass. With it: SettingsCheck 26/0 (QC123, QC169) and BossAudit 22/0 (QC124, QC170), each with the
+QUIET line, and no trial change was needed.
+
+**DayClockCheck flip:** two separate trial faults. The cap logic is correct: `NightProwlers.Cap` already multiplies by
+the live modifiers.
+- Prowler-cap check: it asserted the plain caps (2 and 4). Seed 167600692 rolls The Long Night (night danger 1.8, caps 4
+  and 7), which failed QC44. It now asserts the caps times the live night danger and names the modifiers.
+- Dawn check: at the test rate of 120 the new dawn ran on by about a game hour per real second. One hitch frame after
+  the night's growth moved the clock past 6:12 (QC05, QC111, seed 1832310723). The trial now sets the rate back to 1 the
+  moment the player is carried out.
+- Seed 212 (the new default, `-clockSeed N`): Forsaken's discovery line overwrote the "dark" warning before the check
+  read it. The trial now watches for the dark warning throughout the wait.
+Result: 30/0 on seeds 212, 167600692, 1832310723 (QC125, QC121, QC122) and again in QC165.
+
+**PhaseXVertical lift timeouts: production fix in MineLift.** A diagnostic note on timeouts (old code, QC127) showed
+"position 0.289 target 0 moving True ... under the cage: Cage, Hound(Clone)[monster]". A Hound idling in the shaft
+stopped the sinking cage (never crush). After 3 s blocked, the lift "returned to the floor", which was the direction it
+was already going, so it hung mid-shaft for good. A blocked lift now goes back to the landing it left. The trial now
+clears creatures from the shaft before the ride checks, and adds a check of its own: a Hound under the cage stops it
+0.36 of the way down and it returns to the top with the rider on the deck. Result: 15/0 (QC128, QC166). On master the
+seed-27 layout changed and no longer put a Hound there (QC126 14/0), which is why the failure seemed to vanish.
+
+**Stranded creature (GuardWarningCheck seed 1068993312): production fix in MonsterBrain.Free.** The note (QC129):
+the body cast hit "Cube (BoxCollider, d 0.000, top +0.46 m)". The Hound had spawned into a low box the NavMesh does not
+know about. A cast that starts inside a collider cannot tell which way is out, so every direction read as a wall. A
+step that leads out of such an overlap (judged from the collider's closest point, or its centre for a non-convex
+mesh) is now allowed, and a step deeper still is not. Seed 1068993312 now engages from the first spot with no watchdog
+move (QC134 11/0). PhaseXEcosystem went 10/1 -> 10/0 ("walks off toward it" failed before, QC133/QC138). EcologyCheck.Lab
+50/0, EcologyCheck.World 30/0 and PhaseIIITest.Hound 1/0 are unchanged.
+
+**Full regression (QC140-QC170, master 9db8638 + these fixes): 31 trials, 923 checks, 5 failures.**
+
+| Trial | Log | Result |
+|---|---|---|
+| PhaseIIITest.Posture / Evasion | QC140 / QC141 | 10/0, 50/0 |
+| CombatLabCheck.Run | QC142 | `COMBAT checks 149, failures 0` |
+| PhaseIIITest.Grips | QC143 | 27/0 |
+| ArmsCheck.Run | QC144 | 21/0 |
+| SkillsCheck.Casting / Rules | QC145 / QC146 | 24/0, 67/0 |
+| ShapeCheck.Seeds | QC147 | 15/0 |
+| MoodCheck.Run -moodScene kista | QC148 | 16/0 |
+| PhaseIIITest.Traps / Hound / Kin / Strata | QC149-QC152 | 14/0, 1/0, 11/0, 105/0 |
+| SaveCheck.Run | QC153 | 22/0 |
+| CampaignCheck.Run -destination hollowdeep | QC154 | 23/0 |
+| PhaseIIITest.Dark | QC155 | **11/1** "looked at and E held, the hand kindles it" (standing since QB16; owner undecided) |
+| PhaseXEcosystem.Run | QC156 | 10/0 |
+| AmbushCheck.Run / Seeds | QC157 / QC158 | 56/0, 1/0 |
+| SuperCheck.Hands / Traps / Cast / Corpse | QC159 / QC160 / QC161 / QC163 | 90/0, 2/0, 7/0, 2/0 |
+| SuperCheck.Dark | QC162 | **5/4**: one-frame ambient steps and sudden darkening on the walk and the sprint (sp/lighting not merged) |
+| GuardWarningCheck.Run | QC164 | 11/0 |
+| DayClockCheck.Run | QC165 | 30/0 |
+| PhaseXVertical.Run | QC166 | 15/0 |
+| EcologyCheck.Lab / World | QC167 / QC168 | 50/0, 30/0 |
+| SettingsCheck.Run, BossAudit.Run (`-AudioMuted`) | QC169 / QC170 | 26/0, 22/0 |
