@@ -580,8 +580,7 @@ public static partial class SkillsCheck
             float took=Time.time-t0;
             for(int i=0;i<5;i++)yield return null;
             int third=Mathf.RoundToInt(mateLife.maxHealth*res.amount/100f);
-            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(stood-third)<=1 && Mathf.Abs(mana-combat.Mana-caster.Cost(res))<1.5f,$"after {took:F1}s the companion stands up at {stood} ({mateLife.CurrentHealth} five frames later) of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana");
-            mateLife.Revived-=onUp;
+            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1 && Mathf.Abs(mana-combat.Mana-res.cost*EquipmentCasting.ManaPrice(caster,res))<1.5f,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana ({res.cost} listed x{EquipmentCasting.ManaPrice(caster,res):0.00} through the {EquipmentCasting.Focus(combat).item?.displayName})");
             Ok(mateFight.Phase!=CombatPhase.Disabled,"and can fight again");
             Ok(caster.Cooldown(res)>100 && caster.Unusable(res)!=null,$"Resurrection then waits {caster.Cooldown(res):0}s");
             // An interrupted cast raises nobody.
