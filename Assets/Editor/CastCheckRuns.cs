@@ -146,11 +146,13 @@ public static partial class CastCheck
                 // Accepted on the frame of the press: the wind-up stage is entered in the same frame as the request.
                 var entry=CastTrace.Find(caster.LastAttempt);
                 if(entry!=null && entry.steps.Any(s=>s.stage==CastStage.Windup && s.frame==entry.frame))sameFrame++;
-                if(Mathf.Abs(had-Reserve(a)-caster.Cost(a))<(a.resource==AbilityResource.Mana?.01f:1.5f))billedRight++;
+                // Nothing is paid at the press; the cost is debited once, on the frame of commitment.
+                bool free=Reserve(a)>=had-.01f,billed=false;int committed0=caster.Committed;
                 bool seen=false;
                 for(float end=Time.time+a.castTime+a.recovery+1;Time.time<end;)
                 {
                     if(slot==0 && Object.FindObjectsByType<SpellEffect>(FindObjectsSortMode.None).Count(e=>e.GetComponent<TrailRenderer>())>bolts)seen=true;
+                    if(!billed && caster.Committed>committed0){billed=true;if(free && Mathf.Abs(had-Reserve(a)-caster.Cost(a))<(a.resource==AbilityResource.Mana?.01f:1.5f))billedRight++;}
                     if(slot==1)foreach(var e in Object.FindObjectsByType<SpellEffect>(FindObjectsSortMode.None))if(e.name==a.displayName+" flash" && flashes.Add(e.GetInstanceID()))seen=true;
                     if(Idle && caster.Stage==CastStage.None)break;
                     yield return null;
@@ -278,8 +280,9 @@ public static partial class CastCheck
                 AbilityBindings.SimPress(0);
                 yield return null;
                 AbilityBindings.SimRelease(0);
-                paid=had-Reserve(a);
-                foreach(var _ in Settle(a.castTime+3))yield return null;
+                int c0=caster.Committed;bool got=false;paid=0;
+                foreach(var _ in Settle(a.castTime+3)){if(!got && caster.Committed>c0){got=true;paid=had-Reserve(a);}yield return null;}
+                if(!got && caster.Committed>c0)paid=had-Reserve(a);
                 d=Since(before);
                 ok=d[0]==1 && d[1]==1 && d[2]==1 && d[3]==1 && d[4]==1 && d[6]==1 && Ends(d)==1;
                 if(!ok && first=="")first=$"{CastTrace.Find(caster.LastAttempt)?.end}: {Why}";

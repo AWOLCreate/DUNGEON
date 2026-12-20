@@ -22,6 +22,9 @@ public static class AbilityBindings
             if(parts.Length==Defaults.Length)
                 for(int i=0;i<parts.Length;i++)
                     if(int.TryParse(parts[i],out int code) && System.Enum.IsDefined(typeof(KeyCode),code) && Reserved((KeyCode)code)==null)keys[i]=(KeyCode)code;
+            // A saved ability key that is the grip key goes back to its default (keys is set first: GripBindings asks for it).
+            var grip=GripBindings.Key;
+            for(int i=0;i<keys.Length;i++)if(keys[i]==grip)keys[i]=Defaults[i];
             // A damaged save must not leave two slots on one key.
             if(keys.Distinct().Count()!=keys.Length)keys=(KeyCode[])Defaults.Clone();
             return keys;

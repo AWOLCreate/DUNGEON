@@ -125,6 +125,14 @@ public static partial class CastCheck
             foreach(var _ in Settle())yield return null;
             d=Since(before);
             Ok(d[7]==1 && d[4]==0 && Why=="Not enough mana" && Mathf.Approximately(mana,combat.Mana),$"a twentieth of a point short it is refused, nothing is paid, and the attempt carries the reason ({Why}; {Show(d)})");
+            Fresh();foreach(var _ in Ready())yield return null;
+            before=Counts();
+            foreach(var _ in Tap(0))yield return null;
+            foreach(var _ in Frames(3))yield return null;
+            SetMana(1);
+            foreach(var _ in Settle())yield return null;
+            d=Since(before);
+            Ok(d[1]==1 && d[9]==1 && d[3]==0 && d[4]==0 && Mathf.Abs(combat.Mana-1)<.01f && Why=="Not enough mana",$"mana drained away during the wind-up: at commitment nothing is cast and nothing is paid ({Why}; {Show(d)})");
         }
 
         // --- Hold: equal pulls and equal bill for equal seconds, at 30 and 240 frames a second ------------------------
@@ -271,8 +279,8 @@ public static partial class CastCheck
             hp.ReceiveHit(5,p.transform.position+p.transform.forward);
             foreach(var _ in Settle())yield return null;
             d=Since(before);
-            Ok(d[10]==1 && d[3]==0 && d[4]==1 && Mathf.Abs(mana-combat.Mana-caster.Cost(fire)*(1-CastRules.InterruptRefund))<.6f && caster.LastResult=="Cast interrupted" && Why.StartsWith("Struck"),
-                $"the same blow breaks a long wind-up (Fireball, {fire.castTime} s): half the mana returns ({mana:F0} -> {combat.Mana:F0}) and the reason is kept ({Why})");
+            Ok(d[10]==1 && d[3]==0 && d[4]==0 && Mathf.Abs(mana-combat.Mana)<.01f && caster.Cooldown(fire)>.5f && caster.LastResult=="Cast interrupted" && Why.StartsWith("Struck"),
+                $"the same blow breaks a long wind-up (Fireball, {fire.castTime} s): nothing was paid ({mana:F0} -> {combat.Mana:F0}), the ability waits {CastRules.InterruptWait:0} s and the reason is kept ({Why})");
 
             foreach(var _ in Seconds(1.2f))yield return null;
             Fresh();foreach(var _ in Ready())yield return null;
@@ -419,8 +427,8 @@ public static partial class CastCheck
             gearValid=false;CastingContext.RaiseChanged(combat);
             foreach(var _ in Settle())yield return null;
             d=Since(before);
-            Ok(d[1]==1 && d[3]==0 && d[9]==1 && d[5]==1 && Mathf.Abs(mana-combat.Mana)<.01f && Why=="No Magic Conduit in hand" && caster.Cooldown(fire)<=CastRules.FailWait+.01f,
-                $"the conduit leaves the hand during the wind-up: at commitment the cast is cancelled, the cost comes back whole and the reason is kept ({Why}; {Show(d)})");
+            Ok(d[1]==1 && d[3]==0 && d[9]==1 && d[4]==0 && d[5]==0 && Mathf.Abs(mana-combat.Mana)<.01f && Why=="No Magic Conduit in hand" && caster.Cooldown(fire)<=CastRules.FailWait+.01f,
+                $"the conduit leaves the hand during the wind-up: at commitment the cast is cancelled, nothing is paid and the reason is kept ({Why}; {Show(d)})");
             gearValid=true;
             foreach(var _ in Seconds(.7f))yield return null;
 

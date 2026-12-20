@@ -398,6 +398,24 @@ public static partial class SkillsCheck
         }
         Ok(combat.Weapon && bag.Gear(GearSlot.OffHand)==null,"a one-handed sword is drawn for the weapon abilities, the off hand is free");
         var scavenger=Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab;
+        // Super-prompt section 12: most magic is cast through a Magic Conduit in hand. The trial carries a staff in
+        // the off hand for arcane spells and the holy symbol for divine ones; spells that need none are cast with it empty.
+        IEnumerable Conduit(string path)
+        {
+            for(float end=Time.time+3;Time.time<end && !combat.CanInteract;)yield return null;
+            var want=path==null?null:Resources.Load<ItemDefinition>(path);
+            int held=bag.items.FindIndex(i=>i.definition && i.equipped && Inventory.SlotOf(i)==GearSlot.OffHand);
+            if(held>=0 && bag.items[held].definition==want)yield break;
+            if(held<0 && !want)yield break;
+            if(held>=0)for(float end=Time.time+3;Time.time<end && !bag.Unequip(held);)yield return null;
+            if(want)
+            {
+                if(!bag.items.Any(i=>i.definition==want))bag.AddItem(want.Create());
+                for(float end=Time.time+3;Time.time<end && !bag.Equip(bag.items.FindIndex(i=>i.definition==want),GearSlot.OffHand);)yield return null;
+            }
+            for(float end=Time.time+.7f;Time.time<end;)yield return null;
+        }
+        string ConduitFor(AbilityDefinition x)=>SpellConduits.Need(x)==ConduitNeed.None?null:x.category==AbilityCategory.Divine?"Loadout/Symbol":"Loadout/Staff";
         // Every sound an ability asks for is written down, and any the sound bank does not hold.
         var sounds=new System.Collections.Generic.List<string>();var unknown=new System.Collections.Generic.List<string>();
         void Hear(string key)=>sounds.Add(key);
@@ -408,6 +426,7 @@ public static partial class SkillsCheck
         foreach(var id in new[]{"whirlwind","power_strike","piercing_thrust","fireball","chain_lightning","gravity_well","consecration","iron_guard","divine_barrier","mass_heal","purification","phantom_step","blink","healing_light"})
         {
             var a=AbilityLibrary.Get(id);
+            foreach(var _ in Conduit(ConduitFor(a)))yield return null;
             Home();
             hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
             bool moves=a.targeting==AbilityTargeting.Movement;
@@ -420,18 +439,20 @@ public static partial class SkillsCheck
             yield return null;
             int mobBefore=mob.Life.CurrentHealth,hpBefore=hp.CurrentHealth,done=caster.Casts;
             sounds.Clear();tried++;
-            float paid=0;var start=p.transform.position;
+            // The cost is debited at commitment (section 17), so what was paid is read when the cast has gone off.
+            float paid=0,had=0;var start=p.transform.position;
             for(float end=Time.time+10;Time.time<end && caster.Casts==done;)
             {
                 if(caster.Pending==null)
                 {
                     float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
-                    if(caster.TryCast(0))paid=have-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
+                    if(caster.TryCast(0))had=have;
                 }
                 if(hp.CurrentHealth<40)hp.RestoreFullHealth();
                 yield return null;
             }
             bool cast=caster.Casts>done;
+            if(cast)paid=had-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
             Ok(cast && Mathf.Abs(paid-a.cost)<.5f,$"{a.displayName} casts and costs {a.cost} {a.resource} (paid {paid:0.#}; {caster.LastResult})");
             Ok(caster.Cooldown(a)>0 && caster.Unusable(a)=="Recovering",$"{a.displayName} goes on cooldown");
             if(cast)switch(id)
@@ -460,6 +481,7 @@ public static partial class SkillsCheck
         var grown=AbilityLibrary.All.Where(x=>x.unavailable==null && AbilityMastery.KindOf(x)==AbilityMastery.Kind.Damage && AbilityMastery.Points(x.id)>0).Select(x=>x.displayName).ToList();
         Ok(grown.Count>=strikes-1 && strikes>0,$"mastery grows from real hits on creatures: {grown.Count} damaging abilities gained ({string.Join(", ",grown)})");
 
+        foreach(var _ in Conduit(null))yield return null;
         // What an ability needs in the hands: a shield, a drawn weapon, or a hand free to cast.
         {
             Home();hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
@@ -468,7 +490,8 @@ public static partial class SkillsCheck
             CharacterSkills.Equip(0,"shield_bash",out _);
             bool refused=!caster.TryCast(0);
             Ok(caster.Unusable(bash)=="Needs a shield" && refused && combat.Stamina>=stamina-.01f,$"Shield Bash without a shield is refused and costs nothing ({caster.Unusable(bash)})");
-            Ok(caster.Unusable(strike)==null && caster.Unusable(fire)==null,"with a sword drawn and the off hand free, both a weapon ability and a spell are allowed");
+            // Section 12: a free hand is enough for a spell that needs no conduit (Arcane Bolt); Fireball needs one in hand.
+            Ok(caster.Unusable(strike)==null && caster.Unusable(AbilityLibrary.Get("arcane_bolt"))==null && caster.Unusable(fire)=="Needs a Magic Conduit in hand",$"with a sword drawn and the off hand free, a weapon ability and a spell that needs no conduit are allowed; Fireball is refused ({caster.Unusable(fire)})");
             int ward=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.OffHand);
             if(ward>=0)bag.Equip(ward,GearSlot.OffHand);
             for(float end=Time.time+.8f;Time.time<end;)yield return null;
@@ -522,6 +545,7 @@ public static partial class SkillsCheck
         {
             var res=AbilityLibrary.Get("resurrection");
             Home();hp.RestoreFullHealth();combat.RefillReserves();caster.ResetCooldowns();
+            foreach(var _ in Conduit("Loadout/Symbol"))yield return null;
             CharacterSkills.Equip(0,"resurrection",out _);
             yield return null;
             Ok(!caster.TryCast(0) && caster.LastResult.Contains("No fallen companion") && Mathf.Approximately(combat.Mana,combat.MaxMana),$"with nobody fallen, Resurrection is refused and costs nothing ({caster.LastResult})");
@@ -544,14 +568,15 @@ public static partial class SkillsCheck
             yield return null;
             float mana=combat.Mana,t0=Time.time;int raised=caster.Raised;
             bool began=caster.TryCast(0);
-            Ok(began && Mathf.Abs(mana-combat.Mana-res.cost)<.5f,$"the cast begins and costs {res.cost} mana ({caster.LastResult})");
+            // Section 17: the cost is debited at commitment, so the long wind-up itself has cost nothing yet.
+            Ok(began && Mathf.Abs(mana-combat.Mana)<.5f,$"the cast begins and nothing is paid before it is released ({caster.LastResult})");
             for(int i=0;i<10;i++)yield return null;
             Ok(mateLife.IsDead && caster.Pending==res,"the companion is still down during the long cast");
             for(float end=Time.time+5;Time.time<end && caster.Raised==raised;)yield return null;
             float took=Time.time-t0;
             for(int i=0;i<5;i++)yield return null;
             int third=Mathf.RoundToInt(mateLife.maxHealth*res.amount/100f);
-            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health");
+            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1 && Mathf.Abs(mana-combat.Mana-res.cost)<1.5f,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana");
             Ok(mateFight.Phase!=CombatPhase.Disabled,"and can fight again");
             Ok(caster.Cooldown(res)>100 && caster.Unusable(res)!=null,$"Resurrection then waits {caster.Cooldown(res):0}s");
             // An interrupted cast raises nobody.
@@ -596,6 +621,7 @@ public static partial class SkillsCheck
             // Gravity Well: the creature behind the wall is neither dragged nor hurt; the one on this side is.
             Home();caster.ResetCooldowns();combat.RefillReserves();
             var well=AbilityLibrary.Get("gravity_well");
+            foreach(var _ in Conduit("Loadout/Staff"))yield return null;
             CharacterSkills.Equip(0,"gravity_well",out _);
             var behind=Object.Instantiate(scavenger,home+new Vector3(0,-.14f,4.6f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
             var front=Object.Instantiate(scavenger,home+new Vector3(1.6f,-.14f,2.0f),Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
@@ -751,8 +777,9 @@ public static partial class SkillsCheck
         cast=false;
         for(int tries=0;tries<20 && !cast;tries++){cast=caster.TryCast(1);if(!cast)yield return null;}
         Ok(cast,$"Arcane Bolt starts ({caster.LastResult})");
-        Ok(combat.Mana<mana,$"Arcane Bolt costs mana ({mana:0} -> {combat.Mana:0})");
         for(float end=Time.time+1.2f;Time.time<end;)yield return null;
+        // Section 17: the cost is debited at commitment, so it is read after the bolt has gone.
+        Ok(combat.Mana<mana,$"Arcane Bolt costs mana ({mana:0} -> {combat.Mana:0})");
         Ok(mob.Life.CurrentHealth<before,$"the bolt flies and hits ({before} -> {mob.Life.CurrentHealth})");
 
         // A wall stops a bolt: one placed between the caster and the creature.
@@ -796,7 +823,7 @@ public static partial class SkillsCheck
         for(float end=Time.time+.6f;Time.time<end;)yield return null;
         Ok(cast && hp.CurrentHealth>hurt && hp.CurrentHealth<=hp.maxHealth,$"Healing Light heals without overhealing ({hurt} -> {hp.CurrentHealth}/{hp.maxHealth})");
 
-        // Interrupted: a hit during the cast cancels it and refunds half the mana.
+        // Interrupted: a hit during the wind-up cancels it. Section 17: the cost is debited at commitment, so nothing was paid.
         CharacterSkills.Learn("fireball",out _);
         CharacterSkills.Equip(3,"fireball",out _);
         combat.RestoreMana(100);
@@ -806,7 +833,9 @@ public static partial class SkillsCheck
         for(int tries=0;tries<20 && !cast;tries++){cast=caster.TryCast(3);if(!cast)yield return null;}
         hp.ReceiveHit(5,p.transform.position+p.transform.forward);
         for(float end=Time.time+.8f;Time.time<end;)yield return null;
-        Ok(cast && caster.LastResult=="Cast interrupted" && Mathf.Abs(combat.Mana-(mana-15))<1.5f,$"a hit interrupts the cast and half the mana returns ({mana:0} -> {combat.Mana:0}, {caster.LastResult})");
+        Ok(cast && caster.LastResult=="Cast interrupted" && Mathf.Abs(combat.Mana-mana)<.5f && caster.Cooldown(AbilityLibrary.Get("fireball"))>0,$"a hit interrupts the cast: nothing was paid and the spell waits ({mana:0} -> {combat.Mana:0}, {caster.LastResult})");
+        // (The interrupted cast used to leave the mana low for the next check; now mana is spent here for it.)
+        combat.SpendMana(15);
 
         // Mana recovers slowly, and only after a pause.
         float low=combat.Mana;

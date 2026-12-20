@@ -32,9 +32,11 @@ public sealed partial class CombatController
         if(DungeonParty.Guest || !float.IsFinite(cost) || cost<0 || cost>Mana)return false;
         Mana-=cost;
         manaRestAt=Time.time+AbilityLibrary.ManaDelay;
-        if(casting && gesture){var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
+        if(gesture)RaiseCastArm();
         return true;
     }
+    // The casting arm rises when a cast is accepted (the cost itself is debited later, at commitment).
+    internal void RaiseCastArm(){if(!casting)return;var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
     // What a toggle feeds on, second by second. It does not hold back the slow recovery of mana as a cast does;
     // false once there is not enough left to feed it.
     public bool DrainMana(float amount)

@@ -9,10 +9,10 @@ Worker: dungeon-casting, branch `sp/casting`. Logs named CSnn are in `Documents/
 2. Request: `Press(slot)` opens an attempt (dev-only id in `CastTrace`) and calls `Start`.
 3. Validation: `Unusable(a)` - known, scene, silence, `CastingContext.For(actor, spell)` (hands, conduit), resource,
    cooldown; then the body (`CombatController.CanCast`).
-4. Acceptance: `CombatMagic.BeginCast` opens the body's cast window, the cost is paid once, stage = Windup.
+4. Acceptance: `CombatMagic.BeginCast` opens the body's cast window and the casting arm rises; nothing is paid; stage = Windup.
 5. Wind-up: `Advance` keeps the body's window open (`SustainCast`) until `windupEnds`; Charge abilities keep winding
    while the key is held.
-6. Commitment: `Commit` reads `CastingContext.For` again, snapshots it into `CastPower` (conductivity, conduit,
+6. Commitment: `Commit` reads `CastingContext.For` again, debits the cost once, snapshots it into `CastPower` (conductivity, conduit,
    manifestation, delivery scales, charge), starts the cooldown once, and dispatches `Release(a)` once.
 7. Effect: `Release` -> `Loose` (projectiles, with aim and origin check) / area / self / melee / `ReleaseAdvanced`.
    `SpellEffect` carries the `CastPower` it was made with.
@@ -36,11 +36,11 @@ Worker: dungeon-casting, branch `sp/casting`. Logs named CSnn are in `Documents/
 `Requested -> (Buffered, at most 150 ms) -> Windup -> Committed -> Executing -> (Sustained) -> Recovery -> terminal`
 
 Terminal results, exactly one per attempt: Completed, Rejected (never accepted, nothing paid), Expired (buffer ran
-out, or a Hold key was let go while buffered), Cancelled (hands no longer fit at commitment: full refund, 0.5 s),
-Interrupted (half of a mana cost back, 1 s), SpawnFailed (full refund, 0.5 s).
+out, or a Hold key was let go while buffered), Cancelled (hands no longer fit at commitment: nothing was paid, 0.5 s wait),
+Interrupted (nothing was paid, 1 s wait), SpawnFailed (full refund, 0.5 s wait).
 
 - One buffer, `CastRules.Buffer` = 0.15 s, newest press wins; the frame the buffer runs out still gets its try.
-- Cost: once, at acceptance (start of the wind-up). Cooldown: once, at commitment. Dispatch: once.
+- Cost: once, at commitment (section 17); short of it by then, the cast is Cancelled unpaid. Cooldown: once, at commitment. Dispatch: once.
 - The caster owns the wind-up length; the body's phase is only kept open by it.
 - Wind-ups of 0.5 s or more are fragile (any blow interrupts). Shorter ones ride out a light blow; stagger, death,
   silence interrupt.
@@ -48,9 +48,6 @@ Interrupted (half of a mana cost back, 1 s), SpawnFailed (full refund, 0.5 s).
   always allowed. Charge: up to 1 s past the wind-up for up to +50 %, auto-release at full.
 - `CastTrace` (editor and development builds only): id, steps with frame numbers, first reason. Nothing on the HUD.
 
-Deviation to decide: the prompt says cost at commitment. Cost is kept at acceptance with a half refund on
-interruption, because existing balance and trials are built on it; nothing is ever spent without either an effect or
-an explicit result.
 
 ## 4. Feedback (section 18)
 
@@ -63,7 +60,7 @@ conduit it needs. Left alone: `combat.Announce` and the "Press K" label.
 
 All hand and conduit rules come from `CastingContext.For`. Power = `EquipmentStats.SpellPower` (1 + attribute share x
 conductivity + worn bonus), read at commitment. Delivery from `SpellConduits.Deliver`: for projectile spells
-Projectile (speed, range, blast radius scaled), Area (set down at once on the aimed ground), Melee (burst at arm's
+Projectile (speed, range, blast radius scaled), Area (set down at once on the aimed ground; the override's `speed` has nothing to act on and is unused), Melee (burst at arm's
 length), Self, Beam; `linger` leaves a patch that repeats a third of the blast each second (tuning proposal).
 A change of hands raises `CastingContext.Changed`: a channel or a non-persistent toggle that no longer fits ends on
 the next frame; a wind-up is revalidated at commitment.
@@ -72,7 +69,7 @@ the next frame; a wind-up is revalidated at commitment.
 
 Interruption: "stagger" = a light blow is ridden out, a stagger breaks the wind-up; "any blow" = any blow that lands
 breaks it. After release nothing can be stopped (Hold: ends on release, depletion, stagger, lost target; Toggle: second
-press, no mana, death). Equipment loss: revalidated at commitment (full refund if invalid), Hold at every pull.
+press, no mana, death). Equipment loss: revalidated at commitment (if invalid, nothing is cast or paid), Hold at every pull.
 Last column: CastCheck.Spells, log CS22.
 
 | Ability | School | Mode | Requirement | Cost | Cooldown | Wind-up | Broken by | Trial |
@@ -128,7 +125,33 @@ Last column: CastCheck.Spells, log CS22.
 | Thunderstrike | Storm Magic | Press | A free or catalyst hand; Any Magic Conduit in hand | 34 mana | 12 s | 0.4 s | stagger | pass |
 | Whirlwind | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 35 stamina | 10 s | 0.3 s | stagger | pass |
 
-## 7. Not verified
+## 7. Decisions and changed expectations
+
+- Gear cannot be changed in mid-cast or mid-channel: the pack refuses (`CombatController.CanChangeGear`), and the only
+  way a player changes gear is the pack menu, which cannot be opened while the body is casting. The refusal is
+  therefore not reachable by a player in mid-channel; the pack panel shows its own result when it is. Left as it is.
+- The grip key cannot be given to an ability (`AbilityBindings.Rebind`), and a saved ability key equal to the grip key
+  goes back to its default at load. The check is not in `Reserved()`, because `GripBindings` asks `Reserved()` about its
+  own key.
+
+Trial expectations changed, each for one reason:
+
+| Trial | Change | Reason |
+|---|---|---|
+| SkillsCheck.Library, ability loop | staff (arcane) or holy symbol (divine) in the off hand for spells that need a conduit | section 12: these spells are cast through a Magic Conduit |
+| SkillsCheck.Library, ability loop | cost read when the cast has gone off, not on the call | section 17: cost is debited at commitment |
+| SkillsCheck.Library, "sword drawn and off hand free" | Power Strike and Arcane Bolt allowed; Fireball refused with "Needs a Magic Conduit in hand" | section 12: a free hand is enough only for no-conduit spells |
+| SkillsCheck.Library, Resurrection | holy symbol in the off hand; "the cast begins and nothing is paid"; the 80 mana is checked when the companion stands | sections 12 and 17 |
+| SkillsCheck.Library, Gravity Well at the wall | staff in the off hand | section 12 |
+| SkillsCheck.Library, "N of 14 abilities sound their own cast cue" | none | it failed (8 of 14) only because six spells were refused for want of a conduit and never cast; not audio, not a defect |
+| SkillsCheck.Casting, Frost Nova and Fireball | staff in the off hand | section 12 |
+| SkillsCheck.Casting, "Arcane Bolt costs mana" | read after the bolt has gone | section 17 |
+| SkillsCheck.Casting, "a hit interrupts the cast" | nothing was paid and the spell waits (was: half the mana returns); 15 mana is then spent by hand for the recovery check that follows | section 17: an interrupted wind-up costs nothing |
+| PhaseIXStatus (PhaseIIITest.Status), Frost Nova | staff drawn in the main hand | section 12 |
+| PhaseIXDark (PhaseIIITest.Dark), Mage's Light | fed it does not run down, second press lets it go, starved it goes out | Mage's Light is a toggle (section 16) |
+| SuperCheck.Cast (QA's, not edited) | fails "billed once": it reads the debit on the frame of the call | section 17: the debit is at commitment; QA must read it after the cast commits |
+
+## 8. Not verified
 
 - Guest and host casting (multiplayer is on hold): the guest request path compiles and is untested.
 - Feel, readability of the slot marks and the charge arc on a real screen: no visual run was made.

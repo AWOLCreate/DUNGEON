@@ -37,8 +37,7 @@ public static class CastRules
     public const float FailWait=.5f;
     // After an interrupted wind-up.
     public const float InterruptWait=1;
-    // Half of the cost comes back from an interrupted wind-up: an interrupted cast is a loss, not a free retry.
-    public const float InterruptRefund=.5f;
+    // An interrupted wind-up costs nothing (the cost is debited at commitment); it only makes the ability wait.
 
     static readonly Dictionary<string,CastRule> named=new()
     {
@@ -94,7 +93,7 @@ public static class CastRules
         if(r.mode==CastMode.Toggle)return r.persists?"Stays on when the hands change.":"Ends when the hands no longer fit.";
         if(a.requirement==AbilityRequirement.None)return "Needs nothing in the hands.";
         return r.mode==CastMode.Hold?"Checked again at release and at every pull: the channel ends if the hands no longer fit. What has left the hand flies on."
-            :"Checked again at release: if the hands no longer fit, nothing is cast and the cost comes back. What has left the hand flies on.";
+            :"Checked again at release: if the hands no longer fit, nothing is cast and nothing is paid. What has left the hand flies on.";
     }
     // The catalogue's own words, except where the activation changed what they say.
     public static string Describe(AbilityDefinition a)=>a.id=="mage_light"

@@ -281,11 +281,10 @@ public sealed partial class AbilityCaster
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null)return why;
         if(!combat.BeginCast(a.castTime,a.pose,!t.rule.fragile))return Busy;
-        float before=Reserve(a);
-        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(Cost(a)):combat.SpendStamina(Cost(a));
-        if(!paid){combat.ClearCast();return "Not enough "+a.resource.ToString().ToLower();}
-        t.paid=before-Reserve(a);
-        Charged++;Accepted++;
+        // Nothing is paid yet: the cost is debited once, at commitment. The casting arm rises now.
+        combat.RaiseCastArm();
+        t.paid=0;
+        Accepted++;
         if(buffered==t)buffered=null;
         current=t;stage=CastStage.Windup;
         t.target=target;t.windupEnds=Time.time+a.castTime;t.charge=0;
@@ -351,6 +350,12 @@ public sealed partial class AbilityCaster
         string gone=context.valid?null:context.reason??"The hands no longer fit";
         if(gone!=null){Cancel(t,gone);return;}
         if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this)){Interrupt(t,"Silenced");return;}
+        // Commitment: the cost is debited here, once. Short of it now (drained during the wind-up), nothing is cast or paid.
+        float before=Reserve(a);
+        bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(Cost(a),false):combat.SpendStamina(Cost(a));
+        if(!paid){Cancel(t,"Not enough "+a.resource.ToString().ToLower());return;}
+        t.paid=before-Reserve(a);
+        Charged++;
         t.context=context;
         Committed++;
         Wait(a,AbilityMastery.Cooldown(a));
@@ -396,7 +401,6 @@ public sealed partial class AbilityCaster
     void Interrupt(Attempt t,string why)
     {
         combat.ClearCast();
-        if(t.a.resource==AbilityResource.Mana)Refund(t,CastRules.InterruptRefund);
         Wait(t.a,CastRules.InterruptWait);
         Tell("Cast interrupted",true,t.slot);
         End(t,CastEnd.Interrupted,why);

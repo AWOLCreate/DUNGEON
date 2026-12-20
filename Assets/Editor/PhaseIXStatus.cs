@@ -151,6 +151,15 @@ public static partial class PhaseIIITest
         Check(drained>4 && magic=="Silenced" && martial!="Silenced" && Mathf.Approximately(quick,speed*1.25f) && both<1 && cast && pure && Mathf.Approximately(feet.normalMoveSpeed,speed) && me.Count==0,
             $"a curse drains mana ({drained:F1} in 2s); silence stops a spell and not a stamina ability; haste lifts walking speed from {speed} to {quick} and is gone after; Purification, cast, removes curse and frostbite and leaves the blessing and the haste");
         // Frost Nova, cast for real, leaves Frostbite; a creature's blow can leave its own mark.
+        // Super-prompt section 12: Frost Nova is cast through a Magic Conduit, so a staff is put in the hand first.
+        {
+            var pack=p.GetComponent<Inventory>();var staff=Resources.Load<ItemDefinition>("Loadout/Staff");
+            pack.AddItem(staff.Create());
+            for(float end=Time.time+3;Time.time<end && !pack.Equip(pack.items.FindIndex(i=>i.definition==staff),GearSlot.MainHand);)yield return null;
+            foreach(var _ in Hold(.6f))yield return null;
+            if(!c.Weapon)pack.ToggleDraw();
+            foreach(var _ in Hold(1.2f))yield return null;
+        }
         mob=Spawn("Scavenger",arena+Vector3.forward*2.5f,true);
         mob.Life.ConfigureState(400,400,false);
         yield return null;
