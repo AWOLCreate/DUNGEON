@@ -64,6 +64,8 @@ public static class TrapVariantCheck
     static IEnumerable Wait(float s){float until=Time.time+s;while(Time.time<until)yield return null;}
     static IEnumerable Frames(int n){for(int i=0;i<n;i++)yield return null;}
     static IEnumerable Until(Func<bool> done,float s){float until=Time.time+s;while(Time.time<until && !done())yield return null;}
+    // For work that runs in real time beside the frames (a background NavMesh rebuild): seconds on the clock, not game time.
+    static IEnumerable UntilReal(Func<bool> done,float s){float until=Time.realtimeSinceStartup+s;while(Time.realtimeSinceStartup<until && !done())yield return null;}
 
     // ---- The player and helpers ---------------------------------------------------------------------------------------
     static PlayerAttack p;static Health hp;static CharacterController cc;static StarterAssets.FirstPersonController fpc;static Inventory bag;
@@ -739,9 +741,9 @@ public static class TrapVariantCheck
         {
             var e=Regenerate(1);while(e.MoveNext())yield return e.Current;
             var dir=TrapDirector.Live;
-            foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+            foreach(var _ in UntilReal(()=>!TrapPaths.Busy,120))yield return null;
             foreach(var _ in Frames(20))yield return null;
-            foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+            foreach(var _ in UntilReal(()=>!TrapPaths.Busy,120))yield return null;
             int marked=dir.Placed.Count(t=>t && dir.AreaOf(t));
             Ok(marked>0 && marked==dir.Placed.Count(t=>t && t.State!=TrapState.Destroyed),$"every placed trap marks its floor with a NavMesh area ({marked} of {dir.Placed.Count}; background rebuilds {TrapPaths.Rebuilds})");
             var scav=Mon("Scavenger",KistaWorld.Live.Rooms[0].position+Vector3.up*50);
@@ -765,7 +767,7 @@ public static class TrapVariantCheck
                 pit.owner="Scavenger";
                 foreach(var _ in Until(()=>dir.AreaOf(pit) && dir.AreaOf(pit).area==TrapPaths.Area("Scavenger"),10))yield return null;
                 foreach(var _ in Frames(3))yield return null;
-                foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+                foreach(var _ in UntilReal(()=>!TrapPaths.Busy,120))yield return null;
                 foreach(var _ in Frames(5))yield return null;
                 var v=dir.AreaOf(pit);
                 NavMesh.SamplePosition(pit.transform.position,out var hd,.5f,NavMesh.AllAreas);
@@ -786,7 +788,7 @@ public static class TrapVariantCheck
                 wire.owner="Scavenger";
                 foreach(var _ in Until(()=>dir.AreaOf(wire) && dir.AreaOf(wire).area==TrapPaths.Area("Scavenger"),10))yield return null;
                 foreach(var _ in Frames(3))yield return null;
-                foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+                foreach(var _ in UntilReal(()=>!TrapPaths.Busy,120))yield return null;
                 var span=Vector3.ProjectOnPlane(wire.b-wire.a,Vector3.up);var across=Vector3.Cross(Vector3.up,span.normalized);
                 var mid=(wire.a+wire.b)*.5f;
                 NavMesh.SamplePosition(mid+across*3,out var wa,1.5f,NavMesh.AllAreas);NavMesh.SamplePosition(mid-across*3,out var wb,1.5f,NavMesh.AllAreas);

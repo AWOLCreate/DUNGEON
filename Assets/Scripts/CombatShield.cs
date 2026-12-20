@@ -47,6 +47,8 @@ public sealed partial class CombatController
         var sig=Of(m,GearSlot.MainHand)+"|"+Of(o,GearSlot.OffHand);
         if(sig==handSig)return;
         bool first=handSig==null;handSig=sig;
+        // A conduit that steers its projectiles (the orb) gets the steering watcher; it idles while nothing steers.
+        if(!pawn && !GetComponent<OrbSteer>() && (m!=null && OrbSteer.Steers(m.definition,true) || o!=null && OrbSteer.Steers(o.definition,true) || m!=null && OrbSteer.Steers(m.definition,false) || o!=null && OrbSteer.Steers(o.definition,false)))OrbSteer.Of(this);
         if(!first)CastingContext.RaiseChanged(this);
     }
     // ShieldBrace's push: a velocity added to the body, decaying like any other impulse.

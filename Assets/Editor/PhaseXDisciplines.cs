@@ -59,8 +59,8 @@ public static partial class PhaseIIITest
         // --- The library ---------------------------------------------------------------------------------------------
         string[] first={"shield_bash","whirlwind","power_strike","phantom_step","iron_guard","piercing_thrust","arcane_bolt","fireball","frost_nova","chain_lightning","gravity_well","blink","healing_light","consecration","divine_barrier","mass_heal","purification","resurrection","mage_light","divine_light"};
         var schools=added.GroupBy(a=>a.discipline).ToDictionary(g=>g.Key,g=>g.Count());
-        Check(all.Take(20).Select(a=>a.id).SequenceEqual(first) && added.Count==30 && all.Select(a=>a.id).Distinct().Count()==all.Count && schools.Count==10 && schools.Values.All(n=>n==3),
-            $"the first twenty abilities keep their places, and thirty more follow, three in each of ten disciplines: {string.Join(", ",schools.Select(s=>s.Key+" "+s.Value))}");
+        Check(all.Take(20).Select(a=>a.id).SequenceEqual(first) && added.Count==36 && all.Select(a=>a.id).Distinct().Count()==all.Count && schools.Count==12 && schools.Values.All(n=>n==3),
+            $"the first twenty abilities keep their places, and thirty-six more follow, three in each of twelve disciplines: {string.Join(", ",schools.Select(s=>s.Key+" "+s.Value))}");
         var badPose=added.Where(a=>a.pose!=null && !DungeonGait.HasPose(a.pose)).Select(a=>a.id+":"+a.pose).ToList();
         bool complete=added.All(a=>a.cost>0 && a.cooldown>0 && a.castTime>0 && !string.IsNullOrEmpty(a.scaling) && !string.IsNullOrEmpty(a.castCue) && !string.IsNullOrEmpty(a.impactCue) && !string.IsNullOrEmpty(a.description) && a.price>0 &&
             (a.resource==AbilityResource.Stamina)==(a.category==AbilityCategory.Martial));

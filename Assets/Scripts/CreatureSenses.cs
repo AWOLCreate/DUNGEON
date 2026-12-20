@@ -133,7 +133,7 @@ public static class LightProbe
         for(int i=0;i<n;i++)
         {
             var c=hits[i].collider;
-            if(!c.GetComponentInParent<Health>() && !c.GetComponentInParent<LootItem>())return true;
+            if(!Parented<Health>.Has(c) && !Parented<LootItem>.Has(c))return true;
         }
         return false;
     }

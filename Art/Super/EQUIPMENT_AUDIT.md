@@ -155,3 +155,69 @@ stow point and both profiles; held-conduit descriptions now state their Magic Co
 - CastingContext.Changed is raised from CombatController's gear refresh whenever what the hands hold or how changes
   (equip, unequip, drop, break, grip, brace), exactly once; HandGrip no longer raises it itself.
 - Critical, execution, charge and hyperarmor profile values are data only until executions/charge read them.
+- Pass 5 replaces the last line above: the charge rate is read by the charge gather (R9.9); critical and execution by
+  CombatExecution, hyperarmor by HitReaction (inspection).
+
+## 4. Pass 5 (sp/equipment5): content built and rows closed
+
+Trial: `EquipFiveCheck.Run` (Assets/Editor/EquipFiveCheck.cs), one result line per ledger row, all prefixed `EQUIP5`.
+Builder: `GripArmsBuild.BuildFive` (Assets/Editor/GripArmsFive.cs); asset GUIDs and existing equipment ids are kept.
+
+Built:
+- One hand only (R7.7): Iron Claws `dungeon.fist.claws` (raking blows, bleeding) and Iron Cestus `dungeon.fist.cestus`,
+  with the sets MovesClaws / MovesFist (boxing clips, the right hand's blows sweep the weapon).
+- Two hands only (R7.21): Colossal Blade `dungeon.colossal.blade` (MovesColossal, Strength 9) and Zweihander
+  `dungeon.zweihander` (MovesZweihander, Strength 7). Both take the greatsword's authored hold (WeaponHold aliases).
+- Two hands only (R7.24): Bulwark Greatshield `dungeon.shield.greatshield` (blockBonus .32 >= GripTuning.greatFrom .28:
+  always braced, MovesGreatBrace, guard x1.60, gait x0.50, Strength 7) and Heavy Crossbow `dungeon.crossbow.heavy`
+  (spanned at its own pace, holds without stamina, shoots Crossbow Bolt `dungeon.Bolt`, Strength 6). Both in the
+  starting armoury (starterCost) and in dungeon chests (DungeonFixtures.Rarities, depth-gated, own random stream; a
+  crossbow comes with two bundles of bolts). The Armory loot array is unchanged.
+- Versatile (R9.18): Bastard Sword `dungeon.sword.bastard`, MovesBastard / MovesBastardTwo; the bastard row is what a
+  blow comes out at (+25/0/+30/+10/+25, measured through the sets with the fold-back).
+- Enchanted sword (R10.8): the Emberbrand's one-handed set MovesEmberOne (quick magical cuts) and two-handed set
+  MovesEmberTwo (committed elemental cleaves); its edge now burns (Burning, 20 %).
+- Book and orb in both hands (R14.16/R14.17): grip-book clips BookRead (one hand holds the book, the other turns its
+  pages, a 48-frame loop), BookGuard and OrbFrame (Art/PhaseVIII/grips.py, sheets in Art/PhaseVIII/GripsViews);
+  sets MovesGrimoireTwo / MovesOrbTwo written into the authored two-handed profiles. DungeonHands.bytes is not edited.
+- Orb steering (R14.11): ManifestationOverride.steer (deg/s); the Crystal Orb's Fireball steers 40 deg/s in one hand,
+  60 in two (GripTuning.orbSteer). OrbSteer (own MonoBehaviour, added by CombatShield.NoteHands while a steering conduit
+  is held) turns the caster's own projectiles toward the camera's aim point. It reads SpellEffect's private
+  direction/caster/ability/power/mode fields by reflection: casting is asked to expose them (see requests).
+- Explicit casting hand (R12.10): Ctrl + grip key cycles best / main / off (EquipmentCasting.Choose/CycleHand); the
+  chosen hand wins when its conduit accepts the spell.
+- 51D grip-only Strength allowance (R51D.1): Grips.StrongEnough / AllowanceOnly / Reserves, GripTuning.twoHandStrength
+  1.25. A weapon whose need is met only by Strength x 1.25 may be equipped in both hands and is kept so (one hand and an
+  off-hand item refused); no stat, scaling or unlock comes of it.
+- Per-conduit casting traits (R13.14): GripProfile manaCost, castSpeed, channel, healing, duration per grip, defaults per
+  conduit kind (Grips.TraitDefault), written into the authored conduits. The mana price is paid (GearEffects.Mana x
+  EquipmentCasting.ManaPrice). Cast pace, channel efficiency, healing and duration are exposed by
+  EquipmentCasting.Traits(actor, spell) for casting to apply in AbilityCaster (casting-owned; requested).
+- Carrying vs operating (R7.26/R7.29): Handling classifies Operate / CarryOneHand (small throwables) / CarryBothArms
+  (unslotted things of 8 weight or more: Cargo, Thick Hide, Ornate Relic) / Packed; Grips.Rule reads it for unslotted
+  items. Hauling (own MonoBehaviour): the grip key with both hands empty takes up the heaviest cumbersome thing, again
+  sets it down; while hauled the hands are not free (no cast), no blow, no guard, no hand item may be equipped, the
+  gait is x0.6, the stance is MovesHaul (OrbFrame arms) and a crate is shown in the arms.
+- Reach (R9.10): MeleeContact's reach cap reads the grip's effective reach (Held.reach) instead of the raw item reach.
+- Charge (R9.9): the charge gather runs at the grip's charge rate; versatile weapons gather 1.2x faster in two hands
+  (GripTuning.twoHandCharge, written into authored versatile weapons).
+- Inspector (R14.20-22): the grip columns are built by ItemDefinitionEditor.Rows (also logged by the check as
+  `EQUIP5 INSPECTOR`), now with hand targets (authored path or stance, sweep span, stow point), charge/poise and the
+  casting traits. No screenshot: the person's display rule forbids a windowed editor; the rows are the capture.
+- Coverage (R10.2, R51E.3): Art/Super/EQUIPMENT_COVERAGE.md, generated by the check, one row per handheld item and
+  grip with the set, what it covers, modifiers, conduit and the execution variant; fallbacks flagged.
+- Exotic equipment (R51D.4): Bone Scythe `dungeon.exotic.bonescythe` (two hands, wide reaping sweeps, bleeding) and
+  Mirrored Buckler `dungeon.exotic.buckler` (one hand only, never braced).
+
+### 51D.4 extension points (spells, factions, hazards are owned by other workers)
+- Exotic equipment: add an ItemDefinition under Resources/Loadout (copy a neighbour in GripArmsFive's `Like`), give it a
+  moveset (GripArmsBuild.Moves / Rename), a hand rule (or leave Auto: Grips.Derived), a GripTuning row if versatile, and
+  an entry in DungeonFixtures.Rarities with the depth it opens from. A WeaponHold alias gives it an authored hold.
+- Exotic conduit deliveries: a ManifestationOverride on the conduit's grip profile (spell id or empty for all) changes
+  delivery, radius, speed, reach, linger and steering without code; GripProfile trait fields tune price and pace.
+- Exotic spells (casting): AbilityLibrary entry plus SpellConduits.specific (which conduit kinds may cast it) and a
+  SpellConduits.Default delivery; an item can teach it through ItemDefinition.teaches.
+- Factions (ecology): MonsterDefinition.tribe plus StatusTuning.resist rows (per-tribe status defence; claws and the
+  scythe's bleeding already meet the Brute's half-time hide).
+- Hazards (traps): a trap mechanism with states; equipment hooks are StatusBearer.Apply (status from a hazard) and
+  Hauling (a hazard may make a hauled load fall: Hauling.SetDown).

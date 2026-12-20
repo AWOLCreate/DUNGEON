@@ -90,6 +90,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0.9
+    manaCost: 1
+    castSpeed: 1
+    channel: 1.05
+    healing: 1.1
+    duration: 1.2
     manifestations:
     - spell: fireball
       manifestation: 3
@@ -97,6 +102,7 @@ MonoBehaviour:
       speed: 1
       range: 0.8
       linger: 3
+      steer: 0
   twoHand:
     supported: 1
     damage: 1.15
@@ -109,7 +115,7 @@ MonoBehaviour:
     knockback: 1
     critical: 1
     execution: 1
-    charge: 1
+    charge: 1.2
     recovery: 1
     reach: 1
     hyperarmor: 0
@@ -118,6 +124,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 0b1e35cc9e907114db5fc45915fbe451, type: 2}
     animation: MovesMaceTwo
     conductivity: 1
+    manaCost: 0.95
+    castSpeed: 1
+    channel: 1.1024998
+    healing: 1.1
+    duration: 1.2
     manifestations:
     - spell: fireball
       manifestation: 3
@@ -125,5 +136,6 @@ MonoBehaviour:
       speed: 1
       range: 0.8
       linger: 3
+      steer: 0
   conduit: 10
   stow: 1

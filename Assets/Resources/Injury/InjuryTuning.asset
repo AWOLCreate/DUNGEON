@@ -98,6 +98,7 @@ MonoBehaviour:
   staffSupport: 0.3
   staffSwing: 55
   staffSlide: 0.25
+  staffCarry: 0.75
   presentationEase: 2.5
   loadEdges:
   - 0.5

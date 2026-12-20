@@ -310,6 +310,7 @@ def pose(kind,t):
         elif not striking:
             if m.get('both'):az,bz=-az,-bz
             elif lead and 'off' in m:u,az,f,bz,h=m['off']
+            elif not lead and 'rear' in m:u,az,f,bz,h=m['rear']
             elif lead and sword:
                 carry=turn*.89
                 u,az,f,bz,h=(-23+carry,20+abs(carry)*.62,-84+carry*1.63,-20+carry*1.72,-77+carry*1.66)
@@ -326,7 +327,7 @@ def pose(kind,t):
         put('UpperArm',z(az)@x(u)@y(s*18+rollHand*.21))
         put('LowerArm',z(bz)@x(f)@y(s*21+rollHand*.58))
         put('Hand',z(bz)@x(h)@y(s*18+rollHand))
-        style=m.get('hand') or ('Grip' if sword and not lead else 'Support' if sword else 'Boxing')
+        style=(m.get('hands') or (None,None))[0 if lead else 1] or m.get('hand') or ('Grip' if sword and not lead else 'Support' if sword else 'Boxing')
         curl=hands[style]
         for digit in ['Index','Middle','Ring','Little','Thumb']:
             for j in range(1,4):

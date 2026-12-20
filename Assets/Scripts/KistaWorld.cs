@@ -21,6 +21,7 @@ public sealed partial class KistaWorld : MonoBehaviour
     GameObject frontier;
     readonly List<Transform> leaves=new();
     internal MonsterDefinition[] biomeResidents=>biome.residents;
+    public int ResidentKinds=>biome.residents.Length;
     internal bool GateOpen {get=>opened;set=>opened=value;}
     bool opened;
     float slide;
@@ -172,6 +173,7 @@ public sealed partial class KistaWorld : MonoBehaviour
 #endif
         if(Unreachable>0)throw new System.InvalidOperationException("Unreachable Kista section");
         if(!DungeonParty.Guest)for(int i=rc;i<rooms.Count;i++)Populate(i);
+        if(!DungeonParty.Guest)for(int i=wc;i<plan.ways.Count;i++)PassageDen(i);
         Debug.Log($"VI seed {plan.seed} day {plan.day} rooms {rooms.Count} passages {plan.ways.Count} inaccessible {Unreachable}");
     }
     static bool Route(Vector3 a,Vector3 b,bool direct=false)
@@ -286,6 +288,20 @@ public sealed partial class KistaWorld : MonoBehaviour
     public float RoyalLight=>fires.Where(f=>f.hue==2).Select(f=>f.lamp.intensity).DefaultIfEmpty(0).Max();
     static System.Collections.Generic.Dictionary<string,ItemDefinition> supplies;
     static ItemDefinition EarlySupply(string id){supplies??=Resources.LoadAll<ItemDefinition>("Loadout").Where(d=>d && !string.IsNullOrEmpty(d.id)).GroupBy(d=>d.id).ToDictionary(g=>g.Key,g=>g.First());return supplies.TryGetValue(id,out var d)?d:null;}
+    // Section 49.1: a long passage may be somebody's ground too (DenRules.Passage decides; the lightest kind, one creature).
+    void PassageDen(int w)
+    {
+        if(!DenRules.Passage(plan,w,out _))return;
+        var way=plan.ways[w];var steps=way.steps;
+        float half=DenRules.Length(way)*.5f;var at=steps[0];
+        for(int j=1;j<steps.Length;j++){float seg=Vector3.Distance(steps[j-1],steps[j]);if(half<=seg || j==steps.Length-1){at=Vector3.Lerp(steps[j-1],steps[j],seg>0?Mathf.Clamp01(half/seg):0);break;}half-=seg;}
+        at=transform.TransformPoint(at);
+        if(!NavMesh.SamplePosition(at,out var floor,2.5f,NavMesh.AllAreas))return;
+        var kind=biome.residents[0];
+        var spawner=HuntSpawner.Place(kind.tribe,floor.position,transform);
+        spawner.monster=CreatureVariants.Pick(kind,plan.rooms[way.a].depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,w+9000),false,false,out spawner.leader);
+        spawner.name=way.id+" Watch (passage)";spawner.triggerDistance=32;
+    }
     void Populate(int i)
     {
         var r=plan.rooms[i];var pos=rooms[i].position;
@@ -305,20 +321,20 @@ public sealed partial class KistaWorld : MonoBehaviour
         }
         if(r.azure){if(i==plan.boss){if(biome.boss && biome.boss.tribe==Tribe.Colossus)CreateColossus(rooms[i]);else CreateKing(rooms[i]);}return;}
         var rng=plan.Stream(i+888);
-        int rank=i<3?0:r.depth>.68f && i%2==0?2:1;
-        // RR-008: a new character's first day (NoviceGrace) meets no Brute, and every other den past the first rooms stays empty.
-        bool grace=NoviceGrace.Active && plan.day<=1;
-        if(grace && rank==2)rank=1;
-        // Early campaigns ramp up after the first day: days two and three keep every other Brute den (more deep rooms by day three).
-        else if(rank==2 && NoviceGrace.Ramping && (i/2)%2!=0)rank=1;
-        bool quiet=grace && i>=3 && i%2==1;
+        // The kind by depth, with RR-008 (a new character's first day meets no Brute and every other den past the first rooms is
+        // empty) and the early-campaign ramp: DenRules.BaseRank, so the forecast in the trials reads the same rule.
+        int rank=DenRules.BaseRank(plan,i,out bool quiet);
+        // Section 49.1: the room's size, the party and the band's threat budget settle the kind and the number (DenRules).
+        var denPlan=DenRules.Room(plan,i,rank,quiet,biome.residents.Length);rank=Mathf.Clamp(denPlan.rank,0,biome.residents.Length-1);
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
         var kind=plainBiome?KistaRooms.Of(r.form):null;
         float sink=kind==null?0:kind.rise-kind.pit;
         HuntSpawner keep=null;
         if(!quiet){var spawner=keep=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
-        spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;}
+        spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;spawner.count=Mathf.Max(1,denPlan.count);spawner.maximum=Mathf.Max(spawner.maximum,spawner.count);}
+        // Habitat (sections 34, 49.1): what the room is decides who keeps it. Section 51D: and its den stands there to be destroyed.
+        if(keep)DenRules.Habitat(transform,keep,plan,i,rank,rooms[i],plainBiome,sink!=0);
         int count=r.theme=="Treasury"?3:2,usual=count;
         // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
         var extra=plan.Stream(i+5150);
@@ -447,14 +463,16 @@ public sealed partial class KistaWorld : MonoBehaviour
         {
             float d=(f.lamp.transform.position-p).sqrMagnitude;
             bool lit=f.hue!=2 || !plan.defeated;
+            // Section 24: a fire's light fades in over its last 6 m of reach (27..33 m) instead of popping on at 33 m.
             f.lamp.enabled=d<33*33;
+            float reach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(33,27,Mathf.Sqrt(d)));
             float surge=f.hue==2?RoyalSurge:0;
             float z=f.lamp.transform.position.z;
             // An uneven flame: two speeds of noise instead of one even wave, with the same average and reach as before.
             // A dying fire gutters out for a few seconds now and then.
             float gutter=f.hue!=2 && WorldMood.Dying(z)?WorldMood.Outage(Time.time,z):1;
             lit&=gutter>.05f;
-            f.lamp.intensity=lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f;
+            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f)*reach;
             f.lamp.range=10+5*surge;
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();

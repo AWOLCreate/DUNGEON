@@ -4,8 +4,9 @@ using UnityEngine;
 // Section 21: one finishing strike per weapon family and grip, built on the moveset's own finisher (cost, contact
 // shape, sounds) and varied in pose, timing, approach, delivery height and recovery. The target's build adapts it:
 // a low or four-legged body is finished downward, a large one upward at its core.
-// Curved: katana and other curved swords (R21.10). Appended last so serialized values keep their meaning.
-public enum ExecutionFamily { Unarmed, Shield, Blade, Longblade, Greatblade, Dagger, Paired, Spear, Polearm, Axe, Greataxe, Mace, Hammer, Focus, Bow, Curved }
+// Curved: katana and other curved swords (R21.10). Wand, Tome, Gauntlet: the wand, grimoire and runic gauntlet conduits
+// (R21.15, R21.16). New families are appended last so serialized values keep their meaning.
+public enum ExecutionFamily { Unarmed, Shield, Blade, Longblade, Greatblade, Dagger, Paired, Spear, Polearm, Axe, Greataxe, Mace, Hammer, Focus, Bow, Curved, Wand, Tome, Gauntlet }
 
 public readonly struct ExecutionVariant
 {
@@ -58,6 +59,12 @@ public static class ExecutionVariants
         {ExecutionFamily.Shield,    ("Shield drive","FinishShield",.45f,1.1f,1.0f,.44f,.12f,1.05f,1.0f)},
         // Katana, curved sword: a quick drawing cut, the blade carried round in one fluid rotation.
         {ExecutionFamily.Curved,    ("Drawing cut","FinishDraw",.6f,1.05f,.88f,.4f,.10f,1.05f,.95f)},
+        // Wand: drawn up by the ear and its point snapped into the heart, a focused burst at touching range.
+        {ExecutionFamily.Wand,      ("Focused burst","FinishBurst",.45f,1.15f,.85f,.42f,.09f,.95f,.9f)},
+        // Tome: tucked to the chest, then its open face pressed into the body, a sealing construct.
+        {ExecutionFamily.Tome,      ("Sealing page","FinishSeal",.5f,1.05f,1.0f,.46f,.12f,1.00f,1.05f)},
+        // Runic gauntlet: the fist chambered at the hip, the hips turned through a straight cross into the chest.
+        {ExecutionFamily.Gauntlet,  ("Runic cross","FinishRune",.38f,1.2f,.92f,.44f,.11f,1.05f,.95f)},
     };
     // Target adaptations by build. Low and four-legged bodies are finished downward, large bodies upward, and bodies with
     // no person's or beast's torso (crystal hides, burrowers, mimics) are driven straight into their core joint: blades
@@ -66,13 +73,14 @@ public static class ExecutionVariants
     static string Adapt(ExecutionFamily f,ExecutionShape s,string clip)
     {
         if(s==ExecutionShape.Low || s==ExecutionShape.Quadruped)
-            return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield=>"FinishStomp",
-                ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer or ExecutionFamily.Focus=>"FinishDrop",_=>"FinishPlunge"};
+            return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Gauntlet=>"FinishStomp",
+                ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer or ExecutionFamily.Focus or ExecutionFamily.Wand or ExecutionFamily.Tome=>"FinishDrop",_=>"FinishPlunge"};
         if(s==ExecutionShape.Large)
-            return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Bow=>clip,_=>"FinishRise"};
+            return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Bow or ExecutionFamily.Gauntlet or ExecutionFamily.Wand or ExecutionFamily.Tome=>clip,_=>"FinishRise"};
         if(s==ExecutionShape.Nonhumanoid)
             return f switch{ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer=>"FinishCrush",
-                ExecutionFamily.Focus=>"FinishDischarge",ExecutionFamily.Bow=>"FinishStave",ExecutionFamily.Unarmed or ExecutionFamily.Shield=>"FinishShield",_=>"FinishExtend"};
+                ExecutionFamily.Focus=>"FinishDischarge",ExecutionFamily.Wand or ExecutionFamily.Tome or ExecutionFamily.Gauntlet=>clip,
+                ExecutionFamily.Bow=>"FinishStave",ExecutionFamily.Unarmed or ExecutionFamily.Shield=>"FinishShield",_=>"FinishExtend"};
         return clip;
     }
     // Katana, scimitar, sabre and other curved swords, by item id (they share WeaponClass.Sword).
@@ -84,7 +92,8 @@ public static class ExecutionVariants
     public static ExecutionFamily Family(ItemDefinition w,bool twoHanded,bool shielded)
     {
         if(!w)return shielded?ExecutionFamily.Shield:ExecutionFamily.Unarmed;
-        if(w.conduit!=ConduitKind.None && w.weapon==WeaponClass.None)return ExecutionFamily.Focus;
+        if(w.conduit!=ConduitKind.None && w.weapon==WeaponClass.None)return w.conduit switch
+            {ConduitKind.Wand=>ExecutionFamily.Wand,ConduitKind.Grimoire=>ExecutionFamily.Tome,ConduitKind.RunicGauntlet=>ExecutionFamily.Gauntlet,_=>ExecutionFamily.Focus};
         return w.weapon switch
         {
             WeaponClass.Sword=>Curved(w)?ExecutionFamily.Curved:twoHanded?ExecutionFamily.Longblade:shielded?ExecutionFamily.Shield:ExecutionFamily.Blade,

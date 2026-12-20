@@ -466,9 +466,17 @@ public static partial class SuperCheck
     {
         if(!cam)return -1;
         small??=new RenderTexture(160,90,24,RenderTextureFormat.ARGB32);smallTex??=new Texture2D(160,90,TextureFormat.RGB24,false);
+        // Rendered with every point and spot light off: the light of the place (ambient, key, fog, reflections, exposure,
+        // grading). A fire a step away lights a door frame that legitimately leaves the view as it is walked past.
+        var off=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l=>l.enabled && l.type!=LightType.Directional).ToArray();
+        foreach(var l in off)l.enabled=false;
         var old=cam.targetTexture;cam.targetTexture=small;cam.Render();cam.targetTexture=old;
+        foreach(var l in off)l.enabled=true;
         var prev=RenderTexture.active;RenderTexture.active=small;smallTex.ReadPixels(new Rect(0,0,160,90),0,0);smallTex.Apply();RenderTexture.active=prev;
-        var px=smallTex.GetPixels();float s=0;foreach(var q in px)s+=q.r*.3f+q.g*.59f+q.b*.11f;return s/px.Length;
+        // The light of the place, not of one flame: the brightest tenth of the view (a brazier filling a corner as it is
+        // walked past) is left out; a change of the place's light moves the whole view and still counts.
+        var px=smallTex.GetPixels();var v=new float[px.Length];for(int i=0;i<px.Length;i++)v[i]=px[i].r*.3f+px[i].g*.59f+px[i].b*.11f;
+        System.Array.Sort(v);float s=0;int keep=(int)(v.Length*.9f);for(int i=0;i<keep;i++)s+=v[i];return s/keep;
     }
     static IEnumerator<object> DarkRun()
     {
@@ -521,7 +529,10 @@ public static partial class SuperCheck
             {
                 travelled=Mathf.Min(total,travelled+speed/30f);
                 float d=back?total-travelled:travelled;
+                // The eye stands on the floor under the path (its straight lines cut under stair treads and through tombs).
                 var pos=At(d);var ahead=At(back?d-1:d+1)-pos;ahead.y=0;
+                foreach(var fh in Physics.RaycastAll(pos+Vector3.up*1.2f,Vector3.down,3.5f,~0,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance))
+                    if(!fh.collider.transform.IsChildOf(p.transform)){pos=fh.point;break;}
                 p.transform.SetPositionAndRotation(pos,ahead.sqrMagnitude>1e-4f?Quaternion.LookRotation(ahead):p.transform.rotation);
                 yield return null;
                 float amb=Lum(RenderSettings.ambientSkyColor);
@@ -539,8 +550,12 @@ public static partial class SuperCheck
                     lastMetre=metre;steps++;
                     Light near=null;float nd=float.MaxValue;
                     foreach(var l in lights){if(!l || !l.enabled || l.type==LightType.Directional || l.name=="NearSight")continue;float x=Vector3.Distance(l.transform.position,pos);if(x<nd){nd=x;near=l;}}
-                    float seen=Mathf.Approximately(metre%1,0)?Seen(cam):-1;
-                    if(seen>=0 && prevSeen>0 && seen<prevSeen*.6f && prevSeen-seen>.01f){seenDrops++;Data($"DARK {name}: rendered brightness falls {prevSeen:F3} -> {seen:F3} within 1 m at {d:F1} m ({mood.Place})");}
+                    bool inStone=Physics.OverlapSphere(cam.transform.position,.25f,~0,QueryTriggerInteraction.Ignore).Any(x=>!x.transform.IsChildOf(p.transform));
+                    if(inStone)prevSeen=-1;
+                    float seen=Mathf.Approximately(metre%1,0) && !inStone?Seen(cam):-1;
+                    // Counted: a fall over 40% and over 0.03 of luminance (8 of 255 levels; the reported defect was 0.084). Smaller falls in
+                    // the near-black of the deep are listed, not counted.
+                    if(seen>=0 && prevSeen>0 && seen<prevSeen*.6f && prevSeen-seen>.01f){bool big=prevSeen-seen>.03f;if(big)seenDrops++;Data($"DARK {name}: rendered brightness falls {prevSeen:F3} -> {seen:F3} within 1 m at {d:F1} m ({mood.Place}){(big?"":" (under 0.03, not counted)")}");}
                     if(seen>=0)prevSeen=seen;
                     csv.Append($"{name},{d:F1},{mood.Place},{WorldMood.OpenSky(mood.Place)},{amb:F4},{Lum(RenderSettings.ambientEquatorColor):F4},{RenderSettings.fogDensity:F4},{Lum(RenderSettings.fogColor):F4},{(RenderSettings.sun?RenderSettings.sun.intensity:0):F3},{RenderSettings.reflectionIntensity:F2},{(near?nd:-1):F1},{(near?near.range:0):F1},{(near?near.intensity:0):F2},{seen:F3}\n");
                 }

@@ -27,7 +27,11 @@ public static class InjuryCarriageCheck
     static Vector3 arena;
     static string Out=>Path.Combine(InjuryCheck.Captures,"carriage");
     static InjuryCarriageCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
-    public static void Run()
+    // InjuryCarriageCheck.View: first-person captures (the player's own camera, with its view-model arms) of the grimoire,
+    // free-hand and staff cases healthy and hurt, and an 8-frame side strip of one hurt step with the staff. Prints notes.
+    public static void View(){SessionState.SetString(Key+".mode","view");Begin();}
+    public static void Run(){SessionState.SetString(Key+".mode","");Begin();}
+    static void Begin()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Batch only");
         Directory.CreateDirectory(Out);
@@ -80,6 +84,7 @@ public static class InjuryCarriageCheck
         arena=new Vector3(300,.05f,300);
         Place();
         for(int i=0;i<20;i++)yield return null;
+        if(SessionState.GetString(Key+".mode","")=="view"){var v=ViewRun();while(v.MoveNext())yield return null;hp.ConfigureState(100,100,false);state.Settle();yield break;}
         var run=Cases();while(run.MoveNext())yield return null;
         run=Recovery();while(run.MoveNext())yield return null;
         hp.ConfigureState(100,100,false);state.Settle();
@@ -212,17 +217,20 @@ public static class InjuryCarriageCheck
             $"R27.21: hurt, the Bound Grimoire is drawn in to the chest: book hand {V(w.right)} -> {V(s.right)}, {(w.right.magnitude-s.right.magnitude)*100:0.0} cm nearer, in front of it; weight {s.book:0.00}, {s.miss*100:0.0} cm off its mark (held [{held}])");
         // ---- R27.22: a staff takes some of a limping step ---------------------------------------------------------------
         var staffLimp=new Limp();var swordLimp=new Limp();
+        var staffWell=new Limp();
+        foreach(var _ in Limping("Loadout/Staff",staffWell,100))yield return null;
         foreach(var _ in Limping("Loadout/Staff",staffLimp))yield return null;
         foreach(var _ in Limping("Loadout/Wayfarer",swordLimp))yield return null;
-        Ok(staffLimp.tipDip>.1f && staffLimp.lowest<.05f && staffLimp.drop<swordLimp.drop-.002f && staffLimp.bumps>2,
-            $"R27.22: limping near death, the staff's foot comes down {staffLimp.tipDip*100:0.0} cm while the hurt leg bears weight, to {staffLimp.lowest*100:0.0} cm off the ground at the deepest ({staffLimp.bumps} steps), and the pelvis drops {staffLimp.drop*100:0.0} cm over that leg against {swordLimp.drop*100:0.0} cm with a sword");
+        float swing=staffLimp.swingHi-staffLimp.swingLo;
+        Ok(staffLimp.lowest<.05f && staffLimp.mean<staffWell.mean-.15f && staffLimp.drop<swordLimp.drop-.002f && staffLimp.bumps>2 && swing<=25,
+            $"R27.22: limping near death, the staff is carried as a walking stick (its foot {staffWell.mean*100:0} cm up when healthy, {staffLimp.mean*100:0} cm limping) and set down for each hurt step ({staffLimp.tipDip*100:0.0} cm lower while the hurt leg bears weight; the swing varies only {swing:0} deg over a stride), to {staffLimp.lowest*100:0.0} cm off the ground at the deepest ({staffLimp.bumps} steps), and the pelvis drops {staffLimp.drop*100:0.0} cm over that leg against {swordLimp.drop*100:0.0} cm with a sword");
     }
-    sealed class Limp{public float tipDip,drop,lowest=9,onStep;public int bumps;}
-    static IEnumerable Limping(string item,Limp into)
+    sealed class Limp{public float tipDip,drop,lowest=9,onStep,mean,swingLo=999,swingHi=-999;public int bumps;public List<float> all=new();}
+    static IEnumerable Limping(string item,Limp into,int health=8)
     {
         Place();Health(100);
         foreach(var _ in Wield(item,null))yield return null;
-        Place();Health(8);
+        Place();Health(health);
         pad.MoveInput(new Vector2(0,.5f));
         foreach(var _ in Seconds(1.5f))yield return null;
         var model=c.Contact!=null?c.Contact.Model:null;
@@ -239,14 +247,14 @@ public static class InjuryCarriageCheck
         string geo="";var on=new List<float>();var off=new List<float>();var hipsOn=new List<float>();var hipsOff=new List<float>();bool was=false;
         for(float end=Time.time+4;Time.time<end;)
         {
-            float b=Gait.LimpShown;
+            float b=Gait.LimpShown;into.all.Add(Tip());into.swingLo=Mathf.Min(into.swingLo,pose.StaffSwingShown);into.swingHi=Mathf.Max(into.swingHi,pose.StaffSwingShown);
             if(b>.5f){on.Add(Tip());if(Tip()<into.lowest-.005f && item.Contains("Staff")){geo=$"hand {(Bone(HumanBodyBones.RightHand).position.y-p.transform.position.y)*100:0.0} cm up, left hand {(Bone(HumanBodyBones.LeftHand).position.y-p.transform.position.y)*100:0.0} cm, staff axis {V(visual.InverseTransformDirection(model.up))} (x100), dip shown {pose.StaffDipShown*100:0.0} cm, swung {pose.StaffSwingShown:0.0} deg, foot by the posture {pose.StaffFootShown*100:0.0} cm, slid {pose.StaffSlideShown*100:0.0} cm, two-handed {c.HeldTwoHanded}";if(b>.9f)Shots("StaffStep");}into.lowest=Mathf.Min(into.lowest,Tip());hipsOn.Add(HipsHeight);if(!was)into.bumps++;was=true;}
             else if(b<.05f){off.Add(Tip());hipsOff.Add(HipsHeight);was=false;}
             yield return null;
         }
         pad.MoveInput(Vector2.zero);
         float Mean(List<float> l)=>l.Count>0?l.Average():0;
-        into.tipDip=Mean(off)-Mean(on);into.onStep=Mean(on);into.drop=Mean(hipsOff)-Mean(hipsOn);
+        into.tipDip=Mean(off)-Mean(on);into.onStep=Mean(on);into.mean=Mean(into.all);into.drop=Mean(hipsOff)-Mean(hipsOn);
         Note($"limping with {item} at 8% ({state.Band}): {rends.Length} renderers on the held model, lowest end of its longest axis {Mean(off)*100:0.0} cm off-step and {Mean(on)*100:0.0} cm on the hurt step; pelvis {Mean(hipsOff)*100:0.0} / {Mean(hipsOn)*100:0.0} cm; {into.bumps} hurt steps; at the deepest: {geo}");
         foreach(var _ in Rest())yield return null;
         Health(100);
@@ -292,6 +300,77 @@ public static class InjuryCarriageCheck
         foreach(var _ in Rest())yield return null;
     }
 
+    // ---- first person and the step strip -----------------------------------------------------------------------------
+    static IEnumerator ViewRun()
+    {
+        foreach(var (name,main,hurt) in new[]{("Grimoire","Loadout/Conduits/ConduitGrimoire",20),("FreeHand","Loadout/Wayfarer",20),("Staff","Loadout/Staff",8)})
+        {
+            Place();Health(100);
+            foreach(var _ in Wield(main,null))yield return null;
+            Place();
+            foreach(var _ in Seconds(1.2f))yield return null;
+            Eye("FP_"+name+"_healthy");
+            Health(hurt);
+            foreach(var _ in Seconds(1.6f))yield return null;
+            Eye("FP_"+name+"_hurt");
+            Note($"first person {name} at {hurt}%: torso guard {pose.TorsoGuardShown:0.00} ({pose.TorsoGuardHand}), grimoire {pose.GrimoireShown:0.00}, camera pitch {p.playerCamera.transform.localEulerAngles.x:0.0}");
+            if(name=="Staff")
+            {
+                // The hurt step itself, in first person and from the side: 8 frames from the step's start to its end.
+                pad.MoveInput(new Vector2(0,.5f));
+                foreach(var _ in Seconds(1.5f))yield return null;
+                float last=Gait.LimpShown;
+                for(float until=Time.time+4;Time.time<until && !(last<.02f && Gait.LimpShown>=.02f);){last=Gait.LimpShown;yield return null;}
+                var frames=new List<Texture2D>();var fp=new List<Texture2D>();var trace=new List<string>();
+                int step=0;
+                for(float until=Time.time+1.2f;Time.time<until && frames.Count<8;)
+                {
+                    if(step%3==0)
+                    {
+                        float yaw=p.transform.eulerAngles.y;
+                        frames.Add(Grab(null,p.transform.position+Vector3.up*.85f,yaw+90,1f));
+                        fp.Add(Grab(p.playerCamera,default,999,0));
+                        trace.Add($"{Gait.LimpShown:0.00}/{pose.StaffSwingShown:0}deg/{pose.StaffDipShown*100:0}cm/{pose.StaffSlideShown*100:0}cm");
+                    }
+                    step++;
+                    yield return null;
+                }
+                pad.MoveInput(Vector2.zero);
+                Strip(frames,"StaffStepStrip_side.png");Strip(fp,"StaffStepStrip_fp.png");
+                Note("staff hurt step, 8 frames 3 game frames apart (limp weight / swing / hand dip / slide): "+string.Join("  ",trace));
+                foreach(var t in frames.Concat(fp))Object.Destroy(t);
+            }
+            foreach(var _ in Rest())yield return null;
+            Health(100);
+        }
+    }
+    static void Eye(string name){var t=Grab(p.playerCamera,default,999,0);File.WriteAllBytes(Path.Combine(Out,name+".png"),t.EncodeToPNG());Object.Destroy(t);}
+    static Texture2D Grab(Camera source,Vector3 center,float angle,float size)
+    {
+        var view=source;
+        if(angle!=999)
+        {
+            view=new GameObject("Carriage view").AddComponent<Camera>();
+            view.enabled=false;view.orthographic=true;view.orthographicSize=size;
+            view.transform.rotation=Quaternion.Euler(3,angle,0);
+            view.transform.position=center-view.transform.forward*4;
+        }
+        var last=RenderTexture.active;var old=view.targetTexture;
+        int w=angle==999?640:320,h=angle==999?360:480;
+        var target=RenderTexture.GetTemporary(w,h,24);
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);
+        try{view.targetTexture=target;view.Render();RenderTexture.active=target;tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();}
+        finally{view.targetTexture=old;RenderTexture.active=last;RenderTexture.ReleaseTemporary(target);if(view!=source)Object.Destroy(view.gameObject);}
+        return tex;
+    }
+    static void Strip(List<Texture2D> frames,string file)
+    {
+        if(frames.Count==0)return;
+        int w=frames[0].width,h=frames[0].height,cols=Mathf.Min(4,frames.Count),rowsN=(frames.Count+cols-1)/cols;
+        var all=new Texture2D(w*cols,h*rowsN,TextureFormat.RGB24,false);
+        for(int i=0;i<frames.Count;i++)all.SetPixels(i%cols*w,(rowsN-1-i/cols)*h,w,h,frames[i].GetPixels());
+        all.Apply();File.WriteAllBytes(Path.Combine(Out,file),all.EncodeToPNG());Object.Destroy(all);
+    }
     static void Shots(string name)
     {
         float yaw=p.transform.eulerAngles.y;

@@ -200,7 +200,8 @@ public sealed partial class CombatController
             Charge=0;ChargeLevel=0;
         }
         if(Phase!=CombatPhase.Charging)return false;
-        Charge+=Time.deltaTime;
+        // The grip's charge rate (GripProfile.charge, section 9): a grip built for charged blows gathers faster.
+        Charge+=Time.deltaTime*Mathf.Clamp(Held.charge,.25f,4);
         int level=Charge>=rules.chargeFull?2:Charge>=rules.chargePartial?1:0;
         if(level>ChargeLevel)
         {

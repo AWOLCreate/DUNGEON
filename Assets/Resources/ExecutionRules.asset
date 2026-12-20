@@ -182,4 +182,34 @@ MonoBehaviour:
     stop: 0.1
     weight: 1.05
     recovery: 0.95
+  - family: 16
+    name: Focused burst
+    clip: FinishBurst
+    standoff: 0.45
+    lunge: 1.15
+    pace: 0.85
+    impact: 0.42
+    stop: 0.09
+    weight: 0.95
+    recovery: 0.9
+  - family: 17
+    name: Sealing page
+    clip: FinishSeal
+    standoff: 0.5
+    lunge: 1.05
+    pace: 1
+    impact: 0.46
+    stop: 0.12
+    weight: 1
+    recovery: 1.05
+  - family: 18
+    name: Runic cross
+    clip: FinishRune
+    standoff: 0.38
+    lunge: 1.2
+    pace: 0.92
+    impact: 0.44
+    stop: 0.11
+    weight: 1.05
+    recovery: 0.95
   items: []

@@ -43,6 +43,11 @@ public sealed class HarvestRight : MonoBehaviour
         life++;playerDamage=otherDamage=0;firstBy=lastBy="";playerKill=false;granted=false;died=false;
         KillCredit.Cleared++;
     }
+    // Section 37.13: the record as it was saved, for the same life of the same body.
+    public void Restore(int savedLife,int player,int other,string first,string last,bool kill,bool given,bool dead)
+    {
+        life=savedLife;playerDamage=player;otherDamage=other;firstBy=first??"";lastBy=last??"";playerKill=kill;granted=given;died=dead;
+    }
     internal void Note(int amount,Transform owner,Transform dealer,bool lethal)
     {
         if(owner)

@@ -59,6 +59,8 @@ public sealed class InjuryTuning : ScriptableObject
     public float staffSwing=55f;
     [Tooltip("R27.22: most metres the staff slides down through the hand (the hand moving up the shaft) for its foot to meet the ground.")]
     public float staffSlide=.25f;
+    [Tooltip("R27.22: share of the staff support held steadily while limping (a walking stick); the rest comes and goes with each hurt step. Higher is calmer.")]
+    [Range(0,1)] public float staffCarry=.75f;
     [Tooltip("Seconds-ish rate the body presentation (breathing, guard, limp, red edge) eases toward a band's targets.")]
     [Min(.1f)] public float presentationEase=2.5f;
 

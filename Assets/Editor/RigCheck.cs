@@ -27,7 +27,7 @@ public static partial class RigCheck
     static FirstPersonController legs;static CharacterController shell;static Animator anim;static Transform visual;
     static readonly Dictionary<string,Transform> bone=new();
     static RigCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
-    public static void Run()=>Begin("hands lean view energy more two props gait feet");
+    public static void Run()=>Begin("hands lean view energy more two props nine gait feet");
     public static void More()=>Begin("more");
     public static void Clips()=>Begin("clips");
     public static void Two()=>Begin("two");
@@ -39,6 +39,7 @@ public static partial class RigCheck
     public static void Lean()=>Begin("lean");
     public static void View()=>Begin("view");
     public static void Energy()=>Begin("energy");
+    public static void Nine()=>Begin("nine");
     static void Begin(string mode)
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Batch only");
@@ -98,6 +99,7 @@ public static partial class RigCheck
         if(mode.Contains("clips")){var run=ClipsRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("two")){var run=TwoRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("props")){var run=PropsRun();while(run.MoveNext())yield return null;}
+        if(mode.Contains("nine")){var run=NineRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("gait")){var run=GaitRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("feet")){var run=FeetRun();while(run.MoveNext())yield return null;}
         Intact("at the end of the run");
@@ -226,6 +228,52 @@ public static partial class RigCheck
             l2=Thumb("LeftThumb2"),l3=Thumb("LeftThumb3"),r2=Thumb("RightThumb2"),r3=Thumb("RightThumb3"),
             wristL=Local("LeftHand"),wristR=Local("RightHand"),bindL=FromBind("LeftThumb3"),bindR=FromBind("RightThumb3"),view=ViewWrist(),
             elbowL=Vector3.Angle(B("LeftUpperArm").position-B("LeftLowerArm").position,B("LeftHand").position-B("LeftLowerArm").position)};
+    }
+    // A held shaft against the fingers of the hand that holds it: the shaft's thickness (the smaller of its two cross
+    // measures, over every mesh of the model), the nearest and furthest finger joint from its middle line (the two
+    // outer joints of each finger and of the thumb), and how many of them lie inside it.
+    static (float near,float far,float thick,int inside) Shaft(Transform model,string side)
+    {
+        var b=new Bounds();bool any=false;
+        foreach(var f in model.GetComponentsInChildren<MeshFilter>())
+        {
+            if(!f.sharedMesh)continue;
+            var mb=f.sharedMesh.bounds;
+            for(int k=0;k<8;k++)
+            {
+                var corner=mb.center+Vector3.Scale(mb.extents,new Vector3((k&1)==0?-1:1,(k&2)==0?-1:1,(k&4)==0?-1:1));
+                var local=model.InverseTransformPoint(f.transform.TransformPoint(corner));
+                if(!any){b=new Bounds(local,Vector3.zero);any=true;}else b.Encapsulate(local);
+            }
+        }
+        if(!any)return (0,0,0,99);
+        var size=Vector3.Scale(b.size,model.lossyScale);
+        int axis=size.x>size.y?(size.x>size.z?0:2):(size.y>size.z?1:2);
+        var dir=model.TransformDirection(axis==0?Vector3.right:axis==1?Vector3.up:Vector3.forward).normalized;
+        var on=model.TransformPoint(b.center);
+        // The shaft where the hand is: the widest any vertex within 5 cm of the wrist along the shaft stands off its middle line.
+        var wrist=B(side+"Hand").position;float thick=0;
+        foreach(var f in model.GetComponentsInChildren<MeshFilter>())
+        {
+            if(!f.sharedMesh || !f.sharedMesh.isReadable)continue;
+            foreach(var v in f.sharedMesh.vertices)
+            {
+                var w=f.transform.TransformPoint(v)-on;float along=Vector3.Dot(w,dir);
+                if(Mathf.Abs(along-Vector3.Dot(wrist-on,dir))>.05f)continue;
+                thick=Mathf.Max(thick,(w-dir*along).magnitude*2);
+            }
+        }
+        if(thick<=0)thick=axis==0?Mathf.Min(size.y,size.z):axis==1?Mathf.Min(size.x,size.z):Mathf.Min(size.x,size.y);
+        float near=9,far=0;int inside=0;
+        for(int i=0;i<names.Length;i++)
+        {
+            if(!names[i].StartsWith(side) || !(names[i].EndsWith("2") || names[i].EndsWith("3")) || names[i].Contains("Arm") || names[i].Contains("Leg"))continue;
+            var q=jointBones[i].position-on;
+            float d=(q-dir*Vector3.Dot(q,dir)).magnitude;
+            near=Mathf.Min(near,d);far=Mathf.Max(far,d);
+            if(d<thick*.5f)inside++;
+        }
+        return (near,far,thick,inside);
     }
     static void Shots(string name,bool hands=true)
     {
@@ -361,6 +409,43 @@ public static partial class RigCheck
                 Ok(!InView(r.view),$"{k.name}: standing, the first-person view shows no empty fist held up (left wrist at ({r.view.x:F2},{r.view.y:F2}) of the screen)");
                 Ok(r.wristL.y<.12f && r.elbowL>130,$"{k.name}: the empty arm hangs (wrist {r.wristL.y:F2} m above the pelvis, elbow {r.elbowL:F0} degrees open)");
             }
+        }
+        // R3.20: each hand gripping a thin wand (the Ashwood Wand). The thumb stays on its hinge, the hand closes round
+        // the shaft, and no finger joint is inside it.
+        {
+            var wand=Item("Loadout/Conduits/ConduitWand");
+            for(int hand=1;hand>=0;hand--)
+            {
+                Place();
+                foreach(var _ in Wield(hand==1?"Loadout/Conduits/ConduitWand":null,null))yield return null;
+                if(hand==0)
+                {
+                    bag.AddItem(wand.Create());
+                    int at=bag.items.FindLastIndex(i=>i.definition==wand && !i.equipped);
+                    if(at>=0){bag.items[at].offHand=true;for(float until=Time.time+3;!bag.items[at].equipped && Time.time<until;){bag.Equip(at,GearSlot.OffHand);yield return null;}}
+                }
+                foreach(var _ in Seconds(hand==0?4:1.5f))yield return null;
+                string side=hand==1?"Right":"Left",tag=hand==1?"Wand":"WandLeft";
+                var r=Read();
+                var model=c.Contact!=null?(hand==1?c.Contact.Model:c.Contact.OffModel):null;
+                var (near,far,thick,inside)=model?Shaft(model,side):(0,0,0,99);
+                var tip=hand==1?r.r3:r.l3;var mid=hand==1?r.r2:r.l2;float curl=hand==1?r.curlR:r.curlL;
+                Note($"hands {tag} standing {r}; held model {(model?model.name:"-")}, shaft {thick*1000:F1} mm thick; finger joints {near*1000:F1} to {far*1000:F1} mm from its middle line, {inside} inside it");
+                Shots("Hands_"+tag);
+                Intact("holding "+tag);
+                Ok(model && tip.off<=12 && tip.flex>=-5 && tip.flex<=82 && mid.off<=30,
+                    $"{side} hand on the thin wand (R3.20): the thumb tip bends only about its hinge ({tip.flex:F0} closed, {tip.off:F0} off it; at most 12) and its middle joint is {mid.off:F0} off (at most 30)");
+                Ok(model && curl>115 && inside==0 && near<.03f,
+                    $"{side} hand on the thin wand (R3.20): the hand is closed round it (fingers {curl:F0}; a grip is 115 or more), no finger joint is inside the {thick*1000:F0} mm shaft (the nearest joint's centre is {near*1000:F1} mm from its middle line, the finger's own flesh lying on it)");
+                // On the move and in a cast the hold is kept.
+                pad.MoveInput(Vector2.up);
+                foreach(var _ in Seconds(1.2f))yield return null;
+                var run=Read();var runTip=hand==1?run.r3:run.l3;
+                var (nearRun,_,_,insideRun)=model?Shaft(model,side):(0,0,0,99);
+                Ok(runTip.off<=12 && insideRun==0 && (hand==1?run.curlR:run.curlL)>115,$"{side} hand on the thin wand, running: thumb tip {runTip.off:F0} off its hinge, fingers {(hand==1?run.curlR:run.curlL):F0} closed, no joint inside the shaft (nearest {nearRun*1000:F1} mm)");
+                foreach(var _ in Rest())yield return null;
+            }
+            foreach(var _ in Wield(null,null))yield return null;
         }
         // Occupied off hands keep their hold.
         Ok(reads["SwordShield"].curlL>120,$"a shield is gripped (fingers {reads["SwordShield"].curlL:F0} closed)");
@@ -521,29 +606,39 @@ public static partial class RigCheck
         // Frame rate: the same sprint at 30 and 120 frames a second.
         Place();
         foreach(var _ in Wield(null,null))yield return null;
-        var seen=new List<(int rate,float lean,float rise)>();
-        foreach(int rate in new[]{30,120,60})
+        // The standing line the lean is measured from is taken once the body has settled from what went before (after
+        // a change of what is carried the standing reference takes about two seconds to come home: 3.9 degrees down to
+        // 0.5) and over two whole breaths (the chest rides 0.5 to 1.1 degrees with each, three seconds apiece). Taken
+        // after 1.5 s and over 1.5 s, as it was, the first rate tried read a standing line 1.3 degrees further forward
+        // and so a sprint lean that much short, whichever rate came first: 30 first gave 16.6 against 18.1, 120 first
+        // gave 16.6 at 120 against 18.1 at 30. The lean itself was 18.236 degrees at every rate.
+        var seen=new List<(int rate,float lean,float rise)>();var state=new List<float>();
+        foreach(int rate in new[]{30,120,60,120,30})
         {
             Time.captureFramerate=rate;
             Place();
             foreach(var _ in Rest())yield return null;
-            foreach(var _ in Seconds(1.5f))yield return null;
+            foreach(var _ in Seconds(4f))yield return null;
             Vector2 zero=default;int n=0;
-            for(float end=Time.time+1.5f;Time.time<end;){zero+=Torso();n++;yield return null;}
+            for(float end=Time.time+6f;Time.time<end;){zero+=Torso();n++;yield return null;}
             zero/=n;
             pad.MoveInput(Vector2.up);pad.SprintInput(true);
             float t0=Time.time,at=-1;var trace=new List<(float t,float x)>();
             while(Time.time<t0+2.6f){yield return null;trace.Add((Time.time-t0,Torso().x-zero.x));}
             float steady=trace.Where(s=>s.t>1.4f).Average(s=>s.x);
+            state.Add(Gait.LeanShown.x);
             // Smoothed over a stride so the gait's own bob does not decide the moment.
             for(int i=0;i<trace.Count && at<0;i++){float w=trace.Where(s=>Mathf.Abs(s.t-trace[i].t)<=.12f).Average(s=>s.x);if(w>=steady*.8f)at=trace[i].t;}
             seen.Add((rate,steady,at));
-            Note($"lean at {rate} fps: sprint lean {steady:F2} degrees, 80% of it after {at:F2} s");
+            Note($"lean at {rate} fps: sprint lean {steady:F2} degrees, 80% of it after {at:F2} s; the lean the body is given {Gait.LeanShown.x:F3} degrees; standing line {zero.x:F2}");
             foreach(var _ in Rest())yield return null;
         }
         Time.captureFramerate=60;
         Ok(Mathf.Abs(seen[0].lean-seen[1].lean)<1 && Mathf.Abs(seen[0].rise-seen[1].rise)<.12f,
             $"the lean is the same at 30 and 120 frames a second ({seen[0].lean:F2} against {seen[1].lean:F2} degrees; reached in {seen[0].rise:F2} against {seen[1].rise:F2} s)");
+        float spread=seen.Max(s=>s.lean)-seen.Min(s=>s.lean);
+        Ok(spread<1f && state.Max()-state.Min()<.02f && seen.Max(s=>s.rise)-seen.Min(s=>s.rise)<.12f,
+            $"the sprint lean does not depend on the frame rate or on which rate is tried first: 30, 120, 60, 120 and 30 frames a second read {string.Join(", ",seen.Select(s=>s.lean.ToString("F2")))} degrees (spread {spread:F2}, under 1; the stride under it is sampled differently each run), the lean the body is given is {state.Min():F3} to {state.Max():F3}, and it arrives in {seen.Min(s=>s.rise):F2} to {seen.Max(s=>s.rise):F2} s");
         Intact("after the lean trial");
     }
 

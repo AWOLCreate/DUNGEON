@@ -84,6 +84,10 @@ public sealed partial class TrapDirector : MonoBehaviour
             var (i,site)=sites[0];
             if(Dig(w,rs,i,site,new System.Random(unchecked(plan.seed*7919+i*104729+4243))))pits++;
         }
+        // Section 41 alternative falls, a lower route (R41.16): the stair Gallery's floor over the tunnel to the lower
+        // level is a false floor. Whoever goes through lands in the tunnel, a fall of 3.6 m, and walks on: down to the
+        // lower level or back up the spiral.
+        for(int i=r0;i<rooms;i++)if(StairGallery(plan,i))FalseFloor(w,rs,i,anchors);
         // Wires: one per passage at most.
         var lines=new List<(int way,Line line)>();
         int passages=0;
@@ -155,10 +159,142 @@ public sealed partial class TrapDirector : MonoBehaviour
         }
         return found;
     }
+    // ---- The false floor over the stair tunnel (section 41, a lower route) -------------------------------------------
+    // The Gallery whose spiral leads to the lower level, and the tunnel under its floor (KistaWorld.UnderTunnel): from the
+    // spiral's foot (x 6.9) to the Gallery's east wall, 3.5 m wide about z = KistaPlan.UndercroftTunnelZ, floor at -3.6.
+    public static bool StairGallery(KistaPlan plan,int i)
+    {
+        var r=plan.rooms[i];
+        return r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link);
+    }
+    const float TunnelX0=6.9f;
+    static float TunnelZ0=>KistaPlan.UndercroftTunnelZ-KistaWorld.TunnelSouth;
+    static float TunnelZ1=>KistaPlan.UndercroftTunnelZ+KistaWorld.TunnelNorth;
+    static bool OverTunnel(KistaPlan.Room r,Vector3 c,Vector2 half,float margin)=>
+        c.x+half.x>TunnelX0-margin && c.x-half.x<r.width*.5f+margin && c.z+half.y>TunnelZ0-margin && c.z-half.y<TunnelZ1+margin;
+    static bool InsideTunnel(KistaPlan.Room r,Vector3 c,Vector2 half,float margin)=>
+        c.x-half.x>=TunnelX0+margin && c.x+half.x<=r.width*.5f-margin && c.z-half.y>=TunnelZ0+margin && c.z+half.y<=TunnelZ1-margin;
+    public SpikePit FalseFloorToday {get;private set;}
+    bool FalseFloor(KistaWorld w,Transform[] rs,int i,TrapAnchors anchors)
+    {
+        var plan=w.plan;var r=plan.rooms[i];var room=rs[i];var tune=TrapTuning.Live;
+        string id=r.id+".drop",label=$"false floor in {r.id} {r.theme}";
+        FalseFloorToday=null;
+        if(Placed.Any(t=>t && t.id==id))return false;
+        var hulls=room.GetComponentsInChildren<BoxCollider>().Where(b=>b.name=="Hull" && b.transform.parent==room && Quaternion.Angle(b.transform.localRotation,Quaternion.identity)<.5f).ToArray();
+        var ports=r.ports.Where(p=>!string.IsNullOrEmpty(p.link) && p.kind!=KistaPlan.StairPort).Select(p=>w.transform.TransformPoint(p.floor)).ToArray();
+        var sites=new List<Site>();
+        foreach(Transform tile in room)
+        {
+            if(!(tile.name.StartsWith("Flags") || tile.name.StartsWith("Crypt")) || Mathf.Abs(tile.localPosition.y)>.01f || Mathf.Abs(tile.localScale.y-1)>.01f)continue;
+            if(!tile.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh || !mf.sharedMesh.isReadable || Quaternion.Angle(tile.localRotation,Quaternion.identity)>.5f)continue;
+            var b=mf.sharedMesh.bounds;
+            if(b.size.y>.4f || b.max.y>.05f)continue;
+            float cw=b.size.x/4*tile.localScale.x,ch=b.size.z/4*tile.localScale.z;
+            if(cw<.55f || ch<.55f || cw>1.3f || ch>1.3f){Reject(label,"stones too small or large");continue;}
+            for(int i0=0;i0<=2;i0++)for(int j0=0;j0<=2;j0++)
+            {
+                var mc=new Vector3(b.min.x+(i0+1)*b.size.x/4,0,b.min.z+(j0+1)*b.size.z/4);
+                var site=new Site{tile=tile,i0=i0,j0=j0,centre=tile.localPosition+Vector3.Scale(mc,tile.localScale),half=new Vector2(cw,ch)};
+                if(!InsideTunnel(r,site.centre,site.half,.2f))continue;
+                string why=CheckDrop(w,room,r,site,hulls,ports);
+                var at=room.TransformPoint(site.centre);
+                if(why!=""){Reject(label,$"{why} (block at {site.centre.x:F2},{site.centre.z:F2}, {site.half.x*2:F2} x {site.half.y*2:F2} m)");anchors.Add(AnchorKind.Floor,r.id,at,Vector3.up,new Vector3(site.half.x*2,.1f,site.half.y*2),false,why,"false floor");continue;}
+                sites.Add(site);
+            }
+        }
+        if(sites.Count==0){Reject(label,"no block of stones wholly over the tunnel");return false;}
+        // The block nearest the middle of the tunnel's run.
+        float mid=(TunnelX0+r.width*.5f)*.5f;
+        var s=sites.OrderBy(x=>Mathf.Abs(x.centre.x-mid)+Mathf.Abs(x.centre.z-(TunnelZ0+TunnelZ1)*.5f)).First();
+        var world=room.TransformPoint(s.centre);
+        s.anchor=anchors.Add(AnchorKind.Floor,r.id,world,Vector3.up,new Vector3(s.half.x*2,KistaPlan.UndercroftDepth,s.half.y*2),true,"","false floor over the stair tunnel");
+        s.anchor.clearance=KistaPlan.UndercroftDepth;
+        var land=world+Vector3.down*KistaPlan.UndercroftDepth;
+        anchors.Add(AnchorKind.Landing,r.id,land,Vector3.up,new Vector3(s.half.x*2,.1f,s.half.y*2),true,"","under the false floor: the tunnel to the lower level");
+        var rng=new System.Random(unchecked(plan.seed*31+i*7+5));
+        bool sturdy=rng.NextDouble()<tune.sturdyShare,quick=rng.NextDouble()<tune.quickShare;
+        var pit=SpikePit.Make(room,s.tile,s.hull,s.i0,s.j0,id,r.id,unchecked(plan.seed*31+i*7+5),KistaPlan.UndercroftDepth,sturdy,quick,"",s.extra,true);
+        pit.threshold=sturdy?tune.sturdyCover:tune.weakCover;pit.crack=quick?tune.quickCrack:tune.slowCrack;
+        // A longer drop than a pit's: the fall alone hurts more, and nothing waits below but the tunnel floor.
+        pit.fallDamage=Mathf.RoundToInt(tune.fallDamage*1.6f);
+        s.anchor.used=id;
+        Placed.Add(pit);FalseFloorToday=pit;
+        Physics.SyncTransforms();
+        Note($"TRAP place seed {plan.seed} day {plan.day}: {id} (false floor) in {r.theme} over the stair tunnel at {w.transform.InverseTransformPoint(world):F1} (room-local {s.centre:F1}), hole {pit.half.x*2:F2} x {pit.half.y*2:F2} m, drop {KistaPlan.UndercroftDepth:F1} m, {(sturdy?"sturdy":"weak")} {(quick?"quick":"slow")} cover, clues {string.Join("+",pit.clues)}, state {pit.State}");
+        return true;
+    }
+    // Whether a mesh has any part on the opening at floor height (room frame; face: the opening's slab). A mesh that cannot
+    // be read counts as touching.
+    static bool Touches(Transform room,Transform piece,Mesh mesh,Bounds face)
+    {
+        if(!mesh.isReadable)return true;
+        var probe=new Bounds(face.center+Vector3.up*.25f,face.size+Vector3.up*.5f);
+        var verts=mesh.vertices;var tris=mesh.triangles;
+        for(int t=0;t<tris.Length;t+=3)
+        {
+            Vector3 a=room.InverseTransformPoint(piece.TransformPoint(verts[tris[t]])),b=room.InverseTransformPoint(piece.TransformPoint(verts[tris[t+1]])),c=room.InverseTransformPoint(piece.TransformPoint(verts[tris[t+2]]));
+            var tb=new Bounds(a,Vector3.zero);tb.Encapsulate(b);tb.Encapsulate(c);
+            if(!tb.Intersects(probe))continue;
+            // Small triangles: their box is close enough. A large one is tested at its corners and middle.
+            if(tb.size.magnitude<.6f || probe.Contains(a) || probe.Contains(b) || probe.Contains(c) || probe.Contains((a+b+c)/3))return true;
+        }
+        return false;
+    }
+    // "" when the block can be a false floor over the tunnel; otherwise why not.
+    static string CheckDrop(KistaWorld w,Transform room,KistaPlan.Room r,Site s,BoxCollider[] hulls,Vector3[] ports)
+    {
+        float hx=s.half.x,hz=s.half.y;var c=s.centre;var world=room.TransformPoint(c);var rot=room.rotation;
+        // The Gallery's floor round the well is laid in strips that meet over the tunnel: the floor under the middle of the
+        // block will do (the hole is cut out of every floor collider it reaches, and the rim is tested for support below).
+        BoxCollider hull=null;
+        foreach(var h in hulls)
+        {
+            var hc=h.transform.localPosition+h.center;
+            if(Mathf.Abs(hc.y+h.size.y*.5f-s.tile.localPosition.y)>.03f)continue;
+            if(Mathf.Abs(c.x-hc.x)<=h.size.x*.5f && Mathf.Abs(c.z-hc.z)<=h.size.z*.5f){hull=h;break;}
+        }
+        if(!hull)return "no floor under it";
+        var face=new Bounds(c,new Vector3(2*hx-.3f,.08f,2*hz-.3f));
+        s.extra.Clear();
+        foreach(var mr in room.GetComponentsInChildren<MeshRenderer>())
+        {
+            if(mr.transform==s.tile || !mr.enabled || !mr.TryGetComponent<MeshFilter>(out var omf) || !omf.sharedMesh || !InRoom(room,mr.transform,omf.sharedMesh.bounds).Intersects(face))continue;
+            // An arch's box spans the open floor between its feet: only what the mesh itself puts on the opening counts.
+            if(!Touches(room,mr.transform,omf.sharedMesh,face))continue;
+            if(!Joints(mr.transform,s,out int oi,out int oj))return "another piece laid over it ("+mr.name.Split(' ','(')[0]+")";
+            s.extra.Add((mr.transform,oi,oj));
+        }
+        s.hull=hull;
+        for(int k=0;k<8;k++)
+        {
+            float ang=k*Mathf.PI/4;
+            var rim=room.TransformPoint(c+new Vector3(Mathf.Cos(ang)*(hx+.3f),0,Mathf.Sin(ang)*(hz+.3f)));
+            if(!TrapAnchors.Support(rim,out float y,.4f,.4f) || Mathf.Abs(y-world.y)>.06f)return "rim unsupported";
+        }
+        if(!TrapAnchors.Clear(world+Vector3.up*1.2f,new Vector3(hx+.45f,1.1f,hz+.45f),rot,out var what))return what.StartsWith("loot")?"loot on it":"furniture on it";
+        // Cavity: open air from under the slab down to the tunnel floor (nothing in the tunnel under it).
+        float d=KistaPlan.UndercroftDepth;
+        if(!TrapAnchors.Clear(world+Vector3.down*(d*.5f+.1f),new Vector3(hx-.05f,d*.5f-.45f,hz-.05f),rot,out var under))return "something in the tunnel under it ("+under+")";
+        // Landing: the tunnel floor under it, with headroom, and walks from there both ways: down to the lower level and
+        // up the spiral to the Gallery's floor.
+        var land=world+Vector3.down*d;
+        if(!TrapAnchors.Support(land,out float ly,.4f,.4f) || Mathf.Abs(ly-land.y)>.1f)return "no tunnel floor under it";
+        if(!TrapAnchors.Headroom(new Vector3(land.x,ly,land.z),.4f,1.8f))return "no headroom in the tunnel";
+        var lower=Enumerable.Range(0,w.plan.rooms.Count).FirstOrDefault(k=>w.plan.rooms[k].level>0);
+        if(lower<=0 || !TrapAnchors.Walk(land,w.Rooms[lower].position,2))return "no walk from the landing to the lower level";
+        if(!TrapAnchors.Walk(land,room.TransformPoint(new Vector3(-r.width*.25f,0,0)),2))return "no walk from the landing back up to the Gallery";
+        bool seen=false;
+        foreach(var p in ports)if(TrapAnchors.Sight(p+Vector3.up*1.6f,world+Vector3.up*.08f)){seen=true;break;}
+        if(!seen)return "not visible from any doorway";
+        return "";
+    }
     // "" when the block can hold a pit; otherwise why not.
     static string CheckPit(KistaWorld w,Transform room,KistaPlan.Room r,Site s,BoxCollider[] hulls,Vector3[] fixtures,Vector3[] ports,TrapTuning tune)
     {
         float hx=s.half.x,hz=s.half.y;var c=s.centre;
+        // A pit's walls and stakes would stand in the tunnel under the stair Gallery (the false floor there opens into it instead).
+        if(StairGallery(w.plan,w.plan.rooms.IndexOf(r)) && OverTunnel(r,c,s.half,.65f))return "over the stair tunnel";
         // Lanes door to door through the room's middle stay clear, and so does its middle (where its residents wait).
         if(Mathf.Abs(c.x)-hx-.5f<tune.laneHalf || Mathf.Abs(c.z)-hz-.5f<tune.laneHalf)return "central lane";
         if(Mathf.Abs(c.x)+hx>r.width*.5f-1.2f || Mathf.Abs(c.z)+hz>r.length*.5f-1.2f)return "against a wall";

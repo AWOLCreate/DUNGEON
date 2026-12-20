@@ -161,13 +161,13 @@ public sealed partial class MonsterBrain
     {
         var rules=SenseTuning.Live;
         float range=data.sight*Senses.sight*(known?1.22f:1);
-        if(rules.lightMatters)range*=Mathf.Lerp(data.darkSight,1,LightProbe.At(h.transform.position+Vector3.up));
+        long l0=Mark();if(rules.lightMatters)range*=Mathf.Lerp(data.darkSight,1,LightProbe.At(h.transform.position+Vector3.up));l0=Mark(7,l0);
         if(h.TryGetComponent<CombatController>(out var body))
         {
             float speed=body.GroundSpeed;
             range*=body.Low?(speed<.3f?rules.crouched*rules.still:rules.crouched):speed<.3f?rules.still:speed>4.6f?rules.running:1;
         }
-        range*=AbilityCaster.Veiled(h.transform.position);
+        l0=Mark();range*=AbilityCaster.Veiled(h.transform.position);Mark(8,l0);
         if(Suspicion>.5f)range*=1.15f;
         if(!known && angle>data.fov*.5f)range*=rules.peripheral;
         SightNow=range;

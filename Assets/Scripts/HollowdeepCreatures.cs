@@ -182,7 +182,23 @@ public static class CreatureAnatomy
         Vector3 P(string n)=>motion.Point(n);
         // The middle of a frill fan: out to its own side of the head and up a little.
         Vector3 Fan(string n){var p=P(n);return p+(body.InverseTransformPoint(p).x>=0?body.right:-body.right)*.14f+body.up*.1f;}
-        if(brain.data.tribe==Tribe.Deepcrawler)
+        if(brain.data.Body==Tribe.Bat)
+        {
+            // A small body on the wing: the trunk, the head, and two wings that are the easier mark.
+            v.Span("Core","Skull",.4f,.24f,BodyPart.Body);
+            v.Span("Skull","Fang",.3f,.15f,BodyPart.Head);
+            foreach(var s in new[]{"L","R"})v.Span("Wing"+s,"WingTip"+s,.5f,.2f,BodyPart.Limb);
+            return true;
+        }
+        if(brain.data.Body==Tribe.Spider)
+        {
+            v.Span("Core","Abdomen",.75f,.32f,BodyPart.Body);
+            v.Span("Abdomen","Core",.9f,.24f,BodyPart.Body);
+            v.Span("Core","Skull",.9f,.17f,BodyPart.Head);
+            for(int n=0;n<4;n++)foreach(var s in new[]{"L","R"}){v.Span("Leg"+n+s,"Shin"+n+s,.6f,.08f,BodyPart.Limb);v.Span("Shin"+n+s,"Foot"+n+s,.45f,.07f,BodyPart.Limb);}
+            return true;
+        }
+        if(brain.data.Body==Tribe.Deepcrawler)
         {
             v.Span("Skull","MawTip",.3f,.17f,BodyPart.Head);
             v.Span("Withers","Skull",.4f,.16f,BodyPart.Body);
@@ -198,7 +214,7 @@ public static class CreatureAnatomy
                 foreach(var s in new[]{"L","R"})v.Span("Shin"+n+s,"Leg"+n+s,.5f,.06f,BodyPart.Limb);
             return true;
         }
-        if(brain.data.tribe==Tribe.Colossus)
+        if(brain.data.Body==Tribe.Colossus)
         {
             // Seven metres of machine: the cab, the cage, the plates over it, limbs, and the knees and elbows between.
             v.Span("Neck","Head",.7f,.5f,BodyPart.Head);
@@ -221,7 +237,7 @@ public static class CreatureAnatomy
             v.Span("HandR","ClawTip",.5f,.4f,BodyPart.Limb);
             return true;
         }
-        if(brain.data.tribe==Tribe.Sentinel)
+        if(brain.data.Body==Tribe.Sentinel)
         {
             v.Span("Nape","Skull",.6f,.2f,BodyPart.Head);
             // Breast plate over the furnace, and the two pauldrons.
@@ -242,7 +258,7 @@ public static class CreatureAnatomy
             }
             return true;
         }
-        if(brain.data.tribe==Tribe.Burrower)
+        if(brain.data.Body==Tribe.Burrower)
         {
             v.Span("Skull","Jaw",.4f,.2f,BodyPart.Head);
             v.Span("Skull","MuzzleTip",.65f,.12f,BodyPart.Head);
@@ -262,7 +278,7 @@ public static class CreatureAnatomy
             }
             return true;
         }
-        if(brain.data.tribe!=Tribe.Crystalback)return false;
+        if(brain.data.Body!=Tribe.Crystalback)return false;
         v.Span("Skull","Jaw",.35f,.3f,BodyPart.Head);
         v.Span("Horn","HornTip",.3f,.14f,BodyPart.Plate);
         // The throat gland under the jaw: always bare.

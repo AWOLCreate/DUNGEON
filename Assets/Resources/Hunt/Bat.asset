@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 12
+  borrowed: 0
+  frame: 0
+  aloft: 1.45
+  pitch: 1.9
+  voice: Burrower
+  title: Gloom Bat
+  prefab: {fileID: 6024539092187613650, guid: 409cfa1e1e588ab4db2745f541ed80f4, type: 3}
+  clips:
+  - {fileID: 7400000, guid: dea507bb54ad97740abc21e3c7b3da26, type: 2}
+  - {fileID: 7400000, guid: 060291d82676a6e40809992f8a383793, type: 2}
+  - {fileID: 7400000, guid: b25f3a1666e52654aa74053eb23f89b3, type: 2}
+  - {fileID: 7400000, guid: e69a9de2fce1fb746a6662e8a3729a42, type: 2}
+  - {fileID: 7400000, guid: 28cbf3b18ee21c142b1f8adff9726255, type: 2}
+  - {fileID: 7400000, guid: 9a54a6aac42c64545bc8a463db23ac1a, type: 2}
+  - {fileID: 7400000, guid: 0dbee0d65e7f7264aab6403e47ac5731, type: 2}
+  - {fileID: 7400000, guid: 1f61cca287f5f7545a742f5d6a7a1317, type: 2}
+  - {fileID: 7400000, guid: 48586a802e8a05d43b204030b1e3fc00, type: 2}
+  - {fileID: 7400000, guid: eeb303ccef7b4c842abd5ade8b901ac6, type: 2}
+  - {fileID: 7400000, guid: 2587d5d74be8f4f459b280cda2ceedeb, type: 2}
+  - {fileID: 7400000, guid: 4c177d0b9ee32b743877129d9fa5d2d0, type: 2}
+  - {fileID: 7400000, guid: b33e0953f7abb4b4f9e4e05348a6dc85, type: 2}
+  - {fileID: 7400000, guid: 4f00f79aef51f2441bb65ecad35c73da, type: 2}
+  - {fileID: 7400000, guid: 5ca951758d289f645950eea7fd92ddef, type: 2}
+  - {fileID: 7400000, guid: 11066866c5d4f38438a1b40fbe74a240, type: 2}
+  - {fileID: 7400000, guid: 0915b6fd41c3d944aa09e6ac562a809a, type: 2}
+  - {fileID: 7400000, guid: 80f491c03489ea0448da1d13d1dd7713, type: 2}
+  hp: 16
+  concurrent: 2
+  height: 0.56
+  radius: 0.28
+  speed: 4.6
+  poise: 4
+  poiseDecay: 8
+  resist: 0
+  carveSeconds: 1.2
+  sight: 9
+  fov: 200
+  memory: 3
+  leash: 24
+  patrol: 3.5
+  turnSpeed: 420
+  hearing: 1.6
+  darkSight: 1
+  groundSense: 0
+  peripheral: 60
+  reachOut: 1
+  thief: 0
+  greed: 9
+  callRange: 10
+  fleeAt: 0.5
+  fleeSeconds: 3
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0.5
+  fickle: 1.5
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.5
+    posture: 1.3
+    stagger: 1.5
+  - part: 2
+    health: 1
+    posture: 1
+    stagger: 1
+  nerve: 2
+  attacks:
+  - id: Bite
+    socket: Fang
+    damage: 5
+    minimum: 0
+    reach: 1.5
+    startup: 0.32
+    active: 0.16
+    recovery: 0.5
+    cooldown: 1.1
+    advance: 0.6
+    turn: 35
+    radius: 0.24
+    stagger: 0.25
+    push: 0.3
+    opening: 1.2
+    weight: 2
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Lunge
+    socket: Fang
+    damage: 8
+    minimum: 1.6
+    reach: 3.2
+    startup: 0.5
+    active: 0.2
+    recovery: 0.6
+    cooldown: 1.2
+    advance: 2.2
+    turn: 35
+    radius: 0.24
+    stagger: 0.25
+    push: 0.3
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 6482bb2cfce3e5049956bfdcdd01eba0, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: d340b48e61be6764488e05faa4886f3c, type: 2}
+    min: 1
+    max: 1
+    chance: 0.35
+    firstCycle: 0
+    guaranteed: 0
