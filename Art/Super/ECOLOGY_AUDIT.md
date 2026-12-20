@@ -514,3 +514,59 @@ their dens.
 
 Not rerun on the final code: More, Paths, Perf, TrapRoute, Vacancy, PhaseIIITest Hound/Roam/Senses/Scavenge/Temper/
 Status/Rage, TrapVariantCheck.Avoid, ExecutionCheck, InjuryCheck, RigCheck (last green on dcea9cf, logs EQ1*).
+
+## 13. Pass 4 (branch `sp/ecology4`)
+
+### R37.13 in play: an expedition left in the middle is taken up again (`ExpeditionSave.cs`)
+Before this, Continue always opened the camp and the next descent was a new dungeon, so the creature store had nothing
+to be laid over outside a trial. Now:
+- **Kept** (store `Dungeon.Expedition`, in the save file with the others, written whenever the save file is: closing,
+  every two minutes, scene changes): destination, seed, expedition name, days grown, a fingerprint of the rooms, the
+  hour, the run's day, where the player stood, and for loot: which of the dungeon's own things still lay there, which
+  chests stood open, which crates and urns still stood. Away from the dungeon the record (and the creature store) is
+  cleared: a return to camp ends the expedition.
+- **Continue** (`TitleScreen.Continue` asks `ExpeditionSave.Scene`) opens the dungeon when a record exists.
+  `KistaWorld.Create` asks for the saved seed and name before the plan is made, builds day one, and the later days are
+  grown one at a time over the next frames, each left to be furnished first. (Fixtures and traps furnish a day's rooms on
+  the frame after it is built and read the plan's day as they do: grown all at once, day-one rooms were furnished with
+  day-two rolls and a chest stood in another room. Found by the trial.)
+- The rebuilt dungeon is checked against the fingerprint. Then `CreatureSave.Load` (dens, den sites, bodies, harvest
+  rights; it calls `TrapSave.Load`), the hour, the run's day, the player's place (if there is floor there, else the
+  caravan), and the loot side: a thing already taken is removed, one that lay elsewhere is put where it lay, an opened
+  chest is left open and empty, a broken prop is cleared. `ExpeditionSave.Saving` / `Resumed` are there for other owners.
+- **If anything does not match** (another destination, a day that cannot be built, another fingerprint) nothing is
+  half-applied: the record and the creature store are dropped and the player is in a fresh dungeon, with a warning in
+  the log.
+- While a resume is in progress neither `CreatureSave.Store`, `TrapSave.Store` nor `ExpeditionSave.Store` writes: the
+  rebuilt dungeon carries the saved expedition's own name from the start, so a write from it would replace the very
+  book about to be read. (This answers whether the creature store could be overwritten by a rebuild as the trap store
+  was: it could, by any death, carve or night before the load; it cannot now.)
+- **Not kept (lost on a resume):** things the player put down, a carved body's spoils left lying, an opened chest's
+  contents not yet picked up; a fight in progress resumes with creatures standing where they stood but without their
+  quarry. Keeping loose items would need each item's data written (definition, quantity, wear, enchantment, hidden
+  lore, grade, value) and its pickup made again on load: about 80 lines in `ExpeditionSave` and a trial; not done.
+- **Limits:** the creature store is written at each death, the expedition record only with the save file, so after a
+  crash the two can be up to two minutes apart; a creature book of another day is refused and the creatures are then
+  the dungeon's fresh ones. Solo only (a guest never stores or resumes). `savedDungeonVisitCounter` counts the resume
+  as a visit.
+
+Trial: `EcologyCheck.Quit` then `EcologyCheck.Resume`, two runs of the editor so the game really closes between them.
+The first plays day one (a kill, a wound, an untouched death, a thing picked up, a chest opened and emptied, a prop
+broken, a den site destroyed), spends the night at the caravan by `RunManager.StayOvernightAtCaravan`, and closes the
+game at 11:15 PM on day two through `SaveVault.Quit`. The second starts at the title screen under another seed with the
+stores wiped, loads the save as at start-up (`SaveVault.Load`) and calls `TitleScreen.Continue`. It then also spends a
+further night (day three grows) and returns to camp (nothing left to resume).
+
+### PhaseIIITest.Posture regression (from pass 2)
+Pass 2 gave each creature its own beat for sight scans, starting with its first. A creature set down facing someone
+then noticed him up to 0.14 s late; the posture trial freezes a Brute two frames after setting it 1.55 m from the
+player, so it was frozen unaware, and a light cut does not reach an unaware Brute at that distance ("No overlap"). With
+the stagger removed the trial passed (FB2Posture), with it it failed (FB1Posture). Now the first look is immediate and
+the beat starts with the second, so rooms still never scan all in one frame (EcologyCheck.Perf unchanged).
+**Open finding for executions/rig:** an unaware (Idle) Brute 1.55 m in front of the player is not reached by a light
+cut with a held reach of 1.50 m, while an alerted one is. That is independent of this fix.
+
+### PlayerPrefs per Unity copy (`Art/Super/sp.ps1`)
+The editor files PlayerPrefs under company\product, so every copy of the project shared one set. The runner now gives
+the copy (never the worktree or the main project) the product name `Dungeon-<copy folder>`; `-SharedPrefs` opts out.
+A player build made through the runner would carry that name unless the build sets its own (SuperCheckPerf does).
