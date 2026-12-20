@@ -215,8 +215,9 @@ public sealed partial class AbilityCaster
     }
     bool GroundPoint(AbilityDefinition a,out Vector3 point)
     {
-        if(Aim(a.range,out var hit) && hit.normal.y>.6f){point=hit.point;return true;}
-        var probe=Aim(a.range,out hit)?hit.point-Look*.3f:(Eye?Eye.transform.position:Chest)+Look*a.range;
+        float reach=a.range*live.Range;
+        if(Aim(reach,out var hit) && hit.normal.y>.6f){point=hit.point;return true;}
+        var probe=Aim(reach,out hit)?hit.point-Look*.3f:(Eye?Eye.transform.position:Chest)+Look*reach;
         if(Physics.Raycast(probe,Vector3.down,out var floor,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){point=floor.point;return true;}
         point=default;return false;
     }
@@ -292,7 +293,7 @@ public sealed partial class AbilityCaster
                 if(lit==0){Fail("No ground there");return true;}
                 StatusZone.Kindle(at,a.radius*4);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "meteor":
@@ -332,7 +333,7 @@ public sealed partial class AbilityCaster
                 Destroy(slab,a.duration);
                 SpellVisual.Burst(at+Vector3.up,a.tint,a.radius,.5f);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "lightning_dash":
@@ -347,7 +348,7 @@ public sealed partial class AbilityCaster
                     foreach(var m in Foes(from+path*t,1.2f))
                         if(hit.Add(m))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-from));
                 SpellEffect.Arc(a,new List<Vector3>{from+Vector3.up,spot+Vector3.up});
-                combat.Announce(hit.Count>0?a.displayName:"Dashed");
+                Outcome=hit.Count>0?a.displayName:"Dashed";
                 return true;
             }
             case "gravity_crush":
@@ -357,13 +358,13 @@ public sealed partial class AbilityCaster
                 Hurt(m,a,a.amount,m.Center,Vector3.down);
                 SpellVisual.Wave(m.transform.position,a.tint,m.Size+1.2f,.5f);
                 SpellVisual.Pillar(m.transform.position,a.tint,m.Size+.3f,m.data.height+1,.5f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "soul_drain":
             {
                 if(!Drain(a,1)){Fail("No target");return true;}
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "repulsion":
@@ -378,7 +379,7 @@ public sealed partial class AbilityCaster
                     n++;
                 }
                 Cue(a.impactCue,Chest,Bus.Attacks,.5f);
-                combat.Announce(n>0?a.displayName:"Nothing near");
+                Outcome=n>0?a.displayName:"Nothing near";
                 return true;
             }
             case "singularity":case "blizzard":case "storm_field":case "sanctuary":
@@ -386,7 +387,7 @@ public sealed partial class AbilityCaster
                 if(!GroundPoint(a,out var at)){Fail("No ground there");return true;}
                 SpellEffect.Area(this,a,at);
                 Cue(a.impactCue,at,Bus.Attacks,.5f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "summon_wraith":
@@ -397,7 +398,7 @@ public sealed partial class AbilityCaster
                 wraith=WraithAlly.Make(this,a,at);wraithPower=live;
                 SpellVisual.Pillar(transform.position+look*1.2f,a.tint,.6f,2.4f,.8f);
                 Cue(a.impactCue,at,Bus.Combat,.5f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "bone_armor":
@@ -413,7 +414,7 @@ public sealed partial class AbilityCaster
                 SpellVisual.Pillar(target.transform.position,a.tint,.7f,2.6f,1);
                 HuntCue.Burst(target.transform.position+Vector3.up*1.2f,a.tint,14,Vector3.up);
                 Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.5f);
-                combat.Announce(target==health?a.displayName:"Guarded companion");
+                Outcome=target==health?a.displayName:"Guarded companion";
                 return true;
             }
             case "counter_stance":
@@ -440,7 +441,7 @@ public sealed partial class AbilityCaster
                 }
                 Cue(a.impactCue,at+look*1.5f,Bus.Attacks,.6f);
                 Stimulus.Emit(at,transform,NoiseKind.Mechanism);
-                combat.Announce(n>0?a.displayName:"Missed");
+                Outcome=n>0?a.displayName:"Missed";
                 return true;
             }
             case "piercing_assault":
@@ -461,7 +462,7 @@ public sealed partial class AbilityCaster
                     if(Vector3.Angle(look,to)>a.radius*.5f)continue;
                     Hurt(m,a,a.amount+(bag?bag.DamageBonus:0),m.Center-to*m.Size,to);n++;
                 }
-                combat.Announce(n>0?a.displayName:"Missed");
+                Outcome=n>0?a.displayName:"Missed";
                 return true;
             }
             case "shadow_step":
@@ -474,7 +475,7 @@ public sealed partial class AbilityCaster
                 transform.rotation=Quaternion.LookRotation(Flat(foe.transform.position-spot));
                 if(body)body.enabled=was;
                 SpellEffect.Flash(a,Chest,2,.25f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "smoke_veil":
@@ -484,7 +485,7 @@ public sealed partial class AbilityCaster
                 if(cloud)StartCoroutine(Fade(cloud,a.duration));
                 for(int i=0;i<6;i++)HuntCue.Burst(transform.position+Random.insideUnitSphere*a.radius*.6f+Vector3.up,a.tint,10,Vector3.up);
                 Cue(a.impactCue,Chest,Bus.Combat,.5f);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 return true;
             }
             case "ambush":
@@ -501,7 +502,7 @@ public sealed partial class AbilityCaster
                     LastStruck=dmg;n++;
                     if(unseen)combat.Notice("Ambush");
                 }
-                combat.Announce(n>0?a.displayName:"Missed");
+                Outcome=n>0?a.displayName:"Missed";
                 return true;
             }
             case "telekinesis":
@@ -516,7 +517,7 @@ public sealed partial class AbilityCaster
                 item.transform.position=to;rb.position=to;
                 Lifted=item;
                 Cue(a.impactCue,to,Bus.Combat,.4f);
-                combat.Announce("Brought it to hand");
+                Outcome="Brought it to hand";
                 return true;
             }
             case "detect_treasure":
@@ -528,7 +529,7 @@ public sealed partial class AbilityCaster
                 foreach(var p in things)SpellVisual.Pillar(p,a.tint,.25f,3.5f,a.duration);
                 Detected=things.Count;
                 SelfFlash(a);
-                combat.Announce(things.Count>0?$"{things.Count} glint{(things.Count>1?"s":"")} nearby":"Nothing of value near");
+                Outcome=things.Count>0?$"{things.Count} glint{(things.Count>1?"s":"")} nearby":"Nothing of value near";
                 return true;
             }
             case "recall":
@@ -538,7 +539,7 @@ public sealed partial class AbilityCaster
                     // Setting the mark is the cheap half: the long wait comes with the return.
                     Wait(a,2);
                     SpellVisual.Pillar(transform.position,a.tint,.4f,2,1.5f);
-                    combat.Announce("Recall mark set");
+                    Outcome="Recall mark set";
                     return true;
                 }
                 var back=RecallMark.Value;RecallMark=null;
@@ -548,7 +549,7 @@ public sealed partial class AbilityCaster
                 transform.position=back;
                 if(body)body.enabled=on;
                 SpellEffect.Flash(a,Chest,3,.4f);
-                combat.Announce("Recalled");
+                Outcome="Recalled";
                 return true;
         }
         return false;
@@ -557,7 +558,7 @@ public sealed partial class AbilityCaster
     {
         Cue(a.impactCue,Chest,Bus.Combat,.45f);
         HuntCue.Burst(Chest,a.tint,12,Vector3.up);
-        combat.Announce(a.displayName);
+        Outcome=a.displayName;
     }
     public static bool Unaware(MonsterBrain m)
     {
@@ -601,7 +602,7 @@ public sealed partial class AbilityCaster
         Cue(a.impactCue,at,Bus.Attacks,.8f);
         Stimulus.Emit(at,transform,NoiseKind.Magic);
         LastStruck=n;
-        combat.Announce(n>0?a.displayName:"Struck nothing");
+        Outcome=n>0?a.displayName:"Struck nothing";
     }
     IEnumerator Tempest(AbilityDefinition a)
     {
@@ -618,7 +619,7 @@ public sealed partial class AbilityCaster
             for(float t=0;t<.22f;t+=Time.deltaTime)yield return null;
         }
         LastStruck=total;
-        combat.Announce(total>0?a.displayName:"Missed");
+        Outcome=total>0?a.displayName:"Missed";
     }
     IEnumerator Douse(float seconds)
     {

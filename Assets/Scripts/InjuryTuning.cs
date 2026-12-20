@@ -73,6 +73,23 @@ public sealed class InjuryTuning : ScriptableObject
     [Tooltip("Seconds a bandage and a salve take to apply.")]
     public float bandageSeconds=1.6f,salveSeconds=2.0f;
 
+    [Header("Section 32: surfaces")]
+    [Tooltip("Blood falling into standing water leaves no mark (it disperses) but still a scent record: this share of the usual intensity...")]
+    [Range(0,1)] public float waterScentShare=.5f;
+    [Tooltip("...lasting this share of the usual scent lifetime.")]
+    [Range(.05f,1)] public float waterScentLife=.5f;
+    [Tooltip("A mark must lie flat on one surface: its edge points may sit at most this far (metres) off the surface's plane, or it is made smaller (stair treads, ledges).")]
+    [Min(.005f)] public float markFitTolerance=.035f;
+    [Tooltip("Smallest mark (metres). A spot where even this does not lie flat gets the scent record only.")]
+    [Min(.02f)] public float markMinSize=.08f;
+
+    [Header("Section 31: bleeding cue (separate from the injury edge)")]
+    [Tooltip("Strength of the bleeding cue at one stack; each further stack adds bleedCuePerStack. Independent of health.")]
+    [Range(0,1)] public float bleedCue=.45f,bleedCuePerStack=.1f;
+    [Tooltip("Extra strength when a bleed tick lands, fading over bleedFlashSeconds.")]
+    [Range(0,1)] public float bleedFlash=.4f;
+    [Min(.05f)] public float bleedFlashSeconds=.5f;
+
     [Header("Section 26: hit reactions")]
     public HitTuning hits=new();
 }

@@ -4,6 +4,11 @@ Owner: dungeon-qa (section 51). Docs only: built by reading the spec, the worker
 git history and the code on master **a8ba930** (2026-12-19). No Unity run was made for this ledger; every result line quoted
 below comes from an existing log in `C:\Users\Titan\Documents\Dungeon-logs` (logs are not committed).
 
+Refresh 1 (2026-12-19, master **9ca073d**): sections 19-23 (executions 1a84847) and 26-32 (injury da7f9b8 + 9ca073d), the
+R0 rows they serve, RT.14, R6.7, R9.9, R18.15 and R51B.18-R51B.27 re-audited against the code and the EX*/IJ* logs. Every
+row the lead reported closed was checked: rows whose behaviour has no result line or capture were downgraded to
+Done-unverified, and rows with a missing piece to Partial (see each gap column). Other sections are unchanged from a8ba930.
+
 Spec: `C:\Users\Titan\Downloads\DUNGEON_Claude_Super_Prompt.md` (670 lines). Every "must", table row, bullet, acceptance
 criterion and numeric value is one row. Completion rule (lead checklist): a section closes only when every row is
 Done-verified or Deviation-accepted.
@@ -49,6 +54,20 @@ Branch logs were run by the worker on its branch before the lead merged it uncha
 | LEAD20 | SuperCheck.Cast | `SUPER results 7 checks, 0 failures` | merged master |
 | LEAD21 | SkillsCheck.Library | `SK results 80 checks, 0 failures` | merged master |
 | LEAD22 | CombatLabCheck.Run | `COMBAT checks 149, failures 0` | merged master |
+| EX06 | SkullForge.Run | `SKULL results 5 checks, 0 failures` | sp/executions (before 1a84847; master art unchanged since) |
+| EX36 | SkullForge.Variants | `SKULL results 2 checks, 0 failures` | sp/executions 1a84847 |
+| EX37 / IJ36 | ExecutionCheck.Run | `EXEC results 45 checks, 0 failures` | sp/executions 1a84847 / sp/injury2 fa91aba (code = master 9ca073d) |
+| EX38 / EX39 | PhaseIIITest.Finish / FinishBlade | `III results 11 checks, 0 failures` / `III results 12 checks, 0 failures` | sp/executions 1a84847 |
+| EX40 | PhaseIIITest.Posture | `III results 10 checks, 0 failures` (EX17 before the trial update: 10/1) | sp/executions 1a84847 |
+| EX27 / EX28 / EX31 | PhaseIIITest.Reach / ReachBlade / Bounds | `III results 5 checks, 0 failures` / `6 checks, 0 failures` / `5 checks, 0 failures` | sp/executions (before 1a84847) |
+| EX30 | PhaseIIITest.Evasion | `III results 50 checks, 0 failures` | sp/executions (before 1a84847) |
+| EX41 / IJ34 | CombatLabCheck.Run | `COMBAT checks 149, failures 0` | sp/executions 1a84847 / sp/injury2 |
+| EX42 | GuardWarningCheck.Run | `GUARD results 11 checks, 0 failures` | sp/executions 1a84847 |
+| EX43 | RigCheck.View | `RIG results 9 checks, 0 failures` | sp/executions 1a84847 (injury code present) |
+| IJ33 | InjuryCheck.Run | `INJURY results 74 checks, 0 failures` (IJ30 before the real-time waits: 71/3) | sp/injury2 fa91aba (code = master 9ca073d) |
+| IJ35 | SaveCheck.Run | `SAVE results 22 checks, 0 failures` | sp/injury2 |
+| IJ11 / IJ15 / IJ16 | ProfessionCheck / SkillsCheck.Casting / PhaseIIITest.Grips | `PROF results 43 checks, 0 failures` / `SK results 24 checks, 0 failures` / `III results 27 checks, 0 failures` | sp/injury da7f9b8 |
+| IJ19 | SettingsCheck.Run | `SETTINGS results 26 checks, 1 failures` ("the creature volume reaches the mixer (0.0 dB)": pre-existing, audio disabled in test copies) | sp/injury |
 | RA / EA / CA / QA | RIG_AUDIT.md / EQUIPMENT_AUDIT.md / CASTING_AUDIT.md / SUPER_PASS_QA.md | audit text (inspection) | master |
 
 Owners: lead, rig (2-6), equipment (7-14), casting (15-18), executions (19-23), lighting (24-25), injury (26-32),
@@ -61,15 +80,15 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R0.1 | Light fades gradually on the way into Kista | lighting | Not started | QB22: one-frame step at 149.5 m (outer to crimson), seed 11 | lighting branch sp/lighting not merged; SuperCheck.Dark must pass |
-| R0.2 | A monster's windup is readable | executions | Not started | GuardWarning.cs:13 still shows text, not body tell | crimson tell (R22) |
+| R0.2 | A monster's windup is readable | executions | Done-unverified | EX37 crimson glow from the true unblockable definition (0.28/0.59/1.00), blockable swipe never glows; GuardWarning carries no words | never looked at in dungeon light (capture on monitor 2 or a build sheet) |
 | R0.3 | Player can switch grip | equipment | Done-verified | LEAD23 grip sequence lines | visual blend unverified (R8.14) |
 | R0.4 | Cast fires on the first valid input | casting | Done-verified | CS38 100/100 at 30/60/120/240 fps; LEAD20 7/0 | key read itself not injectable in batch (QA note) |
-| R0.5 | Break posture and recognize an execution opening without reading a sentence | executions | Not started | sp/executions running | R19, R22, R23 |
+| R0.5 | Break posture and recognize an execution opening without reading a sentence | executions | Done-unverified | EX40 break state; EX37 skull at the chest, no combat text; skull_sizes.png looked at | no in-game capture of a break with its skull |
 | R0.6 | Teammate's whole-body spell visible while own view stays under control | rig | Partial | RG06 cast gather/drive, camera 0.0000 deg | school/channel/toggle gestures (R6.9-R6.22); network play unverified |
-| R0.7 | Limping under a heavy load on the way out | injury | Not started | sp/injury running | R27, R30 |
-| R0.8 | Hear own heartbeat | injury | Not started | no heartbeat code on master | R28 |
-| R0.9 | Hear something behind me (creature audio readable over heartbeat) | injury | Not started | | R29.8 |
-| R0.10 | Bandage a wound to stop leaving a trail | injury | Not started | Professions.cs bandage is instant use today | R31.7 |
+| R0.7 | Limping under a heavy load on the way out | injury | Partial | IJ33 2.890 m/s at 82 % load and 19 % health; near death under 96 % load still walks out | limp is a torso roll only (R27.11, R27.13); leg gait with rig2 |
+| R0.8 | Hear own heartbeat | injury | Done-unverified | IJ33 BPM brackets, pause, death; synthesized takes (R28.1) | nobody has heard it (muted trials); MOSS or a CC0 recording not used (R28.1, R28.5) |
+| R0.9 | Hear something behind me (creature audio readable over heartbeat) | injury | Done-unverified | no ducking or muffling in the injury code (R29.9) | never heard |
+| R0.10 | Bandage a wound to stop leaving a trail | injury | Done-verified | IJ33 "after bandaging: 10 m walked, no new drops" | |
 | R0.11 | An archway safe yesterday is now an ambush | ambushes | Not started | | R45, R47 |
 | R0.12 | Glint of treasure (real bait) | ambushes | Not started | | R45.4 |
 | R0.13 | Dust falls from the arch; looking up shows a Scavenger | ambushes | Not started | | R45.9-R45.10 |
@@ -109,7 +128,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RT.11 | One writer per file including .meta | lead | Done-verified | Dungeon-claims.md | |
 | RT.12 | Handoff: equipment publishes hand occupancy and cast context | equipment | Done-verified | CastingContext.cs:41 HandsOf, :52 mainEmpty/offEmpty; LEAD23 | |
 | RT.13 | Handoff: casting and executions publish commitment and release events to animation | casting | Partial | CastStage enum CastRules.cs:7; RG06 cast drive | executions events not on master; no event list documented for animation |
-| RT.14 | Handoff: injury publishes scent and damage attribution to ecology | injury | Not started | | |
+| RT.14 | Handoff: injury publishes scent and damage attribution to ecology | injury | Partial | IJ33 scent records with owner/tile/time/intensity/expiry; "ScentLedger.Next follows the trail"; status attribution `StatusEffects.Cause`/`Source` | ecology has not consumed them yet; damage attribution for kills is section 37 (ecology) |
 | RT.15 | Handoff: traps publish anchors and state to ambushes | traps | Not started | | |
 | RT.16 | Handoff: ecology and ambushes agree on surviving actors and once-per-night update | ecology | Not started | | |
 | RT.17 | Handoff: lighting consumes stable tile depth | lighting | Not started | | |
@@ -262,7 +281,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R6.4 | Heavy attacks plant feet and load hips | rig | Done-verified | RG06 "sinks 16.1 against 9.6 cm" | |
 | R6.5 | Charged attacks build tension over the charge | rig | Not started | not in RA | |
 | R6.6 | Parries redirect force with arm and torso | rig | Not started | progress "parry not done" | |
-| R6.7 | Executions use the strongest readable poses | executions | Not started | sp/executions (DungeonFinish poses) not merged | |
+| R6.7 | Executions use the strongest readable poses | executions | Done-unverified | EX37 "15 distinct finishing poses ... every finishing pose is in the baked strike library" | no capture review of the poses |
 | R6.8 | Powerful cast: lower stance, hips away, retract shoulder, gather, drive back, recoil, recovery | rig | Done-verified | RG06 "lowers 4.8 cm, hips 9.8 deg away, shoulder 18.5 ... drives back 13.9 ... 0.0 left over" | |
 | R6.9 | Free arm balances a cast only if available | rig | Done-unverified | | |
 | R6.10 | Never turn the camera away during a cast | rig | Done-verified | RG06 turn-away cast 0.0000 | |
@@ -357,7 +376,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R9.6 | Fields: STR and DEX coefficients | equipment | Done-unverified | GripProfile grade override | no trial of a grip-specific grade |
 | R9.7 | Fields: attack speed, stamina cost, posture damage, guard stability | equipment | Done-verified | LEAD23 Iron Sword two-handed line | |
 | R9.8 | Fields: knockback, recovery, parry characteristics | equipment | Done-unverified | EA: CombatController reads Held for these | no trial |
-| R9.9 | Fields: critical and execution coefficients, charge behaviour, hyperarmor | equipment | Partial | EA line 105: data only until executions/charge read them | executions must read them |
+| R9.9 | Fields: critical and execution coefficients, charge behaviour, hyperarmor | equipment | Partial | critical and execution read by CombatExecution.cs:197; hyperarmor read by HitReaction.cs:98 (inspection) | charge behaviour still data only |
 | R9.10 | Fields: effective reach validated against actual weapon sweeps | equipment | Partial | reach field exists | no sweep validation |
 | R9.11 | Fields: movement penalties | equipment | Done-unverified | field exists | not read by movement (verify with R30) |
 | R9.12 | Fields: combo set and animation profile | equipment | Done-verified | LEAD23 "moves MovesGreatsword", hold path | |
@@ -560,120 +579,120 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R18.12 | Localized light and concise sound in combat | casting | Done-unverified | | audio disabled in trials |
 | R18.13 | Missing conduit or invalid target recognisable | casting | Done-unverified | red pulse and reason mark (CA section 4) | no capture |
 | R18.14 | Detailed reasons in equipment/spell menus and dev diagnostics | casting | Done-verified | CS37 reasons; CastTrace | |
-| R18.15 | Remove floating combat instructions and repeated error text | casting | Partial | floating notice removed, refusal sound rate-limited (CA section 4) | `combat.Announce` and the "Press K" label left (CA section 4); GuardWarning text (R22.1) |
+| R18.15 | Remove floating combat instructions and repeated error text | casting | Partial | floating notice removed, refusal sound rate-limited (CA section 4); GuardWarning words removed (EX42); `combat.Announce` now shows only in DebugView (CombatController.cs:652) | "Press K to choose a starting kit" label left (AbilityCaster.cs:584) |
 | R18.16 | Gameplay legible with sound muted | casting | Done-unverified | | no muted visual review |
 
-## R19. Actionable posture breaks (executions; branch sp/executions running, not merged)
+## R19. Actionable posture breaks (executions; merged 1a84847)
 
-Pre-existing on master: EnemyPosture.cs, finisher in CombatClash.cs (RG06 "the execution is the real one: it begins, connects and ends the creature"), QB01 Posture 10/0.
+Evidence on master code: IJ36 `EXEC results 45 checks, 0 failures` ran on sp/injury2 fa91aba, whose code is identical to master 9ca073d (the merge only changed .claude/dungeon-progress.md); EX37 is the same 45/0 on sp/executions 1a84847. EX38-EX40 are PhaseIIITest finisher/posture trials on 1a84847.
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R19.1 | Integrate with existing enemy posture | executions | Not started | EnemyPosture.cs exists | |
-| R19.2 | At break threshold enter a distinct vulnerable state: loss of balance | executions | Not started | | |
-| R19.3 | Break has a sound | executions | Not started | | |
-| R19.4 | Break has a timed recovery | executions | Not started | | |
-| R19.5 | Break opens an execution opportunity | executions | Not started | | |
-| R19.6 | One deliberate execution action selects a valid target | executions | Not started | | |
-| R19.7 | Rank eligible enemies by line of sight, aim, distance, angle | executions | Not started | | |
-| R19.8 | Stable selection when several overlap | executions | Not started | | |
-| R19.9 | Use the existing interaction binding to disambiguate execution, harvest and loot | executions | Not started | | |
-| R19.10 | No accidental execution while picking items up | executions | Not started | | |
-| R19.11 | Show the opening over the enemy's core; emphasise in range | executions | Not started | | see R23 |
-| R19.12 | Surviving enemies regain composure and recover posture | executions | Not started | | |
-| R19.13 | Execution deals substantial weapon-scaled critical damage with attribute and critical modifiers | executions | Not started | | read GripProfile critical/execution (R9.9) |
-| R19.14 | Can kill through damage; never sets health to zero by definition | executions | Not started | | |
-| R19.15 | Supports regular enemies, elites and bosses | executions | Not started | | |
-| R19.16 | Respects phase transitions and boss rules | executions | Not started | | |
+| R19.1 | Integrate with existing enemy posture | executions | Done-verified | EX40 Posture 10/0 "the break opened a finishing opening at that health that closed with the break" | |
+| R19.2 | At break threshold enter a distinct vulnerable state: loss of balance | executions | Done-verified | EX40 "helpless for 2.5 s (Stagger)"; "Scavenger, Hound and Brute each have their own Parried, Stunned and Recover motions" | |
+| R19.3 | Break has a sound | executions | Done-unverified | EnemyPosture.cs:47 plays "Fracture" (inspection) | trials are muted; no audio check |
+| R19.4 | Break has a timed recovery | executions | Done-verified | EX40 "gets up by itself with an empty meter, holds off 0.9 s"; EX37 "an opening left alone expires after 1.8s" | |
+| R19.5 | Break opens an execution opportunity | executions | Done-verified | EX38 "broken at full health: the finishing strike is offered (no health line)" | |
+| R19.6 | One deliberate execution action selects a valid target | executions | Done-verified | EX37/IJ36 "the finishing strike has its own key (X)" | |
+| R19.7 | Rank eligible enemies by line of sight, aim, distance, angle | executions | Done-verified | EX37 "aim picks the left one", "with a wall in front of the aimed body the one in sight is chosen"; EX38 "not offered from behind ... out of reach ... through a wall" | |
+| R19.8 | Stable selection when several overlap | executions | Done-verified | EX37 "a small turn keeps it ... a clear turn takes the right one" | |
+| R19.9 | Use the existing interaction binding to disambiguate execution, harvest and loot | executions | Done-verified | EX37 "taking (F), carving (E) and dropping (G) never start one"; the existing `executeKey` through GameKeys (PlayerAttack.cs:70) | separate key rather than a shared one ("where it can") |
+| R19.10 | No accidental execution while picking items up | executions | Done-verified | EX37 same line | |
+| R19.11 | Show the opening over the enemy's core; emphasise in range | executions | Done-verified | EX37 "skull at ... (chest)", "stays out of reach but smaller (0.93 vs 1.16 in reach)" | |
+| R19.12 | Surviving enemies regain composure and recover posture | executions | Done-verified | EX37 "it gathers itself 0.00s after the blow and fights on"; "the creature recovers and returns to the fight" | |
+| R19.13 | Execution deals substantial weapon-scaled critical damage with attribute and critical modifiers | executions | Done-verified | EX37 "87 critical damage, once, at impact"; EX38 fist 53 vs EX39 sword 87; CombatExecution.cs:195-198 uses EquipmentStats.Strike and GripProfile critical/execution | |
+| R19.14 | Can kill through damage; never sets health to zero by definition | executions | Done-verified | EX37 "health reaches zero by the blow, not by rule"; "a healthy creature survives" | |
+| R19.15 | Supports regular enemies, elites and bosses | executions | Done-verified | EX37 Scavenger, Hound, Brute, Sovereign | |
+| R19.16 | Respects phase transitions and boss rules | executions | Done-verified | EX37 Sovereign capped at the awakening line in stage one; "cannot be finished outside a posture break"; Iron Colossus "never finishable" | |
 
 ## R20. Execution choreography and immunity (executions)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R20.1 | Check vulnerability, eligibility, reachable alignment, clearance, ownership | executions | Not started | | |
-| R20.2 | Acquire exactly one target reservation, including two simultaneous requests | executions | Not started | | |
-| R20.3 | Enemy-specific torso/head/anatomy anchors | executions | Not started | | |
-| R20.4 | Grounded positioning, IK, root motion where supported, collision checks, short alignment blends | executions | Not started | | |
-| R20.5 | Consider Animator.MatchTarget on compatible rigs | executions | Not started | | |
-| R20.6 | No teleporting, wall clipping, forced camera, excessive reach | executions | Not started | RG06 execution camera 0.0000 deg (existing finisher) | re-check after merge |
-| R20.7 | Valid close-range variant when space is tight | executions | Not started | | |
-| R20.8 | Release the reservation if alignment fails | executions | Not started | | |
-| R20.9 | Scoped invincibility from commitment through the sequence | executions | Not started | | |
-| R20.10 | Prevent incoming damage, stagger, knockback, ordinary interruption in that window | executions | Not started | | |
-| R20.11 | Use the existing damage resolver | executions | Not started | | |
-| R20.12 | Do not clear unrelated status effects or other invulnerability | executions | Not started | | |
-| R20.13 | Critical damage applied once at impact | executions | Not started | | |
-| R20.14 | Synchronised attacker/target reactions and local hit-stop | executions | Not started | | |
-| R20.15 | Handle target death, survival, boss phase change, disappearance | executions | Not started | | |
-| R20.16 | Immunity ends exactly at completion or abort boundary | executions | Not started | | |
-| R20.17 | Release alignment, AI locks, reservation, immunity on state replacement, disable, scene load, death, disconnect | executions | Not started | | |
-| R20.18 | Repeated requests cannot extend immunity | executions | Not started | | |
+| R20.1 | Check vulnerability, eligibility, reachable alignment, clearance, ownership | executions | Done-verified | EX38 not offered from behind/out of reach/through a wall/not finishable; EX37 claimant lines; CanExecute (CombatExecution.cs:47) | |
+| R20.2 | Acquire exactly one target reservation, including two simultaneous requests | executions | Done-verified | EX37 "same frame, the other claimant reserved first: this player is refused and pays nothing" and the reverse | network unverified (on hold) |
+| R20.3 | Enemy-specific torso/head/anatomy anchors | executions | Done-verified | EX37 core at 0.61 m (Hound), 1.45 m (Brute), 0.66 m (Scavenger) | |
+| R20.4 | Grounded positioning, IK, root motion where supported, collision checks, short alignment blends | executions | Partial | grounded CharacterController step with a capsule-cast clearance (CombatExecution.cs:131-160); EX38 "starts from where the player stands" | no IK, no root motion |
+| R20.5 | Consider Animator.MatchTarget on compatible rigs | executions | Deviation-accepted | spec says "Consider"; EX43 avatar "root motion off", alignment is through the CharacterController, so MatchTarget has nothing to match | not documented by executions in code or audit; recorded here by QA |
+| R20.6 | No teleporting, wall clipping, forced camera, excessive reach | executions | Done-verified | EX43 RigCheck.View execution "no forced look, cut, roll or shake (pitch moved 0.0000 ...)"; EX38 "the creature is never pulled in"; EX31 Bounds "not through the wall"; EX27/EX28 Reach "0.12 m beyond reach plus approach the strike is not offered" | |
+| R20.7 | Valid close-range variant when space is tight | executions | Done-unverified | CombatExecution.cs:100-106: without room only a strike already in reach is allowed (no lunge) | no trial line for a tight space |
+| R20.8 | Release the reservation if alignment fails | executions | Done-verified | EX37 "exit Misaligned: ... reservation and immunity released (True)" | |
+| R20.9 | Scoped invincibility from commitment through the sequence | executions | Done-verified | EX37 "immunity lasted 0.93s from commitment to completion" | |
+| R20.10 | Prevent incoming damage, stagger, knockback, ordinary interruption in that window | executions | Done-verified | EX37 "no hit reaction or stagger inside the protected frames"; EX38 "a hit during the finishing strike is refused: no damage, no flinch, the strike carries on" | |
+| R20.11 | Use the existing damage resolver | executions | Done-verified | EX37 "hits land before (True), are refused during (True) and land again after (True)"; Health.ReceiveHit (CombatExecution.cs:204) | |
+| R20.12 | Do not clear unrelated status effects or other invulnerability | executions | Done-verified | EX37 "a status tick during the strike still counts ... (other effects untouched)" | |
+| R20.13 | Critical damage applied once at impact | executions | Done-verified | EX37 "87 critical damage, once, at impact"; EX38 "deals its damage once (18 against 18)" | |
+| R20.14 | Synchronised attacker/target reactions and local hit-stop | executions | Done-unverified | CombatExecution.cs:212-215 Stop(hold) on the player and Stun(hold) on the creature (local, no timeScale) | no trial line for execution hit-stop |
+| R20.15 | Handle target death, survival, boss phase change, disappearance | executions | Done-verified | EX37 death, survival, Sovereign phase cap, "exit TargetLost" | |
+| R20.16 | Immunity ends exactly at completion or abort boundary | executions | Done-verified | EX37 "land again after"; each exit "hurtable again (True)" | |
+| R20.17 | Release alignment, AI locks, reservation, immunity on state replacement, disable, scene load, death, disconnect | executions | Done-verified | EX37 exits Misaligned, TargetLost, Disabled, Replaced, Died; "scene change: every reservation ... released"; "a claimant that disappears (disconnect, scene change) holds nothing" | network unverified |
+| R20.18 | Repeated requests cannot extend immunity | executions | Done-verified | EX37 "pressing again during the strike neither restarts it nor extends the hold or the immunity" | |
 
 ## R21. Weapon-specific executions (executions)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R21.1 | An execution for every supported weapon and grip | executions | Not started | | |
-| R21.2 | Unique item overrides supported | executions | Not started | | |
-| R21.3 | Shared foundations with varied poses, grip, timing, paths, recovery | executions | Not started | | |
-| R21.4 | Adaptations for low targets | executions | Not started | | |
-| R21.5 | Adaptations for large targets | executions | Not started | | |
-| R21.6 | Adaptations for quadruped targets | executions | Not started | | |
-| R21.7 | Adaptations for nonhumanoid targets | executions | Not started | | |
-| R21.8 | Arming sword, rapier: displacement into a precision thrust | executions | Not started | | |
-| R21.9 | Broadsword, longsword, greatsword: rotational or planted overhead finish | executions | Not started | | |
-| R21.10 | Katana, curved sword: quick draw or fluid rotational cut | executions | Not started | | |
-| R21.11 | Dagger, dual daggers: close precision sequence or crossing finish | executions | Not started | | |
-| R21.12 | Spear, glaive, polearm: step-in extension or shaft rotation into a sweep | executions | Not started | | |
-| R21.13 | Axe, greataxe: compact cleave or weighted rotational arc | executions | Not started | | |
-| R21.14 | Mace, warhammer: planted crushing strike with distinct recovery | executions | Not started | | |
-| R21.15 | Staff, wand, tome: discharge, focused burst or magical construct | executions | Not started | | wand/tome do not exist (Decision rule 2) |
-| R21.16 | Unarmed, shield, gauntlet: guard displacement, combination or shield follow-up | executions | Not started | | |
+| R21.1 | An execution for every supported weapon and grip | executions | Done-verified | EX37 "15 weapon families and grips, 15 distinct finishing poses" | |
+| R21.2 | Unique item overrides supported | executions | Done-verified | EX37 "a unique item override replaces the pose, name and weight" (ExecutionRules asset) | |
+| R21.3 | Shared foundations with varied poses, grip, timing, paths, recovery | executions | Done-verified | EX37 15 distinct poses, "every finishing pose is in the baked strike library"; ExecutionVariants.cs:26-58 standoff/lunge/pace/impact/recovery per family | |
+| R21.4 | Adaptations for low targets | executions | Done-unverified | ExecutionShape.Low path (ExecutionVariants.cs:62, 88) | no low (non-quadruped, under 1.05 m) creature in the trial |
+| R21.5 | Adaptations for large targets | executions | Done-verified | EX37 "Brute (height 3.07 m, Large): ... pose FinishRise" | |
+| R21.6 | Adaptations for quadruped targets | executions | Done-verified | EX37 "Hound (height 1.08 m, Quadruped): ... pose FinishPlunge" | |
+| R21.7 | Adaptations for nonhumanoid targets | executions | Partial | ExecutionShape has Humanoid, Low, Quadruped, Large only | no nonhumanoid build shape (Crystalback, Burrower, Deepcrawler, Mimic fall into the height bins) |
+| R21.8 | Arming sword, rapier: displacement into a precision thrust | executions | Done-verified | EX37 Blade=FinishThrust "Displacing thrust" | no rapier item (Decision rule 2) |
+| R21.9 | Broadsword, longsword, greatsword: rotational or planted overhead finish | executions | Done-verified | EX37 Longblade=FinishOverhead, Greatblade=FinishRotation | |
+| R21.10 | Katana, curved sword: quick draw or fluid rotational cut | executions | Partial | katana exists as an item (LEAD23 "katana and longsword") but has no WeaponClass of its own, so it gets the Sword family (thrust/overhead) | needs a katana family or a unique item override in ExecutionRules |
+| R21.11 | Dagger, dual daggers: close precision sequence or crossing finish | executions | Done-verified | EX37 Dagger=FinishStab, Paired=FinishCross | |
+| R21.12 | Spear, glaive, polearm: step-in extension or shaft rotation into a sweep | executions | Done-verified | EX37 Spear=FinishExtend, Polearm=FinishShaft | |
+| R21.13 | Axe, greataxe: compact cleave or weighted rotational arc | executions | Done-verified | EX37 Axe=FinishCleave, Greataxe=FinishArc | |
+| R21.14 | Mace, warhammer: planted crushing strike with distinct recovery | executions | Done-verified | EX37 15-pose line (Mace FinishCrush, Hammer FinishHammer); Hammer recovery 1.3 (ExecutionVariants.cs:49) | |
+| R21.15 | Staff, wand, tome: discharge, focused burst or magical construct | executions | Deviation-accepted | Focus=FinishDischarge (EX37 15-pose line); wand and tome do not exist: Decision rule 2 "A named example alone does not require inventing a new weapon" | lead listed this row as open ("staff/focus only") |
+| R21.16 | Unarmed, shield, gauntlet: guard displacement, combination or shield follow-up | executions | Done-verified | EX37 Unarmed=FinishCombination, Shield=FinishShield | no gauntlet item (Decision rule 2) |
 
 ## R22. Visual telegraphs instead of text (executions)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R22.1 | Remove BLOCKABLE / UNBLOCKABLE text | executions | Not started | GuardWarning.cs:13 draws "CANNOT BE BLOCKED / Move" and "Cannot be parried / Block or move" on master | claimed by sp-executions |
-| R22.2 | Remove HEAVY ATTACK, PARRY, DODGE text | executions | Not started | | sweep all combat strings |
-| R22.3 | Remove EXECUTE, CRITICAL OPPORTUNITY or equivalent | executions | Not started | claims: MonsterBrain "ARMORED/Opening labels" to be removed | |
-| R22.4 | Preserve normal non-combat UI, inventory and settings | executions | Not started | | |
-| R22.5 | No execution text, keycap prompt or broken heart over the enemy | executions | Not started | | |
-| R22.6 | Crimson body glow driven by the true unblockable attack definition | executions | Not started | | |
-| R22.7 | Glow begins in anticipation, builds, pulses before release | executions | Not started | | |
-| R22.8 | Accent the attacking limb or weapon; dissipate after danger | executions | Not started | | |
-| R22.9 | Cancel the glow if the attack cancels | executions | Not started | | |
-| R22.10 | Heavy but blockable swings show no warning | executions | Not started | | |
-| R22.11 | Preserve dodge, parry and hit rules | executions | Not started | | |
-| R22.12 | Secondary cues: silhouette, pulse pattern, audio | executions | Not started | | |
-| R22.13 | Tell distinct from torchlight, injury vignette and execution mark | executions | Not started | | |
-| R22.14 | Shader Graph / emission / Fresnel rim / material overrides / particles / curves | executions | Not started | claims: DangerRim.shader on branch | |
-| R22.15 | No per-frame material instantiation | executions | Not started | | |
-| R22.16 | Verify batching and real pipeline cost | executions | Not started | | |
+| R22.1 | Remove BLOCKABLE / UNBLOCKABLE text | executions | Done-verified | EX37 "the guard warning carries no words"; EX42 GuardWarning 11/0 | |
+| R22.2 | Remove HEAVY ATTACK, PARRY, DODGE text | executions | Done-verified | EX37 "no combat instruction text in the HUD and in-world labels" | |
+| R22.3 | Remove EXECUTE, CRITICAL OPPORTUNITY or equivalent | executions | Done-verified | EX37 same line; combat Signal text shows only in DebugView (CombatController.cs:652) | |
+| R22.4 | Preserve normal non-combat UI, inventory and settings | executions | Done-unverified | IJ11 Profession 43/0, IJ35 Save 22/0 run after the merge | no trial of the non-combat HUD; IJ19 SettingsCheck 26/1 is the pre-existing muted-audio failure |
+| R22.5 | No execution text, keycap prompt or broken heart over the enemy | executions | Done-verified | EX37 text line; ExecutionMark draws the emblem only | |
+| R22.6 | Crimson body glow driven by the true unblockable attack definition | executions | Done-verified | EX37 "the Hound's lunge is unblockable by definition, its swipe is not"; glow from MonsterStrike.blockable | |
+| R22.7 | Glow begins in anticipation, builds, pulses before release | executions | Done-verified | EX37 "glows crimson from the wind-up (0.28), builds (0.59), pulses before release and peaks (1.00)" | |
+| R22.8 | Accent the attacking limb or weapon; dissipate after danger | executions | Done-unverified | dissipation verified (EX37 "after the danger the glow dissipates"); limb accent UnblockableGlow.cs:121 (inspection) | limb accent not in a result line |
+| R22.9 | Cancel the glow if the attack cancels | executions | Done-verified | EX37 "a lunge cut short ... takes its glow with it" | |
+| R22.10 | Heavy but blockable swings show no warning | executions | Done-verified | EX37 "the blockable swipe never glows"; EX42 "its swipe can be guarded either way: no warning" | |
+| R22.11 | Preserve dodge, parry and hit rules | executions | Done-verified | EX42 GUARD 11/0; EX30 Evasion 50/0; EX41 CombatLab 149/0 | |
+| R22.12 | Secondary cues: silhouette, pulse pattern, audio | executions | Done-unverified | pulse verified (EX37); silhouette brightening and alarm voice by inspection (UnblockableGlow.cs:9) | no muted visual review |
+| R22.13 | Tell distinct from torchlight, injury vignette and execution mark | executions | Done-unverified | inspection only | no capture in dungeon light |
+| R22.14 | Shader Graph / emission / Fresnel rim / material overrides / particles / curves | executions | Done-verified | EX37 "one shared glow material for the whole run (1); intensity by property block" (Resources/Shaders/DangerRim.shader, hand-written rim) | |
+| R22.15 | No per-frame material instantiation | executions | Done-verified | EX37 same line | |
+| R22.16 | Verify batching and real pipeline cost | executions | Partial | shared material plus property blocks (design for batching) | pipeline cost not measured (needs a build capture) |
 
 ## R23. Skull asset and UI (executions)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R23.1 | Make multiple original skull variations with image generation | executions | Not started | | flag if generation is unavailable |
-| R23.2 | Select the strongest at small sizes | executions | Not started | | |
-| R23.3 | Original emblem per the art brief (angular sockets, bone-white planes, crimson brush accents, broken circle, no lettering) | executions | Not started | | |
-| R23.4 | Transparent 1024 x 1024 master PNG | executions | Not started | claims: Resources/Art/UI/ExecutionSkull.png on branch | |
-| R23.5 | Imported as a Unity Sprite | executions | Not started | | |
-| R23.6 | Alpha edge and compression checked on dark and bright at 32 px | executions | Not started | | |
-| R23.7 | Same at 48 px | executions | Not started | | |
-| R23.8 | Same at 64 px | executions | Not started | | |
-| R23.9 | Same at 96 px | executions | Not started | | |
-| R23.10 | Glow or decorative layers separable | executions | Not started | | |
-| R23.11 | No emoji or placeholder as final art; flag missing generation | executions | Not started | | |
-| R23.12 | Anchored to chest or core | executions | Not started | | |
-| R23.13 | Pooled world-space canvas, billboard or projected marker | executions | Not started | | |
-| R23.14 | Visibility, distance, occlusion, near-plane and overlap checks | executions | Not started | | |
-| R23.15 | Scale overshoot and ink accents on appearance | executions | Not started | | |
-| R23.16 | Subtle pulse while valid; stronger emphasis in range | executions | Not started | | |
-| R23.17 | Dissolve on use | executions | Not started | | |
-| R23.18 | Clear on timeout, invalidation, death or visibility loss | executions | Not started | | |
-| R23.19 | Out of the way of the attack silhouette | executions | Not started | | |
+| R23.1 | Make multiple original skull variations with image generation | executions | Deviation-accepted | image generation unavailable; spec allows "author an original scalable skull if possible and flag the missing generation step"; three procedural variations (EX36 SKULL 2/0) | generation step flagged |
+| R23.2 | Select the strongest at small sizes | executions | Done-verified | EX36 "the strongest at small sizes is A angular, broken circle (score 0.712)" | |
+| R23.3 | Original emblem per the art brief (angular sockets, bone-white planes, crimson brush accents, broken circle, no lettering) | executions | Done-verified | capture looked at by QA: Art/Super/Executions/skull_sizes.png (angular sockets, bone-white, crimson broken ring and slash, no lettering) | |
+| R23.4 | Transparent 1024 x 1024 master PNG | executions | Done-verified | EX06 "master imported as a 1024 x 1024 Sprite", "corners transparent, centre opaque" | |
+| R23.5 | Imported as a Unity Sprite | executions | Done-verified | EX06 same | |
+| R23.6 | Alpha edge and compression checked on dark and bright at 32 px | executions | Done-verified | EX06 "review sheet written (32/48/64/96 px on dark, bright and torchlit grounds)"; QA looked at skull_sizes.png: reads at 32 px on all three grounds | |
+| R23.7 | Same at 48 px | executions | Done-verified | same | |
+| R23.8 | Same at 64 px | executions | Done-verified | same | |
+| R23.9 | Same at 96 px | executions | Done-verified | same | |
+| R23.10 | Glow or decorative layers separable | executions | Done-verified | EX06 "bone and crimson ink layers imported separately" | |
+| R23.11 | No emoji or placeholder as final art; flag missing generation | executions | Deviation-accepted | procedural original art, missing generation flagged (commit 1a84847, progress line 132) | |
+| R23.12 | Anchored to chest or core | executions | Done-verified | EX37 "skull at ... (chest)" | |
+| R23.13 | Pooled world-space canvas, billboard or projected marker | executions | Done-verified | EX37 "returns to its pool (4 pooled)" | |
+| R23.14 | Visibility, distance, occlusion, near-plane and overlap checks | executions | Done-verified | EX37 "behind a wall the skull is cleared", smaller out of reach; near-plane ExecutionMark.cs:151-158 (inspection) | near-plane and overlap not in a result line |
+| R23.15 | Scale overshoot and ink accents on appearance | executions | Done-unverified | ExecutionMark.cs:128-141 (inspection) | no result line |
+| R23.16 | Subtle pulse while valid; stronger emphasis in range | executions | Done-verified | EX37 "0.93 vs 1.16 in reach"; pulse ExecutionMark.cs:131 | |
+| R23.17 | Dissolve on use | executions | Done-verified | EX37 "the skull dissolves on use" | |
+| R23.18 | Clear on timeout, invalidation, death or visibility loss | executions | Done-verified | EX37 timeout 1.8 s, behind a wall; EX38 "nothing is left to finish" | |
+| R23.19 | Out of the way of the attack silhouette | executions | Done-unverified | fades up close (ExecutionMark.cs:151-158, inspection) | no capture |
 
 ## R24. Gradual darkness in Kista (lighting; branch sp/lighting running, not merged)
 
@@ -718,149 +737,151 @@ Pre-existing on master: EnemyPosture.cs, finisher in CombatClash.cs (RG06 "the e
 | R25.12 | Profile full scenes and spell lights: GPU cost, flicker, overdraw, ghosting, leakage | lighting | Not started | | needs a build capture (BuildPerf) |
 | R25.13 | Compare frame cost and visibility on a repeatable route | lighting | Not started | | |
 
-## R26. Hit reactions (injury; branch sp/injury running, not merged)
+## R26. Hit reactions (injury; merged da7f9b8, corrective 9ca073d)
+
+Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injury2 fa91aba (code identical to master 9ca073d); IJ34 CombatLab 149/0, IJ35 SaveCheck 22/0, IJ36 ExecutionCheck 45/0 on the same code. Captures looked at by QA: Dungeon-logs/injury/vignette_neardeath.png.
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R26.1 | Reactions use resolved damage, force, direction, type, armour, guard, health, posture, hyperarmor | injury | Not started | | |
-| R26.2 | Distinguish blocked, parried, absorbed, glancing, moderate, heavy, devastating, fatal | injury | Not started | | |
-| R26.3 | Minor hits: immediate impact sound and restrained directional feedback | injury | Not started | | |
-| R26.4 | Heavy hits: torso compression, weapon displacement, recovery step, stagger or knockback | injury | Not started | | |
-| R26.5 | Front, rear and lateral reactions differ | injury | Not started | | |
-| R26.6 | Low health increases stagger susceptibility | injury | Not started | | |
-| R26.7 | Chained stagger limited (recovery protection or diminishing reactions) | injury | Not started | | |
-| R26.8 | No stun loops; chip damage does not interrupt constantly | injury | Not started | | |
-| R26.9 | No reactions during protected execution frames | injury | Not started | | depends on R20.9 |
-| R26.10 | Blood/status ticks distinct from physical blows | injury | Not started | | |
-| R26.11 | No forced camera motion | injury | Not started | | re-run RigCheck View after merge |
-| R26.12 | Visible reactions for observers and readable local indicators | injury | Not started | | |
+| R26.1 | Reactions use resolved damage, force, direction, type, armour, guard, health, posture, hyperarmor | injury | Done-verified | IJ33 outcomes, directions, "at 20% health the same 0.8 blow staggers"; HitReaction.Judge reads taken/max/stagger/guard/hyperarmor (HitReaction.cs:93-108) | damage type and armour by inspection only |
+| R26.2 | Distinguish blocked, parried, absorbed, glancing, moderate, heavy, devastating, fatal | injury | Done-verified | IJ33 "outcomes: glancing, moderate, heavy, devastating, blocked, absorbed, fatal" | Parried exists (HitReaction.cs:118) but is not in the result line |
+| R26.3 | Minor hits: immediate impact sound and restrained directional feedback | injury | Done-unverified | HitReaction adds a Thud only for heavy/devastating (HitReaction.cs:135); minor hits rely on the existing hurt cue | trials are muted |
+| R26.4 | Heavy hits: torso compression, weapon displacement, recovery step, stagger or knockback | injury | Partial | IJ33 "Devastating from the Rear, phase Stagger", "the body folds forward ... (torso pitch 1.7 deg)"; EX43 "the heavy blow lands and throws the body (3.45 m)" | no weapon displacement or recovery step found in HitReaction/InjuryPosture |
+| R26.5 | Front, rear and lateral reactions differ | injury | Done-verified | IJ33 "front, rear, left and right variants by the blow's direction" | |
+| R26.6 | Low health increases stagger susceptibility | injury | Done-verified | IJ33 "at 20% health the same 0.8 blow staggers" | |
+| R26.7 | Chained stagger limited (recovery protection or diminishing reactions) | injury | Done-verified | IJ33 "inside the recovery guard does not stagger again", "a chained blow needs more (threshold 1.60)" | |
+| R26.8 | No stun loops; chip damage does not interrupt constantly | injury | Done-verified | IJ33 "(no stun loop)", "chip damage flinches once per gap" | |
+| R26.9 | No reactions during protected execution frames | injury | Done-verified | IJ33 "inside protected execution frames nothing staggers, flinches or shows"; EX37 HitReaction.Protected | |
+| R26.10 | Blood/status ticks distinct from physical blows | injury | Done-verified | IJ33 "bleeding ticks hurt without flinching (2 ticks suppressed, 0 flinches)" | |
+| R26.11 | No forced camera motion | injury | Done-verified | IJ33 "the camera does not move with the hit (0.000 deg)"; EX43 RigCheck.View (injury code present) "heavy impact: ... pitch moved 0.0000, yaw 0.0000, roll 0.0000" | lead listed as open: QA closes it on these two lines |
+| R26.12 | Visible reactions for observers and readable local indicators | injury | Partial | IJ33 torso fold "for observers"; "a landed blow adds a brief accent even at 80 % health" | no directional local indicator |
 
 ## R27. Progressive injury (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R27.1 | Normalized health with tunable curves | injury | Not started | | |
-| R27.2 | Threshold hysteresis; healing reverses without flicker | injury | Not started | | |
-| R27.3 | Protect death and respawn logic | injury | Not started | | |
-| R27.4 | Above 70%: Healthy, movement factor 1.00 | injury | Not started | | |
-| R27.5 | Healthy presentation neutral | injury | Not started | | |
-| R27.6 | Over 50% to 70%: Wounded, factor 1.00 | injury | Not started | | |
-| R27.7 | Wounded: heavier breathing and shoulder tension | injury | Not started | | |
-| R27.8 | Over 30% to 50%: Injured, factor 0.95 | injury | Not started | | |
-| R27.9 | Injured: shorter steps, guarded torso, mild peripheral red | injury | Not started | | |
-| R27.10 | Over 15% to 30%: Critical, factor 0.85 | injury | Not started | | |
-| R27.11 | Critical: noticeable limp, laboured breathing, strong heartbeat | injury | Not started | | |
-| R27.12 | Above 0 to 15%: Near death, factor 0.75 | injury | Not started | | |
-| R27.13 | Near death: pronounced playable limp, strained recovery, dark red edges | injury | Not started | | |
-| R27.14 | Lower-body locomotion blended independently of active attacks | injury | Not started | | rig shares DungeonGait |
-| R27.15 | Gait speed and footfalls match actual velocity | injury | Not started | | |
-| R27.16 | A free hand may protect the torso | injury | Not started | | |
+| R27.1 | Normalized health with tunable curves | injury | Done-verified | IJ33 "InjuryTuning.asset ... is what gameplay reads", "the optional health curve gives 0.795 at 22%" | |
+| R27.2 | Threshold hysteresis; healing reverses without flicker | injury | Done-verified | IJ33 "twenty heal/damage swings across 30% (29<->32) cause no flicker (0 crossings)" | |
+| R27.3 | Protect death and respawn logic | injury | Done-verified | IJ33 "death leaves no dressing in progress, no bleeding and no injury factor", "revived at 20%"; IJ35 Save 22/0 | |
+| R27.4 | Above 70%: Healthy, movement factor 1.00 | injury | Done-verified | IJ33 band edges and "movement factors 1.00 1.00 0.95 0.85 0.75" | |
+| R27.5 | Healthy presentation neutral | injury | Done-verified | IJ33 "vignette strength by band: healthy 0.00"; InjuryState targets 0 (InjuryState.cs:55) | |
+| R27.6 | Over 50% to 70%: Wounded, factor 1.00 | injury | Done-verified | IJ33 band edges, factors | |
+| R27.7 | Wounded: heavier breathing and shoulder tension | injury | Done-unverified | InjuryPosture.cs:54-56 breathing on the chest, guard 0.15 at Wounded (inspection) | no result line or capture |
+| R27.8 | Over 30% to 50%: Injured, factor 0.95 | injury | Done-verified | IJ33 | |
+| R27.9 | Injured: shorter steps, guarded torso, mild peripheral red | injury | Partial | mild red verified (IJ33 "injured 0.25"); guarded torso by inspection (InjuryPosture.cs:53) | no shorter steps: the gait is not changed (rig2 pass) |
+| R27.10 | Over 15% to 30%: Critical, factor 0.85 | injury | Done-verified | IJ33 "19% health is Critical with movement factor 0.85" | |
+| R27.11 | Critical: noticeable limp, laboured breathing, strong heartbeat | injury | Partial | heartbeat verified (IJ33 95/115 BPM brackets); limp is a torso roll timed to the gait (InjuryPosture.cs:57-64, inspection) | no leg-level limp; no result line for limp or breathing |
+| R27.12 | Above 0 to 15%: Near death, factor 0.75 | injury | Done-verified | IJ33 | |
+| R27.13 | Near death: pronounced playable limp, strained recovery, dark red edges | injury | Partial | dark red verified (IJ33 "near death uses the darkest, widest ring"; QA looked at vignette_neardeath.png); playable verified ("still walks out ... 2.25 m/s") | limp torso-only; strained recovery not found |
+| R27.14 | Lower-body locomotion blended independently of active attacks | injury | Partial | InjuryPosture touches spine and chest only, legs keep the gait (InjuryPosture.cs:3-5) | no lower-body injury gait; rig2 owns DungeonGait |
+| R27.15 | Gait speed and footfalls match actual velocity | injury | Not started | | rig2 pass |
+| R27.16 | A free hand may protect the torso | injury | Not started | | rig2 pass |
 | R27.17 | Dagger stays close | injury | Not started | | |
 | R27.18 | Sword lowers during traversal | injury | Not started | | |
-| R27.19 | Greatsword or hammer takes visible effort | injury | Not started | | |
+| R27.19 | Greatsword or hammer takes visible effort | injury | Partial | two-handed carry adds effort to the hunch (InjuryPosture.cs:10, 53) | no capture; arms unchanged |
 | R27.20 | Shields droop during rest | injury | Not started | | |
 | R27.21 | Grimoire comes closer to the chest | injury | Deviation-accepted | no grimoire; Decision rule 2 | |
 | R27.22 | A compatible staff can briefly support a step | injury | Not started | | |
-| R27.23 | Keep grip contact, aim, active guard, valid casting and control | injury | Not started | | |
-| R27.24 | No random involuntary actions | injury | Not started | | |
+| R27.23 | Keep grip contact, aim, active guard, valid casting and control | injury | Partial | arms ride the chest rigidly (InjuryPosture.cs:5); IJ16 Grips 27/0 and IJ15 Casting 24/0 ran with the injury code | no grip-contact measurement while hurt |
+| R27.24 | No random involuntary actions | injury | Done-unverified | InjuryPosture.cs:8-9 "standing still shows no limp, and nothing ever plays by itself" (inspection) | no result line |
 
 ## R28. Heartbeat (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R28.1 | Prefer a clean human heartbeat recording from a free repository | injury | Not started | claims: Art/Sound/LICENSES.md heartbeat section (branch) | |
-| R28.2 | Verify commercial use, modification, distribution, attribution on the asset page | injury | Not started | | |
-| R28.3 | Prefer CC0 | injury | Not started | | |
-| R28.4 | Record creator, URL, licence, credit text | injury | Not started | | |
-| R28.5 | Fallback: local MOSS-SoundEffect (locate install and working launch) | injury | Not started | | only if no recording |
+| R28.1 | Prefer a clean human heartbeat recording from a free repository | injury | Deviation-needs-decision | synthesized by HeartbeatForge (IJ01); Art/Sound/LICENSES.md:95-102: a download needs the person's go-ahead | person to approve a CC0 download, or accept the synthesized take |
+| R28.2 | Verify commercial use, modification, distribution, attribution on the asset page | injury | Not started | | conditional on R28.1 |
+| R28.3 | Prefer CC0 | injury | Not started | | conditional on R28.1 |
+| R28.4 | Record creator, URL, licence, credit text | injury | Done-unverified | LICENSES.md:95-106 records the generated provenance | no third-party asset yet |
+| R28.5 | Fallback: local MOSS-SoundEffect (locate install and working launch) | injury | Not started | LICENSES.md:100 says "MOSS-SoundEffect is not installed on this machine" | WRONG: QA found C:\Users\Titan\MOSS-DUNGEON-Test (app, venv, "Open MOSS SoundEffect.cmd" launch, outputs\DUNGEON-Stone-Door.wav). Injury must use it |
 | R28.6 | MOSS: 50 inference steps | injury | Not started | | conditional on R28.5 |
 | R28.7 | MOSS: 30 s internal generation | injury | Not started | | conditional |
 | R28.8 | MOSS: requested length at least 3 s, several cycles | injury | Not started | | conditional |
 | R28.9 | MOSS: CFG 4.0 | injury | Not started | | conditional |
 | R28.10 | MOSS: sigma shift 5.0 | injury | Not started | | conditional |
 | R28.11 | MOSS prompt as given | injury | Not started | | conditional |
-| R28.12 | Audition; reject harsh electronic artefacts | injury | Not started | | |
-| R28.13 | Clean double-pulse samples or loops with AudioSource, AudioMixer, DSP scheduling or crossfades | injury | Not started | | |
-| R28.14 | A double pulse counts as one beat | injury | Not started | | |
-| R28.15 | 80 BPM faint at 31-40% health | injury | Not started | | |
-| R28.16 | 95 BPM at 21-30% | injury | Not started | | |
-| R28.17 | 115 BPM at 11-20% | injury | Not started | | |
-| R28.18 | 130 BPM at 1-10% | injury | Not started | | |
-| R28.19 | Fade out above 40% | injury | Not started | | |
-| R28.20 | Local to the injured player | injury | Not started | | |
-| R28.21 | Stop on death; recover smoothly | injury | Not started | | |
-| R28.22 | Handle pause; no overlapping loops | injury | Not started | | trials run muted: verify by schedule data, not playback |
+| R28.12 | Audition; reject harsh electronic artefacts | injury | Not started | IJ33 "peaks at -1 dBFS ... starts and ends silent (no clicks)" (data only) | nobody has listened (muted trials) |
+| R28.13 | Clean double-pulse samples or loops with AudioSource, AudioMixer, DSP scheduling or crossfades | injury | Done-verified | IJ33 "3 takes of 0.440 s ... two alternating voices, no loop" | |
+| R28.14 | A double pulse counts as one beat | injury | Done-verified | IJ33 same (one take is one lub-dub) | |
+| R28.15 | 80 BPM faint at 31-40% health | injury | Done-verified | IJ33 "35%:80bpm(measured 80)" | |
+| R28.16 | 95 BPM at 21-30% | injury | Done-verified | IJ33 "25%:95bpm(measured 100)" | measured over a 3 s window: 20 BPM resolution |
+| R28.17 | 115 BPM at 11-20% | injury | Done-verified | IJ33 "15%:115bpm(measured 100)" | set rate exact; the measured rate is 13 % low because of the 3 s window (20 % tolerance). Ask injury for a 6 s window or an inter-beat interval check |
+| R28.18 | 130 BPM at 1-10% | injury | Done-verified | IJ33 "5%:130bpm(measured 120)" | same |
+| R28.19 | Fade out above 40% | injury | Done-verified | IJ33 "above 40% health: Silent" | |
+| R28.20 | Local to the injured player | injury | Done-verified | IJ33 "a change of watched body (scene load) silences it at once" | network unverified |
+| R28.21 | Stop on death; recover smoothly | injury | Done-verified | IJ33 "death stops it at once", "revived at 20%: beating again" | |
+| R28.22 | Handle pause; no overlapping loops | injury | Done-verified | IJ33 "paused game: Paused, no beats scheduled (0)", "no two beats overlapped (0)" | |
 
 ## R29. Low-health vignette (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R29.1 | Adjustable dark crimson organic edge vignette | injury | Not started | WorldMood.cs:88/117 already owns a global Vignette override | keep hurt feedback out of WorldMood's volume |
-| R29.2 | Restrained heartbeat-synchronised intensity | injury | Not started | | |
-| R29.3 | Brief hit accent | injury | Not started | | |
-| R29.4 | Clear centre, readable silhouettes, real room lighting and telegraphs preserved | injury | Not started | | |
-| R29.5 | Separate from environmental lighting (local Volume or fullscreen shader) | injury | Not started | | |
-| R29.6 | Setting: intensity | injury | Not started | claims: GameSettings three settings (branch) | |
-| R29.7 | Setting: pulse reduction | injury | Not started | | |
-| R29.8 | Setting: heartbeat volume | injury | Not started | | |
-| R29.9 | Footsteps, windups, trap sounds and speech audible; no global muffling | injury | Not started | | |
+| R29.1 | Adjustable dark crimson organic edge vignette | injury | Done-verified | IJ33 "edge rings leave the centre clear ... (organic noise-broken boundary)"; QA looked at vignette_neardeath.png: dark red corners, clear centre | at capture size the noise break reads as a soft radial gradient |
+| R29.2 | Restrained heartbeat-synchronised intensity | injury | Done-verified | IJ33 "the edge pulses with the heartbeat (peak 1.00)" | |
+| R29.3 | Brief hit accent | injury | Done-verified | IJ33 "a landed blow adds a brief accent even at 80 % health (0.85)" | |
+| R29.4 | Clear centre, readable silhouettes, real room lighting and telegraphs preserved | injury | Done-verified | IJ33 centre clear; "world lighting is untouched" | |
+| R29.5 | Separate from environmental lighting (local Volume or fullscreen shader) | injury | Done-verified | IJ33 "the red edge is its own screen overlay, not a post-processing Volume" | built as an OnGUI DrawTexture overlay (InjuryVignette.cs:106), not a Volume or fullscreen shader pass: lead to confirm this counts as "supported fullscreen" |
+| R29.6 | Setting: intensity | injury | Done-verified | IJ33 "intensity 0 turns the red edge off" | |
+| R29.7 | Setting: pulse reduction | injury | Done-verified | IJ33 "pulse reduction 100% holds it steady (0.00)" | |
+| R29.8 | Setting: heartbeat volume | injury | Done-verified | IJ33 "the heartbeat volume setting scales it (0.45 = 0.90 x 0.5)" | |
+| R29.9 | Footsteps, windups, trap sounds and speech audible; no global muffling | injury | Done-unverified | no ducking, snapshot or low-pass in the injury code (Heartbeat.cs:11, inspection) | muted trials; nobody has listened |
 
 ## R30. Load, injury and emergency dropping (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R30.1 | Use the existing Constitution and carry-capacity logic | injury | Not started | CharacterStats capacity exists | |
-| R30.2 | Count each item once | injury | Not started | | |
-| R30.3 | effective speed = base x load factor x injury factor x other factors | injury | Not started | claims: WeightMovement.cs (branch) | |
-| R30.4 | Configurable minimum for voluntary traversal; never overrides immobilisation or death | injury | Not started | | |
-| R30.5 | Load up to 50%: 1.00 | injury | Not started | | |
-| R30.6 | Over 50% through 70%: 0.95 | injury | Not started | | |
-| R30.7 | Over 70% through 85%: 0.85 | injury | Not started | | |
-| R30.8 | Over 85% through 100%: 0.75 | injury | Not started | | |
-| R30.9 | Over capacity if permitted: 0.55 | injury | Not started | | |
-| R30.10 | Check: 4 m/s, 82% load, 19% health gives about 2.89 m/s (4 x 0.85 x 0.85) | injury | Not started | | |
-| R30.11 | Check: dropping to 50% load restores 3.40 m/s with the injury (4 x 1.00 x 0.85) | injury | Not started | | |
-| R30.12 | Quick drop | injury | Not started | G drops one item today (EA line 39) | |
-| R30.13 | Drop individual items | injury | Not started | | |
-| R30.14 | Drop partial stacks | injury | Not started | | |
-| R30.15 | Inventory shows weight and movement changes | injury | Not started | | |
-| R30.16 | Drops land on reachable ground, never through floors | injury | Not started | | |
-| R30.17 | Dropped loot persists per expedition rules | injury | Not started | | |
+| R30.1 | Use the existing Constitution and carry-capacity logic | injury | Done-verified | IJ33 "41 one-pound ingots in a 50 lb pack (41/50)"; WeightMovement.cs:5 Inventory.MaxWeight (Constitution) | |
+| R30.2 | Count each item once | injury | Done-verified | IJ33 41/50 load; "nothing duplicated or lost (25+16)" | |
+| R30.3 | effective speed = base x load factor x injury factor x other factors | injury | Done-verified | IJ33 "4 m/s x 82% load x 19% health = 2.890" | |
+| R30.4 | Configurable minimum for voluntary traversal; never overrides immobilisation or death | injury | Done-verified | IJ33 "the voluntary floor lifts only load x injury; an explicit slow (x0.2) still applies in full" | |
+| R30.5 | Load up to 50%: 1.00 | injury | Done-verified | IJ33 "load table: 50 %=1.00 ..." | |
+| R30.6 | Over 50% through 70%: 0.95 | injury | Done-verified | IJ33 | |
+| R30.7 | Over 70% through 85%: 0.85 | injury | Done-verified | IJ33 | |
+| R30.8 | Over 85% through 100%: 0.75 | injury | Done-verified | IJ33 | |
+| R30.9 | Over capacity if permitted: 0.55 | injury | Done-verified | IJ33 "105 %=0.55" | |
+| R30.10 | Check: 4 m/s, 82% load, 19% health gives about 2.89 m/s (4 x 0.85 x 0.85) | injury | Done-verified | IJ33 "give 2.890 m/s (spec: about 2.89)" on the live body | |
+| R30.11 | Check: dropping to 50% load restores 3.40 m/s with the injury (4 x 1.00 x 0.85) | injury | Done-verified | IJ33 "3.400 m/s (spec: 3.40)" | |
+| R30.12 | Quick drop | injury | Done-verified | IJ33 "an equipped Pilgrim's Mace is unequipped and dropped in one action" | |
+| R30.13 | Drop individual items | injury | Done-verified | IJ33 same | |
+| R30.14 | Drop partial stacks | injury | Done-verified | IJ33 "a partial stack drop (16 of 20)" | |
+| R30.15 | Inventory shows weight and movement changes | injury | Done-unverified | WeightUI.cs / InventoryPanel.cs changes in 5fdb3c3 (inspection) | no capture |
+| R30.16 | Drops land on reachable ground, never through floors | injury | Done-verified | IJ33 "lies on the floor near the dropper's feet (y 0.09 vs feet 0.09)", "a drop aimed into a wall lands on open floor" | |
+| R30.17 | Dropped loot persists per expedition rules | injury | Partial | IJ33 "the saved pack holds the 25 kept" | the dropped pile itself is not shown to persist (injury pass 3) |
 | R30.18 | An eligible teammate can pick it up | injury | Not started | | network unverified (on hold) |
-| R30.19 | Dropping an equipped item recomputes grip, conduit, status, speed | injury | Not started | | uses Inventory.Regrip / CastingContext.Changed |
+| R30.19 | Dropping an equipped item recomputes grip, conduit, status, speed | injury | Done-unverified | IJ33 "the hand is empty afterwards (held True, dropped True)" | conduit, status and speed recompute not in the line |
 
 ## R31. Bleeding separate from low health (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R31.1 | Low health controls injury presentation; Bleeding controls blood loss and evidence | injury | Not started | StatusEffects.cs has Bleed | |
-| R31.2 | Critically injured without Bleeding leaves no trail | injury | Not started | | |
-| R31.3 | Bleeding player leaves evidence before critical health | injury | Not started | | |
-| R31.4 | Combined state particularly readable | injury | Not started | | |
-| R31.5 | Explicit application from slashes, punctures, bites, claws, traps, abilities | injury | Not started | | |
-| R31.6 | Respect armour or status resistance | injury | Not started | | |
-| R31.7 | Configure build-up, severity, duration or treatment, tick rate, attribution | injury | Not started | | |
-| R31.8 | Bandaging: short deliberate action, stops the wound and new deposits | injury | Not started | Professions.cs bandage is instant today | |
-| R31.9 | Existing marks persist until they expire | injury | Not started | | |
-| R31.10 | Ordinary healing restores health while an active wound still bleeds | injury | Not started | | |
-| R31.11 | Explicit curatives may treat both | injury | Not started | | |
-| R31.12 | Bandage consumption, interruption, cleanup deterministic | injury | Not started | | |
+| R31.1 | Low health controls injury presentation; Bleeding controls blood loss and evidence | injury | Done-verified | IJ33 "critically hurt (19%) without Bleeding: ... no blood and no scent"; "at 100 % health a minor bleed leaves 3 drops" | |
+| R31.2 | Critically injured without Bleeding leaves no trail | injury | Done-verified | IJ33 "(0 drops, 0 records)" | |
+| R31.3 | Bleeding player leaves evidence before critical health | injury | Done-verified | IJ33 "at 100 % health a minor bleed leaves 3 drops over 12 m" | |
+| R31.4 | Combined state particularly readable | injury | Partial | bleeding darkens the edge 12 % (InjuryVignette.cs:88, inspection) | no trial or capture (injury pass 3) |
+| R31.5 | Explicit application from slashes, punctures, bites, claws, traps, abilities | injury | Done-unverified | creature strikes and abilities apply with attribution (StatusEffects.cs, 5fdb3c3, inspection) | no trap source seen; no result line |
+| R31.6 | Respect armour or status resistance | injury | Done-unverified | worn defence shortens a wound (StatusEffects.cs, InjuryTuning.armourBleed, inspection) | no result line |
+| R31.7 | Configure build-up, severity, duration or treatment, tick rate, attribution | injury | Done-unverified | InjuryTuning asset (IJ33 line 1); attribution `StatusEffects.Cause` | no result line for build-up or tick rate |
+| R31.8 | Bandaging: short deliberate action, stops the wound and new deposits | injury | Done-verified | IJ33 "a bandage takes 1.6 s ... stops the wound using exactly one bandage"; "after bandaging: 10 m walked, no new drops" | |
+| R31.9 | Existing marks persist until they expire | injury | Done-verified | IJ33 "the 11 older scent records remain" | |
+| R31.10 | Ordinary healing restores health while an active wound still bleeds | injury | Done-verified | IJ33 "ordinary healing restores health (60) while the wound keeps bleeding" | |
+| R31.11 | Explicit curatives may treat both | injury | Done-unverified | inspection | no result line |
+| R31.12 | Bandage consumption, interruption, cleanup deterministic | injury | Done-verified | IJ33 "a blow interrupts the dressing and uses nothing", "exactly one bandage", "death leaves no dressing in progress" | |
 
 ## R32. Physical evidence (injury)
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R32.1 | Deposit by distance travelled, severity, speed, exertion | injury | Not started | | |
-| R32.2 | Minor bleeding: one drop per 3-5 m | injury | Not started | | |
-| R32.3 | Moderate: 1.5-3 m | injury | Not started | | |
-| R32.4 | Severe: 0.5-1.5 m | injury | Not started | | |
-| R32.5 | Limited stationary pooling (no hundreds of marks) | injury | Not started | | |
-| R32.6 | No trails across teleports | injury | Not started | | |
-| R32.7 | Pooled decals or projectors, ground raycasts, aligned normals, varied size/rotation, expiry | injury | Not started | | |
-| R32.8 | Stairs, slopes, moving surfaces, water, tile unloading | injury | Not started | | |
-| R32.9 | Separate scent records: owner, position, tile, time, intensity, expiry | injury | Not started | | handoff RT.14 |
-| R32.10 | Decal culling never erases AI memory | injury | Not started | | |
-| R32.11 | Scent and visible freshness plausibly related | injury | Not started | | |
+| R32.1 | Deposit by distance travelled, severity, speed, exertion | injury | Done-verified | IJ33 "blood spacing minor 3-5 m, moderate 1.5-3 m, severe 0.5-1.5 m, shorter when sprinting" | |
+| R32.2 | Minor bleeding: one drop per 3-5 m | injury | Done-verified | IJ33 "3 drops over 12 m (3-5 m apart)" | |
+| R32.3 | Moderate: 1.5-3 m | injury | Done-verified | IJ33 spacing line | |
+| R32.4 | Severe: 0.5-1.5 m | injury | Done-verified | IJ33 "a severe bleed (3 stacks) drops 5 times over 8 m (0.5-1.5 m apart)" | |
+| R32.5 | Limited stationary pooling (no hundreds of marks) | injury | Done-verified | IJ33 "standing still while bleeding pools 3 times at one spot (limit 3)" | |
+| R32.6 | No trails across teleports | injury | Done-verified | IJ33 "a 9 m jump in one frame (teleport) draws no trail across it" | |
+| R32.7 | Pooled decals or projectors, ground raycasts, aligned normals, varied size/rotation, expiry | injury | Done-verified | IJ33 "each drop on floor places a pooled blood mark (3 placed, 3 live)" | normals, size and rotation by inspection (BloodDecals.cs) |
+| R32.8 | Stairs, slopes, moving surfaces, water, tile unloading | injury | Partial | tile unloading releases the mark, not the scent (BloodDecals.cs:6, inspection) | stairs, moving surfaces, water not handled or shown (injury pass 3) |
+| R32.9 | Separate scent records: owner, position, tile, time, intensity, expiry | injury | Done-verified | IJ33 "each drop is a scent record: owner PlayerHumanoid, tile (1, 0), intensity 0.33, expires in 240 s" | |
+| R32.10 | Decal culling never erases AI memory | injury | Done-verified | IJ33 "every visible mark culled (0 live) while the scent trail stays in AI memory (11 records)" | |
+| R32.11 | Scent and visible freshness plausibly related | injury | Done-unverified | records decay (IJ33 "freshest strength 0.93") | the link between decal age and scent strength is not shown |
 
 ## R33. Predators follow evidence (ecology; not started)
 
@@ -1272,16 +1293,16 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.15 | Gear: two weapons of one family with different profiles | equipment | Done-verified | LEAD23 katana and longsword | |
 | R51B.16 | Anatomy: both thumbs, palm rigidity, arm reach, foot contacts frame by frame | rig | Partial | RG06 per case, RG11 walls | frame-by-frame through attacks not covered; QA metric dispute (R3.15) |
 | R51B.17 | No grip exploit, disappearing item, stale IK, duplicate conductivity | equipment | Done-verified | LEAD23 no item lost; mace + staff 85 %; RG06 SwordAfterGreatsword | |
-| R51B.18 | Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs | executions | Not started | | |
-| R51B.19 | Combat: survival, lethal critical, boss phase, interruption before commitment, owner loss, two simultaneous requests | executions | Not started | | |
-| R51B.20 | Combat: damage before, during and after immunity | executions | Not started | | |
-| R51B.21 | UI: no combat tutorial text | executions | Not started | GuardWarning.cs:13 text on master | |
-| R51B.22 | UI: red only marks unblockable windups | executions | Not started | | |
-| R51B.23 | UI: skull readable without wall visibility | executions | Not started | | |
-| R51B.24 | Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings | injury | Not started | | trials are muted: verify by data |
-| R51B.25 | Injury: threshold crossings, healing while bleeding, bandaging at low health | injury | Not started | | |
-| R51B.26 | Injury: high-health bleed, low health without bleed | injury | Not started | | |
-| R51B.27 | Load: varied loads, partial stack drop, re-equip, status expiry, respawn | injury | Not started | | |
+| R51B.18 | Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs | executions | Partial | EX37 Hound/Brute/Scavenger builds, two overlapping openings, 1.8 s timeout, wall selection; EX31 Bounds | no low (non-quadruped) target, no uneven stairs case |
+| R51B.19 | Combat: survival, lethal critical, boss phase, interruption before commitment, owner loss, two simultaneous requests | executions | Done-verified | EX37/IJ36 survival, lethal, Sovereign cap, Misaligned/TargetLost exits, claimant disappears, same-frame requests both ways | network unverified |
+| R51B.20 | Combat: damage before, during and after immunity | executions | Done-verified | EX37 "hits land before (True), are refused during (True) and land again after (True)" | |
+| R51B.21 | UI: no combat tutorial text | executions | Done-verified | EX37 "no combat instruction text in the HUD and in-world labels" | "Press K" kit label (R18.15) |
+| R51B.22 | UI: red only marks unblockable windups | executions | Done-verified | EX37 "the blockable swipe never glows"; EX42 "the warning on screen matches the blow being wound up (1510 frames agree, 0 differ)" | |
+| R51B.23 | UI: skull readable without wall visibility | executions | Done-verified | EX37 "behind a wall the skull is cleared"; skull_sizes.png looked at | |
+| R51B.24 | Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings | injury | Partial | IJ33 volume setting, pulse reduction, intensity 0 (data) | audibility and masking never heard (muted trials) |
+| R51B.25 | Injury: threshold crossings, healing while bleeding, bandaging at low health | injury | Done-verified | IJ33 crossings both ways, healing while bleeding, bandage at 11 % | |
+| R51B.26 | Injury: high-health bleed, low health without bleed | injury | Done-verified | IJ33 100 % bleed 3 drops; 19 % without bleed 0 drops | |
+| R51B.27 | Load: varied loads, partial stack drop, re-equip, status expiry, respawn | injury | Partial | IJ33 load table, partial stack drop, revive at 20 % | re-equip after drop and status expiry not in a result line |
 | R51B.28 | World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses | qa | Partial | QB08 ShapeCheck.Seeds 300 plans; QB13 Strata 100 x 3 | lighting/trap checks per seed |
 | R51B.29 | World: walk and sprint boundaries both ways; light changes | lighting | Partial | QB22 seed 11 both ways (fails) | more seeds after lighting merges |
 | R51B.30 | World: clue visibility, escape routes, trap persistence | traps | Not started | QB21 | |
@@ -1345,14 +1366,14 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | Status | Rows |
 |---|---:|
-| Done-verified | 229 |
-| Done-unverified | 82 |
-| Partial | 69 |
-| Not started | 540 |
-| Deviation-accepted | 29 |
-| Deviation-needs-decision | 20 |
+| Done-verified | 371 |
+| Done-unverified | 109 |
+| Partial | 89 |
+| Not started | 346 |
+| Deviation-accepted | 33 |
+| Deviation-needs-decision | 21 |
 | Out of scope (51D) | 4 |
-| **Closed (Done-verified + Deviation-accepted)** | **258 of 969 in scope (27%)** |
+| **Closed (Done-verified + Deviation-accepted)** | **404 of 969 in scope (42%)** (was 258, 27 %, at a8ba930) |
 
 By owner:
 
@@ -1362,18 +1383,20 @@ By owner:
 | rig | 51 | 16 | 12 | 17 | 1 | 4 | 101 |
 | equipment | 78 | 23 | 18 | 3 | 24 | 14 | 160 |
 | casting | 62 | 14 | 4 | 0 | 1 | 0 | 81 |
-| executions | 0 | 0 | 0 | 94 | 0 | 0 | 94 |
+| executions | 72 | 13 | 5 | 0 | 4 | 0 | 94 |
 | lighting | 0 | 0 | 2 | 32 | 0 | 0 | 34 |
-| injury | 0 | 0 | 0 | 117 | 1 | 0 | 118 |
+| injury | 70 | 14 | 15 | 17 | 1 | 1 | 118 |
 | ecology | 1 | 0 | 2 | 92 | 0 | 1 | 96 |
 | traps | 0 | 0 | 5 | 74 | 0 | 0 | 79 |
 | ambushes | 0 | 3 | 1 | 75 | 0 | 0 | 79 |
 | qa | 12 | 1 | 14 | 32 | 0 | 0 | 59 |
 
 By section group: sections 2-6 (rig) 99 rows, 51 Done-verified; 7-14 (equipment) 162, 79 Done-verified; 15-18 (casting) 57,
-42 Done-verified; 19-50 are almost wholly Not started on master (two QA repro rows in 24 and one corpse case in 37 are Done-verified).
+42 Done-verified; 19-23 (executions) 85 rows, 67 Done-verified, 4 Deviation-accepted, 10 Done-unverified, 4 Partial; 26-32 (injury) 109 rows,
+67 Done-verified, 1 Deviation-accepted, 12 Done-unverified, 11 Partial, 17 Not started, 1 Deviation-needs-decision; 24-25 and 33-50 are
+almost wholly Not started on master (two QA repro rows in 24 and one corpse case in 37 are Done-verified).
 
-## Decisions the lead or the person must take (all 20 Deviation-needs-decision rows)
+## Decisions the lead or the person must take (21 Deviation-needs-decision rows)
 
 1. Spears, battleaxes, warhammers two-handed only (R7.13, R7.15, R7.16, R9.21, R9.23, R9.24, R10.5): accept, or order one-handed movesets.
 2. Shields one-handed only (R7.19, R10.9): accept, or order a braced shield grip.
@@ -1384,13 +1407,15 @@ By section group: sections 2-6 (rig) 99 rows, 51 Done-verified; 7-14 (equipment)
 7. Thumb: fist base moved 7 deg against "preserve the base" (R3.14); weapon-grip middle joint left 42-45 deg off hinge (R3.17).
 8. Earth and Wind gestures have no school in the catalogue (R6.23, R6.24).
 9. Existing Hound crumb trail follows the live path, against "bleeding never gives live coordinates" (R33.6).
+10. Heartbeat source (R28.1): the takes are synthesized (HeartbeatForge). Approve downloading a CC0 recording (licence checked on the asset page), or have injury run the local MOSS-SoundEffect install QA found at C:\Users\Titan\MOSS-DUNGEON-Test (R28.5; LICENSES.md wrongly says it is not installed), or accept the synthesized take.
+11. Not a Deviation-needs-decision row, but the lead should confirm: the injury edge is an OnGUI DrawTexture overlay, not a local Volume or fullscreen shader pass (R29.5); and the lead listed R21.15 (staff/focus only), R23.1 and R23.11 (procedural skull) as open, while QA records them Deviation-accepted under Decision rule 2 and the section 23 fallback clause.
 
 ## Prioritized gap list by owner
 
 Priority 1 = blocks a reported symptom or a required encounter; 2 = spec rule not met; 3 = verification or documentation only.
 
 ### lead
-1. Take the nine decisions above; record each outcome here (Deviation-accepted or a corrective task).
+1. Take the ten decisions above (and confirm item 11); record each outcome here (Deviation-accepted or a corrective task).
 2. P2: expose starting values as Inspector tuning (RD.2): cast buffer, grip table, lean targets are code constants.
 3. P2: build-inclusion check for every merged feature (R51C.5) and a warning census (R51C.2).
 4. P3: after each batch re-run the preservation set on master: SaveCheck, CampaignCheck, DeathCheck, DayClockCheck, Evasion, Posture, ImpactCheck, ArmoryCheck, WeaponScalingCheck (R1.x Done-unverified rows).
@@ -1411,19 +1436,19 @@ Priority 1 = blocks a reported symptom or a required encounter; 2 = spec rule no
 4. P2: per-conduit tuning beyond power and delivery (mana cost, cast speed, channel efficiency, healing, duration) (R13.14); reach validated against sweeps (R9.10).
 5. P2: update item descriptions and tooltips to the Magic Conduit wording (R11.1, R1.17).
 6. P3: trials for grip rebinding and chord (R8.3, R8.4), switch while moving (R8.17), switch during execution/stagger/cast (R8.19), no cooldown/stamina/invulnerability gain (R8.21), immutable assets after play (R9.2), Inspector capture (R14.20-R14.22), carry vs operate (R7.26, R7.29).
-7. Hand off critical/execution/charge/hyperarmor profile fields to executions (R9.9).
+7. Critical, execution and hyperarmor are now read (CombatExecution.cs:197, HitReaction.cs:98); charge behaviour is still data only (R9.9).
 
 ### casting (corrective pass)
-1. P2: remove the remaining combat text: `combat.Announce`, the "Press K" label (R18.15).
+1. P2: remove the remaining "Press K to choose a starting kit" label (AbilityCaster.cs:584); `combat.Announce` is now DebugView-only (R18.15).
 2. P2: per-action interruption policies for jump, crouch, slide, dodge, guard, melee, hyperarmor; toggle compatibility (R18.4, R18.7).
 3. P3: trials for cast while walking/strafing/out of sprint (R18.1, R18.3), corners/moving targets/muzzle (R17.17), buffer cleared on incompatible change (R17.20), scene change cleanup (R17.13, R51B.12), persistent toggle rule (R12.15), melee plus spell from one input (R13.19), runtime casts through seal, mace and scepter (R14.14), self and sustained manifestations (R14.4, R14.6).
 4. P3: a muted visual review of slot glyphs, charge arc and refusal mark on monitor 2 (R18.9-R18.13, R18.16); add unlock and manifestation columns to the spell matrix (R51E.4).
 
-### executions (running; 94 rows)
-1. P1: R22.1-R22.5 remove GuardWarning text and every combat instruction; R22.6-R22.16 crimson tell from the true unblockable definition.
-2. P1: R19 posture break state and target selection; R20 single reservation with scoped immunity and every exit; damage once at impact.
-3. P2: R21 weapon and target-shape variants (nine families, four target shapes); R23 skull master at 1024 and checks at 32/48/64/96 px.
-4. Read GripProfile critical/execution fields (R9.9). Tests: R51B.18-R51B.23 including two simultaneous requests.
+### executions (merged 1a84847; 94 rows, 72 Done-verified)
+1. P2: katana/curved sword finish (R21.10): give the katana a family or an ExecutionRules unique item override with a quick-draw or fluid rotational cut.
+2. P2: nonhumanoid build shape (R21.7) and a low (non-quadruped) target in ExecutionCheck (R21.4, R51B.18); uneven stairs case (R51B.18).
+3. P2: IK or root motion in the alignment, or a documented reason (R20.4); record the MatchTarget decision in code or audit (R20.5).
+4. P3: result lines for tight-space close-range strike (R20.7), execution hit-stop (R20.14), limb accent (R22.8), skull overshoot/ink (R23.15), fade-near (R23.19); a muted capture of the glow and skull in dungeon light on monitor 2 (R0.2, R0.5, R22.12, R22.13); pipeline cost from a build (R22.16).
 
 ### lighting (running; 34 rows)
 1. P1: fix the outer to crimson step (`outside` flag switched at once) and pass SuperCheck.Dark seed 11 walking and sprinting (R24.4).
@@ -1431,11 +1456,13 @@ Priority 1 = blocks a reported symptom or a required encounter; 2 = spec rule no
 3. P2: volumetrics R25.1-R25.13 with tier fallbacks and exposed parameters; profile on a fixed route.
 4. Pre-existing PhaseIIITest.Dark brazier E-hold failure (R24.20).
 
-### injury (running; 118 rows)
-1. P1: load x injury speed with the exact tables and the 2.89 / 3.40 m/s checks (R27.4-R27.13, R30.5-R30.11).
-2. P1: bleeding separate from health, deliberate bandage, trail deposits at 3-5 / 1.5-3 / 0.5-1.5 m and scent records with owner/tile/time/expiry for ecology (R31, R32, RT.14).
-3. P2: heartbeat with licence record and BPM 80/95/115/130 by band, fade above 40 % (R28); vignette separate from WorldMood's global Vignette with three settings (R29).
-4. P2: hit reactions R26; emergency dropping R30.12-R30.19; camera stays still under reactions (re-run RigCheck View).
+### injury (merged da7f9b8 + 9ca073d; 118 rows, 70 Done-verified; pass 3 running on R32.8, R30.17, R31.4)
+1. P1: heartbeat source (R28.1-R28.12): MOSS-SoundEffect IS installed (C:\Users\Titan\MOSS-DUNGEON-Test, launch "Open MOSS SoundEffect.cmd", earlier output outputs\DUNGEON-Stone-Door.wav); generate with the spec settings (50 steps, 30 s, >= 3 s, CFG 4.0, sigma 5.0, the given prompt), or get the person's go-ahead for a CC0 download. Correct Art/Sound/LICENSES.md line 100.
+2. P2: carriage and limp with rig2 (R27.9, R27.11, R27.13-R27.23): shorter steps and a leg-level limp; dagger/sword/greatsword/shield/staff carriage.
+3. P2: heavy-hit weapon displacement and recovery step (R26.4); a directional local hit indicator (R26.12).
+4. P2: pass 3 rows: dropped pile persistence (R30.17), combined bleeding+injury readability (R31.4), stairs/moving surfaces/water for blood (R32.8).
+5. P3: InjuryCheck BPM measurement uses a 3 s window (20 BPM resolution): 115 BPM measured as 100, 130 as 120, within the 20 % tolerance; use a 6 s window or the inter-beat interval (R28.16-R28.18).
+6. P3: result lines for breathing (R27.7), no involuntary actions (R27.24), conduit/status recompute on dropping an equipped conduit (R30.19), inventory weight display (R30.15), bleed sources incl. traps, armour and tick rate (R31.5-R31.7, R31.11), scent vs decal freshness (R32.11).
 
 ### ecology (not started; 96 rows)
 1. P1: corpse rule at Carvable and at reward grant; attribution before death, persists through save/load and simulation; change PhaseIIITest.Kin check 4 and PhaseXEcosystem ~line 149 (R37). Must turn QB19 case 1 to PASS.

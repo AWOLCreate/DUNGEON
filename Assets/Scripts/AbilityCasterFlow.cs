@@ -159,7 +159,18 @@ public sealed partial class AbilityCaster
             case CastEnd.SpawnFailed:SpawnFailures++;break;
         }
         CastTrace.Close(t.id,end,why);
+        Ended?.Invoke(this,t.a,end);
     }
+    // For animation, sound and effects (RT.13): every stage an attempt enters, in order, and its one end.
+    //   Buffered   the press is kept (nothing shown on the body)
+    //   Windup     accepted: the gesture starts this frame
+    //   Committed  cost and cooldown applied; the effect is dispatched in the same frame (Executing)
+    //   Sustained  a held channel is running
+    //   Recovery   the effect has left; the body recovers
+    // Ended carries Completed, Rejected, Expired, Cancelled, Interrupted or SpawnFailed.
+    public static event System.Action<AbilityCaster,AbilityDefinition,CastStage> StageEntered;
+    public static event System.Action<AbilityCaster,AbilityDefinition,CastEnd> Ended;
+    void Mark(Attempt t,CastStage s){CastTrace.Step(t.id,s);StageEntered?.Invoke(this,t.a,s);}
     void Wait(AbilityDefinition a,float seconds){readyAt[a.id]=Time.time+seconds;waitOf[a.id]=seconds;}
     float Reserve(AbilityDefinition a)=>a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
     void Refund(Attempt t,float share)
@@ -184,12 +195,12 @@ public sealed partial class AbilityCaster
         var t=Open(a,slot,"key",true);
         // The second press of a toggle stops it: always allowed, whatever the cooldown, the mana or the body is doing.
         if(a!=null && toggles.ContainsKey(a.id)){EndToggle(a,"Let go");End(t,CastEnd.Completed,"Toggled off");return;}
-        string why=Start(t);
+        string why=BeginAttempt(t);
         if(why==null)return;
         if(!Waits(a,why)){Reject(t,why);return;}
         if(buffered!=null)End(buffered,CastEnd.Expired,"Replaced by a newer press");
         buffered=t;t.why=why;t.expires=Time.time+CastRules.Buffer;
-        CastTrace.Step(t.id,CastStage.Buffered);
+        Mark(t,CastStage.Buffered);
     }
     void KeyUp(int slot)
     {
@@ -202,9 +213,12 @@ public sealed partial class AbilityCaster
     {
         var t=buffered;
         if(t==null)return;
+        // What the press was for is gone: the slot now holds something else, or a menu has taken the keys.
+        if(t.slot>=0 && CharacterSkills.Slot(t.slot)!=t.a.id){End(t,CastEnd.Expired,"The slot changed");return;}
+        if(combat && combat.MenuOpen || Time.timeScale<=0){End(t,CastEnd.Expired,"A menu opened");return;}
         // A channel whose key has already been let go is never started late.
         if(t.rule.mode==CastMode.Hold && !t.held){End(t,CastEnd.Expired,"Released before it could start");return;}
-        string why=Start(t);
+        string why=BeginAttempt(t);
         if(why==null){buffered=null;return;}
         if(!Waits(t.a,why)){buffered=null;Reject(t,why);return;}
         t.why=why;
@@ -230,7 +244,7 @@ public sealed partial class AbilityCaster
         if(DungeonParty.Guest)return false;
         var t=Open(a,slot,"call",false);
         if(a!=null && toggles.ContainsKey(a.id)){EndToggle(a,"Let go");End(t,CastEnd.Completed,"Toggled off");return true;}
-        string why=Start(t);
+        string why=BeginAttempt(t);
         if(why==null)return true;
         // A call made in the last moment of the cooldown is kept as a key press would be, and answered yes: it will be
         // cast when the cooldown ends. A busy body is answered no at once, so a caller can tell and ask again.
@@ -238,7 +252,7 @@ public sealed partial class AbilityCaster
         {
             if(buffered!=null)End(buffered,CastEnd.Expired,"Replaced by a newer press");
             buffered=t;t.why=why;t.expires=Time.time+CastRules.Buffer;
-            CastTrace.Step(t.id,CastStage.Buffered);
+            Mark(t,CastStage.Buffered);
             return true;
         }
         Reject(t,why);
@@ -260,7 +274,7 @@ public sealed partial class AbilityCaster
 
     // Validation, then acceptance: the body takes the cast, the cost is paid once, and the cast is shown this frame.
     // Returns the first reason it could not start, or null when it has.
-    string Start(Attempt t)
+    string BeginAttempt(Attempt t)
     {
         var a=t.a;
         string why=Unusable(a);
@@ -280,15 +294,15 @@ public sealed partial class AbilityCaster
         if(why==null)why=Refuse(a);
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null)return why;
-        if(!combat.BeginCast(a.castTime,a.pose,!t.rule.fragile))return Busy;
+        if(!combat.BeginCast(a.castTime,a.pose,!CastRules.Fragile(a)))return Busy;
         // Nothing is paid yet: the cost is debited once, at commitment. The casting arm rises now.
-        combat.RaiseCastArm();
+        if(a.resource==AbilityResource.Mana)combat.RaiseCastArm(CastingContext.For(combat,a));
         t.paid=0;
         Accepted++;
         if(buffered==t)buffered=null;
         current=t;stage=CastStage.Windup;
         t.target=target;t.windupEnds=Time.time+a.castTime;t.charge=0;
-        CastTrace.Step(t.id,CastStage.Windup);
+        Mark(t,CastStage.Windup);
         Cue(a.castCue,Chest,Bus.Combat,.4f);
         if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,a.castTime+.1f);
         return null;
@@ -344,7 +358,7 @@ public sealed partial class AbilityCaster
     {
         var a=t.a;
         stage=CastStage.Committed;
-        CastTrace.Step(t.id,CastStage.Committed);
+        Mark(t,CastStage.Committed);
         // The hands are read again now, and what they hold now is what the cast is made with.
         var context=CastingContext.For(combat,a);
         string gone=context.valid?null:context.reason??"The hands no longer fit";
@@ -362,7 +376,7 @@ public sealed partial class AbilityCaster
         bool channel=t.rule.mode==CastMode.Hold && t.held;
         if(!channel)combat.EndCast(a.recovery,a.pose);
         stage=CastStage.Executing;
-        CastTrace.Step(t.id,CastStage.Executing);
+        Mark(t,CastStage.Executing);
         pendingTarget=t.target;
         failure=null;
         live=CastPower.From(a,context,1+t.rule.chargeBonus*t.charge);
@@ -387,11 +401,11 @@ public sealed partial class AbilityCaster
         if(channel)
         {
             stage=CastStage.Sustained;t.clock=0;channelPower=made;
-            CastTrace.Step(t.id,CastStage.Sustained);
+            Mark(t,CastStage.Sustained);
             return;
         }
         recoverUntil=Time.time+a.recovery;
-        CastTrace.Step(t.id,CastStage.Recovery);
+        Mark(t,CastStage.Recovery);
         End(t,CastEnd.Completed,null);
     }
     CastPower channelPower;
@@ -463,7 +477,8 @@ public sealed partial class AbilityCaster
             var light=toggles[id];
             if(!light){toggles.Remove(id);ToggleEnded(a,"Its light is gone");continue;}
             var rule=CastRules.For(a);
-            if(handsChanged && !rule.persists && !CastingContext.For(combat,a).valid){EndToggle(a,"The hands no longer fit");continue;}
+            // Asked every frame, not only on the equipment event: putting an item away does not raise it.
+            if(!rule.persists && !CastingContext.For(combat,a).valid){EndToggle(a,"The hands no longer fit");continue;}
             if(!combat.DrainMana(rule.drain*Time.deltaTime)){EndToggle(a,"Depleted");continue;}
             light.Sustain();
         }

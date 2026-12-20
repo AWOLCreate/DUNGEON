@@ -79,17 +79,17 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 35 | Travel between rooms | ecology | In progress (worker running) | |
 | 36 | Factions and conflict | ecology | In progress (worker running) | |
 | 37 | Corpse rule | ecology | In progress (worker running) | |
-| 38 | Recover prototype traps | traps | In progress (worker running) | |
-| 39 | Physical trap mechanisms | traps | In progress (worker running) | |
-| 40 | Tripwires and concealed floors | traps | In progress (worker running) | |
-| 41 | Recognition and disarming | traps | In progress (worker running) | |
-| 42 | Traps work on monsters | traps | In progress (worker running) | |
-| 43 | Placement anchors | traps | In progress (worker running) | |
-| 44 | Scavenger roles | ambushes | Not started | |
-| 45 | Golden Bait archway | ambushes | Not started | |
-| 46 | Other tactics | ambushes | Not started | |
-| 47 | Danger once per night | ambushes | Not started | |
-| 48 | Preparation budgets | ambushes | Not started | |
+| 38 | Recover prototype traps | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 39 | Physical trap mechanisms | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 40 | Tripwires and concealed floors | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 41 | Recognition and disarming | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 42 | Traps work on monsters | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 43 | Placement anchors | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
+| 44 | Scavenger roles | ambushes | In progress (worker running) | |
+| 45 | Golden Bait archway | ambushes | In progress (worker running) | |
+| 46 | Other tactics | ambushes | In progress (worker running) | |
+| 47 | Danger once per night | ambushes | In progress (worker running) | |
+| 48 | Preparation budgets | ambushes | In progress (worker running) | |
 | 49 | Population and distant simulation | ecology | In progress (worker running) | |
 | 50 | Replenishment experiment | ecology | In progress (worker running) | off by default |
 | 51 | Integrated verification | qa | Not started | |
@@ -136,7 +136,14 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - 491fd8d sp/equipment corrective: DungeonGrips clips, grip move lists, spears/axes/hammers versatile, Iron Dirk, 9 conduit items, GripTuning asset, stow points, gamepad grip, migration run. GRIP 66/0.
 - 691ccf0 sp/rig2: offEmpty/mainEmpty, weapon-grip thumb hinge fixed (fist base restored), sprint 16.6 deg, school cast profiles, limp, directional blow poses, RigTuning asset. RIG 202/0.
 
+- 48c9a41 sp/traps: tripwires (deadfall/alarm) and spike pits in Kista generation (36 pits, 51 wires over seeds 1-12), states, clues, monsters caught, anchors + gizmos, TrapLedger persistence (in-scene), TrapTuning asset. Open: R41.9-15 extended variants, R41.5 jamming, R39.6 prefab variants, R39.8 timed reset, R42.7 boss test, R43.7 bait/loot fields, SaveVault hook.
+
+- bf0e724 sp/injury3: blood per surface (stairs/water/moving/unload), separate injured vs bleeding cues (EVIDENCE 28/0), dropped-loot persistence tested.
+- 4d161a0 sp/qa: ledger refresh 404/969 closed (42%), FRAME_WAITS.md, TrialWait helper. MOSS is installed locally (C:\Users\Titan\MOSS-DUNGEON-Test): heartbeat to be generated with it.
+- a580e35 sp/casting corrective: HUD slot visuals reviewed (40 captures), audio verified short of hearing (device run silenced), all delivery styles incl. 9 new conduits, Sustained branch, CastTuning asset, Announce/Press K removed, Start renamed BeginAttempt. Open: R17.17, R18.9, R18.16 monitor-2 build review.
+
 ## Known test conflicts
+- CampaignCheck hollowdeep 22/3 in .QAMirror on base c87ed7b too (no Hollowdeep work offered): test-copy save/contract state suspected; QB15 passed 23/0 earlier. Lead to re-run in a clean copy.
 - InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
