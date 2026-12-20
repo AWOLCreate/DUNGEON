@@ -902,7 +902,6 @@ GameObject:
   - component: {fileID: 5199179474579218653}
   - component: {fileID: 4168448544948555157}
   - component: {fileID: 3738244651731859997}
-  - component: {fileID: 4613932580099521555}
   - component: {fileID: 6383625155888858012}
   m_Layer: 0
   m_Name: Knight
@@ -1013,79 +1012,6 @@ MonoBehaviour:
   attempts: 0
   parries: 0
   Hoard: {fileID: 0}
---- !u!114 &4613932580099521555
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7694747445365877502}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CreatureVariant
-  rule:
-    id: knight
-    title: Grave Knight
-    role: 
-    tribe: 11
-    scale: 1
-    hp: 1
-    poise: 1
-    speed: 1
-    damage: 1
-    resist: 0
-    tint: {r: 1, g: 1, b: 1, a: 1}
-    tintStrength: 0
-    pieces: []
-    parts: []
-    caution: -1
-    fleeAt: -1
-    fleeSeconds: -1
-    nerve: -1
-    stalk: -1
-    stalkSeconds: -1
-    lightShy: -1
-    darkSight: -1
-    callRange: -1
-    ambush: -1
-    ambushSeconds: -1
-    territory: -1
-    fickle: -1
-    preyOnWounded: -1
-    guard: 0.5
-    guardArc: 110
-    feint: 0
-    slip: 0
-    rally: 0
-    routSeconds: 4
-    fade: 0
-    glare: 0.05
-    glareHurt: 1
-    dazzleSeconds: 6
-    armor: 0
-    commit: 1
-    recover: 1
-    quakeStrike: 
-    quake: 0
-    quakeInner: 1
-    quakeDamage: 0
-    inflict: 0
-    inflicts: 0
-    inflictChance: 0
-    resists: []
-    pitch: 1
-    glow: {r: 0, g: 0, b: 0, a: 0}
-    glowRange: 0
-    spoils: []
-    fromDepth: 0
-    chance: 0
-    perDay: 0
-    arrival: 0
-    fromDay: 1
-    darkOnly: 0
-    leads: 0
 --- !u!114 &6383625155888858012
 MonoBehaviour:
   m_ObjectHideFlags: 0

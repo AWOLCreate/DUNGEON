@@ -12,6 +12,12 @@ public sealed class GraveKnight : MonoBehaviour
 {
     [Tooltip("Metres from its post to each corner of the round.")] public float round=5;
     [Tooltip("Seconds it stands at each corner.")] public float pause=4;
+    // Plate and a raised blade: what comes at its front is turned by this share, unless it is itself striking or reeling.
+    // (Kept here: a CreatureVariant cannot be saved on a prefab, its class has no file of its own.)
+    [Range(0,.9f)] public float guard=.5f;
+    [Range(1,180)] public float guardArc=110;
+    public int Turned {get;private set;}
+    float nextSpark;
     public readonly List<Vector3> route=new();
     public Vector3 Post {get;private set;}
     public int Stops {get;private set;}
@@ -25,7 +31,30 @@ public sealed class GraveKnight : MonoBehaviour
     int stop;
     float next;
     bool ready,away;
-    void Awake()=>brain=GetComponent<MonsterBrain>();
+    void Awake()
+    {
+        brain=GetComponent<MonsterBrain>();
+        var life=GetComponent<Health>();
+        if(life && guard>0 && life.Scale==null)life.Scale=Weigh;
+    }
+    public bool Guarding(Vector3 from)
+    {
+        if(guard<=0 || !brain || brain.Life==null || brain.Life.IsDead || brain.Committed || brain.State is HuntState.Stagger or HuntState.Flinch or HuntState.Flee)return false;
+        var to=from-transform.position;to.y=0;
+        return to.sqrMagnitude<.0001f || Vector3.Angle(transform.forward,to)<=guardArc*.5f;
+    }
+    int Weigh(CombatImpact hit,int amount)
+    {
+        if(!Guarding(hit.source?hit.source.position:hit.point))return amount;
+        Turned++;
+        if(Time.time>=nextSpark)
+        {
+            nextSpark=Time.time+.25f;
+            AudioCuePlayer.Play("Armor",hit.point,Bus.Combat,.5f,false,40);
+            HuntCue.Burst(hit.point,new Color(.72f,.76f,.84f),7);
+        }
+        return Mathf.Max(1,Mathf.RoundToInt(amount*(1-guard)));
+    }
     void Init()
     {
         if(brain.Motion==null || brain.Life==null)return;

@@ -608,3 +608,81 @@ What this capture does not give:
   built player cannot list its frame's events without an editor attached to it, and an editor window cannot be put
   on monitor 2 from the command line without first appearing wherever Windows opens it, which may be the primary
   monitor; screen2.ps1 only handles a built player. So that one capture stays open under the standing order.
+
+## 14. Pass 5 (branch `sp/ecology5`)
+
+### What lies about survives a resume
+`ExpeditionSave` now keeps every thing lying in the dungeon with what it is (kind, count, wear, enchantment, hidden
+lore, the "put down by a player" mark), not only where the dungeon's own things lay:
+- **The dungeon's own** (under the world, not put down, not set out by a fixture): matched by name and place against
+  what the rebuilt dungeon lays out, as before; one that the rebuild does not lay out again is made from what was kept.
+- **Everything else** (put down by the player, a carved body's spoils, what an opened chest, a found cache or a shrine
+  set out, anything a creature dropped): made again once, where it lay, from its kept data.
+- **Fixtures**: every fixture that has a state (`Interactable.State`: caches, shrines, gates, levers, braziers; chests as
+  before) is set as it was through its own `Restore`, before any loot is matched, so a found cache does not set its
+  things out twice. Trap handles follow their traps (TrapSave).
+- **Not kept twice**: what stands in the caravan is the run's cargo (`RunManager.savedCaravanCargo`) and is left to it.
+Old records (pass 4) have no such lists and behave as they did.
+
+Trial (two editor processes, `EcologyCheck.Quit` then `EcologyCheck.Resume`): a chest is opened and its four things
+left, a Scavenger is killed and carved and its spoil left, the idol picked up earlier is put down again elsewhere with
+wear 3.5 through `Inventory.Drop`. After Continue each of the six lies there once, 0.00 m off, with its count, wear and
+loose mark; the count of everything lying is the same (51); a save taken straight away records the same lists; the
+idol goes back into the pack with its wear.
+
+Still not kept across a resume: a thing a creature is carrying at the moment of the save is laid where it was held;
+mineral deposits (Hollowdeep) keep their state only through `Interactable.State`; a Mimic's lure is set through its own
+`Restore`. Network play is not covered (on hold).
+
+### Errors in the build log
+- **"The referenced script on this Behaviour (Game Object 'Knight') is missing"**: mine. The Grave Knight's builder put
+  a `CreatureVariant` on the prefab for its frontal guard; that class lives in `CreatureVariants.cs`, has no script file
+  of its own, and so could not be saved: the prefab held an empty script reference and the Knight had no guard in play.
+  The guard is now `GraveKnight`'s own (half of what comes at its front 110 degrees, unless it is striking or reeling),
+  the dead component is out of the prefab and the builder. Kinds trial: 40 at its back costs 40, at its front 20, no
+  missing component.
+- **"Failed to create agent because there is no valid NavMesh"**: not from the creatures. `DungeonScene` has held, since
+  the baseline, the first game's `Enemy` object with an enabled NavMeshAgent; it is the template the old generator
+  clones, and the ruins rename it "Legacy hunt template" and switch it off at once. It wakes before any NavMesh exists.
+  The person's own build log of 18 December (before the Knight existed) has the same line twice. Fix: the template's
+  agent is off in the scene (one line), and the old generator switches an agent on when it really sends an enemy out
+  (`DungeonGenerationDirector.SpawnEnemy`, one line), so the old path keeps its behaviour.
+- **"Missing fader ..." (AudioCuePlayer)**: only in a build made from a test copy with audio disabled
+  (`m_DisableAudio: 1`: the mixer takes no values). The person's normal build log has none; both logs from
+  audio-disabled copies have twelve. Not a fault of the game.
+
+### A light cut and a Brute at 1.55 m
+Measured in the combat lab (`PhaseIIITest.Posture` with a probe, log GB1Probe; Wayfarer sword, blade 0.10-0.87 m, held
+reach 1.50 m):
+
+| Brute | distance | nearest the blade came to a hit volume | result |
+|---|---|---|---|
+| idle (has not seen the player) | 1.55 m | 0.11 m short of the upper torso | miss |
+| alert | 1.55 m | 0.09 m from the forearm plate | hit (3.5 posture) |
+| idle | 1.38 m (as close as one can stand) | 0.03 m inside the torso | hit (5.0) |
+| alert | 1.38 m | 0.05 m inside the forearm plate | hit (5.0) |
+
+There is no rule about awareness in the contact code (`MeleeContact.Sample` sweeps the blade against the creature's
+hit volumes and nothing else). The difference is the pose: alert, the Brute's forearm stands 5-7 cm further forward.
+The numbers behind it: in a light cut the sword's point travels at most 1.13 m in front of the player's centre (at
+1.3-1.4 m height); "held reach 1.50 m" is a cap on how far from the chest a contact may be, not how far the cut goes.
+The Brute's torso volumes begin 0.42 m in front of its centre, but its blocking radius is 0.86 m, so the player cannot
+stand nearer than 1.38 m and the whole band in which a light cut lands on an idle Brute is 1.38-1.53 m.
+**Verdict: not intended by any rule, and not a fault of the cut.** The blade does reach what it reaches; the Brute
+keeps the player further out than its body is. A drawn blade at 1.55 m is 2 cm short of an idle Brute. What should
+change is the Brute's blocking radius against its hit volumes (about 0.6 m would give a 0.4 m band), or its torso
+volumes; that is the creature's and combat's ground (Phase III definition, executions/rig), not ecology's, and it
+touches navigation, spawn spacing and every Brute fight, so it is reported, not changed here. The trial's 1.55 m
+placement sits on the edge of that band, which is why a 0.14 s difference in when the Brute first looked decided it.
+
+### Found while checking the fixes in a build (GF1PerfBuild, run muted on monitor 2)
+- **"Unknown sound: BatIdle", "Unknown sound: SkeletonIdle"**: mine by omission. `DistantCalls` named a far creature's
+  call by its tribe; the kinds added in pass 3 have another kind's voice (Skeleton and Knight the Scavenger's, Spider
+  and Brood Mother the Deepcrawler's, Bat the Burrower's), so their distant call was an error and silence. It now asks
+  the kind's definition for its voice and stays quiet if the bank has no such sound. Kinds trial: every kind in
+  `Resources/Hunt` has an idle and a roused voice in the bank.
+- After the fixes the build log has no "Failed to create agent", no missing script, no unknown sound; what is left are
+  the 12 "Missing bus" and 12 "Missing fader" lines of an audio-disabled copy.
+- The Kinds trial's "pursuit limit: the Knight" check failed in 2 runs of 5: the Knight had not left its ground (12.7 m
+  of a 20 m leash) but was read in `Investigate`, which the check did not accept. The Knight is meant to go and look
+  and come back; the check now watches it 12 s longer and fails only if it leaves its ground. No game code changed.
