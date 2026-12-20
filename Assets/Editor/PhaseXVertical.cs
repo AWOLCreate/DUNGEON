@@ -14,6 +14,7 @@ public static class PhaseXVertical
     const string Key="PhaseX.vertical";
     static int count,errors,frames;
     static readonly Queue<(string label,Func<bool> step,int limit)> steps=new();
+    static Action Note; // set once the lift is chosen: lift state and what stands under the cage, logged on a timeout
     static PhaseXVertical(){EditorApplication.update+=Tick;}
     static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
 
@@ -53,7 +54,7 @@ public static class PhaseXVertical
         var s=steps.Peek();
         bool done;
         try{done=s.step();}catch(Exception e){Ok(false,s.label+" threw "+e.Message);done=true;}
-        if(done || ++frames>s.limit){if(!done)Ok(false,s.label+" timed out");steps.Dequeue();frames=0;}
+        if(done || ++frames>s.limit){if(!done){Ok(false,s.label+" timed out");Note?.Invoke();}steps.Dequeue();frames=0;}
     }
     static void Finish(int code){Time.captureFramerate=0;SessionState.SetString(Key,"");SessionState.EraseInt("Kista.Seed");EditorApplication.Exit(code);}
     static void Setup()
@@ -94,6 +95,13 @@ public static class PhaseXVertical
         steps.Enqueue(("land",()=>frames>90,100));
         var lift=lifts[0];
         float deck0=0;
+        Note=()=>{
+            var f=typeof(MineLift).GetField("stuck",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            var w=typeof(MineLift).GetField("waiting",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            var under=Physics.OverlapBox(lift.cage.position+Vector3.up*-.15f,new Vector3(1.35f,.25f,1.35f),lift.cage.rotation,~0,QueryTriggerInteraction.Collide);
+            var over=Physics.OverlapBox(lift.cage.position+Vector3.up*3f,new Vector3(1.35f,.25f,1.35f),lift.cage.rotation,~0,QueryTriggerInteraction.Collide);
+            Debug.Log($"X note lift {lift.key}: position {lift.Position:0.000} target {lift.Target} moving {lift.Moving} stuck {f?.GetValue(lift)} waiting {w?.GetValue(lift)}; cage {lift.cage.position}, lift base {lift.transform.position}; player {me.transform.position} (local {lift.transform.InverseTransformPoint(me.transform.position)}), climbing {me.Climbing}; under the cage: {string.Join(", ",under.Select(c=>c.name+(c.GetComponentInParent<CharacterController>()?"[CC]":"")+(c.GetComponentInParent<MonsterBrain>()?"[monster]":"")))}; over: {string.Join(", ",over.Select(c=>c.name+(c.GetComponentInParent<CharacterController>()?"[CC]":"")+(c.GetComponentInParent<MonsterBrain>()?"[monster]":"")))}");
+        };
         steps.Enqueue(("board the lift",()=>{Put(lift.cage.position+Vector3.up*.3f);deck0=lift.cage.position.y;return true;},2));
         steps.Enqueue(("ride up",()=>lift.Position>=1 && !lift.Moving,1500));
         steps.Enqueue(("arrive at the top",()=>{

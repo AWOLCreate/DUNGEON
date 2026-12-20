@@ -3,8 +3,11 @@
 # Copies the worker's Assets/Packages/ProjectSettings into its own Unity copy (never the main project), runs Unity in batch
 # mode there, and prints the result lines. Logs go to C:\Users\Titan\Documents\Dungeon-logs\<Log>.log (outside the repo).
 # Refuses to start if a Unity process already has that copy open.
+# -AudioMuted: for trials that need a live audio device (mixer levels, sound cues). The copy keeps audio ON
+# (m_DisableAudio 0) but Unity gets -mute: QuietLaunch (player) and QuietPlay (editor) hold AudioListener.volume at 0 and
+# the editor's master mute on, and log "QUIET AudioListener.volume == 0" at the start of play. Nothing is audible.
 param([Parameter(Mandatory)][string]$Tree, [Parameter(Mandatory)][string]$Mirror, [Parameter(Mandatory)][string]$Method,
-      [Parameter(Mandatory)][string]$Log, [string[]]$Extra, [int]$Timeout = 1500, [switch]$NoSync)
+      [Parameter(Mandatory)][string]$Log, [string[]]$Extra, [int]$Timeout = 1500, [switch]$NoSync, [switch]$AudioMuted)
 
 $unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe'
 $main  = 'C:\Users\Titan\Documents\Dungeon'
@@ -26,14 +29,20 @@ if (-not $NoSync -and $Tree -ine $Mirror) {
 # Silent and off-screen: the person uses the monitor for other work. Audio is disabled in the test copy only (never in the
 # worktree or the main project), Unity runs in batch mode (no window), and nothing here starts a player build or game window.
 $am = Join-Path $Mirror 'ProjectSettings\AudioManager.asset'
-if (Test-Path $am) { (Get-Content $am -Raw) -replace 'm_DisableAudio: 0','m_DisableAudio: 1' | Set-Content $am -NoNewline }
+if (Test-Path $am) {
+    if ($AudioMuted) { (Get-Content $am -Raw) -replace 'm_DisableAudio: 1','m_DisableAudio: 0' | Set-Content $am -NoNewline }
+    else { (Get-Content $am -Raw) -replace 'm_DisableAudio: 0','m_DisableAudio: 1' | Set-Content $am -NoNewline }
+}
 $file = Join-Path $logs "$Log.log"
 # -Method compile only compiles and imports, then quits.
 $args2 = if ($Method -eq 'compile') { @('-batchmode','-quit','-projectPath',$Mirror,'-logFile',$file) } else { @('-batchmode','-projectPath',$Mirror,'-executeMethod',$Method,'-logFile',$file) }
+if ($AudioMuted) { $args2 += '-mute' }
 if ($Extra) { $args2 += $Extra }
 $p = Start-Process $unity -ArgumentList $args2 -PassThru -WindowStyle Hidden
 if (-not $p.WaitForExit($Timeout * 1000)) { $p.Kill(); "TIMEOUT after $Timeout s" }
 "exit $($p.ExitCode)  log $file"
-Select-String -Path $file -Pattern 'results \d+ checks', ' FAIL', 'error CS\d+', 'Exception', 'executeMethod' |
+if ($AudioMuted -and $Method -ne 'compile' -and -not (Select-String -Path $file -Pattern 'QUIET AudioListener.volume == 0' -Quiet)) {
+    'WARNING: -AudioMuted run logged no "QUIET AudioListener.volume == 0" line' }
+Select-String -Path $file -Pattern 'results \d+ checks', ' FAIL', 'error CS\d+', 'Exception', 'executeMethod', 'QUIET ' |
     Select-Object -Last 60 | ForEach-Object { $_.Line }
 exit $p.ExitCode
