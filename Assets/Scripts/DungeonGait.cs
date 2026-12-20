@@ -415,11 +415,25 @@ public sealed class DungeonGait
     }
     // The arms' share of a cast, by school, laid over the cast gesture once it has been applied (LiveCharacterAnimation).
     CastSchoolArms schoolArms;
+    float thinOff;
     CastSchoolArms.School armsNow;float armsSize=1;
     public CastSchoolArms SchoolArms=>schoolArms;
+    // R3.20: a thin wand carried in the off hand is held in the weapon grip's own finger shape (the same the main hand
+    // closes on it with). The off hand's hold (MeleeContact.Carry, laid on after the pose) is a full clench made for a
+    // torch's haft: on a shaft this thin it closed the fingers through it.
+    void ThinHold(float dt)
+    {
+        if(!HasPose("Hand_GripX"))return;
+        var carried=CastingContext.HandsOf(combat).off;
+        thinOff=Mathf.MoveTowards(thinOff,carried && carried.conduit==ConduitKind.Wand && !combat.HeldTwoHanded?1:0,dt*6);
+        if(thinOff<=0)return;
+        var grip=strikes.clips["Hand_GripX"].rotations;
+        for(int i=arms[0][3]+1;i<joints.Length && fingers[i];i++)joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,grip[i],thinOff);
+    }
     public void CastArms(float dt)
     {
         if(!combat || !animator)return;
+        ThinHold(dt);
         schoolArms??=new CastSchoolArms(animator);
         if(castSpec.arms!=CastSchoolArms.School.None){armsNow=castSpec.arms;armsSize=castSpec.armSize<=0?1:castSpec.armSize;}
         var gesture=combat.CastGesture;

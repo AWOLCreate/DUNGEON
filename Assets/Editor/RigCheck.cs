@@ -227,6 +227,52 @@ public static partial class RigCheck
             wristL=Local("LeftHand"),wristR=Local("RightHand"),bindL=FromBind("LeftThumb3"),bindR=FromBind("RightThumb3"),view=ViewWrist(),
             elbowL=Vector3.Angle(B("LeftUpperArm").position-B("LeftLowerArm").position,B("LeftHand").position-B("LeftLowerArm").position)};
     }
+    // A held shaft against the fingers of the hand that holds it: the shaft's thickness (the smaller of its two cross
+    // measures, over every mesh of the model), the nearest and furthest finger joint from its middle line (the two
+    // outer joints of each finger and of the thumb), and how many of them lie inside it.
+    static (float near,float far,float thick,int inside) Shaft(Transform model,string side)
+    {
+        var b=new Bounds();bool any=false;
+        foreach(var f in model.GetComponentsInChildren<MeshFilter>())
+        {
+            if(!f.sharedMesh)continue;
+            var mb=f.sharedMesh.bounds;
+            for(int k=0;k<8;k++)
+            {
+                var corner=mb.center+Vector3.Scale(mb.extents,new Vector3((k&1)==0?-1:1,(k&2)==0?-1:1,(k&4)==0?-1:1));
+                var local=model.InverseTransformPoint(f.transform.TransformPoint(corner));
+                if(!any){b=new Bounds(local,Vector3.zero);any=true;}else b.Encapsulate(local);
+            }
+        }
+        if(!any)return (0,0,0,99);
+        var size=Vector3.Scale(b.size,model.lossyScale);
+        int axis=size.x>size.y?(size.x>size.z?0:2):(size.y>size.z?1:2);
+        var dir=model.TransformDirection(axis==0?Vector3.right:axis==1?Vector3.up:Vector3.forward).normalized;
+        var on=model.TransformPoint(b.center);
+        // The shaft where the hand is: the widest any vertex within 5 cm of the wrist along the shaft stands off its middle line.
+        var wrist=B(side+"Hand").position;float thick=0;
+        foreach(var f in model.GetComponentsInChildren<MeshFilter>())
+        {
+            if(!f.sharedMesh || !f.sharedMesh.isReadable)continue;
+            foreach(var v in f.sharedMesh.vertices)
+            {
+                var w=f.transform.TransformPoint(v)-on;float along=Vector3.Dot(w,dir);
+                if(Mathf.Abs(along-Vector3.Dot(wrist-on,dir))>.05f)continue;
+                thick=Mathf.Max(thick,(w-dir*along).magnitude*2);
+            }
+        }
+        if(thick<=0)thick=axis==0?Mathf.Min(size.y,size.z):axis==1?Mathf.Min(size.x,size.z):Mathf.Min(size.x,size.y);
+        float near=9,far=0;int inside=0;
+        for(int i=0;i<names.Length;i++)
+        {
+            if(!names[i].StartsWith(side) || !(names[i].EndsWith("2") || names[i].EndsWith("3")) || names[i].Contains("Arm") || names[i].Contains("Leg"))continue;
+            var q=jointBones[i].position-on;
+            float d=(q-dir*Vector3.Dot(q,dir)).magnitude;
+            near=Mathf.Min(near,d);far=Mathf.Max(far,d);
+            if(d<thick*.5f)inside++;
+        }
+        return (near,far,thick,inside);
+    }
     static void Shots(string name,bool hands=true)
     {
         float yaw=p.transform.eulerAngles.y;
@@ -361,6 +407,43 @@ public static partial class RigCheck
                 Ok(!InView(r.view),$"{k.name}: standing, the first-person view shows no empty fist held up (left wrist at ({r.view.x:F2},{r.view.y:F2}) of the screen)");
                 Ok(r.wristL.y<.12f && r.elbowL>130,$"{k.name}: the empty arm hangs (wrist {r.wristL.y:F2} m above the pelvis, elbow {r.elbowL:F0} degrees open)");
             }
+        }
+        // R3.20: each hand gripping a thin wand (the Ashwood Wand). The thumb stays on its hinge, the hand closes round
+        // the shaft, and no finger joint is inside it.
+        {
+            var wand=Item("Loadout/Conduits/ConduitWand");
+            for(int hand=1;hand>=0;hand--)
+            {
+                Place();
+                foreach(var _ in Wield(hand==1?"Loadout/Conduits/ConduitWand":null,null))yield return null;
+                if(hand==0)
+                {
+                    bag.AddItem(wand.Create());
+                    int at=bag.items.FindLastIndex(i=>i.definition==wand && !i.equipped);
+                    if(at>=0){bag.items[at].offHand=true;for(float until=Time.time+3;!bag.items[at].equipped && Time.time<until;){bag.Equip(at,GearSlot.OffHand);yield return null;}}
+                }
+                foreach(var _ in Seconds(hand==0?4:1.5f))yield return null;
+                string side=hand==1?"Right":"Left",tag=hand==1?"Wand":"WandLeft";
+                var r=Read();
+                var model=c.Contact!=null?(hand==1?c.Contact.Model:c.Contact.OffModel):null;
+                var (near,far,thick,inside)=model?Shaft(model,side):(0,0,0,99);
+                var tip=hand==1?r.r3:r.l3;var mid=hand==1?r.r2:r.l2;float curl=hand==1?r.curlR:r.curlL;
+                Note($"hands {tag} standing {r}; held model {(model?model.name:"-")}, shaft {thick*1000:F1} mm thick; finger joints {near*1000:F1} to {far*1000:F1} mm from its middle line, {inside} inside it");
+                Shots("Hands_"+tag);
+                Intact("holding "+tag);
+                Ok(model && tip.off<=12 && tip.flex>=-5 && tip.flex<=82 && mid.off<=30,
+                    $"{side} hand on the thin wand (R3.20): the thumb tip bends only about its hinge ({tip.flex:F0} closed, {tip.off:F0} off it; at most 12) and its middle joint is {mid.off:F0} off (at most 30)");
+                Ok(model && curl>115 && inside==0 && near<.03f,
+                    $"{side} hand on the thin wand (R3.20): the hand is closed round it (fingers {curl:F0}; a grip is 115 or more), no finger joint is inside the {thick*1000:F0} mm shaft (the nearest joint's centre is {near*1000:F1} mm from its middle line, the finger's own flesh lying on it)");
+                // On the move and in a cast the hold is kept.
+                pad.MoveInput(Vector2.up);
+                foreach(var _ in Seconds(1.2f))yield return null;
+                var run=Read();var runTip=hand==1?run.r3:run.l3;
+                var (nearRun,_,_,insideRun)=model?Shaft(model,side):(0,0,0,99);
+                Ok(runTip.off<=12 && insideRun==0 && (hand==1?run.curlR:run.curlL)>115,$"{side} hand on the thin wand, running: thumb tip {runTip.off:F0} off its hinge, fingers {(hand==1?run.curlR:run.curlL):F0} closed, no joint inside the shaft (nearest {nearRun*1000:F1} mm)");
+                foreach(var _ in Rest())yield return null;
+            }
+            foreach(var _ in Wield(null,null))yield return null;
         }
         // Occupied off hands keep their hold.
         Ok(reads["SwordShield"].curlL>120,$"a shield is gripped (fingers {reads["SwordShield"].curlL:F0} closed)");
