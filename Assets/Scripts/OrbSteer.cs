@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 // Section 14 (R14.11): an orb's Fireball can be steered a little. While a projectile cast through a conduit whose
@@ -8,16 +7,12 @@ using UnityEngine;
 // first seen, from what it was cast through (CastPower.conduit and the grip at that moment), so a change of gear afterwards
 // changes nothing already cast. Speed, reach, damage and the cast itself are untouched: only the heading bends.
 //
-// SpellEffect belongs to casting and keeps its flight fields private; until it exposes them this reads and writes them by
-// reflection (direction, caster, ability, power, mode). Nothing here can create, hit or cost anything.
+// SpellEffect (casting) exposes what a thing in flight is (IsProjectile, Caster, Ability, Power) and lets its heading be
+// set (Direction); nothing is read by reflection. Nothing here can create, hit or cost anything.
 public sealed class OrbSteer : MonoBehaviour
 {
-    static readonly FieldInfo fDirection=typeof(SpellEffect).GetField("direction",BindingFlags.NonPublic|BindingFlags.Instance);
-    static readonly FieldInfo fCaster=typeof(SpellEffect).GetField("caster",BindingFlags.NonPublic|BindingFlags.Instance);
-    static readonly FieldInfo fAbility=typeof(SpellEffect).GetField("ability",BindingFlags.NonPublic|BindingFlags.Instance);
-    static readonly FieldInfo fPower=typeof(SpellEffect).GetField("power",BindingFlags.NonPublic|BindingFlags.Instance);
-    static readonly FieldInfo fMode=typeof(SpellEffect).GetField("mode",BindingFlags.NonPublic|BindingFlags.Instance);
-    public static bool Available=>fDirection!=null && fCaster!=null && fAbility!=null && fPower!=null && fMode!=null;
+    // Kept for callers that asked whether the flight fields could be reached: they are public members now.
+    public static bool Available=>true;
 
     CombatController combat;AbilityCaster caster;PlayerAttack view;
     readonly Dictionary<SpellEffect,float> flying=new();
@@ -66,9 +61,9 @@ public sealed class OrbSteer : MonoBehaviour
         // New projectiles of this caster: the rate they were cast with.
         foreach(var e in FindObjectsByType<SpellEffect>())
         {
-            if(!e || flying.ContainsKey(e) || (AbilityCaster)fCaster.GetValue(e)!=caster || fMode.GetValue(e).ToString()!="Projectile")continue;
-            var power=(CastPower)fPower.GetValue(e);
-            var a=(AbilityDefinition)fAbility.GetValue(e);
+            if(!e || flying.ContainsKey(e) || e.Caster!=caster || !e.IsProjectile)continue;
+            var power=e.Power;
+            var a=e.Ability;
             float rate=0;
             if(power.conduit && a!=null)
             {
@@ -84,12 +79,12 @@ public sealed class OrbSteer : MonoBehaviour
             var e=pair.Key;
             if(!e){gone.Add(e);continue;}
             if(pair.Value<=0)continue;
-            var dir=(Vector3)fDirection.GetValue(e);
+            var dir=e.Direction;
             var want=Aim(e.transform.position)-e.transform.position;
             if(want.sqrMagnitude<.01f)continue;
             var turned=Vector3.RotateTowards(dir,want.normalized,pair.Value*Mathf.Deg2Rad*dt,0).normalized;
             Turned+=Vector3.Angle(dir,turned);
-            fDirection.SetValue(e,turned);
+            e.Direction=turned;
         }
         foreach(var e in gone)flying.Remove(e);
         gone.Clear();

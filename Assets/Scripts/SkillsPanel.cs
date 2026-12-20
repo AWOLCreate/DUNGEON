@@ -200,13 +200,18 @@ public sealed class SkillsPanel : MonoBehaviour
         string K(KeyCode k)=>k switch {KeyCode.Mouse0=>"Left mouse",KeyCode.Mouse1=>"Right mouse",KeyCode.Mouse2=>"Middle mouse",
             KeyCode.LeftAlt=>"Left Alt",KeyCode.LeftControl=>"Left Ctrl",KeyCode.LeftShift=>"Left Shift",
             KeyCode.UpArrow=>"Up arrow",KeyCode.DownArrow=>"Down arrow",KeyCode.LeftArrow=>"Left arrow",KeyCode.RightArrow=>"Right arrow",_=>k.ToString()};
+        // Four arrow keys are named once ("Left / Right / Up / Down arrows"), so the row fits its column.
+        static bool Arrow(KeyCode k)=>k==KeyCode.UpArrow || k==KeyCode.DownArrow || k==KeyCode.LeftArrow || k==KeyCode.RightArrow;
+        bool arrows=Arrow(r.left) && Arrow(r.right) && Arrow(r.high) && Arrow(r.low);
+        string D(KeyCode k)=>arrows?K(k).Replace(" arrow",""):K(k);
+        string directions=$"{D(r.left)} / {D(r.right)} / {D(r.high)} / {D(r.low)}{(arrows?" arrows":"")}, thrust {K(r.thrust)}, or move the mouse";
         return new[,]{
             {"Move / look","W A S D  /  mouse"},
             {"Sprint","Left Shift"},
             {"Crouch (slide while sprinting)","Left Ctrl"},
             {"Jump","Space"},
             {"Attack (hold to charge)","Left mouse"},
-            {"Attack direction",r.modifierKeys?$"{K(r.left)}  {K(r.right)}  {K(r.high)}  {K(r.low)}, thrust {K(r.thrust)}, or move the mouse":"Move the mouse as you attack"},
+            {"Attack direction",r.modifierKeys?directions:"Move the mouse as you attack"},
             {"Guard (perfect guard on the hit)","Right mouse"},
             {"Dodge",K(r.dodgeKey)},
             {"Feint (during a wind-up)",K(r.feintKey)},
@@ -222,6 +227,10 @@ public sealed class SkillsPanel : MonoBehaviour
         };
     }
     // The words of the spell page and of the ability-key line, in one place: the panel draws them and CastCheck pictures them.
+    // Where the spell page puts its statistics, its key-and-mode lines and its slot buttons. Seven lines of statistics fit
+    // (a spell with an effect line and a note), and the key lines start below them.
+    public static readonly Rect StatsRect=new(404,256,456,124),BoundRect=new(404,380,456,50);
+    public const float EquipY=432;
     public static string SlotLine()=>string.Join("     ",Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return $"{AbilityBindings.Label(i)}: {(a!=null?a.displayName+" ("+CastRules.Mode(a)+")":"empty")}";}));
     public static string SpellHead(AbilityDefinition s,bool learned)=>$"{s.School}   {s.targeting}   {CastRules.Mode(s)}   {(learned?"Learned":"Locked")}";
     public static string SpellStats(AbilityDefinition s)
@@ -343,17 +352,17 @@ public sealed class SkillsPanel : MonoBehaviour
         if(learned && Button(new Rect(752,134,108,28),mastery?"Statistics":"Mastery",mastery))mastery=!mastery;
         if(learned && mastery)Mastery(s,guild);
         else {
-        GUI.Label(new Rect(404,262,456,96),SpellStats(s),label);
+        GUI.Label(StatsRect,SpellStats(s),label);
         // How the key works, which key it is on now, and (in the dungeon) the reason it cannot be cast at this moment.
         var caster=GetComponent<AbilityCaster>();
         string now=learned && caster?caster.Unusable(s):null;
-        GUI.Label(new Rect(404,358,456,50),SpellBound(s,learned,now),small);
+        GUI.Label(BoundRect,SpellBound(s,learned,now),small);
         }
         if(learned)
         {
-            GUI.Label(new Rect(404,410,456,20),"EQUIP TO SLOT",small);
+            GUI.Label(new Rect(404,EquipY,456,20),"EQUIP TO SLOT",small);
             for(int i=0;i<CharacterSkills.Slots;i++)
-                if(Button(new Rect(404+i*114,432,108,34),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
+                if(Button(new Rect(404+i*114,EquipY+20,108,32),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
                     Say(CharacterSkills.Equip(i,s.id,out notice),notice==""?s.displayName+" in slot "+(i+1):notice);
         }
         else if(s.unavailable==null && !s.lectern)GUI.Label(new Rect(404,432,456,38),"Not taught at the lectern: learn it from a Skill Shard.",label);

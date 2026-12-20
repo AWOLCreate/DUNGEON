@@ -14,7 +14,9 @@ public static partial class CastCheck
     public static void Evidence()=>Begin("evidence");
 
     // The player's view (and the bar, if asked) as pixels, for comparing two moments.
-    static Color32[] View(bool bar,RectInt part)
+    // The bar is painted over a flat dark page, not over the view: what lies behind the slots (the floor, lit by a lamp or
+    // a flash at the feet) is not the bar. With over set, it is painted over the view as the player sees it.
+    static Color32[] View(bool bar,RectInt part,bool over=false)
     {
         const int W=1920,H=1080;
         var cam=p.playerCamera;
@@ -23,7 +25,8 @@ public static partial class CastCheck
         var tex=new Texture2D(part.width,part.height,TextureFormat.RGB24,false);
         try
         {
-            cam.targetTexture=rt;cam.Render();cam.targetTexture=old;
+            if(bar && !over){RenderTexture.active=rt;GL.Clear(true,true,new Color(.12f,.12f,.13f));}
+            else{cam.targetTexture=rt;cam.Render();cam.targetTexture=old;}
             if(bar){HudPaint.Begin(rt);try{caster.Bar(W,H);}finally{HudPaint.End();}}
             RenderTexture.active=rt;
             tex.ReadPixels(new Rect(part.x,part.y,part.width,part.height),0,0);tex.Apply();
@@ -56,7 +59,7 @@ public static partial class CastCheck
         {
             // The panel's labels hold their own line breaks; each is set as its own wrapped block.
             float line=ink.size*1.18f,at=y;
-            foreach(var part in t.Split('\n')){HudPaint.Label(new Rect(X+x,Y+at,w,h),part,ink);at+=line*Mathf.Max(1,Mathf.Ceil(part.Length*ink.size*.5f/(w-4)));}
+            foreach(var part in t.Split('\n')){HudPaint.Label(new Rect(X+x,Y+at,w,h),part,ink);at+=line*Mathf.Max(1,HudPaint.Lines(part,ink,w));}
         }
         void Fill(float x,float y,float w,float h,Color c)=>HudPaint.Box(new Rect(X+x,Y+y,w,h),c);
         void Button(float x,float y,float w,float h,string t,bool on=false){Fill(x,y,w,h,on?new Color(.3f,.24f,.14f):slate);HudPaint.Label(new Rect(X+x+8,Y+y+h*.5f-10,w-12,22),t,Label);}
@@ -101,9 +104,10 @@ public static partial class CastCheck
                     Text(404,134,456,36,s.displayName,Title);
                     Text(404,170,456,22,SkillsPanel.SpellHead(s,learned),Small);
                     Text(404,196,456,64,CastRules.Describe(s),Label);
-                    Text(404,262,456,96,SkillsPanel.SpellStats(s),Label);
-                    Text(404,358,456,50,SkillsPanel.SpellBound(s,learned,learned?caster.Unusable(s):null),Small);
-                    if(learned){Text(404,410,456,20,"EQUIP TO SLOT",Small);for(int i=0;i<CharacterSkills.Slots;i++)Button(404+i*114,432,108,34,(i+1).ToString(),CharacterSkills.Slot(i)==s.id);}
+                    var sr=SkillsPanel.StatsRect;var br=SkillsPanel.BoundRect;
+                    Text(sr.x,sr.y,sr.width,sr.height,SkillsPanel.SpellStats(s),Label);
+                    Text(br.x,br.y,br.width,br.height,SkillsPanel.SpellBound(s,learned,learned?caster.Unusable(s):null),Small);
+                    if(learned){Text(404,SkillsPanel.EquipY,456,20,"EQUIP TO SLOT",Small);for(int i=0;i<CharacterSkills.Slots;i++)Button(404+i*114,SkillsPanel.EquipY+20,108,32,(i+1).ToString(),CharacterSkills.Slot(i)==s.id);}
                 }
             }
             finally{HudPaint.End();}
@@ -272,7 +276,7 @@ public static partial class CastCheck
             combat.Hit-=Landed;
             int extra=burning-plain;
             float allowed=infuse.amount*1.6f+6;
-            Ok(d[6]==1 && d[4]==1 && Mathf.Abs(paid-AbilityMastery.Cost(infuse))<.6f && lit && plainBlows==1 && burningBlows==1 && manaIn<.01f && casts==0 && spellHits==1 && hits.Count==2 && spellHarm>0 && spellHarm<=allowed && spellHarm<fire.amount,
+            Ok(d[6]==1 && d[4]==1 && Mathf.Abs(paid-caster.Cost(infuse))<.6f && lit && plainBlows==1 && burningBlows==1 && manaIn<.01f && casts==0 && spellHits==1 && hits.Count==2 && spellHarm>0 && spellHarm<=allowed && spellHarm<fire.amount,
                 $"Fire Infusion is paid for once when it is cast ({paid:0.#} mana, billed {d[4]}); after that one attack input is one weapon blow ({burningBlows}, as without it: {plainBlows}) that costs no mana ({manaIn:0.#}) and casts nothing ({casts}): every hit on the creature in the infused swing: {burningHits}. The weapon's own blow is {weaponHarm} ({plain} in the swing before the spell; it varies with where the edge lands) and the fire adds {spellHarm}, once (a Fireball is {fire.amount}): not a second full spell hit");
             Unpin();
             foreach(var _ in Seconds(.5f))yield return null;
@@ -304,6 +308,7 @@ public static partial class CastCheck
                 $"the spell page names the mode and the bound control of each: {string.Join("; ",modes)}");
             Ok(line.Contains("1: Power Strike (Charge)") && line.Contains("2: Soul Drain (Hold)") && line.Contains("3: Mage's Light (Toggle)") && line.Contains("4: Fireball (Press)") && ok && moved.StartsWith("On key Semicolon") && line2.Contains("Semicolon: Fireball (Press)"),
                 $"the controls page's ability line: '{line}'; after slot 4 is rebound to ; the spell page says '{moved}' and the line '{line2}'");
+            Layout();
         }
         // === 18: told apart with the sound off ======================================================================================
         {
@@ -336,6 +341,11 @@ public static partial class CastCheck
             float pulse=0;
             for(int i=0;i<12;i++){yield return null;pulse=Mathf.Max(pulse,Changed(cool,View(true,BarPart)));}
             share["refused press (against the cooldown look)"]=pulse;
+            // The red pulse of a refusal runs on real time (0.3 s), and a trial runs game time faster than that: it is let fade
+            // out here, or it is still on slot 1 in the looks that follow on a fast run and gone on a slow one.
+            float pulseLeft=0;
+            for(float until=Time.unscaledTime+.45f;Time.unscaledTime<until;)yield return null;
+            pulseLeft=Changed(cool,View(true,BarPart));
             // Not enough mana.
             foreach(var _ in Settle())yield return null;
             caster.ResetCooldowns();SetMana(2);foreach(var _ in Frames(3))yield return null;
@@ -351,6 +361,7 @@ public static partial class CastCheck
             for(float end=Time.time+2;Time.time<end && !caster.Sustaining(lamp);)yield return null;
             foreach(var _ in Seconds(.6f))yield return null;
             share["toggle lit"]=Changed(bar0,View(true,BarPart));
+            Shot("Evidence_Toggle_Lit",true,true);
             float lampLight=Changed(world0,View(false,WorldPart));
             foreach(var _ in Ready())yield return null;
             foreach(var _ in Tap(2))yield return null;
@@ -376,8 +387,8 @@ public static partial class CastCheck
             foreach(var _ in Settle())yield return null;
             var d=Since(before);string why=Why;
             share["no target (against the ready look)"]=noTarget;
-            Ok(steady<.002f && share.Values.All(v=>v>.005f) && handGlow>.002f && inAir>.002f && burst>.03f,
-                $"with no sound at all, each state of a slot shows in the bar's own pixels (share of the 400x150 bar area that differs from the ready bar; two pictures of the ready bar differ by {steady:P1}): {string.Join(", ",share.Select(kv=>$"{kv.Key} {kv.Value:P1}"))}; and in the view itself: gathering in the hand {handGlow:P1}, missile in the air {inAir:P1}, the burst at its widest {burst:P1}, Mage's Light lit {lampLight:P1}, Soul Drain's tether {tether:P1}");
+            Ok(steady<.002f && share.Values.All(v=>v>.005f) && share["toggle lit"]<.02f && handGlow>.002f && inAir>.002f && burst>.03f,
+                $"with no sound at all, each state of a slot shows in the bar's own pixels (share of the 400x150 bar area, painted over a flat page, that differs from the ready bar; two pictures of the ready bar differ by {steady:P1}): {string.Join(", ",share.Select(kv=>$"{kv.Key} {kv.Value:P1}"))}; and in the view itself: gathering in the hand {handGlow:P1}, missile in the air {inAir:P1}, the burst at its widest {burst:P1}, Mage's Light lit {lampLight:P1}, Soul Drain's tether {tether:P1}. The red pulse of the refused press is gone before the next look ({pulseLeft:P1} of the bar still differs from the cooldown look, the count having moved on): left on slot 1, as it was on a fast run, it made 'toggle lit' read 5.9 % where a slow run read 1.0 %");
             Ok(d[7]==1 && d[4]==0 && Mathf.Approximately(mana,combat.Mana) && noTarget>.01f && why.Length>0,
                 $"Soul Drain with nothing to aim at: refused unpaid (rejected {d[7]}, billed {d[4]}), the trace says '{why}', and the slot shows it ({noTarget:P1} of the bar changes on the press)");
         }
