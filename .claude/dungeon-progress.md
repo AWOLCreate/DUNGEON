@@ -26,12 +26,12 @@ Test Framework 1.6, custom TCP/JSON netcode; multiplayer on hold by the person s
 | Agent | Requested model | Observed | Sections | Branch / Unity copy | Status | Evidence | Next |
 |---|---|---|---|---|---|---|---|
 | lead (main) | claude-opus-5-5 | claude-opus-5-5 | 1, integration | master | active | | |
-| dungeon-rig | claude-fable-5-2 | | 2-6 | sp/rig .ArtTest | running (general-purpose, model pinned) | | |
+| dungeon-rig | claude-fable-5-2 | fable (pinned on call) | 2-6 | sp/rig .ArtTest | batch 1 done, merged dc70052 | RigCheck 176/0 (was 158/66), HandWall 41714/0, ArmsCheck 21/0, CastPose 12/0, Grips 27/0, Torch 9/0 | corrective: use offEmpty, free main hand, 2H staff visibility, weapon-grip thumb middle joint, sprint hunch, school gestures |
 | dungeon-equipment | claude-opus-5-5 | opus (pinned on call) | 7-14 | sp/equipment .MotionTest | batch 1 done, merged 9bd59c8 | GripCheck 42/0, Grips 27/0, Scaling 14/0, Armory 30/0, Catalog 19/0, StartingGear 29/0, ArmsCheck 21/0 | casting must apply SpellPower/Delivery; 2H staff not visible in capture; migration not run |
 | dungeon-casting | claude-fable-5-2 | | 15-18 | sp/casting .PhaseXTest | running (general-purpose, model pinned) | | |
 | dungeon-executions | claude-opus-5-5 | registered type | 19-23 | sp/executions .SPM-b | running (invoked by type) | | |
 | dungeon-lighting | claude-opus-5-5 | | 24-25 | sp/lighting .SPM-a | running | | |
-| dungeon-injury | claude-opus-5-5 | | 26-32 | | defined | | |
+| dungeon-injury | claude-opus-5-5 | registered type | 26-32 | sp/injury .ArtTest | running (invoked by type) | | |
 | dungeon-ecology | claude-fable-5-2 | | 33-37, 49-50 | | defined | | |
 | dungeon-traps | claude-opus-5-5 | | 38-43 | | defined | | |
 | dungeon-ambushes | claude-opus-5-5 | | 44-48 | | defined | | |
@@ -43,11 +43,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | # | Title | Owner | Status | Evidence / notes |
 |---|---|---|---|---|
 | 1 | Preserve expedition and progression rules | lead | In progress | standing rule for every merge |
-| 2 | Skeleton and joint limits | rig | Not started | |
-| 3 | Empty off-hand and thumb | rig | Not started | |
-| 4 | Directional lean and weight transfer | rig | Not started | |
-| 5 | Camera independence | rig | Not started | |
-| 6 | Full-body combat energy | rig | Not started | |
+| 2 | Skeleton and joint limits | rig | Audited (RIG_AUDIT.md; thumb hinge limit) | HandWall 41714/0 |
+| 3 | Empty off-hand and thumb | rig | Implemented | RigCheck 176/0 |
+| 4 | Directional lean and weight transfer | rig | Implemented | RigCheck 176/0 |
+| 5 | Camera independence | rig | Verified (camera 0.0000 deg pitch/roll through cast, sprint turn, heavy hit, execution) | RigCheck 176/0 |
+| 6 | Full-body combat energy | rig | Partial: cast gather/drive; schools, channels, parry not done | RigCheck |
 | 7 | Hand requirements per item | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 8 | Grip switching in either hand | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 9 | Independent grip profiles | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
@@ -104,6 +104,10 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
 
 - 9bd59c8 sp/equipment: grip profiles, HandGrip (C / Shift+C; G is drop), EquipmentStats, MagicConduits, item Inspector, validator.
+
+- dc70052 sp/rig: off hand, thumb tip hinge (DungeonHands rebuilt), lean, cast drive, RigCheck.
+- 7253191 lead: CastingContext mainEmpty/offEmpty.
+- lead: PhaseVIIReview writes into the running project's Logs (it wrote into the main checkout's Art/PhaseVII/Review from every test copy; a locked file there failed CombatLab LEAD13).
 
 ## Known test conflicts
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
