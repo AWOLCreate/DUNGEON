@@ -818,12 +818,26 @@ public sealed class AmbushDirector : MonoBehaviour
                     var m=crew.FirstOrDefault(x=>x.role==role);if(m==null)return "no "+role;
                     places.Add((m,role,s.spots[0],s.facing,kind==AmbushPattern.Kind.FalseCorpse));
                 }
-                // Every way is checked before anyone sets out.
+                // Every way is checked before anyone sets out. One who cannot get there (shut in past a trap it knows) gives
+                // its place to a free member who can.
                 var bodies=new List<MonsterBrain>();
-                foreach(var pl in places)
+                for(int k=0;k<places.Count;k++)
                 {
-                    var b=BodyFor(pl.m);if(!b)return "no body for "+pl.m.id;
-                    var route=AmbushErrand.Way(b.transform.position,pl.spot);if(route!="")return pl.m.id+": "+route;
+                    var pl=places[k];
+                    var b=BodyFor(pl.m);
+                    string route=b?AmbushErrand.Way(b.transform.position,pl.spot):"no body";
+                    if(route!="")
+                    {
+                        var spare=g.Alive.Where(x=>x.role==ScavRole.None && x.brain && !x.brain.Life.IsDead && !x.HeldElsewhere(c.note) && places.All(q=>q.m!=x)
+                            && (pl.role==ScavRole.Baiter || x.Health01>=AmbushTuning.Live.woundedAt) && AmbushErrand.Way(x.brain.transform.position,pl.spot)=="")
+                            .OrderBy(x=>Flat(x.brain.transform.position-pl.spot).magnitude).FirstOrDefault();
+                        if(spare==null)return pl.m.id+": "+route;
+                        if(pl.m.brain)PopulationLedger.Release(pl.m.brain,c.note);
+                        pl.m.role=ScavRole.None;pl.m.post="";c.crew.Remove(pl.m);
+                        spare.role=pl.role;spare.post=c.note;PopulationLedger.Reserve(spare.brain,c.note);c.crew.Add(spare);
+                        Note($"AMBUSH {c.kind} {c.note}: {pl.m.id} cannot get there ({route}); {spare.id} goes instead");
+                        pl.m=spare;places[k]=pl;b=spare.brain;
+                    }
                     bodies.Add(b);
                 }
                 var pat=AmbushPattern.Make(w,kind,c.note,g);
