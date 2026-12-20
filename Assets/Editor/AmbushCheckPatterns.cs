@@ -334,7 +334,7 @@ public static partial class AmbushCheck
         {
             Put(Floor(pat.zone));Look(Flat(a.transform.position-pat.zone)+Vector3.down*3);   // looking at the floor, at neither side
             var u=Until(()=>pat.Resolved,2);while(u.MoveNext())yield return u.Current;
-            Ok(pat.State=="Closed" && a.Alerted && b.Alerted && a.Quarry==hp && b.Quarry==hp,$"reaching the middle, both sides close in on the player ({pat.State}: {pat.How})");
+            Ok(pat.State=="Closed" && a.Alerted && b.Alerted && a.Quarry==hp && b.Quarry==hp,$"reaching the middle, both sides close in on the player ({pat.State}: {pat.How}; sides {string.Join(", ",new[]{a,b}.Select(x=>$"alerted {x.Alerted}, quarry {(x.Quarry?x.Quarry.name:"none")}, target {(x.Brain.Target?x.Brain.Target.name:"none")}, {x.Brain.State}"))})");
         }
         else
         {

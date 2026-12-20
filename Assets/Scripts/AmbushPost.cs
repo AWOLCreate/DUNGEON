@@ -44,7 +44,13 @@ public sealed class AmbushPost : MonoBehaviour
         if(Brain && !Brain.Life.IsDead)
         {
             Brain.enabled=true;
-            if(target && !target.IsDead){Quarry=target;Alerted=Brain.Alert(target.transform,seenAt==Vector3.zero?target.transform.position:seenAt);}
+            if(target && !target.IsDead)
+            {
+                Quarry=target;
+                // The post is its ground now: a home left far behind would pull it off the chase at once (its leash).
+                if((Brain.transform.position-Brain.Origin).magnitude>Brain.Leash*.5f && !Brain.Resettle(Brain.transform.position))Brain.Strand();
+                Alerted=Brain.Alert(target.transform,seenAt==Vector3.zero?target.transform.position:seenAt);
+            }
         }
         Woke?.Invoke(this,why);
     }
