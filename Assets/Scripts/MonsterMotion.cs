@@ -31,9 +31,12 @@ public sealed class MonsterMotion
         if(poses!=null)channels=poses.Bind(model.transform);
         Apply(clips["Idle"],0);
     }
+    static readonly Dictionary<AnimationClip,string> clipNames=new();
     void Apply(AnimationClip clip,float t)
     {
-        if(channels!=null && poses.Sample(clip.name,t,channels))return;
+        // The clip's name, kept: Object.name makes a new string every time it is read.
+        if(!clipNames.TryGetValue(clip,out var called))clipNames[clip]=called=clip.name;
+        if(channels!=null && poses.Sample(called,t,channels))return;
         // A player build cannot sample generic clips: without a baked bank the creature keeps its pose (warned once).
         if(!Application.isEditor){if(!warned){warned=true;Debug.LogWarning("No baked poses for "+model.name+" "+clip.name+": run DUNGEON/Animation/Rebuild creature poses");}return;}
         clip.SampleAnimation(model,t*clip.length);
@@ -91,7 +94,8 @@ sealed class MonsterPoseBank
     public static MonsterPoseBank Load(MonsterDefinition def)
     {
         string key=null;TextAsset data=null;
-        foreach(var folder in Folders){key=folder+def.name+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
+        string called=def.borrowed?def.frame.ToString():def.name;
+        foreach(var folder in Folders){key=folder+called+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
         if(!data)return null;
         return cache[key]=new MonsterPoseBank(data.bytes);
     }

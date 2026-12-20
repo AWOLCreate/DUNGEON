@@ -21,6 +21,14 @@ public sealed class HuntSpawner : MonoBehaviour
     public int Pending=>enabled && monster?Mathf.Max(0,count-sent):0;
     // Came after the day's first population (a night arrival, a reinforcement): counted, but not part of the initial figure.
     public bool addition;
+    // Section 51D: its den site (a nest, a crypt, an altar) has been destroyed. What it had not sent never comes, and it
+    // does not fill again. The creatures already out are unaffected.
+    public bool Closed {get;private set;}
+    public int Cancelled {get;private set;}
+    public void Close(){if(Closed)return;Closed=true;Cancelled=Mathf.Max(0,count-sent);count=sent;respawn=false;}
+    // Section 37.13, a saved expedition taken up again: the den has already sent this many, and these are its creatures.
+    public void Resume(int already,bool closed){sent=Mathf.Clamp(already,0,count);if(closed)Close();}
+    public void Adopt(MonsterBrain actor){if(actor && !actors.Contains(actor))actors.Add(actor);}
     void Start(){next=Time.time+delay;}
     void Update()
     {

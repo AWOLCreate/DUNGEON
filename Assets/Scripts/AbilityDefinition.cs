@@ -6,7 +6,7 @@ public enum AbilityTargeting { Self, Melee, Projectile, Ally, AroundSelf, Ground
 public enum AbilityResource { Stamina, Mana }
 public enum AbilityRequirement { None, Shield, MeleeWeapon, FreeHand, Unarmed }
 // Phase X Part Q: the schools an ability belongs to. Only for finding and grouping them: any character may learn any mix.
-public enum AbilityDiscipline { WeaponArts, MartialArts, ShadowArts, Arcana, Pyromancy, Cryomancy, StormMagic, GravityMagic, Necromancy, DivineMagic, UtilityMagic }
+public enum AbilityDiscipline { WeaponArts, MartialArts, ShadowArts, Arcana, Pyromancy, Cryomancy, StormMagic, GravityMagic, Necromancy, DivineMagic, UtilityMagic, EarthMagic, WindMagic }
 public enum StartingPreset { None, Knight, Mage, Priest, Thief }
 
 // One learnable ability. Numbers are first-pass balance; see Art/PhaseVIII/SKILLS_AND_MAGIC.md.
@@ -34,7 +34,7 @@ public sealed class AbilityDefinition
     // Where it can be had. Abilities the lectern does not teach come only from shards: hidden caches, shrines, bosses, treasure and contracts.
     public bool lectern=true;
     public GuildRank rank;
-    public string School=>discipline switch{AbilityDiscipline.WeaponArts=>"Weapon Arts",AbilityDiscipline.MartialArts=>"Martial Arts",AbilityDiscipline.ShadowArts=>"Shadow Arts",AbilityDiscipline.StormMagic=>"Storm Magic",AbilityDiscipline.GravityMagic=>"Gravity Magic",AbilityDiscipline.DivineMagic=>"Divine Magic",AbilityDiscipline.UtilityMagic=>"Utility Magic",_=>discipline.ToString()};
+    public string School=>discipline switch{AbilityDiscipline.WeaponArts=>"Weapon Arts",AbilityDiscipline.MartialArts=>"Martial Arts",AbilityDiscipline.ShadowArts=>"Shadow Arts",AbilityDiscipline.StormMagic=>"Storm Magic",AbilityDiscipline.GravityMagic=>"Gravity Magic",AbilityDiscipline.DivineMagic=>"Divine Magic",AbilityDiscipline.UtilityMagic=>"Utility Magic",AbilityDiscipline.EarthMagic=>"Earth Magic",AbilityDiscipline.WindMagic=>"Wind Magic",_=>discipline.ToString()};
     public string Source=>!lectern?"Found only: Skill Shards from caches, shrines, bosses, treasure and contracts":rank>GuildRank.F?$"Spellwright's Lectern from rank {rank}, or a Skill Shard":"Spellwright's Lectern, or a Skill Shard";
     public bool Heals=>category==AbilityCategory.Divine && (targeting==AbilityTargeting.Ally || id=="mass_heal");
     public string Requirement=>requirement switch {
@@ -132,6 +132,8 @@ public static class AbilityLibrary
         foreach(var a in all)a.discipline=a.id switch{"fireball"=>AbilityDiscipline.Pyromancy,"frost_nova"=>AbilityDiscipline.Cryomancy,"chain_lightning"=>AbilityDiscipline.StormMagic,"gravity_well"=>AbilityDiscipline.GravityMagic,"phantom_step"=>AbilityDiscipline.ShadowArts,"iron_guard"=>AbilityDiscipline.MartialArts,"arcane_bolt" or "blink" or "mage_light"=>AbilityDiscipline.Arcana,_=>a.category==AbilityCategory.Divine?AbilityDiscipline.DivineMagic:AbilityDiscipline.WeaponArts};
         // Phase X: the advanced disciplines, after the first twenty so no index already in use ever moves.
         all.AddRange(AdvancedAbilities.Define(A,Edit));
+        // Super prompt section 6: Earth and Wind, after the fifty.
+        all.AddRange(ElementalAbilities.Define(A));
         byId=new Dictionary<string,AbilityDefinition>();
         foreach(var a in all)byId[a.id]=a;
     }

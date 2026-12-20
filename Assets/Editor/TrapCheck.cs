@@ -106,7 +106,7 @@ public static class TrapCheck
             if(!w || !dir){Ok(false,$"seed {seed}: no dungeon or no trap director");continue;}
             foreach(var den in w.GetComponentsInChildren<HuntSpawner>())den.triggerDistance=.01f;
             var d1=dir.Placed.Where(t=>t).ToList();
-            int pits1=d1.Count(t=>t is SpikePit),wires1=d1.Count(t=>t is Tripwire),rooms1=w.Rooms.Length;
+            int pits1=d1.Count(t=>t is SpikePit sp && !sp.FalseFloor),wires1=d1.Count(t=>t is Tripwire),rooms1=w.Rooms.Length;
             string rejectTop=string.Join("; ",dir.Log.Where(l=>l.StartsWith($"TRAP reject seed {seed} day")).Select(l=>l.Substring(l.IndexOf(':',l.IndexOf("day"))+2)).Take(3));
             if(pits1>tune.maxPitsPerDay || wires1>tune.maxWiresPerDay)overCap++;
             // Every pit: off the protected rooms and doorways, a ladder with a landing, at least two visual clues and the hollow one.
@@ -116,7 +116,9 @@ public static class TrapCheck
                 {
                     bool prot=TrapAnchors.Protected(w,pit.transform.position,tune.doorClear*.6f,out var why);
                     if(prot){badSpot++;badList+=$" {pit.id}({why})";}
-                    if(pit.clues.Length<3 || !pit.clues.Contains("hollow") || !pit.ladder || !TrapAnchors.Support(pit.ladder.TopExit,out _,.4f,.4f))noClue++;
+                    // A false floor (section 41 lower route) has no ladder: its way on is the tunnel it drops into.
+                    bool way=pit.FalseFloor?TrapAnchors.Walk(pit.transform.position+Vector3.down*pit.depth,w.Rooms[0].position,2):pit.ladder && TrapAnchors.Support(pit.ladder.TopExit,out _,.4f,.4f);
+                    if(pit.clues.Length<3 || !pit.clues.Contains("hollow") || !way)noClue++;
                 }
                 if(t is Tripwire wire)
                 {
@@ -140,7 +142,7 @@ public static class TrapCheck
             foreach(var _ in Frames(12))yield return null;
             foreach(var den in w.GetComponentsInChildren<HuntSpawner>())den.triggerDistance=.01f;
             var d2=dir.Placed.Where(t=>t && !d1.Contains(t)).ToList();
-            int pits2=d2.Count(t=>t is SpikePit),wires2=d2.Count(t=>t is Tripwire);
+            int pits2=d2.Count(t=>t is SpikePit sp && !sp.FalseFloor),wires2=d2.Count(t=>t is Tripwire);
             if(pits2>tune.maxPitsPerDay || wires2>tune.maxWiresPerDay)overCap++;
             var anchors=TrapAnchors.For(w);
             foreach(AnchorKind k in Enum.GetValues(typeof(AnchorKind))){kinds.TryGetValue(k,out int n);kinds[k]=n+anchors.Count(k,true);}

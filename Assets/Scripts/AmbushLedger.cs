@@ -36,6 +36,8 @@ public static class AmbushLedger
         public bool baitTaken;
         public List<string> members=new(),fallen=new();
         public Vector3 at;
+        public Vector3 facing;   // a barricade: the doorway's inward direction (its crates are stacked from the record)
+        public int count;
     }
     [Serializable] public sealed class GroupRecord
     {

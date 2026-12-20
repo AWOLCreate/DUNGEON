@@ -95,6 +95,24 @@
   "mode": "stand",
   "sword": true
  },
+ "FinishBurst": {
+  "frames": 20,
+  "prep": 0.26,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishSeal": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishRune": {
+  "frames": 24,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
  "FinishPlunge": {
   "frames": 28,
   "prep": 0.34,

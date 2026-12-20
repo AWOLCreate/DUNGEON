@@ -24,6 +24,10 @@ public sealed class AmbushPerch : MonoBehaviour
     public Vector3 ClimbFoot {get;private set;}
     public Vector3 Landing {get;private set;}
     public Health DropOn {get;private set;}
+    // Who it goes for once it is down: the one it dropped on, the one who struck it, the one who spotted it.
+    public Health Quarry;
+    public bool Alerted {get;private set;}
+    public bool Homed {get;private set;}
     public float PhaseTime=>Time.time-since;
     public bool Waiting=>Now==Phase.Settling || Now==Phase.Waiting;
     public bool Hidden=>Waiting || Now==Phase.Telling;
@@ -44,6 +48,8 @@ public sealed class AmbushPerch : MonoBehaviour
     {
         var p=b.GetComponent<AmbushPerch>();if(!p)p=b.gameObject.AddComponent<AmbushPerch>();
         p.Brain=b;p.Owner=owner;p.Perch=perchFeet;p.Facing=Vector3.ProjectOnPlane(facing,Vector3.up).normalized;p.ClimbFoot=climbFoot;p.grit=dust;
+        // Its home becomes the floor under the arch: once down it fights there, not pulled back to a den across the ruins.
+        p.Brain=b;p.Homed=Vector3.Distance(b.Origin,climbFoot)<3 || p.Rehome(climbFoot);if(p.Homed)p.HomeWhy="homed under the arch";
         p.Hold();
         p.Enter(Phase.Settling);
         b.Life.Impact+=p.Struck;
@@ -154,7 +160,7 @@ public sealed class AmbushPerch : MonoBehaviour
     public bool Drop(Health target,Vector3 landing)
     {
         if(Now!=Phase.Waiting || !Brain || Brain.Life.IsDead)return false;
-        DropOn=target;Landing=landing;
+        DropOn=target;Quarry=target;Landing=landing;
         Enter(Phase.Telling);
         Grit(18);
         AudioCuePlayer.Play(Brain.data.tribe+"Alert",Head,Bus.Voices,.32f);
@@ -193,7 +199,26 @@ public sealed class AmbushPerch : MonoBehaviour
         Enter(Phase.Released);
         sway=Vector3.zero;
         if(Brain)Brain.enabled=true;
-        if(Owner)Owner.Released(this);
+        if(Owner)Owner.Released(this);else AlertQuarry();
+    }
+    // Down and free: it goes for its quarry through the creature's Alert (unless its group falls back instead).
+    // Why the brain would not take a new home (Resettle's own refusals, read from outside), for the trial's report.
+    public string HomeWhy {get;private set;}=""; 
+    bool Rehome(Vector3 at)
+    {
+        var b=Brain;
+        HomeWhy=b.Life.IsDead?"dead":b.Target?"has a target ("+b.Target.name+")":b.Committed?"mid-blow":!b.isActiveAndEnabled?"brain off":b.State==HuntState.Flinch||b.State==HuntState.Stagger?"staggered":!MonsterBrain.Fits(b.data,at,out _)?"no room at "+at.ToString("F1"):"";
+        if(b.Resettle(at)){HomeWhy="homed";return true;}
+        if(HomeWhy=="")HomeWhy="refused (migrating or no way)";
+        return false;
+    }
+    public bool AlertQuarry()
+    {
+        if(!Brain || Brain.Life.IsDead || !Quarry || Quarry.IsDead)return false;
+        // The arch is its ground now: a home left behind across the ruins would pull it off the chase at once (its leash).
+        if((Brain.transform.position-Brain.Origin).magnitude>Brain.Leash*.5f && !Rehome(Brain.transform.position)){Brain.Strand();Homed=(Brain.Origin-Brain.transform.position).magnitude<1;HomeWhy+="; stranded where it landed";}
+        Alerted=Brain.Alert(Quarry.transform,Quarry.transform.position);
+        return Alerted;
     }
     // Where a body falls straight down from the perch.
     Vector3 Below()
@@ -210,7 +235,8 @@ public sealed class AmbushPerch : MonoBehaviour
     {
         Hits++;
         if(!Hidden || Brain.Life.IsDead)return;
-        if(Owner)Owner.Disturbed(this,hit.source?hit.source.GetComponent<Health>():null);
+        var by=hit.source?hit.source.GetComponentInParent<Health>():null;if(by && by!=Brain.Life)Quarry=by;
+        if(Owner)Owner.Disturbed(this,by);
         AudioCuePlayer.Play(Brain.data.tribe+"Hurt",Head,Bus.Voices,.45f);
         var to=Below();transform.position=Edge;Fall(to,Phase.Knocked);
     }

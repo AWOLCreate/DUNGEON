@@ -223,7 +223,7 @@ public static partial class AmbushCheck
         if(run.currentDay>=run.maxDays)run.currentDay=run.maxDays-1;   // fixture guard for a replay of the same campaign
         int before=AmbushDirector.Live.NightsApplied;
         bool ok=run.StayOvernightAtCaravan();
-        for(int i=0;i<400 && AmbushDirector.Live.NightsApplied==before;i++)yield return null;
+        for(float t0=Time.time;Time.time-t0<25 && AmbushDirector.Live.NightsApplied==before;)yield return null;
         foreach(var _ in Frames(5))yield return null;
         var errands=Errands();while(errands.MoveNext())yield return errands.Current;
         if(!ok)Ok(false,"the caravan's overnight choice was refused");
@@ -232,11 +232,13 @@ public static partial class AmbushCheck
     // The night's errands on foot (wire placers, repairers, movers, hiders walking to posts) finish before the day starts.
     static IEnumerator Errands(float most=75)
     {
-        float until=Time.time+most;int seen=0;
+        float until=Time.time+most;int seen=0,quiet=0;
         while(Time.time<until)
         {
             var open=Object.FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude);
-            if(open.Length==0)break;
+            // Quiet for a few frames: a member that finished one job may set off on the next (following its group).
+            if(open.Length==0){if(++quiet>=4)break;yield return null;continue;}
+            quiet=0;
             seen=Mathf.Max(seen,open.Length);
             yield return null;
         }
@@ -337,6 +339,7 @@ public static partial class AmbushCheck
         Ok(landGap>=AmbushTuning.Live.landMin-.05f && TrapAnchors.Support(hider.Landing+Vector3.up*.5f,out _,1,1),$"it lands on supported floor {landGap:F2} m from the player, never on top of them");
         Ok(hpAtRelease==hpBeforeDrop && firstHitAfter<0 || firstHitAfter>=AmbushTuning.Live.landRecover && hitFromActive,
             $"the landing deals nothing; the first blow (if any) comes {firstHitAfter:F2} s after landing from an ordinary wind-up (active {hitFromActive})");
+        Ok(releasedAlert && hider.Brain.Target==hp && (closest<releasedFrom-.1f || firstHitAfter>=0),$"released, the hider goes for the player through the creature's Alert (target {(hider.Brain.Target?hider.Brain.Target.name:"none")}; {releasedFrom:F1} m at release, closest {closest:F1} m, first blow {firstHitAfter:F2} s after landing; state {hider.Brain.State}, homed {hider.Homed} ({hider.HomeWhy}), {(hider.transform.position-hider.Brain.Origin).magnitude:F1} m from its home, leash {hider.Brain.Leash:F0})");
         // Take the genuine bait, finish the fight, leave and come back: nothing respawns.
         var bag=p.GetComponent<Inventory>();
         string baitName=gb.BaitName;var baitObj=gb.Bait;
@@ -419,14 +422,17 @@ public static partial class AmbushCheck
         var forced=Forced(seed);while(forced.MoveNext())yield return forced.Current;
     }
     // Walks from the passage to the bait spot at walking pace. lookUp: once the hider is in clear sight, look at it.
-    static float tellSeconds,landGap,firstHitAfter;static int hpAtRelease,hpBeforeDrop;static bool hitFromActive;
+    static float tellSeconds,landGap,firstHitAfter,releasedFrom,closest;static int hpAtRelease,hpBeforeDrop;static bool hitFromActive,releasedAlert;
     static IEnumerator WalkIn(GoldenBait gb,AmbushPerch h,bool lookUp)
     {
         var site=gb.Site;
         var start=Floor(site.door-site.inward*5);
         Put(start);Look(site.inward);
-        tellSeconds=landGap=0;firstHitAfter=-1;hitFromActive=false;hpBeforeDrop=hp.CurrentHealth;hpAtRelease=-1;
+        tellSeconds=landGap=0;firstHitAfter=-1;hitFromActive=false;releasedAlert=false;releasedFrom=closest=99;hpBeforeDrop=hp.CurrentHealth;hpAtRelease=-1;
         float tellAt=-1,fallAt=-1,landAt=-1;bool sawPrepare=false;
+        // Only the hider's own blows count here (a woken flanker now closes in through Alert and may strike too).
+        float hiderHitAt=-1;System.Action<CombatImpact> onHit=i=>{if(hiderHitAt<0 && i.source && i.source.GetComponentInParent<MonsterBrain>()==h.Brain)hiderHitAt=Time.time;};
+        hp.Impact+=onHit;
         for(int f=0;f<30*14;f++)
         {
             var to=Flat(gb.BaitSpot-p.transform.position);
@@ -437,11 +443,12 @@ public static partial class AmbushCheck
             if(h.Now==AmbushPerch.Phase.Telling && tellAt<0){tellAt=Time.time;hpBeforeDrop=hp.CurrentHealth;}
             if(h.Now==AmbushPerch.Phase.Falling && fallAt<0){fallAt=Time.time;tellSeconds=fallAt-tellAt;}
             if(h.Now==AmbushPerch.Phase.Landed && landAt<0){landAt=Time.time;landGap=Flat(h.transform.position-p.transform.position).magnitude;}
-            if(h.Now==AmbushPerch.Phase.Released && hpAtRelease<0)hpAtRelease=hp.CurrentHealth;
+            if(h.Now==AmbushPerch.Phase.Released && hpAtRelease<0){hpAtRelease=hp.CurrentHealth;releasedAlert=h.Alerted && h.Brain.Target==hp;releasedFrom=Flat(h.transform.position-p.transform.position).magnitude;}
+            if(hpAtRelease>=0)closest=Mathf.Min(closest,Flat(h.transform.position-p.transform.position).magnitude);
             if(hpAtRelease>=0)
             {
                 if(h.Brain.State==HuntState.Prepare)sawPrepare=true;
-                if(hp.CurrentHealth<hpAtRelease && firstHitAfter<0){firstHitAfter=Time.time-landAt;hitFromActive=sawPrepare;}
+                if(hiderHitAt>=0 && firstHitAfter<0){firstHitAfter=hiderHitAt-landAt;hitFromActive=sawPrepare;}
                 if(Time.time-landAt>5)break;
             }
             if(lookUp && gb.Now==GoldenBait.Phase.Exposed && (h.Now==AmbushPerch.Phase.Released || h.Now==AmbushPerch.Phase.Climbing) && f>30)break;
@@ -449,6 +456,7 @@ public static partial class AmbushCheck
             if(f%15==0)Data($"walk {gb.id} f{f}: player {Vector3.Dot(p.transform.position-site.door,site.inward):F1} in, {Flat(p.transform.position-gb.BaitSpot).magnitude:F1} from bait; hider {h.Now} {h.transform.position.y-site.door.y:F2} up; foot {Vector3.Dot(h.Foot-site.door,site.inward):F2} in {h.Foot.y-site.door.y:F2} up seen {TrapAnchors.Sight(eye,h.Foot)}; head seen {TrapAnchors.Sight(eye,h.Head)}; bait {gb.Now}; why {gb.Why}");
             yield return null;
         }
+        hp.Impact-=onHit;
         if(hpAtRelease<0)hpAtRelease=hpBeforeDrop;
     }
 
@@ -564,6 +572,12 @@ public static partial class AmbushCheck
         bool apart=Flat(a.Landing-b.Landing).magnitude>=1.2f;
         bool flankOk=gb.flankers.Count==0 || gb.flankers.All(x=>!x.Holding);
         Ok(aAt>0 && bAt>0 && gap>=tune.dropStagger-.05f && apart && flankOk,$"two hiders let go {gap:F2} s apart onto separate landings ({Flat(a.Landing-b.Landing).magnitude:F1} m apart); flanker signalled {gb.Signals} time(s) and joined ({string.Join(",",gb.flankers.Select(x=>x.WokeBy))})");
+        // The woken flanker goes for the player (the creature's own Alert), and closes in.
+        var fl=gb.flankers.FirstOrDefault(x=>x && x.Brain && !x.Brain.Life.IsDead);
+        float f0=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
+        foreach(var _ in Wait(2))yield return null;
+        float f1=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
+        Ok(fl && fl.Alerted && fl.Quarry==hp && (f1<f0-.3f || f1<2.2f),$"the woken flanker goes for the player through Alert ({(fl?fl.WokeBy:"no flanker")}, target {(fl&&fl.Brain.Target?fl.Brain.Target.name:"none")}; {f0:F1} m -> {f1:F1} m in 2 s)");
         foreach(var x in GoldenBait.All.Where(x=>x && x.id.StartsWith("fixture")))foreach(var hh in x.hiders)if(hh && !hh.Brain.Life.IsDead)hh.Brain.Life.TakeDamage(hh.Brain.Life.CurrentHealth);
         foreach(var _ in Wait(1.5f))yield return null;
         // Losses and wounds: survivors that hear a death learn of it; a wounded member takes the Retreat role.
