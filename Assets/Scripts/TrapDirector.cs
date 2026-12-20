@@ -167,6 +167,25 @@ public sealed partial class TrapDirector : MonoBehaviour
         var r=plan.rooms[i];
         return r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link);
     }
+    // Where the Gallery's floor meets the landing beside the spiral's first tread (KistaArchitecture.Undercroft: the well's
+    // north edge, the only side without a parapet): the way onto the stair. Nothing that blocks may stand within
+    // StairHeadClear of it (a protected route, section 43).
+    public const float StairHeadClear=3f;
+    public static bool StairHead(KistaWorld w,int i,out Vector3 head)
+    {
+        head=default;
+        if(!w || i<0 || i>=w.plan.rooms.Count || i>=w.Rooms.Length || !w.Rooms[i] || !StairGallery(w.plan,i))return false;
+        head=w.Rooms[i].TransformPoint(new Vector3(4.7f,0,4.6f));return true;
+    }
+    // True where something that blocks must not stand in a stair Gallery: in the well itself (its treads and landing, 8 m
+    // square about x 6, with a walker's width round it) or within StairHeadClear of the stair's head.
+    public static bool StairKeep(KistaWorld w,int i,Vector3 at)
+    {
+        if(!StairHead(w,i,out var head))return false;
+        var l=w.Rooms[i].InverseTransformPoint(at);
+        if(Mathf.Abs(l.x-6)<4.9f && Mathf.Abs(l.z)<4.9f)return true;
+        var d=head-at;d.y=0;return d.magnitude<StairHeadClear;
+    }
     const float TunnelX0=6.9f;
     static float TunnelZ0=>KistaPlan.UndercroftTunnelZ-KistaWorld.TunnelSouth;
     static float TunnelZ1=>KistaPlan.UndercroftTunnelZ+KistaWorld.TunnelNorth;
@@ -281,7 +300,9 @@ public sealed partial class TrapDirector : MonoBehaviour
         var land=world+Vector3.down*d;
         if(!TrapAnchors.Support(land,out float ly,.4f,.4f) || Mathf.Abs(ly-land.y)>.1f)return "no tunnel floor under it";
         if(!TrapAnchors.Headroom(new Vector3(land.x,ly,land.z),.4f,1.8f))return "no headroom in the tunnel";
-        var lower=Enumerable.Range(0,w.plan.rooms.Count).FirstOrDefault(k=>w.plan.rooms[k].level>0);
+        // The lower room this Gallery's own stair passage goes down to (its own lower level, or a shared one).
+        int gi=w.plan.rooms.IndexOf(r);var stair=w.plan.ways.FirstOrDefault(x=>x.id==r.ports[1].link);
+        int lower=stair==null?-1:stair.a==gi?stair.b:stair.a;
         if(lower<=0 || !TrapAnchors.Walk(land,w.Rooms[lower].position,2))return "no walk from the landing to the lower level";
         if(!TrapAnchors.Walk(land,room.TransformPoint(new Vector3(-r.width*.25f,0,0)),2))return "no walk from the landing back up to the Gallery";
         bool seen=false;

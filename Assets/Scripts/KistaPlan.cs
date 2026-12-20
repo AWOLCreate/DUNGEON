@@ -230,17 +230,42 @@ public class KistaPlan
     public const float UndercroftDepth=3.6f,UndercroftTunnelZ=6f;
     public const string StairPort="stair";
     static readonly string[] LowerThemes={"Prison","Ossuary","Den","Barracks","Guard"};
+    // Every Gallery has its spiral stair, so every Gallery gets somewhere for it to go: each one laid out today (day 1, or
+    // grown on day 2 or 3) first tries a lower level of its own (a landing hall and rooms off it); where there is no room
+    // for one, its stair passage goes down to a free door of a lower level already there (a shared level, reached by more
+    // than one stair). A Gallery whose stair can reach neither is built as a Cloister instead (no spiral, no closed square).
+    [NonSerialized] public List<string> descentLog=new();
     void Descent()
     {
-        int g=rooms.FindIndex(r=>r.theme=="Gallery" && r.day==day);
-        if(g<0)return;
+        int k=0;
+        for(int g=0;g<rooms.Count;g++)
+        {
+            if(rooms[g].theme!="Gallery" || rooms[g].day!=day || rooms[g].level>0)continue;
+            var gal=rooms[g];
+            // The first Gallery of the first day keeps the stream it always had (its lower level is unchanged for a seed).
+            var pick=Stream(11+k*131);k++;
+            string how=Descend(g,pick);
+            if(how==null)
+            {
+                gal.theme="Cloister";
+                how="none: built as a Cloister";
+            }
+            (descentLog??=new()).Add($"day {day} {gal.id}: {how}");
+        }
+    }
+    string Descend(int g,Random pick)
+    {
         var gal=rooms[g];var port=gal.ports[1];
-        if(!string.IsNullOrEmpty(port.link) || gal.width*.5f<11 || gal.length*.5f<UndercroftTunnelZ+2.6f)return;
-        var pick=Stream(11);
+        if(!string.IsNullOrEmpty(port.link))return null;
+        if(gal.width*.5f<11 || gal.length*.5f<UndercroftTunnelZ+2.6f)return null;
         var oldFloor=port.floor;string oldKind=port.kind;
         port.floor=gal.Local(gal.width*.5f,-UndercroftDepth,UndercroftTunnelZ);port.kind=StairPort;
         float deep=Mathf.Clamp(gal.depth+.35f,.62f,1);int band=Mathf.Clamp(gal.band+1,2,5);
-        foreach(float drop in new[]{11f,12.5f,9.5f})foreach(float gap in new[]{32f,38f,44f})foreach(float swing in new[]{0f,-25,25,-45,45})
+        // The first nine sites in the order they always had (a seed keeps its lower level), then farther and deeper ones.
+        var sites=new List<(float drop,float gap)>();
+        foreach(float drop in new[]{11f,12.5f,9.5f})foreach(float gap in new[]{32f,38f,44f})sites.Add((drop,gap));
+        foreach(float drop in new[]{11f,14f,9.5f})foreach(float gap in new[]{26f,50f,58f})sites.Add((drop,gap));
+        foreach(var (drop,gap) in sites)foreach(float swing in new[]{0f,-25,25,-45,45})
         {
             int rc=rooms.Count,wc=ways.Count,cc=cells.Count;
             float yaw=Mathf.DeltaAngle(0,port.yaw+swing);
@@ -256,10 +281,27 @@ public class KistaPlan
             foreach(int door in new[]{0,1,3}.OrderBy(_=>pick.Next()))
                 if(more<2 && LowerRoom(hall,door,deep,pick)>=0)more++;
             if(more==0){Undo(rc,wc,cc);continue;}
-            for(int i=rc;i<rooms.Count;i++){rooms[i].level=1;rooms[i].band=band;rooms[i].depth=deep;}
-            return;
+            for(int i=rc;i<rooms.Count;i++){rooms[i].day=day;rooms[i].level=1;rooms[i].band=band;rooms[i].depth=deep;}
+            return $"own lower level {rooms[hall].id} (+{rooms.Count-rc-1} rooms)";
+        }
+        // A shared level: the stair passage goes down to a free door of a lower room laid out today (a room of an earlier
+        // day is already built, its wall whole where a new door would be: KistaWorld builds only the new rooms).
+        for(int r=0;r<rooms.Count;r++)
+        {
+            if(rooms[r].level<=0 || rooms[r].day!=day)continue;
+            for(int d=0;d<rooms[r].ports.Length;d++)
+            {
+                var q=rooms[r].ports[d];
+                if(!string.IsNullOrEmpty(q.link) || q.floor.y>port.floor.y-3)continue;
+                int wc=ways.Count;string kind=q.kind;q.kind=StairPort;
+                if(Link(g,1,r,d)){ways[^1].style="Stairs";return $"shared lower level through {rooms[r].id} door {d}";}
+                q.kind=kind;
+                for(int j=wc;j<ways.Count;j++)foreach(var x in rooms)foreach(var pp in x.ports)if(pp.link==ways[j].id)pp.link=null;
+                if(ways.Count>wc)ways.RemoveRange(wc,ways.Count-wc);
+            }
         }
         port.floor=oldFloor;port.kind=oldKind;
+        return null;
     }
     // A lower room keeps 2.5 m clear above its roof (an upper room's pit or basin sinks below its floor): the cell just
     // added is raised to cover that, and must still touch nothing.
@@ -479,7 +521,7 @@ public class KistaPlan
                 }
             }
         }
-        if(day==1)Descent();
+        Descent();
         placementAttempts=0;opportunitySite=-1;
         if(boss>=0 || defeated || candidates.Count==0)return;
         var roll=Stream(3);

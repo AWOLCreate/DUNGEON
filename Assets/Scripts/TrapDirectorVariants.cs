@@ -230,6 +230,8 @@ public sealed partial class TrapDirector
         var plan=w.plan;var way=plan.ways[k];
         string id=way.id+"."+kind;
         if(Placed.Any(t=>t && t.id==id))return false;
+        // A boulder rests where a walker can still pass it (it stands to one side); a passage too narrow for that gets none.
+        if(kind=="boulder" && !RollingBoulder.Fits(s.run.ToArray(),TrapVariantData.For("boulder").radius,out _)){Reject("boulder in "+way.id,"no lane past the resting ball"+RollingBoulder.LastFit);return false;}
         int seed=unchecked(plan.seed*53+k*7+Stable(kind));
         // The wall-side kinds go on either wall.
         var face=rng.Next(2)==0?s.ahead:-s.ahead;
