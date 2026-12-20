@@ -310,7 +310,7 @@ public sealed class BossVariant:MonoBehaviour
     void Mark(Vector3 at,float radius,float delay,float last,float damage,StatusKind? status,bool once,Color c,string kind)
     {
         NavMesh_Sample(ref at);
-        var go=GameObject.CreatePrimitive(PrimitiveType.Cylinder);Destroy(go.GetComponent<Collider>());
+        var go=GameObject.CreatePrimitive(PrimitiveType.Cylinder);ColliderStrip.Strip(go);
         go.name="Variant "+kind;go.transform.position=at+Vector3.up*.03f;go.transform.localScale=new Vector3(radius*2,.01f,radius*2);
         var r=go.GetComponent<Renderer>();r.sharedMaterial=Unlit(c*.6f);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         zones.Add(new Zone{go=go,at=at,radius=radius,from=Time.time+delay,until=Time.time+delay+last,damage=damage,status=status,once=once,kind=kind,tick=Time.time+delay});

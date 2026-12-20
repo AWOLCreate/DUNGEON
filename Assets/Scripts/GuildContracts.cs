@@ -422,7 +422,7 @@ public sealed class ContractBoard : Interactable
         void Part(string name,Vector3 at,Vector3 size,Color tint,float tilt=0)
         {
             var p=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            p.name=name;Destroy(p.GetComponent<Collider>());
+            p.name=name;ColliderStrip.Strip(p);
             p.transform.SetParent(root.transform,false);p.transform.localPosition=at;p.transform.localScale=size;p.transform.localRotation=Quaternion.Euler(0,0,tilt);
             p.GetComponent<Renderer>().sharedMaterial=new Material(shader){color=tint};
         }

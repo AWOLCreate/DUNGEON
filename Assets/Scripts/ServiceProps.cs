@@ -25,7 +25,7 @@ public static class ServiceProps
         var centre=parent.InverseTransformPoint(b.center);
         o.localRotation=Quaternion.Euler(0,yaw,0);
         o.localPosition=at-Quaternion.Euler(0,yaw,0)*new Vector3(centre.x*k,0,centre.z*k)-Vector3.up*low;
-        foreach(var c in o.GetComponentsInChildren<Collider>())Object.Destroy(c);
+        ColliderStrip.StripAll(o);
         // A crate or jar dressing a service is scenery: it is not one of the dungeon's breakable props (it has no hull now,
         // and Breakable.All would count it). Disabled at once so it leaves the list this frame, then removed.
         foreach(var prop in o.GetComponentsInChildren<Breakable>()){prop.enabled=false;Object.Destroy(prop);}
@@ -50,7 +50,7 @@ public static class ServiceProps
     static Transform Part(Transform parent,PrimitiveType type,Vector3 at,Vector3 size,Material m,Vector3 euler=default)
     {
         var p=GameObject.CreatePrimitive(type);
-        Object.Destroy(p.GetComponent<Collider>());
+        ColliderStrip.Strip(p);
         p.transform.SetParent(parent,false);p.transform.localPosition=at;p.transform.localScale=size;p.transform.localRotation=Quaternion.Euler(euler);
         p.GetComponent<Renderer>().sharedMaterial=m;
         return p.transform;

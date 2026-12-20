@@ -149,7 +149,7 @@ public static class KistaApproach
         // Ground past the field, into the fog. A little lower than the field tiles so the two never fight.
         var outer=GameObject.CreatePrimitive(PrimitiveType.Cube);
         outer.name="Outer ground";
-        Object.Destroy(outer.GetComponent<Collider>());
+        ColliderStrip.Strip(outer);
         outer.transform.SetParent(holder,false);
         outer.transform.position=new Vector3(centre.x,groundTop-.08f,centre.z);
         outer.transform.localScale=new Vector3(900,.1f,900);

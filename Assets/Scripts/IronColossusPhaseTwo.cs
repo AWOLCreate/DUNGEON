@@ -270,7 +270,7 @@ public sealed partial class IronColossus
         }
         var g=new GameObject(m.id+" mark");
         var disc=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        Destroy(disc.GetComponent<Collider>());
+        ColliderStrip.Strip(disc);
         disc.transform.SetParent(g.transform,false);
         disc.transform.localScale=new Vector3(radius*2,.02f,radius*2);
         if(molten)disc.GetComponent<Renderer>().material=molten;
@@ -351,7 +351,7 @@ public sealed partial class IronColossus
     System.Collections.IEnumerator Arc(Vector3 from,Vector3 to,float seconds)
     {
         var gout=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        gout.name="Slag";Destroy(gout.GetComponent<Collider>());
+        gout.name="Slag";ColliderStrip.Strip(gout);
         gout.transform.localScale=Vector3.one*.6f;
         if(molten)gout.GetComponent<Renderer>().material=molten;
         for(float s=0;s<1;s+=Time.deltaTime/seconds)
@@ -434,7 +434,7 @@ public sealed partial class IronColossus
         if(Telegraph.Count==0)
         {
             Beams++;
-            var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name="Discharge";Destroy(g.GetComponent<Collider>());
+            var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name="Discharge";ColliderStrip.Strip(g);
             if(molten)g.GetComponent<Renderer>().material=molten;
             g.GetComponent<Renderer>().material.color=new Color(1,.8f,.45f);
             Telegraph.Add(g);

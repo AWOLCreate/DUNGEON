@@ -414,7 +414,7 @@ public sealed partial class KistaWorld
             if(kit.ContainsKey("Pipe"))for(int p=0;p<3;p++)Piece("Pipe",new(s*(hx-.5f),deck+9+p*1.2f,2),90,1,1,6);
             // A molten channel between the pillars and the walkway: it burns whoever stands in it.
             var bed=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(bed.GetComponent<Collider>());
+            ColliderStrip.Strip(bed);
             bed.name="Molten channel";bed.transform.SetParent(group,false);
             bed.transform.localPosition=new(s*13.4f,.03f,2);bed.transform.localScale=new(1.3f,.06f,36);
             if(molten)bed.GetComponent<Renderer>().sharedMaterial=MoltenBed(molten);
@@ -465,7 +465,7 @@ public sealed partial class KistaWorld
         for(float z=-length*.5f+.4f;z<length*.5f-.3f;z+=R(.7f,1.3f))
         {
             var plate=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(plate.GetComponent<Collider>());
+            ColliderStrip.Strip(plate);
             plate.name="Crust";plate.transform.SetParent(root,false);
             plate.transform.localPosition=centre+new Vector3(R(-.28f,.28f),.035f+R(0,.02f),z);
             plate.transform.localRotation=Quaternion.Euler(R(-3,3),R(-35,35),R(-3,3));
@@ -481,7 +481,7 @@ public sealed partial class KistaWorld
         for(int i=0;i<links;i++)
         {
             var link=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Object.Destroy(link.GetComponent<Collider>());
+            ColliderStrip.Strip(link);
             link.transform.SetParent(root,false);
             link.transform.localPosition=Vector3.down*(i*.42f+.21f);
             link.transform.localRotation=Quaternion.Euler(0,i%2*90,0);

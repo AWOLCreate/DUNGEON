@@ -202,7 +202,7 @@ public sealed partial class KistaSovereign
     {
         var copy=Instantiate(figure,figure.transform.position,figure.transform.rotation);
         copy.name="Afterimage";
-        foreach(var c in copy.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(copy);
         foreach(var l in copy.GetComponentsInChildren<Light>())Destroy(l);
         var source=Resources.Load<Material>("ExpeditionUnlit");
         var ghost=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));

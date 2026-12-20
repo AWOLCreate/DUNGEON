@@ -85,7 +85,7 @@ public sealed class WornLook : MonoBehaviour
         go.transform.localRotation=m.rotation;
         go.transform.localScale=m.lossyScale;
         go.layer=Skin.gameObject.layer;
-        foreach(var c in go.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(go);
         return go;
     }
 }

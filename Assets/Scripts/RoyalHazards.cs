@@ -293,7 +293,7 @@ public sealed class KnightEcho:RoyalHazard
         e.body=Instantiate(look.prefab,go.transform,false);
         e.body.transform.localScale=Vector3.one*.62f;
         foreach(var r in e.body.GetComponentsInChildren<Renderer>()){r.sharedMaterials=Enumerable.Repeat(Spectral,Mathf.Max(1,r.sharedMaterials.Length)).ToArray();r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
-        foreach(var c in e.body.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(e.body);
         e.motion=new MonsterMotion(e.body,look);
         var mark=new GameObject("Echo mark").transform;mark.SetParent(go.transform,false);
         e.strip=Piece(mark,PrimitiveType.Cube,Spectral,new(s.radius*2,.005f,s.reach),new(0,.04f,s.reach*.5f));

@@ -251,7 +251,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
         // The seam drawn on the wall: a dark vein from floor to ceiling with a few amber glints, and scratches on the ceiling.
         float h=p.ceiling.y-p.foot.y;
         var vein=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Object.Destroy(vein.GetComponent<Collider>());
+        ColliderStrip.Strip(vein);
         vein.name="Seam";vein.transform.SetParent(go.transform,true);
         vein.transform.position=p.wall+p.normal*.03f+Vector3.up*h*.5f;
         vein.transform.rotation=Quaternion.LookRotation(p.normal);
@@ -260,14 +260,14 @@ public sealed class HollowdeepWorks : MonoBehaviour
         for(int n=0;n<5;n++)
         {
             var glint=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.Destroy(glint.GetComponent<Collider>());
+            ColliderStrip.Strip(glint);
             glint.transform.SetParent(go.transform,true);
             glint.transform.position=p.wall+p.normal*.06f+Vector3.up*(h*(.15f+.17f*n))+Vector3.Cross(Vector3.up,p.normal)*((n%2)*.3f-.15f);
             glint.transform.localScale=Vector3.one*.07f;
             glint.GetComponent<Renderer>().sharedMaterial=Glint;
         }
         var scrape=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Object.Destroy(scrape.GetComponent<Collider>());
+        ColliderStrip.Strip(scrape);
         scrape.name="Scrape";scrape.transform.SetParent(go.transform,true);
         scrape.transform.position=Vector3.Lerp(new Vector3(p.wall.x,p.ceiling.y,p.wall.z),p.ceiling,.5f)-Vector3.up*.03f;
         scrape.transform.rotation=Quaternion.LookRotation(p.normal);
@@ -345,14 +345,14 @@ public sealed class HollowdeepWorks : MonoBehaviour
         go.transform.SetParent(parent);go.transform.position=at;
         // A ring of turned earth around a dark mouth; it is ground dressing, not a collider.
         var mouth=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        Object.Destroy(mouth.GetComponent<Collider>());
+        ColliderStrip.Strip(mouth);
         mouth.name="Mouth";mouth.transform.SetParent(go.transform,false);
         mouth.transform.localPosition=Vector3.up*.015f;mouth.transform.localScale=new Vector3(1.1f,.01f,1.1f);
         mouth.GetComponent<Renderer>().sharedMaterial=Dark;
         for(int n=0;n<7;n++)
         {
             var clod=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.Destroy(clod.GetComponent<Collider>());
+            ColliderStrip.Strip(clod);
             float a=n*Mathf.PI*2/7;
             clod.transform.SetParent(go.transform,false);
             clod.transform.localPosition=new Vector3(Mathf.Cos(a)*.7f,.04f,Mathf.Sin(a)*.7f);
@@ -438,7 +438,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
     {
         var prefab=Kit(key);if(!prefab)return;
         var o=Instantiate(prefab,parent,false);o.transform.localPosition=at;o.transform.localRotation=rot;o.transform.localScale=Vector3.one*scale;
-        foreach(var c in o.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(o);
     }
 
     // ---- Instability ------------------------------------------------------------------------------------
