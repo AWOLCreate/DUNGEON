@@ -20,7 +20,7 @@ public sealed class NetTrap : TrapVariant
     {
         float r=data.radius;
         bundle=Part(transform,PrimitiveType.Sphere,new Vector3(0,ceiling-.35f,0),new Vector3(1.1f,.5f,1.1f),"Sand").transform;bundle.name="Clue bundle";
-        var top=new Vector3(.45f,ceiling-.4f,0);var low=new Vector3(wall-.06f,1.4f,0);
+        var top=new Vector3(.45f,ceiling-.4f,0);var low=new Vector3(wall-.06f,1.4f,data.radius+1.4f);
         rope=Part(transform,PrimitiveType.Cylinder,(top+low)*.5f,new Vector3(.03f,(top-low).magnitude*.5f,.03f),"Sand").transform;rope.name="Clue rope";
         rope.localRotation=Quaternion.FromToRotation(Vector3.up,top-low);
         Part(transform,PrimitiveType.Cube,low,new Vector3(.08f,.25f,.12f),"Tin").name="Clue cleat";
@@ -34,6 +34,8 @@ public sealed class NetTrap : TrapVariant
         plate=Plate(transform,Vector3.zero,plateHalf);
         cleat=Handle(transform,low+new Vector3(-.5f,-.6f,0),"cleat","Cut the rope",2);
         cut=Handle(transform,new Vector3(0,.5f,0),"free","Cut your way out",r+.6f);
+        // Whoever is under the net looks down at it: the whole net on the floor is the point to work.
+        Destroy(cut.GetComponent<Collider>());var spread=cut.gameObject.AddComponent<BoxCollider>();spread.isTrigger=true;spread.center=new Vector3(0,-.45f,0);spread.size=new Vector3(r*2,.1f,r*2);
         Pose(State);
     }
     protected override void Update()

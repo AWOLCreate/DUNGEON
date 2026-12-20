@@ -34,6 +34,13 @@ public sealed class TrapTuning : ScriptableObject
     [Range(0,100)] public float alarmLoudness=90;
     [Tooltip("Dexterity at which a tensioned cord can be eased off its peg without releasing it.")]
     [Min(0)] public int easeDexterity=6;
+    [Header("Section 41 variants (per kind: Resources/Traps/Variants/<kind>.asset, TrapVariantData)")]
+    [Range(0,1)] public float passageVariantChance=.35f, roomVariantChance=.3f;
+    [Min(0)] public int maxVariantsPerDay=4;
+    [Tooltip("Share of spike pits laid as a plank bridge, with a former expedition's remains, or with a hidden chamber off the cavity.")]
+    [Range(0,1)] public float bridgeShare=.2f, remainsShare=.25f, chamberShare=.2f;
+    [Tooltip("Metres kept between any two traps.")]
+    [Min(0)] public float trapSpacing=6;
     [Header("Protected space")]
     [Min(0)] public float doorClear=4.5f;
     [Tooltip("Half width of the clear lanes kept through a room's middle, door to door.")]

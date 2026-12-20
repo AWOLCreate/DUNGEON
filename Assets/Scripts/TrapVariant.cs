@@ -25,7 +25,7 @@ public abstract class TrapVariant : TrapMechanism
     public static T Spawn<T>(Transform parent,string id,string tile,Vector3 at,Quaternion facing,int seed,string owner="",System.Action<T> setup=null) where T:TrapVariant
     {
         GameObject go=null;
-        var probe=new GameObject("probe").AddComponent<T>();string kind=probe.Kind;DestroyImmediate(probe.gameObject);
+        var probe=new GameObject("probe").AddComponent<T>();setup?.Invoke(probe);string kind=probe.Kind;DestroyImmediate(probe.gameObject);
         var prefab=Resources.Load<GameObject>("Traps/Prefabs/"+kind);
         if(prefab && prefab.GetComponent<T>())go=Instantiate(prefab);
         if(!go)go=new GameObject();
@@ -35,6 +35,7 @@ public abstract class TrapVariant : TrapMechanism
         mod.ignoreFromBuild=true;
         if(!go.TryGetComponent<T>(out var t))t=go.AddComponent<T>();
         t.id=id;t.tile=tile;t.seed=seed;t.owner=owner??"";
+        foreach(var hd in go.GetComponentsInChildren<TrapHandle>(true)){hd.trap=t;hd.id=id+"."+hd.role;}
         setup?.Invoke(t);
         t.data=TrapVariantData.For(t.Kind);t.Charges=Mathf.Max(1,t.data.charges);
         var rng=new System.Random(seed);
@@ -131,6 +132,7 @@ public abstract class TrapVariant : TrapMechanism
         var o=new GameObject("Handle "+role).transform;o.SetParent(parent,false);o.localPosition=local;
         var h=o.gameObject.AddComponent<TrapHandle>();
         h.trap=this;h.role=role;h.title=title;h.range=range;h.id=id+"."+role;
+        if(!h.TryGetComponent<Collider>(out _)){var c=o.gameObject.AddComponent<SphereCollider>();c.isTrigger=true;c.radius=.35f;}
         return h;
     }
     public virtual float HoldFor(TrapHandle h)=>data.hold/CharacterStats.AttackSpeed(CharacterStats.Points(data.skill));
@@ -167,7 +169,9 @@ public abstract class TrapVariant : TrapMechanism
         why="";
         if(State==TrapState.Destroyed){why="it is broken";return false;}
         if(by=="player" && !PlayerMayRepair && State!=TrapState.Disabled){why="it needs the hands and stores of the group that keeps it";return false;}
-        Charges=Mathf.Max(1,data.charges);rearmAt=-1;
+        // A trap disabled by hand keeps what it had left when it is made live again; a restock fills it.
+        if(State!=TrapState.Disabled || Charges<=0 && !Unlimited)Charges=Mathf.Max(1,data.charges);
+        rearmAt=-1;
         Rearmed();
         Set(TrapState.Reset,by);
         return true;

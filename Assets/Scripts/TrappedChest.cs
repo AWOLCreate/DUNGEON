@@ -35,7 +35,13 @@ public sealed class TrappedChest : TrapVariant
         open=Handle(transform,new Vector3(0,.5f,.9f),"open","Open",1.8f);
         line=Handle(transform,new Vector3(0,.5f,-.9f),"line",cursed?"Unbind the seal":"Cut the line at the hinge",1.6f);
     }
-    protected override void Site(System.Random rng){foreach(var r in GetComponentsInChildren<Renderer>())if(r.name=="Clue line")r.sharedMaterial=Tripwire.Glint();Pose(State);}
+    protected override void Site(System.Random rng)
+    {
+        foreach(var r in GetComponentsInChildren<Renderer>())if(r.name=="Clue line")r.sharedMaterial=Tripwire.Glint();
+        // Creatures walk round it (the bake ignores trap parts).
+        if(!TryGetComponent<UnityEngine.AI.NavMeshObstacle>(out var ob)){ob=gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();ob.shape=UnityEngine.AI.NavMeshObstacleShape.Box;ob.size=new Vector3(1.2f,.8f,.8f);ob.center=new Vector3(0,.4f,0);ob.carving=true;}
+        Pose(State);
+    }
     protected override void Payload(string by)
     {
         var who=DungeonParty.Local<PlayerAttack>();
@@ -64,18 +70,23 @@ public sealed class TrappedChest : TrapVariant
     {
         if(cursed && Live && Purifying(a) && (at-transform.position).magnitude<(a.radius>0?a.radius:4)+2){HuntCue.Burst(transform.position+Vector3.up*.7f,new Color(1,.95f,.7f),14,Vector3.up);Disable("purified");}
     }
+    // Opened once for good (TrapLedger "opened"); its loot lies where it spilt until someone takes it ("loot"), so a
+    // re-entry shows the chest open, with the loot still there if nobody took it, and never fills it again.
     void Open(bool spill)
     {
         Opened=true;if(lid)lid.localRotation=Quaternion.Euler(-100,0,0);
-        if(!spill || TrapLedger.Removed(id,"loot"))return;
-        TrapLedger.Remove(id,"loot");
+        TrapLedger.Remove(id,"opened");
+        if(!spill || Spilt || TrapLedger.Removed(id,"loot"))return;
         var spoils=DestinationDefinition.Active?.biome?.spoils;
         var rng=new System.Random(seed);
         var def=spoils!=null && spoils.Length>0?spoils[rng.Next(spoils.Length)]:null;
         if(!def || !def.worldPrefab)return;
         var o=Instantiate(def.worldPrefab,transform.TransformPoint(0,.75f,.55f),transform.rotation);
-        if(o.TryGetComponent<LootItem>(out var item)){item.SetData(def.Create());Spilt=item;}
+        if(o.TryGetComponent<LootItem>(out var item)){item.SetData(def.Create());Spilt=item;spilt=true;}
         AudioCuePlayer.Play("Coin",transform.position,Bus.World,.45f);
     }
-    protected override void Pose(TrapState s){if(TrapLedger.Removed(id,"loot"))Open(false);}
+    bool spilt;
+    void Taken(){if(spilt && (!Spilt || Spilt.Claimed)){TrapLedger.Remove(id,"loot");spilt=false;Spilt=null;}}
+    protected override void Update(){base.Update();if(Host)Taken();}
+    protected override void Pose(TrapState s){if(TrapLedger.Removed(id,"opened"))Open(true);}
 }

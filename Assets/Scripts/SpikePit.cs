@@ -235,6 +235,7 @@ public sealed class SpikePit : TrapMechanism
     // ---- Section 41 variants ------------------------------------------------------------------------------------------
     float creakAt;
     public LootItem Left {get;private set;}
+    bool leftOnce;
     public Transform alcove;
     // Turns a freshly made pit into one of the variants. The director has validated the extra space a chamber needs.
     public void Variant(string kind,System.Random rng,float bridgeThreshold=110)
@@ -275,9 +276,8 @@ public sealed class SpikePit : TrapMechanism
                 if(def && def.worldPrefab)
                 {
                     var o=Instantiate(def.worldPrefab,transform.TransformPoint(at+new Vector3(.25f,.25f,.2f)),transform.rotation);
-                    if(o.TryGetComponent<LootItem>(out var item)){item.SetData(def.Create());Left=item;}
+                    if(o.TryGetComponent<LootItem>(out var item)){item.SetData(def.Create());Left=item;leftOnce=true;}
                     if(o.TryGetComponent<Rigidbody>(out var body))body.isKinematic=true;
-                    TrapLedger.Remove(id,"remains");
                 }
             }
         }
@@ -381,6 +381,8 @@ public sealed class SpikePit : TrapMechanism
     void Update()
     {
         if(!Host)return;
+        // Section 43: the remains' gear is gone for good once someone takes it (re-entry never puts it back).
+        if(Left && Left.Claimed || leftOnce && !Left){TrapLedger.Remove(id,"remains");Left=null;leftOnce=false;}
         if(Live)Watch();
         if(crackAt>=0 && Time.time>=crackAt){crackAt=-1;Collapse(true);}
         if(State!=TrapState.Armed && State!=TrapState.Reset || crackAt>=0)Bodies();

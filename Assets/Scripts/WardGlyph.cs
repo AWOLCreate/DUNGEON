@@ -8,6 +8,7 @@ using UnityEngine;
 // recharges data.rearm seconds after a burst, data.charges times. Flying creatures do not touch it (none exist yet).
 public sealed class WardGlyph : TrapVariant
 {
+    protected override void Site(System.Random rng){if(!glow)glow=transform.Find("Wake")?.GetComponent<Light>();if(glow)glow.enabled=false;}
     public override string Kind=>"glyph";
     public TrapHandle scrape;
     public bool Humming {get;private set;}

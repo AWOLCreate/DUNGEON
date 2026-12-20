@@ -22,7 +22,7 @@ public sealed class DartTrap : TrapVariant
         for(int k=0;k<6;k++)
             Part(launcher,PrimitiveType.Cylinder,new Vector3((k%3-1)*.16f,(k/3)*.2f-.1f,0),new Vector3(.05f,.012f,.05f),"Night",false,new Vector3(90,0,0)).name="Clue hole";
         Part(launcher,PrimitiveType.Cube,new Vector3(0,0,-.01f),new Vector3(.6f,.45f,.02f),"Masonry").name="Clue odd stone";
-        pack=Handle(launcher,new Vector3(0,-.3f,-.4f),"pack","Pack the holes",2);
+        pack=Handle(launcher,new Vector3(0,-.3f,.4f),"pack","Pack the holes",2);
     }
     protected override void Update()
     {
