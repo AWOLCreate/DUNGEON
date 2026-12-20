@@ -17,7 +17,7 @@ using UnityEngine;
 // the same expedition always gets the same traps. Every candidate is validated (TrapAnchors) and failures are skipped,
 // never forced. Results and rejections are logged ("TRAP place", "TRAP reject").
 [DefaultExecutionOrder(200)]
-public sealed class TrapDirector : MonoBehaviour
+public sealed partial class TrapDirector : MonoBehaviour
 {
     public static TrapDirector Live {get;private set;}
     public readonly List<TrapMechanism> Placed=new();
@@ -107,7 +107,8 @@ public sealed class TrapDirector : MonoBehaviour
             if(Stretch(w,k,line,new System.Random(unchecked(plan.seed*6007+k*15485863+992))))wires++;
         }
         PitsToday=pits;WiresToday=wires;
-        Note($"TRAP seed {plan.seed} day {plan.day}: rooms {r0}-{rooms-1} passages {w0}-{ways-1}: {pits} pits (of {sites.Count} rooms with a valid site, cap {pitCap}), {wires} tripwires (of {lines.Count} passages with a valid line, cap {wireCap})");
+        VariantsToday=Variants(w,rs,r0,w0,anchors);
+        Note($"TRAP seed {plan.seed} day {plan.day}: rooms {r0}-{rooms-1} passages {w0}-{ways-1}: {pits} pits (of {sites.Count} rooms with a valid site, cap {pitCap}), {wires} tripwires (of {lines.Count} passages with a valid line, cap {wireCap}), {VariantsToday} other traps (cap {tune.maxVariantsPerDay})");
         foreach(var kv in Rejected.OrderByDescending(kv=>kv.Value))Note($"TRAP reject seed {plan.seed} day {plan.day}: {kv.Key} x{kv.Value}");
         Rejected.Clear();
     }
@@ -245,10 +246,16 @@ public sealed class TrapDirector : MonoBehaviour
         var pit=SpikePit.Make(rs[i],s.tile,s.hull,s.i0,s.j0,id,r.id,unchecked(plan.seed*31+i),tune.pitDepth,sturdy,quick,"",s.extra);
         pit.threshold=sturdy?tune.sturdyCover:tune.weakCover;pit.crack=quick?tune.quickCrack:tune.slowCrack;
         pit.fallDamage=tune.fallDamage;pit.spikeDamage=tune.spikeDamage;pit.snaps=tune.stakesSnap;
+        // Section 41 alternative falls: some pits are a plank bridge, some hold a former expedition's remains, some open
+        // into a hidden chamber (only where the ground beside the cavity is solid rock with nothing else in it).
+        double style=rng.NextDouble();
+        if(style<tune.bridgeShare)pit.Variant("bridge",rng,TrapVariantData.For("bridge").threshold);
+        else if(style<tune.bridgeShare+tune.chamberShare && ChamberFits(pit,out string no))pit.Variant("chamber",rng);
+        else if(style<tune.bridgeShare+tune.chamberShare+tune.remainsShare)pit.Variant("remains",rng);
         s.anchor.used=id;
         Placed.Add(pit);
         Physics.SyncTransforms();
-        Note($"TRAP place seed {plan.seed} day {plan.day}: {id} in {r.theme} at {w.transform.InverseTransformPoint(pit.transform.position):F1}, hole {pit.half.x*2:F2} x {pit.half.y*2:F2} m, {(sturdy?"sturdy":"weak")} {(quick?"quick":"slow")} cover, clues {string.Join("+",pit.clues)}, state {pit.State}");
+        Note($"TRAP place seed {plan.seed} day {plan.day}: {id} in {r.theme} at {w.transform.InverseTransformPoint(pit.transform.position):F1}, hole {pit.half.x*2:F2} x {pit.half.y*2:F2} m, {(sturdy?"sturdy":"weak")} {(quick?"quick":"slow")} cover, clues {string.Join("+",pit.clues)}, style {(pit.style==""?"spikes":pit.style)}, state {pit.State}");
         return true;
     }
 
