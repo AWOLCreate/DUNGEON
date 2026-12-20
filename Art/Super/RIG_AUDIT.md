@@ -140,3 +140,26 @@ Trial: `RigCheck.Run` now ends with the stage `RigCheck.More` (`Assets/Editor/Ri
   weapons carried lower with a sunk stance, shield drooped at rest, staff planted with the hurt leg.
 - Blows (`HitReaction.LastLocal`, `Intensity`): the pelvis gives 4 cm away from the source and sinks 2-3 cm; a blow to
   one side turns the hips 4 degrees that way. The camera does not move in any of it (0.0000 degrees, 0.00 mm).
+
+## Pass 3 (branch sp/rig3)
+
+Trial stages added to `RigCheck.Run`: the rest of `RigCheck.More`, `RigCheck.Clips`, `RigCheck.Two`. Captures in
+`Art/Super/Rig/pass3` (`before` holds the first-person two-handed views before the change).
+
+- Off-hand catalyst beside an empty main hand (R3.10). Cause found: `MeleeContact.Carry` looked its arm bones up from
+  the player root and met the first-person view's arms first whenever they were active, so the carry pose never reached
+  the body (order dependent: it worked when the first carry happened with the view's arms inactive). The lookup now
+  starts at the body's left shoulder. An off-hand staff is held upright in a closed hand (fingers 228, wrist 0.38 m
+  above the pelvis, haft 23 degrees from upright), the main hand hangs relaxed (50), a spell casts through it, and the
+  bare-handed strikes still play. The bare-handed combo opens with the off hand's jab, so the first blow is a short
+  shove of the staff hand (0.25 m); a combo that opens with the free main hand would be a moveset change.
+- Support hand: the thumb's middle joint is a hinge as in the weapon grip (42 degrees off its hinge to 0). Over every
+  frame of every clip (16856 frames) no thumb tip leaves its hinge or folds back; the middle joint is at most 0.0 off
+  in the two-handed and staff book and 23.3 in the finishing strikes (the fist, whose base is kept). Still off their
+  hinge and not weapon grips: Carry 55, Pickup 49, Loose 39.
+- Casts without effects (R6.15): `School_*` captures hide every effect, light and other body. A held charge deepens
+  the stance (Divine Smite 1.7 to 3.1 cm as the charge fills); a charge plants whatever its school.
+- Limp: the hurt foot ranges 39.0 cm under the body a stride, the sound foot 52.9 (46.9 both when healthy), matching
+  its shorter share of the stride (42 %), from `RigTuning.limpStep`.
+- First-person two-handed hold: the weapon hand is carried higher and the second hand closes up along the shaft until
+  it is inside the picture (never nearer than a fist), so both hands are seen on a staff, greatstaff or greatsword.
