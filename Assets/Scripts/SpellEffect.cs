@@ -49,7 +49,7 @@ public sealed class SpellEffect : MonoBehaviour
         if(!e.look)
         {
             var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(ball.GetComponent<Collider>());
+            ColliderStrip.Strip(ball);
             ball.transform.SetParent(e.transform,false);
             ball.transform.localScale=Vector3.one*(a.radius>0?.34f:.2f);
             var r=ball.GetComponent<Renderer>();

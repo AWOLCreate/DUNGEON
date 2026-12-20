@@ -229,7 +229,7 @@ public sealed partial class IronColossus
             for(int i=0;i<10;i++)
             {
                 var g=GameObject.CreatePrimitive(PrimitiveType.Cube);
-                g.name="Faultline";Destroy(g.GetComponent<Collider>());
+                g.name="Faultline";ColliderStrip.Strip(g);
                 if(molten)g.GetComponent<Renderer>().material=molten;
                 Telegraph.Add(g);
             }
@@ -355,7 +355,7 @@ public sealed partial class IronColossus
         for(int k=0;k<3;k++)
         {
             var g=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            g.name="Plate seam";Destroy(g.GetComponent<Collider>());
+            g.name="Plate seam";ColliderStrip.Strip(g);
             if(molten)g.GetComponent<Renderer>().material=molten;
             g.transform.SetParent(plates[i],false);
             g.transform.localPosition=new Vector3((k-1)*.22f,.05f*k,.32f);

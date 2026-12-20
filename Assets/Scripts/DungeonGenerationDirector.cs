@@ -1837,7 +1837,7 @@ public static class DungeonGenerationDirector
 
         if (removeCollider)
         {
-            Object.Destroy(child.GetComponent<Collider>());
+            ColliderStrip.Strip(child);
         }
     }
 
@@ -1854,7 +1854,7 @@ public static class DungeonGenerationDirector
         beacon.transform.localPosition = new Vector3(0f, 2.2f, 0f);
         beacon.transform.localScale = new Vector3(0.26f, 4.4f, 0.26f);
         beacon.GetComponent<Renderer>().sharedMaterial = CreateMaterial(new Color(0.82f, 0.08f, 0.08f, 1f), "DungeonIssueBeaconRuntime");
-        Object.Destroy(beacon.GetComponent<Collider>());
+        ColliderStrip.Strip(beacon);
 
         GameObject labelObject = new GameObject("IssueLabel");
         labelObject.transform.SetParent(markerRoot.transform, false);

@@ -172,7 +172,7 @@ public sealed class Debris:MonoBehaviour
         {
             sinkFrom=Time.time;
             if(TryGetComponent<Rigidbody>(out var rb))Destroy(rb);
-            if(TryGetComponent<Collider>(out var c))Destroy(c);
+            ColliderStrip.Strip(gameObject);
         }
         float u=(Time.time-sinkFrom)/Sink;
         if(u>=1){Destroy(gameObject);return;}

@@ -35,7 +35,7 @@ public sealed class NetTrap : TrapVariant
         cleat=Handle(transform,low+new Vector3(-.5f,-.6f,0),"cleat","Cut the rope",2);
         cut=Handle(transform,new Vector3(0,.5f,0),"free","Cut your way out",r+.6f);
         // Whoever is under the net looks down at it: the whole net on the floor is the point to work.
-        Destroy(cut.GetComponent<Collider>());var spread=cut.gameObject.AddComponent<BoxCollider>();spread.isTrigger=true;spread.center=new Vector3(0,-.45f,0);spread.size=new Vector3(r*2,.1f,r*2);
+        ColliderStrip.Strip(cut);var spread=cut.gameObject.AddComponent<BoxCollider>();spread.isTrigger=true;spread.center=new Vector3(0,-.45f,0);spread.size=new Vector3(r*2,.1f,r*2);
         Pose(State);
     }
     protected override void Update()

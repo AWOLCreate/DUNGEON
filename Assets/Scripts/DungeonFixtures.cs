@@ -229,7 +229,7 @@ public sealed class DungeonFixtures : MonoBehaviour
         var o=GameObject.CreatePrimitive(shape);
         o.transform.SetParent(parent,false);o.transform.localPosition=at;o.transform.localScale=size;o.transform.localEulerAngles=euler;
         var m=Resources.Load<Material>("Hunt/"+material);if(m)o.GetComponent<Renderer>().sharedMaterial=m;
-        if(!solid)Destroy(o.GetComponent<Collider>());
+        if(!solid)ColliderStrip.Strip(o);
         return o;
     }
     public static DungeonGate Gate(Transform parent,string id,Vector3 at,Quaternion facing,string title,bool bars,float width=4,float height=5)

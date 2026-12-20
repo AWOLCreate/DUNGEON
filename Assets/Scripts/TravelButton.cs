@@ -61,7 +61,7 @@ public class TravelButton : MonoBehaviour
         var b = body.bounds;
         var holder = transform.parent ? transform.parent : transform;
         var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(board.GetComponent<Collider>());
+        ColliderStrip.Strip(board);
         board.name = "Travel Sign";
         board.transform.SetParent(holder, true);
         var across = holder.right;
