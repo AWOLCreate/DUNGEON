@@ -94,7 +94,7 @@ public sealed class LightCost : MonoBehaviour
         var raw=new List<float>(frame);
         frame.Sort();cpu.Sort();gpu.Sort();
         var res=into??new Result();
-        res.median=Pct(frame,.5f);res.p95=Pct(frame,.95f);res.p99=Pct(frame,.99f);res.worst=frame.Count>0?frame[^1]:0;res.cpu=Pct(cpu,.5f);res.gpu=Pct(gpu,.5f);res.alloc=bytes.Count>0?bytes.Average(v=>(double)v):0;res.frames=frame.Count;
+        res.median=Pct(frame,.5f);res.p95=Pct(frame,.95f);res.p99=Pct(frame,.99f);res.worst=frame.Count>0?frame[^1]:0;res.cpu=Pct(cpu,.5f);res.gpu=Pct(gpu,.5f);res.alloc=bytes.Count>0?bytes.Average():0;res.frames=frame.Count;
         int over=frame.Count(f=>f>16);
         Line($"{name,-46} frames {frame.Count,5}  frame median {res.median,5:0.00} ms  95th {res.p95,5:0.00}  99th {res.p99,6:0.00}  worst {res.worst,6:0.00}  over 16 ms: {over}  | CPU main median {res.cpu,5:0.00}  GPU median {res.gpu,5:0.00} | GC {res.alloc,7:0} B/frame");
         if(!detail)yield break;
