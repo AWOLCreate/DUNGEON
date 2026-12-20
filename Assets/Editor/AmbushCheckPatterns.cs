@@ -327,7 +327,7 @@ public static partial class AmbushCheck
     static IEnumerator JawTrial(bool early)
     {
         var c=Accepted("closingjaw");var pat=PatternOf(c);
-        Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==2 && pat.posts.All(x=>x.Holding),$"R46.6: closing jaw set: two members beside two doorways of {c?.tile}, {c?.paid} points ({(c!=null?c.ToString():Why("closingjaw"))})");
+        Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==2 && pat.posts.All(x=>x.Holding),$"R46.6: closing jaw set: two members beside two doorways of {c?.tile}, {c?.paid} points ({(c!=null?c.ToString():Why("closingjaw"))}; {pat?.State}, posts {(pat?string.Join(", ",pat.posts.Select(x=>x?(x.Holding?"holding":"woke by "+x.WokeBy):"gone")):"")})");
         if(!pat || pat.posts.Count<2 || pat.State!="Waiting")yield break;
         var a=pat.posts[0];var b=pat.posts[1];
         if(!early)
@@ -363,7 +363,17 @@ public static partial class AmbushCheck
         var at=ViewSpot(lie,lie+Vector3.up*.3f,new[]{4f,3.5f,5f,4.5f,3f,5.5f,2.8f},lie-pat.loot.transform.position,lie,AmbushTuning.Live.corpseReach+.8f,2.2f);
         Data(at==Vector3.zero?"corpse watch: no clear view found; from behind it":"corpse watch: a clear view found");
         if(at==Vector3.zero)at=Floor(lie+Flat(pat.loot.transform.position-lie).normalized*-4f);
-        Put(at);Look(lie+Vector3.up*.3f-(at+Vector3.up*1.6f));
+        Put(at);Look(lie+Vector3.up*.3f-(at+Vector3.up*1.6f));yield return null;yield return null;
+        // Checked from the real camera once there; if something low is in the way, the next clear spot round it.
+        foreach(float d in new[]{4f,3.5f,5f,3f,4.5f,5.5f})foreach(float ang in new[]{0f,45f,-45f,90f,-90f,135f,-135f,180f})
+        {
+            var cam0=p.playerCamera?p.playerCamera.transform:p.transform;
+            if(TrapAnchors.Sight(cam0.position,lie+Vector3.up*.3f))break;
+            var basis=Flat(lie-pat.loot.transform.position).sqrMagnitude>.01f?Flat(lie-pat.loot.transform.position).normalized:Vector3.forward;
+            var s2=Floor(lie+Quaternion.Euler(0,ang,0)*basis*d);if(Mathf.Abs(s2.y-lie.y)>2.2f)continue;
+            at=s2;Put(at);Look(lie+Vector3.up*.3f-(cam0.position));yield return null;
+        }
+        { var cam1=p.playerCamera?p.playerCamera.transform:p.transform;Look(lie+Vector3.up*.3f-cam1.position); }
         var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;
         { var cam=p.playerCamera?p.playerCamera.transform:p.transform;var pt=pat.actor.transform.position+Vector3.up*.3f;var to=pt-cam.position;
           Data($"corpse watch: from {Flat(at-lie).magnitude:F1} m, cam {to.magnitude:F1} m, angle {Vector3.Angle(cam.forward,to):F0}, sight {TrapAnchors.Sight(cam.position,pt)}, eye-height sight {TrapAnchors.Sight(at+Vector3.up*1.6f,lie+Vector3.up*.3f)}, lies at {lie:F1} vs actor {pat.actor.transform.position:F1}"); }
@@ -479,7 +489,9 @@ public static partial class AmbushCheck
     static IEnumerator RetreatTrial()
     {
         var g=Home();
-        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && Flat(x.brain.transform.position-W.Rooms[g.dens[0]].position).magnitude>6);
+        // One that can walk home: a member shut in past a trap it knows (a passage watch behind a blade) stays put, rightly.
+        bool HomeWay(ScavMember x){var at=x.brain.transform.position;var den=g.dens.Select(d=>W.Rooms[d].position).OrderBy(d=>Flat(d-at).magnitude).First();return AmbushErrand.Way(at,den)=="";}
+        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && Flat(x.brain.transform.position-W.Rooms[g.dens[0]].position).magnitude>6 && HomeWay(x));
         if(m==null)
         {
             // Everyone is at home: send one out first so it has somewhere to fall back from.

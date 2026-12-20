@@ -477,7 +477,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 bool OffTheChase(Vector3 x)=>!TrapAnchors.Sight(dq+Vector3.up*1.6f,x+Vector3.up) || Vector3.Angle(Flat(x-dq),Flat(w.Rooms[q].position-dq))>=40;
                 var hidden=FloorSpots(w,q,2.5f).Where(x=>Flat(x-dq).magnitude>=3.5f && Flat(x-dq).magnitude<=8 && (lure==Vector3.zero || !TrapAnchors.Sight(lure+Vector3.up*1.6f,x+Vector3.up)) && OffTheChase(x)).OrderBy(x=>Flat(x-dq).magnitude).ToList();
                 var spots=new List<Vector3>();foreach(var x in hidden)if(spots.All(y=>Flat(y-x).magnitude>=2.5f)){spots.Add(x);if(spots.Count==2)break;}
-                var cover=spots.Count>0?FloorSpots(w,q,2).Where(x=>Flat(x-dq).magnitude>spots.Max(y=>Flat(y-dq).magnitude)+2).OrderByDescending(x=>Flat(x-dq).magnitude).FirstOrDefault(x=>Reachable(lure,x)):Vector3.zero;
+                var cover=spots.Count>0?FloorSpots(w,q,2).Where(x=>Flat(x-dq).magnitude>spots.Max(y=>Flat(y-dq).magnitude)+2).OrderByDescending(x=>Flat(x-dq).magnitude).FirstOrDefault(x=>Reachable(lure,x) && AmbushErrand.Way(lure,x)==""):Vector3.zero;   // the lure's own run passes no live trap
                 if(dr==Vector3.zero || dq==Vector3.zero)c.reason="no doorway between the rooms";
                 else if(lure==Vector3.zero)c.reason="nowhere for the lure to stand in view";
                 else if(spots.Count==0)c.reason="nowhere to wait unseen past the doorway";
