@@ -15,6 +15,7 @@ using Object=UnityEngine.Object;
 //   Unity -batchmode -executeMethod TrapVariantCheck.Kinds  (the test hall alone)
 //   Unity -batchmode -executeMethod TrapVariantCheck.Seeds  (placement over seeds, persistence, pit styles; -trapSeeds N)
 //   Unity -batchmode -executeMethod TrapVariantCheck.Look   (luminance of the clues from the doorway sight line; PNGs)
+//   Unity -batchmode -executeMethod TrapVariantCheck.Avoid  (clutter identical whoever stands there; creatures path round traps they know)
 // Prints "TRAPV PASS/FAIL ...", "TRAPV DATA ..." and "TRAPV results N checks, M failures".
 [InitializeOnLoad]
 public static class TrapVariantCheck
@@ -31,6 +32,7 @@ public static class TrapVariantCheck
     public static void Kinds()=>Begin("kinds");
     public static void Seeds()=>Begin("seeds");
     public static void Look()=>Begin("look");
+    public static void Avoid()=>Begin("avoid");
     static void Begin(string mode)
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("TrapVariantCheck runs in batch mode");
@@ -129,8 +131,9 @@ public static class TrapVariantCheck
         attrs=(int[])rec.GetType().GetField("attributes").GetValue(rec);attrsWas=(int[])attrs.Clone();
         Data($"variant data source: {string.Join(", ",new[]{"darts","axe","crusher","boulder","debris","net","flame","gas","charge","jaws","chest","reliquary","glyph","bridge"}.Select(k=>k+(Resources.Load<TrapVariantData>("Traps/Variants/"+k)?"=asset":"=defaults")))}");
         if(mode=="all" || mode=="kinds"){var e=Hall();while(e.MoveNext())yield return e.Current;}
-        if(mode=="all" || mode=="seeds"){var e=SeedRun(int.Parse(Arg("-trapSeeds","10")));while(e.MoveNext())yield return e.Current;}
+        if(mode=="all" || mode=="seeds"){var e=SeedRun(int.Parse(Arg("-trapSeeds","10")),int.Parse(Arg("-trapDays","2")));while(e.MoveNext())yield return e.Current;}
         if(mode=="all" || mode=="look"){var e=LookRun();while(e.MoveNext())yield return e.Current;}
+        if(mode=="all" || mode=="avoid"){var e=AvoidRun();while(e.MoveNext())yield return e.Current;}
     }
 
     // ---- 1. Every kind in a test hall --------------------------------------------------------------------------------
@@ -613,7 +616,7 @@ public static class TrapVariantCheck
     }
 
     // ---- 2. Generated seeds ------------------------------------------------------------------------------------------
-    static IEnumerator SeedRun(int seeds)
+    static IEnumerator SeedRun(int seeds,int days=2)
     {
         var tune=TrapTuning.Live;
         var kinds=new Dictionary<string,int>();var styles=new Dictionary<string,int>();
@@ -667,8 +670,8 @@ public static class TrapVariantCheck
             if(pickSeed<0 && d1.Count>=2)pickSeed=seed;
             Data($"seed {seed} | {string.Join(",",d1.Select(t=>t.Kind))} | {string.Join(",",d2.Select(t=>t.Kind))} | {string.Join(",",dir.Placed.OfType<SpikePit>().Select(x=>x.style==""?"spikes":x.style))} | {top}");
         }
-        Data($"passage sites over {seeds} seeds (both days, measured after the night): {spots} valid, {longs} long and level (crusher, net, powder), {slopes} on a falling grade (boulder)");
-        Data($"over {seeds} seeds (days 1 and 2): {total} variant traps: {string.Join(", ",kinds.OrderByDescending(k=>k.Value).Select(k=>k.Key+" "+k.Value))}; pit styles {string.Join(", ",styles.Select(k=>k.Key+" "+k.Value))}");
+        Data($"passage sites over {seeds} seeds (measured after the last night): {spots} valid, {longs} long and level (crusher, net, powder), {slopes} on a falling grade (boulder)");
+        Data($"over {seeds} seeds (days 1 to {days}): {total} variant traps: {string.Join(", ",kinds.OrderByDescending(k=>k.Value).Select(k=>k.Key+" "+k.Value))}; pit styles {string.Join(", ",styles.Select(k=>k.Key+" "+k.Value))}");
         var every=new[]{"darts","axe","crusher","boulder","debris","net","flame","gas","charge","jaws","chest","reliquary","glyph"};
         var missing=every.Where(k=>!kinds.ContainsKey(k)).ToList();
         Ok(total>0 && withVariant>=seeds-2,$"ordinary generated runs contain the section 41 variants ({total} over {seeds} seeds, on {withVariant} seeds)");
@@ -684,10 +687,138 @@ public static class TrapVariantCheck
         if(pickSeed>0){var e=Persist(pickSeed);while(e.MoveNext())yield return e.Current;}
         else Ok(false,"no seed with two variants to test persistence on");
     }
+    // ---- Clutter determinism and trap-aware paths (R41.2 avoiding monsters) --------------------------------------------
+    static List<string> ClutterOf(KistaWorld w)=>w.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Clutter ") && t.parent)
+        .Select(t=>$"{t.parent.name}|{t.name}|{t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2}").OrderBy(s=>s).ToList();
+    static bool Crosses(NavMeshPath path,TrapMechanism t)
+    {
+        if(path.corners.Length<2 || !TrapPaths.Footprint(t,out var c,out var rot,out var size))return false;
+        var inv=Quaternion.Inverse(rot);
+        for(int i=1;i<path.corners.Length;i++)
+        {
+            var a=path.corners[i-1];var b=path.corners[i];int n=Mathf.Max(1,Mathf.CeilToInt((b-a).magnitude/.1f));
+            for(int k=0;k<=n;k++)
+            {
+                var l=inv*(Vector3.Lerp(a,b,(float)k/n)-c);
+                if(Mathf.Abs(l.x)<size.x*.5f-.15f && Mathf.Abs(l.z)<size.z*.5f-.15f)return true;
+            }
+        }
+        return false;
+    }
+    static float Length(NavMeshPath p){float s=0;for(int i=1;i<p.corners.Length;i++)s+=(p.corners[i]-p.corners[i-1]).magnitude;return s;}
+    static IEnumerator AvoidRun()
+    {
+        // 1. A rebuilt seed lays the same clutter whoever stands in its rooms (creatures and the player are passers-by).
+        int same=0,tried=0;string diff="";
+        var bodies=new List<GameObject>();
+        for(int seed=1;seed<=3;seed++)
+        {
+            var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;
+            var w=KistaWorld.Live;var first=ClutterOf(w);
+            // Stand creatures and the player on clutter spots in several rooms, then rebuild the same seed under them.
+            var spots=w.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Clutter ")).GroupBy(t=>t.parent).Select(g=>g.First().position).Take(6).ToList();
+            for(int i=0;i<spots.Count;i++)
+            {
+                if(i==0){Put(spots[i]+Vector3.up*.05f);continue;}
+                var m=Mon(i%2==0?"Scavenger":"Hound",spots[i]+Vector3.up*.05f);bodies.Add(m.gameObject);
+            }
+            Physics.SyncTransforms();
+            SessionState.SetInt("Kista.Seed",seed);
+            Fresh();
+            foreach(var _ in Frames(12))yield return null;
+            var again=ClutterOf(KistaWorld.Live);
+            tried++;
+            if(first.SequenceEqual(again))same++;
+            else{diff+=$" seed {seed}: {first.Except(again).Count()} moved of {first.Count}";Data($"clutter seed {seed} first-only: {string.Join(" ; ",first.Except(again).Take(4))} || rebuilt-only: {string.Join(" ; ",again.Except(first).Take(4))}; rooms differing: {string.Join(",",first.Except(again).Select(s=>s.Split('|')[0]).Distinct())}");}
+            foreach(var b in bodies)if(b)Object.Destroy(b);bodies.Clear();
+            Data($"clutter seed {seed}: {first.Count} pieces first build, {again.Count} rebuilt with the player and {spots.Count-1} creatures standing on clutter spots");
+        }
+        Ok(tried>0 && same==tried,$"a rebuilt seed lays its clutter identically with the player and creatures standing on clutter spots ({same} of {tried} seeds){diff}");
+
+        // 2. Trap floors carry NavMesh areas; a creature plans round the traps its group knows, not round unknown ones.
+        {
+            var e=Regenerate(1);while(e.MoveNext())yield return e.Current;
+            var dir=TrapDirector.Live;
+            foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+            foreach(var _ in Frames(20))yield return null;
+            foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+            int marked=dir.Placed.Count(t=>t && dir.AreaOf(t));
+            Ok(marked>0 && marked==dir.Placed.Count(t=>t && t.State!=TrapState.Destroyed),$"every placed trap marks its floor with a NavMesh area ({marked} of {dir.Placed.Count}; background rebuilds {TrapPaths.Rebuilds})");
+            var scav=Mon("Scavenger",KistaWorld.Live.Rooms[0].position+Vector3.up*50);
+            // A pit with floor on both sides along its length and room to go round it.
+            SpikePit pit=null;Vector3 from=default,to=default;var path=new NavMeshPath();
+            foreach(var cand in dir.Placed.OfType<SpikePit>().Where(x=>x && x.State==TrapState.Armed && x.owner==""))
+            {
+                foreach(var axis in new[]{cand.transform.forward,cand.transform.right})
+                {
+                    float reach=Mathf.Max(cand.half.x,cand.half.y)+1.6f;
+                    if(!NavMesh.SamplePosition(cand.transform.position+axis*reach,out var ha,.6f,NavMesh.AllAreas) || !NavMesh.SamplePosition(cand.transform.position-axis*reach,out var hb,.6f,NavMesh.AllAreas))continue;
+                    if(!TrapPaths.Path(scav,ha.position,hb.position,path) || path.status!=NavMeshPathStatus.PathComplete || !Crosses(path,cand))continue;
+                    pit=cand;from=ha.position;to=hb.position;break;
+                }
+                if(pit)break;
+            }
+            if(!pit)Ok(false,"no armed unowned pit with floor on both sides to test paths round");
+            else
+            {
+                Data($"path test on {pit.id}: {from:F1} to {to:F1}, unowned: the Scavenger's way crosses the cover (unaware)");
+                pit.owner="Scavenger";
+                foreach(var _ in Until(()=>dir.AreaOf(pit) && dir.AreaOf(pit).area==TrapPaths.Area("Scavenger"),10))yield return null;
+                foreach(var _ in Frames(3))yield return null;
+                foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+                foreach(var _ in Frames(5))yield return null;
+                var v=dir.AreaOf(pit);
+                NavMesh.SamplePosition(pit.transform.position,out var hd,.5f,NavMesh.AllAreas);
+                Data($"area of {pit.id}: volume {(v?v.area:-9)} (want {TrapPaths.Area("Scavenger")}), parent {(v?v.transform.parent.name:"-")}, sampled mask {hd.mask} at {hd.position:F2} (pit {pit.transform.position:F2}), rebuild done {(TrapPaths.Pending==null?"none":TrapPaths.Pending.isDone.ToString())}, rebuilds {TrapPaths.Rebuilds}");
+                bool area=v && v.area==TrapPaths.Area("Scavenger") && NavMesh.SamplePosition(pit.transform.position,out var hc,.5f,NavMesh.AllAreas) && (hc.mask & (1<<TrapPaths.Area("Scavenger")))!=0;
+                var own=new NavMeshPath();var other=new NavMeshPath();
+                bool a1=TrapPaths.Path(scav,from,to,own) && own.status==NavMeshPathStatus.PathComplete;
+                bool a2=NavMesh.CalculatePath(from,to,TrapPaths.Filter("Hound"),other) && other.status==NavMeshPathStatus.PathComplete;
+                Ok(area,$"covering {pit.id}, the Scavenger group takes it over: its floor becomes area \"Trap Scavenger\" on the rebaked mesh");
+                Ok(a1 && !Crosses(own,pit) && a2 && Crosses(other,pit),$"a Scavenger plans round its own pit ({Length(own):F1} m, not over the cover) while a Hound, unaware, plans straight over it ({Length(other):F1} m)");
+            }
+            // A wire across a passage cannot be gone round: the Scavenger crosses its own wire without tripping it,
+            // and the path cost keeps it to the one way through.
+            var wire=dir.Placed.OfType<Tripwire>().FirstOrDefault(x=>x && x.State==TrapState.Armed);
+            if(!wire)Ok(false,"no armed wire to test");
+            else
+            {
+                wire.owner="Scavenger";
+                foreach(var _ in Until(()=>dir.AreaOf(wire) && dir.AreaOf(wire).area==TrapPaths.Area("Scavenger"),10))yield return null;
+                foreach(var _ in Frames(3))yield return null;
+                foreach(var _ in Until(()=>!TrapPaths.Busy,20))yield return null;
+                var span=Vector3.ProjectOnPlane(wire.b-wire.a,Vector3.up);var across=Vector3.Cross(Vector3.up,span.normalized);
+                var mid=(wire.a+wire.b)*.5f;
+                NavMesh.SamplePosition(mid+across*3,out var wa,1.5f,NavMesh.AllAreas);NavMesh.SamplePosition(mid-across*3,out var wb,1.5f,NavMesh.AllAreas);
+                var wp=new NavMeshPath();bool through=TrapPaths.Path(scav,wa.position,wb.position,wp) && wp.status==NavMeshPathStatus.PathComplete;
+                scav.transform.position=wa.position;Physics.SyncTransforms();
+                for(int i=0;i<=45;i++){scav.transform.position=Vector3.Lerp(wa.position,wb.position,i/45f);Physics.SyncTransforms();yield return null;}
+                var keep=wire.State;
+                var hound=Mon("Hound",wa.position);
+                for(int i=0;i<=45;i++){hound.transform.position=Vector3.Lerp(wa.position,wb.position,i/45f);Physics.SyncTransforms();yield return null;}
+                Ok(through && keep==TrapState.Armed && wire.State==TrapState.Triggered,$"{wire.id}: a Scavenger walks over its own wire without tripping it (state {keep}); a Hound walking the same line trips it ({wire.State})");
+                Object.Destroy(hound.gameObject);
+                // Home ground: a Hound that settled beside the wire (its own room's doorway) knows it; one from far off does not.
+                wire.owner="";bool re=wire.Repair("",out var rwhy);
+                var local=Mon("Hound",wa.position);
+                typeof(MonsterBrain).GetField("<Origin>k__BackingField",BindingFlags.NonPublic|BindingFlags.Instance)?.SetValue(local,wa.position);
+                for(int i=0;i<=45;i++){local.transform.position=Vector3.Lerp(wa.position,wb.position,i/45f);Physics.SyncTransforms();yield return null;}
+                var homeState=wire.State;
+                Ok(re && local.Origin==wa.position && wire.Home(local) && wire.Live && (homeState==TrapState.Armed || homeState==TrapState.Reset),$"{wire.id} re-armed ({(re?"ok":rwhy)}), unowned: a Hound that settled {Vector3.Distance(local.Origin,wire.Mid):F1} m from it (its home ground) walks over it untripped ({homeState}); the stranger Hound above tripped it");
+                Object.Destroy(local.gameObject);
+            }
+            Object.Destroy(scav.gameObject);
+            // A site surveyed while the player stands on it is still clear (bait posts, landings, doorways).
+            var feet=KistaWorld.Live.Rooms[1].position;
+            if(TrapAnchors.Support(feet+Vector3.up*.5f,out float fy2,.8f,1.5f)){feet.y=fy2;Put(feet);Physics.SyncTransforms();
+                Ok(TrapAnchors.Headroom(feet,.35f,1.8f),"a bait or landing site surveyed while the player stands on it is still clear (creatures and the player are passers-by)");}
+        }
+    }
+    static void Fresh()=>DungeonGenerationDirector.RegenerateDungeon();
     static IEnumerator Regenerate(int seed)
     {
         SessionState.SetInt("Kista.Seed",seed);
-        DungeonGenerationDirector.RegenerateDungeon();
+        Fresh();
         foreach(var _ in Frames(12))yield return null;
         foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))m.gameObject.SetActive(false);
     }
@@ -763,7 +894,7 @@ public static class TrapVariantCheck
         var lost=saved.Keys.Where(k=>!rebuilt.Any(t=>t.id==k)).ToList();
         bool same=back.All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
         bool changedBack=rebuilt.Any(t=>t.id==vars[0].id && t.State==TrapState.Disabled) && rebuilt.Any(t=>t.id==vars[1].id && t.State==TrapState.Destroyed);
-        Ok(same && changedBack && back.Count>=saved.Count*.75f,$"re-entering the tiles (rebuilt from the same plan with the saved ledger), traps come back once each in their saved state ({vars[0].id} Disabled, {vars[1].id} Destroyed): {back.Count} of {saved.Count} rebuilt{(lost.Count>0?$"; not rebuilt (site not valid on the rebuild): {string.Join(",",lost)}":"")}");
+        Ok(same && changedBack && lost.Count==0,$"re-entering the tiles (rebuilt from the same plan with the saved ledger), every trap comes back once in their saved state ({vars[0].id} Disabled, {vars[1].id} Destroyed): {back.Count} of {saved.Count} rebuilt{(lost.Count>0?$"; NOT rebuilt: {string.Join(",",lost)}":"")}");
         int before=rebuilt.Count;
         bool grew=KistaWorld.Live.Grow();
         foreach(var _ in Frames(12))yield return null;

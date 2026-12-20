@@ -37,6 +37,25 @@ public static class RoomClutter
         if(dress!=null && ByDress.TryGetValue(dress,out var extra))set.props=set.props.Concat(extra).ToArray();
         return set;
     }
+    // A creature or the player (anything with Health, or a character controller): not part of the room.
+    public static bool Passerby(Collider c)=>c && (c.GetComponentInParent<Health>() || c.GetComponentInParent<CharacterController>());
+    static readonly Collider[] near=new Collider[32];
+    // Only the dungeon being built counts (its hulls, breakables and clutter): creatures, the player, loose loot and anything
+    // else lying about are not read, so a seed lays the same clutter whatever stands there.
+    public static bool Part(Collider c,Transform root)=>c && c.transform.IsChildOf(root) && !Passerby(c) && !c.GetComponentInParent<LootItem>();
+    static bool Occupied(Vector3 at,float radius,Transform root)
+    {
+        int n=Physics.OverlapSphereNonAlloc(at,radius,near,~0,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++)if(Part(near[i],root))return true;
+        return false;
+    }
+    public static bool Ground(Vector3 top,float reach,out RaycastHit ground,Transform root)
+    {
+        ground=default;float best=float.MaxValue;
+        foreach(var h in Physics.RaycastAll(top,Vector3.down,reach,~0,QueryTriggerInteraction.Ignore))
+            if(h.distance<best && Part(h.collider,root)){best=h.distance;ground=h;}
+        return best<float.MaxValue;
+    }
     public static int Furnish(Transform room,string id,string theme,string dress,float x,float z,float pit)
     {
         if(Pieces.Count==0)return 0;
@@ -63,11 +82,13 @@ public static class RoomClutter
             else{lx=(Rand()*2-1)*(x-1.4f);lz=(rng.Next(2)*2-1)*(z-1-Rand()*2.2f);}
             if(Mathf.Abs(lx)<2.4f && Mathf.Abs(lz)>z-3.4f || Mathf.Abs(lz)<2.4f && Mathf.Abs(lx)>x-3.4f){Refused++;continue;}
             var top=room.TransformPoint(new Vector3(lx,2.2f,lz));
-            if(!Physics.Raycast(top,Vector3.down,out var ground,3.4f+pit,~0,QueryTriggerInteraction.Ignore) || ground.normal.y<.9f){Refused++;continue;}
+            // Creatures and the player are passers-by: the floor and the free space are read without them, so the same
+            // seed lays the same clutter whoever happens to stand in the room (a rebuilt tile matches its first build).
+            if(!Ground(top,3.4f+pit,out var ground,room.root) || ground.normal.y<.9f){Refused++;continue;}
             float y=room.InverseTransformPoint(ground.point).y;
             if(y>.35f || y<-pit-.3f){Refused++;continue;}
             // Not under or inside anything that stands there (a hull, a breakable, a creature).
-            if(Physics.CheckSphere(ground.point+Vector3.up*.45f,.35f,~0,QueryTriggerInteraction.Ignore)){Refused++;continue;}
+            if(Occupied(ground.point+Vector3.up*.45f,.35f,room.root)){Refused++;continue;}
             var o=Object.Instantiate(prefab,room,true);
             o.name="Clutter "+key;
             o.transform.SetPositionAndRotation(ground.point+Vector3.up*(mark?.006f+placed%8*.0015f:.002f),room.rotation*Quaternion.Euler(0,Rand()*360,0));
