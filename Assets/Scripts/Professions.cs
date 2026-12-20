@@ -38,7 +38,9 @@ public static class Professions
         R("tonic","Brew a stamina tonic",Tonic,"Alchemy","brew",1,5,"Restores 60 stamina at once.",("bone",2)),
         R("philter","Brew a mana philter",Philter,"Alchemy","brew",1,10,"Restores 50 mana at once.",("crystal",1),("humor",1)),
         R("antidote","Brew an antidote",Antidote,"Alchemy","brew",1,5,"Cures poison.",("humor",2)),
-        R("venom","Brew blade venom",Venom,"Alchemy","brew",1,10,"Coats the weapon: the next 8 blows may poison.",("humor",2),("bone",1))};
+        R("venom","Brew blade venom",Venom,"Alchemy","brew",1,10,"Coats the weapon: the next 8 blows may poison.",("humor",2),("bone",1)),
+        // Traps (R51D.3): a Trapper makes jaw traps (the iron bought with the fee, springs of sinew and bone).
+        R("jawtrap","Make a jaw trap",BearTrap.JawTrapItem,"Traps","trapper",1,25,"Iron jaws on a chain, to set with Shift+Z. What it catches is yours.",("bone",2),("hide",1))};
     public static readonly string[] Remedies={Bandage,Salve,Draught,Tonic,Philter,Antidote,Venom};
     static int T(string id)=>ThiefArts.Rank(id);
     static float Roll()=>ThiefArts.Roll();

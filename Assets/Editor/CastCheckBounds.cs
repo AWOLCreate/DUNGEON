@@ -156,7 +156,8 @@ public static partial class CastCheck
             }
             Time.captureFramerate=60;
             var rule=CastRules.For(drain);
-            float bill=caster.Cost(drain)+4*rule.drain*rule.tick;
+            // Each pull is cheaper by the same share as the spell (mastery, the conduit's price) and by the conduit's channel efficiency.
+            float bill=caster.Cost(drain)+4*rule.drain*rule.tick*caster.Cost(drain)/drain.cost/EquipmentCasting.Traits(combat,drain).channel;
             Ok(seen[0].pulses==5 && seen[1].pulses==5 && Mathf.Abs(seen[0].mana-seen[1].mana)<.01f && Mathf.Abs(seen[0].mana-bill)<.01f && seen[0].harm==seen[1].harm && seen[0].harm>0,
                 $"Soul Drain held 2.2 s: at 30 fps {seen[0].pulses} pulls, {seen[0].mana:F1} mana, {seen[0].harm} harm; at 240 fps {seen[1].pulses} pulls, {seen[1].mana:F1} mana, {seen[1].harm} harm (expected 5 pulls for {bill:F0} mana)");
             // A tap gives the first pull and nothing more.

@@ -37,11 +37,13 @@ public sealed class GoldenBait : MonoBehaviour
     public Vector3 Inward {get;private set;}
     public Vector3 ZoneCentre=>Door+Inward*1.6f;
     public readonly List<AmbushPerch> hiders=new();
-    public readonly List<AmbushPost> flankers=new();
+    public readonly List<AmbushPost> flankers=new();   // every post of the crew: flanker, rear guard, lookout
+    public readonly List<AmbushPost> rearGuards=new(),lookouts=new();
     public readonly List<string> log=new();
     public Vector3 Fallback {get;set;}
     public int Drops {get;private set;}
     public int Signals {get;private set;}
+    public int LookoutSignals {get;private set;}
     public int Distractions {get;private set;}
     public int NoLanding {get;private set;}
     public int Whispers {get;private set;}
@@ -101,7 +103,8 @@ public sealed class GoldenBait : MonoBehaviour
         // The crew.
         foreach(var m in s.crew)
         {
-            var b=gb.Body(w,m,m.role==ScavRole.Hider?perch:s.flankSpot,m.role==ScavRole.Hider?climbFoot:default);
+            var place=m.role==ScavRole.Hider?perch:m.role==ScavRole.Guard && s.rearSpot!=Vector3.zero?s.rearSpot:m.role==ScavRole.Observer && s.lookSpot!=Vector3.zero?s.lookSpot:s.flankSpot;
+            var b=gb.Body(w,m,place,m.role==ScavRole.Hider?climbFoot:default);
             if(!b)continue;
             if(m.role==ScavRole.Hider)
             {
@@ -110,7 +113,11 @@ public sealed class GoldenBait : MonoBehaviour
             }
             else
             {
-                var post=AmbushPost.Hold(b,m.role,encounter,s.flankSpot,s.door-s.flankSpot);
+                // Flanker and rear guard face the doorway; the lookout faces the passage it watches.
+                var face=m.role==ScavRole.Observer?(s.door-s.inward*4)-place:s.door-place;
+                var post=AmbushPost.Hold(b,m.role,encounter,place,face);
+                if(m.role==ScavRole.Guard)gb.rearGuards.Add(post);
+                if(m.role==ScavRole.Observer)gb.lookouts.Add(post);
                 post.Woke+=gb.FlankerWoke;
                 gb.flankers.Add(post);
             }
@@ -119,7 +126,7 @@ public sealed class GoldenBait : MonoBehaviour
         var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=encounter,kind="GoldenBait",group=g.id,tile=s.tile,day=day,at=s.door,bait=gb.BaitName,state="Waiting"});
         rec.members.Clear();rec.members.AddRange(s.crew.Select(m=>m.id+" "+m.role));
         AmbushLedger.Changed();
-        gb.Note($"built at {s.tile} door {s.door:F1}: bait '{gb.BaitName}' (from {s.lootFrom}), {gb.hiders.Count} hider(s), {gb.flankers.Count} flanker(s), beam top {beamTop} m, landings {s.landings.Count}");
+        gb.Note($"built at {s.tile} door {s.door:F1}: bait '{gb.BaitName}' (from {s.lootFrom}), {gb.hiders.Count} hider(s), {gb.flankers.Count-gb.rearGuards.Count-gb.lookouts.Count} flanker(s), {gb.rearGuards.Count} rear guard(s), {gb.lookouts.Count} lookout(s), beam top {beamTop} m, landings {s.landings.Count}");
         return gb;
     }
     // A member's body for its post: a living body is moved there (overnight, unseen); a den place not yet filled is filled
@@ -217,9 +224,9 @@ public sealed class GoldenBait : MonoBehaviour
         }
         // Lookout: a flanker that sees someone coming signals the hiders (a whisper they hear, the player may too).
         foreach(var f in flankers)
-            if(f && f.Holding && f.Brain && party.Any(x=>Vector3.Distance(x.p.transform.position,f.transform.position)<14 && TrapAnchors.Sight(f.transform.position+Vector3.up*1.1f,x.p.transform.position+Vector3.up*1.2f)))
+            if(f && f.Holding && f.Brain && party.Any(x=>Vector3.Distance(x.p.transform.position,f.transform.position)<(lookouts.Contains(f)?26:14) && TrapAnchors.Sight(f.transform.position+Vector3.up*1.1f,x.p.transform.position+Vector3.up*1.2f)))
             {
-                if(Time.time-signalledAt>6){Signals++;AudioCuePlayer.Play(f.Brain.data.tribe+"Idle",f.transform.position+Vector3.up,Bus.Voices,.08f);}
+                if(Time.time-signalledAt>6){Signals++;if(lookouts.Contains(f))LookoutSignals++;AudioCuePlayer.Play(f.Brain.data.tribe+"Idle",f.transform.position+Vector3.up,Bus.Voices,.08f);}
                 signalledAt=Time.time;
             }
         if(Time.time-LastDropAt<tune.dropStagger)return;

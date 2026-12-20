@@ -36,6 +36,11 @@ public sealed class AmbushTuning : ScriptableObject
     [Min(0)] public float standDownSeconds=8;
     [Tooltip("From this expedition day (section 47: day 5 onward) a group may combine tactics in one place: a bell on a line into a room and a net over that room's floor, so the bell draws the party's pursuers while the net holds whoever runs in.")]
     [Min(2)] public int comboFromDay=5;
+    [Header("Section 46 patterns")]
+    [Tooltip("A wounded member (under woundedAt) walks back to its den.")] public bool retreatWounded=true;
+    [Min(1)] public float lureShowRange=14,lurePace=2.6f,pursuitBreakSeconds=12;
+    [Min(.5f)] public float breathPeriod=3.2f;[Min(0)] public float breathRise=.03f,twitchEvery=7,corpseReach=1.7f,corpseStareRange=6,corpseStareSeconds=1.2f;
+    [Min(1)] public float stalkSight=18,preyAlone=15;[Range(0,1)] public float preyHealth=.5f;
     [Tooltip("Tactics switched off (designers, trials): candidates of these kinds are listed but rejected.")]
     public string[] disabledKinds=new string[0];
 

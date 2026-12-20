@@ -75,6 +75,11 @@ public static class ExecutionVariants
         if(s==ExecutionShape.Low || s==ExecutionShape.Quadruped)
             return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Gauntlet=>"FinishStomp",
                 ExecutionFamily.Axe or ExecutionFamily.Greataxe or ExecutionFamily.Mace or ExecutionFamily.Hammer or ExecutionFamily.Focus or ExecutionFamily.Wand or ExecutionFamily.Tome=>"FinishDrop",_=>"FinishPlunge"};
+        // A flier hangs at head height or above: a weapon is driven up into it from a crouch, bare hands (a shield arm, a
+        // gauntlet) reach up and seize it out of the air; a focus, wand, tome or bow keeps its own aimed finish.
+        if(s==ExecutionShape.Flier)
+            return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Gauntlet=>"FinishSnatch",
+                ExecutionFamily.Focus or ExecutionFamily.Wand or ExecutionFamily.Tome or ExecutionFamily.Bow=>clip,_=>"FinishRise"};
         if(s==ExecutionShape.Large)
             return f switch{ExecutionFamily.Unarmed or ExecutionFamily.Shield or ExecutionFamily.Bow or ExecutionFamily.Gauntlet or ExecutionFamily.Wand or ExecutionFamily.Tome=>clip,_=>"FinishRise"};
         if(s==ExecutionShape.Nonhumanoid)
@@ -135,7 +140,7 @@ public static class ExecutionVariants
             if(!string.IsNullOrEmpty(unique.name))r.name=unique.name;
             r.weight*=Mathf.Max(0,unique.weight);
         }
-        float aim=shape switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.58f,ExecutionShape.Nonhumanoid=>.5f,_=>.66f};
+        float aim=shape switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.58f,ExecutionShape.Nonhumanoid=>.5f,ExecutionShape.Flier=>.5f,_=>.66f};
         // A downward finish lands a touch later (the drop), an upward one on a large body needs a longer step in.
         float pace=r.pace*(shape==ExecutionShape.Low || shape==ExecutionShape.Quadruped?1.05f:1);
         float standoff=r.standoff*(shape==ExecutionShape.Large?1.15f:shape==ExecutionShape.Low?.85f:shape==ExecutionShape.Nonhumanoid?1.1f:1);
@@ -149,7 +154,7 @@ public static class ExecutionVariants
         {
             var seen=new HashSet<string>();
             foreach(var r in table.Values)if(seen.Add(r.clip))yield return r.clip;
-            foreach(var c in new[]{"FinishPlunge","FinishDrop","FinishStomp","FinishRise"})if(seen.Add(c))yield return c;
+            foreach(var c in new[]{"FinishPlunge","FinishDrop","FinishStomp","FinishRise","FinishSnatch"})if(seen.Add(c))yield return c;
         }
     }
 

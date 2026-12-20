@@ -77,7 +77,7 @@ public static partial class EcologyCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>2100)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
-            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():mode=="kinds"?KindsRun():mode=="save"?SaveRun():mode=="sites"?SitesRun():mode=="profile"?ProfileRun():null;
+            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():mode=="kinds"?KindsRun():mode=="save"?SaveRun():mode=="quit"?QuitRun():mode=="resume"?ResumeRun():mode=="sites"?SitesRun():mode=="profile"?ProfileRun():null;
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
@@ -123,6 +123,7 @@ public static partial class EcologyCheck
     }
     // Carve through the real interaction: stand beside the body and hold until it is done. Returns items laid.
     static bool carveBegan;static int carveGot;
+    static string carveNote="";
     static IEnumerable<object> Carve(MonsterBrain m,float y)
     {
         carveBegan=false;carveGot=0;
@@ -134,7 +135,9 @@ public static partial class EcologyCheck
         foreach(var _ in Wait(.4f))yield return null;
         int loot=Loot();
         carveBegan=body.Begin(p);
-        if(carveBegan)foreach(var _ in Wait(m.data.carveSeconds+1.2f))yield return null;
+        float peak=0;var stood=p.transform.position;float moved=0;int refusedWas=KillCredit.Refused,healthWas=hp.CurrentHealth;
+        if(carveBegan)foreach(var _ in Wait(m.data.carveSeconds+1.2f)){if(body){peak=Mathf.Max(peak,body.Progress);}moved=Mathf.Max(moved,(p.transform.position-stood).magnitude);yield return null;}
+        carveNote=$"carve reached {peak:0.00}, player moved {moved:0.00} m and lost {healthWas-hp.CurrentHealth} health, body {(body?"still there":"gone")}, refusals {KillCredit.Refused-refusedWas}, attack on {p.isActiveAndEnabled}, menu {p.GetComponent<CombatController>().MenuOpen}, may interact {p.GetComponent<CombatController>().CanInteract}, body script on {(body && body.isActiveAndEnabled)}, time scale {Time.timeScale}, players {Object.FindObjectsByType<PlayerAttack>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length}, takes {m.data.carveSeconds} s, cycle {(RunManager.Instance?RunManager.Instance.cycleNumber:-1)}";
         foreach(var _ in Wait(.4f))yield return null;
         carveGot=Loot()-loot;
     }

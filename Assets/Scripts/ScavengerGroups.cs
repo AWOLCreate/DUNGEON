@@ -29,6 +29,7 @@ public sealed class ScavMember
     public ScavRole role;
     public string post="";        // the encounter it is posted to
     public bool dead;
+    public bool retreating;   // on its way back to the den, wounded
     public bool Spawned=>brain;
     public bool Alive=>!dead && (brain?!brain.Life.IsDead:!hadBody);
     public Vector3 Where=>brain?brain.transform.position:den?den.transform.position:Vector3.zero;
@@ -82,7 +83,8 @@ public sealed class ScavGroup
         float Score(ScavMember m,ScavRole r)
         {
             float s=m.Health01*2-Vector3.Distance(m.Where,at)*.02f;
-            bool forward=r==ScavRole.Hider || r==ScavRole.Flanker || r==ScavRole.Baiter;
+            bool forward=r==ScavRole.Hider || r==ScavRole.Flanker;
+            if(r==ScavRole.Baiter)s+=m.Health01<tune.woundedAt?3:0;   // a wounded member is the best lure for a false retreat
             if(forward && m.Health01<tune.woundedAt)s-=5;
             if(r==ScavRole.Observer || r==ScavRole.Retreat)s+=m.Health01<tune.woundedAt?1:0;
             return s;

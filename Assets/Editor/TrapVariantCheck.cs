@@ -158,7 +158,7 @@ public static class TrapVariantCheck
         fpc.enabled=false;
         Put(Away);
         foreach(var _ in Frames(3))yield return null;
-        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Bosses,Skills};
+        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Hush,Specialist,Creatures,Bosses,Skills};
         foreach(var part in parts)
         {
             hits.Clear();TrapHold.Free(p);Clear(hp);Put(Away);bag.currentWeight=0;
@@ -519,6 +519,150 @@ public static class TrapVariantCheck
         Object.Destroy(scav.gameObject);
     }
 
+
+    // Exotic hazard (51D.4): the hushcap. Root 1.1 m before the hall's east wall (x 2.69), +x towards it.
+    static IEnumerator Hush()
+    {
+        var at=Lane(14);var root=at+new Vector3(1.59f,0,0);
+        var t=TrapVariant.Spawn<Hushcap>(hall,"hall.hushcap","hall",root,Quaternion.identity,41,"",x=>x.wall=1.1f);
+        var centre=root+new Vector3(t.wall-.35f,0,0);
+        ClueCheck(t,"caps that breathe, a fan of spore dust, husks of dead things","cap","dust","husk");
+        var cap=t.clues.First(r=>r.name=="Clue cap").transform;var s0=cap.localScale;float most=0;
+        for(float until=Time.time+1.5f;Time.time<until;){most=Mathf.Max(most,(cap.localScale-s0).magnitude);yield return null;}
+        Ok(most>.004f,$"hushcap: the caps swell and sag as if breathing (by up to {most:F3} m): a tell with no outline or text");
+        foreach(var _ in Walk(at+new Vector3(-1.2f,0,-3),at+new Vector3(-1.2f,0,3)))yield return null;
+        Ok(t.Live && t.Fired==0,"hushcap: walking by a wall's width away sets nothing off");
+        int hp0=hp.CurrentHealth;
+        foreach(var _ in Stand(centre+new Vector3(-.7f,0,0),t.data.delay+1.5f))yield return null;
+        Ok(t.State==TrapState.Triggered && On(hp,t.id)==1 && Has(hp,StatusKind.Silenced) && StatusBearer.Silenced(p) && Has(hp,StatusKind.Weakened) && hp0-hp.CurrentHealth>0,
+            $"hushcap: treading close bursts it after a shiver ({t.data.delay} s); in the spores a body is struck once ({hp0-hp.CurrentHealth} of {t.data.damage}), hushed (no spell) and weakened");
+        Clear(hp);Put(Away);
+        foreach(var _ in Until(()=>t.State==TrapState.Reset,t.data.rearm+3))yield return null;
+        bool capsBack=t.cluster.Cast<Transform>().Where(c=>c.name=="Cap").All(c=>c.gameObject.activeSelf);
+        Ok(t.State==TrapState.Reset && capsBack,$"hushcap: the caps grow back {t.data.rearm} s after they burst");
+        // A hauled load is set down in the cough.
+        var cargo=Resources.LoadAll<ItemDefinition>("").FirstOrDefault(d=>d && Handling.Cumbersome(d));
+        bool hauled=false;
+        if(cargo){var item=cargo.Create();bag.items.Add(item);hauled=Hauling.Of(p).Haul(item);}
+        foreach(var _ in Stand(centre+new Vector3(-.7f,0,0),t.data.delay+1.2f))yield return null;
+        Ok(hauled && !Hauling.Of(p).Active && t.Dropped>=1,$"hushcap: someone hauling a load ({(cargo?cargo.displayName:"none found")}) doubles over in the spores and sets it down");
+        Hauling.Of(p).SetDown();Clear(hp);Put(Away);
+        foreach(var _ in Until(()=>t.State==TrapState.Reset,t.data.rearm+3))yield return null;
+        // Burst from safety: a heavy thing dropped on it, the player well outside the cloud.
+        int on0=On(hp,t.id),f0=t.Fired;
+        var weight=Item(centre+Vector3.up*.5f);
+        foreach(var _ in Wait(t.data.delay+2))yield return null;
+        Ok(t.Fired==f0+1 && t.LastBy=="item" && On(hp,t.id)==on0,$"hushcap: something dropped on it bursts it from safety (by {t.LastBy}); standing back, the spores never reach");
+        Object.Destroy(weight.gameObject);
+        foreach(var _ in Until(()=>t.State==TrapState.Reset && !t.Puffing,t.data.rearm+3))yield return null;
+        // Pinched off by hand, slowly: Disabled, and treading there does nothing.
+        string verb=t.hands.Verb(p);
+        bool pinched=Use(t.hands,centre+new Vector3(-1.2f,0,0));int f1=t.Fired;
+        foreach(var _ in Stand(centre+new Vector3(-.5f,0,0),1))yield return null;
+        Ok(pinched && verb=="Pinch off the caps" && t.State==TrapState.Disabled && t.Fired==f1 && !Has(hp,StatusKind.Silenced),"hushcap: pinching off the caps by hand (held, Dexterity assists) disables it");
+        Put(Away);Object.Destroy(t.gameObject);
+        // An unaware creature bursts it; the harm is the trap's, not the player's.
+        var t2=TrapVariant.Spawn<Hushcap>(hall,"hall.hushcap2","hall",root,Quaternion.identity,42,"",x=>x.wall=1.1f);
+        var scav=Mon("Scavenger",centre+new Vector3(-.5f,0,0));
+        foreach(var _ in Wait(t2.data.delay+1.2f))yield return null;
+        var life=scav.GetComponent<Health>();
+        Ok(t2.Fired==1 && Has(scav,StatusKind.Silenced) && TrapDamage.Last(life,out var lh) && lh.kind=="hushcap" && !TrapDamage.PlayerCredit(lh),$"hushcap: an unaware Scavenger bursts it (by {t2.LastBy}), is hushed and struck by the trap, and no player is credited");
+        Object.Destroy(scav.gameObject);
+        foreach(var _ in Until(()=>t2.State==TrapState.Reset && !t2.Puffing,t2.data.rearm+3))yield return null;
+        // Purifying light withers it; fire chars it so it never bursts.
+        Cast(new AbilityDefinition{id="purification"},centre);
+        Ok(t2.State==TrapState.Disabled && t2.LastBy=="light","hushcap: purifying light withers the caps (Disabled)");
+        Object.Destroy(t2.gameObject);
+        var t3=TrapVariant.Spawn<Hushcap>(hall,"hall.hushcap3","hall",root,Quaternion.identity,43,"",x=>x.wall=1.1f);
+        Cast(new AbilityDefinition{id="fireball"},centre);
+        foreach(var _ in Stand(centre+new Vector3(-.5f,0,0),t3.data.delay+1))yield return null;
+        Ok(t3.State==TrapState.Destroyed && t3.Fired==0 && !t3.Puffing && On(hp,t3.id)==0,"hushcap: fire chars the caps: Destroyed, and they never burst");
+        Put(Away);Object.Destroy(t3.gameObject);
+    }
+
+    // ---- Trap specialist talents (R41.9) and player trap recovery, crafting and placement (R51D.3) --------------------
+    static System.Collections.Generic.List<string> Ranks()
+    {
+        var data=typeof(ThiefLedger).GetProperty("Data",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+        return (System.Collections.Generic.List<string>)data.GetType().GetField("ranks").GetValue(data);
+    }
+    static void Talent(string id,int n){var r=Ranks();r.RemoveAll(x=>x==id);for(int i=0;i<n;i++)r.Add(id);}
+    static IEnumerator Specialist()
+    {
+        var at=Lane(15);
+        var ids=new[]{"lightstep","sapper","trapper"};
+        var was=ids.ToDictionary(x=>x,ThiefLedger.Talent);
+        foreach(var x in ids)Talent(x,0);
+        var defs=ids.Select(ThiefLedger.Get).ToList();
+        Ok(defs.All(d=>d!=null && d.branch=="Traps") && ids.All(x=>ThiefLedger.StateOf(x)!=ThiefLedger.State.Learned) && ThiefLedger.Get("trapper").after.Contains("sapper"),
+            $"trap specialist talents are ordinary talents of the unlock system (branch Traps; discovered from a source, then learned with a point; Trapper after Sapper): {string.Join(", ",defs.Select(d=>d?.name+" ("+ThiefLedger.Needs(d)+")"))}");
+        // Light Step.
+        bag.currentWeight=20;
+        float w0=TrapWeight.Of(hp);Talent("lightstep",3);float w3=TrapWeight.Of(hp);
+        float sturdy=TrapTuning.Live.sturdyCover;
+        Ok(w0==95 && w3==59 && w0>=sturdy && w3<sturdy,$"Light Step: unlearned the player weighs {w0} kg on a cover (a sturdy cover holds {sturdy}: it breaks); with rank 3, {w3} kg: it holds");
+        bag.currentWeight=0;Talent("lightstep",0);
+        // Sapper.
+        var t=TrapVariant.Spawn<BearTrap>(hall,"hall.spec.jaws","hall",at,Quaternion.identity,61);
+        var hinge=at+new Vector3(0,0,-1.1f);var jaw=at+new Vector3(0,0,1.1f);
+        float h0=t.HoldFor(t.hands);Talent("sapper",3);float h3=t.HoldFor(t.hands);
+        int slips=t.Slips;hits.Clear();
+        bool safe=Use(t.hands,jaw);
+        Ok(Mathf.Abs(h0/h3-1.45f)<.01f && safe && t.Slips==slips && t.State==TrapState.Disabled && On(hp,t.id)==0,$"Sapper: working a trap by hand is quicker ({h0:F2} s to {h3:F2} s at rank 3) and from the wrong side the hands do not slip: pinned (Disabled)");
+        // Trapper: take it up.
+        Ok(t.hands.Verb(p)=="Pin the springs" || t.hands.Verb(p)=="Pull the pin","(a disabled jaw trap without Trapper only re-arms)");
+        Talent("trapper",1);
+        string verb=t.hands.Verb(p);int had=bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity);
+        bool took=Use(t.hands,hinge);
+        int have=bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity);
+        Ok(took && verb=="Take up the trap" && have==had+1 && !t.gameObject.activeSelf && TrapLedger.Removed(t.id,"taken"),$"Trapper: \"{verb}\" puts the made-safe jaw trap in the pack ({had} to {have}) and it is gone from the floor");
+        var again=TrapVariant.Spawn<BearTrap>(hall,"hall.spec.jaws","hall",at,Quaternion.identity,61);
+        Ok(!again.gameObject.activeSelf,"Trapper: the ruins built again do not put a taken trap back (ledger: taken)");
+        Object.Destroy(again.gameObject);Object.Destroy(t.gameObject);
+        // Set it: Shift+Z.
+        Put(at);p.transform.rotation=Quaternion.LookRotation(Vector3.forward);Physics.SyncTransforms();
+        int before=BearTraps().Count;
+        bool set=ThiefTools.SetJaws(p,out var said);
+        var mine=BearTraps().Where(b=>b.owner==TrapMechanism.PlayerOwner).OrderByDescending(b=>b.GetInstanceID()).FirstOrDefault();
+        Ok(set && mine && mine.setter==p.transform && mine.Live && BearTraps().Count==before+1 && bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity)==have-1,
+            $"Trapper: Shift+Z sets the jaw trap a stride ahead on the floor, Armed, owned by the player (\"{said}\")");
+        Put(Away);
+        var scav=Mon("Scavenger",mine.transform.position);
+        foreach(var _ in Wait(.5f))yield return null;
+        var life=scav.GetComponent<Health>();
+        Ok(mine.State==TrapState.Triggered && TrapDamage.Last(life,out var lh) && lh.trapId==mine.id && TrapDamage.PlayerCredit(lh) && KillCredit.Owner(mine.transform)==p.transform,
+            "Trapper: a creature caught in a trap the player set is the player's catch (credited, as caltrops are), unlike the ruins' own traps");
+        Object.Destroy(scav.gameObject);Object.Destroy(mine.gameObject);
+        Talent("trapper",0);
+        Ok(!ThiefTools.SetJaws(p,out var refused),$"without Trapper no jaw trap can be set (\"{refused}\")");
+        // Crafting.
+        var recipe=Professions.Recipes.FirstOrDefault(r=>r.product==BearTrap.JawTrapItem);
+        Ok(recipe!=null && recipe.skill=="trapper" && Professions.Item(recipe.product),$"crafting: the guild workbench makes jaw traps for a Trapper ({recipe?.name}: {(recipe!=null?Professions.Cost(recipe):"")})");
+        foreach(var kv in was)Talent(kv.Key,kv.Value);
+        bag.items.RemoveAll(i=>i.definition && i.definition.id==BearTrap.JawTrapItem);
+    }
+    static List<BearTrap> BearTraps()=>Object.FindObjectsByType<BearTrap>(FindObjectsSortMode.None).Where(b=>b.gameObject.activeInHierarchy).ToList();
+
+    // ---- Ecology's new creatures on the triggers (R42.4 a Skeleton on a plate, R42.5 a flier over them) --------------
+    static IEnumerator Creatures()
+    {
+        var at=Lane(16);
+        var plate=TrapVariant.Spawn<DartTrap>(hall,"hall.cre.darts","hall",at,Quaternion.identity,71,"",x=>x.span=2.69f);
+        var jaws=TrapVariant.Spawn<BearTrap>(hall,"hall.cre.jaws","hall",at+new Vector3(-1.2f,0,4),Quaternion.identity,72);
+        // A flier first: hovering over the plate and the jaws, it sets neither off.
+        var bat=Mon("Bat",at);
+        for(float t0=Time.time;Time.time-t0<1.2f;){bat.transform.position=Vector3.Lerp(at,at+new Vector3(-1.2f,0,4),(Time.time-t0)/1.2f);yield return null;}
+        foreach(var _ in Wait(.5f))yield return null;
+        Ok(bat.Aloft>1 && plate.Volleys==0 && plate.Live && jaws.Live && !TrapHold.Held(bat),$"a flying creature (Gloom Bat, {bat.Aloft:F2} m aloft, {TrapWeight.Of(bat.GetComponent<Health>())} kg) passes over a pressure slab and a jaw trap and sets neither off");
+        Object.Destroy(bat.gameObject);
+        foreach(var _ in Frames(3))yield return null;
+        // A Skeleton is a walker: its weight on the slab looses the darts.
+        var sk=Mon("Skeleton",at);
+        foreach(var _ in Wait(plate.data.delay+1))yield return null;
+        var life=sk.GetComponent<Health>();
+        Ok(plate.Volleys>=1 && plate.LastBy.Contains("Skeleton") && TrapDamage.Last(life,out var lh) && lh.kind=="darts" && !TrapDamage.PlayerCredit(lh),$"a Skeleton ({TrapWeight.Of(life)} kg) stepping on a pressure plate sets it off (by {plate.LastBy}) and is struck by the trap, no player credited");
+        Object.Destroy(sk.gameObject);Object.Destroy(plate.gameObject);Object.Destroy(jaws.gameObject);
+    }
     // Trapped chest and the cursed reliquary.
     static IEnumerator Chest()
     {
@@ -634,7 +778,7 @@ public static class TrapVariantCheck
             var w=KistaWorld.Live;var dir=TrapDirector.Live;
             if(!w || !dir){Ok(false,$"seed {seed}: no dungeon or no trap director");continue;}
             var d1=dir.Placed.Where(t=>t is TrapVariant).Cast<TrapVariant>().ToList();
-            if(d1.Count>tune.maxVariantsPerDay)overCap++;
+            if(d1.Count(t=>!(t is Hushcap))>tune.maxVariantsPerDay)overCap++;
             foreach(var t in d1)
             {
                 if(TrapAnchors.Protected(w,t.transform.position,tune.doorClear*.5f,out var why)){badSpot++;bad+=$" {t.id}({why})";}
@@ -666,7 +810,7 @@ public static class TrapVariantCheck
             foreach(var _ in Frames(12))yield return null;
             var d2=dir.Placed.Where(t=>t is TrapVariant && !d1.Contains(t)).Cast<TrapVariant>().ToList();
             spots+=Enumerable.Range(0,w.plan.ways.Count).Sum(k=>{var l=dir.PassageSpots(w,k);longs+=l.Count(s=>s.longLevel);slopes+=l.Count(s=>s.run!=null);return l.Count;});dir.Rejected.Clear();
-            if(d2.Count>tune.maxVariantsPerDay)overCap++;
+            if(d2.Count(t=>!(t is Hushcap))>tune.maxVariantsPerDay)overCap++;
             foreach(var t in d1.Concat(d2)){kinds.TryGetValue(t.Kind,out int n);kinds[t.Kind]=n+1;}
             total+=d1.Count+d2.Count;if(d1.Count+d2.Count>0)withVariant++;
             if(pickSeed<0 && d1.Count>=2)pickSeed=seed;
@@ -678,6 +822,8 @@ public static class TrapVariantCheck
         var missing=every.Where(k=>!kinds.ContainsKey(k)).ToList();
         Ok(total>0 && withVariant>=seeds-2,$"ordinary generated runs contain the section 41 variants ({total} over {seeds} seeds, on {withVariant} seeds)");
         Ok(missing.Count<=2,$"the kinds appear across the seeds ({every.Length-missing.Count} of {every.Length}; not generated in this sweep: {string.Join(",",missing)})");
+        kinds.TryGetValue("hushcap",out int hush);
+        Ok(hush>0,$"the exotic hazard (hushcap) grows in ordinary generated runs, in deep rooms by a wall ({hush} over {seeds} seeds, days 1 to {days}; not counted against the nightly cap)");
         Ok(tilted==0,$"every pressure flagstone of the generated traps lies flat on the floor, no corner over a step ({tilted} uneven)");
         Ok(overCap==0,$"at most {tune.maxVariantsPerDay} variant traps a night");
         Ok(badSpot==0,$"none in the protected rooms or the doorway landing zones{bad}");

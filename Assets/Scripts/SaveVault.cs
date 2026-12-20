@@ -69,6 +69,10 @@ public static class SaveVault
         yield return (AmbushLedger.StorageKey,"j");
         // Section 37.13: the creatures of the expedition in progress, with who earned each body (CreatureSave).
         yield return (CreatureSave.StorageKey,"j");
+        // Section 43: the trap ledger of the expedition in progress, beside it (TrapSave).
+        yield return (TrapSave.StorageKey,"j");
+        // Section 37.13 in play: which expedition was left in the middle, to be taken up again by Continue (ExpeditionSave).
+        yield return (ExpeditionSave.StorageKey,"j");
         foreach(var f in CaravanWorks.Fittings)yield return (c+".Level."+f.id,"i");
         yield return (c+".Packed","s");yield return (c+".Day","i");
         foreach(var k in new[]{"Treated","Mended","Brewed"})yield return (c+"."+k,"i");
@@ -148,6 +152,7 @@ public static class SaveVault
     // ---- Writing ----------------------------------------------------------------------------------------------------
     public static SaveFile Capture()
     {
+        ExpeditionSave.Store();
         var f=new SaveFile{savedAt=DateTime.UtcNow.ToString("o"),scene=SceneManager.GetActiveScene().name};
         f.run=CaptureRun(RunManager.Instance,f.items);
         SaveFile previous=null;

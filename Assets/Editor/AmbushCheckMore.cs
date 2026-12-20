@@ -245,7 +245,7 @@ public static partial class AmbushCheck
             int boss0=W.plan.boss;
             var day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
             // Night 1 without the bait (tuning), so both members are free: the night spends its points on new lines.
-            t.disabledKinds=new[]{"goldenbait"};
+            t.disabledKinds=Off("goldenbait");
             var night=Overnight();while(night.MoveNext())yield return night.Current;
             SessionState.EraseInt("Kista.Force");
             int boss1=W.plan.boss;
@@ -260,7 +260,7 @@ public static partial class AmbushCheck
 
             // Night 2 (day 3) with tuning that leaves room for the other patterns: the bait and new lines are switched off,
             // the budget and caps raised. The player made one of their lines safe (a repair to do).
-            t.disabledKinds=new[]{"goldenbait","wire","alarm","net","pit","relocate"};t.perMember=8;t.maxBudget=40;t.maxChangesPerNight=10;t.localDanger=40;d3.changes=10;d3.coordination=1;
+            t.disabledKinds=Off("goldenbait","wire","alarm","net","pit","relocate");t.perMember=8;t.maxBudget=40;t.maxChangesPerNight=10;t.localDanger=40;d3.changes=10;d3.coordination=1;
             string fixLine="";barricadeReloaded=new();
             var theirs=TrapMechanism.All.OfType<Tripwire>().Where(x=>x && x.Live && x.owner=="Scavenger").OrderBy(x=>x.id).FirstOrDefault();
             if(theirs){theirs.Worked(theirs.Slack,p);if(theirs.State==TrapState.Disabled)fixLine=theirs.id;}
@@ -305,6 +305,7 @@ public static partial class AmbushCheck
             var darkPost=dark!=null?Object.FindObjectsByType<AmbushPost>(FindObjectsInactive.Exclude).FirstOrDefault(x=>x.Encounter==dark.note):null;
             Ok(dark!=null && W.PutOut>putOut0 && darkEnc!=null && darkEnc.state=="Waiting" && darkPost && darkPost.Holding,
                 $"forced on day 3: a dark corridor, fires put out ({W.PutOut-putOut0}) and a hider walked to its corner and waits ({(dark!=null?dark.ToString():Why("darkcorridor"))}; {darkEnc?.state}: {darkEnc?.outcome})");
+            if(darkPost && darkPost.Holding){var lr=LightReveal(darkPost);while(lr.MoveNext())yield return lr.Current;}else Ok(false,"R46.9: no waiting dark-corridor hider to light up");
             var rep=cands.FirstOrDefault(c=>c.kind=="repair" && c.accepted);
             var fixedTrap=TrapMechanism.All.FirstOrDefault(x=>x && x.id==fixLine);
             var repEnc=rep!=null?AmbushLedger.Find(rep.note):null;
@@ -314,7 +315,7 @@ public static partial class AmbushCheck
 
             // Days 4 and 5: the campaign length raised in the trial only.
             run.maxDays=6;
-            t.disabledKinds=new[]{"wire","alarm","barricade","darkcorridor","relocate","repair"};
+            t.disabledKinds=Off("wire","alarm","barricade","darkcorridor","relocate","repair");
             var adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var rec4=AmbushLedger.Nights.LastOrDefault();
             Dump(rec4,"day 4 night");
@@ -340,7 +341,7 @@ public static partial class AmbushCheck
             // earlier night: day 2's rule already relocates patrols).
             // Day 5 onward also allows a combination in one place (a bell on a line into a room plus a net over its floor):
             // left switched on with relocation, the raised trial budget (perMember 8, cap 40) pays for it.
-                        t.disabledKinds=new[]{"goldenbait","wire","alarm","barricade","darkcorridor","repair","net","pit"};
+                        t.disabledKinds=Off("goldenbait","wire","alarm","barricade","darkcorridor","repair","net","pit");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var rec5=AmbushLedger.Nights.LastOrDefault();
             Dump(rec5,"day 5 night");
@@ -352,8 +353,8 @@ public static partial class AmbushCheck
             var comboEnc=combo!=null?AmbushLedger.Find(combo.note):null;
             var comboNet=combo!=null?TrapMechanism.All.OfType<NetTrap>().FirstOrDefault(x=>x && x.id==combo.tile+".net2."+combo.group):null;
             var comboBell=combo!=null?Object.FindObjectsByType<AlarmBell>(FindObjectsInactive.Exclude).FirstOrDefault(b=>b.encounter.StartsWith(combo.note)):null;
-            Ok(combo!=null && comboEnc!=null && comboEnc.kind=="Combination" && comboNet && comboNet.Live && (comboBell && comboBell.wire && comboBell.wire.Live && comboBell.wire.owner=="Scavenger" && combo.paid>=AmbushPlanner.Net+AmbushPlanner.Alarm || comboEnc.outcome.Contains("fires put out") && combo.paid==AmbushPlanner.Net+AmbushPlanner.Lights && W.LitIn(System.Array.IndexOf(W.plan.rooms.Select(r=>r.id).ToArray(),combo.tile))==0),
-                $"day 5 accepts a sophisticated combination, a net over a room's floor with a bell on a line into it or with the room put in darkness, {combo?.paid} points ({(combo!=null?combo.ToString():string.Join("; ",c5.Where(c=>c.kind=="combo").Take(6).Select(c=>c.tile+": "+c.reason)))}; {comboEnc?.outcome}; net {(comboNet?comboNet.State.ToString():"none")}, bell on {(comboBell&&comboBell.wire?comboBell.wire.id:"none")})");
+            Ok(combo!=null && comboEnc!=null && comboEnc.kind=="Combination" && comboNet && (comboNet.Live || comboNet.State==TrapState.Triggered) && (comboBell && comboBell.wire && comboBell.wire.Live && comboBell.wire.owner=="Scavenger" && combo.paid>=AmbushPlanner.Net+AmbushPlanner.Alarm || comboEnc.outcome.Contains("fires put out") && combo.paid==AmbushPlanner.Net+AmbushPlanner.Lights && W.LitIn(System.Array.IndexOf(W.plan.rooms.Select(r=>r.id).ToArray(),combo.tile))==0),
+                $"day 5 accepts a sophisticated combination, a net over a room's floor with a bell on a line into it or with the room put in darkness, {combo?.paid} points ({(combo!=null?combo.ToString():string.Join("; ",c5.Where(c=>c.kind=="combo").Take(6).Select(c=>c.tile+": "+c.reason)))}; {comboEnc?.outcome}; net {(comboNet?comboNet.State.ToString()+(comboNet.Live?"":" by "+comboNet.LastBy):"none")}, bell on {(comboBell&&comboBell.wire?comboBell.wire.id:"none")})");
             var relLine=AmbushLedger.Nights.Where(n=>n.expedition==W.plan.expedition).SelectMany(n=>n.lines).LastOrDefault(l=>l.Contains("ACCEPT") && l.Contains(" relocate "));
             var relEnc=AmbushLedger.Encounters.LastOrDefault(e=>e.kind=="Relocation" && e.state=="Moved");
             var walkedTo=AmbushDirector.Live.Summary.LastOrDefault(l=>l.StartsWith("AMBUSH relocate") && l.Contains(" walked "));

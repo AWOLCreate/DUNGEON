@@ -41,7 +41,7 @@ public static partial class SkillsCheck
         CharacterSkills.StorageKey=Store;
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
-        Ok(all.Count==56,$"library holds 56 abilities, the first twenty, thirty of Phase X and six of Earth and Wind ({all.Count})");
+        Ok(all.Count==57,$"library holds 57 abilities, the first twenty, thirty of Phase X, six of Earth and Wind and Arcane Halo ({all.Count})");
         var poseless=all.Where(a=>!string.IsNullOrEmpty(a.pose) && !DungeonGait.HasPose(a.pose)).Select(a=>a.id+" ("+a.pose+")").ToList();
         Ok(poseless.Count==0,"every ability that names a body pose names one the animation banks hold"+(poseless.Count>0?": missing "+string.Join(", ",poseless):""));
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");
@@ -453,7 +453,11 @@ public static partial class SkillsCheck
             }
             bool cast=caster.Casts>done;
             if(cast)paid=had-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
-            Ok(cast && Mathf.Abs(paid-a.cost)<.5f,$"{a.displayName} casts and costs {a.cost} {a.resource} (paid {paid:0.#}; {caster.LastResult})");
+            // The price is the listed cost as this bearer pays it: through the Magic Conduit doing the work (section 13, its
+            // mana price, EquipmentCasting.ManaPrice); this fresh character has no mastery or worn catalyst to change it.
+            float owed=caster.Cost(a);float conduitPrice=a.resource==AbilityResource.Mana?EquipmentCasting.ManaPrice(caster,a):1;
+            float throughPrice=a.cost*conduitPrice;
+            Ok(cast && Mathf.Abs(paid-throughPrice)<.5f && Mathf.Abs(owed-throughPrice)<.05f,$"{a.displayName} casts and costs {a.cost} {a.resource} listed, {throughPrice:0.#} through {(conduitPrice!=1?"its conduit (x"+conduitPrice.ToString("0.00")+")":"no conduit throughPrice")} (paid {paid:0.#}; {caster.LastResult})");
             Ok(caster.Cooldown(a)>0 && caster.Unusable(a)=="Recovering",$"{a.displayName} goes on cooldown");
             if(cast)switch(id)
             {
@@ -576,7 +580,7 @@ public static partial class SkillsCheck
             float took=Time.time-t0;
             for(int i=0;i<5;i++)yield return null;
             int third=Mathf.RoundToInt(mateLife.maxHealth*res.amount/100f);
-            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1 && Mathf.Abs(mana-combat.Mana-res.cost)<1.5f,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana");
+            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1 && Mathf.Abs(mana-combat.Mana-res.cost*EquipmentCasting.ManaPrice(caster,res))<1.5f,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana ({res.cost} listed x{EquipmentCasting.ManaPrice(caster,res):0.00} through the {EquipmentCasting.Focus(combat).item?.displayName})");
             Ok(mateFight.Phase!=CombatPhase.Disabled,"and can fight again");
             Ok(caster.Cooldown(res)>100 && caster.Unusable(res)!=null,$"Resurrection then waits {caster.Cooldown(res):0}s");
             // An interrupted cast raises nobody.

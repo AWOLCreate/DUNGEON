@@ -62,6 +62,8 @@ public sealed class TrapVariantData : ScriptableObject
             case "reliquary":Set(d,.5f,12,true,StatusKind.Cursed,1,1,-1,0,0,.6f,0,CharacterStats.Attribute.Faith,2.2f,0);break;
             case "glyph":   Set(d,.25f,18,true,StatusKind.Frostbite,1,3,25,0,.55f,1.8f,0,CharacterStats.Attribute.Intelligence,3,0);break;
             case "bridge":  Set(d,.35f,0,false,StatusKind.Bleeding,1,1,-1,0,.5f,1,110,CharacterStats.Attribute.Strength,2,0);break;
+            // Exotic (51D.4): grows back on its own (no charges spent), hushes rather than wounds.
+            case "hushcap": Set(d,.35f,3,true,StatusKind.Silenced,1,0,30,0,.5f,1f,4,A,2.4f,0);break;
             default:        Set(d,.25f,12,false,StatusKind.Bleeding,1,1,-1,0,.3f,1.2f,20,A,1.5f,0);break;
         }
     }

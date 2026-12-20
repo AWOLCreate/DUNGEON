@@ -32,7 +32,8 @@ public interface IExecutable
 
 // Nonhumanoid: bodies with no torso of a person or a beast to aim at (crystal hides, burrowers, crawlers, mimics);
 // they are finished at their own core joint. Appended last so serialized values keep their meaning.
-public enum ExecutionShape { Humanoid, Low, Large, Quadruped, Nonhumanoid }
+// Flier: a body carried on wings above the floor it travels (the Gloom Bat): finished upward, never into the ground.
+public enum ExecutionShape { Humanoid, Low, Large, Quadruped, Nonhumanoid, Flier }
 // Why a finishing strike ended. Completed means it reached its impact and played out.
 public enum ExecutionEnd { Completed, Replaced, Disabled, Died, TargetLost, Misaligned, Scene, Disconnected }
 

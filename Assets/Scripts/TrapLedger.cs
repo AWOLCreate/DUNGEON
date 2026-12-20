@@ -51,6 +51,7 @@ public static class TrapLedger
         r.by=by;r.time=Time.time;r.day=KistaWorld.Live && KistaWorld.Live.plan!=null?KistaWorld.Live.plan.day:0;
         Writes++;
         Changed?.Invoke(t,was,t.State,by);
+        TrapSave.Store();
     }
     public static string Capture()
     {
@@ -70,7 +71,7 @@ public static class TrapLedger
     public static void Remove(string id,string what)
     {
         if(string.IsNullOrEmpty(id) || string.IsNullOrEmpty(what))return;
-        var r=Encounter(id);if(!r.removed.Contains(what))r.removed.Add(what);r.time=Time.time;Writes++;
+        var r=Encounter(id);if(!r.removed.Contains(what))r.removed.Add(what);r.time=Time.time;Writes++;TrapSave.Store();
     }
     public static bool Removed(string id,string what)=>Get(id) is Record r && r.removed.Contains(what);
     // A record for an encounter (or any placement) that is not a trap mechanism: ambushes keep their seed and survivors here.
@@ -110,12 +111,14 @@ public static class TrapDamage
     static readonly Dictionary<Health,TrapHit> last=new();
     public static bool Last(Health victim,out TrapHit hit){hit=default;return victim && last.TryGetValue(victim,out hit);}
     // Never: a trap's kill earns nobody harvest credit, whoever armed or tripped it.
-    public static bool PlayerCredit(in TrapHit hit)=>false;
+    // A trap a player set (owner "player", R51D.3) is theirs: what it catches is credited to them, as caltrops are.
+    public static bool PlayerCredit(in TrapHit hit)=>TrapLedger.Get(hit.trapId)?.owner==TrapMechanism.PlayerOwner;
     public static int Deal(Health victim,int amount,TrapMechanism trap,Vector3 point,float stagger=0,float push=0)
     {
         if(!victim || victim.IsDead || amount<=0 || !trap || DungeonParty.Guest)return 0;
         int before=victim.CurrentHealth;
-        Current=trap.id;
+        // A trap a player set is their device (PlayerOwned on it): its blow is credited through HarvestRight.Owner like caltrops.
+        Current=trap.owner==TrapMechanism.PlayerOwner && trap.setter?null:trap.id;
         try
         {
             // A creature reels from it through its own reaction (source: the trap, so no player is blamed); a player's
@@ -141,11 +144,13 @@ public static class TrapWeight
     public static float Of(Health h)
     {
         if(!h)return 0;
-        if(h.TryGetComponent<PlayerAttack>(out _))return 75+(h.TryGetComponent<Inventory>(out var bag)?Mathf.Max(0,bag.currentWeight):0);
+        // Light Step (R41.9): the trap specialist treads 12 kg lighter per rank.
+        if(h.TryGetComponent<PlayerAttack>(out _))return Mathf.Max(20,75+(h.TryGetComponent<Inventory>(out var bag)?Mathf.Max(0,bag.currentWeight):0)-12*ThiefArts.Rank("lightstep"));
         if(h.TryGetComponent<MonsterBrain>(out var m) && m.data)return m.data.tribe switch
         {
             Tribe.Scavenger=>32,Tribe.Hound=>48,Tribe.Brute=>190,Tribe.Crystalback=>140,Tribe.Burrower=>70,
-            Tribe.Sentinel=>160,Tribe.Deepcrawler=>45,Tribe.Mimic=>90,Tribe.Colossus=>900,_=>60
+            Tribe.Sentinel=>160,Tribe.Deepcrawler=>45,Tribe.Mimic=>90,Tribe.Colossus=>900,
+            Tribe.Skeleton=>28,Tribe.Spider=>40,Tribe.Knight=>150,Tribe.Bat=>2,Tribe.Broodmother=>110,_=>60
         };
         return 60;
     }
@@ -155,7 +160,8 @@ public static class TrapWeight
     {
         if(!c)return 0;
         if(c.TryGetComponent<CharacterController>(out var cc) && cc.enabled)return cc.bounds.min.y;
-        if(c.TryGetComponent<MonsterBrain>(out _))return c.transform.position.y;
+        // A flier (MonsterDefinition.aloft: the Gloom Bat) hangs above the floor it travels: its feet never press a trigger.
+        if(c.TryGetComponent<MonsterBrain>(out var mb))return c.transform.position.y+mb.Aloft;
         return c.TryGetComponent<Collider>(out var col) && col.enabled?col.bounds.min.y:c.transform.position.y;
     }
     public static string Name(Component c)

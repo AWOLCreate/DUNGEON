@@ -26,6 +26,29 @@ public static class HudPaint
         if(!font)font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
     public static void End(){if(!offscreen)return;GL.PopMatrix();offscreen=false;matrix=Matrix4x4.identity;}
+    // How many lines a text takes in a column this wide, with the off-screen font (its own line breaks kept, words wrapped
+    // as Label wraps them), and how wide its longest word-wrapped line is. For trials that check a layout holds its text.
+    public static int Lines(string text,Ink ink,float width)=>Measure(text,ink,width).lines;
+    public static (int lines,float widest) Measure(string text,Ink ink,float width)
+    {
+        if(string.IsNullOrEmpty(text))return (0,0);
+        if(!font)font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var style=ink.bold?FontStyle.Bold:FontStyle.Normal;
+        font.RequestCharactersInTexture(text,ink.size,style);
+        float Width(string w){float sum=0;foreach(char ch in w)if(font.GetCharacterInfo(ch,out var ci,ink.size,style))sum+=ci.advance;return sum;}
+        int n=0;float widest=0;
+        foreach(var part in text.Split('\n'))
+        {
+            string line="";
+            foreach(var word in part.Split(' '))
+            {
+                string tried=line.Length==0?word:line+" "+word;
+                if(ink.wrap && line.Length>0 && Width(tried)>width-4){n++;widest=Mathf.Max(widest,Width(line));line=word;}else line=tried;
+            }
+            n++;widest=Mathf.Max(widest,Width(line));
+        }
+        return (n,widest);
+    }
 
     public static Matrix4x4 Matrix{get=>offscreen?matrix:GUI.matrix;set{if(offscreen)matrix=value;else GUI.matrix=value;}}
     public static void Scale(float by,Vector2 pivot)
