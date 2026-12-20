@@ -461,6 +461,24 @@ public static partial class AmbushCheck
         float overPit=99;foreach(var q in way.corners)overPit=Mathf.Min(overPit,Flat(q-pit.transform.position).magnitude);
         for(int k=1;k<way.corners.Length;k++){var a=way.corners[k-1];var b=way.corners[k];var ab=Flat(b-a);float tt=ab.sqrMagnitude>0?Mathf.Clamp01(Vector3.Dot(Flat(pit.transform.position-a),ab)/ab.sqrMagnitude):0;overPit=Mathf.Min(overPit,Flat(a+ab*tt-pit.transform.position).magnitude);}
         Data($"funnel way: {pathed} {way.status}, {way.corners.Length} corners, passes {overPit:F1} m from the pit centre (rebuilds {TrapPaths.Rebuilds}); floor on the cover {(NavMesh.SamplePosition(pit.transform.position,out var onCover,.4f,NavMesh.AllAreas)?"walkable, area "+onCover.mask:"none")}, cover hull {pit.coverHull.enabled}, carve {pit.carve.enabled}");
+        // The crates are solid to a chaser's plan: each carves its footprint out of the navigation mesh, so a way past one
+        // goes round it (or between the crates, over the pit), never through it.
+        {
+            int carved=0,round=0,n=0;var notes=new List<string>();
+            if(holder)foreach(Transform cr in holder)
+            {
+                if(!cr)continue;n++;
+                var ob=cr.GetComponent<NavMeshObstacle>();
+                bool hole=!(NavMesh.SamplePosition(cr.position,out var on,.6f,NavMesh.AllAreas) && Flat(on.position-cr.position).magnitude<.3f);
+                if(ob && ob.enabled && ob.carving && hole)carved++;
+                var a0=Floor(cr.position-axis*1.6f);var b0=Floor(cr.position+axis*1.6f);
+                var wp=new NavMeshPath();bool okp=NavMesh.CalculatePath(a0,b0,TrapPaths.Filter("Hound"),wp);
+                float minD=99;for(int k=1;k<wp.corners.Length;k++){var a=wp.corners[k-1];var b=wp.corners[k];var ab=Flat(b-a);float tt=ab.sqrMagnitude>0?Mathf.Clamp01(Vector3.Dot(Flat(cr.position-a),ab)/ab.sqrMagnitude):0;minD=Mathf.Min(minD,Flat(a+ab*tt-cr.position).magnitude);}
+                if(!okp || wp.status!=NavMeshPathStatus.PathComplete || minD>=.35f)round++;
+                notes.Add($"{(ob?(ob.enabled?(ob.carving?"carves":"no carve"):"off"):"no obstacle")}, hole {hole}, past it {(okp?wp.status.ToString():"none")} {minD:F2} m");
+            }
+            Ok(n>=2 && carved==n && round==n,$"R46.11: the funnel's crates are solid to a chaser's plan: each carves its footprint and a way past it goes round ({carved}/{n} carved, {round}/{n} gone round: {string.Join("; ",notes)})");
+        }
         // The creature drawn in: a hound where the cover gives under its weight, else a brute (the cover holds lighter feet).
         var kind=pit.threshold<=48?"Hunt/Hound":"Hunt/Brute";
         var hound=CreatureVariants.Spawn(Resources.Load<MonsterDefinition>(kind),near,Quaternion.LookRotation(axis));
