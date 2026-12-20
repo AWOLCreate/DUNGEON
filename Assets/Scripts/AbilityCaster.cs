@@ -151,7 +151,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 SpellVisual.Wave(ground+Vector3.up*.03f,a.tint,wide,.5f);
                 Cue(a.impactCue,ground,Bus.Attacks,.45f);
                 if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(ground,wide,transform);
-                StartCoroutine(Linger(a,live,ground+Vector3.up*.25f,wide,live.linger>0?live.linger:Mathf.Max(3,a.duration)));
+                StartCoroutine(Linger(a,live,ground+Vector3.up*.25f,wide,live.linger>0?live.linger:Mathf.Max(3,Lasting(a))));
                 return;
             }
             case Manifestation.Self:
@@ -287,7 +287,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
     void Mend(Health h,AbilityDefinition a,int amount)
     {
         if(!h || h.IsDead || amount<=0)return;
-        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a)*ThiefArts.Physician(h));
+        amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a)*ThiefArts.Physician(h)*live.Heal);
         amount=Mended(amount,h==health);
         int given=Mathf.Min(amount,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
         h.RestoreHealth(given);
@@ -377,8 +377,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 break;
             }
             case AbilityTargeting.Self:
-                if(a.id=="iron_guard"){combat.Fortify(.33f,a.duration);StatusBearer.Apply(this,StatusKind.Fortified);}
-                else if(a.id=="divine_barrier")combat.Shelter(a.amount,a.duration);
+                if(a.id=="iron_guard"){combat.Fortify(.33f,Lasting(a));StatusBearer.Apply(this,StatusKind.Fortified);}
+                else if(a.id=="divine_barrier")combat.Shelter(a.amount,Lasting(a));
                 else if(a.id=="mage_light")toggles[a.id]=ConjuredLight.Cast(transform,LightKind.MageLight);
                 else if(a.id=="divine_light")ConjuredLight.Cast(transform,LightKind.DivineLight);
                 Cue(a.impactCue,Chest,Bus.Combat,.45f);
@@ -421,7 +421,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 break;
             case "frost_nova":
                 struck=0;
-                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));m.Slow(.5f,a.duration);struck++;}
+                foreach(var m in Foes(at,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));m.Slow(.5f,Lasting(a));struck++;}
                 SpellEffect.Flash(a,Chest,a.radius*1.5f,.4f);
                 break;
             case "consecration":
@@ -644,7 +644,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
             if(mine)
             {
                 // Accepted: the slot fills with the ability's colour as the wind-up runs, and stays lit while a channel is held.
-                float span=Mathf.Max(.01f,a.castTime);
+                float span=Mathf.Max(.01f,current.windup>0?current.windup:a.castTime);
                 float fill=stage==CastStage.Windup?Mathf.Clamp01(1-(current.windupEnds-Time.time)/span):1;
                 Box(new Rect(r.x,r.y+r.height*(1-fill),r.width,r.height*fill),new Color(a.tint.r,a.tint.g,a.tint.b,.26f));
                 if(fill<1)Box(new Rect(r.x,r.y+r.height*(1-fill)-1,r.width,2),new Color(1,1,1,.85f));

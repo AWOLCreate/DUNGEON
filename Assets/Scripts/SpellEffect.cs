@@ -16,6 +16,12 @@ public sealed class SpellEffect : MonoBehaviour
     Light glow;
     static readonly Dictionary<Color,Material> inks=new();
     readonly RaycastHit[] hits=new RaycastHit[16];
+    // What a thing in flight is, for whoever may bend its path (section 14: OrbSteer). Only the heading can be set.
+    public bool IsProjectile=>mode==Mode.Projectile;
+    public AbilityCaster Caster=>caster;
+    public AbilityDefinition Ability=>ability;
+    public CastPower Power=>power;
+    public Vector3 Direction{get=>direction;set{if(value.sqrMagnitude>.0001f)direction=value.normalized;}}
 
     static Material Ink(Color tint)
     {
@@ -63,7 +69,7 @@ public sealed class SpellEffect : MonoBehaviour
     {
         var e=Make(a.displayName,by,a,at,Mode.Area,a.radius*1.4f);
         e.look=SpellVisual.Zone(at,a.tint,a.radius,a.id=="gravity_well" || a.id=="singularity");
-        e.ends=Time.time+a.duration;
+        e.ends=Time.time+(by?by.Lasting(a):a.duration);
         e.line=e.gameObject.AddComponent<LineRenderer>();
         e.line.loop=true;e.line.positionCount=40;e.line.useWorldSpace=true;e.line.widthMultiplier=.06f;
         e.line.sharedMaterial=Ink(a.tint);e.line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
