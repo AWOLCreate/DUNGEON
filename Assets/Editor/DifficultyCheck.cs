@@ -88,7 +88,7 @@ public static class DifficultyCheck
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && (!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         Ok(ExpeditionDifficulty.Live.tier==ExpeditionDifficulty.Tier.Elite && Mathf.Approximately(ExpeditionModifiers.Live.creatures,1.4f) && Mathf.Approximately(ExpeditionModifiers.Live.lights,.7f),
             $"an Elite expedition is set out with its conditions (dens x{ExpeditionModifiers.Live.creatures}, fires x{ExpeditionModifiers.Live.lights})");

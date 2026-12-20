@@ -62,7 +62,7 @@ public static class MoodCheck
         scene=SessionState.GetString(Key+".Scene","camp");folder=SessionState.GetString(Key+".Folder","");
         Directory.CreateDirectory(folder);
         bool dungeon=scene is "kista" or "hollowdeep";
-        for(int i=0;i<900 && (!DungeonParty.Local<PlayerAttack>() || dungeon && !KistaWorld.Live);i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!DungeonParty.Local<PlayerAttack>() || dungeon && !KistaWorld.Live),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
         var me=DungeonParty.Local<PlayerAttack>();
         var mood=WorldMood.Live;

@@ -40,7 +40,7 @@ public static class PhaseXSentinel
         if(SessionState.GetString(Key,"")=="" || !EditorApplication.isPlaying || EditorApplication.isCompiling)return;
         if(SessionState.GetString(Key,"")=="run")
         {
-            if(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(++frames>1200){Debug.Log("X FAIL no world or player");Finish(1);}return;}
+            if(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(TrialWait.Overdue("PhaseXSentinel.load",90f)){Debug.Log("X FAIL no world or player");Finish(1);}return;}
             SessionState.SetString(Key,"steps");frames=0;
             try{Setup();}catch(Exception e){Ok(false,"setup "+e);Finish(1);return;}
         }

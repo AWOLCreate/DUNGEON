@@ -35,7 +35,7 @@ public static partial class SkillsCheck
         var skills=p.GetComponent<SkillsPanel>();
         var pack=p.GetComponent<InventoryPanel>();
         void Put(Vector3 at){cc.enabled=false;p.transform.position=at+Vector3.up*.2f;cc.enabled=true;}
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(1f))yield return null; // settle (30 frames at the trial's 30 fps)
         var hub=CampHub.Current;
         Ok(hub,"the camp hub is built");
         if(!hub)yield break;
@@ -112,12 +112,14 @@ public static partial class SkillsCheck
         p.transform.rotation=Quaternion.LookRotation(Vector3.forward);
         for(int i=0;i<8;i++)yield return null;
         fight.Request(false);
-        for(int i=0;i<60 && dummy.Hits==0;i++)yield return null;
+        // Game behaviour waits on game time (Art/QA/FRAME_WAITS.md; SkillsCheck.Tick runs at captureFramerate 30, so each
+        // length below is the old frame count / 30 and the waits are unchanged at that rate).
+        foreach(var _ in TrialWait.Until(()=>dummy.Hits>0,2f))yield return null;
         Ok(dummy.Hits==1 && dummy.Last>0,$"a real strike lands on the dummy ({dummy.Last} damage)");
         yield return null;yield return null;
         Ok(dummyLife.CurrentHealth==dummyLife.maxHealth && !dummyLife.IsDead,"the dummy is whole again at once");
         HubShot("Dummy",stand+new Vector3(2.2f,1.9f,-2.4f),dummy.transform.position+Vector3.up);
-        for(int i=0;i<40;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(40/30f))yield return null;
 
         // Sparring.
         life.RestoreFullHealth();
@@ -160,9 +162,9 @@ public static partial class SkillsCheck
         var hound=hub.Pack.FirstOrDefault();
         Ok(hound && hound.data.tribe==Tribe.Hound,"a Hound answers");
         if(hound)hound.Life.TakeDamage(99999);
-        for(int i=0;i<20;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(20/30f))yield return null;
         Ok(hound && hound.Life.IsDead && !hound.GetComponent<Carvable>().CanCarve && !hound.GetComponent<Carvable>().Begin(p),"a beaten partner cannot be carved");
-        for(int i=0;i<150 && hub.BoutActive;i++)yield return null;
+        foreach(var _ in TrialWait.Until(()=>!hub.BoutActive,5f))yield return null;
         Ok(!hub.BoutActive && hub.LastBout.StartsWith("Bout won"),$"beating the partner ends the bout ({hub.LastBout})");
         for(int i=0;i<10;i++)yield return null;
         Ok(Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Length==loot && !Object.FindObjectsByType<Carvable>(FindObjectsSortMode.None).Any(c=>c.CanCarve),"sparring leaves no loot and no carcass");
@@ -230,16 +232,16 @@ public static partial class SkillsCheck
             }
             // The weapon works: draw it and strike the dummy.
             if(!fight.Weapon)bag.ToggleDraw();
-            for(int i=0;i<40;i++)yield return null;
+            foreach(var _ in TrialWait.Seconds(40/30f))yield return null; // the draw
             var weapon=bag.Gear(GearSlot.MainHand).definition;
             Ok(fight.Weapon==weapon,$"{weapon.displayName} is in hand");
             int hits=hub.Dummy.Hits;
             cc.enabled=false;p.transform.SetPositionAndRotation(hub.Dummy.transform.position+Vector3.back*(weapon.reach*.62f)+Vector3.up*.2f,Quaternion.identity);cc.enabled=true;
             for(int i=0;i<10;i++)yield return null;
             fight.Request(false);
-            for(int i=0;i<70 && hub.Dummy.Hits==hits;i++)yield return null;
+            foreach(var _ in TrialWait.Until(()=>hub.Dummy.Hits>hits,70/30f))yield return null;
             Ok(hub.Dummy.Hits>hits,$"a swing of the {weapon.displayName} lands ({hub.Dummy.Last} damage, base {weapon.damage})");
-            for(int i=0;i<50;i++)yield return null;
+            foreach(var _ in TrialWait.Seconds(50/30f))yield return null;
             // Portrait from the front.
             cc.enabled=false;p.transform.SetPositionAndRotation(new Vector3(0,.2f,-.6f),Quaternion.Euler(0,180,0));cc.enabled=true;
             for(int i=0;i<25;i++)yield return null;

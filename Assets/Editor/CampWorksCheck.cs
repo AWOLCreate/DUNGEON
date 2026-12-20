@@ -50,7 +50,7 @@ public static class CampWorksCheck
     static void Give(Inventory bag,string mineral,int n){var it=CampWorks.Mineral(mineral).Create(n);bag.AddItem(it);}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<600 && (!CampHub.Current || !DungeonParty.Local<PlayerAttack>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!CampHub.Current || !DungeonParty.Local<PlayerAttack>()),90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         var bag=DungeonParty.Local<Inventory>();
         Ok(bag && CampHub.Current,"at the camp with a pack");
