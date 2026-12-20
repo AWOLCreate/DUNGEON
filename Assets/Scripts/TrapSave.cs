@@ -19,6 +19,8 @@ public static class TrapSave
     public static void Store()
     {
         if(!Persist || !Application.isPlaying || string.IsNullOrEmpty(TrapLedger.Expedition))return;
+        // A dungeon being built again for a resume carries the saved expedition's own name: its fresh traps must not write over the book about to be read (ExpeditionSave).
+        if(ExpeditionSave.Resuming)return;
         var shelf=Read();
         var now=TrapLedger.Capture();
         if(shelf.books.Count>0 && Expedition(shelf.books[0])!=TrapLedger.Expedition)shelf.books.Insert(0,now);else if(shelf.books.Count>0)shelf.books[0]=now;else shelf.books.Add(now);

@@ -32,7 +32,8 @@ public sealed class TitleScreen : MonoBehaviour
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
     // Through the loading veil (LoadingVeil.cs, phase-x, visual only): the veil shows before the load freezes the frame.
-    public static void Continue()=>LoadingVeil.Load(FirstScene);
+    // An expedition left in the middle is taken up again underground (ExpeditionSave); otherwise the camp.
+    public static void Continue()=>LoadingVeil.Load(ExpeditionSave.Scene(FirstScene));
     public static void NewGame()
     {
         SetAside();

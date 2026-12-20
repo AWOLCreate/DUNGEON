@@ -7,7 +7,7 @@
 # (m_DisableAudio 0) but Unity gets -mute: QuietLaunch (player) and QuietPlay (editor) hold AudioListener.volume at 0 and
 # the editor's master mute on, and log "QUIET AudioListener.volume == 0" at the start of play. Nothing is audible.
 param([Parameter(Mandatory)][string]$Tree, [Parameter(Mandatory)][string]$Mirror, [Parameter(Mandatory)][string]$Method,
-      [Parameter(Mandatory)][string]$Log, [string[]]$Extra, [int]$Timeout = 1500, [switch]$NoSync, [switch]$AudioMuted)
+      [Parameter(Mandatory)][string]$Log, [string[]]$Extra, [int]$Timeout = 1500, [switch]$NoSync, [switch]$AudioMuted, [switch]$SharedPrefs)
 
 $unity = 'C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe'
 $main  = 'C:\Users\Titan\Documents\Dungeon'
@@ -32,6 +32,15 @@ $am = Join-Path $Mirror 'ProjectSettings\AudioManager.asset'
 if (Test-Path $am) {
     if ($AudioMuted) { (Get-Content $am -Raw) -replace 'm_DisableAudio: 1','m_DisableAudio: 0' | Set-Content $am -NoNewline }
     else { (Get-Content $am -Raw) -replace 'm_DisableAudio: 0','m_DisableAudio: 1' | Set-Content $am -NoNewline }
+}
+# Each Unity copy keeps its own PlayerPrefs. The editor files them in the registry under company\product, so every copy
+# of this project shared one set and parallel trials wrote over each other's stores (Dungeon.Creatures, Dungeon.Traps).
+# The copy (never the worktree or the main project) gets a product name of its own: "Dungeon-<copy folder>".
+# -SharedPrefs keeps the project's own product name (for a run that makes a player build meant to carry it).
+$ps = Join-Path $Mirror 'ProjectSettings\ProjectSettings.asset'
+if ((Test-Path $ps) -and -not $SharedPrefs) {
+    $own = 'Dungeon-' + ((Split-Path $Mirror -Leaf) -replace '[^A-Za-z0-9]', '')
+    (Get-Content $ps -Raw) -replace '(?m)^(\s*productName:) .*$', "`$1 $own" | Set-Content $ps -NoNewline
 }
 $file = Join-Path $logs "$Log.log"
 # -Method compile only compiles and imports, then quits.
