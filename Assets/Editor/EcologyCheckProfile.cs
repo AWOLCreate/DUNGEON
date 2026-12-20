@@ -46,6 +46,16 @@ public static partial class EcologyCheck
         foreach(var _ in Wait(4))yield return null;
         PopulationLedger.Census(true);
         var tiers=herd.Where(m=>m).GroupBy(m=>m.Tier).OrderBy(g=>g.Key).Select(g=>g.Key+" "+g.Count()).ToList();
+        // Batch mode has no Game view, so nothing is drawn unless asked: the player's camera draws each frame into a texture.
+        var eye=Camera.main?Camera.main:Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).FirstOrDefault(c=>c.isActiveAndEnabled);
+        var canvas=new RenderTexture(1280,720,24);var hadTarget=eye?eye.targetTexture:null;
+        long drawSum=0,batchSum=0,passSum=0,triSum=0;
+        void Draw(bool count)
+        {
+            if(!eye)return;
+            eye.targetTexture=canvas;eye.Render();eye.targetTexture=hadTarget;
+            if(count){drawSum+=UnityStats.drawCalls;batchSum+=UnityStats.dynamicBatches+UnityStats.staticBatches+UnityStats.instancedBatches;passSum+=UnityStats.setPassCalls;triSum+=UnityStats.triangles;}
+        }
         // ---- The render counters the Frame Debugger's header shows.
         var draws=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
         var batches=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Batches Count");
@@ -57,12 +67,11 @@ public static partial class EcologyCheck
         if(File.Exists(raw))File.Delete(raw);
         Profiler.logFile=raw;Profiler.enableBinaryLog=true;Profiler.enabled=true;
         var gc=new List<long>();var frameMs=new List<double>();var clock=System.Diagnostics.Stopwatch.StartNew();
-        long drawSum=0,batchSum=0,passSum=0,triSum=0;const int frames=240;
+        const int frames=240;
         for(int i=0;i<frames;i++)
         {
-            yield return null;
+            yield return null;Draw(true);
             frameMs.Add(clock.Elapsed.TotalMilliseconds);clock.Restart();gc.Add(alloc.Valid?alloc.LastValue:0);
-            drawSum+=draws.Valid?draws.LastValue:0;batchSum+=batches.Valid?batches.LastValue:0;passSum+=passes.Valid?passes.LastValue:0;triSum+=tris.Valid?tris.LastValue:0;
         }
         Profiler.enabled=false;Profiler.enableBinaryLog=false;Profiler.logFile="";
         yield return null;yield return null;
@@ -102,8 +111,8 @@ public static partial class EcologyCheck
             text.Add("The last frame's script samples in the order they ran (Timeline view, main thread; first 400):");
             text.AddRange(timeline.Select(l=>"  "+l));
         }
-        var top=cost.OrderByDescending(k=>k.Value.ms).Take(4).Select(k=>$"{k.Key.Replace("() [Invoke]","")} {k.Value.ms/30:0.00} ms").ToList();
-        double brainMs=cost.Where(k=>k.Key.StartsWith("MonsterBrain.")).Sum(k=>k.Value.ms)/30;
+        var top=cost.OrderByDescending(k=>k.Value.ms).Take(4).Select(k=>$"{k.Key.Replace("() [Invoke]","").Replace("Assembly-CSharp.dll!::","")} {k.Value.ms/30:0.00} ms").ToList();
+        double brainMs=cost.Where(k=>k.Key.Contains("MonsterBrain.")).Sum(k=>k.Value.ms)/30;
         Ok(loaded && last-first>=frames/2 && samples>100 && cost.Count>0,
             $"Profiler: a {rawSize/1024} KB capture of {last-first+1} frames with {herd.Count(m=>m)} creatures out ({string.Join(", ",tiers)}) is written and read back: last frame {frameTime:0.00} ms on the main thread in {samples} samples; dearest scripts {string.Join("; ",top)}");
         Ok(timeline.Count>0 && brainMs>0,$"Timeline: the same frame laid out in running order, {scripts} script samples to {deepest} deep (written to ecology.txt); all MonsterBrain samples together {brainMs:0.00} ms a frame, {(herd.Count(m=>m)>0?brainMs*1000/herd.Count(m=>m):0):0} us a creature");
@@ -130,7 +139,7 @@ public static partial class EcologyCheck
             try{object local=Call("GetRemotePlayerGUID")??0;Call("SetEnabled",true,local);on=true;}catch(Exception e){how="could not be switched on: "+(e.InnerException??e).Message;}
             if(on)
             {
-                for(int i=0;i<30;i++)yield return null;
+                for(int i=0;i<30;i++){yield return null;Draw(false);}
                 try
                 {
                     events=Convert.ToInt32(Get("count")??-1);
@@ -143,7 +152,24 @@ public static partial class EcologyCheck
         else how="FrameDebuggerUtility not found in this editor";
         text.Add("");text.Add($"FRAME DEBUGGER: {(events>=0?events+" events in the frame":how)}; render counters, mean over {frames} frames: {drawSum/(float)frames:0} draw calls, {batchSum/(float)frames:0} batches, {passSum/(float)frames:0} SetPass calls, {triSum/(float)frames:0} triangles");
         foreach(var g in names.GroupBy(x=>x).OrderByDescending(g=>g.Count()).Take(40))text.Add($"  {g.Count()} x {g.Key}");
-        Ok(events>0 && drawSum>0,$"Frame Debugger: switched on over the running dungeon it lists {events} events for the frame ({string.Join(", ",names.GroupBy(x=>x).OrderByDescending(g=>g.Count()).Take(4).Select(g=>g.Count()+" "+g.Key))}); render counters {drawSum/(float)frames:0} draw calls in {batchSum/(float)frames:0} batches, {passSum/(float)frames:0} SetPass, {triSum/(float)frames/1000:0}k triangles a frame {how}");
+        // Batch mode draws no Game view, and the Frame Debugger lists only what a view draws: so here it has nothing to
+        // list. What can be had without a window: the frame itself, drawn through the player's camera and written out, and a
+        // census of what that camera drew.
+        Draw(false);
+        string shot=Path.Combine(folder,"ecology_frame.png");
+        var was=RenderTexture.active;RenderTexture.active=canvas;
+        var picture=new Texture2D(canvas.width,canvas.height,TextureFormat.RGB24,false);
+        picture.ReadPixels(new Rect(0,0,canvas.width,canvas.height),0,0);picture.Apply();RenderTexture.active=was;
+        File.WriteAllBytes(shot,picture.EncodeToPNG());
+        var pixels=picture.GetPixels32();long lit=0;for(int i=0;i<pixels.Length;i+=97)if(pixels[i].r+pixels[i].g+pixels[i].b>24)lit++;
+        float litShare=lit/(pixels.Length/97f);
+        var seen=Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(x=>x.enabled && x.isVisible).ToList();
+        int mats=seen.SelectMany(x=>x.sharedMaterials).Where(x=>x).Distinct().Count();
+        int skinned=seen.Count(x=>x is SkinnedMeshRenderer);
+        int lamps=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(x=>x.isActiveAndEnabled),shadowed=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(x=>x.isActiveAndEnabled && x.shadows!=LightShadows.None);
+        text.Add($"RENDER CENSUS (not the Frame Debugger): {seen.Count} renderers drawn by {(eye?eye.name:"no camera")} ({skinned} skinned), {mats} materials, {lamps} lights on ({shadowed} casting shadows); frame written to {shot}, {litShare:P0} of it lit");
+        Debug.Log($"ECO data Frame Debugger in batch mode: {(events>=0?events+" events listed":how)}; engine render counters {drawSum/(float)frames:0} draw calls, {passSum/(float)frames:0} SetPass (no Game view is drawn in batch mode, so neither has anything to count)");
+        Ok(File.Exists(shot) && seen.Count>0 && litShare>.02f,$"Render census in place of the Frame Debugger (which lists {events} events with no Game view to draw): the frame through {(eye?eye.name:"no camera")} is written to ecology_frame.png ({litShare:P0} of it lit) with {seen.Count} renderers drawn ({skinned} skinned), {mats} materials, {lamps} lights on, {shadowed} casting shadows");
         // ---- 4. The AI's own diagnostics.
         text.Add("");text.Add("AI DIAGNOSTICS");
         text.Add("  "+PopulationLedger.Summary());

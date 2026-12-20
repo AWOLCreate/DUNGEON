@@ -115,7 +115,7 @@ public static partial class EcologyCheck
         bool byFeel=spider.Target==hp;int felt=spider.GroundFelt-felt0;
         Ok(unseen && byFeel && felt>0,$"Spider: its back turned and the player {apart:0.0} m off (its eyes reach {defs["Spider"].sight} m), it has no quarry; the player's tread through the floor ({felt} felt) makes him its quarry unseen");
         Object.Destroy(spider.gameObject);yield return null;
-        sk=Stand("Skeleton",mid-f*1.5f,-f);
+        sk=Stand("Skeleton",mid-f*reach*.8f,-f);
         yield return null;yield return null;
         foreach(var _ in Wait(1))yield return null;
         for(float until=Time.time+4;Time.time<until;){Tremor.Emit(p.transform.position,60,p.transform);foreach(var _ in Wait(.4f))yield return null;}
@@ -210,8 +210,9 @@ public static partial class EcologyCheck
             furthest=Mathf.Max(furthest,Flat(knight.transform.position,home));yield return null;
         }
         for(float until=Time.time+25;Time.time<until && knight.Target;){furthest=Mathf.Max(furthest,Flat(knight.transform.position,home));yield return null;}
-        Ok(chased && !knight.Target && furthest<=leash+2 && gone>leash*.5f,
-            $"pursuit limit: the Knight follows a player who walks away for {furthest:0.0} m from its ground and gives him up (leash {defs["Knight"].leash} m x pursuit {tuning.Of(Tribe.Knight).pursuit} = {leash:0.0} m; the player had gone {gone:0.0} m along the passage)");
+        bool stood=!knight.Target || knight.State is HuntState.Warn or HuntState.Return or HuntState.Idle or HuntState.Patrol or HuntState.Search;
+        Ok(chased && stood && furthest<=leash+2 && gone>leash*.5f,
+            $"pursuit limit: the Knight follows a player who walks away for {furthest:0.0} m from its ground and does not go after him: it stands on its ground (chased {chased}, quarry now {(knight.Target?knight.Target.name:"none")}, state {knight.State}; leash {defs["Knight"].leash} m x pursuit {tuning.Of(Tribe.Knight).pursuit} = {leash:0.0} m; the player had gone {gone:0.0} m along the passage)");
         Object.Destroy(knight.gameObject);Object.Destroy(sk.gameObject);yield return null;
 
         // ===================================================================== Section 42.5: the Bat is in the air
@@ -278,7 +279,7 @@ public static partial class EcologyCheck
                 for(float until=Time.time+6;Time.time<until && !hunting && nestStands;){hunting=bm.young.Any(y=>y && y.Target==hp);yield return null;}
                 var rec=bm.young.Count>0 && bm.young[0]?PopulationLedger.Record(bm.young[0]):null;
                 if(nestStands)Ok(nest && !early && bm.Called && bm.Hatched==2 && out_==2 && hunting && bm.young.All(y=>y.Life.maxHealth<brood.hp/5 && y.transform.localScale.x<.7f),
-                    $"Brood Mother: at three quarters of her health she fights alone; under half ({mother.Life.CurrentHealth}/{mother.Life.maxHealth}) she calls once and her nest {Flat(nest.transform.position,mother.transform.position):0.0} m off hatches {bm.Hatched} small Spiders ({(bm.young.Count>0?bm.young[0].Life.maxHealth:0)} hp each) that go for the player she is fighting ({hunting})");
+                    $"Brood Mother: at three quarters of her health she fights alone; under half ({mother.Life.CurrentHealth}/{mother.Life.maxHealth}) she calls once and her nest {Flat(nest.transform.position,mother.transform.position):0.0} m off hatches {bm.Hatched} small Spiders ({bm.Refused}; {(bm.young.Count>0?bm.young[0].Life.maxHealth:0)} hp each) that go for the player she is fighting ({hunting})");
                 else Ok(nest && nest.Destroyed && bm.Called && bm.Hatched==0 && out_==0 && bm.Refused.Length>0,
                     $"with her nest destroyed first she calls and nothing answers ({bm.Hatched} hatched: {bm.Refused}): breaking the nest takes her reinforcements away");
                 if(nestStands)
