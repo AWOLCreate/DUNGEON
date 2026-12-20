@@ -14,18 +14,21 @@ public sealed partial class TrapDirector
 {
     public int VariantsToday {get;private set;}
     static readonly string[] PassageKinds={"darts","axe","crusher","boulder","debris","net","flame","gas","charge","jaws","glyph"};
-    static readonly string[] RoomKinds={"chest","reliquary","jaws","glyph"};
+    static readonly string[] RoomKinds={"chest","reliquary","jaws","glyph","darts","gas","flame","charge","net"};
+    // Kinds that need a wall beside them (a launcher, a vent, a valve, a powder niche): in a room, near one of its walls.
+    static bool WallKind(string kind)=>kind is "darts" or "gas" or "flame" or "charge" or "net";
     public sealed class Spot
     {
-        public Vector3 centre,ahead,right;public float d,half,height,drop;public bool longLevel;public List<Vector3> run;
-        public override string ToString()=>$"half {half:F2} m, roof {height:F1} m{(longLevel?", long and level":"")}{(run!=null?$", falls {drop:F1} m":"")}";
+        public Vector3 centre,ahead,right;public float d,half,height,drop;public bool longLevel,flat;public List<Vector3> run;
+        public override string ToString()=>$"half {half:F2} m, roof {height:F1} m{(flat?", level":"")}{(longLevel?", long and level":"")}{(run!=null?$", falls {drop:F1} m":"")}";
     }
 
     int Variants(KistaWorld w,Transform[] rs,int r0,int w0,TrapAnchors anchors)
     {
         var plan=w.plan;var tune=TrapTuning.Live;
-        int placed=0;
-        for(int k=w0;k<plan.ways.Count && placed<tune.maxVariantsPerDay;k++)
+        // Half the night's allowance is kept for the rooms (the passages come first in the loop).
+        int placed=0,passageCap=(tune.maxVariantsPerDay+1)/2;
+        for(int k=w0;k<plan.ways.Count && placed<passageCap;k++)
         {
             var rng=new System.Random(unchecked(plan.seed*4253+k*86969+515));
             if(rng.NextDouble()>=tune.passageVariantChance)continue;
@@ -134,6 +137,8 @@ public sealed partial class TrapDirector
             float ceiling=fy+5.75f;
             if(Physics.Raycast(centre+Vector3.up,Vector3.up,out var roof,9,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))ceiling=Mathf.Min(ceiling,roof.point.y);
             var s=new Spot{centre=centre,ahead=ahead,right=right,d=d,half=span*.5f,height=ceiling-fy};
+            // Level along where it stands (a plate, a grate or an inscription laid on a stair would straddle a step).
+            s.flat=Mathf.Abs(Point(d+1).y-Point(d-1).y)<.08f && TrapAnchors.Support(centre+ahead*.8f,out float ay,.3f,.3f) && TrapAnchors.Support(centre-ahead*.8f,out float by,.3f,.3f) && Mathf.Abs(ay-fy)<.04f && Mathf.Abs(by-fy)<.04f;
             // A long straight level run (crushing walls, a powder fuse, a net's cleat): 3 m each way, nearly level and straight.
             Vector3 far0=Point(d-3),far1=Point(d+3);
             s.longLevel=d-3>=tune.passageEndClear && d+3<=total-tune.passageEndClear && Mathf.Abs(far1.y-far0.y)<.3f && Mathf.Abs(here.y-far0.y)<.2f
@@ -162,11 +167,12 @@ public sealed partial class TrapDirector
     static bool PassageAllows(string kind,Spot s)=>kind switch
     {
         "axe"=>s.height>=5.3f && s.half>=2.3f,
-        "crusher"=>s.longLevel && s.height>=3.6f,
-        "charge"=>s.longLevel,
+        "crusher"=>s.longLevel && s.flat && s.height>=3.6f,
+        "charge"=>s.longLevel && s.flat,
+        "darts" or "gas" or "flame" or "glyph" or "jaws"=>s.flat,
         "boulder"=>s.run!=null && s.height>=2.6f,
         "debris"=>s.height>=4 && s.half>=2.6f,
-        "net"=>s.height>=4 && s.longLevel,
+        "net"=>s.height>=4 && s.longLevel && s.flat,
         _=>true
     };
     bool PlacePassage(KistaWorld w,int k,Spot s,System.Random rng,TrapAnchors anchors,string kind)
@@ -210,9 +216,19 @@ public sealed partial class TrapDirector
         bool chest=kind=="chest" || kind=="reliquary";
         float hx=r.width*.5f-1.6f,hz=r.length*.5f-1.6f;
         if(hx<1 || hz<1){Reject(label,"room too small");return false;}
-        var tries=new List<Vector3>();
-        for(float x=-hx;x<=hx+.01f;x+=1.4f)for(float z=-hz;z<=hz+.01f;z+=1.4f)tries.Add(new Vector3(x,0,z));
-        foreach(var local in tries.OrderBy(_=>rng.Next()))
+        var tries=new List<(Vector3 local,Vector3 toWall)>();
+        bool walled=WallKind(kind);
+        if(walled)
+        {
+            // About 2.2 m out from a wall face (the face stands some 0.4 m inside the room's width), the trap's +x towards it.
+            foreach(int s in new[]{-1,1})
+            {
+                for(float z=-hz+.6f;z<=hz-.6f+.01f;z+=1.4f)tries.Add((new Vector3(s*(r.width*.5f-2.6f),0,z),new Vector3(s,0,0)));
+                for(float x=-hx+.6f;x<=hx-.6f+.01f;x+=1.4f)tries.Add((new Vector3(x,0,s*(r.length*.5f-2.6f)),new Vector3(0,0,s)));
+            }
+        }
+        else for(float x=-hx;x<=hx+.01f;x+=1.4f)for(float z=-hz;z<=hz+.01f;z+=1.4f)tries.Add((new Vector3(x,0,z),Vector3.zero));
+        foreach(var (local,toWall) in tries.OrderBy(_=>rng.Next()))
         {
             if(chest && (Mathf.Abs(local.x)<tune.laneHalf+.8f || Mathf.Abs(local.z)<tune.laneHalf+.8f)){Reject(label,"central lane");continue;}
             var at=room.TransformPoint(local);
@@ -225,6 +241,19 @@ public sealed partial class TrapDirector
             if(Placed.OfType<SpikePit>().Any(p=>p && (p.transform.position-floor).magnitude<2.5f)){Reject(label,"over a pit");continue;}
             var face=Vector3.ProjectOnPlane(room.position-floor,Vector3.up);
             var rot=face.sqrMagnitude>.01f?Quaternion.LookRotation(face.normalized):room.rotation;
+            float wallAt=0;
+            if(walled)
+            {
+                var dir=room.TransformDirection(toWall);
+                if(!Wall(floor+Vector3.up,dir,out var face0)){Reject(label,"no wall face");continue;}
+                wallAt=Vector3.ProjectOnPlane(face0-floor,Vector3.up).magnitude;
+                if(wallAt<1.9f || wallAt>2.9f){Reject(label,$"wall face {wallAt:F1} m away (something stands before it, or an opening)");continue;}
+                rot=Quaternion.LookRotation(Vector3.Cross(dir,Vector3.up));
+                // The powder niche lies 2.4 m along the wall: the wall must go on that far.
+                float along=kind=="charge"?2.4f:kind=="net"?TrapVariantData.For("net").radius+1.4f:0;
+                if(along>0 && (!Wall(floor+Vector3.up+rot*Vector3.forward*along,dir,out var face1) || Mathf.Abs(Vector3.ProjectOnPlane(face1-floor-rot*Vector3.forward*along,Vector3.up).magnitude-wallAt)>.1f)){Reject(label,kind=="net"?"wall breaks off before the cleat":"wall breaks off before the powder niche");continue;}
+                if(kind=="net" && (r.height<4 || r.height>9)){Reject(label,"roof height unsuited to a net");continue;}
+            }
             if(chest)
             {
                 // The safe side is behind it: there must be room to stand there.
@@ -240,6 +269,11 @@ public sealed partial class TrapDirector
                 "reliquary"=>TrapVariant.Spawn<TrappedChest>(room,id,r.id,floor,rot,seed,"",x=>x.cursed=true),
                 "jaws"=>TrapVariant.Spawn<BearTrap>(room,id,r.id,floor,rot,seed),
                 "glyph"=>TrapVariant.Spawn<WardGlyph>(room,id,r.id,floor,rot,seed),
+                "darts"=>TrapVariant.Spawn<DartTrap>(room,id,r.id,floor,rot,seed,"",x=>x.span=wallAt-.01f),
+                "gas"=>TrapVariant.Spawn<GasVent>(room,id,r.id,floor,rot,seed,"",x=>x.wall=wallAt-.01f),
+                "flame"=>TrapVariant.Spawn<FlameVent>(room,id,r.id,floor,rot,seed,"",x=>{x.wall=wallAt-.01f;x.ceiling=Mathf.Min(r.height,9)-.05f;}),
+                "charge"=>TrapVariant.Spawn<PowderCharge>(room,id,r.id,floor,rot,seed,"",x=>x.wall=wallAt-.01f),
+                "net"=>TrapVariant.Spawn<NetTrap>(room,id,r.id,floor,rot,seed,"",x=>{x.wall=wallAt-.01f;x.ceiling=r.height-.1f;}),
                 _=>null
             };
             if(!t)return false;

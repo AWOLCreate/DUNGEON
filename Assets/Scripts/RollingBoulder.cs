@@ -37,7 +37,7 @@ public sealed class RollingBoulder : TrapVariant
             }
         }
         var pp=At(PlateAt);
-        plate=Plate(transform,Vector3.zero,plateHalf);plate.SetPositionAndRotation(pp,Quaternion.LookRotation(Dir(PlateAt)));
+        plate=Plate(transform,Vector3.zero,plateHalf);plate.SetPositionAndRotation(pp,Quaternion.LookRotation(At(PlateAt+.6f)-At(PlateAt-.6f)));
         lash=Handle(transform,Vector3.zero,"chock","Lash the chock",2.4f);
         Pose(State);
     }

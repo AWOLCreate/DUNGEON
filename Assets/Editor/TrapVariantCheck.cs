@@ -617,7 +617,7 @@ public static class TrapVariantCheck
     {
         var tune=TrapTuning.Live;
         var kinds=new Dictionary<string,int>();var styles=new Dictionary<string,int>();
-        int overCap=0,badSpot=0,blocked=0,rolled=0,total=0,withVariant=0,spots=0,longs=0,slopes=0;
+        int overCap=0,badSpot=0,blocked=0,rolled=0,total=0,withVariant=0,spots=0,longs=0,slopes=0,tilted=0;
         string bad="";int pickSeed=-1;
         bool bridgeDone=false,chamberDone=false,remainsDone=false;
         Data("seed | day 1 variants | day 2 variants | pit styles | rejections (top)");
@@ -633,6 +633,14 @@ public static class TrapVariantCheck
             foreach(var t in d1)
             {
                 if(TrapAnchors.Protected(w,t.transform.position,tune.doorClear*.5f,out var why)){badSpot++;bad+=$" {t.id}({why})";}
+                // Every pressure flagstone lies flat on the floor (no corner over a step).
+                foreach(var pl in t.GetComponentsInChildren<Transform>().Where(c=>c.name.StartsWith("Plate")))
+                {
+                    // Each corner's floor against the slab's own plane (a boulder's flagstone lies along its grade).
+                    var ys=new List<float>();
+                    foreach(int sx in new[]{-1,1})foreach(int sz in new[]{-1,1}){var c=pl.position+pl.right*sx*.5f+pl.forward*sz*.45f;if(TrapAnchors.Support(c,out float py,.3f,.4f))ys.Add(py-c.y);}
+                    if(ys.Count<4 || ys.Max(Mathf.Abs)>.06f){tilted++;bad+=$" {t.id} plate uneven ({(ys.Count<4?"no floor under a corner":ys.Max(Mathf.Abs).ToString("F2")+" m")})";}
+                }
             }
             foreach(var pit in dir.Placed.OfType<SpikePit>())
             {
@@ -665,6 +673,7 @@ public static class TrapVariantCheck
         var missing=every.Where(k=>!kinds.ContainsKey(k)).ToList();
         Ok(total>0 && withVariant>=seeds-2,$"ordinary generated runs contain the section 41 variants ({total} over {seeds} seeds, on {withVariant} seeds)");
         Ok(missing.Count<=2,$"the kinds appear across the seeds ({every.Length-missing.Count} of {every.Length}; not generated in this sweep: {string.Join(",",missing)})");
+        Ok(tilted==0,$"every pressure flagstone of the generated traps lies flat on the floor, no corner over a step ({tilted} uneven)");
         Ok(overCap==0,$"at most {tune.maxVariantsPerDay} variant traps a night");
         Ok(badSpot==0,$"none in the protected rooms or the doorway landing zones{bad}");
         Ok(blocked==0 && rolled==0,$"every room stays reachable from the entrance, and a night still grows the ruins ({blocked} seeds cut a room off, {rolled} rolled back)");
