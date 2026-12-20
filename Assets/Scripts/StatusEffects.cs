@@ -377,8 +377,12 @@ public sealed class StatusZone : MonoBehaviour
         if(Time.time<next)return;
         next=Time.time+.4f;
         bool lit=false;
-        foreach(var life in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
+        // Backwards over the kept list (R49.10): a status that kills may take its bearer off the list as it is read.
+        for(int at=Health.Active.Count-1;at>=0;at--)
         {
+            if(at>=Health.Active.Count)continue;
+            var life=Health.Active[at];
+            if(!life)continue;
             if(life.IsDead || !Inside(life.transform.position))continue;
             var b=StatusBearer.Of(life,false);
             // Fire walked into oil sets it alight, before the oil can cling to what carried the fire in.

@@ -51,7 +51,8 @@ public sealed class MonsterDefinition : ScriptableObject
     [Min(.1f)] public float pitch=1;
     // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").
     public string voice="";
-    public string Voice=>string.IsNullOrEmpty(voice)?Body.ToString():voice;
+    public string Voice=>string.IsNullOrEmpty(voice)?(bodyName??=Body.ToString()):voice;
+    [System.NonSerialized] string bodyName;
     public string title;
     public GameObject prefab;
     public AnimationClip[] clips;
