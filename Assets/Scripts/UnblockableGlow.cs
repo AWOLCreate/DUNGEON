@@ -33,6 +33,9 @@ public sealed class UnblockableGlow : MonoBehaviour
     public static int ShellsMade {get;private set;}
     public static bool Glowing(Component body)=>on && body && on.glows.TryGetValue(body,out var g) && g.level>0;
     public static float LevelOf(Component body)=>on && body && on.glows.TryGetValue(body,out var g)?g.level:0;
+    // The accent on the striking limb or weapon while it glows (null otherwise).
+    public static Transform AccentOf(Component body)=>on && body && on.glows.TryGetValue(body,out var g) && g.accent && g.accent.gameObject.activeSelf?g.accent:null;
+    public static int ShellCount=>ShellsMade;
     // Whether a renderer is drawing the rim now (the body's shells while it glows).
     public static bool HasSlot(Renderer r)
     {

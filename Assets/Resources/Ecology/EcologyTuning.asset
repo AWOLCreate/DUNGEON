@@ -1,0 +1,317 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9912b3b9256905d4dade1ef4c64ad9d4, type: 3}
+  m_Name: EcologyTuning
+  m_EditorClassIdentifier: Assembly-CSharp::EcologyTuning
+  senses:
+  - tribe: 1
+    archetype: 'Hollow Hound: strong smell and hearing, pack search, blood tracking'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 14
+    tracks: 1
+    scentFloor: 0.03
+    scentPreference: 1.6
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.09
+    searchSeconds: 14
+    switching: 1
+    packSearch: 1
+    roamRooms: 3
+    roamEvery: 50
+    packRoam: 1
+    pursuit: 1.8
+    seekAllies: 0
+    interest:
+    - 1.6
+    - 1
+    - 1
+    - 0.6
+    - 0.8
+    - 0.6
+    - 1
+    - 1
+  - tribe: 0
+    archetype: 'Scavenger: good vision, hearing, reasoning, limited direct tracking'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 3.5
+    tracks: 0
+    scentFloor: 0.3
+    scentPreference: 0.5
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.14
+    searchSeconds: 9
+    switching: 1.2
+    packSearch: 0
+    roamRooms: 2
+    roamEvery: 75
+    packRoam: 0
+    pursuit: 1.2
+    seekAllies: 45
+    interest:
+    - 0.6
+    - 1
+    - 1
+    - 1.5
+    - 1.1
+    - 1.3
+    - 1
+    - 1
+  - tribe: 2
+    archetype: 'Skeleton row: basic sight and hearing, no scent tracking; holds its
+      ground and returns to it'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.2
+    searchSeconds: 6
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 0.6
+    - 0.8
+    - 0.6
+    - 1
+    - 1
+  - tribe: 5
+    archetype: 'Undead knight row: guards its post, predictable, investigates and
+      returns'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.16
+    searchSeconds: 8
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1.3
+    - 1.2
+    - 1
+    - 1
+  - tribe: 6
+    archetype: 'Spider: strong movement and vibration response'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.18
+    searchSeconds: 6
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 0.5
+    - 0.5
+    - 0.8
+    - 1
+    - 1
+  - tribe: 4
+    archetype: 'Blind predator: strong sound and scent, no sight'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 9
+    tracks: 1
+    scentFloor: 0.08
+    scentPreference: 1.2
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.14
+    searchSeconds: 8
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 1.3
+    - 1
+    - 1
+    - 0.6
+    - 0.5
+    - 0.6
+    - 1
+    - 1
+  - tribe: 3
+    archetype: 'Seam keeper: ordinary senses, feels the rock, never leaves its seam'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.2
+    searchSeconds: 5
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 0.6
+    - 0.8
+    - 0.5
+    - 1
+    - 1
+  - tribe: 7
+    archetype: 'Mimic: waits; no interest in trails'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.12
+    searchSeconds: 10
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1
+    - 0.5
+    - 1
+    - 1
+  - tribe: 8
+    archetype: 'Boss: its own hall and rules'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.12
+    searchSeconds: 10
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  smellEvery: 0.4
+  sniffSeconds: 0.45
+  hop: 7
+  castRadius: 4.5
+  signEvery: 2.4
+  boredSeconds: 45
+  conflict:
+    threatRatio: 0.6
+    sideRange: 10
+    opportunity: 0.5
+    yieldAt: 0.35
+    cooldown: 75
+    spacing: 10
+    casualtyShare: 0.2
+    casualtyFloor: 1
+    pursuitShare: 0.6
+  tiers:
+    full: 40
+    reduced: 80
+    reducedPace: 3
+    simplePace: 6
+    linger: 6
+    perFrame: 6
+    hysteresis: 4
+  replenish:
+    enabled: 0
+    evaluateEvery: 75
+    regionCooldown: 600
+    groupMin: 1
+    groupMax: 3
+    playerDistance: 38
+    clearedProtection: 300
+    dayBudget: 0.25
+    livingCap: 1.05
+    nightTarget:
+    - 1
+    - 1.1
+    - 1.2
+    - 1.3

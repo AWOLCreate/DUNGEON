@@ -30,6 +30,8 @@ public sealed class ExecutionMark : MonoBehaviour
     public static bool Marked(IExecutable body){if(!on)return false;foreach(var m in on.marks)if(m.body==body && m.fade<0 && m.root.gameObject.activeSelf)return true;return false;}
     public static float Emphasis(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return m.root.localScale.x;return 0;}
     public static Vector2 ScreenOf(IExecutable body){if(!on)return default;foreach(var m in on.marks)if(m.body==body)return m.root.anchoredPosition;return default;}
+    public static float AlphaOf(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return m.bone.color.a;return 0;}
+    public static float InkAngleOf(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return Mathf.DeltaAngle(0,m.ink.rectTransform.localEulerAngles.z);return 0;}
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()

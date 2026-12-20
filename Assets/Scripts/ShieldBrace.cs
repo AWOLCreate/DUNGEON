@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class ShieldBrace : MonoBehaviour
 {
     CombatController combat;
-    AttackDefinition pushedFor;int pushedSequence=-1;
+    AttackDefinition pushedFor;int pushedSequence=-1;bool stopped;
     public int Rushes {get;private set;}
     public Vector3 LastRush {get;private set;}
     public static ShieldBrace Of(CombatController c)
@@ -22,9 +22,10 @@ public sealed class ShieldBrace : MonoBehaviour
         if(!combat || !combat.ShieldCharging){pushedFor=null;return;}
         var a=combat.Attack;
         // Once per strike, from the end of the gather (a little before contact), straight ahead.
-        if(pushedFor==a && pushedSequence==combat.Sequence)return;
+        // The rush ends on what the shield meets, so it drives into a body instead of through it.
+        if(pushedFor==a && pushedSequence==combat.Sequence){if(!stopped && combat.Contact.Count>0){stopped=true;combat.StopShove(LastRush.normalized);}return;}
         if(combat.Progress<a.Commit)return;
-        pushedFor=a;pushedSequence=combat.Sequence;
+        pushedFor=a;pushedSequence=combat.Sequence;stopped=false;
         var row=GripTuning.Live.Brace(combat.BracedShield);
         var ahead=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
         LastRush=ahead*row.rush;

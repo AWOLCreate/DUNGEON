@@ -16,7 +16,8 @@ public sealed partial class MonsterBrain : IExecutable
     public float Height=>data.height;
     public float Gap=>data.finishGap;
     public bool BareHanded=>data.finishUnarmed;
-    public ExecutionShape Physique=>ExecutionVariants.ShapeOf(data.height,data.radius,data.tribe==Tribe.Hound);
+    public ExecutionShape Physique=>ExecutionVariants.ShapeOf(data.height,data.radius,data.tribe==Tribe.Hound,
+        data.tribe is Tribe.Crystalback or Tribe.Burrower or Tribe.Deepcrawler or Tribe.Mimic);
     public Vector3 Core
     {
         get
