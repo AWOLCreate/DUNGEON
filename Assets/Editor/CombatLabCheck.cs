@@ -206,7 +206,7 @@ public static class CombatLabCheck
         bag.capacity=slots;
         Check(bag.Collect(ward)&&bag.Equip(2,GearSlot.OffHand)&&bag.BlockBonus>0,"offhand modifier");
         var testItem=Object.Instantiate(bag.items[0].definition);
-        testItem.twoHanded=true;
+        testItem.twoHanded=true;testItem.handRule=HandRule.TwoHanded;   // migrated items carry an explicit hand rule (section 7)
         Check(bag.AddItem(testItem.Create()) && !bag.Equip(3,GearSlot.MainHand) && bag.Remove(3,1),"reserved hand rejected");
         Object.Destroy(testItem);
         for(int i=0;i<3;i++)Check(bag.Unequip(2)&&bag.Defense==0&&bag.Equip(2,GearSlot.OffHand)&&Mathf.Approximately(bag.Defense,.05f),"no stat drift");
