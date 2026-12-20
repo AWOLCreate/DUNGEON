@@ -111,7 +111,7 @@ public static class CreatureSave
         return book;
     }
     public static string Capture(KistaWorld world)=>JsonUtility.ToJson(Take(world));
-    public static void Store(KistaWorld world){if(!Persist || !Application.isPlaying || !world || world.plan==null)return;PlayerPrefs.SetString(StorageKey,Capture(world));}
+    public static void Store(KistaWorld world){if(!Persist || !Application.isPlaying || !world || world.plan==null || ExpeditionSave.Resuming)return;PlayerPrefs.SetString(StorageKey,Capture(world));}
     public static bool Stored=>PlayerPrefs.HasKey(StorageKey) && PlayerPrefs.GetString(StorageKey).Length>2;
     public static void Clear(){PlayerPrefs.DeleteKey(StorageKey);}
     public static Report Load(KistaWorld world)=>Stored?Restore(world,PlayerPrefs.GetString(StorageKey)):new Report{why="nothing stored"};
