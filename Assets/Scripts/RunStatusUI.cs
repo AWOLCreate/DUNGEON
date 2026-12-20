@@ -75,7 +75,7 @@ public class RunStatusUI : MonoBehaviour
         }
 
         // The title menu is not play: no contract line or notices over it.
-        bool onTitle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == TitleScreen.SceneName;
+        bool onTitle = GuildHud.Showing || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == TitleScreen.SceneName;
         Canvas own = GetComponent<Canvas>();
         if (own != null && own.enabled == onTitle) own.enabled = !onTitle;
         if (onTitle) return;

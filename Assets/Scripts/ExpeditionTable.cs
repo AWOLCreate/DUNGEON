@@ -78,11 +78,7 @@ public sealed class ExpeditionTable : MonoBehaviour
         float scale=Mathf.Min(Screen.width/800f,Screen.height/560f,1.3f);
         GUI.matrix=Matrix4x4.TRS(new(Screen.width*.5f-380*scale,Screen.height*.5f-255*scale,0),Quaternion.identity,Vector3.one*scale);
         var map=maps[page];
-        var old=GUI.color;
-        GUI.color=new(.06f,.052f,.045f,.985f);GUI.DrawTexture(new(0,0,760,510),Texture2D.whiteTexture);
-        GUI.color=new(.91f,.73f,.43f);GUI.DrawTexture(new(0,0,760,3),Texture2D.whiteTexture);
-        GUI.Label(new(26,20,410,30),"C A R A V A N    /    EXPEDITION   "+(page+1)+"   OF   "+maps.Length);
-        GUI.color=old;
+        GuildSheet.Header(new Rect(0,0,760,510),"Expedition table",$"Destination {page+1} of {maps.Length}");
         if(map.preview)GUI.DrawTexture(new(24,61,310,250),map.preview,ScaleMode.ScaleAndCrop);
         GUI.Label(new(360,54,390,40),map.title,new GUIStyle(GUI.skin.label){fontSize=27,fontStyle=FontStyle.Bold});
         var body=new GUIStyle(GUI.skin.label){fontSize=15,wordWrap=true};

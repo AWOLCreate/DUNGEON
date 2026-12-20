@@ -10,6 +10,11 @@ public sealed partial class UiShots
 {
     IEnumerator Scripted()
     {
+        if(script=="pack2"){yield return PackStates();yield break;}
+        if(script=="sheets"){yield return Sheets();yield break;}
+        if(script=="phases"){yield return GamePhases();yield break;}
+        if(script=="hud"){yield return HudStates();yield break;}
+        if(script=="title"){yield return TitleStates();yield break;}
         if(script!="inventory"){Line("no script named "+script);yield break;}
         yield return new WaitForSecondsRealtime(4);
         yield return Dungeon();

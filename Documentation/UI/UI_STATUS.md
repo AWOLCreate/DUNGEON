@@ -5,7 +5,44 @@ Updated 2026-12-20 (specialist `dungeon-ui-art-director`, branch `sp/ui`). Statu
 
 Project facts checked 2026-12-20: Unity 6000.4.1f1, URP 17.4, Input System 1.19, linear colour. Build scenes: TitleScene, SampleScene, CampScene, DungeonScene, GuildScene. No UI Toolkit. Scenes hold no canvases of their own; `Assets/Prefabs/BaseUI.prefab` (DayText, WeightText) is referenced by Camp, Dungeon and Guild. Everything else is IMGUI (`OnGUI`), uGUI built at runtime, or world-space TextMesh.
 
-## Register
+## Main checkout evidence · 2026-12-20
+
+The following rows supersede corresponding earlier audit entries. Screenshots live under Dungeon-polish/GuildPreviewShots. Run UiCheck.Build and use the development player with -uishots and -uiScript title, hud or pack2 to refresh them.
+
+| ID | Implementation | Verification | Still open |
+|---|---|---|---|
+| A01–A02 | TitleScreen and TitleBackdrop | title_gate.png and 15 TitleCheck assertions | Visual review of damaged save and replace confirmation |
+| A03 | LoadingVeil | Camp arrival seen during travel test | Other arrival names and very wide screens |
+| C01.03–04, C01.07 | Empty grid, unidentified stack | Reviewed pack2_14_empty.png and pack2_15_unknown.png at 1280×720. Unknown item shows a fallback icon and stack actions. | Last-item removal in player |
+| C01.05, C01.08, C01.14–16, C02 | InventoryPanel and InventoryPanelView | 76 inventory checks, pack2 keyboard, controller, comparison, condition and paging captures | Physical controller and large-text review |
+| G01 | GuildHud, shared resource readouts and notices | dungeon_hud.png and camp_hud.png | Combat stress and narrow screens |
+| H01–H02 | GuildTravel and RunManager | Successful choices in the local player | Staged cinematics, multiplayer and interruption tests |
+
+## Main checkout follow-up · 2026-12-20
+
+Owner clarification defines game phases as camp, dungeon and guild. LoadingVeil now integrates the pre-load cover and live arrival caption into RunManager travel and guest scene loading. The phases player script verified the allowed route camp → dungeon → camp → guild → camp, rejection of direct dungeon → guild, and arrival skip. See phase_dungeon_loading, phase_dungeon, phase_guild_loading, phase_guild, phase_camp_loading and phase_camp. This supersedes any earlier interpretation of a requested phase transition as a boss change.
+
+Final development run also passed reduced-motion arrival and skip in the guild, with zero player errors or exceptions. PhaseFinalTitleCheckRun passed 15 checks, PhaseVerifiedCaravanCheckRun 15, PhaseVerifiedGuildCheckRun 12, PhaseVerifiedUiCheckInventory 76 and PhaseHollowdeep 23. Unity builds report deprecation warnings, which remain outside this UI patch.
+
+Run the sheets script for the captures below. Files are in Dungeon-polish/GuildPreviewShots, with the same names and a .png extension. These rows supersede the earlier audit and the applicable rows above. Capture checks use a sandbox character and synthetic inputs. Seeing a page establishes its rendered layout, not every possible action on it.
+
+| IDs | Reviewed evidence | Scope and limits |
+|---|---|---|
+| A04–A07 | settings_0 through settings_3, settings_large | Four tabs and large-text layout. SettingsCheck passed 37 checks, including audio configuration. No listening test. |
+| B01–B05 | camp_hud, kits, armory, mirror | Four kit cards, item selection, appearance preview. Camp station tests passed 45 checks. Summary yields to open menus. |
+| C04–C08 | skills_0 through skills_2, talents, spellwright | Learned and locked abilities, character, controls, talent branches and teacher. Later unlock states still need spot checks. |
+| D01–D10 | journal_0 through journal_5 | All six journal tabs. JournalCheck passed 10 checks, CaravanCheck 15 and CampWorksCheck 23. Only the default Camp subpage was captured. |
+| E01–E07 | board, shop, forge, spellwright | Scrollable stock, item cycling, transaction notices and tray summary. Contract board 17, guild 12 and forge 16 checks passed. |
+| F01–F04 | table, party, death | Local muster, actual destination table, scripted lethal damage in a dungeon. DeathCheck passed 13 checks. No network peer. |
+| G01–G05 | camp_hud, dungeon_hud, return, overnight | Prompt, loot, meter and notice treatments. Live combat and boss readability still need visual review. |
+| G06 | Development diagnostics | Debug overlays excluded from player styling. Driver only activates on an explicit development command line. |
+| H01–H02 | overnight_hold, return_hold | Live inset cameras retain first-person control. Confirmed both decisions and journal handoff after skip. Gameplay falls back to captions when the camera is unsafe. |
+
+Inventory layout trials include 1280×720, 1920×1080, 2560×1440, 1920×1200, 3440×1440 and 1280×1024 at 100% and 160%. Other sheets were photographed at 1280×720. The earlier missing-picture audit predates the 57 item pictures under Assets/Resources/UI/ItemIcons.
+
+SaveCheck passed 22 checks. BeginnerCampaignCheck passed 28. CampaignCheck.Run requires -destination hollowdeep. Omitting it loaded Kista, failing three assertions. With the intended argument all 23 passed. The development flag bypasses rank eligibility for this route. It does not validate a natural unlock. Several editor runs logged a UnityEditor.Search.SearchDatabase exception separately from their assertions.
+
+## Earlier register
 
 | ID | Screen and state | Entry and owner | 3D content to preserve | Status | Changed paths | Evidence and actual result | Remaining work / next action |
 |---|---|---|---|---|---|---|---|
@@ -73,3 +110,9 @@ Project facts checked 2026-12-20: Unity 6000.4.1f1, URP 17.4, Input System 1.19,
 2. Empty item pictures. 28 armoury definitions (ArmoryApprentice*, ArmoryChainmail*, ArmoryIronPlate*, ArmoryLeather*, ArmoryPadded*, ArmoryTraveler*) carry a 128 px icon asset whose pixels are all clear (`Assets/Resources/Starter/*Icon.asset`); 14 more definitions have no icon at all (AscendantStar, BlackenedSeal, ColossusCrystal, MoltenHeartstone, PrismHeart, SunderedCrest, RoyalBlade, RoyalDiadem, RoyalHeart, RoyalPlate, RoyalSignet, AncientRelic, SurveyStone, VaultCog). The pack shows a slot glyph instead; real pictures are still owed.
 3. Placeholder pictures. Some supplies use programmer pictures (Antidote is a yellow bar on a black square, a crate is three lines): `Evidence/inventory/offscreen/full_page.png`.
 4. Two voices for one refusal. `Inventory.PostInventoryNotice` raises the legacy top banner while the pack states its own reason. Fold into G05.
+
+Boss regression follow-up
+
+PhaseIIITest.Sovereign failed one of 82 checks on three runs. The real unarmed swing reported no overlap. Adjusting the test distance and waiting for grounded state did not resolve it, so that experiment was reverted. No boss collision or damage rules were changed for this failure. Logs GuildRegressionPhaseIIITestSovereign, GuildBossRetry and GuildBossReach remain in Dungeon-logs. This failure is unresolved.
+
+

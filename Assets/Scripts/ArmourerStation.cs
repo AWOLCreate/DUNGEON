@@ -40,6 +40,7 @@ public static class GearShop
 public sealed class GearShopPanel : MonoBehaviour
 {
     bool open, savedVisible;
+    Vector2 stockScroll;
     CursorLockMode savedLock;
     Inventory bag;
     CombatController combat;
@@ -73,15 +74,11 @@ public sealed class GearShopPanel : MonoBehaviour
     void OnGUI()
     {
         if(!open)return;
-        var r=new Rect((Screen.width-560)/2,(Screen.height-420)/2,560,420);
-        GUI.Box(r,"");
-        GUILayout.BeginArea(new Rect(r.x+16,r.y+12,r.width-32,r.height-24));
-        GUILayout.BeginHorizontal();
-        GUILayout.Label($"<size=20><b>{ArmourerStation.Title}</b></size>");
-        GUILayout.FlexibleSpace();
-        GUILayout.Label($"{bag.gold} gold    {bag.currentWeight:0.#} / {bag.MaxWeight:0.#} lb");
-        GUILayout.EndHorizontal();
-        GUILayout.Space(8);
+        var r=new Rect((Screen.width-600)/2,(Screen.height-536)/2,600,536);
+        using var sheet=new GuildSheet.Scale(r.width,r.height,GameSettings.Scale);
+        GuildSheet.Header(r,ArmourerStation.Title,$"{bag.gold} gold    {bag.currentWeight:0.#} / {bag.MaxWeight:0.#} lb");
+        GUILayout.BeginArea(new Rect(r.x+18,r.y+50,r.width-36,r.height-62));
+        stockScroll=GUILayout.BeginScrollView(stockScroll);
         foreach(var d in GearShop.Stock)
         {
             GUILayout.BeginHorizontal(GUI.skin.box);
@@ -96,7 +93,7 @@ public sealed class GearShopPanel : MonoBehaviour
             GUI.enabled=true;
             GUILayout.EndHorizontal();
         }
-        GUILayout.FlexibleSpace();
+        GUILayout.EndScrollView();
         GUILayout.Label(notice);
         if(GUILayout.Button("Close   [Esc]"))Close();
         GUILayout.EndArea();

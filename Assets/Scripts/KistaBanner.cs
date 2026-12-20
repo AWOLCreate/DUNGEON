@@ -79,7 +79,8 @@ public sealed partial class KistaWorld
         if(!v.shown)return;
         float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118;
         var old=GUI.color;
-        GUI.Box(new(x,y,width,42),v.title);
+        UiGuild.Field(new Rect(x,y,width,44),.7f,.94f);
+        UiGuild.Text(x+width*.5f+48,y+1,UiGuild.Fit(v.title,16,true,width-228),16,UiGuild.Bone,true,0);
         // Phase marks: one lit for the armoured king, both once he is unbound.
         for(int i=0;i<2;i++)
         {
@@ -90,10 +91,8 @@ public sealed partial class KistaWorld
         GUI.Label(new(x+40,y+1,150,20),v.stage==2?"II   UNBOUND":"I   ENTHRONED");
         // Armour as a steel mark, not a word.
         if(v.armored){GUI.color=new(.8f,.84f,.92f);GUI.DrawTexture(new(x+width-20,y+7,10,10),Texture2D.whiteTexture);}
-        GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Mathf.Clamp01(v.health),6),Texture2D.whiteTexture);
-        GUI.color=new Color(.12f,.08f,.05f);GUI.DrawTexture(new(x+5,y+32,width-10,5),Texture2D.whiteTexture);
-        GUI.color=v.broken?Color.white:v.posture>=.8f?new(1,.43f,.08f):new(1,.78f,.25f);
-        GUI.DrawTexture(new(x+5,y+32,(width-10)*Mathf.Clamp01(v.broken?1:v.posture),5),Texture2D.whiteTexture);
+        UiGuild.Meter(new Rect(x+8,y+23,width-16,7),Mathf.Clamp01(v.health),UiGuild.Ember,.7f);
+        UiGuild.Meter(new Rect(x+8,y+33,width-16,5),Mathf.Clamp01(v.broken?1:v.posture),v.broken?UiGuild.Bone:v.posture>=.8f?UiGuild.Ember:UiGuild.Sun,.7f);
         GUI.color=old;
         if(!string.IsNullOrEmpty(v.hint))GUI.Box(new(x,y-32,width,29),v.hint);
     }

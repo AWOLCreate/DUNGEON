@@ -465,6 +465,8 @@ public class Inventory : MonoBehaviour
     // Every state is written out as well as coloured.
     public void DrawCondition()
     {
+        if(GuildTravel.Active || DeathScreen.Showing || SettingsMenu.Live && SettingsMenu.Live.Open ||
+           TryGetComponent<CombatController>(out var owner) && owner.MenuOpen)return;
         var rules=CombatTuning.Live;
         if(!rules.durability)return;
         var shown=new List<LootItemData>();

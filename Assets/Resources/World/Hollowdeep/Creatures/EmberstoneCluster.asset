@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Stone that grew in the furnace's heat, ember crystals pushing through
     it. It stays warm for weeks.
   rarity: Rare
-  icon: {fileID: 2800000, guid: 0240858c27bcd0f40abc6d00c3861e80, type: 3}
+  icon: {fileID: 2800000, guid: cf86ad59232d78847832908989e32cf6, type: 3}
   category: 0
   slot: 0
   worldPrefab: {fileID: 43037251077493024, guid: 10ee2cdc86df6b24cb4eb3ee17578c80, type: 3}

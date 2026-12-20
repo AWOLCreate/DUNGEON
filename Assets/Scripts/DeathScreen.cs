@@ -12,7 +12,7 @@ public sealed class DeathScreen : MonoBehaviour
     public static bool Showing=>live && live.shown;
     public const float Delay=1.2f;
     bool shown;float since;string lost="",kept="";
-    GUIStyle head,body,button;
+    GUIStyle body,button;
     public static void Show()
     {
         if(!live){var go=new GameObject("DeathScreen");DontDestroyOnLoad(go);live=go.AddComponent<DeathScreen>();}
@@ -68,10 +68,12 @@ public sealed class DeathScreen : MonoBehaviour
         float s=Screen.height/1080f;
         var matrix=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=Screen.width/s;
-        head??=new GUIStyle(GUI.skin.label){fontSize=56,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,normal={textColor=new Color(.8f,.15f,.12f)}};
         body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
         button??=new GUIStyle(GUI.skin.button){fontSize=24};
-        GUI.Label(new Rect(0,300,w,80),"You died",head);
+        UiGuild.Field(new Rect(w*.5f-470,270,940,515),1,.94f);
+        UiGuild.Draw(new Rect(w*.5f-185,314,340,53),"slash",UiGuild.Ember);
+        UiGuild.Text(w*.5f,300,"You died",56,UiGuild.Bone,true,0);
+        UiGuild.Rule(w*.5f-205,384,410,1,UiGuild.Sun);
         GUI.Label(new Rect(w*.5f-420,400,840,40),"Alone in the dark, the expedition is over.",body);
         GUI.Label(new Rect(w*.5f-420,470,840,30),"Lost",new GUIStyle(body){fontStyle=FontStyle.Bold});
         GUI.Label(new Rect(w*.5f-420,502,840,60),lost,body);

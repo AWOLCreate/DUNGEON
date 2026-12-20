@@ -103,7 +103,7 @@ public sealed class HurtReadout : MonoBehaviour
     {
         if(Event.current.type!=EventType.Repaint || !watched || watched.IsDead)return;
         var eye=Camera.main;
-        style??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,fontSize=17};
+        style??=new GUIStyle(GUI.skin.label){font=UiGuild.Face,alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,fontSize=17};
         var keep=GUI.color;var matrix=GUI.matrix;
         var centre=new Vector2(Screen.width*.5f,Screen.height*.5f);
         if(eye)for(int i=blows.Count-1;i>=0;i--)

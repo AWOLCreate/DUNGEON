@@ -50,7 +50,7 @@ public static partial class UiCheck
     static string shots;static bool reducedWas;static float scaleWas,maxWas;static int capacityWas;
     static void Restore()
     {
-        UiGuild.ThawClock();UiGuild.StagePointer(null);
+        UiGuild.ThawClock();UiGuild.StagePointer(null);KeysEnd();
         GameSettings.ReducedMotion=reducedWas;GameSettings.Scale=scaleWas;
         if(bag){bag.baseMaxWeight=maxWas;bag.capacity=capacityWas;}
     }
@@ -391,6 +391,7 @@ public static partial class UiCheck
         GameSettings.Scale=1;
         Footprint(1920,1080);
         Ok(pack.LeftField.width/1920f is >=.30f and <=.36f && pack.RightField.width/1920f is >=.21f and <=.26f,$"1920x1080: the pack is {pack.LeftField.width/1920f:P1} wide and the hands {pack.RightField.width/1920f:P1} (brief: 30-36% and 21-26%)");
+        foreach(var _ in PackKeys())yield return null;
         pack.Close();
         // The old panel is gone: no stock IMGUI control or full-screen fill is left in the pack's source.
         string src=File.ReadAllText("Assets/Scripts/InventoryPanel.cs")+File.ReadAllText("Assets/Scripts/InventoryPanelView.cs");

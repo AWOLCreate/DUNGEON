@@ -80,10 +80,10 @@ public sealed class ThiefPanel : MonoBehaviour
         if(!me)return;
         Styles();
         var matrix=GUI.matrix;
-        float s=Screen.height/1080f;
+        float s=Open?Mathf.Min(Screen.width/1160f,Screen.height/870f,GameSettings.Scale):Screen.height/1080f;
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=Screen.width/s;
-        if(Sneaky(me))Hud(me,w);
+        if(Sneaky(me) && !(me.TryGetComponent<InventoryPanel>(out var pack) && pack.IsOpen))Hud(me,w);
         if(Open)Ledger(w);
         GUI.matrix=matrix;
     }
@@ -109,8 +109,8 @@ public sealed class ThiefPanel : MonoBehaviour
     void Ledger(float w)
     {
         var r=new Rect(w*.5f-560,110,1120,720);
-        Fill(r,Ink);
-        GUI.Label(new Rect(r.x+24,r.y+12,600,34),"Talents and skills",title);
+        GuildSheet.Frame(r);
+        UiGuild.Heading(r.x+24,r.y+10,"Talents and skills",null,25,1);
         var attrs=string.Join("   ",System.Enum.GetValues(typeof(CharacterStats.Attribute)).Cast<CharacterStats.Attribute>().Select(a=>CharacterStats.Short[(int)a]+" "+ThiefLedger.Attribute(a)));
         GUI.Label(new Rect(r.x+520,r.y+20,576,22),attrs,small);
         GUI.Label(new Rect(r.x+24,r.y+50,1072,44),$"Renown {ThiefLedger.Notoriety}: {ThiefLedger.Unspent} talent point(s) to spend (one per {ThiefLedger.Per} renown, from deeds and finished campaigns). A talent must be discovered before it can be learned; attributes only make it learnable. What you have become: {ThiefLedger.Professions()}.",label);
@@ -120,14 +120,15 @@ public sealed class ThiefPanel : MonoBehaviour
         for(int b=0;b<branches.Length;b++)
         {
             int ranks=ThiefLedger.Talents.Where(x=>x.branch==branches[b]).Sum(x=>ThiefLedger.Talent(x.id));
-            if(GUI.Toggle(new Rect(r.x+24+b*tw,r.y+100,tw-4,34),tab==b,branches[b]+(ranks>0?$" ({ranks})":""),button))tab=b;
+            if(GuildSheet.Tab(new Rect(r.x+24+b*tw,r.y+100,tw-4,34),branches[b]+(ranks>0?$" ({ranks})":""),tab==b))tab=b;
         }
         int n=0;
         var inTab=ThiefLedger.Talents.Where(x=>x.branch==branches[tab]).ToArray();
         foreach(var t in inTab.Where(x=>ThiefLedger.Discovered(x.id)))
         {
             var cell=new Rect(r.x+24+(n%3)*358,r.y+144+(n/3)*136,350,128);
-            Fill(cell,Slate);
+            UiGuild.Field(cell,.65f,.88f);
+            UiGuild.Rule(cell.x+12,cell.y,110,.6f,UiGuild.Lapis);
             int rank=ThiefLedger.Talent(t.id);
             var state=ThiefLedger.StateOf(t.id);
             string kind=t.skill?"Skill":"Talent";

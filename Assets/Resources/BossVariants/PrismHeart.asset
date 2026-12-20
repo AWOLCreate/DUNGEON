@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Prism Heart
   description: The crystal heart of the Crystal Colossus. Rare.
   rarity: Royal
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 4fc271f2076cd914c96c06f71dc7ae9c, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 2051220926948884903, guid: 58b2411e87779884d9a9487c4127956b, type: 3}

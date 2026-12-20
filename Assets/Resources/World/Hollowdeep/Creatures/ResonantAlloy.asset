@@ -17,7 +17,7 @@ MonoBehaviour:
   description: An ingot of the violet-sheened metal its frame was cast in. It rings
     like a bell when set down.
   rarity: Epic
-  icon: {fileID: 2800000, guid: f65f45f60727de44eb1773fa55f97767, type: 3}
+  icon: {fileID: 2800000, guid: 57ee6c91f81398e4a82a77865164fa6a, type: 3}
   category: 0
   slot: 0
   worldPrefab: {fileID: 1742494856998447574, guid: 869c2a1b05c9289498b877ecdd138f57, type: 3}

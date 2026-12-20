@@ -15,6 +15,7 @@ public class QuotaUI : MonoBehaviour
 
     private void Update()
     {
+        if (quotaText) quotaText.enabled = !GuildHud.Showing;
         if (quotaText == null)
         {
             return;

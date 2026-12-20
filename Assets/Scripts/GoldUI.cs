@@ -16,6 +16,7 @@ public class GoldUI : MonoBehaviour
 
     private void Update()
     {
+        if (goldText) goldText.enabled = !GuildHud.Showing;
         if (inventory == null)
         {
             inventory = DungeonParty.Local<Inventory>();

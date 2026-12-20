@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Healing Draught
   description: 'Red, thick and bitter. H: restores 45 health.'
   rarity: Common
-  icon: {fileID: 2800000, guid: f51650cba06e01f46a4f3ef4df994118, type: 3}
+  icon: {fileID: 2800000, guid: 5079ac7b2e34b774fa874333c5516eaa, type: 3}
   category: 4
   slot: 0
   worldPrefab: {fileID: 6485727015836752376, guid: 1b8b04b5703b5e046b9c9a36f0bddaab, type: 3}

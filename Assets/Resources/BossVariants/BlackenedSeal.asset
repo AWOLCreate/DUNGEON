@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blackened Seal
   description: The Cursed Sovereign's seal, cold and stained with old rot.
   rarity: Royal
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: be5bd20fe2f622b4ca2b39b5438f3aca, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 2168976475894713844, guid: 4a1582e4855ac15419581f30254e3a16, type: 3}

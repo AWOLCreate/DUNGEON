@@ -1,6 +1,21 @@
 # DUNGEON UI | Resume here
 
-Updated 2026-12-20, about 03:30 local (machine clock; time zone not checked).
+## Main checkout update · 2026-12-20
+
+Latest clarification from the owner defines phase transitions as camp, dungeon and guild travel. LoadingVeil now covers the validated RunManager travel commands and the guest scene-load path. It names the destination while loading, fades onto the live scene and shows a skippable arrival caption. GuildTravel remains the priority for successful overnight and return outcomes. -uiScript phases captures camp → dungeon → camp → guild → camp and checks that a direct dungeon → guild request is refused.
+
+The briefly added boss-caption experiment was removed after this clarification. Existing boss animation, awakening effects and banner are retained. The unrelated Sovereign strike regression remains recorded below in UI_STATUS.md.
+
+Work is in the Dungeon checkout. Use the .SPM-c mirror for editor checks. The Windows development player is Dungeon-polish/GuildPreview/Dungeon.exe, product DungeonUI/DungeonUiShots. Launch normally for manual review. The -uishots driver uses a sandbox character. Its screenshots and append-only logs are in Dungeon-polish/GuildPreviewShots. Read the last run for each script.
+
+- Inventory has keyboard and controller focus, comparison, paging and edge dwell while dragging. UiCheck.Inventory passed 76 checks. The pack2 script uses synthetic input and a staged staircase in a real player.
+- The live gate has a left-side title menu. TitleCheck.Run passed 15 scratch-save checks. Both editor runs also logged a UnityEditor.Search.SearchDatabase exception outside the test assertions.
+- GuildHud owns the resting HUD. HudTheme supplies shared menu styling. LoadingVeil keeps its original loading logic. Individually review other menu layouts before marking those rows complete.
+- GuildTravel draws over the live view after successful caravan choices. It leaves movement and combat active. Backspace or controller View skips it. The recap waits for the return caption. The hud script exercises the real decision methods from a test scene. It does not walk to the wagon or validate multiplayer.
+- The follow-up implemented station, settings, journal and character menus, world prompts, combat accents, and live travel camera inserts. The dedicated UI specialist Kierkegaard handled GuildTravel. Review the current UI_STATUS.md follow-up before the older audit. Use -uiScript sheets for menu captures, hud for travel, pack2 for inventory and title for the gate.
+- Use UiCheck.Build with -uiRelease and a separate -uiOut directory for a standard Windows player with isolated save storage. Test results are in the sibling Dungeon-logs folder under GuildUI, GuildFinal, GuildRegression and GuildCampaignRetry. Real network play, physical controller testing, listening, performance comparison and an uninterrupted natural campaign remain outside the automated evidence.
+
+## Earlier specialist handoff · 03:30 local
 
 **Project root, branch, revision.** Worktree `C:\Users\Titan\Documents\Dungeon\.SP-ui`, branch `sp/ui` (see `git log -1` for the tip; master 7173d9b was merged in before work began). Unity copy for every run: `C:\Users\Titan\Documents\Dungeon\.SPM-c` (never the main checkout). Nothing relevant is uncommitted; test-run changes to `Assets/Resources/Art/Materials/*.mat`, wavs and review PNGs in the worktree are NOT mine and are not committed.
 

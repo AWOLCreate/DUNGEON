@@ -11,7 +11,7 @@ public static class ArmoryPanel
     static Vector2 scroll;
     static string said="";
     static GUIStyle head,text,note,bad,dim;
-    static readonly Color Brass=new(.98f,.78f,.44f),Slate=new(.12f,.105f,.09f),Chosen=new(.3f,.235f,.13f);
+    static readonly Color Brass=UiGuild.Sun,Slate=new(.12f,.14f,.21f),Chosen=UiGuild.Lapis;
     static readonly string[] Tabs={"Weapons","Off hand","Armor","Supplies"};
     public static StartingArmory.Kit Kit=>kit;
     // A character who already knows an ability (from the preset) picks no second one here.
@@ -44,7 +44,7 @@ public static class ArmoryPanel
         text??=new GUIStyle(GUI.skin.label){fontSize=13,wordWrap=true,normal={textColor=Color.white}};
         note??=new GUIStyle(text){fontSize=12,normal={textColor=Brass}};
         bad??=new GUIStyle(text){fontSize=12,normal={textColor=new Color(1,.5f,.42f)}};
-        dim??=new GUIStyle(text){normal={textColor=new Color(.55f,.58f,.6f)}};
+        dim??=new GUIStyle(text){normal={textColor=UiGuild.Silver}};
         if(kit==null)Open(CharacterSkills.Preset);
         float capacity=bag?bag.MaxWeight-bag.currentWeight:50;
         GUI.Label(new Rect(24,58,840,22),$"Starting Armory: choose your own kit. {StartingArmory.Budget} credits; they are not gold and are not kept. Gear teaches nothing.",note);

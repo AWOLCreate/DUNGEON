@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Traveler's Gloves
   description: 'Plain travelling clothes: almost no protection and almost no weight.'
   rarity: Common
-  icon: {fileID: 2800000, guid: bfddf8becb676a14987174217f443481, type: 2}
+  icon: {fileID: 2800000, guid: 2b60aaff98626c644beeab7042838374, type: 3}
   category: 3
   slot: 6
   worldPrefab: {fileID: 781054147662394735, guid: 5d14e4a0375eee446a3e9765aa962ce7, type: 3}

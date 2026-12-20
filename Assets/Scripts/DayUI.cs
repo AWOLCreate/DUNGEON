@@ -17,6 +17,7 @@ public class DayUI : MonoBehaviour
 
     private void Update()
     {
+        if (dayText) dayText.enabled = !GuildHud.Showing;
         if (dayText == null)
         {
             return;

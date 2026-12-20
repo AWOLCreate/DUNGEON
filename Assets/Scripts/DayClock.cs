@@ -175,10 +175,11 @@ public sealed class DayClock:MonoBehaviour
         var matrix=GUI.matrix;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         float x=16,top=Mathf.Max(124,(152+24+10)*(healthCanvas?healthCanvas.scaleFactor:Screen.height/1080f)/scale);
+        var old=GUI.color;
+        if(!GuildHud.Showing){
         GUI.BeginGroup(new Rect(0,top-124,Screen.width/scale,Screen.height/scale));
         GUI.Box(new Rect(x,124,160,42),GUIContent.none);
         var tint=FaceColor(Hour);
-        var old=GUI.color;
         GUI.color=tint;
         string state=Hour>=Nightfall?(Underground?"Night, underground":"Night"):Hour>=20?"Dusk":"";
         GUI.Label(new Rect(x,126,160,22),$"{Reading(Hour)}{(state==""?"":"   "+state)}",face);
@@ -193,6 +194,7 @@ public sealed class DayClock:MonoBehaviour
             GUI.color=new Color(.98f,.9f,.72f);GUI.Label(new Rect(x+6,168,420,22),ExpeditionModifiers.Banner);
         }
         GUI.EndGroup();
+        }
         GUI.matrix=matrix;
         if(Benighted)
         {

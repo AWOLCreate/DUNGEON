@@ -414,6 +414,7 @@ public sealed class RemedyBelt : MonoBehaviour
     {
         var bag=DungeonParty.Local<Inventory>();
         var carried=Carried(bag);
+        if(bag && bag.TryGetComponent<InventoryPanel>(out var pack) && pack.IsOpen)return;
         if(carried.Count==0 || SettingsMenu.Live && SettingsMenu.Live.Open)return;
         var id=carried[Choice%carried.Count];
         int n=bag.items.Where(i=>i.definition && i.definition.id==id).Sum(i=>i.quantity);

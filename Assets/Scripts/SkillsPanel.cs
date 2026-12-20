@@ -17,8 +17,8 @@ public sealed class SkillsPanel : MonoBehaviour
     string notice="",naming;
     bool typing;
     GUIStyle title,label,small,dim;
-    static readonly Color Brass=new(.98f,.78f,.44f);
-    static readonly Color Slate=new(.12f,.105f,.09f);
+    static readonly Color Brass=UiGuild.Sun;
+    static readonly Color Slate=new(.115f,.14f,.21f);
     public bool IsOpen=>open;
     public bool AtMerchant=>open && merchant;
     static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
@@ -72,7 +72,8 @@ public sealed class SkillsPanel : MonoBehaviour
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
     {
-        Fill(rect,!enabled?new Color(.07f,.064f,.058f):active?new Color(.3f,.235f,.13f):rect.Contains(Event.current.mousePosition)?new Color(.2f,.165f,.12f):Slate);
+        if(active && enabled)return GuildSheet.Tab(rect,text,true);
+        Fill(rect,!enabled?UiGuild.Ink:rect.Contains(Event.current.mousePosition)?UiGuild.Lapis:new Color(.13f,.15f,.22f));
         GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,enabled?label:dim);
         bool clicked=GUI.Button(rect,"",GUIStyle.none) && enabled;
         if(clicked)AudioCuePlayer.UI("Select",.18f);
@@ -86,15 +87,14 @@ public sealed class SkillsPanel : MonoBehaviour
         title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
         label??=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true,normal={textColor=Color.white}};
         small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
-        dim??=new GUIStyle(label){normal={textColor=new Color(.62f,.57f,.5f)}};
+        dim??=new GUIStyle(label){normal={textColor=UiGuild.Silver}};
         GUI.depth=-200;
-        Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.012f,.01f,.008f,.78f));
         var matrix=GUI.matrix;
         float scale=Mathf.Min(Screen.width/920f,Screen.height/610f,1.35f);
         GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width/2f-442*scale,Screen.height/2f-282*scale,0),Quaternion.identity,Vector3.one*scale);
-        Fill(new Rect(0,0,884,564),new Color(.06f,.052f,.045f));
-        Fill(new Rect(0,0,884,3),Brass);
-        GUI.Label(new Rect(24,17,400,40),"Skills & Magic",title);
+        GuildSheet.Frame(new Rect(0,0,884,564));
+        string heading=CharacterSkills.Preset==StartingPreset.None?"Starting kit":tab==1?"Character":tab==2?"Controls":StartingArmory.Enabled && !StartingArmory.Claimed?"Starting armory":"Skills & magic";
+        UiGuild.Heading(25,15,heading,null,25,1);
         if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
         else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)
@@ -132,6 +132,7 @@ public sealed class SkillsPanel : MonoBehaviour
             var (preset,name,text)=options[i];
             var r=new Rect(24+i*209,124,201,300);
             Fill(r,Slate);
+            UiGuild.Rule(r.x+10,r.y,r.width-20,.85f,UiGuild.Lapis);
             GUI.Label(new Rect(r.x+12,r.y+10,184,34),name,new GUIStyle(title){fontSize=20});
             GUI.Label(new Rect(r.x+12,r.y+46,180,64),text,small);
             var kit=StartingArmory.Suggest(preset);
@@ -339,9 +340,14 @@ public sealed class SkillsPanel : MonoBehaviour
             var a=list[i];
             bool known=CharacterSkills.Knows(a.id);
             string state=known?"Learned":a.unavailable!=null?"Unavailable":!a.lectern?"Shard":$"{a.price} g";
-            if(Button(new Rect(0,i*34,340,30),$"{a.displayName}",selected==i))selected=i;
-            GUI.Label(new Rect(170,i*34+5,90,22),a.School,known?small:dim);
-            GUI.Label(new Rect(262,i*34+5,80,22),state,known?small:dim);
+            var row=new Rect(0,i*34,340,30);
+            bool current=selected==i;
+            Fill(row,current?UiGuild.Lapis:row.Contains(Event.current.mousePosition)?new Color(.18f,.24f,.4f):Slate);
+            if(current)Fill(new Rect(row.x,row.y,4,row.height),UiGuild.Sun);
+            GUI.Label(new Rect(9,row.y+5,157,22),a.displayName,label);
+            GUI.Label(new Rect(170,row.y+5,90,22),a.School,current?label:dim);
+            GUI.Label(new Rect(262,row.y+5,78,22),state,known?small:dim);
+            if(GUI.Button(row,GUIContent.none,GUIStyle.none)){selected=i;AudioCuePlayer.UI("Select",.18f);}
         }
         GUI.EndScrollView();
         var s=list[selected];

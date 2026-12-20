@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leather Leggings
   description: Light protection that barely gets in the way.
   rarity: Common
-  icon: {fileID: 2800000, guid: f349888ee215d17479fc2bdaf4556418, type: 2}
+  icon: {fileID: 2800000, guid: e560a42a096c0fd4b8e19874f1ab7dc1, type: 3}
   category: 3
   slot: 5
   worldPrefab: {fileID: 2059645361063130835, guid: 9a31baad89629f140b433683ddc69276, type: 3}

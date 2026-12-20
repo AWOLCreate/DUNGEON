@@ -212,6 +212,7 @@ public class TravelButton : MonoBehaviour
             if (stateLabel != null)
             {
                 stateLabel.text = inside ? "INSIDE" : "STEP IN";
+                stateLabel.color=inside?UiGuild.Malachite:UiGuild.Sun;
             }
 
             if (detailLabel != null)
@@ -233,13 +234,14 @@ public class TravelButton : MonoBehaviour
 
         Color highlightColor = locked
             ? new Color(0.22f, 0.22f, 0.24f, 1f)
-            : (selected ? new Color(0.76f, 0.66f, 0.28f, 1f) : new Color(0.18f, 0.2f, 0.24f, 1f));
+            : (selected ? UiGuild.Lapis : UiGuild.Ink);
         float tintStrength = locked ? 0.45f : (selected ? 0.45f : 0.08f);
         ApplyAccentTint(highlightColor, tintStrength);
 
         if (stateLabel != null)
         {
             stateLabel.text = locked ? "LOCKED" : (selected ? "SELECTED" : "READY");
+            stateLabel.color=locked?UiGuild.Ember:selected?UiGuild.Sun:UiGuild.Bone;
         }
 
         if (detailLabel != null && hasConfiguredCaravanDecision)

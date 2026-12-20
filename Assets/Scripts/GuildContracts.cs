@@ -485,12 +485,9 @@ public sealed class ContractPanel : MonoBehaviour
     {
         if(!open)return;
         var r=new Rect((Screen.width-720)/2,(Screen.height-560)/2,720,560);
-        GUI.Box(r,"");GUI.Box(r,"");
-        GUILayout.BeginArea(new Rect(r.x+16,r.y+12,r.width-32,r.height-24));
-        GUILayout.BeginHorizontal();
-        GUILayout.Label($"<size=20><b>{ContractBoard.Title}</b></size>");GUILayout.FlexibleSpace();
-        GUILayout.Label($"Campaign {GuildContracts.Campaign}.  Rank {GuildStanding.Current}.  {GuildContracts.Completed} contracts completed");
-        GUILayout.EndHorizontal();
+        using var sheet=new GuildSheet.Scale(r.width,r.height,GameSettings.Scale);
+        GuildSheet.Header(r,ContractBoard.Title,$"Campaign {GuildContracts.Campaign}    Rank {GuildStanding.Current}    {GuildContracts.Completed} completed");
+        GUILayout.BeginArea(new Rect(r.x+18,r.y+50,r.width-36,r.height-62));
         scroll=GUILayout.BeginScrollView(scroll);
         GUILayout.Label("<b>Held</b>");
         if(GuildContracts.Taken.Count==0)GUILayout.Label("None. Contracts pay beside the quota; they do not count toward it.");

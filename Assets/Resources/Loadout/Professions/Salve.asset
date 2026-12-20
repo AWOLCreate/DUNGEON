@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'A pot of rendered fat and crushed parts. H: stops bleeding and poison,
     closes 30 health.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 197635548d0522b44bee1cad90d2f561, type: 3}
+  icon: {fileID: 2800000, guid: 78523c6b6efbffe42879586c32b1168e, type: 3}
   category: 4
   slot: 0
   worldPrefab: {fileID: 6849669915175317231, guid: 9076147764144ec4f993e8cca34695da, type: 3}

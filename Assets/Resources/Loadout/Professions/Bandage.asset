@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bandage
   description: 'A roll of boiled hide strips. H: stops bleeding and closes 20 health.'
   rarity: Common
-  icon: {fileID: 2800000, guid: c73bcdc95960a3348a0560b16ae31c1a, type: 3}
+  icon: {fileID: 2800000, guid: 78c21bfc52bdc054badc2467be18ddf7, type: 3}
   category: 4
   slot: 0
   worldPrefab: {fileID: 1344267039861604867, guid: 2ca052aa5e7c1c44b9066dbaf46a322b, type: 3}

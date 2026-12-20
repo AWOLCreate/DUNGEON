@@ -101,6 +101,7 @@ public sealed class FirstSteps : MonoBehaviour
     }
     void OnGUI()
     {
+        if(GuildTravel.Active || GuildHud.Showing && GuildHud.Live.Said!="")return;
         string text=Objective();
         if(text=="")return;
         var me=DungeonParty.Local<CombatController>();
@@ -110,7 +111,10 @@ public sealed class FirstSteps : MonoBehaviour
         line??=new GUIStyle(GUI.skin.box){fontSize=15,alignment=TextAnchor.MiddleCenter,wordWrap=false,normal={textColor=new Color(.98f,.86f,.6f)}};
         line.fontSize=Mathf.RoundToInt(15*s);
         float w=line.CalcSize(new GUIContent(text)).x+40;
-        GUI.Box(new Rect(Screen.width*.5f-w*.5f,Screen.height*.085f,w,28*s),text,line);
+        var goal=new Rect(Screen.width*.5f-w*.5f,Screen.height*.085f,w,28*s);
+        UiGuild.Field(goal,.62f*s,.92f);
+        UiGuild.Draw(new Rect(goal.x+8,goal.center.y-4,8,8),"diamond_solid",UiGuild.Sun);
+        GUI.Label(goal,text,line);
         string hint=Hint();
         if(hint=="")return;
         small??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,wordWrap=false,normal={textColor=new Color(.9f,.88f,.82f)}};

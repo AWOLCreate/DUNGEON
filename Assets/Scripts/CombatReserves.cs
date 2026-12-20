@@ -73,6 +73,7 @@ public sealed partial class CombatController
     }
     void DrawReserves()
     {
+        if(GuildHud.Showing)return;
         if(MenuOpen || Phase==CombatPhase.Disabled || DungeonParty.Menu)return;
         var saved=GUI.color;var unscaled=GUI.matrix;
         // Laid out for 1080 lines; grows from the bottom centre with the ability bar and mana above it (AbilityCaster).

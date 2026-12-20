@@ -624,7 +624,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         float x0=sw*.5f-(4*66-4)*.5f, y=sh-154;
         bool any=false;
         bool fresh=hudFrame!=Time.frameCount;hudFrame=Time.frameCount;
-        var brass=new Color(.98f,.78f,.44f);
+        var brass=UiGuild.Sun;
         for(int i=0;i<CharacterSkills.Slots;i++)
         {
             var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
@@ -635,7 +635,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
             string why=hudWhy[i];
             var rule=CastRules.For(a);
             bool on=Sustaining(a),mine=current!=null && current.a==a;
-            Box(r,new Color(.06f,.09f,.11f,.9f));
+            Box(r,UiGuild.A(UiGuild.Ink,.92f));
+            Box(new Rect(r.x,r.y+3,3,r.height-3),mine?UiGuild.Sun:UiGuild.Lapis);
             Box(new Rect(r.x,r.y,r.width,3),why==null || on?a.tint:a.tint*.45f);
             float cd=Cooldown(a);
             float whole=waitOf.TryGetValue(a.id,out var w) && w>0?w:Mathf.Max(.01f,a.cooldown);
@@ -731,7 +732,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 HudPaint.Matrix=plainMatrix;
             }
         }
-        if(any || combat.Mana<combat.MaxMana)
+        if(!GuildHud.Showing && (any || combat.Mana<combat.MaxMana))
         {
             float x=sw*.5f-98, yy=sh-95;
             Box(new Rect(x,yy,196,20),new Color(.09f,.075f,.06f,.88f));

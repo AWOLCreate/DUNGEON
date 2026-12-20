@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chainmail Hauberk
   description: Medium protection at a moderate weight.
   rarity: Common
-  icon: {fileID: 2800000, guid: 51f3dc1e5dc3c8240bade25004b4e1b1, type: 2}
+  icon: {fileID: 2800000, guid: 06b6e87894cefdf47ac89578f5f3b543, type: 3}
   category: 3
   slot: 4
   worldPrefab: {fileID: 6665768554743333731, guid: 4b67b114b78c46b4bad3a64c68ef7bf7, type: 3}

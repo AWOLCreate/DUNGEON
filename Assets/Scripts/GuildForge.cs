@@ -219,7 +219,7 @@ public sealed class ForgeAnvil : Interactable
 public sealed class ForgePanel : MonoBehaviour
 {
     bool open,savedVisible;CursorLockMode savedLock;
-    CombatController combat;Inventory bag;string notice="";Vector2 scroll;int chosen=-1;
+    CombatController combat;Inventory bag;string notice="";Vector2 scroll;LootItemData chosen;
     public bool IsOpen=>open;
     void Awake(){combat=GetComponent<CombatController>();bag=GetComponent<Inventory>();}
     void OnDisable()=>Close();
@@ -228,7 +228,7 @@ public sealed class ForgePanel : MonoBehaviour
         if(open)return true;
         if(!combat || combat.MenuOpen || !combat.TryOpenMenu())return false;
         savedLock=Cursor.lockState;savedVisible=Cursor.visible;
-        open=true;combat.MenuOpen=true;notice="";chosen=-1;
+        open=true;combat.MenuOpen=true;notice="";chosen=null;
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         AudioCuePlayer.UI("PackOpen");
         return true;
@@ -245,19 +245,25 @@ public sealed class ForgePanel : MonoBehaviour
     {
         if(!open || !bag)return;
         var r=new Rect((Screen.width-760)/2,(Screen.height-560)/2,760,560);
-        GUI.Box(r,"");GUI.Box(r,"");
-        GUILayout.BeginArea(new Rect(r.x+16,r.y+12,r.width-32,r.height-24));
-        GUILayout.BeginHorizontal();
-        GUILayout.Label($"<size=20><b>{ForgeAnvil.Title}</b></size>");GUILayout.FlexibleSpace();GUILayout.Label($"{bag.gold} gold");
-        GUILayout.EndHorizontal();
+        using var sheet=new GuildSheet.Scale(r.width,r.height,GameSettings.Scale);
+        GuildSheet.Header(r,ForgeAnvil.Title,$"{bag.gold} gold");
+        GUILayout.BeginArea(new Rect(r.x+18,r.y+50,r.width-36,r.height-62));
         GUILayout.Label("Hollowdeep minerals are worth more here than at the counter. Work adds to a carried weapon or piece of armour.");
         // The item work is done on.
         var gear=bag.items.Where(i=>GearForge.Takes(i.definition)).ToList();
-        GUILayout.BeginHorizontal();GUILayout.Label("Work on:",GUILayout.Width(70));
-        for(int i=0;i<gear.Count && i<6;i++)
-            if(GUILayout.Toggle(chosen==bag.items.IndexOf(gear[i]),gear[i].itemName,GUI.skin.button))chosen=bag.items.IndexOf(gear[i]);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Work on",GUILayout.Width(70));
+        int index=gear.IndexOf(chosen);
+        GUI.enabled=gear.Count>0;
+        if(GUILayout.Button("Previous",GUILayout.Width(94)))index=index<=0?gear.Count-1:index-1;
+        GUILayout.Label(index<0?(gear.Count>0?"Choose an item":"No gear available"):gear[index].itemName);
+        GUILayout.FlexibleSpace();
+        GUILayout.Label($"{index+1} / {gear.Count}",GUILayout.Width(64));
+        if(GUILayout.Button("Next",GUILayout.Width(94)) && gear.Count>0)index=(index+1)%gear.Count;
+        GUI.enabled=true;
+        chosen=index>=0?gear[index]:null;
         GUILayout.EndHorizontal();
-        var item=chosen>=0 && chosen<bag.items.Count?bag.items[chosen]:null;
+        var item=chosen;
         scroll=GUILayout.BeginScrollView(scroll);
         foreach(var rec in GuildForge.Recipes)
         {

@@ -27,7 +27,8 @@ public static partial class UiCheck
             Directory.CreateDirectory(full);
             PlayerSettings.companyName="DungeonUI";PlayerSettings.productName="DungeonUiShots";
             var scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray();
-            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(full,"Dungeon.exe"),target=BuildTarget.StandaloneWindows64,options=BuildOptions.Development});
+            var mode=Environment.GetCommandLineArgs().Contains("-uiRelease")?BuildOptions.None:BuildOptions.Development;
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=scenes,locationPathName=Path.Combine(full,"Dungeon.exe"),target=BuildTarget.StandaloneWindows64,options=mode});
             var s=report.summary;
             Debug.Log($"UIBUILD {s.result}: {s.totalErrors} errors, {s.totalWarnings} warnings, {s.totalSize/1048576f:0} MB in {s.totalTime.TotalSeconds:0} s to {full}");
             fail=s.result==BuildResult.Succeeded?0:1;

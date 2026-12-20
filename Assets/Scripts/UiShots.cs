@@ -35,8 +35,8 @@ public sealed partial class UiShots : MonoBehaviour
     PlayerAttack Me=>DungeonParty.Local<PlayerAttack>();
     // Pointer events for the pack, delivered inside a real OnGUI pass exactly as the panel's own pass would receive them
     // (the person's mouse is never moved). They prove the press, drag and release code, not the operating system's delivery.
-    readonly System.Collections.Generic.Queue<(EventType type,Vector2 at)> fake=new();
-    void Mouse(EventType type,Vector2 at)=>fake.Enqueue((type,at));
+    readonly System.Collections.Generic.Queue<(EventType type,Vector2 at,int button)> fake=new();
+    void Mouse(EventType type,Vector2 at,int button=0)=>fake.Enqueue((type,at,button));
     void OnGUI()
     {
         if(fake.Count==0 || Event.current.type!=EventType.Repaint)return;
@@ -46,9 +46,9 @@ public sealed partial class UiShots : MonoBehaviour
         {
             while(fake.Count>0)
             {
-                var (type,at)=fake.Dequeue();
+                var (type,at,button)=fake.Dequeue();
                 // A made event does not keep a position of its own in the player (it reads 0,0): the pointer is staged with it.
-                var ev=new Event(real){type=type,button=0};Event.current=ev;UiGuild.StagePointer(at);
+                var ev=new Event(real){type=type,button=button};Event.current=ev;UiGuild.StagePointer(at);
                 if(pack && pack.IsOpen)pack.Paint(Screen.width,Screen.height);
                 Line($"  pointer {type} at {at.x:0},{at.y:0}: selected {(pack?pack.Selected:-1)} dragging {(pack && pack.Dragging)} moving {(pack && pack.Moving)}");
             }
@@ -66,8 +66,12 @@ public sealed partial class UiShots : MonoBehaviour
         string path=Path.Combine(folder,name+".png");
         if(File.Exists(path))File.Delete(path);
         yield return new WaitForEndOfFrame();
-        ScreenCapture.CaptureScreenshot(path);
-        for(float end=Time.realtimeSinceStartup+6;Time.realtimeSinceStartup<end && !File.Exists(path);)yield return null;
+        var frame=ScreenCapture.CaptureScreenshotAsTexture();
+        if(frame)
+        {
+            File.WriteAllBytes(path,frame.EncodeToPNG());
+            Destroy(frame);
+        }
         yield return null;
         Line($"shot {name} {(File.Exists(path)?"saved":"MISSING")} {Screen.width}x{Screen.height}");
     }

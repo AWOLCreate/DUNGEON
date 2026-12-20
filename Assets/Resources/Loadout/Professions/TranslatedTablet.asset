@@ -17,7 +17,7 @@ MonoBehaviour:
   description: An ancient tablet, read and annotated. Collectors at the guild pay
     well.
   rarity: Common
-  icon: {fileID: 2800000, guid: c56a2e05e485b22439de1f9a5e3640f7, type: 3}
+  icon: {fileID: 2800000, guid: 8ffbcc2434df76c4997ad16b52163da1, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 6102641591667821196, guid: 02d91a79f7bc3e84e9564c8fd00afd6a, type: 3}

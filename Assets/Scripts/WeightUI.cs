@@ -18,6 +18,7 @@ public class WeightUI : MonoBehaviour
 
     void Update()
     {
+        if (weightText) weightText.enabled = !GuildHud.Showing;
         if (inventory == null)
         {
             inventory = DungeonParty.Local<Inventory>();

@@ -149,7 +149,14 @@ public sealed class ExpeditionJournal:MonoBehaviour
         if(Current.outcome=="In the dungeon")Current.outcome="Extracted";
         Data.last=Current;Data.expeditions++;Current=null;expedition=null;
         Save();
-        OpenAt(1);
+        if(GuildTravel.Active)StartCoroutine(AfterArrival());
+        else OpenAt(1);
+    }
+    System.Collections.IEnumerator AfterArrival()
+    {
+        var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        while(GuildTravel.Active && !open)yield return null;
+        if(!open && scene==UnityEngine.SceneManagement.SceneManager.GetActiveScene())OpenAt(1);
     }
 
     // --- Journal ------------------------------------------------------------------------------------------------------
@@ -183,20 +190,25 @@ public sealed class ExpeditionJournal:MonoBehaviour
     void OnGUI()
     {
         if(!open)return;
-        var box=new Rect(Screen.width*.5f-300,Screen.height*.5f-250,600,500);
-        GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
-        var head=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};
+        using var scale=new GuildSheet.Scale(660,552,GameSettings.Scale);
+        var box=new Rect(Screen.width*.5f-330,Screen.height*.5f-226,660,500);
+        GuildSheet.Header(new Rect(box.x,box.y-44,box.width,box.height+44),"Expedition journal","J   Close");
+        var head=new GUIStyle(GUI.skin.label){font=UiGuild.Face,fontSize=20,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
         string[] tabs={"Guild","Last expedition","Bestiary","Archive","Caravan","Camp"};
-        for(int i=0;i<tabs.Length;i++)if(GUI.Toggle(new Rect(box.x+12+i*96,box.y+12,92,28),tab==i,tabs[i],GUI.skin.button))tab=i;
-        var inner=new Rect(box.x+20,box.y+52,560,410);
+        for(int i=0;i<tabs.Length;i++)if(GuildSheet.Tab(new Rect(box.x+12+i*106,box.y+8,104,32),tabs[i],tab==i) && tab!=i)
+        {
+            tab=i;
+            scroll=Vector2.zero;
+        }
+        var inner=new Rect(box.x+50,box.y+52,560,410);
         if(tab==0)GuildStanding.DrawLedger(inner,head,body);
         else if(tab==1)DrawRecap(inner,head,body,Current??Last);
         else if(tab==2)DrawBestiary(inner,head,body);
         else if(tab==3)DrawArchive(inner,head,body);
         else if(tab==4)DrawCaravan(inner,head,body);
         else DrawCamp(inner,head,body);
-        GUI.Label(new Rect(box.x+20,box.yMax-28,560,20),"J to close",body);
+        if(GUI.Button(new Rect(box.xMax-132,box.yMax-34,110,25),"Close   [J]"))Close();
     }
     void DrawRecap(Rect r,GUIStyle head,GUIStyle body,Recap c)
     {

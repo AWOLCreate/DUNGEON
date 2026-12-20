@@ -96,7 +96,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         azure.type=LightType.Point;azure.color=new Color(.35f,.7f,1);azure.range=4;azure.intensity=3f;azure.shadows=LightShadows.None;lamps.Add(azure);
 
         // The camera stands back on the approach, a little low, looking up at the gate.
-        home=new Vector3(0,1.7f,-15.5f);homeTurn=Quaternion.LookRotation(new Vector3(0,3.4f,0)-home);
+        home=new Vector3(0,1.7f,-15.5f);homeTurn=Quaternion.LookRotation(new Vector3(-4.3f,3.4f,0)-home);
         view.transform.SetPositionAndRotation(home,homeTurn);
         view.fieldOfView=48;view.nearClipPlane=.1f;view.farClipPlane=200;
         var data=view.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
@@ -105,7 +105,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         for(int x=0;x<64;x++)for(int y=0;y<64;y++)
         {
             float u=Mathf.Abs(x/63f*2-1),v=Mathf.Abs(y/63f*2-1);
-            band.SetPixel(x,y,new Color(0,0,0,.6f*(1-u*u)*(1-v*v*v*v)));
+            band.SetPixel(x,y,new Color(0,0,0,.94f*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(25,63,x)))));
         }
         band.Apply();
     }
@@ -134,7 +134,7 @@ public sealed class TitleBackdrop : MonoBehaviour
     void LateUpdate()
     {
         if(!view)return;
-        float t=Time.unscaledTime;
+        float t=UiGuild.ReducedMotion?0:Time.unscaledTime;
         // A slow drift, as if standing and breathing on the approach.
         view.transform.SetPositionAndRotation(home+new Vector3(Mathf.Sin(t*.07f)*.9f,Mathf.Sin(t*.11f)*.08f,Mathf.Sin(t*.05f)*.4f),
             homeTurn*Quaternion.Euler(Mathf.Sin(t*.09f)*.6f,Mathf.Sin(t*.06f)*1.4f,0));
@@ -147,6 +147,6 @@ public sealed class TitleBackdrop : MonoBehaviour
         if(!band)return;
         GUI.depth=10;
         float h=Screen.height;
-        GUI.DrawTexture(new Rect(Screen.width*.25f,h*.12f,Screen.width*.5f,h*.8f),band,ScaleMode.StretchToFill);
+        GUI.DrawTexture(new Rect(0,0,Screen.width*.54f,h),band,ScaleMode.StretchToFill);
     }
 }

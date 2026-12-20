@@ -186,7 +186,7 @@ public sealed partial class DungeonParty : MonoBehaviour
         if(!local)local=Local<PlayerAttack>();
         if(!local)return;
         if(showMain){showMain=false;Panel(true);}
-        if(GameKeys.Down(KeyCode.F2) || menu && GameKeys.Down(KeyCode.Escape))Panel(!menu);
+        if((GameKeys.Down(KeyCode.F2) || GameKeys.Pressed(UnityEngine.InputSystem.Keyboard.current?.f2Key)) || menu && GameKeys.Down(KeyCode.Escape))Panel(!menu);
         if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F3))debug=!debug; // RR-003: development builds only
         GuardReadiness();
         try
@@ -305,7 +305,7 @@ public sealed partial class DungeonParty : MonoBehaviour
                 if(scene!=s.scene)
                 {
                     ready=false;changing=true;Freeze(true);
-                    SceneManager.LoadScene(s.scene);
+                    LoadingVeil.Load(s.scene);
                     return;
                 }
                 if(Accepted!=null && KistaWorld.Live)
@@ -357,8 +357,10 @@ public sealed partial class DungeonParty : MonoBehaviour
                 GUI.Box(new Rect(Screen.width-181,Screen.height-42,170,26),"F2   /   Muster & readiness");
             return;
         }
-        GUILayout.BeginArea(new Rect(Screen.width*.5f-190,Mathf.Max(0,Screen.height*.5f-250),380,500),GUI.skin.box);
-        GUILayout.Label("D U N G E O N     /     EXPEDITION PARTY           F2");
+        using var sheet=new GuildSheet.Scale(430,552,GameSettings.Scale);
+        var partyRect=new Rect(Screen.width*.5f-215,Screen.height*.5f-276,430,552);
+        GuildSheet.Header(partyRect,"Expedition party","F2   Close");
+        GUILayout.BeginArea(new Rect(partyRect.x+20,partyRect.y+50,390,488));
         GUILayout.Label(status);
         if(!Host && !Guest && pending==null)
         {

@@ -83,6 +83,7 @@ public class WeightMovement : MonoBehaviour
 
     private void PostLoadNotice(int band)
     {
+        if(GuildHud.Showing){GuildHud.LoadChanged(band);return;}
         if (!Application.isPlaying || RunManager.Instance == null) return;
         float factor = InjuryTuning.Live.loadMove[band];
         if (band == 0)

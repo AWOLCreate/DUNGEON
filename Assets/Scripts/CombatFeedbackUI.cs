@@ -50,6 +50,13 @@ public class CombatFeedbackUI : MonoBehaviour
         }
     }
 
+    void LateUpdate()
+    {
+        if(!crosshairRoot)return;
+        bool visible=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=TitleScreen.SceneName;
+        if(crosshairRoot.gameObject.activeSelf!=visible)crosshairRoot.gameObject.SetActive(visible);
+    }
+
     private void BuildUI()
     {
         Canvas canvas = GetComponent<Canvas>();

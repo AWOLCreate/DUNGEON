@@ -100,8 +100,9 @@ public sealed class AppearanceMirror : MonoBehaviour
     {
         if(!open)return;
         var box=new Rect(Screen.width*.5f-430,Screen.height*.5f-290,860,580);
-        GUI.Box(box,GUIContent.none);GUI.Box(box,GUIContent.none);
-        var head=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};
+        using var scale=new GuildSheet.Scale(860,580,GameSettings.Scale);
+        GuildSheet.Frame(box);
+        var head=new GUIStyle(GUI.skin.label){font=UiGuild.Face,fontSize=20,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true};
         var small=new GUIStyle(body){fontSize=12};
         GUI.Label(new Rect(box.x+16,box.y+10,500,30),"Mirror",head);

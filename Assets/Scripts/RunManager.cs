@@ -419,6 +419,7 @@ public class RunManager : MonoBehaviour
             : $"Stayed overnight in the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}.{lootBonusText}";
         cycleSummary += bedrolls;
         Notify(cycleSummary);
+        GuildTravel.Show(true,currentDay);
         return true;
     }
 
@@ -553,6 +554,7 @@ public class RunManager : MonoBehaviour
     public bool ExecuteSelectedCaravanDecision(out string message)
     {
         message = string.Empty;
+        if(DungeonParty.Guest){message="The host confirms caravan travel.";return false;}
 
         if (SceneManager.GetActiveScene().name != DungeonSceneName)
         {
@@ -574,7 +576,8 @@ public class RunManager : MonoBehaviour
             return false;
         }
 
-        GoToCamp();
+        if(!CanLeaveGuild()){message="Cannot leave yet.";return false;}
+        LoadScene(CampSceneName,true);
         return true;
     }
 
@@ -1284,15 +1287,17 @@ public class RunManager : MonoBehaviour
         cycleNumber=cycle;currentDay=day;currentQuotaValue=quota;quotaTarget=goal;
         if(stock!=null)savedGuildStationStock=new List<GuildStationStockState>(stock);
     }
-    private void LoadScene(string sceneName)
+    private void LoadScene(string sceneName,bool caravanReturn=false)
     {
+        if(LoadingVeil.Busy)return;
         if(DungeonParty.Guest)return;
         if(SceneManager.GetActiveScene().name==DungeonSceneName)DungeonParty.LeaveBehind();
         DungeonParty.Travel(sceneName);
-        LoadLocalScene(sceneName);
+        LoadLocalScene(sceneName,caravanReturn);
     }
-    private void LoadLocalScene(string sceneName)
+    private void LoadLocalScene(string sceneName,bool caravanReturn=false)
     {
+        showArrival=false;
         if (SceneManager.GetActiveScene().name == GuildSceneName && sceneName == CampSceneName)
         {
             ResolveCycleAndReturnToCamp();
@@ -1308,6 +1313,7 @@ public class RunManager : MonoBehaviour
         {
             bool raised = fellThisExpedition && savedPlayerCurrentHealth > 0;
             bool playerDiedInDungeon = savedPlayerCurrentHealth <= 0 || fellThisExpedition;
+            showArrival=caravanReturn && !playerDiedInDungeon;
             fellThisExpedition = false;
             BankDangerContractBonusFromCurrentExpedition();
             savedTemporaryDungeonDamageBonus = 0;
@@ -1360,7 +1366,7 @@ public class RunManager : MonoBehaviour
         }
 
         AudioCuePlayer.UI("Travel",.23f);
-        SceneManager.LoadScene(sceneName);
+        LoadingVeil.Load(sceneName);
     }
 
     private float GetEffectiveGuildTurnInGoldReturnRate()
@@ -1724,8 +1730,11 @@ public class RunManager : MonoBehaviour
         }
     }
 
+    bool showArrival;
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        bool arriving=showArrival && scene.name==CampSceneName && mode==LoadSceneMode.Single;
+        showArrival=false;
         if (soloDeathPending && scene.name != DungeonSceneName && !DungeonParty.Guest) ApplyPendingSoloDeath();
         if (scene.name == CampSceneName)
         {
@@ -1769,6 +1778,7 @@ public class RunManager : MonoBehaviour
         else if (scene.name == CampSceneName && pendingCampReturnRecapNotice && !string.IsNullOrWhiteSpace(recentCampReturnSummary))
         {
             PostNotice(recentCampReturnSummary);
+            if(arriving)GuildTravel.Show(false,currentDay);
             pendingCampReturnRecapNotice = false;
         }
 

@@ -49,6 +49,6 @@ public class CaravanStatusUI : MonoBehaviour
                 ? $"This haul is enough to clear quota. {choiceSummary}"
                 : $"Returning to camp recovers some health. Dead players return at full health but lose stat bonuses. {choiceSummary}");
 
-        statusText.color = caravanClearsQuota ? Color.green : (remainingValue <= Mathf.Max(10, runManager.quotaTarget / 5) ? new Color(1f, 0.86f, 0.42f) : Color.white);
+        statusText.color=caravanClearsQuota?UiGuild.Malachite:remainingValue<=Mathf.Max(10,runManager.quotaTarget/5)?UiGuild.Sun:UiGuild.Bone;
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // The pack (I, the Quartermaster's Chest, and the menu owner the expedition table and the party panel borrow).
 // UI overhaul C01: a compact overlay over the same view the player was walking in: the pack on the left, the hands and
@@ -20,7 +21,7 @@ public struct PackRow
 public sealed partial class InventoryPanel : MonoBehaviour
 {
     // The words on the panel (ExecutionProof checks these stay).
-    const string Title="Expedition pack",HandsLabel="EQUIPMENT",DrawWords="Draw / sheathe",GripWords="Two hands";
+    const string Title="Expedition pack",HandsLabel="EQUIPMENT",VersusLabel="AGAINST EQUIPPED",DrawWords="Draw / sheathe",GripWords="Two hands";
     public const int PerPage=24,Columns=6;
 
     Inventory bag;
@@ -92,9 +93,9 @@ public sealed partial class InventoryPanel : MonoBehaviour
         if(!skills)skills=GetComponent<SkillsPanel>();
         if(Elsewhere)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(GameKeys.Down(KeyCode.I))Toggle();
+        if(K(Key.I))Toggle();
         if(open && !combat.MenuOpen)open=false;   // closed by its owner (the table, the party panel)
-        if(open && GameKeys.Down(KeyCode.Escape))
+        if(open && (K(Key.Escape) || Gamepad.current!=null && GameKeys.Pressed(Gamepad.current.buttonEast)))
         {
             // Escape backs out one level: a drag or a pending move first, then the pack.
             if(dragging || dragged!=null){dragged=null;dragging=false;}
@@ -105,15 +106,18 @@ public sealed partial class InventoryPanel : MonoBehaviour
     }
 
     // ---- keys and pad (all through GameKeys) ----------------------------------------------------------------------------
+    // One press of a key, read as the settings menu reads Escape (the Input System's keyboard), through GameKeys so the
+    // menu that owns the keyboard still silences it. The trials press these keys on a made keyboard and pad.
+    static bool K(Key k){var kb=Keyboard.current;return kb!=null && GameKeys.Pressed(kb[k]);}
     void Keys()
     {
-        var pad=UnityEngine.InputSystem.Gamepad.current;
+        var pad=Gamepad.current;
         bool P(UnityEngine.InputSystem.Controls.ButtonControl b)=>pad!=null && GameKeys.Pressed(b);
-        int dx=(GameKeys.Down(KeyCode.RightArrow) || P(pad?.dpad.right)?1:0)-(GameKeys.Down(KeyCode.LeftArrow) || P(pad?.dpad.left)?1:0);
-        int dy=(GameKeys.Down(KeyCode.DownArrow) || P(pad?.dpad.down)?1:0)-(GameKeys.Down(KeyCode.UpArrow) || P(pad?.dpad.up)?1:0);
-        bool accept=GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || P(pad?.buttonSouth);
-        bool swap=GameKeys.Down(KeyCode.Tab) || P(pad?.buttonNorth);
-        int turn=(GameKeys.Down(KeyCode.PageDown) || P(pad?.rightShoulder)?1:0)-(GameKeys.Down(KeyCode.PageUp) || P(pad?.leftShoulder)?1:0);
+        int dx=(K(Key.RightArrow) || P(pad?.dpad.right)?1:0)-(K(Key.LeftArrow) || P(pad?.dpad.left)?1:0);
+        int dy=(K(Key.DownArrow) || P(pad?.dpad.down)?1:0)-(K(Key.UpArrow) || P(pad?.dpad.up)?1:0);
+        bool accept=K(Key.Enter) || K(Key.NumpadEnter) || K(Key.Space) || P(pad?.buttonSouth);
+        bool swap=K(Key.Tab) || P(pad?.buttonNorth);
+        int turn=(K(Key.PageDown) || P(pad?.rightShoulder)?1:0)-(K(Key.PageUp) || P(pad?.leftShoulder)?1:0);
         if(dx==0 && dy==0 && !accept && !swap && turn==0)return;
         Sync();
         if(turn!=0){Turn(turn);return;}
@@ -179,6 +183,53 @@ public sealed partial class InventoryPanel : MonoBehaviour
     public bool ShowsDetails=>details;
     public float OpenedAt=>openedAt;
     public float SealAt=>sealAt;
+    // ---- comparison (C02): the chosen piece beside what is worn or held in its place, from the same figures the game uses --
+    public struct Versus{public string label,worn,chosen;public int better;}
+    readonly List<Versus> versus=new();
+    LootItemData versusFor,versusWith;int versusRevision=-1;
+    // What the chosen piece would replace: the equipped item of its slot (a weapon: the main hand), or null when it is
+    // itself equipped, is no gear, or that place is empty.
+    public LootItemData ComparedWith
+    {
+        get
+        {
+            Sync();
+            if(chosen==null || chosen.equipped || !chosen.definition || chosen.definition.slot==GearSlot.None)return null;
+            var other=bag.Gear(chosen.definition.slot);
+            return other!=null && other!=chosen && other.definition?other:null;
+        }
+    }
+    public IReadOnlyList<Versus> Comparison()
+    {
+        var other=ComparedWith;
+        if(other==versusWith && chosen==versusFor && versusRevision==bag.Revision)return versus;
+        versus.Clear();versusFor=chosen;versusWith=other;versusRevision=bag.Revision;
+        if(other==null)return versus;
+        ItemDefinition a=other.definition,b=chosen.definition;
+        // higher: +1 when more is better, -1 when less is better. A row is shown only when one of the two has the figure.
+        void Row(string label,float was,float now,string format,int higher,string unit="")
+        {
+            if(Mathf.Approximately(was,0) && Mathf.Approximately(now,0))return;
+            string wa=was.ToString(format)+unit,na=now.ToString(format)+unit;
+            if(wa==na)return;       // only what differs is worth the room
+            versus.Add(new Versus{label=label,worn=wa,chosen=na,better=(now>was?1:-1)*higher});
+        }
+        if(a.category==ItemKind.Weapon || b.category==ItemKind.Weapon)
+        {
+            Row("Damage",a.damage>0?WeaponScaling.ForCharacter(a).Total:0,b.damage>0?WeaponScaling.ForCharacter(b).Total:0,"0.0",1);
+            Row("Reach",a.reach,b.reach,"0.00",1," m");
+            Row("Speed",a.speed,b.speed,"0.00",1);
+        }
+        Row("Defence",a.defense*100,b.defense*100,"0",1,"%");
+        Row("Block",a.blockBonus*100,b.blockBonus*100,"0",1,"%");
+        Row("Effort",a.effort*100,b.effort*100,"0",-1,"%");
+        Row("Arcane",a.arcane*100,b.arcane*100,"0",1,"%");
+        Row("Divine",a.divine*100,b.divine*100,"0",1,"%");
+        if(CombatTuning.Live.durability && (a.durability>0 || b.durability>0))Row("Condition",bag.Condition(other)*100,bag.Condition(chosen)*100,"0",1,"%");
+        Row("Weight",other.weight,chosen.weight,"0.#",-1," lb");
+        return versus;
+    }
+
     void Say(string text,UiGuild.Tone tone){notice=text??"";noticeTone=tone;noticeAt=UiGuild.Now;}
     void Result(bool ok,string why)
     {

@@ -96,6 +96,7 @@ public class InteractionPromptUI : MonoBehaviour
         promptText.text = prompt;
         RefreshPromptSize(prompt);
         promptText.enabled = true;
+        promptBackground.gameObject.SetActive(true);
         promptBackground.enabled = true;
     }
 
@@ -200,7 +201,19 @@ public class InteractionPromptUI : MonoBehaviour
         promptBackgroundRect = backgroundRect;
 
         promptBackground = backgroundObject.GetComponent<Image>();
-        promptBackground.color = new Color(0.08f, 0.08f, 0.1f, 0.72f);
+        promptBackground.color=UiGuild.A(UiGuild.Ink,.92f);
+        var accent=new GameObject("Focus",typeof(RectTransform),typeof(Image));
+        var strip=accent.GetComponent<RectTransform>();
+        strip.SetParent(backgroundRect,false);
+        strip.anchorMin=Vector2.zero;
+        strip.anchorMax=Vector2.up;
+        strip.pivot=Vector2.zero;
+        strip.anchoredPosition=Vector2.zero;
+        strip.sizeDelta=new Vector2(5,0);
+        var mark=accent.GetComponent<Image>();
+        mark.color=UiGuild.Sun;
+        mark.raycastTarget=false;
+        backgroundObject.SetActive(false);
         promptBackground.enabled = false;
 
         GameObject textObject = new GameObject("PromptText", typeof(RectTransform), typeof(Text));
@@ -213,10 +226,11 @@ public class InteractionPromptUI : MonoBehaviour
         textRect.offsetMax = new Vector2(-10f, -2f);
 
         promptText = textObject.GetComponent<Text>();
-        promptText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        promptText.font=UiGuild.Face;
+        promptText.fontStyle=FontStyle.Bold;
         promptText.fontSize = 18;
         promptText.alignment = TextAnchor.MiddleCenter;
-        promptText.color = new Color(0.98f, 0.95f, 0.88f, 1f);
+        promptText.color=UiGuild.Bone;
         promptText.horizontalOverflow = HorizontalWrapMode.Wrap;
         promptText.verticalOverflow = VerticalWrapMode.Truncate;
         promptText.enabled = false;
@@ -233,7 +247,8 @@ public class InteractionPromptUI : MonoBehaviour
         int lineCount = string.IsNullOrEmpty(prompt) ? 1 : prompt.Split('\n').Length;
         float width = Mathf.Clamp(240f + characterCount * 6.2f, 360f, 860f);
         float height = Mathf.Clamp(36f + (lineCount - 1) * 24f, 40f, 96f);
-        promptBackgroundRect.sizeDelta = new Vector2(width, height);
+        promptBackgroundRect.sizeDelta=new Vector2(width,height);
+        promptBackgroundRect.sizeDelta=new Vector2(width,Mathf.Max(height,promptText.preferredHeight+14));
     }
 
     private void HidePrompt()
@@ -247,6 +262,7 @@ public class InteractionPromptUI : MonoBehaviour
         if (promptBackground != null)
         {
             promptBackground.enabled = false;
+            promptBackground.gameObject.SetActive(false);
         }
     }
 }

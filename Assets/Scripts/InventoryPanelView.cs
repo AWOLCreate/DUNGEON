@@ -26,6 +26,7 @@ public sealed partial class InventoryPanel
     public Rect LeftField=>leftField;
     public Rect RightField=>rightField;
     public Rect HandRect(GearSlot slot)=>handRects[slot==GearSlot.OffHand?1:0];
+    public Rect PagerRect(bool more)=>more?moreRect:lessRect;
     public static float UnitFor(float w,float h)=>UiGuild.Unit(w,h,Needs);
     public Rect Cell(int k,float w,float h)
     {
@@ -160,7 +161,11 @@ public sealed partial class InventoryPanel
         float bottom;
         try{bottom=Right(rx,ry,u,w,h,false,pointerMoved);}
         finally{UiGuild.Dry=false;}
-        var R=rightField=UiGuild.Snap(new Rect(rx,ry,RightW*u,Mathf.Max(bottom-ry,Mathf.Min(L.height,360*u))));
+        // As tall as what it holds; when that is more than the room below the pack's top edge, it starts higher instead of
+        // running off the bottom of the screen.
+        float rh=Mathf.Max(bottom-ry,Mathf.Min(L.height,360*u));
+        ry=Mathf.Round(Mathf.Max(8*u,Mathf.Min(ry,h-8*u-rh)));
+        var R=rightField=UiGuild.Snap(new Rect(rx,ry,RightW*u,rh));
         UiGuild.Field(R,u,.94f);
         Right(rx,ry,u,w,h,live,pointerMoved);
 
@@ -335,6 +340,18 @@ public sealed partial class InventoryPanel
                 UiGuild.Text(x0+19*u,cy+4*u,more,tS,UiGuild.Over(mr)?UiGuild.Sun:UiGuild.Bone,true);
                 if(UiGuild.Click(600,mr))Do(PackAct.Details);
                 cy+=UiGuild.LineHeight(tS)+10*u;
+            }
+            // Beside what it would replace: worn or held figure, arrow, this one's; the mark and colour say which way it goes.
+            var vs=Comparison();
+            if(vs.Count>0)
+            {
+                cy+=8*u;
+                float tC=Mathf.Max(11,15*u);
+                UiGuild.Label(x0,cy,VersusLabel,tC,UiGuild.A(UiGuild.Silver,.8f));
+                UiGuild.Text(x0+cw,cy-3*u,UiGuild.Fit(ComparedWith.itemName,tS,false,cw*.52f),tS,UiGuild.Bone,false,1);
+                cy+=26*u;
+                foreach(var v in vs){UiGuild.Compare(new Rect(x0,cy,cw,25*u),v.label,v.worn,v.chosen,v.better,tS,u);cy+=25*u;}
+                cy+=2*u;
             }
             cy+=8*u;
             // Actions: only the ones that apply, beside the selection. Disposal stands apart from the harmless ones.

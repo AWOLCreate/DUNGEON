@@ -44,8 +44,11 @@ public class CampGuildSummaryUI : MonoBehaviour
 
     private float nextRefresh;
     private int sceneHandle = -1;
-    private void Update()
+    private void LateUpdate()
     {
+        var owner=DungeonParty.Local<CombatController>();
+        if(GuildTravel.Active || ExpeditionJournal.Open || owner && owner.MenuOpen || SettingsMenu.Live && SettingsMenu.Live.Open || DeathScreen.Showing)
+        {SetVisible(false);return;}
         // RR-010: rebuilt four times a second (and at once after a scene change), not every frame.
         int handle = SceneManager.GetActiveScene().handle;
         if (Time.unscaledTime < nextRefresh && handle == sceneHandle) return;
@@ -66,6 +69,13 @@ public class CampGuildSummaryUI : MonoBehaviour
 
         SetVisible(true);
         RefreshContent(activeSceneName);
+        panelBackground.color=UiGuild.A(UiGuild.Ink,.91f);
+        float bodyHeight=Mathf.Ceil(bodyText.preferredHeight);
+        float noteHeight=Mathf.Ceil(footerText.preferredHeight);
+        bodyText.rectTransform.sizeDelta=new Vector2(482,bodyHeight);
+        footerText.rectTransform.anchoredPosition=new Vector2(18,-66-bodyHeight);
+        footerText.rectTransform.sizeDelta=new Vector2(482,noteHeight);
+        panelRect.sizeDelta=new Vector2(520,84+bodyHeight+noteHeight);
     }
 
     private void BuildUI()
@@ -102,7 +112,8 @@ public class CampGuildSummaryUI : MonoBehaviour
         footerText = CreateText("FooterText", panelObject.transform, new Vector2(18f, -244f), new Vector2(482f, 56f), 17, FontStyle.Italic);
 
         titleText.alignment = TextAnchor.UpperLeft;
-        titleText.color = HudTheme.Parchment;
+        titleText.font=UiGuild.Face;
+        titleText.color=UiGuild.Sun;
 
         bodyText.alignment = TextAnchor.UpperLeft;
         bodyText.color = HudTheme.Parchment;

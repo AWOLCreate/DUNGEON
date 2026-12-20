@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Leather Boots
   description: Light protection that barely gets in the way.
   rarity: Common
-  icon: {fileID: 2800000, guid: f2a1923088d5e4948b041dbc4ee8d9b3, type: 2}
+  icon: {fileID: 2800000, guid: c3171c17440075043a3c8e6676f9b584, type: 3}
   category: 3
   slot: 7
   worldPrefab: {fileID: 7806882342961977700, guid: d1be1503844403d4f99993992a265f02, type: 3}

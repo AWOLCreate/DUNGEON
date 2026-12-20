@@ -64,11 +64,11 @@ public class LootLookUI : MonoBehaviour
         string weightLine = $"{loot.weight*loot.quantity:0.#} wt";
         string carryLine = tooHeavy ? "\n<size=54%>NO ROOM</size>" : string.Empty;
         worldLabel.text = $"<size=58%>{loot.itemName.ToUpper()} x{loot.quantity}</size>\n<size=92%>{loot.TotalValue}g  {weightLine}</size>{carryLine}";
-        worldLabel.color = tooHeavy ? new Color(1f, 0.82f, 0.78f, 1f) : new Color(0.95f, 0.9f, 0.76f, 1f);
+        worldLabel.color=tooHeavy?UiGuild.Ember:UiGuild.Bone;
 
         if (panelRenderer != null)
         {
-            Color panelColor = tooHeavy ? new Color(0.34f, 0.16f, 0.16f, 0.62f) : new Color(0.25f, 0.25f, 0.28f, 0.54f);
+            Color panelColor=tooHeavy?new Color(.22f,.06f,.05f,.9f):UiGuild.A(UiGuild.Ink,.88f);
 
             if (panelRenderer.sharedMaterial != null)
             {

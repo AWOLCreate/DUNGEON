@@ -45,6 +45,7 @@ public class HealthBarUI : MonoBehaviour
 
     private void Update()
     {
+        if (fillRect) fillRect.parent.gameObject.SetActive(!GuildHud.Showing);
         if (fillImage == null || targetHealth == null)
         {
             return;

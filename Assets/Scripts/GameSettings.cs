@@ -239,19 +239,21 @@ public sealed class SettingsMenu:MonoBehaviour
     // The menu itself, apart from OnGUI so a review trial can draw a page into a picture.
     public void DrawMenu(float s,float screenW=0,float screenH=0)
     {
+        s=Mathf.Min(s,(screenW>0?screenW:Screen.width)/652f,(screenH>0?screenH:Screen.height)/616f);
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=(screenW>0?screenW:Screen.width)/s,h=(screenH>0?screenH:Screen.height)/s;
-        var box=new Rect(w*.5f-310,h*.5f-270,620,540);
-        GUI.Box(box,"");GUI.Box(box,"");
+        var box=new Rect(w*.5f-310,h*.5f-248,620,540);
+        GuildSheet.Header(new Rect(box.x,box.y-44,box.width,box.height+44),"Settings","Esc   Close");
         var head=new GUIStyle(GUI.skin.label){fontSize=18,fontStyle=FontStyle.Bold};
         var body=new GUIStyle(GUI.skin.label){fontSize=14};
         string[] pages={"Graphics","Audio","Controls","Accessibility"};
-        for(int i=0;i<pages.Length;i++)if(GUI.Toggle(new Rect(box.x+16+i*148,box.y+12,140,28),page==i,pages[i],GUI.skin.button))page=i;
+        for(int i=0;i<pages.Length;i++)if(GuildSheet.Tab(new Rect(box.x+16+i*148,box.y+9,140,32),pages[i],page==i))page=i;
         float y0=box.y+56;var r=new Rect(box.x+24,y0,box.width-48,box.height-150);
         float row=0;
         void Line(string label,string value,System.Action less,System.Action more)
         {
             float y=r.y+row*31;row++;
+            GuildSheet.Stripe(new Rect(r.x-6,y-1,r.width+12,29),(int)row);
             GUI.Label(new Rect(r.x,y,220,26),label,body);
             if(GUI.Button(new Rect(r.x+230,y,30,26),"<"))less();
             GUI.Label(new Rect(r.x+266,y,230,26),value,new GUIStyle(body){alignment=TextAnchor.MiddleCenter});
@@ -305,7 +307,7 @@ public sealed class SettingsMenu:MonoBehaviour
         if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),"Quit to desktop"))Application.Quit();
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
         if(page==1 && GUI.Button(new Rect(box.x+194,box.yMax-44,180,30),"Reset audio levels"))GameSettings.ResetAudioLevels();
-        GUI.Label(new Rect(box.xMax-220,box.yMax-40,200,24),"Escape to close",new GUIStyle(body){alignment=TextAnchor.MiddleRight});
+        if(GUI.Button(new Rect(box.xMax-174,box.yMax-44,150,30),atTitle?"Back":"Resume"))Show(false);
         GUI.matrix=Matrix4x4.identity;
     }
 }
