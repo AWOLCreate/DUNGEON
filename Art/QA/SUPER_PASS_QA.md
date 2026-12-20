@@ -189,3 +189,27 @@ sp.ps1 ... -Method SuperCheck.Hands  -Log QBnn [-Extra '-superWeapons','Wayfarer
 
 Not run in this batch: performance captures (BuildPerf needs a build, and the exe is never run on a real save),
 multiplayer (on hold), and the section 51A two-day expedition.
+
+## 4. Regression set and trial upkeep (2026-12-19, branch sp/qa on master 4c68211)
+
+Regression set (rerun after each merged batch; muted batch runs in the QA copy):
+
+| Trial | Latest | Log | Notes |
+|---|---|---|---|
+| AmbushCheck.Run | 56/0 | QC107 | added (ambushes merged at f5f807b) |
+| AmbushCheck.Seeds | 1/0 | QC108 | added |
+| SuperCheck.Hands | 90/0 | QC109 | was 78/4: the scratch character now earns and allocates the Strength/Dexterity every one-handed weapon needs (log line "test character: STR 5 DEX 6; needs unmet: none"), so ArmoryIronKatana/Longsword/Rapier/Scimitar are covered |
+| SuperCheck.Traps | 2/0 | QC113 | was 2/2 after traps merged: the trial counted only the old DungeonTrap types; it now also counts section 39 Tripwire and SpikePit mechanisms (30 tripwires, 20 pits over seeds 1-10, day 1). Finding (e) is fixed on master |
+| GuardWarningCheck.Run | 11/0 x5 | QC102-QC106 | seeds 1068993312 and 1437423671 (the two failing runs EX21, EX65) now pass; see below |
+| DayClockCheck.Run | 30/1, 30/0 | QC111, QC112 | flaky by seed (unseeded world): one run fails "at dawn, with no recovery", another "before 7 PM nothing prowls" (cap depends on the expedition's modifiers), another passes. Owner of DayClock/NightProwlers: seed the trial or assert the cap through `NightProwlers.Cap` with the live modifiers |
+
+GuardWarningCheck intermittent (lead request): reproduced deterministically with `-guardSeed` (new trial argument):
+both seeds gave "GUARD note: Hound state Pursue, target PlayerHumanoid, 4.0 m away" with the Hound still on its
+spawn point after 70 s (QC88, QC89: 11/3 each). The spawn spot passed a NavMesh raycast but the Hound could not move
+off it (Free() blocked; on seed 1437423671 the spot was 0.48 m above the player's floor). Trial fix only: a spawn spot
+now needs the same floor height (0.25 m), a complete NavMesh path and no physics hit at 0.35/0.9/1.4 m along the line;
+and a watchdog moves a Hound that has wound up nothing and not left its spot after 6 s to the next open spot (logged as
+"GUARD note: Hound stuck ..."). Seed 1068993312 still needed one move (QC90 log), which suggests a creature-motion
+issue at that spot: inspection only, not diagnosed further; the creature owner may want the spot from QC88's note.
+
+Frame-count waits: see Art/QA/FRAME_WAITS.md, section "Applied" (43 trials converted, before/after QC01-QC77).
