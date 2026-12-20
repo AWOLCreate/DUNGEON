@@ -18,7 +18,7 @@ using Object=UnityEngine.Object;
 //   View    camera pitch, yaw, roll and reticle under fixed look input through a cast, sprint turn, heavy hit, execution
 //   Energy  how far the body sinks, turns and drives in light and heavy blows and in a cast
 [InitializeOnLoad]
-public static class RigCheck
+public static partial class RigCheck
 {
     const string Key="Dungeon.RigCheck",Out="Logs/Combat/Rig/";
     static IEnumerator job;
@@ -27,7 +27,8 @@ public static class RigCheck
     static FirstPersonController legs;static CharacterController shell;static Animator anim;static Transform visual;
     static readonly Dictionary<string,Transform> bone=new();
     static RigCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
-    public static void Run()=>Begin("hands lean view energy");
+    public static void Run()=>Begin("hands lean view energy more");
+    public static void More()=>Begin("more");
     public static void Hands()=>Begin("hands");
     public static void Lean()=>Begin("lean");
     public static void View()=>Begin("view");
@@ -87,6 +88,7 @@ public static class RigCheck
         if(mode.Contains("lean")){var run=LeanRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("view")){var run=ViewRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("energy")){var run=EnergyRun();while(run.MoveNext())yield return null;}
+        if(mode.Contains("more")){var run=MoreRun();while(run.MoveNext())yield return null;}
         Intact("at the end of the run");
     }
     // Section 2: what kind of rig this is, and that no test or layer ever changed a bone's length or scale.

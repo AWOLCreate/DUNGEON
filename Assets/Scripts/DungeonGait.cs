@@ -316,23 +316,102 @@ public sealed class DungeonGait
     {
         if(!actor || GripFreeHand)return false;
         var h=CastingContext.HandsOf(actor);
-        if(!h.main || h.off || !h.offFree || h.mainTwoHanded || h.offTwoHanded)return false;
-        // Until equipment installs its resolver the fallback answers "may cast", which a two-handed catalyst also may.
-        return CastingContext.Hands!=null || !(h.main.twoHanded || h.main.paired);
+        // Physically empty, beside a weapon in the other hand. (Without equipment's resolver the fallback cannot tell a
+        // two-handed hold, so the item's own flags are asked.)
+        return h.main && h.offEmpty && (CastingContext.Hands!=null || !(h.main.twoHanded || h.main.paired));
+    }
+    // The mirror case: the weapon is carried in the off hand (a staff or other conduit held left) and the main hand has
+    // nothing, yet the weapon's clips close that hand on a haft that is not there.
+    public static bool FreeMainHand(CombatController actor)
+    {
+        if(!actor || GripFreeHand || CastingContext.Hands==null)return false;
+        var h=CastingContext.HandsOf(actor);
+        return h.off && h.mainEmpty && actor.Weapon;
     }
     // What the pose writer last applied, for trials: overall lean (degrees forward, right), the share of the body's own
     // (clip) lean it took out, the free hand's weights and the cast drive (-1 gathered .. +1 driven through).
     public Vector2 LeanShown {get;private set;}
-    public float FreeHand=>freeHand;
-    public float FreeArm=>freeHand*Mathf.SmoothStep(0,1,freeArm);
+    public float FreeHand=>freeHand[0];
+    public float FreeArm=>freeHand[0]*Mathf.SmoothStep(0,1,freeArm[0]);
+    public float FreeMain=>freeHand[1];
     public float CastDrive=>castNow;
-    readonly int[] armL=new int[4],legs=new int[6];
+    // The cast's body profile in use (a school's or a kind's name), and what the drives added on the last frame:
+    // degrees of pitch, of turn at the hips and at the chest, and metres the pelvis lowered.
+    public string CastProfile=>castSpec.name;
+    public Vector4 DriveShown {get;private set;}
+    // 0-1: the limp, the guarded carriage and the deflection turn shown on the last frame.
+    public float LimpShown {get;private set;}
+    public float CarriageShown {get;private set;}
+    public float ParryShown {get;private set;}
+    readonly int[][] arms={new int[4],new int[4]};
+    readonly int[] legs=new int[6];
     readonly int chest,neck,hipsIndex;
-    Quaternion looseUpper,looseLower,looseHand;
-    float freeHand,freeArm;
+    readonly Quaternion[] looseUpper=new Quaternion[2],looseLower=new Quaternion[2],looseHand=new Quaternion[2];
+    readonly float[] freeHand=new float[2],freeArm=new float[2];
     Vector2 flat,leanNow,leanRate,leanBase,leanRef;
-    float leanScale=1,leanOwn=1,castNow,castRate;
+    float leanScale=1,leanOwn=1,castNow,castRate,slope,castCharge,sinkNow,sinkRate,pitchNow,pitchRate,parryKick;
+    int deflections=-1;
     bool leanBegun;
+    InjuryState injury;HitReaction hurt;InjuryPosture hurtPose;AbilityCaster caster;bool looked;
+    CastBody castSpec=CastBody.Plain;
+    // ---- Section 6: how the body gathers and lets go for a cast. One profile per school (and a few kinds of spell), so
+    // that a watcher can tell them apart without the effect: metres the stance lowers, degrees the hips and the casting
+    // shoulder turn away in the gather, the chest's pitch in the gather, what the release drives back through, and the
+    // spring it all moves on (rad/s, damping). charge: the gather deepens as the charge builds.
+    public struct CastBody
+    {
+        public string name;public float sink,hipAway,chestAway,gatherPitch,driveHip,driveChest,drivePitch,w,z;public bool charge;
+        public static readonly CastBody Plain=new CastBody{name="Plain",sink=.045f,hipAway=9,chestAway=8,gatherPitch=1.5f,driveHip=5,driveChest=7,drivePitch=5,w=13,z=.6f};
+        CastBody Scaled(float k,float quick,string tag)
+        {
+            var c=this;c.name+=tag;c.sink*=k;c.hipAway*=k;c.chestAway*=k;c.gatherPitch*=k;c.driveHip*=k;c.driveChest*=k;c.drivePitch*=k;c.w*=quick;return c;
+        }
+        public static CastBody For(AbilityDefinition a)
+        {
+            var c=Plain;
+            if(a==null)return c;
+            string id=a.id??"";
+            bool ward=a.targeting==AbilityTargeting.Self && (id.Contains("barrier") || id.Contains("armor") || id.Contains("shield") || id.Contains("ward") || id.Contains("guard"));
+            if(id.Contains("summon"))
+                // Summoning: a deliberate placement, slow, reaching down to the ground.
+                c=new CastBody{name="Summoning",sink=.05f,hipAway=2,chestAway=2,gatherPitch=7,driveHip=1,driveChest=2,drivePitch=3,w=6,z=.95f};
+            else if(ward)
+                // Defence: a braced guard. It lowers and holds; nothing is thrown.
+                c=new CastBody{name="Defence",sink=.05f,hipAway=0,chestAway=0,gatherPitch=2,driveHip=0,driveChest=0,drivePitch=-1,w=16,z=.8f};
+            else if(a.Heals)
+                // Healing: gathers inward, then opens to give.
+                c=new CastBody{name="Healing",sink=.02f,hipAway=0,chestAway=0,gatherPitch=5,driveHip=0,driveChest=0,drivePitch=-3,w=8,z=.9f};
+            else switch(a.discipline)
+            {
+                // Fire: a sweeping release, the chest carried well through.
+                case AbilityDiscipline.Pyromancy:c=new CastBody{name="Fire",sink=.04f,hipAway=8,chestAway=12,gatherPitch=1,driveHip=8,driveChest=14,drivePitch=3,w=11,z=.55f};break;
+                // Lightning: a small gather and a sharp snap.
+                case AbilityDiscipline.StormMagic:c=new CastBody{name="Lightning",sink=.02f,hipAway=4,chestAway=6,gatherPitch=0,driveHip=3,driveChest=9,drivePitch=4,w=24,z=.5f};break;
+                // Ice: a controlled extension, slow, no overshoot, straight ahead.
+                case AbilityDiscipline.Cryomancy:c=new CastBody{name="Ice",sink=.03f,hipAway=3,chestAway=3,gatherPitch=1,driveHip=2,driveChest=3,drivePitch=8,w=7,z=.95f};break;
+                // Arcane: rotation, hips and shoulders wound and unwound.
+                case AbilityDiscipline.Arcana:c=new CastBody{name="Arcane",sink=.035f,hipAway=13,chestAway=12,gatherPitch=0,driveHip=11,driveChest=12,drivePitch=2,w=12,z=.6f};break;
+                // Divine: an open posture, the chest lifted and the stance rising.
+                case AbilityDiscipline.DivineMagic:c=new CastBody{name="Divine",sink=-.012f,hipAway=0,chestAway=0,gatherPitch=-5,driveHip=0,driveChest=0,drivePitch=-2,w=8,z=.9f};break;
+                // Dark: restrained tension, hunched and held in.
+                case AbilityDiscipline.Necromancy:case AbilityDiscipline.ShadowArts:c=new CastBody{name="Dark",sink=.035f,hipAway=3,chestAway=2,gatherPitch=6,driveHip=2,driveChest=3,drivePitch=2,w=9,z=.95f};break;
+                // Earth (the Gravity school): a grounded push, low and straight.
+                case AbilityDiscipline.GravityMagic:c=new CastBody{name="Earth",sink=.075f,hipAway=2,chestAway=2,gatherPitch=3,driveHip=1,driveChest=2,drivePitch=9,w=10,z=.7f};break;
+                case AbilityDiscipline.UtilityMagic:c=Plain.Scaled(.6f,1,"");c.name="Utility";break;
+            }
+            var mode=CastRules.Mode(a);
+            // A toggle is a brief activation; a charge deepens as it builds; a channel is held (see the pose writer).
+            if(mode==CastMode.Toggle)c=c.Scaled(.5f,1.5f," toggle");
+            else if(mode==CastMode.Charge){c.charge=true;c.name+=" charge";}
+            else if(mode==CastMode.Hold)c.name+=" channel";
+            return c;
+        }
+    }
+    static Quaternion At(Cycle clip,float t,int i)
+    {
+        float f=Mathf.Repeat(t,1.0001f)*clip.frames;int a=Mathf.Min(clip.frames-1,(int)f);int n=clip.rotations.Length/(clip.frames+1);
+        return Quaternion.Slerp(clip.rotations[a*n+i],clip.rotations[(a+1)*n+i],f-a);
+    }
     // Overall lean for a speed straight ahead (m/s): the person's table, walk 3-6, run 7-12, sprint 15-22 degrees.
     static float LeanAhead(float s)=>s<=2?2.3f*s:s<=4?4.6f+2.5f*(s-2):Mathf.Min(20,9.6f+4.5f*(s-4));
     // A damped spring stepped exactly, so the motion is the same at any frame rate.
@@ -408,8 +487,8 @@ public sealed class DungeonGait
         var transforms=animator.GetComponentsInChildren<Transform>();
         spine=Array.IndexOf(bank.names,"Spine");
         chest=Array.IndexOf(bank.names,"Chest");neck=Array.IndexOf(bank.names,"Neck");hipsIndex=Array.IndexOf(bank.names,"Hips");
-        var arm=new[]{"LeftShoulder","LeftUpperArm","LeftLowerArm","LeftHand"};
-        for(int i=0;i<4;i++)armL[i]=Array.IndexOf(bank.names,arm[i]);
+        var arm=new[]{"Shoulder","UpperArm","LowerArm","Hand"};
+        for(int i=0;i<4;i++){arms[0][i]=Array.IndexOf(bank.names,"Left"+arm[i]);arms[1][i]=Array.IndexOf(bank.names,"Right"+arm[i]);}
         var leg=new[]{"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"};
         for(int i=0;i<6;i++)legs[i]=Array.IndexOf(bank.names,leg[i]);
         for(int i=0;i<joints.Length;i++)
@@ -505,13 +584,20 @@ public sealed class DungeonGait
         locomotion=!(remote?remote.grounded:controller.isGrounded)?"Air":pivot>.2f?"Pivot":move<.1f?"Idle":
             lateral>.5f?(direction.x<0?"Strafe L":"Strafe R"):back?"Back":runMix>.5f?"Run":jogMix>.5f?"Jog":"Walk";
         phase=Mathf.Repeat(phase+dt*(Mathf.Min(3.1f,actual*(x+z))+pivot*1.35f),1);
-        Sample(back?clips["Back"]:walk,phase,1);
+        if(!looked && combat){looked=true;injury=InjuryState.Of(combat,false);hurt=combat.GetComponent<HitReaction>();hurtPose=combat.GetComponent<InjuryPosture>();caster=combat.GetComponent<AbilityCaster>();}
+        if(combat && !injury && Time.frameCount%30==0){injury=InjuryState.Of(combat,false);hurt=combat.GetComponent<HitReaction>();hurtPose=combat.GetComponent<InjuryPosture>();}
+        // Section 27: a limp. The hurt leg's time on the ground is hurried through and the sound leg's drawn out, so the
+        // step on the hurt side is the short one; the footfalls still follow the distance covered.
+        float limping=injury && !injury.Dead?injury.Limp*move*RigTuning.Live.injury:0;
+        int hurtLeg=hurtPose?hurtPose.Side:1;
+        float stepPhase=limping>0?Mathf.Repeat(phase-.3f*limping/(2*Mathf.PI)*Mathf.Sin(2*Mathf.PI*(phase-(hurtLeg>0?.25f:.75f))),1):phase;
+        Sample(back?clips["Back"]:walk,stepPhase,1);
         if(!back)
         {
-            Sample(jog,phase,jogMix);
-            Sample(run,phase,runMix);
+            Sample(jog,stepPhase,jogMix);
+            Sample(run,stepPhase,runMix);
         }
-        Sample(side,phase,lateral);
+        Sample(side,stepPhase,lateral);
         Sample(clips["Idle"],idle,1-move);
         if(pivot>.01f)Sample(clips[turnSpeed>0?"StrafeRight":"StrafeLeft"],phase,pivot*.43f);
         if(!(remote?remote.grounded:controller.isGrounded))
@@ -535,7 +621,7 @@ public sealed class DungeonGait
         }
         // The free off hand's arm is the body's own traversal arm (hanging at rest, swinging with the stride, thrown by a
         // jump or a landing), remembered here before the fighting layers put the weapon stance over the upper body.
-        looseUpper=Posed(armL[1]);looseLower=pose[armL[2]];looseHand=pose[armL[3]];
+        for(int hand=0;hand<2;hand++){looseUpper[hand]=Posed(arms[hand][1]);looseLower[hand]=pose[arms[hand][2]];looseHand[hand]=pose[arms[hand][3]];}
         if(combat && combat.Style && combat.Blend>0)
         {
             float amount=combat.Blend;
@@ -677,49 +763,76 @@ public sealed class DungeonGait
         bool grounded=remote?remote.grounded:controller.isGrounded;
         bool skidding=remote?remote.slide>0:motor && motor.SlideBlend>0;
         bool engaged=combat && (combat.Attack!=null || combat.Guarding || combat.ExtraPose!=null);
-        // ---- Section 3: an empty off hand beside a one-handed weapon. The stance, guard and strike clips were authored
-        // with a second hand closed on the weapon; with nothing in that hand it showed as a raised fist gripping air.
-        // Out of an action the arm is the body's traversal arm; in a strike, guard or reaction it keeps the clip's arm,
-        // which balances the blow; the fingers are relaxed throughout (below, after the hand shapes are carried).
-        bool offEmpty=FreeOffHand(combat) && combat.Blend>0;
-        freeHand=Mathf.MoveTowards(freeHand,offEmpty?1:0,dt*6);
-        freeArm=Mathf.MoveTowards(freeArm,offEmpty && !engaged && !low && !skidding?1:0,dt*(engaged?9:3.2f));
-        if(freeHand>0 && freeArm>0)
+        var tune=RigTuning.Live;
+        float hurting=injury && !injury.Dead?injury.Guard*tune.injury:0;
+        // ---- Section 3: a hand with nothing in it beside a weapon in the other. The stance, guard and strike clips were
+        // authored with both hands closed on the weapon; with nothing in a hand it showed as a raised fist gripping air.
+        // Out of an action the arm is the body's traversal arm (standing, or the bare-handed crouch and slide); in a
+        // strike, guard or reaction it keeps the clip's arm, which balances the blow; the fingers are relaxed (below,
+        // after the hand shapes are carried). Asked of the shared contract (physically empty), never of the gear slots.
+        float crouchW=low?(remote?remote.low:motor.Posture):0;
+        float slideW=low?Mathf.SmoothStep(0,1,remote?remote.slide:motor.SlideBlend):0;
+        float slideAt=low?Mathf.Repeat((remote?remote.skidTime:motor.SlideTime)/.79f,1):0;
+        float stepMix=Mathf.Max(move,pivot*.55f);
+        Quaternion Bare(int i)
         {
-            float w=freeHand*Mathf.SmoothStep(0,1,freeArm)*(1-action);
-            var upperArm=joints[armL[1]];
-            upperArm.rotation=Quaternion.Slerp(upperArm.rotation,hips.parent.rotation*looseUpper,w);
-            joints[armL[2]].localRotation=Quaternion.Slerp(joints[armL[2]].localRotation,looseLower,w);
-            joints[armL[3]].localRotation=Quaternion.Slerp(joints[armL[3]].localRotation,looseHand,w);
+            var book=strikes.clips;
+            var q=Quaternion.Slerp(At(book["LowIdle"],idle,i),At(book[back?"LowBack":"LowForward"],lowPhase,i),stepMix);
+            return slideW>0?Quaternion.Slerp(q,At(book["Slide"],slideAt,i),slideW):q;
+        }
+        for(int hand=0;hand<2;hand++)
+        {
+            bool empty=combat && combat.Blend>0 && (hand==0?FreeOffHand(combat):FreeMainHand(combat));
+            freeHand[hand]=Mathf.MoveTowards(freeHand[hand],empty?1:0,dt*6);
+            freeArm[hand]=Mathf.MoveTowards(freeArm[hand],empty && !engaged?1:0,dt*(engaged?9:3.2f));
+            if(freeHand[hand]<=0 || freeArm[hand]<=0)continue;
+            // A hurt body keeps its empty arm nearer the torso: some of the stance's raised arm is let back in.
+            float w=freeHand[hand]*Mathf.SmoothStep(0,1,freeArm[hand])*(1-action)*(1-.35f*hurting);
+            var upperArm=joints[arms[hand][1]];
+            var aim=hips.parent.rotation*looseUpper[hand];Quaternion fore=looseLower[hand],wrist=looseHand[hand];
+            if(crouchW>0 && HasPose("LowIdle") && HasPose("Slide"))
+            {
+                aim=Quaternion.Slerp(aim,upperArm.parent.rotation*Bare(arms[hand][1]),crouchW);
+                fore=Quaternion.Slerp(fore,Bare(arms[hand][2]),crouchW);wrist=Quaternion.Slerp(wrist,Bare(arms[hand][3]),crouchW);
+            }
+            upperArm.rotation=Quaternion.Slerp(upperArm.rotation,aim,w);
+            joints[arms[hand][2]].localRotation=Quaternion.Slerp(joints[arms[hand][2]].localRotation,fore,w);
+            joints[arms[hand][3]].localRotation=Quaternion.Slerp(joints[arms[hand][3]].localRotation,wrist,w);
         }
         // ---- Section 4: lean and weight transfer. The overall lean (pelvis to neck) follows the body's own smoothed
-        // velocity, its acceleration and braking, and its turn rate, through a damped spring; it is shared between pelvis,
-        // spine and chest, and the legs are solved back onto the feet the gait placed.
+        // velocity, its acceleration and braking, its turn rate and the slope, through a damped spring; it is shared
+        // between pelvis, spine and chest, and the legs are solved back onto the feet the gait placed. Every number is
+        // in RigTuning (Inspector).
         if(!LegacyLean)
         {
             flat=Vector2.Lerp(flat,new Vector2(v.x,v.z),1-Mathf.Exp(-10*dt));
-            float ahead=flat.y>=0?LeanAhead(flat.y):-5.2f*Mathf.Clamp(-flat.y/4,0,1.25f);
-            float aside=7.6f*Mathf.Clamp(flat.x/4,-1.25f,1.25f);
+            // A weapon stance already crouches the body forward: it takes a little less.
+            float armed=combat && combat.Weapon?Mathf.Lerp(1,tune.leanArmed,combat.Blend):1;
+            float ahead=flat.y>=0?tune.leanAhead.Evaluate(flat.y)*armed:-tune.leanBack*Mathf.Clamp(-flat.y/4,0,1.25f);
+            float aside=tune.leanAside*Mathf.Clamp(flat.x/4,-1.25f,1.25f);
             // Into a turn, by how hard the path curves; with and against a change of speed; into a slope; under a load.
-            aside+=Mathf.Clamp(turnSpeed*flat.magnitude*.023f,-13,13);
-            ahead+=Mathf.Clamp(lean.z*.3f,-4,4)+5*load;
-            aside+=Mathf.Clamp(lean.x*.25f,-3,3);
-            if(grounded && actual>.6f)ahead+=Mathf.Clamp(v.y/actual*12,-4,6);
+            aside+=Mathf.Clamp(turnSpeed*flat.magnitude*tune.leanTurn,-tune.leanTurnMost,tune.leanTurnMost);
+            ahead+=Mathf.Clamp(lean.z*tune.leanChange.x,-tune.leanChangeMost.x,tune.leanChangeMost.x)+tune.leanLoad*load;
+            aside+=Mathf.Clamp(lean.x*tune.leanChange.y,-tune.leanChangeMost.y,tune.leanChangeMost.y);
+            slope=Mathf.Lerp(slope,grounded && actual>.6f?Mathf.Clamp(v.y/actual,-.5f,.6f):0,1-Mathf.Exp(-6*dt));
+            ahead+=slope*tune.leanSlope;
             var want=new Vector2(ahead,aside);
-            // A settling dead zone, then one limit for any direction (22 degrees ahead, 15 aside).
+            // A settling dead zone, then one limit for any direction.
             float size=want.magnitude;
-            want=size<.4f?Vector2.zero:want*((size-.4f)/size);
-            float over=want.x*want.x/(22f*22f)+want.y*want.y/(15f*15f);
+            want=size<tune.leanDeadZone?Vector2.zero:want*((size-tune.leanDeadZone)/size);
+            float over=want.x*want.x/(tune.leanLimit.x*tune.leanLimit.x)+want.y*want.y/(tune.leanLimit.y*tune.leanLimit.y);
             if(over>1)want/=Mathf.Sqrt(over);
             // Actions own their own body: a strike, guard, reaction, crouch, slide, jump or landing takes most of the lean
             // out and keeps the clip's own; a cast keeps some.
-            bool casting=combat && combat.CastGesture.Weight>0;
-            float scale=skidding?0:engaged?(combat.Guarding?.45f:combat.Attack!=null?.35f:.2f):!grounded?.4f:landing>0?.6f:low?.5f:casting?.6f:1;
+            var gesture=combat?combat.CastGesture:null;
+            bool casting=gesture!=null && gesture.Weight>0;
+            float scale=skidding?0:engaged?(combat.Guarding?tune.leanGuard:combat.Attack!=null?tune.leanStrike:tune.leanReaction):
+                !grounded?tune.leanAir:landing>0?tune.leanLanding:low?tune.leanCrouch:casting?tune.leanCast:1;
             bool own=!engaged && !skidding && !low && grounded && landing<=0 && action<=0;
             leanScale=Mathf.MoveTowards(leanScale,scale,dt*4);
             leanOwn=Mathf.MoveTowards(leanOwn,own?1:0,dt*4);
-            Spring(ref leanNow.x,ref leanRate.x,want.x*leanScale,9,.62f,dt);
-            Spring(ref leanNow.y,ref leanRate.y,want.y*leanScale,9,.62f,dt);
+            Spring(ref leanNow.x,ref leanRate.x,want.x*leanScale,tune.leanSpring.x,Mathf.Clamp(tune.leanSpring.y,.05f,.98f),dt);
+            Spring(ref leanNow.y,ref leanRate.y,want.y*leanScale,tune.leanSpring.x,Mathf.Clamp(tune.leanSpring.y,.05f,.98f),dt);
             // The clips lean too (a run by 5 degrees bare-handed, by none under a weapon stance). The lean shown is
             // measured from the standing pose, so what the clip already has is taken out of what is added.
             var line=Line(visual);
@@ -728,39 +841,132 @@ public sealed class DungeonGait
             if(own && move<.02f && pivot<.02f)leanRef=Vector2.Lerp(leanRef,line,1-Mathf.Exp(-3*dt));
             var add=Vector2.ClampMagnitude(leanNow-(leanBase-leanRef)*leanOwn,24);
             LeanShown=leanNow;
-            // ---- Section 6: a cast gathers (the stance lowers, the hips turn a little away, the casting shoulder is
-            // drawn back) and drives back through on release, then recovers. A quick cast only has time for a short one.
-            var gesture=combat?combat.CastGesture:null;
+            float hipTurn=0,chestTurn=0,sink=0;Vector2 push=default;
+            // ---- Section 6, casts: the body gathers (the stance lowers, the hips turn a little away, the casting shoulder
+            // is drawn back) and drives back through on release, then recovers. Each school has its own profile (CastBody).
+            // A quick cast only has time for a short gather; a channel holds a part of its gather and works at it; a
+            // charge deepens as it builds; a toggle is a brief activation.
+            var spell=caster?caster.Pending:null;
+            var stage=caster?caster.Stage:CastStage.None;
+            if(spell!=null){castSpec=CastBody.For(spell);castCharge=Mathf.Clamp01(caster.Charge);}
+            else
+            {
+                castCharge=Mathf.MoveTowards(castCharge,0,dt*4);
+                if(!casting && Mathf.Abs(castNow)<.01f)castSpec=CastBody.Plain;
+            }
             float drive=0;
-            if(gesture!=null && gesture.Weight>0 && !StillCast)
-                drive=gesture.Showing.EndsWith("Ready")?-gesture.Weight:gesture.Showing.EndsWith("Release")?gesture.Weight:0;
-            Spring(ref castNow,ref castRate,drive,13,.6f,dt);
-            float gather=Mathf.Max(0,-castNow),through=Mathf.Max(0,castNow);
+            if(casting && !StillCast)drive=gesture.Showing.EndsWith("Ready")?-gesture.Weight:gesture.Showing.EndsWith("Release")?gesture.Weight:0;
+            bool channel=spell!=null && stage==CastStage.Sustained && !StillCast;
+            if(channel)drive=-.7f;
+            if(castSpec.charge && drive<0)drive*=.45f+.55f*castCharge;
+            Spring(ref castNow,ref castRate,drive,castSpec.w,castSpec.z,dt);
+            float gather=Mathf.Max(0,-castNow)*tune.castDrive,through=Mathf.Max(0,castNow)*tune.castDrive;
             // The casting side: the free or catalyst hand is the left; a raised weapon is the right.
             float sideOf=gesture!=null && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Symbol)?-1:1;
-            float hipTurn=sideOf*(9*gather-5*through),chestTurn=sideOf*(8*gather-7*through),sink=.045f*gather-.004f*through;
-            add.x+=1.5f*gather+5*through;
-            if(add.sqrMagnitude>1e-4f || Mathf.Abs(castNow)>1e-3f)
+            float effort=channel?Mathf.Sin(Time.time*Mathf.PI*3.2f):castSpec.charge?Mathf.Sin(Time.time*Mathf.PI*18)*castCharge:0;
+            hipTurn+=sideOf*(castSpec.hipAway*gather-castSpec.driveHip*through);
+            chestTurn+=sideOf*(castSpec.chestAway*gather-castSpec.driveChest*through)+(channel?0:.7f)*effort*gather;
+            sink+=castSpec.sink*gather-.004f*through+(channel?.008f*effort*gather:0);
+            add.x+=castSpec.gatherPitch*gather+castSpec.drivePitch*through+(channel?1.2f*effort*gather:0);
+            // ---- Section 6, strikes: the clips carry the swing; the body's commitment is added by weight. A light blow
+            // barely plants; a heavy one loads the hips before it lands and follows through after; a finishing strike
+            // most of all; a held charge sinks and coils further as it builds and trembles with the strain.
+            float wantSink=0,wantPitch=0,strain=0;
+            if(combat && combat.Attack!=null)
+            {
+                var blow=combat.Attack;float prog=combat.Progress,begins=Mathf.Max(.01f,blow.active.x),ends=Mathf.Max(blow.active.y,begins+.01f);
+                float mass=Mathf.Clamp((combat.Weapon?combat.Weapon.weight:1.5f)/4f,.35f,1.5f);
+                float force=(blow.context==AttackContext.Execution?1.3f:blow.heavy?1:.35f)*tune.strikeDrive;
+                float loading=prog<begins?Mathf.SmoothStep(0,1,prog/begins):1-Mathf.SmoothStep(0,1,(prog-begins)/(ends-begins));
+                float carry=prog<begins?0:Mathf.SmoothStep(0,1,(prog-begins)/(ends-begins))*(1-Mathf.SmoothStep(0,1,(prog-ends)/Mathf.Max(.01f,1-ends)));
+                wantSink=.022f*force*mass*loading+.012f*force*carry;
+                wantPitch=-1.5f*force*loading+4.5f*force*mass*carry;
+                float charge=combat.ChargeShown*tune.strikeDrive;
+                if(charge>0){wantSink+=.03f*charge;wantPitch-=2*charge;strain=.6f*Mathf.Sin(Time.time*Mathf.PI*16)*charge;}
+            }
+            // A deflection: the torso turns with the weapon that carries the blow aside, and the stance braces.
+            if(combat)
+            {
+                if(deflections>=0 && combat.Deflections>deflections)parryKick=1;
+                deflections=combat.Deflections;
+            }
+            parryKick=Mathf.MoveTowards(parryKick,0,dt*2.2f);
+            float parry=parryKick*parryKick*(3-2*parryKick)*tune.parryDrive;
+            ParryShown=parry;
+            if(combat && combat.Phase==CombatPhase.Parry)wantSink+=.01f*tune.parryDrive;
+            wantSink+=.02f*parry;wantPitch-=2.5f*parry;
+            Spring(ref sinkNow,ref sinkRate,wantSink,16,.8f,dt);
+            Spring(ref pitchNow,ref pitchRate,wantPitch,16,.7f,dt);
+            sink+=sinkNow;add.x+=pitchNow;chestTurn+=strain+10*parry;hipTurn+=4*parry;
+            // ---- Sections 26-27, the whole-body share (InjuryPosture lays the torso's own over this afterwards).
+            // A limp: the pelvis drops over the hurt leg while it bears weight. A staff in the hand takes some of it.
+            float bump=0;
+            bool staff=combat && combat.Weapon && (combat.Weapon.conduit==ConduitKind.Staff || combat.Weapon.conduit==ConduitKind.Greatstaff);
+            if(limping>.001f && grounded && !low)
+            {
+                float half=hurtLeg>0?(phase>=.5f?(phase-.5f)*2:-1):(phase<.5f?phase*2:-1);
+                bump=half>=0?Mathf.Sin(half*Mathf.PI)*limping*leanOwn:0;
+                sink+=.028f*bump*(staff?.6f:1);
+                add.y+=hurtLeg*1.2f*bump;
+            }
+            LimpShown=bump;
+            // A blow: the pelvis gives away from it, the knees take some, and a blow to one side turns the body with it.
+            if(hurt)
+            {
+                float jolt=hurt.Intensity*tune.injury;
+                if(jolt>0)
+                {
+                    var src=hurt.LastLocal;
+                    push-=new Vector2(src.x,src.z)*.05f*jolt;
+                    sink+=(src.z<0?.04f:.025f)*jolt;
+                    hipTurn+=src.x*5*jolt;chestTurn+=src.x*6*jolt;
+                }
+            }
+            // Injured carriage by what is held, out of any action: a heavy two-handed weapon drags the stance down.
+            float carriage=hurting*leanOwn*(combat && combat.Weapon && combat.Blend>0?1:0);
+            CarriageShown=carriage;
+            if(carriage>.01f && combat.HeldTwoHanded)sink+=.015f*carriage;
+            DriveShown=new Vector4(add.x-(leanNow.x-(leanBase.x-leanRef.x)*leanOwn),hipTurn,chestTurn,sink);
+            if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f)
             {
                 var sp=joints[spine];var ch=joints[chest];var nk=joints[neck];
                 float whole=Mathf.Max(.01f,(nk.position-hips.position).magnitude);
                 float upper1=(nk.position-sp.position).magnitude/whole,upper2=(nk.position-ch.position).magnitude/whole;
-                // Shares of the whole: 30% at the pelvis, 35% at the spine, 35% at the chest, scaled so the line from
-                // pelvis to neck turns by the amount asked and no joint takes it all.
-                float unit=1/(.3f+.35f*upper1+.35f*upper2);
-                Quaternion Turn(float share,float about)=>Quaternion.AngleAxis(about,visual.up)*
-                    Quaternion.AngleAxis(add.x*share*unit,visual.right)*Quaternion.AngleAxis(-add.y*share*unit,visual.forward);
+                // Shares of the whole at the pelvis, the spine and the chest, scaled so the line from pelvis to neck
+                // turns by the amount asked and no joint takes it all.
+                var share=tune.leanShares;
+                float unit=1/Mathf.Max(.1f,share.x+share.y*upper1+share.z*upper2);
+                Quaternion Turn(float part,float about)=>Quaternion.AngleAxis(about,visual.up)*
+                    Quaternion.AngleAxis(add.x*part*unit,visual.right)*Quaternion.AngleAxis(-add.y*part*unit,visual.forward);
                 var lf=joints[legs[2]];var rf=joints[legs[5]];
                 Vector3 lp=lf.position,rp=rf.position;Quaternion lr=lf.rotation,rr=rf.rotation;
-                hips.rotation=Turn(.3f,hipTurn)*hips.rotation;
-                sp.rotation=Turn(.35f,chestTurn*.5f)*sp.rotation;
-                ch.rotation=Turn(.35f,chestTurn*.5f)*ch.rotation;
-                // The head rides the lean but keeps some of its level: nearly half of the forward lean comes back at the neck.
-                nk.rotation=Quaternion.AngleAxis(-Mathf.Clamp(add.x,-8,20)*.45f,visual.right)*Quaternion.AngleAxis(-(hipTurn+chestTurn)*.6f,visual.up)*nk.rotation;
+                hips.rotation=Turn(share.x,hipTurn)*hips.rotation;
+                sp.rotation=Turn(share.y,chestTurn*.5f)*sp.rotation;
+                ch.rotation=Turn(share.z,chestTurn*.5f)*ch.rotation;
+                // The head rides the lean but keeps some of its level, and stays on what the eyes are on through a turn.
+                nk.rotation=Quaternion.AngleAxis(-Mathf.Clamp(add.x,-8,20)*tune.neckReturn,visual.right)*Quaternion.AngleAxis(-(hipTurn+chestTurn)*.6f,visual.up)*nk.rotation;
                 // Weight goes with the lean: the pelvis travels a little the way the body leans, and lowers for a gather.
-                hips.position+=visual.rotation*new Vector3(add.y*.0012f,-sink,add.x*.0012f);
+                hips.position+=visual.rotation*new Vector3(add.y*tune.leanTravel+push.x,-sink,add.x*tune.leanTravel+push.y);
                 Leg(joints[legs[0]],joints[legs[1]],lf,lp,lr,visual.forward);
                 Leg(joints[legs[3]],joints[legs[4]],rf,rp,rr,visual.forward);
+            }
+            // Section 27, the arms: a hurt body carries what it holds differently when it is only travelling or resting.
+            // A sword is let down on the move; a dagger or a grimoire is drawn in close; a shield droops at rest; a staff is
+            // set down with the hurt leg's step. Never in a strike, guard, reaction or cast: grip, aim and guard are kept.
+            if((carriage>.01f || bump>.001f && staff) && !casting && combat)
+            {
+                var held=CastingContext.HandsOf(combat);
+                var item=combat.Weapon;
+                bool close=item.paired || item.conduit==ConduitKind.Grimoire || combat.Style && combat.Style.name.Contains("Dagger");
+                var weaponArm=joints[arms[1][1]];var offArm=joints[arms[0][1]];
+                float lower=combat.HeldTwoHanded?7:close?-5:13*move;
+                weaponArm.rotation=Quaternion.AngleAxis(lower*carriage+(staff?9*bump:0),visual.right)*Quaternion.AngleAxis(close?-9*carriage:0,visual.up)*weaponArm.rotation;
+                if(held.off && !held.offEmpty && !combat.HeldTwoHanded)
+                {
+                    bool book=held.off.conduit==ConduitKind.Grimoire;
+                    float droop=book?-6:combat.Shielded?12*(1-move):0;
+                    if(droop!=0)offArm.rotation=Quaternion.AngleAxis(droop*carriage,visual.right)*Quaternion.AngleAxis(book?9*carriage:0,visual.up)*offArm.rotation;
+                }
             }
         }
         // Keep the imported digit bends independent of interaction upper-body masks.
@@ -776,13 +982,16 @@ public sealed class DungeonGait
                 if(fingers[i])joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,loose!=null?Quaternion.Slerp(hand.rotations[i],loose.rotations[i],curl):hand.rotations[i],w);
         }
         Fist();
-        if(freeHand>0 && HasPose("Hand_RestX") && HasPose("Hand_LooseX"))
+        for(int hand=0;hand<2;hand++)
         {
-            // Relaxed and slightly curled; a little closer on the move and in the effort of a strike.
+            if(freeHand[hand]<=0 || !HasPose("Hand_RestX") || !HasPose("Hand_LooseX"))continue;
+            // Relaxed and slightly curled; a little closer on the move and in the effort of a strike. An empty weapon-side
+            // hand closes again for a blow of its own.
+            float much=freeHand[hand]*(hand==1?Mathf.SmoothStep(0,1,freeArm[hand]):1);
             float curl=Mathf.Clamp01(.2f+.55f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,speed))+(combat && combat.Attack!=null?.3f:0));
             var open=strikes.clips["Hand_RestX"].rotations;var closed=strikes.clips["Hand_LooseX"].rotations;
-            for(int i=armL[3]+1;i<joints.Length && fingers[i] && joints[i].name.StartsWith("Left");i++)
-                joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,Quaternion.Slerp(open[i],closed[i],curl),freeHand);
+            for(int i=arms[hand][3]+1;i<joints.Length && fingers[i];i++)
+                joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,Quaternion.Slerp(open[i],closed[i],curl),much);
         }
         Joints?.Apply(joints);
         // Rotation blending can lower the sole between two otherwise valid poses.
