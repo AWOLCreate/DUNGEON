@@ -10,12 +10,14 @@ public sealed class GuardWarning:MonoBehaviour
     public static int Warned {get;private set;}     // blows that cannot be blocked
     public static int Cautioned {get;private set;}  // blows that cannot be parried
     public static Kind Current {get;private set;}
-    public static string Text=>Current==Kind.Unblockable?"CANNOT BE BLOCKED    /    Move":Current==Kind.Unparryable?"Cannot be parried    /    Block or move":"";
+    // Section 22: no words. The creature's crimson glow (UnblockableGlow) and its own alarm carry the warning; kept for callers.
+    public static string Text=>"";
     static GuardWarning live;
     readonly Dictionary<MonsterBrain,(MonsterStrike strike,float began)> told=new();
     Vector3 from;
     float shownUntil;
-    GUIStyle face;
+    // Where the worst current wind-up comes from (secondary cues such as audio may read it).
+    public static Vector3 Source=>live?live.from:default;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -51,30 +53,5 @@ public sealed class GuardWarning:MonoBehaviour
         if(worst!=Kind.None){Current=worst;shownUntil=Time.time+.25f;}
         else if(Time.time>=shownUntil)Current=Kind.None;
         if(told.Count>64)told.Clear();
-    }
-    void OnGUI()
-    {
-        if(Current==Kind.None || Event.current.type!=EventType.Repaint)return;
-        var who=DungeonParty.Local<PlayerAttack>();
-        var combat=who?who.GetComponent<CombatController>():null;
-        if(!combat || combat.MenuOpen || DungeonParty.Menu)return;
-        bool grave=Current==Kind.Unblockable;
-        face??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,fontSize=14};
-        face.normal.textColor=grave?new Color(1,.36f,.24f):new Color(1,.74f,.34f);
-        float w=grave?300:330,x=Screen.width*.5f-w*.5f,y=Screen.height*.5f+46;
-        var unscaled=GUI.matrix;
-        GUIUtility.ScaleAroundPivot(Vector2.one*GameSettings.HudScale,new Vector2(Screen.width*.5f,y));
-        GUI.Box(new Rect(x,y,w,26),GUIContent.none);
-        GUI.Label(new Rect(x,y,w,26),Text,face);
-        GUI.matrix=unscaled;
-        if(!grave)return;
-        // A red bar on the side of the screen the blow comes from.
-        var saved=GUI.color;
-        Vector3 d=who.transform.InverseTransformDirection(from-who.transform.position);
-        GUI.color=new Color(1,.2f,.12f,.55f+.3f*Mathf.Sin(Time.unscaledTime*22));
-        bool side=Mathf.Abs(d.x)>Mathf.Abs(d.z);
-        GUI.DrawTexture(side?new Rect(d.x<0?0:Screen.width-7,Screen.height*.2f,7,Screen.height*.6f):
-            new Rect(Screen.width*.2f,d.z>0?0:Screen.height-7,Screen.width*.6f,7),Texture2D.whiteTexture);
-        GUI.color=saved;
     }
 }
