@@ -61,27 +61,104 @@ public sealed class BloodTrail : MonoBehaviour
         }
         else still=0;
     }
-    // Lays one drop (or a pool) under the body: the scent record always, the mark only where there is ground.
+    // Lays one drop (or a pool) under the body: the scent record always; the mark only where there is ground it can lie flat
+    // on. Per surface (section 32):
+    //   floor and slopes  mark aligned to the surface normal;
+    //   stairs and ledges the mark is shrunk until every edge point lies on the same tread (markFitTolerance), never hanging
+    //                     over a riser; where even markMinSize does not fit, the scent record only (Unfit);
+    //   standing water    no mark (blood disperses), a weaker, shorter scent record (waterScentShare, waterScentLife; Washed);
+    //   moving bodies     the mark rides with the body (BloodDecals parents it); the scent stays where it fell, in the air;
+    //   tile unloading    the record is anchored to the ground collider: destroyed ground drops it, deactivated ground keeps it.
     public void Deposit(Vector3 at,int severity,bool pool)
     {
         severity=Mathf.Clamp(severity,1,3);
         var t=InjuryTuning.Live;
         Vector3 point=at,normal=Vector3.up;Collider ground=null;
+        Ground(at,out point,out normal,out ground);
+        float intensity=severity/3f*(pool?1.5f:1),seconds=t.scentSeconds;
+        var kind=!ground?ScentGround.None:ground.attachedRigidbody?ScentGround.Moving:ScentGround.Floor;
+        UnityEngine.Object anchor=ground;
+        string from=StatusBearer.Of(this,false) is {} b && b.Has(StatusKind.Bleeding)?$"Bleeding x{b.Stacks(StatusKind.Bleeding)}":"Bleeding";
+        if(WaterAt(ground?point:at,ground,out var water))
+        {
+            kind=ScentGround.Water;anchor=water?water:ground;
+            intensity*=t.waterScentShare;seconds*=t.waterScentLife;
+            Washed++;
+            from+=" (water)";
+        }
+        else if(ground)
+        {
+            // Scattered a little to the side of the line walked, as drops fall.
+            var side=Vector3.ProjectOnPlane(new Vector3((float)dice.NextDouble()-.5f,0,(float)dice.NextDouble()-.5f)*.25f,normal);
+            float size=(new[]{.16f,.24f,.34f}[severity-1])*Mathf.Lerp(.8f,1.2f,(float)dice.NextDouble())*(pool?1.7f:1);
+            float turn=(float)dice.NextDouble()*360;
+            float fit=Fit(point+side,normal,size,turn);
+            var spot=point+side;
+            if(fit<=0){fit=Fit(point,normal,size,turn);spot=point;}
+            if(fit>0)
+            {
+                if(fit<size-1e-4f)Shrunk++;
+                LastSize=fit;
+                BloodDecals.Place(spot,normal,ground,fit,t.decalSeconds,turn);
+            }
+            else Unfit++;
+        }
+        else Skipped++;
+        ScentLedger.Add(this,ground?point:at,intensity,seconds,ScentKind.Blood,from+(pool?" pool":""),kind,anchor);
+        if(pool)Pools++;else Drops++;
+    }
+    public int Washed {get;private set;}
+    public int Shrunk {get;private set;}
+    public int Unfit {get;private set;}
+    public float LastSize {get;private set;}
+    bool Mine(Collider c)=>c.transform.IsChildOf(transform) || c.GetComponentInParent<Health>();
+    void Ground(Vector3 at,out Vector3 point,out Vector3 normal,out Collider ground)
+    {
+        point=at;normal=Vector3.up;ground=null;
         int n=Physics.RaycastNonAlloc(at+Vector3.up*.6f,Vector3.down,hits,3.2f,~0,QueryTriggerInteraction.Ignore);
         float best=float.MaxValue;
         for(int i=0;i<n;i++)
         {
             var h=hits[i];
-            if(h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<Health>())continue;
+            if(Mine(h.collider))continue;
             if(h.distance<best){best=h.distance;point=h.point;normal=h.normal;ground=h.collider;}
         }
-        // Scattered a little to the side of the line walked, as drops fall.
-        var side=new Vector3((float)dice.NextDouble()-.5f,0,(float)dice.NextDouble()-.5f)*.25f;
-        float size=(new[]{.16f,.24f,.34f}[severity-1])*Mathf.Lerp(.8f,1.2f,(float)dice.NextDouble())*(pool?1.7f:1);
-        if(ground)BloodDecals.Place(point+Vector3.ProjectOnPlane(side,normal),normal,ground,size,t.decalSeconds,(float)dice.NextDouble()*360);
-        else Skipped++;
-        string from=StatusBearer.Of(this,false) is {} b && b.Has(StatusKind.Bleeding)?$"Bleeding x{b.Stacks(StatusKind.Bleeding)}":"Bleeding";
-        ScentLedger.Add(this,ground?point:at,severity/3f*(pool?1.5f:1),t.scentSeconds,ScentKind.Blood,from+(pool?" pool":""));
-        if(pool)Pools++;else Drops++;
+    }
+    // The largest size (from `size` down to markMinSize) at which the mark's four corners and four edge midpoints all rest on a
+    // surface within markFitTolerance of the centre's plane; 0 when none does.
+    public float Fit(Vector3 centre,Vector3 normal,float size,float turn)
+    {
+        var t=InjuryTuning.Live;
+        var up=normal.sqrMagnitude>.01f?normal.normalized:Vector3.up;
+        var q=Quaternion.FromToRotation(Vector3.up,up)*Quaternion.AngleAxis(turn,Vector3.up);
+        for(float s=size;s>=t.markMinSize-1e-4f;s*=.75f)
+        {
+            bool flat=true;
+            foreach(var c in Edge)
+            {
+                if(!Rests(centre+q*new Vector3(c.x*s*.5f,0,c.y*s*.5f),up,t.markFitTolerance)){flat=false;break;}
+            }
+            if(flat)return s;
+        }
+        return 0;
+    }
+    static readonly Vector2[] Edge={new(1,1),new(1,-1),new(-1,1),new(-1,-1),new(1,0),new(-1,0),new(0,1),new(0,-1)};
+    bool Rests(Vector3 p,Vector3 up,float tol)
+    {
+        int n=Physics.RaycastNonAlloc(p+up*.2f,-up,hits,.2f+tol,~0,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++)if(!Mine(hits[i].collider) && Mathf.Abs(hits[i].distance-.2f)<=tol)return true;
+        return false;
+    }
+    // Standing water: a StatusZone puddle (Water) around the point, or ground tagged as water (SurfaceSound).
+    public static bool WaterAt(Vector3 p,Collider ground,out StatusZone zone)
+    {
+        zone=null;
+        foreach(var z in StatusZone.All)
+        {
+            if(!z || z.kind!=ZoneKind.Water)continue;
+            var d=p-z.transform.position;
+            if(new Vector2(d.x,d.z).sqrMagnitude<=z.radius*z.radius && Mathf.Abs(d.y)<2){zone=z;return true;}
+        }
+        return ground && SurfaceSound.Of(ground)=="Water";
     }
 }
