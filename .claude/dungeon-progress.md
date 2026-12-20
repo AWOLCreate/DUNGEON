@@ -138,6 +138,10 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - 48c9a41 sp/traps: tripwires (deadfall/alarm) and spike pits in Kista generation (36 pits, 51 wires over seeds 1-12), states, clues, monsters caught, anchors + gizmos, TrapLedger persistence (in-scene), TrapTuning asset. Open: R41.9-15 extended variants, R41.5 jamming, R39.6 prefab variants, R39.8 timed reset, R42.7 boss test, R43.7 bait/loot fields, SaveVault hook.
 
+- bf0e724 sp/injury3: blood per surface (stairs/water/moving/unload), separate injured vs bleeding cues (EVIDENCE 28/0), dropped-loot persistence tested.
+- 4d161a0 sp/qa: ledger refresh 404/969 closed (42%), FRAME_WAITS.md, TrialWait helper. MOSS is installed locally (C:\Users\Titan\MOSS-DUNGEON-Test): heartbeat to be generated with it.
+- a580e35 sp/casting corrective: HUD slot visuals reviewed (40 captures), audio verified short of hearing (device run silenced), all delivery styles incl. 9 new conduits, Sustained branch, CastTuning asset, Announce/Press K removed, Start renamed BeginAttempt. Open: R17.17, R18.9, R18.16 monitor-2 build review.
+
 ## Known test conflicts
 - CampaignCheck hollowdeep 22/3 in .QAMirror on base c87ed7b too (no Hollowdeep work offered): test-copy save/contract state suspected; QB15 passed 23/0 earlier. Lead to re-run in a clean copy.
 - InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
