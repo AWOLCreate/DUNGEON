@@ -60,7 +60,7 @@ public sealed class AmbushDirector : MonoBehaviour
         if(now!=world)
         {
             world=now;formed=false;pendingDay=-1;waitFrames=0;Dusk=null;
-            ScavengerGroups.Clear();GoldenBait.All.RemoveAll(g=>!g);
+            ScavengerGroups.Clear();GoldenBait.All.RemoveAll(g=>!g);pendingLines.Clear();pendingBells.Clear();pendingBarricades.Clear();
             if(world && world.plan!=null){watchedDay=world.plan.day;AmbushLedger.Begin(world.plan.expedition);carriedSeen=DayClock.CarriedOut;}
         }
         if(!world || world.plan==null || !AmbushTuning.Live.enabled || !Authority)return;
@@ -75,6 +75,7 @@ public sealed class AmbushDirector : MonoBehaviour
             ApplyNight(world,day,carried);
             return;
         }
+        if(pendingBarricades.Count>0 && FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude).Length==0){var jobs=pendingBarricades.ToList();pendingBarricades.Clear();foreach(var j in jobs)j();}
         if(Time.time>=nextSample){nextSample=Time.time+AmbushTuning.Live.sampleEvery;Sample(world);}
         if(Time.time>=nextDusk){nextDusk=Time.time+2;Dusk=Snap(world);}
     }
@@ -105,6 +106,23 @@ public sealed class AmbushDirector : MonoBehaviour
                     Stimulus.Emit(at+Vector3.up,null,NoiseKind.Voice,45,.6f);
                     var cry=new NoiseEvent{position=at+Vector3.up,kind=NoiseKind.Voice,intensity=45,duration=.6f,time=Time.time};
                     foreach(var o in g.Alive)if(o.brain && Stimulus.Reach(cry,o.Eye,o.brain.data.hearing)>0)g.Learn("loss",at,RoomOf(at),day,m.id,o);
+                    // The nearest free survivor that heard it walks over to look at the body (not one on a post or in a fight).
+                    if(tune.investigateLosses)
+                    {
+                        var who=g.Alive.Where(o=>o.brain && o.brain.enabled && !o.brain.Target && o.role==ScavRole.None && o.post=="" && !o.brain.GetComponent<AmbushErrand>() && Stimulus.Reach(cry,o.Eye,o.brain.data.hearing)>0)
+                            .OrderBy(o=>(o.brain.transform.position-at).sqrMagnitude).FirstOrDefault();
+                        if(who!=null)
+                        {
+                            var dead=m;var grp=g;
+                            var job=AmbushErrand.Send(who.brain,at,"look at "+m.id,2,e=>
+                            {
+                                Investigations++;
+                                grp.Learn("casualty",at,RoomOf(at),day,dead.id+" found by "+who.id,who);
+                                Note($"AMBUSH investigate {grp.id}: {who.id} walked {e.Walked:F0} m to {dead.id}'s body");
+                            },e=>Note($"AMBUSH investigate {grp.id}: {who.id} broke off ({e.Outcome})"));
+                            if(job)Note($"AMBUSH investigate {g.id}: {who.id} sets out for {m.id}'s body ({(who.brain.transform.position-at).magnitude:F0} m)");
+                        }
+                    }
                     var rec=AmbushLedger.Group(g.id);rec.dead.Add(m.id);rec.alive.Remove(m.id);AmbushLedger.Changed();
                     Note($"AMBUSH loss {g.id}: {m.id} died in room {RoomOf(at)}; {g.Survivors} left, morale {g.morale:F2}");
                     continue;
@@ -208,6 +226,8 @@ public sealed class AmbushDirector : MonoBehaviour
         foreach(var g in ScavengerGroups.All)
         {
             if(g.Eliminated){Note($"AMBUSH NIGHT {g.id} eliminated: prepares nothing");var rec=AmbushLedger.Group(g.id);rec.eliminated=true;continue;}
+            // A member whose post is over (sprung, seen through, beaten, its errand done) is free again.
+            foreach(var post in g.members.Where(m=>m.post!="").Select(m=>m.post).Distinct().ToList()){var e=AmbushLedger.Find(post);if(e==null || (e.state!="Waiting" && e.state!="Laying" && e.state!="Walking"))g.ClearRoles(post);}
             Inspect(w,g,day);
             var means=Means(w,g,carried);
             budgets[g.id]=AmbushPlanner.Budget(means);
@@ -217,14 +237,9 @@ public sealed class AmbushDirector : MonoBehaviour
         // Tiles another group already holds with a live encounter stay theirs.
         var holders=new Dictionary<string,string>();
         foreach(var e in AmbushLedger.Encounters)if(e.state!="Spent" && e.state!="Defeated" && e.tile!=null)holders[e.tile]=e.group;
-        var accepted=AmbushPlanner.Choose(candidates,budgets,rule,Mathf.Min(tune.maxChangesPerNight,rule.changes),tune.localDanger,Reserve,holders);
-        int spent=0;
-        foreach(var c in accepted)
-        {
-            string why=Build(w,c,day);
-            if(why!=""){c.accepted=false;c.reason="failed when carried out: "+why;var g=ScavengerGroups.All.First(x=>x.id==c.group);g.ClearRoles(c.note);continue;}
-            spent+=c.paid;
-        }
+        var accepted=AmbushPlanner.Choose(candidates,budgets,rule,Mathf.Min(tune.maxChangesPerNight,rule.changes),tune.localDanger,Reserve,holders,
+            c=>Build(w,c,day),c=>ScavengerGroups.All.FirstOrDefault(x=>x.id==c.group)?.ClearRoles(c.note));
+        int spent=accepted.Sum(c=>c.paid);
         LastNight.Clear();LastNight.AddRange(candidates);
         foreach(var c in candidates.OrderByDescending(c=>c.accepted).ThenByDescending(c=>c.score)){var line="AMBUSH NIGHT "+c;night.lines.Add(line);Note(line);}
         night.accepted=candidates.Count(c=>c.accepted);night.rejected=candidates.Count-night.accepted;night.spent=spent;
@@ -304,8 +319,11 @@ public sealed class AmbushDirector : MonoBehaviour
             if(TrapMechanism.All.Any(t=>t && t.id==way.id+".wire"))continue;
             bool near=seenRooms.Contains(way.a) || seenRooms.Contains(way.b);
             var c=new AmbushCandidate{group=g.id,kind="wire",tile=way.id,note=$"{g.id}:wire:{way.id}",score=near?2+(seenRooms.Contains(way.a)&&seenRooms.Contains(way.b)?1:0):.6f,evidence=near?ev(seenRooms.Contains(way.a)?way.a:way.b):"",site=way.id};
+            // A passage that already holds a live trap is not where a member goes to work (it would walk into it).
+            var held=TrapMechanism.All.FirstOrDefault(t=>t && t.tile==way.id && t.Live);
+            if(held)c.reason="the passage already holds a live trap ("+held.id+")";
             c.parts.Add(("wire@"+way.id,AmbushPlanner.Wire));
-            c.roles=new ScavRole[0];
+            c.roles=new[]{ScavRole.WirePlacer};
             list.Add(c);
         }
         // Repairs of their own traps that were made safe.
@@ -314,6 +332,7 @@ public sealed class AmbushDirector : MonoBehaviour
             if(!t || !tiles.Contains(t.tile) || t.Live || !(t.State==TrapState.Disabled || t.State==TrapState.Triggered))continue;
             var c=new AmbushCandidate{group=g.id,kind="repair",tile=t.tile,note=$"{g.id}:repair:{t.id}",score=1.5f,site=t,evidence="their "+t.Kind+" was "+t.State};
             if(t.owner!=g.tribe.ToString())c.reason="not their trap (only a trap's own makers repair it)";
+            c.roles=new[]{ScavRole.WirePlacer};
             c.parts.Add(((t is SpikePit?"pit@":"wire@")+t.tile,t is SpikePit?AmbushPlanner.Pit:AmbushPlanner.Wire));
             list.Add(c);
         }
@@ -337,6 +356,8 @@ public sealed class AmbushDirector : MonoBehaviour
             var spot=anchors.Of(AnchorKind.Cover,room.id).Concat(anchors.Of(AnchorKind.Observation,room.id)).Select(a=>a.kind==AnchorKind.Observation?a.position-Vector3.up*1.6f:a.position+(w.Rooms[r].position-a.position).normalized*1.2f)
                 .Where(p=>TrapAnchors.Support(p+Vector3.up*.5f,out _,1,1.5f) && TrapAnchors.Headroom(p,.4f,1.8f)).Select(p=>{TrapAnchors.Support(p+Vector3.up*.5f,out float y,1,1.5f);return new Vector3(p.x,y,p.z);}).FirstOrDefault();
             var c=new AmbushCandidate{group=g.id,kind="darkcorridor",tile=room.id,note=$"{g.id}:dark:{room.id}",score=(seenRooms.Contains(r)?2.5f:.8f),evidence=ev(r)};
+            // No surveyed cover: the corner of the room farthest from its middle and its doorways (out of the way and of the fire light).
+            if(spot==Vector3.zero || !Reachable(w.Rooms[r].position,spot))spot=FloorSpots(w,r,3).OrderByDescending(x=>Flat(x-w.Rooms[r].position).magnitude).Take(12).FirstOrDefault(x=>Reachable(w.Rooms[r].position,x));
             if(spot==Vector3.zero)c.reason="no dark place to wait in";
             c.site=new Post{room=r,at=spot,facing=w.Rooms[r].position-spot,tile=room.id};
             c.parts.Add(("lights@"+room.id,AmbushPlanner.Lights));c.parts.Add(("hide@dark:"+room.id,AmbushPlanner.Hide));
@@ -372,11 +393,13 @@ public sealed class AmbushDirector : MonoBehaviour
             var c=new AmbushCandidate{group=g.id,kind="pit",tile=floor.tile,note=$"{g.id}:newpit:{floor.tile}",score=.5f,reason="no existing cavity: a new pit is never dug overnight"};
             c.parts.Add(("pit@new"+floor.tile,AmbushPlanner.Pit));list.Add(c);
         }
-        var roof=anchors.Of(AnchorKind.Ceiling).FirstOrDefault(a=>tiles.Contains(a.tile));
-        if(roof!=null)
+        // A net over a floor the party crosses (day 4+: a secondary trap): needs a wall to anchor it and a roof to hang it from.
+        foreach(int r in g.territory.Where(x=>x>0 && x<plan.rooms.Count).OrderByDescending(x=>seenRooms.Contains(x)).Take(4))
         {
-            var c=new AmbushCandidate{group=g.id,kind="net",tile=roof.tile,note=$"{g.id}:net:{roof.tile}",score=.5f,reason="no net mechanism in this build's trap catalogue"};
-            c.parts.Add(("net@"+roof.tile,AmbushPlanner.Net));list.Add(c);
+            var spot=FindNet(w,r);
+            var c=new AmbushCandidate{group=g.id,kind="net",tile=plan.rooms[r].id,note=$"{g.id}:net:{plan.rooms[r].id}",score=seenRooms.Contains(r)?1.6f:.5f,site=spot,evidence=ev(r)};
+            if(spot==null)c.reason="no wall and roof to rig a net from";
+            c.parts.Add(("net@"+plan.rooms[r].id,AmbushPlanner.Net));list.Add(c);
         }
         // Relocation: survivors leave a den where they lost members or were found, for a room the party has not been seen in
         // (or, from day 3, toward the last sighting: more active tracking).
@@ -484,48 +507,133 @@ public sealed class AmbushDirector : MonoBehaviour
             }
             case "wire":
             {
+                // A wire placer walks to the passage and strings the line there; killed or driven off on the way, nothing is laid.
                 if(!TrapDirector.Live)return "no trap director";
-                if(!TrapDirector.Live.PlaceWire((string)c.site,g.tribe.ToString(),out var wire,out var why))return why;
-                Fresh(w,wire.a,wire.b,c.note);
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Wire",group=g.id,tile=c.tile,day=day,at=wire.Mid,state="Armed"});
+                string way=(string)c.site;
+                if(TrapMechanism.All.Any(t=>t && t.id==way+".wire" && t.State!=TrapState.Destroyed))return "a wire is already there";
+                var ends=anchors.Of(AnchorKind.WireEndpoint,way).ToList();
+                if(ends.Count==0)return "no valid wire site";
+                var goal=ends.Aggregate(Vector3.zero,(s,a)=>s+a.position)/ends.Count;
+                if(TrapAnchors.Support(goal+Vector3.up*.5f,out float gy,1,2.5f))goal.y=gy;
+                var m=c.crew.FirstOrDefault(x=>x.role==ScavRole.WirePlacer);
+                if(m==null)return "no wire placer";
+                var b=BodyFor(m);
+                if(!b)return "no body for the wire placer";
+                {var route=AmbushErrand.Way(b.transform.position,goal);if(route!="")return "wire placer: "+route;}
+                var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Wire",group=g.id,tile=c.tile,day=day,at=goal,state="Laying"});
+                rec.members.Clear();rec.members.Add(m.id+" WirePlacer");
+                pendingLines.Add(way);
+                var start=b.transform.position;
+                var job=AmbushErrand.Send(b,goal,"lay a wire on "+way,2.5f,e=>
+                {
+                    pendingLines.Remove(way);
+                    var r=AmbushLedger.Find(c.note);
+                    Tripwire wire=null;string why="no trap director";
+                    if(TrapDirector.Live && TrapDirector.Live.PlaceWire(way,g.tribe.ToString(),out wire,out why))
+                    {
+                        Fresh(w,wire.a,wire.b,c.note);
+                        if(r!=null){r.state="Armed";r.at=wire.Mid;r.outcome=$"laid by {m.id} after walking {e.Walked:F0} m";}
+                        if(pendingBells.TryGetValue(way,out var bell)){pendingBells.Remove(way);AlarmBell.Hang(wire,bell.g,bell.id);var br=AmbushLedger.Find(bell.id);if(br!=null){br.state="Armed";br.at=wire.Mid;}}
+                        Note($"AMBUSH wire {c.note}: {m.id} walked {e.Walked:F0} m from {start:F0} and strung {wire.id}");
+                    }
+                    else{if(r!=null){r.state="Abandoned";r.outcome="could not string it: "+why;}Note($"AMBUSH wire {c.note}: could not string it ({why})");}
+                    g.ClearRoles(c.note);AmbushLedger.Changed();
+                },e=>
+                {
+                    pendingLines.Remove(way);
+                    var r=AmbushLedger.Find(c.note);if(r!=null){r.state="Abandoned";r.outcome=e.Outcome;}
+                    if(pendingBells.TryGetValue(way,out var bell)){pendingBells.Remove(way);var br=AmbushLedger.Find(bell.id);if(br!=null){br.state="Abandoned";br.outcome="its line was never laid";}}
+                    g.ClearRoles(c.note);AmbushLedger.Changed();
+                    Note($"AMBUSH wire {c.note}: {m.id} gave up ({e.Outcome})");
+                });
+                if(!job){pendingLines.Remove(way);rec.state="Abandoned";return "the wire placer could not set out";}
+                AmbushLedger.Changed();
                 return "";
             }
             case "repair":
             {
+                // The repairer walks to the trap and resets it there.
                 var t=(TrapMechanism)c.site;
-                if(!t.Repair(g.tribe.ToString(),out var why))return why;
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Repair",group=g.id,tile=c.tile,day=day,at=t.transform.position,state=t.State.ToString(),outcome="repaired by "+g.id});
+                var m=c.crew.FirstOrDefault(x=>x.role==ScavRole.WirePlacer);
+                if(m==null)return "no one to repair it";
+                var goal=t is Tripwire tw?tw.Slack.transform.position:t.transform.position;
+                if(TrapAnchors.Support(goal+Vector3.up*.5f,out float ry,1,2.5f))goal.y=ry;
+                var b=BodyFor(m);
+                if(!b)return "no body for the repairer";
+                {var route=AmbushErrand.Way(b.transform.position,goal,t);if(route!="")return "repairer: "+route;}
+                var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Repair",group=g.id,tile=c.tile,day=day,at=goal,state="Walking"});
+                rec.members.Clear();rec.members.Add(m.id+" repairer");
+                var job=AmbushErrand.Send(b,goal,"repair "+t.id,2.5f,e=>
+                {
+                    var r=AmbushLedger.Find(c.note);
+                    string why="the trap is gone";
+                    if(t && t.Repair(g.tribe.ToString(),out why)){if(r!=null){r.state=t.State.ToString();r.outcome=$"repaired by {m.id} after walking {e.Walked:F0} m";}Note($"AMBUSH repair {t.id}: {m.id} walked {e.Walked:F0} m and reset it ({t.State})");}
+                    else if(r!=null){r.state="Abandoned";r.outcome="could not repair: "+why;}
+                    g.ClearRoles(c.note);AmbushLedger.Changed();
+                },e=>{var r=AmbushLedger.Find(c.note);if(r!=null){r.state="Abandoned";r.outcome=e.Outcome;}g.ClearRoles(c.note);AmbushLedger.Changed();});
+                if(!job){rec.state="Abandoned";return "the repairer could not set out";}
+                job.ignore=t;
+                AmbushLedger.Changed();
                 return "";
             }
             case "alarm":
             {
-                var wire=TrapMechanism.All.OfType<Tripwire>().FirstOrDefault(t=>t && t.id==(string)c.site+".wire" && t.Live);
-                if(!wire)return "no live line to hang the bell on";
-                AlarmBell.Hang(wire,g,c.note);
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="AlarmLine",group=g.id,tile=c.tile,day=day,at=wire.Mid,state="Armed"});
+                string way=(string)c.site;
+                var wire=TrapMechanism.All.OfType<Tripwire>().FirstOrDefault(t=>t && t.id==way+".wire" && t.Live);
+                if(wire)
+                {
+                    AlarmBell.Hang(wire,g,c.note);
+                    AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="AlarmLine",group=g.id,tile=c.tile,day=day,at=wire.Mid,state="Armed"});
+                    return "";
+                }
+                // Tonight's line is still being laid: the bell goes on it when it is strung.
+                if(!pendingLines.Contains(way))return "no live line to hang the bell on";
+                pendingBells[way]=(g,c.note);
+                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="AlarmLine",group=g.id,tile=c.tile,day=day,state="Waiting",outcome="waits for tonight's line"});
+                return "";
+            }
+            case "net":
+            {
+                var s=(NetSpot)c.site;
+                if(!TrapDirector.Live)return "no trap director";
+                if(!Unwatched(s.floor))return "a player is too near to prepare unseen";
+                string id=c.tile+".net."+g.id;
+                if(TrapMechanism.All.Any(t=>t && t.id==id))return "a net is already there";
+                var net=TrapVariant.Spawn<NetTrap>(w.Rooms[s.room],id,c.tile,s.floor,s.rot,unchecked(w.plan.seed*31+day*7+s.room),g.tribe.ToString(),x=>{x.wall=s.wall-.01f;x.ceiling=s.ceiling;});
+                if(!net)return "the net could not be rigged";
+                TrapDirector.Live.Placed.Add(net);Physics.SyncTransforms();
+                AmbushSigns.Fibres(w.transform,s.floor+s.rot*Vector3.right*(s.wall-.4f),id.GetHashCode());
+                AmbushSigns.Tracks(w.transform,s.floor-s.rot*Vector3.forward*2,s.floor+s.rot*Vector3.right*(s.wall-.5f),id.GetHashCode()+1);
+                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Net",group=g.id,tile=c.tile,day=day,at=s.floor,state=net.State.ToString(),outcome="rigged "+id});
+                Note($"AMBUSH net {id}: rigged over {s.floor:F1} (wall {s.wall:F1} m, roof {s.ceiling:F1} m)");
                 return "";
             }
             case "darkcorridor":
             {
+                // The fires are put out at once (the night's work); the hider walks to its dark corner and waits there.
                 var p=(Post)c.site;
                 var hider=c.crew.FirstOrDefault(m=>m.role==ScavRole.Hider);
                 if(hider==null)return "no hider";
                 if(!Unwatched(p.at))return "a player is too near to prepare unseen";
                 if(w.LitIn(p.room)==0)return "no lit fire to put out";
-                var b=hider.brain;
-                if(!b || b.Life.IsDead)
-                {
-                    if(!hider.den || ScavengerGroups.Unspawned(hider.den)<=0)return "no body for the hider";
-                    b=hider.den.SendTo(p.at,Quaternion.LookRotation(Vector3.ProjectOnPlane(p.facing,Vector3.up).normalized));
-                    if(!b)return "spawn failed";
-                    hider.brain=b;
-                }
+                var b=BodyFor(hider);
+                if(!b)return "no body for the hider";
+                {var route=AmbushErrand.Way(b.transform.position,p.at);if(route!="")return "hider: "+route;}
                 var put=w.Extinguish(p.room,2,g.id);
                 if(put.Count==0)return "no lit fire to put out";
-                var post=AmbushPost.Hold(b,ScavRole.Hider,c.note,p.at,p.facing);post.reach=3f;
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="DarkCorridor",group=g.id,tile=c.tile,day=day,at=p.at,state="Waiting",outcome=$"{put.Count} fires put out"});
-                var rec=AmbushLedger.Find(c.note);rec.members.Add(hider.id+" Hider");
-                post.Woke+=(x,why)=>{var e=AmbushLedger.Find(c.note);if(e!=null){e.state="Sprung";e.outcome+="; woke: "+why;AmbushLedger.Changed();}};
+                var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="DarkCorridor",group=g.id,tile=c.tile,day=day,at=p.at,state="Walking",outcome=$"{put.Count} fires put out"});
+                rec.members.Clear();rec.members.Add(hider.id+" Hider");
+                void Post(MonsterBrain body)
+                {
+                    var post=AmbushPost.Hold(body,ScavRole.Hider,c.note,p.at,p.facing);post.reach=3f;
+                    var e=AmbushLedger.Find(c.note);if(e!=null){e.state="Waiting";AmbushLedger.Changed();}
+                    post.Woke+=(x,why)=>{var r=AmbushLedger.Find(c.note);if(r!=null){r.state="Sprung";r.outcome+="; woke: "+why;AmbushLedger.Changed();}};
+                }
+                if(Flat(b.transform.position-p.at).magnitude<1.5f)Post(b);
+                else if(!AmbushErrand.Send(b,p.at,"wait in the dark in "+c.tile,.5f,e=>{Post(e.Brain);Note($"AMBUSH dark {c.note}: {hider.id} walked {e.Walked:F0} m to its dark corner");},
+                    e=>{var r=AmbushLedger.Find(c.note);if(r!=null){r.state="Abandoned";r.outcome+="; hider gave up: "+e.Outcome;}g.ClearRoles(c.note);AmbushLedger.Changed();}))
+                    Post(b);
+                AmbushLedger.Changed();
                 return "";
             }
             case "barricade":
@@ -537,14 +645,22 @@ public sealed class AmbushDirector : MonoBehaviour
                 var door=bar.position-Vector3.up*1.25f;var inward=bar.normal.normalized;var side=Vector3.Cross(Vector3.up,inward);
                 int n=Mathf.Max(2,Mathf.RoundToInt(bar.size.x/1.1f));
                 var holder=new GameObject("Barricade "+c.note).transform;holder.SetParent(w.transform,true);
-                for(int k=0;k<n;k++)
-                {
-                    var at=door+inward*.9f+side*((k-(n-1)*.5f)*1.05f);
-                    if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1))continue;
-                    Instantiate(prefab,new Vector3(at.x,y,at.z),Quaternion.LookRotation(inward),holder).name="Crate (barricade)";
-                }
                 bar.used=c.note;
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Barricade",group=g.id,tile=c.tile,day=day,at=door,state="Standing"});
+                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Barricade",group=g.id,tile=c.tile,day=day,at=door,state="Building"});
+                // Stacked last, by those who stay behind: the crates close the doorway only after the night's errands are
+                // walked (they would block their own group's way through it).
+                pendingBarricades.Add(()=>
+                {
+                    if(!holder)return;
+                    for(int k=0;k<n;k++)
+                    {
+                        var at=door+inward*.9f+side*((k-(n-1)*.5f)*1.05f);
+                        if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1))continue;
+                        Instantiate(prefab,new Vector3(at.x,y,at.z),Quaternion.LookRotation(inward),holder).name="Crate (barricade)";
+                    }
+                    var e=AmbushLedger.Find(c.note);if(e!=null){e.state="Standing";e.outcome=holder.childCount+" crates";AmbushLedger.Changed();}
+                    Note($"AMBUSH barricade {c.note}: {holder.childCount} crates stacked across the doorway");
+                });
                 return "";
             }
             case "pit":
@@ -557,17 +673,28 @@ public sealed class AmbushDirector : MonoBehaviour
             }
             case "relocate":
             {
+                // The survivors walk to the new den (nothing is teleported); a den place not yet filled moves with the den.
                 int to=(int)c.site;
-                var den=w.Rooms[to].position;int moved=0;
-                foreach(var m in g.Alive.Where(x=>x.role==ScavRole.None || x.role==ScavRole.Retreat))
+                var den=w.Rooms[to].position;int moving=0,moved=0;
+                string id=c.note+":"+day;
+                var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=id,kind="Relocation",group=g.id,tile=c.tile,day=day,at=den,state="Walking"});
+                foreach(var m in g.Alive.Where(x=>x.role==ScavRole.None || x.role==ScavRole.Retreat).ToList())
                 {
                     if(m.brain)
                     {
-                        var from=m.brain.transform.position;
-                        if(!Unwatched(from) || !Unwatched(den))continue;
+                        if(!m.brain.isActiveAndEnabled || m.brain.Target)continue;
                         if(!MonsterBrain.Fits(m.brain.data,den+Random.insideUnitSphere.normalized*1.5f,out var spot))continue;
-                        m.brain.transform.position=spot;
-                        if(m.brain.Resettle(spot)){moved++;AmbushSigns.Tracks(w.transform,from,from+(w.Rooms[to].position-from).normalized*3,c.note.GetHashCode()+moved);}
+                        if(AmbushErrand.Way(m.brain.transform.position,spot)!=""){Note($"AMBUSH relocate {g.id}: {m.id} stays ({AmbushErrand.Way(m.brain.transform.position,spot)})");continue;}
+                        var from=m.brain.transform.position;var member=m;
+                        var job=AmbushErrand.Send(m.brain,spot,"move den to "+c.tile,.5f,e=>
+                        {
+                            member.room=to;
+                            e.Brain.Resettle(e.Brain.transform.position);
+                            AmbushSigns.Tracks(w.transform,from,from+(e.Brain.transform.position-from).normalized*3,id.GetHashCode()+member.id.GetHashCode());
+                            var r=AmbushLedger.Find(id);if(r!=null){r.state="Moved";r.outcome=$"{member.id} walked {e.Walked:F0} m to {c.tile}";r.members.Add(member.id+" moved");AmbushLedger.Changed();}
+                            Note($"AMBUSH relocate {g.id}: {member.id} walked {e.Walked:F0} m to {c.tile}");
+                        },e=>{Note($"AMBUSH relocate {g.id}: {member.id} gave up ({e.Outcome})");});
+                        if(job)moving++;
                     }
                     else if(m.den)
                     {
@@ -576,15 +703,83 @@ public sealed class AmbushDirector : MonoBehaviour
                         AmbushSigns.Tracks(w.transform,from,from+(den-from).normalized*3,c.note.GetHashCode()+moved);
                     }
                 }
-                if(moved==0)return "nobody free to move unseen";
+                if(moved+moving==0){rec.state="Abandoned";rec.outcome="nobody free to move";AmbushLedger.Changed();return "nobody free to move";}
+                if(moving==0){rec.state="Moved";rec.outcome=$"{moved} den place(s) moved";}
                 g.dens.Clear();g.dens.Add(to);
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note+":"+day,kind="Relocation",group=g.id,tile=c.tile,day=day,at=den,state="Moved",outcome=$"{moved} moved"});
+                AmbushLedger.Changed();
                 return "";
             }
         }
         return "no builder for "+c.kind;
     }
     static int First(IEnumerable<int> rooms){foreach(int r in rooms)return r;return -1;}
+    static Vector3 Flat(Vector3 v){v.y=0;return v;}
+    // A walkable way between two floor points (the whole way on the navigation mesh).
+    static bool Reachable(Vector3 a,Vector3 b)
+    {
+        if(!UnityEngine.AI.NavMesh.SamplePosition(a,out var x,2,UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.SamplePosition(b,out var y,1,UnityEngine.AI.NavMesh.AllAreas))return false;
+        var path=new UnityEngine.AI.NavMeshPath();
+        return UnityEngine.AI.NavMesh.CalculatePath(x.position,y.position,UnityEngine.AI.NavMesh.AllAreas,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete;
+    }
+    // ---- Helpers for errands and new sites ----------------------------------------------------------------------------
+    readonly HashSet<string> pendingLines=new();
+    readonly List<System.Action> pendingBarricades=new();
+    readonly Dictionary<string,(ScavGroup g,string id)> pendingBells=new();
+    public int Investigations {get;private set;}
+    // A member's body for an errand: its living body, or its den sends it out (one of the den's own places).
+    static MonsterBrain BodyFor(ScavMember m)
+    {
+        if(m.brain && !m.brain.Life.IsDead)return m.brain;
+        if(m.brain || !m.den || !m.den.monster || ScavengerGroups.Unspawned(m.den)<=0)return null;
+        if(!HuntSpawner.Space(m.den.transform.position,m.den.monster.radius,m.den.monster.height,out var spot))return null;
+        var b=m.den.SendTo(spot,m.den.transform.rotation);
+        if(b)m.brain=b;
+        return b;
+    }
+    // Standing spots on a room's floor (a grid in the room's own frame), clear of the doorways.
+    static List<Vector3> FloorSpots(KistaWorld w,int r,float doorClear)
+    {
+        var list=new List<Vector3>();
+        var room=w.Rooms[r];var pr=w.plan.rooms[r];
+        var doors=pr.ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).ToList();
+        float hx=pr.width*.5f-1.2f,hz=pr.length*.5f-1.2f;
+        for(float x=-hx;x<=hx+.01f;x+=1.5f)for(float z=-hz;z<=hz+.01f;z+=1.5f)
+        {
+            var at=room.TransformPoint(new Vector3(x,0,z));
+            if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1.5f) || Mathf.Abs(y-room.position.y)>.4f)continue;
+            var floor=new Vector3(at.x,y,at.z);
+            if(doors.Any(d=>Vector3.Distance(d,floor)<doorClear) || !TrapAnchors.Headroom(floor,.4f,1.9f))continue;
+            list.Add(floor);
+        }
+        return list;
+    }
+    public sealed class NetSpot{public int room;public Vector3 floor;public Quaternion rot;public float wall,ceiling;}
+    // A net needs a level floor about two paces out from a wall face that runs on past the cleat, a roof it can hang
+    // from, and no other trap close by. Prefers the way the party walked (near a doorway they used).
+    NetSpot FindNet(KistaWorld w,int r)
+    {
+        var pr=w.plan.rooms[r];var room=w.Rooms[r];
+        if(pr.height<4 || pr.height>9 || pr.azure)return null;
+        float reach=TrapVariantData.For("net").radius+1.4f;
+        var traps=TrapMechanism.All.Where(t=>t).Select(t=>t.transform.position).ToList();
+        foreach(var floor in FloorSpots(w,r,2.5f).OrderBy(p=>pr.ports.Where(q=>!string.IsNullOrEmpty(q.link)).Min(q=>Vector3.Distance(w.transform.TransformPoint(q.floor),p))))
+        {
+            if(TrapAnchors.Protected(w,floor,TrapTuning.Live.doorClear*.6f,out _))continue;
+            if(traps.Any(t=>Vector3.Distance(t,floor)<TrapTuning.Live.trapSpacing))continue;
+            foreach(var dir in new[]{room.right,-room.right,room.forward,-room.forward})
+            {
+                if(!Physics.Raycast(floor+Vector3.up,dir,out var face,3.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || face.collider.GetComponentInParent<Health>())continue;
+                float wall=Vector3.ProjectOnPlane(face.point-floor,Vector3.up).magnitude;
+                if(wall<1.9f || wall>2.9f)continue;
+                var rot=Quaternion.LookRotation(Vector3.Cross(dir,Vector3.up));
+                var on=floor+Vector3.up+rot*Vector3.forward*reach;
+                if(!Physics.Raycast(on,dir,out var face1,3.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || Mathf.Abs(Vector3.ProjectOnPlane(face1.point-floor-rot*Vector3.forward*reach,Vector3.up).magnitude-wall)>.15f)continue;
+                if(Physics.Raycast(floor+Vector3.up*.3f,Vector3.up,out var roof,12,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && roof.point.y-floor.y<4)continue;
+                return new NetSpot{room=r,floor=floor,rot=rot,wall=wall,ceiling=Mathf.Min(pr.height,9)-.1f};
+            }
+        }
+        return null;
+    }
     // Fresh evidence of a new line: scuffs along it and fibres at the pegs.
     static void Fresh(KistaWorld w,Vector3 a,Vector3 b,string note)
     {

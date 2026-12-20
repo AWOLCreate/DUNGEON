@@ -15,7 +15,7 @@ using Object=UnityEngine.Object;
 // Options: -ambushSeed S (the walkthrough seed; default AmbushCheck.DocumentedSeed).
 // Prints "AMBUSH PASS/FAIL ..." per check, "AMBUSH DATA ..." for tables, and "AMBUSH results N checks, M failures".
 [InitializeOnLoad]
-public static class AmbushCheck
+public static partial class AmbushCheck
 {
     // The documented Golden Bait seed (section 45): Kista seed whose first night puts the Golden Bait on an archway of the
     // party's day-one route under the walkthrough below. Found by AmbushCheck.Seeds; see the report for the sweep.
@@ -197,7 +197,7 @@ public static class AmbushCheck
     // Day one: the party walks the first rooms (the Scavengers' dens wake and see them), then returns to the caravan.
     static List<int> route=new();
     static string madeSafe="";
-    static IEnumerator DayOne(int rooms)
+    static IEnumerator DayOne(int rooms,int vary=0)
     {
         var plan=W.plan;var g=ScavengerGroups.Graph(plan);
         // The same day one every time (the documented seed replays exactly): a fresh run day and danger, the first live
@@ -206,6 +206,8 @@ public static class AmbushCheck
         var safe=TrapDirector.Live.Placed.OfType<Tripwire>().Where(t=>t && t.Live).OrderBy(t=>t.id).FirstOrDefault();
         madeSafe="";if(safe){safe.Worked(safe.Slack,p);madeSafe=safe.id;}
         route=Enumerable.Range(1,plan.rooms.Count-1).Where(i=>!plan.rooms[i].azure).OrderBy(i=>ScavengerGroups.Hops(g,0,i)).ThenBy(i=>i).Take(rooms).ToList();
+        // The sweep varies the party's day per seed: a seeded pick of rooms within a few passages of the entrance, walked nearest first.
+        if(vary>0){var rng=new System.Random(vary*7919);var near=Enumerable.Range(1,plan.rooms.Count-1).Where(i=>!plan.rooms[i].azure && ScavengerGroups.Hops(g,0,i)>=0 && ScavengerGroups.Hops(g,0,i)<=4).OrderBy(_=>rng.Next()).Take(rooms).ToList();if(near.Count>0)route=near.OrderBy(i=>ScavengerGroups.Hops(g,0,i)).ToList();}
         foreach(int i in route)
         {
             var room=W.Rooms[i];
@@ -223,9 +225,24 @@ public static class AmbushCheck
         bool ok=run.StayOvernightAtCaravan();
         for(int i=0;i<400 && AmbushDirector.Live.NightsApplied==before;i++)yield return null;
         foreach(var _ in Frames(5))yield return null;
+        var errands=Errands();while(errands.MoveNext())yield return errands.Current;
         if(!ok)Ok(false,"the caravan's overnight choice was refused");
     }
     static GoldenBait FindBait()=>GoldenBait.All.FirstOrDefault(x=>x && !x.id.StartsWith("fixture"));
+    // The night's errands on foot (wire placers, repairers, movers, hiders walking to posts) finish before the day starts.
+    static IEnumerator Errands(float most=75)
+    {
+        float until=Time.time+most;int seen=0;
+        while(Time.time<until)
+        {
+            var open=Object.FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude);
+            if(open.Length==0)break;
+            seen=Mathf.Max(seen,open.Length);
+            yield return null;
+        }
+        foreach(var _ in Frames(3))yield return null;   // the barricades go up once the errands are walked
+        if(seen>0)Data($"night errands: up to {seen} at once; {Object.FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude).Length} still out after waiting; {string.Join(" | ",AmbushDirector.Live.Summary.Where(l=>l.Contains(" walked ") || l.Contains("gave up") || l.Contains("broke off")).TakeLast(8))}");
+    }
 
     static IEnumerator Walkthrough(int seed)
     {
@@ -311,6 +328,7 @@ public static class AmbushCheck
         var passage=Floor(site.door-site.inward*4.5f);
         bool concealed=!TrapAnchors.Sight(passage+Vector3.up*1.6f,hider.Head),plain=TrapAnchors.Sight(Floor(site.door+site.inward*8)+Vector3.up*1.6f,hider.Head);
         Ok(concealed && plain,$"concealed from the approach through the passage ({concealed}), in plain view from the room side ({plain})");
+        var shots=Captures(gb,hider);while(shots.MoveNext())yield return shots.Current;
         // Walk in, looking ahead, to the glint.
         var walk=WalkIn(gb,hider,false);while(walk.MoveNext())yield return walk.Current;
         Ok(gb.Drops>=1 && hider.Now==AmbushPerch.Phase.Released,$"walking in to the bait springs the ambush ({gb.Now}, {gb.log.LastOrDefault(l=>l.Contains("drops on"))})");
@@ -368,8 +386,20 @@ public static class AmbushCheck
             var demoted=cands2.Where(c=>c.kind=="goldenbait" && c.evidence.Contains("seen through")).ToList();
             var lines2=TrapMechanism.All.OfType<Tripwire>().Where(t=>t && t.owner=="Scavenger" && wires2.Any(c=>c.tile==t.tile)).ToList();
             Ok(rec2!=null && rec2.day==3 && demoted.Count>0 && demoted.All(c=>!c.accepted || c.score<3),$"night 2 ({rec2?.id}, {survivors2} survivor(s)): the discovered group trusts the bait less ({demoted.Count} bait candidates marked \"seen through\", top score {(demoted.Count>0?demoted.Max(c=>c.score):0):F1})");
-            Ok(wires2.Count>0 && lines2.Count==wires2.Count && lines2.All(t=>t.Live),$"section 46: overnight tripwires installed as real armed lines owned by the Scavengers ({string.Join(", ",lines2.Select(t=>t.id+" on "+t.tile))}), with fresh tracks and fibres");
+            Ok(lines2.Count==wires2.Count && lines2.All(t=>t.Live),$"night 2: any new line is a real armed tripwire owned by the Scavengers ({wires2.Count} chosen; the forced run below shows night 1 lines) as real armed lines owned by the Scavengers ({string.Join(", ",lines2.Select(t=>t.id+" on "+t.tile))}), with fresh tracks and fibres");
+            // What night 2 chose on its own (no tuning): the natural picks among the alternate patterns.
+            var natural=cands2.Where(c=>c.accepted).Select(c=>c.kind).Distinct().ToList();
+            Data($"night 2 natural choices: {string.Join(", ",cands2.Where(c=>c.accepted).Select(c=>c.kind+"@"+c.tile))}");
+            var alternates=cands2.Where(c=>c.accepted && (c.kind=="barricade" || c.kind=="darkcorridor" || c.kind=="relocate" || c.kind=="repair" || c.kind=="net")).ToList();
+            var built=alternates.Select(c=>AmbushLedger.Encounters.LastOrDefault(e=>e.id==c.note || e.id.StartsWith(c.note))).Where(e=>e!=null).ToList();
+            Ok(alternates.Count>0 && built.Count==alternates.Count,
+                $"chosen naturally on night 2 (default tuning): {string.Join("; ",alternates)} -> {string.Join("; ",built.Select(e=>e.kind+" "+e.state+" "+e.outcome))}");
+            var walked2=wires2.Select(c=>AmbushLedger.Find(c.note)).Where(e=>e!=null).ToList();
+            Ok(walked2.Count==wires2.Count && walked2.All(e=>e.state=="Armed" && e.outcome.Contains("after walking")),
+                $"section 44: each new line was strung by a wire placer who walked to it ({string.Join("; ",walked2.Select(e=>e.id+": "+e.outcome))})");
             var counter=Counterplay(gb2.Site);while(counter.MoveNext())yield return counter.Current;
+            var bellRing=Bell();while(bellRing.MoveNext())yield return bellRing.Current;
+            var errandsOnFoot=ErrandFixtures(W);while(errandsOnFoot.MoveNext())yield return errandsOnFoot.Current;
         }
         // -- A cleared group prepares nothing -------------------------------------------------------------------------------
         load=Load(seed);while(load.MoveNext())yield return load.Current;
@@ -385,6 +415,8 @@ public static class AmbushCheck
         int bodiesAfter=W.GetComponentsInChildren<MonsterBrain>(true).Count(b=>b.data && ScavengerGroups.Thinks(b.data.tribe) && !b.name.Contains("Night"));
         Ok(r3!=null && gone.Count>0 && r3.accepted==0 && !GoldenBait.All.Any(x=>x && !x.id.StartsWith("fixture")) && bodiesAfter==bodies,
             $"cleared groups ({string.Join(",",gone)}) prepare nothing overnight ({r3?.accepted} accepted) and no thinker reappears ({bodies}->{bodiesAfter}): clearing a region keeps its value");
+        // -- Tactics forced by tuning, an absent boss, days 4 and 5 ----------------------------------------------------------
+        var forced=Forced(seed);while(forced.MoveNext())yield return forced.Current;
     }
     // Walks from the passage to the bait spot at walking pace. lookUp: once the hider is in clear sight, look at it.
     static float tellSeconds,landGap,firstHitAfter;static int hpAtRelease,hpBeforeDrop;static bool hitFromActive;
@@ -537,6 +569,7 @@ public static class AmbushCheck
         // Losses and wounds: survivors that hear a death learn of it; a wounded member takes the Retreat role.
         var gr=ScavengerGroups.All.FirstOrDefault(x=>x.id.StartsWith("G-fixture") && x.members.Count>=3);
         Ok(gr!=null && gr.losses>=1 && gr.morale<1,$"losses cost the group morale ({gr?.losses} lost, morale {gr?.morale:F2})");
+        var split=SplitParty(s);while(split.MoveNext())yield return split.Current;
     }
     static void MindReading(KistaWorld w)
     {
@@ -576,24 +609,28 @@ public static class AmbushCheck
     // ---- 4. Seed sweep ----------------------------------------------------------------------------------------------------
     static IEnumerator SeedSweep(int seeds)
     {
-        int withBait=0,withGroup=0;
+        int withBait=0,withGroup=0;var arches=new List<string>();var routes=new HashSet<string>();
         var reasons=new Dictionary<string,int>();
         Data("seed | groups (survivors) | budget | golden bait | accepted | top rejections");
         for(int seed=1;seed<=seeds;seed++)
         {
             var load=Load(seed);while(load.MoveNext())yield return load.Current;
             RunManager.Instance.currentDay=1;
-            var day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
+            var day1=DayOne(6,seed);while(day1.MoveNext())yield return day1.Current;
             var night=Overnight();while(night.MoveNext())yield return night.Current;
             var rec=AmbushLedger.Nights.LastOrDefault(n=>n.expedition==W.plan.expedition);
             var gb=FindBait();
             if(ScavengerGroups.All.Any(x=>!x.Eliminated))withGroup++;
-            if(gb)withBait++;
+            if(gb){withBait++;arches.Add(gb.tile+"/"+(gb.id.Contains('@')?gb.id.Split('@')[1]:gb.id));}
+            routes.Add(string.Join(",",route));
             var rej=AmbushDirector.Live.LastNight.Where(c=>!c.accepted).GroupBy(c=>c.kind+": "+c.reason).OrderByDescending(x=>x.Count()).Take(3).Select(x=>x.Key+" x"+x.Count());
             foreach(var c in AmbushDirector.Live.LastNight.Where(c=>!c.accepted && c.kind=="goldenbait")){reasons.TryGetValue(c.reason,out int n);reasons[c.reason]=n+1;}
             Data($"{seed} | {string.Join(",",ScavengerGroups.All.Select(x=>x.id+"("+x.Survivors+")"))} | {rec?.before.budget} | {(gb?gb.tile+" "+gb.hiders.Count+"h "+gb.flankers.Count+"f":"-")} | {string.Join(",",AmbushDirector.Live.LastNight.Where(c=>c.accepted).Select(c=>c.kind+"@"+c.tile))} | {string.Join("; ",rej)}");
         }
         Data("golden bait rejections across seeds: "+string.Join("; ",reasons.OrderByDescending(k=>k.Value).Select(k=>k.Key+" x"+k.Value)));
+        var rooms=arches.Select(a=>a.Split('/')[0]).ToList();
+        Data($"arch spread: {arches.Count} baits on {arches.Distinct().Count()} distinct arches in {rooms.Distinct().Count()} distinct rooms ({string.Join(", ",rooms.GroupBy(x=>x).OrderByDescending(x=>x.Count()).Select(x=>x.Key+" x"+x.Count()))}); {routes.Count} distinct day-one routes");
         Ok(withBait>0,$"the Golden Bait appears through ordinary generation on {withBait} of {seeds} seeds ({withGroup} with a surviving group)");
+        Ok(routes.Count>seeds/2 && rooms.Distinct().Count()>1,$"varied day-one routes ({routes.Count} of {seeds}) give varied bait rooms ({rooms.Distinct().Count()} rooms over {arches.Count} baits)");
     }
 }

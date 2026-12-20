@@ -17,7 +17,7 @@ public sealed class AlarmBell : MonoBehaviour
         var b=w.GetComponent<AlarmBell>();if(!b)b=w.gameObject.AddComponent<AlarmBell>();
         b.wire=w;b.group=g;b.encounter=encounter;
         // The bell itself: a small brass lump at the slack peg, something to notice before stepping over.
-        var bell=GameObject.CreatePrimitive(PrimitiveType.Sphere);bell.name="Sign alarm bell";Destroy(bell.GetComponent<Collider>());
+        var bell=GameObject.CreatePrimitive(PrimitiveType.Sphere);bell.name="Sign alarm bell";ColliderStrip.Strip(bell);
         bell.transform.SetParent(w.transform,true);bell.transform.position=w.Slack.transform.position+Vector3.up*.18f;bell.transform.localScale=Vector3.one*.12f;
         var brass=Resources.Load<Material>("Art/Materials/Brass");if(brass)bell.GetComponent<Renderer>().sharedMaterial=brass;
         return b;
