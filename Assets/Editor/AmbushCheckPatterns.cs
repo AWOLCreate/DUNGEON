@@ -25,14 +25,14 @@ public static partial class AmbushCheck
     static string homeId="";
     // A floor spot at one of the given distances from 'at' with a clear sight of 'look' from eye height, on about the same
     // level, not within 'keepOff' of 'avoid' (preferring the directions in 'prefer' first). Vector3.zero when none.
-    static Vector3 ViewSpot(Vector3 at,Vector3 look,float[] dists,Vector3 prefer,Vector3 avoid,float keepOff)
+    static Vector3 ViewSpot(Vector3 at,Vector3 look,float[] dists,Vector3 prefer,Vector3 avoid,float keepOff,float level=1.2f)
     {
         var basis=Flat(prefer).sqrMagnitude>.01f?Flat(prefer).normalized:Vector3.forward;
         foreach(float d in dists)foreach(float a in new[]{0f,30f,-30f,60f,-60f,90f,-90f,135f,-135f,180f})
         {
             var s=Floor(at+Quaternion.Euler(0,a,0)*basis*d);
-            if(Mathf.Abs(s.y-at.y)>1.2f || keepOff>0 && Flat(s-avoid).magnitude<keepOff)continue;
-            if(TrapAnchors.Sight(s+Vector3.up*1.6f,look))return s;
+            if(Mathf.Abs(s.y-at.y)>level || keepOff>0 && Flat(s-avoid).magnitude<keepOff)continue;
+            if(TrapAnchors.Sight(s+Vector3.up*1.6f,look) && TrapAnchors.Sight(s+Vector3.up*1.38f,look))return s;   // the camera rides a little below 1.6 m
         }
         return Vector3.zero;
     }
@@ -360,7 +360,8 @@ public static partial class AmbushCheck
         Ok(pat.BreathRise>.01f && pat.Twitches>0 && pat.State=="Waiting",$"its breathing ({pat.BreathRise*100:F1} cm rise) and twitches ({pat.Twitches} in 9 s) are there to be noticed; nobody near, it keeps still");
         // A player who watches it closely sees it breathing: it knows it is found and gets up.
         var lie=pat.actor.transform.position;
-        var at=ViewSpot(lie,lie+Vector3.up*.3f,new[]{4f,3.5f,5f,4.5f},lie-pat.loot.transform.position,lie,AmbushTuning.Live.corpseReach+1);
+        var at=ViewSpot(lie,lie+Vector3.up*.3f,new[]{4f,3.5f,5f,4.5f,3f,5.5f,2.8f},lie-pat.loot.transform.position,lie,AmbushTuning.Live.corpseReach+.8f,2.2f);
+        Data(at==Vector3.zero?"corpse watch: no clear view found; from behind it":"corpse watch: a clear view found");
         if(at==Vector3.zero)at=Floor(lie+Flat(pat.loot.transform.position-lie).normalized*-4f);
         Put(at);Look(lie+Vector3.up*.3f-(at+Vector3.up*1.6f));
         var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;

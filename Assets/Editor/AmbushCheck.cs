@@ -19,7 +19,9 @@ public static partial class AmbushCheck
 {
     // The documented Golden Bait seed (section 45): Kista seed whose first night puts the Golden Bait on an archway of the
     // party's day-one route under the walkthrough below. Found by AmbushCheck.Seeds; see the report for the sweep.
-    public const int DocumentedSeed=3;
+    // Seed 8: a two-member Scavenger group whose day-one archway is a hider and a flanker. (Seed 3, the documented seed until the
+    // den rules of section 49.1, now has one lone Scavenger.)
+    public const int DocumentedSeed=8;
     // The patterns need a group of two or more (a closing jaw, a false retreat): since the den rules (section 49.1) seed 3 has
     // one lone Scavenger, so the pattern suite walks seed 7 (a group of four).
     public const int PatternSeed=7;

@@ -583,6 +583,9 @@ public sealed class AmbushDirector : MonoBehaviour
         if(lossRooms.Overlaps(g.dens) || seenRooms.Overlaps(g.dens))
         {
             var options=g.territory.Where(r=>r>0 && !g.dens.Contains(r) && DungeonDirector.Suits(Resources.Load<MonsterDefinition>("Hunt/"+g.tribe),plan,r)).ToList();
+            // Only a den every member can walk to (the ruins' live traps they know of are not crossed on the way).
+            var walkers=g.Alive.Where(m=>m.brain && !m.brain.Life.IsDead).Select(m=>m.brain.transform.position).ToList();
+            options=options.Where(r=>walkers.All(at=>AmbushErrand.Way(at,w.Rooms[r].position)=="")).ToList();
             int to=-1;
             if(rule.tracking)
             {
