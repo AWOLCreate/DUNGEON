@@ -33,7 +33,7 @@ public sealed partial class CombatController
     // hand jumped 25 to 29 cm in one frame after a heavy blow (RigCheck.Nine). What it is behind by is given back
     // smoothly, so the hand is never faster than the strike by more than half again that distance over the ease.
     // The strike itself never waits.
-    const float StopEase=.12f,Settle=.8f;
+    const float StopEase=.12f,Settle=.88f;
     float stopGap=-1;
     public float PoseProgress
     {
@@ -47,7 +47,7 @@ public sealed partial class CombatController
                 if(stopGap<0)stopGap=Mathf.Max(0,Progress-stopAt);
                 at-=stopGap*(1-Mathf.SmoothStep(0,1,since/StopEase));
             }
-            // The last fifth of a strike comes to rest: its clip is played at its own pace to there, then slowed to a
+            // The last eighth of a strike comes to rest: its clip is played at its own pace to there, then slowed to a
             // stop at the stance (a dagger's hand came back at 6 m/s and stopped dead in one frame).
             if(at>Settle){float x=Mathf.Clamp01((at-Settle)/(1-Settle));at=Settle+(1-Settle)*(x+x*x-x*x*x);}
             return at;
