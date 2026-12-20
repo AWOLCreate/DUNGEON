@@ -137,3 +137,49 @@ frame settle.
 
 No trial was run for this audit. The SuperCheck patch and TrialWait compile outside Unity; neither has run in Unity.
 "High" means the wait can end before the behaviour it guards on a fast copy; it does not mean a failure has been seen.
+
+## Applied (dungeon-qa, 2026-12-19, branch sp/qa; Unity runs in .PhaseXTest, muted batch mode)
+
+Correction to the audit above: CampHubCheck and PresetCheck are partials of SkillsCheck, whose Tick sets
+captureFramerate 30, so their waits were already deterministic. They are converted anyway, each length the old frame
+count / 30, so the waits are unchanged at 30 fps and survive a change of rate.
+
+TrialWait compiles in Unity: QC01 recompiled Assembly-CSharp-Editor.dll with the TrialWait type; the hand-written .meta
+kept GUID 33d71507e38348c382dba2505781ce02 (file not rewritten, no rename). New helper `TrialWait.Overdue(key, seconds)`
+for step machines (real-time give-up, keyed on the first call).
+
+| Suite (log before / after) | Before | After | What changed |
+|---|---|---|---|
+| DeathCheck (QC01/QC40) | 13/0 | 13/0 | death screen `Until(...,4f,scaled:false)` x2; loads `RealUntil` x2 |
+| SkillsCheck.CampStations (QC02/QC41) | 45/0 | 45/0 | dummy strike, recovery, partner death, bout end, settle |
+| SkillsCheck.StartingGear (QC03/QC42) | 29/0 | 29/0 | draw, swing landing, recovery |
+| SkillsCheck.Presets (QC04/QC43) | 50/0 | 50/0 | draw, bout end x2, settles x2 |
+| DayClockCheck (QC05/QC44) | 30/1 | 30/1 | midnight hold over 1 s; settle. The failing check differs (dawn hp line before, prowler cap after): the world is unseeded (16 vs 15 rooms), see reruns QC111/QC112 |
+| ModifierCheck.World none (QC06/QC45), arcane (QC09/QC46) | 3/0, 5/0 | 3/0, 5/0 | motes `Until`; settle |
+| RetestCheck (QC08/QC47) | 15/1 | 15/0 | settle. Overnight wait kept as `Frames(10)`: Grow() and the day change are synchronous. Before-run failure was "two sounds keep their own tails (Garden 1.05 s, Cave 1.05 s)", seed-dependent |
+| BeginnerCampaignCheck (QC10/QC48) | 28/1 | 28/0 | 4 load timeouts. Before failure "caravan's load arrives at the guild (881 of 993)", unseeded run |
+| CampaignCheck hollowdeep (QC11/QC49) | 23/0 | 23/0 | 5 load timeouts |
+| CampWorksCheck (QC12/QC50) | 23/0 | 23/0 | load timeout |
+| DevPagesCheck hollowdeep (QC13/QC51) | 18/0 | 18/0 | load timeout |
+| DifficultyCheck (QC14/QC52) | 16/0 | 16/0 | load timeout |
+| LedgerCheck (QC15/QC53) | 8/0 | 8/0 | load timeout |
+| MenuKeysCheck (QC16/QC54) | 13/0 | 13/0 | load timeout |
+| MoodCheck kista (QC17/QC55) | 16/0 | 16/0 | load timeout |
+| ProfessionCheck (QC18/QC56) | 43/0 | 43/0 | load timeout |
+| SaveCheck (QC19/QC57) | 22/0 | 22/0 | load timeout, settle |
+| SettingsCheck (QC20/QC58) | 26/1 | 26/1 | load timeout. Standing failure "the creature volume reaches the mixer (0.0 dB)": audio is disabled in test copies |
+| ThiefCheck (QC21/QC59) | 47/0 | 47/0 | load timeout (spawn wait at :103 left) |
+| ObjectiveCheck (QC22/QC60) | 20/0 | 20/0 | 3 load timeouts |
+| GenerationQA (QC23/QC61) | 18/0 | 18/0 | `Overdue` give-up |
+| BossVariantCheck (QC24/QC62) | 30/0 | 30/0 | `Overdue` give-up |
+| BreakableCheck (QC25/QC63) | 18/0 | 18/0 | `Overdue` give-ups; 900-frame minimum kept, cap starts after it |
+| AnimAudit (QC26/QC64), ArmsCheck (QC27/QC65) | 8/0, 21/0 | 8/0, 21/0 | `Overdue` give-up |
+| PhaseX Burrower/Carts/Colossus/Crystalback/Deepcrawler/Machinery/Mining/Sentinel (QC28-35/QC66-73) | 25,23,29,23,26,23,23,26 /0 | same /0 | `Overdue` give-up |
+| PhaseXVertical (QC36/QC74) | 17/4 | 17/4 | `Overdue` give-up. Same 4 standing lift failures before and after ("call from the floor timed out", ...) |
+| BossAudit (QC37/QC75) | 22/1 | 22/1 | settle. Standing failure: boss sound cues (audio disabled) |
+| ProwlCheck (QC38/QC76), ShapeCheck (QC39/QC77) | 4/0, 13/0 | 4/0, 13/0 | settle |
+| SuperCheck.Hands (QC78/QC80), .Traps (QC79/QC81) | 78/4, 2/2 | 90/0, 2/2 | patch applied (sp-ecology released it); Hands also gives its scratch character the STR/DEX every one-handed weapon needs (the 4 Armory blades now covered). Traps 2/2 is the known missing-trap finding |
+
+Converted, not run (shot tools that write captures): DestinationShot, GuildShot, ServiceShot, VfxReview (compile
+only; they compiled in every run above). PhaseXColossusOne/Two compiled, not run. Not touched: PhaseXEcosystem
+(ecology), CastPoseCheck/TorchCheck/RigCheck (rig), InjuryCheck (injury), ExecutionCheck (executions).

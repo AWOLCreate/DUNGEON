@@ -573,7 +573,8 @@ public static partial class SuperCheck
             {
                 if(day>1){w.Grow();foreach(var _ in Frames(20))yield return null;}
                 var traps=Object.FindObjectsByType<DungeonTrap>(FindObjectsInactive.Include,FindObjectsSortMode.None);
-                int wire=traps.Count(t=>trapType.GetValue(t).ToString()=="Tripwire"),spike=traps.Count(t=>trapType.GetValue(t).ToString()=="Spike"),pit=traps.Count(t=>trapType.GetValue(t).ToString()=="Pit");
+                // Section 39 traps are TrapMechanism components (Tripwire, SpikePit); the old DungeonTrap types are counted too.
+                int wire=traps.Count(t=>trapType.GetValue(t).ToString()=="Tripwire")+Object.FindObjectsByType<Tripwire>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length,spike=traps.Count(t=>trapType.GetValue(t).ToString()=="Spike"),pit=traps.Count(t=>trapType.GetValue(t).ToString()=="Pit")+Object.FindObjectsByType<SpikePit>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length;
                 int runes=Object.FindObjectsByType<RuneTrap>(FindObjectsSortMode.None).Length,blades=Object.FindObjectsByType<SwingBlade>(FindObjectsSortMode.None).Length,plates=Object.FindObjectsByType<PressurePlate>(FindObjectsSortMode.None).Length;
                 int named=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t=>t.name.IndexOf("tripwire",StringComparison.OrdinalIgnoreCase)>=0 || t.name.IndexOf("spike",StringComparison.OrdinalIgnoreCase)>=0 || t.name.IndexOf("falsefloor",StringComparison.OrdinalIgnoreCase)>=0);
                 Data($"TRAPS seed {seed} day {day}: {(w?w.plan.rooms.Count:0)} rooms; tripwires {wire}, spike floors {spike}, pits {pit}; rune traps {runes}, swing blades {blades}, pressure plates {plates}; objects named tripwire/spike/falsefloor {named}");
