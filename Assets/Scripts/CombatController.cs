@@ -23,7 +23,7 @@ public sealed partial class CombatController : MonoBehaviour
     bool InSlide=>motor && (motor.Sliding || motor.SlideBlend>.01f);
     public bool CanLower=>(CanInteract || HoldLow) && !MenuOpen && !player.UsingDoor;
     public bool CanInteract => !pressed && Attack==null && (Phase==CombatPhase.Idle || Phase==CombatPhase.Ready);
-    public float Movement => BraceMove*(Phase==CombatPhase.Charging?Mathf.Min(Attack.movement,CombatTuning.Live.chargeMovement):
+    public float Movement => Hauling.Gait(this)*BraceMove*(Phase==CombatPhase.Charging?Mathf.Min(Attack.movement,CombatTuning.Live.chargeMovement):
         Attack!=null?Attack.movement:Guarding?.52f:Phase==CombatPhase.Stagger?.15f:Phase==CombatPhase.Landing?.4f:Phase==CombatPhase.Recoil?.3f:
         Phase==CombatPhase.Dodge?DodgeMovement:Phase==CombatPhase.Feint?.6f:1);
     public float Rotation => Attack?.rotation??1;
@@ -335,6 +335,8 @@ public sealed partial class CombatController : MonoBehaviour
     public bool Request(bool heavy)
     {
         if(MenuOpen || !isActiveAndEnabled || !player.enabled || health.IsDead)return false;
+        // Both arms round a hauled load (Handling): nothing is operated until it is set down.
+        if(Hauling.Busy(this))return false;
         // The direction is whatever is held when the press is accepted, not when the button went down.
         var direction=directed || pawn?requested:ReadDirection();
         directed=false;

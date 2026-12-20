@@ -92,6 +92,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   twoHand:
     supported: 1
@@ -114,6 +119,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   conduit: 0
   stow: 0

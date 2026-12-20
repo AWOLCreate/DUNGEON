@@ -255,7 +255,22 @@ public static partial class GripArmsBuild
                 if(p.manifestations!=null)foreach(var x in p.manifestations)if(x!=null && x.manifestation==Manifestation.Projectile)x.steer=two?GripTuning.Live.orbSteer.y:GripTuning.Live.orbSteer.x;
             EditorUtility.SetDirty(o);made.Add("Crystal Orb (framed in both hands, steering)");
         }
-        Debug.Log($"GRIPARMS five items {made.Count}: {string.Join(", ",made)}");
+        // Section 13 per-conduit traits (R13.14) into every authored conduit profile that still has none.
+        int traits=0;
+        foreach(var guid in AssetDatabase.FindAssets("t:ItemDefinition",new[]{"Assets/Resources"}))
+        {
+            var d=AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if(!d || !d.profilesAuthored)continue;
+            var kind=Grips.Conduit(d);if(kind==ConduitKind.None)continue;
+            bool any=false;
+            foreach(var (p,two) in new[]{(d.oneHand,false),(d.twoHand,true)})
+            {
+                if(p==null || !p.supported || p.conductivity<=0)continue;
+                if(p.manaCost==1 && p.castSpeed==1 && p.channel==1 && p.healing==1 && p.duration==1){Grips.ApplyTraits(p,kind,two);any=true;}
+            }
+            if(any){EditorUtility.SetDirty(d);traits++;}
+        }
+        Debug.Log($"GRIPARMS five items {made.Count}: {string.Join(", ",made)}; conduit traits written into {traits} authored conduits");
     }
     public static void BuildFive()
     {

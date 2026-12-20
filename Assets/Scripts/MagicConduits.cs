@@ -113,6 +113,9 @@ public static class EquipmentCasting
         if(!actor)return o;
         var bag=actor.GetComponent<Inventory>();
         if(!bag){o.main=actor.Weapon;o.mainFree=o.mainEmpty=!o.main;o.offFree=o.offEmpty=true;return o;}
+        // Cumbersome treasure hauled in both arms (Handling): nothing is operated and no hand is free, though both are
+        // physically holding the load.
+        if(Hauling.Busy(actor))return o;
         var main=bag.Gear(GearSlot.MainHand);var off=bag.Gear(GearSlot.OffHand);
         bool mainIn=main!=null && !main.sheathed, offIn=off!=null && !off.sheathed;
         if(offIn && off.twoHands && Grips.TwoHandOk(off.definition))
@@ -227,6 +230,38 @@ public static class EquipmentCasting
         foreach(var i in bag.items)
             if(i.equipped && i.sheathed && i.definition && SpellConduits.Accepts(spell,i.definition))return true;
         return false;
+    }
+    // Section 13 per-conduit casting traits (R13.14) of the conduit a spell is cast through, in its grip: the mana price,
+    // cast pace, channel upkeep efficiency, healing and duration (GripProfile trait fields). All ones with no conduit.
+    public static (float mana,float cast,float channel,float heal,float duration) Traits(ItemDefinition conduit,bool twoHanded)
+    {
+        if(!Grips.IsConduit(conduit))return (1,1,1,1,1);
+        var p=Grips.Profile(conduit,twoHanded);
+        static float P(float v)=>v>0?v:1;
+        return (P(p.manaCost),P(p.castSpeed),P(p.channel),P(p.healing),P(p.duration));
+    }
+    public static (float mana,float cast,float channel,float heal,float duration) Traits(CombatController actor,AbilityDefinition spell)
+    {
+        var c=CastingContext.For(actor,spell);
+        return c.conduit?Traits(c.conduit,c.twoHanded):(1,1,1,1,1);
+    }
+    // The conduit a caster works through when no particular spell is asked (the mana price on GearEffects.Mana): the chosen
+    // hand's, else the main hand's, else the off hand's.
+    public static (ItemDefinition item,bool twoHanded) Focus(CombatController actor)
+    {
+        if(!actor)return (null,false);
+        var h=CastingContext.HandsOf(actor);
+        bool m=Grips.IsConduit(h.main),o=Grips.IsConduit(h.off);
+        var pick=Chosen(actor);
+        if(pick==CastHand.Off && o)return (h.off,h.offTwoHanded);
+        if(pick==CastHand.Main && m)return (h.main,h.mainTwoHanded);
+        return m?(h.main,h.mainTwoHanded):o?(h.off,h.offTwoHanded):(null,false);
+    }
+    public static float ManaPrice(Component who)
+    {
+        var actor=who?who.GetComponent<CombatController>():null;
+        var (item,two)=Focus(actor);
+        return Traits(item,two).mana;
     }
     // The delivery the resolved context implies, with its scales (casting reads this beside For()).
     public static Delivery Delivery(CombatController actor,AbilityDefinition spell)

@@ -70,6 +70,8 @@ public class GripTuning : ScriptableObject
     [Header("Section 51D: grip-only Strength allowance")]
     [Tooltip("Effective Strength for handling a compatible weapon held in both hands (requirements only; no damage, stats or unlocks).")]
     public float twoHandStrength=1.25f;
+    [Tooltip("How fast a versatile weapon held in both hands gathers a charged blow, against one hand (GripProfile.charge, read by the charge gather).")]
+    public float twoHandCharge=1.2f;
 
     public static Row[] DefaultRows()=>new[]{
         new Row("shortsword",.05f,.05f,.10f,-.05f,.10f),new Row("broadsword",.18f,-.05f,.25f,.10f,.20f),

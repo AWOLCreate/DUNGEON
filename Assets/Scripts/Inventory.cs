@@ -180,6 +180,8 @@ public class Inventory : MonoBehaviour
     {
         if(DungeonParty.Guest)return DungeonParty.Order("equip",index,(int)slot);
         if(!Valid(index)||slot==GearSlot.None||!CanSwitch())return false;
+        // Both arms are round a hauled load (Hauling): set it down before taking up a weapon or shield.
+        if((slot==GearSlot.MainHand || slot==GearSlot.OffHand) && Hauling.Busy(GetComponent<CombatController>()))return false;
         var item=items[index];
         var def=item.definition;
         // A main-hand conduit (a staff) may be carried in the off hand beside a weapon (section 8).

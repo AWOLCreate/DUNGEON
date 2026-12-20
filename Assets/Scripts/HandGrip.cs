@@ -47,6 +47,9 @@ public sealed class HandGrip : MonoBehaviour
                 var next=EquipmentCasting.CycleHand(combat);
                 Say("Casting hand: "+(next==CastHand.None?"best Magic Conduit in hand":next==CastHand.Main?"main hand":"off hand"));
             }
+            else if(GameKeys.Down(GripBindings.Key) && !shift && Haul())
+            {
+            }
             else
             {
                 var hand=Route(GameKeys.Down(GripBindings.Key),shift,pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,false)),pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,true)));
@@ -58,6 +61,18 @@ public sealed class HandGrip : MonoBehaviour
             if(!Busy){waiting=false;Apply(waitingFor);}
             else if(Time.time>waitUntil){waiting=false;Dropped++;Say("Busy");}
         }
+    }
+    // The grip key and a hauled load (Handling, R7.26/R7.29): it sets the load down; with both hands empty it takes up the
+    // heaviest cumbersome thing in the pack in both arms. True when the press was used for that.
+    bool Haul()
+    {
+        var h=Hauling.Of(this);
+        if(h.Active){string n=h.Load.definition.displayName;h.SetDown();Say($"Set down {n}");return true;}
+        if(bag.Gear(GearSlot.MainHand)!=null || bag.Gear(GearSlot.OffHand)!=null)return false;
+        var load=h.Heaviest();
+        if(load==null || !h.Haul(load))return false;
+        Say($"Carrying {load.definition.displayName} in both arms (grip key sets it down)");
+        return true;
     }
     // One press, one grip: the key alone is the main hand, Shift + key the off hand (never both); on a gamepad the two
     // grip buttons. Pressed together on one frame the off hand wins and the main is not also taken.

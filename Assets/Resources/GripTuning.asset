@@ -176,3 +176,4 @@ MonoBehaviour:
     rush: 4.2
   orbSteer: {x: 40, y: 60}
   twoHandStrength: 1.25
+  twoHandCharge: 1.2

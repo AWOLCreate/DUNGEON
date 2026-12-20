@@ -91,6 +91,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0.95
+    manaCost: 0.95
+    castSpeed: 1
+    channel: 1.2
+    healing: 1
+    duration: 1.1
     manifestations:
     - spell: fireball
       manifestation: 1
@@ -120,6 +125,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 487fd515d7584f5479d35636980398b2, type: 2}
     animation: MovesOrbTwo
     conductivity: 1.15
+    manaCost: 0.9025
+    castSpeed: 1
+    channel: 1.26
+    healing: 1
+    duration: 1.1
     manifestations:
     - spell: fireball
       manifestation: 1

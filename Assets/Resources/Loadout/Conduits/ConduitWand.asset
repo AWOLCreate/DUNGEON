@@ -91,6 +91,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 1
+    manaCost: 1.05
+    castSpeed: 1.2
+    channel: 0.9
+    healing: 1
+    duration: 0.9
     manifestations:
     - spell: fireball
       manifestation: 1
@@ -98,6 +103,7 @@ MonoBehaviour:
       speed: 1.6
       range: 1.1
       linger: 0
+      steer: 0
   twoHand:
     supported: 0
     damage: 1
@@ -119,6 +125,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   conduit: 3
   stow: 3

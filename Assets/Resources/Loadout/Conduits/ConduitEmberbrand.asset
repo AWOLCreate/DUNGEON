@@ -91,6 +91,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 172d47625974f2f489e985284f2e11d7, type: 2}
     animation: MovesEmberOne
     conductivity: 0.75
+    manaCost: 1.1
+    castSpeed: 1.15
+    channel: 0.85
+    healing: 1
+    duration: 0.9
     manifestations:
     - spell: fireball
       manifestation: 5
@@ -120,6 +125,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: fea7fec998b93ba44b190e0afbe5fb02, type: 2}
     animation: MovesEmberTwo
     conductivity: 0.85
+    manaCost: 1.045
+    castSpeed: 1.15
+    channel: 0.8925
+    healing: 1
+    duration: 0.9
     manifestations:
     - spell: fireball
       manifestation: 5
