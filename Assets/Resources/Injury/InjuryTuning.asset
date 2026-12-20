@@ -85,6 +85,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  shoulderTension: 4
   presentationEase: 2.5
   loadEdges:
   - 0.5
@@ -108,6 +109,8 @@ MonoBehaviour:
   - 95
   - 115
   - 130
+  heartSource: 0
+  slowBelowBpm: 100
   heartGain:
   - 0.35
   - 0.55
@@ -171,3 +174,7 @@ MonoBehaviour:
     - 0.75
     - 1
     - 0
+    heavyStep: 0.22
+    devastatingStep: 0.38
+    stepSeconds: 0.3
+    weaponTwist: 14

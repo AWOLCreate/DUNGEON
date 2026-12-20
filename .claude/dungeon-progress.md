@@ -74,11 +74,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 30 | Load, injury and dropping | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
 | 31 | Bleeding separate from low health | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
 | 32 | Physical evidence | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
-| 33 | Predators follow evidence | ecology | In progress (worker running) | |
-| 34 | Species senses and memory | ecology | In progress (worker running) | |
-| 35 | Travel between rooms | ecology | In progress (worker running) | |
-| 36 | Factions and conflict | ecology | In progress (worker running) | |
-| 37 | Corpse rule | ecology | In progress (worker running) | |
+| 33 | Predators follow evidence | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
+| 34 | Species senses and memory | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
+| 35 | Travel between rooms | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
+| 36 | Factions and conflict | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
+| 37 | Corpse rule | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
 | 38 | Recover prototype traps | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
 | 39 | Physical trap mechanisms | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
 | 40 | Tripwires and concealed floors | traps | Implemented (merged 48c9a41; TRAP 49/0) | |
@@ -90,8 +90,8 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 46 | Other tactics | ambushes | In progress (worker running) | |
 | 47 | Danger once per night | ambushes | In progress (worker running) | |
 | 48 | Preparation budgets | ambushes | In progress (worker running) | |
-| 49 | Population and distant simulation | ecology | In progress (worker running) | |
-| 50 | Replenishment experiment | ecology | In progress (worker running) | off by default |
+| 49 | Population and distant simulation | ecology | Implemented (merged; ECO 50/0 + 30/0) | |
+| 50 | Replenishment experiment | ecology | Implemented (merged; ECO 50/0 + 30/0) | off by default |
 | 51 | Integrated verification | qa | Not started | |
 
 ## Batches
@@ -142,7 +142,21 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - 4d161a0 sp/qa: ledger refresh 404/969 closed (42%), FRAME_WAITS.md, TrialWait helper. MOSS is installed locally (C:\Users\Titan\MOSS-DUNGEON-Test): heartbeat to be generated with it.
 - a580e35 sp/casting corrective: HUD slot visuals reviewed (40 captures), audio verified short of hearing (device run silenced), all delivery styles incl. 9 new conduits, Sustained branch, CastTuning asset, Announce/Press K removed, Start renamed BeginAttempt. Open: R17.17, R18.9, R18.16 monitor-2 build review.
 
+- 8c2cbbf sp/equipment3: braced shields (medium/tower) + shield charge, Iron Tower Shield, Oakheart Staff, Archmage's Staff, Emberbrand, Changed raised on every hand change, BraceCheck 21/0 (R8.16, R8.19). Pass 4 running: brace captures, loot placement.
+- QA converting legacy frame-count waits (sp/qa, .PhaseXTest).
+
+- 8e4ba23 sp/rig3: MeleeContact carry-bone lookup bug (off-hand items now posed in every load order), thumb middle joint hinged in Support, limp step length, VFX-off school captures, FP two-handed second hand. RIG 219/0, WALL 67778/0. Pass 4 running.
+- sp/executions2: Curved family + katana FinishDraw, Nonhumanoid shape, R20.4/20.5 decision documented, hit-stop/tight space/skull/accent result lines, glow and skull in real Kista light (viewed). EXEC 56/0. R22.16 needs a build/profiler measurement: do it in the section 51 performance pass (monitor 2 build).
+
+- sp/ecology: kill attribution (Health.Dealer, KillCredit, HarvestRight at Carvable grant), Hound follows ScentLedger only (crumb trail removed), EcologyTuning senses per tribe, RoomGraph roaming, Fearful/Opportunistic factions with bounds, population tiers, replenishment off by default (8 params), single night authority. Decision: player-placed tools (ThiefTools) count as player damage.
+
+- 92b8137 sp/equipment4: tower shield model, braced first-person view, charge stops on contact, 12 arcana items in depth-gated chest loot. Equipment section complete.
+- sp/injury4: MOSS heartbeat (take 2805, Apache-2.0, recorded/synth switch; unheard), BPM exact, recovery step + weapon twist, directional hit edge, result lines for downgraded rows.
+- lead: removed the duplicate CastingContext.RaiseChanged in Inventory.DropAny (NoteHands already raises once): INJURY 91/0, BRACE 22/0, EVIDENCE 28/0, GRIP 66/0, SK Casting 24/0.
+
 ## Known test conflicts
+- CampaignCheck "known expedition modifiers" flakes when ExpeditionModifiers.Offered rolls none (fresh Guid).
+- GuardWarningCheck intermittent (Hound sometimes never engages; 2 of 7 runs); a GUARD note line now logs its state.
 - CampaignCheck hollowdeep 22/3 in .QAMirror on base c87ed7b too (no Hollowdeep work offered): test-copy save/contract state suspected; QB15 passed 23/0 earlier. Lead to re-run in a clean copy.
 - InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.

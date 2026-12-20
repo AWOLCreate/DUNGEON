@@ -10,7 +10,13 @@ public class Carvable : MonoBehaviour
     private bool canCarve = false;
     // A body with nothing to give (a sparring partner).
     public bool Barren;
-    public bool CanCarve => canCarve && remainingCarves > 0 && !Barren;
+    // Section 37: a creature's body gives a harvest only if a player's damage took health from it in this life (HarvestRight).
+    // A body that is not a creature (a plain carvable prop) has no such rule.
+    public bool Entitled => !Hunted || KillCredit.Eligible(Body);
+    Component Body => corpse ? corpse : (Component)this;
+    // Dead and ready, whoever killed it: an ineligible body may lie there, it just gives nothing.
+    public bool Ready => canCarve && remainingCarves > 0 && !Barren;
+    public bool CanCarve => Ready && Entitled;
     public int RemainingCarves => remainingCarves;
     public float Progress {get;private set;}
     AudioSource scrape;
@@ -43,7 +49,10 @@ public class Carvable : MonoBehaviour
     }
     public bool Begin(PlayerAttack actor,bool requireHold=false)
     {
-        if(owner || !CanCarve || !actor || !Resolve() || !corpse.IsDead ||
+        if(owner || !Ready || !actor || !Resolve() || !corpse.IsDead)return false;
+        // Interaction gate (section 37): nothing to take from a body no player ever hurt.
+        if(!Entitled){KillCredit.Refused++;return false;}
+        if(
             !actor.TryGetComponent(out life) || life.IsDead || !actor.GetComponent<CombatController>().CanInteract ||
             !InReach(actor))return false;
         hold=requireHold;
@@ -74,7 +83,11 @@ public class Carvable : MonoBehaviour
         if(scrape)scrape.pitch=.85f+.27f*Progress;
         if(Progress<1)return;
         Cancel();
+        // Reward gate (section 37): asked again at the moment of the grant, and a grant is laid once.
+        var right=KillCredit.Of(Body);
+        if(Hunted && (!right || !right.Eligible || right.granted)){KillCredit.Refused++;AudioCuePlayer.UI("Denied");return;}
         if(!CanCarve || !HarvestItems()){AudioCuePlayer.UI("Denied");return;}
+        if(right)right.granted=true;
         remainingCarves=0;canCarve=false;
         AudioCuePlayer.PlayCarve(transform.position);
         if(!keep)Destroy(gameObject);

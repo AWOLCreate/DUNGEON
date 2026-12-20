@@ -35,7 +35,8 @@ public static class GuardWarningCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        // Let the generated hall settle (spawners, lights, brains) on game time, not on a frame count.
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null;
         var who=DungeonParty.Local<PlayerAttack>();var life=who.GetComponent<Health>();
         foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
         foreach(var m in MonsterBrain.Living.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);
@@ -78,6 +79,7 @@ public static class GuardWarningCheck
                 if(foe.Strike!=seen || Mathf.Abs(began-seenAt)>.05f){windups++;seen=foe.Strike;seenAt=began;}
             }
         }
+        if(windups<3)Debug.Log($"GUARD note: Hound {(foe?$"state {foe.State}, target {(foe.Target?foe.Target.name:"none")}, {Vector3.Distance(foe.transform.position,who.transform.position):F1} m away, at {foe.transform.position}":"gone")}; player at {who.transform.position}, spawned at {at}");
         Ok(windups>=3,$"the Hound wound up {windups} blows at the player");
         Ok(GuardWarning.Warned>=1,$"its lunges were warned of ({GuardWarning.Warned} unblockable, {GuardWarning.Cautioned} unparryable)");
         Ok(GuardWarning.Warned+GuardWarning.Cautioned<=windups,"each wind-up is announced once at most");

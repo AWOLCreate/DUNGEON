@@ -9,7 +9,7 @@ using UnityEngine;
 // pitch with a soft second harmonic and a low-passed noise thump for soft-tissue body. No reverb, no clicks (6 ms attack,
 // 30 ms fade-out), peak -1 dBFS, 44.1 kHz 16-bit mono, 0.44 s (shorter than the 0.46 s beat at 130 BPM, so takes never
 // overlap). Three takes with small seeded variation (pitch +-5%, dub delay +-8 ms, level +-10%).
-//   -executeMethod HeartbeatForge.Run   writes Assets/Resources/Injury/Heartbeat_0..2.wav and prints "HEARTFORGE wrote N"
+//   -executeMethod HeartbeatForge.Run   writes Assets/Resources/Injury/Synth/HeartSynth_0..2.wav (the fallback; the recorded takes are Heartbeat_N) and prints "HEARTFORGE wrote N"
 // Parameters are recorded in Art/Sound/LICENSES.md with the provenance.
 public static class HeartbeatForge
 {
@@ -66,20 +66,39 @@ public static class HeartbeatForge
         w.Flush();
         return m.ToArray();
     }
+    // Import settings for every heartbeat take (the recorded Heartbeat_N and Heartbeat_Slow_N, and the synthesized fallback),
+    // then rewrite the injury tuning asset so new fields show in it.
+    //   -executeMethod HeartbeatForge.Import   prints "HEARTFORGE imported N"
+    public static void Import()
+    {
+        AssetDatabase.Refresh();
+        int n=0;
+        foreach(var path in Directory.GetFiles("Assets/Resources/Injury","*.wav",SearchOption.AllDirectories))
+        {
+            if(AssetImporter.GetAtPath(path.Replace("\\","/")) is not AudioImporter imp)continue;
+            imp.forceToMono=true;
+            var st=imp.defaultSampleSettings;st.loadType=AudioClipLoadType.DecompressOnLoad;st.compressionFormat=AudioCompressionFormat.PCM;st.preloadAudioData=true;
+            imp.defaultSampleSettings=st;
+            imp.SaveAndReimport();n++;
+        }
+        if(AssetDatabase.LoadAssetAtPath<InjuryTuning>(InjuryTuningAsset.Path))AssetDatabase.ForceReserializeAssets(new[]{InjuryTuningAsset.Path});
+        Debug.Log($"HEARTFORGE imported {n}");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
     public static void Run()
     {
-        Directory.CreateDirectory("Assets/Resources/Injury");
+        Directory.CreateDirectory("Assets/Resources/Injury/Synth");
         int wrote=0;
         for(int i=0;i<Seeds.Length;i++)
         {
-            string path=$"Assets/Resources/Injury/Heartbeat_{i}.wav";
+            string path=$"Assets/Resources/Injury/Synth/HeartSynth_{i}.wav";
             File.WriteAllBytes(path,Wav(Take(Seeds[i])));
             wrote++;
         }
         AssetDatabase.Refresh();
         for(int i=0;i<Seeds.Length;i++)
         {
-            string path=$"Assets/Resources/Injury/Heartbeat_{i}.wav";
+            string path=$"Assets/Resources/Injury/Synth/HeartSynth_{i}.wav";
             if(AssetImporter.GetAtPath(path) is AudioImporter imp)
             {
                 imp.forceToMono=true;

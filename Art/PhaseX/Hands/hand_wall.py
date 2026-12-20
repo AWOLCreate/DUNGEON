@@ -275,7 +275,7 @@ if args[0]=='thumbtip':
         elif r<.3:tip[0]=max(0,min(float(os.environ.get('TIP_MOST','80')),tip[0]+random.uniform(-1,1)*k))
         else:
             j=0 if hinged else 1 if random.random()<.7 or os.environ.get('TIP_BASE_FIXED') else 0;q=random.randrange(3)
-            if hinged and os.environ.get('TIP_BASE_FIXED'):continue;th[j][q]+=random.uniform(-1,1)*(k if j else k*.5)
+            if not(hinged and os.environ.get('TIP_BASE_FIXED')):th[j][q]+=random.uniform(-1,1)*(k if j else k*.5)
             if random.random()<.3:tip[0]=max(0,min(80,tip[0]+random.uniform(-1,1)*k*.5))
         c,m2,h2=cost()
         if c<best:best,m,h=c,m2,h2

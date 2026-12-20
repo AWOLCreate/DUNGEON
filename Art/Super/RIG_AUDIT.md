@@ -140,3 +140,56 @@ Trial: `RigCheck.Run` now ends with the stage `RigCheck.More` (`Assets/Editor/Ri
   weapons carried lower with a sunk stance, shield drooped at rest, staff planted with the hurt leg.
 - Blows (`HitReaction.LastLocal`, `Intensity`): the pelvis gives 4 cm away from the source and sinks 2-3 cm; a blow to
   one side turns the hips 4 degrees that way. The camera does not move in any of it (0.0000 degrees, 0.00 mm).
+
+## Pass 3 (branch sp/rig3)
+
+Trial stages added to `RigCheck.Run`: the rest of `RigCheck.More`, `RigCheck.Clips`, `RigCheck.Two`. Captures in
+`Art/Super/Rig/pass3` (`before` holds the first-person two-handed views before the change).
+
+- Off-hand catalyst beside an empty main hand (R3.10). Cause found: `MeleeContact.Carry` looked its arm bones up from
+  the player root and met the first-person view's arms first whenever they were active, so the carry pose never reached
+  the body (order dependent: it worked when the first carry happened with the view's arms inactive). The lookup now
+  starts at the body's left shoulder. An off-hand staff is held upright in a closed hand (fingers 228, wrist 0.38 m
+  above the pelvis, haft 23 degrees from upright), the main hand hangs relaxed (50), a spell casts through it, and the
+  bare-handed strikes still play. The bare-handed combo opens with the off hand's jab, so the first blow is a short
+  shove of the staff hand (0.25 m); a combo that opens with the free main hand would be a moveset change.
+- Support hand: the thumb's middle joint is a hinge as in the weapon grip (42 degrees off its hinge to 0). Over every
+  frame of every clip (16856 frames) no thumb tip leaves its hinge or folds back; the middle joint is at most 0.0 off
+  in the two-handed and staff book and 23.3 in the finishing strikes (the fist, whose base is kept). Still off their
+  hinge and not weapon grips: Carry 55, Pickup 49, Loose 39.
+- Casts without effects (R6.15): `School_*` captures hide every effect, light and other body. A held charge deepens
+  the stance (Divine Smite 1.7 to 3.1 cm as the charge fills); a charge plants whatever its school.
+- Limp: the hurt foot ranges 39.0 cm under the body a stride, the sound foot 52.9 (46.9 both when healthy), matching
+  its shorter share of the stride (42 %), from `RigTuning.limpStep`.
+- First-person two-handed hold: the weapon hand is carried higher and the second hand closes up along the shaft until
+  it is inside the picture (never nearer than a fist), so both hands are seen on a staff, greatstaff or greatsword.
+
+## Pass 4 (branch sp/rig4)
+
+Runs RG80-RG104 in the test copy (muted, hidden), after merging master (equipment pass 4) into the branch.
+
+### Thumb middle joint
+- Carry, Pickup and Loose now bend the thumb's middle joint about its hinge (`mid=` rows in `Art/PhaseX/Hands/fist_pose.py`), found with `hand_wall.py thumbtip` (TIP_MID). Degrees off the hinge: Carry 55 to 0, Pickup 49 to 0, Loose 39 to 0. Support and Grip stay 0; the fist base is unchanged (23). `hand_wall.py measure`: 0 walls, both hands. `hand_wall.py` had a search line that never moved the base joint; fixed.
+- Clips (17544 frames): thumb tips 0.0 off / 0.0 back everywhere; middle joint at most 23.3 (fist-shaped frames, e.g. BoxParry 0 Right); "Run 0 Left" 48.9 is gone; the two-handed and staff book reads 0.0.
+
+### Off hand busy, main hand empty
+- `CombatController.Begin`: with no weapon and an item in the off hand (`OffHandBusy`), the bare-handed combo skips the blows thrown by the off hand (Jab, Hook). Measured: first blow Cross (main hand travels 0.44 m, staff hand 0.24 m), second Uppercut. Asserted in RigCheck (More).
+
+### Charged weapon art
+- power_strike read 0.0 in the full run because a stamina art raises no cast gesture, so the body's drive stayed 0 unless an earlier stage had left one. `DungeonGait` now gathers the body for any charged windup without a cast gesture. Measured in the full run: 2.3 cm low under a quarter charge, 4.3 cm at full; asserted.
+
+### Planted feet through standing strikes
+- New stage `RigCheck.Feet`: total ground travel of each planted foot through light and heavy strikes for fists, sword, greatsword and two-handed staff (body root travel 0.0 cm in all).
+- `DungeonGait` holds a planted foot where it was planted from 10-20% of the strike and gives it back over 72-94%, on a leash (`RigTuning.footHold`, `footLeash`); the foot keeps its own turn. Holding from the first frame made a visible jump at the start of the next strike (58 mm in a frame), so the hold eases in and out.
+- Before to after, cm (fastest m/s): Jab 5.9 (0.54) to 2.2 (0.30); Haymaker 5.3 (0.52) to 6.5 (0.34); Sword Cut 5.9 (0.53) to 6.1 (0.47); Sword Cleave 6.6 (0.79) to 5.1 (0.25); Greatsword Sweep 6.1 (0.40) to 7.0 (0.40); Greatsword Cleave 6.2 (0.63) to 4.8 (0.18); StaffJab 5.6 (0.45) to 4.2 (0.30); StaffSweep 11.4 (0.53) to 7.9 (0.46). The worst offender is down by a third and every peak speed is lower; Haymaker, Cut and Sweep totals are not improved (the remainder is the clip's own weight shift before and after the hold). Limit asserted: 10 cm.
+
+### First-person two-handed hold
+- Second hand placed clearly in frame: left wrist at viewport (0.35,0.07) staff, (0.37,0.07) greatstaff, (0.49,0.08) greatsword (pass 3: about 0.01 high); weapon hand at 0.38. Proxies 10 cm apart. Captures viewed: `Art/Super/Rig/pass4/Two_Staff_View.png`, `Two_Greatsword_View.png`, `Two_Staff_Run_View.png` (both hands whole on the shaft, forearm entering from the right). The braced-shield view from equipment pass 4 is kept (BraceCheck 22/0).
+
+### Results
+RigCheck.Run 222/0; HandWall 70530/0; CastPoseCheck 12/0; ArmsCheck 21/0; InjuryCheck 74/0; GripCheck 66/0; CombatLabCheck 149/0; ExecutionCheck 56/0; BraceCheck 22/0; TorchCheck 9/0; PhaseIIITest.Grips 27/0; SuperCheck.Hands 78 checks, 4 failures (ArmoryIron Katana/Longsword/Rapier/Scimitar "could not be equipped", unchanged, not rig).
+
+### Not done
+- AbilityCaster.StageEntered/Ended not adopted in the trial (optional; polling works and the events would not shorten it).
+- Foot hold covers standing strikes only; moving strikes, casts and parries are unmeasured.
+- Network play unverified (multiplayer on hold).

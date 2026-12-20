@@ -1,0 +1,89 @@
+[
+ {
+  "file": "beat_0.wav",
+  "sr": 48000,
+  "seconds": 0.56,
+  "peak": 0.891,
+  "peak_db": -1.0,
+  "rms_db": -15.63,
+  "clipped": 0,
+  "floor_db": -43.3,
+  "pulses": 2,
+  "beats": [
+   {
+    "start": 0.022,
+    "lub": 0.046,
+    "dub": 0.194,
+    "ratio": 0.88
+   }
+  ],
+  "spectrum": {
+   "below150": 0.9919,
+   "above2k": 0.0,
+   "above6k": 0.0,
+   "centroid": 82.0824
+  }
+ },
+ {
+  "file": "beat_1.wav",
+  "sr": 48000,
+  "seconds": 0.56,
+  "peak": 0.891,
+  "peak_db": -1.0,
+  "rms_db": -14.83,
+  "clipped": 0,
+  "floor_db": -44.4,
+  "pulses": 2,
+  "beats": [
+   {
+    "start": 0.003,
+    "lub": 0.045,
+    "dub": 0.199,
+    "ratio": 0.64
+   }
+  ],
+  "spectrum": {
+   "below150": 0.9983,
+   "above2k": 0.0,
+   "above6k": 0.0,
+   "centroid": 74.0124
+  }
+ },
+ {
+  "file": "beat_2.wav",
+  "sr": 48000,
+  "seconds": 0.56,
+  "peak": 0.891,
+  "peak_db": -1.0,
+  "rms_db": -15.68,
+  "clipped": 0,
+  "floor_db": -45.8,
+  "pulses": 3,
+  "beats": [
+   {
+    "start": 0.005,
+    "lub": 0.014,
+    "dub": null,
+    "ratio": null
+   },
+   {
+    "start": 0.097,
+    "lub": 0.099,
+    "dub": null,
+    "ratio": null
+   },
+   {
+    "start": 0.171,
+    "lub": 0.178,
+    "dub": null,
+    "ratio": null
+   }
+  ],
+  "spectrum": {
+   "below150": 0.9962,
+   "above2k": 0.0,
+   "above6k": 0.0,
+   "centroid": 73.0085
+  }
+ }
+]

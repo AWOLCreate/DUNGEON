@@ -10,6 +10,8 @@ using UnityEngine;
 //   - Chained staggers need more each time inside chainWindow, and a short recovery guard follows each one: no stun loop.
 //   - Chip damage flinches at most once per chipGap; status ticks (bleeding, poison) never flinch: they are not blows.
 //   - Nothing reacts during protected execution frames (Protected hook, Health.Invulnerable, or the body's own execution).
+//   - A Heavy or Devastating blow that lands moves the feet one short recovery step away from it (heavyStep, devastatingStep
+//     over stepSeconds; CharacterController bodies only; never during protected frames, never on a guest).
 public enum HitOutcome { None, Blocked, Parried, Absorbed, Glancing, Moderate, Heavy, Devastating, Fatal }
 public enum HitSide { Front, Rear, Left, Right }
 
@@ -31,6 +33,11 @@ public sealed class HitTuning
     [Tooltip("Seconds and weight the body shows each outcome: None, Blocked, Parried, Absorbed, Glancing, Moderate, Heavy, Devastating, Fatal.")]
     public float[] showSeconds={0,.25f,.3f,.3f,.3f,.45f,.65f,.8f,0};
     public float[] showWeight={0,.25f,.2f,.3f,.15f,.4f,.75f,1f,0};
+    [Tooltip("Recovery step (R26.4): metres the feet give way from a Heavy and a Devastating blow that lands, over stepSeconds. Glancing and moderate blows, blocked, absorbed and protected ones take no step.")]
+    public float heavyStep=.22f,devastatingStep=.38f;
+    [Min(.05f)] public float stepSeconds=.3f;
+    [Tooltip("Weapon displacement (R26.4): degrees the shoulders and held weapon are twisted away from the blow at full show weight (Heavy, Devastating; lighter outcomes scale by their weight).")]
+    public float weaponTwist=14f;
 }
 
 [DisallowMultipleComponent]
@@ -134,6 +141,33 @@ public sealed class HitReaction : MonoBehaviour
         Last=outcome;LastSide=SideOf(local);LastLocal=local.sqrMagnitude>1e-4f?local.normalized:Vector3.forward;LastAt=Time.time;
         if(outcome>=HitOutcome.Heavy && outcome<=HitOutcome.Devastating && Application.isPlaying && AudioCuePlayer.Has("Thud"))
             AudioCuePlayer.Play("Thud",transform.position+Vector3.up,Bus.Combat,outcome==HitOutcome.Devastating?.5f:.35f);
+        // A heavy blow that lands moves the feet: one short step away from it (the gait sees the motion and steps).
+        if(outcome==HitOutcome.Heavy || outcome==HitOutcome.Devastating)
+        {
+            var t=HitTuning.Live;
+            var away=-Vector3.ProjectOnPlane(transform.TransformDirection(LastLocal),Vector3.up);
+            if(away.sqrMagnitude>1e-4f)
+            {
+                stepLeft=outcome==HitOutcome.Devastating?t.devastatingStep:t.heavyStep;
+                stepDir=away.normalized;stepRate=stepLeft/Mathf.Max(.05f,t.stepSeconds);
+                Steps++;LastStep=0;
+            }
+        }
+    }
+    // Recovery step state.
+    Vector3 stepDir;float stepLeft,stepRate;
+    public int Steps {get;private set;}
+    // Metres the last recovery step has carried the body so far.
+    public float LastStep {get;private set;}
+    public bool Stepping=>stepLeft>0;
+    void Update()
+    {
+        if(stepLeft<=0)return;
+        if(!life || life.IsDead || IsProtected() || DungeonParty.Guest){stepLeft=0;return;}
+        float d=Mathf.Min(stepLeft,stepRate*Time.deltaTime);
+        stepLeft-=d;LastStep+=d;
+        if(TryGetComponent<CharacterController>(out var body) && body.enabled)body.Move(stepDir*d);
+        // Bodies moved by their own navigation (no CharacterController) are left to it.
     }
     // 0..1: how strongly the body is still showing the last outcome (eases out).
     public float Intensity
