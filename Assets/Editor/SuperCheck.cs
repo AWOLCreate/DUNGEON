@@ -404,8 +404,8 @@ public static partial class SuperCheck
                 bool ok=caster.TryCast(0);   // exactly what AbilityCaster.Update does on a key-down frame
                 if(!ok){reasons[caster.LastResult??"?"]=reasons.GetValueOrDefault(caster.LastResult??"?")+1;yield return null;continue;}
                 accepted++;
-                float paid=before-c.Mana;
-                if(Mathf.Abs(paid-caster.Cost(a))<.6f)debited++;else if(paid>caster.Cost(a)+.6f)doubles++;
+                // Section 17 bills at commitment, not on the press frame: track the lowest mana through the cast and compare once.
+                float lowest=c.Mana;
                 int got=0;float pressAt=Time.time;int pressFrame=Time.frameCount;bool lost=false;
                 for(float end=Time.time+a.castTime+1.5f;Time.time<end;)
                 {
@@ -414,11 +414,15 @@ public static partial class SuperCheck
                         lost=true;
                         if(diag.Count<6)diag.Add($"press at {pressAt:F4}: combat cast state gone after {Time.time-pressAt:F4} s ({Time.frameCount-pressFrame} frames) while the ability still waited to release at +{a.castTime:F2} s; phase {c.Phase}");
                     }
+                    lowest=Mathf.Min(lowest,c.Mana);
                     got+=Spawned();
                     if(caster.Casts>casts && got>0 && mob.Life.CurrentHealth<life)break;
                     if(caster.LastResult=="Cast interrupted")break;
                     yield return null;
                 }
+                lowest=Mathf.Min(lowest,c.Mana);
+                float paid=before-lowest;
+                if(Mathf.Abs(paid-caster.Cost(a))<.6f)debited++;else if(paid>caster.Cost(a)+.6f)doubles++;
                 if(caster.LastResult=="Cast interrupted")interrupted++;
                 if(caster.Casts>casts)committed++;
                 if(caster.Casts>casts+1)doubles++;
