@@ -56,35 +56,35 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 12 | Compatible equipment requirements | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 13 | Magic scaling by item and grip | equipment | Implemented (casting must apply) | GripCheck 42/0 (merge 9bd59c8) |
 | 14 | Manifestations and authoring tools | equipment | Implemented (data + Inspector) | GripCheck 42/0 (merge 9bd59c8) |
-| 15 | Diagnose failed casts | casting | Not started | |
-| 16 | Standardize activation | casting | Not started | |
-| 17 | Reliable commitment | casting | Not started | |
-| 18 | Interruption and feedback | casting | Not started | |
-| 19 | Actionable posture breaks | executions | Not started | |
-| 20 | Execution choreography and immunity | executions | Not started | |
-| 21 | Weapon-specific executions | executions | Not started | |
-| 22 | Visual telegraphs instead of text | executions | Not started | |
-| 23 | Skull asset and UI | executions | Not started | |
-| 24 | Gradual darkness in Kista | lighting | Not started | |
-| 25 | Volumetric lighting | lighting | Not started | |
-| 26 | Hit reactions | injury | Not started | |
-| 27 | Progressive injury | injury | Not started | |
-| 28 | Heartbeat | injury | Not started | |
-| 29 | Low-health vignette | injury | Not started | |
-| 30 | Load, injury and dropping | injury | Not started | |
-| 31 | Bleeding separate from low health | injury | Not started | |
-| 32 | Physical evidence | injury | Not started | |
+| 15 | Diagnose failed casts | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
+| 16 | Standardize activation | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
+| 17 | Reliable commitment | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
+| 18 | Interruption and feedback | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
+| 19 | Actionable posture breaks | executions | In progress (worker running) | |
+| 20 | Execution choreography and immunity | executions | In progress (worker running) | |
+| 21 | Weapon-specific executions | executions | In progress (worker running) | |
+| 22 | Visual telegraphs instead of text | executions | In progress (worker running) | |
+| 23 | Skull asset and UI | executions | In progress (worker running) | |
+| 24 | Gradual darkness in Kista | lighting | In progress (worker running) | |
+| 25 | Volumetric lighting | lighting | In progress (worker running) | |
+| 26 | Hit reactions | injury | In progress (worker running) | |
+| 27 | Progressive injury | injury | In progress (worker running) | |
+| 28 | Heartbeat | injury | In progress (worker running) | |
+| 29 | Low-health vignette | injury | In progress (worker running) | |
+| 30 | Load, injury and dropping | injury | In progress (worker running) | |
+| 31 | Bleeding separate from low health | injury | In progress (worker running) | |
+| 32 | Physical evidence | injury | In progress (worker running) | |
 | 33 | Predators follow evidence | ecology | Not started | |
 | 34 | Species senses and memory | ecology | Not started | |
 | 35 | Travel between rooms | ecology | Not started | |
 | 36 | Factions and conflict | ecology | Not started | |
 | 37 | Corpse rule | ecology | Not started | |
-| 38 | Recover prototype traps | traps | Not started | |
-| 39 | Physical trap mechanisms | traps | Not started | |
-| 40 | Tripwires and concealed floors | traps | Not started | |
-| 41 | Recognition and disarming | traps | Not started | |
-| 42 | Traps work on monsters | traps | Not started | |
-| 43 | Placement anchors | traps | Not started | |
+| 38 | Recover prototype traps | traps | In progress (worker running) | |
+| 39 | Physical trap mechanisms | traps | In progress (worker running) | |
+| 40 | Tripwires and concealed floors | traps | In progress (worker running) | |
+| 41 | Recognition and disarming | traps | In progress (worker running) | |
+| 42 | Traps work on monsters | traps | In progress (worker running) | |
+| 43 | Placement anchors | traps | In progress (worker running) | |
 | 44 | Scavenger roles | ambushes | Not started | |
 | 45 | Golden Bait archway | ambushes | Not started | |
 | 46 | Other tactics | ambushes | Not started | |
@@ -100,6 +100,9 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 3. ecology + traps + ambushes.
 4. Integration, two-day expedition, performance, corrective passes, final report.
 
+## Completion rule (person, 2026-12-19: "complete everything IN THE MD")
+- A section is closed only when every row for it in Art/QA/REQUIREMENTS_LEDGER.md is Done-verified or an accepted, documented deviation. Partial rows go to corrective passes before the final report.
+
 ## Merge log
 - cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
 
@@ -108,6 +111,9 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - dc70052 sp/rig: off hand, thumb tip hinge (DungeonHands rebuilt), lean, cast drive, RigCheck.
 - 7253191 lead: CastingContext mainEmpty/offEmpty.
 - lead: PhaseVIIReview writes into the running project's Logs (it wrote into the main checkout's Art/PhaseVII/Review from every test copy; a locked file there failed CombatLab LEAD13).
+
+- c87ed7b sp/casting: one cast authority, 150 ms buffer, Press/Hold/Toggle/Charge, cost once at commitment, refunds, CastTrace; fixtures given conduit kits.
+- lead: SuperCheck.Cast reads the debit across the cast (section 17 bills at commitment).
 
 ## Known test conflicts
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
