@@ -21,7 +21,7 @@ public sealed class InjuryState : MonoBehaviour
     public float Red {get;private set;}
     public float Health01=>life?life.HealthPercent:1;
     public bool Dead=>life && life.IsDead;
-    public float MoveFactor=>!life || life.IsDead?1:InjuryRules.MoveFactor(Band);
+    public float MoveFactor=>!life || life.IsDead?1:InjuryRules.MoveFactor(Band,life.HealthPercent);
 
     public static InjuryState Of(Component who,bool make=true)
     {
@@ -62,7 +62,7 @@ public sealed class InjuryState : MonoBehaviour
         Evaluate();
         var t=Targets(Dead?InjuryBand.Healthy:Band);
         // About a second to settle: readable, never a pop.
-        float k=1-Mathf.Exp(-2.5f*Time.deltaTime);
+        float k=1-Mathf.Exp(-InjuryTuning.Live.presentationEase*Time.deltaTime);
         Breath=Mathf.Lerp(Breath,t.breath,k);Guard=Mathf.Lerp(Guard,t.guard,k);Limp=Mathf.Lerp(Limp,t.limp,k);Red=Mathf.Lerp(Red,t.red,k);
     }
     // Test and respawn support: snap the weights to the band now.

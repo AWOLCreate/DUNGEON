@@ -4,52 +4,6 @@ using UnityEngine;
 // the same numbers. Every value is a starting point for tuning: change InjuryTuning.Live (or the defaults here).
 public enum InjuryBand { Healthy, Wounded, Injured, Critical, NearDeath }
 
-public sealed class InjuryTuning
-{
-    public static InjuryTuning Live=new();
-    // Section 27 table: a band is entered when normalized health falls to or below its upper edge ("over 50% to 70%" is
-    // Wounded, so 70% itself is Wounded). Order: Wounded, Injured, Critical, NearDeath.
-    public float[] edges={.70f,.50f,.30f,.15f};
-    // Initial movement factor per band (Healthy first).
-    public float[] move={1f,1f,.95f,.85f,.75f};
-    // Hysteresis: once in a worse band, health must rise this far above the edge to leave it (5% of the bar).
-    [Range(0,.15f)] public float hysteresis=.05f;
-
-    // Section 30 load table: share of capacity used -> movement factor. Up to 50% 1.00, to 70% .95, to 85% .85,
-    // to 100% .75, over capacity .55.
-    public float[] loadEdges={.50f,.70f,.85f,1.00f};
-    public float[] loadMove={1f,.95f,.85f,.75f,.55f};
-    // A configurable floor for voluntary traversal (load x injury never drops walking below this share of the base).
-    // Explicit immobilization and death are not floors: they disable WeightMovement or set their own multipliers.
-    [Range(0,1)] public float voluntaryFloor=.40f;
-
-    // Section 28 heartbeat targets: BPM by normalized health. Faint 80 at 31-40%, 95 at 21-30%, 115 at 11-20%, 130 at
-    // 1-10%; fades out above 40%.
-    public float heartStart=.40f;
-    public float[] heartEdges={.30f,.20f,.10f};
-    public float[] heartBpm={80,95,115,130};
-    public float[] heartGain={.35f,.55f,.75f,.9f};
-    public float heartFadeIn=1.2f,heartFadeOut=2.5f;
-
-    // Section 32 blood spacing (metres between drops) by bleed severity (stacks 1, 2, 3): minor 3-5, moderate 1.5-3,
-    // severe 0.5-1.5. A drop is placed somewhere in the range; sprinting and exertion shorten it.
-    public Vector2[] bloodSpacing={new(3,5),new(1.5f,3),new(.5f,1.5f)};
-    public float sprintSpacing=.75f;
-    // Stationary pooling: standing still while bleeding adds to one pool at most this many times at one spot.
-    public float poolSeconds=2.5f;public int poolMax=3;
-    // Visible decal lifetime and the separate, longer scent memory (seconds).
-    public float decalSeconds=120,scentSeconds=240;
-    // A step longer than this in one frame is a teleport: no trail is drawn across it.
-    public float teleport=4;
-    // Pooled decals alive at once in the whole world.
-    public int decalPool=96;
-
-    // Section 31: worn armour (Inventory defense 0..0.8) shortens a player's bleeding by up to this share.
-    [Range(0,1)] public float armourBleed=.5f;
-    // Bandaging: a short deliberate action.
-    public float bandageSeconds=1.6f,salveSeconds=2.0f;
-}
-
 public static class InjuryRules
 {
     static InjuryTuning T=>InjuryTuning.Live;
@@ -80,6 +34,8 @@ public static class InjuryRules
         return band;
     }
     public static float MoveFactor(InjuryBand band)=>T.move[Mathf.Clamp((int)band,0,T.move.Length-1)];
+    // With the tuning curve on, the factor follows normalized health smoothly; otherwise the band's stepped factor.
+    public static float MoveFactor(InjuryBand band,float health01)=>T.useMoveCurve && T.moveByHealth!=null && T.moveByHealth.length>0?Mathf.Clamp(T.moveByHealth.Evaluate(Mathf.Clamp01(health01)),.05f,1.5f):MoveFactor(band);
 
     public static int LoadBand(float used01)
     {
