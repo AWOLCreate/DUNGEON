@@ -257,6 +257,13 @@ public static class EquipmentCasting
         if(pick==CastHand.Main && m)return (h.main,h.mainTwoHanded);
         return m?(h.main,h.mainTwoHanded):o?(h.off,h.offTwoHanded):(null,false);
     }
+    // The price of the conduit that does the work for this spell (none for a spell that needs no conduit). AbilityCaster.Cost
+    // should read this through GearEffects.Mana(who, spell); until it does, GearEffects.Mana(who) prices by the focus.
+    public static float ManaPrice(Component who,AbilityDefinition spell)
+    {
+        var actor=who?who.GetComponent<CombatController>():null;
+        return actor && spell!=null?Traits(actor,spell).mana:1;
+    }
     public static float ManaPrice(Component who)
     {
         var actor=who?who.GetComponent<CombatController>():null;

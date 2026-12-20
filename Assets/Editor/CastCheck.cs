@@ -88,7 +88,7 @@ public static partial class CastCheck
             if(job==null)
             {
                 limit=Time.realtimeSinceStartup+1200;
-                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),"look"=>LookRun(),"sound"=>SoundRun(),"sounddevice"=>SoundDeviceRun(),"policies"=>PoliciesRun(),"conduits"=>ConduitsRun(),"scene"=>SceneRun(),"input"=>InputRun(),"evidence"=>EvidenceRun(),"delivery"=>DeliveryRun(),_=>Nothing()};
+                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"traits"=>TraitsRun(),"exotic"=>ExoticRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),"look"=>LookRun(),"sound"=>SoundRun(),"sounddevice"=>SoundDeviceRun(),"policies"=>PoliciesRun(),"conduits"=>ConduitsRun(),"scene"=>SceneRun(),"input"=>InputRun(),"evidence"=>EvidenceRun(),"delivery"=>DeliveryRun(),_=>Nothing()};
             }
             Pins();
             if(job.MoveNext())return;

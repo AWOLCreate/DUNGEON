@@ -66,8 +66,13 @@ public sealed class BearTrap : TrapVariant
         if(!Holding.IsDead)TrapHold.Grip(Holding,this,player?-1:data.holdSeconds);
     }
     // The hinge side is the stake's (local -z).
-    public bool HingeSide(PlayerAttack who)=>who && Side(who.transform.position)<0;
-    public override string Verb(TrapHandle h,PlayerAttack who)=>Holding?"Pry the jaws open":State==TrapState.Disabled?"Pull the pin":Sprung?"Set the jaws":"Pin the springs";
+    // Sapper rank 3 (R41.9): the specialist's hands never slip, whichever side they work from.
+    public bool HingeSide(PlayerAttack who)=>who && (Side(who.transform.position)<0 || ThiefArts.Rank("sapper")>=3);
+    // Trapper (R51D.3): a jaw trap made safe can be taken up into the pack (an item, JawTrapItem) and set again elsewhere.
+    public const string JawTrapItem="dungeon.JawTrap";
+    public static bool Trapper=>ThiefArts.Rank("trapper")>0;
+    public int TakenUp {get;private set;}
+    public override string Verb(TrapHandle h,PlayerAttack who)=>Holding?"Pry the jaws open":State==TrapState.Disabled?(Trapper?"Take up the trap":"Pull the pin"):Sprung?"Set the jaws":"Pin the springs";
     public override bool Workable(TrapHandle h,PlayerAttack who,out string why){why="";return State!=TrapState.Destroyed;}
     public override void Work(TrapHandle h,PlayerAttack who)
     {
@@ -79,12 +84,35 @@ public sealed class BearTrap : TrapVariant
             AudioCuePlayer.Play("Metal",transform.position,Bus.Environment,.5f);
             return;
         }
+        if(State==TrapState.Disabled && Trapper && TakeUp(who))return;
         if(State==TrapState.Disabled){Repair("player",out _);return;}
         if(Sprung){Jaws(false);Repair("player",out _);AudioCuePlayer.Play("Latch",transform.position,Bus.Environment,.45f);return;}
         if(HingeSide(who)){Jaws(false);Disable("player");AudioCuePlayer.Play("Metal",transform.position,Bus.Environment,.4f);return;}
         // From the wrong side the springs slip and the jaws take the hand.
         Slip(who);
     }
+    bool TakeUp(PlayerAttack who)
+    {
+        var bag=who?who.GetComponent<Inventory>():null;
+        var def=Resources.Load<ItemDefinition>("Loadout/JawTrap");
+        if(!bag || !def || !bag.AddItem(def.Create()))return false;
+        TakenUp++;
+        TrapLedger.Remove(id,"taken");Learn();
+        AudioCuePlayer.Play("Metal",transform.position,Bus.Environment,.45f);
+        gameObject.SetActive(false);
+        return true;
+    }
+    // Set by a player (ThiefTools, Shift+Z with a jaw trap in the pack): theirs, and what it catches is credited to them.
+    public static BearTrap SetBy(PlayerAttack who,Vector3 at,Quaternion facing)
+    {
+        if(!who)return null;
+        int n=++placedByPlayers;
+        var t=Spawn<BearTrap>(null,$"player.jaws{n}.{Time.frameCount}","player",at,facing,unchecked(Time.frameCount*31+n),PlayerOwner);
+        t.setter=who.transform;
+        PlayerOwned.Mark(t.gameObject,who.transform);
+        return t;
+    }
+    static int placedByPlayers;
     void Slip(PlayerAttack who)
     {
         Slips++;
