@@ -431,8 +431,15 @@ public sealed partial class AbilityCaster
             {
                 int n=0;
                 var at=transform.position;
+                // The wedge is drawn as it is: the weapon's arc, then the floor thrown up in three widening rows inside the
+                // wedge's own angle and length. No round ring.
                 SpellVisual.Slash(transform.position+Vector3.up*.2f,look,a.tint,a.range,a.radius,.4f);
-                SpellVisual.Wave(at+look*a.range*.5f,a.tint,a.range*.5f,.5f);
+                for(int row=0;row<3;row++)
+                {
+                    float far=a.range*(.35f+.3f*row),half=a.radius*.42f;int across=row+2;
+                    for(int i=0;i<across;i++)
+                        SpellVisual.Pillar(transform.position+Quaternion.Euler(0,Mathf.Lerp(-half,half,(i+.5f)/across),0)*look*far,a.tint,.3f+.08f*row,1.1f+.3f*row,.55f+.12f*row);
+                }
                 foreach(var m in Foes(at,a.range))
                 {
                     var to=Flat(m.transform.position-at);
@@ -556,6 +563,9 @@ public sealed partial class AbilityCaster
     }
     void SelfFlash(AbilityDefinition a)
     {
+        // A ring opens at the feet, so a spell that only changes the caster is still seen to have been cast.
+SpellVisual.Wave(transform.position+Vector3.up*.05f,a.tint,3.2f,.5f);
+        SpellVisual.Pillar(transform.position,a.tint,1f,2.1f,.6f);
         Cue(a.impactCue,Chest,Bus.Combat,.45f);
         HuntCue.Burst(Chest,a.tint,12,Vector3.up);
         Outcome=a.displayName;
@@ -716,6 +726,18 @@ public sealed class WraithAlly : MonoBehaviour
         body.transform.SetParent(go.transform,false);body.transform.localScale=new Vector3(.5f,.6f,.5f);
         var r=body.GetComponent<Renderer>();r.sharedMaterial=Interactable.Glow(a.tint*.7f);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         var glow=go.AddComponent<Light>();glow.type=LightType.Point;glow.color=a.tint;glow.range=3;glow.intensity=1.2f;glow.shadows=LightShadows.None;
+        // A head, two dark eyes and a turning shroud, so it reads as a spirit and not as a shape.
+        body.transform.localScale=new Vector3(.4f,.5f,.4f);body.transform.localPosition=Vector3.down*.15f;
+        var head=GameObject.CreatePrimitive(PrimitiveType.Sphere);ColliderStrip.Strip(head);
+        head.transform.SetParent(go.transform,false);head.transform.localPosition=Vector3.up*.52f;head.transform.localScale=Vector3.one*.34f;
+        var hr=head.GetComponent<Renderer>();hr.sharedMaterial=r.sharedMaterial;hr.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        foreach(float side in new[]{-1f,1f})
+        {
+            var eye=GameObject.CreatePrimitive(PrimitiveType.Sphere);ColliderStrip.Strip(eye);
+            eye.transform.SetParent(head.transform,false);eye.transform.localPosition=new Vector3(side*.2f,.06f,.42f);eye.transform.localScale=new Vector3(.2f,.26f,.12f);
+            var er=eye.GetComponent<Renderer>();er.sharedMaterial=Interactable.Glow(new Color(.02f,.02f,.03f));er.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        SpellVisual.Orb(go.transform,a.tint,.5f);
         return w;
     }
     void Update()
@@ -738,6 +760,9 @@ public sealed class WraithAlly : MonoBehaviour
             if(!blocked)transform.position+=move;
             else if(!Prey)transform.position=Vector3.MoveTowards(transform.position,owner.transform.position+Vector3.up*1.6f,Speed*Time.deltaTime);
         }
+        // It looks at what it hunts, or the way its summoner looks.
+        var face=Prey?Prey.Center-transform.position:owner.transform.forward;face.y=0;
+        if(face.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(face),8*Time.deltaTime);
         transform.position+=Vector3.up*Mathf.Sin(Time.time*3)*.002f;
         if(Prey && Time.time>=nextStrike && (Prey.Center-transform.position).magnitude<=Prey.Size+Reach)
         {

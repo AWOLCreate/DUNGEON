@@ -221,6 +221,25 @@ public sealed class SkillsPanel : MonoBehaviour
             {"Party","F2"},
         };
     }
+    // The words of the spell page and of the ability-key line, in one place: the panel draws them and CastCheck pictures them.
+    public static string SlotLine()=>string.Join("     ",Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return $"{AbilityBindings.Label(i)}: {(a!=null?a.displayName+" ("+CastRules.Mode(a)+")":"empty")}";}));
+    public static string SpellHead(AbilityDefinition s,bool learned)=>$"{s.School}   {s.targeting}   {CastRules.Mode(s)}   {(learned?"Learned":"Locked")}";
+    public static string SpellStats(AbilityDefinition s)
+    {
+        string effect=s.Summary;
+        return $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
+            $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
+            (effect.Length>0?effect+"\n":"")+
+            $"Requires   {s.Requirement}{(SpellConduits.Need(s)!=ConduitNeed.None?"; "+SpellConduits.NeedText(s):"")}      Scales with   {s.scaling}\n"+
+            $"Learned from   {s.Source}"+
+            (s.unavailable!=null?"\n"+s.unavailable:"");
+    }
+    public static string SpellBound(AbilityDefinition s,bool learned,string now)
+    {
+        int at=System.Array.FindIndex(Enumerable.Range(0,CharacterSkills.Slots).ToArray(),i=>CharacterSkills.Slot(i)==s.id);
+        string bound=at>=0?$"On key {AbilityBindings.Label(at)} (gamepad {AbilityBindings.PadNames[at]})":"Not in a slot";
+        return $"{bound}{(learned?"   Now: "+(now??"ready"):"")}\n{CastRules.Contract(s)}";
+    }
     int binding=-1;
     void Controls()
     {
@@ -239,7 +258,7 @@ public sealed class SkillsPanel : MonoBehaviour
             if(Button(new Rect(190+i*120,by,112,32),$"{i+1}:  {(binding==i?"...":AbilityBindings.Label(i))}",binding==i))binding=binding==i?-1:i;
         if(Button(new Rect(190+CharacterSkills.Slots*120,by,150,32),"Reset to 1 2 3 4")){AbilityBindings.ResetDefaults();binding=-1;notice="Ability keys reset.";}
         // What each key casts and how it is pressed, read from the live loadout and bindings.
-        GUI.Label(new Rect(36,by+34,824,22),string.Join("     ",Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return $"{AbilityBindings.Label(i)}: {(a!=null?a.displayName+" ("+CastRules.Mode(a)+")":"empty")}";})),small);
+        GUI.Label(new Rect(36,by+34,824,22),SlotLine(),small);
         if(binding>=0)
         {
             var e=Event.current;
@@ -319,25 +338,16 @@ public sealed class SkillsPanel : MonoBehaviour
         var s=list[selected];
         bool learned=CharacterSkills.Knows(s.id);
         GUI.Label(new Rect(404,134,456,36),s.displayName,title);
-        GUI.Label(new Rect(404,170,456,22),$"{s.School}   {s.targeting}   {CastRules.Mode(s)}   {(learned?"Learned":"Locked")}",small);
+        GUI.Label(new Rect(404,170,456,22),SpellHead(s,learned),small);
         GUI.Label(new Rect(404,196,456,64),CastRules.Describe(s),label);
         if(learned && Button(new Rect(752,134,108,28),mastery?"Statistics":"Mastery",mastery))mastery=!mastery;
         if(learned && mastery)Mastery(s,guild);
         else {
-        string effect=s.Summary;
-        GUI.Label(new Rect(404,262,456,96),
-            $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
-            $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
-            (effect.Length>0?effect+"\n":"")+
-            $"Requires   {s.Requirement}{(SpellConduits.Need(s)!=ConduitNeed.None?"; "+SpellConduits.NeedText(s):"")}      Scales with   {s.scaling}\n"+
-            $"Learned from   {s.Source}"+
-            (s.unavailable!=null?"\n"+s.unavailable:""),label);
+        GUI.Label(new Rect(404,262,456,96),SpellStats(s),label);
         // How the key works, which key it is on now, and (in the dungeon) the reason it cannot be cast at this moment.
-        int at=System.Array.FindIndex(Enumerable.Range(0,CharacterSkills.Slots).ToArray(),i=>CharacterSkills.Slot(i)==s.id);
-        string bound=at>=0?$"On key {AbilityBindings.Label(at)} (gamepad {AbilityBindings.PadNames[at]})":"Not in a slot";
         var caster=GetComponent<AbilityCaster>();
         string now=learned && caster?caster.Unusable(s):null;
-        GUI.Label(new Rect(404,358,456,50),$"{bound}{(learned?"   Now: "+(now??"ready"):"")}\n{CastRules.Contract(s)}",small);
+        GUI.Label(new Rect(404,358,456,50),SpellBound(s,learned,now),small);
         }
         if(learned)
         {
