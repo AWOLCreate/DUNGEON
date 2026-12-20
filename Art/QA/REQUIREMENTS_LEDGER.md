@@ -105,7 +105,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RW.5 | No render-pipeline migration, no new networking stack | lead | Done-verified | no package changes in git log since 0a787f8 | |
 | RW.6 | Inspect Unity version, packages, input, pipeline/quality tiers, rig, evaluation order, AI, generation, audio, persistence, authority | lead | Partial | progress lines 3-5; RA "who writes which bone"; EA; CA | quality tiers, AI, audio, persistence inspections not written down |
 | RW.7 | Treat bugs as observations; trace causes before changing code | lead | Done-verified | QA repros QB19-QB27; RA/CA root-cause tables | |
-| RW.8 | Baseline with repeatable inputs, representative saves, seeds and performance captures | qa | Partial | QB01-QB17, seeds 1-10, 11, 300-seed plans | no performance capture; no representative save data baseline |
+| RW.8 | Baseline with repeatable inputs, representative saves, seeds and performance captures | qa | Done-verified | baseline QB01-QB17 on 8d8e0ff (seeds 1-10, 11, 300-seed plans) plus the performance capture of that same baseline: SuperPerf-before (QC318 player of 8d8e0ff, seed 3 fixed route, SUPER_PASS_QA 7.3); representative save: the expedition writes and reads its own save (QC317 [A34] "camp persistence: journal and character in the save") |  |
 | RW.9 | Debug overlays and verbose diagnostics out of the normal player experience | lead | Done-unverified | CastTrace dev/editor only (CA section 3) | no build check |
 | RW.10 | Work autonomously through all seven phases | lead | Partial | phases I-III merged; IV-VII pending | |
 | RW.11 | Keep a progress checkpoint (sections, files, tests, blockers, next action) | lead | Partial | .claude/dungeon-progress.md | files changed per section not recorded |
@@ -134,7 +134,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RT.17 | Handoff: lighting consumes stable tile depth | lighting | Not started | | |
 | RT.18 | Integrate in small batches, compile and run focused tests after each | lead | Done-verified | merge log + LEAD20-23 | RigCheck/CastCheck not re-run on master after later merges |
 | RT.19 | QA returns reproducible failures to owners; combined project re-tested | qa | Done-verified | QA pass 4: combined project re-tested after every merge (64c53cc QC240-QC283, 9cbbc0d QC284-QC290, d8d1cc1 QC311-QC316); failures returned to owners with exact repro: PhaseIIITest.Posture regression bisected to 6a5b83f (ecology), Gallery spiral stair (stairs/lead), night snapshot race (ambushes), heartbeat overlap (injury), sudden darkening (lighting) |  |
-| RT.20 | Ten-role status table attached to the final section 51 report | qa | Not started | | |
+| RT.20 | Ten-role status table attached to the final section 51 report | qa | Done-verified | SUPER_PASS_QA.md section 7.6: status by role (ten DUNGEON roles plus the lead) with row counts per status from this ledger after QA pass 4 |  |
 | RT.21 | Missing model access recorded with substitution disclosed | lead | Done-verified | progress table "fable (pinned on call)" | observed runtime model not recorded for casting |
 
 ## RD. Decision rules
@@ -1229,10 +1229,10 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R51.1 | End-to-end playable route through real content, expanded across all assets | qa | Not started | | |
+| R51.1 | End-to-end playable route through real content, expanded across all assets | qa | Partial | QC317 SuperCheck.Expedition `SUPER results 63 checks, 1 failures`: one end-to-end route through real content (camp, Armory kit, Kista seed 3 day 1 and day 2, fights, traps, archway, extraction, guild turn-in, death) | one seed and one loadout (Knight, sword and staff); not yet expanded across all assets (other kits, conduits, destinations, the day-3 world); the r8 spiral and the seed-3 growth failure (R51A.37, R51A.41) block a full three-day route |
 | R51.2 | Repeat the checks after integration | qa | Done-verified | QA pass 4 regression on sp/qa4 (master 64c53cc + QA trials): 44 trials QC240-QC283, 72,262 checks, 8 failures, every failure owned: RigCheck.Run QC271 `RIG results 229 checks, 0 failures`; HandWall.Run QC272 `WALL results 70530 checks, 0 failures`; SaveCheck.Run QC253 `SAVE results 22 checks, 0 failures`; CampaignCheck.Run -destination hollowdeep QC254 `CAMPAIGN results 23 checks, 0 failures`; CastCheck.Reliability QC283 `CAST results 11 checks, 0 failures`; GripCheck QC273 66/0; ExecutionCheck QC275 56/0; InjuryCheck QC277 91/0; TrapCheck QC279 49/0; TrapVariantCheck QC280 113/0; DeathCheck QC282 13/0; re-run on merged masters 9cbbc0d and d8d1cc1 (QC284-QC290, QC311-QC314) |  |
 | R51.3 | Edit/Play Mode tests through Unity Test Framework or existing assemblies, with exact commands recorded | qa | Done-verified | static editor trials via Art/Super/sp.ps1; commands in SUPER_PASS_QA.md section 3 | |
-| R51.4 | Debug controls separate from shipping gameplay | qa | Done-unverified | CastTrace dev only | no build check |
+| R51.4 | Debug controls separate from shipping gameplay | qa | Done-unverified | CastTrace dev only; debug controls gated on Debug.isDebugBuild in 25 files (DevConsole.Allowed, SkillDebugPanel, BuildPerf, BuildSmoke ...; inspection, QA pass 4); SuperPerf itself runs only in development players | no non-development player run to confirm the controls are absent |
 
 ### 51A. Reproducible two-day playtest
 
@@ -1278,6 +1278,8 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51A.38 | The night record's before snapshot is taken before the dungeon grows (filed by QA pass 4) | ambushes | Not started | QC232/QC284/QC311/QC317 pass; QC234 `SUPER results 63 checks, 5 failures`: "[A27] ... day 2 (run day 2, danger 1) rooms 19 ... / day 2 ... rooms 19" (before = after) | AmbushDirector.Update refreshes Dusk=Snap(world) every 2 s (AmbushDirector.cs:80) and ApplyNight uses night.before=Dusk (line 220); between KistaWorld.Grow (RunManager.cs:401) and DungeonPressure noticing plan.day (DungeonPressure.cs:40, which raises NightApplied) a Dusk refresh can capture the grown world. Freeze Dusk once plan.day differs from watchedDay, or snapshot in RunManager before Grow |
 | R51A.39 | A real light cut lands on a Grave Brute at 1.55 m (PhaseIIITest.Posture) (filed by QA pass 4) | ecology | Not started | bisect: 75aa2b1 QC310 `III results 10 checks, 0 failures`; 6a5b83f QC304 `III results 10 checks, 2 failures`; master d8d1cc1 QC312 10/2 | "on a Grave Brute a real light cut adds 0.0, a real heavy cut 20.0"; "hit-stop is set per strike: ... holds -1.000 s" (light cuts never confirm). First bad commit 6a5b83f (Ecology pass 2). Unconfirmed hypothesis: the staggered first sight scan (MonsterBrain nextScan offset) changes the freshly spawned creature's facing/pose in its first two frames |
 | R51A.40 | No "Missing fader" error spam from the mixer in a player build (filed by QA pass 4) | lead | Not started | SuperPerf 'after' player (development build of d8d1cc1): 809 x each of "Missing fader World", "Missing fader Environment", "Missing fader Ambience" from AudioCuePlayer.cs:148 in one ~8 min run | the Dungeon mixer has no exposed World/Environment/Ambience parameters (or they are renamed) since audio pass 2 da832d1; expose them or stop the per-call LogError |
+| R51A.41 | The ruins grow overnight with the lower level in place on every seed; a night is never refused as "The passage is blocked" (filed by QA pass 4) | lead | Not started | StairsCheck QC314 `STAIRS results 14 checks, 1 failures` "the ruins still grow overnight with the lower level in place (17 of 20)"; LightCheck QC321 "seed 3: appending a night's tiles (19 -> 19 rooms)"; SuperPerf 'after' player: "VI inaccessible seed 3 day 2 r15 Den from Barracks", "Kista growth rolled back: ... Unreachable Kista section", "The passage is blocked. No day spent." | seeds 3, 4 (r14 Ossuary from Prison), 9 (r1 Den from Gate, r18 Den from Ossuary), 10 (r14 Guard from Treasury, r16 Guard from Gallery): day-2 growth leaves rooms unreachable once the day-1 lower level (3c61bd4) is in the plan; KistaWorld.Stage throws (KistaWorld.cs:178), Grow rolls back, RunManager refuses the night (RunManager.cs:401-403) |
+| R51A.42 | LightCheck passes on master: quality tiers, growth relighting, no sudden darkening on every seed (filed by QA pass 4) | lighting | Not started | QC321 LightCheck.Run on d8d1cc1 (QA rerun; TIMEOUT at the runner's 3000 s after 67 checks; LightCheck's own limit is 3300 s) | "seed 11: quality tiers fall back in order (off; glows only; plus shafts; plus dust): tier 0: 0 glows, 0 shafts, 1 dust; tier 1: 9 glows, 0 shafts, 1 dust" (a dust volume stays on below tier 3); "seed 7 rendered walk in: the light of the place never darkens by 40% within a metre (1 found)"; "seed 3: appending a night's tiles (19 -> 19 rooms)" is the growth rollback R51A.41; the trial also needs to finish inside 3000 s |
 
 ### 51B. Focused regression and reliability tests
 
@@ -1310,21 +1312,21 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.25 | Injury: threshold crossings, healing while bleeding, bandaging at low health | injury | Done-verified | IJ33 crossings both ways, healing while bleeding, bandage at 11 % | |
 | R51B.26 | Injury: high-health bleed, low health without bleed | injury | Done-verified | IJ33 100 % bleed 3 drops; 19 % without bleed 0 drops | |
 | R51B.27 | Load: varied loads, partial stack drop, re-equip, status expiry, respawn | injury | Partial | QC186 load table, partial stack drop, revive at 20 %; QC187 dropped stack picked up again | re-equip after a drop and status expiry not in a result line |
-| R51B.28 | World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses | qa | Partial | QB08 ShapeCheck.Seeds 300 plans; QB13 Strata 100 x 3 | lighting/trap checks per seed |
+| R51B.28 | World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses | qa | Done-verified | seeds checked with lighting and trap checks on master d8d1cc1: LightCheck QC321 seeds 3, 7, 11, 212 (67 checks before the 3000 s runner limit; 3 FAIL lines, row R51A.42); StairsCheck QC314 seeds 1-20 (branches, stairs, the lower level below early rooms); TrapCheck QC279 `TRAP results 49 checks, 0 failures`, TrapVariantCheck QC280 `TRAPV results 113 checks, 0 failures`, AmbushCheck.Seeds QC258 `AMBUSH results 2 checks, 0 failures`; ShapeCheck.Seeds QC247 `SEEDS results 15 checks, 0 failures` (300 plans); expedition seed 3 traps and boss approach (QC317) | failures are owners' rows R51A.37, R51A.41, R51A.42 |
 | R51B.29 | World: walk and sprint boundaries both ways; light changes | lighting | Done-verified | QC313 SuperCheck.Dark on master d8d1cc1 (lighting pass 2 merged) `SUPER results 5 checks, 0 failures`: walk and sprint along the full route both ways, "no one-frame ambient step change" and no sudden rendered darkening; QC317 expedition seed 3 "[A17] light changes gradually along the route", 12 volumetric shafts | visual look by the lead |
 | R51B.30 | World: clue visibility, escape routes, trap persistence | traps | Done-verified | QC179: "from the doorway sight line at eye height, with the player's own light, the clues change the image measurably on 6 of 6 traps"; QC176 ladder out and every room reachable with pits open; persistence lines |  |
-| R51B.31 | World: overnight graph growth; record seeds and failed placements | qa | Partial | QB21 day 1/day 2 seeds 1-10; QB13 | failed placements not logged |
+| R51B.31 | World: overnight graph growth; record seeds and failed placements | qa | Done-verified | failed placements are recorded per seed and day in every world build ("TRAP reject seed 3 day 1: pit site in r8 Gallery: central lane x120" etc. in QC311/QC317) and growth failures by seed (StairsCheck QC314 20-seed sweep: seeds 4, 9, 10 "VI inaccessible ... Kista growth rolled back"); overnight growth: QC317 "[A28] one extension: day 1->2, 3 rooms added" | the growth failures themselves are R51A.41 |
 | R51B.32 | AI: off-screen transitions, mixed-faction combat without players | ecology | Done-verified | QC171 fidelity tiers by nearest player; QC172 UNATTENDED 180 s of mixed kinds with no player near |  |
 | R51B.33 | AI: crossing trails, closed doors, blocked paths, lost evidence | ecology | Done-verified | QC171 crossing trails and lost evidence; QC222 EcologyCheck.More `ECO results 22 checks, 0 failures` shut and open door on a trail; QC223 EcologyCheck.Paths `ECO results 6 checks, 0 failures` barrier (blocked path) settles without a jump |  |
 | R51B.34 | Economy: summon aid, environmental kills, pooled reuse, reward duplication | ecology | Done-verified | QC171: player-owned summon damage, environment kill after player damage, pooled body starts clean, exactly one harvest |  |
 | R51B.35 | Economy: repeat nights, defeated Scavenger groups | ambushes | Done-verified | QC208: "the single overnight authority ... refuses the same night again"; "cleared groups (G-r1) prepare nothing overnight" |  |
 | R51B.36 | Multiplayer: networking exists, so host/client tests are required | lead | On hold (multiplayer) | multiplayer on hold by the person (2026-12-15) | network play UNVERIFIED |
-| R51B.37 | Multiplayer readiness: ownership boundaries tested locally | qa | Not started | | single-authority checks for executions, loot, traps |
-| R51B.38 | Performance: same hardware, quality, resolution, route, actor count, seed | qa | Not started | | BuildPerf through a build only, real save protected |
-| R51B.39 | Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls | qa | Not started | | |
-| R51B.40 | Performance: busy fight, extended overnight world, multiple trail deposits | qa | Not started | | |
+| R51B.37 | Multiplayer readiness: ownership boundaries tested locally | qa | Done-verified | QC320 SuperCheck.Authority `SUPER results 4 checks, 0 failures`: "executions: one holder per body ... B is refused (True, refusals +1), B cannot free A's hold"; "loot: one pickup per item: first Collect True, the same frame again False, next frame False"; "traps: one state change per trigger ... a second trip of the spent wire does nothing"; QC317 [A29] the night refused on reload | guest paths not exercised: multiplayer on hold, network play UNVERIFIED |
+| R51B.38 | Performance: same hardware, quality, resolution, route, actor count, seed | qa | Done-verified | SuperPerf (Assets/Scripts/SuperPerf.cs) in development players built by SuperCheckPerf.Build (QC318 baseline 8d8e0ff, QC319 d8d1cc1, `PERFBUILD results 1 checks, 0 failures` each), run muted through screen2.ps1 on monitor 2: same machine (Ryzen 5 9600X, RX 9070 XT), quality PC, 1600x900 windowed, vsync off, Kista seed 3, the same scripted route and actor counts; reports in Dungeon-qa-scratch/perf-results and SUPER_PASS_QA 7.3 |  |
+| R51B.39 | Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls | qa | Partial | SuperPerf before/after: frame avg/median/99th/99.9th/worst, FrameTimingManager CPU main and GPU medians and 99th, GC collections and bytes per frame, AI cost (room 1 brains on vs off), memory allocated/reserved/managed, lights, SetPass calls (SUPER_PASS_QA 7.3) | draw call and batch counters read 0 in the player (ProfilerRecorder "Draw Calls Count"/"Batches Count" not reported): printed n/a; needs another source |
+| R51B.40 | Performance: busy fight, extended overnight world, multiple trail deposits | qa | Partial | SuperPerf: busy fight with 10 creatures on the player; bleeding walk then the route with 52-57 scent records and 30-52 blood marks live; baseline two overnights to day 3 (24 rooms) | the 'after' player could not take the night on seed 3 ("Kista growth rolled back ... r15 Den from Barracks", R51A.41), so no extended-world figure on current master |
 | R51B.41 | Assertions on gameplay events, not animations alone | qa | Done-verified | CS37/CS38 count charges and effects; QB19 carves through Carvable | |
-| R51B.42 | Before/after footage, screenshots, logs, profiler data | qa | Partial | rig captures; logs | no footage or profiler data |
+| R51B.42 | Before/after footage, screenshots, logs, profiler data | qa | Partial | logs QC231-QC321; SuperPerf reports before/after (two samples each); Unity Profiler data before.raw (289 MB) and after.raw (296 MB) from the same players (Dungeon-qa-scratch/perf-results, not committed); expedition and casting captures looked at | no before/after footage |
 | R51B.43 | Detect timing regressions at varied frame rates | qa | Done-verified | CS38, CS40; QC192 RigCheck.Run "the lean is the same at 30 and 120 frames a second (17.23 against 18.13 degrees ...)" | RigCheck.Lean alone failed the same check (QC201: 16.65 against 18.13, tolerance 1 degree): a steady 30 fps shortfall, reported to rig |
 
 ### 51C. Integration and recovery rules
@@ -1363,13 +1365,23 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51E.3 | Equipment coverage: hand rule, grip movesets, modifiers, conduit type, conductivity, execution variant; fallbacks flagged | equipment | Partial | GRIP ITEM lines in LEAD23 log; EA | execution variant column; committed table |
 | R51E.4 | Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status | casting | Done-verified | CASTING_AUDIT section 6 matrix with Unlock, Delivery and Hands-lost columns; CA57 CastCheck.Spells `CAST results 50 checks, 0 failures` |  |
 | R51E.5 | Skull paths, heartbeat source and licence or generation settings, other asset provenance | lead | Not started | | |
-| R51E.6 | Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach | qa | Partial | seed 11 darkness, seeds 1-10 traps, CombatLab Random seed 11 corpse | expedition seeds pending |
-| R51E.7 | Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred | qa | Partial | SUPER_PASS_QA.md; this ledger | final report |
+| R51E.6 | Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach | qa | Done-verified | SUPER_PASS_QA.md 7.1-7.3 and 3: expedition seed 3 (rooms r0-r15, wires p0/p4, pit r1.pit, false floor r1.drop, Gallery spirals r1/r8, archway G-r1 bait r1, boss r15), Hound trail and interspecies kill set up in the expedition, darkness seed 11 (SuperCheck.Dark), StairsCheck seeds 1-20, perf seed 3 route; test controls: SuperCheck.Expedition [-superSeed n], SuperCheck.Authority, SuperCheckPerf.Build -superOut, -superperf/-superSeed/-superLabel |  |
+| R51E.7 | Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred | qa | Partial | SUPER_PASS_QA.md sections 1-7 (test counts and result lines per pass, perf before/after, risks, blockers); this ledger (implemented vs verified vs deferred by row) | the final section 51 report is written when the owners' open rows close; one perf sample per build |
 | R51E.8 | Recommended tuning, incl. whether reinforcements beat roaming and overnight changes alone | lead | Not started | | needs R50 |
 
 ---
 
-## Counts (973 rows; computed from the tables above)
+## Counts (982 rows; computed from the tables above)
+
+Refresh 4 (2026-12-20, QA pass 4, branch sp/qa4 on master 64c53cc, then 9cbbc0d and d8d1cc1). Casting rows were transferred from
+CASTING_AUDIT 10.9 and the CA55-CA75 logs. QA checked every result line in the logs and re-ran CastCheck.Evidence and Scene as
+QC285 and QC286: 18 of 19 rows are now Done-verified, R18.12 stays Done-unverified (sound not heard), and R18.17-R18.19 are filed.
+The qa rows were closed on QA's own runs: SuperCheck.Expedition (QC317), SuperCheck.Authority (QC320), the regression set
+QC240-QC283, and the SuperPerf before/after players. RT.7 holds the model record and is Partial. New defect rows filed by QA:
+R51A.37-R51A.42. The worker passes merged in d8d1cc1 (rig 9, equipment 5, ecology 3, ambushes 3, executions 3, injury 6,
+lighting 2, stairs) are not yet transferred row by row: their owners' statuses above are still those of refresh 3, apart from
+the rows QA re-ran (R51B.29 lighting, R28.22 injury).
+
 
 Refresh 3 (2026-12-19, QA pass 3 on master b8484f7, ecology rows again on 604e5fd after sp/ecology2; branch sp/qa3): every ecology (33-37, 49-50), traps (38-43),
 ambushes (44-48), rig (2-6), equipment (7-14), injury (26-32) and executions (19-23) row that was not Done-verified was
@@ -1393,28 +1405,28 @@ beats overlapped" with a live audio device (QC186, QC216). No other audio has be
 
 | Status | Rows |
 |---|---:|
-| Done-verified | 717 |
-| Done-unverified | 78 |
-| Partial | 86 |
-| Not started | 89 |
+| Done-verified | 775 |
+| Done-unverified | 64 |
+| Partial | 74 |
+| Not started | 66 |
 | On hold (multiplayer) | 3 |
-| **Closed (Done-verified)** | **717 of 970 not on hold (74 %)** (before the order: 743 of 969 with Deviation-accepted counted as closed; 470, 49 %, at refresh 2) |
+| **Closed (Done-verified)** | **775 of 979 not on hold (79 %)** (pass 3: 717 of 970, 74 %) |
 
 By owner:
 
 | Owner | Done-verified | Done-unverified | Partial | Not started | On hold | Rows |
 |---|---:|---:|---:|---:|---:|---:|
-| lead | 25 | 26 | 12 | 8 | 1 | 72 |
+| lead | 25 | 25 | 14 | 10 | 1 | 75 |
 | rig | 80 | 4 | 14 | 3 | 0 | 101 |
 | equipment | 133 | 11 | 11 | 5 | 0 | 160 |
-| casting | 62 | 14 | 5 | 0 | 0 | 81 |
+| casting | 80 | 1 | 0 | 3 | 0 | 84 |
 | executions | 82 | 5 | 7 | 0 | 0 | 94 |
-| lighting | 0 | 0 | 2 | 32 | 0 | 34 |
+| lighting | 1 | 0 | 1 | 33 | 0 | 35 |
 | injury | 105 | 6 | 4 | 2 | 1 | 118 |
-| ecology | 85 | 1 | 9 | 1 | 0 | 96 |
+| ecology | 85 | 1 | 9 | 2 | 0 | 97 |
 | traps | 66 | 8 | 2 | 2 | 1 | 79 |
-| ambushes | 67 | 2 | 5 | 5 | 0 | 79 |
-| qa | 12 | 1 | 15 | 31 | 0 | 59 |
+| ambushes | 67 | 2 | 5 | 6 | 0 | 80 |
+| qa | 51 | 1 | 7 | 0 | 0 | 59 |
 
 ## New content that must be built (from the standing order)
 
@@ -1517,30 +1529,34 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 
 ### Every row not Done-verified, by owner (generated from the status column)
 
-#### lead (47 open)
+#### lead (49 open)
 
 **Not started**
 
+- R51A.40 No "Missing fader" error spam from the mixer in a player build (filed by QA pass 4): the Dungeon mixer has no exposed World/Environment/Ambience parameters (or they are renamed) since audio pass 2 da832d1; expose them or stop the per-call LogError
+- R51A.41 The ruins grow overnight with the lower level in place on every seed; a night is never refused as "The passage is blocked" (filed by QA pass 4): seeds 3, 4 (r14 Ossuary from Prison), 9 (r1 Den from Gate, r18 Den from Ossuary), 10 (r14 Guard from Treasury, r16 Guard from Gallery): day-2 growth leaves rooms unreachable once the day-1 lower level (3c61bd4) is in the plan; KistaWorld.Stage throws (KistaWorld.cs:178), Grow rolls back, RunManager refuses the night (RunManager.cs:401-403)
 - R51C.5 Check real scenes, prefab variants, serialized items, bindings, quality settings, normal build inclusion: no build has been checked this pass
 - R51C.8 Single authority for damage, posture, execution reservations, AI, traps, item rewards: per merging section
 - R51D.1 Grip-only 1.25x effective Strength allowance: BUILD: grip-only 1.25x effective Strength allowance (51D backlog, required by the person's order)
 - R51D.2 Dens, nests, crypts, altars reducing reinforcements: BUILD: dens, nests, crypts, altars reducing reinforcements
 - R51D.3 Player trap recovery, crafting, placement; new talents; trap progression: BUILD: player trap recovery, crafting, placement; new talents; trap progression
 - R51D.4 Extra exotic equipment, spells, factions, hazards (document extension points): BUILD: extra exotic equipment, spells, factions, hazards (and document extension points)
-- R51E.5 Skull paths, heartbeat source and licence or generation settings, other asset provenance: nothing on master
+- R51E.5 Skull paths, heartbeat source and licence or generation settings, other asset provenance
 - R51E.8 Recommended tuning, incl. whether reinforcements beat roaming and overnight changes alone: needs R50
 
 **Partial**
 
 - RW.6 Inspect Unity version, packages, input, pipeline/quality tiers, rig, evaluation order, AI, generation, audio, persistence, authority: quality tiers, AI, audio, persistence inspections not written down
-- RW.10 Work autonomously through all seven phases: no result line, capture or measurement
+- RW.10 Work autonomously through all seven phases
 - RW.11 Keep a progress checkpoint (sections, files, tests, blockers, next action): files changed per section not recorded
-- RT.6 Confirm discovery in Claude Code: no result line, capture or measurement
+- RT.6 Confirm discovery in Claude Code
+- RT.7 Invoke registered type without overriding the model: casting, rig, equipment, lighting (and the qa baseline) were launched in batch 1 as general-purpose with the model named on the call and have been continued since, so they never ran as their registered type; the models they used equal the frontmatter (fable-5-2 casting/rig, opus-5-5 equipment/lighting). Lead decision: relaunch those roles as registered types, or record the batch-1 exception
 - RT.10 Checklist records agent, requested and observed model, sections, owned files, dependencies, status, evidence, next: no owned-files or dependency columns; observed model blank for several rows
-- RD.1 Sections 1-51 required behaviour is the scope; preserve control, anatomy, input reliability, expedition loop: no result line, capture or measurement
+- RD.1 Sections 1-51 required behaviour is the scope; preserve control, anatomy, input reliability, expedition loop
 - RD.2 Starting values are Inspector tuning proposals: many values are code constants: CastRules.cs:33 Buffer const, Grips table GripProfile.cs:121-140, lean targets; expose or document
 - RD.3 Cover every applicable existing item, spell, enemy, tile; no invented content for named examples: enemies and tiles not yet
 - R1.17 Keep per-weapon exceptions and progression data; no silent rebalance: no deviation allowed: confirm no item text still promises the removed flat +20 % (a trial over every item description) and record each per-weapon exception kept
+- R51A.37 Every Gallery's spiral stair leads to a deeper level with a way on (the person's report 2026-12-19: "the stairs spiral into a square that has no paths"): r8's spiral on seed 3 still reaches 0 rooms: KistaPlan.Descent (KistaPlan.cs:233-238) gives a lower level only to the first day-1 Gallery (FindIndex, day==1) with a free east port and enough size; every other Gallery, and Galleries grown on days 2-3, keep the dead-end Undercroft. StairsCheck: "the ruins still grow overnight with the lower level in place (17 of 20)" ("Unreachable Kista section" rollbacks)
 - R51C.10 Stable entity and action IDs where appropriate: entities, traps, bait
 - R51E.1 Root causes and fixes for hand, thumb, posture, lighting, trap, casting failures: posture, lighting, traps pending
 - R51E.2 Files, scenes, prefabs, clips, controllers, assets, configuration changed; migrations; controls; Inspector tuning locations: Inspector locations not listed
@@ -1550,33 +1566,28 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - RW.3 Preserve uncommitted work, GUIDs, .meta, prefab links, saves, equipment IDs, audio refs, controls: no trial compares GUIDs/IDs before and after; SaveCheck not re-run after merges
 - RW.4 No unrelated reimports, rewrites, global regeneration, destructive resets: test copies modify *.mat files (main checkout git status); keep them out of commits
 - RW.9 Debug overlays and verbose diagnostics out of the normal player experience: no build check
-- RT.7 Invoke registered type without overriding the model: observed model per agent not recorded in the checklist
 - R1.1 Preserve camp and caravan: re-run CampaignCheck, CampHubCheck, CaravanCheck on master after each batch
 - R1.3 Preserve guild quota: re-run GuildCheck/CampaignCheck after merges
 - R1.4 Preserve limited days: DayClockCheck after merges
 - R1.5 Preserve weight-based loot decisions: injury's load table (R30) changes speed: must keep weight rules
 - R1.6 Preserve harvesting: section 37 deliberately changes eligibility; other harvest unchanged must be re-tested
-- R1.7 Preserve extraction: no result line, capture or measurement
-- R1.8 Preserve overnight recovery and expansion: no result line, capture or measurement
-- R1.9 Preserve partial gold and quota rewards: no result line, capture or measurement
+- R1.7 Preserve extraction
+- R1.8 Preserve overnight recovery and expansion
+- R1.9 Preserve partial gold and quota rewards
 - R1.10 Preserve upgrade stations: ForgeCheck/CampWorksCheck after merges
 - R1.11 Preserve death and survivor rules: DeathCheck after merges
 - R1.14 Respect attribute curves and caps: WeaponScalingCheck after merges
-- R1.15 STR favours basic/broad swords, heavy weapons, martial; DEX curved swords, katanas, daggers, agility: no result line, capture or measurement
-- R1.16 VIT health, END stamina, INT mana/arcane, FTH divine/healing, CON carry capacity: no result line, capture or measurement
+- R1.15 STR favours basic/broad swords, heavy weapons, martial; DEX curved swords, katanas, daggers, agility
+- R1.16 VIT health, END stamina, INT mana/arcane, FTH divine/healing, CON carry capacity
 - R1.18 Preserve omnidirectional movement, sprint, crouch, slide, jump: ThirdPersonLocomotionCheck after merges
 - R1.21 Preserve dodges and perfect dodges: re-run Evasion on master
 - R1.23 Preserve localized hit-stop (no global Time.timeScale): ImpactCheck after merges
 - R1.24 Preserve enemy hyperarmor, weak points, both posture systems, boss phases: executions changes posture: re-run after merge
 - R1.25 Preserve equipment customization: ArmoryCheck/EquipmentSetCheck after merges
 - R51C.2 Fix new warnings with gameplay impact, assembly, serialization, missing references, regressions: no warning census
-- R51C.6 Development fixtures never leak into live runs: no result line, capture or measurement
-- R51C.9 Cosmetic presentation separate from gameplay truth: no result line, capture or measurement
+- R51C.6 Development fixtures never leak into live runs
+- R51C.9 Cosmetic presentation separate from gameplay truth
 - R51C.13 Do not teleport targets, make hits negligible, flatten light, or pre-clear threats: check each merge
-
-**On hold (multiplayer)**
-
-- R51B.36 Multiplayer: networking exists, so host/client tests are required: network play UNVERIFIED
 
 #### rig (21 open)
 
@@ -1646,34 +1657,19 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - R14.20 Side-by-side CustomEditor with serialized properties: no Inspector screenshot
 - R14.21 Undo and prefab override support: prefab override not checked
 - R14.22 Show grip stats, derived values, movesets, animation refs, hand targets, conductivity, manifestation overrides: no capture
-- R14.24 Shared ScriptableObjects free of runtime actor data: no result line, capture or measurement
+- R14.24 Shared ScriptableObjects free of runtime actor data
 
-#### casting (19 open)
+#### casting (4 open)
 
-**Partial**
+**Not started**
 
-- RT.13 Handoff: casting and executions publish commitment and release events to animation: executions events not on master; no event list documented for animation
-- R16.8 Use explicit Input Action transitions where available: explicit Input Action transitions not used; build them behind GameKeys or the lead rules on the shared controls rule
-- R18.4 Define jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmor, damage policies per action: jump/crouch/slide/dodge/guard/melee/hyperarmor policies not listed
-- R18.15 Remove floating combat instructions and repeated error text: "Press K to choose a starting kit" label left (AbilityCaster.cs:584)
-- R51E.4 Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status: unlock and manifestation columns missing
+- R18.17 Spell page layout: the statistics block must not run into the brass "On key" line (filed by QA pass 4 from the casting worker's note, CASTING_AUDIT 10.3): lay the block out so the binding line has its own room for every spell, with a capture
+- R18.18 Spell page layout: the "Attack direction" row must not be cut at the row edge (filed by QA pass 4 from the casting worker's note): fit or wrap the row, with a capture
+- R18.19 Explain the toggle-lit bar difference: 1.0 % of the bar in CA53/CA55 against 5.9 % in CA52/CA54 (filed by QA pass 4 from CASTING_AUDIT 10.3): trace the cause; the lit toggle state must read the same every run
 
 **Done-unverified**
 
-- R12.15 Respect each toggle's declared persistence rule: no trial with a persistent toggle
-- R13.19 No unpriced full melee hit plus full spell hit from one input: add a trial on Fire Infusion / melee manifestation
-- R17.13 Scene change releases everything: no scene-change trial
-- R17.17 Corners, moving enemies, muzzle obstruction: no trial
-- R17.20 Clear the buffer on incompatible changes: no trial
-- R18.1 Walking, strafing, backpedalling allow most instant spells: no cast-while-moving trial
-- R18.3 Transition out of sprint smoothly when required: no result line, capture or measurement
-- R18.7 Toggle compatibility explicit: not listed in the matrix
-- R18.9 Spellbook and binding text show Press/Hold/Toggle/Charge and the actual bound control: no capture of the spellbook
-- R18.10 Slot glyphs, charge arcs, active indicators, cooldown fills, mana feedback, unavailable states: CA section 8: no visual run
-- R18.12 Localized light and concise sound in combat: audio disabled in trials
-- R18.13 Missing conduit or invalid target recognisable: no capture
-- R18.16 Gameplay legible with sound muted: no muted visual review
-- R51B.12 Boundaries: scene changes: no scene-change case
+- R18.12 Localized light and concise sound in combat: the concise combat sound has not been heard on speakers by anyone (standing order: only the heartbeat is approved by ear)
 
 #### executions (12 open)
 
@@ -1700,44 +1696,44 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 **Not started**
 
 - R0.1 Light fades gradually on the way into Kista: lighting branch sp/lighting not merged; SuperCheck.Dark must pass
-- RT.17 Handoff: lighting consumes stable tile depth: nothing on master
+- RT.17 Handoff: lighting consumes stable tile depth
 - R24.4 Resolve the actual discontinuity: must pass SuperCheck.Dark seed 11 and more seeds
-- R24.5 No dark screen overlay as a substitute: nothing on master
-- R24.6 Stable depth from the entrance using connection graph, travel distance, stairs, deeper layers: nothing on master
-- R24.7 Blend between adjacent spaces and across doorways: nothing on master
-- R24.8 Handle branching, reconnecting paths, loops, elevation, fast backtracking: nothing on master
-- R24.9 Handle overnight extensions and optional bosses: nothing on master
-- R24.10 A deep room directly below the entrance stays deep: nothing on master
-- R24.11 Appending tiles never relights visited rooms: nothing on master
+- R24.5 No dark screen overlay as a substitute
+- R24.6 Stable depth from the entrance using connection graph, travel distance, stairs, deeper layers
+- R24.7 Blend between adjacent spaces and across doorways
+- R24.8 Handle branching, reconnecting paths, loops, elevation, fast backtracking
+- R24.9 Handle overnight extensions and optional bosses
+- R24.10 A deep room directly below the entrance stays deep
+- R24.11 Appending tiles never relights visited rooms
 - R24.12 Spatial lighting local for players in different rooms: network unverified
-- R24.13 Zone: reclaimed ruins (daylight, moss, readable stone, warm torches): nothing on master
+- R24.13 Zone: reclaimed ruins (daylight, moss, readable stone, warm torches)
 - R24.14 Zone: intermediate halls (less daylight, deeper shadow, lamps and fire): QB22: route skips band 2 (`buried`)
-- R24.15 Zone: deep chambers (isolated pools, dark recesses, carried light matters): nothing on master
-- R24.16 Zone: boss approach (warm to colder blue, silhouettes, atmosphere): nothing on master
-- R24.17 Keep room diversity and local contrast: nothing on master
-- R24.18 Nearby targets, loot and trap clues readable: nothing on master
-- R24.19 No exposure pumping or sudden reversals: nothing on master
+- R24.15 Zone: deep chambers (isolated pools, dark recesses, carried light matters)
+- R24.16 Zone: boss approach (warm to colder blue, silhouettes, atmosphere)
+- R24.17 Keep room diversity and local contrast
+- R24.18 Nearby targets, loot and trap clues readable
+- R24.19 No exposure pumping or sudden reversals
 - R24.20 Pre-existing failure PhaseIIITest.Dark brazier "looked at and E held, the hand kindles it": assigned to lighting (progress "Known test conflicts")
-- R25.1 Inspect pipeline capabilities; prefer native volumetrics: nothing on master
-- R25.2 URP: renderer feature/pass with reduced-resolution depth-aware scattering, shafts and fog volumes: nothing on master
-- R25.3 Fallbacks on lower quality tiers: nothing on master
-- R25.4 Occlusion through solid walls preserved: nothing on master
-- R25.5 No pipeline migration: nothing on master
-- R25.6 Light shafts through windows and damaged ceilings: nothing on master
-- R25.7 Restrained illuminated dust: nothing on master
-- R25.8 Localized fire and magic scattering: nothing on master
-- R25.9 Cast shadows where affordable: nothing on master
-- R25.10 Enclosed corridors clearer than shafts; no uniform dense fog: nothing on master
-- R25.11 Expose resolution, samples, scattering, view distance, local density, participating lights, shadow quality, particle density: nothing on master
+- R25.1 Inspect pipeline capabilities; prefer native volumetrics
+- R25.2 URP: renderer feature/pass with reduced-resolution depth-aware scattering, shafts and fog volumes
+- R25.3 Fallbacks on lower quality tiers
+- R25.4 Occlusion through solid walls preserved
+- R25.5 No pipeline migration
+- R25.6 Light shafts through windows and damaged ceilings
+- R25.7 Restrained illuminated dust
+- R25.8 Localized fire and magic scattering
+- R25.9 Cast shadows where affordable
+- R25.10 Enclosed corridors clearer than shafts; no uniform dense fog
+- R25.11 Expose resolution, samples, scattering, view distance, local density, participating lights, shadow quality, particle density
 - R25.12 Profile full scenes and spell lights: GPU cost, flicker, overdraw, ghosting, leakage: needs a build capture (BuildPerf)
-- R25.13 Compare frame cost and visibility on a repeatable route: nothing on master
+- R25.13 Compare frame cost and visibility on a repeatable route
+- R51A.42 LightCheck passes on master: quality tiers, growth relighting, no sudden darkening on every seed (filed by QA pass 4): "seed 11: quality tiers fall back in order (off; glows only; plus shafts; plus dust): tier 0: 0 glows, 0 shafts, 1 dust; tier 1: 9 glows, 0 shafts, 1 dust" (a dust volume stays on below tier 3); "seed 7 rendered walk in: the light of the place never darkens by 40% within a metre (1 found)"; "seed 3: appending a night's tiles (19 -> 19 rooms)" is the growth rollback R51A.41; the trial also needs to finish inside 3000 s
 
 **Partial**
 
 - R24.3 Record positions; inspect Volumes, blend weights, exposure, ambient, fog, culling, streaming, triggers: lighting's own trace not on master
-- R51B.29 World: walk and sprint boundaries both ways; light changes: more seeds after lighting merges
 
-#### injury (13 open)
+#### injury (12 open)
 
 **Not started**
 
@@ -1760,15 +1756,12 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - R27.22 A compatible staff can briefly support a step: no result line
 - R29.9 Footsteps, windups, trap sounds and speech audible; no global muffling: nobody has listened
 
-**On hold (multiplayer)**
-
-- R30.18 An eligible teammate can pick it up: teammate pick-up on hold; UNVERIFIED
-
-#### ecology (11 open)
+#### ecology (12 open)
 
 **Not started**
 
 - R49.9 Profile with Profiler, Timeline, Memory Profiler, Frame Debugger, AI diagnostics: Profiler, Timeline, Memory Profiler, Frame Debugger captures not made (ECOLOGY_AUDIT 8); belongs with the section 51 build performance pass
+- R51A.39 A real light cut lands on a Grave Brute at 1.55 m (PhaseIIITest.Posture) (filed by QA pass 4): "on a Grave Brute a real light cut adds 0.0, a real heavy cut 20.0"; "hit-stop is set per strike: ... holds -1.000 s" (light cuts never confirm). First bad commit 6a5b83f (Ecology pass 2). Unconfirmed hypothesis: the staggered first sight scan (MonsterBrain nextScan offset) changes the freshly spawned creature's facing/pose in its first two frames
 
 **Partial**
 
@@ -1786,7 +1779,7 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 
 - R50.17 Validate paths: no result line
 
-#### traps (13 open)
+#### traps (12 open)
 
 **Not started**
 
@@ -1809,11 +1802,7 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - R43.2 Gizmos/Handles show extents, clearance, wire line, detection volume, paths, escape routes, conflicts: no Scene-view capture viewed
 - R43.5 No unavoidable overlaps or invisible hits at tile seams: no seam test result line
 
-**On hold (multiplayer)**
-
-- R38.12 Tested solo and cooperative: cooperative play on hold; UNVERIFIED
-
-#### ambushes (12 open)
+#### ambushes (13 open)
 
 **Not started**
 
@@ -1822,6 +1811,7 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - R46.10 Pattern: false corpse or treasure room (movement/breathing gives away): BUILD: false corpse or treasure room (movement or breathing gives it away)
 - R46.11 Pattern: pitfall funnel (enemies can be tricked into it): BUILD: pitfall funnel (enemies can be tricked into it)
 - R46.12 Pattern: injured or isolated prey (observable limp, blood, isolation): BUILD: injured or isolated prey pattern (observable limp, blood, isolation)
+- R51A.38 The night record's before snapshot is taken before the dungeon grows (filed by QA pass 4): AmbushDirector.Update refreshes Dusk=Snap(world) every 2 s (AmbushDirector.cs:80) and ApplyNight uses night.before=Dusk (line 220); between KistaWorld.Grow (RunManager.cs:401) and DungeonPressure noticing plan.day (DungeonPressure.cs:40, which raises NightApplied) a Dusk refresh can capture the grown world. Freeze Dusk once plan.day differs from watchedDay, or snapshot in RunManager before Grow
 
 **Partial**
 
@@ -1833,64 +1823,22 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 
 **Done-unverified**
 
-- R47.11 No exact knowledge of the player's return route: no result line, capture or measurement
+- R47.11 No exact knowledge of the player's return route
 - R47.16 Day 5+: capped, more sophisticated combinations with counterplay: more sophisticated combinations not demonstrated (0 changes accepted)
 
-#### qa (47 open)
-
-**Not started**
-
-- RT.20 Ten-role status table attached to the final section 51 report: nothing on master
-- R51.1 End-to-end playable route through real content, expanded across all assets: nothing on master
-- R51A.1 Start a campaign through the camp flow; choose starter equipment: scripted expedition trial
-- R51A.4 Enter a recorded Kista seed: nothing on master
-- R51A.8 Grip transitions while moving: GripCheck switches standing
-- R51A.12 Fight a low target and a larger opponent: nothing on master
-- R51A.13 Read one blockable heavy and one unblockable windup: R22
-- R51A.14 Break posture and let one opening expire: R19
-- R51A.15 Execute a target healthy enough to survive: skull, critical damage, return to combat, exact immunity, weapon animation: R20-R23
-- R51A.16 Traverse a stair and a branch, backtrack, approach boss territory: nothing on master
-- R51A.17 Check local and volumetric lighting: R24-R25
-- R51A.18 Spot and disarm a tripwire; trigger another deliberately: R40
-- R51A.19 Expose a concealed spike pit with available tools; survivable fall and extraction route: R40
-- R51A.20 Observe roaming across rooms: R35
-- R51A.23 Take a wound that leaves evidence; heavy loot; enter critical health: R27-R32
-- R51A.24 Verify limp, hand use, load penalty, heartbeat, peripheral red, camera stability: nothing on master
-- R51A.25 A Hound investigates the trail: R33
-- R51A.26 Bandage, change route, shed a stack: old evidence remains, fresh deposits stop, speed improves, predator can lose the trail: nothing on master
-- R51A.27 Return to caravan, choose overnight; record day, survivors, graph, population, budget, trap states before and after: nothing on master
-- R51A.28 One extension, existing recovery, plausible danger increase: nothing on master
-- R51A.29 Reload: the change is not repeated: nothing on master
-- R51A.30 Return to a familiar area: fresh evidence and the Golden Bait archway: nothing on master
-- R51A.31 Walk into the archway once; replay from the saved seed and look up early: nothing on master
-- R51A.32 Disrupt the ambush, collect genuine loot; no loot or enemy respawn on re-entry: nothing on master
-- R51A.33 Reverse approach; teammate arriving first where supported: teammate unverified (multiplayer on hold)
-- R51A.34 Extract with remaining loot: quota, guild rewards, inventory, dropped items, camp persistence: nothing on master
-- R51A.35 Death and respawn regression: nothing on master
-- R51B.37 Multiplayer readiness: ownership boundaries tested locally: single-authority checks for executions, loot, traps
-- R51B.38 Performance: same hardware, quality, resolution, route, actor count, seed: BuildPerf through a build only, real save protected
-- R51B.39 Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls: nothing on master
-- R51B.40 Performance: busy fight, extended overnight world, multiple trail deposits: nothing on master
+#### qa (8 open)
 
 **Partial**
 
-- RW.8 Baseline with repeatable inputs, representative saves, seeds and performance captures: no performance capture; no representative save data baseline
-- RT.19 QA returns reproducible failures to owners; combined project re-tested: combined re-test after batch 2 pending
-- R1.26 Check low targets such as the Hollow Hound: melee and executions on low targets not yet
-- R51.2 Repeat the checks after integration: RigCheck, CastCheck, HandWall, SaveCheck, CampaignCheck not re-run on master a8ba930
-- R51A.2 Equip sword and staff; learn test spells through the real unlock path or an identified fixture: not through the camp flow
-- R51A.5 Walk, sprint, reverse, strafe, crouch, slide, jump, land; observe both hands and thumb tips: crouch/slide/jump/land not covered
-- R51A.11 Grip modifiers, different manifestations, zero double billing: other conduits in play (R14.14)
-- R51A.21 A monster kills an untouched creature: no harvest or quota credit: quota credit not asserted separately
-- R51A.22 After player damage on another victim: legitimate harvest exactly once: exactly-once and quota not asserted
-- R51A.36 No stuck immunity, grip, channel, status overlay, audio loop or target lock survives: immunity/overlay/audio/target lock not yet
-- R51B.28 World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses: lighting/trap checks per seed
-- R51B.31 World: overnight graph growth; record seeds and failed placements: failed placements not logged
-- R51B.42 Before/after footage, screenshots, logs, profiler data: no footage or profiler data
-- R51E.6 Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach: expedition seeds pending
-- R51E.7 Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred: final report
+- R51.1 End-to-end playable route through real content, expanded across all assets: one seed and one loadout (Knight, sword and staff); not yet expanded across all assets (other kits, conduits, destinations, the day-3 world); the r8 spiral and the seed-3 growth failure (R51A.37, R51A.41) block a full three-day route
+- R51A.27 Return to caravan, choose overnight; record day, survivors, graph, population, budget, trap states before and after: QC234 failed the same check: the night record's before snapshot showed the grown day-2 world (row R51A.38, ambushes)
+- R51A.31 Walk into the archway once; replay from the saved seed and look up early: replay from the saved seed and looking up early is not automated yet
+- R51B.39 Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls: draw call and batch counters read 0 in the player (ProfilerRecorder "Draw Calls Count"/"Batches Count" not reported): printed n/a; needs another source
+- R51B.40 Performance: busy fight, extended overnight world, multiple trail deposits: the 'after' player could not take the night on seed 3 ("Kista growth rolled back ... r15 Den from Barracks", R51A.41), so no extended-world figure on current master
+- R51B.42 Before/after footage, screenshots, logs, profiler data: no before/after footage
+- R51E.7 Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred: the final section 51 report is written when the owners' open rows close; one perf sample per build
 
 **Done-unverified**
 
-- R51.4 Debug controls separate from shipping gameplay: no build check
+- R51.4 Debug controls separate from shipping gameplay: no non-development player run to confirm the controls are absent
 

@@ -376,3 +376,173 @@ PhaseIIITest.Dark brazier E-hold: left with lighting as instructed (not rerun th
 Unverified: network play (on hold), anything audible (the person's listening pass), build-only measurements (R22.16,
 R49.9), the two-day expedition by a person. The test copy's AudioManager.asset was set back to `m_DisableAudio: 1` after
 the muted runs.
+
+## 7. QA pass 4 (2026-12-19, branch sp/qa4: master 64c53cc, then 9cbbc0d, then d8d1cc1)
+
+### 7.1 New harnesses (all QA-owned, new files)
+
+| File | What it does |
+|---|---|
+| `Assets/Editor/SuperCheckExpedition.cs` (`SuperCheck.Expedition`) | Section 51A two-day expedition in one Play Mode run from the camp, seed 3 (`-superSeed` to change): camp flow and loadout, movement with the real controller, grips while moving, casting, fights on a low and a large target, telegraphs, posture break, execution, stairs/branch/boss approach and the Gallery spiral report, light along the route, two tripwires, the concealed pit, roaming, harvest rules, wound/load/critical health/heartbeat/vignette, Hound on the trail, bandage and route change, overnight with its before/after record, reload, the Golden Bait archway, extraction with quota and save, death and respawn. Test stores under `Dungeon.SuperExpedition.*`, save folder `Library/SuperExpedition` (deleted at the end). |
+| `Assets/Editor/SuperCheckAuthority.cs` (`SuperCheck.Authority`) | R51B.37: one holder per execution body, one pickup per item, one state change per trap trigger, solo is its own host (guest paths not exercised: multiplayer on hold). |
+| `Assets/Scripts/SuperPerf.cs` | Runtime performance script, development builds only, active only with `-superperf <folder>`: fixed Kista seed and route, AI on/off A/B, busy fight, bleeding trail deposits, two overnights, frame and GC statistics, FrameTimingManager CPU/GPU, memory, lights. Never saves (SaveVault off) and starts a fresh day 1. |
+| `Assets/Editor/SuperCheckPerf.cs` (`SuperCheckPerf.Build -superOut <folder>`) | Builds the development player into a scratch folder outside the project under the scratch identity DungeonQA/DungeonSuperPerf (restored afterwards), so the person's save identity is never the one in use. |
+
+### 7.2 Expedition results (seed 3)
+
+| Log | Tree | Result |
+|---|---|---|
+| QC231 | 64c53cc | `SUPER results 62 checks, 18 failures` (first run: 12 harness set-up faults, then fixed) |
+| QC232 / QC234 | 64c53cc | `SUPER results 62 checks, 7 failures` / `SUPER results 63 checks, 5 failures` |
+| QC284 | 9cbbc0d | `SUPER results 63 checks, 4 failures` (Gallery spiral r1, r8; light drop; no shafts: lighting not yet merged) |
+| QC311 | d8d1cc1 | `SUPER results 62 checks, 3 failures` (r8 spiral; pit step picked the new ladderless false floor; load threshold) |
+| **QC317** | **d8d1cc1** | **`SUPER results 63 checks, 1 failures`**: only "[A16] the Gallery's spiral stair in r8 leads to a deeper level with a way on (reached True; onward rooms 0)" |
+
+Real defects found by the expedition and the runs around it (all filed as ledger rows):
+1. **Gallery spiral stair (the person's report), R51A.37, lead/stairs.** 3c61bd4 fixed the first Gallery: r1's spiral now reaches 3 rooms from its foot. But `KistaPlan.Descent` (KistaPlan.cs:233-238) builds a lower level only for the first Gallery of day 1 (`rooms.FindIndex(r=>r.theme=="Gallery" && r.day==day)`, called only when `day==1`). Every other Gallery (r8 on seed 3) and every Gallery grown on days 2-3 keeps the dead-end Undercroft square.
+2. **Overnight growth refused with the lower level, R51A.41, lead/stairs.** StairsCheck QC314 `STAIRS results 14 checks, 1 failures`: "the ruins still grow overnight with the lower level in place (17 of 20)". It reports "VI inaccessible seed 4 day 2 r14 Ossuary from Prison", seed 9 (r1 Den from Gate, r18 Den from Ossuary) and seed 10 (r14 Guard from Treasury, r16 Guard from Gallery). In the 'after' perf player, seed 3 after the scripted run gave "VI inaccessible seed 3 day 2 r15 Den from Barracks" / "Kista growth rolled back", and the player was told "The passage is blocked. No day spent." (RunManager.cs:401-403). The night cannot be taken.
+3. **Night record race, R51A.38, ambushes.** QC234 "[A27]": the night's before snapshot equals the after (day 2, 19 rooms). AmbushDirector refreshes Dusk every 2 s (AmbushDirector.cs:80) and uses it as night.before (line 220). Between KistaWorld.Grow and DungeonPressure raising NightApplied (DungeonPressure.cs:40), a refresh can catch the grown world. It is intermittent: QC232, QC284, QC311 and QC317 pass.
+4. **Posture regression, R51A.39, ecology.** PhaseIIITest.Posture fails 10/2 ("on a Grave Brute a real light cut adds 0.0"; light-cut hit-stop never recorded). Bisected: 75aa2b1 QC310 `III results 10 checks, 0 failures`, 6a5b83f QC304 `III results 10 checks, 2 failures` (Ecology pass 2). Still 10/2 on d8d1cc1 (QC312). The cause is not traced. Hypothesis: the staggered first sight scan changes the freshly spawned creature's first frames.
+5. **Mixer fader errors, R51A.40, lead (audio).** In the first 'after' player run: 809 each of "Missing fader World / Environment / Ambience" (AudioCuePlayer.cs:148), plus "Missing bus ..." from AudioCuePlayer.cs:85. The fader spam did not repeat in the second 'after' run (13 errors in total). It is intermittent and needs tracing.
+6. **Heartbeat overlap with a live audio device, R28.22, injury.** QC278 (`-AudioMuted`) `INJURY results 91 checks, 1 failures` "no two beats overlapped (1)". This is the third time (QC186, QC216). With audio disabled it passes (QC277 91/0).
+7. **Lighting tiers and seed 3 growth (LightCheck, lighting).** QC321 LightCheck.Run (lighting's own trial, rerun by QA) reports "seed 11: quality tiers fall back in order ...: tier 1: 9 glows, 0 shafts ...". It also reports "seed 3: appending a night's tiles (19 -> 19 rooms) relights none of the 19 visited rooms", which is the same growth rollback as defect 2.
+
+### 7.3 Performance before/after (fixed seed and route, one machine; actor counts differ: the generated world holds 15 creatures on master against 13 at the baseline, and 19 day-1 rooms against 16)
+
+Method: `SuperCheckPerf.Build` made two development players. The baseline (8d8e0ff, the section 51 baseline commit plus only SuperPerf.cs and SuperCheckPerf.cs) is QC318. Current master d8d1cc1 is QC319. Each played the SuperPerf script twice (the second time with the profiler logging), muted, through `Art\Super\screen2.ps1` on monitor 2 (DISPLAY24). The SaveVault was off and the day reset to 1.
+
+Machine: Ryzen 5 9600X (12 threads), 63 GB, Radeon RX 9070 XT, Windows 11, 1600x900 windowed, quality PC, vsync off. Two runs per build; the spikes (99.9th, worst) are noisy.
+
+First sample:
+
+| Phase (ms per frame) | before avg / median / 99th / 99.9th | after avg / median / 99th / 99.9th | GPU median before / after | GC bytes per frame before / after |
+|---|---|---|---|---|
+| Camp, standing | 2.13 / 1.77 / 12.09 / 14.92 | 2.19 / 1.76 / 11.93 / 20.52 | 0.95 / 0.94 | 23.7 k / 26.5 k |
+| Kista entrance, standing | 3.82 / 3.11 / 18.63 / 23.84 | 5.57 / 4.54 / 22.24 / 26.43 | 1.77 / 2.09 | 27.8 k / 31.5 k |
+| Day 1 fixed route | 4.06 / 3.74 / 14.43 / 24.36 | 5.58 / 4.41 / 26.46 / 56.11 | 1.73 / 1.56 | 37.9 k / 43.4 k |
+| Room 1, creatures thinking | 4.63 / 4.24 / 17.13 / 21.96 | 9.42 / 6.31 / 43.47 / 115.76 | 1.94 / 1.89 | 41.5 k / 49.0 k |
+| Room 1, brains off | 4.31 / 3.89 / 14.70 / 22.48 | 8.10 / 5.97 / 38.23 / 297.85 | 1.94 / 1.89 | 35.6 k / 43.2 k |
+| Busy fight, 10 creatures | 3.96 / 3.46 / 14.38 / 22.83 | 6.29 / 5.48 / 23.45 / 67.09 | 1.11 / 1.07 | 49.7 k / 56.6 k |
+| Bleeding walk (deposits) | 3.87 / 3.43 / 15.49 / 22.68 | 5.04 / 4.66 / 14.96 / 20.25 | 1.31 / 1.86 | 42.7 k / 50.3 k |
+| Route with deposits live | 4.55 / 3.92 / 19.71 / 35.29 | 5.42 / 4.95 / 17.10 / 32.93 | 1.82 / 1.93 | 42.7 k / 50.4 k |
+| Day 3 route (two overnights) | 5.18 / 4.26 / 24.03 / 69.18 (24 rooms) | not reached: the night was refused (R51A.41); the figure printed is a day-1 route | 1.73 / - | 42.3 k / - |
+
+Second sample (same players, Unity profiler logging to file: `-profiler-enable -profiler-log-file`, 2000 frames each), avg / median / 99th / 99.9th ms:
+
+| Phase | before | after |
+|---|---|---|
+| Camp, standing | 1.71 / 1.45 / 11.01 / 14.15 | 1.79 / 1.47 / 10.91 / 13.23 |
+| Kista entrance, standing | 2.37 / 2.17 / 5.96 / 18.02 | 4.14 / 3.44 / 20.88 / 22.33 |
+| Day 1 fixed route | 3.55 / 3.21 / 13.46 / 19.68 | 3.74 / 3.39 / 11.72 / 20.56 |
+| Room 1, creatures thinking | 3.82 / 3.73 / 5.64 / 8.22 | 4.06 / 3.92 / 5.69 / 7.30 |
+| Room 1, brains off | 3.50 / 3.08 / 13.96 / 15.41 | 3.90 / 3.81 / 5.71 / 8.40 |
+| Busy fight, 10 creatures | 3.26 / 3.13 / 6.27 / 13.70 | 3.72 / 3.43 / 7.04 / 14.90 |
+| Bleeding walk | 3.80 / 3.03 / 20.13 / 40.24 | 4.13 / 3.78 / 15.03 / 19.28 |
+| Route with deposits live | 3.92 / 3.62 / 10.96 / 16.60 | 4.77 / 4.25 / 18.22 / 22.02 |
+| Day 3 route | 3.93 / 3.64 / 13.56 / 20.76 (24 rooms) | night refused again (R51A.41) |
+
+Readings (both samples together):
+- **CPU main thread.** It is the cost everywhere, with the GPU at 1-2 ms. Current master costs about 0.2-0.7 ms more per frame (median) than the baseline in the dungeon. The biggest steady difference is the Kista entrance: +1.3 ms median in both samples, and a 99th percentile around 21 ms on master against 6-19 ms before. That points at the entrance's new lighting (depth zones, shafts, glows); this is not profiled per system yet.
+- **Room 1.** The first sample's large room-1 numbers (9.42 ms average, a 298 ms worst frame) did not repeat in the second (4.06 ms, worst 7.3 ms). Treat them as noise from a single run.
+- **AI cost (room 1, thinking minus brains off).** About 0.2-0.7 ms median at the baseline and 0.1-0.3 ms on master. It has not grown.
+- **Busy fight.** +0.3 ms median and a similar 99th. Trail deposits (57 scent records, 30 blood marks live) cost about +0.6 ms median on the route in the second sample.
+- **Memory.** 324 to 327 MB allocated at the end; managed memory 22 to 30 MB. GC bytes per frame are higher on master: about 50 k against 43 k in the dungeon.
+- **Not measured.** Draw calls and batches read 0 from the player's ProfilerRecorders even with the profiler on, so they print n/a. SetPass calls are 84-125 after against 81-101 before.
+- **Profiler data.** `before.raw` (289 MB) and `after.raw` (296 MB) can be opened in the Unity Profiler for a per-system breakdown.
+
+Reports (not committed; scratch): `C:\Users\Titan\Documents\Dungeon-qa-scratch\perf-results\SuperPerf-before.txt`, `SuperPerf-after.txt`.
+
+Save safety: the person's save folder (`LocalLow\DefaultCompany\Dungeon\Saves`, 5 files) was hashed before and after. It is unchanged; the newest file is from 12/16. On its first launch, the scratch identity's SaveMigration copied those files into `LocalLow\DungeonQA\DungeonSuperPerf` (a read). SuperPerf never saves.
+`Art\PhaseX\smoke.ps1 save hold` was not used: it launches `Art\PhaseX\<Build>\Dungeon.exe` itself with Start-Process, not through screen2.ps1. The scratch identity is the protection used instead.
+
+### 7.4 Regression on master and the casting transfer
+
+- **Full set on sp/qa4 = master 64c53cc plus QA trials** (QC240-QC283, the pass-2 set plus RigCheck, HandWall, GripCheck, BraceCheck, ExecutionCheck, EvidenceCheck, InjuryCheck twice, TrapCheck, TrapVariantCheck, EcologyCheck.More, DeathCheck, CastCheck.Reliability): 44 trials, 72,262 checks, 8 failures. The failures:
+  - PhaseIIITest.Posture 10/2 (R51A.39);
+  - PhaseIIITest.Dark 11/1 (the E-hold brazier line, standing);
+  - SuperCheck.Dark 5/4 (cleared on d8d1cc1: QC313 5/0);
+  - InjuryCheck with a live audio device 91/1 (R28.22).
+- Key lines:
+  - RigCheck QC271 `RIG results 229 checks, 0 failures`
+  - HandWall QC272 `WALL results 70530 checks, 0 failures`
+  - SaveCheck QC253 `SAVE results 22 checks, 0 failures`
+  - CampaignCheck QC254 `CAMPAIGN results 23 checks, 0 failures`
+  - CombatLabCheck QC242 `COMBAT checks 149, failures 0`
+- **On 9cbbc0d (casting merged):**
+  - CastCheck.Evidence QC285 `CAST results 16 checks, 0 failures`
+  - CastCheck.Scene QC286 `CAST results 2 checks, 0 failures`
+  - PhaseIIITest.Dark QC290 11/0
+- **On d8d1cc1:**
+  - SuperCheck.Dark QC313 `SUPER results 5 checks, 0 failures`
+  - StairsCheck QC314 14/1
+  - SuperCheck.Authority QC320 4/0
+  - LightCheck QC321 (see 7.2 item 7)
+  - Expedition QC317 63/1
+- **Casting rows transferred** from CASTING_AUDIT 10.9 and the CA55-CA75 logs. QA checked all 21 result lines in the logs, and they match the audit. The doubtful ones were re-run (QC285, QC286).
+  - 18 of 19 rows are now Done-verified.
+  - R18.12 stays Done-unverified: the combat sound has not been heard.
+  - New casting rows R18.17-R18.19: the spell-page layout overlap, the "Attack direction" row cut at its edge, and the toggle-lit 1.0 % against 5.9 % difference.
+  - QA looked at Evidence_Spellbook_Rebound_Fireball.png and 14_no_target.png.
+
+### 7.5 RT.7: the model each agent actually ran on
+
+Source: the subagent transcripts of session 001a9e5a (`subagents/agent-*.jsonl` and `.meta.json`). Each transcript uses one model throughout. Agents are continued across passes, so one transcript covers every pass of its role. "Prompts" counts the lead's task messages; "mid" counts messages that arrived mid-task.
+
+| Role | Launched as | Model observed | Registered frontmatter | Prompts / mid | Passes covered |
+|---|---|---|---|---|---|
+| qa | general-purpose (baseline), then dungeon-qa (ledger, refresh, frame waits, passes 2-4) | claude-opus-5-5 | claude-opus-5-5 | 2+2+2+8 / 16 | baseline, 1-4 |
+| executions | dungeon-executions | claude-opus-5-5 | claude-opus-5-5 | 9 / 10 | 1-3 |
+| casting | general-purpose, model named | claude-fable-5-2 | claude-fable-5-2 | 17 / 22 | 1-corrective |
+| rig | general-purpose, model named | claude-fable-5-2 | claude-fable-5-2 | 20 / 25 | 1-9 |
+| equipment | general-purpose, model named | claude-opus-5-5 | claude-opus-5-5 | 14 / 15 | 1-5 |
+| lighting | general-purpose, model named | claude-opus-5-5 | claude-opus-5-5 | 7 / 12 | 1-2 |
+| traps | dungeon-traps | claude-opus-5-5 | claude-opus-5-5 | 11 / 14 | all |
+| ambushes | dungeon-ambushes | claude-opus-5-5 | claude-opus-5-5 | 19 / 8 | 1-3 |
+| ecology | dungeon-ecology | claude-fable-5-2 | claude-fable-5-2 | 15 / 18 | 1-3 |
+| injury | dungeon-injury | claude-opus-5-5 | claude-opus-5-5 | 12 / 12 | 1-6 |
+
+The observed models match the registered types. RT.7 is Partial: the batch-1 roles (casting, rig, equipment, lighting and the qa baseline) were launched as general-purpose with the model named on the call, and have been continued since. The lead should decide whether to relaunch them as registered types or record the exception. The stairs branch merged in d8d1cc1 has no separate transcript in this session folder.
+
+### 7.6 Status by role (RT.20), ledger after QA pass 4
+
+| Owner | Done-verified | Done-unverified | Partial | Not started | On hold | Rows |
+|---|---:|---:|---:|---:|---:|---:|
+| lead | 25 | 25 | 14 | 10 | 1 | 75 |
+| rig | 80 | 4 | 14 | 3 | 0 | 101 |
+| equipment | 133 | 11 | 11 | 5 | 0 | 160 |
+| casting | 80 | 1 | 0 | 3 | 0 | 84 |
+| executions | 82 | 5 | 7 | 0 | 0 | 94 |
+| lighting | 1 | 0 | 1 | 33 | 0 | 35 |
+| injury | 105 | 6 | 4 | 2 | 1 | 118 |
+| ecology | 85 | 1 | 9 | 2 | 0 | 97 |
+| traps | 66 | 8 | 2 | 2 | 1 | 79 |
+| ambushes | 67 | 2 | 5 | 6 | 0 | 80 |
+| qa | 51 | 1 | 7 | 0 | 0 | 59 |
+
+All 982 rows: 775 Done-verified, 64 Done-unverified, 74 Partial, 66 Not started, 3 On hold (multiplayer). That is 775 of 979
+not on hold (79 %); pass 3 was 717 of 970 (74 %). The stairs work merged in d8d1cc1 is counted under lead (R41.16, R51A.37, R51A.41).
+
+### 7.7 Change requests to owners (through the lead)
+
+- **lead / stairs (R51A.37).** Give every Gallery a descent, not only the first day-1 Gallery (KistaPlan.Descent, KistaPlan.cs:233-238), or stop building the Undercroft where there is no descent.
+  - Repro: `SuperCheck.Expedition` (seed 3), "[A16] the Gallery's spiral stair in r8 ... onward rooms 0".
+- **lead / stairs (R51A.41).** Day-2 growth with the lower level in the plan leaves rooms unreachable, and the night is refused ("The passage is blocked. No day spent.").
+  - Repro: `StairsCheck.Run` seeds 4, 9, 10; LightCheck seed 3; SuperPerf player seed 3.
+- **ambushes (R51A.38).** Freeze AmbushDirector.Dusk once KistaWorld.plan.day differs from watchedDay (AmbushDirector.cs:80), or take the before snapshot in RunManager.StayOvernightAtCaravan ahead of Grow.
+  - Repro: intermittent, `SuperCheck.Expedition` [A27]; seen once in 5 runs (QC234).
+- **ecology (R51A.39).** PhaseIIITest.Posture 10/2 since 6a5b83f: light cuts no longer land on a freshly spawned Grave Brute at 1.55 m.
+  - Bisect logs: QC301-QC310.
+- **lighting (R51A.42).** In LightCheck, seed 11 keeps a dust volume on at tiers 0-1, and seed 7 has one 40 % darkening within a metre. The trial also needs more than the runner's 3000 s.
+- **injury (R28.22).** The heartbeat overlap with a live audio device is unchanged (QC278).
+- **lead / audio (R51A.40).** "Missing fader World/Environment/Ambience" and "Missing bus ..." errors in a player build (AudioCuePlayer.cs:85, 148).
+- **casting (R18.17-R18.19).** Spell-page layout (two points) and the toggle-lit difference.
+- **lead (RT.7).** Relaunch the batch-1 roles as registered types, or record the exception.
+- **lead (runner).** `Art\PhaseX\smoke.ps1 save hold` starts the exe itself (Start-Process), outside screen2.ps1. QA used a scratch player identity (DungeonQA/DungeonSuperPerf, set only during `SuperCheckPerf.Build`) and hashed the real save before and after.
+
+### 7.8 Not verified in this pass
+
+- **Seen or heard only by trial.** Nothing in the expedition was looked at on screen: no captures were taken of it, and the lead does the live look. No audio was heard; the heartbeat is the only audio the person has approved.
+- **Network play.** On hold, UNVERIFIED. The R51A.33 teammate case was not run.
+- **R51A.31.** Replay from the saved seed and looking up early is not automated.
+- **Performance.** Two samples per build, one with the profiler logging to file (7.3). Draw calls and batches are not available from the player.
+- **R51.4.** The debug controls are gated on `Debug.isDebugBuild` in 25 files (inspection only). No non-development player was run to confirm that they are absent.
