@@ -38,6 +38,10 @@ public sealed class HitTuning
     [Min(.05f)] public float stepSeconds=.3f;
     [Tooltip("Weapon displacement (R26.4): degrees the shoulders and held weapon are twisted away from the blow at full show weight (Heavy, Devastating; lighter outcomes scale by their weight).")]
     public float weaponTwist=14f;
+    [Tooltip("R27.13 strained recovery: near death a blow's reaction (and its recovery step) takes this many times as long to come back from.")]
+    [Min(1)] public float strainedRecovery=1.6f;
+    [Tooltip("R27.13: extra degrees the torso hunches while straining back from a blow near death (peaks mid-recovery).")]
+    public float strainPitch=5f;
 }
 
 [DisallowMultipleComponent]
@@ -138,6 +142,8 @@ public sealed class HitReaction : MonoBehaviour
     void Show(HitOutcome outcome,Vector3 local)
     {
         if(outcome==HitOutcome.None)return;
+        // R27.13: near death the body strains back from a blow: the same reaction lasts longer.
+        Strain=InjuryState.Of(this,false) is var st && st && !st.Dead && st.Band==InjuryBand.NearDeath?Mathf.Max(1,HitTuning.Live.strainedRecovery):1;
         Last=outcome;LastSide=SideOf(local);LastLocal=local.sqrMagnitude>1e-4f?local.normalized:Vector3.forward;LastAt=Time.time;
         if(outcome>=HitOutcome.Heavy && outcome<=HitOutcome.Devastating && Application.isPlaying && AudioCuePlayer.Has("Thud"))
             AudioCuePlayer.Play("Thud",transform.position+Vector3.up,Bus.Combat,outcome==HitOutcome.Devastating?.5f:.35f);
@@ -149,7 +155,7 @@ public sealed class HitReaction : MonoBehaviour
             if(away.sqrMagnitude>1e-4f)
             {
                 stepLeft=outcome==HitOutcome.Devastating?t.devastatingStep:t.heavyStep;
-                stepDir=away.normalized;stepRate=stepLeft/Mathf.Max(.05f,t.stepSeconds);
+                stepDir=away.normalized;stepRate=stepLeft/(Mathf.Max(.05f,t.stepSeconds)*Strain);
                 Steps++;LastStep=0;
             }
         }
@@ -169,13 +175,18 @@ public sealed class HitReaction : MonoBehaviour
         if(TryGetComponent<CharacterController>(out var body) && body.enabled)body.Move(stepDir*d);
         // Bodies moved by their own navigation (no CharacterController) are left to it.
     }
+    // R27.13: how many times as long the last reaction takes to recover from (1, or strainedRecovery near death).
+    public float Strain {get;private set;}=1;
+    // 0..1 through the last reaction's show time (1 when it is over).
+    public float Progress{get{var t=HitTuning.Live;float span=t.showSeconds[(int)Last]*Strain;return span<=0?1:Mathf.Clamp01((Time.time-LastAt)/span);}}
+    public float ShowSpan=>HitTuning.Live.showSeconds[(int)Last]*Strain;
     // 0..1: how strongly the body is still showing the last outcome (eases out).
     public float Intensity
     {
         get
         {
             var t=HitTuning.Live;int i=(int)Last;
-            float span=t.showSeconds[i];if(span<=0)return 0;
+            float span=t.showSeconds[i]*Strain;if(span<=0)return 0;
             float age=Time.time-LastAt;if(age>=span)return 0;
             float k=age/span;
             return t.showWeight[i]*Mathf.Min(1,k*10)*(1-k)*(1-k);

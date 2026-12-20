@@ -130,8 +130,10 @@ public sealed partial class AbilityCaster
         bool mine=!(pawn || combat.MenuOpen || DungeonParty.Menu || ExpeditionTable.Reading || health.IsDead);
         for(int i=0;i<CharacterSkills.Slots;i++)
         {
-            if(mine && AbilityBindings.Down(i)){keyDown[i]=true;Press(i);}
-            else if(keyDown[i] && !(mine && AbilityBindings.Held(i))){keyDown[i]=false;KeyUp(i);}
+            // The release transition is taken first, so a key let go and pressed again inside one frame is two presses.
+            bool down=mine && AbilityBindings.Down(i);
+            if(keyDown[i] && (!mine || AbilityBindings.Up(i) || !down && !AbilityBindings.Held(i))){keyDown[i]=false;KeyUp(i);}
+            if(down){keyDown[i]=true;Press(i);}
         }
         Retry();
         handsChanged=false;

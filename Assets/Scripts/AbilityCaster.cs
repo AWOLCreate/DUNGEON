@@ -734,7 +734,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
             float x=sw*.5f-98, yy=sh-95;
             Box(new Rect(x,yy,196,20),new Color(.09f,.075f,.06f,.88f));
             Box(new Rect(x+2,yy+16,192*combat.Mana/combat.MaxMana,3),new Color(.45f,.6f,1));
-            HudPaint.Label(new Rect(x+8,yy-3,180,22),"Mana   "+Mathf.FloorToInt(combat.Mana)+(combat.Barrier>0?$"     Barrier {Mathf.CeilToInt(combat.Barrier)}":"")+(combat.Fortified?"     Iron Guard":""),plain);
+            HudPaint.Label(new Rect(x+8,yy-3,180,22),"Mana   "+Mathf.FloorToInt(combat.Mana)+(combat.Barrier>0?$"   Barrier {Mathf.CeilToInt(combat.Barrier)}":"")+(combat.Fortified?"   Fortified":""),plain);
         }
     }
 }

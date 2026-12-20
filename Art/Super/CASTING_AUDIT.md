@@ -67,63 +67,66 @@ the next frame; a wind-up is revalidated at commitment.
 
 ## 6. Spell matrix
 
-Interruption: "stagger" = a light blow is ridden out, a stagger breaks the wind-up; "any blow" = any blow that lands
-breaks it. After release nothing can be stopped (Hold: ends on release, depletion, stagger, lost target; Toggle: second
-press, no mana, death). Equipment loss: revalidated at commitment (if invalid, nothing is cast or paid), Hold at every pull.
-Last column: CastCheck.Spells, log CS22.
+Unlock: where it is learned (the Spellwright's Lectern price and guild rank, or a Skill Shard only). Mode: Press, Hold, Toggle or
+Charge; a toggle also says whether it stays on when the hands change (R18.7). Delivery: the spell's own manifestation
+(`SpellConduits.Default`); Fireball's is changed by item and grip (section 9.2). Broken by: "stagger" = a light blow is
+ridden out and a stagger breaks the wind-up; "any blow" = any blow that lands breaks it. After release nothing can be
+stopped (Hold: ends on release, depletion, stagger, lost target; Toggle: second press, no mana, death). Hands lost: what
+happens when the hands stop fitting ("rechecked at release": if invalid then, nothing is cast and nothing is paid; what has
+left the hand flies on). Last column: CastCheck.Spells on sp/casting2, log CA57 (`CAST results 50 checks, 0 failures`).
 
-| Ability | School | Mode | Requirement | Cost | Cooldown | Wind-up | Broken by | Trial |
-|---|---|---|---|---|---|---|---|---|
-| Ambush | Shadow Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 22 stamina | 8 s | 0.15 s | stagger | pass |
-| Arcane Bolt | Arcana | Press | A free or catalyst hand; No Magic Conduit needed | 12 mana | 1.2 s | 0.35 s | stagger | pass |
-| Blade Tempest | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 34 stamina | 14 s | 0.2 s | stagger | pass |
-| Blink | Arcana | Press | None; No Magic Conduit needed | 20 mana | 6 s | 0.12 s | stagger | pass |
-| Blizzard | Cryomancy | Press | A free or catalyst hand; Any Magic Conduit in hand | 40 mana | 22 s | 0.35 s | stagger | pass |
-| Bone Armor | Necromancy | Press | None; Any Magic Conduit in hand | 26 mana | 22 s | 0.35 s | stagger | pass |
-| Chain Lightning | Storm Magic | Press | A free or catalyst hand; Any Magic Conduit in hand | 28 mana | 9 s | 0.35 s | stagger | pass |
-| Consecration | Divine Magic | Press | None; Any Magic Conduit in hand | 30 mana | 16 s | 0.35 s | stagger | pass |
-| Counter Stance | Martial Arts | Press | None; No Magic Conduit needed | 20 stamina | 12 s | 0.12 s | stagger | pass |
-| Detect Treasure | Utility Magic | Press | None; No Magic Conduit needed | 18 mana | 30 s | 0.35 s | stagger | pass |
-| Divine Barrier | Divine Magic | Press | None; Any Magic Conduit in hand | 28 mana | 18 s | 0.35 s | stagger | pass |
-| Divine Light | Divine Magic | Press | None; No Magic Conduit needed | 24 mana | 30 s | 0.35 s | stagger | pass |
-| Divine Smite | Divine Magic | Charge | Melee weapon in main hand; No Magic Conduit needed | 26 mana | 9 s | 0.5 s | any blow | pass |
-| Earthshatter | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 32 stamina | 12 s | 0.55 s | any blow | pass |
-| Fire Infusion | Pyromancy | Press | Melee weapon in main hand; No Magic Conduit needed | 24 mana | 25 s | 0.35 s | stagger | pass |
-| Fireball | Pyromancy | Press | A free or catalyst hand; Any Magic Conduit in hand | 30 mana | 8 s | 0.55 s | any blow | pass |
-| Flame Wall | Pyromancy | Press | A free or catalyst hand; Any Magic Conduit in hand | 30 mana | 16 s | 0.35 s | stagger | pass |
-| Frost Nova | Cryomancy | Press | None; Any Magic Conduit in hand | 26 mana | 12 s | 0.35 s | stagger | pass |
-| Frozen Barrier | Cryomancy | Press | None; Any Magic Conduit in hand | 30 mana | 20 s | 0.35 s | stagger | pass |
-| Gravity Crush | Gravity Magic | Press | A free or catalyst hand; Any Magic Conduit in hand | 26 mana | 8 s | 0.45 s | stagger | pass |
-| Gravity Well | Gravity Magic | Press | None; Any Magic Conduit in hand | 32 mana | 14 s | 0.35 s | stagger | pass |
-| Guardian Spirit | Divine Magic | Press | None; Any Magic Conduit in hand | 30 mana | 26 s | 0.35 s | stagger | pass |
-| Healing Light | Divine Magic | Press | None; No Magic Conduit needed | 22 mana | 3 s | 0.35 s | stagger | pass |
-| Ice Lance | Cryomancy | Press | A free or catalyst hand; Any Magic Conduit in hand | 16 mana | 3 s | 0.35 s | stagger | pass |
-| Iron Fist | Martial Arts | Press | Empty hands; No Magic Conduit needed | 18 stamina | 5 s | 0.22 s | stagger | pass |
-| Iron Guard | Martial Arts | Press | None; No Magic Conduit needed | 25 stamina | 16 s | 0.18 s | stagger | pass |
-| Lightning Dash | Storm Magic | Press | None; Any Magic Conduit in hand | 22 mana | 7 s | 0.08 s | stagger | pass |
-| Mage's Light | Arcana | Toggle | None; No Magic Conduit needed | 14 mana + 0.25/s | 10 s | 0.35 s | stagger | pass |
-| Mass Heal | Divine Magic | Press | None; Any Magic Conduit in hand | 45 mana | 20 s | 0.35 s | stagger | pass |
-| Meteor | Pyromancy | Press | A free or catalyst hand; Any Magic Conduit in hand | 48 mana | 24 s | 0.9 s | any blow | pass |
-| Phantom Step | Shadow Arts | Press | None; No Magic Conduit needed | 18 stamina | 5 s | 0.05 s | stagger | pass |
-| Piercing Assault | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 28 stamina | 9 s | 0.25 s | stagger | pass |
-| Piercing Thrust | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 24 stamina | 6 s | 0.18 s | stagger | pass |
-| Power Strike | Weapon Arts | Charge | Melee weapon in main hand; No Magic Conduit needed | 28 stamina | 7 s | 0.45 s | stagger | pass |
-| Purification | Divine Magic | Press | None; No Magic Conduit needed | 18 mana | 10 s | 0.35 s | stagger | pass |
-| Recall | Utility Magic | Press | None; No Magic Conduit needed | 30 mana | 90 s | 2.5 s | any blow | pass |
-| Repulsion | Gravity Magic | Press | None; Any Magic Conduit in hand | 24 mana | 12 s | 0.35 s | stagger | pass |
-| Resurrection | Divine Magic | Press | None; Magic Conduit: Seal, Scepter, Chime, Talisman, Relic | 80 mana | 120 s | 2.2 s | any blow | pass |
-| Rising Dragon | Martial Arts | Press | None; No Magic Conduit needed | 30 stamina | 11 s | 0.35 s | stagger | pass |
-| Sanctuary | Divine Magic | Press | None; Any Magic Conduit in hand | 34 mana | 24 s | 0.35 s | stagger | pass |
-| Shadow Step | Shadow Arts | Press | None; No Magic Conduit needed | 20 stamina | 9 s | 0.1 s | stagger | pass |
-| Shield Bash | Weapon Arts | Press | Shield in off hand; No Magic Conduit needed | 22 stamina | 6 s | 0.18 s | stagger | pass |
-| Singularity | Gravity Magic | Press | A free or catalyst hand; Magic Conduit: Staff, Greatstaff, Orb | 46 mana | 26 s | 0.6 s | any blow | pass |
-| Smoke Veil | Shadow Arts | Press | None; No Magic Conduit needed | 22 stamina | 20 s | 0.18 s | stagger | pass |
-| Soul Drain | Necromancy | Hold | A free or catalyst hand; Any Magic Conduit in hand | 22 mana + 16/s | 6 s | 0.35 s | stagger | pass |
-| Storm Field | Storm Magic | Press | A free or catalyst hand; Any Magic Conduit in hand | 36 mana | 20 s | 0.35 s | stagger | pass |
-| Summon Wraith | Necromancy | Press | None; Magic Conduit: Grimoire, Staff, Greatstaff | 40 mana | 30 s | 0.8 s | any blow | pass |
-| Telekinesis | Utility Magic | Press | A free or catalyst hand; No Magic Conduit needed | 8 mana | 3 s | 0.35 s | stagger | pass |
-| Thunderstrike | Storm Magic | Press | A free or catalyst hand; Any Magic Conduit in hand | 34 mana | 12 s | 0.4 s | stagger | pass |
-| Whirlwind | Weapon Arts | Press | Melee weapon in main hand; No Magic Conduit needed | 35 stamina | 10 s | 0.3 s | stagger | pass |
+| Ability | School | Unlock | Mode | Delivery | Requirement | Cost | Cooldown | Wind-up | Broken by | Hands lost | Trial |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ambush | Shadow Arts | Lectern 260 g, or shard | Press | Melee | Melee weapon in main hand; No Magic Conduit needed | 22 stamina | 8 s | 0.15 s | stagger | rechecked at release | pass |
+| Arcane Bolt | Arcana | Lectern 0 g, or shard | Press | Projectile | A free or catalyst hand; No Magic Conduit needed | 12 mana | 1.2 s | 0.35 s | stagger | rechecked at release | pass |
+| Blade Tempest | Weapon Arts | Skill Shard only | Press | Area | Melee weapon in main hand; No Magic Conduit needed | 34 stamina | 14 s | 0.2 s | stagger | rechecked at release | pass |
+| Blink | Arcana | Lectern 200 g, or shard | Press | Self | None; No Magic Conduit needed | 20 mana | 6 s | 0.12 s | stagger | none needed | pass |
+| Blizzard | Cryomancy | Skill Shard only | Press | Sustained | A free or catalyst hand; Any Magic Conduit in hand | 40 mana | 22 s | 0.35 s | stagger | rechecked at release | pass |
+| Bone Armor | Necromancy | Lectern 300 g, or shard | Press | Self | None; Any Magic Conduit in hand | 26 mana | 22 s | 0.35 s | stagger | none needed | pass |
+| Chain Lightning | Storm Magic | Lectern 240 g, or shard | Press | Beam | A free or catalyst hand; Any Magic Conduit in hand | 28 mana | 9 s | 0.35 s | stagger | rechecked at release | pass |
+| Consecration | Divine Magic | Lectern 200 g, or shard | Press | Sustained | None; Any Magic Conduit in hand | 30 mana | 16 s | 0.35 s | stagger | none needed | pass |
+| Counter Stance | Martial Arts | Lectern 240 g, or shard | Press | Self | None; No Magic Conduit needed | 20 stamina | 12 s | 0.12 s | stagger | none needed | pass |
+| Detect Treasure | Utility Magic | Lectern 220 g, or shard | Press | Self | None; No Magic Conduit needed | 18 mana | 30 s | 0.35 s | stagger | none needed | pass |
+| Divine Barrier | Divine Magic | Lectern 180 g, or shard | Press | Self | None; Any Magic Conduit in hand | 28 mana | 18 s | 0.35 s | stagger | none needed | pass |
+| Divine Light | Divine Magic | Lectern 160 g, or shard | Press | Self | None; No Magic Conduit needed | 24 mana | 30 s | 0.35 s | stagger | none needed | pass |
+| Divine Smite | Divine Magic | Lectern 320 g, or shard | Charge | Melee | Melee weapon in main hand; No Magic Conduit needed | 26 mana | 9 s | 0.5 s | any blow | rechecked at release | pass |
+| Earthshatter | Weapon Arts | Lectern rank E, 340 g, or shard | Press | Melee | Melee weapon in main hand; No Magic Conduit needed | 32 stamina | 12 s | 0.55 s | any blow | rechecked at release | pass |
+| Fire Infusion | Pyromancy | Lectern 280 g, or shard | Press | Self | Melee weapon in main hand; No Magic Conduit needed | 24 mana | 25 s | 0.35 s | stagger | rechecked at release | pass |
+| Fireball | Pyromancy | Lectern 220 g, or shard | Press | Projectile | A free or catalyst hand; Any Magic Conduit in hand | 30 mana | 8 s | 0.55 s | any blow | rechecked at release | pass |
+| Flame Wall | Pyromancy | Lectern rank E, 320 g, or shard | Press | Sustained | A free or catalyst hand; Any Magic Conduit in hand | 30 mana | 16 s | 0.35 s | stagger | rechecked at release | pass |
+| Frost Nova | Cryomancy | Lectern 180 g, or shard | Press | Area | None; Any Magic Conduit in hand | 26 mana | 12 s | 0.35 s | stagger | none needed | pass |
+| Frozen Barrier | Cryomancy | Lectern rank E, 300 g, or shard | Press | Sustained | None; Any Magic Conduit in hand | 30 mana | 20 s | 0.35 s | stagger | none needed | pass |
+| Gravity Crush | Gravity Magic | Lectern 300 g, or shard | Press | Beam | A free or catalyst hand; Any Magic Conduit in hand | 26 mana | 8 s | 0.45 s | stagger | rechecked at release | pass |
+| Gravity Well | Gravity Magic | Lectern 260 g, or shard | Press | Sustained | None; Any Magic Conduit in hand | 32 mana | 14 s | 0.35 s | stagger | none needed | pass |
+| Guardian Spirit | Divine Magic | Skill Shard only | Press | Self | None; Any Magic Conduit in hand | 30 mana | 26 s | 0.35 s | stagger | none needed | pass |
+| Healing Light | Divine Magic | Lectern 0 g, or shard | Press | Self | None; No Magic Conduit needed | 22 mana | 3 s | 0.35 s | stagger | none needed | pass |
+| Ice Lance | Cryomancy | Lectern 200 g, or shard | Press | Projectile | A free or catalyst hand; Any Magic Conduit in hand | 16 mana | 3 s | 0.35 s | stagger | rechecked at release | pass |
+| Iron Fist | Martial Arts | Lectern 200 g, or shard | Press | Melee | Empty hands; No Magic Conduit needed | 18 stamina | 5 s | 0.22 s | stagger | rechecked at release | pass |
+| Iron Guard | Martial Arts | Lectern 100 g, or shard | Press | Self | None; No Magic Conduit needed | 25 stamina | 16 s | 0.18 s | stagger | none needed | pass |
+| Lightning Dash | Storm Magic | Lectern 260 g, or shard | Press | Self | None; Any Magic Conduit in hand | 22 mana | 7 s | 0.08 s | stagger | none needed | pass |
+| Mage's Light | Arcana | Lectern 120 g, or shard | Toggle (stays on) | Self | None; No Magic Conduit needed | 14 mana + 0.25/s | 10 s | 0.35 s | stagger | Stays on when the hands change. | pass |
+| Mass Heal | Divine Magic | Lectern 260 g, or shard | Press | Area | None; Any Magic Conduit in hand | 45 mana | 20 s | 0.35 s | stagger | none needed | pass |
+| Meteor | Pyromancy | Skill Shard only | Press | Area | A free or catalyst hand; Any Magic Conduit in hand | 48 mana | 24 s | 0.9 s | any blow | rechecked at release | pass |
+| Phantom Step | Shadow Arts | Lectern 90 g, or shard | Press | Self | None; No Magic Conduit needed | 18 stamina | 5 s | 0.05 s | stagger | none needed | pass |
+| Piercing Assault | Weapon Arts | Lectern 300 g, or shard | Press | Melee | Melee weapon in main hand; No Magic Conduit needed | 28 stamina | 9 s | 0.25 s | stagger | rechecked at release | pass |
+| Piercing Thrust | Weapon Arts | Lectern 120 g, or shard | Press | Melee | Melee weapon in main hand; No Magic Conduit needed | 24 stamina | 6 s | 0.18 s | stagger | rechecked at release | pass |
+| Power Strike | Weapon Arts | Lectern 110 g, or shard | Charge | Melee | Melee weapon in main hand; No Magic Conduit needed | 28 stamina | 7 s | 0.45 s | stagger | rechecked at release | pass |
+| Purification | Divine Magic | Lectern 140 g, or shard | Press | Area | None; No Magic Conduit needed | 18 mana | 10 s | 0.35 s | stagger | none needed | pass |
+| Recall | Utility Magic | Lectern rank D, 400 g, or shard | Press | Self | None; No Magic Conduit needed | 30 mana | 90 s | 2.5 s | any blow | none needed | pass |
+| Repulsion | Gravity Magic | Lectern 240 g, or shard | Press | Area | None; Any Magic Conduit in hand | 24 mana | 12 s | 0.35 s | stagger | none needed | pass |
+| Resurrection | Divine Magic | Lectern 600 g, or shard | Press | Self | None; Magic Conduit: Seal, Scepter, Chime, Talisman, Relic | 80 mana | 120 s | 2.2 s | any blow | none needed | pass |
+| Rising Dragon | Martial Arts | Skill Shard only | Press | Melee | None; No Magic Conduit needed | 30 stamina | 11 s | 0.35 s | stagger | none needed | pass |
+| Sanctuary | Divine Magic | Lectern 360 g, or shard | Press | Sustained | None; Any Magic Conduit in hand | 34 mana | 24 s | 0.35 s | stagger | none needed | pass |
+| Shadow Step | Shadow Arts | Skill Shard only | Press | Melee | None; No Magic Conduit needed | 20 stamina | 9 s | 0.1 s | stagger | none needed | pass |
+| Shield Bash | Weapon Arts | Lectern 0 g, or shard | Press | Melee | Shield in off hand; No Magic Conduit needed | 22 stamina | 6 s | 0.18 s | stagger | rechecked at release | pass |
+| Singularity | Gravity Magic | Skill Shard only | Press | Sustained | A free or catalyst hand; Magic Conduit: Staff, Greatstaff, Orb | 46 mana | 26 s | 0.6 s | any blow | rechecked at release | pass |
+| Smoke Veil | Shadow Arts | Lectern 240 g, or shard | Press | Sustained | None; No Magic Conduit needed | 22 stamina | 20 s | 0.18 s | stagger | none needed | pass |
+| Soul Drain | Necromancy | Lectern 280 g, or shard | Hold | Beam | A free or catalyst hand; Any Magic Conduit in hand | 22 mana + 16/s | 6 s | 0.35 s | stagger | rechecked at release and at every pull | pass |
+| Storm Field | Storm Magic | Skill Shard only | Press | Sustained | A free or catalyst hand; Any Magic Conduit in hand | 36 mana | 20 s | 0.35 s | stagger | rechecked at release | pass |
+| Summon Wraith | Necromancy | Skill Shard only | Press | Self | None; Magic Conduit: Grimoire, Staff, Greatstaff | 40 mana | 30 s | 0.8 s | any blow | none needed | pass |
+| Telekinesis | Utility Magic | Lectern 160 g, or shard | Press | Projectile | A free or catalyst hand; No Magic Conduit needed | 8 mana | 3 s | 0.35 s | stagger | rechecked at release | pass |
+| Thunderstrike | Storm Magic | Lectern 340 g, or shard | Press | Area | A free or catalyst hand; Any Magic Conduit in hand | 34 mana | 12 s | 0.4 s | stagger | rechecked at release | pass |
+| Whirlwind | Weapon Arts | Lectern 140 g, or shard | Press | Area | Melee weapon in main hand; No Magic Conduit needed | 35 stamina | 10 s | 0.3 s | stagger | rechecked at release | pass |
 
 ## 7. Decisions and changed expectations
 
@@ -261,5 +264,192 @@ wind-up either.
 ### 9.6 Still unverified
 
 Heard audio; a windowed build on a monitor (no build was run); two-handed staff poses (captures show one hand on the
-shaft); multiplayer (on hold); corners, moving targets and muzzle obstruction beyond the wall cases (R17.17);
-the spellbook and bindings page as pictures (R18.9).
+shaft); multiplayer (on hold). Corners, moving creatures, a blocked hand and the spell page are closed in section 10.
+
+## 10. Row closure pass (sp/casting2, logs CA50-CA7x, Unity copy .SPM-e)
+
+Every open casting row of `Art/QA/REQUIREMENTS_LEDGER.md` (master 64c53cc), re-audited against the code and closed with
+a result line. All runs through `Art/Super/sp.ps1` (batch mode, no window, audio disabled in the copy). Captures are in
+`Art/Super/Casting/` and each one named below was opened and looked at.
+
+### 10.1 Input Action transitions behind GameKeys (R16.8)
+
+- `GameKeys.Watch` is one Input System button action. `GameKeys.Make(name, paths)` creates and enables it; its press and
+  release edges are the action's own `started` and `canceled` callbacks, stamped with the frame they arrive in.
+  `GameKeys.Pressed/Released/Held(Watch)` read them behind the same `Blocked` rule as every other key (the settings menu
+  owns the keyboard). `GameKeys.Path(KeyCode)` gives the Input System control for a key.
+- `AbilityBindings` makes one Watch per slot, bound to the slot's key and its pad button (`<Keyboard>/1` +
+  `<Gamepad>/leftShoulder`, and so on), rebuilt when the key is rebound. `Down/Held/Up(slot)` read the Watch. A key with
+  no Input System control, or a joystick that is not a standard pad, is still read through `GameKeys.Down/Held(KeyCode)`.
+- `AbilityCaster.Update` takes the release transition first, so a key let go and pressed again inside one frame is two
+  presses, and a tap that goes down and up inside one frame is still one press and one release.
+- No casting file reads a key or makes an action itself (checked in the trial by searching the six files).
+
+CastCheck.InputActions, CA56: `CAST results 15 checks, 0 failures`. A keyboard and a pad are added to the Input System and
+their state events queued, so each press comes through the device, the action and its transition:
+- "key 1 down for six frames through the keyboard device: started 1, canceled 1; ... one request, one cast"
+- "down and up inside one frame: started 1, canceled 1, and the tap is one request and one cast"
+- "a key let go and pressed again inside one frame is two requests, each ended, and one effect"
+- 30, 60, 120 and 240 frames a second: "25 key taps through the device, requested 25 accepted 25 committed 25 spawned 25 charged 25 ... completed 25" at each
+- Hold ends on the canceled transition; Charge "reached 68 % and nothing struck; it strikes on the release"; pad Y toggles
+  Mage's Light and LB casts slot 1; with the settings menu open "a key press reaches nothing (0 requests); still held
+  when the menu closes it does not fire late (0)"; rebinding moves the action (`[<Keyboard>/semicolon, <Gamepad>/leftShoulder]`).
+The trial puts the saved ability keys (PlayerPrefs `Dungeon.Controls.Abilities`) back exactly as it found them.
+
+### 10.2 Corners, moving creatures, a blocked hand (R17.17) and Fire Infusion (R13.19)
+
+CastCheck.Evidence, CA55: `CAST results 16 checks, 0 failures`.
+- "corner: in the open Fireball's burst on A reaches B 2.9 m beside it (A 26, B 26); with a wall's end between them the
+  missile passes the corner 1.5 m from its path, bursts on A (26) and B round the corner takes 0"
+- "a creature half hidden by a corner 2 m in front of it, aimed at through the stone: the missile bursts on the corner
+  (5.9 m out, the wall's face is at 5.85 m) and the creature takes 0; the cast is whole and billed once"
+- "a wall 0.6 m in front of the hand (creature 1.9 m away behind it): nothing leaves through the stone" (Fireball and
+  Arcane Bolt: committed 1, billed 1, completed 1, 0 harm, 0 missiles left flying)
+- "moving creatures (3 m/s; Arcane Bolt takes 0.65 s from the press to a still creature at 8 m): walking at the caster it
+  is hit (14); crossing at 8 m, a bolt pressed as it reaches the line passes behind it (0, no harm from a miss) and one
+  pressed 1.9 m early meets it (14); Chain Lightning pressed its wind-up early strikes it on the line (18)"
+- "Fire Infusion is paid for once when it is cast (24 mana, billed 1); after that one attack input is one weapon blow
+  ... every hit on the creature in the infused swing: dungeon.Cut 33; fire_infusion 5 ... not a second full spell hit".
+  The melee manifestation of Fireball has its own line in CastCheck.Delivery ("no weapon swing rides along with it").
+Looked at: `Evidence_Corner_Blast_frame.png` (the fireball leaving the hand, a wall's end between the two goblins),
+`Evidence_Corner_Hidden_frame.png` (the wall covers the goblin; one ear shows past its edge), `Evidence_Muzzle_Blocked_frame.png`
+(the whole view is the lit wall, washed orange and yellow by the burst 0.6 m away, with orange shards flying back).
+
+### 10.3 The spell page and the ability keys (R18.9)
+
+`SkillsPanel.SpellHead/SpellStats/SpellBound/SlotLine` are now the panel's own source for these words (the drawing is
+unchanged), so the trial pictures exactly what the panel says. The panel is IMGUI and does not draw in batch mode; the
+pictures are painted with the same strings at the same rectangles through HudPaint in the built-in font.
+CA55: "the spell page names the mode and the bound control of each: Power Strike: 'Weapon Arts   Melee   Charge   Learned'
+/ 'On key 1 (gamepad LB)   Now: ready / Charge: a tap strikes after the wind-up. Hold up to 1 s longer for up to 50 % more,
+and let go to strike.'; Soul Drain: ... Hold ...; Mage's Light: ... Toggle ...; Fireball: ... 'On key 4 (gamepad Y)   Now: ready
+/ Press: one cast for one press. Letting go does not take it back.'" and "the controls page's ability line: '1: Power Strike
+(Charge)     2: Soul Drain (Hold)     3: Mage's Light (Toggle)     4: Fireball (Press)'; after slot 4 is rebound to ; the spell
+page says 'On key Semicolon (gamepad Y)   Now: ready'".
+Looked at: `Evidence_Spellbook_Hold_SoulDrain.png` (list on the left, Soul Drain selected; "Necromancy Chain Hold Learned",
+cost, cooldown, requirement, then in brass "On key 2 (gamepad RB) Now: ready" and the Hold sentence) and
+`Evidence_Controls.png` (control rows, "Abilities 1 2 3 4 gamepad LB RB X Y", the four ability-key buttons and the line
+naming each slot's spell and mode). Seen there and not changed: the six-line statistics block ends where the brass
+"On key" line begins (a spell with an effect line fills its box), and the "Attack direction" row is cut at the row's edge.
+
+### 10.4 Told apart with the sound off (R18.10, R18.13, R18.16) and light and sound (R18.12)
+
+CA55, measured in the picture itself (share of the 400x150 bar area that differs from the ready bar; two pictures of the
+ready bar differ by 0.0 %): wind-up 3.1 %, cooldown 5.3 %, refused press 5.5 %, not enough mana 9.2 %, silenced 8.0 %,
+toggle lit 1.0 % (about 600 pixels; 1.0 % in CA53 and CA55, 5.9 % in CA52 and CA54, cause of the difference not traced), channel held 5.9 %,
+no target 5.2 %; in the view: gathering in the hand 7.7 %, missile in the air 17.2 %, the burst at its widest 41.1 %,
+Mage's Light lit 5.0 %, Soul Drain's tether 12.2 %.
+"Soul Drain with nothing to aim at: refused unpaid (rejected 1, billed 0), the trace says 'No target', and the slot shows
+it (5.2 % of the bar changes on the press)". Looked at `14_no_target.png`: slot 2 is filled red for the refusal, the
+other three unchanged, each slot with its mode mark (two bars for Hold, a square for Toggle, steps for Charge).
+"one Fireball: 3 light(s) of its own (Fireball flash range 2.5 m, 0.03-0.65 s, Fireball range 5 m, 0.57-1.07 s, Fireball
+flash range 6 m, 1.08-1.37 s), none reaching past 6 m, none left 6 s later (0); 2 sound cue(s): Primed, Smash".
+The bar states themselves are pictured by CastCheck.Look and the sounds counted by CastCheck.Sound (lines in 10.7).
+
+### 10.5 Ways a spell is delivered, one picture and one check each
+
+CA55. Fireball's item-and-grip deliveries are in 9.2; these are the catalogue's own.
+| Style | Spell | Result line | What the picture shows |
+|---|---|---|---|
+| Projectile | Arcane Bolt | "a missile leaves the hand and hurts what it meets (14) after 0.27 s" | `Style_1`: a pale violet orb with a white tail, between the hands and the goblin |
+| Beam | Chain Lightning | "no missile; it strikes along the aim at once (18 in 0.02 s)" | `Style_2`: a white bolt from the hand to the goblin's chest, the goblin flashing red |
+| Cone | Earthshatter | "the creature 2.2 m ahead is hurt (26), the ones as near to the side and behind are not (0, 0)" | `Style_3`: pale columns thrown up in widening rows round and behind the goblin, which flashes red |
+| Ground zone | Blizzard | "goes on hurting the creature in it (5 then 15 two seconds on); the one 6.5 m beyond takes 0" | `Style_4`: a wide disc of white and ice blue on the floor round the goblin, with a rim |
+| Self | Bone Armor | "nothing is thrown; the caster's own ward rises (0 -> 30)" | `Style_5`: a pale ring sweeping out over the floor from the feet; the mana line reads "Barrier 30   Fortified" |
+| Summon | Summon Wraith | "an ally appears (True), goes to the creature 6 m off and strikes it (1 strike(s), 8 harm) with no further key press" | `Style_6`: a green figure with a head inside a turning pale shroud, first in a rising spiral in front of the caster, then at the goblin |
+
+Changed for this: Earthshatter's round shock ring is replaced by columns in three rows inside the wedge's own angle and
+length (before, nothing in the picture said "wedge"); a spell that only changes the caster (`SelfFlash`) opens a ring
+at the feet wide enough to be seen at eye level; the wraith has a head, eyes and a shroud and turns to what it hunts
+(it was a plain capsule); the mana line says "Fortified" for any ward on the body (it said "Iron Guard" under Bone Armor).
+The catalogue has no cone spell in a magic school; Earthshatter (a weapon art) is its one wedge.
+
+### 10.6 Policies per action (R18.1, R18.3, R18.4, R18.7, R12.15, R17.20) and scene change (R17.13, R51B.12)
+
+| While | A spell press | The other way round | Line |
+|---|---|---|---|
+| Walking, strafing, backpedalling | cast | movement goes on through the wind-up | Policies "casting on the move" |
+| Sprinting | accepted on the press frame, cast; no dead stop | sprint still held 0.1 s after | Policies "sprinting at 6.0 m/s" |
+| Jump | cast in the air | a jump during a wind-up is allowed and does not interrupt | Policies "jump" |
+| Crouch | cast, stays crouched | | Policies "crouched" |
+| Slide | buffered, dropped unpaid if the slide outlasts the buffer | | Policies "sliding" |
+| Dodge | never cast inside the step | a dodge during a wind-up is refused, the cast goes on | Policies "dodge" |
+| Guard | buffered, dropped unpaid; cast from the buffer as the guard comes down | raising the guard during a wind-up is refused | Policies "guard" |
+| Melee swing | never cast inside the swing | an attack during a wind-up neither interrupts nor adds a blow | Policies "melee" |
+| Weapon swap / hands change | buffered press cleared on the frame; wind-up rechecked at commitment | toggles follow `persists` | Policies "a buffered press is cleared", "a toggle follows its declared persistence rule" |
+| Silence | refused; a wind-up is interrupted unpaid | | Boundaries, Policies "silence" |
+| Stagger / stun | interrupts any wind-up unpaid | | Boundaries, Policies "hyperarmor" |
+| Hyperarmor | wind-ups under `fragileFrom` (0.5 s) ride out a light blow; longer ones break on any blow | | Policies "hyperarmor of a cast" |
+| Damage | as hyperarmor; chip damage follows the injury rule | | Boundaries |
+| Scene change | everything released: effects, lights, attempts, subscriptions | first press in the next scene casts once | Scene |
+
+Toggle compatibility (R18.7) is in the matrix's Mode column: Mage's Light "Toggle (stays on)".
+
+### 10.7 Events for animation (RT.13)
+
+Casting publishes two static events from `AbilityCasterFlow.cs`, raised for every attempt of every caster:
+- `AbilityCaster.StageEntered(AbilityCaster caster, AbilityDefinition ability, CastStage stage)`: Buffered,
+  Windup (the gesture starts), Committed (cost and cooldown are taken on this frame: the commitment event), Executing
+  (the effect is dispatched: the release event), Sustained (a channel or toggle is running), Recovery.
+- `AbilityCaster.Ended(AbilityCaster caster, AbilityDefinition ability, CastEnd end)`: exactly one of Completed, Rejected,
+  Expired, Cancelled, Interrupted, SpawnFailed.
+The rig's cast drive reads `AbilityCaster.Stage`, `Pending` and `Charge` each frame (RG06); the events are for anything
+that must act once. Counted by CastCheck.Scene ("every attempt is closed (0 open; 5 end events raised)").
+
+### 10.8 Result lines of this pass (sp/casting2)
+
+| Log | Run | Result line |
+|---|---|---|
+| CA55 | CastCheck.Evidence | `CAST results 16 checks, 0 failures` |
+| CA56 | CastCheck.InputActions | `CAST results 15 checks, 0 failures` |
+| CA57 | CastCheck.Spells | `CAST results 50 checks, 0 failures` |
+| CA58 | CastCheck.Policies | `CAST results 14 checks, 0 failures` |
+| CA59 | CastCheck.Scene | `CAST results 2 checks, 0 failures` |
+| CA60 | CastCheck.Delivery | `CAST results 18 checks, 0 failures` |
+| CA61 | CastCheck.Look | `CAST results 1 checks, 0 failures` |
+| CA62 | CastCheck.Sound | `CAST results 9 checks, 0 failures` |
+| CA63 | CastCheck.Boundaries | `CAST results 33 checks, 0 failures` |
+| CA64 | CastCheck.Baseline | `CAST results 16 checks, 0 failures` |
+| CA65 | CastCheck.Reliability | `CAST results 11 checks, 0 failures` |
+| CA66 | CastCheck.Conduits | `CAST results 1 checks, 0 failures` |
+| CA67 | CastCheck.SoundDevice (audio device on, muted) | `CAST results 5 checks, 0 failures` |
+| CA68 | SuperCheck.Cast | `SUPER results 7 checks, 0 failures` |
+| CA69 | SkillsCheck.Library | `SK results 80 checks, 0 failures` |
+| CA70 | SkillsCheck.Casting | `SK results 24 checks, 0 failures` |
+| CA71 | SkillsCheck.Rules | `SK results 67 checks, 0 failures` |
+| CA72 | SkillsCheck.StartingGear | `SK results 29 checks, 0 failures` |
+| CA73 | CastPoseCheck.Run | `CAST results 12 checks, 0 failures` |
+| CA74 | PhaseIIITest.Status | `III results 11 checks, 0 failures` |
+| CA75 | EcologyCheck.More (the wraith's strike) | `ECO results 22 checks, 0 failures` |
+
+Earlier runs of this pass that failed, and why: CA50 (Hold release measured one frame too tight by the trial), CA51 (two
+trial faults: the first Fireball's fire still burning when the corner cast was measured; weapon damage read as spell
+damage), CA53 (bar threshold), CA54 (the infused swing's own blow landed for 58 instead of 33; the trial now counts the
+spell's hits by name: one `fire_infusion 5`).
+
+### 10.9 Row by row
+
+| Row | Closed by |
+|---|---|
+| RT.13 | 10.7 (event list); CA59 "5 end events raised" |
+| R12.15 | CA58 "a toggle follows its declared persistence rule ... persists True: lit True, after the hands change still lit; persists False: ... ended" |
+| R13.19 | CA55 Fire Infusion line; CA60 "no weapon swing rides along with it" |
+| R16.8 | 10.1; CA56 |
+| R17.13, R51B.12 | CA59 both lines |
+| R17.17 | 10.2; CA55 |
+| R17.20 | CA58 "a buffered press is cleared the frame its ground is taken away, not fired late" (conduit, slot, silence, menu) |
+| R18.1 | CA58 "casting on the move" |
+| R18.3 | CA58 "sprinting at 6.0 m/s ... no step larger than 0.00 m/s in a frame (no dead stop)" |
+| R18.4 | 10.6 table; CA58, CA63 |
+| R18.7 | matrix Mode column; CA58 persistence line |
+| R18.9 | 10.3; CA55; pictures looked at |
+| R18.10 | CA61 (52 pictures of the bar); CA55 pixel shares; `06_charge_half.png` looked at again on this branch (arc of ticks over slot 1, slot 4 red on cooldown) |
+| R18.12 | CA55 light and cue line; CA62; CA67 |
+| R18.13 | CA55 "Soul Drain with nothing to aim at"; `14_no_target.png`, `13_hands_do_not_fit.png` |
+| R18.15 | CA58 "an ability puts no words on the screen"; no "Press K" text is left in `Assets/Scripts` (the label at AbilityCaster.cs:584 was removed on sp/casting and is on master) |
+| R18.16 | 10.4; CA55 |
+| R51E.4 | section 6: Unlock, Delivery and Hands-lost columns added; CA57 |
+
+Still not verified by anything here: heard audio on speakers, a windowed build, multiplayer (on hold), the real IMGUI
+drawing of the Skills & Magic panel (batch mode does not draw it), a physical keyboard or pad (the trial's devices are
+virtual ones added to the Input System).
