@@ -79,6 +79,7 @@ public static class GuardWarningCheck
                 if(foe.Strike!=seen || Mathf.Abs(began-seenAt)>.05f){windups++;seen=foe.Strike;seenAt=began;}
             }
         }
+        if(windups<3)Debug.Log($"GUARD note: Hound {(foe?$"state {foe.State}, target {(foe.Target?foe.Target.name:"none")}, {Vector3.Distance(foe.transform.position,who.transform.position):F1} m away, at {foe.transform.position}":"gone")}; player at {who.transform.position}, spawned at {at}");
         Ok(windups>=3,$"the Hound wound up {windups} blows at the player");
         Ok(GuardWarning.Warned>=1,$"its lunges were warned of ({GuardWarning.Warned} unblockable, {GuardWarning.Cautioned} unparryable)");
         Ok(GuardWarning.Warned+GuardWarning.Cautioned<=windups,"each wind-up is announced once at most");
