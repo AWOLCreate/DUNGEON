@@ -21,7 +21,10 @@ using UnityEngine.AI;
 //   Reset      a group that owns the cavity can lay a new cover over it (section 48). The player cannot.
 public sealed class SpikePit : TrapMechanism
 {
-    public override string Kind=>"spike pit";
+    // Section 41 variants of the same hole: "bridge" (a plank span on failing supports, no stakes), "remains" (a former
+    // expedition at the bottom, its gear by the rim), "chamber" (a hidden alcove off the cavity with what was left there).
+    public string style="";
+    public override string Kind=>style=="bridge"?"collapsing bridge":"spike pit";
     public Vector2 half;
     public float depth=2.2f;
     // Kilograms the cover holds. A weak cover goes under a Scavenger; a sturdy one only under a player or something heavier.
@@ -229,6 +232,82 @@ public sealed class SpikePit : TrapMechanism
         if(first)hull.enabled=false;
     }
     // Two of the visual clues, never the same pair on every pit, plus the hollow sound every cover has.
+    // ---- Section 41 variants ------------------------------------------------------------------------------------------
+    float creakAt;
+    public LootItem Left {get;private set;}
+    public Transform alcove;
+    // Turns a freshly made pit into one of the variants. The director has validated the extra space a chamber needs.
+    public void Variant(string kind,System.Random rng,float bridgeThreshold=110)
+    {
+        style=kind??"";
+        float hx=half.x,hz=half.y;
+        if(style=="bridge")
+        {
+            // Planks instead of stones, laid across on a bowed and split beam; the gaps show the dark below. No stakes.
+            foreach(var s in stones)if(s)Destroy(s.gameObject);
+            stones.Clear();laid.Clear();
+            int n=6;
+            for(int k=0;k<n;k++)
+            {
+                var plank=Part(cover,PrimitiveType.Cube,new Vector3(-hx+(k+.5f)*2*hx/n,-.04f-(k==2||k==3?.03f:0),0),new Vector3(2*hx/n-.05f,.08f,2*hz),"Bark").transform;
+                plank.name="Plank";stones.Add(plank);laid.Add((plank.localPosition,plank.localRotation));
+            }
+            Part(transform,PrimitiveType.Cube,new Vector3(0,-.2f,0),new Vector3(2*hx,.16f,.18f),"Bark",false,new Vector3(0,0,2.5f)).name="Clue bowed beam";
+            Part(transform,PrimitiveType.Cube,new Vector3(.1f,-.2f,.092f),new Vector3(hx*.9f,.03f,.01f),"Night").name="Clue split";
+            spikeDamage=0;if(stakes)foreach(Transform c in stakes)c.gameObject.SetActive(false);
+            threshold=bridgeThreshold;
+            clues=new[]{"hollow","planks","bowed beam","creak"};
+        }
+        if(style=="remains" || style=="chamber")
+        {
+            // Someone came this way before: their bones at the bottom, a piece of their gear dropped by the rim.
+            var at=style=="chamber"?Alcove(rng):new Vector3(((float)rng.NextDouble()-.5f)*hx,-depth,((float)rng.NextDouble()-.5f)*hz);
+            Part(transform,PrimitiveType.Sphere,at+new Vector3(.1f,.1f,0),Vector3.one*.2f,"Chalk").name="Remains skull";
+            for(int k=0;k<4;k++)Part(transform,PrimitiveType.Capsule,at+new Vector3(-.15f+k*.1f,.05f,-.2f),new Vector3(.05f,.2f,.05f),"Chalk",false,new Vector3(90,20*k,0)).name="Remains rib";
+            Part(transform,PrimitiveType.Sphere,at+new Vector3(-.3f,.08f,.15f),new Vector3(.3f,.18f,.3f),"Graphite").name="Remains helm";
+            float side=rng.Next(2)*2-1;
+            Part(transform,PrimitiveType.Cube,new Vector3(side*(hx+.5f),.03f,((float)rng.NextDouble()-.5f)*hz),new Vector3(.08f,.05f,.8f),"Graphite",false,new Vector3(0,(float)rng.NextDouble()*60,8)).name="Clue dropped blade";
+            clues=new List<string>(clues){"discarded gear"}.ToArray();
+            if(!TrapLedger.Removed(id,"remains"))
+            {
+                var spoils=DestinationDefinition.Active?.biome?.spoils;
+                var def=spoils!=null && spoils.Length>0?spoils[rng.Next(spoils.Length)]:null;
+                if(def && def.worldPrefab)
+                {
+                    var o=Instantiate(def.worldPrefab,transform.TransformPoint(at+new Vector3(.25f,.25f,.2f)),transform.rotation);
+                    if(o.TryGetComponent<LootItem>(out var item)){item.SetData(def.Create());Left=item;}
+                    if(o.TryGetComponent<Rigidbody>(out var body))body.isKinematic=true;
+                    TrapLedger.Remove(id,"remains");
+                }
+            }
+        }
+        if(State!=TrapState.Armed && State!=TrapState.Reset)Restored(State);
+    }
+    // A hidden chamber: the pit wall opposite the ladder opens into an alcove 1.4 m high and 1.2 m deep.
+    Vector3 Alcove(System.Random rng)
+    {
+        float hx=half.x,hz=half.y,wall=.3f;
+        var n=ladder?-transform.InverseTransformDirection(-ladder.transform.forward):Vector3.forward;
+        n=Mathf.Abs(n.x)>Mathf.Abs(n.z)?new Vector3(Mathf.Sign(n.x),0,0):new Vector3(0,0,Mathf.Sign(n.z));
+        bool alongX=Mathf.Abs(n.x)>0;float reach=alongX?hx:hz,width=Mathf.Min(1.6f,(alongX?hz:hx)*2-.2f);
+        // The plain wall on that side gives way to an opening with walls round the alcove.
+        foreach(Transform c in transform)
+            if(c.name=="Pit wall" && Vector3.Dot(c.localPosition,n)>reach*.9f){Destroy(c.gameObject);break;}
+        alcove=new GameObject("Hidden chamber").transform;alcove.SetParent(transform,false);
+        alcove.localPosition=n*(reach+.6f)+Vector3.down*depth;alcove.localRotation=Quaternion.LookRotation(n,Vector3.up);
+        float h=1.4f,deep=1.2f,full=depth-.2f;
+        // Upper wall over the opening, and the rest of the wall to either side of it.
+        var across=alongX?Vector3.forward:Vector3.right;float span=(alongX?hz:hx)*2+2*wall;
+        Part(transform,PrimitiveType.Cube,n*(reach+wall*.5f)+Vector3.down*(depth-h-(full-h)*.5f),Abs(across*span+n*wall+Vector3.up*(full-h)),"Masonry",true).name="Pit wall upper";
+        float rest=(span-width)*.5f;
+        foreach(int s in new[]{-1,1})Part(transform,PrimitiveType.Cube,n*(reach+wall*.5f)+across*s*(width*.5f+rest*.5f)+Vector3.down*(depth-h*.5f),Abs(across*rest+n*wall+Vector3.up*h),"Masonry",true).name="Pit wall side";
+        Part(alcove,PrimitiveType.Cube,new Vector3(0,h+.15f,deep*.5f-.3f),new Vector3(width+.6f,.3f,deep+.6f),"Masonry",true).name="Chamber roof";
+        Part(alcove,PrimitiveType.Cube,new Vector3(0,-.15f,deep*.5f-.3f),new Vector3(width+.6f,.3f,deep+.6f),"Slate",true).name="Chamber floor";
+        Part(alcove,PrimitiveType.Cube,new Vector3(0,h*.5f,deep-.3f+.15f),new Vector3(width+.6f,h,.3f),"Masonry",true).name="Chamber back";
+        foreach(int s in new[]{-1,1})Part(alcove,PrimitiveType.Cube,new Vector3(s*(width*.5f+.15f),h*.5f,deep*.5f-.3f),new Vector3(.3f,h,deep+.6f),"Masonry",true).name="Chamber side";
+        return transform.InverseTransformPoint(alcove.TransformPoint(0,0,deep*.5f-.2f));
+    }
+    static Vector3 Abs(Vector3 v)=>new(Mathf.Abs(v.x),Mathf.Abs(v.y),Mathf.Abs(v.z));
     void Clues(System.Random rng)
     {
         var all=new List<string>{"seam","dust","tone","sunk","stain","bone","breath"};
@@ -327,12 +406,13 @@ public sealed class SpikePit : TrapMechanism
             else
             {
                 var item=(LootItem)body;
-                if(item.Claimed || item.transform.position.y-FloorY>.8f || !InHole(item.transform.position))continue;
+                if(item.Claimed || item.transform.position.y-FloorY>.8f || item.transform.position.y<FloorY-.3f || !InHole(item.transform.position))continue;
                 w=TrapWeight.Of(item);
             }
             Load+=w;
             if(w>most){most=w;heaviest=TrapWeight.Name(body);}
         }
+        if(style=="bridge" && Load>=threshold*.55f && Time.time>=creakAt){creakAt=Time.time+1.1f;AudioCuePlayer.Play("Wood",transform.position,Bus.Environment,.45f);AudioCuePlayer.Play("Groan",transform.position,Bus.Environment,.3f);}
         if(dust && Time.time>=breathe)
         {
             breathe=Time.time+.5f;
