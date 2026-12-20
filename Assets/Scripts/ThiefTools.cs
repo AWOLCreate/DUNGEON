@@ -48,7 +48,7 @@ public sealed class ThiefTools : MonoBehaviour
         if(!Free(me))return;
         if(GameKeys.Down(KeyCode.T))Pocket(me,out _);
         if(GameKeys.Down(KeyCode.B))ThrowSmoke(me,out _);
-        if(GameKeys.Down(KeyCode.Z))SetTrap(me,out _);
+        if(GameKeys.Down(KeyCode.Z)){if(GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift))SetJaws(me,out _);else SetTrap(me,out _);}
     }
 
     // The nearest creature close behind that has not noticed you.
@@ -102,6 +102,20 @@ public sealed class ThiefTools : MonoBehaviour
         traps.Add((at,Time.time+TrapSeconds));setters.Add(me.transform);
         Scatter(at);
         message="Caltrops scattered.";Say(me,message);
+        return true;
+    }
+    // Trapper (R51D.3): Shift+Z sets a jaw trap from the pack a stride ahead, on the floor; it is the setter's.
+    public static bool SetJaws(PlayerAttack me,out string message)
+    {
+        var bag=me?me.GetComponent<Inventory>():null;
+        if(ThiefArts.Rank("trapper")<=0){message="You do not know how to set a jaw trap.";Say(me,message);return false;}
+        var ahead=Vector3.ProjectOnPlane(me.transform.forward,Vector3.up).normalized;
+        var at=me.transform.position+ahead*1.3f;
+        if(!Physics.Raycast(at+Vector3.up*1,Vector3.down,out var floor,2.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || floor.normal.y<.85f)
+        {message="No level floor there for the trap.";Say(me,message);return false;}
+        if(!Spend(bag,BearTrap.JawTrapItem)){message="No jaw trap.";Say(me,message);return false;}
+        BearTrap.SetBy(me,floor.point,Quaternion.LookRotation(ahead));
+        message="Jaw trap set.";Say(me,message);
         return true;
     }
     // Locks: a Thief with picks may try what wants a key. Returns true when the lock gives.

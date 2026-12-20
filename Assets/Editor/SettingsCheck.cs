@@ -17,6 +17,9 @@ public static class SettingsCheck
     static int count,errors;
     static IEnumerator<object> job;
     static string was;
+    // The Mix levels live in the editor-wide PlayerPrefs the person's own editor shares: put back exactly what was stored.
+    static List<(string bus,bool had,float level)> mix;
+    static void RestoreMix(){if(mix==null)return;foreach(var (b,had,v) in mix){var bus=(Bus)Enum.Parse(typeof(Bus),b);if(had)AudioCuePlayer.Level(bus,v);else{AudioCuePlayer.Level(bus,GameSettings.DefaultLevel(bus));PlayerPrefs.DeleteKey("Mix."+b);}}PlayerPrefs.Save();}
     static SettingsCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
     static void Ok(bool pass,string what){count++;if(!pass){errors++;Debug.LogError("SETTINGS FAIL "+what);}else Debug.Log("SETTINGS ok "+what);}
     public static void Run()
@@ -29,10 +32,11 @@ public static class SettingsCheck
     static void Tick()
     {
         if(!EditorApplication.isPlaying)return;
-        if(job==null){was=GameSettings.StorageKey;GameSettings.StorageKey="Dungeon.SettingsTest";GameSettings.ResetAll();}
+        if(job==null){was=GameSettings.StorageKey;GameSettings.StorageKey="Dungeon.SettingsTest";GameSettings.ResetAll();mix=Enum.GetNames(typeof(Bus)).Select(b=>(b,PlayerPrefs.HasKey("Mix."+b),PlayerPrefs.GetFloat("Mix."+b))).ToList();}
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
-        GameSettings.ResetAll();GameSettings.StorageKey=was;
+        GameSettings.ResetAll();GameSettings.StorageKey=was;RestoreMix();
+        if(mix!=null)Ok(mix.All(m=>PlayerPrefs.HasKey("Mix."+m.bus)==m.had && (!m.had || PlayerPrefs.GetFloat("Mix."+m.bus)==m.level)),"every stored Mix level is put back as it was ("+string.Join(", ",mix.Where(m=>m.had).Select(m=>m.bus+" "+m.level.ToString("0.00")))+")");
         SessionState.SetBool(Key,false);
         EditorApplication.update-=Tick;
         Debug.Log($"SETTINGS results {count} checks, {errors} failures");
@@ -67,6 +71,31 @@ public static class SettingsCheck
         mixer.GetFloat("Monsters",out float db);
         Ok(Mathf.Approximately(AudioCuePlayer.Level(Bus.Monsters),.5f) && Mathf.Abs(db-20*Mathf.Log10(.5f))<.5f,$"the creature volume reaches the mixer ({db:0.0} dB)");
         AudioCuePlayer.Level(Bus.Monsters,1);AudioCuePlayer.Level(Bus.Master,master);
+        // The four buses the page lacked (a stray stored zero on Movement silenced the player's gear with no way back
+        // short of the F9 board), and the reset button. Every stored Mix level is put back when the trial ends.
+        var rows=GameSettings.AudioRows.Select(a=>a.bus).ToList();
+        Ok(new[]{Bus.Movement,Bus.Footfalls,Bus.Attacks,Bus.Voices}.All(rows.Contains) && rows.Distinct().Count()==rows.Count,$"the audio page lists Movement, Footfalls, Attacks and creature voices ({string.Join(", ",GameSettings.AudioRows.Select(a=>a.label))})");
+        Ok(Enum.GetValues(typeof(Bus)).Cast<Bus>().All(b=>rows.Contains(b) || b==Bus.SFX || b==Bus.Environment),"every bus but SFX and Environment has a row (those two ride under the reset)");
+        foreach(var b in new[]{Bus.Movement,Bus.Footfalls,Bus.Attacks,Bus.Voices})
+        {
+            AudioCuePlayer.Level(b,.25f);mixer.GetFloat(b.ToString(),out float d);
+            Ok(Mathf.Abs(d-20*Mathf.Log10(.25f))<.5f && Mathf.Approximately(PlayerPrefs.GetFloat("Mix."+b),.25f),$"the {b} row reaches the mixer and is saved ({d:0.0} dB)");
+        }
+        AudioCuePlayer.Level(Bus.Movement,0);mixer.GetFloat("Movement",out float zero);
+        Ok(zero<=-79.9f && AudioCuePlayer.Level(Bus.Movement)==0,$"a zero Movement level silences its fader ({zero:0.0} dB)");
+        AudioCuePlayer.Level(Bus.Movement,AudioCuePlayer.Level(Bus.Movement)+.05f);mixer.GetFloat("Movement",out float up);
+        Ok(Mathf.Approximately(AudioCuePlayer.Level(Bus.Movement),.05f) && up>-27,$"and one press of '>' raises it again ({up:0.0} dB)");
+        AudioCuePlayer.Level(Bus.Master,.3f);AudioCuePlayer.Level(Bus.Ambience,0);GameSettings.HeartbeatVolume=.5f;
+        GameSettings.ResetAudioLevels();
+        var off=new List<string>();
+        foreach(Bus b in Enum.GetValues(typeof(Bus)))
+        {
+            mixer.GetFloat(b.ToString(),out float d);float want=GameSettings.DefaultLevel(b);
+            bool hushable=b==Bus.Ambience||b==Bus.World||b==Bus.Environment;
+            if(!Mathf.Approximately(AudioCuePlayer.Level(b),want) || !Mathf.Approximately(PlayerPrefs.GetFloat("Mix."+b,-1),want) || (hushable?d>20*Mathf.Log10(want)+.05f:Mathf.Abs(d-20*Mathf.Log10(want))>.05f))off.Add($"{b} {AudioCuePlayer.Level(b):0.00} {d:0.0} dB");
+        }
+        Ok(off.Count==0,"'Reset audio levels' puts every bus back (Master 80%, the rest 100%) and the mixer follows"+(off.Count>0?": "+string.Join(", ",off):""));
+        Ok(Mathf.Approximately(GameSettings.HeartbeatVolume,.5f),"and leaves the other settings (here the heartbeat volume) alone");GameSettings.HeartbeatVolume=.8f;
         // ---- Controls ----
         var fpc=Object.FindAnyObjectByType<StarterAssets.FirstPersonController>();
         if(fpc)

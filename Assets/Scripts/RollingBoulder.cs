@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // Section 41: a rolling boulder down a sloping passage. Clue: the boulder itself, chocked in a niche at the top, and
 // two long grooves worn down the middle of the floor where it has rolled before. A proud flagstone a few metres below
@@ -13,6 +14,9 @@ public sealed class RollingBoulder : TrapVariant
     public Vector3[] path=new Vector3[0];
     public Transform ball,plate,chock;
     public TrapHandle lash;
+    // Resting at the top it stands in the passage: the navmesh is cut round it (creatures and the way-finding go by the
+    // side, as the counter says); rolling or broken it cuts nothing.
+    public NavMeshObstacle carve;
     public float Travelled {get;private set;}
     public bool Rolling {get;private set;}
     float total,startAt=-1;
@@ -25,6 +29,7 @@ public sealed class RollingBoulder : TrapVariant
         float r=data.radius;
         ball=Part(transform,PrimitiveType.Sphere,Vector3.zero,Vector3.one*r*2,"Masonry",true).transform;ball.name="Clue boulder";
         Moving(ball.gameObject);
+        carve=ball.gameObject.AddComponent<NavMeshObstacle>();carve.shape=NavMeshObstacleShape.Capsule;carve.radius=.5f;carve.height=1;carve.carving=true;carve.carveOnlyStationary=true;
         chock=Part(transform,PrimitiveType.Cube,Vector3.zero,new Vector3(1.2f,.28f,.35f),"Bark").transform;chock.name="Clue chock";
         // Grooves down the middle, both sides of the line it takes.
         for(float d=0;d<total;d+=1.2f)
@@ -81,10 +86,11 @@ public sealed class RollingBoulder : TrapVariant
         }
     }
     // At the bottom it breaks: no collider left in the passage.
-    void Broken(){if(ball.TryGetComponent<Collider>(out var c))c.enabled=false;ball.localScale=new Vector3(data.radius*2,data.radius*1.1f,data.radius*2);ball.position=At(total)+Vector3.up*data.radius*.5f;}
+    void Broken(){if(carve)carve.enabled=false;if(ball.TryGetComponent<Collider>(out var c))c.enabled=false;ball.localScale=new Vector3(data.radius*2,data.radius*1.1f,data.radius*2);ball.position=At(total)+Vector3.up*data.radius*.5f;}
     protected override void Payload(string by)
     {
         Rolling=true;startAt=Time.time+data.delay;Travelled=0;
+        if(carve)carve.enabled=false;
         AudioCuePlayer.Play("Release",chock.position,Bus.Environment,.6f);
         AudioCuePlayer.Play("Groan",ball.position,Bus.Environment,.55f);
         Stimulus.Emit(ball.position,transform,NoiseKind.Mechanism,70);
@@ -98,7 +104,7 @@ public sealed class RollingBoulder : TrapVariant
         if(State==TrapState.Disabled){Repair("player",out _);Fire("player");}
         else Disable("player");
     }
-    protected override void Rearmed(){if(!ball)return;Rolling=false;if(ball.TryGetComponent<Collider>(out var c))c.enabled=true;ball.localScale=Vector3.one*data.radius*2;Rest(0);}
+    protected override void Rearmed(){if(!ball)return;Rolling=false;if(carve)carve.enabled=true;if(ball.TryGetComponent<Collider>(out var c))c.enabled=true;ball.localScale=Vector3.one*data.radius*2;Rest(0);}
     protected override void Pose(TrapState s)
     {
         if(!ball)return;

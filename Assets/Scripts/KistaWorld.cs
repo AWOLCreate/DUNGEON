@@ -57,12 +57,16 @@ public sealed partial class KistaWorld : MonoBehaviour
 #if UNITY_EDITOR
         seed=UnityEditor.SessionState.GetInt("Kista.Seed",seed);
 #endif
+        // An expedition left in the middle (ExpeditionSave): the same dungeon again, under its own name, grown as far as it had.
+        seed=ExpeditionSave.Seed(destination.id,seed);
         w.plan=new(seed==0?System.Guid.NewGuid().GetHashCode():seed,destination.id);
+        ExpeditionSave.Adopt(w.plan);
         w.shell=new GameObject("Architecture").transform;w.shell.SetParent(w.transform,false);
         w.surface=w.shell.gameObject.AddComponent<NavMeshSurface>();
         w.surface.collectObjects=CollectObjects.Children;w.surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders;
         w.surface.overrideVoxelSize=true;w.surface.voxelSize=.14f;
         if(!w.Grow())throw new System.InvalidOperationException("Kista entrance could not be built");
+        ExpeditionSave.Regrow(w);
         return w;
     }
     // Stage the next day without mutating the accepted graph or spending a night.
@@ -150,7 +154,10 @@ public sealed partial class KistaWorld : MonoBehaviour
         Unreachable=0;
         for(int i=1;i<rooms.Count;i++)
         {
-            if(!Route(rooms[0].position,rooms[i].position) || !Route(rooms[i].position,rooms[0].position))
+            // From the floor nearest each room's centre: something standing there that carves the mesh (a den site,
+            // DenSite's obstacle) does not cut the room off.
+            Vector3 home=Nearest(rooms[0].position),there=Nearest(rooms[i].position);
+            if(!Route(home,there) || !Route(there,home))
             {Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");}
         }
         for(int i=wc;i<plan.ways.Count;i++)
@@ -176,6 +183,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(!DungeonParty.Guest)for(int i=wc;i<plan.ways.Count;i++)PassageDen(i);
         Debug.Log($"VI seed {plan.seed} day {plan.day} rooms {rooms.Count} passages {plan.ways.Count} inaccessible {Unreachable}");
     }
+    static Vector3 Nearest(Vector3 at)=>NavMesh.SamplePosition(at,out var hit,3f,NavMesh.AllAreas) && Mathf.Abs(hit.position.y-at.y)<1.5f?hit.position:at;
     static bool Route(Vector3 a,Vector3 b,bool direct=false)
     {
         var path=new NavMeshPath();

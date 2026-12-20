@@ -203,8 +203,35 @@ public static partial class EcologyCheck
                 drawn=Flat(at,den);furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;
             }
             for(float until=Time.time+4;Time.time<until;){runner.transform.position=at;furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;}
-            Ok(began && keeper.Spared>spared && !keeper.Feud && furthest<=limit+2.5f && drawn>limit-.5f,
-                $"pursuit limit: a Brute fighting a trespasser lets it go once it is {drawn:0.0} m from the Brute's den (limit {limit:0.0} m: leash {keeper.Leash:0.#} x share {EcologyTuning.Live.conflict.pursuitShare}); the Brute itself went no further than {furthest:0.0} m and is no longer fighting (spared {keeper.Spared-spared})");
+            // The Brute keeps its ground (Territorial): an intruder that never hurt it is let go at the edge of that ground,
+            // which is nearer than the squabble's share of its leash.
+            float home=keeper.data.territory*1.15f;
+            Ok(began && !keeper.Feud && furthest<=home+2.5f && drawn>home-.5f && home<limit,
+                $"home range: a Brute fighting a trespasser lets it go once it has left the Brute's ground (the trespasser was drawn {drawn:0.0} m from the den; ground {keeper.data.territory:0.#} m x 1.15 = {home:0.0} m, inside the pursuit limit of {limit:0.0} m); the Brute itself went no further than {furthest:0.0} m and is no longer fighting (state {keeper.State})");
+            Object.Destroy(runner.gameObject);Object.Destroy(keeper.gameObject);yield return null;
+        }
+        // ---- Pursuit limit (section 36.2) proper: a hunter with no ground of its own follows its prey for a share of its leash.
+        {
+            var rulesWas=KinTuning.Live.rules;
+            KinTuning.Live.rules=new[]{new KinRule(Tribe.Hound,Tribe.Scavenger,Relation.Predator)};
+            var keeper=Spawn("Hound",den,0);var runner=Spawn("Scavenger",den+Vector3.forward*5,180);
+            yield return null;yield return null;
+            for(float until=Time.time+60;Time.time<until && !keeper.Feud;)yield return null;
+            bool began=keeper.Feud;int spared=keeper.Spared;
+            // The prey neither bites back nor bleeds: what is measured is the distance alone.
+            runner.Life.ConfigureState(6000,6000,false);runner.enabled=false;
+            float limit=keeper.Leash*EcologyTuning.Live.conflict.pursuitShare,furthest=0,drawn=0,let=-1;
+            var at=runner.transform.position;
+            for(float until=Time.time+40;Time.time<until && keeper.Spared==spared && Flat(at,den)<limit+3.5f;)
+            {
+                at+=Vector3.right*5.5f*Time.deltaTime;runner.transform.position=at;
+                drawn=Flat(at,den);furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;
+            }
+            if(keeper.Spared>spared)let=drawn;
+            for(float until=Time.time+4;Time.time<until;){runner.transform.position=at;furthest=Mathf.Max(furthest,Flat(keeper.transform.position,den));yield return null;}
+            Ok(began && keeper.Spared>spared && !keeper.Feud && furthest<=limit+2.5f && let>limit-.5f && let<limit+3,
+                $"pursuit limit: a Hound after a Scavenger lets it go once it is {let:0.0} m from the Hound's den (limit {limit:0.0} m: leash {keeper.Leash:0.#} x share {EcologyTuning.Live.conflict.pursuitShare}); the Hound itself went no further than {furthest:0.0} m and is no longer hunting it (spared {keeper.Spared-spared}, state {keeper.State}, began {began})");
+            KinTuning.Live.rules=rulesWas;
             Object.Destroy(runner.gameObject);Object.Destroy(keeper.gameObject);yield return null;
         }
         // ---- Threat and group size.

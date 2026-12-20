@@ -83,6 +83,9 @@ public static class AdvancedAbilities
             a=>{a.radius=3.5f;a.duration=7;a.price=240;a.pose=null;a.castCue="Draft";a.impactCue="Draft";});
         yield return S(AbilityDiscipline.ShadowArts,Shade,A("ambush","Ambush",M,AbilityTargeting.Melee,22,8,"A cut where it is not expected. Against a foe that has not noticed you, or from behind, it lands two and a half times as hard."),
             a=>{a.requirement=AbilityRequirement.MeleeWeapon;a.range=2;a.radius=60;a.amount=18;a.posture=1;a.stagger=.6f;a.castTime=.15f;a.price=260;a.pose="Cut";a.impactCue="Cut";});
+        // Arcana: an exotic delivery (section 51D). The motes are an ArcaneHalo; nothing is thrown or set down.
+        yield return S(AbilityDiscipline.Arcana,Work,A("arcane_halo","Arcane Halo",R,AbilityTargeting.Self,28,18,"Three motes of force circle you. Each leaps at the first foe that comes within reach and is spent on it; what is left fades after a while."),
+            a=>{a.radius=2.6f;a.amount=16;a.duration=14;a.posture=.8f;a.stagger=.3f;a.price=340;a.pose="Draw";a.impactCue="Glass";a.rank=GuildRank.E;});
         // Utility Magic
         yield return S(AbilityDiscipline.UtilityMagic,Work,A("telekinesis","Telekinesis",R,AbilityTargeting.Projectile,8,3,"Lift a loose object you look at and bring it to your feet. Not through walls, and nothing too heavy to carry."),
             a=>{a.requirement=AbilityRequirement.FreeHand;a.range=14;a.amount=0;a.price=160;a.pose="Cross";a.impactCue="Draft";});
@@ -135,9 +138,33 @@ public sealed partial class AbilityCaster
         combat.Hit+=OnWeaponHit;
         health.Impact+=OnStruck;
     }
-    void OnDestroy(){if(watching){if(combat)combat.Hit-=OnWeaponHit;if(health)health.Impact-=OnStruck;}if(wraith)Destroy(wraith.gameObject);}
+    void OnDestroy(){if(watching){if(combat)combat.Hit-=OnWeaponHit;if(health)health.Impact-=OnStruck;}if(wraith)Destroy(wraith.gameObject);if(halo)Destroy(halo.gameObject);}
     // The power each lasting effect was committed with.
-    CastPower infusedPower=CastPower.One,wraithPower=CastPower.One;
+    CastPower infusedPower=CastPower.One,wraithPower=CastPower.One,haloPower=CastPower.One;
+    ArcaneHalo halo;
+    public ArcaneHalo Halo=>halo;
+    public const int HaloMotes=3;
+    // The nearest foe a mote can reach: within the spell's reach of the caster and not behind anything solid.
+    public MonsterBrain HaloTarget(float reach)
+    {
+        MonsterBrain best=null;float near=float.MaxValue;
+        foreach(var m in Foes(transform.position,reach+.01f,3))
+        {
+            var gap=m.transform.position-transform.position;gap.y=0;
+            float d=gap.magnitude-m.Size;
+            if(d>reach || d>=near || !Clear(Chest,m.Center,m.transform))continue;
+            near=d;best=m;
+        }
+        return best;
+    }
+    public void HaloStrike(MonsterBrain m,AbilityDefinition a,Vector3 from)
+    {
+        ArcaneHalo.Streak(from,m.Center,a.tint);
+        SpellVisual.Impact(m.Center,from-m.Center,a.tint,1.2f);
+        var keep=live;live=haloPower;
+        try{Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));}
+        finally{live=keep;}
+    }
     // Things a cast put in the world that a routine of this component was going to take away again (a falling stone and
     // its mark, a smoke cloud, a charge's glow). If the component is switched off the routine dies with it, so they are
     // taken away here instead of being left standing.
@@ -160,6 +187,7 @@ public sealed partial class AbilityCaster
         if(infusion)infusion.enabled=false;
         infusedUntil=stanceUntil=0;
         if(wraith)Destroy(wraith.gameObject);
+        if(halo)Destroy(halo.gameObject);
     }
     // One pull of a channel. share is how much of the ability's amount it carries; the opening pull carries it all.
     bool PulseReady(AbilityDefinition a)=>a.id!="soul_drain" || Aimed(a.range);
@@ -287,7 +315,7 @@ public sealed partial class AbilityCaster
                     if(!Physics.Raycast(spot+Vector3.up*1.5f,Vector3.down,out var g,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || Mathf.Abs(g.point.y-at.y)>.8f)continue;
                     if(i!=0 && !Clear(at+Vector3.up*.4f,g.point+Vector3.up*.4f))continue;
                     var zone=StatusZone.Make(null,"Flame Wall",g.point,ZoneKind.Fire,a.radius);
-                    zone.seconds=a.duration;zone.enabled=false;zone.enabled=true;zone.owner=transform;
+                    zone.seconds=Lasting(a);zone.enabled=false;zone.enabled=true;zone.owner=transform;
                     lit++;
                 }
                 if(lit==0){Fail("No ground there");return true;}
@@ -310,7 +338,7 @@ public sealed partial class AbilityCaster
             }
             case "fire_infusion":
                 Watch();
-                infusedUntil=Time.time+a.duration;infusedPower=live;
+                infusedUntil=Time.time+Lasting(a);infusedPower=live;
                 if(!infusion)
                 {
                     infusion=new GameObject("Fire Infusion").AddComponent<Light>();
@@ -318,7 +346,7 @@ public sealed partial class AbilityCaster
                 }
                 infusion.transform.SetParent(hand?hand:transform,false);infusion.transform.localPosition=hand?Vector3.zero:Vector3.up*1.2f;
                 infusion.enabled=true;
-                StartCoroutine(Douse(a.duration));
+                StartCoroutine(Douse(Lasting(a)));
                 SelfFlash(a);
                 return true;
             case "frozen_barrier":
@@ -330,7 +358,7 @@ public sealed partial class AbilityCaster
                 var r=slab.GetComponent<Renderer>();r.sharedMaterial=Interactable.Glow(new Color(a.tint.r,a.tint.g,a.tint.b)*.8f);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 slab.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
                 var obstacle=slab.AddComponent<UnityEngine.AI.NavMeshObstacle>();obstacle.carving=true;obstacle.shape=UnityEngine.AI.NavMeshObstacleShape.Box;obstacle.size=Vector3.one;
-                Destroy(slab,a.duration);
+                Destroy(slab,Lasting(a));
                 SpellVisual.Burst(at+Vector3.up,a.tint,a.radius,.5f);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
                 Outcome=a.displayName;
@@ -401,16 +429,21 @@ public sealed partial class AbilityCaster
                 Outcome=a.displayName;
                 return true;
             }
+            case "arcane_halo":
+                if(halo)Destroy(halo.gameObject);
+                halo=ArcaneHalo.Make(this,a,HaloMotes,Lasting(a));haloPower=live;
+                SelfFlash(a);
+                return true;
             case "bone_armor":
-                combat.Shelter(a.amount,a.duration);
-                combat.Fortify(.15f,a.duration);
+                combat.Shelter(a.amount,Lasting(a));
+                combat.Fortify(.15f,Lasting(a));
                 SelfFlash(a);
                 return true;
             case "guardian_spirit":
             {
                 var target=HealTarget(a);
                 if(!target || target.IsDead){Fail("Lost the target");return true;}
-                if(target.TryGetComponent<CombatController>(out var guarded))guarded.Shelter(a.amount,a.duration);
+                if(target.TryGetComponent<CombatController>(out var guarded))guarded.Shelter(a.amount,Lasting(a));
                 SpellVisual.Pillar(target.transform.position,a.tint,.7f,2.6f,1);
                 HuntCue.Burst(target.transform.position+Vector3.up*1.2f,a.tint,14,Vector3.up);
                 Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.5f);
@@ -419,8 +452,8 @@ public sealed partial class AbilityCaster
             }
             case "counter_stance":
                 Watch();
-                stanceUntil=Time.time+a.duration;
-                combat.Fortify(.4f,a.duration);
+                stanceUntil=Time.time+Lasting(a);
+                combat.Fortify(.4f,Lasting(a));
                 StatusBearer.Apply(this,StatusKind.Fortified);
                 SelfFlash(a);
                 return true;
@@ -487,9 +520,9 @@ public sealed partial class AbilityCaster
             }
             case "smoke_veil":
             {
-                veils.Add((transform.position,a.radius,Time.time+a.duration));
+                veils.Add((transform.position,a.radius,Time.time+Lasting(a)));
                 var cloud=Own(SpellVisual.Zone(transform.position,a.tint,a.radius));
-                if(cloud)StartCoroutine(Fade(cloud,a.duration));
+                if(cloud)StartCoroutine(Fade(cloud,Lasting(a)));
                 for(int i=0;i<6;i++)HuntCue.Burst(transform.position+Random.insideUnitSphere*a.radius*.6f+Vector3.up,a.tint,10,Vector3.up);
                 Cue(a.impactCue,Chest,Bus.Combat,.5f);
                 Outcome=a.displayName;
@@ -533,7 +566,7 @@ public sealed partial class AbilityCaster
                 var things=FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l && !l.Claimed && l.gameObject.activeInHierarchy).Select(l=>l.transform.position)
                     .Concat(Interactable.All.OfType<SecretCache>().Where(s=>s && !s.Found).Select(s=>s.transform.position))
                     .Where(p=>(p-at).magnitude<=a.radius).OrderBy(p=>(p-at).sqrMagnitude).Take(6).ToList();
-                foreach(var p in things)SpellVisual.Pillar(p,a.tint,.25f,3.5f,a.duration);
+                foreach(var p in things)SpellVisual.Pillar(p,a.tint,.25f,3.5f,Lasting(a));
                 Detected=things.Count;
                 SelfFlash(a);
                 Outcome=things.Count>0?$"{things.Count} glint{(things.Count>1?"s":"")} nearby":"Nothing of value near";
@@ -720,7 +753,7 @@ public sealed class WraithAlly : MonoBehaviour
         var go=new GameObject("Wraith");
         go.transform.position=at;
         var w=go.AddComponent<WraithAlly>();
-        w.owner=by;w.ability=a;w.until=Time.time+a.duration;
+        w.owner=by;w.ability=a;w.until=Time.time+(by?by.Lasting(a):a.duration);
         var body=GameObject.CreatePrimitive(PrimitiveType.Capsule);
         ColliderStrip.Strip(body);
         body.transform.SetParent(go.transform,false);body.transform.localScale=new Vector3(.5f,.6f,.5f);

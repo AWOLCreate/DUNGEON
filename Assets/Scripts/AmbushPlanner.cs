@@ -75,10 +75,19 @@ public static class AmbushPlanner
             if(System.Array.IndexOf(AmbushTuning.Live.disabledKinds??new string[0],c.kind)>=0){c.reason="switched off in AmbushTuning";continue;}
             string ruleWhy=Allowed(c.kind,rule,coordinated,wires);
             if(ruleWhy!=""){c.reason=ruleWhy;continue;}
+            if(OncePerNight(c.kind) && accepted.Any(a=>a.group==c.group && a.kind==c.kind)){c.reason="one "+c.kind+" per group a night";continue;}
             if(changes>=maxChanges){c.reason=$"night change cap reached ({maxChanges})";continue;}
             if(tileHolder.TryGetValue(c.tile,out var holder) && holder!=c.group){c.reason="tile reserved by "+holder;continue;}
             bool full=true;
             int cost=c.Cost(mine,true);
+            // Too dear with every optional part: the last ones (the least important) are dropped first, then all of them.
+            while(c.optional.Count>0 && (cost>budget || danger.GetValueOrDefault(c.tile)+cost>localDanger))
+            {
+                bool paired=c.optionalRoles.Length==c.optional.Count;
+                c.optional.RemoveAt(c.optional.Count-1);c.simplified=true;
+                if(paired)c.optionalRoles=c.optionalRoles.Take(c.optional.Count).ToArray();
+                cost=c.Cost(mine,true);
+            }
             if(cost>budget || danger.GetValueOrDefault(c.tile)+cost>localDanger){full=false;cost=c.Cost(mine,false);}
             if(cost>budget){c.reason=$"over budget ({cost} needed, {budget} left)";continue;}
             if(danger.GetValueOrDefault(c.tile)+cost>localDanger){c.reason=$"local danger cap in {c.tile} ({danger.GetValueOrDefault(c.tile)}+{cost} > {localDanger})";continue;}
@@ -86,6 +95,7 @@ public static class AmbushPlanner
             {
                 string why=reserveRoles(c,full);
                 if(why!="" && full){full=false;cost=c.Cost(mine,false);why=reserveRoles(c,false);}
+                else if(why=="" && full)cost=c.Cost(mine,true);   // optional parts nobody could fill are not paid for
                 if(why!=""){c.reason=why;continue;}
             }
             if(!full && (c.optional.Count>0 || c.optionalRoles.Length>0))c.simplified=true;
@@ -102,7 +112,9 @@ public static class AmbushPlanner
         }
         return accepted;
     }
-    public static bool Coordinated(string kind)=>kind=="goldenbait" || kind=="darkcorridor" || kind=="combo";
+    // One of each of these a night for a group: they are one member's or one squad's whole night.
+    public static bool OncePerNight(string kind)=>kind=="falseretreat" || kind=="closingjaw" || kind=="falsecorpse" || kind=="lootguard" || kind=="stalk" || kind=="funnel";
+    public static bool Coordinated(string kind)=>kind=="goldenbait" || kind=="darkcorridor" || kind=="combo" || kind=="falseretreat" || kind=="closingjaw";
     // What the expedition day lets a group add (section 47's table).
     public static string Allowed(string kind,DayRule rule,int coordinated,int wires)
     {
@@ -117,6 +129,11 @@ public static class AmbushPlanner
             case "darkcorridor": return !rule.lights?"lights are put out from day 3":coordinated<rule.coordination?"":$"day allows {rule.coordination} coordinated ambushes";
             case "barricade": return rule.barricade?"":"chokepoints are reinforced from day 3";
             case "pit": case "net": return rule.secondary?"":"secondary traps come from day 4";
+            case "falseretreat": case "closingjaw": return !rule.barricade?"group ambushes come from day 3":coordinated<rule.coordination?"":$"day allows {rule.coordination} coordinated ambushes";
+            case "funnel": return rule.barricade?"":"chokepoints are worked from day 3";
+            case "stalk": return rule.tracking?"":"active tracking comes from day 3";
+            case "falsecorpse": return rule.bait?"":"no bait on this day";
+            case "lootguard": return "";
             case "combo": return !rule.secondary?"combinations come from day 5":coordinated<rule.coordination?"":$"day allows {rule.coordination} coordinated ambushes";
             default: return "";
         }

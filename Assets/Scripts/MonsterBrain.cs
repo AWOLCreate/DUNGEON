@@ -65,7 +65,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     Vector3 Pos=>transform.position;
     Vector3 Eye=>Pos+Vector3.up*(data.aloft+data.height*.73f);
     Vector3 last,prior,previous,knock;
-    float entered,began,lost,delay,poise,immune,nextScan,nextPath,side,stuck,resume,stop;
+    float entered,began,lost,delay,poise,immune,nextScan,scanPhase,nextPath,side,stuck,resume,stop;
     bool parried,heavy,walking;
     internal MonsterMotion Motion=>motion;
     MonsterMotion motion;
@@ -133,7 +133,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
     {
         Origin=prior=Goal=Pos;
         // Section 34: each creature looks on its own beat, so a room full of them never all scan in the same frame.
-        nextScan=Time.time+Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
+        // It looks about it the moment it stands there (a creature set down facing someone sees him at once); from its second
+        // look on, its own beat (scanPhase), so a room full of them still never all scan in the same frame.
+        nextScan=0;scanPhase=Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
         feet=data.Body==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
         lastHeight=new float[feet.Length];trend=new float[feet.Length];
         footKey=data.Voice+"Step";if(data.pitch!=1)voicePitch*=data.pitch;
@@ -330,7 +332,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     public static int ScanCount,SmellCount;
     void Scan()
     {
-        nextScan=Time.time+.14f*ScanPace;ScanCount++;
+        nextScan=Time.time+.14f*ScanPace+scanPhase;scanPhase=0;ScanCount++;
         long s0=Mark();Seen=Visible(Target,true);s0=Mark(14,s0);
         if(!Target)
         {

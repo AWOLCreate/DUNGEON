@@ -72,6 +72,13 @@ public static class GameSettings
     // Text drawn straight to the screen (warnings, captions, nameplates) grows with the screen above 1080 lines and with
     // the text size setting, as the canvas HUD already grows with the screen.
     public static float HudScale=>Mathf.Max(1,Screen.height/1080f)*Scale;
+    // The Audio page: every bus a player hears on its own, so a level left at zero (by the F9 mix board, an old build or
+    // a mistake) is visible and can be raised again. Environment and SFX are not listed; the reset covers them too.
+    public static readonly (Bus bus,string label)[] AudioRows={(Bus.Master,"Master"),(Bus.Combat,"Combat"),(Bus.Attacks,"Attacks"),(Bus.Monsters,"Creatures"),(Bus.Voices,"Creature voices"),
+        (Bus.World,"World"),(Bus.Ambience,"Ambience"),(Bus.Movement,"Movement (your gear)"),(Bus.Footfalls,"Footfalls"),(Bus.UI,"Interface")};
+    public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
+    // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
+    public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));}
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
@@ -224,8 +231,14 @@ public sealed class SettingsMenu:MonoBehaviour
             s=GameSettings.Scale;
         }
         if(!Open)return;
+        DrawMenu(s);
+    }
+    public int Page {get=>page;set=>page=Mathf.Clamp(value,0,3);}
+    // The menu itself, apart from OnGUI so a review trial can draw a page into a picture.
+    public void DrawMenu(float s,float screenW=0,float screenH=0)
+    {
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
-        float w=Screen.width/s,h=Screen.height/s;
+        float w=(screenW>0?screenW:Screen.width)/s,h=(screenH>0?screenH:Screen.height)/s;
         var box=new Rect(w*.5f-310,h*.5f-270,620,540);
         GUI.Box(box,"");GUI.Box(box,"");
         var head=new GUIStyle(GUI.skin.label){fontSize=18,fontStyle=FontStyle.Bold};
@@ -260,13 +273,13 @@ public sealed class SettingsMenu:MonoBehaviour
         }
         else if(page==1)
         {
-            foreach(var (bus,label) in new[]{(Bus.Master,"Master"),(Bus.Combat,"Combat"),(Bus.Monsters,"Creatures"),(Bus.World,"World"),(Bus.Ambience,"Ambience"),(Bus.UI,"Interface")})
+            foreach(var (bus,label) in GameSettings.AudioRows)
             {
                 var b=bus;float v=AudioCuePlayer.Level(b);
-                Line(label,$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
+                Line(label,v<=.001f?"0%  (silent)":$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
             Line("Heartbeat (low health)",$"{GameSettings.HeartbeatVolume:P0}",()=>GameSettings.HeartbeatVolume-=.05f,()=>GameSettings.HeartbeatVolume+=.05f);
-            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice volume.",body);
+            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice-chat volume.",body);
         }
         else if(page==2)
         {
@@ -288,6 +301,7 @@ public sealed class SettingsMenu:MonoBehaviour
         if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Quit to title"))QuitToTitle();
         if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),"Quit to desktop"))Application.Quit();
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
+        if(page==1 && GUI.Button(new Rect(box.x+194,box.yMax-44,180,30),"Reset audio levels"))GameSettings.ResetAudioLevels();
         GUI.Label(new Rect(box.xMax-220,box.yMax-40,200,24),"Escape to close",new GUIStyle(body){alignment=TextAnchor.MiddleRight});
         GUI.matrix=Matrix4x4.identity;
     }

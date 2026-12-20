@@ -74,7 +74,8 @@ public sealed class HuntSpawner : MonoBehaviour
                h.normal.y<.83f || h.collider.GetComponentInParent<Health>() || h.collider.GetComponentInParent<LootItem>() ||
                h.collider.GetComponentInParent<DungeonTrap>())continue;
             spot=h.point;
-            if(!Physics.CheckCapsule(spot+Vector3.up*(radius+.06f),spot+Vector3.up*(height-radius),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return true;
+            // A body wider than it is tall (a spider) is one sphere resting on the floor, not a capsule sunk into it.
+            if(!Physics.CheckCapsule(spot+Vector3.up*(radius+.06f),spot+Vector3.up*Mathf.Max(height-radius,radius+.06f),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return true;
         }
         spot=center;return false;
     }

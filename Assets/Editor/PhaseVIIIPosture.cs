@@ -41,12 +41,12 @@ public static partial class PhaseIIITest
         block.Life.maxHealth=90000;block.Life.ConfigureState(90000,90000,false);
         yield return null;yield return null;
         block.enabled=false;
-        float lightGain=0,heavyGain=0;
+        float lightGain=0,heavyGain=0;string lightWhy="";
         for(int tries=0;tries<4 && lightGain<=0;tries++)
         {
             float was=block.posture.Value;
             foreach(var _ in Strike())yield return null;
-            lightGain=block.posture.Value-was;
+            lightGain=block.posture.Value-was;lightWhy=$"{c.Contact.Reason}, {c.Weapon?.id??"bare"}, held reach {c.Held.reach:F2}, {Vector3.Distance(p.transform.position,block.transform.position):F2} m";
             foreach(var _ in Wait(.5f))yield return null;
         }
         for(int tries=0;tries<4 && heavyGain<=0;tries++)
@@ -60,7 +60,7 @@ public static partial class PhaseIIITest
         block.Life.ReceiveHit(new CombatImpact(p.transform,block.transform.position+Vector3.up,"test","Magic",5,0,0,null,Vector3.forward,BodyPart.Body,2));
         float magicGain=block.posture.Value-before;
         Check(lightGain>0 && heavyGain>lightGain*1.5f && magicGain>block.posture.light && block.posture.parry>heavyGain && !block.posture.Broken,
-            $"on a Grave Brute a real light cut adds {lightGain:F1}, a real heavy cut {heavyGain:F1} and a spell with twice the pressure {magicGain:F1}; a perfect guard is worth {block.posture.parry:F0}");
+            $"on a Grave Brute a real light cut adds {lightGain:F1}, a real heavy cut {heavyGain:F1} and a spell with twice the pressure {magicGain:F1}; a perfect guard is worth {block.posture.parry:F0} (light: {lightWhy})");
         // --- Item 7: each strike may carry its own hit-stop -------------------------------------------------------------
         var tune=CombatTuning.Live;
         float[] holds={-1,-1,-1};string tuned="";

@@ -11,6 +11,11 @@ public struct CastPower
     // How the conduit and grip it was cast through changed its delivery (blast radius, flight speed, reach; seconds a
     // patch stays where it lands). Zero reads as unchanged.
     public float radius,speed,range,linger;
+    // Section 13 traits of the conduit and grip it was cast through: how much a healing spell mends and how long what it
+    // leaves lasts. Zero reads as unchanged. (Price is in GearEffects.Mana; pace and upkeep are applied by the caster.)
+    public float heal,lasting;
+    public float Heal=>heal>0?heal:1;
+    public float Lasting=>lasting>0?lasting:1;
     public float Radius=>radius>0?radius:1;
     public float Speed=>speed>0?speed:1;
     public float Range=>range>0?range:1;
@@ -19,7 +24,7 @@ public struct CastPower
     {
         var p=One;
         p.conduct=c.conductivity>0?c.conductivity:1;p.conduit=c.conduit;p.manifestation=c.manifestation;p.charge=charge;
-        if(c.conduit){var d=SpellConduits.Deliver(a,c.conduit,c.twoHanded);p.radius=d.radius;p.speed=d.speed;p.range=d.range;p.linger=d.linger;}
+        if(c.conduit){var d=SpellConduits.Deliver(a,c.conduit,c.twoHanded);p.radius=d.radius;p.speed=d.speed;p.range=d.range;p.linger=d.linger;var tr=EquipmentCasting.Traits(c.conduit,c.twoHanded);p.heal=tr.heal;p.lasting=tr.duration;}
         return p;
     }
 }
@@ -45,6 +50,7 @@ public sealed partial class AbilityCaster
     const string Busy="Busy",AlreadyCasting="Already casting",Recovering="Recovering";
     sealed class Attempt
     {
+        public float windup;
         public int id,slot=-1,pulses;
         public AbilityDefinition a;
         public CastRule rule;
@@ -98,6 +104,12 @@ public sealed partial class AbilityCaster
     // The number of the last attempt (development builds and the editor; see CastTrace).
     public int LastAttempt {get;private set;}
     public CastPower LivePower=>live;
+    // Section 13 per-conduit traits in a real cast. Pace: the wind-up is divided by it. Upkeep: what a channel or a toggle
+    // drinks is divided by it. Both are one with no conduit in the cast.
+    public float Windup(AbilityDefinition a)=>a==null?0:a.castTime/Mathf.Max(.2f,EquipmentCasting.Traits(combat,a).cast);
+    static float Upkeep(in CastContext c)=>c.conduit?Mathf.Max(.2f,EquipmentCasting.Traits(c.conduit,c.twoHanded).channel):1;
+    // How long what this cast leaves lasts, through the conduit it was committed with.
+    public float Lasting(AbilityDefinition a)=>a.duration*live.Lasting;
 
     void OnEnable(){CastingContext.Changed+=HandsChanged;}
     void OnDisable()
@@ -296,17 +308,19 @@ public sealed partial class AbilityCaster
         if(why==null)why=Refuse(a);
         if(why==null && a.targeting==AbilityTargeting.Movement && !Room(a,out _))why="No room";
         if(why!=null)return why;
-        if(!combat.BeginCast(a.castTime,a.pose,!CastRules.Fragile(a)))return Busy;
+        // The conduit in hand sets the pace of the wind-up (section 13). Whether a blow breaks it stays the spell's own class.
+        float windup=Windup(a);
+        if(!combat.BeginCast(windup,a.pose,!CastRules.Fragile(a)))return Busy;
         // Nothing is paid yet: the cost is debited once, at commitment. The casting arm rises now.
         if(a.resource==AbilityResource.Mana)combat.RaiseCastArm(CastingContext.For(combat,a));
         t.paid=0;
         Accepted++;
         if(buffered==t)buffered=null;
         current=t;stage=CastStage.Windup;
-        t.target=target;t.windupEnds=Time.time+a.castTime;t.charge=0;
+        t.target=target;t.windup=windup;t.windupEnds=Time.time+windup;t.charge=0;
         Mark(t,CastStage.Windup);
         Cue(a.castCue,Chest,Bus.Combat,.4f);
-        if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,a.castTime+.1f);
+        if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,windup+.1f);
         return null;
     }
 
@@ -444,7 +458,8 @@ public sealed partial class AbilityCaster
             if(!context.valid){EndChannel(t,CastEnd.Cancelled,context.reason??"The hands no longer fit");return;}
             if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this)){EndChannel(t,CastEnd.Interrupted,"Silenced");return;}
             // Mastery and gear that make the spell cheaper make its upkeep cheaper by the same share.
-            float cost=rule.drain*rule.tick*Cost(a)/Mathf.Max(.01f,a.cost);
+            // and a conduit that carries a channel well makes each pull cheaper (section 13, channel efficiency).
+            float cost=rule.drain*rule.tick*Cost(a)/Mathf.Max(.01f,a.cost)/Upkeep(context);
             if(Reserve(a)<cost){EndChannel(t,CastEnd.Completed,"Depleted");return;}
             if(!PulseReady(a)){EndChannel(t,CastEnd.Completed,"No target");return;}
             bool paid=a.resource==AbilityResource.Mana?combat.SpendMana(cost,false):combat.SpendStamina(cost);
@@ -481,7 +496,7 @@ public sealed partial class AbilityCaster
             var rule=CastRules.For(a);
             // Asked every frame, not only on the equipment event: putting an item away does not raise it.
             if(!rule.persists && !CastingContext.For(combat,a).valid){EndToggle(a,"The hands no longer fit");continue;}
-            if(!combat.DrainMana(rule.drain*Time.deltaTime)){EndToggle(a,"Depleted");continue;}
+            if(!combat.DrainMana(rule.drain*Time.deltaTime/Upkeep(CastingContext.For(combat,a)))){EndToggle(a,"Depleted");continue;}
             light.Sustain();
         }
     }

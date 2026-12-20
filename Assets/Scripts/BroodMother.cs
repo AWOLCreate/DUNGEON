@@ -52,10 +52,15 @@ public sealed class BroodMother : MonoBehaviour
         for(int i=0;i<brood;i++)
         {
             var at=Nest.transform.position+Quaternion.Euler(0,i*140+40,0)*Vector3.forward*1.7f;
-            if(!HuntSpawner.Space(at,def.radius*hatchlingScale,def.height*hatchlingScale,out var spot))continue;
+            if(!HuntSpawner.Space(at,def.radius*hatchlingScale,def.height*hatchlingScale,out var spot))
+            {
+                // No clear floor found by the den's own probe: the nearest walkable point beside the nest will do.
+                if(!UnityEngine.AI.NavMesh.SamplePosition(at,out var mesh,2.5f,UnityEngine.AI.NavMesh.AllAreas)){Refused="no floor by the nest";continue;}
+                spot=mesh.position;
+            }
             var face=Flat(transform.position-spot);
             var one=CreatureVariants.Spawn(def,spot,face.sqrMagnitude>.01f?Quaternion.LookRotation(face):Quaternion.identity,Nest.den?Nest.den.transform:transform.parent);
-            if(!one)continue;
+            if(!one){Refused="the hatchling could not be made";continue;}
             one.name="Hatchling";one.transform.localScale*=hatchlingScale;
             one.Life.ConfigureState(hatchlingHealth,hatchlingHealth,false);
             if(Nest.den)Nest.den.Adopt(one);

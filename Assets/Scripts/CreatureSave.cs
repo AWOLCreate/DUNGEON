@@ -61,7 +61,7 @@ public static class CreatureSave
     public struct Report
     {
         public bool ok;public string why;
-        public int dens,madeDens,living,corpses,records,eligible,skipped,sites;
+        public int dens,madeDens,living,corpses,records,eligible,skipped,sites,traps;
         public override string ToString()=>ok?$"{dens} dens ({madeDens} made again), {living} living and {corpses} dead bodies, {records} records without a body, {eligible} with a harvest right, {sites} sites destroyed, {skipped} skipped":"refused: "+why;
     }
     public static Report Last {get;private set;}
@@ -111,7 +111,7 @@ public static class CreatureSave
         return book;
     }
     public static string Capture(KistaWorld world)=>JsonUtility.ToJson(Take(world));
-    public static void Store(KistaWorld world){if(!Persist || !Application.isPlaying || !world || world.plan==null)return;PlayerPrefs.SetString(StorageKey,Capture(world));}
+    public static void Store(KistaWorld world){if(!Persist || !Application.isPlaying || !world || world.plan==null || ExpeditionSave.Resuming)return;PlayerPrefs.SetString(StorageKey,Capture(world));}
     public static bool Stored=>PlayerPrefs.HasKey(StorageKey) && PlayerPrefs.GetString(StorageKey).Length>2;
     public static void Clear(){PlayerPrefs.DeleteKey(StorageKey);}
     public static Report Load(KistaWorld world)=>Stored?Restore(world,PlayerPrefs.GetString(StorageKey)):new Report{why="nothing stored"};
@@ -191,6 +191,8 @@ public static class CreatureSave
         PopulationLedger.RestoreCounters(book.feudDeaths,book.otherDeaths,book.nights);
         world.StartCoroutine(Settle(settle));
         report.ok=true;
+        // The traps of the same expedition, as they were left (TrapSave, beside this save).
+        report.traps=TrapSave.Load(world);
         Debug.Log("Creature save restored: "+report);
         return Last=report;
     }

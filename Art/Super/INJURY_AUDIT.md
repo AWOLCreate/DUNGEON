@@ -39,11 +39,16 @@ Nobody else has listened to any injury audio. The heartbeat takes themselves wer
 
 Not a game bug. `AudioCuePlayer` reads each bus level from PlayerPrefs `Mix.<Bus>`. The editor's PlayerPrefs store
 (`HKCU\Software\Unity\UnityEditor\DefaultCompany\Dungeon`, shared by the main editor and every Unity copy, same company
-and product) holds `Mix.Movement = 0`, written at some point through the F9 cue board (the only writer of that key: the
+and product) holds `Mix.Movement = 0`, written at some point through the F9 cue board (at the time the only writer of that key: the
 settings menu has no Movement slider). InjuryMixCheck shows the fader is exactly that stored level (-80 dB) and every
 other fader its stored level or default. The built player's store (`HKCU\Software\DefaultCompany\Dungeon`) holds no
 `Mix.*` key, so a real game starts Movement at the default level 1 (0 dB). In the editor, though, the player's own
-footsteps, jumps, landings and cloth are silent until the level is raised again (F9 board, Movement row).
+footsteps, jumps, landings and cloth are silent until the level is raised again.
+
+Since sp/injury7 the settings Audio page (Escape, Audio) lists Movement (your gear), Footfalls, Attacks and Creature
+voices beside the old rows, shows a zero as "0% (silent)", and has a "Reset audio levels" button (every bus back to
+Master 80%, the rest 100%). Picture: `Dungeon-logs/injury/settings/AudioPage_silentMovement.png`. The trials put the
+stored levels back afterwards, so the editor store still holds `Mix.Movement = 0` until the person presses the button.
 
 ## Unverified
 
