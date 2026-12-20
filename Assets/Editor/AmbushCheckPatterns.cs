@@ -345,6 +345,21 @@ public static partial class AmbushCheck
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
 
+    // Trial scaffolding: other creatures near a set-piece hold still for its few seconds (a den hound wandering into the
+    // closing jaw fights a side, which is the ecology at work, not the pattern under test). Returns them to restore.
+    static List<MonsterBrain> HoldStrays(Vector3 at,float r)
+    {
+        var g=Home();var held=new List<MonsterBrain>();
+        foreach(var mb in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))
+        {
+            if(!mb.enabled || mb.Life.IsDead || g!=null && g.members.Any(x=>x.brain==mb))continue;
+            if(Flat(mb.transform.position-at).magnitude>r)continue;
+            mb.enabled=false;held.Add(mb);
+        }
+        if(held.Count>0)Data($"trial: {held.Count} other creature(s) within {r:F0} m hold still: {string.Join(", ",held.Select(x=>x.name))}");
+        return held;
+    }
+    static void Release(List<MonsterBrain> held){foreach(var mb in held)if(mb && !mb.Life.IsDead)mb.enabled=true;}
     // ---- R46.6: closing jaw ------------------------------------------------------------------------------------------------
     static IEnumerator JawTrial(bool early)
     {
@@ -352,6 +367,7 @@ public static partial class AmbushCheck
         Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==2 && pat.posts.All(x=>x.Holding),$"R46.6: closing jaw set: two members beside two doorways of {c?.tile}, {c?.paid} points ({(c!=null?c.ToString():Why("closingjaw"))}; {pat?.State}, posts {(pat?string.Join(", ",pat.posts.Select(x=>x?(x.Holding?"holding":"woke by "+x.WokeBy):"gone")):"")})");
         if(!pat || pat.posts.Count<2 || pat.State!="Waiting")yield break;
         var a=pat.posts[0];var b=pat.posts[1];
+        var strays=HoldStrays(pat.zone,25);
         Snap("am_jaw_side_a"+(early?"_early":""),a.transform.position,pat.zone-a.transform.position);Snap("am_jaw_side_b"+(early?"_early":""),b.transform.position,pat.zone-b.transform.position);
         if(!early)
         {
@@ -364,12 +380,13 @@ public static partial class AmbushCheck
             // Spotted early from the doorway: that side fights, the other falls back.
             var head=a.transform.position+Vector3.up*1.1f;
             var eye=ViewSpot(a.transform.position,head,new[]{5f,6f,4.5f,7f},a.transform.position-pat.zone,pat.zone,pat.radius+1.5f);
-            if(eye==Vector3.zero){Ok(false,"no place to spot one side of the jaw from outside its middle");yield break;}
+            if(eye==Vector3.zero){Release(strays);Ok(false,"no place to spot one side of the jaw from outside its middle");yield break;}
             Put(eye);Look(a.transform.position+Vector3.up*1.1f-(eye+Vector3.up*1.6f));
             var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;
             Ok(pat.State=="Disrupted" && !a.Holding && a.WokeBy=="seen" && !b.Holding && b.WokeBy=="disrupted" && !b.Alerted && b.Brain.Migrating,
                 $"spotting one side early disrupts the jaw: it fights alone ({a.WokeBy}) and the other side falls back instead of closing ({b.WokeBy}, heading home {b.Brain.Migrating}); {pat.How}");
         }
+        Release(strays);
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
 
