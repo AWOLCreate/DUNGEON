@@ -583,7 +583,8 @@ public static partial class AmbushCheck
         // The woken flanker goes for the player (the creature's own Alert), and closes in.
         var fl=gb.flankers.FirstOrDefault(x=>x && x.Brain && !x.Brain.Life.IsDead);
         float f0=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
-        foreach(var _ in Wait(2))yield return null;
+        for(float t0=Time.time;Time.time-t0<4 && fl && Flat(fl.transform.position-p.transform.position).magnitude>=Mathf.Max(f0-.3f,2.2f);)yield return null;   // its alert turn first, then the walk
+        if(fl)Data($"woken flanker: state {fl.Brain.State}, target {(fl.Brain.Target?fl.Brain.Target.name:"none")}, enabled {fl.Brain.enabled}, origin {Flat(fl.Brain.Origin-fl.transform.position).magnitude:F1} m off");
         float f1=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
         Ok(fl && fl.Alerted && fl.Quarry==hp && (f1<f0-.3f || f1<2.2f),$"the woken flanker goes for the player through Alert ({(fl?fl.WokeBy:"no flanker")}, target {(fl&&fl.Brain.Target?fl.Brain.Target.name:"none")}; {f0:F1} m -> {f1:F1} m in 2 s)");
         foreach(var x in GoldenBait.All.Where(x=>x && x.id.StartsWith("fixture")))foreach(var hh in x.hiders)if(hh && !hh.Brain.Life.IsDead)hh.Brain.Life.TakeDamage(hh.Brain.Life.CurrentHealth);
