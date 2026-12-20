@@ -125,6 +125,10 @@ public sealed class GoldenBait : MonoBehaviour
         gb.Fallback=s.fallback;
         var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=encounter,kind="GoldenBait",group=g.id,tile=s.tile,day=day,at=s.door,bait=gb.BaitName,state="Waiting"});
         rec.members.Clear();rec.members.AddRange(s.crew.Select(m=>m.id+" "+m.role));
+        // The site and posts, so a resumed expedition sets the same arch up again (AmbushDirector.Resume).
+        rec.room=s.room;rec.inward=s.inward;rec.side=s.side;rec.width=s.width;rec.climbFoot=s.climbFoot;rec.flank=s.flankSpot;rec.rear=s.rearSpot;rec.look=s.lookSpot;
+        rec.fallback=s.fallback;rec.baitAt=s.bait;rec.loot=s.loot?s.loot.itemName:"";rec.site=s.lootFrom;rec.landings.Clear();rec.landings.AddRange(s.landings);
+        rec.places.Clear();rec.places.AddRange(s.crew.Select(m=>new AmbushLedger.Place{role=m.role.ToString(),member=m.id,spot=m.brain?m.brain.transform.position:Vector3.zero}));
         AmbushLedger.Changed();
         gb.Note($"built at {s.tile} door {s.door:F1}: bait '{gb.BaitName}' (from {s.lootFrom}), {gb.hiders.Count} hider(s), {gb.flankers.Count-gb.rearGuards.Count-gb.lookouts.Count} flanker(s), {gb.rearGuards.Count} rear guard(s), {gb.lookouts.Count} lookout(s), beam top {beamTop} m, landings {s.landings.Count}");
         return gb;
@@ -363,7 +367,8 @@ public sealed class GoldenBait : MonoBehaviour
     void WakeFlankers(string why,Health target=null)
     {
         if(!target){var near=Party().OrderBy(x=>Vector3.Distance(x.p.transform.position,Door)).FirstOrDefault();if(near.h && Vector3.Distance(near.p.transform.position,Door)<25)target=near.h;}
-        foreach(var f in flankers)if(f)f.Wake(why,target,target?target.transform.position:Vector3.zero);
+        // Only posts still held for this setup: a flanker the group sent elsewhere since (a later night) is no longer ours to wake.
+        foreach(var f in flankers)if(f && f.Encounter==id)f.Wake(why,target,target?target.transform.position:Vector3.zero);
     }
     // The setup is discovered: the group reacts to what it now knows.
     public void Exposed(string how,AmbushPerch struck)

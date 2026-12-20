@@ -39,7 +39,17 @@ public static class AmbushLedger
         public Vector3 facing;   // a barricade: the doorway's inward direction (its crates are stacked from the record)
         public int count;
         public List<Vector3> spots=new();   // a funnel: where its crates stand
+        // What it takes to set a prepared encounter up again over a dungeon built again for a mid-expedition resume
+        // (ExpeditionSave): the post places, the site's geometry, the loot's identity, the trap ids it stands on.
+        public string site="",loot="";
+        public int room=-1;
+        public Vector3 cover,inward,side,climbFoot,flank,rear,look,fallback,baitAt,lootAt;
+        public float radius,width,wall,ceiling;
+        public Quaternion rot=Quaternion.identity;
+        public List<Place> places=new();
+        public List<Vector3> landings=new();
     }
+    [Serializable] public sealed class Place{public string role="",member="";public Vector3 spot,facing;public bool actor;}
     [Serializable] public sealed class GroupRecord
     {
         public string id;

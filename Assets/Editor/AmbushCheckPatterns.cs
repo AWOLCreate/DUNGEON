@@ -39,6 +39,21 @@ public static partial class AmbushCheck
     static ScavGroup Home()=>ScavengerGroups.All.FirstOrDefault(x=>x.id==homeId && !x.Eliminated) ?? ScavengerGroups.All.Where(x=>x.id.StartsWith("G-r") && !x.Eliminated).OrderByDescending(x=>x.Survivors).FirstOrDefault();
     // Between trial nights the group is made whole again (a member may have run into a trap chasing the player, as the
     // natural night allows): each pattern is then tested with the members it needs, and the mending is reported.
+    // Trial scaffolding: free members that wandered off in earlier trials go back to their own ground before a night
+    // whose crew must walk to its places (a member rightly refuses a way past a live trap it knows, and one left on the
+    // far side of the ruins' fire grate would make that night's refusals about the trial, not the pattern).
+    static void SendHome()
+    {
+        var g=Home();if(g==null)return;var moved=new List<string>();
+        foreach(var m in g.Alive.Where(x=>x.brain && !x.brain.Life.IsDead && x.role==ScavRole.None && !x.brain.GetComponent<AmbushErrand>() && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !(x.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden)))
+        {
+            var home=m.brain.Origin;
+            if(Flat(home-m.brain.transform.position).magnitude<10 || !NavMesh.SamplePosition(home,out var hit,3,NavMesh.AllAreas))continue;
+            m.brain.transform.position=hit.position;moved.Add(m.id);
+        }
+        Physics.SyncTransforms();
+        if(moved.Count>0)Data("trial: sent home before the night: "+string.Join(", ",moved));
+    }
     static void Rest()
     {
         var g=Home();if(g==null)return;var mended=new List<string>();
@@ -98,17 +113,18 @@ public static partial class AmbushCheck
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var lg=LootGuardTrial();while(lg.MoveNext())yield return lg.Current; Rest();
             // Days 4 and 5: closing jaw, walked into; then one side spotted early.
-            Only("closingjaw");
-            adv=Advance();while(adv.MoveNext())yield return adv.Current;
-            var cj=JawTrial(false);while(cj.MoveNext())yield return cj.Current; Rest();
-            Only("closingjaw");
-            adv=Advance();while(adv.MoveNext())yield return adv.Current;
-            cj=JawTrial(true);while(cj.MoveNext())yield return cj.Current; Rest();
+            // The jaw nights: other creatures hold still (a den hound fighting a side while it waits is ecology, not the pattern).
+            var jawHeld=HoldStrays(Vector3.zero,1e5f);Only("closingjaw");
+            adv=Advance();while(adv.MoveNext())yield return adv.Current;jawHeld.AddRange(HoldStrays(Vector3.zero,1e5f));
+            var cj=JawTrial(false);while(cj.MoveNext())yield return cj.Current; Rest();Release(jawHeld);
+            jawHeld=HoldStrays(Vector3.zero,1e5f);Only("closingjaw");
+            adv=Advance();while(adv.MoveNext())yield return adv.Current;jawHeld.AddRange(HoldStrays(Vector3.zero,1e5f));
+            cj=JawTrial(true);while(cj.MoveNext())yield return cj.Current; Rest();Release(jawHeld);
             // Days 6 and 7: false retreat; the party breaks off the pursuit, then follows and is led in.
-            Only("falseretreat");
+            SendHome();Only("falseretreat");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var fr=FalseRetreatTrial(false);while(fr.MoveNext())yield return fr.Current; Rest();
-            Only("falseretreat");
+            SendHome();Only("falseretreat");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             fr=FalseRetreatTrial(true);while(fr.MoveNext())yield return fr.Current; Rest();
             // Day 8: false corpse by the treasure.
@@ -117,6 +133,8 @@ public static partial class AmbushCheck
             var fc=CorpseTrial();while(fc.MoveNext())yield return fc.Current; Rest();
             // Day 9: injured prey: seen limping by day, stalked by night; a healthy party passes, a hurt one is attacked.
             var pr=PreyTrial();while(pr.MoveNext())yield return pr.Current; Rest();
+            // After the stalker's night (a lone body seen first would be the prey it waits for instead).
+            var al=AloneTrial();while(al.MoveNext())yield return al.Current; Rest();
             // Day 10: pitfall funnel; a hound is drawn across the hidden pit.
             Only("funnel");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
@@ -149,6 +167,7 @@ public static partial class AmbushCheck
         var rear=gb.rearGuards.FirstOrDefault();var look=gb.lookouts.FirstOrDefault();
         Ok(rear && look && rear.Holding && look.Holding && Flat(rear.transform.position-s.rearSpot).magnitude<.6f && Flat(look.transform.position-s.lookSpot).magnitude<.6f,
             $"with four members the arch takes a hider, a flanker, a rear guard at the back and a lookout well back ({gb.hiders.Count} hider, {gb.flankers.Count-gb.rearGuards.Count-gb.lookouts.Count} flanker, {gb.rearGuards.Count} rear guard, {gb.lookouts.Count} lookout)");
+        if(rear)Snap("am_rear_guard",rear.transform.position,s.door-rear.transform.position);if(look)Snap("am_lookout",look.transform.position,-s.inward);
         // The party comes up the passage: the lookout sees it first and signals; the drop follows; the rear guard joins.
         var h=gb.hiders[0];
         Put(Floor(s.door-s.inward*9));Look(s.inward);
@@ -249,6 +268,7 @@ public static partial class AmbushCheck
         float dark=LightProbe.At(head);
         foreach(var _ in Wait(1.5f))yield return null;
         bool unseen=post.Holding;
+        { var camP=p.playerCamera?p.playerCamera.transform.position:p.transform.position+Vector3.up*1.6f;Look(head-camP);PlayerShot("am_dark_corridor_unlit");Look(Quaternion.Euler(0,30,0)*(head-camP)); }   // one frame-less look for the record
         var lamp=ConjuredLight.Cast(p.transform,LightKind.Torch);
         LightProbe.Refresh();
         float lit=0;
@@ -264,6 +284,7 @@ public static partial class AmbushCheck
           Data($"light reveal: cam sight {TrapAnchors.Sight(cam.position,head)}, eye sight {TrapAnchors.Sight(p.transform.position+Vector3.up*1.6f,head)}, angle {Vector3.Angle(cam.forward,to):F0}, {to.magnitude:F1} m, cam at {cam.position-p.transform.position:F2}, lamp {(lamp?lamp.name:"none")}, brain {post.Brain.enabled}"); }
         Ok(dark<tune.lightReveal && unseen && !post.Holding && post.WokeBy=="seen" && lit>=tune.lightReveal,
             $"R46.9: in the dark corridor the hider goes unnoticed (light {dark:F2} < {tune.lightReveal:F2}, still waiting after 1.5 s at {Flat(stand-post.transform.position).magnitude:F1} m, 30 degrees off); a carried light reveals it (light {lit:F2} at {litAt:F1} m, it is {(post.Holding?"still hidden":"found: "+post.WokeBy)})");
+        { var camP=p.playerCamera?p.playerCamera.transform.position:p.transform.position+Vector3.up*1.6f;Look(head-camP);PlayerShot("am_dark_corridor_torch"); }
         if(lamp)Object.Destroy(lamp.gameObject);
         Put(Caravan());foreach(var _ in Wait(1))yield return null;
     }
@@ -275,6 +296,7 @@ public static partial class AmbushCheck
         Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==1 && pat.posts[0].Holding && pat.loot,
             $"R44.1: a member guards the group's loot ({(c!=null?c.ToString():Why("lootguard"))}; {(pat?pat.State+", loot '"+(pat.loot?pat.loot.name:"none")+"'":"no pattern")})");
         if(!pat || pat.posts.Count==0 || !pat.loot)yield break;
+        Snap("am_loot_guard",pat.posts[0].transform.position,pat.loot.transform.position-pat.posts[0].transform.position);
         var guard=pat.posts[0];
         // Taken from behind it (out of its view, out of reach): the guard turns on the thief.
         var away=Flat(pat.lootAt-guard.transform.position).normalized;
@@ -294,6 +316,7 @@ public static partial class AmbushCheck
         Ok(c!=null && pat && pat.State=="Waiting" && pat.actor && !pat.actor.enabled && pat.posts.Count>=1 && pat.posts.All(x=>x.Holding),
             $"R46.4: false retreat set up: a lure in view ({(pat&&pat.Feigned?"feigning a wound":"wounded")}), {pat?.posts.Count} waiting past the doorway, {c?.paid} points ({(c!=null?c.ToString():Why("falseretreat"))}; lure {(pat&&pat.actor?pat.actor.Life.CurrentHealth+"/"+pat.actor.Life.maxHealth:"none")})");
         if(!pat || !pat.actor || pat.State!="Waiting")yield break;
+        Snap("am_false_retreat_lure"+(follow?"_2":""),pat.actor.transform.position,pat.actor.transform.forward);foreach(var sp in pat.posts)if(sp)Snap("am_false_retreat_hider"+(follow?"_2":"")+"_"+pat.posts.IndexOf(sp),sp.transform.position,-sp.Facing);
         // The party sees the lure from across its room.
         var lure=pat.actor.transform.position;
         var dir=Flat(lure-pat.cover).normalized;
@@ -323,6 +346,21 @@ public static partial class AmbushCheck
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
 
+    // Trial scaffolding: other creatures near a set-piece hold still for its few seconds (a den hound wandering into the
+    // closing jaw fights a side, which is the ecology at work, not the pattern under test). Returns them to restore.
+    static List<MonsterBrain> HoldStrays(Vector3 at,float r)
+    {
+        var g=Home();var held=new List<MonsterBrain>();
+        foreach(var mb in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))
+        {
+            if(!mb.enabled || mb.Life.IsDead || g!=null && g.members.Any(x=>x.brain==mb))continue;
+            if(Flat(mb.transform.position-at).magnitude>r)continue;
+            mb.enabled=false;held.Add(mb);
+        }
+        if(held.Count>0)Data($"trial: {held.Count} other creature(s) within {r:F0} m hold still: {string.Join(", ",held.Select(x=>x.name))}");
+        return held;
+    }
+    static void Release(List<MonsterBrain> held){foreach(var mb in held)if(mb && !mb.Life.IsDead)mb.enabled=true;}
     // ---- R46.6: closing jaw ------------------------------------------------------------------------------------------------
     static IEnumerator JawTrial(bool early)
     {
@@ -330,6 +368,8 @@ public static partial class AmbushCheck
         Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==2 && pat.posts.All(x=>x.Holding),$"R46.6: closing jaw set: two members beside two doorways of {c?.tile}, {c?.paid} points ({(c!=null?c.ToString():Why("closingjaw"))}; {pat?.State}, posts {(pat?string.Join(", ",pat.posts.Select(x=>x?(x.Holding?"holding":"woke by "+x.WokeBy):"gone")):"")})");
         if(!pat || pat.posts.Count<2 || pat.State!="Waiting")yield break;
         var a=pat.posts[0];var b=pat.posts[1];
+        var strays=HoldStrays(pat.zone,25);
+        Snap("am_jaw_side_a"+(early?"_early":""),a.transform.position,pat.zone-a.transform.position);Snap("am_jaw_side_b"+(early?"_early":""),b.transform.position,pat.zone-b.transform.position);
         if(!early)
         {
             Put(Floor(pat.zone));Look(Flat(a.transform.position-pat.zone)+Vector3.down*3);   // looking at the floor, at neither side
@@ -341,12 +381,13 @@ public static partial class AmbushCheck
             // Spotted early from the doorway: that side fights, the other falls back.
             var head=a.transform.position+Vector3.up*1.1f;
             var eye=ViewSpot(a.transform.position,head,new[]{5f,6f,4.5f,7f},a.transform.position-pat.zone,pat.zone,pat.radius+1.5f);
-            if(eye==Vector3.zero){Ok(false,"no place to spot one side of the jaw from outside its middle");yield break;}
+            if(eye==Vector3.zero){Release(strays);Ok(false,"no place to spot one side of the jaw from outside its middle");yield break;}
             Put(eye);Look(a.transform.position+Vector3.up*1.1f-(eye+Vector3.up*1.6f));
             var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;
             Ok(pat.State=="Disrupted" && !a.Holding && a.WokeBy=="seen" && !b.Holding && b.WokeBy=="disrupted" && !b.Alerted && b.Brain.Migrating,
                 $"spotting one side early disrupts the jaw: it fights alone ({a.WokeBy}) and the other side falls back instead of closing ({b.WokeBy}, heading home {b.Brain.Migrating}); {pat.How}");
         }
+        Release(strays);
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
 
@@ -356,6 +397,7 @@ public static partial class AmbushCheck
         var c=Accepted("falsecorpse");var pat=PatternOf(c);
         Ok(c!=null && pat && pat.State=="Waiting" && pat.actor && !pat.actor.enabled && pat.loot,$"R46.10: false corpse: a member lies still beside the treasure ({(c!=null?c.ToString():Why("falsecorpse"))}; '{(pat&&pat.loot?pat.loot.name:"none")}')");
         if(!pat || !pat.actor || pat.State!="Waiting")yield break;
+        Snap("am_false_corpse",pat.actor.transform.position,pat.loot?pat.loot.transform.position-pat.actor.transform.position:pat.actor.transform.forward);
         foreach(var _ in Wait(9))yield return null;
         Ok(pat.BreathRise>.01f && pat.Twitches>0 && pat.State=="Waiting",$"its breathing ({pat.BreathRise*100:F1} cm rise) and twitches ({pat.Twitches} in 9 s) are there to be noticed; nobody near, it keeps still");
         // A player who watches it closely sees it breathing: it knows it is found and gets up.
@@ -381,11 +423,78 @@ public static partial class AmbushCheck
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
 
+    // A capture of a prepared post for the record (Dungeon-logs/AM-captures): from a clear floor spot a few metres off, on the
+    // side 'prefer' points to, with a test fill light at the camera (the ruins are dark).
+    static void Snap(string name,Vector3 target,Vector3 prefer,bool fill=true)
+    {
+        var look=target+Vector3.up*.7f;
+        var at=ViewSpot(target,look,new[]{4.5f,3.5f,6f,3f},prefer,target,2f,2f);
+        if(at==Vector3.zero)at=Floor(target+(Flat(prefer).sqrMagnitude>.01f?Flat(prefer).normalized:Vector3.forward)*4);
+        Shot(name,at+Vector3.up*1.55f,look,60,fill);
+    }
     // ---- R46.12: injured or isolated prey ----------------------------------------------------------------------------------
+    // R46.12, the third sign: a body alone. A party of two is built (a second member as the host's world holds one,
+    // NetworkTraveller.Spawn: no network is run; network play stays unverified): side by side and healthy it is no prey;
+    // once the partner is far off, the one left alone is, and a member that sees it remembers it so.
+    // The party keeps in a watcher's eye while it looks about (it may turn or step to investigate): when its view of
+    // the party's chest is lost, the party steps to a spot it does see (any bearing within its view cone, 1.5-6 m),
+    // until done() or most seconds. Reports what blocked the view when no spot could be found.
+    static IEnumerator KeepInEye(ScavMember watcher,float most,System.Func<bool> done)
+    {
+        float t0=Time.time;int moves=0,lost=0;string blocked="";
+        while(Time.time-t0<most && !done())
+        {
+            var wb=watcher.brain.transform;var eye=watcher.Eye;var fwd=Flat(wb.forward).normalized;
+            var to=Flat(p.transform.position-wb.position);
+            bool inSight=to.magnitude<7 && Vector3.Angle(fwd,to)<35 && TrapAnchors.Sight(eye,p.transform.position+Vector3.up*1.2f);
+            if(!inSight)
+            {
+                bool found=false;
+                foreach(float d in new[]{3f,2f,4f,1.5f,5f,6f}){foreach(float a in new[]{0f,20f,-20f,35f,-35f}){var at=Floor(wb.position+Quaternion.Euler(0,a,0)*fwd*d);if(Mathf.Abs(at.y-wb.position.y)<1 && TrapAnchors.Sight(eye,at+Vector3.up*1.2f)){Put(at);Look(eye-(at+Vector3.up*1.6f));found=true;moves++;break;}}if(found)break;}
+                if(!found){lost++;var hit=Physics.RaycastAll(eye,fwd,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance).FirstOrDefault();if(hit.collider)blocked=$"{hit.collider.name} at {hit.distance:F1} m";}
+            }
+            yield return null;
+        }
+        Data($"kept in {watcher.id}'s eye for {Time.time-t0:F1} s: {moves} step(s), {lost} frame(s) with no spot in view{(blocked!=""?" (blocked by "+blocked+")":"")}");
+    }
+    static IEnumerator AloneTrial()
+    {
+        var g=Home();
+        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>() && !(m.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden));   // not a hider up on a beam (its brain is off while it waits)
+        if(watcher==null){Ok(false,"R46.12 alone: no free member to see the party");yield break;}
+        if(!watcher.brain.enabled)watcher.brain.enabled=true;
+        hp.ConfigureState(90000,90000,false);
+        var wpos=watcher.brain.transform.position;var fwd=Flat(watcher.brain.transform.forward).normalized;
+        Vector3 inView=Floor(wpos+fwd*5);
+        foreach(float d in new[]{4f,5f,3f,6f}){bool found=false;foreach(float a in new[]{0f,25f,-25f,50f,-50f}){var at=Floor(wpos+Quaternion.Euler(0,a,0)*fwd*d);if(Mathf.Abs(at.y-wpos.y)<1 && TrapAnchors.Sight(watcher.Eye,at+Vector3.up*1.2f)){inView=at;found=true;break;}}if(found)break;}
+        var side=Vector3.Cross(Vector3.up,Flat(inView-wpos).normalized);
+        Put(inView);Look(watcher.Eye-(inView+Vector3.up*1.6f));
+        var mate=Partner(Floor(inView+side*1.2f),wpos-inView);
+        foreach(var _ in Frames(3))yield return null;
+        List<(PlayerAttack,Health)> Party(){var l=new List<(PlayerAttack,Health)>();foreach(var pa in Object.FindObjectsByType<PlayerAttack>(FindObjectsSortMode.None))if(pa.TryGetComponent<Health>(out var h) && !h.IsDead)l.Add((pa,h));return l;}
+        int size=Party().Count;
+        string together=AmbushPattern.Prey(hp,Party());
+        // The partner walks off (far beyond the distance that counts as company).
+        if(mate){mate.transform.position=Caravan();Physics.SyncTransforms();}
+        foreach(var _ in Frames(2))yield return null;
+        string apart=AmbushPattern.Prey(hp,Party());
+        var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();
+        watcher.brain.Alert(p.transform,p.transform.position);   // it has the lone body in its eye (as the limp trial does), not wandering off in the wait
+        int before=g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"));
+        float t0=Time.time;
+        var keep=KeepInEye(watcher,AmbushTuning.Live.sampleEvery*3.5f,()=>g.Known.Any(f=>f.kind=="prey" && f.about.Contains("alone") && f.time>=t0));while(keep.MoveNext())yield return keep.Current;
+        var fact=g.Known.LastOrDefault(f=>f.kind=="prey" && f.about.Contains("alone"));
+        Data($"alone watcher {watcher.id}: enabled {watcher.brain.enabled}, state {watcher.brain.State}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, {Flat(p.transform.position-watcher.brain.transform.position).magnitude:F1} m, {Vector3.Angle(watcher.brain.transform.forward,Flat(p.transform.position-watcher.brain.transform.position)):F0} deg off its face, sight {TrapAnchors.Sight(watcher.Eye,p.transform.position+Vector3.up*1.2f)}; facts {string.Join(",",g.Known.Select(f=>f.kind+"@"+f.room))}");
+        if(torch)Object.Destroy(torch.gameObject);
+        Ok(size==2 && mate && together=="" && apart.Contains("alone") && fact!=null && fact.time>=t0,   // seen during the wait (a fact seen again is refreshed, not added)
+            $"R46.12: a party of two ({size} bodies): side by side and healthy it is no prey ('{together}'); with the partner {(mate?Flat(mate.transform.position-p.transform.position).magnitude:-1):F0} m off, the one left is ('{apart}'), and {watcher.id} remembers it ({fact?.about} in room {fact?.room})");
+        if(mate)Object.Destroy(mate.gameObject);
+        Put(Caravan());foreach(var _ in Wait(2))yield return null;
+    }
     static IEnumerator PreyTrial()
     {
         var g=Home();
-        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>());
+        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>() && !(m.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden));
         if(watcher!=null && !watcher.brain.enabled)watcher.brain.enabled=true;
         if(watcher==null){Ok(false,"R46.12: no free member to see the injured party");yield break;}
         // By day: the party limps and bleeds in a member's sight.
@@ -397,7 +506,7 @@ public static partial class AmbushCheck
         Put(inView);
         var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();   // the party carries its light, as it would in the dark
         bool alerted=watcher.brain.Alert(p.transform,p.transform.position);
-        foreach(var _ in Wait(AmbushTuning.Live.sampleEvery*2.5f))yield return null;
+        { float t1=Time.time;var keep=KeepInEye(watcher,AmbushTuning.Live.sampleEvery*3.5f,()=>g.Known.Any(f=>f.kind=="prey" && f.about.Contains("limping") && f.time>=t1));while(keep.MoveNext())yield return keep.Current; }
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey");
         Data($"prey watcher {watcher.id}: hp {hp.CurrentHealth}/{hp.maxHealth}, prey \"{AmbushPattern.Prey(hp,new List<(PlayerAttack,Health)>{(p,hp)})}\", facts {string.Join(",",g.Known.Select(f=>f.kind).Distinct())}, alerted {alerted}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, seen {watcher.brain.Seen}, enabled {watcher.brain.enabled}, {Flat(watcher.brain.transform.position-p.transform.position).magnitude:F1} m");
         if(torch)Object.Destroy(torch.gameObject);
@@ -417,6 +526,7 @@ public static partial class AmbushCheck
         var c=Accepted("stalk");var pat=PatternOf(c);
         Ok(c!=null && pat && pat.State=="Waiting" && pat.posts.Count==1 && pat.posts[0].Holding,$"by night a stalker waits where the prey was seen ({(c!=null?c.ToString():Why("stalk"))})");
         if(!pat || pat.posts.Count==0 || pat.State!="Waiting")yield break;
+        Snap("am_stalker",pat.posts[0].transform.position,pat.posts[0].Facing);
         var post=pat.posts[0];
         var head=post.transform.position+Vector3.up*1.1f;
         Vector3 stand=Vector3.zero;
@@ -452,6 +562,14 @@ public static partial class AmbushCheck
         if(s==null || !s.pit)yield break;
         // A creature that does not know the pit is drawn across it after the player.
         var pit=s.pit;
+        {
+            // From a clear spot a little above head height off to one side, so the crates and the gap over the pit both show.
+            var ax=Flat(s.facing).sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;Vector3 from=Vector3.zero;
+            foreach(float d in new[]{6f,7.5f,5f,9f})foreach(float a in new[]{0f,35f,-35f,70f,-70f,180f,145f,-145f}){if(from!=Vector3.zero)break;var sp=Floor(pit.transform.position-Quaternion.Euler(0,a,0)*ax*d);if(Mathf.Abs(sp.y-pit.transform.position.y)<1.5f && TrapAnchors.Sight(sp+Vector3.up*3f,pit.transform.position+Vector3.up*.3f) && TrapAnchors.Sight(sp+Vector3.up*1.6f,sp+Vector3.up*3f))from=sp+Vector3.up*3f;}
+            if(from==Vector3.zero)from=pit.transform.position-ax*6+Vector3.up*2.2f;
+            Shot("am_funnel_crates",from,pit.transform.position,60,true);
+            Shot("am_funnel_crates_above",pit.transform.position-ax*2.5f+Vector3.up*7.5f,pit.transform.position,60,true);   // the rooms are open to the sky: from overhead nothing stands between
+        }
         var axis=s.facing.sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;
         var far=Floor(pit.transform.position+axis*(Mathf.Max(pit.half.x,pit.half.y)+3));
         var near=Floor(pit.transform.position-axis*(Mathf.Max(pit.half.x,pit.half.y)+3.5f));
@@ -461,6 +579,24 @@ public static partial class AmbushCheck
         float overPit=99;foreach(var q in way.corners)overPit=Mathf.Min(overPit,Flat(q-pit.transform.position).magnitude);
         for(int k=1;k<way.corners.Length;k++){var a=way.corners[k-1];var b=way.corners[k];var ab=Flat(b-a);float tt=ab.sqrMagnitude>0?Mathf.Clamp01(Vector3.Dot(Flat(pit.transform.position-a),ab)/ab.sqrMagnitude):0;overPit=Mathf.Min(overPit,Flat(a+ab*tt-pit.transform.position).magnitude);}
         Data($"funnel way: {pathed} {way.status}, {way.corners.Length} corners, passes {overPit:F1} m from the pit centre (rebuilds {TrapPaths.Rebuilds}); floor on the cover {(NavMesh.SamplePosition(pit.transform.position,out var onCover,.4f,NavMesh.AllAreas)?"walkable, area "+onCover.mask:"none")}, cover hull {pit.coverHull.enabled}, carve {pit.carve.enabled}");
+        // The crates are solid to a chaser's plan: each carves its footprint out of the navigation mesh, so a way past one
+        // goes round it (or between the crates, over the pit), never through it.
+        {
+            int carved=0,round=0,n=0;var notes=new List<string>();
+            if(holder)foreach(Transform cr in holder)
+            {
+                if(!cr)continue;n++;
+                var ob=cr.GetComponent<NavMeshObstacle>();
+                bool hole=!(NavMesh.SamplePosition(cr.position,out var on,.6f,NavMesh.AllAreas) && Flat(on.position-cr.position).magnitude<.3f);
+                if(ob && ob.enabled && ob.carving && hole)carved++;
+                var a0=Floor(cr.position-axis*1.6f);var b0=Floor(cr.position+axis*1.6f);
+                var wp=new NavMeshPath();bool okp=NavMesh.CalculatePath(a0,b0,TrapPaths.Filter("Hound"),wp);
+                float minD=99;for(int k=1;k<wp.corners.Length;k++){var a=wp.corners[k-1];var b=wp.corners[k];var ab=Flat(b-a);float tt=ab.sqrMagnitude>0?Mathf.Clamp01(Vector3.Dot(Flat(cr.position-a),ab)/ab.sqrMagnitude):0;minD=Mathf.Min(minD,Flat(a+ab*tt-cr.position).magnitude);}
+                if(!okp || wp.status!=NavMeshPathStatus.PathComplete || minD>=.35f)round++;
+                notes.Add($"{(ob?(ob.enabled?(ob.carving?"carves":"no carve"):"off"):"no obstacle")}, hole {hole}, past it {(okp?wp.status.ToString():"none")} {minD:F2} m");
+            }
+            Ok(n>=2 && carved==n && round==n,$"R46.11: the funnel's crates are solid to a chaser's plan: each carves its footprint and a way past it goes round ({carved}/{n} carved, {round}/{n} gone round: {string.Join("; ",notes)})");
+        }
         // The creature drawn in: a hound where the cover gives under its weight, else a brute (the cover holds lighter feet).
         var kind=pit.threshold<=48?"Hunt/Hound":"Hunt/Brute";
         var hound=CreatureVariants.Spawn(Resources.Load<MonsterDefinition>(kind),near,Quaternion.LookRotation(axis));
@@ -491,7 +627,7 @@ public static partial class AmbushCheck
         var g=Home();
         // One that can walk home: a member shut in past a trap it knows (a passage watch behind a blade) stays put, rightly.
         bool HomeWay(ScavMember x){var at=x.brain.transform.position;var den=g.dens.Select(d=>W.Rooms[d].position).OrderBy(d=>Flat(d-at).magnitude).First();return AmbushErrand.Way(at,den)=="";}
-        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && Flat(x.brain.transform.position-W.Rooms[g.dens[0]].position).magnitude>6 && HomeWay(x));
+        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && g.dens.All(d=>Flat(x.brain.transform.position-W.Rooms[d].position).magnitude>8) && HomeWay(x));
         if(m==null)
         {
             // Everyone is at home: send one out first so it has somewhere to fall back from.
@@ -507,8 +643,8 @@ public static partial class AmbushCheck
         var job=m.brain.GetComponent<AmbushErrand>();
         var goal=job?job.Goal:den;bool hadJob=job;string jobName=job?job.name:"no errand";
         float d0=Walk(m.brain.transform.position,goal);
-        foreach(var _ in Wait(4))yield return null;
-        float d1=Walk(m.brain.transform.position,goal);
+        // A way round a known trap may first lead away: up to 12 s for it to be measurably nearer by the floor (or home).
+        float d1=d0;for(float t0=Time.time;Time.time-t0<12 && m.brain && !m.brain.Life.IsDead;){yield return null;if(Time.frameCount%10!=0)continue;d1=Walk(m.brain.transform.position,goal);if(d1>=0 && d1<d0-2)break;if(!m.brain.GetComponent<AmbushErrand>() && !m.retreating){d1=Walk(m.brain.transform.position,goal);break;}}
         Ok(m.role==ScavRole.Retreat && hadJob && d0>0 && d1>=0 && d1<d0-2,$"R44.6: a wounded member ({m.Health01*100:F0}% health) takes the Retreat role and falls back toward its den ({d0:F0} m -> {d1:F0} m to walk, {jobName})");
     }
 }

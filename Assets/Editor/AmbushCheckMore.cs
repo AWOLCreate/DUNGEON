@@ -27,13 +27,35 @@ public static partial class AmbushCheck
         float mean=0;
         try
         {
-            cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();
+            // The ruins switch off what lies over 110 m from the player (KistaWorld sectors); the capture camera stands elsewhere,
+            // so for its one frame everything is drawn, and put back as it was.
+            var culled=KistaWorld.Live?KistaWorld.Live.GetComponentsInChildren<Renderer>(true).Where(x=>x.forceRenderingOff).ToList():new List<Renderer>();
+            foreach(var x in culled)x.forceRenderingOff=false;
+            cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;
+            foreach(var x in culled)if(x)x.forceRenderingOff=true;tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();
             var px=tex.GetPixels32();foreach(var c in px)mean+=(c.r+c.g+c.b)/3f;mean/=px.Length;
             Directory.CreateDirectory(ShotDir);
             File.WriteAllBytes(Path.Combine(ShotDir,name+".png"),tex.EncodeToPNG());
         }
         finally{RenderTexture.active=last;cam.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(cam.gameObject);if(lamp)Object.DestroyImmediate(lamp.gameObject);Object.DestroyImmediate(tex);}
         Data($"capture {name}.png: from {from:F1} at {look:F1}, fov {fov}, mean brightness {mean:F0}/255{(fill?" (test fill light at the camera)":"")}");
+        return mean;
+    }
+    // What the player's own camera shows (its post-processing and the depth darkness of sections 24-25 included).
+    static float PlayerShot(string name)
+    {
+        const int SW=800,SH=500;
+        var cam=p.playerCamera;if(!cam)return -1;
+        var rt=RenderTexture.GetTemporary(SW,SH,24);var last=RenderTexture.active;var was=cam.targetTexture;
+        var tex=new Texture2D(SW,SH,TextureFormat.RGB24,false);float mean=0;
+        try
+        {
+            cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,SW,SH),0,0);tex.Apply();
+            var px=tex.GetPixels32();foreach(var c in px)mean+=(c.r+c.g+c.b)/3f;mean/=px.Length;
+            Directory.CreateDirectory(ShotDir);File.WriteAllBytes(Path.Combine(ShotDir,name+".png"),tex.EncodeToPNG());
+        }
+        finally{cam.targetTexture=was;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(tex);}
+        Data($"capture {name}.png: the player's own camera at {cam.transform.position:F1}, mean brightness {mean:F0}/255");
         return mean;
     }
     static IEnumerator Captures(GoldenBait gb,AmbushPerch h)
