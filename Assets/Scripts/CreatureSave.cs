@@ -168,7 +168,10 @@ public static class CreatureSave
             var saved=new ActorRecord{name=b.name,tribe=(Tribe)b.tribe,group=den?den.GetInstanceID():0,groupName=b.den,band=b.band,homeRoom=b.homeRoom,room=b.room,den=b.origin,
                 position=b.at,health=b.health,maxHealth=b.maxHealth,addition=b.addition,unique=b.unique,dead=b.dead,harvested=b.harvested,
                 killedBy=b.killedBy,killedByCreature=b.killedByCreature,cause=b.cause,diedIn=b.diedIn,playerDamage=b.playerDamage,life=b.life};
-            if(b.unique){report.skipped++;continue;}
+            // The one of a kind that leaves a body to carve where its fixture stood: a mimic the player killed. The
+            // rebuilt one in its disguise is taken away by its lure (MimicLure.Restore); this is the body.
+            bool mimicBody=b.unique && b.dead && b.present && (Tribe)b.tribe==Tribe.Mimic;
+            if(b.unique && !mimicBody){report.skipped++;continue;}
             if(!b.present){PopulationLedger.Restore(saved,null);report.records++;continue;}
             var kind=Kind(b.kind);
             if(!kind || !kind.prefab){report.skipped++;continue;}

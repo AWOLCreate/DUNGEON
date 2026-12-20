@@ -77,7 +77,7 @@ public static partial class EcologyCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>2100)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
-            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():mode=="kinds"?KindsRun():mode=="save"?SaveRun():mode=="quit"?QuitRun():mode=="resume"?ResumeRun():mode=="sites"?SitesRun():mode=="profile"?ProfileRun():null;
+            job??=mode=="brute"?BruteRun():mode=="legacy"?LegacyRun():mode=="fixquit"?FixQuitRun():mode=="fixresume"?FixResumeRun():mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():mode=="kinds"?KindsRun():mode=="save"?SaveRun():mode=="quit"?QuitRun():mode=="resume"?ResumeRun():mode=="sites"?SitesRun():mode=="profile"?ProfileRun():null;
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

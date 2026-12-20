@@ -55,7 +55,7 @@ public static class ExpeditionSave
     static Book pending;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset(){restored.Clear();kinds=null;plain=null;pending=null;Settled=true;LastResult="";Resumes=Refused=0;Saving=null;Resumed=null;}
+    static void Reset(){restored.Clear();gone.Clear();kinds=null;plain=null;pending=null;Settled=true;LastResult="";Resumes=Refused=0;Saving=null;Resumed=null;}
 
     // The rooms as the plan made them: enough to know a dungeon built again is the same one.
     public static string Fingerprint(KistaPlan plan)
@@ -88,6 +88,7 @@ public static class ExpeditionSave
         if(scene!=DungeonScene || !world || world.plan==null || world.plan.day<1)
         {
             // Out of the dungeon: the expedition is over, and so is everything kept for it.
+            gone.Clear();
             if(Stored){Clear();CreatureSave.Clear();}
             return;
         }
@@ -112,6 +113,10 @@ public static class ExpeditionSave
         if(!Persist || DungeonParty.Guest)return usual;
         var book=Read();
         if(book==null)return usual;
+        // The place it was in: after a restart nothing is selected, and the camp's table would send him to the ruins.
+        var place=DestinationDefinition.All().FirstOrDefault(d=>d.id==book.destination);
+        if(book.destination!="" && (!place || !place.Built)){Give($"the save is of {book.destination}, which this game does not have");return usual;}
+        if(place)DestinationDefinition.Selected=place;
         pending=book;Settled=false;
         Debug.Log($"Expedition resume: {book.destination} seed {book.seed} day {book.day}, saved {book.savedAt}");
         return DungeonScene;
@@ -150,6 +155,7 @@ public static class ExpeditionSave
     // dropped by anything else), the state of every fixture that has one (chests, caches, shrines, gates, levers,
     // braziers), and where a crate or urn still stood. The caravan's cargo is the run's own and is not kept twice.
     static readonly System.Collections.Generic.HashSet<LootItem> restored=new();
+    static readonly System.Collections.Generic.Dictionary<string,int> gone=new();
     static Kept Keep(LootItem item)
     {
         var data=item.GetData().Clone();
@@ -176,10 +182,14 @@ public static class ExpeditionSave
         }
         foreach(var thing in world.GetComponentsInChildren<Interactable>())
         {
-            if(thing.id=="" || thing.State==0)continue;
+            // Every state, the resting one too: a deposit worked out or a lever pushed back reads 0.
+            if(thing.id=="")continue;
             if(thing is TreasureChest chest){if(chest.Opened)book.chests.Add(chest.id);continue;}
             book.fixtures.Add(thing.id);book.fixtureState.Add(thing.State);
         }
+        // A fixture the resume took away for good (a mimic killed before the game was closed) stays on record, or the
+        // next resume would build it again alive.
+        foreach(var kv in gone)if(!book.fixtures.Contains(kv.Key)){book.fixtures.Add(kv.Key);book.fixtureState.Add(kv.Value);}
         // A broken prop is gone from the world: what is left to compare is the ones still standing.
         foreach(var prop in Breakable.All)if(prop && !prop.IsBroken)book.broken.Add(prop.transform.position);
     }
@@ -216,13 +226,16 @@ public static class ExpeditionSave
     {
         LootRemoved=ChestsEmptied=PropsRemoved=LootLaid=FixturesSet=0;
         // Fixtures first: a cache already found must not set its things out again.
+        var met=new System.Collections.Generic.HashSet<string>();
         foreach(var thing in world.GetComponentsInChildren<Interactable>())
         {
             int at=thing.id=="" || thing is TreasureChest?-1:book.fixtures.IndexOf(thing.id);
+            if(at>=0 && at<book.fixtureState.Count){met.Add(thing.id);if(thing is MimicLure && book.fixtureState[at]==2)gone[thing.id]=2;}
             if(at<0 || at>=book.fixtureState.Count || thing.State==book.fixtureState[at])continue;
             try{thing.Restore(book.fixtureState[at]);if(thing is SecretCache cache)cache.forged.Clear();FixturesSet++;}
             catch(Exception e){Debug.LogException(e);}
         }
+        for(int i=0;i<book.fixtures.Count && i<book.fixtureState.Count;i++)if(!met.Contains(book.fixtures[i]))gone[book.fixtures[i]]=book.fixtureState[i];
         var open=typeof(TreasureChest).GetProperty("Opened");
         foreach(var chest in world.GetComponentsInChildren<TreasureChest>())
         {
