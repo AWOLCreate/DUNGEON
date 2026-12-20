@@ -513,6 +513,7 @@ public static partial class AmbushCheck
             foreach(float d in new[]{6f,7.5f,5f,9f})foreach(float a in new[]{0f,35f,-35f,70f,-70f,180f,145f,-145f}){if(from!=Vector3.zero)break;var sp=Floor(pit.transform.position-Quaternion.Euler(0,a,0)*ax*d);if(Mathf.Abs(sp.y-pit.transform.position.y)<1.5f && TrapAnchors.Sight(sp+Vector3.up*3f,pit.transform.position+Vector3.up*.3f) && TrapAnchors.Sight(sp+Vector3.up*1.6f,sp+Vector3.up*3f))from=sp+Vector3.up*3f;}
             if(from==Vector3.zero)from=pit.transform.position-ax*6+Vector3.up*2.2f;
             Shot("am_funnel_crates",from,pit.transform.position,60,true);
+            Shot("am_funnel_crates_above",pit.transform.position-ax*2.5f+Vector3.up*7.5f,pit.transform.position,60,true);   // the rooms are open to the sky: from overhead nothing stands between
         }
         var axis=s.facing.sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;
         var far=Floor(pit.transform.position+axis*(Mathf.Max(pit.half.x,pit.half.y)+3));
