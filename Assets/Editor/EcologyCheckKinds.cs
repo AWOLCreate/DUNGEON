@@ -203,6 +203,12 @@ public static partial class EcologyCheck
                 $"Knight: its guard is its own and works in play: 40 at its back costs it {back}, 40 at its front {front} (guard {gk.guard}, arc {gk.guardArc}, turned {gk.Turned}); no component of its prefab is missing ({knight.GetComponents<MonoBehaviour>().Count(c=>!c)})");
             Object.Destroy(fore.gameObject);Object.Destroy(aft.gameObject);
         }
+        // Heard from afar (DistantCalls) each kind calls with the voice it has: the build log had "Unknown sound: BatIdle".
+        {
+            var all=Resources.LoadAll<MonsterDefinition>("Hunt");
+            var mute=all.Where(d=>!AudioCuePlayer.Has(d.Voice+"Idle") || !AudioCuePlayer.Has(d.Voice+"Alert")).Select(d=>d.tribe+" ("+d.Voice+")").ToList();
+            Ok(all.Length>=kinds.Length && mute.Count==0 && AudioCuePlayer.Count>0,$"every kind has an idle and a roused voice in the sound bank for its distant call ({all.Length} kinds, {AudioCuePlayer.Count} sounds; without: {string.Join(", ",mute)}); the new kinds borrow: {string.Join(", ",kinds.Select(k=>k+"="+defs[k].Voice))}");
+        }
         // A Skeleton's call brings it: they stand together.
         Object.Destroy(knight.gameObject);yield return null;
         knight=Stand("Knight",mid-f*reach*.7f-r*3,-f);
@@ -227,7 +233,10 @@ public static partial class EcologyCheck
             furthest=Mathf.Max(furthest,Flat(knight.transform.position,home));yield return null;
         }
         for(float until=Time.time+25;Time.time<until && knight.Target;){furthest=Mathf.Max(furthest,Flat(knight.transform.position,home));yield return null;}
-        bool stood=!knight.Target || knight.State is HuntState.Warn or HuntState.Return or HuntState.Idle or HuntState.Patrol or HuntState.Search;
+        // It may still hold him in mind and go to look where it last had him (Investigate): what it may not do is leave
+        // its ground. Watched a further while to see that it does not.
+        for(float until=Time.time+12;Time.time<until;){furthest=Mathf.Max(furthest,Flat(knight.transform.position,home));yield return null;}
+        bool stood=!knight.Target || knight.State is HuntState.Warn or HuntState.Return or HuntState.Idle or HuntState.Patrol or HuntState.Search or HuntState.Investigate or HuntState.Listen;
         Ok(chased && stood && furthest<=leash+2 && gone>leash*.5f,
             $"pursuit limit: the Knight follows a player who walks away for {furthest:0.0} m from its ground and does not go after him: it stands on its ground (chased {chased}, quarry now {(knight.Target?knight.Target.name:"none")}, state {knight.State}; leash {defs["Knight"].leash} m x pursuit {tuning.Of(Tribe.Knight).pursuit} = {leash:0.0} m; the player had gone {gone:0.0} m along the passage)");
         Object.Destroy(knight.gameObject);Object.Destroy(sk.gameObject);yield return null;

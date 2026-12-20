@@ -69,7 +69,11 @@ public sealed class DistantCalls:MonoBehaviour
         // Placed at the edge of hearing in the creature's direction, so walls between muffle it like any other sound.
         var from=ear+toward*(Earshot-3);
         // The creature's own clean voice, only quieter: the mixer's occlusion and room reflections do the rest. No pitch or reverb tricks.
-        AudioCuePlayer.Play(tribe+(roused?"Alert":"Idle"),from,Bus.Voices,roused?.2f:.15f,false,150);
+        // A kind that has another's voice (the Skeleton the Scavenger's, the Bat the Burrower's) calls with that one.
+        var kind=Resources.Load<MonsterDefinition>("Hunt/"+tribe);
+        string cue=(kind?kind.Voice:tribe.ToString())+(roused?"Alert":"Idle");
+        if(!AudioCuePlayer.Has(cue))return false;
+        AudioCuePlayer.Play(cue,from,Bus.Voices,roused?.2f:.15f,false,150);
         Calls++;LastCall=tribe+(roused?" roused":" idle");LastFrom=from;
         return true;
     }
