@@ -35,6 +35,11 @@ MonoBehaviour:
   moveset: {fileID: 11400000, guid: 1e18caf7d1d71fb4480e174dda9776ff, type: 2}
   damage: 26
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 0.7
   reach: 1.8
   defense: 0
@@ -49,7 +54,65 @@ MonoBehaviour:
   light: 0
   thrown: 0
   teaches: 
+  set: 
   arcane: 0
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 0.8
+    strScale: 5
+    dexScale: 0
+    attackSpeed: 1.1111112
+    stamina: 0.8333333
+    posture: 0.71428573
+    guard: 0.8
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 7a66db334e2af82469e38179e8833a4a, type: 2}
+    animation: MovesHammerOne
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 2

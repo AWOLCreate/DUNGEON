@@ -538,7 +538,10 @@ public sealed partial class KistaSovereign:MonoBehaviour
         // Its own armoured tread; a sidestep is mostly the plate shifting.
         if(Time.time>foot){foot=Time.time+.55f;AudioCuePlayer.Play(speed<2?"SovereignPlate":"SovereignStep",transform.position,Bus.Footfalls,speed<2?.55f:.8f);}
     }
-    static string Hint(MonsterStrike move)=>move.id switch
+    // Section 22: the banner names the move and nothing more. How to answer it (guard, roll, leave the ground, unblockable)
+    // is read from the wind-up, the ground marks and the crimson glow, not from words.
+    static string Hint(MonsterStrike move){var s=Line(move);int cut=s.IndexOf("    /");return cut<0?s:s.Substring(0,cut);}
+    static string Line(MonsterStrike move)=>move.id switch
     {
         "Descent"=>"SOVEREIGN'S DESCENT    /    Unblockable    /    Leave the marked ground",
         "Thronebreaker"=>"THRONEBREAKER    /    Unblockable    /    Step off the line",

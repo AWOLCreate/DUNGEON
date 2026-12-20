@@ -61,13 +61,21 @@ public sealed class EnemyPosture
         if(!Broken || until<=Until)return;
         Until=until;protectedUntil=Until+.6f;eased=Until+forgive;
     }
+    // Gives back time a finishing strike held (sections 19-20): never earlier than now, never later than it already is.
+    public void Shorten(float until)
+    {
+        if(!Broken || until>=Until)return;
+        Until=Mathf.Max(Time.time+.01f,until);protectedUntil=Until+.6f;eased=Until+forgive;
+    }
     public void Meter(float x,float y,float width,bool debug=false)
     {
         var col=GUI.color;
         GUI.color=new Color(.12f,.08f,.05f);GUI.DrawTexture(new(x,y,width,5),Texture2D.whiteTexture);
-        GUI.color=Broken?Color.white:Value>=maximum*.8f?new(1,.43f,.08f):new(1,.78f,.25f);
+        GUI.color=Broken?new Color(.42f,.38f,.33f):Value>=maximum*.8f?new(1,.43f,.08f):new(1,.78f,.25f);
         GUI.DrawTexture(new(x,y,width*Value/maximum,5),Texture2D.whiteTexture);
-        if(Broken || debug)GUI.Label(new(x,y+5,width,22),Broken?$"BROKEN    {Until-Time.time:F1}s":$"Posture   {Value:F0} / {maximum}");
+        // Section 22: no words over a creature. A broken meter stays full and drains with the time the opening has left.
+        if(Broken){GUI.color=new Color(1,.95f,.86f);GUI.DrawTexture(new(x,y,width*Mathf.Clamp01((Until-Time.time)/Mathf.Max(.1f,duration)),5),Texture2D.whiteTexture);}
+        if(debug)GUI.Label(new(x,y+5,width,22),Broken?$"broken {Until-Time.time:F1}s":$"Posture   {Value:F0} / {maximum}");
         GUI.color=col;
     }
 }

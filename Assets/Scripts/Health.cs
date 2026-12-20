@@ -56,7 +56,8 @@ public class Health : MonoBehaviour
         int amount=hit.damage;
         if(TryGetComponent<CombatController>(out var combat) && combat.isActiveAndEnabled)
         {
-            if(combat.Evade(hit) || combat.Deflect(hit))return;
+            // Section 20: a finishing strike in progress refuses hits (damage, stagger, push, interruption) here, first.
+            if(combat.RefuseHit() || combat.Evade(hit) || combat.Deflect(hit))return;
             amount=combat.ResolveIncoming(amount,hit.source.position,hit.stagger,hit.push,hit.strike?.blockable??true,hit.direction);
             // A fighter's own scaling (the expedition's difficulty) applies to what gets past the guard.
             if(Scale!=null && amount>0)amount=Mathf.Max(1,Scale(hit,amount));
@@ -77,7 +78,7 @@ public class Health : MonoBehaviour
         if(isDead || amount<=0)return;
         if(TryGetComponent<CombatController>(out var combat) && combat.isActiveAndEnabled)
         {
-            if(combat.Evade(false,source))return;
+            if(combat.RefuseHit() || combat.Evade(false,source))return;
             amount=combat.ResolveIncoming(amount,source,stagger,push);
         }
         TakeDamage(amount);

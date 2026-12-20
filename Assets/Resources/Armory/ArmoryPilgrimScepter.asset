@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.armory.pilgrimscepter
   displayName: Pilgrim's Scepter
-  description: 'A basic divine catalyst: strengthens divine abilities you have learned,
-    and strikes harder with Faith.'
+  description: 'A basic divine Magic Conduit: 90% Magic Conductivity in one hand,
+    100% in both hands; Fireball lingers where it lands. It strikes harder with Faith.'
   rarity: Common
   icon: {fileID: 2800000, guid: 2443998539be8254c94a87dfa4b953d5, type: 2}
   category: 2
@@ -67,3 +67,63 @@ MonoBehaviour:
   needDexterity: 0
   starterCost: 20
   outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.9
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.2
+      speed: 1
+      range: 0.8
+      linger: 3
+  twoHand:
+    supported: 1
+    damage: 1.15
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1.1
+    posture: 1.35
+    guard: 1.2
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 0b1e35cc9e907114db5fc45915fbe451, type: 2}
+    animation: MovesMaceTwo
+    conductivity: 1
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.2
+      speed: 1
+      range: 0.8
+      linger: 3
+  conduit: 10
+  stow: 1

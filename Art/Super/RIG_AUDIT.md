@@ -1,7 +1,7 @@
 # Rig audit (super-prompt sections 2-6)
 
 Worker: dungeon-rig, branch `sp/rig`. Trial: `Assets/Editor/RigCheck.cs` (`RigCheck.Run`, or `Hands` / `Lean` / `View` / `Energy`).
-Logs: `C:\Users\Titan\Documents\Dungeon-logs\RG02.log`, `RG03.log` (before), `RG06.log` (after). Captures: `Art/Super/Rig/before`, `Art/Super/Rig/after`.
+Logs: `C:\Users\Titan\Documents\Dungeon-logs\RG02.log`, `RG03.log` (before), `RG06.log` (after). Captures: `Art/Super/Rig/baseline`, `Art/Super/Rig/after`.
 
 ## The rig
 
@@ -94,3 +94,49 @@ Fixed look input, pitch/yaw/roll and reticle direction logged every frame to `Lo
 - Attack clips were measured, not changed: light against heavy and dagger against hammer already differ in wind-up time, pelvis sink and hip turn (see the `energy` lines).
 - Schools do not yet have their own body gestures; the cast drive is one profile for all.
 - Network play is unverified (multiplayer on hold).
+
+## Corrective pass (branch sp/rig2)
+
+Trial: `RigCheck.Run` now ends with the stage `RigCheck.More` (`Assets/Editor/RigCheckMore.cs`). Captures of this pass are in
+`Art/Super/Rig/corrective`; the first pass's before captures are committed as `Art/Super/Rig/baseline` (a folder named
+`before` is ignored by `.gitignore`).
+
+### Thumb
+- Fist: the thumb base is the original one again (78.3 / -6.6 / 4.1); only the middle joint and the hinged tip were
+  searched (`hand_wall.py thumbtip` with `TIP_BASE_FIXED=1`): no finger wall crossed, pad 6.1 mm from the fingers.
+- Weapon grip: the middle joint is a hinge as well (`mid=` in `fist_pose.py`, axis `MID_HINGE` measured the same way as
+  the tip's). It was turned 45 degrees off its hinge; it is 0 now, closed 11 degrees, the tip 40 (was 64), and the thumb
+  lies 18 mm from the fingers (33 before). With the base held where it was the thumb stands 49-55 mm off the fingers, so
+  the grip's base rolls 11 degrees and swings 7: that change is needed, the fist's was not.
+- One metric: with these shapes QA's palm-side measure (`SuperCheck.Hands`) passes its six weapon-grip rows unchanged, and
+  `RigCheck` reports the hinge measure for the tip and the middle joint. `SuperCheck` was not edited.
+
+### Free hands
+- The hand contract decides (`CastingContext.HandsOf`): off hand free when `offEmpty` beside a main-hand weapon; main
+  hand free when `mainEmpty` beside an off-hand weapon that is the active one. Today an item carried only in the off hand
+  leaves the body bare-handed (no active weapon), so the main hand is the relaxed bare hand: measured, 50 closed.
+- Crouch and slide: the empty arm takes the bare-handed low clips and the relaxed fingers.
+- The empty arm joins a strike (travels 0.52 m in a heavy sword blow) and a jump and landing (0.16 m against the body).
+
+### Lean
+- Every number is a field of `RigTuning` (`Assets/Resources/Loadout/RigTuning.asset`, edited in the Inspector): the
+  speed curve, backward and sideways lean, turn, change of pace, slope, load, dead zone, limits, springs, the shares of
+  pelvis, spine and chest, and the scales under a strike, a guard, a reaction, the air, a landing, a crouch and a cast.
+- Sprint with a one-handed weapon: 16.6 degrees (19.0), chest line 22.1 (27.6). Slope: 7.4 degrees up a 12 degree rise
+  against 4.9 on the flat at a walk. Jump at a run: 9.3 on the ground, 7.8 in the air, no snap (202 deg/s at most).
+
+### Casting and combat body
+- `DungeonGait.CastBody.For(ability)` picks the body: Summoning, Defence, Healing, Fire (Pyromancy), Lightning (Storm),
+  Ice (Cryomancy), Arcane, Divine, Dark (Necromancy, Shadow), Earth (Gravity), Utility. Wind has no school and no spell:
+  not applicable. A Toggle is half the gather and quicker; a Hold keeps the gather down and works while it is
+  sustained; a Charge deepens with `AbilityCaster.Charge`.
+- Strikes: the stance sinks while loading and pitches through, scaled by light, heavy or execution
+  (`Attack.context==AttackContext.Execution`) and by weapon weight; a held charge sinks further as it fills (2.6 to 4.8 cm);
+  a deflection (`CombatController.Deflections`) turns the chest 10 degrees with the weapon and braces.
+
+### Injury
+- Limp from `InjuryState.Limp` on `InjuryPosture.Side`: the hurt foot is planted 42 % of the stride (49 % healthy) and the
+  pelvis rides 1.7 cm lower over it. Carriage: sword lowered when travelling (9 cm), dagger and grimoire drawn in, two-handed
+  weapons carried lower with a sunk stance, shield drooped at rest, staff planted with the hurt leg.
+- Blows (`HitReaction.LastLocal`, `Intensity`): the pelvis gives 4 cm away from the source and sinks 2-3 cm; a blow to
+  one side turns the hips 4 degrees that way. The camera does not move in any of it (0.0000 degrees, 0.00 mm).

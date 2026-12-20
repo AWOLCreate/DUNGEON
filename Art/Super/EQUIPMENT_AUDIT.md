@@ -59,7 +59,8 @@ profile's percentages are what the player gets on average while each strike keep
 `EquipmentStats.Strike` writes the blow out: `base x grip + STR + DEX + INT + FTH + run + gear`. CombatController reads
 `Held` for damage, stamina, speed, recovery, posture, knockback, guard and parry.
 
-**Grip switching (section 8).** `HandGrip` (on every CombatController). Key C (main) / Shift+C (off), rebindable
+**Grip switching (section 8).** `HandGrip` (on every CombatController). Key C (main) / Shift+C (off); gamepad D-pad up (main) /
+down (off), turnable to left/right (`GripBindings.RebindPad`); rebindable
 (`GripBindings`, PlayerPrefs, refuses keys in use). The shifted chord only ever fires the off hand.
 - Pair -> main two-handed: off-hand item stowed (sheathed). Again -> pair.
 - Pair -> off two-handed (only an off-hand *weapon*, i.e. a staff carried there): main stowed, the staff becomes the
@@ -68,7 +69,9 @@ profile's percentages are what the player gets on average while each strike keep
   moment (`CombatPhase.Switching`, 0.31 s) during which nothing strikes, guards or casts.
 - Accepted only from a free body (`CanInteract && CanChangeGear`, no cast pending, not casting); otherwise buffered 0.35 s
   then dropped. Cooldowns, stamina, health and items are never touched.
-- Stowed gear keeps its weight, hangs at the left hip (`MeleeContact.Stow`), lights out, colliders off; `Inventory.Refresh`
+- Stowed gear keeps its weight and hangs at its own stow point (`ItemDefinition.stow`, Auto = `Stows.Point`): staffs, spears,
+  bows, great weapons and shields across the back (`BackCarry` socket), daggers, picks, wands, books, orbs, gauntlets and lights
+  on the belt, swords, maces and axes at the hip (`MeleeContact.PlaceStowed`). Lights out, colliders off; `Inventory.Refresh`
   already skips sheathed items for defence/guard/damage; `Shielded` now ignores a stowed shield.
 - Equip/unequip in either hand returns both hands to the pair (`Inventory.Regrip`), restoring only what is still equipped.
 - A two-handed-only item refuses the grip and still refuses any off-hand item.
@@ -88,18 +91,41 @@ speed, range, linger) on the profile. Fireball today: apprentice staff one hand 
 1.5x blast, 0.85x speed; blessed Mace = melee arc at 0.15x range; Holy Symbol = projectile 0.7x blast, 1.5x speed;
 Pilgrim Scepter = area 1.2x with a 3 s linger. `EquipmentCasting.Delivery(actor, spell)` gives the scales.
 
-**Grip movesets (section 10).** Two-handed grips select a distinct combo set from existing data: swords -> `MovesGreatsword`,
-maces/scepter -> `MovesWarhammer`, staffs -> `MovesSpear`, each with WeaponHold's authored two-hand path (both hands on the
-haft). Fallbacks: idle/traversal/dodge/execution/casting poses are the moveset's own; no new clips were authored.
+**Grip movesets (section 10).** Every grip has its own move list; two-handed sets run on newly authored clips
+(`Art/PhaseVIII/grips.py` -> `DungeonGrips.bytes`, registered in `DungeonGait`'s bank list) with WeaponHold two-hand paths:
+- Sword family two hands (`MovesSwordTwo`): descending diagonal, rising cut, overhead finish, heavy plunge thrust.
+- Longsword: one hand (`MovesLongsword`) horizontal cut, reverse cut, thrust, parry window x1.2; two hands
+  (`MovesLongswordTwo`) diagonal, rising, overhead, crown heavy, guard x1.25 (reinforced deflection).
+- Katana: one hand (`MovesKatana`) drawing cut, return cut, thrust, iai heavy; two hands (`MovesKatanaTwo`) flowing cuts with
+  posture x1.25.
+- Mace / scepter two hands (`MovesMaceTwo`): planted rotational cleave, back wheel, crushing blow.
+- Staff two hands (`MovesStaffTwo`): jab, right and left swings, sweep (quarterstaff), hands 0.46 m apart on the haft.
+- One hand: spear (`MovesSpearOne`, guarded thrusts, reach x0.85), battle axe (`MovesAxeOne`), war hammer (`MovesHammerOne`),
+  single dagger (`MovesDaggerOne`).
+A grip's set never adds a hidden bonus: averages fold back to the profile (GripCheck "22/22 grip combo sets").
+Fallbacks: idle/traversal/dodge/execution/casting poses are the moveset's own.
 
-## 3. Gaps flagged
-- Section 13 kinds with no item in the game: wand, grimoire, crystal orb, greatstaff, standard and archmage staff,
-  enchanted sword, enchanted spear, Runic Gauntlet, chime, talisman, relic. Data and resolver support them.
-- Pilgrim Scepter has no table row: 90% / 100% chosen (between seal and staff). The blessed Mace is mapped to the enchanted
-  sword row (75% / 85%).
-- Spec lists spear, battle axe and warhammer as versatile; the game's spears, battleaxes and warhammers are authored two-handed
-  (models, the only movesets and WeaponHold paths). They stay TwoHanded: no one-handed moveset exists for them.
-- Shields stay one-handed (no braced-shield moveset or authored hold).
-- Paired daggers are reported as both hands full (a twin in each), not one-handed.
-- Item descriptions that promise "Arcane abilities are a fifth stronger" are now inaccurate for held conduits (asset text).
+**Starting values (Decision rule 2).** The section 9 table and section 13 conductivities are `Resources/GripTuning.asset`
+(`GripTuning`, Inspector-editable). Derived profiles read it live; migrated items carry their own editable profiles.
+
+**Migration.** `EquipmentMigration.Run` has been run: every hand item (47) carries an explicit hand rule, conduit kind,
+stow point and both profiles; held-conduit descriptions now state their Magic Conductivity (no flat bonus).
+
+## 3. Decisions applied and remaining deviations
+- Spears, battle axes and war hammers are Versatile (lead decision): two hands is their authored base, once; one hand is the
+  section 9 row taken back off (1/(1+x)), STR grade -1, with its own one-handed move list. Glaive, halberd, greataxe stay
+  two-handed. A spear in one hand goes beside a shield.
+- New Magic Conduit items (Resources/Loadout/Conduits, sold by the guild shop by value): Ashwood Wand (wand 100/-), Bound
+  Grimoire (100/115, Fireball sustained), Crystal Orb (95/115, slow long-range orb), Ironbound Greatstaff (-/145, area 1.8x),
+  Temple Chime (100), Carved Talisman (90), Saint's Relic (105), Runic Gauntlet (85, melee burst), Stormglass Spear (enchanted
+  spear 80/90). Every Specific requirement is now met: summon_wraith <- grimoire/staff/greatstaff; singularity <- staff/
+  greatstaff/orb; resurrection <- seal/scepter/chime/talisman/relic. Models are kitbashed from the shared materials.
+- Iron Dirk: a single one-handed dagger beside the paired Twin Fangs.
+- Pilgrim Scepter 90/100 accepted. Blessed Mace mapped to the enchanted sword row (75/85).
+- Not built, deviation: braced two-handed shield defence and shield charge. The off-hand two-hand path is for weapons (it
+  makes the item the active weapon and its moveset the combo set); a braced shield needs a guard-only grip with its own
+  guard pose and a charge attack with a body shove, which means new CombatController guard/charge rules in a file executions
+  and injury are also changing. Shields stay one-handed and refuse the grip with "Ward is held in one hand".
+- Not authored: standard and archmage staffs and an enchanted sword item (rows exist in GripTuning; the Staff and Mace cover
+  the kinds' spells).
 - Critical, execution, charge and hyperarmor profile values are data only until executions/charge read them.

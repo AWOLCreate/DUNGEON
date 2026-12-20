@@ -74,6 +74,9 @@ public class Inventory : MonoBehaviour
         currentWeight=0;
         DamageBonus=0;
         Defense=BlockBonus=Effort=0;
+        // Saved before the grip was recorded: a versatile two-hand-authored weapon with nothing in the other hand is in both.
+        var mainEntry=Gear(GearSlot.MainHand);
+        if(mainEntry!=null && !mainEntry.gripSet){mainEntry.twoHands=Grips.PrefersTwo(mainEntry.definition) && Gear(GearSlot.OffHand)==null && !mainEntry.sheathed;mainEntry.gripSet=true;}
         foreach(var entry in items)
         {
             currentWeight+=entry.TotalWeight;
@@ -199,6 +202,7 @@ public class Inventory : MonoBehaviour
         item.sheathed=false;
         item.offHand=offWeapon;
         item.twoHands=false;
+        Regrip();
         return Commit("Equip");
     }
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
@@ -213,6 +217,7 @@ public class Inventory : MonoBehaviour
         if(def.slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon || !def.moveset || !def.moveset.Valid || !def.equippedModel))return false;
         if(def.slot!=GearSlot.MainHand && def.category!=ItemKind.Armor)return false;
         item.equipped=true;item.sheathed=false;item.offHand=item.twoHands=false;
+        Regrip();
         return Commit();
     }
     public bool Unequip(int index)
@@ -223,6 +228,7 @@ public class Inventory : MonoBehaviour
         // Whatever a grip had put away comes back into the hand it left, if it is still carried (section 8).
         if(gone.twoHands || SlotOf(gone)==GearSlot.MainHand || SlotOf(gone)==GearSlot.OffHand)Regrip();
         gone.equipped=gone.sheathed=gone.offHand=gone.twoHands=false;
+        Regrip();
         return Commit("Unequip");
     }
     // Both hands back to the plain pair: nothing held in two hands, the off hand's stowed item back in it, and a weapon
@@ -235,7 +241,8 @@ public class Inventory : MonoBehaviour
             if(off.twoHands && main!=null)main.sheathed=false;
             off.twoHands=false;off.sheathed=false;
         }
-        if(main!=null && !Grips.MustTwoHand(main.definition))main.twoHands=false;
+        // A versatile item authored for two hands (spear, battle axe, war hammer) is taken in both while the other hand is empty.
+        if(main!=null && !Grips.MustTwoHand(main.definition)){main.twoHands=Grips.PrefersTwo(main.definition) && off==null;main.gripSet=true;}
     }
     public bool ToggleDraw()
     {

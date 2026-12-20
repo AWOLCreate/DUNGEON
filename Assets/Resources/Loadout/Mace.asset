@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.Mace
   displayName: Pilgrim's Mace
-  description: A flanged mace. Slower than a sword and harder to turn aside; divine
-    abilities are a tenth stronger while it is in hand.
+  description: 'A flanged mace, blessed: a Magic Conduit like an enchanted blade,
+    75% Magic Conductivity in one hand and 85% in both; Fireball leaves it as a fiery
+    arc. Slower than a sword and harder to turn aside.'
   rarity: 
   icon: {fileID: 2800000, guid: e0ee5d9d14662584094648da320dd267, type: 2}
   category: 2
@@ -34,6 +35,11 @@ MonoBehaviour:
   moveset: {fileID: 11400000, guid: dca2034ec84681a4ba0609385c27deb3, type: 2}
   damage: 20
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 0.92
   reach: 1.35
   defense: 0
@@ -48,7 +54,77 @@ MonoBehaviour:
   light: 0
   thrown: 0
   teaches: 
+  set: 
   arcane: 0
   divine: 0.1
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.75
+    manifestations:
+    - spell: fireball
+      manifestation: 5
+      radius: 1
+      speed: 1
+      range: 0.15
+      linger: 0
+  twoHand:
+    supported: 1
+    damage: 1.15
+    strScale: 6
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1.1
+    posture: 1.35
+    guard: 1.2
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 0b1e35cc9e907114db5fc45915fbe451, type: 2}
+    animation: MovesMaceTwo
+    conductivity: 0.85
+    manifestations:
+    - spell: fireball
+      manifestation: 5
+      radius: 1
+      speed: 1
+      range: 0.15
+      linger: 0
+  conduit: 11
+  stow: 1

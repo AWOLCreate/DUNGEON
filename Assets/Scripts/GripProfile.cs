@@ -70,13 +70,15 @@ public class GripProfile
     public static GripProfile Unsupported=>new(){supported=false};
 }
 
+
 // Rules over items: hand requirement, the profile for a grip, Magic Conduit kind and conductivity.
+// Starting values come from GripTuning (Resources/GripTuning.asset), tunable in the Inspector.
 public static class Grips
 {
     // Conductivity off a conduit's affinity (a staff channelling a divine prayer), as a share of its own.
-    public const float OffAffinity=.8f;
+    public static float OffAffinity=>GripTuning.Live.offAffinity;
     // Conductivity of an unaided hand for a spell that needs no conduit.
-    public const float Unaided=1f;
+    public static float Unaided=>GripTuning.Live.unaided;
 
     // Section 7: explicit rule, or the starting assignment for the item's family.
     public static HandRule Rule(ItemDefinition item)
@@ -90,20 +92,27 @@ public static class Grips
         if(!item)return HandRule.OneHanded;
         if(item.category==ItemKind.Weapon)
         {
+            string id=(item.id??"").ToLowerInvariant();
+            // Spears, battle axes and war hammers were authored for two hands but are versatile (section 7): their base
+            // numbers stay their two-handed performance and a one-handed grip is derived below them.
+            if(item.twoHanded && !item.paired && (id.Contains("spear") || id.Contains("battleaxe") || id.Contains("warhammer")))return HandRule.Versatile;
             // A pair is one blade in each hand: both hands are taken, there is nothing to change grip to.
             if(item.twoHanded || item.paired || item.weapon==WeaponClass.Bow)return HandRule.TwoHanded;
-            string id=(item.id??"").ToLowerInvariant();
-            // Small handles: rapier, mining picks (one-handed tools). Never two hands on them.
-            if(id.Contains("rapier") || id.Contains("pick"))return HandRule.OneHanded;
-            if(item.weapon==WeaponClass.Sword || item.weapon==WeaponClass.Mace || item.weapon==WeaponClass.Axe || item.weapon==WeaponClass.Polearm)return HandRule.Versatile;
+            // Small handles: rapier, daggers, mining picks (one-handed tools). Never two hands on them.
+            if(id.Contains("rapier") || id.Contains("pick") || item.weapon==WeaponClass.Dagger)return HandRule.OneHanded;
+            if(item.weapon==WeaponClass.Sword || item.weapon==WeaponClass.Mace || item.weapon==WeaponClass.Axe || item.weapon==WeaponClass.Polearm
+               || item.weapon==WeaponClass.Hammer)return HandRule.Versatile;
             return HandRule.OneHanded;
         }
-        // Off-hand pieces in the catalogue: seals, a buckler-sized ward, a wooden shield, torch and lantern.
+        // Off-hand pieces in the catalogue: seals, chimes, talismans, relics, a buckler-sized ward, a wooden shield, torch and lantern.
         return HandRule.OneHanded;
     }
     public static bool OneHandOk(ItemDefinition item)=>Rule(item)!=HandRule.TwoHanded;
     public static bool TwoHandOk(ItemDefinition item)=>Rule(item)!=HandRule.OneHanded;
     public static bool MustTwoHand(ItemDefinition item)=>Rule(item)==HandRule.TwoHanded;
+    // A versatile item whose base numbers are its two-handed performance: taken up in both hands when the other hand is
+    // free, and its one-handed grip is the derived one.
+    public static bool PrefersTwo(ItemDefinition item)=>item && item.twoHanded && !item.paired && Rule(item)==HandRule.Versatile;
 
     // The profile for a grip: the item's authored one, or the derived one. Never null; check supported.
     public static GripProfile Profile(ItemDefinition item,bool twoHanded)
@@ -120,30 +129,26 @@ public static class Grips
     }
 
     // --- Derived profiles (the migration) ------------------------------------------------------------------------
-    // Section 9 starting table, two-handed relative to one-handed: damage, attack speed, posture, stamina, guard.
-    static (float dmg,float spd,float pos,float sta,float grd)? Row(ItemDefinition item)
+    // The combo set of each grip, from the movesets that exist (section 10). The item's own moveset is kept for the grip
+    // its base numbers describe; the other grip brings its own set, folded back by EquipmentStats.
+    public static string TwoHandMoveset(ItemDefinition item)
     {
+        if(!item || !item.moveset)return null;
         string id=(item.id??"").ToLowerInvariant();
-        if(id.Contains("shortsword"))return (.05f,.05f,.10f,-.05f,.10f);
-        if(id.Contains("broadsword"))return (.18f,-.05f,.25f,.10f,.20f);
-        if(id.Contains("longsword"))return (.15f,.05f,.20f,.05f,.20f);
-        if(id.Contains("bastard"))return (.25f,0,.30f,.10f,.25f);
-        if(id.Contains("katana"))return (.12f,.08f,.18f,-.05f,.15f);
-        if(id.Contains("scimitar") || id.Contains("sabre"))return (.08f,.10f,.10f,-.05f,.05f);
-        if(id.Contains("battleaxe"))return (.20f,-.05f,.30f,.15f,.15f);
-        if(id.Contains("warhammer"))return (.25f,-.10f,.40f,.20f,.25f);
-        if(id.Contains("spear"))return (.12f,.05f,.20f,-.05f,.15f);
-        if(id.Contains("staff"))return (.15f,.15f,.25f,-.10f,.30f);
-        if(item.weapon==WeaponClass.Mace)return (.15f,0,.35f,.10f,.20f);
-        // Arming swords (the iron sword, the Wayfarer) and any other one-handed sword.
-        if(item.weapon==WeaponClass.Sword)return (.10f,0,.15f,0,.15f);
-        if(item.weapon==WeaponClass.Axe)return (.20f,-.05f,.30f,.15f,.15f);
-        return null;
+        if(item.moveset.name=="Sword" && id.Contains("longsword"))return "MovesLongswordTwo";
+        if(item.moveset.name=="Sword" && id.Contains("katana"))return "MovesKatanaTwo";
+        return item.moveset.name switch{"Sword"=>"MovesSwordTwo","MovesMace"=>"MovesMaceTwo","MovesStaff"=>"MovesStaffTwo",_=>null};
     }
-    // The two-handed combo set for a versatile family, from the movesets that exist (section 10).
-    public static string TwoHandMoveset(CombatMoveset oneHand)=>!oneHand?null:oneHand.name switch {
-        "Sword"=>"MovesGreatsword", "MovesMace"=>"MovesWarhammer", "MovesStaff"=>"MovesSpear", _=>null};
-    static CombatMoveset Moves(string name)=>string.IsNullOrEmpty(name)?null:Resources.Load<CombatMoveset>("Loadout/"+name);
+    public static string OneHandMoveset(ItemDefinition item)
+    {
+        if(!item || !item.moveset)return null;
+        string id=(item.id??"").ToLowerInvariant();
+        if(item.moveset.name=="Sword" && id.Contains("longsword"))return "MovesLongsword";
+        if(item.moveset.name=="Sword" && id.Contains("katana"))return "MovesKatana";
+        if(!PrefersTwo(item))return null;
+        return item.moveset.name switch{"MovesSpear"=>"MovesSpearOne","MovesBattleaxe"=>"MovesAxeOne","MovesWarhammer"=>"MovesHammerOne",_=>null};
+    }
+    public static CombatMoveset Moves(string name)=>string.IsNullOrEmpty(name)?null:Resources.Load<CombatMoveset>("Loadout/"+name);
 
     public static GripProfile Default(ItemDefinition item,bool twoHanded)
     {
@@ -151,18 +156,31 @@ public static class Grips
         var (kind,one,two)=ConduitDefault(item);
         p.conductivity=twoHanded?two:one;
         p.manifestations=ManifestDefault(item,kind,twoHanded);
-        // A two-handed-only item: its base numbers are its designed two-handed performance, applied once.
-        if(!twoHanded || MustTwoHand(item))return p;
-        var row=Row(item);
-        if(row is var (dmg,spd,pos,sta,grd))
+        var row=GripTuning.Live.Find(item);
+        var g=WeaponScaling.Of(item);
+        if(PrefersTwo(item))
         {
-            p.damage=1+dmg;p.attackSpeed=1+spd;p.posture=1+pos;p.stamina=1+sta;p.guard=1+grd;
+            // Base = two hands. One hand is the table row taken back off it, a Strength grade lower, with its own set.
+            if(twoHanded)return p;
+            if(row!=null){p.damage=1/(1+row.damage);p.attackSpeed=1/(1+row.attackSpeed);p.posture=1/(1+row.posture);p.stamina=1/(1+row.stamina);p.guard=1/(1+row.guard);}
+            if(g.str>ScaleGrade.E)p.strScale=g.str-1;
+            p.moveset=Moves(OneHandMoveset(item));
+            p.animation=p.moveset?p.moveset.name:null;
+            return p;
         }
+        if(!twoHanded)
+        {
+            p.moveset=Moves(OneHandMoveset(item));
+            p.animation=p.moveset?p.moveset.name:null;
+            return p;
+        }
+        // A two-handed-only item: its base numbers are its designed two-handed performance, applied once.
+        if(MustTwoHand(item))return p;
+        if(row!=null){p.damage=1+row.damage;p.attackSpeed=1+row.attackSpeed;p.posture=1+row.posture;p.stamina=1+row.stamina;p.guard=1+row.guard;}
         else {p.damage=1.1f;p.posture=1.15f;p.guard=1.15f;}
         // Two hands lend Strength a little more of the work: one grade up, never past S.
-        var g=WeaponScaling.Of(item);
         if(g.str!=ScaleGrade.None && g.str<ScaleGrade.S)p.strScale=g.str+1;
-        p.moveset=Moves(TwoHandMoveset(item.moveset));
+        p.moveset=Moves(TwoHandMoveset(item));
         p.animation=p.moveset?p.moveset.name:null;
         return p;
     }
@@ -192,40 +210,79 @@ public static class Grips
         bool off=aff==ConduitAffinity.Arcane && school==AbilityCategory.Divine || aff==ConduitAffinity.Divine && school==AbilityCategory.Arcane;
         return off?c*OffAffinity:c;
     }
-    // Section 13 table mapped onto the catalogue. Kinds with no item in the game (wand, grimoire, orb, greatstaff,
-    // enchanted spear, Runic Gauntlet) are supported by the data and the resolver but have nothing to attach to yet.
+    // The kind an item is: its explicit field, else read from the catalogue (the items made before the field existed).
+    static ConduitKind KindOf(ItemDefinition item)
+    {
+        if(item.conduit!=ConduitKind.None)return item.conduit;
+        string id=(item.id??"").ToLowerInvariant();
+        if(id.Contains("staff"))return ConduitKind.Staff;
+        if(id=="dungeon.symbol")return ConduitKind.Seal;
+        if(id.Contains("scepter"))return ConduitKind.Scepter;
+        // A blessed or enchanted weapon (the Mace carries divine power): a hybrid conduit like an enchanted sword.
+        if(item.category==ItemKind.Weapon && (item.arcane>0 || item.divine>0))return ConduitKind.EnchantedBlade;
+        // Any other off-hand focus with a magic value counts as a talisman.
+        if(item.slot==GearSlot.OffHand && (item.arcane>0 || item.divine>0))return ConduitKind.Talisman;
+        return ConduitKind.None;
+    }
+    // Section 13 table (GripTuning) mapped onto the catalogue.
     public static (ConduitKind kind,float one,float two) ConduitDefault(ItemDefinition item)
     {
         if(!item)return (ConduitKind.None,0,0);
+        var kind=KindOf(item);
+        if(kind==ConduitKind.None)return (kind,0,0);
+        var t=GripTuning.Live;
         string id=(item.id??"").ToLowerInvariant();
-        // Both staffs in the game are apprentice staffs (the Loadout "Apprentice's Staff" and the Armory "Apprentice Staff").
-        if(id.Contains("staff") && (id.Contains("apprentice") || (item.displayName??"").Contains("Apprentice")))return (ConduitKind.Staff,.85f,1f);
-        if(id.Contains("staff"))return (ConduitKind.Staff,1f,1.2f);                      // Standard staff
-        if(id=="dungeon.symbol")return (ConduitKind.Seal,1f,0);                          // Sacred seal
-        if(id.Contains("scepter"))return (ConduitKind.Scepter,.9f,1f);                   // no row: between seal and staff
-        // A blessed or enchanted weapon (the Mace carries divine power): a hybrid conduit like an enchanted sword.
-        if(item.category==ItemKind.Weapon && (item.arcane>0 || item.divine>0))return (ConduitKind.EnchantedBlade,.75f,.85f);
-        // Any other off-hand focus with a magic value (none today) counts as a talisman.
-        if(item.slot==GearSlot.OffHand && (item.arcane>0 || item.divine>0))return (ConduitKind.Talisman,.9f,0);
-        return (ConduitKind.None,0,0);
+        // Both old staffs in the game are apprentice staffs (the Loadout "Apprentice's Staff" and the Armory "Apprentice Staff").
+        if(kind==ConduitKind.Staff && (id.Contains("apprentice") || (item.displayName??"").Contains("Apprentice")))return (kind,t.apprenticeStaff.x,t.apprenticeStaff.y);
+        var row=t.Conduit(kind);
+        return row==null?(kind,1,1):(kind,row.oneHand,row.twoHand);
     }
-    // Section 14 starting overrides on the gear that exists: Fireball is a bigger, slower blast from a two-handed
-    // staff, a fiery arc from a blessed weapon, a quick spark from a seal. Every other spell keeps its own delivery.
+    // Section 14 starting overrides: Fireball is a bigger, slower blast from a two-handed staff, a fiery arc from a blessed
+    // weapon, a quick spark from a seal, a fast bolt from a wand, a lingering patch from a grimoire, a slow controllable
+    // orb, a short explosive punch from a gauntlet. Every other spell keeps its own delivery.
     static ManifestationOverride[] ManifestDefault(ItemDefinition item,ConduitKind kind,bool twoHanded)
     {
+        ManifestationOverride F(Manifestation m,float radius,float speed,float range,float linger=0)=>
+            new ManifestationOverride{spell="fireball",manifestation=m,radius=radius,speed=speed,range=range,linger=linger};
         switch(kind)
         {
             case ConduitKind.Staff:
-                return twoHanded?new[]{new ManifestationOverride{spell="fireball",manifestation=Manifestation.Area,radius=1.5f,speed=.85f,range=1.1f}}
-                    :Array.Empty<ManifestationOverride>();
-            case ConduitKind.EnchantedBlade:
-                return new[]{new ManifestationOverride{spell="fireball",manifestation=Manifestation.Melee,radius=1,speed=1,range=.15f}};
+                return twoHanded?new[]{F(Manifestation.Area,1.5f,.85f,1.1f)}:Array.Empty<ManifestationOverride>();
+            case ConduitKind.Greatstaff:return new[]{F(Manifestation.Area,1.8f,.75f,1.2f)};
+            case ConduitKind.EnchantedBlade:return new[]{F(Manifestation.Melee,1,1,.15f)};
+            case ConduitKind.EnchantedSpear:return new[]{F(Manifestation.Projectile,.8f,1.2f,1.35f)};
             case ConduitKind.Seal:
             case ConduitKind.Talisman:
-                return new[]{new ManifestationOverride{spell="fireball",manifestation=Manifestation.Projectile,radius=.7f,speed=1.5f,range=1}};
-            case ConduitKind.Scepter:
-                return new[]{new ManifestationOverride{spell="fireball",manifestation=Manifestation.Area,radius=1.2f,speed=1,range=.8f,linger=3}};
+            case ConduitKind.Relic:
+                return new[]{F(Manifestation.Projectile,.7f,1.5f,1)};
+            case ConduitKind.Chime:return new[]{F(Manifestation.Area,.9f,1,.6f)};
+            case ConduitKind.Scepter:return new[]{F(Manifestation.Area,1.2f,1,.8f,3)};
+            case ConduitKind.Wand:return new[]{F(Manifestation.Projectile,.8f,1.6f,1.1f)};
+            case ConduitKind.Grimoire:return new[]{F(Manifestation.Sustained,1.1f,.9f,1,twoHanded?5:4)};
+            case ConduitKind.Orb:return new[]{F(Manifestation.Projectile,1,.7f,1.25f)};
+            case ConduitKind.RunicGauntlet:return new[]{F(Manifestation.Melee,.9f,1,.2f)};
         }
         return Array.Empty<ManifestationOverride>();
     }
+}
+
+// Section 8 / 14: where put-away gear is carried. Hip: a blade at the hip (the old place). Back: long arms, staffs and
+// shields slung across the back. Belt: small items hung at the front of the belt.
+public enum StowPoint { Auto, Hip, Back, Belt }
+public static class Stows
+{
+    public static StowPoint Point(ItemDefinition item)
+    {
+        if(!item)return StowPoint.Hip;
+        if(item.stow!=StowPoint.Auto)return item.stow;
+        if(item.category==ItemKind.Light)return StowPoint.Belt;
+        if(item.category==ItemKind.Armor)return item.blockBonus>0 || item.defense>0?StowPoint.Back:StowPoint.Belt;
+        var kind=Grips.Conduit(item);
+        if(kind is ConduitKind.Wand or ConduitKind.Grimoire or ConduitKind.Orb or ConduitKind.RunicGauntlet)return StowPoint.Belt;
+        if(item.weapon==WeaponClass.Dagger || (item.id??"").ToLowerInvariant().Contains("pick"))return StowPoint.Belt;
+        if(item.twoHanded || item.reach>=1.8f || item.weapon is WeaponClass.Polearm or WeaponClass.Bow or WeaponClass.Greatsword or WeaponClass.Hammer)return StowPoint.Back;
+        return StowPoint.Hip;
+    }
+    // Staffs, spears and bows are slung head up; blades, axes and hammers hilt up, head down.
+    public static bool HeadUp(ItemDefinition item)=>item && (item.weapon is WeaponClass.Polearm or WeaponClass.Bow);
 }

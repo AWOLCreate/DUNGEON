@@ -13,17 +13,22 @@ using UnityEngine;
 public enum HitOutcome { None, Blocked, Parried, Absorbed, Glancing, Moderate, Heavy, Devastating, Fatal }
 public enum HitSide { Front, Rear, Left, Right }
 
+// Tunable in the InjuryTuning asset (its "hits" block).
+[System.Serializable]
 public sealed class HitTuning
 {
-    public static HitTuning Live=new();
-    // Share of maximum health taken: below glancing is Glancing, below moderate Moderate, below heavy Heavy, else Devastating.
+    public static HitTuning Live=>InjuryTuning.Live.hits;
+    [Tooltip("Share of maximum health taken: below glancing is Glancing, below moderate Moderate, below heavy Heavy, else Devastating.")]
     public float glancing=.04f,moderate=.12f,heavy=.25f;
+    [Tooltip("Below this health share, stagger susceptibility rises by up to lowBoost (0.6 = 60% more).")]
     public float lowHealth=.30f,lowBoost=.6f;
-    // Heavy and devastating blows add this much stagger on top of the blow's own (a big hit can stagger with a small value).
+    [Tooltip("Stagger a heavy and a devastating blow add on top of their own.")]
     public float heavyStagger=.35f,devastatingStagger=.7f;
+    [Tooltip("Chain limit: staggers inside chainWindow seconds multiply the threshold by chainScale each; recoveryGuard seconds of protection follow each stagger of staggerSeconds.")]
     public float chainWindow=4,chainScale=1.6f,recoveryGuard=.9f,staggerSeconds=.6f;
+    [Tooltip("Damage below chipShare of maximum health flinches at most once per chipGap seconds.")]
     public float chipShare=.03f,chipGap=1.2f;
-    // How long the body shows each outcome.
+    [Tooltip("Seconds and weight the body shows each outcome: None, Blocked, Parried, Absorbed, Glancing, Moderate, Heavy, Devastating, Fatal.")]
     public float[] showSeconds={0,.25f,.3f,.3f,.3f,.45f,.65f,.8f,0};
     public float[] showWeight={0,.25f,.2f,.3f,.15f,.4f,.75f,1f,0};
 }

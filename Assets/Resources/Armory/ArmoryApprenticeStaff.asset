@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.armory.apprenticestaff
   displayName: Apprentice Staff
-  description: 'A basic arcane catalyst: strengthens arcane abilities you have learned,
-    and strikes harder with Intelligence.'
+  description: 'A basic arcane Magic Conduit: 85% Magic Conductivity in one hand,
+    100% in both hands. It strikes harder with Intelligence.'
   rarity: Common
   icon: {fileID: 2800000, guid: b39b7759c4447674a829a6f6b638151a, type: 2}
   category: 2
@@ -67,3 +67,57 @@ MonoBehaviour:
   needDexterity: 0
   starterCost: 20
   outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.85
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1.15
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1.15
+    stamina: 0.9
+    posture: 1.25
+    guard: 1.3
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 69405f460432aef44b1e9dbe5da9b4ab, type: 2}
+    animation: MovesStaffTwo
+    conductivity: 1
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.5
+      speed: 0.85
+      range: 1.1
+      linger: 0
+  conduit: 1
+  stow: 2

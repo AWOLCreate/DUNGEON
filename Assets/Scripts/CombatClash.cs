@@ -18,16 +18,13 @@ public struct PartRule
 public sealed partial class CombatController
 {
     public int Ripostes {get;private set;}
-    public int Executions {get;private set;}
     public int Clashes {get;private set;}
     public int Stops {get;private set;}
     public ClashResult LastClash {get;private set;}
     public BodyPart LastPart {get;private set;}
     public float LastQuality {get;private set;}=1;
-    public MonsterBrain Victim {get;private set;}
     float stopUntil,stopAt;
     int clashedSequence=-1;
-    bool executing;
 
     // --- Hit-stop --------------------------------------------------------------
     // Presentation only: the pose holds for a few hundredths of a second. Progress, contact windows,
@@ -61,66 +58,6 @@ public sealed partial class CombatController
         if(Begin(0,true))return true;
         reaction=saved;
         return false;
-    }
-
-    // --- Finishing strikes ---------------------------------------------------------
-    AttackDefinition Finisher=>Style.Resolve(AttackContext.Execution,false)??Style.Resolve(AttackContext.Execution,true);
-    // The creature a finishing strike would be aimed at: broken, nearly dead, in front, in reach, in sight, level.
-    public MonsterBrain Finishable()
-    {
-        var rules=CombatTuning.Live;
-        MonsterBrain best=null;
-        float nearest=float.MaxValue;
-        foreach(var body in MonsterVolumes.Active)
-        {
-            var m=body.Brain;
-            if(!m || !m.Finishable(this))continue;
-            var flat=Vector3.ProjectOnPlane(m.transform.position-transform.position,Vector3.up);
-            float gap=flat.magnitude-m.Size;
-            // Some bodies stand well inside their own footprint, and some cannot be reached bare-handed at all.
-            float allowed=Weapon || m.data.finishUnarmed?ExecuteReach*m.data.finishGap:0;
-            if(gap>allowed || gap>=nearest || Mathf.Abs(m.transform.position.y-transform.position.y)>rules.executeStep ||
-               Vector3.Angle(transform.forward,flat)>rules.executeArc*.5f || !m.Clear(transform.position+Vector3.up*1.2f,transform))continue;
-            nearest=gap;best=m;
-        }
-        return best;
-    }
-    // A finishing strike is only offered where it can land: no further than the weapon in hand actually reaches.
-    public float ExecuteReach=>Mathf.Min(CombatTuning.Live.executeRange,Weapon?Weapon.reach*CombatTuning.Live.executeBlade:CombatTuning.Live.executeFist);
-    public bool CanExecute=>isActiveAndEnabled && player.enabled && !health.IsDead && !MenuOpen && !player.UsingDoor && !Broken &&
-        (CanInteract || Guarding) && Grounded && Clearance && Finisher!=null && Stamina>=Finisher.stamina;
-    // Deliberate, optional and unprotected. Nobody is moved into place: the strike has to reach on its own.
-    public bool Execute()
-    {
-        if(DungeonParty.Guest || !CanExecute)return false;
-        var target=Finishable();
-        var move=Finisher;
-        if(!target || !target.Claim(this,move.duration*move.active.y/(Weapon?Weapon.speed:1)+.12f))return false;
-        if(Guarding)Guard(false);
-        executing=true;
-        bool began=Begin(0,true);
-        executing=false;
-        if(!began || Attack==null || Attack.context!=AttackContext.Execution)
-        {
-            target.Release(this);
-            return false;
-        }
-        Victim=target;
-        AudioCuePlayer.Play("Gather",transform.position+Vector3.up,Bus.Combat,.4f,false,60);
-        return true;
-    }
-    void ReleaseVictim()
-    {
-        if(Victim)Victim.Release(this);
-        Victim=null;
-    }
-    void DrawFinish()
-    {
-        if(pawn || MenuOpen || DungeonParty.Menu || Attack!=null || !CanExecute || !Finishable())return;
-        var saved=GUI.color;
-        GUI.color=new Color(1,.86f,.45f);
-        GUI.Label(new Rect(Screen.width*.5f-70,Screen.height*.5f+54,140,22),"["+CombatTuning.Live.executeKey+"]  Finish");
-        GUI.color=saved;
     }
 
     // --- Clashes -----------------------------------------------------------------------

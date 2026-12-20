@@ -1,0 +1,74 @@
+{
+ "TwoDiagonal": {
+  "frames": 22,
+  "prep": 0.27,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoRising": {
+  "frames": 21,
+  "prep": 0.25,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoOverhead": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoPlunge": {
+  "frames": 24,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoFlow": {
+  "frames": 19,
+  "prep": 0.22,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoWheel": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoWheelBack": {
+  "frames": 25,
+  "prep": 0.29,
+  "mode": "stand",
+  "sword": true
+ },
+ "TwoCrush": {
+  "frames": 30,
+  "prep": 0.33,
+  "mode": "stand",
+  "sword": true
+ },
+ "StaffJab": {
+  "frames": 16,
+  "prep": 0.2,
+  "mode": "stand",
+  "sword": true
+ },
+ "StaffSwingR": {
+  "frames": 19,
+  "prep": 0.23,
+  "mode": "stand",
+  "sword": true
+ },
+ "StaffSwingL": {
+  "frames": 19,
+  "prep": 0.23,
+  "mode": "stand",
+  "sword": true
+ },
+ "StaffSweep": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ }
+}

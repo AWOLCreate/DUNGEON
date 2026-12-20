@@ -23,6 +23,8 @@ public static class InjuryCheck
     static int count,errors;
     static IEnumerator<object> job;
     static string settingsWas;
+    // ExecutionLedger.Boot owns HitReaction.Protected; the trial borrows it for one check and puts it back.
+    static Func<Component,bool> protectedWas;
     public static string Captures=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Dungeon-logs","injury");
     static InjuryCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
     static void Ok(bool pass,string what){count++;if(!pass){errors++;Debug.LogError("INJURY FAIL "+what);}else Debug.Log("INJURY PASS "+what);}
@@ -41,7 +43,8 @@ public static class InjuryCheck
         try{job??=Play().GetEnumerator();if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
         Time.timeScale=1;
-        HitReaction.Protected=null;Heartbeat.Override=null;InjuryVignette.Override=null;
+        if(protectedWas!=null)HitReaction.Protected=protectedWas;
+        Heartbeat.Override=null;InjuryVignette.Override=null;
         foreach(var k in new[]{"InjuryRed","PulseReduction","Heartbeat"})PlayerPrefs.DeleteKey(GameSettings.StorageKey+"."+k);
         GameSettings.StorageKey=settingsWas;GameSettings.Forget();
         SessionState.SetBool(Key,false);
@@ -155,13 +158,13 @@ public static class InjuryCheck
         {
             bag.AddItem(weapon.Create());
             int w=bag.items.FindIndex(i=>i.definition==weapon);
-            bool equipped=false;for(int i=0;i<120 && !(equipped=bag.Equip(w,GearSlot.MainHand));i++)yield return null;
+            bool equipped=false;for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !(equipped=bag.Equip(w,GearSlot.MainHand));)yield return null;
             Ok(equipped,$"equip {weapon.displayName} (phase {combat.Phase})");
-            for(int i=0;i<120 && !combat.CanInteract;i++)yield return null;
+            for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !combat.CanInteract;)yield return null;
             foreach(var _ in Frames(2))yield return null;
             bool held=combat.Weapon==weapon;
             w=bag.items.FindIndex(i=>i.definition==weapon);
-            bool gone=false;for(int i=0;i<120 && !(gone=bag.DropAny(bag.items.FindIndex(x=>x.definition==weapon),1,p.transform.position+p.transform.forward*1.05f+Vector3.up*.72f));i++)yield return null;
+            bool gone=false;for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !(gone=bag.DropAny(bag.items.FindIndex(x=>x.definition==weapon),1,p.transform.position+p.transform.forward*1.05f+Vector3.up*.72f));)yield return null;
             foreach(var _ in Frames(3))yield return null;
             Ok(held && gone && !bag.items.Any(i=>i.definition==weapon) && combat.Weapon==null,$"an equipped {weapon.displayName} is unequipped and dropped in one action; the hand is empty afterwards (held {held}, dropped {gone})");
         }
@@ -244,7 +247,7 @@ public static class InjuryCheck
         bag.AddItem(Professions.Item(Professions.Bandage).Create(2));
         int Bandages()=>bag.items.Where(i=>i.definition && i.definition.id==Professions.Bandage).Sum(i=>i.quantity);
         var dress=BandageAction.Of(combat);
-        for(int i=0;i<120 && !combat.CanInteract;i++)yield return null;
+        for(float until=Time.realtimeSinceStartup+3;Time.realtimeSinceStartup<until && !combat.CanInteract;)yield return null;
         bool began=dress.Begin(Professions.Bandage,out var said);said+=$" [phase {combat.Phase}]";
         foreach(var _ in Wait(.4f))yield return null;
         hp.TakeDamage(1);
@@ -306,10 +309,12 @@ public static class InjuryCheck
         Ok(!dr.Judge(5,.8f,false,Vector3.forward).stagger,"at full health a 0.8 blow does not stagger");
         dh.ConfigureState(100,20,false);var dr2=new GameObject("Injury dummy 2").AddComponent<Health>();dr2.ConfigureState(100,20,false);
         Ok(HitReaction.Of(dr2).Judge(5,.8f,false,Vector3.forward).stagger,"at 20% health the same 0.8 blow staggers (low health raises susceptibility)");
+        protectedWas=HitReaction.Protected;
+        Ok(protectedWas!=null,"the execution system has installed its protected-frames hook (ExecutionLedger.Boot)");
         HitReaction.Protected=c=>true;
         var dr3=new GameObject("Injury dummy 3").AddComponent<Health>();dr3.ConfigureState(100,100,false);var r3=HitReaction.Of(dr3);
         Ok(!r3.Judge(40,3,false,Vector3.forward).stagger && !r3.Flinch(40,false) && r3.Last==HitOutcome.None,"inside protected execution frames nothing staggers, flinches or shows");
-        HitReaction.Protected=null;
+        HitReaction.Protected=protectedWas;
         Ok(r3.Flinch(1,false) && !r3.Flinch(1,false) && r3.Flinch(20,false),"chip damage flinches once per gap; a real blow still flinches");
         UnityEngine.Object.Destroy(dummy);UnityEngine.Object.Destroy(dr2.gameObject);UnityEngine.Object.Destroy(dr3.gameObject);
         // Status ticks are not blows.
@@ -387,8 +392,8 @@ public static class InjuryCheck
         hp.ConfigureState(100,8,false);yield return null;state.Settle();veil.Evaluate();
         Ok(veil.Alpha[2]>veil.Alpha[0],"near death uses the darkest, widest ring");
         foreach(var _ in Wait(1.5f))yield return null;
-        float maxPulse=0;for(int i=0;i<60;i++){veil.Evaluate();maxPulse=Mathf.Max(maxPulse,veil.Pulse);yield return null;}
-        GameSettings.PulseReduction=1;float reduced=0;for(int i=0;i<60;i++){veil.Evaluate();reduced=Mathf.Max(reduced,veil.Pulse);yield return null;}
+        float maxPulse=0;for(float until=Time.realtimeSinceStartup+1.5f;Time.realtimeSinceStartup<until;){veil.Evaluate();maxPulse=Mathf.Max(maxPulse,veil.Pulse);yield return null;}
+        GameSettings.PulseReduction=1;float reduced=0;for(float until=Time.realtimeSinceStartup+1.5f;Time.realtimeSinceStartup<until;){veil.Evaluate();reduced=Mathf.Max(reduced,veil.Pulse);yield return null;}
         Ok(maxPulse>.2f && reduced==0,$"the edge pulses with the heartbeat (peak {maxPulse:0.00}) and pulse reduction 100% holds it steady ({reduced:0.00})");
         GameSettings.InjuryRed=0;veil.Evaluate();
         Ok(veil.Total==0,"intensity 0 turns the red edge off");
@@ -441,6 +446,19 @@ public static class InjuryCheck
     // ---- Pure rules ---------------------------------------------------------------------------------------------------
     static void Pure()
     {
+        // Decision rule 2 (ledger R27.1 and the starting values of R26-R32): the values live in an Inspector asset.
+        var tuning=Resources.Load<InjuryTuning>("Injury/InjuryTuning");
+        Ok(tuning && InjuryTuning.Live==tuning && Near(tuning.loadMove[2],.85f) && Near(tuning.move[3],.85f) && Near(tuning.heartBpm[3],130) && Near(tuning.hits.chainScale,1.6f),
+            "InjuryTuning.asset (Resources/Injury) is what gameplay reads, holding the spec's starting values");
+        if(tuning)
+        {
+            float was=tuning.loadMove[2];tuning.loadMove[2]=.8f;
+            float edited=InjuryRules.Speed(4,.82f,1);
+            tuning.loadMove[2]=was;
+            tuning.useMoveCurve=true;float curved=InjuryRules.MoveFactor(InjuryBand.Critical,.22f);tuning.useMoveCurve=false;
+            Ok(Near(edited,3.2f) && Near(InjuryRules.Speed(4,.82f,1),3.4f) && curved>.75f && curved<.85f,
+                $"editing the asset changes play at once (Burdened 0.80 gives {edited:0.00} m/s) and the optional health curve gives {curved:0.000} at 22%");
+        }
         var edges=new (float h,InjuryBand b)[]{(.71f,InjuryBand.Healthy),(.70f,InjuryBand.Wounded),(.51f,InjuryBand.Wounded),(.50f,InjuryBand.Injured),(.31f,InjuryBand.Injured),
             (.30f,InjuryBand.Critical),(.16f,InjuryBand.Critical),(.15f,InjuryBand.NearDeath),(.01f,InjuryBand.NearDeath)};
         Ok(edges.All(e=>InjuryRules.Plain(e.h)==e.b),"band edges: "+string.Join(" ",edges.Select(e=>$"{e.h:P0}={InjuryRules.Plain(e.h)}")));
@@ -468,5 +486,19 @@ public static class InjuryCheck
         float first=take.Take(half).Max(Mathf.Abs),second=take.Skip(half/2).Max(Mathf.Abs);
         Ok(Near(peak,.891f,.01f) && Near(take.Length/(float)HeartbeatForge.Rate,.44f,.01f) && Mathf.Abs(take[0])<.01f && Mathf.Abs(take[^1])<.01f,
             $"the generated take is 0.44 s, peaks at -1 dBFS ({peak:0.000}) and starts and ends silent (no clicks)");
+    }
+}
+
+// Creates Assets/Resources/Injury/InjuryTuning.asset with the spec's starting values if it is missing.
+//   -executeMethod InjuryTuningAsset.Make   prints "INJURYTUNING made|kept <path>"
+public static class InjuryTuningAsset
+{
+    public const string Path="Assets/Resources/Injury/InjuryTuning.asset";
+    public static void Make()
+    {
+        bool had=AssetDatabase.LoadAssetAtPath<InjuryTuning>(Path);
+        if(!had){AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<InjuryTuning>(),Path);AssetDatabase.SaveAssets();}
+        Debug.Log($"INJURYTUNING {(had?"kept":"made")} {Path}");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
     }
 }

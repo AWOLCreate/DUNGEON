@@ -47,11 +47,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 3 | Empty off-hand and thumb | rig | Implemented | RigCheck 176/0 |
 | 4 | Directional lean and weight transfer | rig | Implemented | RigCheck 176/0 |
 | 5 | Camera independence | rig | Verified (camera 0.0000 deg pitch/roll through cast, sprint turn, heavy hit, execution) | RigCheck 176/0 |
-| 6 | Full-body combat energy | rig | Partial: cast gather/drive; schools, channels, parry not done | RigCheck |
+| 6 | Full-body combat energy | rig | Implemented (11 school profiles, toggle/hold/charge, deflection, commitment; charge cast and VFX-off captures pending) | RigCheck |
 | 7 | Hand requirements per item | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 8 | Grip switching in either hand | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 9 | Independent grip profiles | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
-| 10 | Grip-specific movesets | equipment | Partial: 2H selects a distinct combo set; no new clips | GripCheck 42/0 (merge 9bd59c8) |
+| 10 | Grip-specific movesets | equipment | Implemented (12 two-handed clips, 11 grip move lists; braced shield pending) | GripCheck 42/0 (merge 9bd59c8) |
 | 11 | Magic Conduit term | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 12 | Compatible equipment requirements | equipment | Implemented | GripCheck 42/0 (merge 9bd59c8) |
 | 13 | Magic scaling by item and grip | equipment | Implemented (casting must apply) | GripCheck 42/0 (merge 9bd59c8) |
@@ -60,11 +60,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 16 | Standardize activation | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
 | 17 | Reliable commitment | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
 | 18 | Interruption and feedback | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
-| 19 | Actionable posture breaks | executions | In progress (worker running) | |
-| 20 | Execution choreography and immunity | executions | In progress (worker running) | |
-| 21 | Weapon-specific executions | executions | In progress (worker running) | |
-| 22 | Visual telegraphs instead of text | executions | In progress (worker running) | |
-| 23 | Skull asset and UI | executions | In progress (worker running) | |
+| 19 | Actionable posture breaks | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 20 | Execution choreography and immunity | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 21 | Weapon-specific executions | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 22 | Visual telegraphs instead of text | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 23 | Skull asset and UI | executions | Implemented (merged 1a84847; EXEC 45/0) | |
 | 24 | Gradual darkness in Kista | lighting | In progress (worker running) | |
 | 25 | Volumetric lighting | lighting | In progress (worker running) | |
 | 26 | Hit reactions | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
@@ -129,7 +129,15 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - 134191f sp/qa: Art/QA/REQUIREMENTS_LEDGER.md (973 rows).
 
+- 1a84847 sp/executions: ExecutionLedger (one reservation, scoped immunity, all exits), 15 family variants (DungeonFinish poses), crimson UnblockableGlow, procedural skull (image generation unavailable), all combat text removed, ExecutionRules asset. Open: R20.4 no IK, R22.16 pipeline cost unmeasured, glow/skull not seen in dungeon light.
+
+- 9ca073d sp/injury2: InjuryCheck real-time waits, InjuryTuning ScriptableObject asset, execution hook preserved. Injury pass 3 running (R32.8, R30.17, R31.4).
+
+- 491fd8d sp/equipment corrective: DungeonGrips clips, grip move lists, spears/axes/hammers versatile, Iron Dirk, 9 conduit items, GripTuning asset, stow points, gamepad grip, migration run. GRIP 66/0.
+- 691ccf0 sp/rig2: offEmpty/mainEmpty, weapon-grip thumb hinge fixed (fist base restored), sprint 16.6 deg, school cast profiles, limp, directional blow poses, RigTuning asset. RIG 202/0.
+
 ## Known test conflicts
+- InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.

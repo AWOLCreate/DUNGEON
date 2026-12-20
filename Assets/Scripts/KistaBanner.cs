@@ -15,10 +15,10 @@ public struct BossView
 
 public sealed partial class KistaSovereign
 {
-    public string Notice=>Awakening?"THE KING AWAKENS    /    He cannot be harmed until he rises"
-        :Phase=="Decree"?"ROYAL DECREE    /    Hold    /    the reverse strike is coming"
-        :Opening?"OPENING    /    Strike now"
-        :Phase=="Reprisal"?"ROYAL REPRISAL    /    Heavy, running or leaping blows are answered    /    Strike light"
+    // Section 22: names only, no combat instructions (no "strike now", "unblockable", "guard").
+    public string Notice=>Awakening?"THE KING AWAKENS"
+        :Phase=="Decree"?"ROYAL DECREE"
+        :Phase=="Reprisal"?"ROYAL REPRISAL"
         :Attack!=null && Age<Attack.startup+Attack.active?Hint(Attack):"";
     public string Wire=>Phase+";"+Stage+";"+(Armored?1:0)+";"+(posture.Broken?1:0)+";"+Notice;
     public BossView View=>new BossView{shown=target && !target.IsDead && !Life.IsDead && Phase!="Throne",title=data.title,hint=Notice,phase=Phase,
@@ -88,12 +88,12 @@ public sealed partial class KistaWorld
         }
         GUI.color=v.stage==2?new Color(.6f,.86f,1):new Color(.8f,.76f,.68f);
         GUI.Label(new(x+40,y+1,150,20),v.stage==2?"II   UNBOUND":"I   ENTHRONED");
-        if(v.armored){GUI.color=new(.8f,.84f,.92f);GUI.Label(new(x+width-80,y+2,80,20),"ARMORED");}
+        // Armour as a steel mark, not a word.
+        if(v.armored){GUI.color=new(.8f,.84f,.92f);GUI.DrawTexture(new(x+width-20,y+7,10,10),Texture2D.whiteTexture);}
         GUI.color=new(.83f,.16f,.12f);GUI.DrawTexture(new(x+5,y+23,(width-10)*Mathf.Clamp01(v.health),6),Texture2D.whiteTexture);
         GUI.color=new Color(.12f,.08f,.05f);GUI.DrawTexture(new(x+5,y+32,width-10,5),Texture2D.whiteTexture);
         GUI.color=v.broken?Color.white:v.posture>=.8f?new(1,.43f,.08f):new(1,.78f,.25f);
         GUI.DrawTexture(new(x+5,y+32,(width-10)*Mathf.Clamp01(v.broken?1:v.posture),5),Texture2D.whiteTexture);
-        if(v.broken)GUI.Label(new(x+5,y+37,width,22),"BROKEN");
         GUI.color=old;
         if(!string.IsNullOrEmpty(v.hint))GUI.Box(new(x,y-32,width,29),v.hint);
     }

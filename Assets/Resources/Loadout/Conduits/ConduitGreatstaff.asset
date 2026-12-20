@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ConduitGreatstaff
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.conduit.greatstaff
+  displayName: Ironbound Greatstaff
+  description: 'A Magic Conduit: a tall iron-banded staff crowned with crystal, too
+    heavy for one hand. Heavy dedicated casting; Fireball becomes a wide, slow blast.
+    Magic Conductivity 145% in both hands.'
+  rarity: 
+  icon: {fileID: 2800000, guid: 50df5485613201544bc43a12f850354d, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 5772064349981014304, guid: f6489f1c55846b741a805b5908c1ae85, type: 3}
+  equippedModel: {fileID: 9076189851142804424, guid: 4dfd9d10d27140e41a6ad469b172edc2, type: 3}
+  weight: 5
+  value: 110
+  stackLimit: 1
+  weapon: 5
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: 69405f460432aef44b1e9dbe5da9b4ab, type: 2}
+  damage: 18
+  bonusDamage: 0
+  scaled: 1
+  strScale: 0
+  dexScale: 0
+  intScale: 5
+  faithScale: 0
+  speed: 0.85
+  reach: 2.2
+  defense: 0
+  blockBonus: 0
+  durability: 180
+  clash: 1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.5625
+  sweepEnd: 1.7
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0.25
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 3
+  profilesAuthored: 1
+  oneHand:
+    supported: 0
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 1.45
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.8
+      speed: 0.75
+      range: 1.2
+      linger: 0
+  conduit: 2
+  stow: 2

@@ -17,6 +17,8 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
     float cancelAt;
     Transform visualOffset;
     DungeonGait gait;
+    // The pose writer, for trials and the first-person arms (what it last applied).
+    public DungeonGait Gait=>gait;
     public float ContactPhase=>gait?.ContactPhase??0;
     public float GaitPhase => gait?.Phase ?? 0;
     public string DebugPose => dead?"Ragdoll":gait?.DebugPose;
