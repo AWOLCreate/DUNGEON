@@ -188,12 +188,12 @@ public static partial class CastCheck
             int motes=h?h.Motes:0;
             // The motes are at chest height around the caster, about a metre out.
             var spots=h?h.Spots.Select(s=>s-p.transform.position).ToList():new List<Vector3>();
-            bool ring=spots.Count==3 && spots.All(s=>Mathf.Abs(new Vector2(s.x,s.z).magnitude-ArcaneHalo.Ring)<.05f && s.y>.9f && s.y<1.4f);
+            bool ring=spots.Count==3 && spots.All(s=>Mathf.Abs(new Vector2(s.x,s.z).magnitude-ArcaneHalo.Ring)<.05f && s.y>.8f && s.y<1.25f);
             var first=spots.Count>0?spots[0]:Vector3.zero;
             foreach(var _ in Seconds(.5f))yield return null;
             var later=h?h.Spots.Select(s=>s-p.transform.position).FirstOrDefault():Vector3.zero;
             // Looked at from the caster's own eyes, turned down a little so the ring is in view.
-            look.localRotation=Quaternion.Euler(28,0,0);yield return null;
+            look.localRotation=Quaternion.Euler(22,0,0);yield return null;
             Shot("Exotic_Halo_Circling",true,true);
             foreach(var _ in Seconds(1))yield return null;
             Ok(h && motes==ArcaneHalo_Motes && ring && Vector3.Distance(first,later)>.3f && h.Strikes==0 && d[2]==1 && d[4]==1 && Mathf.Abs(mana-combat.Mana-caster.Cost(halo))<.05f,

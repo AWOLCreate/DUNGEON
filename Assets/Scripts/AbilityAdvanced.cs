@@ -159,7 +159,7 @@ public sealed partial class AbilityCaster
     }
     public void HaloStrike(MonsterBrain m,AbilityDefinition a,Vector3 from)
     {
-        SpellEffect.Arc(a,new List<Vector3>{from,m.Center});
+        ArcaneHalo.Streak(from,m.Center,a.tint);
         SpellVisual.Impact(m.Center,from-m.Center,a.tint,1.2f);
         var keep=live;live=haloPower;
         try{Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-transform.position));}
