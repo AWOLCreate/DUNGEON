@@ -686,3 +686,94 @@ placement sits on the edge of that band, which is why a 0.14 s difference in whe
 - The Kinds trial's "pursuit limit: the Knight" check failed in 2 runs of 5: the Knight had not left its ground (12.7 m
   of a 20 m leash) but was read in `Investigate`, which the check did not accept. The Knight is meant to go and look
   and come back; the check now watches it 12 s longer and fails only if it leaves its ground. No game code changed.
+
+## 15. Pass 6 (branch `sp/ecology6`)
+
+### The Grave Brute's blocking capsule (0.86 m -> 0.6 m)
+Root cause of the light cut that missed an idle Brute at 1.55 m (section 14): the Brute's `CapsuleCollider` was as wide
+as its `MonsterDefinition.radius` (0.86 m), but its drawn body below a man's shoulder reaches 0.62-0.71 m forward (its
+fists; its belly less). A player (capsule 0.5 m) was stopped 1.38 m from its middle, and the sword only reaches the
+torso volumes to about 1.48 m: a band of 0.10 m in which a cut lands.
+
+Change: the prefab's capsule and the builder (`PhaseIIIBuild.BruteBlock` in `PhaseIIICourt.cs`) are 0.6 m.
+`Brute.asset` radius stays 0.86 m, so spacing, reach, movement, spell sizes and spawn spacing (`MonsterBrain.Size`) are
+as before. Hit volumes are unchanged.
+
+`EcologyCheck.Brute` (CombatLab scene; measures the baked drawn body by height band, the hit volumes, the capsule, how
+close the player's controller can stand, then makes real light cuts every 5 cm outward):
+
+| | capsule | player stands at | air to its drawn front below 1.8 m | a light cut lands | band |
+|---|---|---|---|---|---|
+| before (HA3Brute, `ECO results 2 checks, 1 failures`) | 0.86 m | 1.38 m | 0.26 m | 1.38-1.48 m | 0.10 m |
+| after (HD1Brute, `ECO results 2 checks, 0 failures`) | 0.60 m | 1.12 m | 0.00 m | 1.12-1.52 m | 0.40 m |
+| Scavenger, for comparison | | | | 0.81-1.31 m | 0.50 m |
+| Hound, for comparison | | | | 0.89-1.29 m | 0.40 m |
+
+Captures looked at (scratch, not committed): before, side and first-person style view: the player stands well short of
+the Brute with air between his hand and its belly; after, side and view: he stands at its fists, his head at its belt,
+no part of him inside it.
+
+What follows from a thinner capsule (not changed, stated as risk): its arms hang 1.09-1.17 m out to the side, so from
+the side a player can stand under an arm; rays and projectiles that test the capsule (not the hit volumes) see 0.6 m.
+
+Regression runs on the branch after the change: `COMBAT checks 149, failures 0` (HD1CombatLab), `III results 10 checks,
+0 failures` (HD1Posture), Lab `ECO results 53 checks, 0 failures`, World `ECO results 30 checks, 0 failures`, Spawn
+`ECO results 7 checks, 0 failures`, `EXEC results 69 checks, 0 failures`, `TRAP results 50 checks, 0 failures`,
+`AMBUSH results 79 checks, 0 failures`, Temper `III results 10 checks, 0 failures`, Rage `III results 8 checks, 0
+failures`, `INJURY results 95 checks, 0 failures`, `CAMPAIGN results 23 checks, 0 failures`.
+
+### Fixtures across a quit (`EcologyCheck.FixQuit` / `FixResume`)
+The trial sets one fixture of each kind the dungeon has to another state by the fixture's own action (a mimic by killing
+it as the player, a deposit by working two pieces out of it), closes the game through `SaveVault.Quit`, and in a second
+process presses Continue and reads each one, then saves again and compares all states.
+
+| Run | Fixtures set and read back | Result lines |
+|---|---|---|
+| Kista seed 7 | brazier, shrine, gate (open), lever, cache | HD1FixQuit7 `ECO results 2 checks, 0 failures`, HD1FixResume7 `ECO results 3 checks, 0 failures` |
+| Kista seed 4 (first seed whose plan rolls a mimic on day 1) | brazier, shrine, cache, mimic lure, gate | HD1FixQuitM 2/0, HD1FixResumeM `ECO results 3 checks, 0 failures` |
+| Hollowdeep seed 11 | brazier, mineral deposit (6 of 8 left), cache, shrine, works door, mine engine, mine lever; minecart read only | HD1FixQuitH 2/0, HD1FixResumeH `ECO results 3 checks, 0 failures` |
+
+Three faults found by it and fixed:
+- **A Hollowdeep save could not be continued after a restart.** Nothing is selected at the title screen in a new
+  process, so the ruins of Kista were built and the save refused as another dungeon. `ExpeditionSave.Scene` now selects
+  the saved destination before the dungeon is made (and gives the save up if that destination is no longer built).
+- **A fixture left in its resting state was not written.** Only non-zero states were kept, so a deposit worked out to
+  0 pieces, or a lever pushed back, came back as built. Every named fixture's state is written now.
+- **A mimic the player killed was built again alive.** `CreatureSave` skipped every one-of-a-kind creature. A dead
+  mimic's body is restored with the player's harvest right; its lure removes the rebuilt one; and the lure's state is
+  carried forward on later saves although the fixture itself is gone ("r8.mimic: not there (left at 2, built at 0), a
+  mimic alive there False, its body there True, the player's to carve True").
+
+Not persisted (by inspection, `Minecart` has no `Restore`): where a minecart stands and what is loaded in it.
+
+### The old generator (`EcologyCheck.Legacy`, `PhaseIIITest.Tour`)
+`DungeonGenerationDirector.SpawnEnemy` (the only user of the scene's Enemy template, whose agent pass 5 turned off)
+cannot be reached: the old generator also puts the template away and sets dens whenever the Scavenger, Hound and Brute
+definitions exist, which is always. The old generator itself runs only under the editor batch switch `Kista.Legacy`;
+in play `DestinationDefinition.Active` always gives a destination with a kit. HD9Legacy `ECO results 2 checks, 0
+failures`: "sends out none of the first game's enemies ...: 1 EnemyAI in the scene, the template 'Legacy hunt template'
+put away (active False) with its agent off (True); 5 dens set instead"; no agent error in sixty seconds.
+Found and not fixed (not reachable in play, and the same with the scene and generator from before pass 5, HD8LegacyOld):
+the old generator's NavMesh stops short of its dungeon (mesh spans y 0-6, the dungeon is at y 260), so what its dens
+send stands still. `PhaseIIITest.Tour` (the Phase VI tour, which uses the switch) gives `III results 30 checks, 3
+failures` on the branch (HC2Tour) and the same three on master without this pass's changes (HC3TourMaster): "parallel
+upper/lower profiles and dry UI", "royal parry", "safe posture recovery". None concerns creatures or the generator.
+
+### RigCheck on current master
+Not 0 failures every run. On the branch: HD1Rig and HD4Rig `RIG results 274 checks, 1 failures` ("a blow moves the body
+away from where it came from": the blow from the left moves the pelvis -0.1 to 0.4 cm where 0.5 is asked), HD2Rig
+`RIG results 274 checks, 0 failures`, HD3Rig 1 failure (the greatstaff two-hand cast, "11.4 cm from its line at most").
+On plain master 87b13f5 with none of this pass's changes: HE1RigMaster and HE2RigMaster 1 failure each (the same blow
+check), HE3RigMaster 0 failures. Both are the player's rig and belong to its owner.
+
+### Ledger rows (sections 33-37, 49, 50, R51D)
+Closed in this pass with result lines from the branch (rows were built in passes 3-5 but still read Partial): R34.6,
+R34.8, R34.9, R36.2, R37.13, R37.15, R49.1, R50.16, R50.17, R51D.2. Still open:
+- **R49.9** Partial: the Frame Debugger event list. An editor window; lists nothing in batch mode; cannot be opened on
+  monitor 2 only from the command line.
+- **R49.10** Partial: the brains' scan allocates 0 and all brains 45-54 B a frame for 60 creatures, but the frame with
+  60 creatures allocates 0.8-1.0 KB more than the empty dungeon (editor batch); the remainder is outside `MonsterBrain`
+  and not attributed.
+- **R51D.4** Partial (lead's row): the faction part is done (the Brood); equipment, spells and hazards are not ecology's.
+- Rows marked Done-verified with a stated limit: R33.10 (signs counted, not heard: muted copies), R37.12 and R49.1
+  party size (network play on hold, unverified), R50.2 (no person has played several days).
