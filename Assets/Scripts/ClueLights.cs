@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Sections 24 and 41: a trap's clue stays readable in the dark without lifting the dark around it. In shaded places each
-// nearby trap gets one small, shadowless light at its clue parts (the glint on a cord, the seam round a plate catching
+// nearby trap gets a small, shadowless light at each group of its clue parts (the glint on a cord, the seam round a plate catching
 // what little light there is), sized to the clue and scaled by the place's shade, so open ruins get none and the deep
 // gets the most. Nothing else in the room is lit by it: its reach is a little over a metre.
 // Traps are found through TrapMechanism.All and their renderers named "Clue ..." (section 41's convention), read by
@@ -13,7 +13,7 @@ public sealed class ClueLights : MonoBehaviour
     public static ClueLights Live {get;private set;}
     public static readonly List<Transform> Extra=new();
     readonly List<Light> pool=new();
-    readonly List<(Transform root,Vector3 at,float size)> sites=new();
+    readonly List<(Transform root,Vector3 at,float size,Vector3 face)> sites=new();
     float scanAt;
     System.Type trapType;System.Reflection.FieldInfo allField;bool looked;
     public int Lit {get;private set;}
@@ -28,6 +28,26 @@ public sealed class ClueLights : MonoBehaviour
         }
         return any;
     }
+    // The clue parts grouped by the piece they belong to (section 41 builds each clue under its own part: the plate, the
+    // launcher, the vent; loose marks sit on the trap itself): a dart trap's slab on the floor and its holes in the wall are
+    // two groups, each with its own light, since one light between them reaches neither.
+    static readonly Dictionary<Transform,int> groupOf=new();
+    public static void ClueGroups(Transform root,List<Bounds> groups)
+    {
+        groups.Clear();groupOf.Clear();
+        foreach(var r in root.GetComponentsInChildren<Renderer>())
+        {
+            if(!r.name.StartsWith("Clue") || !r.enabled || !r.gameObject.activeInHierarchy)continue;
+            var key=r.transform.parent?r.transform.parent:r.transform;
+            if(groupOf.TryGetValue(key,out int i)){var g=groups[i];g.Encapsulate(r.bounds);groups[i]=g;}
+            else{groupOf[key]=groups.Count;groups.Add(r.bounds);}
+        }
+        // Pieces whose centres are within a metre share one light (a gas vent and the residue on the floor under it).
+        for(int a=0;a<groups.Count;a++)
+            for(int b=groups.Count-1;b>a;b--)
+                if((groups[a].center-groups[b].center).sqrMagnitude<1){var g=groups[a];g.Encapsulate(groups[b]);groups[a]=g;groups.RemoveAt(b);}
+    }
+    readonly List<Bounds> groupScratch=new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -53,15 +73,22 @@ public sealed class ClueLights : MonoBehaviour
     {
         var t=DepthLightTuning.Live;
         var cam=Camera.main;var w=KistaWorld.Live;
+        if(!cam){for(int i=0;i<pool.Count;i++)pool[i].enabled=false;Lit=0;return;}
         if(Time.unscaledTime>=scanAt)
         {
             scanAt=Time.unscaledTime+.5f;
             sites.Clear();
             if(cam && w)foreach(var root in Traps())
             {
-                if(!ClueBounds(root,out var b))continue;
-                if((b.center-cam.transform.position).sqrMagnitude>t.clueReach*t.clueReach)continue;
-                sites.Add((root,b.center,b.extents.magnitude));
+                ClueGroups(root,groupScratch);
+                foreach(var b in groupScratch)
+                {
+                    if((b.center-cam.transform.position).sqrMagnitude>t.clueReach*t.clueReach)continue;
+                    // A group standing in a wall (taller than it is thick): its light sits out from the wall face.
+                    var e=b.extents;Vector3 face=Vector3.zero;
+                    if(e.y>Mathf.Min(e.x,e.z)*2)face=e.x<e.z?Vector3.right:Vector3.forward;
+                    sites.Add((root,b.center,b.extents.magnitude,face));
+                }
             }
             sites.Sort((x,y)=>(x.at-cam.transform.position).sqrMagnitude.CompareTo((y.at-cam.transform.position).sqrMagnitude));
         }
@@ -80,9 +107,13 @@ public sealed class ClueLights : MonoBehaviour
             }
             var light=pool[n++];
             // Just above the clue so its top faces catch it, reaching only a hand past the clue's own size.
-            light.transform.position=s.at+Vector3.up*(.25f+s.size*.3f);
-            light.range=Mathf.Clamp(t.clueRange+s.size,.8f,2.6f);
-            light.intensity=t.clueIntensity*k;
+            // A clue in a wall gets it out from the wall face, on the side the eye is on, so its face is lit and not the stone.
+            var at=s.at+Vector3.up*(.25f+s.size*.3f);
+            if(s.face!=Vector3.zero){at=s.at+s.face*(Vector3.Dot(cam.transform.position-s.at,s.face)>=0?.35f:-.35f);}
+            light.transform.position=at;
+            light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
+            // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
+            light.intensity=t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
             light.enabled=true;
         }
         for(int i=n;i<pool.Count;i++)pool[i].enabled=false;

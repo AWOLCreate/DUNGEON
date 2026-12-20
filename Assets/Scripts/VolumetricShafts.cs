@@ -27,7 +27,13 @@ public sealed class VolumetricShafts : MonoBehaviour
     }
     readonly List<Shaft> shafts=new();
     KistaWorld world;int builtRooms;
-    Material glowMat,shaftMat,dustMat;
+    Material glowMat,shaftMat,dustMat,marchMat;
+    VolumetricMarchPass march;
+    // High tier: ray-marched scattering (VolumetricMarchPass) instead of glow quads and court sun cones.
+    public bool Marching {get;private set;}
+    bool marchHasLight;   // nothing to scatter (no light in sight, no sun): the pass is not drawn at all
+    readonly Vector4[] marchPos=new Vector4[32],marchCol=new Vector4[32];
+    readonly Dictionary<Light,float> marchWeight=new();
     Mesh quad,cone;
     MaterialPropertyBlock block;
     readonly List<Light> lights=new();
@@ -62,9 +68,19 @@ public sealed class VolumetricShafts : MonoBehaviour
         shaftMat=new Material(shader){name="Volumetric shaft"};shaftMat.SetFloat("_Mode",1);shaftMat.SetFloat("_NearFade",1.6f);shaftMat.SetFloat("_SoftRange",.8f);
         dustMat=new Material(shader){name="Volumetric dust"};dustMat.SetFloat("_Mode",0);dustMat.SetFloat("_NearFade",.3f);dustMat.SetFloat("_Soft",0);
         quad=Quad();cone=Cone(VolumetricTuning.Live.segments);
+        var marchShader=Resources.Load<Shader>("Lighting/VolumetricMarch");
+        if(marchShader && marchShader.isSupported){marchMat=new Material(marchShader){name="Volumetric march"};march=new VolumetricMarchPass(marchMat);}
         block=new MaterialPropertyBlock();
     }
-    void OnDestroy(){foreach(var m in new[]{glowMat,shaftMat,dustMat})if(m)Destroy(m);if(quad)Destroy(quad);if(cone)Destroy(cone);}
+    void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Queue;
+    void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Queue;
+    void Queue(ScriptableRenderContext context,Camera cam)
+    {
+        if(!Marching || !marchHasLight || march==null || cam!=Camera.main || cam.cameraType!=CameraType.Game)return;
+        var data=cam.GetUniversalAdditionalCameraData();
+        if(data && data.scriptableRenderer!=null){march.downsample=VolumetricTuning.Live.resolution;data.scriptableRenderer.EnqueuePass(march);}
+    }
+    void OnDestroy(){foreach(var m in new[]{glowMat,shaftMat,dustMat,marchMat})if(m)Destroy(m);if(quad)Destroy(quad);if(cone)Destroy(cone);}
     static Mesh Quad()
     {
         var m=new Mesh{name="Glow quad"};
@@ -114,6 +130,8 @@ public sealed class VolumetricShafts : MonoBehaviour
         foreach(var m in new[]{glowMat,shaftMat})if(m)m.SetFloat("_Soft",soft?1:0);
         float far=VolumetricTuning.Live.viewDistance;
         foreach(var m in new[]{glowMat,shaftMat,dustMat})if(m)m.SetFloat("_FarFade",far);
+        // The march needs the camera depth texture (the PC pipeline keeps one; the mobile one does not).
+        Marching=tier>=3 && march!=null && soft;
         if(w && w.plan!=null && builtRooms<w.plan.rooms.Count)Build(w);
         Aim(tier);
         Glow(tier);
@@ -193,6 +211,9 @@ public sealed class VolumetricShafts : MonoBehaviour
             if(s.root.gameObject.activeSelf!=show)s.root.gameObject.SetActive(show);
             if(!show)continue;
             ShaftsLit++;
+            // While the march draws the sun in the air, the court and entrance cones only carry their dust.
+            bool cones=!Marching || s.kind==2;
+            foreach(var mr in s.shells)if(mr.enabled!=cones)mr.enabled=cones;
             if(recast || s.length<=0)
             {
                 // From high above the spot back along the light, down to the first stone the light meets.
@@ -248,6 +269,61 @@ public sealed class VolumetricShafts : MonoBehaviour
         var d=VolumetricTuning.Live.zoneDensity;
         return shade<.5f?Mathf.Lerp(d.x,d.y,shade*2):Mathf.Lerp(d.y,d.z,(shade-.5f)*2);
     }
+    // ---- Ray-marched scattering ------------------------------------------------------------------------------------
+    // The lights the march may use: nearest first, only those in clear line of sight from the eye (so a fire behind a wall
+    // lights no air on this side of it), each fading in and out over a quarter second so none pops.
+    int MarchLights(Camera cam)
+    {
+        var t=VolumetricTuning.Live;var eye=cam.transform.position;
+        if(Time.unscaledTime>=scanAt)
+        {
+            scanAt=Time.unscaledTime+1;lights.Clear();
+            foreach(var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if(l.type==LightType.Point || l.type==LightType.Spot)if(l.name!="NearSight" && l.name!="Clue light")lights.Add(l);
+        }
+        lights.Sort((a,b)=>(a?(a.transform.position-eye).sqrMagnitude:1e9f).CompareTo(b?(b.transform.position-eye).sqrMagnitude:1e9f));
+        float dt=Mathf.Min(Time.unscaledDeltaTime,.1f)*4;int n=0,max=Mathf.Min(t.participatingLights,32);float reach=t.viewDistance*t.viewDistance;
+        foreach(var l in lights)
+        {
+            if(!l)continue;
+            var at=l.transform.position;float d2=(at-eye).sqrMagnitude;
+            bool want=n<max && l.isActiveAndEnabled && l.intensity>=.05f && d2<reach && (!Solo || l==Solo);
+            if(want)
+            {
+                float d=Mathf.Sqrt(d2);
+                want=!(d>.6f && Physics.Raycast(eye,(at-eye)/d,out var hit,d,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.distance<d-.6f);
+            }
+            marchWeight.TryGetValue(l,out float wgt);
+            wgt=Mathf.Clamp01(wgt+(want?dt:-dt));
+            if(Solo)wgt=want?1:0;   // tests and photographs: one light, at once
+            marchWeight[l]=wgt;
+            if(wgt<=0 || n>=32)continue;
+            marchPos[n]=new Vector4(at.x,at.y,at.z,Mathf.Max(.5f,l.range));
+            var c=l.color*Mathf.Min(l.intensity,8)*wgt*Density(l);marchCol[n]=new Vector4(c.r,c.g,c.b,0);
+            n++;
+        }
+        var key=RenderSettings.sun;var mood=WorldMood.Live;
+        float sky=mood?mood.Sky:0;
+        // The hour's sun on the open sky, as the geometry shafts take it: weak by moonlight, none from under the horizon.
+        Color sun=Color.black;
+        if(key && key.isActiveAndEnabled && !Solo && sky>0)
+        {
+            float hour=mood?mood.Hour:12;var dir=key.transform.forward;
+            float power=WorldMood.OutdoorAt(hour).sunPower*(dir.y<-.25f?1:0);
+            WorldMood.SunAt(hour,out bool moon);if(moon)power*=.35f;
+            sun=key.color*power*sky*t.sunScatter;
+        }
+        var pipe=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        float shade=mood?mood.Shade:0;
+        marchHasLight=n>0 || sun.maxColorComponent>0;
+        marchMat.SetVectorArray("_LightPos",marchPos);marchMat.SetVectorArray("_LightColor",marchCol);marchMat.SetInt("_LightCount",n);
+        marchMat.SetVector("_SunColor",new Vector4(sun.r,sun.g,sun.b,sky>0?1:0));
+        marchMat.SetVector("_SunDir",key?key.transform.forward:Vector3.down);
+        marchMat.SetFloat("_Density",t.airDensity*t.scattering*Density(shade));
+        marchMat.SetFloat("_Steps",t.marchSamples);marchMat.SetFloat("_MaxDistance",t.viewDistance);
+        marchMat.SetFloat("_ShadowFar",pipe?pipe.shadowDistance:50);marchMat.SetFloat("_Aniso",t.anisotropy);marchMat.SetFloat("_LightScatter",t.lightScatter*.25f);marchMat.SetFloat("_Extinction",t.extinction);
+        return n;
+    }
     // ---- Glows -----------------------------------------------------------------------------------------------------
     // A small pool of glow quads (billboarded in the shader), one per participating light, drawn GPU-instanced.
     readonly List<MeshRenderer> pool=new();
@@ -256,6 +332,7 @@ public sealed class VolumetricShafts : MonoBehaviour
         int used=0;
         var cam=Camera.main;
         var t=VolumetricTuning.Live;
+        if(Marching && cam){Glows=MarchLights(cam);for(int i=0;i<pool.Count;i++)if(pool[i].gameObject.activeSelf)pool[i].gameObject.SetActive(false);return;}
         if(tier>=1 && cam && glowMat)
         {
             if(Time.unscaledTime>=scanAt)
