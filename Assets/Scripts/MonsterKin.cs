@@ -208,7 +208,7 @@ public sealed partial class MonsterBrain
         if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas))
         {
             var way=new NavMeshPath();
-            if(!NavMesh.SamplePosition(spot,out var b,1.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,way) ||
+            if(!NavMesh.SamplePosition(spot,out var b,1.5f,NavMesh.AllAreas) || !TrapPaths.Path(this,a.position,b.position,way) ||
                 way.status!=NavMeshPathStatus.PathComplete)return false;
         }
         if(Carrying)Fumble();
@@ -342,6 +342,7 @@ public sealed partial class MonsterBrain
         return true;
     }
     // In a fight with another creature. True when the fight was ended here.
+    public int Outmatched {get;private set;}
     bool Bounded()
     {
         var c=EcologyTuning.Live.conflict;
@@ -357,9 +358,21 @@ public sealed partial class MonsterBrain
             Target=null;Seen=false;Calm();
             return true;
         }
+        // Losses change the plan (section 36): what it dared with its pack about, it gives up when the pack is gone.
+        // Not prey at bay: what is being hunted has no fight to give up, and fights back as it always did.
+        if(how!=Relation.Predator && how!=Relation.Territorial && KinTuning.Live.Of(foe.data.tribe,data.tribe)!=Relation.Predator && SideStrength(c.sideRange)<foe.SideStrength(c.sideRange)*c.threatRatio*c.lossShare)
+        {
+            Yields++;Outmatched++;
+            yieldUntil=feudRest=Time.time+c.cooldown;
+            shyUntil=Time.time+KinTuning.Live.shySeconds*2;shyFrom=foe.Pos;
+            Target=null;Seen=false;Calm();
+            return true;
+        }
         // The winner lets a beaten rival go. A predator keeps after its meal unless the budget is spent.
         // Pursuit limit: nobody follows a squabble far from its own den, unless it was the one bitten.
-        bool far=Target!=bitBy && Flat(Target.transform.position-Origin).magnitude>Leash*c.pursuitShare;
+        // A hunter that has its prey bleeding (under half its health) follows to the end of its leash, not the squabble's share of it.
+        bool blooded=how==Relation.Predator && foe.Life.CurrentHealth<foe.Life.maxHealth*.5f;
+        bool far=Target!=bitBy && Flat(Target.transform.position-Origin).magnitude>Leash*(blooded?1:c.pursuitShare);
         if(foe.Yielding && (how!=Relation.Predator || spent) || far)
         {
             Spared++;

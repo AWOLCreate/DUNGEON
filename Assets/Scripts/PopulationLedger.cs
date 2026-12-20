@@ -39,6 +39,8 @@ public sealed class ActorRecord
     public float bornAt,diedAt=-1;
     public string killedBy="";
     public bool killedByCreature;
+    // What ended it: "player", "creature", "trap:<kind>" or "other" (a fall, fire nobody lit), with the room it fell in.
+    public string cause="",diedIn="";
     // Section 37, copied from the body's HarvestRight so it outlives the body.
     public int playerDamage,life=1;
     public string reservedBy="";
@@ -89,7 +91,7 @@ public sealed class PopulationLedger : MonoBehaviour
     static readonly List<Vector3> party=new();
     static readonly List<HuntSpawner> dens=new();
     static readonly List<string> verdicts=new();
-    static int nextId=1,cursor,feudDeaths,baselineDay;
+    static int nextId=1,cursor,feudDeaths,otherDeaths,baselineDay;
     static float nextCensus,nextDens,nextEvaluate=-1,nextFeud;
     static KistaWorld watched;
     static string expedition="";
@@ -100,6 +102,9 @@ public sealed class PopulationLedger : MonoBehaviour
     public static int Pending {get;private set;}
     public static int Dead {get;private set;}
     public static int FeudDeaths=>feudDeaths;
+    // Creatures lost today to the ruins themselves (traps, falls) with no player's hand in it. They spend the same daily budget
+    // as deaths to other creatures: once it is gone nothing starts a feud and nothing sets out on the road until the night.
+    public static int OtherDeaths=>otherDeaths;
     public static int Reinforcements {get;private set;}
     public static int Evaluations {get;private set;}
     public static int TierChanges {get;private set;}
@@ -115,10 +120,15 @@ public sealed class PopulationLedger : MonoBehaviour
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Fresh(){Forget();nights.Clear();Clock=()=>Time.time;Force=null;Health.Lost-=OnLost;Health.Lost+=OnLost;Carvable.CarvedOne-=OnCarved;Carvable.CarvedOne+=OnCarved;}
+    // The initial figure, fixed den by den the first time each is seen (and creature by creature for one whose den is not
+    // listed). It only grows, when the plan grows: a den that is later destroyed, or a census taken at another moment, cannot change it.
+    static readonly Dictionary<int,int> baseline=new();
+    static readonly HashSet<int> counted=new(),orphans=new();
+    public static int BaselineDens=>counted.Count;
     static void Forget()
     {
-        actors.Clear();byBrain.Clear();regions.Clear();dens.Clear();verdicts.Clear();
-        nextId=1;cursor=0;feudDeaths=0;nextCensus=nextDens=0;nextEvaluate=-1;nextFeud=0;baselineDay=0;
+        actors.Clear();byBrain.Clear();regions.Clear();dens.Clear();verdicts.Clear();baseline.Clear();counted.Clear();orphans.Clear();
+        nextId=1;cursor=0;feudDeaths=0;otherDeaths=0;nextCensus=nextDens=0;nextEvaluate=-1;nextFeud=0;baselineDay=0;
         Initial=Living=Pending=Dead=Reinforcements=Evaluations=0;
     }
     void OnEnable(){if(!Live)Live=this;}
@@ -128,7 +138,7 @@ public sealed class PopulationLedger : MonoBehaviour
     // Where there is no dungeon population to protect (a test floor) there is no budget.
     public static bool Budgeted=>Initial>0 && KistaWorld.Live;
     public static int CasualtyCap{get{var c=EcologyTuning.Live.conflict;return !Budgeted?int.MaxValue:Mathf.Max(c.casualtyFloor,Mathf.FloorToInt(Initial*c.casualtyShare));}}
-    public static bool CasualtiesLeft=>feudDeaths<CasualtyCap;
+    public static bool CasualtiesLeft=>feudDeaths+otherDeaths<CasualtyCap;
     // Encounter frequency: one new fight at a time across the dungeon.
     public static bool FeudBegins()
     {
@@ -148,7 +158,16 @@ public sealed class PopulationLedger : MonoBehaviour
         rec.dead=true;rec.diedAt=Clock();
         rec.killedBy=dealer?dealer.name:"environment";
         rec.killedByCreature=dealer && dealer.GetComponentInParent<MonsterBrain>() && !KillCredit.Owner(dealer);
+        string trap=TrapDamage.Current;
+        if(trap!=null){string kind="";foreach(var t in TrapMechanism.All)if(t.id==trap){kind=t.Kind;break;}rec.cause="trap:"+(kind!=""?kind:trap);rec.killedBy=trap;}
+        else rec.cause=rec.killedByCreature?"creature":KillCredit.Owner(dealer)?"player":"other";
+        // Nobody's blow, and a trap had already had it (the fall, the bleeding, the fire it left): the trap's, after the fact.
+        if(rec.cause=="other" && !dealer && TrapDamage.Last(body,out var caught)){rec.cause="trap:"+caught.kind+" (after)";rec.killedBy=caught.trapId;}
+        int room=RoomGraph.RoomOf(brain.transform.position);
+        rec.diedIn=(brain.Migrating?"on the road near ":"")+(KistaWorld.Live && KistaWorld.Live.plan!=null && room>=0 && room<KistaWorld.Live.plan.rooms.Count?KistaWorld.Live.plan.rooms[room].id:"-")+" as "+brain.State;
         if(rec.killedByCreature)feudDeaths++;
+        // Only what a trap did: a death with no author at all (a script, a fall in a trial) is nobody's budget.
+        if(!rec.killedByCreature && rec.playerDamage==0 && rec.cause.StartsWith("trap:"))otherDeaths++;
         if(regions.TryGetValue(rec.band,out var region))region.lastDeath=rec.diedAt;
     }
     static void OnCarved(Carvable body,MonsterDefinition def,List<LootItemData> got)
@@ -255,8 +274,9 @@ public sealed class PopulationLedger : MonoBehaviour
         foreach(var den in dens)
         {
             if(!den || !den.monster)continue;
-            var region=Region(RoomGraph.Band(RoomGraph.RoomOf(den.transform.position)));
-            if(!den.addition){region.initial+=den.count;initial+=den.count;}
+            int denBand=RoomGraph.Band(RoomGraph.RoomOf(den.transform.position));
+            var region=Region(denBand);
+            if(!den.addition && counted.Add(den.GetInstanceID()))baseline[denBand]=(baseline.TryGetValue(denBand,out int had)?had:0)+den.count;
             region.pending+=den.Pending;pending+=den.Pending;
         }
         foreach(var a in actors)
@@ -275,10 +295,10 @@ public sealed class PopulationLedger : MonoBehaviour
             else{region.living++;living++;}
             // A den that is gone (carved away with its parent, or never listed) still counts its creatures as initial.
             if(a.group==0 || a.addition)continue;
-            bool listed=false;
-            foreach(var den in dens)if(den && den.GetInstanceID()==a.group){listed=true;break;}
-            if(!listed){region.initial++;initial++;}
+            if(counted.Contains(a.group) || !orphans.Add(a.id))continue;
+            baseline[a.band]=(baseline.TryGetValue(a.band,out int lone)?lone:0)+1;
         }
+        foreach(var kv in baseline){Region(kv.Key).initial=kv.Value;initial+=kv.Value;}
         Initial=initial;Living=living;Pending=pending;Dead=dead;
     }
     // The day's target for a region or for everything: the initial figure times the night's share.
@@ -324,7 +344,7 @@ public sealed class PopulationLedger : MonoBehaviour
         }
         foreach(var g in Groups()){if(g.Alive)report.groupsAlive++;else report.groupsGone++;}
         // A new day: the day's allowances start again. What the night added stays on the books.
-        feudDeaths=0;
+        feudDeaths=0;otherDeaths=0;
         foreach(var r in regions.Values)r.dayAdded=0;
         LastNight=report;
         Debug.Log($"Population night {id}: {report.survivors} alive, {report.pending} in dens, {report.dead} dead ({report.killedByPlayers} to players, {report.killedByCreatures} to creatures), groups {report.groupsAlive} alive / {report.groupsGone} gone, routes checked {report.revalidated}, stranded {report.stranded}");
@@ -469,7 +489,7 @@ public sealed class PopulationLedger : MonoBehaviour
     {
         Census(true);
         var s=new StringBuilder();
-        s.Append($"population initial {Initial}, living {Living}, in dens {Pending}, dead {Dead}, to creatures today {feudDeaths}/{(CasualtyCap==int.MaxValue?"-":CasualtyCap.ToString())}, reinforcements {Reinforcements}");
+        s.Append($"population initial {Initial}, living {Living}, in dens {Pending}, dead {Dead}, to creatures and the ruins today {feudDeaths}+{otherDeaths}/{(CasualtyCap==int.MaxValue?"-":CasualtyCap.ToString())}, reinforcements {Reinforcements}");
         foreach(var r in regions.Values)s.Append($" | band {r.band}: {r.living}+{r.pending}/{r.initial} dead {r.dead} added {r.dayAdded}");
         return s.ToString();
     }

@@ -306,6 +306,7 @@ public static partial class EcologyCheck
         int feuds=everyone.Sum(m=>m.Feuds),declined=everyone.Sum(m=>m.Declined),yields=everyone.Sum(m=>m.Yields),spared=everyone.Sum(m=>m.Spared),roams=everyone.Sum(m=>m.Roams);
         int deaths=PopulationLedger.Actors.Count(a2=>a2.dead),byCreature=PopulationLedger.Actors.Count(a2=>a2.dead && a2.killedByCreature);
         Data($"UNATTENDED 180 s at full fidelity: living {living0} -> {string.Join(", ",series)}; deaths {deaths} ({byCreature} to creatures, budget {cap}); feuds {feuds}, declined {declined}, yields {yields}, spared {spared}, roams {roams}");
+        Data($"DEATHS by cause: {string.Join(", ",PopulationLedger.Actors.Where(a2=>a2.dead).GroupBy(a2=>a2.cause).Select(g=>g.Key+" "+g.Count()))}; each: {string.Join("; ",PopulationLedger.Actors.Where(a2=>a2.dead).Select(a2=>$"{a2.tribe} by {a2.cause} ({a2.killedBy}) {a2.diedIn}"))}; to the ruins today {PopulationLedger.OtherDeaths}; roam routes refused for a known trap {everyone.Sum(m=>m.RoutesRefused)}; traps learned Hound {MonsterBrain.TrapsLearned(Tribe.Hound)} Scavenger {MonsterBrain.TrapsLearned(Tribe.Scavenger)} Brute {MonsterBrain.TrapsLearned(Tribe.Brute)}; novice grace {NoviceGrace.Active}; traps in the dungeon {TrapMechanism.All.Count} ({string.Join(", ",TrapMechanism.All.GroupBy(t=>t.Kind).Select(g=>g.Key+" "+g.Count()))})");
         Ok(feuds+declined>0,$"creatures of different kinds met ({feuds} fights begun, {declined} declined)");
         Ok(byCreature<=cap,$"deaths to other creatures stay inside the day's budget ({byCreature} of {cap})");
         Ok(PopulationLedger.Living>=Mathf.CeilToInt(living0*.75f),$"the dungeon is not emptied before anyone arrives: {PopulationLedger.Living} of {living0} alive after three minutes of everything awake");
@@ -328,9 +329,13 @@ public static partial class EcologyCheck
         var deep=PopulationLedger.Regions.Where(r=>r.initial>=3).OrderByDescending(r=>r.band).FirstOrDefault();
         Ok(deep!=null,$"regions are the plan's depth bands: {string.Join(" | ",PopulationLedger.Regions.OrderBy(r=>r.band).Select(r=>$"band {r.band} initial {r.initial} living {r.living} in dens {r.pending}"))}");
         if(deep==null)yield break;
-        // The player clears most of the deepest region (real blows, with the player's name on them).
-        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && a2.group!=0 && a2.band==deep.band && !a2.unique).ToList();
-        int kill=Mathf.Max(1,Mathf.CeilToInt(victims.Count*.7f));
+        // The player clears the deepest region to a known count: two under its target, whoever has wandered into it since
+        // the day began (real blows, with the player's name on them).
+        // Counted the way the census counts: a den's own on its home region's books, a stray where it stands.
+        Func<ActorRecord,int> books=a2=>a2.group!=0?a2.band:RoomGraph.Band(a2.room);
+        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && books(a2)==deep.band && !a2.unique).ToList();
+        int heldThen=deep.living+deep.pending,leave=Mathf.Max(1,PopulationLedger.Target(deep.initial,plan.day)-2);
+        int kill=Mathf.Clamp(heldThen-leave,1,victims.Count);
         foreach(var v in victims.Take(kill))
         {
             v.actor.Life.Invulnerable=false;
@@ -339,7 +344,7 @@ public static partial class EcologyCheck
         yield return null;
         PopulationLedger.Census(true);
         int target=PopulationLedger.Target(deep.initial,plan.day);
-        Data($"POPULATION band {deep.band}: initial {deep.initial}, target {target}, the player kills {kill}: living {deep.living}, in dens {deep.pending}; {PopulationLedger.Summary()}");
+        Data($"POPULATION band {deep.band}: initial {deep.initial}, target {target}, the region held {heldThen}; the player kills {kill} to leave {leave}: living {deep.living}, in dens {deep.pending}; {PopulationLedger.Summary()}");
         float killedAt=fake;
         int evals=PopulationLedger.Evaluations;
         var off=new List<string>();
@@ -361,7 +366,7 @@ public static partial class EcologyCheck
         PopulationLedger.Reinforced+=noted;
         var on=new List<string>();int peak=0;float switchedAt=fake;
         // A fresh kill, so the five-minute protection is seen from its start.
-        var late=PopulationLedger.Actors.FirstOrDefault(a2=>a2.Alive && a2.actor && a2.band==deep.band && !a2.unique);
+        var late=PopulationLedger.Actors.FirstOrDefault(a2=>a2.Alive && a2.actor && books(a2)==deep.band && !a2.unique);
         if(late!=null){late.actor.Life.Invulnerable=false;late.actor.Life.ReceiveHit(Blow(p.transform,late.actor,99999));}
         yield return null;PopulationLedger.Census(true);
         int afterLate=deep.living+deep.pending;

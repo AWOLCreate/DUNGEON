@@ -47,7 +47,10 @@ public abstract class TrapMechanism : MonoBehaviour
     public abstract bool Repair(string by,out string why);
     // A creature knows a trap its tribe laid or took over, and the traps of its own home ground: the room it lives in and
     // the floor just outside it (TrapTuning.homeKnownRadius from where it settled). Anything else can catch it (section 42).
-    public bool Knows(MonsterBrain m)=>m && m.data && (owner!="" && m.data.tribe.ToString()==owner || Home(m));
+    // Its own kind's work never catches it. Home ground is only safe at a walk (MonsterBrain.AtAWalk): going about its own
+    // room it steps round what it knows is there, but running after a quarry or for its life it does not look where it treads.
+    // Everywhere else a knower keeps clear by the way it plans (TrapPaths.Path, MonsterBrain.KnowsTrap), not by immunity.
+    public bool Knows(MonsterBrain m)=>m && m.data && (owner!="" && m.data.tribe.ToString()==owner || m.AtAWalk && Home(m));
     public bool Home(MonsterBrain m)
     {
         // Residents only: a creature that lives in the ruins (one of a den's own). A stranger brought in knows nothing here.

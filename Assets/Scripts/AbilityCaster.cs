@@ -150,7 +150,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 LastBurst=(ground,wide);
                 SpellVisual.Wave(ground+Vector3.up*.03f,a.tint,wide,.5f);
                 Cue(a.impactCue,ground,Bus.Attacks,.45f);
-                if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(ground,wide);
+                if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(ground,wide,transform);
                 StartCoroutine(Linger(a,live,ground+Vector3.up*.25f,wide,live.linger>0?live.linger:Mathf.Max(3,a.duration)));
                 return;
             }
@@ -534,7 +534,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
     {
         LastBurst=(point,radius);
         SpellEffect.Burst(a,point+normal*.2f,radius,live.manifestation,Flat(Look));
-        if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,radius);
+        if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,radius,transform);
         var origin=point+normal*.25f;
         inBurst=true;
         try{foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));}

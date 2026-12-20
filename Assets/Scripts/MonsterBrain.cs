@@ -132,6 +132,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Start()
     {
         Origin=prior=Goal=Pos;
+        // Section 34: each creature looks on its own beat, so a room full of them never all scan in the same frame.
+        nextScan=Time.time+Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
         feet=data.tribe==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
         lastHeight=new float[feet.Length];trend=new float[feet.Length];
         footKey=data.tribe+"Step";
@@ -215,15 +217,26 @@ public sealed partial class MonsterBrain : MonoBehaviour
     readonly Dictionary<Health,float> anger=new();
     // How much this creature wants a player. Nearer, in reach, angrier, wounded (for some) and already chosen all count;
     // a player others already press counts less, so a party shares the creatures between them.
+    // Readiness to change quarry: the definition's, scaled by the species row (section 34).
+    float Fickle=>data.fickle*Senses.switching;
+    public static float Wounded(Health h)
+    {
+        if(!h)return 0;
+        var seen=InjuryState.Of(h,false);
+        float w=seen?(int)seen.Band/4f:0;
+        if(h.TryGetComponent<StatusBearer>(out var s) && s.Has(StatusKind.Bleeding))w=Mathf.Max(w,.5f);
+        return w;
+    }
     public float Appeal(Health h)
     {
         if(!h || h.IsDead)return float.MinValue;
         float d=Flat(h.transform.position-Pos).magnitude,s=-d;
         float reach=Size+1.4f;
         if(d<=reach)s+=2;
-        if(anger.TryGetValue(h,out var a))s+=a*Mathf.Max(.25f,data.fickle);
-        s+=data.preyOnWounded*(1-h.CurrentHealth/(float)Mathf.Max(1,h.maxHealth));
-        if(h==Target)s+=3/Mathf.Max(.2f,data.fickle);
+        if(anger.TryGetValue(h,out var a))s+=a*Mathf.Max(.25f,Fickle);
+        // Section 36: what it can see of a wound (posture, limp, blood), never the number behind it.
+        s+=data.preyOnWounded*Wounded(h);
+        if(h==Target)s+=3/Mathf.Max(.2f,Fickle);
         foreach(var other in group)
             if(other!=this && other.Target==h && !other.Life.IsDead)s-=1.5f;
         return s;
@@ -240,7 +253,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         nextWeigh=Time.time+.5f;
         var keys=new List<Health>(anger.Keys);
         foreach(var k in keys){float v=anger[k]-.5f;if(v<=0 || !k)anger.Remove(k);else anger[k]=v;}
-        if(!Target || Committed || Time.time<threatUntil || data.fickle<=0)return;
+        if(!Target || Committed || Time.time<threatUntil || Fickle<=0)return;
         Health best=Target;float top=Appeal(Target);
         foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
         {
@@ -248,7 +261,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             float s=Appeal(h);
             if(s>top+1){top=s;best=h;}
         }
-        if(best!=Target)Choose(best,2.5f/Mathf.Max(.2f,data.fickle));
+        if(best!=Target)Choose(best,2.5f/Mathf.Max(.2f,Fickle));
     }
     void React(CombatImpact hit)
     {
@@ -257,7 +270,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             anger[striker0]=Mathf.Min(12,(anger.TryGetValue(striker0,out var was)?was:0)+3+hit.damage*.1f);
             if(!Target || Target.IsDead || Players<=1)Choose(striker0,1.1f);
-            else if(striker0!=Target && !Committed && Time.time>=threatUntil && Appeal(striker0)>Appeal(Target))Choose(striker0,2.5f/Mathf.Max(.2f,data.fickle));
+            else if(striker0!=Target && !Committed && Time.time>=threatUntil && Appeal(striker0)>Appeal(Target))Choose(striker0,2.5f/Mathf.Max(.2f,Fickle));
         }
         hit.source.TryGetComponent<CombatController>(out var striker);
         bool cracked=StatusBearer.Struck(this,hit);
@@ -309,9 +322,11 @@ public sealed partial class MonsterBrain : MonoBehaviour
         return (diff.magnitude<2 || diff.magnitude<SightFor(h,known,angle) && (known || angle<data.fov/2+data.peripheral)) &&
             Clear(h.transform.position+Vector3.up*.84f,h.transform);
     }
+    // Perception queries made by every creature since play began (sight scans, scent-ledger queries): the measured budget.
+    public static int ScanCount,SmellCount;
     void Scan()
     {
-        nextScan=Time.time+.14f*ScanPace;
+        nextScan=Time.time+.14f*ScanPace;ScanCount++;
         Seen=Visible(Target,true);
         if(!Target)
         {
@@ -398,7 +413,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             nextPath=Time.time+.32f;
             corners=null;corner=1;
             if(NavMesh.SamplePosition(Pos,out var a,1,NavMesh.AllAreas) && NavMesh.SamplePosition(goal,out var b,1.2f,NavMesh.AllAreas)
-               && NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path))corners=path.corners;
+               && TrapPaths.Path(this,a.position,b.position,path))corners=path.corners;
         }
         while(corners!=null && corner<corners.Length-1 && Flat(corners[corner]-Pos).magnitude<.32f)corner++;
         Vector3 dir=Flat((corners!=null && corner<corners.Length?corners[corner]:goal)-Pos);

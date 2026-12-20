@@ -13,6 +13,22 @@ public sealed partial class MonsterBrain
     public float HeardTime {get;private set;}=float.NegativeInfinity;
     public NoiseKind HeardKind {get;private set;}
     public Vector3 LastKnown=>last;
+    // Told of an intruder by something that saw them (an ambush springing, a lookout): it takes them for its quarry as if it had
+    // glimpsed them at that spot, and goes there on its own feet through the ordinary pursuit. Nothing else is granted: it has not
+    // seen them yet, so if its own senses do not pick them up before its memory runs out it loses them and searches like any other.
+    // False when it cannot take the word (dead, mid-blow, reeling, a guest's copy, or already on a living quarry of its own).
+    public int Alerts {get;private set;}
+    public bool Alert(Transform target,Vector3 seenAt)
+    {
+        if(!target || Life.IsDead || DungeonParty.Guest || Committed || State==HuntState.Flinch || State==HuntState.Stagger || State==HuntState.Dead)return false;
+        var h=target.GetComponentInParent<Health>();
+        if(!h || h.IsDead || h==Life)return false;
+        if(Target && Target!=h && !Target.IsDead)return false;
+        bool fresh=Target!=h;
+        Target=h;last=seenAt;lost=Time.time+data.memory;
+        if(fresh){Seen=false;migrating=false;Alerts++;Enter(HuntState.Alert);}
+        return true;
+    }
     public float SightNow {get;private set;}
     Vector3 searchFrom,searchGoal;
     int searchLeft;

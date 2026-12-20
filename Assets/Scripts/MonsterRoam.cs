@@ -29,14 +29,18 @@ public sealed partial class MonsterBrain
     public int FarSteps {get;private set;}
     public int SoughtAllies {get;private set;}
     public float Leash=>data.leash*Senses.pursuit;
+    public Vector3 EyePoint=>Eye;
     float ScanPace=>Tier==SimTier.Full?1:Tier==SimTier.Reduced?EcologyTuning.Live.tiers.reducedPace:EcologyTuning.Live.tiers.simplePace;
     bool homeSet,gateNear,hasRally;
     float nextRoam,nextGate,rallyBy,stallAt;
     bool travelled;
-    Vector3 stallPos;
+    Vector3 stallPos,wideFrom;float wideAt;
     // On the road and not getting anywhere (the last metre of a den on a ledge, a packmate in the way): true after a few seconds.
     bool Stalled()
     {
+        // Shuffling against something is not getting anywhere either: it must also leave a 2 m circle every 12 s.
+        if(stallAt<=0 || (Pos-wideFrom).sqrMagnitude>4){wideFrom=Pos;wideAt=Time.time;}
+        else if(Time.time-wideAt>12)return true;
         if((Pos-stallPos).sqrMagnitude>.25f || stallAt<=0){stallPos=Pos;stallAt=Time.time;return false;}
         return Time.time-stallAt>3;
     }
@@ -53,6 +57,55 @@ public sealed partial class MonsterBrain
         // The plan grew overnight (or a trial changed the graph): rooms are looked up again and any stored way is dropped.
         graphSeen=RoomGraph.Version;HomeRoom=RoomGraph.RoomOf(Home);farWay=null;
     }
+    // Traps a kind has learned the hard way this expedition: one of them was struck by it, and the rest keep clear.
+    static readonly Dictionary<Tribe,HashSet<string>> learned=new();
+    static string learnedFor="";
+    public static int TrapsLearned(Tribe t)=>learned.TryGetValue(t,out var s)?s.Count:0;
+    public int RoutesRefused {get;private set;}
+    // Off: roamers take no notice of traps or of the day's losses (for comparison runs; the game leaves it on).
+    public static bool TrapWary=true;
+    // Going about unhurried: no quarry, not running for its life, not thrown about. What it knows of its own ground counts then.
+    public bool AtAWalk=>!Target && !Tracking && State!=HuntState.Flee && State!=HuntState.Pursue && State!=HuntState.Flinch && State!=HuntState.Stagger && knock.sqrMagnitude<.0001f;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void TrapSense(){learned.Clear();learnedFor="";TrapDamage.Struck-=Learn;TrapDamage.Struck+=Learn;}
+    static void Learn(TrapHit hit)
+    {
+        if(!hit.victim || !hit.victim.TryGetComponent<MonsterBrain>(out var m) || !m.data)return;
+        if(learnedFor!=TrapLedger.Expedition){learned.Clear();learnedFor=TrapLedger.Expedition;}
+        if(!learned.TryGetValue(m.data.tribe,out var set))learned[m.data.tribe]=set=new();
+        set.Add(hit.trapId);
+    }
+    // A live trap this creature knows of: its own kind set it, it lies on its home ground, or its kind has been caught by it.
+    public bool KnowsTrap(TrapMechanism t)
+    {
+        if(!t || !t.Live)return false;
+        if(t.owner!="" && t.owner==data.tribe.ToString())return true;
+        float ground=EcologyTuning.Live.homeGround;
+        if(homeSet && (t.transform.position-Home).sqrMagnitude<=ground*ground)return true;
+        return learnedFor==TrapLedger.Expedition && learned.TryGetValue(data.tribe,out var set) && set.Contains(t.id);
+    }
+    // Does the walk from here to there pass a trap it knows? Roaming is unhurried: it goes another way or stays.
+    static NavMeshPath trapWay;
+    bool TrapOnWay(Vector3 to)
+    {
+        if(TrapMechanism.All.Count==0)return false;
+        trapWay??=new NavMeshPath();
+        if(!NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas) || !NavMesh.SamplePosition(to,out var b,3,NavMesh.AllAreas) ||
+            !TrapPaths.Path(this,a.position,b.position,trapWay) || trapWay.status!=NavMeshPathStatus.PathComplete)return false;
+        var corners=trapWay.corners;float berth=EcologyTuning.Live.trapBerth;
+        foreach(var t in TrapMechanism.All)
+        {
+            if(!KnowsTrap(t))continue;
+            var at=t.transform.position;
+            for(int i=1;i<corners.Length;i++)
+            {
+                var seg=corners[i]-corners[i-1];float len=seg.sqrMagnitude;
+                var near=len<.0001f?corners[i]:corners[i-1]+seg*Mathf.Clamp01(Vector3.Dot(at-corners[i-1],seg)/len);
+                if(Mathf.Abs(near.y-at.y)<2.5f && Flat(near-at).sqrMagnitude<berth*berth)return true;
+            }
+        }
+        return false;
+    }
     // Without a quarry, with nothing to listen to and nothing to pick up: time to move on?
     bool Roam()
     {
@@ -64,6 +117,8 @@ public sealed partial class MonsterBrain
         // Just arrived: it rests in the new room before it thinks of moving again.
         if(travelled){travelled=false;nextRoam=Time.time+row.roamEvery*Random.Range(.6f,1.5f)/Mathf.Max(.5f,DungeonDirector.Activity);}
         if(Time.time<nextRoam || HomeRoom<0)return false;
+        // The day has already cost the dungeon its share (to each other, to the ruins): nothing sets out until the night.
+        if(TrapWary && !PopulationLedger.CasualtiesLeft)return false;
         // Rested: the next rest is as long again, give or take, and shorter in a restless dungeon.
         nextRoam=Time.time+row.roamEvery*Random.Range(.6f,1.5f)/Mathf.Max(.5f,DungeonDirector.Activity);
         // In a pack, the others follow the one that moves: only one of them chooses.
@@ -78,6 +133,7 @@ public sealed partial class MonsterBrain
         {
             int hops=RoomGraph.Hops(HomeRoom,next);
             if(hops<0 || hops>row.roamRooms || !RoomGraph.Suits(data,next))continue;
+            if(TrapWary && TrapOnWay(RoomGraph.Position(next))){RoutesRefused++;continue;}
             // Emptier rooms draw it (natural redistribution); rooms others already keep draw it less, so nobody piles up.
             int kept=0;
             foreach(var peer in group)
@@ -137,7 +193,7 @@ public sealed partial class MonsterBrain
         {
             farWay=null;
             if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas) && NavMesh.SamplePosition(Origin,out var b,1.5f,NavMesh.AllAreas) &&
-                NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete)farWay=path.corners;
+                TrapPaths.Path(this,a.position,b.position,path) && path.status==NavMeshPathStatus.PathComplete)farWay=path.corners;
             // No whole way any more (the floor changed): it stays where it has got to. It is never put anywhere.
             if(farWay==null){migrating=false;Origin=Pos;Enter(HuntState.Idle);return true;}
             farAt=1;farGoal=Origin;
