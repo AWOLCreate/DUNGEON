@@ -436,6 +436,27 @@ public static partial class AmbushCheck
     // R46.12, the third sign: a body alone. A party of two is built (a second member as the host's world holds one,
     // NetworkTraveller.Spawn: no network is run; network play stays unverified): side by side and healthy it is no prey;
     // once the partner is far off, the one left alone is, and a member that sees it remembers it so.
+    // The party keeps in a watcher's eye while it looks about (it may turn or step to investigate): when its view of
+    // the party's chest is lost, the party steps to a spot it does see (any bearing within its view cone, 1.5-6 m),
+    // until done() or most seconds. Reports what blocked the view when no spot could be found.
+    static IEnumerator KeepInEye(ScavMember watcher,float most,System.Func<bool> done)
+    {
+        float t0=Time.time;int moves=0,lost=0;string blocked="";
+        while(Time.time-t0<most && !done())
+        {
+            var wb=watcher.brain.transform;var eye=watcher.Eye;var fwd=Flat(wb.forward).normalized;
+            var to=Flat(p.transform.position-wb.position);
+            bool inSight=to.magnitude<7 && Vector3.Angle(fwd,to)<35 && TrapAnchors.Sight(eye,p.transform.position+Vector3.up*1.2f);
+            if(!inSight)
+            {
+                bool found=false;
+                foreach(float d in new[]{3f,2f,4f,1.5f,5f,6f}){foreach(float a in new[]{0f,20f,-20f,35f,-35f}){var at=Floor(wb.position+Quaternion.Euler(0,a,0)*fwd*d);if(Mathf.Abs(at.y-wb.position.y)<1 && TrapAnchors.Sight(eye,at+Vector3.up*1.2f)){Put(at);Look(eye-(at+Vector3.up*1.6f));found=true;moves++;break;}}if(found)break;}
+                if(!found){lost++;var hit=Physics.RaycastAll(eye,fwd,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance).FirstOrDefault();if(hit.collider)blocked=$"{hit.collider.name} at {hit.distance:F1} m";}
+            }
+            yield return null;
+        }
+        Data($"kept in {watcher.id}'s eye for {Time.time-t0:F1} s: {moves} step(s), {lost} frame(s) with no spot in view{(blocked!=""?" (blocked by "+blocked+")":"")}");
+    }
     static IEnumerator AloneTrial()
     {
         var g=Home();
@@ -460,15 +481,8 @@ public static partial class AmbushCheck
         var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();
         watcher.brain.Alert(p.transform,p.transform.position);   // it has the lone body in its eye (as the limp trial does), not wandering off in the wait
         int before=g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"));
-        // The lone body keeps in the watcher's eye while it looks about (it may turn or step to investigate).
         float t0=Time.time;
-        while(Time.time-t0<AmbushTuning.Live.sampleEvery*2.5f)
-        {
-            var wb=watcher.brain.transform;var eye=watcher.Eye;
-            bool inSight=Flat(p.transform.position-wb.position).magnitude<8 && Vector3.Angle(wb.forward,Flat(p.transform.position-wb.position))<40 && TrapAnchors.Sight(eye,p.transform.position+Vector3.up*1.2f);
-            if(!inSight)foreach(float d in new[]{3f,4f,2.5f,5f}){var at=Floor(wb.position+Flat(wb.forward).normalized*d);if(Mathf.Abs(at.y-wb.position.y)<1 && TrapAnchors.Sight(eye,at+Vector3.up*1.2f)){Put(at);Look(eye-(at+Vector3.up*1.6f));break;}}
-            yield return null;
-        }
+        var keep=KeepInEye(watcher,AmbushTuning.Live.sampleEvery*3.5f,()=>g.Known.Any(f=>f.kind=="prey" && f.about.Contains("alone") && f.time>=t0));while(keep.MoveNext())yield return keep.Current;
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey" && f.about.Contains("alone"));
         Data($"alone watcher {watcher.id}: enabled {watcher.brain.enabled}, state {watcher.brain.State}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, {Flat(p.transform.position-watcher.brain.transform.position).magnitude:F1} m, {Vector3.Angle(watcher.brain.transform.forward,Flat(p.transform.position-watcher.brain.transform.position)):F0} deg off its face, sight {TrapAnchors.Sight(watcher.Eye,p.transform.position+Vector3.up*1.2f)}; facts {string.Join(",",g.Known.Select(f=>f.kind+"@"+f.room))}");
         if(torch)Object.Destroy(torch.gameObject);
@@ -492,7 +506,7 @@ public static partial class AmbushCheck
         Put(inView);
         var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();   // the party carries its light, as it would in the dark
         bool alerted=watcher.brain.Alert(p.transform,p.transform.position);
-        foreach(var _ in Wait(AmbushTuning.Live.sampleEvery*2.5f))yield return null;
+        { float t1=Time.time;var keep=KeepInEye(watcher,AmbushTuning.Live.sampleEvery*3.5f,()=>g.Known.Any(f=>f.kind=="prey" && f.about.Contains("limping") && f.time>=t1));while(keep.MoveNext())yield return keep.Current; }
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey");
         Data($"prey watcher {watcher.id}: hp {hp.CurrentHealth}/{hp.maxHealth}, prey \"{AmbushPattern.Prey(hp,new List<(PlayerAttack,Health)>{(p,hp)})}\", facts {string.Join(",",g.Known.Select(f=>f.kind).Distinct())}, alerted {alerted}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, seen {watcher.brain.Seen}, enabled {watcher.brain.enabled}, {Flat(watcher.brain.transform.position-p.transform.position).magnitude:F1} m");
         if(torch)Object.Destroy(torch.gameObject);
