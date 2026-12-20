@@ -388,6 +388,9 @@ public static partial class SuperCheck
         tough.posture.Add(tough.posture.maximum+1,tough.transform.position);
         foreach(var _ in Wait(.3f))yield return null;
         bool skull=ExecutionMark.Marked(tough);
+        // As a player would: press once the opening is offered and the hands are free (the previous step can leave a recovery).
+        foreach(var _ in TrialWait.Until(()=>c.CanInteract && c.Finishable()!=null,2f))yield return null;
+        Data($"EXEC offered {(c.Finishable()!=null)}, can act {c.CanInteract}, phase {c.Phase}, distance {Vector3.Distance(p.transform.position,tough.transform.position):F2}");
         bool begun=c.Execute();
         float from=c.ImmuneFrom;bool immuneDuring=c.ExecutionImmune;
         foreach(var _ in TrialWait.Until(()=>c.Attack==null || c.Attack.context!=AttackContext.Execution,6f))yield return null;
@@ -398,7 +401,7 @@ public static partial class SuperCheck
         float ready=Time.time-done;
         bool back=c.CanInteract && !c.ExecutionImmune && ExecutionLedger.Holder(tough)==null;
         Data($"EXEC back to combat {ready:F2} s after the strike ended (phase {c.Phase})");
-        Ok(skull && begun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && !tough.Life.IsDead && c.LastExecutionDamage>0,$"[A15] the skull shows ({skull}); the execution completes on a survivor: {c.LastExecutionDamage} critical damage, {tough.Life.CurrentHealth}/4000 left");
+        Ok(skull && begun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && !tough.Life.IsDead && c.LastExecutionDamage>0,$"[A15] the skull shows ({skull}); begun {begun}; the execution completes on a survivor: {c.LastExecutionDamage} critical damage, {tough.Life.CurrentHealth}/4000 left");
         Ok(immuneDuring && window>0 && window<4 && back,$"[A15] immunity exactly while executing ({window:F2} s, from commitment to completion), then back to combat (can act {c.CanInteract}, immune {c.ExecutionImmune}); variant for the sword: {variant}");
         Object.Destroy(tough.gameObject);
         // R1.26: a low target executed as well (the Hollow Hound).
@@ -409,6 +412,7 @@ public static partial class SuperCheck
         low.transform.position=p.transform.position+p.transform.forward*(.55f+low.Size);Physics.SyncTransforms();
         low.posture.Add(low.posture.maximum+1,low.transform.position);
         foreach(var _ in Wait(.3f))yield return null;
+        foreach(var _ in TrialWait.Until(()=>c.CanInteract && c.Finishable()!=null,2f))yield return null;
         bool lowSkull=ExecutionMark.Marked(low),lowBegun=c.Execute();
         foreach(var _ in TrialWait.Until(()=>c.Attack==null || c.Attack.context!=AttackContext.Execution,6f))yield return null;
         var lowVariant=ExecutionVariants.For(c.Weapon,c.HeldTwoHanded,c.Shielded,low.Physique);
