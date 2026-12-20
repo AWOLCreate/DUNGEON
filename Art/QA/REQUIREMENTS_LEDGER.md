@@ -121,13 +121,13 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RT.4 | Models pinned per table (rig, casting, ecology = claude-fable-5-2; others claude-opus-5-5) | lead | Done-verified | frontmatter model lines | |
 | RT.5 | No worker delegates further | lead | Done-verified | role files and shared rules | |
 | RT.6 | Confirm discovery in Claude Code | lead | Partial | progress line 9-12: not discoverable in the creating session; batch 2 invoked by type | |
-| RT.7 | Invoke registered type without overriding the model | lead | Done-unverified | later batches launched as the registered dungeon-* agent types (.claude/agents/*.md); batch 1 ran as general-purpose | observed model per agent not recorded in the checklist |
+| RT.7 | Invoke registered type without overriding the model | lead | Partial | QA pass 4 read every subagent transcript (session 001a9e5a, subagents/agent-*.jsonl with .meta.json; each transcript holds one model throughout; agents are continued across passes, so one transcript spans all of a role's passes). Model used: casting fable-5-2 (17 prompts, 22 mid-task messages), rig fable-5-2 (20/25), ecology fable-5-2 (15/18); executions opus-5-5 (9/10), equipment opus-5-5 (14/15), lighting opus-5-5 (7/12), traps opus-5-5 (11/14), ambushes opus-5-5 (19/8), injury opus-5-5 (12/12), qa opus-5-5 (baseline, ledger, ledger refresh, frame-wait/pass 2-4 agents). Registered .claude/agents frontmatter: casting, ecology, rig = claude-fable-5-2; all other dungeon-* = claude-opus-5-5: observed models match. Batch 1 (qa baseline, executions, casting, rig, equipment, lighting) ran as general-purpose with the model named on the call; later agents ran as the registered types with defaults (meta launchedWithDefaults, modelNotNamed). Full table in SUPER_PASS_QA.md section 7 | casting, rig, equipment, lighting (and the qa baseline) were launched in batch 1 as general-purpose with the model named on the call and have been continued since, so they never ran as their registered type; the models they used equal the frontmatter (fable-5-2 casting/rig, opus-5-5 equipment/lighting). Lead decision: relaunch those roles as registered types, or record the batch-1 exception |
 | RT.8 | Batches of up to four workers | lead | Done-verified | batch 1 = qa, rig, equipment, casting | |
 | RT.9 | Begin with read-only discovery and a QA baseline | qa | Done-verified | QB01-QB17 on 8d8e0ff before feature merges | |
 | RT.10 | Checklist records agent, requested and observed model, sections, owned files, dependencies, status, evidence, next | lead | Partial | progress table | no owned-files or dependency columns; observed model blank for several rows |
 | RT.11 | One writer per file including .meta | lead | Done-verified | Dungeon-claims.md | |
 | RT.12 | Handoff: equipment publishes hand occupancy and cast context | equipment | Done-verified | CastingContext.cs:41 HandsOf, :52 mainEmpty/offEmpty; LEAD23 | |
-| RT.13 | Handoff: casting and executions publish commitment and release events to animation | casting | Partial | CastStage enum CastRules.cs:7; RG06 cast drive | executions events not on master; no event list documented for animation |
+| RT.13 | Handoff: casting and executions publish commitment and release events to animation | casting | Done-verified | CA59 CastCheck.Scene `CAST results 2 checks, 0 failures` ("5 end events raised"); CASTING_AUDIT 10.7 event list; executions publish ExecutionLedger.Committed/Impacted/Ended (ExecutionLedger.cs:48-52), used by the QC234 expedition execution |  |
 | RT.14 | Handoff: injury publishes scent and damage attribution to ecology | injury | Done-verified | QC186 scent records with owner/tile/intensity/expiry; QC171 the Hound follows ScentLedger records only; kill attribution via Health.Dealer (QC171 corpse lines) |  |
 | RT.15 | Handoff: traps publish anchors and state to ambushes | traps | Done-verified | QC179 TrapVariantCheck.Run: "an encounter's seed, survivors and spent bait round-trip through the ledger (section 43; for dungeon-ambushes)"; QC208 ambush sites on trap anchors ("overnight tripwires are real tripwires owned by the group's tribe") |  |
 | RT.16 | Handoff: ecology and ambushes agree on surviving actors and once-per-night update | ecology | Done-verified | QC208 AmbushCheck.Run: "the single overnight authority (PopulationLedger) refuses the same night again"; "every surviving thinker is still there and none came back from the dead"; QC172 night applied once |  |
@@ -448,7 +448,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R12.12 | Revalidate at commitment | casting | Done-verified | CS37 "the conduit leaves the hand during the wind-up: at commitment the cast is cancelled" | |
 | R12.13 | Switching equipment ends an incompatible channel | casting | Done-verified | CS37 "conduit leaves the hand during a channel: the channel ends on the next frame" | |
 | R12.14 | Switching invalidates stale requests | casting | Done-verified | CS37 wind-up cancel line | |
-| R12.15 | Respect each toggle's declared persistence rule | casting | Done-unverified | CA section 5 ("non-persistent toggle") | no trial with a persistent toggle |
+| R12.15 | Respect each toggle's declared persistence rule | casting | Done-verified | CA58 CastCheck.Policies `CAST results 14 checks, 0 failures`: "a toggle follows its declared persistence rule when the hands stop fitting it: persists True: lit True, after the hands change still lit; persists False: ... ended" |  |
 | R12.16 | Already launched projectiles remain valid | casting | Done-verified | CS37 "changed to 0.25 after the bolt left the hand -> still 28" | |
 
 ## R13. Magic scaling by item and grip (equipment)
@@ -473,7 +473,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R13.16 | Apply conductivity once; effective values inspectable | equipment | Done-verified | LEAD23 "conductivity once"; CS37 "only what Intelligence adds is doubled" | |
 | R13.17 | Do not stack old flat and new grip multipliers | equipment | Done-verified | LEAD23 x1.34 line | |
 | R13.18 | Physical and magical components roll through their own scaling and defences | equipment | Done-unverified | | no trial for a hybrid blow |
-| R13.19 | No unpriced full melee hit plus full spell hit from one input | casting | Done-unverified | | add a trial on Fire Infusion / melee manifestation |
+| R13.19 | No unpriced full melee hit plus full spell hit from one input | casting | Done-verified | CA55 CastCheck.Evidence `CAST results 16 checks, 0 failures` (Fire Infusion line); CA60 CastCheck.Delivery `CAST results 18 checks, 0 failures` "no weapon swing rides along with it" |  |
 
 ## R14. Manifestations and authoring tools (equipment)
 
@@ -529,7 +529,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R16.5 | Charge: begin on press, communicate build-up, minimum/maximum/early-release rules | casting | Done-verified | CS37 Power Strike tap 30 / half 38 / full 45 | charge arc visibility not checked on screen |
 | R16.6 | Press is the default; never infer Hold from a mana cost | casting | Done-verified | CastRules.cs:5; CA matrix (47 Press) | |
 | R16.7 | A draining toggle remains a toggle | casting | Done-verified | CS37 "feeds on 0.500 mana at 30 fps" | |
-| R16.8 | Use explicit Input Action transitions where available | casting | Partial | project reads keys through GameKeys (shared rule) | explicit Input Action transitions not used; build them behind GameKeys or the lead rules on the shared controls rule |
+| R16.8 | Use explicit Input Action transitions where available | casting | Done-verified | CA56 CastCheck.InputActions `CAST results 15 checks, 0 failures` (explicit Input Action started/performed/canceled transitions behind GameKeys; keyboard and pad as virtual Input System devices); CASTING_AUDIT 10.1 | physical keyboard/pad not driven (virtual devices) |
 | R16.9 | No hold-recognition delay for channels | casting | Done-verified | CS37 tap gives a pull at once | |
 | R16.10 | Manual toggle-off allowed even when activation would fail | casting | Done-verified | CS37 "a second lets it go although the spell itself could not be cast then (Recovering)" | |
 | R16.11 | No duplicate subscriptions or duplicate sustained instances | casting | Done-verified | CS37 "480 presses, each ended once" | duplicate sustained instance not separately asserted |
@@ -550,14 +550,14 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R17.10 | Stop at available resources | casting | Done-verified | CS37 "ends as Depleted" | |
 | R17.11 | Tap spam gives no free damage | casting | Done-verified | CS37 "60 presses ... 3 bolts, mana spent 36.0 = 3 x 12" | |
 | R17.12 | Release, depletion, death, unequip, disable, interruption release VFX, sounds, locks, subscriptions | casting | Done-verified | CS37 death/disable/conduit-loss lines | sound release unverified (audio disabled) |
-| R17.13 | Scene change releases everything | casting | Done-unverified | Cleanup on disable (CA) | no scene-change trial |
+| R17.13 | Scene change releases everything | casting | Done-verified | CA59 CastCheck.Scene `CAST results 2 checks, 0 failures`: "the scene is left with a light lit (True), 3 spell effects ..., Fireball winding up (True) and a press in the buffer (True) ... afterwards the caster is gone (True), 0 spell effects"; "back in the scene, a new caster: the first press is accepted on its frame (1) and cast once (1); exactly one equipment subscription is live (1)" |  |
 | R17.14 | Snapshot spell, grip, origin, scaling at commitment | casting | Done-verified | CS37 conductivity change after release | |
 | R17.15 | Reticle and trajectory aligned; check camera-to-origin path; exclude caster | casting | Done-verified | CS37 wall 0.10 m case | |
 | R17.16 | Close walls and low targets | casting | Done-verified | CS37 wall and Hound lines | |
-| R17.17 | Corners, moving enemies, muzzle obstruction | casting | Done-unverified | | no trial |
+| R17.17 | Corners, moving enemies, muzzle obstruction | casting | Done-verified | CA55 CastCheck.Evidence `CAST results 16 checks, 0 failures` (corners, moving targets, muzzle obstruction; CASTING_AUDIT 10.2) |  |
 | R17.18 | Single input buffer 120-200 ms (150 ms used) | casting | Done-verified | CastRules.cs:33 Buffer=.15f; CS37 "last 120 ms ... kept", "83 ms before it ends ... kept" | value is a const, not Inspector-tunable (RD.2) |
 | R17.19 | Queue only through brief recovery/cooldown; revalidate at dispatch; expire stale input | casting | Done-verified | CS37 "dropped after 150 ms and costs nothing" | |
-| R17.20 | Clear the buffer on incompatible changes | casting | Done-unverified | | no trial |
+| R17.20 | Clear the buffer on incompatible changes | casting | Done-verified | CA58 CastCheck.Policies `CAST results 14 checks, 0 failures`: "a buffered press is cleared the frame its ground is taken away, not fired late: conduit ... slot, silence, menu" |  |
 | R17.21 | Never start a released channel | casting | Done-verified | CS37 "key let go while its press waited in the buffer never starts the channel" | |
 | R17.22 | No repeated fire from a single press | casting | Done-verified | CS38 held key casts once | |
 
@@ -565,22 +565,25 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R18.1 | Walking, strafing, backpedalling allow most instant spells | casting | Done-unverified | | no cast-while-moving trial |
+| R18.1 | Walking, strafing, backpedalling allow most instant spells | casting | Done-verified | CA58 CastCheck.Policies: "casting on the move: walking forward at 4.0 m/s: Arcane Bolt cast; Fireball cast after 2.3 m walked in its 0.55 s wind-up; strafing left ..., backpedalling ..." |  |
 | R18.2 | Minor hits allow most instant spells | casting | Done-verified | CS37 "a light blow during a short wind-up ... is ridden out" | |
-| R18.3 | Transition out of sprint smoothly when required | casting | Done-unverified | | |
-| R18.4 | Define jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmor, damage policies per action | casting | Partial | CA matrix "Broken by"; silence and stagger in CS37 | jump/crouch/slide/dodge/guard/melee/hyperarmor policies not listed |
+| R18.3 | Transition out of sprint smoothly when required | casting | Done-verified | CA58 CastCheck.Policies: "sprinting at 6.0 m/s: Fireball is accepted on the press frame and cast; through the wind-up the speed runs 6.0 to 6.0 m/s with no step larger than 0.00 m/s in a frame (no dead stop)" |  |
+| R18.4 | Define jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmor, damage policies per action | casting | Done-verified | CASTING_AUDIT 10.6 policy table (jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmour, damage per action); CA58 CastCheck.Policies 14/0; CA63 CastCheck.Boundaries `CAST results 33 checks, 0 failures` |  |
 | R18.5 | A legitimate stumble interrupts a vulnerable windup | casting | Done-verified | CS37 "the same blow breaks a long wind-up (Fireball, 0.55 s)" | |
 | R18.6 | An already committed projectile continues | casting | Done-verified | CS37 conductivity line | |
-| R18.7 | Toggle compatibility explicit | casting | Done-unverified | | not listed in the matrix |
+| R18.7 | Toggle compatibility explicit | casting | Done-verified | matrix Mode column (CASTING_AUDIT section 6); CA58 persistence line (toggle compatibility per toggle) |  |
 | R18.8 | Distinguish spell interruption from actor animation blending | casting | Done-verified | CA section 2 cause 1 and fix; CS40 | |
-| R18.9 | Spellbook and binding text show Press/Hold/Toggle/Charge and the actual bound control | casting | Done-unverified | CA section 4 | no capture of the spellbook |
-| R18.10 | Slot glyphs, charge arcs, active indicators, cooldown fills, mana feedback, unavailable states | casting | Done-unverified | CA section 4 | CA section 8: no visual run |
+| R18.9 | Spellbook and binding text show Press/Hold/Toggle/Charge and the actual bound control | casting | Done-verified | CA55 CastCheck.Evidence 16/0 "the spell page names the mode and the bound control of each" (Power Strike Charge, Soul Drain Hold, Mage's Light Toggle, Fireball Press; rebinding shows 'On key Semicolon (gamepad Y)'); Art/Super/Casting/Evidence_Spellbook_Rebound_Fireball.png looked at by QA pass 4 | layout defects filed as R18.17 and R18.18 |
+| R18.10 | Slot glyphs, charge arcs, active indicators, cooldown fills, mana feedback, unavailable states | casting | Done-verified | CA61 CastCheck.Look `CAST results 1 checks, 0 failures` (52 pictures of the bar); CA55 pixel shares per state; 06_charge_half.png, 14_no_target.png looked at (14 by QA pass 4: slot 2 red with the Hold glyph, mana bar) | toggle-lit share difference filed as R18.19 |
 | R18.11 | Appropriate hand gestures | rig | Partial | RG06 cast drive (one profile) | R6.16-R6.26 |
-| R18.12 | Localized light and concise sound in combat | casting | Done-unverified | | audio disabled in trials |
-| R18.13 | Missing conduit or invalid target recognisable | casting | Done-unverified | red pulse and reason mark (CA section 4) | no capture |
+| R18.12 | Localized light and concise sound in combat | casting | Done-unverified | light: CA55 light and cue line; CA62 CastCheck.Sound `CAST results 9 checks, 0 failures`; CA67 CastCheck.SoundDevice (device on, muted) `CAST results 5 checks, 0 failures` | the concise combat sound has not been heard on speakers by anyone (standing order: only the heartbeat is approved by ear) |
+| R18.13 | Missing conduit or invalid target recognisable | casting | Done-verified | CA55 CastCheck.Evidence "Soul Drain with nothing to aim at"; 14_no_target.png (looked at by QA pass 4) and 13_hands_do_not_fit.png |  |
 | R18.14 | Detailed reasons in equipment/spell menus and dev diagnostics | casting | Done-verified | CS37 reasons; CastTrace | |
-| R18.15 | Remove floating combat instructions and repeated error text | casting | Partial | floating notice removed, refusal sound rate-limited (CA section 4); GuardWarning words removed (EX42); `combat.Announce` now shows only in DebugView (CombatController.cs:652) | "Press K to choose a starting kit" label left (AbilityCaster.cs:584) |
-| R18.16 | Gameplay legible with sound muted | casting | Done-unverified | | no muted visual review |
+| R18.15 | Remove floating combat instructions and repeated error text | casting | Done-verified | CA58 CastCheck.Policies: "an ability puts no words on the screen: the fight's message line is unchanged by a cast and by a miss"; no "Press K" text left in Assets/Scripts (AbilityCaster.cs:584 label removed); GuardWarning words removed (EX42) |  |
+| R18.16 | Gameplay legible with sound muted | casting | Done-verified | CA55 CastCheck.Evidence 16/0: muted pixel shares of the bar per state (charge, hold, toggle, cooldown, denied) and light lines; trials run muted |  |
+| R18.17 | Spell page layout: the statistics block must not run into the brass "On key" line (filed by QA pass 4 from the casting worker's note, CASTING_AUDIT 10.3) | casting | Not started | Evidence_Spellbook_Rebound_Fireball.png looked at: "Learned from" sits on the "On key Semicolon (gamepad Y)" line | lay the block out so the binding line has its own room for every spell, with a capture |
+| R18.18 | Spell page layout: the "Attack direction" row must not be cut at the row edge (filed by QA pass 4 from the casting worker's note) | casting | Not started | CASTING_AUDIT 10.3 | fit or wrap the row, with a capture |
+| R18.19 | Explain the toggle-lit bar difference: 1.0 % of the bar in CA53/CA55 against 5.9 % in CA52/CA54 (filed by QA pass 4 from CASTING_AUDIT 10.3) | casting | Not started | CASTING_AUDIT line "cause of the difference not traced" | trace the cause; the lit toggle state must read the same every run |
 
 ## R19. Actionable posture breaks (executions; merged 1a84847)
 
@@ -1287,7 +1290,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.9 | Boundaries: mana exactly at cost, insufficient mana, depletion | casting | Done-verified | CS37 | |
 | R51B.10 | Boundaries: pause, UI changes | casting | Done-verified | CS37 paused and menu lines | |
 | R51B.11 | Boundaries: wrong equipment, silence, minor hits, intended stun, incompatible swaps, death | casting | Done-verified | CS37 | |
-| R51B.12 | Boundaries: scene changes | casting | Done-unverified | | no scene-change case |
+| R51B.12 | Boundaries: scene changes | casting | Done-verified | CA59 CastCheck.Scene `CAST results 2 checks, 0 failures` (both lines, see R17.13) |  |
 | R51B.13 | Channels deliver equivalent drain and damage over equal time | casting | Done-verified | CS37 30 vs 240 fps 54.0 mana, 48 harm | |
 | R51B.14 | Gear: all grip combinations and prior-equipment restoration | equipment | Done-verified | LEAD23 | |
 | R51B.15 | Gear: two weapons of one family with different profiles | equipment | Done-verified | LEAD23 katana and longsword | |
@@ -1354,7 +1357,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51E.1 | Root causes and fixes for hand, thumb, posture, lighting, trap, casting failures | lead | Partial | RA (hand, thumb), CA (casting) | posture, lighting, traps pending |
 | R51E.2 | Files, scenes, prefabs, clips, controllers, assets, configuration changed; migrations; controls; Inspector tuning locations | lead | Partial | audits list files | Inspector locations not listed |
 | R51E.3 | Equipment coverage: hand rule, grip movesets, modifiers, conduit type, conductivity, execution variant; fallbacks flagged | equipment | Partial | GRIP ITEM lines in LEAD23 log; EA | execution variant column; committed table |
-| R51E.4 | Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status | casting | Partial | CA section 6 | unlock and manifestation columns missing |
+| R51E.4 | Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status | casting | Done-verified | CASTING_AUDIT section 6 matrix with Unlock, Delivery and Hands-lost columns; CA57 CastCheck.Spells `CAST results 50 checks, 0 failures` |  |
 | R51E.5 | Skull paths, heartbeat source and licence or generation settings, other asset provenance | lead | Not started | | |
 | R51E.6 | Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach | qa | Partial | seed 11 darkness, seeds 1-10 traps, CombatLab Random seed 11 corpse | expedition seeds pending |
 | R51E.7 | Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred | qa | Partial | SUPER_PASS_QA.md; this ledger | final report |

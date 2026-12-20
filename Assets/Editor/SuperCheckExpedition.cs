@@ -525,9 +525,10 @@ public static partial class SuperCheck
         Data($"LIGHT route of {pts.Count} samples to {plan.rooms[deepest].id}: {string.Join(" ",lum.Select(v=>v.ToString("F3")))}");
         var lights=Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
         Data($"LIGHT {lights.Length} lights, {lights.Count(l=>l.shadows!=LightShadows.None)} casting shadows, ambient {RenderSettings.ambientIntensity:F2}, fog {RenderSettings.fog}");
-        Ok(pts.Count>3 && worst>.5f,$"[A17] light changes gradually along the route: the largest drop between samples 6 m apart keeps {worst:P0} of the light (sample {at}); lighting section 24-25 not merged");
-        var shafts=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t=>t.name.IndexOf("shaft",StringComparison.OrdinalIgnoreCase)>=0 && t.GetComponent<Renderer>());
-        Ok(shafts>0,$"[A17] volumetric light shafts present in the generated ruins ({shafts}); section 25 is not merged");
+        Ok(pts.Count>3 && worst>.5f,$"[A17] light changes gradually along the route: the largest drop between samples 6 m apart keeps {worst:P0} of the light (sample {at}); lighting sections 24-25");
+        var vol=VolumetricShafts.Live;int shafts=vol?vol.Shafts:0,lit=vol?vol.ShaftsLit:0;
+        Data($"LIGHT volumetric: {(vol?"live, enabled "+vol.enabled:"absent")}, {shafts} shafts built, {lit} lit now, {(vol?vol.Glows:0)} glows, hour {DayClock.Hour:F1}");
+        Ok(shafts>0,$"[A17] volumetric light shafts present in the generated ruins ({shafts}); section 25");
     }
 
     // ---- A18: tripwires -----------------------------------------------------------------------------------------------
@@ -633,7 +634,7 @@ public static partial class SuperCheck
             prey.Life.ReceiveHit(new CombatImpact(brute.transform,prey.Center,"Bite","Strike",prey.Life.CurrentHealth+5,0,0));
             foreach(var _ in Wait(3.2f))yield return null;
             var carve=prey.GetComponent<Carvable>();bool can=carve && carve.CanCarve;
-            int credited=KillCredit.Credited;
+            int credited=KillCredit.Credited;var right0=KillCredit.Of(prey);bool elig=right0 && right0.Eligible;int pdmg=right0?right0.playerDamage:0;
             int loot=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Length;
             bool began=false,again=false;
             if(carve)
@@ -648,8 +649,8 @@ public static partial class SuperCheck
             }
             int gained=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Length-loot;
             var right=KillCredit.Of(prey);
-            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible {right&&right.Eligible}, player damage {(right?right.playerDamage:0)}, CanCarve {can}, carved {began}, items {gained}, second carve {again}");
-            if(playerFirst)okB=can && began && gained>0 && !again;else okA=!can && !began && gained==0;
+            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible before the carve {elig}, player damage {pdmg}, after {(right?right.playerDamage+(right.Eligible?" eligible":" spent"):"no record")}, CanCarve {can}, carved {began}, items {gained}, second carve {again}");
+            if(playerFirst)okB=elig && pdmg>0 && can && began && gained>0 && !again;else okA=!elig && !can && !began && gained==0;
             Object.Destroy(brute.gameObject);if(prey)Object.Destroy(prey.gameObject);
             foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if(l && (l.transform.position-at).sqrMagnitude<400 && !bag.items.Any(i=>i==l.GetData()))Object.Destroy(l.gameObject);
             foreach(var _ in Wait(.5f))yield return null;
