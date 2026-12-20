@@ -352,6 +352,46 @@ public static partial class RigCheck
         hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
         foreach(var _ in Seconds(1.5f))yield return null;
         Ok(state.Limp<.05f && g.LimpShown<.01f,$"healed, the limp is gone (limp {state.Limp:F2})");
+        // ---- joint ranges through the layered poses (R2.6, R2.7) ------------------------------------------------------
+        // Interior angle at each elbow and knee, the chest's bend against the pelvis and the head's against the chest,
+        // through a sprint, a heavy strike, a crouch, a gathered cast and a heavy blow while badly hurt.
+        var span=new Dictionary<string,Vector2>();
+        void Span(string k,float v){span[k]=span.TryGetValue(k,out var r)?new Vector2(Mathf.Min(r.x,v),Mathf.Max(r.y,v)):new Vector2(v,v);}
+        float Inner(string a,string b,string d)=>Vector3.Angle(B(a).position-B(b).position,B(d).position-B(b).position);
+        void Ranges()
+        {
+            foreach(var side in new[]{"Left","Right"})
+            {
+                Span("elbow",Inner(side+"UpperArm",side+"LowerArm",side+"Hand"));
+                Span("knee",Inner(side+"UpperLeg",side+"LowerLeg",side+"Foot"));
+            }
+            Span("trunk",Quaternion.Angle(B("Hips").rotation,B("Chest").rotation));
+            Span("neck",Quaternion.Angle(B("Chest").rotation,B("Head").rotation));
+        }
+        Place();
+        foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+        foreach(var _ in Seconds(.6f))yield return null;
+        Vector2 trunkRest=default;Ranges();trunkRest=new Vector2(span["trunk"].y,span["neck"].y);span.Clear();
+        pad.MoveInput(Vector2.up);pad.SprintInput(true);
+        for(float end=Time.time+1.8f;Time.time<end;){Ranges();yield return null;}
+        foreach(var _ in Rest())yield return null;
+        if(c.Request(true))while(c.Attack!=null){Ranges();yield return null;}
+        legs.CrouchInput(true);
+        for(float end=Time.time+1;Time.time<end;){Ranges();yield return null;}
+        legs.CrouchInput(false);
+        foreach(var _ in Seconds(.6f))yield return null;
+        hp.Invulnerable=false;
+        take=Mathf.RoundToInt(hp.CurrentHealth-hp.maxHealth*.3f);if(take>0)hp.TakeDamage(take);state.Settle();
+        pad.MoveInput(new Vector2(0,.5f));
+        for(float end=Time.time+1.2f;Time.time<end;){Ranges();yield return null;}
+        react.Judge(Mathf.RoundToInt(hp.maxHealth*.3f),0,false,Vector3.forward);
+        for(float end=Time.time+.8f;Time.time<end;){Ranges();yield return null;}
+        foreach(var _ in Rest())yield return null;
+        hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
+        foreach(var _ in Seconds(1))yield return null;
+        Note($"more joint ranges (sprint, heavy strike, crouch, injured walk, heavy blow): elbows {span["elbow"].x:F0}-{span["elbow"].y:F0} degrees inside, knees {span["knee"].x:F0}-{span["knee"].y:F0}; chest against pelvis up to {span["trunk"].y:F0} (standing {trunkRest.x:F0}), head against chest up to {span["neck"].y:F0} (standing {trunkRest.y:F0})");
+        Ok(span["elbow"].x>=20 && span["knee"].x>=35,$"no elbow or knee folds past a living joint (elbows no tighter than {span["elbow"].x:F0}, knees {span["knee"].x:F0} degrees inside)");
+        Ok(span["trunk"].y<=65 && span["neck"].y<=55,$"the layered leans, drives and reactions keep the spine and neck within range (chest against pelvis {span["trunk"].y:F0}, head against chest {span["neck"].y:F0} degrees at most)");
         Intact("after the corrective trial");
     }
     // A trial stepped from EditorApplication.update sits between frames, so the key goes down in the frame about to run
@@ -361,6 +401,18 @@ public static partial class RigCheck
         AbilityBindings.SimPress(slot);
         var f=typeof(AbilityBindings).GetField("simDownFrame",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
         if(f?.GetValue(null) is int[] frames)frames[slot]=Time.frameCount+1;
+    }
+    // The asset the Inspector edits (Decision rule 2): made once with the defaults the code carries.
+    public static void Tuning()
+    {
+        const string path="Assets/Resources/Loadout/RigTuning.asset";
+        if(!UnityEditor.AssetDatabase.LoadAssetAtPath<RigTuning>(path))
+        {
+            UnityEditor.AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<RigTuning>(),path);
+            UnityEditor.AssetDatabase.SaveAssets();
+        }
+        Debug.Log("RIG tuning asset at "+path+": "+(UnityEditor.AssetDatabase.LoadAssetAtPath<RigTuning>(path)!=null));
+        UnityEditor.EditorApplication.Exit(0);
     }
     static Vector3 FromHipsRoot()=>visual.InverseTransformPoint(B("Hips").position);
 }
