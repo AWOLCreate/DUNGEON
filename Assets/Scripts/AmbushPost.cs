@@ -24,10 +24,10 @@ public sealed class AmbushPost : MonoBehaviour
     public static AmbushPost Hold(MonsterBrain b,ScavRole role,string encounter,Vector3 spot,Vector3 facing)
     {
         var p=b.GetComponent<AmbushPost>();if(!p)p=b.gameObject.AddComponent<AmbushPost>();
-        p.Brain=b;p.Role=role;p.Encounter=encounter;p.Spot=spot;p.Facing=Vector3.ProjectOnPlane(facing,Vector3.up).normalized;p.Holding=true;p.WokeBy="";
+        p.Brain=b;p.Role=role;p.Encounter=encounter;p.Spot=spot;p.Facing=Vector3.ProjectOnPlane(facing,Vector3.up).normalized;p.Holding=true;p.WokeBy="";p.Alerted=false;p.Quarry=null;
         b.transform.position=spot;
         if(p.Facing.sqrMagnitude>.01f)b.transform.rotation=Quaternion.LookRotation(p.Facing,Vector3.up);
-        b.Life.Impact+=p.Struck;
+        b.Life.Impact-=p.Struck;b.Life.Impact+=p.Struck;
         return p;
     }
     void OnDestroy(){if(Brain)Brain.Life.Impact-=Struck;}
@@ -44,7 +44,13 @@ public sealed class AmbushPost : MonoBehaviour
         if(Brain && !Brain.Life.IsDead)
         {
             Brain.enabled=true;
-            if(target && !target.IsDead){Quarry=target;Alerted=Brain.Alert(target.transform,seenAt==Vector3.zero?target.transform.position:seenAt);}
+            if(target && !target.IsDead)
+            {
+                Quarry=target;
+                // The post is its ground now: a home left far behind would pull it off the chase at once (its leash).
+                if((Brain.transform.position-Brain.Origin).magnitude>Brain.Leash*.5f && !Brain.Resettle(Brain.transform.position))Brain.Strand();
+                Alerted=Brain.Alert(target.transform,seenAt==Vector3.zero?target.transform.position:seenAt);
+            }
         }
         Woke?.Invoke(this,why);
     }

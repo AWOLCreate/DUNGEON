@@ -38,6 +38,7 @@ public static class AmbushLedger
         public Vector3 at;
         public Vector3 facing;   // a barricade: the doorway's inward direction (its crates are stacked from the record)
         public int count;
+        public List<Vector3> spots=new();   // a funnel: where its crates stand
     }
     [Serializable] public sealed class GroupRecord
     {

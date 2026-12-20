@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -35,6 +36,7 @@ public sealed class AmbushErrand : MonoBehaviour
     }
     void OnDestroy(){if(Brain)Brain.Life.Impact-=Struck;}
     void Struck(CombatImpact hit){if(Now==Phase.Walking || Now==Phase.Working || Now==Phase.Starting)Fail("struck on the way");}
+    public void Cancel(string why)=>Fail(why);
     void Fail(string why)
     {
         if(Now==Phase.Done || Now==Phase.Failed)return;
@@ -68,14 +70,14 @@ public sealed class AmbushErrand : MonoBehaviour
                 break;
             case Phase.Walking:
             {
-                if(Noticed()){Fail("saw a player on the way");return;}
+                if(!flee && Noticed()){Fail("saw a player on the way");return;}
                 var pos=Brain.transform.position;
                 while(corners!=null && corner<corners.Length-1 && Flat(corners[corner]-pos).magnitude<.35f)corner++;
                 var target=corners!=null && corner<corners.Length?corners[corner]:Goal;
                 var dir=Flat(target-pos);
                 if(Flat(Goal-pos).magnitude<.8f){Now=Phase.Working;since=Time.time;return;}
                 if(dir.sqrMagnitude<.0001f){corner++;return;}
-                float speed=AmbushTuning.Live.errandSpeed;
+                float speed=pace>0?pace:AmbushTuning.Live.errandSpeed;
                 var step=dir.normalized*Mathf.Min(dir.magnitude,speed*Time.deltaTime);
                 var next=pos+step;
                 // Keep to the floor under it (stairs and slopes), never onto bodies or loose things.
@@ -95,7 +97,7 @@ public sealed class AmbushErrand : MonoBehaviour
                 break;
             }
             case Phase.Working:
-                if(Noticed()){Fail("saw a player while working");return;}
+                if(!flee && Noticed()){Fail("saw a player while working");return;}
                 Brain.Motion.Play("Idle");
                 if(Time.time-since>=work)Finish();
                 break;
@@ -116,20 +118,51 @@ public sealed class AmbushErrand : MonoBehaviour
     }
     static Vector3 Flat(Vector3 v){v.y=0;return v;}
     public TrapMechanism ignore;
+    // A flight or a lure's run: it means to be seen (no breaking off at the sight of a player), at its own pace.
+    public bool flee;public float pace;
     // The way an errand would walk: "" when there is one, else why not. The group lives here and knows where the ruins'
     // live traps are: an errand never walks through one (the trap it goes to work on excepted). A tripwire it knows of
     // is stepped over; a pit, a blade or a plate is not crossed.
     public static string Way(Vector3 from,Vector3 goal,TrapMechanism ignore,out Vector3[] corners,out Vector3 end)
     {
         corners=null;end=goal;
-        // A body standing a little off the mesh (on a crate, a ledge, a post in a corner) steps onto it first.
-        if(!NavMesh.SamplePosition(from,out var a,2,NavMesh.AllAreas) && !NavMesh.SamplePosition(from,out a,6,NavMesh.AllAreas))return "off the walkable floor where it stands ("+from.ToString("F1")+")";
+        // A body standing a little off the mesh (on a crate, a ledge, a post in a corner) steps onto it first. One up on a
+        // beam steps down to the floor below; one hemmed in (crates stacked round it, a carved corner) steps out to the
+        // first floor round it that has a way on. The first start with a whole way to the goal is used.
         if(!NavMesh.SamplePosition(goal,out var b,2,NavMesh.AllAreas))return "off the walkable floor at the goal ("+goal.ToString("F1")+")";
-        var path=new NavMeshPath();
-        if(!NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)return "no way there";
+        var starts=new List<Vector3>();
+        if(NavMesh.SamplePosition(from,out var a,2,NavMesh.AllAreas))starts.Add(a.position);
+        if(Physics.Raycast(from+Vector3.up*.2f,Vector3.down,out var below,10,~0,QueryTriggerInteraction.Ignore) && NavMesh.SamplePosition(below.point,out a,1.5f,NavMesh.AllAreas))starts.Add(a.position);
+        foreach(float r in new[]{1.5f,3f})for(int k=0;k<8;k++)
+        {
+            var at=from+Quaternion.Euler(0,k*45,0)*Vector3.forward*r;
+            if(NavMesh.SamplePosition(at,out a,1,NavMesh.AllAreas) && Mathf.Abs(a.position.y-from.y)<2.5f)starts.Add(a.position);
+        }
+        if(NavMesh.SamplePosition(from,out a,6,NavMesh.AllAreas))starts.Add(a.position);
+        if(starts.Count==0)return "off the walkable floor where it stands ("+from.ToString("F1")+")";
+        var path=new NavMeshPath();Vector3 from0=Vector3.zero;bool whole=false;
+        foreach(var st in starts)if(NavMesh.CalculatePath(st,b.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete){whole=true;from0=st;break;}
+        if(!whole)return "no way there";
         corners=path.corners;end=b.position;
         var through=TrapOnWay(corners,ignore);
-        return through?"the way passes a live trap ("+through.id+")":"";
+        if(!through)return "";
+        // The short way passes a live trap the group knows of: it goes round by another room if there is such a way.
+        var rooms=KistaWorld.Live?KistaWorld.Live.Rooms:new Transform[0];
+        Vector3[] best=null;float bestLen=float.MaxValue;
+        var p1=new NavMeshPath();var p2=new NavMeshPath();
+        foreach(var room in rooms)
+        {
+            if(!room || !NavMesh.SamplePosition(room.position,out var via,3,NavMesh.AllAreas))continue;
+            if(!NavMesh.CalculatePath(from0,via.position,NavMesh.AllAreas,p1) || p1.status!=NavMeshPathStatus.PathComplete)continue;
+            if(!NavMesh.CalculatePath(via.position,b.position,NavMesh.AllAreas,p2) || p2.status!=NavMeshPathStatus.PathComplete)continue;
+            var joined=new List<Vector3>(p1.corners);joined.AddRange(p2.corners);
+            var arr=joined.ToArray();
+            if(TrapOnWay(arr,ignore))continue;
+            float len=0;for(int i=1;i<arr.Length;i++)len+=Vector3.Distance(arr[i-1],arr[i]);
+            if(len<bestLen){bestLen=len;best=arr;}
+        }
+        if(best!=null){corners=best;return "";}
+        return "the way passes a live trap ("+through.id+")";
     }
     public static string Way(Vector3 from,Vector3 goal,TrapMechanism ignore=null)=>Way(from,goal,ignore,out _,out _);
     static TrapMechanism TrapOnWay(Vector3[] way,TrapMechanism except)
