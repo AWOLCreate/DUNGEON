@@ -103,6 +103,15 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 ## Completion rule (person, 2026-12-19: "complete everything IN THE MD")
 - A section is closed only when every row for it in Art/QA/REQUIREMENTS_LEDGER.md is Done-verified or an accepted, documented deviation. Partial rows go to corrective passes before the final report.
 
+## Lead decisions on ledger rows (2026-12-19)
+- Follow the spec: battleaxes, warhammers, spears become Versatile with one-handed movesets; shields get a braced two-handed mode if feasible; a single one-handed dagger is added beside the pairs; longsword and katana get their own move lists (no reuse).
+- Accepted: grip key C/Shift+C, Pilgrim Scepter 90/100, batch-1 general-purpose launch. Fix item text promising the removed +20%.
+- Thumb: weapon-grip middle joint is part of the defect (fix); fist base change only if required.
+- Earth gesture -> Gravity school; Wind N/A unless a wind spell exists.
+- Hound crumb trail replaced by evidence (ecology).
+- Starting values tunable in the Inspector for every owner (Decision rule 2).
+- Ledger baseline 134191f: 258/969 rows closed; refreshed by QA after each merge.
+
 ## Merge log
 - cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
 
@@ -117,6 +126,8 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - da7f9b8 sp/injury: bands, load x injury speed (2.890/3.400 verified), hit reactions, synthesized heartbeat (unheard), crimson OnGUI edge, blood decals + ScentLedger, timed bandage, drop placement.
 - Running corrective passes (person, 2026-12-19): equipment (2H movesets, missing conduit items, 2H staff visibility) on sp/equipment; casting (HUD visuals, audio short of hearing, all delivery styles) on sp/casting; rig (sp/rig2, .SPM-c: section 6 remainder, thumb, free main hand, injury limp/carriage/reactions).
+
+- 134191f sp/qa: Art/QA/REQUIREMENTS_LEDGER.md (973 rows).
 
 ## Known test conflicts
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
