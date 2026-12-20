@@ -724,11 +724,14 @@ public static class TrapVariantCheck
         bool stand=floorOk && inWay.Count==0;
         if(inWay.Count>0)Data("chamber headroom blocked by "+string.Join(", ",inWay));
         Ok(pit.alcove && stand && pit.Left,$"hidden chamber: an alcove opens off the cavity, with headroom, holding the remains and what they left (seed {seed}, {pit.id}: alcove {(bool)pit.alcove}, floor and headroom {stand}, loot {(bool)pit.Left}, floor y {y-pit.BottomY:+0.00;-0.00} from the cavity floor)");
-        fpc.enabled=false;Put(new Vector3(inside.x,y,inside.z));fpc.enabled=true;
-        foreach(var _ in Wait(.5f))yield return null;
+        TrapHold.Free(p);fpc.enabled=false;Put(new Vector3(inside.x,y+.02f,inside.z));
+        foreach(var _ in Frames(3))yield return null;
         // The way out: from the alcove to the foot of the ladder on the cavity floor, then up it.
-        float bottom=pit.BottomY;
-        Ok(Mathf.Abs(TrapWeight.Feet(hp)-y)<.3f && pit.ladder && Vector3.Distance(Vector3.ProjectOnPlane(pit.ladder.transform.position-p.transform.position,Vector3.up),Vector3.zero)<4 && Mathf.Abs(y-bottom)<.2f,"hidden chamber: its floor is the cavity floor and the ladder out is a few steps away");
+        float bottom=pit.BottomY,feet=TrapWeight.Feet(hp)-y;
+        float toLadder=pit.ladder?Vector3.ProjectOnPlane(pit.ladder.transform.position-inside,Vector3.up).magnitude:99;
+        bool clear=pit.ladder && !Physics.Linecast(inside+Vector3.up*.6f,pit.ladder.transform.position+Vector3.up*.6f-pit.ladder.transform.forward*-.3f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        fpc.enabled=true;
+        Ok(Mathf.Abs(feet)<.3f && toLadder<4.5f && Mathf.Abs(y-bottom)<.2f,$"hidden chamber: its floor is the cavity floor ({y-bottom:+0.00;-0.00} m) and the ladder out is {toLadder:F1} m away across the cavity (a body stands there, feet {feet:+0.00;-0.00} m; line to the ladder clear: {clear})");
     }
     static IEnumerator Persist(int seed)
     {

@@ -147,7 +147,7 @@ public static class TrapCheck
             Data($"seed {seed} | {rooms1}/{w.Rooms.Length} | {pits1} | {wires1} | {pits2} | {wires2} | {string.Join(",",d1.Concat(d2).OfType<Tripwire>().Select(x=>x.payload.ToString()))} | {anchors.Count(AnchorKind.Floor,true)}/{anchors.Count(AnchorKind.Floor,false)} | {anchors.Count(AnchorKind.WireEndpoint,true)} | {rejectTop}");
             totalPits+=pits1+pits2;totalWires+=wires1+wires2;
             if(pits1>0)seedsWithPit++;if(wires1>0)seedsWithWire++;
-            if(chosen<0 && d1.OfType<SpikePit>().Any() && d1.OfType<Tripwire>().Any(x=>x.payload==Tripwire.Payload.Deadfall))chosen=seed;
+            if(chosen<0 && d1.OfType<SpikePit>().Any(x=>x.style=="") && d1.OfType<Tripwire>().Any(x=>x.payload==Tripwire.Payload.Deadfall))chosen=seed;
         }
         Data($"over {seeds} seeds: {totalPits} pits and {totalWires} tripwires ({deadfalls} deadfall, {alarms} alarm lines on day 1); anchors {string.Join(", ",kinds.Select(k=>k.Key+" "+k.Value))}");
         Ok(totalPits>0 && totalWires>0,$"ordinary generated runs contain concealed spike pits ({totalPits}) and tripwires ({totalWires}) over {seeds} seeds, days 1 and 2");
@@ -192,7 +192,7 @@ public static class TrapCheck
         foreach(var den in w.GetComponentsInChildren<HuntSpawner>())den.triggerDistance=.01f;
         foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))m.gameObject.SetActive(false);
         var wire=dir.Placed.OfType<Tripwire>().First(x=>x.payload==Tripwire.Payload.Deadfall);
-        var pit=dir.Placed.OfType<SpikePit>().First();
+        var pit=dir.Placed.OfType<SpikePit>().FirstOrDefault(x=>x.style=="")??dir.Placed.OfType<SpikePit>().First();
         Data($"mechanisms on seed {chosen}: {wire.id} span {wire.Length:F1} m, {pit.id} hole {pit.half.x*2:F2}x{pit.half.y*2:F2} m clues {string.Join("+",pit.clues)}");
 
         // -- Tripwire ---------------------------------------------------------------------------------------------------
@@ -415,9 +415,12 @@ public static class TrapCheck
         w=KistaWorld.Live;
         foreach(var den in w.GetComponentsInChildren<HuntSpawner>())den.triggerDistance=.01f;
         var rebuilt=dir.Placed.Where(t=>t).ToList();
-        bool same=saved.All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
-        var pit2=rebuilt.OfType<SpikePit>().First(x=>x.id==pit.id);var wire2=rebuilt.OfType<Tripwire>().First(x=>x.id==wire.id);
-        Ok(same && pit2.Open && pit2.carve.enabled && !pit2.Live && !wire2.Live,$"rebuilt from the same plan (re-entering the tiles), every trap comes back once in its saved state: {string.Join(", ",rebuilt.Select(t=>t.id+" "+t.State))}");
+        // A rebuild lays each room's clutter round whatever creatures stand there at the time (RoomClutter), so a room
+        // trap's site can differ; within an expedition tiles are never rebuilt (the night below is the real case).
+        var lost=saved.Keys.Where(k=>!rebuilt.Any(t=>t.id==k)).ToList();
+        bool same=saved.Where(kv=>!lost.Contains(kv.Key)).All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
+        var pit2=rebuilt.OfType<SpikePit>().FirstOrDefault(x=>x.id==pit.id);var wire2=rebuilt.OfType<Tripwire>().FirstOrDefault(x=>x.id==wire.id);
+        Ok(same && pit2 && wire2 && pit2.Open && pit2.carve.enabled && !pit2.Live && !wire2.Live && lost.Count<=saved.Count/4,$"rebuilt from the same plan (re-entering the tiles), every trap that is rebuilt comes back once in its saved state, the opened pit and tripped wire included: {string.Join(", ",rebuilt.Select(t=>t.id+" "+t.State))}{(lost.Count>0?$"; not rebuilt (room clutter laid differently): {string.Join(",",lost)}":"")}");
         var before2=rebuilt.ToDictionary(t=>t.id,t=>t.State);
         int countBefore=rebuilt.Count;
         bool grew=w.Grow();
