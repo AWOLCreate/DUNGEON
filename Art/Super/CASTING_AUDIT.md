@@ -157,3 +157,109 @@ Trial expectations changed, each for one reason:
 - Feel, readability of the slot marks and the charge arc on a real screen: no visual run was made.
 - Audio: trials ran with audio disabled; cue checks use the caster's own `Cued` event, not playback.
 - Manifestations other than Fireball through a staff (one and two hands) and the stand-in Beam.
+
+## 9. Corrective pass (visuals looked at, sound, delivery styles, policies)
+
+Runs CS57-CS101, all through `Art/Super/sp.ps1` (batch mode, hidden). Captures are in `Art/Super/Casting/`: the bar is
+`AbilityCaster.Bar` painted into a 1920x1080 render target over the player camera (HudPaint), not a screen grab. The
+built-in font stands in for the game skin, the overlay meters are not in the picture, and blending in a linear target is
+a little stronger than on screen.
+
+### 9.1 Slot feedback (section 18)
+
+| Capture | What it shows |
+|---|---|
+| 01_ready | four slots: key top left, name, gold top line; Charge/Hold/Toggle mode mark top right |
+| 02_windup_half (+_frame) | tinted fill rising from the left with a white leading edge; key and name white while casting |
+| 03_cooldown | dark shade with the seconds left; the name gives way to the number |
+| 04_denied_pulse | red frame pulse on the slot that was refused |
+| 05/06/07 charge | wind-up fill, then an arc of 12 marks over the slot filling left to right; unfilled marks dark-backed |
+| 08_buffered | white corner brackets and underline on the slot whose press is being kept |
+| 09_hold_sustained (+_frame) | 4 px tint line along the top for as long as the channel runs |
+| 10_toggle_on (+_frame) | lit slot: name shown, no cooldown shade, toggle mark filled |
+| 11/12/13 unavailable | veiled slot with dimmed key and name and a reason mark: empty meter (not enough), red cross (Silenced), red frame (hands do not fit) |
+
+Fixed after looking: unavailable slots were nearly identical to ready ones; the charge arc overflowed sideways and its
+unfilled marks were invisible; the buffered underline was too faint; a lit toggle showed a cooldown number; the white
+fill washed the text out; the Silenced mark read as a plus.
+
+### 9.2 Delivery styles (section 14)
+
+Every manifestation is cast for real (CastCheck.Delivery 18/0, CastCheck.Conduits 1/0 over 14 conduit items, 20
+item-and-grip casts). All of them read `SpellConduits.Deliver` through `CastPower.From`; nothing else decides a
+manifestation. Fireball is the only spell with item-and-grip overrides.
+
+| Manifestation | Through | Result |
+|---|---|---|
+| Projectile | staff in one hand | missile, 0.53 s to 8 m, 3 m burst |
+| Projectile, fast and tight | seal, talisman, relic (x0.7 r, x1.5 v); wand (x0.8, x1.6); storm spear (x0.8, x1.2); orb (x1, x0.7) | seal 0.35 s to 8 m, 2.1 m burst: the creature 2.9 m aside is not caught |
+| Area | staff in two hands (x1.5), greatstaff (x1.8), chime (x0.9, short reach) | no missile, lands at once; a wall between is respected |
+| Area that lingers | scepter (x1.2, 3 s) | burst, then exactly 3 ticks of a third each, then stops |
+| Sustained | grimoire (x1.1, 4 s; 5 s in two hands) | no burst: a standing patch, a third of the spell each second |
+| Melee | blessed mace, runic gauntlet | burst at arm's length; nothing at 6 m; a wall 0.7 m ahead keeps it on this side; no weapon swing rides along |
+| Beam, Self | no item gives these to Fireball: stand-in contract | beam bursts where the aim ends; self bursts around the caster |
+| per catalogue | Arcane Bolt, Chain Lightning, Frost Nova, Gravity Well, Power Strike, Divine Barrier | one spell of each default manifestation |
+
+Harm divided by `1 + attribute share x conductivity` is 25.0 to 26.3 for all 20: conductivity is applied once.
+
+Defects fixed: Manifestation.Sustained had no branch in `Loose` and fell through to a missile (grimoire); a linger
+could tick 2 or 3 times depending on frame timing (now one tick at each whole second); a lingering patch was invisible
+between ticks (standing zone for its whole life, at the size it harms); burst visuals were drawn at the spell's base
+radius whatever the delivery (now the real radius; the dome is capped at 3 m so a caster at the edge of a 5.4 m
+greatstaff burst is not whited out, the ground ring runs to the true width); a melee burst was a white dome over the
+eyes (now a crescent and a small pop); a self burst was invisible from inside (now a ground ring and a brief rim);
+the melee burst could reach through a wall nearer than the arm; ground-aimed deliveries ignored the conduit's reach.
+
+### 9.3 Sound
+
+CastCheck.Sound 9/0 runs with Unity's audio off (the runner forces it): all 100 cue names of the 50 abilities and the
+fixed Primed/Release/Denied resolve to clips; 47 abilities cast once each all ask for a voice with a clip of its cue,
+level 0.29-0.78, full 3-D, 2.6-24 m falloff, no loop; one cast cue at the caster and one impact cue at the burst;
+refusals are limited to one each 0.45 s of real time; Soul Drain sounds per pull and nothing after release; Mage's
+Light sounds once on, once off; nothing while paused; nothing after death.
+CastCheck.SoundDevice 5/0 is the one run with the device ON, in the test copy only, output silenced twice (editor
+master mute and AudioListener.volume 0; 48 kHz stereo, probe confirmed live): voices really play, their time advances,
+they end by themselves, they are routed to the Combat / Attacks / UI mixer groups, 12 identical cues in a frame are
+thinned, no casting voice outlives a channel or a toggle.
+
+Facts found: there are no looping casting sounds at all (a channel is pulses, a toggle is on/off cues), so there is no
+loop to stop; the game does not set AudioListener.pause (a one-shot already sounding runs out during a pause; the
+longest casting clip is 2.35 s); the pause menu cannot open in mid wind-up. Fixed: a burst played its impact cue once
+for the burst and once more for every creature caught (now one); dying in a wind-up played the refusal blip.
+Not verified: how any of it sounds (timbre, balance, whether cues suit their spells), by ear or by level meter.
+
+### 9.4 Interruption policy (section 18)
+
+| Doing | A new press | The same thing asked for during a wind-up |
+|---|---|---|
+| walking, strafing, backpedalling | cast (instant and wound-up) | the caster keeps walking: 2.3 m in Fireball's 0.55 s |
+| sprinting | accepted on the press frame, cast, no change of speed | - |
+| in the air | cast | a jump is allowed and does not interrupt |
+| crouched | cast, stays crouched | - |
+| sliding | buffered 150 ms, then dropped unpaid | - |
+| dodging | never cast inside the step; buffered, dropped unpaid if the step outlasts the buffer | dodge refused, cast goes on |
+| guarding | buffered, dropped unpaid; cast if the guard comes down inside the buffer | guard refused, cast goes on |
+| attacking | never cast inside the swing; buffered as above | attack refused, one effect, no blow added |
+| struck | wind-up under `fragileFrom` (0.5 s) rides out a light blow; longer ones break unpaid; a stagger always breaks | - |
+| toggles | Mage's Light is compatible with everything; a rule with `persists` off ends when the hands stop fitting (asked every frame) | - |
+
+Chip damage flinches at most once per 1.2 s (injury rule), so a second light blow inside that gap does not break a long
+wind-up either.
+
+### 9.5 Other changes
+
+- `CastTuning` asset (Resources/Loadout/CastTuning): buffer, fragileFrom, failWait, interruptWait, denySoundEvery and the
+  per-ability rule list, in the Inspector. `CastRules` reads it and holds no constants.
+- A buffered press is cleared on the frame its ground goes (conduit, slot content, silence, menu or pause), not fired late.
+- `AbilityCaster.StageEntered` / `Ended` static events for animation, sound and effects.
+- The cast gesture is chosen from `CastContext` (hand, conduit, grip), not from gear slots.
+- No ability text on screen: all `combat.Announce` calls from abilities are gone (kept as `AbilityCaster.Outcome`);
+  the "Press K" label is removed.
+- `string Start(Attempt)` renamed `BeginAttempt` (Unity took it for the Start message).
+- `AbilityCaster.GearPower` now returns 1 + `EquipmentStats.WornBonus`; the StartingGear fixture expects the worn share.
+
+### 9.6 Still unverified
+
+Heard audio; a windowed build on a monitor (no build was run); two-handed staff poses (captures show one hand on the
+shaft); multiplayer (on hold); corners, moving targets and muzzle obstruction beyond the wall cases (R17.17);
+the spellbook and bindings page as pictures (R18.9).

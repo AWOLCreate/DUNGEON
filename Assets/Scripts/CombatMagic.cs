@@ -36,7 +36,21 @@ public sealed partial class CombatController
         return true;
     }
     // The casting arm rises when a cast is accepted (the cost itself is debited later, at commitment).
-    internal void RaiseCastArm(){if(!casting)return;var held=bag?bag.Gear(GearSlot.OffHand):null;CastGesture.Begin(CastPose.For(Weapon,held!=null?held.definition:null));}
+    // The hand and gesture come from the casting contract (what is in hand and which hand casts), not from gear slots.
+    internal void RaiseCastArm()
+    {
+        if(!casting)return;
+        var h=CastingContext.HandsOf(this);
+        CastGesture.Begin(CastPose.For(h.main,h.off));
+    }
+    internal void RaiseCastArm(in CastContext c)
+    {
+        if(!casting)return;
+        if(!c.valid || c.hand==CastHand.None){RaiseCastArm();return;}
+        var kind=c.conduit?(c.twoHanded?CastPose.Kind.Both:c.hand==CastHand.Off?CastPose.Kind.Symbol:CastPose.Kind.Raise)
+            :c.hand==CastHand.Off?CastPose.Kind.Hand:CastPose.Kind.Raise;
+        CastGesture.Begin(kind);
+    }
     // What a toggle feeds on, second by second. It does not hold back the slow recovery of mana as a cast does;
     // false once there is not enough left to feed it.
     public bool DrainMana(float amount)
