@@ -103,10 +103,18 @@ public static class BloodDecals
         live.Add(m);Placed++;
         return true;
     }
-    static void Tint(Mark m,float age01)
+    // How fresh a mark looks at this share of its life (1 new, 0 gone): its red times its opacity, against a new mark.
+    public static float Visibility(float age01){var c=Colour(age01);return c.r*c.a/(Fresh.r*Fresh.a);}
+    static Color Colour(float age01)
     {
+        age01=Mathf.Clamp01(age01);
         var c=Color.Lerp(Fresh,Old,Mathf.SmoothStep(0,1,age01));
         if(age01>.8f)c.a*=1-(age01-.8f)/.2f;
+        return c;
+    }
+    static void Tint(Mark m,float age01)
+    {
+        var c=Colour(age01);
         block.SetColor("_Color",c);
         m.skin.SetPropertyBlock(block);
     }

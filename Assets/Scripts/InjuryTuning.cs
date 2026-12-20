@@ -3,6 +3,8 @@ using UnityEngine;
 // Decision rule 2: every injury starting value from sections 26-32 as an Inspector asset,
 // Assets/Resources/Injury/InjuryTuning.asset (select it and edit; changes apply in play at once). Code defaults below are
 // the spec's starting values and are used when the asset is missing.
+public enum HeartSource { Recorded, Synthesized }
+
 [CreateAssetMenu(menuName="Dungeon/Injury Tuning",fileName="InjuryTuning")]
 public sealed class InjuryTuning : ScriptableObject
 {
@@ -32,6 +34,8 @@ public sealed class InjuryTuning : ScriptableObject
     public bool useMoveCurve;
     [Tooltip("Movement factor by normalized health (0..1), used when 'Use Move Curve' is on.")]
     public AnimationCurve moveByHealth=new(new Keyframe(0,.75f),new Keyframe(.15f,.75f),new Keyframe(.3f,.85f),new Keyframe(.5f,.95f),new Keyframe(.7f,1),new Keyframe(1,1));
+    [Tooltip("R27.7: degrees both shoulders are drawn up at full breathing weight (Wounded 0.5, Near death 1). Not with a two-handed grip.")]
+    [Range(0,8)] public float shoulderTension=4f;
     [Tooltip("Seconds-ish rate the body presentation (breathing, guard, limp, red edge) eases toward a band's targets.")]
     [Min(.1f)] public float presentationEase=2.5f;
 
@@ -50,6 +54,10 @@ public sealed class InjuryTuning : ScriptableObject
     public float[] heartEdges={.30f,.20f,.10f};
     [Tooltip("BPM per bracket (one lub-dub is one beat).")]
     public float[] heartBpm={80,95,115,130};
+    [Tooltip("Which heartbeat takes play: the MOSS-SoundEffect recordings (Heartbeat_N, Heartbeat_Slow_N) or the synthesized originals (HeartSynth_N), kept as a fallback. Art/Sound/LICENSES.md has the provenance of both.")]
+    public HeartSource heartSource=HeartSource.Recorded;
+    [Tooltip("Brackets slower than this BPM use the longer Heartbeat_Slow takes (when present and shorter than the beat).")]
+    public float slowBelowBpm=100;
     [Tooltip("Volume per bracket before the player's heartbeat volume setting.")]
     public float[] heartGain={.35f,.55f,.75f,.9f};
     [Tooltip("Seconds to fade in and to fade out.")]

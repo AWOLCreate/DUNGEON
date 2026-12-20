@@ -321,7 +321,10 @@ public class Inventory : MonoBehaviour
     {
         if(!Valid(index))return false;
         var item=items[index];
+        bool wasEquipped=item.equipped;
         if(item.equipped && !Unequip(index))return false;
+        // R30.19: hands changed: an active cast, grip and Magic Conduit are re-resolved (equipment raises this on grip switches).
+        if(wasEquipped && TryGetComponent<CombatController>(out var hands))CastingContext.RaiseChanged(hands);
         if(DungeonParty.Guest)return true;
         index=items.IndexOf(item);
         return index>=0 && Drop(index,Mathf.Min(count,item.quantity),position);

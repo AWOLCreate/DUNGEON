@@ -24,7 +24,11 @@ public sealed class InjuryVignette : MonoBehaviour
     public Texture2D RunnelTexture=>runnels;
     public static Health Override;
     Health watched;
-    float accentAt=-10,accent;
+    float accentAt=-10,accent;Vector3 accentFrom;
+    // R26.12: the directional part of the hit accent, by edge (left, right, top = ahead, bottom = behind), and its textures.
+    public readonly float[] SideAlpha=new float[4];
+    Texture2D[] sides;
+    public Texture2D SideTexture(int i)=>sides[i];
     public float Severity {get;private set;}
     public float Pulse {get;private set;}
     public float Accent {get;private set;}
@@ -38,6 +42,7 @@ public sealed class InjuryVignette : MonoBehaviour
         rings=new Texture2D[Inner.Length];
         for(int i=0;i<rings.Length;i++)rings[i]=Ring(Inner[i],11+i);
         runnels=Runnels(29);
+        sides=new Texture2D[4];for(int i=0;i<4;i++)sides[i]=Edge(i,41+i);
     }
     // Blood running down from the top edge: streaks of uneven length with rounded heads, reaching at most 24% of the height
     // down, longest near the top corners and short over the centre, so the middle of the view stays clear.
@@ -102,6 +107,30 @@ public sealed class InjuryVignette : MonoBehaviour
         t.SetPixels32(px);t.Apply(false,false);
         return t;
     }
+    // A soft crimson swell from one edge (0 left, 1 right, 2 top, 3 bottom): deepest at the middle of that edge, fading over 20% of
+    // the screen, its inner boundary broken by noise like the rings. Never reaches the centre.
+    public static Texture2D Edge(int side,int seed)
+    {
+        const int n=128;
+        var t=new Texture2D(n,n,TextureFormat.RGBA32,false){name="InjuryEdge"+side,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+        var rng=new System.Random(seed);
+        float ox=(float)rng.NextDouble()*100;
+        var px=new Color32[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float u=(x+.5f)/n,v=(y+.5f)/n;
+            // Distance in from the chosen edge, and position along it (0..1).
+            float into=side==0?u:side==1?1-u:side==2?1-v:v;
+            float along=side<2?v:u;
+            float reach=.2f*(.75f+.5f*Mathf.PerlinNoise(ox+along*4,seed))*Mathf.Sin(Mathf.Clamp01(along)*Mathf.PI);
+            float a=reach<=0?0:Mathf.Pow(Mathf.Clamp01(1-into/reach),1.6f);
+            float shade=.7f+.3f*Mathf.PerlinNoise(ox+u*5,v*5);
+            byte c=(byte)(255*shade);
+            px[y*n+x]=new Color32(c,c,c,(byte)(255*a));
+        }
+        t.SetPixels32(px);t.Apply(false,false);
+        return t;
+    }
     void Watch(Health h)
     {
         if(h==watched)return;
@@ -121,6 +150,9 @@ public sealed class InjuryVignette : MonoBehaviour
         }
         accentAt=Time.unscaledTime;
         accent=Mathf.Clamp01(.25f+amount/(float)Mathf.Max(1,watched.maxHealth)*3);
+        // Where it came from (R26.12): the blow this frame, as HitReaction judged it; a hit with no known source shows all round.
+        var r=watched.GetComponent<HitReaction>();
+        accentFrom=r && Time.time-r.LastAt<.05f?r.LastLocal:Vector3.zero;
     }
     void Update()
     {
@@ -132,6 +164,7 @@ public sealed class InjuryVignette : MonoBehaviour
     {
         for(int i=0;i<Alpha.Length;i++)Alpha[i]=0;
         Severity=Pulse=Accent=Bleed=0;
+        for(int i=0;i<4;i++)SideAlpha[i]=0;
         if(!watched || watched.IsDead)return;
         var state=InjuryState.Of(watched,false);
         Severity=state?state.Red:0;
@@ -152,8 +185,15 @@ public sealed class InjuryVignette : MonoBehaviour
         float baseAlpha=Mathf.Clamp01(s*(1+.22f*Pulse));
         float w0=1-Mathf.InverseLerp(.4f,.75f,s),w2=Mathf.InverseLerp(.75f,1f,s),w1=1-w0-w2;
         Alpha[0]=baseAlpha*w0*user;Alpha[1]=baseAlpha*Mathf.Max(0,w1)*user;Alpha[2]=baseAlpha*w2*user;
-        // The hit accent shows on the mild ring even at full health: a brief red flicker at the corners.
-        Alpha[0]=Mathf.Clamp01(Alpha[0]+Accent*.6f*user);
+        // The hit accent shows even at full health: a faint flicker all round and a brief crimson swell on the edge the blow came
+        // from (left, right, top for ahead, bottom for behind). No text, no arrow, nothing over the centre.
+        Alpha[0]=Mathf.Clamp01(Alpha[0]+Accent*(accentFrom==Vector3.zero?.6f:.15f)*user);
+        if(accentFrom!=Vector3.zero)
+        {
+            var f=new Vector2(accentFrom.x,accentFrom.z).normalized;
+            SideAlpha[0]=Accent*.85f*user*Mathf.Max(0,-f.x);SideAlpha[1]=Accent*.85f*user*Mathf.Max(0,f.x);
+            SideAlpha[2]=Accent*.85f*user*Mathf.Max(0,f.y);SideAlpha[3]=Accent*.85f*user*Mathf.Max(0,-f.y);
+        }
     }
     // Draws the rings over the current GUI or render target (also used by the trial's capture).
     public void Draw(Rect screen)
@@ -166,11 +206,12 @@ public sealed class InjuryVignette : MonoBehaviour
             GUI.DrawTexture(screen,rings[i],ScaleMode.StretchToFill,true);
         }
         if(Bleed>.002f){GUI.color=new Color(BleedRed.r,BleedRed.g,BleedRed.b,Bleed);GUI.DrawTexture(screen,runnels,ScaleMode.StretchToFill,true);}
+        for(int i=0;i<4;i++)if(SideAlpha[i]>.002f){GUI.color=new Color(Crimson.r,Crimson.g,Crimson.b,SideAlpha[i]);GUI.DrawTexture(screen,sides[i],ScaleMode.StretchToFill,true);}
         GUI.color=keep;
     }
     void OnGUI()
     {
-        if(Event.current.type!=EventType.Repaint || Total+Bleed<=.002f)return;
+        if(Event.current.type!=EventType.Repaint || Total+Bleed+SideAlpha[0]+SideAlpha[1]+SideAlpha[2]+SideAlpha[3]<=.002f)return;
         GUI.depth=10;
         Draw(new Rect(0,0,Screen.width,Screen.height));
     }
@@ -183,6 +224,7 @@ public sealed class InjuryVignette : MonoBehaviour
         for(int i=0;i<rings.Length;i++)ring[i]=rings[i].GetPixels();
         int n=rings[0].width;
         var run=runnels.GetPixels();int rn=runnels.width;
+        var edge=new Color[4][];for(int i=0;i<4;i++)edge[i]=sides[i].GetPixels();int en=sides[0].width;
         for(int y=0;y<h;y++)for(int x=0;x<w;x++)
         {
             int rx=Mathf.Min(n-1,x*n/w),ry=Mathf.Min(n-1,y*n/h);
@@ -199,6 +241,12 @@ public sealed class InjuryVignette : MonoBehaviour
             {
                 var t=run[Mathf.Min(rn-1,y*rn/h)*rn+Mathf.Min(rn-1,x*rn/w)];
                 c=Color.Lerp(c,new Color(BleedRed.r*t.r,BleedRed.g*t.g,BleedRed.b*t.b),t.a*Bleed);
+            }
+            for(int i=0;i<4;i++)
+            {
+                if(SideAlpha[i]<=.002f)continue;
+                var t=edge[i][Mathf.Min(en-1,y*en/h)*en+Mathf.Min(en-1,x*en/w)];
+                c=Color.Lerp(c,new Color(Crimson.r*t.r,Crimson.g*t.g,Crimson.b*t.b),t.a*SideAlpha[i]);
             }
             px[y*w+x]=c;
         }
