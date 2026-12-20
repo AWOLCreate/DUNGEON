@@ -73,7 +73,7 @@ public sealed class SuperPerf : MonoBehaviour
         Line($"{name,-44} frame avg {avg,5:0.00} ms ({(avg>0?1000/avg:0),4:0} fps)  median {Pct(frame,.5f),5:0.00}  99th {Pct(frame,.99f),6:0.00}  99.9th {Pct(frame,.999f),6:0.00}  worst {(frame.Count>0?frame[^1]:0),6:0.0}"+
              $" | CPU main median {Pct(cpu,.5f),5:0.00} 99th {Pct(cpu,.99f),5:0.00} | GPU median {Pct(gpu,.5f),5:0.00} 99th {Pct(gpu,.99f),5:0.00}"+
              $" | GC {GC.CollectionCount(0)-gc0} collections, {(n>0?allocSum/n:0)} B/frame avg, {allocMax} B worst"+
-             $" | draws {(n>0?drawSum/n:0)} batches {(n>0?batchSum/n:0)} setpass {(n>0?passSum/n:0)}"+
+             $" | draws {(drawSum>0?(drawSum/n).ToString():"n/a")} batches {(batchSum>0?(batchSum/n).ToString():"n/a")} setpass {(n>0?passSum/n:0)}"+
              $" | memory {Mb(Profiler.GetTotalAllocatedMemoryLong())} MB allocated, {Mb(Profiler.GetMonoUsedSizeLong())} MB managed | lights {lights} creatures {creatures} | frames {frame.Count}");
     }
     IEnumerator Load(string scene,string what)
@@ -120,6 +120,10 @@ public sealed class SuperPerf : MonoBehaviour
         QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
         Line($"Fixed script: Kista seed {seed}, route = rooms in plan order at 1 s each; vsync off, no frame limit.");
         NoviceGrace.Enabled=false;
+        // Fixed and harmless: nothing is saved by this run, and the campaign is set to day 1 of a fresh cycle whatever the
+        // scratch identity holds (a first launch copies an older identity's save in through SaveMigration).
+        SaveVault.Enabled=false;
+        if(RunManager.Instance){Line($"Campaign as loaded: day {RunManager.Instance.currentDay}/{RunManager.Instance.maxDays}; set to day 1 for the fixed script");RunManager.Instance.currentDay=1;}
         yield return Load("CampScene","Camp");
         yield return Sample("Camp, standing",6);
         var kista=DestinationDefinition.All().FirstOrDefault(d=>d.id=="kista");

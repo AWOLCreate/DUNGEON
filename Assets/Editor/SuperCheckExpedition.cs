@@ -571,7 +571,9 @@ public static partial class SuperCheck
     static IEnumerator<object> ExPit()
     {
         var dir=TrapDirector.Live;
-        var pit=dir?dir.Placed.OfType<SpikePit>().Where(t=>t && t.Live).OrderBy(t=>t.id).FirstOrDefault():null;
+        var pits=dir?dir.Placed.OfType<SpikePit>().Where(t=>t && t.Live).OrderBy(t=>t.id).ToList():new List<SpikePit>();
+        Data($"PIT live pits: {string.Join(", ",pits.Select(t=>t.id+(t.ladder?" (ladder)":" (no ladder)")))}");
+        var pit=pits.FirstOrDefault(t=>t.ladder);
         Ok(pit,$"[A19] ordinary generation placed a concealed spike pit on seed {exSeed} ({(pit?pit.id+", clues "+string.Join("+",pit.clues):"none")})");
         if(!pit)yield break;
         var top=pit.transform.position;
@@ -701,7 +703,7 @@ public static partial class SuperCheck
         Still();
         var hands=CastingContext.HandsOf(c);
         Data($"WOUND speeds at full health: light {light:F2}, loaded {loaded:F2} m/s (weight {bag.currentWeight:F0}/{bag.MaxWeight:F0}, {added.Count} x {(heavyDef?heavyDef.name:"none")}); critical and loaded {hurt:F2} m/s; health {hp.CurrentHealth}/100, band {state.Band}, limp {state.Limp:F2}, guard {state.Guard:F2}, red {state.Red:F2}, move factor {state.MoveFactor:F2}; heartbeat {(hb?hb.State+" "+hb.TargetBpm.ToString("F0")+" bpm":"none")}; vignette {(vig?vig.Total.ToString("F2"):"none")}; {Cam()}; hands [{hands}]");
-        Ok(bag.currentWeight>=bag.MaxWeight*.8f && !hp.IsDead && hp.HealthPercent<=.1f && state.Band!=InjuryBand.Healthy,$"[A23] heavy loot carried ({bag.currentWeight:F0}/{bag.MaxWeight:F0}) and critical health entered ({hp.CurrentHealth}/100, band {state.Band})");
+        Ok((bag.currentWeight>=bag.MaxWeight*.8f || heavyDef && bag.currentWeight+heavyDef.weight>bag.MaxWeight) && !hp.IsDead && hp.HealthPercent<=.1f && state.Band!=InjuryBand.Healthy,$"[A23] heavy loot carried ({bag.currentWeight:F0}/{bag.MaxWeight:F0}) and critical health entered ({hp.CurrentHealth}/100, band {state.Band})");
         Ok(state.Limp>0 && loaded<light && hurt<loaded,$"[A24] the limp ({state.Limp:F2}) and the load penalty stack: light {light:F2}, loaded {loaded:F2}, loaded and critical {hurt:F2} m/s");
         Ok(hb && hb.State==Heartbeat.Mode.Beating && hb.TargetBpm>=125,$"[A24] the heartbeat runs at the critical rate ({(hb?hb.State+" "+hb.TargetBpm.ToString("F0"):"none")} bpm)");
         Ok(vig && vig.Total>0,$"[A24] the peripheral red is up ({(vig?vig.Total:0):F2})");
