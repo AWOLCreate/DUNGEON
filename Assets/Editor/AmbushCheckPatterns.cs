@@ -406,7 +406,7 @@ public static partial class AmbushCheck
     static IEnumerator AloneTrial()
     {
         var g=Home();
-        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>());
+        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>() && !(m.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden));   // not a hider up on a beam (its brain is off while it waits)
         if(watcher==null){Ok(false,"R46.12 alone: no free member to see the party");yield break;}
         if(!watcher.brain.enabled)watcher.brain.enabled=true;
         hp.ConfigureState(90000,90000,false);
@@ -429,6 +429,7 @@ public static partial class AmbushCheck
         int before=g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"));
         foreach(var _ in Wait(AmbushTuning.Live.sampleEvery*2.5f))yield return null;
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey" && f.about.Contains("alone"));
+        Data($"alone watcher {watcher.id}: enabled {watcher.brain.enabled}, state {watcher.brain.State}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, {Flat(p.transform.position-watcher.brain.transform.position).magnitude:F1} m, {Vector3.Angle(watcher.brain.transform.forward,Flat(p.transform.position-watcher.brain.transform.position)):F0} deg off its face, sight {TrapAnchors.Sight(watcher.Eye,p.transform.position+Vector3.up*1.2f)}; facts {string.Join(",",g.Known.Select(f=>f.kind+"@"+f.room))}");
         if(torch)Object.Destroy(torch.gameObject);
         Ok(size==2 && mate && together=="" && apart.Contains("alone") && fact!=null && g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"))>before,
             $"R46.12: a party of two ({size} bodies): side by side and healthy it is no prey ('{together}'); with the partner {(mate?Flat(mate.transform.position-p.transform.position).magnitude:-1):F0} m off, the one left is ('{apart}'), and {watcher.id} remembers it ({fact?.about} in room {fact?.room})");
@@ -438,7 +439,7 @@ public static partial class AmbushCheck
     static IEnumerator PreyTrial()
     {
         var g=Home();
-        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>());
+        var watcher=g.Alive.FirstOrDefault(m=>m.brain && !m.brain.Life.IsDead && !(m.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !m.brain.GetComponent<AmbushErrand>() && !(m.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden));
         if(watcher!=null && !watcher.brain.enabled)watcher.brain.enabled=true;
         if(watcher==null){Ok(false,"R46.12: no free member to see the injured party");yield break;}
         // By day: the party limps and bleeds in a member's sight.
