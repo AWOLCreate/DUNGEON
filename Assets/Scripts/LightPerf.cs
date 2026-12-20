@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -68,6 +70,16 @@ public sealed class LightPerf : MonoBehaviour
         var dc=new List<float>();var bc=new List<float>();var sp=new List<float>();var tc=new List<float>();
         var frame=new List<float>();var cpu=new List<float>();var gpu=new List<float>();var lit=new List<float>();
         var timings=new FrameTiming[1];
+        // Every render counter this player exposes (names differ between Unity versions and graphics paths): medians listed.
+        var all=new List<ProfilerRecorderHandle>();ProfilerRecorderHandle.GetAvailable(all);
+        var counters=new List<(string name,ProfilerRecorder rec,List<float> v)>();
+        foreach(var h in all)
+        {
+            var d=ProfilerRecorderHandle.GetDescription(h);
+            if(d.Category!=ProfilerCategory.Render || d.UnitType!=ProfilerMarkerDataUnit.Count)continue;
+            if(!(d.Name.Contains("Draw") || d.Name.Contains("Batch") || d.Name.Contains("SetPass") || d.Name.Contains("Shadow Casters")))continue;
+            counters.Add((d.Name,ProfilerRecorder.StartNew(ProfilerCategory.Render,d.Name),new List<float>()));
+        }
         int room=0;float next=Time.realtimeSinceStartup+1.5f,end=Time.realtimeSinceStartup+seconds;
         yield return null;
         double last=Time.realtimeSinceStartupAsDouble;
@@ -81,12 +93,15 @@ public sealed class LightPerf : MonoBehaviour
             FrameTimingManager.CaptureFrameTimings();
             if(FrameTimingManager.GetLatestTimings(1,timings)>0){if(timings[0].cpuFrameTime>0)cpu.Add((float)timings[0].cpuFrameTime);if(timings[0].gpuFrameTime>0)gpu.Add((float)timings[0].gpuFrameTime);}
             if(vol)lit.Add(vol.Glows+vol.ShaftsLit);
+            foreach(var c in counters)if(c.rec.Valid)c.v.Add(c.rec.LastValue);
         }
         string Gpu()=>gpu.Count>0?$"gpu median {Median(gpu),5:0.00} ms 95th {Pct(gpu,.95f),5:0.00}":"gpu n/a";
         string Cpu()=>cpu.Count>0?$"cpu median {Median(cpu),5:0.00} ms":"cpu n/a";
         Line($"{name,-30} frames {frame.Count,5}  frame median {Median(frame),5:0.00} ms 95th {Pct(frame,.95f),5:0.00} 99th {Pct(frame,.99f),5:0.00}  {Cpu()}  {Gpu()}  "+
              $"draw calls median {Median(dc),5:0} max {(dc.Count>0?dc.Max():0),5:0}  batches {Median(bc),5:0}  setpass {Median(sp),4:0}  triangles {Median(tc)/1000,6:0.0}k  "+
              $"volumetric lights+shafts {(lit.Count>0?lit.Average():0),4:0.0}{(vol && vol.Marching?"  (ray-marched)":"")}");
+        Line("    render counters (median, max): "+string.Join(";  ",counters.Select(c=>$"{c.name} {Median(c.v):0} / {(c.v.Count>0?c.v.Max():0):0}")));
+        foreach(var c in counters)c.rec.Dispose();
     }
     IEnumerator Start()
     {
