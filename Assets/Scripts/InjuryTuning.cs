@@ -1,0 +1,78 @@
+using UnityEngine;
+
+// Decision rule 2: every injury starting value from sections 26-32 as an Inspector asset,
+// Assets/Resources/Injury/InjuryTuning.asset (select it and edit; changes apply in play at once). Code defaults below are
+// the spec's starting values and are used when the asset is missing.
+[CreateAssetMenu(menuName="Dungeon/Injury Tuning",fileName="InjuryTuning")]
+public sealed class InjuryTuning : ScriptableObject
+{
+    static InjuryTuning live;
+    public static InjuryTuning Live
+    {
+        get
+        {
+            if(!live)
+            {
+                live=Resources.Load<InjuryTuning>("Injury/InjuryTuning");
+                if(!live){live=CreateInstance<InjuryTuning>();live.hideFlags=HideFlags.DontSave;}
+            }
+            return live;
+        }
+        set=>live=value;
+    }
+
+    [Header("Section 27: injury bands")]
+    [Tooltip("Upper edge of Wounded, Injured, Critical and Near death, as a share of maximum health. A band is entered at or below its edge.")]
+    public float[] edges={.70f,.50f,.30f,.15f};
+    [Tooltip("Movement factor per band: Healthy, Wounded, Injured, Critical, Near death.")]
+    public float[] move={1f,1f,.95f,.85f,.75f};
+    [Tooltip("How far above an edge health must rise to leave the worse band (hysteresis), share of maximum health.")]
+    [Range(0,.15f)] public float hysteresis=.05f;
+    [Tooltip("Use the curve below (movement factor by normalized health) instead of the stepped band factors.")]
+    public bool useMoveCurve;
+    [Tooltip("Movement factor by normalized health (0..1), used when 'Use Move Curve' is on.")]
+    public AnimationCurve moveByHealth=new(new Keyframe(0,.75f),new Keyframe(.15f,.75f),new Keyframe(.3f,.85f),new Keyframe(.5f,.95f),new Keyframe(.7f,1),new Keyframe(1,1));
+    [Tooltip("Seconds-ish rate the body presentation (breathing, guard, limp, red edge) eases toward a band's targets.")]
+    [Min(.1f)] public float presentationEase=2.5f;
+
+    [Header("Section 30: load")]
+    [Tooltip("Upper edge of each load band as a share of carry capacity: Light, Laden, Burdened, Heavy (above the last is Overloaded).")]
+    public float[] loadEdges={.50f,.70f,.85f,1.00f};
+    [Tooltip("Movement factor per load band: Light, Laden, Burdened, Heavy, Overloaded.")]
+    public float[] loadMove={1f,.95f,.85f,.75f,.55f};
+    [Tooltip("Lowest share of base speed that load x injury may leave for voluntary walking. Never lifts explicit slows, immobilization or death.")]
+    [Range(0,1)] public float voluntaryFloor=.40f;
+
+    [Header("Section 28: heartbeat")]
+    [Tooltip("Health share at and below which the heartbeat is heard (silent above).")]
+    public float heartStart=.40f;
+    [Tooltip("Bracket edges below the start: above the first is bracket 0, and so on.")]
+    public float[] heartEdges={.30f,.20f,.10f};
+    [Tooltip("BPM per bracket (one lub-dub is one beat).")]
+    public float[] heartBpm={80,95,115,130};
+    [Tooltip("Volume per bracket before the player's heartbeat volume setting.")]
+    public float[] heartGain={.35f,.55f,.75f,.9f};
+    [Tooltip("Seconds to fade in and to fade out.")]
+    public float heartFadeIn=1.2f,heartFadeOut=2.5f;
+
+    [Header("Sections 31-32: bleeding and evidence")]
+    [Tooltip("Metres between drops (min, max) for severity 1, 2 and 3 (Bleeding stacks).")]
+    public Vector2[] bloodSpacing={new(3,5),new(1.5f,3),new(.5f,1.5f)};
+    [Tooltip("Spacing multiplier while sprinting (exertion).")]
+    public float sprintSpacing=.75f;
+    [Tooltip("Seconds standing still per pool, and pools at most at one spot.")]
+    public float poolSeconds=2.5f;public int poolMax=3;
+    [Tooltip("Visible blood mark lifetime, and the longer scent record lifetime (seconds).")]
+    public float decalSeconds=120,scentSeconds=240;
+    [Tooltip("A step longer than this in one frame is a teleport: no trail across it (metres).")]
+    public float teleport=4;
+    [Tooltip("Blood marks alive at once in the world (oldest reused).")]
+    public int decalPool=96;
+    [Tooltip("Share by which full worn armour (defense 0.8) shortens a player's bleeding.")]
+    [Range(0,1)] public float armourBleed=.5f;
+    [Tooltip("Seconds a bandage and a salve take to apply.")]
+    public float bandageSeconds=1.6f,salveSeconds=2.0f;
+
+    [Header("Section 26: hit reactions")]
+    public HitTuning hits=new();
+}
