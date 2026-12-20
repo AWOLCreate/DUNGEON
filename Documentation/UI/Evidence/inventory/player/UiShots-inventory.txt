@@ -1,0 +1,46 @@
+UiShots script 'inventory', seed 3, 1920x1080, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 4.2 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+pack: Chainmail Hauberk (equipped), Traveler's Trousers (equipped), Traveler's Boots (equipped), Ashen Greatsword (equipped), Wayfarer, Ward (equipped), Knight's Hauberk, Arrow x5, Pilgrim's Mace
+closed: cursor Locked visible False menu False view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack_1_closed saved 1920x1080
+shot pack_2_opening_50ms saved 1920x1080
+open: cursor None visible True menu True view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack_3_open saved 1920x1080
+shot pack_4_stack_drop_preview saved 1920x1080
+shot pack_5_hover_slot saved 1920x1080
+hover changed the pack: False
+dragging Pilgrim's Mace: True view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack_6_dragging saved 1920x1080
+arrows onto the main hand: accepted False, pack changed False, still chosen True, said "Arrow cannot be worn or wielded." view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack_7_rejected saved 1920x1080
+drop half of 5 arrows on the stair: refused, said "No room to put it down here. Step into the open and try again.", load 37.29
+shot pack_8_drop_on_stair saved 1920x1080
+  pointer mouseDown at 324,482: selected 8 dragging False moving False
+  pointer mouseUp at 324,482: selected 8 dragging False moving False
+click on slot 8: selected 8 (Pilgrim's Mace)
+  pointer mouseDown at 1628,842: selected 8 dragging False moving False
+  pointer mouseUp at 960,540: selected 8 dragging False moving False
+press on Move / merge released over the world: moving False, pack changed False
+  pointer mouseDown at 324,482: selected 8 dragging False moving False
+  pointer mouseDrag at 483,524: selected 8 dragging True moving False
+  pointer mouseDrag at 642,565: selected 8 dragging True moving False
+  pointer mouseDrag at 801,607: selected 8 dragging True moving False
+  pointer mouseDrag at 960,648: selected 8 dragging True moving False
+  pointer mouseUp at 960,648: selected 8 dragging False moving False
+drag from slot 8 released over the world: dragging False, pack changed False, still chosen True
+  pointer mouseDown at 1628,842: selected 8 dragging False moving False
+  pointer mouseUp at 1628,842: selected 8 dragging False moving True
+click on Move / merge: moving True, pack changed False
+shot pack_8b_moving saved 1920x1080
+  pointer mouseDown at 144,392: selected 0 dragging False moving False
+  pointer mouseUp at 144,392: selected 0 dragging False moving False
+click on slot 0 while moving: moving False, revision +1, the mace is now in slot 0, chosen Pilgrim's Mace
+shot pack_9_closing_50ms saved 1920x1080
+20 rapid open and close: opened 20, ends open False, menu False, cursor Locked visible False (before Locked False)
+closed again: view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack_10_closed_again saved 1920x1080
+errors and exceptions logged: 13
+UISHOTS done

@@ -27,9 +27,9 @@ Giant staged item previews, camera cuts to workbenches or rooms, pedestal turnta
 ## Visibility table (specialist fills in)
 | Image | Lead saw | Specialist opened the PNG (date, yes/no) |
 |---|---|---|
-| ref1 | yes | |
-| ref2 (4 quadrants) | yes | |
-| ref3 | yes | |
-| ref4 | yes | |
-| ref5 (4 quadrants) | yes | |
-| ref6 | yes | |
+| ref1 | yes | 2026-12-20, yes (Read tool, image displayed) |
+| ref2 (4 quadrants) | yes | 2026-12-20, yes |
+| ref3 | yes | 2026-12-20, yes |
+| ref4 | yes | 2026-12-20, yes |
+| ref5 (4 quadrants) | yes | 2026-12-20, yes |
+| ref6 | yes | 2026-12-20, yes (the pack was compared against it from the notes in this file and that viewing; it was not reopened after the pack was built) |

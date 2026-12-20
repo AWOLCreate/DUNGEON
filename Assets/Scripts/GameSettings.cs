@@ -57,6 +57,8 @@ public static class GameSettings
     // 1 steady), and the heartbeat's own volume (0 silent .. 1). All saved per machine.
     public static float InjuryRed {get=>F("InjuryRed",.8f);set=>SetF("InjuryRed",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static float PulseReduction {get=>F("PulseReduction",0);set=>SetF("PulseReduction",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
+    // UI overhaul: menus and marks arrive without travelling (a short fade keeps the same information). Presentation only.
+    public static bool ReducedMotion {get=>I("ReducedMotion",0)==1;set=>SetI("ReducedMotion",value?1:0);}
     public static float HeartbeatVolume {get=>F("Heartbeat",.8f);set=>SetF("Heartbeat",Mathf.Clamp01(Mathf.Round(value*20)/20f));}
     // RR-010: Low, Medium and High set shadows, render scale, light count, anti-aliasing and textures together; any other
     // combination shows as Custom. Low is the setting for the proposed minimum machine.
@@ -79,7 +81,7 @@ public static class GameSettings
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
     public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -295,6 +297,7 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
             Line("Low-health red edge",$"{GameSettings.InjuryRed:P0}",()=>GameSettings.InjuryRed-=.1f,()=>GameSettings.InjuryRed+=.1f);
             Line("Heartbeat pulse reduction",$"{GameSettings.PulseReduction:P0}",()=>GameSettings.PulseReduction-=.1f,()=>GameSettings.PulseReduction+=.1f);
+            Line("Reduced interface motion",GameSettings.ReducedMotion?"On":"Off",()=>GameSettings.ReducedMotion=!GameSettings.ReducedMotion,()=>GameSettings.ReducedMotion=!GameSettings.ReducedMotion);
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;

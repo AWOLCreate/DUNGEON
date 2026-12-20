@@ -1,0 +1,46 @@
+# DUNGEON UI | Resume here
+
+Updated 2026-12-20, about 03:30 local (machine clock; time zone not checked).
+
+**Project root, branch, revision.** Worktree `C:\Users\Titan\Documents\Dungeon\.SP-ui`, branch `sp/ui` (see `git log -1` for the tip; master 7173d9b was merged in before work began). Unity copy for every run: `C:\Users\Titan\Documents\Dungeon\.SPM-c` (never the main checkout). Nothing relevant is uncommitted; test-run changes to `Assets/Resources/Art/Materials/*.mat`, wavs and review PNGs in the worktree are NOT mine and are not committed.
+
+**Lead, specialist, ownership.** Lead: the session lead. Specialist: `dungeon-ui-art-director` (definition `.claude/agents/dungeon-ui-art-director.md`), launched as a subagent; reports through the handback only. Claimed in `C:\Users\Titan\Documents\Dungeon-claims.md` (sp-ui): `Documentation/UI/*`, `Assets/Scripts/Ui*.cs`, `Assets/Editor/UiCheck*.cs`, `Assets/Resources/UI/*`, `Art/UI/*`, `InventoryPanel.cs` + `InventoryPanelView.cs` (presentation), `GameSettings.cs` (one row only). Logs UI1 to UI14.
+
+**Last verified screen.** C01 pack in a live Kista staircase, development player at 1920x1080 on monitor 2 (`Evidence/inventory/player/`, 12 PNGs, 10 looked at: 1, 2, 3, 7, 8b, 9, 10 from the last run; 4, 6 and 8 were looked at in the run before the last layout nudge and not again; 5 not looked at). Observed: two ink fields at the edges, middle open, no dim; camera position, rotation and field of view identical closed, open, dragging, rejected and closed again; cursor Locked/hidden before and after, free while open; 20 rapid toggles end closed with the menu released.
+
+**Implemented but unverified (what remains for each).** C01.03/04/05/06/08 and the true-unknown case: seen only as offscreen renders, need player captures. C01.15 keyboard and gamepad navigation: no key or pad press was sent by any test. C01.16: no mid-open frame; reduced motion never seen on screen. Stowed weapon: trial only. The Accessibility row "Reduced interface motion": never seen on screen. Primitives Tab, Stepper, Change, Compare, ScrollCue, Confirm: compiled, never drawn.
+
+**Trials (all in .SPM-c, logs in `C:\Users\Titan\Documents\Dungeon-logs\`).**
+- `UiCheck.Inventory` : `UI results 62 checks, 0 failures` (UI12.log; first green in UI9.log).
+- `UiCheck.Build` : `UIBUILD results 1 checks, 0 failures` (UI13.log). `UiCheck.ImportArt` : `UIART results 44 checks, 0 failures` (UI11a.log).
+- Regressions on the final code (UI14-*.log): `GRIP results 66 checks, 0 failures`; `BRACE results 22 checks, 0 failures`; `SK results 67 checks, 0 failures` (SkillsCheck.Rules); `SAVE results 22 checks, 0 failures`; `COMBAT checks 149, failures 0` (CombatLabCheck prints this form); `MENUS results 13 checks, 0 failures`; `PROOF results 22 checks, 0 failures`; `SK results 45 checks, 0 failures` (SkillsCheck.CampStations); `SETTINGS results 37 checks, 7 failures`.
+- The 7 SettingsCheck failures are all "reaches the mixer / fader / Reset audio levels ... 0.0 dB" rows. The test copy runs with audio disabled and `.claude/dungeon-progress.md` already records this family failing on master there. I did NOT run SettingsCheck on master in this session, so "same as master" is not proven.
+- The person's real save was hashed before the first run and after the last: identical (5 files).
+
+**Known defects (mine).**
+1. Closing fade: empty wells fade unevenly against the field for a few frames (`pack_9_closing_50ms.png`). Expected: one even fade.
+2. `mark_worn` / `mark_broken` are weak at slot size; `icon_pack` frill reads crown-like.
+3. Lettering depends on an operating-system serif (DECISIONS: Lettering).
+4. The pack has no side-by-side comparison with the equipped item (C02).
+5. Dev-build capture logs 13 errors per run; the baseline run logged the same 13 before any UI change (audio-disabled mixer errors). I did not diff the two lists line by line.
+
+**Findings for other owners.** UI_STATUS.md, "Findings for the lead" (drop refused on slopes and stairs for larger items; 28 empty armoury pictures and 14 missing; placeholder supply pictures; duplicate refusal banner).
+
+**Blocked.** Nothing. Open question for the lead/owner: a bundled licensed serif and display face (needed before A01).
+
+**Outstanding surfaces.** Everything in UI_STATUS.md not marked Verified: groups A, B, C04-C08, D, E, F, G, H.
+
+**First next action.** Wait for the lead to merge and name the next group (the assignment says not to go past the pack proof). Recommended: Group A (A01 title, then A04-A07 settings), because the title is the first impression, the settings window is the largest remaining user of the legacy skin, and it forces the lettering decision early. Pass condition for A01: player capture of the title at the baseline pose showing the gate with a clean sightline, wordmark, Continue/New Game focus by the real save state, first input accepted during the reveal.
+
+**Next two actions.** (1) Finish the pack's unverified states with a second `-uiScript` pass (empty, full page, unknown, worn, stowed, 1280x720, keys through `Keys()`), fix the closing fade. (2) G01 resting HUD, since it shares the frame with every routine menu (load is stated twice; top-right text runs off screen).
+
+**How to run.**
+```
+$p=@{Tree='C:\Users\Titan\Documents\Dungeon\.SP-ui';Mirror='C:\Users\Titan\Documents\Dungeon\.SPM-c';Method='UiCheck.Inventory';Log='UI15';Timeout=1500;Extra=@('-uiShots','C:\Users\Titan\Documents\Dungeon-logs\UI\pack15')}
+& 'C:\Users\Titan\Documents\Dungeon\.SP-ui\Art\Super\sp.ps1' @p          # logic + offscreen renders
+# player: Method='UiCheck.Build', Extra=@('-uiOut','C:\Users\Titan\Documents\Dungeon-ui-build\pack'), then
+& 'C:\Users\Titan\Documents\Dungeon\.SP-ui\Art\Super\screen2.ps1' -Exe 'C:\Users\Titan\Documents\Dungeon-ui-build\pack\Dungeon.exe' -Extra '-uishots','<out folder>','-uiScript','inventory' -Width 1920 -Height 1080
+```
+A sync copies the worktree's `.meta` files over the Unity copy: after `UiCheck.ImportArt`, copy `Assets/Resources/UI/Guild/*.meta` back to the worktree BEFORE the next synced run, or the import settings are lost. Another worker's player may be running under the process name `Dungeon` (seen: window "DungeonLightPerf"): never stop it, and do not wait on the process name.
+
+**Preserve.** DECISIONS.md in full. `Inventory.cs` untouched. `InventoryPanel` public surface and the four literal strings. Multiplayer gates. Other workers' files.

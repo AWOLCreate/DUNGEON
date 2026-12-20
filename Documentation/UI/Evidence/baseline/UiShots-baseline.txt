@@ -1,0 +1,18 @@
+UiShots script 'baseline', seed 3, 1920x1080, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title saved 1920x1080
+scene CampScene ready in 3.4 s
+shot camp saved 1920x1080
+scene GuildScene ready in 3.1 s
+shot guild saved 1920x1080
+scene DungeonScene ready in 3.9 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+view closed: pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot corridor_closed saved 1920x1080
+view open: pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot corridor_inventory saved 1920x1080
+view closed again: pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot corridor_combat saved 1920x1080
+errors and exceptions logged: 13
+UISHOTS done
