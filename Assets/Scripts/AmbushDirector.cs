@@ -141,11 +141,16 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(b.Target && b.Seen && b.Target.GetComponent<PlayerAttack>())g.Learn("seen",b.Target.transform.position,RoomOf(b.Target.transform.position),day,"player",m);
                 if(Time.time-b.HeardTime<tune.sampleEvery*1.5f)g.Learn("heard",b.HeardAt,RoomOf(b.HeardAt),day,b.HeardKind.ToString(),m);
                 if(m.role==ScavRole.None && m.Health01<tune.woundedAt){m.role=ScavRole.Retreat;Note($"AMBUSH {g.id}: {m.id} wounded, takes the Retreat role");}
-                // Prey that limps, bleeds or walks alone is remembered where it was seen (section 46's injured prey).
-                if(b.Target && b.Target.GetComponent<PlayerAttack>() && (b.Seen || (b.Target.transform.position-m.Eye).magnitude<=b.data.sight && TrapAnchors.Sight(m.Eye,b.Target.transform.position+Vector3.up*1.2f)))
+                // Prey that limps, bleeds or walks alone is remembered where it was seen (section 46's injured prey): by its own
+                // eyes only (its quarry in sight, or a player in its view cone and line of sight within its sight range), whether
+                // or not it is hunting them just now (a member far from home may not give chase, but it still sees).
+                foreach(var (preyPa,preyHp) in party)
                 {
-                    var prey=AmbushPattern.Prey(b.Target,party);
-                    if(prey!="")g.Learn("prey",b.Target.transform.position,RoomOf(b.Target.transform.position),day,prey,m);
+                    var seenAt=preyPa.transform.position;var toPrey=seenAt+Vector3.up*1.2f-m.Eye;
+                    bool sees=b.Target==preyHp && b.Seen || toPrey.magnitude<=b.data.sight && Vector3.Angle(b.transform.forward,Flat(toPrey))<=b.data.fov*.5f && TrapAnchors.Sight(m.Eye,seenAt+Vector3.up*1.2f);
+                    if(!sees)continue;
+                    var prey=AmbushPattern.Prey(preyHp,party);
+                    if(prey!="")g.Learn("prey",seenAt,RoomOf(seenAt),day,prey,m);
                 }
                 // A wounded member falls back to its den on foot (a coordinated retreat, not a fight to the death).
                 if(m.role==ScavRole.Retreat && !m.retreating && tune.retreatWounded && g.dens.Count>0 && !b.GetComponent<AmbushErrand>() && !(b.TryGetComponent<AmbushPost>(out var ap) && ap.Holding) && !(b.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden))
