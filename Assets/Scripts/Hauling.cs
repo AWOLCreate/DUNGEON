@@ -44,6 +44,7 @@ public sealed class Hauling : MonoBehaviour
             if(g!=null && !g.sheathed){g.sheathed=true;putAway.Add(g);}
         }
         Load=item;live[combat]=this;
+        bag.Refresh();
         combat.SetGuardInput(false);
         CastingContext.RaiseChanged(combat);
         return true;
@@ -53,6 +54,7 @@ public sealed class Hauling : MonoBehaviour
         if(!Active)return;
         Load=null;
         foreach(var g in putAway)if(g!=null && g.equipped)g.sheathed=false;
+        if(bag)bag.Refresh();
         putAway.Clear();
         if(combat){live.Remove(combat);CastingContext.RaiseChanged(combat);}
     }
@@ -60,5 +62,34 @@ public sealed class Hauling : MonoBehaviour
     {
         // Dropped, sold or stowed elsewhere: nothing is hauled any more.
         if(Active && (!bag || !bag.items.Contains(Load)))SetDown();
+    }
+    // The load is seen in the arms: a crate (or the item's own pickup model, without its pickup parts) held against the chest,
+    // under the forearms of the closed guard.
+    Transform shown,chest;
+    void LateUpdate()
+    {
+        if(!Active){if(shown){Destroy(shown.gameObject);shown=null;}return;}
+        if(!shown)shown=Show(Load.definition);
+        if(!chest){var a=GetComponentInChildren<Animator>();chest=a&&a.isHuman?a.GetBoneTransform(HumanBodyBones.Chest):transform;}
+        var f=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
+        shown.SetPositionAndRotation(chest.position+f*.3f+Vector3.down*.12f,Quaternion.LookRotation(f,Vector3.up));
+    }
+    void OnDestroy(){if(shown)Destroy(shown.gameObject);}
+    Transform Show(ItemDefinition d)
+    {
+        var root=new GameObject("Hauled "+d.displayName).transform;
+        Material M(string n)=>Resources.Load<Material>("Art/Materials/"+n);
+        void Box(Vector3 at,Vector3 size,string mat)
+        {
+            var b=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(b.GetComponent<Collider>());
+            b.transform.SetParent(root,false);b.transform.localPosition=at;b.transform.localScale=size;
+            var m=M(mat);if(m)b.GetComponent<Renderer>().sharedMaterial=m;
+        }
+        // Size from the weight: a 34-weight cargo crate is about half a metre across; lighter loads smaller.
+        float s=Mathf.Clamp(.28f+d.weight*.006f,.3f,.5f);
+        Box(Vector3.zero,new Vector3(s,s*.7f,s*.75f),"Wood");
+        Box(new Vector3(0,0,0),new Vector3(s*1.02f,s*.1f,s*.77f),"Rope");
+        Box(new Vector3(0,0,0),new Vector3(s*.1f,s*.72f,s*.77f),"Rope");
+        return root;
     }
 }

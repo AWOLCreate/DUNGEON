@@ -179,9 +179,10 @@ public static class EquipFiveCheck
             var hands=CastingContext.HandsOf(c);float walk1=c.Movement;
             bool noBlow=!c.Request(false);bool noCast=!CastingContext.For(c,AbilityLibrary.Get("arcane_bolt")).valid;
             bool noEquip=!bag.Equip(Index(Add(buckler)),GearSlot.OffHand);
+            bool carryPose=c.Style && c.Style.name=="MovesHaul" && c.Style.stance=="OrbFrame";c.SetGuardInput(true);bool noGuard=!c.Guarding;c.SetGuardInput(false);
             foreach(var _ in Shots("haul_cargo"))yield return null;
             bool swordAway=s.sheathed;
-            haul.SetDown();
+            haul.SetDown();foreach(var _ in Free())yield return null;
             bool back=!s.sheathed && !Hauling.Busy(c) && c.Request(false);
             foreach(var _ in Free())yield return null;
             // Empty hands and the grip key: the heaviest cumbersome thing is taken up; the key again sets it down.
@@ -189,8 +190,8 @@ public static class EquipFiveCheck
             var keyHaul=typeof(HandGrip).GetMethod("Haul",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
             bool keyUp=(bool)keyHaul.Invoke(grip,null) && Hauling.Busy(c) && haul.Load==load;string sayUp=grip.Notice;
             bool keyDown=(bool)keyHaul.Invoke(grip,null) && !Hauling.Busy(c);
-            Check(refusedArmed && took && !hands.mainFree && !hands.offFree && !hands.main && !hands.off && noBlow && noCast && noEquip && swordAway && Mathf.Abs(walk1-walk0*Hauling.HaulGait)<.01f && back && keyUp && keyDown,
-                $"R7.29 carrying is not operating: Cargo hauled in both arms puts the sword away, no hand free ({hands}), no blow, no gesture spell, no shield taken up, gait x{walk0:0.00} -> x{walk1:0.00}; set down, the sword is back and swings; with empty hands the grip key takes it up (\"{sayUp}\") and sets it down");
+            Check(refusedArmed && took && !hands.mainFree && !hands.offFree && !hands.main && !hands.off && noBlow && noCast && noEquip && carryPose && noGuard && swordAway && Mathf.Abs(walk1-walk0*Hauling.HaulGait)<.01f && back && keyUp && keyDown,
+                $"R7.29 carrying is not operating: Cargo hauled in both arms puts the sword away, no hand free ({hands}), held in the MovesHaul carry (OrbFrame arms, crate shown), no guard, no blow, no gesture spell, no shield taken up, gait x{walk0:0.00} -> x{walk1:0.00}; set down, the sword is back and swings; with empty hands the grip key takes it up (\"{sayUp}\") and sets it down");
             foreach(var _ in Clear())yield return null;
         }
 

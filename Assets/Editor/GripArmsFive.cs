@@ -87,6 +87,9 @@ public static partial class GripArmsBuild
         foreach(var (name,stance,prefix) in new[]{("MovesGrimoireTwo","BookRead","booktwo."),("MovesOrbTwo","OrbFrame","orbtwo.")})
             Moves(name,boxing,prefix,new[]{new S("Jab","Jab",.45f,.9f,5,.3f,.55f),new S("Cross","Cross",.5f,1,6,.32f,.56f)},new S("Heavy",null,0,0,0,0,0),
                 null,m=>{m.stance=stance;m.guard="BookGuard";m.mitigation=.3f;m.guardArc=90;});
+        // Carrying a cumbersome load in both arms (Hauling): the arms held round it at the chest (the OrbFrame hold), no parry;
+        // its strikes are never started (CombatController refuses blows while hauling).
+        Rename("MovesHaul",Load("MovesOrbTwo"),id=>"haul."+id.Substring(id.IndexOf('.')+1),null,m=>{m.stance="OrbFrame";m.guard="OrbFrame";m.allowParry=false;});
         // Massive greatshield, always braced: the tower's braced set, wider, steadier and slower, a crushing charge.
         Rename("MovesGreatBrace",tower,id=>id.StartsWith("brace.")?"brace.great."+id.Substring(6):"brace.great."+id,
             a=>{a.duration*=1.12f;a.radius=Mathf.Max(a.radius,.48f);a.postureScale=P(a)*1.2f;a.knockback*=1.15f;},
@@ -214,11 +217,18 @@ public static partial class GripArmsBuild
         }
         {
             var m=new GameObject();
-            // The prod first (the cord runs between its ends, as on a bow), then the stock along the shot.
-            Part(m,PrimitiveType.Cube,new(0,0,.32f),new(.04f,.78f,.045f),Vector3.zero,"Iron");
-            Part(m,PrimitiveType.Cube,new(0,0,.05f),new(.06f,.07f,.62f),Vector3.zero,"DarkWood");
-            Part(m,PrimitiveType.Cube,new(0,0,-.24f),new(.07f,.11f,.16f),Vector3.zero,"DarkWood");
-            Part(m,PrimitiveType.Cube,new(0,-.05f,.42f),new(.1f,.012f,.06f),Vector3.zero,"Iron");
+            // The prod first, across the shot and centred on the hand (WeaponArts reads the first mesh for its cord; a prod lying
+            // flat gives it none, so the crossbow carries its own spanned string).
+            // When spanned the model's +X is turned back toward the archer (WeaponArts.LateUpdate), so the stock runs along +X
+            // from the prod to the shoulder, with the butt at its end and a stirrup in front of the prod.
+            Part(m,PrimitiveType.Cube,Vector3.zero,new(.045f,.045f,.78f),Vector3.zero,"Iron");
+            Part(m,PrimitiveType.Cube,new(.22f,0,0),new(.46f,.07f,.06f),Vector3.zero,"DarkWood");
+            Part(m,PrimitiveType.Cube,new(.46f,-.02f,0),new(.12f,.12f,.07f),Vector3.zero,"DarkWood");
+            Part(m,PrimitiveType.Cube,new(-.05f,0,0),new(.012f,.1f,.08f),Vector3.zero,"Iron");
+            Part(m,PrimitiveType.Cube,new(.2f,.045f,0),new(.34f,.012f,.016f),Vector3.zero,"Iron");
+            // The string across the prod's tips, drawn back to the latch (a spanned crossbow holds it there).
+            Part(m,PrimitiveType.Cube,new(.09f,0,.2f),new(.008f,.008f,.42f),new(0,-25,0),"Rope");
+            Part(m,PrimitiveType.Cube,new(.09f,0,-.2f),new(.008f,.008f,.42f),new(0,25,0),"Rope");
             var model=Save(m,Dir+"Ranged/","HeavyCrossbow");
             var d=Like(Dir+"Ranged/HeavyCrossbow.asset",longbow,model);
             d.id="dungeon.crossbow.heavy";d.displayName="Heavy Crossbow";d.handRule=HandRule.TwoHanded;d.weapon=WeaponClass.Bow;d.twoHanded=true;

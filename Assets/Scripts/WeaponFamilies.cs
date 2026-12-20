@@ -109,6 +109,8 @@ public sealed class WeaponArts : MonoBehaviour
         cord.useWorldSpace=false;cord.positionCount=3;cord.widthMultiplier=.006f;
         cord.material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){color=new Color(.85f,.8f,.68f)};
         cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        // A crossbow carries its own string across a flat prod (its model): the bow's cord along the stave is not drawn.
+        if(weapon && (weapon.id??"").ToLowerInvariant().Contains("crossbow"))cord.enabled=false;
         Pull(0);
     }
     void Pull(float drawn)

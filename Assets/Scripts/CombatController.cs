@@ -166,6 +166,7 @@ public sealed partial class CombatController : MonoBehaviour
     // The final numbers for what is in hand and how it is held (EquipmentStats). Read by every blow, guard and parry.
     public HeldStats Held {get;private set;}=HeldStats.Bare;
     public bool HeldTwoHanded=>Held.twoHanded;
+    bool hauled;
     void RefreshGear()
     {
         NoteHands();
@@ -183,12 +184,15 @@ public sealed partial class CombatController : MonoBehaviour
         var entry=bag.ActiveEntry;
         bool two=weapon && (Grips.MustTwoHand(weapon) || entry!=null && entry.twoHands && Grips.TwoHandOk(weapon));
         var shield=weapon?null:BraceOf(bag);
-        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon && shield==BracedShield)return;
+        // A hauled load (Hauling) holds the arms in the carry: its own stance, no blows.
+        bool hauling=Hauling.Busy(this);
+        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon && shield==BracedShield && hauling==hauled)return;
+        hauled=hauling;
         var prior=Style;
         Weapon=weapon;
         Held=EquipmentStats.For(weapon,two);
         var braceSet=BraceStyle(shield);
-        Style=weapon?(Held.moveset?Held.moveset:weapon.moveset):braceSet?braceSet:boxing;
+        Style=hauling && Grips.Moves("MovesHaul") is CombatMoveset carry?carry:weapon?(Held.moveset?Held.moveset:weapon.moveset):braceSet?braceSet:boxing;
         if(prior && !health.IsDead)Timed(CombatPhase.Switching,.31f,weapon?Style.draw:prior.draw);
     }
     void ClearStrike()
@@ -276,6 +280,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void SetGuardInput(bool down,GuardSector sector=GuardSector.Front)
     {
         if(guardInput==down)return;
+        if(down && Hauling.Busy(this))return;
         guardInput=down;
         Guard(down,sector);
     }
