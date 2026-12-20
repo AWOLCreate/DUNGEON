@@ -1081,7 +1081,7 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R44.1 | Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks | ambushes | Partial | ScavengerGroups/AmbushDirector: sight/heard facts (observe), Flanker post, wire builder, Hider perch, Retreat role and fallback, death cry + loss facts | members do not physically walk to place wires or to investigate a dead ally (facts only); no loot-guard role in play |
+| R44.1 | Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks | ambushes | Done | AmbushErrand: members walk the navmesh for every errand (AmbushCheck.Run AM47 73/0: wire placer walked 70 m and strung p3.wire; a survivor walked 6.1 m to a fallen ally's body; repairer, dark-corridor hider and den move walk too; killed on the way, the work is never done); sight/heard facts, Flanker, Hider perch, Retreat role | no loot-guard role in play; errands refuse a way through a live blade, pit or plate (known tripwires stepped over) |
 | R44.2 | Less intelligent creatures use simpler triggers | ambushes | Done | AmbushTuning.thinkers = Scavenger only; AmbushCheck "only intelligent tribes plan as groups" |  |
 | R44.3 | Existing behaviour tree/utility/state machine with shared group knowledge, reserved roles, communication range | ambushes | Done | ScavGroup facts (knownBy), reserved roles via PopulationLedger.Reserve, commRange 14; AmbushCheck roles + reservation checks |  |
 | R44.4 | Evaluate actors, health, morale, evidence, geometry, cover, escape paths, cost | ambushes | Done | AmbushPlanner/Reserve scoring: survivors, Health01, morale, evidence rooms, site geometry, hide, fallback, costs |  |
@@ -1093,15 +1093,15 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done | AmbushCheck.Seeds AM18: Golden Bait on 12 of 12 seeds through ordinary generation | sweep uses one day-one route, so it is always r1 |
+| R45.1 | Playable through ordinary generation in the Ruins of Kista | ambushes | Done | AmbushCheck.Seeds AM49 2/0: bait on 12 of 12 seeds with seeded day-one routes; 12 distinct arches in 4 rooms (r1 x6, r2 x3, r3 x2, r6 x1) | r1 still most common (nearest the entrance) |
 | R45.2 | Reproducible through a documented test seed | ambushes | Done | Documented seed 3 (AmbushCheck.DocumentedSeed); replay reproduces r1 |  |
 | R45.3 | Arch selection: traversable, far-side overhead concealment, grips/ledges, climb access, space, safe landing arcs | ambushes | Done | AmbushDirector.Site (hide, climb, landings, bait, flank) + hide screen; AmbushCheck concealment from passage, plain view from room | needs R43 anchors |
 | R45.4 | Genuine collectible shiny item just beyond the opening | ambushes | Done | AmbushCheck "genuine spoil that existed before the night" |  |
 | R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done | Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
 | R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done | AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
-| R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done-unverified | AmbushPerch: seated on the beam, legs hanging, weight shifts; positions asserted by AmbushCheck | no capture looked at |
+| R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done | AmbushPerch seated on the beam, legs hanging; batch-rendered captures looked at (Dungeon-logs/AM-captures, AM47): hider on the beam from the room, two feet showing under the beam from the passage, glint on the goblet, falling dust | captures are editor-camera renders with culled sectors switched on for the shot; audio whisper unheard (muted) |
 | R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done | Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
-| R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done-unverified | Signs: dust, beam shadow, hanging foot (asserted), whisper cue, rope fibres, scrapes, tracks (AmbushCheck lists them) | visuals and audio not looked at or heard (muted) |
+| R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done | Signs asserted by AmbushCheck; captures looked at: dust specks falling below the beam, feet visible from the passage, goblet glint | whisper not heard (muted); moving shadow not captured |
 | R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done | AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
 | R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done | GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
 | R45.12 | Readable release and landing before follow-up attacks | ambushes | Done | AmbushCheck: 0.47 s tell, landing recover 0.6 s, first blow 1.6 s after landing from an ordinary wind-up |  |
@@ -1109,7 +1109,7 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 | R45.14 | Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam | ambushes | Done | AmbushCheck: shot while hidden (knocked down, stunned), killed while hidden, distraction, lamp on the beam | interrupting during the tell not separately tested |
 | R45.15 | Counterplay: approach backward, flank, collect remotely if abilities allow, walk away | ambushes | Done | AmbushCheck: reverse approach, remote collect, walk away | Telekinesis exists (CA matrix); player flanking not separately tested |
 | R45.16 | A dead ambusher cannot fire a scripted attack | ambushes | Done | AmbushCheck "a dead ambusher fires nothing" |  |
-| R45.17 | React sensibly to bait removal and split parties | ambushes | Partial | GoldenBait.BaitCheck (in hand vs from afar) | split parties unverified (multiplayer on hold); split parties unverified (multiplayer on hold) |
+| R45.17 | React sensibly to bait removal and split parties | ambushes | Done | Bait removal (in hand vs from afar); split party with a local second body (NetworkTraveller.Spawn, no network run) AM47: one under the arch and one back in the passage -> drops on the one under it, lands 1.3 m from them and 8 m from the partner; partner covering the far side spots it first, no drop | network play unverified (multiplayer on hold); the far-side spot registered as "lit up" (the stand-in has no camera, so no plain-view cone) |
 | R45.18 | Persist the outcome; bait stays real; a disarmed wire stays disabled unless repaired | ambushes | Done | AmbushLedger encounter state/outcome saved; AmbushCheck safe tripwire stays disabled over the night |  |
 
 ## R46. Other intelligent tactics (ambushes)
@@ -1117,14 +1117,14 @@ Pre-existing on master: CreateSpikeTrap/CreateTripwireTrap/CreatePitTrap at Dung
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done | Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
-| R46.2 | Overnight tripwire installation (priority) | ambushes | Done | AmbushCheck night 2: p1.wire installed overnight, armed, owner Scavenger, fresh tracks/fibres |  |
+| R46.2 | Overnight tripwire installation (priority) | ambushes | Done | AmbushCheck AM47 forced run night 1: p3.wire strung by a placer who walked 70 m, armed, owner Scavenger, 10 fresh tracks/fibres near it; passages already holding a live trap get no line | walkthrough night 2 chose the dark corridor over a wire (1 survivor) |
 | R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done | Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
 | R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Not started | | content direction; one of R46.4-R46.12 satisfies R46.3 |
-| R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Partial | AmbushDirector barricade builder (crates) | direction; never chosen in the trial or sweep |
+| R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Done | Breakable crates across a doorway of a room with a second way out, stacked after the night's errands: chosen naturally on night 2 in AM34/AM36 (barricade@r1) and forced on day 3 in AM47 (12 crates) | direction |
 | R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Not started | | direction |
 | R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done | Golden Bait hiders on the beam (AmbushCheck) | direction |
-| R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done-unverified | AlarmBell: rings on trigger, members in earshot learn and wake posts | direction; trial only shows a bell hung; ringing logged once in AM10 (no member in earshot) |
-| R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Partial | AmbushDirector dark corridor (Extinguish + AmbushPost, light reveal) | direction; never chosen: "no dark place to wait in" across 12 seeds |
+| R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done | AM47: a stone across the line rings the bell; a posted guard 2.8 m away hears it, leaves its post (WokeBy alarm), group learns where; a Hound crossing p4/p3 rang it in play (remote trigger) | the trial hangs a test bell when the night's bell already rang |
+| R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Done | Chosen naturally on night 2 (AM47: darkcorridor@r3, 2 fires put out, hider walked 38 m and waits) and forced on day 3 (r2); fallback corner when no cover anchor | portable-light reveal relies on AmbushPost light reveal (not re-asserted this pass) |
 | R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Not started | | direction |
 | R46.11 | Pattern: pitfall funnel (enemies can be tricked into it) | ambushes | Not started | | direction |
 | R46.12 | Pattern: injured or isolated prey (observable limp, blood, isolation) | ambushes | Not started | | direction |
@@ -1141,16 +1141,16 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R47.4 | Keep earlier tiles, disarmed traps, loot state, casualties, progress | ambushes | Done | AmbushCheck: casualties stay dead, safe wire stays safe, no bait from nothing, thinkers kept |  |
 | R47.5 | Append deeper halls, stairs, tiles with existing generation rules | ambushes | Done | AmbushCheck before/after: rooms 16->19, passages 16->19 with the danger step |  |
 | R47.6 | Optional boss chances increase with depth | ambushes | Done | AmbushCheck "optional boss chance does not fall with depth" (0.05, 0.15, 0.30, 0.50) |  |
-| R47.7 | Overnight extension may introduce an eligible boss if absent | ambushes | Done-unverified | AmbushCheck: a placed boss stays placed | introducing an absent boss not asserted |
+| R47.7 | Overnight extension may introduce an eligible boss if absent | ambushes | Done | AM47: no throne on day 1, the day-2 overnight extension places r18 (Throne), night applied once; the trial forces the generator's lottery with Kista.Force=2 | natural odds are the generator's (0.05-0.50 by band) |
 | R47.8 | Preserve blue torch progression and boss deaths | ambushes | Done | AmbushCheck: blue torches kept (26->26), fallen boss stays fallen |  |
 | R47.9 | Evaluate prior-day evidence: casualties, abandoned gear, open doors, cleared rooms, damaged defences, fights, observed movement | ambushes | Done | AmbushDirector.Inspect: casualties, open gates, cleared dens, safe traps, loose loot; day facts seen/heard/fight | abandoned gear = loose loot facts |
-| R47.10 | Surviving groups relocate, add wires, repair, extinguish torches, choose an archway | ambushes | Partial | Archway and wires shown by AmbushCheck; relocate, repair, extinguish built | relocate/repair/extinguish not chosen in the trial |
+| R47.10 | Surviving groups relocate, add wires, repair, extinguish torches, choose an archway | ambushes | Done | AM47: archway (night 1), wires walked and strung, relocate (G-r1/r1 walked 70 m to r4 on night 1 with the bait switched off), repair (p3.wire Disabled>Reset, repairer walked), extinguish (dark corridor, natural night 2) | relocation shown only with the bait switched off (with 2 members the bait takes both) |
 | R47.11 | No exact knowledge of the player's return route | ambushes | Done-unverified | Planner uses only survivors' own facts; "way out" inferred from deepest sighting |  |
 | R47.12 | Day 1: original traps, territorial behaviour, patrols, occasional natural ambush | ambushes | Done | Day 1 unchanged (no preparation before the first night) |  |
 | R47.13 | Day 2: extra wires, relocated patrols, bait, simple coordination | ambushes | Done | AmbushTuning day table, AmbushCheck "day table"; night 1 uses the day 2 rule |  |
 | R47.14 | Day 3: group ambushes, reinforced chokepoints, more active tracking | ambushes | Done | Night 2 used the day 3 rule (AmbushCheck) |  |
-| R47.15 | Day 4: secondary traps and fallback positions | ambushes | Done-unverified | Day 4 rule in the table (secondary, fallback) | maxDays is 3: day 4+ not reachable in play today |
-| R47.16 | Day 5+: capped, more sophisticated combinations with counterplay | ambushes | Done-unverified | Day 5+ capped rule (AmbushCheck table) | maxDays is 3 |
+| R47.15 | Day 4: secondary traps and fallback positions | ambushes | Done | AM47 with maxDays raised in the trial: day 4 rigs nets (r2/r3/r4.net.G-r1, 4 points each) and the day-4 Golden Bait carries a fallback point; night refused twice | KistaWorld.Grow stops at day 3, so the trial advances the day without new rooms (change request) |
+| R47.16 | Day 5+: capped, more sophisticated combinations with counterplay | ambushes | Done-unverified | AM47 day 5 night applied within the cap 5; day 9 reuses day 5's rule | day 5 accepted 0 changes under the trial's switches; "more sophisticated combinations" not demonstrated |
 | R47.17 | Select eligible changes rather than guaranteeing every event | ambushes | Done | AmbushPlanner.Choose: score order, caps, rejections listed |  |
 | R47.18 | Preserve the value of clearing a region | ambushes | Done | AmbushCheck "cleared groups prepare nothing ... no thinker reappears" |  |
 | R47.19 | Communicate overnight changes through fresh evidence | ambushes | Done | Fresh tracks/fibres at new wires, signs at the arch (AmbushCheck) |  |
@@ -1167,7 +1167,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R48.5 | Cost: extinguishing selected lights 2 | ambushes | Done | AmbushCheck costs (lights 2, AmbushTuning) |  |
 | R48.6 | Cost: bait 3 | ambushes | Done | AmbushCheck costs (bait 3) |  |
 | R48.7 | Cost: barricade 4 | ambushes | Done | AmbushCheck costs (barricade 4) |  |
-| R48.8 | Cost: net 4 | ambushes | Done | AmbushCheck costs (net 4) | no net mechanism exists: net candidates are always rejected with that reason |
+| R48.8 | Cost: net 4 | ambushes | Done | NetTrap rigged overnight for 4 points from day 4 (AM47: r2.net.G-r1 Armed) | net site needs a wall 1.9-2.9 m away and a 4-9 m roof |
 | R48.9 | Cost: concealed pit 6 | ambushes | Done | AmbushCheck costs (pit 6) |  |
 | R48.10 | Component costs included once | ambushes | Done | AmbushCheck "component costs included once" |  |
 | R48.11 | New pit needs an existing floor cavity and physical resources; nothing elaborate on arbitrary floors | ambushes | Done | New pit always rejected "no existing cavity"; pit cover only on an existing pit (AmbushCheck) |  |
