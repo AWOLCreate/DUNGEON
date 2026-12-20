@@ -459,6 +459,8 @@ public sealed class PopulationLedger : MonoBehaviour
         if(tried==0)why="no valid entrance in the region";
         return false;
     }
+    // The kinds a region may be reinforced with: the biome's ordinary residents.
+    public static IEnumerable<Tribe> Ordinary(KistaWorld world){if(world && world.biomeResidents!=null)foreach(var r in world.biomeResidents)if(r)yield return r.tribe;}
     public static string Summary()
     {
         Census(true);

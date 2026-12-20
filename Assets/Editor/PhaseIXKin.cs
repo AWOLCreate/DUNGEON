@@ -95,8 +95,9 @@ public static partial class PhaseIIITest
         Check(scav.Life.IsDead && brute.contacts>0,$"the Brute's ordinary strikes kill it ({brute.contacts} landed)");
         foreach(var _ in Wait(3.2f))yield return null;
         var corpse=scav.GetComponent<Carvable>();
-        Check(scav && scav.gameObject.activeInHierarchy && scav.State==HuntState.Dead && corpse.CanCarve && corpse.RemainingCarves==corpse.maxCarves && brute.Prey==1 && !brute.Target,
-            "the corpse stays and can be carved exactly as if a player had killed it; the Brute goes back to its own business");
+        Check(scav && scav.gameObject.activeInHierarchy && scav.State==HuntState.Dead && corpse.Ready && !corpse.CanCarve && corpse.RemainingCarves==corpse.maxCarves && brute.Prey==1 && !brute.Target,
+            // Master spec section 37 (was: "can be carved exactly as if a player had killed it"): a body no player hurt gives no harvest.
+            "the corpse stays where it fell but gives no harvest: no player hurt it in that life (section 37); the Brute goes back to its own business");
         Check(hp.CurrentHealth==900 && brute.Target!=hp,"none of it involved the player behind the wall");
         Object.Destroy(scav.gameObject);
         yield return null;
