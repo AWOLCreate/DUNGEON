@@ -1,0 +1,362 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// Sections 38 and 43: puts tripwires and concealed spike pits into ordinary generated runs of the redesigned ruins.
+//
+// What happened to the prototypes (section 38): the original tripwire (a red box trigger dropping boulders) and the pit
+// under a collapsing false floor (DungeonTrap.cs: TrapType.Tripwire, TrapType.Pit, CollapsingFloorCover) are built only by
+// DungeonGenerationDirector.BuildPropsAndTraps, on the legacy grid path. GenerateDungeonInternal returns right after
+// KistaWorld.Create for every destination with a biome kit, so no generated run since the Kista redesign has had one.
+// The legacy builders also assumed grid cells ("Floor_" tiles, PitCells) the new tiles do not have, damaged only objects
+// tagged Player, and the pit killed outright. Rather than revert the redesign, this places new mechanisms on the new
+// tiles: the same ideas (a line that drops stones, a floor that gives way into a pit) built from the tiles themselves.
+//
+// Placement follows DungeonFixtures: each room and passage once, when it first appears (a night of growth adds more),
+// on dice of its own (seeded by the plan's seed and the tile's index, not the day), so nothing else in the room moves and
+// the same expedition always gets the same traps. Every candidate is validated (TrapAnchors) and failures are skipped,
+// never forced. Results and rejections are logged ("TRAP place", "TRAP reject").
+[DefaultExecutionOrder(200)]
+public sealed class TrapDirector : MonoBehaviour
+{
+    public static TrapDirector Live {get;private set;}
+    public readonly List<TrapMechanism> Placed=new();
+    public readonly List<string> Log=new();
+    public readonly Dictionary<string,int> Rejected=new();
+    public int PitsToday {get;private set;}
+    public int WiresToday {get;private set;}
+    KistaWorld world;
+    int rooms,ways;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Wake()
+    {
+        if(Live)return;
+        var home=new GameObject("Trap director");
+        DontDestroyOnLoad(home);
+        Live=home.AddComponent<TrapDirector>();
+    }
+    void Update()
+    {
+        var now=KistaWorld.Live;
+        if(now!=world){world=now;rooms=ways=0;Placed.Clear();Rejected.Clear();}
+        if(!world || world.plan==null || !TrapTuning.Live.generate)return;
+        // As with fixtures: until trap state travels between machines, a party's dungeon has none (network play unverified).
+        if(DungeonParty.Host || DungeonParty.Guest)return;
+        TrapLedger.Begin(world.plan.expedition);
+        var rs=world.Rooms;
+        if(rooms>=rs.Length && ways>=world.plan.ways.Count)return;
+        try{Furnish(world,rs);}
+        catch(System.Exception e){Debug.LogWarning($"TRAP placement skipped: {e}");rooms=rs.Length;ways=world.plan.ways.Count;}
+    }
+    void Note(string line){Log.Add(line);Debug.Log(line);}
+    void Reject(string what,string why){string key=what+": "+why;Rejected.TryGetValue(key,out int n);Rejected[key]=n+1;}
+
+    void Furnish(KistaWorld w,Transform[] rs)
+    {
+        var plan=w.plan;var tune=TrapTuning.Live;
+        var anchors=TrapAnchors.For(w);
+        Physics.SyncTransforms();
+        int r0=rooms,w0=ways;
+        rooms=Mathf.Min(rs.Length,plan.rooms.Count);ways=plan.ways.Count;
+        // Anchors for the new tiles (section 43): doorways, corners, walls, roofs, cover.
+        for(int i=r0;i<rooms;i++)Survey(w,rs,i,anchors);
+        // Pits: one per room at most.
+        var sites=new List<(int room,Site site)>();
+        int eligible=0;
+        for(int i=r0;i<rooms;i++)
+        {
+            var list=PitSites(w,rs,i,anchors,out bool ok);
+            if(ok)eligible++;
+            if(list.Count==0)continue;
+            var rng=new System.Random(unchecked(plan.seed*7919+i*104729+31337));
+            sites.Add((i,list[rng.Next(list.Count)]));
+        }
+        int pitCap=Mathf.Min(tune.maxPitsPerDay,1+eligible/4),pits=0;
+        foreach(var (i,site) in sites)
+        {
+            if(pits>=pitCap)break;
+            var rng=new System.Random(unchecked(plan.seed*7919+i*104729+4242));
+            if(rng.NextDouble()<tune.pitChance && Dig(w,rs,i,site,rng))pits++;
+        }
+        if(pits==0 && tune.atLeastOne && sites.Count>0)
+        {
+            var (i,site)=sites[0];
+            if(Dig(w,rs,i,site,new System.Random(unchecked(plan.seed*7919+i*104729+4243))))pits++;
+        }
+        // Wires: one per passage at most.
+        var lines=new List<(int way,Line line)>();
+        int passages=0;
+        for(int k=w0;k<ways;k++)
+        {
+            var list=WireSites(w,rs,k,anchors);
+            if(list.Count==0)continue;
+            passages++;
+            var rng=new System.Random(unchecked(plan.seed*6007+k*15485863+777));
+            lines.Add((k,list[rng.Next(list.Count)]));
+        }
+        int wireCap=Mathf.Min(tune.maxWiresPerDay,1+(ways-w0)/4),wires=0;
+        foreach(var (k,line) in lines)
+        {
+            if(wires>=wireCap)break;
+            var rng=new System.Random(unchecked(plan.seed*6007+k*15485863+991));
+            if(rng.NextDouble()<tune.wireChance && Stretch(w,k,line,rng))wires++;
+        }
+        if(wires==0 && tune.atLeastOne && lines.Count>0)
+        {
+            var (k,line)=lines[0];
+            if(Stretch(w,k,line,new System.Random(unchecked(plan.seed*6007+k*15485863+992))))wires++;
+        }
+        PitsToday=pits;WiresToday=wires;
+        Note($"TRAP seed {plan.seed} day {plan.day}: rooms {r0}-{rooms-1} passages {w0}-{ways-1}: {pits} pits (of {sites.Count} rooms with a valid site, cap {pitCap}), {wires} tripwires (of {lines.Count} passages with a valid line, cap {wireCap})");
+        foreach(var kv in Rejected.OrderByDescending(kv=>kv.Value))Note($"TRAP reject seed {plan.seed} day {plan.day}: {kv.Key} x{kv.Value}");
+        Rejected.Clear();
+    }
+
+    // ---- Pits ---------------------------------------------------------------------------------------------------------
+    public sealed class Site{public Transform tile;public BoxCollider hull;public int i0,j0;public Vector3 centre;public Vector2 half;public TrapAnchor anchor;}
+    static bool Excluded(KistaPlan plan,int i)
+    {
+        var r=plan.rooms[i];
+        return i==0 || r.azure || i==plan.boss || r.theme=="Throne" || r.theme=="Vigil" || r.theme=="Gate";
+    }
+    List<Site> PitSites(KistaWorld w,Transform[] rs,int i,TrapAnchors anchors,out bool eligible)
+    {
+        var plan=w.plan;var r=plan.rooms[i];var room=rs[i];var tune=TrapTuning.Live;
+        var found=new List<Site>();
+        eligible=!Excluded(plan,i);
+        string label=$"pit site in {r.id} {r.theme}";
+        if(!eligible){Reject(label,"protected room");return found;}
+        var hulls=room.GetComponentsInChildren<BoxCollider>().Where(b=>b.name=="Hull" && b.transform.parent==room && Quaternion.Angle(b.transform.localRotation,Quaternion.identity)<.5f).ToArray();
+        var fixtures=DungeonFixtures.Live?DungeonFixtures.Live.Placed.Where(c=>c).Select(c=>c.transform.position).ToArray():new Vector3[0];
+        var ports=r.ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).ToArray();
+        foreach(Transform tile in room)
+        {
+            if(!(tile.name.StartsWith("Flags") || tile.name.StartsWith("Crypt")) || Mathf.Abs(tile.localPosition.y)>.01f || Mathf.Abs(tile.localScale.y-1)>.01f)continue;
+            if(!tile.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh || !mf.sharedMesh.isReadable || Quaternion.Angle(tile.localRotation,Quaternion.identity)>.5f)continue;
+            var b=mf.sharedMesh.bounds;
+            if(b.size.y>.4f || b.max.y>.05f){Reject(label,"tile not a flagstone slab");continue;}
+            float cw=b.size.x/4*tile.localScale.x,ch=b.size.z/4*tile.localScale.z;
+            if(cw<.55f || ch<.55f || cw>1.3f || ch>1.3f){Reject(label,"stones too small or large");continue;}
+            for(int i0=0;i0<=2;i0++)for(int j0=0;j0<=2;j0++)
+            {
+                var mc=new Vector3(b.min.x+(i0+1)*b.size.x/4,0,b.min.z+(j0+1)*b.size.z/4);
+                var centre=tile.localPosition+Vector3.Scale(mc,tile.localScale);
+                var half=new Vector2(cw,ch);
+                var site=new Site{tile=tile,i0=i0,j0=j0,centre=centre,half=half};
+                string why=CheckPit(w,room,r,site,hulls,fixtures,ports,tune);
+                var at=room.TransformPoint(centre);
+                if(why!=""){Reject(label,why);if(why!="central lane" && why!="against a wall")anchors.Add(AnchorKind.Floor,r.id,at,Vector3.up,new Vector3(half.x*2,.1f,half.y*2),false,why);continue;}
+                site.anchor=anchors.Add(AnchorKind.Floor,r.id,at,Vector3.up,new Vector3(half.x*2,tune.pitDepth,half.y*2),true,"",$"tile {tile.GetSiblingIndex()} block {i0},{j0}");
+                site.anchor.clearance=2.2f;
+                found.Add(site);
+            }
+        }
+        return found;
+    }
+    // "" when the block can hold a pit; otherwise why not.
+    static string CheckPit(KistaWorld w,Transform room,KistaPlan.Room r,Site s,BoxCollider[] hulls,Vector3[] fixtures,Vector3[] ports,TrapTuning tune)
+    {
+        float hx=s.half.x,hz=s.half.y;var c=s.centre;
+        // Lanes door to door through the room's middle stay clear, and so does its middle (where its residents wait).
+        if(Mathf.Abs(c.x)-hx-.5f<tune.laneHalf || Mathf.Abs(c.z)-hz-.5f<tune.laneHalf)return "central lane";
+        if(Mathf.Abs(c.x)+hx>r.width*.5f-1.2f || Mathf.Abs(c.z)+hz>r.length*.5f-1.2f)return "against a wall";
+        var world=room.TransformPoint(c);
+        foreach(var p in ports)if(Vector3.ProjectOnPlane(p-world,Vector3.up).magnitude-Mathf.Max(hx,hz)<tune.doorClear)return "doorway landing";
+        if(TrapAnchors.Protected(w,world,tune.doorClear*.6f,out var prot))return prot;
+        // The floor collider under the block (the hole is cut from it) and its rim.
+        BoxCollider hull=null;
+        foreach(var h in hulls)
+        {
+            var hc=h.transform.localPosition+h.center;
+            if(Mathf.Abs(hc.y+h.size.y*.5f-s.tile.localPosition.y)>.03f)continue;
+            if(Mathf.Abs(c.x-hc.x)+hx+.35f<=h.size.x*.5f && Mathf.Abs(c.z-hc.z)+hz+.35f<=h.size.z*.5f){hull=h;break;}
+        }
+        if(!hull)return "no single floor under it";
+        s.hull=hull;
+        var rot=room.rotation;
+        for(int k=0;k<8;k++)
+        {
+            float ang=k*Mathf.PI/4;
+            var rim=room.TransformPoint(c+new Vector3(Mathf.Cos(ang)*(hx+.3f),0,Mathf.Sin(ang)*(hz+.3f)));
+            if(!TrapAnchors.Support(rim,out float y,.4f,.4f) || Mathf.Abs(y-world.y)>.06f)return "rim unsupported";
+        }
+        // Headroom: nothing stands on it (furniture, loot, fixtures).
+        if(!TrapAnchors.Clear(world+Vector3.up*1.2f,new Vector3(hx+.45f,1.1f,hz+.45f),rot,out var what))return what.StartsWith("loot")?"loot on it":"furniture on it";
+        foreach(var f in fixtures)if(Vector3.ProjectOnPlane(f-world,Vector3.up).magnitude<Mathf.Max(hx,hz)+1.2f)return "a fixture beside it";
+        // Cavity: free space under the floor, and no other room or passage below.
+        float d=tune.pitDepth;
+        if(!TrapAnchors.Clear(world+Vector3.down*(d*.5f+.4f),new Vector3(hx+.35f,d*.5f+.05f,hz+.35f),rot,out _))return "solid ground or a room below";
+        var cell=new KistaPlan.Cell{center=w.transform.InverseTransformPoint(world)+Vector3.down*(d*.5f+.2f),size=new Vector3(2*hx+.8f,d+.4f,2*hz+.8f),yaw=r.yaw,id="pit"};
+        foreach(var other in w.plan.cells)if(other.id!=r.id && cell.Overlaps(other))return "volume "+other.id+" below";
+        // A way out: the ladder's landing on the rim, toward the middle of the room, can be stood on and walked from.
+        var mid=-c;mid.y=0;
+        var n=Mathf.Abs(mid.x)/hx>Mathf.Abs(mid.z)/hz?new Vector3(Mathf.Sign(mid.x),0,0):new Vector3(0,0,Mathf.Sign(mid.z));
+        var exit=room.TransformPoint(c+n*((Mathf.Abs(n.x)>0?hx:hz)+.56f));
+        if(!TrapAnchors.Support(exit,out float ey,.4f,.4f) || !TrapAnchors.Headroom(new Vector3(exit.x,ey,exit.z),.4f,1.8f))return "no landing for the ladder";
+        if(!TrapAnchors.Walk(exit,room.position,2))return "no walk from the ladder to the room";
+        // The clue can be seen from an approach: from at least one doorway at eye height.
+        bool seen=false;
+        foreach(var p in ports)if(TrapAnchors.Sight(p+Vector3.up*1.6f,world+Vector3.up*.08f)){seen=true;break;}
+        if(!seen)return "not visible from any doorway";
+        return "";
+    }
+    bool Dig(KistaWorld w,Transform[] rs,int i,Site s,System.Random rng)
+    {
+        var plan=w.plan;var r=plan.rooms[i];var tune=TrapTuning.Live;
+        string id=r.id+".pit";
+        if(Placed.Any(t=>t && t.id==id))return false;
+        bool sturdy=rng.NextDouble()<tune.sturdyShare,quick=rng.NextDouble()<tune.quickShare;
+        var pit=SpikePit.Make(rs[i],s.tile,s.hull,s.i0,s.j0,id,r.id,unchecked(plan.seed*31+i),tune.pitDepth,sturdy,quick);
+        pit.threshold=sturdy?tune.sturdyCover:tune.weakCover;pit.crack=quick?tune.quickCrack:tune.slowCrack;
+        pit.fallDamage=tune.fallDamage;pit.spikeDamage=tune.spikeDamage;pit.snaps=tune.stakesSnap;
+        s.anchor.used=id;
+        Placed.Add(pit);
+        Physics.SyncTransforms();
+        Note($"TRAP place seed {plan.seed} day {plan.day}: {id} in {r.theme} at {w.transform.InverseTransformPoint(pit.transform.position):F1}, hole {pit.half.x*2:F2} x {pit.half.y*2:F2} m, {(sturdy?"sturdy":"weak")} {(quick?"quick":"slow")} cover, clues {string.Join("+",pit.clues)}, state {pit.State}");
+        return true;
+    }
+
+    // ---- Tripwires ----------------------------------------------------------------------------------------------------
+    public sealed class Line{public Vector3 a,b,mid;public float ceiling;public TrapAnchor endA,endB;}
+    List<Line> WireSites(KistaWorld w,Transform[] rs,int k,TrapAnchors anchors)
+    {
+        var plan=w.plan;var way=plan.ways[k];var tune=TrapTuning.Live;
+        var found=new List<Line>();
+        string label=$"wire in {way.id} {way.style}";
+        if(way.azure || way.a==plan.boss || way.b==plan.boss){Reject(label,"protected passage");return found;}
+        if(way.style=="Bridge"){Reject(label,"open bridge");return found;}
+        // Walked distance along the passage, so the ends (the rooms' landing zones) stay clear.
+        float total=0;var at=new float[way.steps.Length];
+        for(int j=1;j<way.steps.Length;j++){total+=Vector3.Distance(way.steps[j-1],way.steps[j]);at[j]=total;}
+        for(int j=1;j<way.steps.Length;j++)
+        {
+            Vector3 s0=way.steps[j-1],s1=way.steps[j];
+            if(Mathf.Abs(s0.y-s1.y)>.01f){Reject(label,"sloped or stepped segment");continue;}
+            var flat=Vector3.ProjectOnPlane(s1-s0,Vector3.up);
+            if(flat.magnitude<3){Reject(label,"segment too short");continue;}
+            float mid=(at[j-1]+at[j])*.5f;
+            if(mid<tune.passageEndClear+1 || total-mid<tune.passageEndClear+1){Reject(label,"too near a doorway");continue;}
+            var m=w.transform.TransformPoint((s0+s1)*.5f);
+            var ahead=w.transform.TransformDirection(flat.normalized);var right=Vector3.Cross(Vector3.up,ahead);
+            if(!TrapAnchors.Support(m,out float fy,.5f,.6f)){Reject(label,"no floor");continue;}
+            var h=new Vector3(m.x,fy+tune.wireHeight,m.z);
+            if(!Wall(h,right,out var pb) || !Wall(h,-right,out var pa)){Reject(label,"no wall to peg");continue;}
+            float span=Vector3.Distance(pa,pb);
+            if(span<3.5f || span>7){Reject(label,$"span {span:F1} m");continue;}
+            if(TrapAnchors.Protected(w,h,tune.passageEndClear,out var why)){Reject(label,why);continue;}
+            float ceiling=Physics.Raycast(h,Vector3.up,out var roof,9,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?roof.point.y:-1;
+            var line=new Line{a=pa,b=pb,mid=h,ceiling=ceiling};
+            line.endA=anchors.Add(AnchorKind.WireEndpoint,way.id,pa,-right,new Vector3(.2f,.2f,.2f),true);
+            line.endB=anchors.Add(AnchorKind.WireEndpoint,way.id,pb,right,new Vector3(.2f,.2f,.2f),true);
+            line.endA.partner=anchors.anchors.IndexOf(line.endB);line.endB.partner=anchors.anchors.IndexOf(line.endA);
+            line.endA.note=line.endB.note=$"span {span:F1} m";
+            if(ceiling>0)anchors.Add(AnchorKind.Ceiling,way.id,new Vector3(h.x,ceiling,h.z),Vector3.down,new Vector3(1.2f,.3f,1.2f),true,"","roof above a wire site");
+            found.Add(line);
+        }
+        return found;
+    }
+    static bool Wall(Vector3 from,Vector3 dir,out Vector3 point)
+    {
+        point=from;
+        foreach(var h in Physics.RaycastAll(from,dir,4.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).OrderBy(x=>x.distance))
+        {
+            if(h.collider.GetComponentInParent<Health>() || h.collider.GetComponentInParent<LootItem>() || h.collider.isTrigger)continue;
+            if(Mathf.Abs(h.normal.y)>.3f)return false;
+            point=h.point-dir*.02f;return true;
+        }
+        return false;
+    }
+    bool Stretch(KistaWorld w,int k,Line line,System.Random rng)
+    {
+        var plan=w.plan;var way=plan.ways[k];var tune=TrapTuning.Live;
+        string id=way.id+".wire";
+        if(Placed.Any(t=>t && t.id==id))return false;
+        var payload=line.ceiling>0 && line.ceiling-line.mid.y<9 && rng.NextDouble()>=tune.alarmShare?Tripwire.Payload.Deadfall:Tripwire.Payload.Alarm;
+        bool tensionB=rng.Next(2)==0;
+        var t=Tripwire.Make(w.transform,id,way.id,line.a,line.b,line.ceiling,payload,tensionB,unchecked(plan.seed*17+k));
+        t.clearance=tune.wireClearance;t.damage=tune.deadfallDamage;t.creak=tune.deadfallCreak;t.alarmLoudness=tune.alarmLoudness;
+        line.endA.used=line.endB.used=id;
+        Placed.Add(t);
+        Note($"TRAP place seed {plan.seed} day {plan.day}: {id} ({payload}) across {way.style} passage, span {t.Length:F1} m at {w.transform.InverseTransformPoint(t.Mid):F1}, cord {tune.wireHeight:F2} m, tension at {(tensionB?"B":"A")}, state {t.State}");
+        return true;
+    }
+
+    // ---- Anchors for encounters (section 43) --------------------------------------------------------------------------
+    void Survey(KistaWorld w,Transform[] rs,int i,TrapAnchors anchors)
+    {
+        var plan=w.plan;var r=plan.rooms[i];var room=rs[i];
+        float x=r.width*.5f,z=r.length*.5f,h=r.height;
+        bool off=Excluded(plan,i) && i!=plan.boss;
+        foreach(var port in r.ports)
+        {
+            if(string.IsNullOrEmpty(port.link))continue;
+            var door=w.transform.TransformPoint(port.floor);
+            var inward=Vector3.ProjectOnPlane(room.position-door,Vector3.up).normalized;
+            var side=Vector3.Cross(Vector3.up,inward);
+            anchors.Add(AnchorKind.Barricade,r.id,door+Vector3.up*1.25f,inward,new Vector3(port.width,2.5f,.6f),TrapAnchors.Support(door,out _),"no floor in the opening");
+            var bait=door+inward*2.2f;
+            bool baitOk=TrapAnchors.Support(bait,out float by) && TrapAnchors.Headroom(new Vector3(bait.x,by,bait.z),.35f,1);
+            anchors.Add(AnchorKind.Bait,r.id,new Vector3(bait.x,by,bait.z),Vector3.up,new Vector3(.6f,.3f,.6f),baitOk&&!off,off?"protected room":"no clear floor");
+            foreach(int s in new[]{-1,1})
+            {
+                var land=door+inward*1.3f+side*s*1.5f;
+                bool ok=TrapAnchors.Support(land,out float ly) && TrapAnchors.Headroom(new Vector3(land.x,ly,land.z),.45f,1.9f);
+                var a=anchors.Add(AnchorKind.Landing,r.id,new Vector3(land.x,ly,land.z),Vector3.up,new Vector3(.9f,.1f,.9f),ok&&!off,off?"protected room":"no clear landing");a.clearance=1.9f;
+                var climb=door+side*s*(port.width*.5f+.9f)+inward*.45f;
+                bool wall=Physics.Raycast(climb+Vector3.up*1.5f,-inward,1.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                anchors.Add(AnchorKind.Climb,r.id,climb+Vector3.up*2.75f,inward,new Vector3(.6f,5.5f,.3f),wall&&!off&&h>=6.5f,off?"protected room":!wall?"no wall to climb":"room too low");
+            }
+            var hide=door+inward*.75f+Vector3.up*5.75f;
+            bool room_=h-5.75f>=1.1f;
+            bool hidden=room_ && TrapAnchors.Clear(hide,new Vector3(.4f,.5f,.4f),Quaternion.identity,out _);
+            bool sees=hidden && TrapAnchors.Sight(hide,new Vector3(bait.x,by+.3f,bait.z));
+            var ha=anchors.Add(AnchorKind.OverheadHide,r.id,hide,inward,new Vector3(.8f,1,.8f),sees&&!off,off?"protected room":!room_?"no headroom above the arch":!hidden?"blocked":"cannot see the bait spot");
+            ha.clearance=1.1f;
+        }
+        foreach(int sx in new[]{-1,1})foreach(int sz in new[]{-1,1})
+        {
+            var eye=room.TransformPoint(new Vector3(sx*(x-2),1.6f,sz*(z-2)));
+            bool sees=r.ports.Any(p=>!string.IsNullOrEmpty(p.link) && TrapAnchors.Sight(eye,w.transform.TransformPoint(p.floor)+Vector3.up*1.4f));
+            bool stand=TrapAnchors.Support(eye+Vector3.down*1.6f,out float oy,.4f,.4f);
+            anchors.Add(AnchorKind.Observation,r.id,eye,(room.position-eye).normalized,new Vector3(.5f,.5f,.5f),sees&&stand&&!off,off?"protected room":!stand?"no floor":"sees no doorway");
+        }
+        anchors.Add(AnchorKind.Ceiling,r.id,room.TransformPoint(new Vector3(0,h-.3f,0)),Vector3.down,new Vector3(1.5f,.3f,1.5f),h>=4 && !off,off?"protected room":"room too low");
+        foreach(int s in new[]{-1,1})
+        {
+            var face=room.TransformPoint(new Vector3(s*(x-.5f),1.5f,z*.5f));
+            bool wall=Physics.Raycast(face,room.right*s,1.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            anchors.Add(AnchorKind.Wall,r.id,face,-room.right*s,new Vector3(.4f,1,.1f),wall&&!off,off?"protected room":"no wall face");
+        }
+        foreach(var b in room.GetComponentsInChildren<BoxCollider>())
+            if(b.name=="Hull" && b.size.x<2.2f && b.size.z<2.2f && b.size.y>=1.5f)
+                anchors.Add(AnchorKind.Cover,r.id,b.transform.TransformPoint(b.center),Vector3.up,b.size,!off,"protected room");
+    }
+
+    // ---- Section 48 hooks ---------------------------------------------------------------------------------------------
+    // A group lays a cord on a validated wire site of a passage (cost TrapTuning.wireCost). False with a reason otherwise.
+    public bool PlaceWire(string wayId,string owner,out Tripwire wire,out string why)
+    {
+        wire=null;why="";
+        if(!world){why="no dungeon";return false;}
+        int k=world.plan.ways.FindIndex(x=>x.id==wayId);
+        if(k<0){why="no such passage";return false;}
+        if(Placed.Any(t=>t && t.id==wayId+".wire" && t.State!=TrapState.Destroyed)){why="a wire is already there";return false;}
+        var lines=WireSites(world,world.Rooms,k,TrapAnchors.For(world));
+        Rejected.Clear();
+        var free=lines.FirstOrDefault(l=>l.endA.reserved=="" || l.endA.reserved==owner);
+        if(free==null){why="no valid wire site";return false;}
+        var rng=new System.Random(unchecked(world.plan.seed*6007+k*15485863+world.plan.day));
+        if(!Stretch(world,k,free,rng)){why="could not string it";return false;}
+        wire=(Tripwire)Placed[^1];wire.owner=owner??"";
+        return true;
+    }
+    // A pit needs an existing cavity (section 48): only an open pit can be covered again (cost TrapTuning.pitCost).
+    public bool CoverPit(SpikePit pit,string owner,out string why)
+    {
+        why="";
+        if(!pit){why="no cavity";return false;}
+        if(!pit.Repair(owner,out why))return false;
+        pit.owner=owner??"";
+        return true;
+    }
+}
