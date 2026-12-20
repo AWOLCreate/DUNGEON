@@ -1,18 +1,21 @@
 using UnityEngine;
 
+// Section 30: effective speed = base speed x load factor x injury factor x applicable movement factors.
+//   base       normalMoveSpeed / normalSprintSpeed (haste lifts these through StatusBearer.Pace)
+//   load       InjuryRules.LoadFactor(share of the Constitution-based carry capacity, Inventory.MaxWeight, counted once)
+//   injury     InjuryState.MoveFactor (section 27 bands with hysteresis)
+//   other      the environmental multiplier (statuses, slow zones, a drawn bow)
+// Load x injury never drops below InjuryTuning.voluntaryFloor; the environmental multiplier and death are applied as they
+// are (PlayerDeathHandler disables this component), so the floor never overrides an explicit immobilization.
+// The locomotion rig follows the controller's actual velocity, so gait speed and footfalls follow this result.
 public class WeightMovement : MonoBehaviour
 {
-    private enum LoadTier
-    {
-        Light,
-        Burdened,
-        Heavy
-    }
-
     private Inventory inventory;
     private StarterAssets.FirstPersonController controller;
+    private InjuryState injury;
 
     public float normalMoveSpeed = 4f;
+    // Older three-tier speeds, kept so saved scenes and prefabs keep their serialized values. No longer read.
     public float mediumMoveSpeed = 2.8f;
     public float heavyMoveSpeed = 1.6f;
 
@@ -21,47 +24,50 @@ public class WeightMovement : MonoBehaviour
     public float heavySprintSpeed = 2.2f;
 
     private float environmentMoveMultiplier = 1f;
-    private LoadTier currentLoadTier = LoadTier.Light;
-    private bool hasResolvedLoadTier;
+    private int loadBand = -1;
+
+    // What was last applied, for the inventory line and the trials.
+    public float LoadShare {get;private set;}
+    public float LoadFactor {get;private set;}=1;
+    public float InjuryFactor {get;private set;}=1;
+    public float Environment=>environmentMoveMultiplier;
+    public float Walk {get;private set;}
+    public int LoadBand=>Mathf.Max(0,loadBand);
 
     void Start()
     {
         inventory = GetComponent<Inventory>();
         controller = GetComponent<StarterAssets.FirstPersonController>();
+        injury = InjuryState.Of(this);
     }
 
     void Update()
     {
         if (inventory == null || controller == null) return;
+        Apply();
+    }
 
-        float weightPercent = inventory.currentWeight / inventory.MaxWeight;
-        LoadTier nextLoadTier;
+    // Computes and writes the controller's speeds now (also called by the trials).
+    public void Apply()
+    {
+        if (inventory == null) inventory = GetComponent<Inventory>();
+        if (controller == null) controller = GetComponent<StarterAssets.FirstPersonController>();
+        if (injury == null) injury = InjuryState.Of(this);
+        if (inventory == null || controller == null) return;
+        LoadShare = inventory.currentWeight / Mathf.Max(.01f, inventory.MaxWeight);
+        int band = InjuryRules.LoadBand(LoadShare);
+        LoadFactor = InjuryTuning.Live.loadMove[band];
+        InjuryFactor = injury ? injury.MoveFactor : 1f;
+        float voluntary = InjuryRules.Voluntary(LoadFactor, InjuryFactor);
+        controller.MoveSpeed = Walk = normalMoveSpeed * voluntary * environmentMoveMultiplier;
+        controller.SprintSpeed = normalSprintSpeed * voluntary * environmentMoveMultiplier;
 
-        if (weightPercent < 0.4f)
+        if (band != loadBand)
         {
-            controller.MoveSpeed = normalMoveSpeed * environmentMoveMultiplier;
-            controller.SprintSpeed = normalSprintSpeed * environmentMoveMultiplier;
-            nextLoadTier = LoadTier.Light;
-        }
-        else if (weightPercent < 0.75f)
-        {
-            controller.MoveSpeed = mediumMoveSpeed * environmentMoveMultiplier;
-            controller.SprintSpeed = mediumSprintSpeed * environmentMoveMultiplier;
-            nextLoadTier = LoadTier.Burdened;
-        }
-        else
-        {
-            controller.MoveSpeed = heavyMoveSpeed * environmentMoveMultiplier;
-            controller.SprintSpeed = heavySprintSpeed * environmentMoveMultiplier;
-            nextLoadTier = LoadTier.Heavy;
-        }
-
-        if (!hasResolvedLoadTier || nextLoadTier != currentLoadTier)
-        {
-            if(hasResolvedLoadTier)AudioCuePlayer.Play("Equip",transform.position,Bus.Movement,.23f);
-            currentLoadTier = nextLoadTier;
-            hasResolvedLoadTier = true;
-            PostLoadTierNotice(nextLoadTier);
+            if (loadBand >= 0) AudioCuePlayer.Play("Equip", transform.position, Bus.Movement, .23f);
+            bool first = loadBand < 0;
+            loadBand = band;
+            if (!first || band > 0) PostLoadNotice(band);
         }
     }
 
@@ -75,27 +81,14 @@ public class WeightMovement : MonoBehaviour
         environmentMoveMultiplier = 1f;
     }
 
-    private void PostLoadTierNotice(LoadTier tier)
+    private void PostLoadNotice(int band)
     {
-        if (!Application.isPlaying || RunManager.Instance == null)
+        if (!Application.isPlaying || RunManager.Instance == null) return;
+        float factor = InjuryTuning.Live.loadMove[band];
+        if (band == 0)
         {
-            return;
+            if (inventory != null && inventory.currentWeight > 0f) RunManager.Instance.PostNotice("Load light again. Full movement speed restored.");
         }
-
-        switch (tier)
-        {
-            case LoadTier.Burdened:
-                RunManager.Instance.PostNotice("Load burdened. Movement speed is reduced.");
-                break;
-            case LoadTier.Heavy:
-                RunManager.Instance.PostNotice("Load heavy. Sprinting is now sluggish.");
-                break;
-            default:
-                if (inventory != null && inventory.currentWeight > 0f)
-                {
-                    RunManager.Instance.PostNotice("Load light again. Full movement speed restored.");
-                }
-                break;
-        }
+        else RunManager.Instance.PostNotice($"Load {InjuryRules.LoadNames[band].ToLowerInvariant()}: movement {factor:P0}.");
     }
 }

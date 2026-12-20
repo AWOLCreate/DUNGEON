@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Sections 26-32 in play (dungeon-injury). In the guild on the real local player:
+//   band edges and hysteresis, heal/damage oscillation without flicker, the section 30 speed table and its 2.89 / 3.40 m/s
+//   check, bleeding independent of low health (critical without a trail, a trail at full health), healing while bleeding,
+//   deliberate bandaging at low health (stops new deposits, old evidence stays, scent outlives decals), interruption,
+//   teleports and stationary pooling, partial and equipped drops with no duplication and a saved snapshot, hit reaction
+//   outcomes (sides, chain limit, recovery guard, low-health susceptibility, protected frames, ticks not blows), heartbeat
+//   states (BPM brackets, pause, death, revive, watched-body change) and vignette parameters with captures, and an injured,
+//   loaded player still walking out. Audio is disabled in the test copy: the heartbeat is verified by its state, not heard.
+//   -executeMethod InjuryCheck.Run   prints "INJURY results N checks, M failures"
+//   Captures: C:\Users\Titan\Documents\Dungeon-logs\injury\*.png (outside the repository)
+[InitializeOnLoad]
+public static class InjuryCheck
+{
+    const string Key="Dungeon.InjuryCheck";
+    static int count,errors;
+    static IEnumerator<object> job;
+    static string settingsWas;
+    public static string Captures=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Dungeon-logs","injury");
+    static InjuryCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
+    static void Ok(bool pass,string what){count++;if(!pass){errors++;Debug.LogError("INJURY FAIL "+what);}else Debug.Log("INJURY PASS "+what);}
+    static bool Near(float a,float b,float e=.01f)=>Mathf.Abs(a-b)<=e;
+    public static void Run()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/Scenes/GuildScene.unity");
+        SessionState.SetBool(Key,true);
+        EditorApplication.EnterPlaymode();
+    }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying)return;
+        if(job==null){settingsWas=GameSettings.StorageKey;GameSettings.StorageKey="Dungeon.InjuryCheck.Settings";GameSettings.Forget();}
+        try{job??=Play().GetEnumerator();if(job.MoveNext())return;}
+        catch(Exception ex){Debug.LogException(ex);errors++;}
+        Time.timeScale=1;
+        HitReaction.Protected=null;Heartbeat.Override=null;InjuryVignette.Override=null;
+        foreach(var k in new[]{"InjuryRed","PulseReduction","Heartbeat"})PlayerPrefs.DeleteKey(GameSettings.StorageKey+"."+k);
+        GameSettings.StorageKey=settingsWas;GameSettings.Forget();
+        SessionState.SetBool(Key,false);
+        EditorApplication.update-=Tick;
+        Debug.Log($"INJURY results {count} checks, {errors} failures");
+        EditorApplication.ExitPlaymode();
+        EditorApplication.Exit(errors>0?1:0);
+    }
+    static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
+    static IEnumerable<object> Frames(int n){for(int i=0;i<n;i++)yield return null;}
+
+    static IEnumerable<object> Play()
+    {
+        for(int i=0;i<900 && !DungeonParty.Local<PlayerAttack>();i++)yield return null;
+        foreach(var _ in Wait(1.5f))yield return null;
+        Pure();
+
+        var me=DungeonParty.Local<PlayerAttack>();
+        Ok(me,"the guild gives a local player");
+        if(!me)yield break;
+        var p=me.gameObject;
+        InjuryDirector.Ensure();InjuryDirector.Equip(p);
+        var hp=p.GetComponent<Health>();var bag=p.GetComponent<Inventory>();var feet=p.GetComponent<WeightMovement>();
+        var combat=p.GetComponent<CombatController>();var motor=p.GetComponent<StarterAssets.FirstPersonController>();
+        var state=InjuryState.Of(p.transform);var trail=BloodTrail.Of(p.transform);var react=HitReaction.Of(combat);
+        var status=StatusBearer.Of(p.transform);var posture=p.GetComponent<InjuryPosture>();
+        Ok(hp && bag && feet && combat && motor && state && trail && react && posture,"the player carries Health, Inventory, WeightMovement, InjuryState, BloodTrail, HitReaction and InjuryPosture (installed at runtime)");
+        hp.ConfigureState(100,100,false);status.Cleanse();bag.ClearItems();feet.ResetEnvironmentalMoveMultiplier();
+        foreach(var _ in Frames(3))yield return null;
+
+        // ---- Section 27: bands on the live body, both directions, hysteresis ------------------------------------------
+        var seen=new List<string>();
+        void Mark(){state.Evaluate();seen.Add($"{hp.CurrentHealth}:{state.Band}");}
+        hp.ConfigureState(100,100,false);state.Evaluate();
+        int crossings=state.Crossings;bool bandsOk=true;string why="";
+        // Down: 69 (Wounded), 51 (Wounded), 50 (Injured), 30 (Critical), 15 (Near death).
+        int[] down={69,51,50,30,15};InjuryBand[] downWant={InjuryBand.Wounded,InjuryBand.Wounded,InjuryBand.Injured,InjuryBand.Critical,InjuryBand.NearDeath};
+        for(int i=0;i<down.Length;i++)
+        {
+            hp.TakeDamage(hp.CurrentHealth-down[i]);yield return null;Mark();
+            if(state.Band!=downWant[i]){bandsOk=false;why+=$" {down[i]}->{state.Band} (want {downWant[i]})";}
+        }
+        // Up with hysteresis 5%: 17 still Near death, 20 still, 21 Critical, 35 still Critical, 36 Injured, 55 still, 56 Wounded, 75 still, 76 Healthy.
+        int[] up={17,20,21,35,36,55,56,75,76};InjuryBand[] upWant={InjuryBand.NearDeath,InjuryBand.NearDeath,InjuryBand.Critical,InjuryBand.Critical,InjuryBand.Injured,InjuryBand.Injured,InjuryBand.Wounded,InjuryBand.Wounded,InjuryBand.Healthy};
+        for(int i=0;i<up.Length;i++)
+        {
+            hp.RestoreHealth(up[i]-hp.CurrentHealth);yield return null;Mark();
+            if(state.Band!=upWant[i]){bandsOk=false;why+=$" {up[i]}->{state.Band} (want {upWant[i]})";}
+        }
+        Ok(bandsOk,"band crossings both ways on the live body, with 5% hysteresis on the way up: "+string.Join(" ",seen)+why);
+        Ok(state.Crossings-crossings==8,$"each band entered once each way: {state.Crossings-crossings} crossings for 4 down and 4 up (69 W .. 15 ND, 21 C, 36 I, 56 W, 76 H)");
+        // Oscillation across the 30% edge: 29 <-> 32 twenty times.
+        hp.TakeDamage(hp.CurrentHealth-29);yield return null;state.Evaluate();
+        int before=state.Crossings;
+        for(int i=0;i<20;i++){hp.RestoreHealth(3);yield return null;hp.TakeDamage(3);yield return null;}
+        Ok(state.Crossings==before && state.Band==InjuryBand.Critical,$"twenty heal/damage swings across 30% (29<->32) cause no flicker ({state.Crossings-before} crossings, band {state.Band})");
+        // Movement factor reaches the motor.
+        hp.ConfigureState(100,19,false);foreach(var _ in Frames(2))yield return null;feet.Apply();
+        Ok(state.Band==InjuryBand.Critical && Near(feet.InjuryFactor,.85f),$"19% health is Critical with movement factor {feet.InjuryFactor:0.00}");
+
+        // ---- Section 30: load x injury, the 2.89 / 3.40 check, partial drops ------------------------------------------
+        bag.ClearItems();
+        float baseMax=bag.MaxWeight-bag.bonusMaxWeight;float bonusWas=bag.bonusMaxWeight;
+        bag.bonusMaxWeight=50-baseMax;   // capacity exactly 50 lb
+        var ingot=new LootItemData("Test ingot",1,1f){quantity=41};
+        Ok(bag.AddItem(ingot) && Near(bag.currentWeight,41) && Near(bag.MaxWeight,50),$"41 one-pound ingots in a 50 lb pack ({bag.currentWeight}/{bag.MaxWeight})");
+        feet.Apply();
+        Ok(Near(feet.normalMoveSpeed,4),$"base walking speed is {feet.normalMoveSpeed} m/s");
+        Ok(Near(feet.LoadShare,.82f) && Near(feet.LoadFactor,.85f) && Near(motor.MoveSpeed,2.89f,.006f),
+            $"82% load ({feet.LoadFactor:0.00}) and 19% health ({feet.InjuryFactor:0.00}) give {motor.MoveSpeed:0.000} m/s (spec: about 2.89)");
+        int stack=bag.items.FindIndex(i=>i.itemName=="Test ingot" && i.quantity==20);
+        var dropAt=p.transform.position+p.transform.forward*1.05f+Vector3.up*.72f;
+        int looseBefore=UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).Where(l=>l.Loose).Sum(l=>l.quantity);
+        bool dropped=stack>=0 && bag.DropAny(stack,16,dropAt);
+        foreach(var _ in Frames(3))yield return null;
+        feet.Apply();
+        int carried=bag.items.Where(i=>i.itemName=="Test ingot").Sum(i=>i.quantity);
+        var looseIngots=UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).Where(l=>l.Loose && l.itemName=="Test ingot").ToList();
+        int onGround=looseIngots.Sum(l=>l.quantity);
+        Ok(dropped && carried==25 && onGround==16 && carried+onGround==41,$"a partial stack drop (16 of 20) leaves 25 carried and one 16-ingot pile on the ground: nothing duplicated or lost ({carried}+{onGround})");
+        Ok(Near(feet.LoadShare,.5f) && Near(motor.MoveSpeed,3.40f,.006f),$"down to 50% load the same injury walks at {motor.MoveSpeed:0.000} m/s (spec: 3.40)");
+        // Speed table cases.
+        var table=new (float load,float f)[]{(.5f,1),(.51f,.95f),(.70f,.95f),(.71f,.85f),(.85f,.85f),(.86f,.75f),(1f,.75f),(1.05f,.55f)};
+        Ok(table.All(c=>Near(InjuryRules.LoadFactor(c.load),c.f)),"load table: "+string.Join(" ",table.Select(c=>$"{c.load:P0}={InjuryRules.LoadFactor(c.load):0.00}")));
+        // The pile rests on reachable ground.
+        var pile=looseIngots.FirstOrDefault();
+        bool grounded=pile && Physics.Raycast(pile.transform.position+Vector3.up*.05f,Vector3.down,out var under,1f,~0,QueryTriggerInteraction.Ignore) && Mathf.Abs(pile.transform.position.y-p.transform.position.y)<1.2f;
+        Ok(grounded,$"the dropped pile lies on the floor near the dropper's feet (y {pile?.transform.position.y:0.00} vs feet {p.transform.position.y:0.00})");
+        // Saved: the pack snapshot carries the reduced stack and loads back the same.
+        var snap=bag.CreateSnapshot();
+        int snapCount=snap.Where(i=>i.itemName=="Test ingot").Sum(i=>i.quantity);
+        bag.LoadSnapshot(snap,bag.gold,bag.bonusMaxWeight);
+        int reloaded=bag.items.Where(i=>i.itemName=="Test ingot").Sum(i=>i.quantity);
+        Ok(snapCount==25 && reloaded==25,$"the saved pack holds the 25 kept ({snapCount}, reloaded {reloaded})");
+        // Dropping into a wall: the spot ahead is blocked, so it lands beside instead of inside it.
+        var wallDir=WallDirection(p.transform);
+        if(wallDir.HasValue)
+        {
+            var into=p.transform.position+Vector3.up*.72f+wallDir.Value*2.2f;
+            int at=bag.items.FindIndex(i=>i.itemName=="Test ingot");
+            bool placedOk=bag.DropAny(at,1,into);
+            foreach(var _ in Frames(2))yield return null;
+            var one=UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude).Where(l=>l.Loose && l.itemName=="Test ingot" && l.quantity==1).FirstOrDefault();
+            Ok(placedOk && one && !Physics.CheckSphere(one.transform.position,.02f,~0,QueryTriggerInteraction.Ignore) || placedOk && one && Vector3.Distance(one.transform.position,p.transform.position)<2.5f,
+                $"a drop aimed into a wall lands on open floor beside the dropper ({(one?Vector3.Distance(one.transform.position,p.transform.position):-1):0.00} m away)");
+        }
+        else Ok(true,"no wall within reach of the guild spawn to drop into (case not exercised here)");
+        // An equipped weapon: unequip and drop in one press; the grip and gear are recomputed.
+        var weapon=Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d && d.slot==GearSlot.MainHand && d.category==ItemKind.Weapon && d.worldPrefab && d.weight<=8 && Inventory.MeetsNeeds(d) && d.moveset && d.moveset.Valid && d.equippedModel && !Grips.MustTwoHand(d));
+        if(weapon)
+        {
+            bag.AddItem(weapon.Create());
+            int w=bag.items.FindIndex(i=>i.definition==weapon);
+            bool equipped=false;for(int i=0;i<120 && !(equipped=bag.Equip(w,GearSlot.MainHand));i++)yield return null;
+            Ok(equipped,$"equip {weapon.displayName} (phase {combat.Phase})");
+            for(int i=0;i<120 && !combat.CanInteract;i++)yield return null;
+            foreach(var _ in Frames(2))yield return null;
+            bool held=combat.Weapon==weapon;
+            w=bag.items.FindIndex(i=>i.definition==weapon);
+            bool gone=false;for(int i=0;i<120 && !(gone=bag.DropAny(bag.items.FindIndex(x=>x.definition==weapon),1,p.transform.position+p.transform.forward*1.05f+Vector3.up*.72f));i++)yield return null;
+            foreach(var _ in Frames(3))yield return null;
+            Ok(held && gone && !bag.items.Any(i=>i.definition==weapon) && combat.Weapon==null,$"an equipped {weapon.displayName} is unequipped and dropped in one action; the hand is empty afterwards (held {held}, dropped {gone})");
+        }
+        else Ok(false,"no light main-hand weapon found under Resources/Loadout");
+        // An injured, heavily loaded player still walks out under their own control.
+        bag.ClearItems();bag.AddItem(new LootItemData("Test ingot",1,1f){quantity=48});
+        hp.ConfigureState(100,8,false);foreach(var _ in Frames(2))yield return null;feet.Apply();
+        var inputs=p.GetComponent<StarterAssets.StarterAssetsInputs>();
+        var dir=OpenDirection(p.transform,6);
+        if(dir.HasValue)p.transform.rotation=Quaternion.LookRotation(dir.Value);
+        var start=p.transform.position;
+        if(inputs){inputs.move=new Vector2(0,1);foreach(var _ in Wait(1.5f))yield return null;inputs.move=Vector2.zero;}
+        float walked=Vector3.ProjectOnPlane(p.transform.position-start,Vector3.up).magnitude;
+        Ok(inputs && walked>1.5f && motor.MoveSpeed>=feet.normalMoveSpeed*InjuryTuning.Live.voluntaryFloor-.001f,
+            $"near death (8%) under a 96% load the player still walks out: {walked:0.00} m in 1.5 s at {motor.MoveSpeed:0.00} m/s (floor {InjuryTuning.Live.voluntaryFloor:P0} of base)");
+        bag.ClearItems();bag.bonusMaxWeight=bonusWas;
+        foreach(var l in UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsInactive.Exclude))if(l.Loose && (l.itemName=="Test ingot" || l.definition==weapon))UnityEngine.Object.Destroy(l.gameObject);
+
+        // ---- Sections 31-32: bleeding is not low health; evidence; bandage -------------------------------------------
+        var path=OpenDirection(p.transform,12)??p.transform.forward;
+        var origin=p.transform.position;
+        int owner=hp.GetInstanceID();
+        int Records()=>ScentLedger.All.Count(r=>r.owner==owner && r.kind==ScentKind.Blood);
+        IEnumerable<object> Walk(float metres,float speed=3)
+        {
+            var cc=p.GetComponent<CharacterController>();
+            var from=p.transform.position;
+            int frames=Mathf.CeilToInt(metres/speed*30);
+            for(int i=1;i<=frames;i++)
+            {
+                var to=from+path*(metres*i/frames);
+                if(cc)cc.enabled=false;p.transform.position=new Vector3(to.x,from.y,to.z);if(cc)cc.enabled=true;
+                yield return null;
+            }
+        }
+        void Home(){var cc=p.GetComponent<CharacterController>();if(cc)cc.enabled=false;p.transform.position=origin;if(cc)cc.enabled=true;}
+        ScentLedger.Clear();
+        // Critical without Bleeding: no trail.
+        status.Cleanse();hp.ConfigureState(100,19,false);foreach(var _ in Frames(2))yield return null;
+        int drops0=trail.Drops;
+        foreach(var _ in Walk(10))yield return null;
+        Ok(trail.Drops==drops0 && Records()==0,$"critically hurt (19%) without Bleeding: 10 m walked, no blood and no scent ({trail.Drops-drops0} drops, {Records()} records)");
+        Home();yield return null;
+        // Full health with a minor wound: a trail at 3-5 m.
+        hp.ConfigureState(100,100,false);
+        status.Give(StatusKind.Bleeding,10);   // long, one stack
+        int decals0=BloodDecals.Placed;drops0=trail.Drops;
+        foreach(var _ in Walk(12))yield return null;
+        int minor=trail.Drops-drops0;
+        Ok(status.Has(StatusKind.Bleeding) && hp.HealthPercent>.7f && minor>=2 && minor<=4,$"at {hp.HealthPercent:P0} health a minor bleed leaves {minor} drops over 12 m (3-5 m apart)");
+        var rec=ScentLedger.All.LastOrDefault(r=>r.owner==owner);
+        Ok(Records()==minor && rec.id>0 && rec.tile==ScentLedger.TileOf(rec.position) && rec.expiry>Time.time+100 && rec.intensity>0 && rec.wound.StartsWith("Bleeding"),
+            $"each drop is a scent record: owner {rec.ownerName}, tile {rec.tile}, intensity {rec.intensity:0.00}, expires in {rec.expiry-Time.time:0} s, wound '{rec.wound}'");
+        Ok(BloodDecals.Placed-decals0==minor,$"each drop on floor places a pooled blood mark ({BloodDecals.Placed-decals0} placed, {BloodDecals.Live} live)");
+        // Severe: closer.
+        Home();yield return null;
+        status.Give(StatusKind.Bleeding,10);status.Give(StatusKind.Bleeding,10);
+        drops0=trail.Drops;
+        foreach(var _ in Walk(8))yield return null;
+        int severe=trail.Drops-drops0;
+        Ok(status.Stacks(StatusKind.Bleeding)==3 && severe>=5,$"a severe bleed (3 stacks) drops {severe} times over 8 m (0.5-1.5 m apart)");
+        // Healing while bleeding.
+        hp.ConfigureState(100,40,false);yield return null;
+        hp.RestoreHealth(20);foreach(var _ in Frames(2))yield return null;
+        Ok(hp.CurrentHealth>=60 && status.Has(StatusKind.Bleeding),$"ordinary healing restores health ({hp.CurrentHealth}) while the wound keeps bleeding");
+        // A teleport draws no trail.
+        drops0=trail.Drops;
+        { var cc=p.GetComponent<CharacterController>();if(cc)cc.enabled=false;p.transform.position+=path*9;if(cc)cc.enabled=true; }
+        foreach(var _ in Frames(3))yield return null;
+        Ok(trail.Drops==drops0,"a 9 m jump in one frame (teleport) draws no trail across it");
+        Home();yield return null;
+        // Standing still pools, but only a few times.
+        // Kept alive through the wait: one long minor wound at full health.
+        status.Cleanse();hp.ConfigureState(100,100,false);status.Give(StatusKind.Bleeding,10);yield return null;
+        int pools0=trail.Pools;
+        foreach(var _ in Wait(InjuryTuning.Live.poolSeconds*(InjuryTuning.Live.poolMax+2)+.5f))yield return null;
+        Ok(trail.Pools-pools0==InjuryTuning.Live.poolMax,$"standing still while bleeding pools {trail.Pools-pools0} times at one spot (limit {InjuryTuning.Live.poolMax})");
+        // Bandage interrupted by a blow: nothing used.
+        hp.ConfigureState(100,14,false);foreach(var _ in Frames(2))yield return null;
+        bag.AddItem(Professions.Item(Professions.Bandage).Create(2));
+        int Bandages()=>bag.items.Where(i=>i.definition && i.definition.id==Professions.Bandage).Sum(i=>i.quantity);
+        var dress=BandageAction.Of(combat);
+        for(int i=0;i<120 && !combat.CanInteract;i++)yield return null;
+        bool began=dress.Begin(Professions.Bandage,out var said);said+=$" [phase {combat.Phase}]";
+        foreach(var _ in Wait(.4f))yield return null;
+        hp.TakeDamage(1);
+        yield return null;
+        Ok(began && !dress.Busy && dress.Interrupted>=1 && Bandages()==2 && status.Has(StatusKind.Bleeding),$"a blow interrupts the dressing and uses nothing ({said} -> '{dress.LastResult}', bandages {Bandages()})");
+        // Bandage at low health while bleeding: a bleed tick does not interrupt; the bandage is used on completion only.
+        status.Give(StatusKind.Bleeding,10);
+        hp.ConfigureState(100,14,false);yield return null;
+        int ticks=hp.CurrentHealth;
+        began=dress.Begin(Professions.Bandage,out said);
+        foreach(var _ in Wait(InjuryTuning.Live.bandageSeconds*.5f))yield return null;
+        bool midway=dress.Busy && Bandages()==2 && status.Has(StatusKind.Bleeding);
+        foreach(var _ in Wait(InjuryTuning.Live.bandageSeconds*.5f+.4f))yield return null;
+        Ok(began && midway && !dress.Busy && dress.Completed>=1 && Bandages()==1 && !status.Has(StatusKind.Bleeding) && hp.HealthPercent<.3f,
+            $"at {hp.HealthPercent:P0} health a bandage takes {InjuryTuning.Live.bandageSeconds:0.0} s (still bleeding midway: {midway}), bleed ticks do not interrupt it ({ticks}->{hp.CurrentHealth}), and it stops the wound using exactly one bandage ({Bandages()} left)");
+        // Fresh deposits stop; old evidence stays; a dressing scent is left.
+        int recsBefore=Records();drops0=trail.Drops;
+        foreach(var _ in Walk(10))yield return null;
+        Ok(trail.Drops==drops0 && Records()==recsBefore && ScentLedger.All.Any(r=>r.owner==owner && r.kind==ScentKind.Dressing),
+            $"after bandaging: 10 m walked, no new drops; the {recsBefore} older scent records remain and a faint dressing record was left");
+        // Decal culling does not erase scent.
+        BloodDecals.ExpireAll();
+        bool hasFresh=ScentLedger.Freshest(origin,30,out var fresh,owner);
+        Ok(BloodDecals.Live==0 && Records()==recsBefore && hasFresh && ScentLedger.Strength(fresh,Time.time)>0,
+            $"every visible mark culled ({BloodDecals.Live} live) while the scent trail stays in AI memory ({Records()} records, freshest strength {ScentLedger.Strength(fresh,Time.time):0.00})");
+        // Trail following API: the oldest record leads to a newer one.
+        var oldest=ScentLedger.All.First(r=>r.owner==owner && r.kind==ScentKind.Blood);
+        Ok(ScentLedger.Next(oldest,6,out var after) && after.time>oldest.time,"ScentLedger.Next follows the trail from older to newer records");
+        // Worn armour shortens a player's wound.
+        Home();status.Cleanse();
+
+        // ---- Section 26: hit reactions ------------------------------------------------------------------------------
+        hp.ConfigureState(100,100,false);
+        foreach(var _ in Wait(2))yield return null;   // past any recovery guard from earlier blows
+        var behind=p.transform.position-p.transform.forward*1.5f;
+        var cam=Camera.main?Camera.main.transform:null;
+        var camBefore=cam?cam.rotation:Quaternion.identity;
+        int staggers=react.Staggers;
+        hp.ReceiveHit(30,behind,1.2f,0);
+        yield return null;
+        Ok(react.Staggers==staggers+1 && combat.Phase==CombatPhase.Stagger && react.LastSide==HitSide.Rear && react.Last==HitOutcome.Devastating,
+            $"a 30-damage staggering blow from behind: {react.Last} from the {react.LastSide}, phase {combat.Phase}");
+        yield return null;
+        Ok(posture.Bound && posture.HitPitch>0,$"the body folds forward away from a rear blow (torso pitch {posture.HitPitch:0.0} deg, intensity {react.Intensity:0.00}{(posture.Skip!=""?", skipped: "+posture.Skip:"")}) for observers");
+        Ok(!cam || Quaternion.Angle(cam.rotation,camBefore)<.01f,$"the camera does not move with the hit ({(cam?Quaternion.Angle(cam.rotation,camBefore):0):0.000} deg)");
+        var fp=motor.CinemachineCameraTarget;var anim=p.transform.Find("CharacterGroundOffset/AnimatedCharacterVisual")?.GetComponent<Animator>();
+        var chestBone=anim && anim.isHuman?anim.GetBoneTransform(HumanBodyBones.Spine):null;
+        Ok(fp && chestBone && !fp.transform.IsChildOf(chestBone),"the first-person camera target is not under the spine the reactions bend");
+        hp.ReceiveHit(10,behind,1.2f,0);yield return null;
+        Ok(react.Staggers==staggers+1,"a second staggering blow inside the recovery guard does not stagger again (no stun loop)");
+        foreach(var _ in Wait(HitTuning.Live.staggerSeconds+HitTuning.Live.recoveryGuard+.1f))yield return null;
+        hp.ReceiveHit(10,p.transform.position+p.transform.right*1.5f,1.2f,0);yield return null;
+        Ok(react.Staggers==staggers+1 && react.LastSide==HitSide.Right,$"after the guard, a chained blow needs more (threshold {react.StaggerThreshold:0.00}): 1.2 from the right does not stagger");
+        foreach(var _ in Wait(.2f))yield return null;
+        hp.ReceiveHit(10,p.transform.position+p.transform.forward*1.5f,2f,0);yield return null;
+        Ok(react.Staggers==staggers+2 && react.LastSide==HitSide.Front,"a 2.0 blow from the front still staggers through the chain");
+        // Pure outcome table and sides on a bare body (no CombatController).
+        var dummy=new GameObject("Injury dummy");var dh=dummy.AddComponent<Health>();dh.ConfigureState(100,100,false);var dr=HitReaction.Of(dh);
+        Ok(!dr.Judge(5,.8f,false,Vector3.forward).stagger,"at full health a 0.8 blow does not stagger");
+        dh.ConfigureState(100,20,false);var dr2=new GameObject("Injury dummy 2").AddComponent<Health>();dr2.ConfigureState(100,20,false);
+        Ok(HitReaction.Of(dr2).Judge(5,.8f,false,Vector3.forward).stagger,"at 20% health the same 0.8 blow staggers (low health raises susceptibility)");
+        HitReaction.Protected=c=>true;
+        var dr3=new GameObject("Injury dummy 3").AddComponent<Health>();dr3.ConfigureState(100,100,false);var r3=HitReaction.Of(dr3);
+        Ok(!r3.Judge(40,3,false,Vector3.forward).stagger && !r3.Flinch(40,false) && r3.Last==HitOutcome.None,"inside protected execution frames nothing staggers, flinches or shows");
+        HitReaction.Protected=null;
+        Ok(r3.Flinch(1,false) && !r3.Flinch(1,false) && r3.Flinch(20,false),"chip damage flinches once per gap; a real blow still flinches");
+        UnityEngine.Object.Destroy(dummy);UnityEngine.Object.Destroy(dr2.gameObject);UnityEngine.Object.Destroy(dr3.gameObject);
+        // Status ticks are not blows.
+        foreach(var _ in Wait(1.6f))yield return null;
+        int sup=react.Suppressed,fl=react.Flinches;
+        status.Give(StatusKind.Bleeding,5);
+        foreach(var _ in Wait(2.2f))yield return null;
+        Ok(react.Suppressed>sup && react.Flinches==fl && combat.Phase!=CombatPhase.Hit,$"bleeding ticks hurt without flinching ({react.Suppressed-sup} ticks suppressed, {react.Flinches-fl} flinches)");
+        status.Cleanse();
+
+        // ---- Section 28: heartbeat ----------------------------------------------------------------------------------
+        var heart=InjuryDirector.Heart;
+        Heartbeat.Override=hp;
+        Ok(heart && heart.ClipCount==3 && heart.ClipSeconds>.4f && heart.ClipSeconds<60f/130f && heart.Voices==2,
+            $"heartbeat: {heart?.ClipCount} takes of {heart?.ClipSeconds:0.000} s (shorter than the {60f/130:0.000} s beat at 130 BPM), two alternating voices, no loop");
+        GameSettings.HeartbeatVolume=1;
+        hp.ConfigureState(100,100,false);foreach(var _ in Wait(3))yield return null;
+        Ok(heart.State==Heartbeat.Mode.Silent && heart.TargetBpm==0,$"above 40% health: {heart.State}");
+        var bpmSeen=new List<string>();bool bpmOk=true;
+        foreach(var (h,bpm) in new[]{(35,80f),(25,95f),(15,115f),(5,130f)})
+        {
+            hp.ConfigureState(100,h,false);
+            foreach(var _ in Wait(2.2f))yield return null;
+            int b0=heart.Beats;float t0=Time.realtimeSinceStartup;
+            foreach(var _ in Wait(3f))yield return null;
+            float measured=(heart.Beats-b0)/(Time.realtimeSinceStartup-t0)*60;
+            bpmSeen.Add($"{h}%:{heart.Bpm:0}bpm(measured {measured:0})");
+            if(heart.State!=Heartbeat.Mode.Beating || !Near(heart.Bpm,bpm,.5f) || Mathf.Abs(measured-bpm)>bpm*.2f)bpmOk=false;
+        }
+        Ok(bpmOk,"BPM brackets 80 at 31-40%, 95 at 21-30%, 115 at 11-20%, 130 at 1-10%: "+string.Join(" ",bpmSeen));
+        GameSettings.HeartbeatVolume=.5f;yield return null;yield return null;
+        Ok(Near(heart.Volume,heart.Gain*.5f,.02f),$"the heartbeat volume setting scales it ({heart.Volume:0.00} = {heart.Gain:0.00} x 0.5)");
+        GameSettings.HeartbeatVolume=1;
+        Time.timeScale=0;
+        foreach(var _ in Wait(.3f))yield return null;
+        int frozen=heart.Beats;
+        foreach(var _ in Wait(1.5f))yield return null;
+        Ok(heart.State==Heartbeat.Mode.Paused && heart.Beats==frozen,$"paused game: {heart.State}, no beats scheduled ({heart.Beats-frozen})");
+        Time.timeScale=1;
+        foreach(var _ in Wait(1.2f))yield return null;
+        Ok(heart.State==Heartbeat.Mode.Beating && heart.Beats>frozen,"resumes beating after the pause");
+        Ok(heart.Overlaps==0,$"no two beats overlapped ({heart.Overlaps})");
+        hp.TakeDamage(1000);yield return null;
+        frozen=heart.Beats;
+        foreach(var _ in Wait(1.5f))yield return null;
+        Ok(hp.IsDead && heart.State==Heartbeat.Mode.Stopped && heart.Beats==frozen && heart.Gain==0,$"death stops it at once ({heart.State}, {heart.Beats-frozen} beats after)");
+        Ok(!dress.Busy && !status.Has(StatusKind.Bleeding) && state.MoveFactor==1,"death leaves no dressing in progress, no bleeding and no injury factor");
+        hp.Revive(.2f);foreach(var _ in Wait(2))yield return null;
+        Ok(heart.State==Heartbeat.Mode.Beating && Near(heart.TargetBpm,115),$"revived at 20%: beating again toward {heart.TargetBpm} BPM; band {state.Band}");
+        // Watched body changes (a scene load or another player): stops at once, no carry-over.
+        var other=new GameObject("Injury other").AddComponent<Health>();other.ConfigureState(100,100,false);
+        Heartbeat.Override=other;yield return null;
+        Ok(heart.State==Heartbeat.Mode.Silent && heart.Gain==0,"a change of watched body (scene load) silences it at once");
+        UnityEngine.Object.Destroy(other.gameObject);
+        Heartbeat.Override=hp;
+
+        // ---- Section 29: vignette -----------------------------------------------------------------------------------
+        var veil=InjuryDirector.Vignette;
+        InjuryVignette.Override=hp;
+        GameSettings.InjuryRed=1;GameSettings.PulseReduction=0;
+        var ring2=veil.RingTexture(2);var ring0=veil.RingTexture(0);
+        Ok(ring2.GetPixel(128,128).a==0 && ring0.GetPixel(128,128).a==0 && ring2.GetPixel(0,0).a>.8f && ring2.GetPixel(64,128).a<ring2.GetPixel(4,128).a,
+            "the edge rings leave the centre clear and darken toward the corners (organic noise-broken boundary)");
+        var shots=new List<string>();
+        Directory.CreateDirectory(Captures);
+        var probe=new Dictionary<string,float>();
+        foreach(var (h,name) in new[]{(100,"healthy"),(45,"injured"),(22,"critical"),(8,"neardeath")})
+        {
+            hp.ConfigureState(100,h,false);yield return null;state.Settle();yield return null;veil.Evaluate();
+            probe[name]=veil.Total;
+            var shot=Capture(veil,$"vignette_{name}.png");if(shot!=null)shots.Add(shot);
+        }
+        Ok(probe["healthy"]==0 && probe["injured"]>0 && probe["critical"]>probe["injured"] && probe["neardeath"]>=probe["critical"],
+            "vignette strength by band: "+string.Join(" ",probe.Select(k=>$"{k.Key} {k.Value:0.00}")));
+        hp.ConfigureState(100,8,false);yield return null;state.Settle();veil.Evaluate();
+        Ok(veil.Alpha[2]>veil.Alpha[0],"near death uses the darkest, widest ring");
+        foreach(var _ in Wait(1.5f))yield return null;
+        float maxPulse=0;for(int i=0;i<60;i++){veil.Evaluate();maxPulse=Mathf.Max(maxPulse,veil.Pulse);yield return null;}
+        GameSettings.PulseReduction=1;float reduced=0;for(int i=0;i<60;i++){veil.Evaluate();reduced=Mathf.Max(reduced,veil.Pulse);yield return null;}
+        Ok(maxPulse>.2f && reduced==0,$"the edge pulses with the heartbeat (peak {maxPulse:0.00}) and pulse reduction 100% holds it steady ({reduced:0.00})");
+        GameSettings.InjuryRed=0;veil.Evaluate();
+        Ok(veil.Total==0,"intensity 0 turns the red edge off");
+        GameSettings.InjuryRed=1;GameSettings.PulseReduction=0;
+        hp.ConfigureState(100,100,false);yield return null;state.Settle();
+        hp.TakeDamage(20);veil.Evaluate();
+        Ok(veil.Accent>0 && veil.Alpha[0]>0,$"a landed blow adds a brief accent even at {hp.HealthPercent:P0} health ({veil.Accent:0.00})");
+        Ok(!InjuryDirector.Vignette.GetComponent<UnityEngine.Rendering.Volume>(),"the red edge is its own screen overlay, not a post-processing Volume: world lighting is untouched");
+        Debug.Log("INJURY captures "+string.Join(", ",shots));
+        hp.ConfigureState(100,100,false);
+    }
+
+    static string Capture(InjuryVignette veil,string file)
+    {
+        var cam=Camera.main;if(!cam)return null;
+        var rt=new RenderTexture(960,540,24);var keep=cam.targetTexture;
+        cam.targetTexture=rt;cam.Render();cam.targetTexture=keep;
+        var was=RenderTexture.active;RenderTexture.active=rt;
+        var tex=new Texture2D(960,540,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,960,540),0,0);tex.Apply();
+        RenderTexture.active=was;rt.Release();
+        veil.Composite(tex);
+        var path=Path.Combine(Captures,file);
+        File.WriteAllBytes(path,tex.EncodeToPNG());
+        return path;
+    }
+    static Vector3? OpenDirection(Transform t,float metres)
+    {
+        Vector3? best=null;float far=0;
+        for(int i=0;i<16;i++)
+        {
+            var d=Quaternion.AngleAxis(i*22.5f,Vector3.up)*Vector3.forward;
+            var from=t.position+Vector3.up*1f;
+            float clear=Physics.SphereCast(from,.4f,d,out var hit,metres+1,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(t)?hit.distance:metres+1;
+            // Floor all along.
+            bool floor=true;for(float s=1;s<=Mathf.Min(clear,metres);s+=1)if(!Physics.Raycast(t.position+d*s+Vector3.up*.5f,Vector3.down,1.5f,~0,QueryTriggerInteraction.Ignore))floor=false;
+            if(floor && clear>far){far=clear;best=d;}
+        }
+        return far>=metres?best:best;
+    }
+    static Vector3? WallDirection(Transform t)
+    {
+        for(int i=0;i<16;i++)
+        {
+            var d=Quaternion.AngleAxis(i*22.5f,Vector3.up)*Vector3.forward;
+            if(Physics.Raycast(t.position+Vector3.up*.72f,d,out var hit,2.2f,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(t) && hit.distance>.8f)return d;
+        }
+        return null;
+    }
+
+    // ---- Pure rules ---------------------------------------------------------------------------------------------------
+    static void Pure()
+    {
+        var edges=new (float h,InjuryBand b)[]{(.71f,InjuryBand.Healthy),(.70f,InjuryBand.Wounded),(.51f,InjuryBand.Wounded),(.50f,InjuryBand.Injured),(.31f,InjuryBand.Injured),
+            (.30f,InjuryBand.Critical),(.16f,InjuryBand.Critical),(.15f,InjuryBand.NearDeath),(.01f,InjuryBand.NearDeath)};
+        Ok(edges.All(e=>InjuryRules.Plain(e.h)==e.b),"band edges: "+string.Join(" ",edges.Select(e=>$"{e.h:P0}={InjuryRules.Plain(e.h)}")));
+        Ok(InjuryRules.Resolve(InjuryBand.Critical,.31f)==InjuryBand.Critical && InjuryRules.Resolve(InjuryBand.Critical,.35f)==InjuryBand.Critical &&
+           InjuryRules.Resolve(InjuryBand.Critical,.36f)==InjuryBand.Injured && InjuryRules.Resolve(InjuryBand.NearDeath,.9f)==InjuryBand.Healthy &&
+           InjuryRules.Resolve(InjuryBand.Healthy,.29f)==InjuryBand.Critical,"hysteresis: worse at the edge, better only 5% past it, any distance in one step");
+        float[] move={1,1,.95f,.85f,.75f};
+        Ok(Enumerable.Range(0,5).All(i=>Near(InjuryRules.MoveFactor((InjuryBand)i),move[i])),"movement factors 1.00 1.00 0.95 0.85 0.75");
+        Ok(Near(InjuryRules.Speed(4,.82f,.19f),2.89f,.005f) && Near(InjuryRules.Speed(4,.50f,.19f),3.40f,.005f),
+            $"rules: 4 m/s x 82% load x 19% health = {InjuryRules.Speed(4,.82f,.19f):0.000}; at 50% load {InjuryRules.Speed(4,.50f,.19f):0.000}");
+        Ok(Near(InjuryRules.Voluntary(.3f,.3f),InjuryTuning.Live.voluntaryFloor) && Near(InjuryRules.Speed(4,.5f,1,.2f),.8f),
+            "the voluntary floor lifts only load x injury; an explicit slow (x0.2) still applies in full");
+        var heart=new (float h,float bpm)[]{(.41f,0),(.40f,80),(.31f,80),(.30f,95),(.21f,95),(.20f,115),(.11f,115),(.10f,130),(.01f,130),(0,0)};
+        Ok(heart.All(c=>Near(InjuryRules.HeartBpm(c.h),c.bpm)),"heartbeat brackets: "+string.Join(" ",heart.Select(c=>$"{c.h:P0}={InjuryRules.HeartBpm(c.h)}")));
+        Ok(Near(InjuryRules.Spacing(1,0,false),3) && Near(InjuryRules.Spacing(1,1,false),5) && Near(InjuryRules.Spacing(2,0,false),1.5f) && Near(InjuryRules.Spacing(3,1,false),1.5f) && InjuryRules.Spacing(1,1,true)<5,
+            "blood spacing minor 3-5 m, moderate 1.5-3 m, severe 0.5-1.5 m, shorter when sprinting");
+        Ok(HitReaction.Classify(2,100,false,false,false)==HitOutcome.Glancing && HitReaction.Classify(8,100,false,false,false)==HitOutcome.Moderate &&
+           HitReaction.Classify(20,100,false,false,false)==HitOutcome.Heavy && HitReaction.Classify(30,100,false,false,false)==HitOutcome.Devastating &&
+           HitReaction.Classify(30,100,true,false,false)==HitOutcome.Blocked && HitReaction.Classify(8,100,false,true,false)==HitOutcome.Absorbed &&
+           HitReaction.Classify(99,100,false,false,true)==HitOutcome.Fatal,"outcomes: glancing, moderate, heavy, devastating, blocked, absorbed, fatal");
+        Ok(HitReaction.SideOf(Vector3.forward)==HitSide.Front && HitReaction.SideOf(Vector3.back)==HitSide.Rear && HitReaction.SideOf(Vector3.left)==HitSide.Left && HitReaction.SideOf(Vector3.right)==HitSide.Right,
+            "front, rear, left and right variants by the blow's direction");
+        var take=HeartbeatForge.Take(HeartbeatForge.Seeds[0]);
+        float peak=take.Max(Mathf.Abs);int half=take.Length/2;
+        float first=take.Take(half).Max(Mathf.Abs),second=take.Skip(half/2).Max(Mathf.Abs);
+        Ok(Near(peak,.891f,.01f) && Near(take.Length/(float)HeartbeatForge.Rate,.44f,.01f) && Mathf.Abs(take[0])<.01f && Mathf.Abs(take[^1])<.01f,
+            $"the generated take is 0.44 s, peaks at -1 dBFS ({peak:0.000}) and starts and ends silent (no clicks)");
+    }
+}

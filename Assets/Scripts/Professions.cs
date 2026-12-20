@@ -401,6 +401,8 @@ public sealed class RemedyBelt : MonoBehaviour
         if(carried.Count==0){Tell(me,"No remedies in the pack.");return;}
         if(GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift)){Choice=(Choice+1)%carried.Count;Tell(me,"Remedy: "+Professions.Item(carried[Choice])?.displayName);return;}
         Choice%=carried.Count;
+        // Section 31: a bandage or salve is a short deliberate action (BandageAction uses it on completion); the rest are instant.
+        if(BandageAction.Deliberate(carried[Choice])){BandageAction.Of(me).Begin(carried[Choice],out var why);Tell(me,why);return;}
         int at=bag.items.FindIndex(i=>i.definition && i.definition.id==carried[Choice]);
         Professions.Use(me,bag,at,out var message);
         Tell(me,message);
