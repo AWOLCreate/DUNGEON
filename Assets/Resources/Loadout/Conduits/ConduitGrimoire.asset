@@ -98,6 +98,7 @@ MonoBehaviour:
       speed: 0.9
       range: 1
       linger: 4
+      steer: 0
   twoHand:
     supported: 1
     damage: 1.1
@@ -116,8 +117,8 @@ MonoBehaviour:
     hyperarmor: 0
     parry: 1
     movement: 1
-    moveset: {fileID: 0}
-    animation: 
+    moveset: {fileID: 11400000, guid: 8ccd407b881a41d4d9d73d5db7eab656, type: 2}
+    animation: MovesGrimoireTwo
     conductivity: 1.15
     manifestations:
     - spell: fireball
@@ -126,5 +127,6 @@ MonoBehaviour:
       speed: 0.9
       range: 1
       linger: 5
+      steer: 0
   conduit: 4
   stow: 3

@@ -1,0 +1,1108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesGrimoireTwo
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: BookRead
+  guard: BookGuard
+  draw: 
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.18
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: booktwo.Jab
+    clip: Jab
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.45
+    damageScale: 0.9
+    postureScale: 1
+    active: {x: 0.3, y: 0.55}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.76
+    rotation: 0.65
+    movingBody: 0.42
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.Cross
+    clip: Cross
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1
+    postureScale: 1
+    active: {x: 0.32, y: 0.56}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.76
+    rotation: 0.65
+    movingBody: 0.42
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: booktwo.Heavy
+    clip: Haymaker
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.8333333
+    damageScale: 2
+    postureScale: 1
+    active: {x: 0.39, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.24
+    rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.LeadHook
+    - booktwo.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 2.3
+    stagger: 1.1
+    stamina: 16
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 97
+  rushLight:
+    id: booktwo.Superman
+    clip: Superman
+    swingCue: Cross
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6666667
+    damageScale: 1.31
+    postureScale: 1
+    active: {x: 0.34, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.75, y: 0.91}
+    commit: 0
+    movement: 0.93
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.12
+    radius: 0.123
+    knockback: 1.1
+    stagger: 0.54
+    stamina: 14
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: booktwo.Drive
+    clip: Drive
+    swingCue: Haymaker
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 3
+    clash: -1
+    hitStop: -1
+    duration: 0.8333333
+    damageScale: 1.56
+    postureScale: 1
+    active: {x: 0.36, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.8, y: 0.91}
+    commit: 0
+    movement: 0.88
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 0.86
+    radius: 0.205
+    knockback: 2.1
+    stagger: 1.1
+    stamina: 22
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: booktwo.LeadHook
+    clip: Hook
+    swingCue: Hook
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.5667
+    damageScale: 1.42
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.36
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.RightHook
+    - booktwo.Overhand
+    - booktwo.BodyShot
+    - booktwo.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.RightHook
+    clip: RightHook
+    swingCue: Hook
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.45
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.36
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.LeadHook
+    - booktwo.Overhand
+    - booktwo.BodyShot
+    - booktwo.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.Overhand
+    clip: Overhand
+    swingCue: Cross
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.55
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.34
+    rotation: 0.65
+    movingBody: 0.8
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.LeadHook
+    - booktwo.RightHook
+    - booktwo.BodyShot
+    - booktwo.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.7
+    stagger: 0.3
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.BodyShot
+    clip: BodyShot
+    swingCue: Hook
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.5667
+    damageScale: 1.25
+    postureScale: 1.4
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.36
+    rotation: 0.65
+    movingBody: 0.8
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.LeadHook
+    - booktwo.RightHook
+    - booktwo.Overhand
+    - booktwo.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.Straight
+    clip: Cross
+    swingCue: Cross
+    context: 0
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.4667
+    damageScale: 1.3
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.39
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs:
+    - booktwo.LeadHook
+    - booktwo.RightHook
+    - booktwo.Overhand
+    - booktwo.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 7
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: booktwo.RisingUppercut
+    clip: RisingUppercut
+    swingCue: Uppercut
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.6
+    postureScale: 1
+    active: {x: 0.36, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.2
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.9
+    stagger: 0.4
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.RisingPower
+    clip: RisingPower
+    swingCue: Haymaker
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.8667
+    damageScale: 2.1
+    postureScale: 1.3
+    active: {x: 0.38, y: 0.62}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.15
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 2
+    stagger: 1
+    stamina: 16
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.SlideKick
+    clip: SlideKick
+    swingCue: Hook
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 4
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.3
+    postureScale: 1
+    active: {x: 0.36, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.2
+    radius: 0.14
+    knockback: 1.4
+    stagger: 0.6
+    stamina: 13
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: booktwo.DivePunch
+    clip: DivePunch
+    swingCue: Cross
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.4
+    postureScale: 1
+    active: {x: 0.34, y: 0.66}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.13
+    knockback: 1.2
+    stagger: 0.6
+    stamina: 16
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: booktwo.AirSmash
+    clip: AirSmash
+    swingCue: Haymaker
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.8667
+    damageScale: 1.9
+    postureScale: 1.3
+    active: {x: 0.36, y: 0.66}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.4
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.15
+    knockback: 2.2
+    stagger: 1.1
+    stamina: 20
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: booktwo.RetreatJab
+    clip: RetreatJab
+    swingCue: Jab
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.4333
+    damageScale: 0.9
+    postureScale: 1
+    active: {x: 0.34, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.9
+    rotation: 0.65
+    movingBody: 0.5
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: booktwo.StepHookL
+    clip: StepHookL
+    swingCue: Hook
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.35
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.85
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: booktwo.StepHookR
+    clip: StepHookR
+    swingCue: Hook
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.4
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.85
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: booktwo.SlipHookL
+    clip: SlipHookL
+    swingCue: Hook
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.52
+    damageScale: 1.4
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.7
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 7
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.SlipHookR
+    clip: SlipHookR
+    swingCue: Hook
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.52
+    damageScale: 1.45
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.7
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 7
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.BackCross
+    clip: BackCross
+    swingCue: Cross
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.48
+    damageScale: 1.25
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.StepInUppercut
+    clip: StepInUppercut
+    swingCue: Uppercut
+    context: 8
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.5
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.75
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.45
+    stagger: 0.4
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: booktwo.Counterpunch
+    clip: Counterpunch
+    swingCue: Cross
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.46
+    damageScale: 1.9
+    postureScale: 1.6
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.9
+    stagger: 0.7
+    stamina: 4
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: booktwo.RiposteCross
+    clip: RiposteCross
+    swingCue: Cross
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.43
+    damageScale: 1.7
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.02
+    radius: 0.118
+    knockback: 0.8
+    stagger: 0.6
+    stamina: 4
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: booktwo.BoxFinisher
+    clip: BoxFinisher
+    swingCue: Haymaker
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 1
+    clash: 0
+    hitStop: -1
+    duration: 0.87
+    damageScale: 2.2
+    postureScale: 1
+    active: {x: 0.36, y: 0.585}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.35
+    rotation: 0.4
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.2
+    radius: 0.14
+    knockback: 0.6
+    stagger: 1
+    stamina: 12
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.3
+  guardArc: 90
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

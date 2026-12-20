@@ -98,6 +98,7 @@ MonoBehaviour:
       speed: 0.7
       range: 1.25
       linger: 0
+      steer: 40
   twoHand:
     supported: 1
     damage: 1.1
@@ -116,8 +117,8 @@ MonoBehaviour:
     hyperarmor: 0
     parry: 1
     movement: 1
-    moveset: {fileID: 0}
-    animation: 
+    moveset: {fileID: 11400000, guid: 487fd515d7584f5479d35636980398b2, type: 2}
+    animation: MovesOrbTwo
     conductivity: 1.15
     manifestations:
     - spell: fireball
@@ -126,5 +127,6 @@ MonoBehaviour:
       speed: 0.7
       range: 1.25
       linger: 0
+      steer: 60
   conduit: 5
   stow: 3

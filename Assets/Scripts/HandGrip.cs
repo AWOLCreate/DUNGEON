@@ -39,8 +39,19 @@ public sealed class HandGrip : MonoBehaviour
         {
             bool shift=GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift);
             var pad=UnityEngine.InputSystem.Gamepad.current;
-            var hand=Route(GameKeys.Down(GripBindings.Key),shift,pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,false)),pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,true)));
-            if(hand.HasValue)Request(hand.Value);
+            // Ctrl + the grip key: the explicit casting hand (R12.10) - best conduit in hand, then the main hand, then the off
+            // hand. Crouch is Ctrl too, so a grip key pressed while crouched sets the casting hand instead of the grip.
+            bool ctrl=GameKeys.Held(KeyCode.LeftControl) || GameKeys.Held(KeyCode.RightControl);
+            if(ctrl && GameKeys.Down(GripBindings.Key))
+            {
+                var next=EquipmentCasting.CycleHand(combat);
+                Say("Casting hand: "+(next==CastHand.None?"best Magic Conduit in hand":next==CastHand.Main?"main hand":"off hand"));
+            }
+            else
+            {
+                var hand=Route(GameKeys.Down(GripBindings.Key),shift,pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,false)),pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,true)));
+                if(hand.HasValue)Request(hand.Value);
+            }
         }
         if(waiting)
         {
@@ -82,11 +93,16 @@ public sealed class HandGrip : MonoBehaviour
         if(hand==Hand.Main)
         {
             if(main==null)return "No weapon in the main hand";
-            if(Grips.MustTwoHand(main.definition))return main.definition.paired?$"{main.definition.displayName} is held one in each hand":$"{main.definition.displayName} always takes both hands";
+            if(Grips.MustTwoHand(main.definition) || off!=null && off.twoHands && Grips.Braceable(off.definition) && Grips.Reserves(off.definition,Grips.Strength()))
+                return main.definition.paired?$"{main.definition.displayName} is held one in each hand":Grips.MustTwoHand(main.definition)?$"{main.definition.displayName} always takes both hands":$"{off.definition.displayName} takes both hands";
             if(!Grips.TwoHandOk(main.definition))return $"{main.definition.displayName} is too small for two hands";
+            // Section 51D: handled only through the two-handed Strength allowance, it stays in both hands.
+            if(main.twoHands && Grips.AllowanceOnly(main.definition,Grips.Strength()))return $"{main.definition.displayName} is too heavy for one hand at your Strength";
             return null;
         }
         if(off==null)return "Nothing in the off hand";
+        // A massive greatshield is always braced (section 7: two-handed only).
+        if(Grips.Braceable(off.definition) && off.twoHands && Grips.Reserves(off.definition,Grips.Strength()))return $"{off.definition.displayName} always takes both hands";
         // A medium or tower shield is braced in both hands (section 10); a small one, a seal or a light is held in one hand.
         if(Grips.Braceable(off.definition))return Grips.TwoHandOk(off.definition)?null:$"{off.definition.displayName} is held in one hand";
         if(off.definition.category!=ItemKind.Weapon || !Grips.TwoHandOk(off.definition) || !off.definition.moveset)return $"{off.definition.displayName} is held in one hand";

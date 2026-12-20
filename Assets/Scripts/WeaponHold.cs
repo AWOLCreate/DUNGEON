@@ -372,6 +372,10 @@ public sealed class WeaponHold : MonoBehaviour
                 K(.6f,-.24f,-.2f,.22f,-.85f,-.45f,.3f),K(.8f,-.26f,-.12f,.02f,-.6f,-.3f,-.75f));
             all["MovesStaffTwo"]=g;
         }
+        // Pass 5: the colossal sword, the zweihander and the bone scythe take the greatsword's two-handed hold (their own strikes
+        // play from their clips); the heavy crossbow is held and drawn as the bow is.
+        foreach(var n in new[]{"MovesColossal","MovesZweihander","MovesScythe"})all[n]=all["MovesGreatsword"];
+        all["MovesCrossbow"]=all["MovesLongbow"];
         return all;
     }
 }

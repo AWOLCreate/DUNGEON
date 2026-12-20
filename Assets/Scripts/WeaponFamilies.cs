@@ -206,10 +206,13 @@ public sealed class WeaponArts : MonoBehaviour
         var rules=BowTuning.Live;
         if(!Bow || combat.Weapon!=weapon || life.IsDead || combat.MenuOpen || combat.Phase!=CombatPhase.Idle && combat.Phase!=CombatPhase.Ready){Slack();return;}
         float t=Time.time-since;
-        Charge=Mathf.Clamp01((t-rules.nock)/rules.draw);
+        // A crossbow (id "crossbow") is spanned at its own pace (its speed: slower for a heavier one) and, once spanned, holds
+        // the bolt without the archer's strength: no stamina while it is held.
+        bool crossbow=(weapon.id??"").ToLowerInvariant().Contains("crossbow");float pace=crossbow && weapon.speed>0?weapon.speed:1;
+        Charge=Mathf.Clamp01((t-rules.nock/pace)/(rules.draw/pace));
         Pull(Charge);
         StatusBearer.Of(this).SetHinder(rules.slow);
-        if(t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
+        if(!crossbow && t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
     }
     // While it is drawn the bow stands upright with its string toward the archer, whatever the hand is doing: there is
     // no authored draw for the body yet.

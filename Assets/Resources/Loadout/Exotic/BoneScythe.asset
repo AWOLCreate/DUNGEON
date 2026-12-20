@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: BoneScythe
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.exotic.bonescythe
+  displayName: Bone Scythe
+  description: 'An exotic reaping scythe, a blade of carved bone on a long black
+    haft. Two hands only: wide sweeps that hook behind a guard and leave bleeding
+    wounds.'
+  rarity: 
+  icon: {fileID: 2800000, guid: ad44f6c4bcca83f4dbc826850d4439c0, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 8822572066286227793, guid: 3f87c6f78e3e60d44842cae9928e3edd, type: 3}
+  equippedModel: {fileID: 2786854694338201586, guid: fa5926e73d110b7429a5ce052eaa89fe, type: 3}
+  weight: 6
+  value: 240
+  stackLimit: 1
+  weapon: 5
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 4
+  inflictChance: 0.3
+  moveset: {fileID: 11400000, guid: 90b4b19992302ff43956a56995f74193, type: 2}
+  damage: 33
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.8
+  reach: 2.4
+  defense: 0
+  blockBonus: 0
+  durability: 180
+  clash: 1.6
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 1.2
+  sweepEnd: 1.62
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 3
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 0

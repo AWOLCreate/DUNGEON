@@ -97,4 +97,16 @@ moves={
  (18,28,.22,.2,0,0,0,0,0,32),
  (0,16,.16,.06,0,0,0,0,0,14),hand='Grip',step=((.02,-.26,.12),(0,-.08,.06)),
  arms=((-75,30,-78,-50,-10),(-65,-40,-86,46,-20))),
+# --- Book and orb in both hands (section 14): the book open in the weapon hand before the chest while the other hand
+# turns a page across it and back; held up as a small guard; the orb framed between both open hands.
+'BookRead':S(48,1,.3,0,
+ (0,8,.05,0,-60,30,-92,-56,-10,0),
+ (0,8,.05,0,-62,34,-94,-38,-24,0),
+ (0,8,.05,0,-64,40,-96,-6,-44,0),
+ (0,8,.05,0,-62,35,-94,-28,-28,0),
+ (0,8,.05,0,-60,30,-92,-56,-10,0),hands=('Open','Grip'),rear=(-56,-30,-100,40,-30)),
+'BookGuard':S(20,1,.3,0,*[(-10,12,.12,-.03,0,0,0,0,0,6)]*5,hold=True,hands=('Open','Grip'),
+ arms=((-72,30,-80,-46,-14),(-66,-36,-88,44,-22))),
+'OrbFrame':S(20,1,.3,0,*[(0,8,.05,0,0,0,0,0,0,0)]*5,hold=True,hands=('Open','Grip'),
+ arms=((-62,36,-98,-46,-34),(-58,-32,-98,42,-30))),
 }

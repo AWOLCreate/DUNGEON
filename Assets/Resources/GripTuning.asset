@@ -155,6 +155,7 @@ MonoBehaviour:
   unaided: 1
   braceFrom: 0.08
   towerFrom: 0.18
+  greatFrom: 0.28
   medium:
     guard: 1.3
     movement: 0.72
@@ -167,3 +168,11 @@ MonoBehaviour:
     charge: 1.35
     stamina: 1.25
     rush: 5.2
+  great:
+    guard: 1.6
+    movement: 0.5
+    charge: 1.6
+    stamina: 1.4
+    rush: 4.2
+  orbSteer: {x: 40, y: 60}
+  twoHandStrength: 1.25

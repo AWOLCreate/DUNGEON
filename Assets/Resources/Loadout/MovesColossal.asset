@@ -1,0 +1,1148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesColossal
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: SwordReady
+  guard: SwordBlock
+  draw: Draw
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.14
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: colossal.Sweep
+    clip: Sweep
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 1.1
+    damageScale: 1
+    postureScale: 1.885
+    active: {x: 0.42, y: 0.62}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.19109997
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 18
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.Return
+    clip: ReturnCut
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 1.05
+    damageScale: 1.1
+    postureScale: 1.885
+    active: {x: 0.42, y: 0.62}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.19109997
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 18
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.Cleave
+    clip: Cleave
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 1.25
+    damageScale: 1.35
+    postureScale: 1.885
+    active: {x: 0.44, y: 0.64}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.19109997
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 22
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: colossal.Crush
+    clip: Chop
+    swingCue: GreatswordHeavy
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 1.45
+    damageScale: 2.1
+    postureScale: 1.885
+    active: {x: 0.46, y: 0.66}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.0882
+    rotation: 0.16000001
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 4.5079994
+    stagger: 1.375
+    stamina: 32
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 97
+  rushLight:
+    id: colossal.RunCut
+    clip: RunCut
+    swingCue: GreatswordSwing
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.73333335
+    damageScale: 1.17
+    postureScale: 1.885
+    active: {x: 0.32, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.44099998
+    rotation: 0.3328
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 2.156
+    stagger: 0.675
+    stamina: 21.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: colossal.Lunge
+    clip: Lunge
+    swingCue: GreatswordSwing
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.93333334
+    damageScale: 1.63
+    postureScale: 1.885
+    active: {x: 0.37, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.82, y: 0.91}
+    commit: 0
+    movement: 0.4116
+    rotation: 0.1728
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 4.1159997
+    stagger: 1.375
+    stamina: 34.800003
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: colossal.SlashL
+    clip: SlashL
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.196
+    rotation: 0.41599998
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - colossal.SlashR
+    - colossal.Chop
+    - colossal.Undercut
+    - colossal.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.SlashR
+    clip: SlashR
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6333
+    damageScale: 1.05
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.196
+    rotation: 0.41599998
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - colossal.SlashL
+    - colossal.Chop
+    - colossal.Undercut
+    - colossal.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.Chop
+    clip: Chop
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.15
+    postureScale: 2.16775
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.196
+    rotation: 0.41599998
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - colossal.SlashL
+    - colossal.SlashR
+    - colossal.Undercut
+    - colossal.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 14.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.Undercut
+    clip: Undercut
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.1
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.196
+    rotation: 0.41599998
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - colossal.SlashL
+    - colossal.SlashR
+    - colossal.Chop
+    - colossal.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 14.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.Stab
+    clip: Stab
+    swingCue: GreatswordSwing
+    context: 0
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5667
+    damageScale: 1
+    postureScale: 1.6022501
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.196
+    rotation: 0.41599998
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - colossal.SlashL
+    - colossal.SlashR
+    - colossal.Chop
+    - colossal.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: colossal.LowSweep
+    clip: LowSweep
+    swingCue: GreatswordSwing
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.122499995
+    rotation: 0.41599998
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 15.950001
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.RisingCut
+    clip: RisingCut
+    swingCue: GreatswordSwing
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.9333
+    damageScale: 1.7
+    postureScale: 2.35625
+    active: {x: 0.38, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.0735
+    rotation: 0.19200002
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 3.5279999
+    stagger: 1.125
+    stamina: 29
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.SlideCut
+    clip: SlideCut
+    swingCue: GreatswordSwing
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.25
+    postureScale: 1.885
+    active: {x: 0.34, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48999998
+    rotation: 0.19200002
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 1.9599999
+    stagger: 0.625
+    stamina: 24.650002
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: colossal.DownStrike
+    clip: DownStrike
+    swingCue: GreatswordSwing
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.3
+    postureScale: 1.885
+    active: {x: 0.34, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48999998
+    rotation: 0.41599998
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 1.9599999
+    stagger: 0.625
+    stamina: 29
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: colossal.AirCleave
+    clip: AirCleave
+    swingCue: GreatswordSwing
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.9333
+    damageScale: 1.9
+    postureScale: 2.4504998
+    active: {x: 0.36, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48999998
+    rotation: 0.256
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 4.312
+    stagger: 1.375
+    stamina: 37.7
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: colossal.RetreatCut
+    clip: RetreatCut
+    swingCue: GreatswordSwing
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 0.95
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4165
+    rotation: 0.41599998
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: colossal.StepSweepL
+    clip: StepSweepL
+    swingCue: GreatswordSwing
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.392
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 15.950001
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: colossal.StepSweepR
+    clip: StepSweepR
+    swingCue: GreatswordSwing
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.392
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 15.950001
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: colossal.SideCutL
+    clip: SideCutL
+    swingCue: GreatswordSwing
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.343
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.SideCutR
+    clip: SideCutR
+    swingCue: GreatswordSwing
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.343
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.BackSlash
+    clip: BackSlash
+    swingCue: GreatswordSwing
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.294
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 11.6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.LungeThrust
+    clip: LungeThrust
+    swingCue: GreatswordSwing
+    context: 8
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.15
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.36749998
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 0.88199997
+    stagger: 0.25
+    stamina: 13.05
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: colossal.PunishCut
+    clip: PunishCut
+    swingCue: GreatswordSwing
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.5
+    postureScale: 3.016
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.392
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 2.352
+    stagger: 1
+    stamina: 7.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: colossal.RiposteCut
+    clip: RiposteCut
+    swingCue: GreatswordSwing
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1.4
+    postureScale: 2.8275
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.392
+    rotation: 0.41599998
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 1.9599999
+    stagger: 0.875
+    stamina: 7.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: colossal.SwordFinisher
+    clip: SwordFinisher
+    swingCue: GreatswordSwing
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: 0
+    hitStop: -1
+    duration: 0.93
+    damageScale: 1.8
+    postureScale: 1.885
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.1715
+    rotation: 0.256
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 2.52
+    radius: 0.126
+    knockback: 1.176
+    stagger: 1.25
+    stamina: 17.400002
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.80499995
+  guardArc: 140
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2
