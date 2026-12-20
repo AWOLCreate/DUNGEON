@@ -113,12 +113,13 @@ public static partial class AmbushCheck
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var lg=LootGuardTrial();while(lg.MoveNext())yield return lg.Current; Rest();
             // Days 4 and 5: closing jaw, walked into; then one side spotted early.
-            Only("closingjaw");
-            adv=Advance();while(adv.MoveNext())yield return adv.Current;
-            var cj=JawTrial(false);while(cj.MoveNext())yield return cj.Current; Rest();
-            Only("closingjaw");
-            adv=Advance();while(adv.MoveNext())yield return adv.Current;
-            cj=JawTrial(true);while(cj.MoveNext())yield return cj.Current; Rest();
+            // The jaw nights: other creatures hold still (a den hound fighting a side while it waits is ecology, not the pattern).
+            var jawHeld=HoldStrays(Vector3.zero,1e5f);Only("closingjaw");
+            adv=Advance();while(adv.MoveNext())yield return adv.Current;jawHeld.AddRange(HoldStrays(Vector3.zero,1e5f));
+            var cj=JawTrial(false);while(cj.MoveNext())yield return cj.Current; Rest();Release(jawHeld);
+            jawHeld=HoldStrays(Vector3.zero,1e5f);Only("closingjaw");
+            adv=Advance();while(adv.MoveNext())yield return adv.Current;jawHeld.AddRange(HoldStrays(Vector3.zero,1e5f));
+            cj=JawTrial(true);while(cj.MoveNext())yield return cj.Current; Rest();Release(jawHeld);
             // Days 6 and 7: false retreat; the party breaks off the pursuit, then follows and is led in.
             SendHome();Only("falseretreat");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
