@@ -390,3 +390,127 @@ Consequence to know: that Hound never leaves r5 while the wire is live. A room w
 
 ### PhaseIXKin
 `Assets/Editor/PhaseIXKin.cs` is a part of `PhaseIIITest`; its entries are `PhaseIIITest.Kin`, `.Roam` and `.Fixtures`. Kin and Roam have been in every list since pass 1.
+
+## 12. Pass 3 additions (creatures, habitat, den sites, creature save, the Brood)
+
+### Root causes found
+- **No Vault Spider den ever sent a creature.** `HuntSpawner.Space` tested a capsule from `radius+0.06` to `height-radius`
+  above the floor. A body wider than it is tall (Spider: height 0.7, radius 0.5) put the upper sphere below the lower
+  one and into the floor, so every probe failed. The upper point is now never below the lower one. Found by
+  `EcologyCheck.Sites` ("beside a den whose site stands, its creatures come").
+- **QC220 (PhaseXEcosystem "walks off toward it", 6 failures in 27 logged runs).** In every failing log the loser of the
+  rivalry is in Return and has moved slightly away from the crystal. `CrystalRivalry` makes a Voice noise where the loser
+  stands when it yields; the winner comes to look, and two creatures with no quarry pushed each other straight back along
+  the walker's way (`Go` peer push), so the walker was held or backed off. With no quarry a walker now steps round a peer
+  in its way (`PeerSlide`). The isolated pair in `EcologyCheck.Kinds` did not reproduce the hold with the old push (data
+  line "the old push did not stop the walker here"), so the mechanism is inferred from the logs, not reproduced; the
+  evidence for the fix is the repeated PhaseXEcosystem runs in section 12 "Runs".
+- **Lab "pursuit limit" failure on master d8d1cc1 (lead's LEADB4).** The check was new in this pass and wrong, not the
+  rules: a Brute is Territorial and lets an unhurt intruder go at the edge of its own ground (territory 10 m x 1.15),
+  which is inside the squabble's share of its leash (26 x 0.6 = 15.6 m), and that path does not count as "spared". The
+  check is now two: home range (Brute) and pursuit share (a Hound after a Scavenger, which has no ground of its own).
+- **Save trial:** a panel (the journal) is left open over the player when the trial loads the scene a second time, which
+  holds any carve; and PlayerPrefs is one store for every Unity copy of the project on the machine, so another worker's
+  trial can overwrite `Dungeon.Creatures` while this one saves. Both are trial conditions; the trial clears the flag and
+  writes again until the file holds its own dungeon's book.
+
+### Creatures (R34.6, R34.8, R34.9; for R42.4 and R42.5)
+Built by `Assets/Editor/EcologyCreatures.cs` (`-executeMethod EcologyCreatures.Build`, prints `KINDS results`), which
+writes `Assets/Resources/Hunt/<Kind>.asset/.prefab`, figure meshes, materials, items and the motion bank. All go through
+`MonsterDefinition` (new fields `borrowed`, `frame`, `aloft`, `pitch`, `voice`), the `Tribe` enum (appended only), the
+senses table in `EcologyTuning` and the relations table in `KinTuning`.
+
+| Kind | Tribe | Body | Senses row | Behaviour | Spoils | Den |
+|---|---|---|---|---|---|---|
+| Crypt Skeleton | Skeleton | own bone figure on the humanoid frame | sight and hearing, no scent, no tremor | calls allied Knights | Brittle Bone | Ossuary rooms |
+| Vault Spider | Spider | own eight-legged body, 18 generated motions | short sight, feels treads through the floor | takes Bats | Spider Fang, Spider Chitin | Den rooms, rank 1+ |
+| Grave Knight | Knight | armoured bone figure | sight and hearing | `GraveKnight`: a fixed round of stops about its post, guarded ground, warns, returns to the stop it left | Grave Plate | Chapel rooms rank 2+; leads Ossuary dens rank 2+ |
+| Gloom Bat | Bat | own winged body, flies (`aloft`) | hearing first | `GloomBat`: hangs 1.45 m up, does not press floor triggers | Bat Wing | Gallery rooms, rank 0 |
+| Brood Mother | Broodmother | large pale spider | strongest tremor sense | `BroodMother` (below) | Silk Gland, Chitin, Fang | leads Den rooms rank 2+ |
+
+Capture sheets looked at (front, side, back of each): Skeleton, Knight, Spider and Brood Mother read as what they are;
+the Bat reads as a bat in silhouette, its eyes are not visible at those angles.
+
+### The Brood (R51D.4, faction part)
+A Brood Mother keeps a den of Vault Spiders beside a Nest (a den site). Allied with Spiders, Territorial toward
+Scavengers, Predator of Bats. She never leaves her ground (7 m). Brought to half her health she calls once and the
+nearest standing Nest within 14 m hatches two small Spiders (22 health, 0.55 scale) that belong to the nest's den on the
+population books and go for whoever she is fighting. A Nest destroyed first hatches nothing, so it is worth breaking
+before she is woken. Hatchlings fall under the corpse rule like any creature.
+
+**Extension points for a further faction or kind:** (1) append to `Tribe`; (2) a `MonsterDefinition` asset under
+`Resources/Hunt` (add a builder to `EcologyCreatures`); (3) a senses row in `EcologyTuning.asset`; (4) relation rows in
+`KinTuning` (`MonsterKin.cs`); (5) a habitat line in `DenRules.HabitatKind` and, if it keeps a site, `DenRules.SiteTheme`
+and `DenKind`; (6) any behaviour of its own as one component beside `MonsterBrain` (as `GraveKnight`, `GloomBat`,
+`BroodMother`); (7) a section in `EcologyCheck.Kinds`. `StatusTuning.resist` and `MonsterFinish.Physique` still key on
+the old tribes (change requests to equipment and executions).
+
+### Habitat and den sites (R49.1 habitat, R51D.2)
+`DenRules.Habitat` (one line in `KistaWorld.Populate`) gives a room's den to the kind the room calls for and, in themed
+rooms, stands a den site beside it: `DenSite` of kind Den, Nest, Crypt or Altar, 70 health, solid (collider and carving
+NavMesh obstacle). Destroying it closes its den (what it had yet to send is cancelled, not counted as killed), removes the
+room as a way in for reinforcements, and cuts the band's replenishment target by `replenish.siteShare` (0.6) in
+proportion to the sites lost. Tunables: `spawn.habitats`, `spawn.sites`, `spawn.siteHealth`, `replenish.siteShare`.
+
+### Creature save (R37.13)
+`CreatureSave` writes one book (JSON, PlayerPrefs key `Dungeon.Creatures`, listed in `SaveVault.Stores()` so it goes in
+the save file): per den its count, sent and closed; per site its health and destroyed; per creature its kind, den,
+place, home, health, dead, harvested, and the harvest right (life, player damage, other damage, first and last blood,
+player kill, granted); the nights applied and the day's casualty counters. It is written on each creature death, each
+carve and each night. `Restore` refuses a book of another dungeon (seed, day, destination), resumes dens without making
+their creatures twice, lays the dead where they lay and the living where they stood with their homes, and puts the
+rights back so a body killed by the player before the save is still his after it, and an untouched one still gives
+nothing. **Limit:** the game has no mid-expedition resume (Continue loads the camp and a new expedition gets a new
+seed), so nothing calls `CreatureSave.Load` in play yet; the trial tears the dungeon down, rebuilds it from the same
+seed and lays the save over it. Trap state (`TrapLedger`) and ambush state are not in the book (notes to their owners in
+the claims file).
+
+### Arrival refusals split out (R50.16, R50.17), contract credit (R37.15)
+`PopulationLedger.Refusal` names why a spot is refused (distance, sight facing either way, geometry, safe area, active
+encounter) and `Walkable` requires a complete walk from the spot to the gate; both are in result lines of
+`EcologyCheck.Sites`, with R37.15 (an untouched death lays nothing, is refused at the carve and is not on the contract
+tracker's list).
+
+### Profile captures (R49.9)
+`EcologyCheck.Profile` writes, with 40 creatures out: `ecology.raw` (Profiler, read back as Hierarchy totals and in
+Timeline order), `ecology.snap` (Memory Profiler), `ecology.txt` (both readings plus the AI diagnostics) and
+`ecology_frame.png` with a render census. **The Frame Debugger is not captured:** batch mode draws no Game view, the
+Frame Debugger lists only what a view draws (0 events), and the engine's render counters read 0 for the same reason. A
+windowed editor is not allowed on the person's screen, so this part of R49.9 is open; the census (renderers drawn,
+materials, lights, shadow casters) and the frame image stand in for it and are labelled as such.
+
+### Overnight growth rolled back (found by ambushes, bisected to this branch)
+Day-2 growth failed with "Unreachable Kista section" and the player could not sleep ("The passage is blocked. No day
+spent."): 9 of 30 seeds in `AmbushCheck.Seeds` (log EX0Before). A den site carves a hole in the walkable floor. In sunken
+rooms it stood 1.7 m off the den on each axis, and when its corner spot was taken it fell back toward the den, so the
+hole reached the middle of the room, which is the point `KistaWorld` measures its room-to-room routes to. Day 1 passed
+because the check runs before the sites are placed; day 2 checked the day-1 rooms again with the holes in them. Keeping
+the box out of the bake alone changed nothing (same 9); an "unbroken floor all round" rule alone made it worse (15 of
+30) because it drew sites into the open middle. The fix is all three together: a site stands at least 3.2 m from its
+den, only where unbroken floor runs all round it at 2.6 m, and is left out of the floor bake (`NavMeshModifier`).
+After: 5 loads x 30 seeds, 0 rolled back, 0 inaccessible in each (EX1After..EX5After); sites stand 3.8 to 5.0 m from
+their dens.
+
+### Runs on the final code
+| Trial | Log | Result line |
+|---|---|---|
+| EcologyCreatures.Build | ER09Kinds | `KINDS results 13 checks, 0 failures` |
+| EcologyCheck.Kinds | EY3Kinds | `ECO results 27 checks, 0 failures` |
+| EcologyCheck.Save | EY1Save | `ECO results 15 checks, 0 failures` |
+| EcologyCheck.Sites | EY1Sites | `ECO results 15 checks, 0 failures` |
+| EcologyCheck.Profile | EY1Profile | `ECO results 5 checks, 0 failures` |
+| EcologyCheck.Lab | EY1Lab | `ECO results 53 checks, 0 failures` |
+| EcologyCheck.World | EY1World | `ECO results 30 checks, 0 failures` |
+| EcologyCheck.Days (off / on) | EY1Days, EY1DaysOn | `ECO results 6 checks, 0 failures` each |
+| EcologyCheck.Spawn | EY1Spawn | `ECO results 7 checks, 0 failures` |
+| PhaseXEcosystem.Run x5 | ES1X1-3, EY1X1-2 | `X results 10 checks, 0 failures` each |
+| PhaseIIITest.Kin | EY1Kin | `III results 11 checks, 0 failures` |
+| SuperCheck.Corpse | EY1Corpse | `SUPER results 2 checks, 0 failures` |
+| CampaignCheck.Run (hollowdeep) | EY1Campaign | `CAMPAIGN results 23 checks, 0 failures` |
+| AmbushCheck.Seeds x30, 5 loads | EX1After-EX5After | `AMBUSH results 2 checks, 0 failures` each, 0 rolled back |
+| TorchCheck.Run | EY1Torch | `TORCH results 9 checks, 1 failures` (blue braziers brightness 0 to 0; same line in the stairs worker's ST59) |
+| TrapCheck.Run | EY1Trap | `TRAP results 49 checks, 1 failures` (falling stones 0 blows; same line in ST79; the "night with the pits open still grows the ruins" line passes) |
+| AmbushCheck.Run | EY1Ambush | `AMBUSH results 78 checks, 6 failures` (trials tied to seed 3's old group; ambushes are moving them) |
+
+Not rerun on the final code: More, Paths, Perf, TrapRoute, Vacancy, PhaseIIITest Hound/Roam/Senses/Scavenge/Temper/
+Status/Rage, TrapVariantCheck.Avoid, ExecutionCheck, InjuryCheck, RigCheck (last green on dcea9cf, logs EQ1*).
