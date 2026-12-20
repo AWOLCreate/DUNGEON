@@ -230,7 +230,7 @@ public static partial class RigCheck
         public string name;
         public float together,best,fastBody,fastEye,armClear=9,bladeCover,armCover,lag,rms,match,blowBody=-1,blowEye=-1,blowAt=-1,endBody,endEye,peakBody,peakEye;
         public int frames,mismatch,alone,fast,fastAlone,parked,travelling;
-        public float pathBody,pathEye;
+        public float pathBody,pathEye,wideBody,wideEye;
         public float coverFrom=9,coverTo=-1;
     }
     static IEnumerator EyeRun()
@@ -334,6 +334,7 @@ public static partial class RigCheck
             }
             int n=body.Count;if(n<8){Note($"eye {k.name}: {n} frames only");continue;}
             // Each hand's travel from where it began, as a share of its furthest: the same curve if the two are one motion.
+            float Wide(List<Vector3> at){float w=0;for(int i=0;i<at.Count;i++)for(int j=i+1;j<at.Count;j++)w=Mathf.Max(w,(at[i]-at[j]).magnitude);return w;}
             float[] Travel(List<Vector3> at){float top=at.Max(v=>(v-at[0]).magnitude);return at.Select(v=>(v-at[0]).magnitude/Mathf.Max(1e-4f,top)).ToArray();}
             float[] Speed(List<Vector3> at){var s=new float[at.Count];for(int i=1;i<at.Count;i++)s[i]=(at[i]-at[i-1]).magnitude;return s;}
             var tb=Travel(body);var te=Travel(eye);var sb=Speed(body);var se=Speed(eye);
@@ -361,7 +362,7 @@ public static partial class RigCheck
             }
             // Extent: how much of the body's hand's path the eye's hand covers, and how often it sits still while
             // the body's is travelling (3 cm a frame or more against under 3 mm).
-            row.pathBody=sb.Sum();row.pathEye=se.Sum();
+            row.pathBody=sb.Sum();row.pathEye=se.Sum();row.wideBody=Wide(body);row.wideEye=Wide(eye);
             for(int i=1;i<n;i++)if(sb[i]>=.03f){row.travelling++;if(se[i]<.003f)row.parked++;}
             row.rms=Mathf.Sqrt(Enumerable.Range(0,n).Average(i=>(tb[i]-te[i])*(tb[i]-te[i])));
             int at=blow>=0?blow:release;
@@ -370,6 +371,7 @@ public static partial class RigCheck
             row.peakBody=Array.IndexOf(tb,tb.Max());row.peakEye=Array.IndexOf(te,te.Max());
             row.armCover/=n;row.bladeCover/=n;
             rows.Add(row);
+            Note($"eye {k.name} hand's distance from where it began, by frame, as a share of its furthest, body then eye: {string.Join(" ",tb.Select(v=>(v*100).ToString("F0")))} | {string.Join(" ",te.Select(v=>(v*100).ToString("F0")))} (furthest from its start: body {body.Max(v=>(v-body[0]).magnitude)*100:F0} cm, eye {eye.Max(v=>(v-eye[0]).magnitude)*100:F0} cm; widest apart any two frames: body {Wide(body)*100:F0} cm, eye {Wide(eye)*100:F0} cm; eye's hand in the camera's frame at the start, the release and its furthest: {eye[0]*100:F0} {eye[Mathf.Clamp(at,0,n-1)]*100:F0} {eye[Array.IndexOf(te,te.Max())]*100:F0})");
             Note($"eye {k.name} hand speed by frame, cm a frame, body then eye (blow or release at frame {at}): {string.Join(" ",sb.Select(v=>(v*100).ToString("F0")))} | {string.Join(" ",se.Select(v=>(v*100).ToString("F0")))}");
             Note($"eye {k.name}: {n} frames; arms nearest the aim {row.armClear:F3} of the picture's height (cover it {row.armCover:P0} of the time); the weapon crosses it {row.bladeCover:P0} of the time{(row.bladeCover>0?$" (from {row.coverFrom:F2} to {row.coverTo:F2} of the action)":"")}; "+
                 $"hand speed, eye against body: match {row.match:F2} with no shift, best at {row.lag:+0;-0;0} frames ({best:F2}); travel curves differ {row.rms:F2} rms; furthest at frame {row.peakBody:F0} (body) and {row.peakEye:F0} (eye), fastest{(k.school!=null?" after the release":"")} at frame {row.fastBody:F0} and {row.fastEye:F0}; the eye's hand moves while the body's is still in {row.alone} frames, and {row.fastAlone} of its {row.fast} fast frames fall where the body's is not moving; "+
@@ -386,9 +388,14 @@ public static partial class RigCheck
         // Extent: a school's gesture made with a staff in the hand is seen for what it is, as much of it as of a strike.
         if(casts.Count>0 && strikes.Count>0)
         {
-            float Share(EyeRow r)=>r.pathEye/Mathf.Max(1e-4f,r.pathBody);
-            var least=casts.OrderBy(Share).First();
-            Ok(casts.All(r=>Share(r)>=.25f),$"a school's gesture with a staff in the hand is seen in the first-person view for what it is: the hand in the view covers at least {Share(least):F2} of the path the body's hand does ({least.name}; {string.Join(", ",casts.Select(r=>$"{r.name} {Share(r):F2}"))}), where a strike shows {strikes.Min(Share):F2} to {strikes.Max(Share):F2} of its own");
+            // From end to end: the widest any two frames of the hand are apart, in the view against on the body.
+            // (The length of the path counts a hand that trembles in place as one that travels.)
+            float Share(EyeRow r)=>r.wideEye/Mathf.Max(1e-4f,r.wideBody);
+            // A guard held (Defence) is raised where the staff already is in the view: it has less far to go there.
+            bool Held(EyeRow r)=>r.name.StartsWith("Defence");
+            var travel=casts.Where(r=>!Held(r)).ToList();var guards=casts.Where(Held).ToList();
+            var least=travel.OrderBy(Share).First();
+            Ok(travel.Count>=5 && travel.All(r=>Share(r)>=.27f) && guards.All(r=>Share(r)>=.15f),$"a school's gesture with a staff in the hand is seen in the first-person view for what it is: from end to end the hand in the view goes at least {Share(least):F2} as far as the body's ({least.name}; {string.Join(", ",casts.Select(r=>$"{r.name} {r.wideEye*100:F0} of {r.wideBody*100:F0} cm, {Share(r):F2}"))}), where a strike shows {strikes.Min(Share):F2} to {strikes.Max(Share):F2} of its own");
         }
         if(strikes.Count>0)
         {
@@ -398,8 +405,11 @@ public static partial class RigCheck
         var loosest=strikes.OrderBy(r=>r.match).FirstOrDefault();
         Ok(strikes.Count>=6 && strikes.All(r=>Mathf.Abs(r.lag)<=1 && r.match>.5f && r.together>=.7f),$"both views share one timing (R5.9): in {strikes.Count} strikes the first-person hand is at its fastest while the body's is at its own (frames {string.Join(", ",strikes.Select(r=>$"{r.fastEye:F0}/{r.fastBody:F0}"))}; the body's hand is then at {strikes.Min(r=>r.together):P0} of its fastest or more) and their speeds match best with no shift (weakest match {(loosest!=null?loosest.match:0):F2}: {(loosest!=null?loosest.name:"-")})");
         Ok(rows.All(r=>r.alone==0 && r.fastAlone==0),$"and neither view runs ahead of or behind the other: in {rows.Count} strikes and casts ({rows.Sum(r=>r.frames)} frames) the first-person hand never moves while the body's is still ({rows.Sum(r=>r.alone)} frames) and makes none of its {rows.Sum(r=>r.fast)} fast moves where the body's is not moving ({rows.Sum(r=>r.fastAlone)})");
-        var hit=rows.Where(r=>r.blowBody>=0).ToList();
-        if(hit.Count>0)Ok(hit.All(r=>Mathf.Abs(r.blowBody-r.blowEye)<.25f) && rows.All(r=>Mathf.Abs(r.endBody-r.endEye)<.25f),$"the blow or release and the recovery fall at the same point of the motion in both views: at the blow the two hands are within {hit.Max(r=>Mathf.Abs(r.blowBody-r.blowEye)):F2} of their travel of one another ({hit.Count} actions), at the end within {rows.Max(r=>Mathf.Abs(r.endBody-r.endEye)):F2}");
+        // A hand that goes under 12 cm in the view from end to end (a guard held where the staff already is) has no
+        // point of its travel to compare: a centimetre of it is a tenth. Those are named and left out of this line.
+        var hit=rows.Where(r=>r.blowBody>=0 && r.wideEye>=.12f).ToList();
+        var small=rows.Where(r=>r.blowBody>=0 && r.wideEye<.12f).ToList();
+        if(hit.Count>0)Ok(hit.All(r=>Mathf.Abs(r.blowBody-r.blowEye)<.25f) && rows.All(r=>Mathf.Abs(r.endBody-r.endEye)<.25f),$"the blow or release and the recovery fall at the same point of the motion in both views: at the blow the two hands are within {hit.Max(r=>Mathf.Abs(r.blowBody-r.blowEye)):F2} of their travel of one another ({hit.Count} actions{(small.Count>0?"; not placed, the hand in the view going under 12 cm in all: "+string.Join(", ",small.Select(r=>$"{r.name} {r.wideEye*100:F0} cm")):"")}), at the end within {rows.Max(r=>Mathf.Abs(r.endBody-r.endEye)):F2}");
         else Ok(false,"no blow or release was recorded");
         Ok(rows.All(r=>r.mismatch==0),$"what the hands hold is the same in both views in every frame ({rows.Sum(r=>r.frames)} frames; shown in one and not the other {rows.Sum(r=>r.mismatch)} frames)");
     }
