@@ -51,4 +51,6 @@ public sealed partial class CombatController
     }
     // ShieldBrace's push: a velocity added to the body, decaying like any other impulse.
     public void Shove(Vector3 velocity){if(!pawn)impulse+=velocity;}
+    // Ends what is left of a push along one direction (the shield charge stops on what it meets).
+    public void StopShove(Vector3 along){float d=Vector3.Dot(impulse,along);if(d>0)impulse-=along*d;}
 }

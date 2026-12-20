@@ -165,6 +165,29 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             arm.palmRotation=lead.palmRotation;
             arm.palm=lead.palm+lead.palmRotation*(wrist-lead.wrist.position)*Scale;
         }
+        // A braced shield (both hands on it): the shield is held up ahead, low and left of the middle of the view,
+        // face to the front, and the weapon hand is pressed in beside the shield hand.
+        if(combat.Braced && carried)
+        {
+            var shape=Shape(carried);
+            // Centre at 45% of the way to the left edge and half way down, 0.6 m out: the middle of the view stays clear.
+            var aim=new Vector3(-.45f*.6f*edge,-.5f*.6f*fov,.6f);
+            if(s<0)
+            {
+                arm.palmRotation=Quaternion.Slerp(arm.palmRotation,basis,ready);
+                arm.palm=Vector3.Lerp(arm.palm,aim-arm.palmRotation*(shape.center-wrist)*Scale,ready);
+            }
+            else
+            {
+                var lead=sides[0];
+                arm.palmRotation=lead.palmRotation;
+                // Pressed beside the shield hand at the rim (the body's own offset, kept a fist's width clear so the two hands
+                // never fold into one another).
+                var on=lead.palm+lead.palmRotation*(wrist-lead.wrist.position)*Scale;
+                on.x=Mathf.Clamp(on.x,lead.palm.x+.11f,lead.palm.x+.16f);on.y=Mathf.Clamp(on.y,lead.palm.y-.02f,lead.palm.y+.06f);
+                arm.palm=Vector3.Lerp(arm.palm,on,ready);
+            }
+        }
         var limb=wrist-arm.elbow.position;
         // Forearm direction, elbow to wrist: raised into a guard when ready, hanging when not, carried when running.
         Vector3 lift=Vector3.Slerp(Vector3.Slerp(toView*new Vector3(0,-1,.1f),new Vector3(-s*.3f,.42f,.9f),run),new Vector3(-s*.47f,.72f,.92f),ready).normalized;
@@ -180,6 +203,13 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var socket=toView*new Vector3(s*.21f,-.2f,-.16f);
         arm.upper=Vector3.Lerp(arm.upper,socket,idle);
         arm.upperRotation=Quaternion.FromToRotation(arm.foreRotation*upper,Vector3.Slerp(-back,(arm.fore-socket).normalized,idle))*arm.foreRotation;
+    }
+    static Bounds Shape(Transform model)
+    {
+        var parts=model.GetComponentsInChildren<Renderer>();
+        if(parts.Length==0)return new Bounds(model.position,Vector3.zero);
+        var b=parts[0].bounds;foreach(var r in parts)b.Encapsulate(r.bounds);
+        return b;
     }
     void Follow(Transform src,Transform dst,Arm arm)
     {
@@ -263,7 +293,9 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         if(gesture.Weight>0 && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Both))taking=Mathf.Max(taking,gesture.Weight);
         offEngage=Mathf.Lerp(offEngage,taking,1-Mathf.Exp(-14*Time.deltaTime));
         // The weapon hand first: an off hand on the same weapon is placed from it.
-        Frame(sides[1],basis,combat.Blend,action,fov,moving);Frame(sides[0],basis,combat.Blend,action,fov,moving);
+        // A braced shield is led by the shield hand instead.
+        if(combat.Braced && carried){Frame(sides[0],basis,combat.Blend,action,fov,moving);Frame(sides[1],basis,combat.Blend,action,fov,moving);}
+        else{Frame(sides[1],basis,combat.Blend,action,fov,moving);Frame(sides[0],basis,combat.Blend,action,fov,moving);}
         for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i]);
         if(replica)Follow(held,replica,sides[1]);
         if(pairCopy)Follow(pair,pairCopy,sides[0]);
