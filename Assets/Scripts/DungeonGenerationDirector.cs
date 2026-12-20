@@ -1186,6 +1186,9 @@ public static class DungeonGenerationDirector
         targetEnemy.transform.SetParent(GameObject.Find(GeneratedRootName).transform, true);
 
         NavMeshAgent agent = targetEnemy.GetComponent<NavMeshAgent>();
+        // The template in the scene keeps its agent off: it woke before there was any NavMesh ("Failed to create agent"
+        // at every dungeon load) and the ruins put it away unused. One that is really sent out gets its agent here.
+        if (agent != null && !agent.enabled) agent.enabled = true;
 
         if (agent != null && agent.enabled)
         {
