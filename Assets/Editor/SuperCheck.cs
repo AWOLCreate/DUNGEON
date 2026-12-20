@@ -66,7 +66,8 @@ public static partial class SuperCheck
     static PlayerAttack p;static CombatController c;static Inventory bag;static Health hp;
     static IEnumerable<object> FindPlayer(bool dungeon)
     {
-        for(int i=0;i<1800 && (!(p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>()) || dungeon && !KistaWorld.Live);i++)yield return null;
+        // Scene load and spawn take real time: a real-time timeout, not a frame count (Art/QA/FRAME_WAITS.md).
+        foreach(var _ in TrialWait.RealUntil(()=>!(!(p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>()) || dungeon && !KistaWorld.Live),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>();
         c=p.GetComponent<CombatController>();bag=p.GetComponent<Inventory>();hp=p.GetComponent<Health>();
@@ -207,7 +208,7 @@ public static partial class SuperCheck
             foreach(var slot in new[]{GearSlot.OffHand,GearSlot.MainHand})
             {
                 if(bag.Gear(slot)==null)continue;
-                for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
+                foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
                 bag.Unequip(bag.items.FindIndex(x=>x==bag.Gear(slot)));
                 foreach(var _ in Wait(.4f))yield return null;
             }
@@ -216,7 +217,7 @@ public static partial class SuperCheck
         }
         IEnumerable<object> Hold(ItemDefinition d)
         {
-            for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
+            foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
             if(!bag.items.Any(x=>x.definition==d))bag.AddItem(d.Create());
             int at=bag.items.FindIndex(x=>x.definition==d);
             bool ok=at>=0 && bag.Equip(at,GearSlot.MainHand);
@@ -229,7 +230,7 @@ public static partial class SuperCheck
         IEnumerable<object> Sample()
         {
             var ls=new List<Vector3>();var rs=new List<Vector3>();
-            for(int i=0;i<30;i++){ls.Add(me.InverseTransformPoint(B(HumanBodyBones.LeftHand).position));rs.Add(me.InverseTransformPoint(B(HumanBodyBones.RightHand).position));yield return null;}
+            foreach(var _ in TrialWait.Sample(1f,()=>{ls.Add(me.InverseTransformPoint(B(HumanBodyBones.LeftHand).position));rs.Add(me.InverseTransformPoint(B(HumanBodyBones.RightHand).position));}))yield return null;
             mean=ls.Aggregate(Vector3.zero,(a,b)=>a+b)/ls.Count;
             wander=ls.Max(x=>Vector3.Distance(x,mean));
             var rm=rs.Aggregate(Vector3.zero,(a,b)=>a+b)/rs.Count;rightWander=rs.Max(x=>Vector3.Distance(x,rm));
@@ -239,6 +240,17 @@ public static partial class SuperCheck
         var only=Arg("-superWeapons","");
         if(only!="")all=all.Where(d=>only.Split(',').Contains(d.name)).ToList();
         Data("one-handed weapons found: "+all.Count+" ("+string.Join(", ",all.Select(d=>d.name+(d.paired?"[pair]":"")))+")");
+        // The trial covers every one-handed weapon, so its scratch character meets every strength and dexterity need
+        // (points earned and allocated the game's own way, on a store of its own; restored at the end).
+        string skillsWas=CharacterSkills.StorageKey;
+        CharacterSkills.UseStore("Dungeon.SuperCheck.Hands");CharacterSkills.ResetCharacter();
+        int needStr=Mathf.Max(0,all.Select(d=>d.needStrength).DefaultIfEmpty(0).Max()-CharacterStats.Base),needDex=Mathf.Max(0,all.Select(d=>d.needDexterity).DefaultIfEmpty(0).Max()-CharacterStats.Base);
+        int spare=Mathf.Max(0,needStr+needDex-CharacterProgress.Unspent);
+        if(spare>0)CharacterSkills.AwardCampaign("super-hands",spare,out _);
+        var raise=new int[CharacterStats.Count];raise[(int)CharacterStats.Attribute.Strength]=needStr;raise[(int)CharacterStats.Attribute.Dexterity]=needDex;
+        if(needStr+needDex>0)CharacterSkills.Allocate(raise,out _);
+        var refused=all.Where(d=>!Inventory.MeetsNeeds(d)).Select(d=>d.name).ToList();
+        Data($"test character: STR {CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Strength)} DEX {CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity)}; needs unmet: {(refused.Count==0?"none":string.Join(", ",refused))}");
         if(all.Count>20)all=all.Take(20).ToList();
 
         // Reference: bare hands, third and first person.
@@ -312,7 +324,7 @@ public static partial class SuperCheck
             if(c.Request(false))
             {
                 var seen=new List<Vector3>();
-                for(int i=0;i<40 && c.Attack!=null;i++){if(lp)seen.Add(fcam.WorldToViewportPoint(lp.position));yield return null;}
+                foreach(var _ in TrialWait.Sample(4f/3f,()=>{if(lp)seen.Add(fcam.WorldToViewportPoint(lp.position));},()=>c.Attack!=null))yield return null;
                 if(seen.Count>0)Data($"{d.name} first person light strike: left wrist in view on {seen.Count(v=>v.z>0 && v.x>0 && v.x<1 && v.y>0 && v.y<1)} of {seen.Count} frames");
             }
             c.Release();
@@ -321,7 +333,7 @@ public static partial class SuperCheck
             if(greatsword && d!=greatsword)
             {
                 foreach(var _ in Strip())yield return null;
-                for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
+                foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
                 if(!bag.items.Any(x=>x.definition==greatsword))bag.AddItem(greatsword.Create());
                 bag.Equip(bag.items.FindIndex(x=>x.definition==greatsword),GearSlot.MainHand);
                 foreach(var _ in Wait(1.2f))yield return null;
@@ -339,7 +351,7 @@ public static partial class SuperCheck
         {
             var d=Resources.Load<ItemDefinition>("Loadout/"+n);if(!d)continue;
             foreach(var _ in Strip())yield return null;
-            for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
+            foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
             if(!bag.items.Any(x=>x.definition==d))bag.AddItem(d.Create());
             bool ok=bag.Equip(bag.items.FindIndex(x=>x.definition==d),d.slot==GearSlot.OffHand?GearSlot.OffHand:GearSlot.MainHand);
             if(view)view.SetThirdPerson(true);
@@ -347,6 +359,7 @@ public static partial class SuperCheck
             if(ok)ThumbLine($"{n} held");
         }
         if(view)view.SetThirdPerson(false);
+        CharacterSkills.ResetCharacter();CharacterSkills.UseStore(skillsWas);
     }
 
     // ================================================================================================================
