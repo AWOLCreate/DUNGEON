@@ -42,7 +42,7 @@ public static class AmbushLedger
         public string id;
         public List<string> dens=new(),alive=new(),dead=new(),knows=new();
         public float morale=1;
-        public bool eliminated;
+        public bool eliminated,discovered;
     }
     [Serializable] sealed class Book
     {

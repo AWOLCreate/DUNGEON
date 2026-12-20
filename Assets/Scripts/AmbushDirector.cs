@@ -117,7 +117,7 @@ public sealed class AmbushDirector : MonoBehaviour
             }
             {var rs=w.Rooms;g.Share(x=>ScavGroup.Within(w,rs,x));}
             var gr=AmbushLedger.Group(g.id);
-            gr.morale=g.morale;gr.eliminated=g.Eliminated;
+            gr.morale=g.morale;gr.eliminated=g.Eliminated;gr.discovered=g.discovered;
             gr.dens.Clear();gr.dens.AddRange(g.dens.Select(d=>d>=0 && d<w.plan.rooms.Count?w.plan.rooms[d].id:"?"));
             gr.alive.Clear();gr.alive.AddRange(g.Alive.Select(x=>x.id));
         }
@@ -292,6 +292,8 @@ public sealed class AmbushDirector : MonoBehaviour
                 c.optional.Add(("flank@"+c.note,AmbushPlanner.Hide));
                 c.roles=new[]{ScavRole.Hider};c.optionalRoles=new[]{ScavRole.Flanker};
                 if(seenRooms.Count==0 && known.Count(f=>f.kind=="seen")==0)c.evidence="no sighting: territory and loot only";
+                // Section 44, reacting to discovery: a group whose bait was seen through trusts the trick less.
+                if(g.discovered){c.score*=.3f;c.evidence+=(c.evidence==""?"":"; ")+"their last bait was seen through";}
                 list.Add(c);
             }
         }

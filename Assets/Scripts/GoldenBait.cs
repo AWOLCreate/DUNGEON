@@ -356,7 +356,7 @@ public sealed class GoldenBait : MonoBehaviour
         Spotted++;ExposedHow=how;
         Set(Phase.Exposed,"exposed: "+how+(SpottedBy!=""?" by "+SpottedBy:""));
         if(Record!=null){Record.spotted++;AmbushLedger.Changed();}
-        if(Group!=null){Group.discovered=true;Group.discoveredAt=Time.time;}
+        if(Group!=null){Group.discovered=true;Group.discoveredAt=Time.time;AmbushLedger.Group(Group.id).discovered=true;AmbushLedger.Changed();}
         var party=Party();
         bool strong=Group==null || !Group.Wounded && Group.morale>=.5f && Group.Survivors>=1;
         foreach(var h in hiders)

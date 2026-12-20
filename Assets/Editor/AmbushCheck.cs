@@ -279,6 +279,8 @@ public static class AmbushCheck
         Ok(rec.lines.Any(l=>l.Contains("REJECT")) && rec.lines.All(l=>!l.Contains("REJECT") || l.Contains(": ")),$"the debug summary lists accepted and rejected candidates with reasons ({rec.accepted} accepted, {rec.rejected} rejected)");
         Ok(rec.lines.Any(l=>l.Contains("newpit") && l.Contains("no existing cavity")) || !rec.lines.Any(l=>l.Contains("newpit")),"a new pit is never dug on an arbitrary floor overnight");
         Ok(AmbushLedger.Encounters.Where(e=>e.kind=="Wire").All(e=>TrapMechanism.All.Any(t=>t && t.tile==e.tile && t.owner=="Scavenger")),$"overnight tripwires are real tripwires owned by the group's tribe ({AmbushLedger.Encounters.Count(e=>e.kind=="Wire")})");
+        var bells=Object.FindObjectsByType<AlarmBell>(FindObjectsInactive.Exclude);
+        Ok(rec.lines.Any(l=>l.Contains("ACCEPT") && l.Contains(" alarm ")) && bells.Length>0 && bells.All(b=>b.wire),$"an alternate pattern beside the bait: an alarm bell hung on a tripwire ({string.Join(", ",bells.Select(b=>b.wire?b.wire.id:"?"))})");
 
         // -- Reload: the night is never applied twice ---------------------------------------------------------------------
         int baitsBefore=GoldenBait.All.Count(x=>x),trapsBefore=TrapMechanism.All.Count(t=>t),lootNow=w.GetComponentsInChildren<LootItem>(true).Count(l=>!l.Claimed);
@@ -355,6 +357,18 @@ public static class AmbushCheck
             foreach(var _ in Frames(3))yield return null;
             var e2=AmbushLedger.Find(gb2.id);
             Ok(took2 && e2.baitTaken && e2.fallen.Count>=1 && (e2.state=="Defeated" || e2.state=="Spent" || e2.state=="Exposed"),$"spotting it wins the bait: hider down, bait collected, outcome kept ({e2.state}: {e2.outcome})");
+            // -- Night 2 (day 3): the group reacts to its bait being seen through; overnight tripwires (section 46) -------------
+            Put(Caravan());foreach(var _ in Wait(1))yield return null;
+            var survivors2=gb2.Group.Survivors;
+            var night2=Overnight();while(night2.MoveNext())yield return night2.Current;
+            var rec2=AmbushLedger.Nights.LastOrDefault();
+            if(rec2!=null){Data("night 2 before: "+rec2.before);Data("night 2 after:  "+rec2.after);foreach(var l in rec2.lines)Data(l);}
+            var cands2=AmbushDirector.Live.LastNight;
+            var wires2=cands2.Where(c=>c.accepted && c.kind=="wire").ToList();
+            var demoted=cands2.Where(c=>c.kind=="goldenbait" && c.evidence.Contains("seen through")).ToList();
+            var lines2=TrapMechanism.All.OfType<Tripwire>().Where(t=>t && t.owner=="Scavenger" && wires2.Any(c=>c.tile==t.tile)).ToList();
+            Ok(rec2!=null && rec2.day==3 && demoted.Count>0 && demoted.All(c=>!c.accepted || c.score<3),$"night 2 ({rec2?.id}, {survivors2} survivor(s)): the discovered group trusts the bait less ({demoted.Count} bait candidates marked \"seen through\", top score {(demoted.Count>0?demoted.Max(c=>c.score):0):F1})");
+            Ok(wires2.Count>0 && lines2.Count==wires2.Count && lines2.All(t=>t.Live),$"section 46: overnight tripwires installed as real armed lines owned by the Scavengers ({string.Join(", ",lines2.Select(t=>t.id+" on "+t.tile))}), with fresh tracks and fibres");
             var counter=Counterplay(gb2.Site);while(counter.MoveNext())yield return counter.Current;
         }
         // -- A cleared group prepares nothing -------------------------------------------------------------------------------

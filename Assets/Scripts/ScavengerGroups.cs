@@ -177,7 +177,9 @@ public static class ScavengerGroups
             if(All.Any(x=>x.members.Any(m=>m.den==den)))continue;
             int room=DungeonDirector.RoomOf(w,rooms,den.transform.position);
             var group=All.FirstOrDefault(x=>x.tribe==den.monster.tribe && x.dens.Any(d=>Hops(g,d,room)<=tune.groupHops));
-            if(group==null){group=new ScavGroup{id="G-"+(room>=0?plan.rooms[room].id:den.name),tribe=den.monster.tribe};All.Add(group);}
+            if(group==null){group=new ScavGroup{id="G-"+(room>=0?plan.rooms[room].id:den.name),tribe=den.monster.tribe};All.Add(group);
+                // Morale and discovery carry over from the saved book (a reload keeps what the group has learned).
+                var saved=AmbushLedger.Groups.FirstOrDefault(x=>x.id==group.id);if(saved!=null){group.morale=saved.morale;group.discovered=saved.discovered;}}
             if(!group.dens.Contains(room))group.dens.Add(room);
             int places=Mathf.Max(1,den.count);
             for(int k=0;k<places;k++)group.members.Add(new ScavMember{id=$"{group.id}/{den.name}#{k}",den=den,room=room});
