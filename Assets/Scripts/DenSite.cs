@@ -42,24 +42,52 @@ public sealed class DenSite : MonoBehaviour
     }
     public static DenSite Find(string id){foreach(var s in All)if(s && s.id==id)return s;return null;}
 
+    // The site carves a hole in the walkable floor. It may stand only where unbroken floor runs all the way round it, so
+    // the hole can never cut a room, a stair foot or a ledge off from the rest (which would make the next day's growth
+    // fail its reachability check and be rolled back: "The passage is blocked").
+    public static int RingRefused {get;private set;}
+    static bool Ringed(Vector3 at)
+    {
+        const int n=16;const float reach=2.6f;
+        if(!UnityEngine.AI.NavMesh.SamplePosition(at,out var mid,.6f,UnityEngine.AI.NavMesh.AllAreas))return false;
+        var ring=new Vector3[n];
+        for(int i=0;i<n;i++)
+        {
+            var p=at+Quaternion.Euler(0,i*360f/n,0)*Vector3.forward*reach;
+            if(!UnityEngine.AI.NavMesh.SamplePosition(p,out var hit,.5f,UnityEngine.AI.NavMesh.AllAreas))return false;
+            var flat=hit.position-p;flat.y=0;
+            if(flat.sqrMagnitude>.09f || Mathf.Abs(hit.position.y-mid.position.y)>.35f)return false;
+            ring[i]=hit.position;
+        }
+        for(int i=0;i<n;i++)if(UnityEngine.AI.NavMesh.Raycast(ring[i],ring[(i+1)%n],out _,UnityEngine.AI.NavMesh.AllAreas))return false;
+        return true;
+    }
     // Stands the site on clear floor near `near` (within the room), or nowhere if there is none.
-    public static DenSite Place(DenKind kind,string id,Vector3 near,Quaternion facing,Transform parent,HuntSpawner den,int room,int band)
+    public static DenSite Place(DenKind kind,string id,Vector3 near,Quaternion facing,Transform parent,HuntSpawner den,int room,int band,float clearOfDen=3.2f)
     {
         Vector3 at=near;bool found=false;
-        for(int i=0;i<24 && !found;i++)
+        for(int i=0;i<32 && !found;i++)
         {
-            var probe=near+facing*(Quaternion.Euler(0,i*45,0)*Vector3.forward*(i<8?0:i<16?1.1f:2.2f))*(i==0?0:1);
+            var probe=near+facing*(Quaternion.Euler(0,i*45,0)*Vector3.forward*(i<8?0:i<16?1.1f:i<24?2.2f:3.3f))*(i==0?0:1);
             if(!Physics.Raycast(probe+Vector3.up*1.2f,Vector3.down,out var floor,2.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || floor.normal.y<.9f ||
                floor.collider.GetComponentInParent<Health>() || floor.collider.GetComponentInParent<LootItem>() || floor.collider.GetComponentInParent<DungeonTrap>())continue;
             if(Physics.CheckBox(floor.point+Vector3.up*.75f,new Vector3(1.05f,.6f,1.05f),facing,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+            // The room's middle (where its den stands, and where routes to the room are measured to) stays open floor.
+            if(den){var apart=floor.point-den.transform.position;apart.y=0;if(apart.magnitude<clearOfDen){RingRefused++;continue;}}
+            if(!Ringed(floor.point)){RingRefused++;continue;}
             at=floor.point;found=true;
         }
         if(!found)return null;
         var go=new GameObject(id);
         go.transform.SetParent(parent,true);go.transform.SetPositionAndRotation(at,facing);
+        // Never part of the floor bake: its box would be baked as a walkable island a creature or a route check can be
+        // snapped onto (and the next day's bake would see it where the first day's did not). The carving obstacle alone
+        // keeps walkers off it.
+        go.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
         var site=go.AddComponent<DenSite>();
         site.kind=kind;site.id=id;site.den=den;site.room=room;site.band=band;
         site.Build();
+        if(den){var d=at-den.transform.position;d.y=0;Debug.Log($"Den site {id} stands {d.magnitude:0.0} m from its den at {at}");}
         return site;
     }
     static Material Mat(string name)=>Resources.Load<Material>("Art/Materials/"+name);
