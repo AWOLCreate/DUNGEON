@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7736d647ab030f24bb7bbd408a40576c, type: 3}
+  m_Name: RigTuning
+  m_EditorClassIdentifier: Assembly-CSharp::RigTuning
+  leanAhead:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2.3
+      outSlope: 2.3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 4.6
+      inSlope: 2.4
+      outSlope: 2.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 4
+      value: 9.6
+      inSlope: 3.4
+      outSlope: 3.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 6
+      value: 18.6
+      inSlope: 4.5
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 7
+      value: 20
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  leanBack: 5.2
+  leanAside: 7.6
+  leanTurn: 0.023
+  leanTurnMost: 13
+  leanChange: {x: 0.3, y: 0.25}
+  leanChangeMost: {x: 4, y: 3}
+  leanSlope: 12
+  leanLoad: 5
+  leanDeadZone: 0.4
+  leanLimit: {x: 22, y: 15}
+  leanArmed: 0.88
+  leanSpring: {x: 9, y: 0.62}
+  leanShares: {x: 0.4, y: 0.34, z: 0.26}
+  neckReturn: 0.5
+  leanTravel: 0.0012
+  leanStrike: 0.35
+  leanGuard: 0.45
+  leanReaction: 0.2
+  leanAir: 0.4
+  leanLanding: 0.6
+  leanCrouch: 0.5
+  leanCast: 0.6
+  castDrive: 1
+  strikeDrive: 1
+  parryDrive: 1
+  injury: 1

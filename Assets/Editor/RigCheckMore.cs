@@ -1,0 +1,418 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// RigCheck, second part (the corrective pass): the hand that is free on either side, in a crouch, a slide, a landing and
+// a strike; lean on a slope, in the air and crouched; a body profile for each school and kind of cast; a held charge,
+// a deflection; the limp, the injured carriage and the whole-body part of a hit reaction, with the camera logged.
+public static partial class RigCheck
+{
+    static DungeonGait Gait=>p.GetComponent<LiveCharacterAnimation>().Gait;
+    static float Apart(string a,string b)=>Vector3.Distance(B(a).position,B(b).position);
+    static Vector3 FromHips(string n)=>visual.InverseTransformDirection(B(n).position-B("Hips").position);
+    static IEnumerator MoreRun()
+    {
+        HandSetup();
+        var g=Gait;
+        // ---- the thumb's middle joint in a weapon grip, by the same hinge measure as the tip (R3.17) --------------
+        Place();
+        foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+        foreach(var _ in Seconds(1))yield return null;
+        var grip=Read();
+        Note($"more thumb in a sword grip: right middle joint {grip.r2.flex:F0} closed / {grip.r2.off:F0} off its hinge, tip {grip.r3.flex:F0} / {grip.r3.off:F0}");
+        Ok(grip.r2.off<=30,$"the weapon hand's thumb middle joint turns {grip.r2.off:F0} degrees off its hinge (45 before; at most 30)");
+        Shots("More_Grip");
+        // ---- a free main hand beside a weapon carried in the off hand (R3.10) ----------------------------------------
+        foreach(var _ in Wield(null,null))yield return null;
+        var staffDef=Item("Loadout/Staff");
+        bag.AddItem(staffDef.Create());
+        int at=bag.items.FindLastIndex(i=>i.definition==staffDef && !i.equipped);
+        if(at>=0){bag.items[at].offHand=true;for(float until=Time.time+3;!bag.items[at].equipped && Time.time<until;){bag.Equip(at,GearSlot.OffHand);yield return null;}}
+        foreach(var _ in Seconds(4))yield return null;
+        var left=CastingContext.HandsOf(c);
+        var lr=Read();
+        Note($"more staff carried in the off hand: equipped {(at>=0 && bag.items[at].equipped)}, contract [{left}] mainEmpty {left.mainEmpty} offEmpty {left.offEmpty}, active weapon {(c.Weapon?c.Weapon.displayName:"-")}, free main hand asked {DungeonGait.FreeMainHand(c)} shown {g.FreeMain:F2}; right fingers {lr.curlR:F0} closed, left {lr.curlL:F0}");
+        if(DungeonGait.FreeMainHand(c))
+        {
+            Ok(lr.curlR<=115,$"a weapon carried in the off hand leaves the main hand relaxed, not closed on nothing (fingers {lr.curlR:F0})");
+            Shots("More_OffHandStaff");
+        }
+        else
+        {
+            // Equipment's rule today: with the main hand empty the body fights bare-handed (the main hand is its fist),
+            // so that hand is relaxed out of a fight and a fist in the stance, never closed on a haft that is not there.
+            Note("more free main hand: with only an off-hand item the body is bare-handed (no active weapon), so no weapon clip closes the main hand on nothing");
+            Ok(lr.curlR<=115,$"with a staff carried in the off hand and nothing in the main hand, the main hand hangs relaxed out of a fight (fingers {lr.curlR:F0} closed)");
+            Shots("More_OffHandStaff");
+        }
+        // ---- crouch and slide with a free off hand (R3.12) ------------------------------------------------------------
+        Place();
+        foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+        legs.CrouchInput(true);
+        foreach(var _ in Seconds(1.2f))yield return null;
+        var low=Read();float lowApart=Apart("LeftHand","RightHand");
+        Shots("More_Crouch",false);
+        DungeonGait.GripFreeHand=true;
+        foreach(var _ in Seconds(.6f))yield return null;
+        var lowOld=Read();float lowApartOld=Apart("LeftHand","RightHand");
+        DungeonGait.GripFreeHand=false;
+        Note($"more crouch with a sword: left fingers {low.curlL:F0} closed, hands {lowApart:F2} m apart (old pose: {lowOld.curlL:F0}, {lowApartOld:F2} m)");
+        Ok(low.curlL<=115 && lowApart>.25f,$"crouched, the empty hand is relaxed ({low.curlL:F0}) and away from the weapon ({lowApart:F2} m; the armed crouch clips already kept it so: {lowApartOld:F2} m)");
+        legs.CrouchInput(false);
+        foreach(var _ in Seconds(.8f))yield return null;
+        pad.MoveInput(Vector2.up);pad.SprintInput(true);
+        foreach(var _ in Seconds(1.1f))yield return null;
+        legs.CrouchInput(true);
+        float slideCurl=999,slideSeen=0;
+        for(float end=Time.time+.9f;Time.time<end;){if(legs.Sliding){slideSeen+=Time.deltaTime;slideCurl=Mathf.Min(slideCurl,Curl("Left"));if(slideSeen>.2f && slideSeen<.25f)Shots("More_Slide",false);}yield return null;}
+        legs.CrouchInput(false);
+        foreach(var _ in Rest())yield return null;
+        Note($"more slide with a sword: sliding for {slideSeen:F2} s, left fingers {slideCurl:F0} closed at their loosest");
+        Ok(slideSeen>.1f && slideCurl<=115,$"sliding, the empty hand is relaxed (fingers {slideCurl:F0} closed over {slideSeen:F2} s of slide)");
+        foreach(var _ in Seconds(1))yield return null;
+        // ---- the free hand through a jump and a landing, and in a strike (R3.6, R3.7) --------------------------------
+        Place();
+        foreach(var _ in Seconds(1))yield return null;
+        var hang=FromHips("LeftHand");float lo=9,hi=-9;bool flew=false;
+        pad.JumpInput(true);
+        for(float end=Time.time+1.4f;Time.time<end;)
+        {
+            if(!shell.isGrounded)flew=true;
+            float y=FromHips("LeftHand").y;lo=Mathf.Min(lo,y);hi=Mathf.Max(hi,y);
+            yield return null;pad.JumpInput(false);
+        }
+        Note($"more jump with a sword: left the ground {flew}; the empty hand moved between {lo:F2} and {hi:F2} m above the pelvis (hanging {hang.y:F2})");
+        Ok(flew && hi-lo>.06f,$"the empty hand reacts to the jump and the landing (moves {hi-lo:F2} m against the body)");
+        foreach(var _ in Rest())yield return null;
+        foreach(var _ in Seconds(.6f))yield return null;
+        hang=FromHips("LeftHand");float away=0;
+        if(c.Request(true))while(c.Attack!=null){away=Mathf.Max(away,(FromHips("LeftHand")-hang).magnitude);yield return null;}
+        Note($"more heavy strike with a sword: the empty hand travels {away:F2} m from where it hung");
+        Ok(away>.1f,$"the empty arm takes part in a strike, balancing it (travels {away:F2} m)");
+        foreach(var _ in Rest())yield return null;
+        // ---- lean: a slope, the air, a crouch; the hands on a two-handed weapon (R4.7, R4.8, R4.12) -------------------
+        foreach(var _ in Wield(null,null))yield return null;
+        var ramp=GameObject.CreatePrimitive(PrimitiveType.Cube);ramp.name="Rig ramp";ramp.layer=GameObject.Find("Rig floor").layer;
+        ramp.transform.SetPositionAndRotation(arena+new Vector3(40,.9f,10),Quaternion.Euler(-12,0,0));ramp.transform.localScale=new Vector3(6,.5f,30);
+        Physics.SyncTransforms();
+        Place();
+        foreach(var _ in Seconds(2.5f))yield return null;
+        Vector2 zero=default;int n=0;
+        for(float end=Time.time+1.5f;Time.time<end;){zero+=Torso();n++;yield return null;}
+        zero/=n;
+        float Mean(List<float> l)=>l.Count>0?l.Average():0;
+        var flatWalk=new List<float>();
+        pad.MoveInput(new Vector2(0,.5f));
+        foreach(var _ in Seconds(1.2f))yield return null;
+        for(float end=Time.time+1.5f;Time.time<end;){flatWalk.Add(Torso().x-zero.x);yield return null;}
+        foreach(var _ in Rest())yield return null;
+        shell.enabled=false;p.transform.SetPositionAndRotation(arena+new Vector3(40,.3f,3.2f),Quaternion.identity);shell.enabled=true;Physics.SyncTransforms();
+        foreach(var _ in Seconds(.8f))yield return null;
+        var hill=new List<float>();float y0=p.transform.position.y;
+        pad.MoveInput(new Vector2(0,.5f));
+        foreach(var _ in Seconds(1.6f))yield return null;
+        float climbFrom=p.transform.position.y;
+        for(float end=Time.time+1.5f;Time.time<end;){hill.Add(Torso().x-zero.x);yield return null;}
+        float climbed=p.transform.position.y-climbFrom;
+        Shots("More_Slope",false);
+        foreach(var _ in Rest())yield return null;
+        Note($"more lean at a walk: flat {Mean(flatWalk):F1} degrees forward, up a 12 degree slope {Mean(hill):F1} (climbed {climbed:F2} m while measured)");
+        Ok(climbed>.2f && Mean(hill)>Mean(flatWalk)+1 && Mean(hill)<12,$"walking up a slope the body leans further into it ({Mean(hill):F1} against {Mean(flatWalk):F1} on the flat)");
+        Place();
+        foreach(var _ in Seconds(.8f))yield return null;
+        pad.MoveInput(Vector2.up);
+        foreach(var _ in Seconds(1.4f))yield return null;
+        var ground=new List<float>();var air=new List<float>();float fastest=0;var last=Torso();
+        for(float end=Time.time+.5f;Time.time<end;){ground.Add(Torso().x-zero.x);yield return null;}
+        pad.JumpInput(true);last=Torso();
+        for(float end=Time.time+1.3f;Time.time<end;)
+        {
+            yield return null;pad.JumpInput(false);
+            var now=Torso();fastest=Mathf.Max(fastest,(now-last).magnitude/Mathf.Max(1e-4f,Time.deltaTime));last=now;
+            if(!shell.isGrounded)air.Add(now.x-zero.x);
+        }
+        foreach(var _ in Rest())yield return null;
+        Note($"more lean in a running jump: {Mean(ground):F1} degrees on the ground, {Mean(air):F1} in the air over {air.Count} frames, fastest change through take-off and landing {fastest:F0} deg/s; the lean added in the air is {g.LeanShown.x:F1} at the end");
+        Ok(air.Count>5 && fastest<260,$"a jump at a run changes the lean without a snap (fastest change {fastest:F0} deg/s through take-off and landing)");
+        legs.CrouchInput(true);
+        foreach(var _ in Seconds(1))yield return null;
+        Vector2 lowZero=default;n=0;
+        for(float end=Time.time+1;Time.time<end;){lowZero+=Torso();n++;yield return null;}
+        lowZero/=n;
+        pad.MoveInput(Vector2.up);
+        foreach(var _ in Seconds(1.2f))yield return null;
+        var creep=new List<float>();float creepSpeed=0;
+        for(float end=Time.time+1.2f;Time.time<end;){creep.Add(Torso().x-lowZero.x);creepSpeed=Vector3.ProjectOnPlane(shell.velocity,Vector3.up).magnitude;yield return null;}
+        legs.CrouchInput(false);
+        foreach(var _ in Rest())yield return null;
+        Note($"more lean crouched: {Mean(creep):F1} degrees forward at {creepSpeed:F1} m/s (the pose writer adds {RigTuning.Live.leanCrouch:P0} of the standing lean)");
+        Ok(Mathf.Abs(Mean(creep))<8,$"crouch-walking keeps the crouch's own body ({Mean(creep):F1} degrees from the still crouch)");
+        foreach(var _ in Seconds(.6f))yield return null;
+        foreach(var _ in Wield("Loadout/Greatsword",null))yield return null;
+        Place();
+        foreach(var _ in Seconds(1))yield return null;
+        float held=Apart("LeftHand","RightHand"),worst=0;
+        pad.MoveInput(Vector2.up);pad.SprintInput(true);
+        for(float end=Time.time+2.2f;Time.time<end;){worst=Mathf.Max(worst,Mathf.Abs(Apart("LeftHand","RightHand")-held));yield return null;}
+        Shots("More_Greatsword_Sprint",false);
+        foreach(var _ in Rest())yield return null;
+        Note($"more two-handed sprint: hands {held:F3} m apart standing, at most {worst*100:F1} cm different through the sprint and its lean");
+        Ok(worst<.03f,$"both hands stay on a two-handed weapon through the lean (hand spacing changes by at most {worst*100:F1} cm)");
+        // ---- a body profile for each school and kind of cast (R6.13-R6.26) -------------------------------------------
+        AbilityCaster.AnyScene=true;
+        var caster=c.GetComponent<AbilityCaster>();
+        var seen=new Dictionary<string,(string id,float sink,float hip,float pitch,float drive,float peak)>();
+        if(!caster)Note("more casts: no AbilityCaster on the player here");
+        else
+        {
+            CharacterSkills.UseStore("Dungeon.Character.Skills.Test.Rig");   // the trial's own record, not the character's
+            foreach(var a in AbilityLibrary.All)if(a.unavailable==null)CharacterSkills.Learn(a.id,out _);
+            Place();
+            // A conduit, so that spells are valid (the staff in the main hand).
+            foreach(var _ in Wield("Loadout/Staff",null))yield return null;
+            var picked=new Dictionary<string,List<AbilityDefinition>>();
+            foreach(var a in AbilityLibrary.All)
+            {
+                if(a.unavailable!=null || a.resource!=AbilityResource.Mana)continue;
+                string name=DungeonGait.CastBody.For(a).name;
+                if(!picked.ContainsKey(name))picked[name]=new();
+                picked[name].Add(a);
+            }
+            // Something to aim at, for the spells that need a target.
+            var mark=UnityEngine.Object.Instantiate(Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab,arena+Vector3.forward*3.5f,Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+            yield return null;yield return null;
+            mark.enabled=false;mark.Life.ConfigureState(50000,50000,false);
+            foreach(var (name,list) in picked.OrderBy(k=>k.Key))
+            {
+                AbilityDefinition a=null;bool began=false;
+                // A living creature in the line of sight for the spells that are aimed; it is only awake for those.
+                bool aimed=name.Contains("channel");
+                mark.enabled=aimed;
+                if(aimed){Place();mark.transform.SetPositionAndRotation(arena+Vector3.forward*7,Quaternion.Euler(0,180,0));Physics.SyncTransforms();yield return null;}
+                foreach(var option in list.OrderByDescending(o=>o.castTime))
+                {
+                    foreach(var _ in Rest())yield return null;
+                    caster.ResetCooldowns();c.RefillReserves();hp.RestoreFullHealth();
+                    foreach(var _ in Seconds(.5f))yield return null;
+                    if(aimed){mark.transform.SetPositionAndRotation(p.transform.position+p.transform.forward*7,Quaternion.Euler(0,180,0));Physics.SyncTransforms();yield return null;}
+                    a=option;
+                    // A held spell is held through its key, as a player holds it; the rest are a tap.
+                    if(aimed){CharacterSkills.Equip(0,a.id,out _);yield return null;int was0=caster.Casts;HoldKey(0);for(float until=Time.time+1.5f;Time.time<until && caster.Pending==null;)yield return null;began=caster.Pending!=null || caster.Casts>was0;}
+                    else began=caster.CastFor(a);
+                    if(began)break;
+                }
+                float sink=0,hip=0,pitch=0,drive=0,peak=0,sustained=0,workLo=9,workHi=-9;string shown="";float t0=Time.time;bool shot=false;
+                while(Time.time<t0+(aimed?3:Mathf.Max(1.6f,a.castTime+1.4f)))
+                {
+                    var d=g.DriveShown;
+                    if(g.CastDrive<0){if(d.w>sink)sink=d.w;if(Mathf.Abs(d.y)>Mathf.Abs(hip))hip=d.y;if(Mathf.Abs(d.x)>Mathf.Abs(pitch))pitch=d.x;}
+                    else if(Mathf.Abs(d.x)>Mathf.Abs(drive))drive=d.x;
+                    peak=Mathf.Max(peak,Mathf.Abs(g.CastDrive));
+                    if(caster.Stage==CastStage.Sustained){sustained+=Time.deltaTime;workLo=Mathf.Min(workLo,d.w);workHi=Mathf.Max(workHi,d.w);}
+                    if(g.CastDrive<-.5f)shown=g.CastProfile;
+                    else if(shown=="" && g.CastDrive!=0)shown=g.CastProfile;
+                    if(!shot && (g.CastDrive<-.7f || sustained>.6f) && (name=="Fire" || name=="Divine" || name=="Earth" || name=="Dark" || name.Contains("channel"))){shot=true;Shots("More_Cast_"+name.Replace(' ','_'),false);}
+                    yield return null;
+                }
+                if(aimed)AbilityBindings.SimRelease(0);
+                seen[name]=(a.id,sink,hip,pitch,drive,peak);
+                Note($"more cast {name} ({a.id}, {a.discipline}, {CastRules.Mode(a)}, wind-up {a.castTime:F2} s): began {began} ({caster.LastResult}); profile shown '{shown}'; gather lowers {sink*100:F1} cm, hips {hip:F1} deg, pitch {pitch:F1}; release pitch {drive:F1}; drive reached {peak:F2}{(sustained>0?$"; sustained for {sustained:F2} s with the stance working between {workLo*100:F1} and {workHi*100:F1} cm":"")}");
+                if(name.Contains("channel"))Ok(began && sustained>.2f && workLo>.005f,$"a channel holds its effort: the gather stays down while it is sustained ({sustained:F2} s, pelvis {workLo*100:F1} to {workHi*100:F1} cm low)");
+                if(name.Contains("toggle") && seen.TryGetValue(name.Replace(" toggle",""),out var full))Ok(sink<full.sink*.75f,$"a toggle is a brief activation: it lowers {sink*100:F1} cm against {full.sink*100:F1} for a full cast of its school");
+                if(caster.Pending!=null){caster.CastFor(a);foreach(var _ in Seconds(.3f))yield return null;}
+            }
+            UnityEngine.Object.Destroy(mark.gameObject);
+            int moved=seen.Count(k=>k.Value.peak>.3f);
+            Ok(seen.Count>=8 && moved>=seen.Count-2,$"{seen.Count} cast profiles were played through the game's own caster and {moved} of them moved the body");
+            // Told apart without the effect: every pair of full-length profiles differs in what the body does.
+            var rows=seen.Where(k=>k.Value.peak>.6f).ToList();int alike=0;string twins="";
+            for(int i=0;i<rows.Count;i++)for(int j=i+1;j<rows.Count;j++)
+            {
+                var x=rows[i].Value;var y=rows[j].Value;
+                float apart=Mathf.Abs(x.sink-y.sink)*100+Mathf.Abs(x.hip-y.hip)+Mathf.Abs(x.pitch-y.pitch)+Mathf.Abs(x.drive-y.drive);
+                if(rows[i].Key.Split(' ')[0]==rows[j].Key.Split(' ')[0])continue;   // one school in two modes
+                if(apart<3){alike++;twins+=$" {rows[i].Key}/{rows[j].Key}";}
+            }
+            Ok(rows.Count>=5 && alike==0,$"{rows.Count} fully gathered profiles all differ in stance, turn or pitch (pairs too alike:{(twins==""?" none":twins)})");
+            foreach(var _ in Rest())yield return null;
+        }
+        // ---- a held charge and a deflection (R6.5, R6.6) ---------------------------------------------------------------
+        foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+        Place();
+        foreach(var _ in Seconds(.8f))yield return null;
+        c.Press();
+        float chargeSink=0,chargeSeen=0,early=0;
+        for(float end=Time.time+2.4f;Time.time<end;)
+        {
+            if(c.Phase==CombatPhase.Charging){chargeSeen=Mathf.Max(chargeSeen,c.ChargeShown);if(c.ChargeShown<.3f)early=Mathf.Max(early,g.DriveShown.w);chargeSink=Mathf.Max(chargeSink,g.DriveShown.w);if(c.ChargeShown>.9f && chargeSeen<2){chargeSeen=2;Shots("More_Charge",false);}}
+            yield return null;
+        }
+        c.Release();
+        foreach(var _ in Rest())yield return null;
+        Note($"more held heavy: charge shown reached {(chargeSeen>=2?1:chargeSeen):F2}; the pelvis is lowered a further {early*100:F1} cm early in the charge and {chargeSink*100:F1} cm at its fullest");
+        Ok(chargeSeen>.5f && chargeSink>early+.01f,$"a held charge builds tension: the stance sinks further as it gathers ({early*100:F1} to {chargeSink*100:F1} cm beyond the clip)");
+        foreach(var _ in Seconds(.6f))yield return null;
+        int before=c.Deflections;
+        c.SetGuardInput(true);
+        yield return null;yield return null;
+        var foe=new GameObject("Rig striker").transform;foe.position=p.transform.position+p.transform.forward*1.4f;
+        var strikes=Resources.Load<MonsterDefinition>("Hunt/Scavenger").attacks;
+        var strike=strikes.FirstOrDefault(k=>k.blockable)??strikes[0];
+        bool turned=false;
+        for(int tries=0;tries<14 && !turned;tries++)
+        {
+            turned=c.Deflect(new CombatImpact(foe,p.transform.position+Vector3.up*1.2f,"rig.parry","trial",10,1,2,strike));
+            if(!turned){c.SetGuardInput(false);yield return null;c.SetGuardInput(true);yield return null;}
+        }
+        float parry=0,parryTurn=0;
+        for(float end=Time.time+.7f;Time.time<end;){parry=Mathf.Max(parry,g.ParryShown);parryTurn=Mathf.Max(parryTurn,Mathf.Abs(g.DriveShown.z));if(parry>.8f && parryTurn>0 && end-Time.time>.55f)Shots("More_Parry",false);yield return null;}
+        c.SetGuardInput(false);
+        UnityEngine.Object.Destroy(foe.gameObject);
+        foreach(var _ in Rest())yield return null;
+        Note($"more deflection: accepted {turned}, deflections {before} to {c.Deflections}; the torso's turn reached {parryTurn:F1} degrees (weight {parry:F2})");
+        Ok(c.Deflections>before && parry>.5f && parryTurn>5,$"a deflection turns the torso with the weapon and braces ({parryTurn:F1} degrees at the chest)");
+        // ---- injury: the limp, the carriage and a blow, with the camera logged (R4.9, R5.4, section 27) ---------------
+        var state=InjuryState.Of(c);var react=HitReaction.Of(c);
+        Place();
+        foreach(var _ in Seconds(.8f))yield return null;
+        var live=p.GetComponent<LiveCharacterAnimation>();
+        float RightHandHeight(){return FromHips("RightHand").y;}
+        int hurtSide=p.GetComponentInChildren<InjuryPosture>()?p.GetComponentInChildren<InjuryPosture>().Side:1;
+        string hurtFoot=hurtSide>0?"RightFoot":"LeftFoot",soundFoot=hurtSide>0?"LeftFoot":"RightFoot";
+        // Seconds each foot is the planted one (the lower by a centimetre), over whole strides only.
+        IEnumerable Stance(float seconds,float[] into,Action each)
+        {
+            float a=0,b=0,lastPhase=live.GaitPhase;bool started=false;
+            for(float end=Time.time+seconds;Time.time<end;)
+            {
+                float ph=live.GaitPhase;
+                if(ph<lastPhase-.5f){if(started){into[0]+=a;into[1]+=b;}started=true;a=b=0;}
+                lastPhase=ph;
+                float gap=B(hurtFoot).position.y-B(soundFoot).position.y;
+                if(gap<-.01f)a+=Time.deltaTime;else if(gap>.01f)b+=Time.deltaTime;
+                each();
+                yield return null;
+            }
+        }
+        pad.MoveInput(new Vector2(0,.5f));
+        foreach(var _ in Seconds(1.2f))yield return null;
+        var well=new List<float>();var wellHips=new List<float>();var wellA=new List<float>();var wellB=new List<float>();
+        var wellStance=new float[2];var sickStance=new float[2];
+        foreach(var _ in Stance(3.2f,wellStance,()=>{well.Add(RightHandHeight());float h=B("Hips").position.y-p.transform.position.y;wellHips.Add(h);(B(hurtFoot).position.y<B(soundFoot).position.y?wellA:wellB).Add(h);}))yield return null;
+        foreach(var _ in Rest())yield return null;
+        bool was=hp.Invulnerable;hp.Invulnerable=false;
+        int take=Mathf.RoundToInt(hp.CurrentHealth-hp.maxHealth*.12f);
+        if(take>0)hp.TakeDamage(take);
+        state.Settle();
+        foreach(var _ in Seconds(1.2f))yield return null;
+        foreach(var _ in Rest())yield return null;
+        Note($"more injury: health {hp.CurrentHealth}/{hp.maxHealth}, band {state.Band}, limp {state.Limp:F2}, guard {state.Guard:F2}");
+        var view=new ViewLog();var cam=p.playerCamera;
+        pad.MoveInput(new Vector2(0,.5f));
+        foreach(var _ in Seconds(1.2f))yield return null;
+        var sick=new List<float>();var sickHips=new List<float>();var sickA=new List<float>();var sickB=new List<float>();float limp=0,carriage=0;bool limpShot=false;
+        foreach(var _ in Stance(3.2f,sickStance,()=>{sick.Add(RightHandHeight());float h=B("Hips").position.y-p.transform.position.y;sickHips.Add(h);(B(hurtFoot).position.y<B(soundFoot).position.y?sickA:sickB).Add(h);limp=Mathf.Max(limp,g.LimpShown);carriage=Mathf.Max(carriage,g.CarriageShown);view.Add(cam);if(g.LimpShown>.5f && !limpShot){limpShot=true;Shots("More_Limp",false);}}))yield return null;
+        float dropWell=Mean(wellB)-Mean(wellA),dropSick=Mean(sickB)-Mean(sickA);
+        float shareWell=wellStance[0]/Mathf.Max(1e-4f,wellStance[0]+wellStance[1]),shareSick=sickStance[0]/Mathf.Max(1e-4f,sickStance[0]+sickStance[1]);
+        Note($"more limp timing ({hurtFoot} is the hurt one): it is the planted foot for {shareSick:P0} of the stride ({sickStance[0]:F2} s against {sickStance[1]:F2} s on the sound foot); healthy {shareWell:P0} ({wellStance[0]:F2}/{wellStance[1]:F2})");
+        Ok(shareSick<shareWell-.04f,$"the hurt leg bears the weight for less of the stride ({shareSick:P0} against {shareWell:P0} healthy)");
+        Note($"more limp at a walk: limp shown {limp:F2}, carriage {carriage:F2}; the pelvis rides {dropSick*100:F1} cm lower over the hurt leg than over the sound one (healthy {dropWell*100:F1}); the sword hand rides {Mean(sick):F3} m above the pelvis (healthy {Mean(well):F3})");
+        Ok(state.Limp>.5f && limp>.3f && dropSick>dropWell+.008f,$"a badly hurt body limps: the pelvis drops over the hurt leg ({dropSick*100:F1} cm lower than over the sound leg; healthy {dropWell*100:F1})");
+        Ok(Mean(sick)<Mean(well)-.015f,$"and lets its sword down as it travels (hand {(Mean(well)-Mean(sick))*100:F1} cm lower than when healthy)");
+        foreach(var _ in Rest())yield return null;
+        // The blows are judged on a whole body, so that they are heavy and not fatal.
+        hp.RestoreFullHealth();state.Settle();
+        foreach(var _ in Seconds(1.5f))yield return null;
+        var tilt=new Dictionary<string,Vector4>();
+        foreach(var (name,dir) in new[]{("front",Vector3.forward),("rear",Vector3.back),("left",Vector3.left),("right",Vector3.right)})
+        {
+            react.Judge(Mathf.RoundToInt(hp.maxHealth*.3f),0,false,dir);
+            Vector4 most=default;Vector3 hips0=FromHipsRoot();float moved=0;Vector3 at0=default;
+            for(float end=Time.time+.7f;Time.time<end;)
+            {
+                var d=g.DriveShown;if(Mathf.Abs(d.y)>Mathf.Abs(most.y))most.y=d.y;if(d.w>most.w)most.w=d.w;
+                var now=FromHipsRoot()-hips0;if(now.magnitude>moved){moved=now.magnitude;at0=now;}
+                view.Add(cam);
+                if(end-Time.time<.6f && end-Time.time>.58f)Shots("More_Hit_"+name,false);
+                yield return null;
+            }
+            most.x=at0.x;most.z=at0.z;tilt[name]=most;
+            Note($"more blow from the {name} ({react.Last}, side {react.LastSide}): pelvis gives {at0.x*100:F1} cm right, {at0.z*100:F1} cm ahead, lowers {most.w*100:F1} cm, hips turn {most.y:F1} deg");
+            foreach(var _ in Seconds(.5f))yield return null;
+        }
+        Ok(tilt["front"].z<-.005f && tilt["rear"].z>.005f && tilt["left"].x>.005f && tilt["right"].x<-.005f,
+            $"a blow moves the body away from where it came from (front {tilt["front"].z*100:F1} cm, rear {tilt["rear"].z*100:F1} cm ahead; left {tilt["left"].x*100:F1}, right {tilt["right"].x*100:F1} cm to the right)");
+        Ok(Mathf.Sign(tilt["left"].y)!=Mathf.Sign(tilt["right"].y) && Mathf.Abs(tilt["right"].y)>1,$"and a blow to one side turns it that way ({tilt["left"].y:F1} against {tilt["right"].y:F1} degrees)");
+        view.Save("View_injury");
+        Note("view injured walk and four blows: "+view.Text);
+        foreach(var _ in Seconds(.2f))yield return null;
+        Ok(view.pitchSpan<.01f && view.yawSpan<.01f && view.roll<.01f && view.eyeShift<.001f,$"the limp, the carriage and the blows leave the view alone (pitch {view.pitchSpan:F4}, yaw {view.yawSpan:F4}, roll {view.roll:F4} degrees; eye {view.eyeShift*1000:F2} mm)");
+        hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
+        foreach(var _ in Seconds(1.5f))yield return null;
+        Ok(state.Limp<.05f && g.LimpShown<.01f,$"healed, the limp is gone (limp {state.Limp:F2})");
+        // ---- joint ranges through the layered poses (R2.6, R2.7) ------------------------------------------------------
+        // Interior angle at each elbow and knee, the chest's bend against the pelvis and the head's against the chest,
+        // through a sprint, a heavy strike, a crouch, a gathered cast and a heavy blow while badly hurt.
+        var span=new Dictionary<string,Vector2>();
+        void Span(string k,float v){span[k]=span.TryGetValue(k,out var r)?new Vector2(Mathf.Min(r.x,v),Mathf.Max(r.y,v)):new Vector2(v,v);}
+        float Inner(string a,string b,string d)=>Vector3.Angle(B(a).position-B(b).position,B(d).position-B(b).position);
+        void Ranges()
+        {
+            foreach(var side in new[]{"Left","Right"})
+            {
+                Span("elbow",Inner(side+"UpperArm",side+"LowerArm",side+"Hand"));
+                Span("knee",Inner(side+"UpperLeg",side+"LowerLeg",side+"Foot"));
+            }
+            Span("trunk",Quaternion.Angle(B("Hips").rotation,B("Chest").rotation));
+            Span("neck",Quaternion.Angle(B("Chest").rotation,B("Head").rotation));
+        }
+        Place();
+        foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+        foreach(var _ in Seconds(.6f))yield return null;
+        Vector2 trunkRest=default;Ranges();trunkRest=new Vector2(span["trunk"].y,span["neck"].y);span.Clear();
+        pad.MoveInput(Vector2.up);pad.SprintInput(true);
+        for(float end=Time.time+1.8f;Time.time<end;){Ranges();yield return null;}
+        foreach(var _ in Rest())yield return null;
+        if(c.Request(true))while(c.Attack!=null){Ranges();yield return null;}
+        legs.CrouchInput(true);
+        for(float end=Time.time+1;Time.time<end;){Ranges();yield return null;}
+        legs.CrouchInput(false);
+        foreach(var _ in Seconds(.6f))yield return null;
+        hp.Invulnerable=false;
+        take=Mathf.RoundToInt(hp.CurrentHealth-hp.maxHealth*.3f);if(take>0)hp.TakeDamage(take);state.Settle();
+        pad.MoveInput(new Vector2(0,.5f));
+        for(float end=Time.time+1.2f;Time.time<end;){Ranges();yield return null;}
+        react.Judge(Mathf.RoundToInt(hp.maxHealth*.3f),0,false,Vector3.forward);
+        for(float end=Time.time+.8f;Time.time<end;){Ranges();yield return null;}
+        foreach(var _ in Rest())yield return null;
+        hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
+        foreach(var _ in Seconds(1))yield return null;
+        Note($"more joint ranges (sprint, heavy strike, crouch, injured walk, heavy blow): elbows {span["elbow"].x:F0}-{span["elbow"].y:F0} degrees inside, knees {span["knee"].x:F0}-{span["knee"].y:F0}; chest against pelvis up to {span["trunk"].y:F0} (standing {trunkRest.x:F0}), head against chest up to {span["neck"].y:F0} (standing {trunkRest.y:F0})");
+        Ok(span["elbow"].x>=20 && span["knee"].x>=35,$"no elbow or knee folds past a living joint (elbows no tighter than {span["elbow"].x:F0}, knees {span["knee"].x:F0} degrees inside)");
+        Ok(span["trunk"].y<=65 && span["neck"].y<=55,$"the layered leans, drives and reactions keep the spine and neck within range (chest against pelvis {span["trunk"].y:F0}, head against chest {span["neck"].y:F0} degrees at most)");
+        Intact("after the corrective trial");
+    }
+    // A trial stepped from EditorApplication.update sits between frames, so the key goes down in the frame about to run
+    // (AbilityBindings reads its simulated press by frame number).
+    static void HoldKey(int slot)
+    {
+        AbilityBindings.SimPress(slot);
+        var f=typeof(AbilityBindings).GetField("simDownFrame",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+        if(f?.GetValue(null) is int[] frames)frames[slot]=Time.frameCount+1;
+    }
+    // The asset the Inspector edits (Decision rule 2): made once with the defaults the code carries.
+    public static void Tuning()
+    {
+        const string path="Assets/Resources/Loadout/RigTuning.asset";
+        if(!UnityEditor.AssetDatabase.LoadAssetAtPath<RigTuning>(path))
+        {
+            UnityEditor.AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<RigTuning>(),path);
+            UnityEditor.AssetDatabase.SaveAssets();
+        }
+        Debug.Log("RIG tuning asset at "+path+": "+(UnityEditor.AssetDatabase.LoadAssetAtPath<RigTuning>(path)!=null));
+        UnityEditor.EditorApplication.Exit(0);
+    }
+    static Vector3 FromHipsRoot()=>visual.InverseTransformPoint(B("Hips").position);
+}

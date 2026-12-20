@@ -241,8 +241,12 @@ if args[0]=='thumbtip':
     name=args[1];base=pose.STYLES[name];a0,t0=base['thumb']
     th=[[a0*t0[k][j] for k in range(3)] for j in range(2)];tip=[max(0,min(80,pose.tip_now(B,name,SIDE)[0]))]
     relaxed=pose.table(B,'Rest')
+    # TIP_MID=1: the middle joint is a hinge as well (one number, 0..65, carried by the base); only the base is searched freely.
+    hinged=bool(os.environ.get('TIP_MID'));mid=[float(os.environ.get('TIP_MID_START','30'))]
     def build():
-        S=dict(base);S['thumb']=(1,tuple(tuple(th[j][k] if j<2 else 0 for j in range(3)) for k in range(3)));S['tip']=tip[0];pose.STYLES['W']=S;return pose.table(B,'W')
+        S=dict(base);S['thumb']=(1,tuple(tuple(th[j][k] if j<2 else 0 for j in range(3)) for k in range(3)));S['tip']=tip[0]
+        if hinged:S['mid']=mid[0]
+        pose.STYLES['W']=S;return pose.table(B,'W')
     def limits(D):
         T=[D[SIDE+'Thumb'+str(j)] for j in (1,2,3)];lim=pose.THUMB_LIMIT
         over=max(0,abs(math.degrees(T[0].angle))-lim[0])
@@ -265,14 +269,17 @@ if args[0]=='thumbtip':
     best,m,h=cost();print('THUMBTIP start',name,'cost %.2f walls'%best,m[0],h[0],flush=True)
     random.seed(int(os.environ.get('WALL_SEED','7')))
     for it in range(int(os.environ.get('WALL_ITER','700'))):
-        save=([list(r) for r in th],tip[0])
+        save=([list(r) for r in th],tip[0],mid[0])
         r=random.random();k=18 if it<300 else 7
-        if r<.3:tip[0]=max(0,min(80,tip[0]+random.uniform(-1,1)*k))
+        if hinged and r>.65:mid[0]=max(0,min(65,mid[0]+random.uniform(-1,1)*k))
+        elif r<.3:tip[0]=max(0,min(float(os.environ.get('TIP_MOST','80')),tip[0]+random.uniform(-1,1)*k))
         else:
-            j=1 if random.random()<.7 else 0;q=random.randrange(3);th[j][q]+=random.uniform(-1,1)*(k if j else k*.5)
+            j=0 if hinged else 1 if random.random()<.7 or os.environ.get('TIP_BASE_FIXED') else 0;q=random.randrange(3)
+            if hinged and os.environ.get('TIP_BASE_FIXED'):continue;th[j][q]+=random.uniform(-1,1)*(k if j else k*.5)
             if random.random()<.3:tip[0]=max(0,min(80,tip[0]+random.uniform(-1,1)*k*.5))
         c,m2,h2=cost()
         if c<best:best,m,h=c,m2,h2
-        else:th,tip[0]=save[0],save[1]
+        else:th,tip[0],mid[0]=save[0],save[1],save[2]
     D=build()
+    if hinged:print('THUMBTIP mid hinge',name,'mid %.0f'%mid[0])
     print('THUMBTIP best',name,'thumb',tuple(tuple(round(th[j][k],1) if j<2 else 0 for j in range(3)) for k in range(3)),'tip %.0f'%tip[0],'walls',m[0],h[0],'limit over %.1f'%limits(D),'contact %.1fmm'%(contact(D)*1000),'base moved',[round(th[0][k]-start[0][k],1) for k in range(3)],'middle moved',[round(th[1][k]-start[1][k],1) for k in range(3)],' | '.join(m[2]+h[2]))
