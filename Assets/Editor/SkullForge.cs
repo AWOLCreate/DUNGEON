@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -249,6 +250,153 @@ public static class SkullForge
         Ok(pick==0,$"the strongest at small sizes is {names[pick]} (score {best:F3}); the master is variant A");
         Debug.Log($"SKULL results {count} checks, {errors} failures");
         if(Application.isBatchMode)EditorApplication.Exit(errors==0?0:1);
+    }
+    // --- Image-generated variations (R23.1, R23.11) ------------------------------------------------------------
+    // Made with local image generation: ComfyUI on this machine, Z-Image Turbo (z_image_turbo_bf16, qwen_3_4b text encoder,
+    // ae VAE; 9 steps, res_multistep, cfg 1, 1024 x 1024), nothing downloaded and no outside service. Each prompt asked
+    // for an original frontal skull emblem, flat graphic, thick black outline, on a flat bright green ground for keying:
+    //   a fierce/cracked: angular slanted sockets, crack from the crown, separate jaw with square teeth (seed 1101)
+    //   b sticker/shaded: angry sockets, carved cheekbones, clenched jaw, jagged forehead fracture (seed 1102)
+    //   c hollow/round: broad cranium, narrow chin, hollow sockets, woodcut-flat (seed 1103)
+    //   d blocky/flat: symmetrical, angular sockets, wide jaw (seed 2304)
+    // Raw generations are kept in Art/Super/Executions/Generated. Here each is keyed off its green ground (the colour is
+    // un-mixed from the edge pixels, so no green fringe), cropped, fitted to the procedural skull's box, scored at 32 and
+    // 48 px on dark and bright grounds alongside the procedural master A, and the strongest becomes the bone layer; the
+    // crimson ink ring stays its own procedural layer (ExecutionMark turns and fades it separately).
+    //   -executeMethod SkullForge.Generated    prints "SKULL results N checks, M failures"
+    static readonly string[] GenFiles={"gen_a_fierce_cracked","gen_b_sticker_shaded","gen_c_hollow_round","gen_d_blocky_flat"};
+    public static void Generated()
+    {
+        count=errors=0;
+        const string dir="Art/Super/Executions/Generated/";
+        var names=new System.Collections.Generic.List<string>{"procedural A (current master)"};
+        var layers=new System.Collections.Generic.List<Color[]>();
+        // The procedural bone layer as it is now.
+        var procTex=new Texture2D(2,2);procTex.LoadImage(File.ReadAllBytes(Bone));
+        layers.Add(procTex.width==N?procTex.GetPixels():new Color[N*N]);Object.DestroyImmediate(procTex);
+        foreach(var f in GenFiles)
+        {
+            var path=dir+f+".png";
+            if(!File.Exists(path)){Ok(false,"missing generation "+path);continue;}
+            var raw=new Texture2D(2,2);raw.LoadImage(File.ReadAllBytes(path));
+            var keyed=Key(raw,out float ground,out int fringe);
+            Object.DestroyImmediate(raw);
+            layers.Add(keyed);names.Add("generated "+f);
+            Ok(keyed[0].a==0 && keyed[N/2*N+N/2].a>.99f && fringe==0,$"{f}: keyed off its ground (ground spread {ground:F3}), transparent corners, opaque centre, no green fringe left ({fringe} px)");
+            Save(dir+f+"_keyed.png",keyed);
+        }
+        // Score every bone layer over the ink ring at the sizes that matter.
+        var inkTex=new Texture2D(2,2);inkTex.LoadImage(File.ReadAllBytes(Ink));var ink=inkTex.GetPixels();Object.DestroyImmediate(inkTex);
+        const int R=256;Color[] grounds={new(.06f,.055f,.05f),new(.91f,.9f,.86f)};int[] sizes={32,48};int cell=64;
+        var sheet=new Texture2D(cell*sizes.Length*grounds.Length+cell*2,cell*layers.Count,TextureFormat.RGBA32,false);
+        float best=-1;int pick=0;
+        for(int v=0;v<layers.Count;v++)
+        {
+            var full=new Color[N*N];for(int i=0;i<full.Length;i++)full[i]=Over(layers[v][i],ink[i]);
+            var img=Reduce(full,N,R);
+            float worst=float.MaxValue,sockets=0;
+            for(int g=0;g<grounds.Length;g++)for(int si=0;si<sizes.Length;si++)
+            {
+                int n=sizes[si];var small=Reduce(img,R,n);
+                float sum=0,area=0;
+                for(int y=0;y<cell;y++)for(int x=0;x<cell;x++)
+                {
+                    var bg=grounds[g];int sx=x-(cell-n)/2,sy=y-(cell-n)/2;
+                    if(sx>=0 && sy>=0 && sx<n && sy<n){var c=small[sy*n+sx];var o=Color.Lerp(bg,c,c.a);if(c.a>.05f){sum+=Mathf.Abs(Lum(o)-Lum(bg))*c.a;area+=c.a;}bg=o;}
+                    sheet.SetPixel((g*sizes.Length+si)*cell+x,(layers.Count-1-v)*cell+y,bg);
+                }
+                worst=Mathf.Min(worst,area>0?sum/area:0);
+                if(n==32)
+                {
+                    // Darkest socket pixel against the brow, both found on the emblem (the generations place their sockets differently).
+                    float brow=0,socket=1;
+                    for(int y=n/3;y<n*2/3;y++)for(int x=n/5;x<n*4/5;x++){var c=small[y*n+x];if(c.a<.9f)continue;float l=Lum(c);socket=Mathf.Min(socket,l);}
+                    for(int y=n*2/3;y<n*5/6;y++)for(int x=n*2/5;x<n*3/5;x++){var c=small[y*n+x];if(c.a>.9f)brow=Mathf.Max(brow,Lum(c));}
+                    sockets=Mathf.Max(0,brow-socket);
+                }
+            }
+            // Large preview beside the small ones.
+            var big=Reduce(full,N,cell);
+            for(int y=0;y<cell;y++)for(int x=0;x<cell*2;x++)
+            {
+                var bg=x<cell?grounds[0]:grounds[1];
+                var c=big[y*cell+(x%cell)];
+                sheet.SetPixel(cell*sizes.Length*grounds.Length+x,(layers.Count-1-v)*cell+y,Color.Lerp(bg,c,c.a));
+            }
+            // Legibility on the weaker ground counts first; socket contrast second.
+            float score=worst+.25f*sockets;
+            Debug.Log($"SKULL variant {names[v]}: contrast {worst:F3}, sockets {sockets:F3}, score {score:F3}");
+            if(score>best){best=score;pick=v;}
+        }
+        sheet.Apply();
+        var x3=new Texture2D(sheet.width*3,sheet.height*3,TextureFormat.RGBA32,false);
+        for(int y=0;y<x3.height;y++)for(int x=0;x<x3.width;x++)x3.SetPixel(x,y,sheet.GetPixel(x/3,y/3));
+        x3.Apply();
+        File.WriteAllBytes("Art/Super/Executions/skull_generated_variants_x3.png",x3.EncodeToPNG());
+        Object.DestroyImmediate(sheet);Object.DestroyImmediate(x3);
+        Ok(layers.Count==GenFiles.Length+1,$"{GenFiles.Length} image-generated variations keyed beside the procedural master; sheet Art/Super/Executions/skull_generated_variants_x3.png (rows: {string.Join(" | ",names)})");
+        // The strongest becomes the bone layer and the master (same files and GUIDs, so every reference holds).
+        var bone=layers[pick];
+        var all=new Color[N*N];for(int i=0;i<all.Length;i++)all[i]=Over(bone[i],ink[i]);
+        if(pick>0){Save(Bone,bone);Save(Master,all);AssetDatabase.Refresh();foreach(var path in new[]{Master,Bone})Import(path);AssetDatabase.Refresh();}
+        Ok(true,$"the strongest at 32 and 48 px is {names[pick]} (score {best:F3}); {(pick>0?"it is now the bone layer and master":"the procedural master stays")}");
+        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(Master);var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Master);
+        Ok(sprite && tex && tex.width==N && tex.height==N,"master is a 1024 x 1024 Sprite");
+        int edge=0;for(int x=0;x<N;x++){if(all[x].a>0)edge++;if(all[(N-1)*N+x].a>0)edge++;if(all[x*N].a>0)edge++;if(all[x*N+N-1].a>0)edge++;}
+        Ok(edge==0 && all[0].a==0,"transparent margin all round");
+        Sheet(tex);
+        Debug.Log($"SKULL results {count} checks, {errors} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(errors==0?0:1);
+    }
+    // Keys a generation off its flat ground: the ground colour is the median of the border, alpha falls with greenness
+    // (green beyond red and blue, relative to the ground's), and the colour is un-mixed from the ground at edge pixels. The emblem is then cropped and
+    // fitted into the procedural skull's box (centre 512,478 in top-down pixels, 660 px tall).
+    static Color[] Key(Texture2D raw,out float spread,out int fringe)
+    {
+        int w=raw.width,h=raw.height;var px=raw.GetPixels();
+        var border=new System.Collections.Generic.List<Color>();
+        for(int x=0;x<w;x+=4){border.Add(px[x]);border.Add(px[(h-1)*w+x]);}
+        for(int y=0;y<h;y+=4){border.Add(px[y*w]);border.Add(px[y*w+w-1]);}
+        float Med(System.Func<Color,float> f){var a=border.Select(f).OrderBy(v=>v).ToList();return a[a.Count/2];}
+        var bg=new Color(Med(c=>c.r),Med(c=>c.g),Med(c=>c.b));
+        spread=border.Average(c=>Mathf.Abs(c.r-bg.r)+Mathf.Abs(c.g-bg.g)+Mathf.Abs(c.b-bg.b));
+        var cut=new Color[w*h];
+        int x0=w,y0=h,x1=0,y1=0;
+        for(int i=0;i<px.Length;i++)
+        {
+            var c=px[i];
+            // Green-difference key: how green a pixel is beyond its red and blue, against how green the ground is. Black ink and
+            // ivory bone are not green at all (alpha 1); the ground is fully green (alpha 0); edge pixels fall in between.
+            float green=c.g-Mathf.Max(c.r,c.b),groundGreen=Mathf.Max(.05f,bg.g-Mathf.Max(bg.r,bg.b));
+            float a=Mathf.Clamp01(1-(green-.04f)/(groundGreen*.85f-.04f));
+            if(a<=0){cut[i]=Color.clear;continue;}
+            var u=a<1?new Color((c.r-(1-a)*bg.r)/a,(c.g-(1-a)*bg.g)/a,(c.b-(1-a)*bg.b)/a):c;
+            u.r=Mathf.Clamp01(u.r);u.g=Mathf.Clamp01(u.g);u.b=Mathf.Clamp01(u.b);
+            // Green spill: no keyed pixel may be greener than its red and blue allow.
+            u.g=Mathf.Min(u.g,Mathf.Max(u.r,u.b)+.04f);
+            u.a=a;cut[i]=u;
+            if(a>.5f){int x=i%w,y=i/w;x0=Mathf.Min(x0,x);x1=Mathf.Max(x1,x);y0=Mathf.Min(y0,y);y1=Mathf.Max(y1,y);}
+        }
+        // Fit: 660 px tall (or 600 wide at most), centred on the procedural skull's centre.
+        float bw=x1-x0+1,bh=y1-y0+1;
+        float s=Mathf.Min(660f/bh,600f/bw);
+        float cx=(x0+x1)*.5f,cy=(y0+y1)*.5f;
+        var dst=new Color[N*N];
+        fringe=0;
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++)
+        {
+            // dst rows are bottom-up like the source; the centre 478 top-down is 545 bottom-up.
+            float sx=cx+(x+.5f-512)/s,sy=cy+(y+.5f-(N-478))/s;
+            if(sx<0 || sy<0 || sx>=w-1 || sy>=h-1){dst[y*N+x]=Color.clear;continue;}
+            // Bilinear in premultiplied space.
+            int ix=(int)sx,iy=(int)sy;float fx=sx-ix,fy=sy-iy;
+            Color P(int xx,int yy){var c=cut[yy*w+xx];return new Color(c.r*c.a,c.g*c.a,c.b*c.a,c.a);}
+            var q=Color.Lerp(Color.Lerp(P(ix,iy),P(ix+1,iy),fx),Color.Lerp(P(ix,iy+1),P(ix+1,iy+1),fx),fy);
+            var o=q.a>0?new Color(q.r/q.a,q.g/q.a,q.b/q.a,q.a):Color.clear;
+            if(o.a>.05f && o.g>Mathf.Max(o.r,o.b)+.08f)fringe++;
+            dst[y*N+x]=o;
+        }
+        return dst;
     }
     static float Lum(Color c)=>.2126f*c.r+.7152f*c.g+.0722f*c.b;
     // Box reduction with premultiplied alpha.

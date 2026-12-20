@@ -16,16 +16,18 @@ public sealed partial class MonsterBrain : IExecutable
     public float Height=>data.height;
     public float Gap=>data.finishGap;
     public bool BareHanded=>data.finishUnarmed;
-    public ExecutionShape Physique=>ExecutionVariants.ShapeOf(data.height,data.radius,data.tribe==Tribe.Hound,
-        data.tribe is Tribe.Crystalback or Tribe.Burrower or Tribe.Deepcrawler or Tribe.Mimic);
+    // By the body it wears (data.Body: a Crypt Skeleton or Grave Knight wears the Scavenger frame, the Brood Mother the
+    // spider's), not its name: hounds and spiders go on their legs, a flier hangs above the floor.
+    public ExecutionShape Physique=>data.aloft>.5f?ExecutionShape.Flier:ExecutionVariants.ShapeOf(data.height,data.radius,data.Body is Tribe.Hound or Tribe.Spider,
+        data.Body is Tribe.Crystalback or Tribe.Burrower or Tribe.Deepcrawler or Tribe.Mimic);
     public Vector3 Core
     {
         get
         {
             var j=motion!=null?motion.Joint("Chest")??motion.Joint("Withers")??motion.Joint("Spine"):null;
             if(j)return j.position;
-            float share=Physique switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.6f,_=>.66f};
-            return transform.position+Vector3.up*data.height*share;
+            float share=Physique switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.6f,ExecutionShape.Flier=>.5f,_=>.66f};
+            return transform.position+Vector3.up*(data.aloft+data.height*share);
         }
     }
     public bool InSight(Vector3 from,Transform viewer)=>Clear(from,viewer);
