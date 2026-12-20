@@ -290,8 +290,6 @@ public static class EcologyCreatures
         }
         root.transform.localScale=Vector3.one*size;
         brain.posture=new EnemyPosture(2);
-        var guard=root.AddComponent<CreatureVariant>();
-        guard.rule=new VariantDefinition{id="knight",title="Grave Knight",tribe=Tribe.Knight,guard=.5f,guardArc=110};
         root.AddComponent<GraveKnight>();
         Ok(worn==4 && root.GetComponent<GraveKnight>(),$"the Grave Knight is a Skeleton a quarter larger in helm, breastplate and pauldrons ({worn} pieces) with a longer blade and a round to walk");
         Finish(root,d,"Knight");

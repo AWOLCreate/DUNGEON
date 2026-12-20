@@ -186,6 +186,23 @@ public static partial class EcologyCheck
         for(float until=Time.time+25;Time.time<until && Flat(knight.transform.position,gk.route[left])>1.2f;)yield return null;
         Ok(gk.Drawn>drawn && gk.Resumed>resumed && gk.Stop==left && Flat(knight.transform.position,gk.route[left])<=1.2f,
             $"Knight: a noise draws it off its round (state {looked}, {went:0.0} m from its stop), it looks, and it goes back to the very stop it left (stop {left}; {Flat(knight.transform.position,gk.route[left]):0.0} m from it) before going on");
+        // Its guard: what comes at its front is turned by half, what comes at its back is not. (Until pass 5 the prefab
+        // carried this as a component that could not be saved, so the Knight had no guard at all in play.)
+        {
+            knight.Life.ConfigureState(400,400,false);
+            var fore=new GameObject("Guard check, front").transform;var aft=new GameObject("Guard check, back").transform;
+            fore.position=knight.transform.position+knight.transform.forward*2;aft.position=knight.transform.position-knight.transform.forward*2;
+            bool guarding=gk.Guarding(fore.position),open=!gk.Guarding(aft.position);
+            int h0=knight.Life.CurrentHealth;knight.Life.ReceiveHit(Blow(aft,knight,40));int back=h0-knight.Life.CurrentHealth;
+            // Struck, it reels and its guard is down; the front blow is weighed once it stands again.
+            for(float until=Time.time+12;Time.time<until && !gk.Guarding(knight.transform.position+knight.transform.forward*2);)yield return null;
+            fore.position=knight.transform.position+knight.transform.forward*2;
+            bool up=gk.Guarding(fore.position);int turned=gk.Turned;
+            h0=knight.Life.CurrentHealth;knight.Life.ReceiveHit(Blow(fore,knight,40));int front=h0-knight.Life.CurrentHealth;
+            Ok(guarding && open && up && back==40 && front==20 && gk.Turned==turned+1 && !knight.GetComponents<MonoBehaviour>().Any(c=>!c),
+                $"Knight: its guard is its own and works in play: 40 at its back costs it {back}, 40 at its front {front} (guard {gk.guard}, arc {gk.guardArc}, turned {gk.Turned}); no component of its prefab is missing ({knight.GetComponents<MonoBehaviour>().Count(c=>!c)})");
+            Object.Destroy(fore.gameObject);Object.Destroy(aft.gameObject);
+        }
         // A Skeleton's call brings it: they stand together.
         Object.Destroy(knight.gameObject);yield return null;
         knight=Stand("Knight",mid-f*reach*.7f-r*3,-f);
