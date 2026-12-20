@@ -99,6 +99,7 @@ public static partial class AmbushCheck
             while(sweep.MoveNext())yield return sweep.Current;
             yield break;
         }
+        if(mode=="patterns"){var ps=PatternSuite(Seed);while(ps.MoveNext())yield return ps.Current;yield break;}
         Rules();
         var walk=Walkthrough(Seed);
         while(walk.MoveNext())yield return walk.Current;
