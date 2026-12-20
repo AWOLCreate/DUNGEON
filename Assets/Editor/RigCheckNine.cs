@@ -229,7 +229,8 @@ public static partial class RigCheck
     {
         public string name;
         public float together,best,fastBody,fastEye,armClear=9,bladeCover,armCover,lag,rms,match,blowBody=-1,blowEye=-1,blowAt=-1,endBody,endEye,peakBody,peakEye;
-        public int frames,mismatch,alone,fast,fastAlone;
+        public int frames,mismatch,alone,fast,fastAlone,parked,travelling;
+        public float pathBody,pathEye;
         public float coverFrom=9,coverTo=-1;
     }
     static IEnumerator EyeRun()
@@ -358,6 +359,10 @@ public static partial class RigCheck
                 if(near<.1f*topB && se[i]>Mathf.Max(.3f*topE,.008f))row.alone++;
                 if(se[i]>Mathf.Max(.6f*topE,.015f)){row.fast++;if(Mathf.Max(sb[i-1],Mathf.Max(sb[i],sb[i+1]))<.2f*topB)row.fastAlone++;}
             }
+            // Extent: how much of the body's hand's path the eye's hand covers, and how often it sits still while
+            // the body's is travelling (3 cm a frame or more against under 3 mm).
+            row.pathBody=sb.Sum();row.pathEye=se.Sum();
+            for(int i=1;i<n;i++)if(sb[i]>=.03f){row.travelling++;if(se[i]<.003f)row.parked++;}
             row.rms=Mathf.Sqrt(Enumerable.Range(0,n).Average(i=>(tb[i]-te[i])*(tb[i]-te[i])));
             int at=blow>=0?blow:release;
             if(at>=0){row.blowBody=tb[at];row.blowEye=te[at];row.blowAt=prog[at];}
@@ -369,7 +374,7 @@ public static partial class RigCheck
             Note($"eye {k.name}: {n} frames; arms nearest the aim {row.armClear:F3} of the picture's height (cover it {row.armCover:P0} of the time); the weapon crosses it {row.bladeCover:P0} of the time{(row.bladeCover>0?$" (from {row.coverFrom:F2} to {row.coverTo:F2} of the action)":"")}; "+
                 $"hand speed, eye against body: match {row.match:F2} with no shift, best at {row.lag:+0;-0;0} frames ({best:F2}); travel curves differ {row.rms:F2} rms; furthest at frame {row.peakBody:F0} (body) and {row.peakEye:F0} (eye), fastest{(k.school!=null?" after the release":"")} at frame {row.fastBody:F0} and {row.fastEye:F0}; the eye's hand moves while the body's is still in {row.alone} frames, and {row.fastAlone} of its {row.fast} fast frames fall where the body's is not moving; "+
                 (at>=0?$"at the {(blow>=0?"blow":"release")} ({row.blowAt:F2}) the body's hand is at {row.blowBody:F2} of its travel and the eye's at {row.blowEye:F2}; ":"no blow landed; ")+
-                $"at the end {row.endBody:F2} and {row.endEye:F2}; weapon shown in one view and not the other {row.mismatch} frames");
+                $"at the end {row.endBody:F2} and {row.endEye:F2}; the eye's hand covers {row.pathEye*100:F0} cm against the body's {row.pathBody*100:F0} ({row.pathEye/Mathf.Max(1e-4f,row.pathBody):F2}) and is still in {row.parked} of the {row.travelling} frames in which the body's travels; weapon shown in one view and not the other {row.mismatch} frames");
             foreach(var _ in Rest())yield return null;
         }
         UnityEngine.Object.Destroy(mark.gameObject);
@@ -378,6 +383,13 @@ public static partial class RigCheck
         var strikes=rows.Where(r=>!r.name.EndsWith("cast")).ToList();var casts=rows.Where(r=>r.name.EndsWith("cast")).ToList();
         var nearest=rows.OrderBy(r=>r.armClear).First();
         Ok(rows.Count>=12 && rows.All(r=>r.armCover==0),$"the first-person arms never cover the aim (R5.6): through {strikes.Count} strikes and {casts.Count} casts no forearm, hand or finger comes within {aim:F2} of the picture's height of its centre (nearest {nearest.armClear:F3}: {nearest.name})");
+        // Extent: a school's gesture made with a staff in the hand is seen for what it is, as much of it as of a strike.
+        if(casts.Count>0 && strikes.Count>0)
+        {
+            float Share(EyeRow r)=>r.pathEye/Mathf.Max(1e-4f,r.pathBody);
+            var least=casts.OrderBy(Share).First();
+            Ok(casts.All(r=>Share(r)>=.25f),$"a school's gesture with a staff in the hand is seen in the first-person view for what it is: the hand in the view covers at least {Share(least):F2} of the path the body's hand does ({least.name}; {string.Join(", ",casts.Select(r=>$"{r.name} {Share(r):F2}"))}), where a strike shows {strikes.Min(Share):F2} to {strikes.Max(Share):F2} of its own");
+        }
         if(strikes.Count>0)
         {
             var longest=strikes.OrderByDescending(r=>r.bladeCover).First();
@@ -453,7 +465,7 @@ public static partial class RigCheck
     sealed class Phases
     {
         public string name,id;
-        public float windBack,windAt,hipAway,weightBack,weightOn,sink,hipPeak,chestPeak,handPeak,hipTurn,chestTurn,carry,carryTime,speedOut,rest,endJump,back,recoverSpeed,strikeSpeed,slide,active0,active1,total,sinkAt;
+        public float windBack,windAt,hipAway,weightBack,weightOn,sink,hipPeak,chestPeak,handPeak,hipTurn,chestTurn,carry,carryTime,speedOut,rest,endJump,back,recoverSpeed,strikeSpeed,slide,active0,active1,total,sinkAt,brake;
     }
     static IEnumerator PhasesRun()
     {
@@ -520,6 +532,10 @@ public static partial class RigCheck
             for(int i=far+1;i<n;i++)row.recoverSpeed=Mathf.Max(row.recoverSpeed,Speed(i));
             row.endJump=Enumerable.Range(over,Mathf.Min(2,n-over)).Max(i=>Mathf.Max(0,(hand[i]-hand[i-1]).magnitude-(hand[i-1]-hand[i-2]).magnitude));
             row.rest=Enumerable.Range(n-6,5).Average(i=>Speed(i));
+            // Coming to rest: the most speed the hand loses in one frame as the strike ends (its last six frames and
+            // the three after, never before its blow has ended: a fist stopping at full reach is the blow itself), as a share of its fastest. A hand that stops dead loses all it has in one frame.
+            int ended=over;for(int i=0;i<over;i++)if(t[i]>=row.active1){ended=i;break;}
+            for(int i=Mathf.Max(Mathf.Max(2,over-6),ended+2);i<Mathf.Min(n,over+4);i++)row.brake=Mathf.Max(row.brake,(Speed(i-1)-Speed(i))/Mathf.Max(.01f,row.strikeSpeed));
             rows.Add(row);
             Note($"phases {name} hand speed by frame, m/s (strike from frame {i0}, action over at {over}): {string.Join(" ",Enumerable.Range(1,n-1).Select(i=>Speed(i).ToString("F1")))}");
             Note($"phases {name} ({a.id}, strikes {row.active0:F2}-{row.active1:F2} s of {row.total:F2}): winds back {row.windBack*100:F1} cm by {row.windAt:F2} s, hips {row.hipAway:+0;-0} deg away; weight goes back {-row.weightBack*100:F1} cm then on {row.weightOn*100:F1} cm; pelvis sinks {row.sink*100:F1} cm (at {row.sinkAt:F2} s); "+
@@ -533,6 +549,6 @@ public static partial class RigCheck
         Ok(rows.All(r=>r.weightOn-r.weightBack>.015f && r.sink>.004f),$"centre of gravity: the pelvis lowers and the weight goes from the back foot onto the blow ({Each(r=>$"{(r.weightOn-r.weightBack)*100:F1} cm, sinks {r.sink*100:F1}")})");
         Ok(rows.All(r=>r.hipTurn>5 && r.hipPeak<=r.chestPeak+.001f && r.chestPeak<=r.handPeak+.02f),$"hip drive and the delayed shoulder: the hips turn fastest first, the shoulders after, the hand last ({Each(r=>$"{r.hipPeak:F2}/{r.chestPeak:F2}/{r.handPeak:F2} s")})");
         Ok(rows.All(r=>r.carry>.1f && r.carryTime>.03f),$"follow-through: the hand does not stop where it strikes; it carries on along the blow and slows over a distance ({Each(r=>$"{r.carry*100:F0} cm in {r.carryTime:F2} s")})");
-        Ok(rows.All(r=>r.rest<.35f && r.recoverSpeed<r.strikeSpeed && r.endJump<.01f),$"recovery: the hand returns slower than it struck, passes into the stance without a jump as the strike ends, and is at rest 0.6 s after ({Each(r=>$"{r.recoverSpeed:F1} against {r.strikeSpeed:F1} m/s, {r.endJump*100:F1} cm of a jump as it ends")})");
+        Ok(rows.All(r=>r.rest<.35f && r.recoverSpeed<r.strikeSpeed && r.endJump<.01f && r.brake<.35f),$"recovery: the hand returns slower than it struck, passes into the stance without a jump as the strike ends, comes to rest over several frames (it loses {rows.Max(r=>r.brake)*100:F0} % of its fastest speed in one frame at most: {Each(r=>$"{r.brake*100:F0}")}), and is at rest 0.6 s after ({Each(r=>$"{r.recoverSpeed:F1} against {r.strikeSpeed:F1} m/s, {r.endJump*100:F1} cm of a jump as it ends")})");
     }
 }
