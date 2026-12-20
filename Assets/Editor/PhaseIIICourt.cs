@@ -17,6 +17,7 @@ public static partial class PhaseIIIBuild
         value.color=color;value.SetFloat("_Smoothness",.18f);EditorUtility.SetDirty(value);
         return value;
     }
+    public const float BruteBlock=.6f;
     public static void Build()
     {
         First();
@@ -36,6 +37,10 @@ public static partial class PhaseIIIBuild
             Cut("Smash","KnuckleR1",40,1.83f,1.253f,.33f,.75f,.424f,1,Defense.None),
             Cut("Drive","KnuckleR1",32,2.32f,.79f,.304f,.67f,.31f,1,Defense.WeaponOnly,.48f));
         b.resist=.78f;b.turnSpeed=117;
+        // What stops a man walking into it is narrower than the room it takes up (its radius: spacing, reach, how it
+        // moves). At 0.86 m he stood 0.8 m of air from its belly and a light cut landed in a band of 0.10 m; at 0.6 m
+        // he stands just clear of its hanging fists and the band is as wide as on the other creatures (EcologyCheck.Brute).
+        {var body=PrefabUtility.LoadPrefabContents(Dir+"Brute.prefab");body.GetComponent<CapsuleCollider>().radius=BruteBlock;PrefabUtility.SaveAsPrefabAsset(body,Dir+"Brute.prefab");PrefabUtility.UnloadPrefabContents(body);}
         foreach(var attack in b.attacks){attack.opening=.7f;attack.turn=21;}
         b.harvest=new[]{Drop(Item("Horn","Brute Horn",6,45)),Drop(Item("Thick","Thick Hide",9,55),.85f),
             Drop(Item("Bone","Dense Bone",7,35),.7f,2)};

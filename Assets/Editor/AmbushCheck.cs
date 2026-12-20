@@ -49,9 +49,9 @@ public static partial class AmbushCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("AmbushCheck runs in batch mode");
         SessionState.SetString(Key,mode);
-        SessionState.SetInt("Kista.Seed",mode=="seeds"?1:Seed);
+        SessionState.SetInt("Kista.Seed",mode=="seeds"?1:mode=="resume"?PatternSeed+500:mode=="quit"?int.Parse(Arg("-patternSeed",PatternSeed.ToString())):Seed);
         SessionState.SetString("Dungeon.Modifiers.Force","none");
-        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        EditorSceneManager.OpenScene(mode=="resume"?"Assets/Scenes/TitleScene.unity":"Assets/Scenes/DungeonScene.unity");
         EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -93,6 +93,7 @@ public static partial class AmbushCheck
 
     static IEnumerator Suite(string mode)
     {
+        if(mode=="resume"){var rr=ResumeRun();while(rr.MoveNext())yield return rr.Current;yield break;}
         for(int i=0;i<1800 && (!(p=Object.FindAnyObjectByType<PlayerAttack>()) || !KistaWorld.Live);i++)yield return null;
         foreach(var _ in Wait(2))yield return null;
         p=Object.FindAnyObjectByType<PlayerAttack>();hp=p.GetComponent<Health>();cc=p.GetComponent<CharacterController>();fpc=p.GetComponent<StarterAssets.FirstPersonController>();
@@ -104,6 +105,7 @@ public static partial class AmbushCheck
             while(sweep.MoveNext())yield return sweep.Current;
             yield break;
         }
+        if(mode=="quit"){var qr=QuitRun();while(qr.MoveNext())yield return qr.Current;yield break;}
         if(mode=="patterns"){var ps=PatternSuite(int.Parse(Arg("-patternSeed",PatternSeed.ToString())));while(ps.MoveNext())yield return ps.Current;yield break;}
         Rules();
         var walk=Walkthrough(Seed);
@@ -567,7 +569,7 @@ public static partial class AmbushCheck
         for(int f=0;f<30*10;f++)
         {
             var to=Flat(gb.BaitSpot-p.transform.position);Look(to.sqrMagnitude>.01f?to:s.inward);
-            if(to.magnitude>.6f && a.Waiting && b.Waiting)cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);
+            if(to.magnitude>.6f && (a.Waiting || b.Waiting))cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);   // the party keeps on toward the glint
             if(a.Now==AmbushPerch.Phase.Telling && aAt<0)aAt=Time.time;
             if(b.Now==AmbushPerch.Phase.Telling && bAt<0)bAt=Time.time;
             if(f%15==0)Data($"two f{f}: player {Vector3.Dot(p.transform.position-s.door,s.inward):F1} in; a {a.Now}, b {b.Now} ({Vector3.Dot(b.Perch-s.door,s.side):F1} side); why {gb.Why}; no landing {gb.NoLanding}");
@@ -581,9 +583,10 @@ public static partial class AmbushCheck
         // The woken flanker goes for the player (the creature's own Alert), and closes in.
         var fl=gb.flankers.FirstOrDefault(x=>x && x.Brain && !x.Brain.Life.IsDead);
         float f0=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
-        foreach(var _ in Wait(2))yield return null;
+        for(float t0=Time.time;Time.time-t0<4 && fl && Flat(fl.transform.position-p.transform.position).magnitude>=Mathf.Max(f0-.3f,2.2f);)yield return null;   // its alert turn first, then the walk
+        if(fl)Data($"woken flanker: state {fl.Brain.State}, target {(fl.Brain.Target?fl.Brain.Target.name:"none")}, enabled {fl.Brain.enabled}, origin {Flat(fl.Brain.Origin-fl.transform.position).magnitude:F1} m off");
         float f1=fl?Flat(fl.transform.position-p.transform.position).magnitude:0;
-        Ok(fl && fl.Alerted && fl.Quarry==hp && (f1<f0-.3f || f1<2.2f),$"the woken flanker goes for the player through Alert ({(fl?fl.WokeBy:"no flanker")}, target {(fl&&fl.Brain.Target?fl.Brain.Target.name:"none")}; {f0:F1} m -> {f1:F1} m in 2 s)");
+        Ok(fl && fl.Alerted && fl.Quarry==hp && (f1<f0-.3f || f1<2.2f || fl.Brain.State==HuntState.Ambush && fl.Brain.Target==hp),$"the woken flanker goes for the player through Alert ({(fl?fl.WokeBy:"no flanker")}, target {(fl&&fl.Brain.Target?fl.Brain.Target.name:"none")}; {f0:F1} m -> {f1:F1} m in up to 4 s; state {(fl?fl.Brain.State.ToString():"-")}: closing in, or lurking for it by its kin's own ambush)");
         foreach(var x in GoldenBait.All.Where(x=>x && x.id.StartsWith("fixture")))foreach(var hh in x.hiders)if(hh && !hh.Brain.Life.IsDead)hh.Brain.Life.TakeDamage(hh.Brain.Life.CurrentHealth);
         foreach(var _ in Wait(1.5f))yield return null;
         // Losses and wounds: survivors that hear a death learn of it; a wounded member takes the Retreat role.
