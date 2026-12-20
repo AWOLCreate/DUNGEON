@@ -62,9 +62,16 @@ public class Health : MonoBehaviour
             if(Scale!=null && amount>0)amount=Mathf.Max(1,Scale(hit,amount));
         }
         else if(Scale!=null)amount=Mathf.Max(1,Scale(hit,amount));
-        TakeDamage(amount);
-        if(!isDead)Impact?.Invoke(hit);
+        // Section 37: the blow's own source is the dealer of whatever health it takes (and of anything its reaction adds).
+        var outer=Dealer;Dealer=hit.source;
+        try{TakeDamage(amount);if(!isDead)Impact?.Invoke(hit);}
+        finally{Dealer=outer;}
     }
+    // Section 37: who is dealing the damage being applied right now. Null for anything without an owner: a trap, a fall,
+    // a hazard, the clock. Set only around the call that applies it (ReceiveHit above; a status tick; a player-owned device).
+    public static Transform Dealer;
+    // Health actually lost (always above zero) and who dealt it, raised before death is processed so a lethal blow counts.
+    public static event Action<Health,int,Transform> Lost;
     public void ReceiveHit(int amount,Vector3 source,float stagger=0,float push=0)
     {
         if(isDead || amount<=0)return;
@@ -82,8 +89,10 @@ public class Health : MonoBehaviour
     {
         if (isDead || Invulnerable) return;
 
+        int before = currentHealth;
         currentHealth -= amount;
         currentHealth = Mathf.Max(0, currentHealth);
+        if(before>currentHealth)Lost?.Invoke(this,before-currentHealth,Dealer);
         if(Debug.isDebugBuild)Debug.Log(gameObject.name + " took damage: " + amount);
         DamageTaken?.Invoke(amount);
         AnyDamage?.Invoke(this,amount);

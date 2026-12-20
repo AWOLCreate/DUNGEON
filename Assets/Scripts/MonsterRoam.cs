@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using Random=UnityEngine.Random;
+
+// Section 35: territories instead of one room, and section 49: what a creature does when no player is near.
+//
+// Territory. A creature's first den is its Home. A species that roams (EcologyTuning senses: roamRooms) moves its den from
+// room to connected room, never further than roamRooms joins from Home, resting between moves; a pack moves together.
+// A move is MonsterBrain.Resettle: the whole way has to be a complete NavMesh path, the creature walks it, and nothing is
+// ever placed. Species with roamRooms 0 (the Brute on its ground, the Crystalback on its seam, the Sentinel at its post,
+// the ambushers) stay where they were put, as before. The leash is the definition's, scaled by the species' pursuit.
+//
+// Fidelity. PopulationLedger gives each creature a tier from the nearest living player (never the camera):
+//   Full     everything, every frame.
+//   Reduced  the same behaviour; it looks about less often.
+//   Simple   resting or travelling only: it walks its mesh path corner to corner without body casts, looks about rarely,
+//            starts no quarrels. Anything that needs more (a sound, a quarry, a blow, a trail, a door) puts it back to Full
+//            behaviour on the spot, at the same place with the same health.
+// Changing tier never moves a creature, heals it or makes another.
+public sealed partial class MonsterBrain
+{
+    public SimTier Tier {get;internal set;}
+    // Hurt or fighting, it stays at full fidelity until this time whatever the distance.
+    internal float fullUntil;
+    public Vector3 Home {get;private set;}
+    public int HomeRoom {get;private set;}=-1;
+    public int Roams {get;private set;}
+    public int FarSteps {get;private set;}
+    public int SoughtAllies {get;private set;}
+    public float Leash=>data.leash*Senses.pursuit;
+    float ScanPace=>Tier==SimTier.Full?1:Tier==SimTier.Reduced?EcologyTuning.Live.tiers.reducedPace:EcologyTuning.Live.tiers.simplePace;
+    bool homeSet,gateNear,hasRally;
+    float nextRoam,nextGate,rallyBy;
+    int graphSeen=-1,farAt;
+    Vector3[] farWay;
+    Vector3 farGoal,rally;
+    static readonly List<int> options=new();
+    static readonly List<float> weights=new();
+
+    void Rooted()
+    {
+        if(homeSet && graphSeen==RoomGraph.Version)return;
+        if(!homeSet){Home=Origin;homeSet=true;nextRoam=Time.time+Senses.roamEvery*Random.Range(.4f,1.2f);}
+        // The plan grew overnight (or a trial changed the graph): rooms are looked up again and any stored way is dropped.
+        graphSeen=RoomGraph.Version;HomeRoom=RoomGraph.RoomOf(Home);farWay=null;
+    }
+    // Without a quarry, with nothing to listen to and nothing to pick up: time to move on?
+    bool Roam()
+    {
+        var row=Senses;
+        if(row.roamRooms<=0 || DungeonParty.Guest || migrating || !RoomGraph.Ready)return false;
+        if(State!=HuntState.Idle && State!=HuntState.Patrol)return false;
+        Rooted();
+        if(Time.time<nextRoam || HomeRoom<0)return false;
+        // Rested: the next rest is as long again, give or take, and shorter in a restless dungeon.
+        nextRoam=Time.time+row.roamEvery*Random.Range(.6f,1.5f)/Mathf.Max(.5f,DungeonDirector.Activity);
+        // In a pack, the others follow the one that moves: only one of them chooses.
+        if(row.packRoam)
+            foreach(var peer in group)
+                if(peer!=this && peer.data.tribe==data.tribe && !peer.Life.IsDead && peer.GetInstanceID()<GetInstanceID() &&
+                    (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange && DungeonDirector.Unoccupied(peer))return false;
+        int here=RoomGraph.RoomOf(Origin);
+        if(here<0)return false;
+        options.Clear();weights.Clear();float total=0;
+        foreach(int next in RoomGraph.Neighbours(here))
+        {
+            int hops=RoomGraph.Hops(HomeRoom,next);
+            if(hops<0 || hops>row.roamRooms || !RoomGraph.Suits(data,next))continue;
+            // Emptier rooms draw it (natural redistribution); rooms others already keep draw it less, so nobody piles up.
+            int kept=0;
+            foreach(var peer in group)
+                if(peer!=this && !peer.Life.IsDead && !(row.packRoam && peer.data.tribe==data.tribe && (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange) &&
+                    RoomGraph.RoomOf(peer.Origin)==next)kept++;
+            float w=1f/(1+kept*2);
+            options.Add(next);weights.Add(w);total+=w;
+        }
+        if(options.Count==0)return false;
+        float roll=Random.value*total;int pick=options[0];
+        for(int i=0;i<options.Count;i++){roll-=weights[i];if(roll<=0){pick=options[i];break;}}
+        // Its own corner of the room, not the middle everyone would choose.
+        float spread=Mathf.Max(1,RoomGraph.Size(pick)*.22f);
+        var off=Random.insideUnitCircle*spread;
+        var den=RoomGraph.Position(pick)+new Vector3(off.x,0,off.y);
+        if(!Resettle(den) && !Resettle(RoomGraph.Position(pick)))return false;
+        Roams++;
+        if(row.packRoam)
+            foreach(var peer in group)
+            {
+                if(peer==this || peer.data.tribe!=data.tribe || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange || !DungeonDirector.Unoccupied(peer))continue;
+                var beside=Random.insideUnitCircle*2.2f;
+                peer.Rooted();
+                if(peer.Resettle(Origin+new Vector3(beside.x,0,beside.y))){peer.Roams++;peer.nextRoam=nextRoam;}
+            }
+        return true;
+    }
+    // True when this frame was dealt with the simple way (section 49). False: run the full hunt.
+    bool Distant()
+    {
+        if(Tier<SimTier.Simple || Target || Committed || Tracking || Carrying || knock.sqrMagnitude>.0001f || DungeonParty.Guest)return false;
+        if(State!=HuntState.Idle && State!=HuntState.Patrol && State!=HuntState.Migrate)return false;
+        // A shut door near by is worked (or balked at) by the full behaviour.
+        if(Time.time>=nextGate)
+        {
+            nextGate=Time.time+.5f;gateNear=false;
+            foreach(var gate in DungeonGate.Gates)
+                if(!gate.IsOpen && (gate.transform.position-Pos).sqrMagnitude<16){gateNear=true;break;}
+        }
+        if(gateNear)return false;
+        if(Time.time>=nextScan)Scan();
+        if(Target)return false;
+        if(!migrating)
+        {
+            if(State!=HuntState.Idle)Enter(HuntState.Idle);
+            Roam();
+            return true;
+        }
+        if(farWay==null || farGoal!=Origin)
+        {
+            farWay=null;
+            if(NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas) && NavMesh.SamplePosition(Origin,out var b,1.5f,NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete)farWay=path.corners;
+            // No whole way any more (the floor changed): it stays where it has got to. It is never put anywhere.
+            if(farWay==null){migrating=false;Origin=Pos;Enter(HuntState.Idle);return true;}
+            farAt=1;farGoal=Origin;
+            if(State!=HuntState.Migrate)Enter(HuntState.Migrate);
+        }
+        if(farAt>=farWay.Length || Time.time>migrateBy)
+        {
+            if(Flat(Origin-Pos).magnitude>=1)Origin=Pos;
+            migrating=false;farWay=null;
+            Enter(HuntState.Idle);
+            return true;
+        }
+        var to=farWay[farAt]-Pos;
+        float step=data.speed*.5f*Chill*Time.deltaTime;
+        if(to.magnitude<=step){transform.position=farWay[farAt];farAt++;}
+        else{transform.position=Pos+to.normalized*step;Turn(Flat(to),data.turnSpeed);}
+        Goal=Origin;FarSteps++;
+        return true;
+    }
+    // Its den can no longer be walked to (the floor changed overnight): it makes its stand where it is. Nothing is moved.
+    internal void Strand(){migrating=false;farWay=null;Origin=Pos;}
+    // Section 35: hurt and running, a creature that keeps company makes for its kin rather than an empty den.
+    void SeekAllies()
+    {
+        var row=Senses;hasRally=false;
+        if(row.seekAllies<=0)return;
+        float best=row.seekAllies*row.seekAllies;MonsterBrain friend=null;
+        foreach(var peer in group)
+        {
+            if(peer==this || peer.Life.IsDead || peer.data.tribe!=data.tribe)continue;
+            float d=(peer.Pos-Pos).sqrMagnitude;
+            // Kin already beside it are no help to run to.
+            if(d<36 || d>=best || !Walkable(peer.Pos))continue;
+            best=d;friend=peer;
+        }
+        if(!friend)return;
+        hasRally=true;rally=friend.Pos;SoughtAllies++;
+        rallyBy=Time.time+Mathf.Sqrt(best)/Mathf.Max(.5f,data.speed)+4;
+        fleeUntil=Mathf.Max(fleeUntil,rallyBy);
+    }
+    // Running to its kin, in or out of its pursuer's sight. True while it is still on the way.
+    bool Rallying()
+    {
+        if(!hasRally)return false;
+        if(State!=HuntState.Flee || Committed){hasRally=false;return false;}
+        if(Flat(rally-Pos).magnitude>3 && Time.time<rallyBy)
+        {
+            lost=Mathf.Max(lost,Time.time+1);
+            Go(rally,data.speed*1.05f);
+            return true;
+        }
+        // Arrived: kin in earshot are told where the trouble was last seen (what it knows, not where the quarry is now).
+        hasRally=false;
+        Calls++;
+        Stimulus.Emit(Eye,transform,NoiseKind.Shout);
+        foreach(var peer in group)
+        {
+            if(peer==this || peer.Life.IsDead || peer.Target || peer.data.tribe!=data.tribe || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange)continue;
+            if(peer.State==HuntState.Flinch || peer.State==HuntState.Stagger || peer.Committed)continue;
+            peer.HeardAt=last;peer.HeardTime=Time.time;peer.HeardKind=NoiseKind.Shout;
+            peer.Suspicion=1;
+            peer.Enter(HuntState.Investigate);
+        }
+        Enter(HuntState.Position);
+        return false;
+    }
+}
