@@ -17,6 +17,9 @@ public static class GuardWarningCheck
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
+        // -guardSeed N builds that Kista layout (the intermittent no-engagement runs came from particular seeds).
+        var args=Environment.GetCommandLineArgs();int given=Array.IndexOf(args,"-guardSeed");
+        if(given>=0 && given+1<args.Length)SessionState.SetInt("Kista.Seed",int.Parse(args[given+1]));
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
@@ -27,7 +30,7 @@ public static class GuardWarningCheck
         if(!EditorApplication.isPlaying)return;
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception e){Debug.LogException(e);fails++;}
-        SessionState.SetBool(Key,false);
+        SessionState.SetBool(Key,false);SessionState.EraseInt("Kista.Seed");
         EditorApplication.update-=Tick;
         Debug.Log($"GUARD results {checks} checks, {fails} failures");
         EditorApplication.Exit(fails>0?1:0);
@@ -35,6 +38,7 @@ public static class GuardWarningCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
+        Debug.Log($"GUARD note: seed {KistaWorld.Live.plan.seed}");
         // Let the generated hall settle (spawners, lights, brains) on game time, not on a frame count.
         foreach(var _ in TrialWait.Seconds(.7f))yield return null;
         var who=DungeonParty.Local<PlayerAttack>();var life=who.GetComponent<Health>();
@@ -58,19 +62,44 @@ public static class GuardWarningCheck
         var body=who.GetComponent<CharacterController>();
         if(body)body.enabled=false;who.transform.position=stand.position+Vector3.up*.1f;if(body)body.enabled=true;
         yield return null;
-        var at=stand.position+who.transform.forward*4;
-        for(int turn=0;turn<12;turn++)
+        // Where the Hound starts: 4 m off on open floor it can really cross. A clear NavMesh line alone was not enough
+        // (seeds 1068993312, 1437423671: the Hound saw the player and pursued, but never moved off its spawn point; QA
+        // 2026-12-19), so a spot also needs the same floor height, a complete path, and nothing solid in between at knee
+        // and chest height. Every spot that qualifies is kept, so a Hound that still has not moved is placed at the next.
+        var spots=new System.Collections.Generic.List<Vector3>();
+        foreach(float dist in new[]{4f,3.5f,5f})for(int turn=0;turn<12;turn++)
         {
-            var tryAt=stand.position+Quaternion.Euler(0,turn*30,0)*Vector3.forward*4;
-            if(UnityEngine.AI.NavMesh.SamplePosition(tryAt,out var ground,1,UnityEngine.AI.NavMesh.AllAreas) && !UnityEngine.AI.NavMesh.Raycast(stand.position,ground.position,out _,UnityEngine.AI.NavMesh.AllAreas)){at=ground.position;break;}
+            var tryAt=stand.position+Quaternion.Euler(0,turn*30,0)*Vector3.forward*dist;
+            if(!UnityEngine.AI.NavMesh.SamplePosition(tryAt,out var ground,1,UnityEngine.AI.NavMesh.AllAreas) || UnityEngine.AI.NavMesh.Raycast(stand.position,ground.position,out _,UnityEngine.AI.NavMesh.AllAreas))continue;
+            if(Mathf.Abs(ground.position.y-stand.position.y)>.25f)continue;
+            var route=new UnityEngine.AI.NavMeshPath();
+            if(!UnityEngine.AI.NavMesh.CalculatePath(ground.position,stand.position,UnityEngine.AI.NavMesh.AllAreas,route) || route.status!=UnityEngine.AI.NavMeshPathStatus.PathComplete)continue;
+            bool blocked=false;
+            foreach(float h in new[]{.35f,.9f,1.4f})
+                foreach(var hit in Physics.RaycastAll(ground.position+Vector3.up*h,stand.position-ground.position,Vector3.Distance(ground.position,stand.position),Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                    if(!hit.transform.IsChildOf(who.transform))blocked=true;
+            if(!blocked)spots.Add(ground.position);
         }
-        var foe=UnityEngine.Object.Instantiate(hound.prefab,at,Quaternion.LookRotation(Vector3.ProjectOnPlane(who.transform.position-at,Vector3.up))).GetComponent<MonsterBrain>();
+        if(spots.Count==0)spots.Add(stand.position+who.transform.forward*4);
+        int spot=0;var at=spots[0];
+        Debug.Log($"GUARD note: {spots.Count} open spawn spots around {stand.position}; first {at}");
+        MonsterBrain Spawn(Vector3 p)=>UnityEngine.Object.Instantiate(hound.prefab,p,Quaternion.LookRotation(Vector3.ProjectOnPlane(who.transform.position-p,Vector3.up))).GetComponent<MonsterBrain>();
+        var foe=Spawn(at);
         int agreed=0,wrong=0,windups=0;MonsterStrike seen=null;float seenAt=-1;
         bool unarmed=!who.GetComponent<CombatController>().Weapon;
+        float placed=Time.time;
         for(float end=Time.time+70;Time.time<end && (GuardWarning.Warned<2 || windups<5);)
         {
             yield return null;
             if(!foe)break;
+            // Engagement watchdog (setup only): no wind-up yet and the Hound has not left its spot after 6 s: next spot.
+            if(windups==0 && Time.time-placed>6 && Vector3.Distance(foe.transform.position,at)<.5f && spot+1<spots.Count)
+            {
+                Debug.Log($"GUARD note: Hound stuck at {at} (state {foe.State}, target {(foe.Target?foe.Target.name:"none")}); trying spot {spot+1} of {spots.Count}");
+                UnityEngine.Object.Destroy(foe.gameObject);
+                at=spots[++spot];foe=Spawn(at);placed=Time.time;
+                continue;
+            }
             if(foe.State==HuntState.Prepare && foe.Strike!=null && foe.AttackTime>.1f && foe.Target==life)
             {
                 var want=GuardWarning.Classify(foe.Strike,!unarmed,true);
