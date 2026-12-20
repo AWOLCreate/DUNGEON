@@ -368,9 +368,24 @@ public sealed partial class MonsterBrain : MonoBehaviour
             var hit=obstacles[i];
             // Standing a little sunk into the floor (set down by a drop or a spawn a few centimetres low), the floor itself is not a wall.
             if(hit.distance<=0 && hit.collider.bounds.max.y<Pos.y+.3f)continue;
+            // Already overlapping something solid (set down or pushed into a low prop the NavMesh does not know about): the
+            // cast cannot say which way is out, so every direction read as a wall and the creature stood there for good
+            // (QA 2026-12-19, GuardWarningCheck seed 1068993312: a Hound spawned into a 0.46 m box). A step that leads
+            // out of the overlap is allowed; one that goes deeper is not.
+            if(hit.distance<=0 && OutOf(hit.collider,dir))continue;
             if(!hit.collider.GetComponentInParent<MonsterBrain>() && !hit.collider.GetComponentInParent<LootItem>() && hit.normal.y<.64f)return false;
         }
         return true;
+    }
+    // True when moving along dir takes the body away from a collider it already overlaps.
+    bool OutOf(Collider c,Vector3 dir)
+    {
+        var mid=Pos+Vector3.up*(data.height*.5f);
+        bool exact=!(c is MeshCollider mc) || mc.convex;
+        var near=exact?c.ClosestPoint(mid):c.bounds.center;
+        var away=Flat(mid-near);
+        if(away.sqrMagnitude<1e-6f)away=Flat(mid-c.bounds.center);
+        return away.sqrMagnitude<1e-6f || Vector3.Dot(Flat(dir),away)>0;
     }
     void Step(Vector3 v)
     {

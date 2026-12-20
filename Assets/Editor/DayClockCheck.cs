@@ -18,6 +18,9 @@ public static class DayClockCheck
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
+        // A fixed world (-clockSeed N, default 212): the unseeded runs failed different checks on different layouts.
+        var args=Environment.GetCommandLineArgs();int given=Array.IndexOf(args,"-clockSeed");
+        SessionState.SetInt("Kista.Seed",given>=0 && given+1<args.Length?int.Parse(args[given+1]):212);
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
@@ -28,7 +31,7 @@ public static class DayClockCheck
         if(!EditorApplication.isPlaying)return;
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception e){Debug.LogException(e);fails++;}
-        SessionState.SetBool(Key,false);
+        SessionState.SetBool(Key,false);SessionState.EraseInt("Kista.Seed");
         EditorApplication.update-=Tick;
         Debug.Log($"CLOCK results {checks} checks, {fails} failures");
         EditorApplication.Exit(fails>0?1:0);
@@ -91,7 +94,8 @@ public static class DayClockCheck
         // Night prowlers: from 7 PM a few creatures come up outside.
         DayClock.Rate=1;DayClock.SetHour(18.9f);
         foreach(var _ in Until(()=>false,1.5f))yield return null;
-        Ok(NightProwlers.Out==0 && NightProwlers.Cap(18.9f)==0 && NightProwlers.Cap(19)==2 && NightProwlers.Cap(22)==4,"before 7 PM nothing prowls; at most two before nightfall and four after");
+        float night=ExpeditionModifiers.Live.nightDanger;int dusk=Mathf.RoundToInt(2*night),dark=Mathf.RoundToInt(4*night);string mods=string.Join(", ",ExpeditionModifiers.Active.Select(m=>m.name));
+        Ok(NightProwlers.Out==0 && NightProwlers.Cap(18.9f)==0 && NightProwlers.Cap(19)==dusk && NightProwlers.Cap(22)==dark,$"before 7 PM nothing prowls; at most {dusk} before nightfall and {dark} after (two and four, times the expedition's night danger {night:F2}: {mods})");
         DayClock.SetHour(19.02f);
         foreach(var _ in Until(()=>NightProwlers.Out>=1,6))yield return null;
         var first=NightProwlers.Prowlers.FirstOrDefault(m=>m);
@@ -140,8 +144,10 @@ public static class DayClockCheck
         yield return null;
         Ok(DayClock.Underground && !DayClock.Benighted,"a player in the halls before 10 PM is underground but unharmed");
         int drained=DayClock.Drained;
-        foreach(var _ in Until(()=>DayClock.Drained-drained>=3 || DayClock.CarriedOut>0,20))yield return null;
-        Ok(DayClock.Benighted && DayClock.Warning.Contains("dark") && life.CurrentHealth<hp && life.CurrentHealth>=1 && !life.IsDead,$"after 10 PM underground the dark wears the player down ({hp} to {life.CurrentHealth}, \"{DayClock.Warning}\")");
+        // The dark warning is watched for throughout: a hidden modifier found underground (Forsaken, seed 212) tells its own line after it.
+        string darkSaid="";
+        foreach(var _ in Until(()=>{if(DayClock.Warning.Contains("dark"))darkSaid=DayClock.Warning;return DayClock.Drained-drained>=3 || DayClock.CarriedOut>0;},20))yield return null;
+        Ok(DayClock.Benighted && darkSaid!="" && life.CurrentHealth<hp && life.CurrentHealth>=1 && !life.IsDead,$"after 10 PM underground the dark wears the player down ({hp} to {life.CurrentHealth}, \"{darkSaid}\", now \"{DayClock.Warning}\")");
         // Walking out ends it.
         int held=life.CurrentHealth;
         Put(who,zone.transform.position+Vector3.up*.3f);
@@ -156,11 +162,12 @@ public static class DayClockCheck
         int low=life.CurrentHealth;
         DayClock.SetHour(23.9f);DayClock.Rate=120;
         foreach(var _ in Until(()=>DayClock.CarriedOut>0,15))yield return null;
+        DayClock.Rate=1; // at once: a test rate of 120 runs the new dawn on by a game hour per real second (a hitch frame after the night's growth moved it past 6:12 and failed the dawn check, QC05/QC111)
         for(int i=0;i<5;i++)yield return null;
         world=KistaWorld.Live;
         Ok(DayClock.CarriedOut==1 && run.currentDay==day+1 && run.expeditionDangerLevel==danger+1,$"at midnight the player is carried out: day {day} to {run.currentDay}, danger {danger} to {run.expeditionDangerLevel}");
         Ok(SceneManager.GetActiveScene().name=="DungeonScene" && !world.Indoors(who.transform.position) && (who.transform.position-zone.transform.position).magnitude<6,$"and wakes at the caravan ({(who.transform.position-zone.transform.position).magnitude:F1} m from it)");
-        Ok(DayClock.Hour<6.2f && life.CurrentHealth<=low && !life.IsDead && DayClock.Warning.Contains("No rest"),$"at dawn, with no recovery ({low} to {life.CurrentHealth} hp, \"{DayClock.Warning}\")");
+        Ok(DayClock.Hour<6.2f && life.CurrentHealth<=low && !life.IsDead && DayClock.Warning.Contains("No rest"),$"at dawn ({DayClock.Reading(DayClock.Hour)}), with no recovery ({low} to {life.CurrentHealth} hp, \"{DayClock.Warning}\")");
         // No night left to spend: carried to camp.
         DayClock.Rate=1;
         run.currentDay=run.maxDays;

@@ -5,7 +5,7 @@ using UnityEngine;
 // Phase X milestone 5: a mining lift. A cage rides between its floor landing (0) and its upper landing (rise).
 // Board it and stand still for a moment: it carries you to the other landing. Stand at a landing while it is at the
 // other end and it comes to you. It never leaves with someone half aboard, it waits at a landing for anyone in its path,
-// and if it is ever blocked or stranded it returns to the floor landing, so it never strands a player.
+// and if it is ever blocked it goes back to the landing it came from, so it never strands a player.
 // Single player: the local player rides; state also registers with WorldSync for a later network hook.
 [DefaultExecutionOrder(-60)]
 public sealed class MineLift:MonoBehaviour,IWorldSynced
@@ -69,7 +69,10 @@ public sealed class MineLift:MonoBehaviour,IWorldSynced
                BlockedByBody(probe))
             {
                 stuck+=dt;
-                if(stuck>3){stuck=0;Target=0;}
+                // Blocked for 3 s: go back where it came from. Rising, that is the floor; sinking, the top landing. (It used to
+                // always head for the floor, so a body under a sinking cage, such as a Hound idling in the shaft, held it
+                // stopped mid-shaft for good: Target was already the floor. QA 2026-12-19, PhaseXVertical seed 27.)
+                if(stuck>3){stuck=0;Target=next>Position?0:1;}
             }
             else{stuck=0;Position=next;}
         }

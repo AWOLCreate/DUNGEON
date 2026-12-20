@@ -159,6 +159,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - f5f807b sp/ambushes: Scavenger groups and roles, Golden Bait, overnight wires and alarm bell, single night authority with saved night ids, budget and caps. AMBUSH 56/0. Pass 2 running.
 - lead: CampaignCheck hollowdeep on master f5f807b- in clean .MotionTest: 23/0 then 23/1 (modifier flake only). The 4-fail result in .QAMirror/.SPM-b is copy state, not a regression.
 
+- e76686e sp/traps3: all 13 kinds in generation (30 seeds), NavMesh trap areas + TrapPaths, home-ground knowledge, identical clutter on rebuild, Bait headroom. TRAPV 113/0.
+- rig5-8 (e602c84, 2c08d98, 26ec3dd, d41478f): foot contact at the ball, gait lock (14 cycles 0-3 cm/s), moving strikes, ConjuredLight shove fix, cast gestures upper body only, ColliderStrip at 46 sites + RigCheck.Props. RIG 229/0. R51B.16 closed except slope walking.
+- d5b1c13 sp/qa (frame waits, Hands 90/0, GuardWarning) + sp/qa2: MineLift blocked-return fix, MonsterBrain.Free step-out-of-overlap fix, DayClockCheck seeded, sp.ps1 -AudioMuted + QuietPlay. Regression 31 trials 923/5 (Dark x2 = lighting). Ledger 470/969.
+- lead verify after qa2: COMBAT 149/0, VARIANT 30/0, EXEC 56/0, RIG 229/0, ECO Lab 50/0, Kin 11/0.
+
 ## Known test conflicts
 - CampaignCheck "known expedition modifiers" flakes when ExpeditionModifiers.Offered rolls none (fresh Guid).
 - GuardWarningCheck intermittent (Hound sometimes never engages; 2 of 7 runs); a GUARD note line now logs its state.
