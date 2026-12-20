@@ -105,6 +105,13 @@ public sealed class InventoryPanel : MonoBehaviour
         Fill(new Rect(0,0,884,3),Brass);
         GUI.Label(new Rect(24,17,350,40),"Expedition pack",title);
         GUI.Label(new Rect(300,26,400,24),$"{bag.currentWeight:0.#} / {bag.MaxWeight:0.#} lb     {bag.gold} gold     {bag.items.Count}/{bag.capacity} slots",label);
+        // Section 30: what the load and any injury leave of walking speed, updated as items are dropped.
+        if(TryGetComponent<WeightMovement>(out var feet))
+        {
+            feet.Apply();
+            GUI.Label(new Rect(300,50,460,22),$"Load {feet.LoadShare:P0} {InjuryRules.LoadNames[feet.LoadBand].ToLowerInvariant()} ({feet.LoadFactor:P0})"+
+                (feet.InjuryFactor<1?$"   injury {feet.InjuryFactor:P0}":"")+$"   walking {feet.Walk:0.00} m/s",small);
+        }
         if(Button(new Rect(763,19,96,32),"Close   [I]"))Close();
         selected=Mathf.Clamp(selected,0,Mathf.Max(0,bag.items.Count-1));
         int page=selected/24;
@@ -167,10 +174,18 @@ public sealed class InventoryPanel : MonoBehaviour
                 Result(item.equipped?bag.Unequip(selected):bag.Equip(selected,def.slot));
             if(item.quantity>1 && Button(new Rect(581,404,134,36),"Split half"))Result(bag.Split(selected,item.quantity/2));
             if(Button(new Rect(721,404,138,36),moveFrom<0?"Move / merge":"Cancel"))moveFrom=moveFrom<0?selected:-1;
-            if(!item.equipped && Button(new Rect(581,445,278,36),"Drop stack"))
+            // Section 30: quick drop of one, half or all of a stack; an equipped item is unequipped and dropped in one press.
+            var at=transform.position+Vector3.up*.72f+transform.forward*1.05f;
+            if(item.quantity>1)
+            {
+                if(Button(new Rect(581,445,88,36),"Drop 1")){moveFrom=-1;Result(bag.DropAny(selected,1,at));}
+                if(Button(new Rect(676,445,88,36),"Drop half")){moveFrom=-1;Result(bag.DropAny(selected,Mathf.Max(1,item.quantity/2),at));}
+                if(Button(new Rect(771,445,88,36),"Drop all")){moveFrom=-1;Result(bag.DropAny(selected,item.quantity,at));}
+            }
+            else if(Button(new Rect(581,445,278,36),item.equipped?"Unequip and drop":"Drop"))
             {
                 moveFrom=-1;
-                Result(bag.Drop(selected,item.quantity,transform.position+Vector3.up*.72f+transform.forward*1.05f));
+                Result(bag.DropAny(selected,item.quantity,at));
             }
         }
         GUI.Label(new Rect(581,510,280,25),$"Q  Draw / sheathe   G  Drop one   {GripBindings.Key}  Two hands (Shift: off hand)",small);

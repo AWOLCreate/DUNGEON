@@ -1,0 +1,145 @@
+using System;
+using UnityEngine;
+
+// Section 26: every incoming hit on a fighter gets a readable response chosen from what actually resolved: damage taken
+// against the body's maximum, the blow's stagger, guard (blocked / parried), hyperarmor while striking, remaining health and
+// the side it came from. CombatController asks Judge whether a blow staggers and Flinch whether damage flinches; this
+// keeps the outcome, the side and a decaying intensity that InjuryPosture lays over the body (front, rear and lateral
+// variants), so observers see it. No camera motion is produced anywhere here.
+//   - Low health raises stagger susceptibility (below lowHealth, up to lowBoost more).
+//   - Chained staggers need more each time inside chainWindow, and a short recovery guard follows each one: no stun loop.
+//   - Chip damage flinches at most once per chipGap; status ticks (bleeding, poison) never flinch: they are not blows.
+//   - Nothing reacts during protected execution frames (Protected hook, Health.Invulnerable, or the body's own execution).
+public enum HitOutcome { None, Blocked, Parried, Absorbed, Glancing, Moderate, Heavy, Devastating, Fatal }
+public enum HitSide { Front, Rear, Left, Right }
+
+public sealed class HitTuning
+{
+    public static HitTuning Live=new();
+    // Share of maximum health taken: below glancing is Glancing, below moderate Moderate, below heavy Heavy, else Devastating.
+    public float glancing=.04f,moderate=.12f,heavy=.25f;
+    public float lowHealth=.30f,lowBoost=.6f;
+    // Heavy and devastating blows add this much stagger on top of the blow's own (a big hit can stagger with a small value).
+    public float heavyStagger=.35f,devastatingStagger=.7f;
+    public float chainWindow=4,chainScale=1.6f,recoveryGuard=.9f,staggerSeconds=.6f;
+    public float chipShare=.03f,chipGap=1.2f;
+    // How long the body shows each outcome.
+    public float[] showSeconds={0,.25f,.3f,.3f,.3f,.45f,.65f,.8f,0};
+    public float[] showWeight={0,.25f,.2f,.3f,.15f,.4f,.75f,1f,0};
+}
+
+[DisallowMultipleComponent]
+public sealed class HitReaction : MonoBehaviour
+{
+    // Set by the execution system: true while this body is inside protected execution frames.
+    public static Func<Component,bool> Protected;
+    Health life;
+    CombatController combat;
+    float guardUntil=float.NegativeInfinity,lastFlinch=float.NegativeInfinity,lastChip=float.NegativeInfinity;
+    float[] recent=new float[4];int recentAt;
+    public HitOutcome Last {get;private set;}
+    public HitSide LastSide {get;private set;}
+    public Vector3 LastLocal {get;private set;}=Vector3.forward;
+    public float LastAt {get;private set;}=float.NegativeInfinity;
+    public int Staggers {get;private set;}
+    public int Refused {get;private set;}
+    public int Flinches {get;private set;}
+    public int Suppressed {get;private set;}
+
+    public static HitReaction Of(Component who)
+    {
+        if(!who)return null;
+        if(who.TryGetComponent<HitReaction>(out var r))return r;
+        return who.gameObject.AddComponent<HitReaction>();
+    }
+    void Awake(){life=GetComponent<Health>();combat=GetComponent<CombatController>();for(int i=0;i<recent.Length;i++)recent[i]=float.NegativeInfinity;}
+
+    public static HitSide SideOf(Vector3 local)
+    {
+        local.y=0;
+        if(local.sqrMagnitude<1e-4f)return HitSide.Front;
+        if(Mathf.Abs(local.z)>=Mathf.Abs(local.x))return local.z>=0?HitSide.Front:HitSide.Rear;
+        return local.x>=0?HitSide.Right:HitSide.Left;
+    }
+    public static HitOutcome Classify(int taken,int max,bool blocked,bool absorbed,bool fatal)
+    {
+        var t=HitTuning.Live;
+        if(fatal)return HitOutcome.Fatal;
+        if(blocked)return HitOutcome.Blocked;
+        float share=max<=0?0:(float)taken/max;
+        if(absorbed && share<t.heavy)return HitOutcome.Absorbed;
+        if(share<t.glancing)return HitOutcome.Glancing;
+        if(share<t.moderate)return HitOutcome.Moderate;
+        if(share<t.heavy)return HitOutcome.Heavy;
+        return HitOutcome.Devastating;
+    }
+    public bool IsProtected()
+    {
+        if(Protected!=null && Protected(this))return true;
+        if(life && life.Invulnerable)return true;
+        return combat && combat.Attack!=null && combat.Attack.context==AttackContext.Execution;
+    }
+    int Chain(){int n=0;foreach(var t in recent)if(Time.time-t<=HitTuning.Live.chainWindow)n++;return n;}
+    public float StaggerThreshold=>Mathf.Pow(HitTuning.Live.chainScale,Chain());
+    public bool Recovering=>Time.time<guardUntil;
+
+    // Called from CombatController.ResolveIncoming once the guard has been settled and the damage is known.
+    // Returns whether to stagger and for how long.
+    public (bool stagger,float seconds) Judge(int taken,float stagger,bool blocked,Vector3 local)
+    {
+        var t=HitTuning.Live;
+        int max=life?life.maxHealth:100,now=life?life.CurrentHealth:max;
+        bool fatal=now-taken<=0;
+        float hyper=combat && combat.Attack!=null?combat.Held.hyperarmor:0;
+        float effective=stagger;
+        var rough=Classify(taken,max,false,false,false);
+        if(rough==HitOutcome.Heavy)effective+=t.heavyStagger*Mathf.Min(1,stagger+.5f);
+        if(rough==HitOutcome.Devastating)effective+=t.devastatingStagger*Mathf.Min(1,stagger+.5f);
+        float after=max<=0?1:Mathf.Clamp01((float)(now-taken)/max);
+        if(after<t.lowHealth)effective*=1+t.lowBoost*(1-after/t.lowHealth);
+        bool absorbed=hyper>0 && effective>0 && effective-hyper<StaggerThreshold;
+        effective-=hyper;
+        var outcome=Classify(taken,max,blocked,absorbed,fatal);
+        bool can=!blocked && !fatal && !IsProtected() && !Recovering && effective>=StaggerThreshold;
+        if(effective>=1 && !can && !blocked && !fatal)Refused++;
+        if(IsProtected())outcome=HitOutcome.None;
+        Show(outcome,local);
+        if(!can)return (false,0);
+        recent[recentAt]=Time.time;recentAt=(recentAt+1)%recent.Length;
+        Staggers++;
+        guardUntil=Time.time+t.staggerSeconds+t.recoveryGuard;
+        return (true,t.staggerSeconds);
+    }
+    public void Parried(Vector3 local)=>Show(HitOutcome.Parried,local);
+    // Called from CombatController.OnHurt for any damage taken: whether it may flinch.
+    public bool Flinch(int amount,bool mustBreak)
+    {
+        if(StatusBearer.Ticking){Suppressed++;return false;}
+        if(IsProtected()){Suppressed++;return false;}
+        int max=life?Mathf.Max(1,life.maxHealth):100;
+        bool chip=(float)amount/max<HitTuning.Live.chipShare;
+        if(chip && !mustBreak && Time.time-lastChip<HitTuning.Live.chipGap){Suppressed++;return false;}
+        if(chip)lastChip=Time.time;
+        lastFlinch=Time.time;Flinches++;
+        return true;
+    }
+    void Show(HitOutcome outcome,Vector3 local)
+    {
+        if(outcome==HitOutcome.None)return;
+        Last=outcome;LastSide=SideOf(local);LastLocal=local.sqrMagnitude>1e-4f?local.normalized:Vector3.forward;LastAt=Time.time;
+        if(outcome>=HitOutcome.Heavy && outcome<=HitOutcome.Devastating && Application.isPlaying && AudioCuePlayer.Has("Thud"))
+            AudioCuePlayer.Play("Thud",transform.position+Vector3.up,Bus.Combat,outcome==HitOutcome.Devastating?.5f:.35f);
+    }
+    // 0..1: how strongly the body is still showing the last outcome (eases out).
+    public float Intensity
+    {
+        get
+        {
+            var t=HitTuning.Live;int i=(int)Last;
+            float span=t.showSeconds[i];if(span<=0)return 0;
+            float age=Time.time-LastAt;if(age>=span)return 0;
+            float k=age/span;
+            return t.showWeight[i]*Mathf.Min(1,k*10)*(1-k)*(1-k);
+        }
+    }
+}

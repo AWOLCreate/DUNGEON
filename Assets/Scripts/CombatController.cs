@@ -117,6 +117,7 @@ public sealed partial class CombatController : MonoBehaviour
         RiposteUntil=Time.time+CombatTuning.Live.riposteWindow;
         parryContact=Time.time;
         Deflections++;
+        HitReaction.Of(this).Parried(transform.InverseTransformDirection(dir));
         if(hit.source.TryGetComponent<MonsterBrain>(out var brain)){brain.Parried(hit.strike);brain.Stun(CombatTuning.Live.stopGuard);}
         else if(hit.source.TryGetComponent<KistaSovereign>(out var king))king.Parry(hit.strike);
         HuntCue.Ring(hit.point,Weapon);
@@ -224,6 +225,8 @@ public sealed partial class CombatController : MonoBehaviour
     void OnHurt(int amount)
     {
         if(health.CurrentHealth<=0 || Guarding || Phase==CombatPhase.Stagger)return;
+        // Section 26: status ticks and repeated chip damage do not flinch; protected execution frames do not react.
+        if(!HitReaction.Of(this).Flinch(amount,Phase==CombatPhase.Charging))return;
         // A held heavy is always broken by a hit that lands.
         if(Attack==null || Allows(Interrupt.Damage) || Phase==CombatPhase.Charging)Timed(CombatPhase.Hit,.32f,"Flinch");
     }
@@ -249,10 +252,12 @@ public sealed partial class CombatController : MonoBehaviour
             Signal("Guard broken");
             AudioCuePlayer.Play("Break",transform.position,Bus.Combat);
         }
-        if(!blocked && stagger>=1 && Phase!=CombatPhase.Stagger)Timed(CombatPhase.Stagger,.6f,"Stagger");
         if(push>0)impulse-=dir*push*(1-reduction);
         if(blocked)readyUntil=Time.time+2;
         int taken=Mathf.Max(1,Mathf.RoundToInt(amount*(1-reduction)*(1-Mathf.Clamp(bag.Defense,0,.8f))));
+        // Section 26: the stagger is judged from what resolved (taken, guard, health left, hyperarmor, chain, protection).
+        var verdict=HitReaction.Of(this).Judge(taken,stagger,blocked,direction);
+        if(verdict.stagger && Phase!=CombatPhase.Stagger)Timed(CombatPhase.Stagger,verdict.seconds,"Stagger");
         if(blocked && Weapon)bag.Wear(GearSlot.MainHand,amount*CombatTuning.Live.wearGuard);
         else if(!blocked)bag.WearArmor(taken*CombatTuning.Live.wearArmor);
         return Warded(taken);
