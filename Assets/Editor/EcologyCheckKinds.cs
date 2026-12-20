@@ -263,7 +263,7 @@ public static partial class EcologyCheck
             foreach(bool nestStands in new[]{true,false})
             {
                 Put(mid+f*7,Yaw(-f));
-                var nest=DenSite.Place(DenKind.Nest,"kinds nest "+nestStands,mid-f*5-r*3,Quaternion.LookRotation(f),world.transform,null,room,RoomGraph.Band(room));
+                var nest=DenSite.Place(DenKind.Nest,"kinds nest "+nestStands,mid-f*5+r*(nestStands?-3:3),Quaternion.LookRotation(f),world.transform,null,room,RoomGraph.Band(room));
                 yield return null;
                 if(!nestStands && nest)nest.Life.ReceiveHit(new CombatImpact(p.transform,nest.transform.position+Vector3.up*.6f,"Test","Box",999,0,0));
                 var mother=Stand("Broodmother",mid-f*2,f);var bm=mother.GetComponent<BroodMother>();
@@ -280,8 +280,8 @@ public static partial class EcologyCheck
                 var rec=bm.young.Count>0 && bm.young[0]?PopulationLedger.Record(bm.young[0]):null;
                 if(nestStands)Ok(nest && !early && bm.Called && bm.Hatched==2 && out_==2 && hunting && bm.young.All(y=>y.Life.maxHealth<brood.hp/5 && y.transform.localScale.x<.7f),
                     $"Brood Mother: at three quarters of her health she fights alone; under half ({mother.Life.CurrentHealth}/{mother.Life.maxHealth}) she calls once and her nest {Flat(nest.transform.position,mother.transform.position):0.0} m off hatches {bm.Hatched} small Spiders ({bm.Refused}; {(bm.young.Count>0?bm.young[0].Life.maxHealth:0)} hp each) that go for the player she is fighting ({hunting})");
-                else Ok(nest && nest.Destroyed && bm.Called && bm.Hatched==0 && out_==0 && bm.Refused.Length>0,
-                    $"with her nest destroyed first she calls and nothing answers ({bm.Hatched} hatched: {bm.Refused}): breaking the nest takes her reinforcements away");
+                else Ok(nest && nest.Destroyed && bm.Called && bm.Hatched==0 && bm.young.Count==0 && out_<=0 && bm.Refused.Length>0,
+                    $"with her nest destroyed first she calls and nothing answers ({bm.Hatched} hatched, Spiders about {out_:+0;-0;0}, nest {(nest?(nest.Destroyed?"destroyed":"standing"):"missing")}, called {bm.Called}: {bm.Refused}): breaking the nest takes her reinforcements away");
                 if(nestStands)
                 {
                     // Her body and a hatchling's, under the corpse rule.
@@ -289,6 +289,8 @@ public static partial class EcologyCheck
                     using(KillCredit.Environment())one.Life.TakeDamage(9999);
                     mother.Life.ReceiveHit(Blow(p.transform,mother,99999));
                     foreach(var y in bm.young)if(y && !y.Life.IsDead)Object.Destroy(y.gameObject);
+                    // The first nest is cleared away whole, so the second pass has only its own (broken) one.
+                    if(nest){nest.gameObject.SetActive(false);Object.Destroy(nest.gameObject);}
                     foreach(var _ in Wait(3.6f))yield return null;
                     foreach(var _ in Carve(mother,mid.y))yield return null;
                     bool mBegan=carveBegan;int mGot=carveGot;
