@@ -338,10 +338,5 @@ public static partial class PhaseIIITest
                 Check(w.Unreachable==0 && (w.King!=null)==(day>=force && force>0 && force<4),"world "+force+" day "+day);
             }
         }
-        SessionState.SetBool("Kista.Legacy",true);
-        DungeonGenerationDirector.RegenerateDungeon();
-        for(int i=0;i<14;i++)yield return null;
-        var previous=GameObject.Find("InnerDungeonDoor").transform;
-        Shot("Before",previous,new(0,1.7f,1),new(0,1.5f,8));
     }
 }

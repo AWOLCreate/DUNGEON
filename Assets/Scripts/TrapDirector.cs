@@ -5,8 +5,8 @@ using UnityEngine;
 // Sections 38 and 43: puts tripwires and concealed spike pits into ordinary generated runs of the redesigned ruins.
 //
 // What happened to the prototypes (section 38): the original tripwire (a red box trigger dropping boulders) and the pit
-// under a collapsing false floor (DungeonTrap.cs: TrapType.Tripwire, TrapType.Pit, CollapsingFloorCover) are built only by
-// DungeonGenerationDirector.BuildPropsAndTraps, on the legacy grid path. GenerateDungeonInternal returns right after
+// under a collapsing false floor (DungeonTrap.cs: TrapType.Tripwire, TrapType.Pit, CollapsingFloorCover) were built only by
+// DungeonGenerationDirector.BuildPropsAndTraps, on the legacy grid path (retired, see git history). GenerateDungeonInternal returned right after
 // KistaWorld.Create for every destination with a biome kit, so no generated run since the Kista redesign has had one.
 // The legacy builders also assumed grid cells ("Floor_" tiles, PitCells) the new tiles do not have, damaged only objects
 // tagged Player, and the pit killed outright. Rather than revert the redesign, this places new mechanisms on the new
