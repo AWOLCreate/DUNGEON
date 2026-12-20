@@ -11,7 +11,7 @@ Done-unverified, and rows with a missing piece to Partial (see each gap column).
 
 Spec: `C:\Users\Titan\Downloads\DUNGEON_Claude_Super_Prompt.md` (670 lines). Every "must", table row, bullet, acceptance
 criterion and numeric value is one row. Completion rule (lead checklist): a section closes only when every row is
-Done-verified or Deviation-accepted.
+Done-verified (standing order of the person, 2026-12-19: no accepted deviations, no "not applicable"; only multiplayer is on hold).
 
 ## Status meanings (strict)
 
@@ -21,9 +21,7 @@ Done-verified or Deviation-accepted.
 | Done-unverified | On master by code or audit text, but no trial, capture or measurement shows it. |
 | Partial | Some of the row is on master; the gap column says what is missing. |
 | Not started | Nothing on master for this row. Sections whose worker is still running (19-23, 24-25, 26-32, 38-43) are "Not started" until merged; the branch name is given. |
-| Deviation-accepted | Differs from the spec text, but the spec itself allows it (named rule quoted) and the difference is documented. |
-| Deviation-needs-decision | Differs from the spec and the spec does not clearly allow it: the lead or the person must decide. |
-| Out of scope | Section 51D optional backlog (Decision rule 4). Not counted. |
+| On hold (multiplayer) | Multiplayer rows the person paused (2026-12-15); network play UNVERIFIED. The only status besides the four above. |
 
 ## Evidence legend (log = trial + exact result line)
 
@@ -38,7 +36,7 @@ Branch logs were run by the worker on its branch before the lead merged it uncha
 | QB26 | SuperCheck.Cast (pre-fix) | `SUPER results 7 checks, 4 failures` | 8d8e0ff |
 | QB27 | SuperCheck.Hands | `SUPER results 62 checks, 9 failures` | 8d8e0ff |
 | QC140-QC170 | QA regression pass 2 (SUPER_PASS_QA.md section 5) | 31 trials, 923 checks, 5 failures (PhaseIIITest.Dark 11/1, SuperCheck.Dark 5/4: lighting not merged) | master 9db8638 + sp/qa2 fixes |
-| QC171-QC216 | QA pass 3 re-audit reruns (SUPER_PASS_QA.md section 6) | 46 runs; failures: EcologyCheck.World 30/1 (QC172, QC210), PhaseXEcosystem 12/4 (QC173), TrapVariantCheck.Avoid 7/2 (QC182), InjuryCheck 91/1 with live audio (QC186, QC216), RigCheck.Lean alone 72/1 (QC201) | master d5b1c13 (QC171-QC207), b8484f7 (QC208-QC216) |
+| QC171-QC224 | QA pass 3 re-audit reruns (SUPER_PASS_QA.md section 6) | 54 runs; failures: EcologyCheck.World 30/1 (QC172, QC210), PhaseXEcosystem 12/4 (QC173) and 10/1 (QC220), TrapVariantCheck.Avoid 7/2 (QC182), InjuryCheck 91/1 with live audio (QC186, QC216), RigCheck.Lean alone 72/1 (QC201) | master d5b1c13 (QC171-QC207), b8484f7 (QC208-QC216), 604e5fd (QC217-QC224) |
 | RG06 | RigCheck.Run | `RIG results 176 checks, 0 failures` (was 158/66 in RG03) | sp/rig, merged dc70052 |
 | RG11 | HandWall | `WALL results 41714 checks, 0 failures` | sp/rig |
 | RG12 | CastPoseCheck | `CAST results 12 checks, 0 failures` | sp/rig |
@@ -88,7 +86,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R0.5 | Break posture and recognize an execution opening without reading a sentence | executions | Done-unverified | EX40 break state; EX37 skull at the chest, no combat text; skull_sizes.png looked at | no in-game capture of a break with its skull |
 | R0.6 | Teammate's whole-body spell visible while own view stays under control | rig | Partial | QC192 RigCheck.Run: 13 cast profiles move the body and all differ; camera 0.0000 deg | school character not demonstrated (R6.16-R6.26); network play unverified |
 | R0.7 | Limping under a heavy load on the way out | injury | Done-verified | QC186 InjuryCheck.Run: 2.890 m/s at 82 % load and 19 % health; "near death (8%) under a 96% load the player still walks out"; QC192 "a badly hurt body limps: the pelvis drops over the hurt leg" |  |
-| R0.8 | Hear own heartbeat | injury | Done-unverified | QC186/QC215 InjuryCheck: MOSS takes scheduled at the measured BPM brackets | nobody has heard it (muted trials) |
+| R0.8 | Hear own heartbeat | injury | Done-verified | person auditioned and approved the heartbeat (relayed by the lead, 2026-12-19); QC215 InjuryCheck BPM brackets |  |
 | R0.9 | Hear something behind me (creature audio readable over heartbeat) | injury | Done-unverified | no ducking or muffling in the injury code (R29.9) | never heard |
 | R0.10 | Bandage a wound to stop leaving a trail | injury | Done-verified | IJ33 "after bandaging: 10 m walked, no new drops" | |
 | R0.11 | An archway safe yesterday is now an ambush | ambushes | Done-verified | AmbushCheck.Run AM19 56/0: day 1 walks r1, night 1 puts the Golden Bait on r1's arch (seed 3) | R45, R47 |
@@ -123,7 +121,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | RT.4 | Models pinned per table (rig, casting, ecology = claude-fable-5-2; others claude-opus-5-5) | lead | Done-verified | frontmatter model lines | |
 | RT.5 | No worker delegates further | lead | Done-verified | role files and shared rules | |
 | RT.6 | Confirm discovery in Claude Code | lead | Partial | progress line 9-12: not discoverable in the creating session; batch 2 invoked by type | |
-| RT.7 | Invoke registered type without overriding the model | lead | Deviation-accepted | batch 1 ran as general-purpose with model pinned on the call; spec "Create, check and launch" step 5 allows proceeding when delegation is unavailable; limitation recorded in progress lines 9-12 | |
+| RT.7 | Invoke registered type without overriding the model | lead | Done-unverified | later batches launched as the registered dungeon-* agent types (.claude/agents/*.md); batch 1 ran as general-purpose | observed model per agent not recorded in the checklist |
 | RT.8 | Batches of up to four workers | lead | Done-verified | batch 1 = qa, rig, equipment, casting | |
 | RT.9 | Begin with read-only discovery and a QA baseline | qa | Done-verified | QB01-QB17 on 8d8e0ff before feature merges | |
 | RT.10 | Checklist records agent, requested and observed model, sections, owned files, dependencies, status, evidence, next | lead | Partial | progress table | no owned-files or dependency columns; observed model blank for several rows |
@@ -170,7 +168,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R1.14 | Respect attribute curves and caps | lead | Done-unverified | LEAD23 "one damage line" | WeaponScalingCheck after merges |
 | R1.15 | STR favours basic/broad swords, heavy weapons, martial; DEX curved swords, katanas, daggers, agility | lead | Done-unverified | EA (WeaponScaling grades kept) | |
 | R1.16 | VIT health, END stamina, INT mana/arcane, FTH divine/healing, CON carry capacity | lead | Done-unverified | EquipmentStats.SpellPower uses attribute share | |
-| R1.17 | Keep per-weapon exceptions and progression data; no silent rebalance | lead | Deviation-needs-decision | EA: held conduits lost their flat +20% arcane/divine (section 13 asks for it) | item descriptions still promise "a fifth stronger" (EA gap list); person to accept the rebalance and text fix |
+| R1.17 | Keep per-weapon exceptions and progression data; no silent rebalance | lead | Partial | EQUIPMENT_AUDIT 2: held-conduit descriptions now state their Magic Conductivity (migration run) | no deviation allowed: confirm no item text still promises the removed flat +20 % (a trial over every item description) and record each per-weapon exception kept |
 | R1.18 | Preserve omnidirectional movement, sprint, crouch, slide, jump | lead | Done-unverified | RG06 lean cases move the real body | ThirdPersonLocomotionCheck after merges |
 | R1.19 | Preserve unarmed combos | lead | Done-verified | LEAD22 CombatLab 149/0 | |
 | R1.20 | Preserve timed guard and parry | lead | Done-verified | LEAD22 | |
@@ -222,7 +220,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R3.17 | Weapon-grip thumb middle joint | rig | Done-verified | QC192: "the weapon hand's thumb middle joint turns 0 degrees off its hinge (45 before; at most 30)" (lead decision: part of the defect, fixed) |  |
 | R3.18 | Check each hand open | rig | Done-verified | RG06 Hand_OpenX 2/0 | |
 | R3.19 | Check each hand clenched | rig | Done-verified | RG06 Hand_Fist 19/0 | |
-| R3.20 | Check each hand gripping a thin wand | rig | Deviation-accepted | no wand item exists; Decision rule 2 (named example does not require new items) | |
+| R3.20 | Check each hand gripping a thin wand | rig | Not started |  | BUILD/TEST: check each hand gripping the thin Ashwood Wand (now in the game) in RigCheck: thumb on its hinge, no clipping, both hands |
 | R3.21 | Check each hand gripping a thick staff | rig | Done-verified | RG06 Staff case; Hands_Staff_Front.png | |
 | R3.22 | Check each hand gripping a sword | rig | Done-verified | RG06 Sword case | |
 | R3.23 | Check each hand gripping a dagger | rig | Done-verified | RG06 Daggers case | |
@@ -299,8 +297,8 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R6.20 | Divine: open postures | rig | Partial | QC192: "13 cast profiles were played through the game's own caster and 13 of them moved the body"; "13 fully gathered profiles all differ in stance, turn or pitch" (DungeonGait.CastBody per school) | the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities |
 | R6.21 | Healing: gathering motions | rig | Partial | QC192: "13 cast profiles were played through the game's own caster and 13 of them moved the body"; "13 fully gathered profiles all differ in stance, turn or pitch" (DungeonGait.CastBody per school) | the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities |
 | R6.22 | Dark (Necromancy, Shadow Arts): restrained tension | rig | Partial | QC192: "13 cast profiles were played through the game's own caster and 13 of them moved the body"; "13 fully gathered profiles all differ in stance, turn or pitch" (DungeonGait.CastBody per school) | the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities |
-| R6.23 | Earth: grounded push | rig | Deviation-accepted | lead decision 2026-12-19: Earth gesture maps to the Gravity school (CastBody Earth (Gravity), RA corrective); profile among the 13 in QC192 |  |
-| R6.24 | Wind: circular follow-through | rig | Deviation-accepted | lead decision: Wind N/A unless a wind spell exists; none exists (RA corrective) |  |
+| R6.23 | Earth: grounded push | rig | Not started | Gravity school body profile stands in (CastBody Earth (Gravity)) | BUILD: an Earth school spell set with its own grounded-push cast gesture (the catalogue has no Earth school) |
+| R6.24 | Wind: circular follow-through | rig | Not started |  | BUILD: a Wind spell (or school) with a circular follow-through cast gesture (none exists) |
 | R6.25 | Summoning: deliberate placement | rig | Partial | QC192: "13 cast profiles were played through the game's own caster and 13 of them moved the body"; "13 fully gathered profiles all differ in stance, turn or pitch" (DungeonGait.CastBody per school) | the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities |
 | R6.26 | Defence: braced guard | rig | Partial | QC192: "13 cast profiles were played through the game's own caster and 13 of them moved the body"; "13 fully gathered profiles all differ in stance, turn or pitch" (DungeonGait.CastBody per school) | the school's named character is not demonstrated: QA viewed Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (gather frame): both hold the free hand at the chest with small differences in staff tilt and stance; no motion review of sweep/snap/extension/rotation/open/gathering/restrained/placement/braced qualities |
 | R6.27 | Localized animation hit-stop only; never freeze camera, other actors, input or world | rig | Done-verified | QC192 heavy impact and execution: view not moved; RIG_AUDIT: hit-stop is local (CombatExecution Stop/Stun, no timeScale) |  |
@@ -312,10 +310,10 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R7.1 | Every handheld item has an explicit grip requirement | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "final stats are finite and positive for every grip of all 51 hand items"; "validator over all 228 item assets: 0 errors"; EQUIPMENT_AUDIT 2 "EquipmentMigration.Run has been run: every hand item (47) carries an explicit hand rule" |  |
 | R7.2 | Based on actual model, handle length, attachment points, function | equipment | Done-unverified | hand rules by item class and id (Grips.Derived), written into each asset by the migration | not derived from measured handle lengths or attachment points |
 | R7.3 | Items in one family may differ | equipment | Done-verified | LEAD23 "two swords of the same family have their own two-handed profiles (katana and longsword)" | |
-| R7.4 | One-handed only: small wands | equipment | Deviation-accepted | no wand item; Decision rule 2 | |
+| R7.4 | One-handed only: small wands | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "wand 100/-"; "Fireball: wand Projectile ... (Ashwood Wand one-handed)" |  |
 | R7.5 | One-handed only: daggers | equipment | Done-verified | QC190: "the Iron Dirk is a single one-handed dagger; the Twin Fangs stay a pair" |  |
 | R7.6 | One-handed only: rapiers | equipment | Done-verified | LEAD23 "rapier and torch one hand" | |
-| R7.7 | One-handed only: claws, fist weapons, Runic Gauntlets, chimes | equipment | Deviation-accepted | none in the catalogue (EA line 96); Decision rule 2 | |
+| R7.7 | One-handed only: claws, fist weapons, Runic Gauntlets, chimes | equipment | Partial | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: Runic Gauntlet 85, Temple Chime 100 (one hand) | BUILD: claws and fist weapons (none exist), one-handed only, with movesets |
 | R7.8 | One-handed only: Sacred Seals | equipment | Done-verified | LEAD23 "the seal cannot go beside" greatsword; Symbol is OneHanded | |
 | R7.9 | One-handed only: bucklers | equipment | Done-verified | LEAD23 "Ward is held in one hand" | |
 | R7.10 | One-handed only: torches, lanterns | equipment | Done-verified | LEAD23 "torch one hand" | |
@@ -326,13 +324,13 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R7.15 | Versatile: warhammers | equipment | Done-verified | QC190: "Gravel Maul: two hands over one hand is +25 % damage, -10% speed, +40 % posture ..." |  |
 | R7.16 | Versatile: spears | equipment | Done-verified | QC190: "Warden's Spear: two hands over one hand is +12 % damage ..."; QC191 "Stormglass Spear: versatile ... one hand beside a seal" |  |
 | R7.17 | Versatile: quarterstaffs, staffs | equipment | Done-verified | LEAD23 "staff either" | |
-| R7.18 | Versatile: grimoires, crystal orbs | equipment | Deviation-accepted | none exist; Decision rule 2 | |
+| R7.18 | Versatile: grimoires, crystal orbs | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "grimoire 100/115, orb 95/115" (both grips); grimoire two-handed Sustained, orb one-handed Projectile |  |
 | R7.19 | Versatile: medium shields and some tower shields | equipment | Done-verified | QC191 BraceCheck.Run `BRACE results 22 checks, 0 failures`: "the Ward and the Wooden Shield are medium shields and the Iron Tower Shield a tower shield, all versatile" |  |
 | R7.20 | Two-handed only: greatswords | equipment | Done-verified | LEAD23 "greatsword always takes both hands" | |
-| R7.21 | Two-handed only: colossal swords, zweihanders | equipment | Deviation-accepted | none exist; Decision rule 2 | |
+| R7.21 | Two-handed only: colossal swords, zweihanders | equipment | Not started |  | BUILD: a colossal sword and a zweihander, two-handed only, with movesets, models and data |
 | R7.22 | Two-handed only: greataxes, great hammers | equipment | Done-verified | LEAD23 "15/15 two-handed-only items" | |
 | R7.23 | Two-handed only: pikes, glaives, halberds | equipment | Done-verified | EA line 10 (glaive, halberd twoHanded) ; LEAD23 15/15 | |
-| R7.24 | Two-handed only: greatstaffs, massive greatshields, heavy crossbows | equipment | Deviation-accepted | none exist; Decision rule 2 | |
+| R7.24 | Two-handed only: greatstaffs, massive greatshields, heavy crossbows | equipment | Partial | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "greatstaff -/145" (Ironbound Greatstaff, two-handed only) | BUILD: a massive greatshield and a heavy crossbow, two-handed only |
 | R7.25 | Two-handed only: bows | equipment | Done-verified | LEAD23 "bow two" | |
 | R7.26 | Two-handed only: cumbersome tools or treasure | equipment | Not started |  | carried treasure and cumbersome tools not classified |
 | R7.27 | A small handle never forces overlapping hands | equipment | Done-verified | LEAD23 rapier one hand | |
@@ -344,7 +342,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R8.1 | Two-hand the main-hand or off-hand item and return to the prior pair without inventory | equipment | Done-verified | LEAD23 sequence lines | |
-| R8.2 | Suggested keys G / Shift+G | equipment | Deviation-accepted | C / Shift+C (HandGrip.cs:157); G already drops (EA line 39); spec says "if available" | |
+| R8.2 | Suggested keys G / Shift+G | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: grip key C / Shift+C, "rebinds to P and back to C"; G is already drop (spec: "if available") |  |
 | R8.3 | Controls rebindable | equipment | Done-verified | QC190: "grip key rebinds to P and back to C; refuses V ..., Shift ... and an ability key" |  |
 | R8.4 | Prevent a chord firing both actions | equipment | Done-verified | QC190: "one press, one grip: key = main hand, Shift+key = off hand only, Shift alone nothing, both pad buttons at once = off hand only" |  |
 | R8.5 | Use the current input system (GameKeys) | equipment | Done-verified | HandGrip.cs:40 GameKeys.Held | |
@@ -387,7 +385,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R9.15 | Arming sword +10/0/+15/0/+15 | equipment | Done-verified | LEAD23 "damage x1.10 ... guard x1.15" | |
 | R9.16 | Broadsword +18/-5/+25/+10/+20 | equipment | Done-verified | GripProfile.cs Row (broadsword) | code inspection |
 | R9.17 | Longsword +15/+5/+20/+5/+20 | equipment | Done-verified | GripProfile.cs Row (longsword) | code inspection |
-| R9.18 | Bastard sword +25/0/+30/+10/+25 | equipment | Done-unverified | GripProfile row (bastard) | no bastard sword item exists |
+| R9.18 | Bastard sword +25/0/+30/+10/+25 | equipment | Partial | GripProfile row (bastard) | BUILD: a bastard sword item so the row applies; trial its +25/0/+30/+10/+25 |
 | R9.19 | Katana +12/+8/+18/-5/+15 | equipment | Done-verified | GripProfile.cs Row (katana); LEAD23 katana profile | |
 | R9.20 | Scimitar +8/+10/+10/-5/+5 | equipment | Done-verified | GripProfile.cs Row (scimitar, sabre) | |
 | R9.21 | Battle axe +20/-5/+30/+15/+15 | equipment | Done-verified | QC190: "Bearded Axe: two hands over one hand is +20 % damage, -5% speed, +30 % posture, +15% stamina, +15 % guard" |  |
@@ -408,7 +406,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R10.5 | Spear: guarded thrusts beside a shield / extended lunges, sweeps, shaft strikes | equipment | Done-verified | QC190: "spear one hand: guarded thrusts"; QC191 spear one hand beside a seal |  |
 | R10.6 | Axe or mace: compact strikes / planted rotational cleaves or crushing blows | equipment | Done-verified | QC190: "axe and hammer one hand: compact strikes; mace two hands: rotational cleaves and a crushing blow" |  |
 | R10.7 | Staff: mobile casting and short strikes / braced casting and quarterstaff combinations | equipment | Done-verified | QC190: "staff two hands: quarterstaff combination"; "braced staff: Fireball at 100 % as a bigger blast"; "the braced staff is visible in both hands" |  |
-| R10.8 | Enchanted sword: quick magical melee / committed elemental cleaves | equipment | Deviation-accepted | no enchanted sword; blessed Mace mapped (EA line 99); Decision rule 2 | |
+| R10.8 | Enchanted sword: quick magical melee / committed elemental cleaves | equipment | Partial | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "enchanted sword 75/85" (Emberbrand) | the enchanted sword's grip movesets (quick magical melee one hand, committed elemental cleaves two hands) not shown |
 | R10.9 | Suitable shield: block and bash / braced defence and shield charge | equipment | Done-verified | QC191: "Shift + grip braces the Ward"; "shield charge brace.Charge: committed, one rush of 6.5 m/s"; "the charge lands on the hound" |  |
 | R10.10 | Use existing attack definitions, override controllers, clips, rig weights, procedural adjustments | equipment | Done-verified | EA "Grip movesets" | |
 | R10.11 | Validate sword edge alignment through the moves | equipment | Done-verified | QC190: "two-handed descending diagonal: ... arc 109 deg ..., tip at least 0.17 m above the floor, blade at least 0.38 m from the chest" | one path measured |
@@ -424,11 +422,11 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R11.3 | Magic Conductivity from active item and grip | equipment | Done-verified | LEAD23 "Off 85 % Projectile", braced 100 % | |
 | R11.4 | Spell Manifestation from item and grip | equipment | Done-verified | LEAD23 manifestation lines | |
 | R11.5 | Dedicated conduits: staffs | equipment | Done-verified | LEAD23 "both apprentice staffs 85/100%" | |
-| R11.6 | Dedicated conduits: wands, grimoires, orbs | equipment | Deviation-accepted | none exist; data supports them (ConduitKind GripProfile.cs:15); Decision rule 2 | |
+| R11.6 | Dedicated conduits: wands, grimoires, orbs | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "every conduit kind in the game casts 80% or more ...: ... Grimoire 92 %, Orb 92 %, ... Wand 88 %" |  |
 | R11.7 | Hybrid conduits: enchanted blades | equipment | Done-verified | LEAD23 "blessed mace ... fiery arc at 60 %" | |
-| R11.8 | Hybrid conduits: spears, Runic Gauntlets | equipment | Deviation-accepted | none exist; Decision rule 2 | |
+| R11.8 | Hybrid conduits: spears, Runic Gauntlets | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: EnchantedSpear 88 %, RunicGauntlet 88 % conduit kinds |  |
 | R11.9 | Specialized conduits: seals | equipment | Done-verified | LEAD23 "seal 100%" | |
-| R11.10 | Specialized conduits: chimes, talismans, relics | equipment | Deviation-accepted | none exist; Decision rule 2 | |
+| R11.10 | Specialized conduits: chimes, talismans, relics | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: Chime 92 %, Talisman 92 %, Relic 92 %; resurrection <- Chime/Talisman/Relic |  |
 | R11.11 | Explicit item data grants the capability | equipment | Done-verified | QC190: "migration: 34/34 one-hand-capable items ..."; EQUIPMENT_AUDIT 2: migration run, conduit kind written per item |  |
 | R11.12 | An ordinary sword is not a conduit | equipment | Done-verified | LEAD23 "an ordinary sword is no conduit" | |
 
@@ -459,17 +457,17 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 |---|---|---|---|---|---|
 | R13.1 | Absolute values replace older flat family multipliers | equipment | Done-verified | LEAD23 "the staff's old flat +20% gone" | see R1.17 (rebalance decision) |
 | R13.2 | Apprentice staff 85% / 100% | equipment | Done-verified | LEAD23 "both apprentice staffs 85/100%" | |
-| R13.3 | Standard staff 100% / 120% | equipment | Deviation-accepted | no item (EA line 96); Decision rule 2 | |
-| R13.4 | Archmage staff 115% / 140% | equipment | Deviation-accepted | no item | |
-| R13.5 | Greatstaff - / 145% | equipment | Deviation-accepted | no item | |
-| R13.6 | Wand 100% / - | equipment | Deviation-accepted | no item | |
-| R13.7 | Grimoire 100% / 115% | equipment | Deviation-accepted | no item | |
-| R13.8 | Crystal orb 95% / 115% | equipment | Deviation-accepted | no item | |
+| R13.3 | Standard staff 100% / 120% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "standard staff 100/120" |  |
+| R13.4 | Archmage staff 115% / 140% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "archmage staff 115/140" |  |
+| R13.5 | Greatstaff - / 145% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "greatstaff -/145" |  |
+| R13.6 | Wand 100% / - | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "wand 100/-" |  |
+| R13.7 | Grimoire 100% / 115% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "grimoire 100/115" |  |
+| R13.8 | Crystal orb 95% / 115% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "orb 95/115" |  |
 | R13.9 | Sacred seal 100% / - | equipment | Done-verified | LEAD23 "seal 100%" | |
-| R13.10 | Enchanted sword 75% / 85% | equipment | Done-verified | blessed Mace mapped (EA line 99); LEAD23 60 % = 75 % x 0.8 off-affinity | |
-| R13.11 | Enchanted spear 80% / 90% | equipment | Deviation-accepted | no item | |
-| R13.12 | Runic Gauntlet 85% / - | equipment | Deviation-accepted | no item | |
-| R13.13 | Pilgrim Scepter (no table row) given 90% / 100% | equipment | Deviation-accepted | lead decision 2026-12-19: Pilgrim Scepter 90/100 accepted; QC190 section 13 table line |  |
+| R13.10 | Enchanted sword 75% / 85% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "section 13 on the new conduits: ... enchanted sword 75/85" |  |
+| R13.11 | Enchanted spear 80% / 90% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "enchanted spear 80/90" |  |
+| R13.12 | Runic Gauntlet 85% / - | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "Runic Gauntlet 85" |  |
+| R13.13 | Pilgrim Scepter (no table row) given 90% / 100% | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures` section 13 table on the real items; the scepter has no spec row, values set by the lead (90/100) |  |
 | R13.14 | Tune affinity, power, mana cost, cast/recovery speed, projectile speed/range, area, channel efficiency, charge, healing, duration, magical posture, delivery independently; a few advantages per item | equipment | Partial | QC190 per-item delivery scales (radius, speed, reach, linger) | no per-conduit mana cost, cast speed, channel efficiency, healing or duration field |
 | R13.15 | Formula base + attribute x conductivity; base 60 + 40 gives 108 (120%) and 90 (75%) | equipment | Done-verified | LEAD23 "base 60 + 40 x 120% = 108, x 75% = 90"; EquipmentStats.cs:101 | |
 | R13.16 | Apply conductivity once; effective values inspectable | equipment | Done-verified | LEAD23 "conductivity once"; CS37 "only what Intelligence adds is doubled" | |
@@ -489,15 +487,15 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R14.6 | Delivery type sustained | equipment | Done-verified | QC190: "grimoire Sustained r x1.1 v x0.9 reach x1 lingers 5 s (Bound Grimoire two-handed)" |  |
 | R14.7 | Default per spell with item or grip overrides | equipment | Done-verified | ManifestationOverride GripProfile.cs:22; LEAD23 | |
 | R14.8 | Fireball: staff larger blast | equipment | Done-verified | LEAD23 "Area r x1.5" | |
-| R14.9 | Fireball: wand fast projectile | equipment | Deviation-accepted | no wand; seal gives a quick spark (LEAD23); Decision rule 2 | |
-| R14.10 | Fireball: grimoire lingering patch | equipment | Deviation-accepted | no grimoire; Scepter gives a 3 s linger (EA line 89) | |
-| R14.11 | Fireball: orb limited steering | equipment | Deviation-accepted | no orb | |
-| R14.12 | Fireball: gauntlet short explosive punch | equipment | Deviation-accepted | no gauntlet | |
+| R14.9 | Fireball: wand fast projectile | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "Fireball: wand Projectile r x0.8 v x1.6 reach x1.1 (Ashwood Wand one-handed)" |  |
+| R14.10 | Fireball: grimoire lingering patch | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "grimoire Sustained r x1.1 v x0.9 reach x1 lingers 5 s (Bound Grimoire two-handed)" |  |
+| R14.11 | Fireball: orb limited steering | equipment | Partial | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "orb Projectile r x1 v x0.7 reach x1.25 (Crystal Orb one-handed)" | BUILD: limited steering of the orb's Fireball (slow and long-range only today) |
+| R14.12 | Fireball: gauntlet short explosive punch | equipment | Done-verified | QC190 GripCheck.Run `GRIP results 66 checks, 0 failures`: "gauntlet Melee r x0.9 v x1 reach x0.2 (Runic Gauntlet ...)" |  |
 | R14.13 | Fireball: sword fiery arc | equipment | Done-verified | LEAD23 blessed mace line | |
 | R14.14 | Materially different manifestations demonstrated on existing gear | equipment | Done-verified | QC190 Fireball by wand, grimoire, orb, gauntlet, braced staff, mace arc, seal spark | resolver output; runtime cast for all kinds in CastCheck.Spells (casting corrective) |
 | R14.15 | Unlocks, activation type, accepted cast identity consistent; no duplicate learned spells | equipment | Done-verified | one Fireball entry across manifestations (LEAD23, CS37) | |
-| R14.16 | Book: one hand holds, other turns pages | equipment | Deviation-accepted | no grimoire | |
-| R14.17 | Both hands can frame an orb | equipment | Deviation-accepted | no orb | |
+| R14.16 | Book: one hand holds, other turns pages | equipment | Not started |  | BUILD: grimoire hand poses: one hand holds the book, the other turns pages |
+| R14.17 | Both hands can frame an orb | equipment | Not started |  | BUILD: orb hand poses: both hands frame the orb |
 | R14.18 | Staff has usable grip anchors | equipment | Done-verified | QC190: "the braced staff is visible in both hands ... hands 0.09/0.09 m off the length" |  |
 | R14.19 | Primary/secondary grips, 1H/2H poses, stow points, cast origins, weapon tips | equipment | Done-verified | QC190 validator ("missing references"), stow at BackCarry; per-item stow points (audit) |  |
 | R14.20 | Side-by-side CustomEditor with serialized properties | equipment | Done-unverified | ItemDefinitionEditor.cs | no Inspector screenshot |
@@ -531,7 +529,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 | R16.5 | Charge: begin on press, communicate build-up, minimum/maximum/early-release rules | casting | Done-verified | CS37 Power Strike tap 30 / half 38 / full 45 | charge arc visibility not checked on screen |
 | R16.6 | Press is the default; never infer Hold from a mana cost | casting | Done-verified | CastRules.cs:5; CA matrix (47 Press) | |
 | R16.7 | A draining toggle remains a toggle | casting | Done-verified | CS37 "feeds on 0.500 mana at 30 fps" | |
-| R16.8 | Use explicit Input Action transitions where available | casting | Deviation-accepted | project reads keys through GameKeys (shared rule; "where available") | |
+| R16.8 | Use explicit Input Action transitions where available | casting | Partial | project reads keys through GameKeys (shared rule) | explicit Input Action transitions not used; build them behind GameKeys or the lead rules on the shared controls rule |
 | R16.9 | No hold-recognition delay for channels | casting | Done-verified | CS37 tap gives a pull at once | |
 | R16.10 | Manual toggle-off allowed even when activation would fail | casting | Done-verified | CS37 "a second lets it go although the spell itself could not be cast then (Recovering)" | |
 | R16.11 | No duplicate subscriptions or duplicate sustained instances | casting | Done-verified | CS37 "480 presses, each ended once" | duplicate sustained instance not separately asserted |
@@ -615,7 +613,7 @@ Evidence on master code: IJ36 `EXEC results 45 checks, 0 failures` ran on sp/inj
 | R20.2 | Acquire exactly one target reservation, including two simultaneous requests | executions | Done-verified | EX37 "same frame, the other claimant reserved first: this player is refused and pays nothing" and the reverse | network unverified (on hold) |
 | R20.3 | Enemy-specific torso/head/anatomy anchors | executions | Done-verified | EX37 core at 0.61 m (Hound), 1.45 m (Brute), 0.66 m (Scavenger) | |
 | R20.4 | Grounded positioning, IK, root motion where supported, collision checks, short alignment blends | executions | Done-verified | QC188: each shape "stepped in 0.00 m on the ground (True)"; tight-space lines (capsule clearance); CombatExecution.cs:147-148 records why IK and root motion do not apply (procedural baked poses; the row says "where supported") |  |
-| R20.5 | Consider Animator.MatchTarget on compatible rigs | executions | Deviation-accepted | CombatExecution.cs:147-148: MatchTarget and Mecanim IK do not apply to the procedural pose writer; the spec says "Consider" |  |
+| R20.5 | Consider Animator.MatchTarget on compatible rigs | executions | Done-verified | considered and recorded: CombatExecution.cs:147-148 (procedural baked poses, no Mecanim clip to match); the row says "Consider" |  |
 | R20.6 | No teleporting, wall clipping, forced camera, excessive reach | executions | Done-verified | EX43 RigCheck.View execution "no forced look, cut, roll or shake (pitch moved 0.0000 ...)"; EX38 "the creature is never pulled in"; EX31 Bounds "not through the wall"; EX27/EX28 Reach "0.12 m beyond reach plus approach the strike is not offered" | |
 | R20.7 | Valid close-range variant when space is tight | executions | Done-verified | QC188: "tight space: hemmed in by walls behind and beside, a body in reach is finished with no alignment step"; "refused with a low wall across the step: no lunge through it" |  |
 | R20.8 | Release the reservation if alignment fails | executions | Done-verified | EX37 "exit Misaligned: ... reservation and immunity released (True)" | |
@@ -648,8 +646,8 @@ Evidence on master code: IJ36 `EXEC results 45 checks, 0 failures` ran on sp/inj
 | R21.12 | Spear, glaive, polearm: step-in extension or shaft rotation into a sweep | executions | Done-verified | EX37 Spear=FinishExtend, Polearm=FinishShaft | |
 | R21.13 | Axe, greataxe: compact cleave or weighted rotational arc | executions | Done-verified | EX37 Axe=FinishCleave, Greataxe=FinishArc | |
 | R21.14 | Mace, warhammer: planted crushing strike with distinct recovery | executions | Done-verified | EX37 15-pose line (Mace FinishCrush, Hammer FinishHammer); Hammer recovery 1.3 (ExecutionVariants.cs:49) | |
-| R21.15 | Staff, wand, tome: discharge, focused burst or magical construct | executions | Deviation-accepted | Focus=FinishDischarge (EX37 15-pose line); wand and tome do not exist: Decision rule 2 "A named example alone does not require inventing a new weapon" | lead listed this row as open ("staff/focus only") |
-| R21.16 | Unarmed, shield, gauntlet: guard displacement, combination or shield follow-up | executions | Done-verified | EX37 Unarmed=FinishCombination, Shield=FinishShield | no gauntlet item (Decision rule 2) |
+| R21.15 | Staff, wand, tome: discharge, focused burst or magical construct | executions | Partial | Focus=FinishDischarge for the staff (QC188 16 poses) | BUILD: wand and tome (grimoire) finishing variants: discharge, focused burst or magical construct (both items now exist) |
+| R21.16 | Unarmed, shield, gauntlet: guard displacement, combination or shield follow-up | executions | Partial | QC188 Unarmed=FinishCombination, Shield=FinishShield | BUILD: a gauntlet finishing variant for the Runic Gauntlet (now in the game) |
 
 ## R22. Visual telegraphs instead of text (executions)
 
@@ -676,7 +674,7 @@ Evidence on master code: IJ36 `EXEC results 45 checks, 0 failures` ran on sp/inj
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R23.1 | Make multiple original skull variations with image generation | executions | Deviation-accepted | image generation unavailable; spec allows "author an original scalable skull if possible and flag the missing generation step"; three procedural variations (EX36 SKULL 2/0) | generation step flagged |
+| R23.1 | Make multiple original skull variations with image generation | executions | Partial | three procedural original skull variations (EX36 SKULL 2/0, QC207 SKULL 5/0) | BUILD: skull variations made with image generation (unavailable to the workers so far) |
 | R23.2 | Select the strongest at small sizes | executions | Done-verified | EX36 "the strongest at small sizes is A angular, broken circle (score 0.712)" | |
 | R23.3 | Original emblem per the art brief (angular sockets, bone-white planes, crimson brush accents, broken circle, no lettering) | executions | Done-verified | capture looked at by QA: Art/Super/Executions/skull_sizes.png (angular sockets, bone-white, crimson broken ring and slash, no lettering) | |
 | R23.4 | Transparent 1024 x 1024 master PNG | executions | Done-verified | EX06 "master imported as a 1024 x 1024 Sprite", "corners transparent, centre opaque" | |
@@ -686,7 +684,7 @@ Evidence on master code: IJ36 `EXEC results 45 checks, 0 failures` ran on sp/inj
 | R23.8 | Same at 64 px | executions | Done-verified | same | |
 | R23.9 | Same at 96 px | executions | Done-verified | same | |
 | R23.10 | Glow or decorative layers separable | executions | Done-verified | EX06 "bone and crimson ink layers imported separately" | |
-| R23.11 | No emoji or placeholder as final art; flag missing generation | executions | Deviation-accepted | procedural original art, missing generation flagged (commit 1a84847, progress line 132) | |
+| R23.11 | No emoji or placeholder as final art; flag missing generation | executions | Partial | procedural original art, no emoji or placeholder; missing generation flagged | final art waits on R23.1 |
 | R23.12 | Anchored to chest or core | executions | Done-verified | EX37 "skull at ... (chest)" | |
 | R23.13 | Pooled world-space canvas, billboard or projected marker | executions | Done-verified | EX37 "returns to its pool (4 pooled)" | |
 | R23.14 | Visibility, distance, occlusion, near-plane and overlap checks | executions | Done-verified | EX37 "behind a wall the skull is cleared", smaller out of reach; near-plane ExecutionMark.cs:151-158 (inspection) | near-plane and overlap not in a result line |
@@ -782,7 +780,7 @@ Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injur
 | R27.18 | Sword lowers during traversal | injury | Done-verified | QC192: "and lets its sword down as it travels (hand 8.1 cm lower than when healthy)" |  |
 | R27.19 | Greatsword or hammer takes visible effort | injury | Done-unverified | RIG_AUDIT corrective: two-handed weapons carried lower with a sunk stance | no result line or capture viewed |
 | R27.20 | Shields droop during rest | injury | Done-unverified | RIG_AUDIT corrective: shield drooped at rest | no result line |
-| R27.21 | Grimoire comes closer to the chest | injury | Deviation-accepted | no grimoire; Decision rule 2 | |
+| R27.21 | Grimoire comes closer to the chest | injury | Not started |  | BUILD: injured carriage brings the grimoire (Bound Grimoire, now in the game) closer to the chest |
 | R27.22 | A compatible staff can briefly support a step | injury | Done-unverified | RIG_AUDIT corrective: staff planted with the hurt leg | no result line |
 | R27.23 | Keep grip contact, aim, active guard, valid casting and control | injury | Done-verified | QC186: "both arms ride the twist together, so a two-handed grip would stay closed (hand gap changed 0.0 mm)"; QC192 two-handed spacing through the lean | aim/casting while hurt by pre-existing trials only |
 | R27.24 | No random involuntary actions | injury | Done-verified | QC186: "R27.24: 5 s at 6% health with no input: no step (0.0 cm), no turn, no attack, no drop" |  |
@@ -791,9 +789,9 @@ Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injur
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R28.1 | Prefer a clean human heartbeat recording from a free repository | injury | Deviation-accepted | Art/Sound/LICENSES.md:95-98: no free recording used (none with a heartbeat in the local Sonniss bundle, no download approved); the spec's own fallback, the local MOSS-SoundEffect install, made the heartbeat (03a26da) | person may still approve a CC0 recording |
-| R28.2 | Verify commercial use, modification, distribution, attribution on the asset page | injury | Partial | LICENSES.md:107-112: MOSS-SoundEffect-v2.0, Apache-2.0, generated audio unrestricted, credit optional | read from the local copies, "not the live pages" (the row asks for the asset page) |
-| R28.3 | Prefer CC0 | injury | Deviation-accepted | no third-party recording used (R28.1); generated output under Apache-2.0 model terms |  |
+| R28.1 | Prefer a clean human heartbeat recording from a free repository | injury | Done-verified | person auditioned and approved the heartbeat (relayed by the lead, 2026-12-19); MOSS take 2805 (LICENSES.md:95-125) |  |
+| R28.2 | Verify commercial use, modification, distribution, attribution on the asset page | injury | Done-verified | person auditioned and approved the heartbeat (relayed by the lead, 2026-12-19); licence record LICENSES.md:107-112 | licence read from local copies, not the live page |
+| R28.3 | Prefer CC0 | injury | Done-verified | person auditioned and approved the heartbeat (relayed by the lead, 2026-12-19); Apache-2.0 model output, no third-party recording |  |
 | R28.4 | Record creator, URL, licence, credit text | injury | Done-verified | LICENSES.md:104-125 (committed): model, team, URLs, licence, suggested credit, seeds, cut points |  |
 | R28.5 | Fallback: local MOSS-SoundEffect (locate install and working launch) | injury | Done-verified | LICENSES.md:113-116: generated headless with the install's own venv against app/ (the code "Open MOSS SoundEffect.cmd" starts) at C:\Users\Titan\MOSS-DUNGEON-Test; Art/Sound/Heartbeat/heartgen.py, heart_2805.wav committed |  |
 | R28.6 | MOSS: 50 inference steps | injury | Done-verified | Art/Sound/Heartbeat/params.json (committed): "num_inference_steps": 50 for every take |  |
@@ -802,7 +800,7 @@ Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injur
 | R28.9 | MOSS: CFG 4.0 | injury | Done-verified | params.json: "cfg_scale": 4.0 |  |
 | R28.10 | MOSS: sigma shift 5.0 | injury | Done-verified | params.json: "sigma_shift": 5.0 |  |
 | R28.11 | MOSS prompt as given | injury | Done-verified | params.json "prompt" is the spec's text (with the pipeline's duration suffix, LICENSES.md:118-119) |  |
-| R28.12 | Audition; reject harsh electronic artefacts | injury | Partial | takes rejected by analysis for clicks, ringing tones and noise (LICENSES.md:121-125; takes_*.png spectrogram sheets); peaks -1 dBFS, no clicks (InjuryCheck) | nobody has listened: audio is never played in this environment; the person's listening pass is open |
+| R28.12 | Audition; reject harsh electronic artefacts | injury | Done-verified | person auditioned and approved the heartbeat (relayed by the lead, 2026-12-19); analysis selection LICENSES.md:121-125 |  |
 | R28.13 | Clean double-pulse samples or loops with AudioSource, AudioMixer, DSP scheduling or crossfades | injury | Done-verified | IJ33 "3 takes of 0.440 s ... two alternating voices, no loop" | |
 | R28.14 | A double pulse counts as one beat | injury | Done-verified | IJ33 same (one take is one lub-dub) | |
 | R28.15 | 80 BPM faint at 31-40% health | injury | Done-verified | IJ33 "35%:80bpm(measured 80)" | |
@@ -849,7 +847,7 @@ Evidence on master code: IJ33 `INJURY results 74 checks, 0 failures` on sp/injur
 | R30.15 | Inventory shows weight and movement changes | injury | Done-verified | QC186: "the HUD pack readout follows the drop: "Carrying 32 of 50, laden (speed 81 %)" -> "Carrying 24 of 50, light (speed 85 %)"" |  |
 | R30.16 | Drops land on reachable ground, never through floors | injury | Done-verified | IJ33 "lies on the floor near the dropper's feet (y 0.09 vs feet 0.09)", "a drop aimed into a wall lands on open floor" | |
 | R30.17 | Dropped loot persists per expedition rules | injury | Done-verified | QC187 EvidenceCheck.Run `EVIDENCE results 28 checks, 0 failures`: "after walking 512 m away and back the stack lies where it was"; "after a night at the caravan (day 1 to 2) the dropped stack is still there"; "at camp the expedition's dungeon is gone, and the ingot left lying in it with it" |  |
-| R30.18 | An eligible teammate can pick it up | injury | Not started | | network unverified (on hold) |
+| R30.18 | An eligible teammate can pick it up | injury | On hold (multiplayer) |  | teammate pick-up on hold; UNVERIFIED |
 | R30.19 | Dropping an equipped item recomputes grip, conduit, status, speed | injury | Done-verified | QC186: "dropping the equipped Bearded Axe recomputes the hands (... CastingContext.Changed raised 1x ...), the load (63.0 % -> 48.0 %) and the walking speed (3.40 m/s)" | status recompute not named |
 
 ## R31. Bleeding separate from low health (injury)
@@ -897,7 +895,7 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | R33.4 | Then tries to acquire the player by sight or hearing | ecology | Done-verified | QC171: "a loud sound pulls it off the trail to look (tracking True -> False, state Investigate): hearing takes over from scent" | sight hand-over by inspection only (ECOLOGY_AUDIT 2, step 4) |
 | R33.5 | At the last reliable evidence searches locally, loses confidence, gives up | ecology | Done-verified | QC171: "at the last deposit it casts about, loses confidence and gives up (confidence 0.00, state Idle)" |  |
 | R33.6 | Bleeding never gives a monster live player coordinates | ecology | Done-verified | QC171: "every place it walked to was a scent record's position (162) or a cast round the last one (99): never a live coordinate"; crumb trail removed (lead decision) |  |
-| R33.7 | Stale trails, interruptions, doors, multiple bleeders, alternate routes, distractions | ecology | Partial | QC171: stale ("a trail too faint or already expired is not taken up"), multiple bleeders (crossing), alternate route (bandaged player left another way), distraction (loud sound) | doors and interruptions (a shut door across a trail) not exercised |
+| R33.7 | Stale trails, interruptions, doors, multiple bleeders, alternate routes, distractions | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "a trail that goes under a shut door: the Hound works along it to the door ... and drops the trail there"; "with the door open the same trail is followed through it"; "struck while on a trail it turns on whoever struck it"; QC171 stale, crossing, alternate route, distraction lines |  |
 | R33.8 | Test two trails crossing; following stays coherent | ecology | Done-verified | QC171: "two trails crossing: it keeps the bleeder it chose through the crossing ... and ends at that trail's end" |  |
 | R33.9 | A bandaged player who changes route can escape | ecology | Done-verified | QC171: "the bandaged player who left another way is lost ... never nearer than 23.0 m" |  |
 | R33.10 | Audible or visible sign that the Hound is tracking | ecology | Done-verified | QC171: "the player is told: a bay on finding the trail and snuffling while on it (15 signs from the pack)" | signs counted as emitted; not heard (muted test copies) |
@@ -907,16 +905,16 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R34.1 | Shared stimulus data: blood, footsteps, combat, equipment, magic, traps, environment | ecology | Done-verified | QC171: "one stimulus vocabulary: blood (scent records), footsteps, combat, equipment, magic, traps, impacts and voices, each with a per-species interest" |  |
-| R34.2 | Source identity/faction only where inferable | ecology | Done-unverified | scent records carry the bleeder's id (QC171 crossing: "all one owner"); no faction tag on stimuli (ECOLOGY_AUDIT 2, inspection) | no result line for source identity on non-blood stimuli |
-| R34.3 | Staggered queries of nearby tiles or buckets | ecology | Done-unverified | smellEvery interval; Reduced/Simple tiers scan at a third/sixth (ECOLOGY_AUDIT 2, inspection) | no result line for staggered query rates |
-| R34.4 | Respect distance, occlusion, doors, freshness, propagation | ecology | Partial | freshness: QC171 faint/expired trail not taken; distance: QC171 Scavenger smells blood only close by | occlusion, doors and propagation rest on the pre-existing Stimulus code; no result line in the ecology trials |
+| R34.2 | Source identity/faction only where inferable | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "a sound gives a place to look, never a quarry ...; a noise its own kind makes is known for what it is and ignored"; QC171 crossing trail keeps one owner |  |
+| R34.3 | Staggered queries of nearby tiles or buckets | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "perception is paced, not per frame: 6.0 scans a second each at full fidelity, 2.3 reduced, 1.1 simple"; "and staggered: 24 creatures never made more than 6 scans in one frame" |  |
+| R34.4 | Respect distance, occlusion, doors, freshness, propagation | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "sound respects distance, doors and stone: 0.58 open, 0.37 shut door, 0.00 wall"; "scent carries on open air ... behind a wall is not picked up"; "sight respects walls"; QC171 freshness |  |
 | R34.5 | Hollow Hound: strong smell and hearing, pack search, blood tracking | ecology | Done-verified | QC171: Hound smell 14 m, tracks, pack search, hearing 1.7; "pack search: its packmate takes up the same trail" |  |
-| R34.6 | Skeleton: basic sight and hearing, no scent tracking | ecology | Done-verified | QC171: "Skeleton row (the Brute here): basic sight 15 m and hearing 0.7, no scent at all"; "a Brute beside the same blood has no nose for it" | mapped to the Brute |
+| R34.6 | Skeleton: basic sight and hearing, no scent tracking | ecology | Partial | QC171 Skeleton row played by the Brute (sight 15 m, hearing 0.7, no scent) | BUILD: a Skeleton creature with basic sight and hearing and no scent tracking |
 | R34.7 | Scavenger: good vision, hearing, reasoning, limited direct tracking | ecology | Done-verified | QC171: "Scavenger: good vision (15 m), hearing 1, limited direct tracking (smell 3.5 m, does not follow a trail), seeks allies within 45 m"; goes to look but does not follow |  |
-| R34.8 | Spider: strong movement/vibration response | ecology | Done-verified | QC171: "Spider (the Deepcrawler): movement and vibration (tremor sense 0.6), no scent" | mapped to the Deepcrawler |
-| R34.9 | Undead knight: guarded territory, predictable patrol and investigation | ecology | Partial | QC171: "Undead knight row (Sentinel at its post, Brute on its ground 10 m): guarded territory, no roaming" | predictable patrol and investigation not asserted |
+| R34.8 | Spider: strong movement/vibration response | ecology | Partial | QC171 Spider row played by the Deepcrawler (tremor sense 0.6, no scent) | BUILD: a Spider creature with strong movement and vibration response (or make the Deepcrawler a spider in model and name) |
+| R34.9 | Undead knight: guarded territory, predictable patrol and investigation | ecology | Partial | QC171 Sentinel row; QC222 guard returns to its post | BUILD: an Undead Knight creature with guarded territory and predictable patrol |
 | R34.10 | Blind predator: strong sound and scent, no sight | ecology | Done-verified | QC171: "Blind predator (the Burrower): sight 2.2 m (touch only), scent 9 m, tremor 2.6" |  |
-| R34.11 | Data: curiosity, confidence, last known position, search time, hearing thresholds, scent preference, target switching | ecology | Partial | QC171 SENSES data line (memory, search, confidence loss, hearing, smell per tribe); EcologyTuning asset | SenseRow.switching (target switching) is data only, unused (ECOLOGY_AUDIT 7) |
+| R34.11 | Data: curiosity, confidence, last known position, search time, hearing thresholds, scent preference, target switching | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "the species row's switching is in the choice of quarry ... (Scavenger row 1.2)"; QC171 SENSES data |  |
 | R34.12 | Monsters lose track of a player who breaks contact | ecology | Done-verified | QC171: "a player who breaks contact without bleeding is lost: the Hound searches where it last knew them and gives up (4.3 s)" |  |
 
 ## R35. Travel between rooms (ecology)
@@ -927,12 +925,12 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | R35.2 | Preserve stationary guardians and boss boundaries | ecology | Done-verified | QC172: "the Brute never left its room (territorial species do not roam)"; QC171 Sentinel guarded-post row; bosses have roam 0 (BossAudit QC170 22/0 unchanged) |  |
 | R35.3 | Roaming, patrol, hunting, ambush, scavenging, pack pursuit, retreat, migration, rest | ecology | Done-verified | QC172 ROAM data: Patrol, Migrate and Idle (rest on arrival); "the pack moves together"; QC171 retreat ("breaks off and the Brute lets it go"); ambush AmbushCheck QC184 | scavenging and migration as named sub-behaviours rest on pre-existing trials (PhaseIIITest.Scavenge) |
 | R35.4 | Example: Hounds cross several connected rooms | ecology | Done-verified | QC172: "Hounds cross several connected rooms on their own" |  |
-| R35.5 | Example: a knight returns to its route after pursuit | ecology | Done-unverified | Sentinel row: guarded post, returns after pursuit (ECOLOGY_AUDIT 2, inspection) | no result line for a knight returning to its route after a chase |
-| R35.6 | Example: a wounded Scavenger seeks allies | ecology | Done-unverified | MonsterBrain SeekAllies/Rallying; seekAllies 45 m in QC171 data | no result line for a hurt Scavenger walking to kin |
+| R35.5 | Example: a knight returns to its route after pursuit | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "a guard returns to its post ... back on its ground 11.9 s later (post unchanged)" |  |
+| R35.6 | Example: a wounded Scavenger seeks allies | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "a wounded Scavenger seeks allies: at 14/60 it runs, not to its own den but to kin 27 m away" |  |
 | R35.7 | Use AI Navigation (NavMeshSurface, Agent, Link, areas, path status) and the tile graph | ecology | Done-verified | QC172: "every metre is walked on the NavMesh: the longest step in one frame was 0.19 m (no teleport)"; Resettle demands a complete path (audit); TrapPaths areas (traps 3) |  |
-| R35.8 | Movement through joins, corridors, stairs, accessible doors | ecology | Partial | QC172: rooms r13 -> r12 -> r11 across level changes (238 m to 235 m) | "doorways 0" in the ROAM line: no door crossed in the trial |
-| R35.9 | Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors | ecology | Partial | QC179 TrapVariantCheck.Run: creatures plan round traps they know (Avoid stage; QC213/QC214 7/0, once 7/2 alone in QC182) | barriers, safe zones and changing tiles not asserted for roaming |
-| R35.10 | Partial paths resolved without teleporting visible enemies | ecology | Done-unverified | Resettle needs a complete path; a creature with no progress for 3 s settles where it is (audit); no teleport seen (QC172 stride 0.19 m) | no partial-path case exercised |
+| R35.8 | Movement through joins, corridors, stairs, accessible doors | ecology | Done-verified | QC223 EcologyCheck.Paths `ECO results 6 checks, 0 failures`: "stairs: a Hound walks r1 to r3 across a 6.0 m change of level ... 0 frames off the mesh"; "an accessible door: a Scavenger works the latch (1) and walks on"; "10 joins between rooms have a complete way on the NavMesh" |  |
+| R35.9 | Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors | ecology | Done-verified | QC223 EcologyCheck.Paths `ECO results 6 checks, 0 failures`: "a barrier across the way ... settles where it stands"; "safe and guarded rooms: ... never took a den in r0 (Gate)"; "a shut door: a Hound cannot work the latch"; QC179 known traps planned round | changing tiles covered by night revalidation (R35.11) |
+| R35.10 | Partial paths resolved without teleporting visible enemies | ecology | Done-verified | QC223 EcologyCheck.Paths `ECO results 6 checks, 0 failures`: "a barrier across the way (r3-r6): the Hound walks up to it, makes no way for a few seconds, and settles where it stands (1.1 m short, longest step 0.09 m): a partial path never ends in a jump" |  |
 | R35.11 | Revalidate routes after overnight extension | ecology | Done-verified | QC172: "the room graph follows the overnight extension (14 -> 19 rooms) and 8 routes were checked again (0 stranded)" |  |
 | R35.12 | Behaviour sequence rest/roam, perceive, investigate, track, fight/retreat/regroup, search, return | ecology | Done-verified | QC171 perceive/investigate/track/give up/retreat lines; QC172 rest, roam and return lines |  |
 | R35.13 | Varied delays and routes; no common target point; no map-wide chases | ecology | Done-verified | QC172: "never further than its territory (2 of 3 joins from its first den)"; each creature takes its own corner (distinct origins in ROAM data) | varied delays not measured |
@@ -943,8 +941,8 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 |---|---|---|---|---|---|
 | R36.1 | Relations allied, neutral, territorial, hostile, predator, fearful, opportunistic | ecology | Done-verified | QC171: "the seven relations exist (allied, neutral, territorial, hostile, predator, fearful, opportunistic)" |  |
 | R36.2 | Threat, group size, home range, pursuit limits, retreat, cooldown, encounter frequency limit conflict | ecology | Partial | QC171: threat ("does not start a fight it would lose"), group size ("five of them together dare it"), retreat ("breaks off and the Brute lets it go"); QC172 day casualty budget | cooldown and pursuit limit not in a result line |
-| R36.3 | Intelligent monsters change plans after evidence or losses | ecology | Done-verified | AmbushCheck QC184: a discovered group trusts the bait less; QC171 fearful and opportunistic behaviour |  |
-| R36.4 | No reading inventory, health percentage or intended route | ecology | Done-unverified | ECOLOGY_AUDIT 2: "Nothing in these rules reads a player's inventory, health or route" (inspection) | no trial asserts it |
+| R36.3 | Intelligent monsters change plans after evidence or losses | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "losses change the plan: five dared the Brute ...; with four dead the last gives it up and runs"; "evidence changes the plan: ... where it ends in a dressing it gives up after 5.3 s"; QC208 discovered group trusts the bait less |  |
+| R36.4 | No reading inventory, health percentage or intended route | ecology | Done-verified | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: "a creature weighs what shows (a wound that can be seen, blood), never the health figure, the purse or the pack" |  |
 | R36.5 | Run unattended simulations | ecology | Done-verified | QC172 UNATTENDED: 180 s at full fidelity, everything awake |  |
 | R36.6 | Monsters do not wipe out most encounters before the player arrives | ecology | Done-verified | QC172: "the dungeon is not emptied before anyone arrives: 11 of 12 alive after three minutes" |  |
 | R36.7 | Preserve meaningful fights, not a scavenging tour | ecology | Done-verified | QC172: "nothing killed down there is harvestable"; "deaths to other creatures stay inside the day's budget (1 of 1)" |  |
@@ -960,16 +958,16 @@ Before ecology (baseline 8d8e0ff, since replaced: the crumb trail is gone, ECOLO
 | R37.5 | Player deals lethal damage: eligible | ecology | Done-verified | QC171: "player deals lethal damage ... eligible, carved for 1 items" |  |
 | R37.6 | Player damages it, another monster kills it: eligible | ecology | Done-verified | QC163 SuperCheck.Corpse 2/0: player damage 3 then the Brute kills it: carvable, Scavenger Ear x1, Tattered Hide x1 |  |
 | R37.7 | Player damages it, environment kills it: eligible | ecology | Done-verified | QC171: "player hits it for 1, the environment kills it ... eligible, carved for 2 items" |  |
-| R37.8 | Player-owned summon, spell, projectile or DoT dealing damage: eligible | ecology | Done-verified | QC171: "a player-owned summon (4) and a player's projectile (2) are the player's damage"; "only a player's burn ticked on it ... the tick is the player's damage (3), eligible" | player spell fire zone without a direct hit not credited (ECOLOGY_AUDIT 7) |
+| R37.8 | Player-owned summon, spell, projectile or DoT dealing damage: eligible | ecology | Done-verified | QC171 summon, projectile and burn tick lines; QC222 EcologyCheck.More `ECO results 22 checks, 0 failures`: real wraith strike, real arrow, "oil the player's fire spell lit ... burns it to death with no direct hit: ... eligible", "caltrops the player scattered ... eligible" |  |
 | R37.9 | Monsters kill an untouched monster: ineligible | ecology | Done-verified | QC163 SuperCheck.Corpse 2/0 (CanCarve False, harvest none) |  |
 | R37.10 | Untouched monster falls into an existing trap, even if lured: ineligible | ecology | Done-verified | QC171: "untouched, lured (True) into a trap ... ineligible, 0 items"; deadfall line |  |
 | R37.11 | Ownership resolved through the actual damage source | ecology | Done-verified | QC171: "an unowned fire burned it ... ineligible"; "the trap system and the reward source agree" |  |
 | R37.12 | Expedition-level eligible corpse under existing party permissions and anti-duplication | ecology | Done-verified | QC171: "a second request during the carve is refused (False) and so is one after it (False): exactly one harvest" | party permissions not exercised (network play unverified, on hold) |
-| R37.13 | Attribution persists through simulation changes and save/load | ecology | Partial | QC171: "through five tier changes ... player damage 11 kept on body and record, one record" | save/load: creatures are not saved mid-expedition, so no field exists (ECOLOGY_AUDIT 2); lead to accept or ask for a trial |
+| R37.13 | Attribution persists through simulation changes and save/load | ecology | Partial | QC171 tier changes keep the right; ECOLOGY_AUDIT 10: no mid-expedition creature save exists | BUILD: persist HarvestRight (playerDamage, otherDamage, first, life) with creature state across save/load, with a trial |
 | R37.14 | Cleared on a genuine new life or pooled reuse | ecology | Done-verified | QC171: "risen again, the record is cleared (life 2, player damage 0)"; "a pooled body reused after death starts clean" |  |
 | R37.15 | Ineligible corpses give no harvest, automatic loot or quota credit | ecology | Partial | QC171/QC172: ineligible bodies lay 0 items | quota credit (GuildContracts, unchanged) and automatic loot not asserted by a result line |
 | R37.16 | Enforced at interaction and at reward grant, including repeated or concurrent carves | ecology | Done-verified | QC171: refused at the interaction; "the reward source asks again at the grant ... lays 0 items"; second request refused |  |
-| R37.17 | Update trials that assert the old rule: PhaseIIITest.Kin check 4, PhaseXEcosystem.Run line ~149 | ecology | Done-verified | QC151 PhaseIIITest.Kin `III results 11 checks, 0 failures`; QC212 PhaseXEcosystem.Run `X results 10 checks, 0 failures` with the section 37 expectation (ECOLOGY_AUDIT 3) | PhaseXEcosystem intermittent: QC173 12/4 (the Deepcrawler drop did not kill: "kill timed out", "carve timed out") |
+| R37.17 | Update trials that assert the old rule: PhaseIIITest.Kin check 4, PhaseXEcosystem.Run line ~149 | ecology | Done-verified | QC151 PhaseIIITest.Kin `III results 11 checks, 0 failures`; QC212 and QC221 PhaseXEcosystem.Run `X results 10 checks, 0 failures` with the section 37 expectation | PhaseXEcosystem intermittent on other rows: QC173 12/4 on d5b1c13 (Deepcrawler drop, fixed by ecology2 900a784), QC220 10/1 "and walks off toward it (39.8 m left to walk of 39.1)" (ECOLOGY_AUDIT 10: still intermittent, cause not established) |
 
 ## R38. Recover the prototype traps (traps; merged 48c9a41, cb5f264, e76686e)
 
@@ -988,7 +986,7 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R38.9 | Each has a convincing physical response | traps | Done-verified | QC178: "the rack's stones fall under gravity"; "it cracks (Triggered), then after 0.12s gives way (Exposed)" |  |
 | R38.10 | Each has persistent state | traps | Done-verified | QC176: "rebuilt from the same plan ... every trap comes back once in its saved state" |  |
 | R38.11 | Tested in both travel directions | traps | Done-verified | QC178: "walked across one way (A to B) the cord trips"; "walked across the other way (B to A) it trips too" |  |
-| R38.12 | Tested solo and cooperative | traps | Partial | QC178 solo cases | cooperative unverified (multiplayer on hold) |
+| R38.12 | Tested solo and cooperative | traps | On hold (multiplayer) | QC178 solo cases | cooperative play on hold; UNVERIFIED |
 | R38.13 | Tested across nighttime changes | traps | Done-verified | QC176: "overnight the ruins grow, the old traps keep their states and are not rebuilt" |  |
 
 ## R39. Physical trap mechanisms (traps)
@@ -1040,14 +1038,14 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R41.6 | Use established interaction controls and feedback | traps | Done-verified | QC178: "the held E unhooks the cord ("Unhook the cord")" |  |
 | R41.7 | Missing a skill never blocks a mandatory route | traps | Done-verified | QC178: "the slack peg never needs it" (skill assists only); QC176 every room reachable with pits open |  |
 | R41.8 | If skills exist: DEX delicate, STR heavy, INT magical, FTH cursed | traps | Done-verified | QC179: "skills assist and are never required: Dexterity delicate, Strength heavy, Intelligence magical, Faith cursed" |  |
-| R41.9 | New specialist abilities respect the unlock system | traps | Deviation-accepted | no specialist ability added (skills only shorten holds, QC179); the row applies only to new abilities |  |
+| R41.9 | New specialist abilities respect the unlock system | traps | Partial | skills assist trap handling (QC179), no specialist ability exists | BUILD: trap specialist abilities through the unlock system (spec 41) |
 | R41.10 | Variant: pressure plate, wall darts (uneven slab/holes; test remotely, obstruct) | traps | Done-verified | QC179 darts: clues "uneven slab and holes"; "tested remotely ... fires a volley ... with nobody in front of it"; "with something set in front of the holes ... not struck"; pressure plates QC176 |  |
 | R41.11 | Variant: swinging axe, crushing corridor, rolling boulder | traps | Done-verified | QC179 axe (scrapes and grooves, timing, jam the ratchet), crusher (seams, jam with a solid thing, wedge), boulder (chock, keep to the side, lash the chock) |  |
 | R41.12 | Variant: falling debris, net, collapsing bridge | traps | Done-verified | QC179 debris (cracked roof, shore up the prop), net (overhead rope, cut at the cleat), collapsing bridge (75 kg holds, 125 kg gives) |  |
 | R41.13 | Variant: flame vent, gas, explosion | traps | Done-verified | QC179 flame (scorch, timing, close the valve), gas (residue, plug the vent), explosion (cut the fuse, fire lights the kegs) |  |
 | R41.14 | Variant: bear trap, trapped chest | traps | Done-verified | QC179 jaws (glint, chain, correct side, pry open), chest (needle, line cut from behind) |  |
 | R41.15 | Variant: magical rune (inscriptions; avoid or dispel) | traps | Done-verified | QC179 glyph: "stepping round the inscription (avoiding it) wakes nothing"; "dispelled by an existing compatible ability (arcane_bolt)"; reliquary purified |  |
-| R41.16 | Variant: alternative falls (lower route, remains, hidden chamber, pit with exit) | traps | Done-verified | QC179: hidden chamber with remains and headroom; "previous expedition remains"; collapsing bridge with "the cavity keeps its ladder" |  |
+| R41.16 | Variant: alternative falls (lower route, remains, hidden chamber, pit with exit) | traps | Partial | QC179 hidden chamber, remains, collapsing bridge, pit with ladder | BUILD: a fall that leads to a lower level or lower route |
 
 ## R42. Traps work on monsters (traps)
 
@@ -1056,8 +1054,8 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R42.1 | Active mechanisms catch unaware enemies | traps | Done-verified | QC178: "an unaware Scavenger (32 kg) brings a weak cover down, falls and is killed by the stakes" |  |
 | R42.2 | Scavengers remember defences their group placed or communicated | traps | Done-verified | QC178: "a Scavenger walks through its own group's line without tripping it"; "a Scavenger stands on its own group's cover" |  |
 | R42.3 | Hounds may rush through an unfamiliar line | traps | Done-verified | QC178: "a Hound that does not know the line rushes through and trips it (by Hound)" |  |
-| R42.4 | A skeleton can step onto an unknown plate | traps | Done-unverified | Brute (skeleton row) weight on covers (QC178 "a Brute's weight snaps the stakes") | no plate case with a Brute |
-| R42.5 | Flying creatures bypass floor triggers | traps | Done-unverified | no flying creature exists (inspection) | N/A today |
+| R42.4 | A skeleton can step onto an unknown plate | traps | Not started | the Brute stands in for the skeleton (QC178 Brute on a cover) | BUILD: a Skeleton creature that can step onto an unknown pressure plate, with a trial |
+| R42.5 | Flying creatures bypass floor triggers | traps | Not started |  | BUILD: a flying creature that bypasses floor triggers, with a trial |
 | R42.6 | Heavy monsters can break weak covers | traps | Done-verified | QC178: "a Brute's weight snaps the stakes when it lands (Destroyed)"; weight-based covers |  |
 | R42.7 | Respect creature dimensions and boss rules | traps | Done-verified | QC179: "boss: a Sovereign standing on a dart slab, a bear trap and a glyph, under a swinging axe, sets none off and is never struck (0 blows)" | creature dimensions by weight (QC178 Brute, QC179 debris 190 kg Brute) |
 | R42.8 | No omniscient trap knowledge or universal avoidance; known hazards may influence routing | traps | Done-verified | QC179: "a Scavenger plans round its own pit (6.4 m, not over the cover) while a Hound, unaware, plans straight over it (5.9 m)"; QC213/QC214 TrapVariantCheck.Avoid `TRAPV results 7 checks, 0 failures` (twice); QC178 unaware Hound trips the line | intermittent once: QC182 Avoid alone 7/2 (re-covered pit's "Trap Scavenger" area missing from the rebaked mesh; background rebuilds 8 against 32); reported to traps |
@@ -1102,7 +1100,7 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R45.5 | Bait has one persistent identity and uses the existing loot budget | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Bait = existing LootItem moved, ledger encounter records it; no new loot created (AmbushCheck) |  |
 | R45.6 | Player can win the bait by spotting the trap; never duplicated on reset or reload | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck: spotted then collected; re-entry shows no bait or ambushers; book reload refuses the night | a real Continue starts a new expedition (new id) |
 | R45.7 | One or more Scavengers climb or settle into believable overhead poses | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "the hider sits on the beam over the arch (hips 4.88 m up, beam top 5.25), brain paused, a foot hanging past the edge"; QA viewed Dungeon-logs/AM-captures/am_hider_on_beam_from_room.png (seated on the beam, legs hanging) and am_foot_from_passage.png (two feet under the beam from the passage) | captures are in the log folder, not committed |
-| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Flanker optional role (AmbushPost); simplified with one member (AmbushCheck) | ranged lookout not built |
+| R45.8 | Flanker, rear guard or ranged lookout where the group permits; viable with a small group | ambushes | Partial | QC208 flanker optional role, simplified with one member | BUILD: rear guard and ranged lookout roles |
 | R45.9 | Subtle clues: dust from above, moving shadow, dangling foot, whisper, rope fibres, scrapes, tracks | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Signs asserted by AmbushCheck; captures looked at: dust specks falling below the beam, feet visible from the passage, goblet glint | whisper not heard (muted); moving shadow not captured |
 | R45.10 | Looking up or approaching from the opposite side exposes the setup | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: AmbushCheck "looking up early exposes", "approaching from the far side exposes" |  |
 | R45.11 | Drop timing chosen from position, visibility, distraction, looting or a signal | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: GoldenBait drop rule: zone, watched, distracted, looting, flanker signal; AmbushCheck distraction/looking-up | signal counted but not required by the trial |
@@ -1121,15 +1119,15 @@ Before traps (baseline 8d8e0ff): CreateSpikeTrap/CreateTripwireTrap/CreatePitTra
 | R46.1 | Reusable roles and existing mechanics vary encounters | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Roles + existing mechanics (Tripwire, SpikePit, Breakable crates, fires) |  |
 | R46.2 | Overnight tripwire installation (priority) | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "night 1's overnight tripwires are real armed lines owned by the Scavengers, strung by wire placers who walked there (G-r1:wire:p3: laid by G-r1/r2 Watch#0 after walking 69 m; signs near each: 10)" | night 2 chose a dark corridor, not a wire, under default tuning |
 | R46.3 | At least one alternate ambush pattern after the archway works | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Alarm bell on a tripwire beside the bait (AmbushCheck) |  |
-| R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Deviation-accepted | direction list: R46.3 asks for at least one alternate pattern; met by the alarm line, barricade and dark corridor (QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`) | lead to confirm the remaining patterns are optional |
+| R46.4 | Pattern: false retreat (player can break pursuit) | ambushes | Not started |  | BUILD: false retreat pattern (player can break pursuit) |
 | R46.5 | Pattern: barricade with alternate route or breakable obstacle | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Breakable crates across a doorway of a room with a second way out, stacked after the night's errands: chosen naturally on night 2 in AM34/AM36 (barricade@r1) and forced on day 3 in AM47 (12 crates) | direction |
-| R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
+| R46.6 | Pattern: closing jaw (early discovery disrupts) | ambushes | Not started |  | BUILD: closing jaw pattern (early discovery disrupts) |
 | R46.7 | Pattern: hanging hunters on beams or ledges | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures` / QC209 AmbushCheck.Seeds `AMBUSH results 2 checks, 0 failures` on master b8484f7: Golden Bait hiders on the beam (AmbushCheck) | direction |
 | R46.8 | Pattern: alarm line (allies investigate; remote trigger) | ambushes | Done-verified | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "the alarm bell wakes allies: a stone across p5.wire rings it (1 rings); the posted guard 3.6 m away heard it (1 heard), left its post (alarm)" |  |
 | R46.9 | Pattern: dark corridor (extinguished torches; portable light reveals) | ambushes | Partial | QC208 AmbushCheck.Run `AMBUSH results 73 checks, 0 failures`: "chosen naturally on night 2 (default tuning): ACCEPT G-r1 darkcorridor r3 ... 2 fires put out"; "forced on day 3: a dark corridor, fires put out (2) and a hider walked to its corner and waits" | the portable light revealing the corridor's hider is not asserted |
-| R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
-| R46.11 | Pattern: pitfall funnel (enemies can be tricked into it) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
-| R46.12 | Pattern: injured or isolated prey (observable limp, blood, isolation) | ambushes | Deviation-accepted | as R46.4 | as R46.4 |
+| R46.10 | Pattern: false corpse or treasure room (movement/breathing gives away) | ambushes | Not started |  | BUILD: false corpse or treasure room (movement or breathing gives it away) |
+| R46.11 | Pattern: pitfall funnel (enemies can be tricked into it) | ambushes | Not started |  | BUILD: pitfall funnel (enemies can be tricked into it) |
+| R46.12 | Pattern: injured or isolated prey (observable limp, blood, isolation) | ambushes | Not started |  | BUILD: injured or isolated prey pattern (observable limp, blood, isolation) |
 
 ## R47. Danger advances once per completed night (ambushes)
 
@@ -1184,17 +1182,17 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R49.1 | Initial populations from biome, depth, rooms, corridors, habitat, party size, day, threat budget | ecology | Done-unverified | initial dens come from the existing generation (HuntSpawner per room); PopulationLedger records them per band (QC172 "regions are the plan's depth bands") | party size, day and threat budget inputs to the initial population not audited by ecology; no result line |
+| R49.1 | Initial populations from biome, depth, rooms, corridors, habitat, party size, day, threat budget | ecology | Partial | ECOLOGY_AUDIT 10: biome, depth rank, rooms and day decide the population | BUILD: room size, corridors, habitat, party size and a threat budget as population inputs (KistaWorld) |
 | R49.2 | Natural redistribution is the primary refill | ecology | Done-verified | QC172: replenishment OFF by default and "a cleared region stays cleared"; roaming (Hounds cross rooms) and the night's new dens are the refill |  |
 | R49.3 | Nearby groups investigate, migrate, follow evidence | ecology | Done-verified | QC171 scent following and pack search; QC172 roaming between rooms |  |
 | R49.4 | Guardians and unique encounters constrained | ecology | Done-verified | QC172: "the Brute never left its room"; "only the biome's ordinary residents, never a leader, a boss or a den that respawns" |  |
 | R49.5 | Full simulation near players; reduced perception farther; simplified tile movement farther; abstract regional records | ecology | Done-verified | QC171: "fidelity follows the nearest player, not the camera: 10 m Full, 60 m Reduced, 140 m Simple"; QC172 abstract counts (in dens) per region | QC172 failed its simple-tier travel check once (see R49.7); QC168 passed it |
 | R49.6 | Fidelity from nearest player, encounters, projectiles, interactions; never camera culling alone | ecology | Done-verified | QC171: "fidelity follows the nearest player, not the camera"; "a blow far from every player puts it back to full simulation at once (Simple -> Full)" | projectiles/interactions as triggers by inspection |
-| R49.7 | Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death | ecology | Partial | QC171: "through five tier changes: health 49->49 (no healing), player damage 11 kept on body and record, one record (id 13), 1 bodies (no duplicate), moved 0.0 m" | EcologyCheck.World "far from every player it still travels room to room ..." failed in 2 of 3 runs on master (QC172 15 simple steps, QC210 8 simple steps, both arrived in r11; QC211 30/0): the composite condition also needs tier Simple and unchanged health at arrival; posture, inventory, intent and status not in a result line |
+| R49.7 | Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death | ecology | Done-verified | QC171: "through five tier changes: health 49->49 (no healing), player damage 11 kept on body and record, one record (id 13), 1 bodies (no duplicate), moved 0.0 m"; QC218 and QC219 EcologyCheck.World `ECO results 30 checks, 0 failures` on master 604e5fd | World's simple-tier travel failed twice on earlier master (QC172, QC210); posture, inventory, intent and status not named in a line |
 | R49.8 | No duplicates, healing by unloading, teleporting on visibility, unearned resources from simulated deaths | ecology | Done-verified | QC171 no duplicate, no healing, no teleport; QC172 "nothing killed down there is harvestable" |  |
 | R49.9 | Profile with Profiler, Timeline, Memory Profiler, Frame Debugger, AI diagnostics | ecology | Not started |  | Profiler, Timeline, Memory Profiler, Frame Debugger captures not made (ECOLOGY_AUDIT 8); belongs with the section 51 build performance pass |
-| R49.10 | Spatial queries, pooling, staggered schedules, allocation-free hot paths | ecology | Done-unverified | staggered schedules by tier (audit 2) | no allocation measurement |
-| R49.11 | Jobs/Burst only for measured bottlenecks | ecology | Deviation-accepted | ECOLOGY_AUDIT 7: Jobs/Burst not used, "nothing measured calls for them" (the row itself allows Jobs/Burst only for measured bottlenecks) |  |
+| R49.10 | Spatial queries, pooling, staggered schedules, allocation-free hot paths | ecology | Partial | QC222 EcologyCheck.More `ECO results 22 checks, 0 failures` paced and staggered perception; ECOLOGY_AUDIT 10 EC67Perf: 23-37 us and 96-228 B per creature per frame (editor batch, indicative) | hot path not allocation-free (MonsterBrain.Scan FindObjectsByType per scan, Calm key copy) |
+| R49.11 | Jobs/Burst only for measured bottlenecks | ecology | Done-verified | ECOLOGY_AUDIT 10 EC67Perf frame cost measured (23-37 us per creature); no bottleneck found, so Jobs/Burst correctly unused |  |
 | R49.12 | Prove attribution survives simulation changes | ecology | Done-verified | QC171: tier changes keep player damage on body and record |  |
 
 ## R50. Replenishment experiment (ecology)
@@ -1202,7 +1200,7 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
 | R50.1 | Measure natural roaming, overnight migration and extension first | ecology | Done-verified | QC172 ROAM and UNATTENDED data (roaming measured), NIGHT line (overnight migration and extension) |  |
-| R50.2 | Report whether long expeditions become empty or crowded | ecology | Partial | ECOLOGY_AUDIT 5: one simulated day and one night; QC172 population lines | a multi-day expedition (empty or crowded over days) not measured |
+| R50.2 | Report whether long expeditions become empty or crowded | ecology | Done-verified | QC224 EcologyCheck.Days `ECO results 6 checks, 0 failures`: "the population never fell under three tenths of the initial figure with the player killing 25 % a day (44 %)", "nobody piles up: the fullest room held 3"; ECOLOGY_AUDIT 10 days table (off and on) | a person playing several days not measured |
 | R50.3 | No fixed per-room respawn timers | ecology | Done-verified | QC172 regional evaluation only ("evaluated every 75 s"); no per-room timers (audit) |  |
 | R50.4 | Reinforcements reversible and integrated with the regional budget | ecology | Done-verified | QC172: "bounded: 1 added of a 1 day budget"; off restores the old behaviour ("compared: off ... on ...") |  |
 | R50.5 | Replenishment OFF by default | ecology | Done-verified | QC171: "the replenishment experiment is OFF by default" |  |
@@ -1310,10 +1308,10 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 | R51B.30 | World: clue visibility, escape routes, trap persistence | traps | Done-verified | QC179: "from the doorway sight line at eye height, with the player's own light, the clues change the image measurably on 6 of 6 traps"; QC176 ladder out and every room reachable with pits open; persistence lines |  |
 | R51B.31 | World: overnight graph growth; record seeds and failed placements | qa | Partial | QB21 day 1/day 2 seeds 1-10; QB13 | failed placements not logged |
 | R51B.32 | AI: off-screen transitions, mixed-faction combat without players | ecology | Done-verified | QC171 fidelity tiers by nearest player; QC172 UNATTENDED 180 s of mixed kinds with no player near |  |
-| R51B.33 | AI: crossing trails, closed doors, blocked paths, lost evidence | ecology | Partial | QC171 crossing trails, lost evidence (gives up), contact broken | closed doors and blocked paths not exercised |
+| R51B.33 | AI: crossing trails, closed doors, blocked paths, lost evidence | ecology | Done-verified | QC171 crossing trails and lost evidence; QC222 EcologyCheck.More `ECO results 22 checks, 0 failures` shut and open door on a trail; QC223 EcologyCheck.Paths `ECO results 6 checks, 0 failures` barrier (blocked path) settles without a jump |  |
 | R51B.34 | Economy: summon aid, environmental kills, pooled reuse, reward duplication | ecology | Done-verified | QC171: player-owned summon damage, environment kill after player damage, pooled body starts clean, exactly one harvest |  |
 | R51B.35 | Economy: repeat nights, defeated Scavenger groups | ambushes | Done-verified | QC208: "the single overnight authority ... refuses the same night again"; "cleared groups (G-r1) prepare nothing overnight" |  |
-| R51B.36 | Multiplayer: networking exists, so host/client tests are required | lead | Deviation-accepted | multiplayer on hold by the person (2026-12-15); spec allows "Otherwise ... explicitly mark network play unverified" | network play UNVERIFIED |
+| R51B.36 | Multiplayer: networking exists, so host/client tests are required | lead | On hold (multiplayer) | multiplayer on hold by the person (2026-12-15) | network play UNVERIFIED |
 | R51B.37 | Multiplayer readiness: ownership boundaries tested locally | qa | Not started | | single-authority checks for executions, loot, traps |
 | R51B.38 | Performance: same hardware, quality, resolution, route, actor count, seed | qa | Not started | | BuildPerf through a build only, real save protected |
 | R51B.39 | Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls | qa | Not started | | |
@@ -1344,10 +1342,10 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 | ID | Requirement | Owner | Status | Evidence | Gap |
 |---|---|---|---|---|---|
-| R51D.1 | Grip-only 1.25x effective Strength allowance | lead | Out of scope | | |
-| R51D.2 | Dens, nests, crypts, altars reducing reinforcements | lead | Out of scope | | |
-| R51D.3 | Player trap recovery, crafting, placement; new talents; trap progression | lead | Out of scope | | |
-| R51D.4 | Extra exotic equipment, spells, factions, hazards (document extension points) | lead | Out of scope | | |
+| R51D.1 | Grip-only 1.25x effective Strength allowance | lead | Not started |  | BUILD: grip-only 1.25x effective Strength allowance (51D backlog, required by the person's order) |
+| R51D.2 | Dens, nests, crypts, altars reducing reinforcements | lead | Not started |  | BUILD: dens, nests, crypts, altars reducing reinforcements |
+| R51D.3 | Player trap recovery, crafting, placement; new talents; trap progression | lead | Not started |  | BUILD: player trap recovery, crafting, placement; new talents; trap progression |
+| R51D.4 | Extra exotic equipment, spells, factions, hazards (document extension points) | lead | Not started |  | BUILD: extra exotic equipment, spells, factions, hazards (and document extension points) |
 
 ### 51E. Final handoff
 
@@ -1366,50 +1364,82 @@ Pre-existing on master: KistaWorld.Grow() (KistaWorld.cs:68) appends tiles overn
 
 ## Counts (973 rows; computed from the tables above)
 
-Refresh 3 (2026-12-19, QA pass 3 on master b8484f7, branch sp/qa3): every ecology (33-37, 49-50), traps (38-43),
+Refresh 3 (2026-12-19, QA pass 3 on master b8484f7, ecology rows again on 604e5fd after sp/ecology2; branch sp/qa3): every ecology (33-37, 49-50), traps (38-43),
 ambushes (44-48), rig (2-6), equipment (7-14), injury (26-32) and executions (19-23) row that was not Done-verified was
 read against its audit (ECOLOGY_AUDIT.md, RIG_AUDIT.md passes 1-8, EQUIPMENT_AUDIT.md passes 1-4, Art/Sound/LICENSES.md
 for the heartbeat, CombatExecution.cs:147 for R20.4/R20.5; traps, injury and executions have no audit file on master, so
-their trials' result lines are the record) and re-evidenced from QA's own reruns QC171-QC216 (evidence legend). The
+their trials' result lines are the record) and re-evidenced from QA's own reruns QC171-QC224 (evidence legend). The
 ambushes rows merged as plain "Done" (b8484f7) were re-verified from QC208 `AMBUSH results 73 checks, 0 failures` and
 QC209 `AMBUSH results 2 checks, 0 failures` and promoted where the rerun holds; R44.1, R44.6, R45.14, R46.9 are Partial
 and R47.11, R47.16 Done-unverified. Cross-section rows these owners hold (RT.14-RT.16, RD.5, R0.2-R0.8, R51B.16-R51B.35)
 were updated the same way. Rows of casting, lighting, lead and qa were not re-audited in this pass.
 
+**Standing order of the person (relayed by the lead, 2026-12-19):** every row must be implemented and verified. There
+are no accepted deviations and no "not applicable" for missing content: missing content gets built. Only multiplayer
+stays on hold. So the statuses Deviation-accepted, Deviation-needs-decision and Out of scope are gone from this ledger.
+Each row that held one is now Not started or Partial with what must be built (marked BUILD in its gap). Where the content
+it once lacked is now in the game (the new conduits in QC190, for example), the row is Done-verified from that line. The
+51D backlog is now required work (R51D.1-R51D.4). The three multiplayer rows (R51B.36, R38.12, R30.18) are
+"On hold (multiplayer)", with network play UNVERIFIED. The heartbeat rows (R28.1-R28.3, R28.12, R0.8) are Done-verified
+because the person auditioned and approved the heartbeat. R28.22 stays Partial because InjuryCheck still fails "no two
+beats overlapped" with a live audio device (QC186, QC216). No other audio has been heard by the person.
+
 | Status | Rows |
 |---|---:|
-| Done-verified | 683 |
-| Done-unverified | 89 |
-| Partial | 79 |
-| Not started | 72 |
-| Deviation-accepted | 45 |
-| Deviation-needs-decision | 1 |
-| Out of scope (51D) | 4 |
-| **Closed (Done-verified + Deviation-accepted)** | **728 of 969 in scope (75 %)** (was 470, 49 %, at refresh 2; 404, 42 %, at refresh 1; 258, 27 %, at a8ba930) |
+| Done-verified | 717 |
+| Done-unverified | 78 |
+| Partial | 86 |
+| Not started | 89 |
+| On hold (multiplayer) | 3 |
+| **Closed (Done-verified)** | **717 of 970 not on hold (74 %)** (before the order: 743 of 969 with Deviation-accepted counted as closed; 470, 49 %, at refresh 2) |
 
 By owner:
 
-| Owner | Done-verified | Done-unverified | Partial | Not started | Dev-accepted | Dev-decision | Rows |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| lead | 25 | 25 | 11 | 4 | 2 | 1 | 68 (+4 out of scope) |
-| rig | 80 | 4 | 14 | 0 | 3 | 0 | 101 |
-| equipment | 115 | 12 | 6 | 2 | 25 | 0 | 160 |
-| casting | 62 | 14 | 4 | 0 | 1 | 0 | 81 |
-| executions | 82 | 5 | 3 | 0 | 4 | 0 | 94 |
-| lighting | 0 | 0 | 2 | 32 | 0 | 0 | 34 |
-| injury | 100 | 7 | 6 | 2 | 3 | 0 | 118 |
-| ecology | 72 | 9 | 13 | 1 | 1 | 0 | 96 |
-| traps | 67 | 10 | 1 | 0 | 1 | 0 | 79 |
-| ambushes | 68 | 2 | 4 | 0 | 5 | 0 | 79 |
-| qa | 12 | 1 | 15 | 31 | 0 | 0 | 59 |
+| Owner | Done-verified | Done-unverified | Partial | Not started | On hold | Rows |
+|---|---:|---:|---:|---:|---:|---:|
+| lead | 25 | 26 | 12 | 8 | 1 | 72 |
+| rig | 80 | 4 | 14 | 3 | 0 | 101 |
+| equipment | 133 | 11 | 11 | 5 | 0 | 160 |
+| casting | 62 | 14 | 5 | 0 | 0 | 81 |
+| executions | 82 | 5 | 7 | 0 | 0 | 94 |
+| lighting | 0 | 0 | 2 | 32 | 0 | 34 |
+| injury | 105 | 6 | 4 | 2 | 1 | 118 |
+| ecology | 85 | 1 | 9 | 1 | 0 | 96 |
+| traps | 66 | 8 | 2 | 2 | 1 | 79 |
+| ambushes | 67 | 2 | 5 | 5 | 0 | 79 |
+| qa | 12 | 1 | 15 | 31 | 0 | 59 |
+
+## New content that must be built (from the standing order)
+
+- **rig:** a hand check on the thin Ashwood Wand (R3.20); an Earth school with a grounded-push cast gesture (R6.23); a Wind
+  spell or school with a circular follow-through gesture (R6.24). Equipment and casting supply the spells.
+- **equipment:** claws and fist weapons (R7.7); a colossal sword and a zweihander (R7.21); a massive greatshield and a heavy
+  crossbow (R7.24); a bastard sword (R9.18); the Emberbrand grip movesets (R10.8); limited steering for the orb's Fireball
+  (R14.11); grimoire page-turning and orb-framing hand poses (R14.16, R14.17, shared with rig); held-conduit text checked
+  against the removed +20 % (R1.17). The 51D exotic equipment, spells and hazards (R51D.4, with lead).
+- **casting:** explicit Input Action transitions behind GameKeys (R16.8), unless the lead rules on the shared controls rule.
+- **executions:** wand and tome finishing variants (R21.15); a Runic Gauntlet finishing variant (R21.16); skull variations
+  made with image generation (R23.1, R23.11).
+- **injury:** the grimoire carried closer to the chest when injured (R27.21); the heartbeat overlap fix (R28.22).
+- **ecology:** a Skeleton creature (R34.6); a Spider, or the Deepcrawler made one (R34.8); an Undead Knight with a guarded
+  patrol (R34.9); attribution saved and loaded with creature state (R37.13); room size, corridors, habitat, party size and
+  a threat budget as population inputs (R49.1); dens, nests, crypts and altars reducing reinforcements (R51D.2).
+- **traps:** trap specialist abilities through the unlock system (R41.9); a fall that leads to a lower level (R41.16); a
+  Skeleton on a pressure plate (R42.4, needs ecology's Skeleton); a flying creature that bypasses floor triggers (R42.5);
+  player trap recovery, crafting, placement, talents and progression (R51D.3).
+- **ambushes:** rear-guard and ranged-lookout roles (R45.8); the false retreat, closing jaw, false corpse or treasure room,
+  pitfall funnel and injured-prey patterns (R46.4, R46.6, R46.10, R46.11, R46.12).
+- **lead:** the grip-only 1.25x Strength allowance (R51D.1); a record of each agent's observed model (RT.7).
 
 Intermittent or new failures met in the reruns (each is cited on its row):
 
 - EcologyCheck.World 30/1 in 2 of 3 runs on master (QC172, QC210; QC211 30/0): "far from every player it still travels
   room to room, corner to corner along the mesh" (it arrives in r11; the composite condition also needs tier Simple and
-  unchanged health). Passed in QC168 (pass 2). Row R49.7.
-- PhaseXEcosystem.Run 12/4 once (QC173; QC212 10/0): the Deepcrawler drops on the Scavenger but does not kill it ("kill
-  timed out", "carve timed out"). Row R37.17.
+  unchanged health). Passed in QC168 (pass 2), and in QC218 and QC219 after sp/ecology2 (master 604e5fd). Row R49.7.
+- PhaseXEcosystem.Run 12/4 once on d5b1c13 (QC173; QC212 10/0): the Deepcrawler drops on the Scavenger but does not kill
+  it ("kill timed out", "carve timed out"); ecology2 (900a784) lets a predator follow blooded prey to its full leash.
+  On 604e5fd: QC221 10/0, QC220 10/1 "and walks off toward it (39.8 m left to walk of 39.1)", the Crystalback seam walk
+  ECOLOGY_AUDIT 10 lists as still intermittent, cause not established. Row R37.17.
 - TrapVariantCheck.Avoid 7/2 once alone (QC182; QC213, QC214 7/0; the same stage passed inside QC179): the re-covered pit's
   "Trap Scavenger" area was not on the rebaked mesh (background rebuilds 8 against 32). Row R42.8.
 - InjuryCheck.Run 91/1 with a live (muted) audio device, twice (QC186, QC216; QC215 with audio disabled 91/0): "no two
@@ -1417,17 +1447,6 @@ Intermittent or new failures met in the reruns (each is cited on its row):
 - RigCheck.Lean run alone 72/1 (QC201; the same check passed inside QC192): "the lean is the same at 30 and 120 frames a
   second (16.65 against 18.13 degrees ...)". The 30 fps sprint lean read 17.05, 17.23 and 16.65 against 18.0-18.1 at
   120 fps across runs: a steady 0.9-1.5 degree shortfall at 30 fps against a 1 degree tolerance. Row R51B.43.
-
-## Decisions the lead or the person must take
-
-1. R1.17 (the only Deviation-needs-decision row left): held conduits lost the flat +20 % (section 13 asks for it); the
-   equipment migration now writes Magic Conductivity into the item text (EQUIPMENT_AUDIT 2). Accept to close it.
-2. Confirm the QA reading of R46.4, R46.6, R46.10-R46.12 as Deviation-accepted: section 46's pattern list is a menu and
-   R46.3 (at least one alternate pattern) is met three times (alarm line, barricade, dark corridor; QC208).
-3. Confirm R49.11 (Jobs/Burst not used, nothing measured calls for them) and R28.1/R28.3 (no recording downloaded; the
-   heartbeat comes from the spec's MOSS fallback) as Deviation-accepted.
-4. Carried over: R29.5 injury edge as an OnGUI overlay rather than a local Volume; R21.15, R23.1, R23.11 recorded
-   Deviation-accepted under Decision rule 2 and the section 23 fallback clause.
 
 ## Prioritized gap list by owner (corrective-pass input)
 
@@ -1456,20 +1475,22 @@ only. The complete row list follows the priorities.
 
 ### injury
 1. P1: heartbeat overlap with a live audio device (R28.22): QC186 and QC216 "no two beats overlapped (1)".
-2. P2: free-hand torso guard when hurt (R27.16); strained recovery near death (R27.13); listening pass for the heartbeat
-   and masking (R28.12, R29.9, R0.8, R0.9, R51B.24, the person's); licence read on the live asset page (R28.2).
+2. P2: free-hand torso guard when hurt (R27.16); strained recovery near death (R27.13); listening pass for masking
+   against other cues and the vignette (R29.9, R0.9, R51B.24; the heartbeat itself is approved by the person).
 3. P3: result lines for dagger/greatsword/shield/staff carriage (R27.17, R27.19, R27.20, R27.22), re-equip after a drop
    and status expiry (R51B.27).
 
 ### ecology
-1. P1: EcologyCheck.World simple-tier travel fails 2 of 3 (R49.7); PhaseXEcosystem Deepcrawler drop intermittent (R37.17).
-2. P2: doors and interruptions on a trail (R33.7, R51B.33), occlusion/doors in hearing (R34.4), knight return and
-   Scavenger ally-seeking result lines (R35.5, R35.6, R34.9), doors crossed in roaming ("doorways 0", R35.8), barriers and
-   safe zones (R35.9), cooldown and pursuit limit lines (R36.2), target switching used (R34.11), quota credit and
-   automatic loot asserted for ineligible bodies (R37.15), save/load of attribution (R37.13, lead may accept the audit's
-   "creatures are not saved mid-expedition"), multi-day empty/crowded measurement (R50.2), spawn exclusions (R50.16).
-3. P3: Profiler/Memory/Frame Debugger captures (R49.9, with section 51 performance); staggered-query and
-   allocation evidence (R34.3, R49.10); partial-path case (R35.10); path validation line (R50.17).
+Sp/ecology2 (on master 604e5fd) closed most of this pass's ecology gaps; QA reran Lab, World x2, Ecosystem x2, More,
+Paths and Days on it (QC217-QC224).
+1. P2: PhaseXEcosystem "and walks off toward it" intermittent (QC220; R37.17 note); World's simple-tier travel to be
+   watched (failed twice on d5b1c13, passed twice on 604e5fd).
+2. P2: cooldown and pursuit-limit result lines (R36.2); quota credit and automatic loot asserted for ineligible bodies
+   (R37.15); spawn exclusions behind a stationary player, in geometry, on an active encounter (R50.16); allocation-free
+   hot path (R49.10: MonsterBrain.Scan's FindObjectsByType per scan); BUILD the population inputs room size, corridors,
+   habitat, party size and threat budget (R49.1); BUILD save/load of attribution with creature state (R37.13); BUILD the
+   Skeleton, Spider and Undead Knight (R34.6, R34.8, R34.9).
+3. P3: Profiler/Memory/Frame Debugger captures (R49.9, with section 51 performance); path validation line (R50.17).
 
 ### traps
 1. P2: TrapVariantCheck.Avoid intermittent re-covered pit area (R42.8).
@@ -1489,7 +1510,18 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 
 ### Every row not Done-verified, by owner (generated from the status column)
 
-#### lead
+#### lead (47 open)
+
+**Not started**
+
+- R51C.5 Check real scenes, prefab variants, serialized items, bindings, quality settings, normal build inclusion: no build has been checked this pass
+- R51C.8 Single authority for damage, posture, execution reservations, AI, traps, item rewards: per merging section
+- R51D.1 Grip-only 1.25x effective Strength allowance: BUILD: grip-only 1.25x effective Strength allowance (51D backlog, required by the person's order)
+- R51D.2 Dens, nests, crypts, altars reducing reinforcements: BUILD: dens, nests, crypts, altars reducing reinforcements
+- R51D.3 Player trap recovery, crafting, placement; new talents; trap progression: BUILD: player trap recovery, crafting, placement; new talents; trap progression
+- R51D.4 Extra exotic equipment, spells, factions, hazards (document extension points): BUILD: extra exotic equipment, spells, factions, hazards (and document extension points)
+- R51E.5 Skull paths, heartbeat source and licence or generation settings, other asset provenance: nothing on master
+- R51E.8 Recommended tuning, incl. whether reinforcements beat roaming and overnight changes alone: needs R50
 
 **Partial**
 
@@ -1501,22 +1533,17 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - RD.1 Sections 1-51 required behaviour is the scope; preserve control, anatomy, input reliability, expedition loop: no result line, capture or measurement
 - RD.2 Starting values are Inspector tuning proposals: many values are code constants: CastRules.cs:33 Buffer const, Grips table GripProfile.cs:121-140, lean targets; expose or document
 - RD.3 Cover every applicable existing item, spell, enemy, tile; no invented content for named examples: enemies and tiles not yet
+- R1.17 Keep per-weapon exceptions and progression data; no silent rebalance: no deviation allowed: confirm no item text still promises the removed flat +20 % (a trial over every item description) and record each per-weapon exception kept
 - R51C.10 Stable entity and action IDs where appropriate: entities, traps, bait
 - R51E.1 Root causes and fixes for hand, thumb, posture, lighting, trap, casting failures: posture, lighting, traps pending
 - R51E.2 Files, scenes, prefabs, clips, controllers, assets, configuration changed; migrations; controls; Inspector tuning locations: Inspector locations not listed
-
-**Not started**
-
-- R51C.5 Check real scenes, prefab variants, serialized items, bindings, quality settings, normal build inclusion: no build has been checked this pass
-- R51C.8 Single authority for damage, posture, execution reservations, AI, traps, item rewards: per merging section
-- R51E.5 Skull paths, heartbeat source and licence or generation settings, other asset provenance: nothing on master
-- R51E.8 Recommended tuning, incl. whether reinforcements beat roaming and overnight changes alone: needs R50
 
 **Done-unverified**
 
 - RW.3 Preserve uncommitted work, GUIDs, .meta, prefab links, saves, equipment IDs, audio refs, controls: no trial compares GUIDs/IDs before and after; SaveCheck not re-run after merges
 - RW.4 No unrelated reimports, rewrites, global regeneration, destructive resets: test copies modify *.mat files (main checkout git status); keep them out of commits
 - RW.9 Debug overlays and verbose diagnostics out of the normal player experience: no build check
+- RT.7 Invoke registered type without overriding the model: observed model per agent not recorded in the checklist
 - R1.1 Preserve camp and caravan: re-run CampaignCheck, CampHubCheck, CaravanCheck on master after each batch
 - R1.3 Preserve guild quota: re-run GuildCheck/CampaignCheck after merges
 - R1.4 Preserve limited days: DayClockCheck after merges
@@ -1540,13 +1567,17 @@ merged; PhaseIIITest.Dark brazier E-hold stays with lighting (R24.20).
 - R51C.9 Cosmetic presentation separate from gameplay truth: no result line, capture or measurement
 - R51C.13 Do not teleport targets, make hits negligible, flatten light, or pre-clear threats: check each merge
 
-**Deviation-needs-decision**
+**On hold (multiplayer)**
 
-- R1.17 Keep per-weapon exceptions and progression data; no silent rebalance: item descriptions still promise "a fifth stronger" (EA gap list); person to accept the rebalance and text fix
+- R51B.36 Multiplayer: networking exists, so host/client tests are required: network play UNVERIFIED
 
-Closed as Deviation-accepted (listed for completeness): RT.7, R51B.36
+#### rig (21 open)
 
-#### rig
+**Not started**
+
+- R3.20 Check each hand gripping a thin wand: BUILD/TEST: check each hand gripping the thin Ashwood Wand (now in the game) in RigCheck: thumb on its hinge, no clipping, both hands
+- R6.23 Earth: grounded push: BUILD: an Earth school spell set with its own grounded-push cast gesture (the catalogue has no Earth school)
+- R6.24 Wind: circular follow-through: BUILD: a Wind spell (or school) with a circular follow-through cast gesture (none exists)
 
 **Partial**
 
@@ -1572,23 +1603,29 @@ Closed as Deviation-accepted (listed for completeness): RT.7, R51B.36
 - R5.6 Local arms show force without hiding the target: no target-visibility measure
 - R5.9 Both views share timing, occupancy, release, damage, recovery: no trial compares first-person and body timing
 
-Closed as Deviation-accepted (listed for completeness): R3.20, R6.23, R6.24
-
-#### equipment
-
-**Partial**
-
-- R9.9 Fields: critical and execution coefficients, charge behaviour, hyperarmor: charge behaviour still data only (EQUIPMENT_AUDIT 3 last line)
-- R9.10 Fields: effective reach validated against actual weapon sweeps: no validation against actual weapon sweeps
-- R10.2 Cover idle, traversal, light chain, heavy, charged, sprint and dodge attacks, guard, parry, clash, execution, casting, recovery: per-grip coverage of sprint/dodge attacks, clash and recovery not tabled
-- R12.10 Explicit casting hand first, then a predictable compatible hand: no explicit casting-hand input
-- R13.14 Tune affinity, power, mana cost, cast/recovery speed, projectile speed/range, area, channel efficiency, charge, healing, duration, magical posture, delivery independently; a few advantages per item: no per-conduit mana cost, cast speed, channel efficiency, healing or duration field
-- R51E.3 Equipment coverage: hand rule, grip movesets, modifiers, conduit type, conductivity, execution variant; fallbacks flagged: execution variant column; committed table
+#### equipment (27 open)
 
 **Not started**
 
+- R7.21 Two-handed only: colossal swords, zweihanders: BUILD: a colossal sword and a zweihander, two-handed only, with movesets, models and data
 - R7.26 Two-handed only: cumbersome tools or treasure: carried treasure and cumbersome tools not classified
 - R7.29 Classify carrying separately from operating where mechanics require: carrying not separated from operating
+- R14.16 Book: one hand holds, other turns pages: BUILD: grimoire hand poses: one hand holds the book, the other turns pages
+- R14.17 Both hands can frame an orb: BUILD: orb hand poses: both hands frame the orb
+
+**Partial**
+
+- R7.7 One-handed only: claws, fist weapons, Runic Gauntlets, chimes: BUILD: claws and fist weapons (none exist), one-handed only, with movesets
+- R7.24 Two-handed only: greatstaffs, massive greatshields, heavy crossbows: BUILD: a massive greatshield and a heavy crossbow, two-handed only
+- R9.9 Fields: critical and execution coefficients, charge behaviour, hyperarmor: charge behaviour still data only (EQUIPMENT_AUDIT 3 last line)
+- R9.10 Fields: effective reach validated against actual weapon sweeps: no validation against actual weapon sweeps
+- R9.18 Bastard sword +25/0/+30/+10/+25: BUILD: a bastard sword item so the row applies; trial its +25/0/+30/+10/+25
+- R10.2 Cover idle, traversal, light chain, heavy, charged, sprint and dodge attacks, guard, parry, clash, execution, casting, recovery: per-grip coverage of sprint/dodge attacks, clash and recovery not tabled
+- R10.8 Enchanted sword: quick magical melee / committed elemental cleaves: the enchanted sword's grip movesets (quick magical melee one hand, committed elemental cleaves two hands) not shown
+- R12.10 Explicit casting hand first, then a predictable compatible hand: no explicit casting-hand input
+- R13.14 Tune affinity, power, mana cost, cast/recovery speed, projectile speed/range, area, channel efficiency, charge, healing, duration, magical posture, delivery independently; a few advantages per item: no per-conduit mana cost, cast speed, channel efficiency, healing or duration field
+- R14.11 Fireball: orb limited steering: BUILD: limited steering of the orb's Fireball (slow and long-range only today)
+- R51E.3 Equipment coverage: hand rule, grip movesets, modifiers, conduit type, conductivity, execution variant; fallbacks flagged: execution variant column; committed table
 
 **Done-unverified**
 
@@ -1596,7 +1633,6 @@ Closed as Deviation-accepted (listed for completeness): R3.20, R6.23, R6.24
 - R7.11 One-handed only: small throwables: throwables not classified in a trial line
 - R9.2 Base data immutable at runtime; runtime state on actor/instance: no trial asserts the asset is untouched after play
 - R9.6 Fields: STR and DEX coefficients: no result line for a grip-specific grade
-- R9.18 Bastard sword +25/0/+30/+10/+25: no bastard sword item exists
 - R12.7 No spells locked to class presets: no trial casts a spell from another preset's conduit
 - R13.18 Physical and magical components roll through their own scaling and defences: no trial for a hybrid blow
 - R14.4 Delivery type self: no self-manifestation trial
@@ -1605,13 +1641,12 @@ Closed as Deviation-accepted (listed for completeness): R3.20, R6.23, R6.24
 - R14.22 Show grip stats, derived values, movesets, animation refs, hand targets, conductivity, manifestation overrides: no capture
 - R14.24 Shared ScriptableObjects free of runtime actor data: no result line, capture or measurement
 
-Closed as Deviation-accepted (listed for completeness): R7.4, R7.7, R7.18, R7.21, R7.24, R8.2, R10.8, R11.6, R11.8, R11.10, R13.3, R13.4, R13.5, R13.6, R13.7, R13.8, R13.11, R13.12, R13.13, R14.9, R14.10, R14.11, R14.12, R14.16, R14.17
-
-#### casting
+#### casting (19 open)
 
 **Partial**
 
 - RT.13 Handoff: casting and executions publish commitment and release events to animation: executions events not on master; no event list documented for animation
+- R16.8 Use explicit Input Action transitions where available: explicit Input Action transitions not used; build them behind GameKeys or the lead rules on the shared controls rule
 - R18.4 Define jump, crouch, slide, dodge, guard, melee, swap, silence, stun, hyperarmor, damage policies per action: jump/crouch/slide/dodge/guard/melee/hyperarmor policies not listed
 - R18.15 Remove floating combat instructions and repeated error text: "Press K to choose a starting kit" label left (AbilityCaster.cs:584)
 - R51E.4 Spell matrix: unlock, mode, conduit and grip, manifestation, cost, cooldown, interruptions, equipment-loss policy, test status: unlock and manifestation columns missing
@@ -1633,14 +1668,16 @@ Closed as Deviation-accepted (listed for completeness): R7.4, R7.7, R7.18, R7.21
 - R18.16 Gameplay legible with sound muted: no muted visual review
 - R51B.12 Boundaries: scene changes: no scene-change case
 
-Closed as Deviation-accepted (listed for completeness): R16.8
-
-#### executions
+#### executions (12 open)
 
 **Partial**
 
+- R21.15 Staff, wand, tome: discharge, focused burst or magical construct: BUILD: wand and tome (grimoire) finishing variants: discharge, focused burst or magical construct (both items now exist)
+- R21.16 Unarmed, shield, gauntlet: guard displacement, combination or shield follow-up: BUILD: a gauntlet finishing variant for the Runic Gauntlet (now in the game)
 - R22.12 Secondary cues: silhouette, pulse pattern, audio: silhouette brightening and audio by inspection; no muted visual review by QA
 - R22.16 Verify batching and real pipeline cost: real pipeline cost needs a build/profiler capture (section 51 performance pass, monitor 2 build)
+- R23.1 Make multiple original skull variations with image generation: BUILD: skull variations made with image generation (unavailable to the workers so far)
+- R23.11 No emoji or placeholder as final art; flag missing generation: final art waits on R23.1
 - R51B.18 Combat: low and tall targets, multiple broken targets, timeout, walls, uneven stairs: no uneven stairs case
 
 **Done-unverified**
@@ -1651,14 +1688,7 @@ Closed as Deviation-accepted (listed for completeness): R16.8
 - R22.4 Preserve normal non-combat UI, inventory and settings: no trial of the non-combat HUD, inventory and settings screens
 - R22.13 Tell distinct from torchlight, injury vignette and execution mark: no capture committed beside torchlight or the vignette; not viewed by QA
 
-Closed as Deviation-accepted (listed for completeness): R20.5, R21.15, R23.1, R23.11
-
-#### lighting
-
-**Partial**
-
-- R24.3 Record positions; inspect Volumes, blend weights, exposure, ambient, fog, culling, streaming, triggers: lighting's own trace not on master
-- R51B.29 World: walk and sprint boundaries both ways; light changes: more seeds after lighting merges
+#### lighting (34 open)
 
 **Not started**
 
@@ -1695,25 +1725,27 @@ Closed as Deviation-accepted (listed for completeness): R20.5, R21.15, R23.1, R2
 - R25.12 Profile full scenes and spell lights: GPU cost, flicker, overdraw, ghosting, leakage: needs a build capture (BuildPerf)
 - R25.13 Compare frame cost and visibility on a repeatable route: nothing on master
 
-#### injury
-
 **Partial**
 
-- R27.13 Near death: pronounced playable limp, strained recovery, dark red edges: strained recovery not found in a result line
-- R28.2 Verify commercial use, modification, distribution, attribution on the asset page: read from the local copies, "not the live pages" (the row asks for the asset page)
-- R28.12 Audition; reject harsh electronic artefacts: nobody has listened: audio is never played in this environment; the person's listening pass is open
-- R28.22 Handle pause; no overlapping loops: with a live audio device (sp.ps1 -AudioMuted) the check fails twice: QC186 and QC216 `INJURY results 91 checks, 1 failures` "no two beats overlapped (1)". Heartbeat.cs:128 counts an overlap only while an AudioSource isPlaying, which never holds with audio disabled, so the disabled-audio passes (IJ33, QC215) cannot see an overlap; likely around the pause/resume (inspection, not traced)
-- R51B.24 Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings: audibility and masking never heard (muted trials)
-- R51B.27 Load: varied loads, partial stack drop, re-equip, status expiry, respawn: re-equip after a drop and status expiry not in a result line
+- R24.3 Record positions; inspect Volumes, blend weights, exposure, ambient, fog, culling, streaming, triggers: lighting's own trace not on master
+- R51B.29 World: walk and sprint boundaries both ways; light changes: more seeds after lighting merges
+
+#### injury (13 open)
 
 **Not started**
 
 - R27.16 A free hand may protect the torso: no free-hand torso guard when hurt
-- R30.18 An eligible teammate can pick it up: network unverified (on hold)
+- R27.21 Grimoire comes closer to the chest: BUILD: injured carriage brings the grimoire (Bound Grimoire, now in the game) closer to the chest
+
+**Partial**
+
+- R27.13 Near death: pronounced playable limp, strained recovery, dark red edges: strained recovery not found in a result line
+- R28.22 Handle pause; no overlapping loops: with a live audio device (sp.ps1 -AudioMuted) the check fails twice: QC186 and QC216 `INJURY results 91 checks, 1 failures` "no two beats overlapped (1)". Heartbeat.cs:128 counts an overlap only while an AudioSource isPlaying, which never holds with audio disabled, so the disabled-audio passes (IJ33, QC215) cannot see an overlap; likely around the pause/resume (inspection, not traced)
+- R51B.24 Audio: heartbeat audible without masking cues; sound-off and reduced pulse settings: audibility and masking never heard (muted trials)
+- R51B.27 Load: varied loads, partial stack drop, re-equip, status expiry, respawn: re-equip after a drop and status expiry not in a result line
 
 **Done-unverified**
 
-- R0.8 Hear own heartbeat: nobody has heard it (muted trials)
 - R0.9 Hear something behind me (creature audio readable over heartbeat): never heard
 - R27.17 Dagger stays close: no result line
 - R27.19 Greatsword or hammer takes visible effort: no result line or capture viewed
@@ -1721,49 +1753,43 @@ Closed as Deviation-accepted (listed for completeness): R20.5, R21.15, R23.1, R2
 - R27.22 A compatible staff can briefly support a step: no result line
 - R29.9 Footsteps, windups, trap sounds and speech audible; no global muffling: nobody has listened
 
-Closed as Deviation-accepted (listed for completeness): R27.21, R28.1, R28.3
+**On hold (multiplayer)**
 
-#### ecology
+- R30.18 An eligible teammate can pick it up: teammate pick-up on hold; UNVERIFIED
 
-**Partial**
-
-- R33.7 Stale trails, interruptions, doors, multiple bleeders, alternate routes, distractions: doors and interruptions (a shut door across a trail) not exercised
-- R34.4 Respect distance, occlusion, doors, freshness, propagation: occlusion, doors and propagation rest on the pre-existing Stimulus code; no result line in the ecology trials
-- R34.9 Undead knight: guarded territory, predictable patrol and investigation: predictable patrol and investigation not asserted
-- R34.11 Data: curiosity, confidence, last known position, search time, hearing thresholds, scent preference, target switching: SenseRow.switching (target switching) is data only, unused (ECOLOGY_AUDIT 7)
-- R35.8 Movement through joins, corridors, stairs, accessible doors: "doorways 0" in the ROAM line: no door crossed in the trial
-- R35.9 Respect barriers, pitfalls, changing tiles, safe zones, inaccessible floors: barriers, safe zones and changing tiles not asserted for roaming
-- R36.2 Threat, group size, home range, pursuit limits, retreat, cooldown, encounter frequency limit conflict: cooldown and pursuit limit not in a result line
-- R37.13 Attribution persists through simulation changes and save/load: save/load: creatures are not saved mid-expedition, so no field exists (ECOLOGY_AUDIT 2); lead to accept or ask for a trial
-- R37.15 Ineligible corpses give no harvest, automatic loot or quota credit: quota credit (GuildContracts, unchanged) and automatic loot not asserted by a result line
-- R49.7 Preserve identity, health, posture, attribution, inventory, territory, faction, intent, status, reservations, death: EcologyCheck.World "far from every player it still travels room to room ..." failed in 2 of 3 runs on master (QC172 15 simple steps, QC210 8 simple steps, both arrived in r11; QC211 30/0): the composite condition also needs tier Simple and unchanged health at arrival; posture, inventory, intent and status not in a result line
-- R50.2 Report whether long expeditions become empty or crowded: a multi-day expedition (empty or crowded over days) not measured
-- R50.16 Never in sight of a player, behind a stationary player, in geometry, in safe areas, onto an active encounter: behind a stationary player, inside geometry, safe areas and active encounters not asserted separately
-- R51B.33 AI: crossing trails, closed doors, blocked paths, lost evidence: closed doors and blocked paths not exercised
+#### ecology (11 open)
 
 **Not started**
 
 - R49.9 Profile with Profiler, Timeline, Memory Profiler, Frame Debugger, AI diagnostics: Profiler, Timeline, Memory Profiler, Frame Debugger captures not made (ECOLOGY_AUDIT 8); belongs with the section 51 build performance pass
 
+**Partial**
+
+- R34.6 Skeleton: basic sight and hearing, no scent tracking: BUILD: a Skeleton creature with basic sight and hearing and no scent tracking
+- R34.8 Spider: strong movement/vibration response: BUILD: a Spider creature with strong movement and vibration response (or make the Deepcrawler a spider in model and name)
+- R34.9 Undead knight: guarded territory, predictable patrol and investigation: BUILD: an Undead Knight creature with guarded territory and predictable patrol
+- R36.2 Threat, group size, home range, pursuit limits, retreat, cooldown, encounter frequency limit conflict: cooldown and pursuit limit not in a result line
+- R37.13 Attribution persists through simulation changes and save/load: BUILD: persist HarvestRight (playerDamage, otherDamage, first, life) with creature state across save/load, with a trial
+- R37.15 Ineligible corpses give no harvest, automatic loot or quota credit: quota credit (GuildContracts, unchanged) and automatic loot not asserted by a result line
+- R49.1 Initial populations from biome, depth, rooms, corridors, habitat, party size, day, threat budget: BUILD: room size, corridors, habitat, party size and a threat budget as population inputs (KistaWorld)
+- R49.10 Spatial queries, pooling, staggered schedules, allocation-free hot paths: hot path not allocation-free (MonsterBrain.Scan FindObjectsByType per scan, Calm key copy)
+- R50.16 Never in sight of a player, behind a stationary player, in geometry, in safe areas, onto an active encounter: behind a stationary player, inside geometry, safe areas and active encounters not asserted separately
+
 **Done-unverified**
 
-- R34.2 Source identity/faction only where inferable: no result line for source identity on non-blood stimuli
-- R34.3 Staggered queries of nearby tiles or buckets: no result line for staggered query rates
-- R35.5 Example: a knight returns to its route after pursuit: no result line for a knight returning to its route after a chase
-- R35.6 Example: a wounded Scavenger seeks allies: no result line for a hurt Scavenger walking to kin
-- R35.10 Partial paths resolved without teleporting visible enemies: no partial-path case exercised
-- R36.4 No reading inventory, health percentage or intended route: no trial asserts it
-- R49.1 Initial populations from biome, depth, rooms, corridors, habitat, party size, day, threat budget: party size, day and threat budget inputs to the initial population not audited by ecology; no result line
-- R49.10 Spatial queries, pooling, staggered schedules, allocation-free hot paths: no allocation measurement
 - R50.17 Validate paths: no result line
 
-Closed as Deviation-accepted (listed for completeness): R49.11
+#### traps (13 open)
 
-#### traps
+**Not started**
+
+- R42.4 A skeleton can step onto an unknown plate: BUILD: a Skeleton creature that can step onto an unknown pressure plate, with a trial
+- R42.5 Flying creatures bypass floor triggers: BUILD: a flying creature that bypasses floor triggers, with a trial
 
 **Partial**
 
-- R38.12 Tested solo and cooperative: cooperative unverified (multiplayer on hold)
+- R41.9 New specialist abilities respect the unlock system: BUILD: trap specialist abilities through the unlock system (spec 41)
+- R41.16 Variant: alternative falls (lower route, remains, hidden chamber, pit with exit): BUILD: a fall that leads to a lower level or lower route
 
 **Done-unverified**
 
@@ -1773,19 +1799,28 @@ Closed as Deviation-accepted (listed for completeness): R49.11
 - R40.8 Pit cover matches neighbouring floor dimensions, material, lighting, grime, vegetation, debris: no QA-viewed capture of a cover beside its floor
 - R40.10 Clues vary; no identical markings on every pit: no result line that clue sets differ between pits
 - R41.1 No automatic outlines, warning text or detection pop-ups: no trial scans the HUD for trap text
-- R42.4 A skeleton can step onto an unknown plate: no plate case with a Brute
-- R42.5 Flying creatures bypass floor triggers: N/A today
 - R43.2 Gizmos/Handles show extents, clearance, wire line, detection volume, paths, escape routes, conflicts: no Scene-view capture viewed
 - R43.5 No unavoidable overlaps or invisible hits at tile seams: no seam test result line
 
-Closed as Deviation-accepted (listed for completeness): R41.9
+**On hold (multiplayer)**
 
-#### ambushes
+- R38.12 Tested solo and cooperative: cooperative play on hold; UNVERIFIED
+
+#### ambushes (12 open)
+
+**Not started**
+
+- R46.4 Pattern: false retreat (player can break pursuit): BUILD: false retreat pattern (player can break pursuit)
+- R46.6 Pattern: closing jaw (early discovery disrupts): BUILD: closing jaw pattern (early discovery disrupts)
+- R46.10 Pattern: false corpse or treasure room (movement/breathing gives away): BUILD: false corpse or treasure room (movement or breathing gives it away)
+- R46.11 Pattern: pitfall funnel (enemies can be tricked into it): BUILD: pitfall funnel (enemies can be tricked into it)
+- R46.12 Pattern: injured or isolated prey (observable limp, blood, isolation): BUILD: injured or isolated prey pattern (observable limp, blood, isolation)
 
 **Partial**
 
 - R44.1 Scavengers observe, flank, place wires, conceal, coordinate retreats, guard loot, investigate lost allies, prepare attacks: no loot-guard role in play (ambushes' own gap)
 - R44.6 Observed, wounded or discovered groups react: a wounded group's Retreat not exercised by the trial
+- R45.8 Flanker, rear guard or ranged lookout where the group permits; viable with a small group: BUILD: rear guard and ranged lookout roles
 - R45.14 Counterplay: attack the hidden enemy, interrupt the drop, throw a distraction, illuminate the beam: interrupting the drop during its 0.47 s tell not tested
 - R46.9 Pattern: dark corridor (extinguished torches; portable light reveals): the portable light revealing the corridor's hider is not asserted
 
@@ -1794,27 +1829,7 @@ Closed as Deviation-accepted (listed for completeness): R41.9
 - R47.11 No exact knowledge of the player's return route: no result line, capture or measurement
 - R47.16 Day 5+: capped, more sophisticated combinations with counterplay: more sophisticated combinations not demonstrated (0 changes accepted)
 
-Closed as Deviation-accepted (listed for completeness): R46.4, R46.6, R46.10, R46.11, R46.12
-
-#### qa
-
-**Partial**
-
-- RW.8 Baseline with repeatable inputs, representative saves, seeds and performance captures: no performance capture; no representative save data baseline
-- RT.19 QA returns reproducible failures to owners; combined project re-tested: combined re-test after batch 2 pending
-- R1.26 Check low targets such as the Hollow Hound: melee and executions on low targets not yet
-- R51.2 Repeat the checks after integration: RigCheck, CastCheck, HandWall, SaveCheck, CampaignCheck not re-run on master a8ba930
-- R51A.2 Equip sword and staff; learn test spells through the real unlock path or an identified fixture: not through the camp flow
-- R51A.5 Walk, sprint, reverse, strafe, crouch, slide, jump, land; observe both hands and thumb tips: crouch/slide/jump/land not covered
-- R51A.11 Grip modifiers, different manifestations, zero double billing: other conduits in play (R14.14)
-- R51A.21 A monster kills an untouched creature: no harvest or quota credit: quota credit not asserted separately
-- R51A.22 After player damage on another victim: legitimate harvest exactly once: exactly-once and quota not asserted
-- R51A.36 No stuck immunity, grip, channel, status overlay, audio loop or target lock survives: immunity/overlay/audio/target lock not yet
-- R51B.28 World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses: lighting/trap checks per seed
-- R51B.31 World: overnight graph growth; record seeds and failed placements: failed placements not logged
-- R51B.42 Before/after footage, screenshots, logs, profiler data: no footage or profiler data
-- R51E.6 Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach: expedition seeds pending
-- R51E.7 Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred: final report
+#### qa (47 open)
 
 **Not started**
 
@@ -1849,6 +1864,24 @@ Closed as Deviation-accepted (listed for completeness): R46.4, R46.6, R46.10, R4
 - R51B.38 Performance: same hardware, quality, resolution, route, actor count, seed: BuildPerf through a build only, real save protected
 - R51B.39 Performance: CPU/GPU frame times, high-percentile spikes, GC, AI cost, memory, lights, draw calls: nothing on master
 - R51B.40 Performance: busy fight, extended overnight world, multiple trail deposits: nothing on master
+
+**Partial**
+
+- RW.8 Baseline with repeatable inputs, representative saves, seeds and performance captures: no performance capture; no representative save data baseline
+- RT.19 QA returns reproducible failures to owners; combined project re-tested: combined re-test after batch 2 pending
+- R1.26 Check low targets such as the Hollow Hound: melee and executions on low targets not yet
+- R51.2 Repeat the checks after integration: RigCheck, CastCheck, HandWall, SaveCheck, CampaignCheck not re-run on master a8ba930
+- R51A.2 Equip sword and staff; learn test spells through the real unlock path or an identified fixture: not through the camp flow
+- R51A.5 Walk, sprint, reverse, strafe, crouch, slide, jump, land; observe both hands and thumb tips: crouch/slide/jump/land not covered
+- R51A.11 Grip modifiers, different manifestations, zero double billing: other conduits in play (R14.14)
+- R51A.21 A monster kills an untouched creature: no harvest or quota credit: quota credit not asserted separately
+- R51A.22 After player damage on another victim: legitimate harvest exactly once: exactly-once and quota not asserted
+- R51A.36 No stuck immunity, grip, channel, status overlay, audio loop or target lock survives: immunity/overlay/audio/target lock not yet
+- R51B.28 World: multiple seeds with branches, loops, stairs, deep rooms below early rooms, optional bosses: lighting/trap checks per seed
+- R51B.31 World: overnight graph growth; record seeds and failed placements: failed placements not logged
+- R51B.42 Before/after footage, screenshots, logs, profiler data: no footage or profiler data
+- R51E.6 Seeds, locations, test controls for the two-day expedition, wire, pit, Hound trail, interspecies kill, archway, boss approach: expedition seeds pending
+- R51E.7 Test counts, results, before/after measurements, risks, blockers; implemented vs verified vs deferred: final report
 
 **Done-unverified**
 

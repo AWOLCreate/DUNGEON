@@ -277,15 +277,29 @@ move (QC134 11/0). PhaseXEcosystem went 10/1 -> 10/0 ("walks off toward it" fail
 | EcologyCheck.Lab / World | QC167 / QC168 | 50/0, 30/0 |
 | SettingsCheck.Run, BossAudit.Run (`-AudioMuted`) | QC169 / QC170 | 26/0, 22/0 |
 
-## 6. QA pass 3: ledger re-audit (2026-12-19, branch sp/qa3 on master d5b1c13, then b8484f7)
+## 6. QA pass 3: ledger re-audit (2026-12-19, branch sp/qa3 on master d5b1c13, then b8484f7, ecology on 604e5fd)
 
 Scope: every REQUIREMENTS_LEDGER.md row of ecology (33-37, 49-50), traps (passes 1-3, 38-43), ambushes (44-48, including
 sp/ambushes2 merged as b8484f7), rig (passes 4-8, 2-6), equipment 4 (7-14), injury 4 (26-32) and executions 2 (19-23),
 plus the cross-section rows those owners hold. Each open row was read against its audit and set from a result line of a
-QA rerun below (or left open with the gap named). Counts were recomputed by script: **728 of 969 in-scope rows closed
-(75 %; was 470, 49 %)**; 683 Done-verified, 89 Done-unverified, 79 Partial, 72 Not started, 45 Deviation-accepted, 1
-Deviation-needs-decision. The corrective-pass input (priorities per owner, then every row not Done-verified, generated
-from the status column) is the ledger's "Prioritized gap list by owner".
+QA rerun below (or left open with the gap named). Counts were recomputed by script.
+
+The person then gave a standing order, relayed by the lead: no accepted deviations and no "not applicable"; missing
+content gets built; only multiplayer stays on hold. So the ledger no longer uses Deviation-accepted,
+Deviation-needs-decision or Out of scope. The 45 + 1 + 4 such rows were reopened with what must be built, or promoted
+where the content now exists (the new conduits, QC190 `GRIP results 66 checks, 0 failures`). The three multiplayer rows
+are On hold. The heartbeat rows R28.1-R28.3, R28.12 and R0.8 are Done-verified on the person's audition and approval.
+R28.22 stays Partial because of the overlap failure below. No other audio has been heard by the person.
+
+Result: **717 of 970 rows not on hold are Done-verified (74 %)**. The rest are 78 Done-unverified, 86 Partial,
+89 Not started and 3 On hold. Before the order, 743 of 969 were counted closed (77 %), with Deviation-accepted rows
+included.
+
+Open rows by owner: lead 47, rig 21, equipment 27, casting 19, executions 12, lighting 34, injury 13, ecology 11,
+traps 13, ambushes 12, qa 47.
+
+The corrective-pass input is in the ledger under three headings: "New content that must be built", "Prioritized gap list
+by owner", and every row not Done-verified, generated from the status column.
 
 All runs batch mode through Art/Super/sp.ps1 in .PhaseXTest, hidden; audio disabled unless marked muted (`-AudioMuted`:
 audio device on, `QUIET AudioListener.volume == 0` logged). Logs in Documents/Dungeon-logs.
@@ -313,6 +327,9 @@ audio device on, `QUIET AudioListener.volume == 0` logged). Logs in Documents/Du
 | RigCheck.Lean alone | QC201 | `RIG results 72 checks, 1 failures` |
 | SuperCheck.Hands / PhaseIIITest.Grips | QC204 / QC205 | `SUPER results 90 checks, 0 failures` / `III results 27 checks, 0 failures` |
 | HandWall.Run / SkullForge.Run | QC206 / QC207 | `WALL results 70530 checks, 0 failures` / `SKULL results 5 checks, 0 failures` |
+| EcologyCheck.Lab / World x2 (master 604e5fd, after sp/ecology2) | QC217 / QC218 / QC219 | `ECO results 50 checks, 0 failures` / `30 checks, 0 failures` / `30 checks, 0 failures` |
+| PhaseXEcosystem.Run x2 (604e5fd) | QC220 / QC221 | `X results 10 checks, 1 failures` ("and walks off toward it (39.8 m left to walk of 39.1)") / `X results 10 checks, 0 failures` |
+| EcologyCheck.More / Paths / Days (604e5fd) | QC222 / QC223 / QC224 | `ECO results 22 checks, 0 failures` / `6 checks, 0 failures` / `6 checks, 0 failures` |
 
 Failures and what they are (precise reports for the owners, through the lead):
 
@@ -327,10 +344,13 @@ Failures and what they are (precise reports for the owners, through the lead):
    longest 0.16 m, arrived in r11)" / "(8 simple steps, longest 0.14 m, arrived in r11)". It did move, step and arrive, so
    the failing term is `h1.Tier==SimTier.Simple` or unchanged health at arrival (EcologyCheckWorld.cs:280). In the failing
    runs the unattended phase also differs (QC172: feuds 12, declined 0, spared 4; QC168: feuds 5, declined 170). Rerun
-   with `-Method EcologyCheck.World`; adding the tier and health to the message would name the term.
+   with `-Method EcologyCheck.World`; adding the tier and health to the message would name the term. After sp/ecology2
+   (master 604e5fd, which changed the World trial's region clearing) it passed twice (QC218, QC219): watch, not open.
 3. **ecology, PhaseXEcosystem Deepcrawler drop (intermittent).** QC173 12/4: "kill timed out", "carve timed out", "and
    killed", "the kill is left where it fell ... (section 37)" after "a Scavenger wandering under its perch is dropped on
-   (1 drops)"; QC212 10/0. Ecology's own EC97X1 log shows the same 12/4.
+   (1 drops)"; QC212 10/0. Fixed by ecology2 900a784 (a predator follows blooded prey to its full leash); on 604e5fd QC221
+   10/0 and QC220 10/1 on another row, "and walks off toward it (39.8 m left to walk of 39.1)", which ECOLOGY_AUDIT 10 lists as
+   still intermittent with no cause established.
 4. **traps, TrapVariantCheck.Avoid run alone (intermittent).** QC182 7/2: "covering r1.pit, the Scavenger group takes it
    over: its floor becomes area "Trap Scavenger" on the rebaked mesh" and "a Scavenger plans round its own pit (5.9 m, not
    over the cover) while a Hound, unaware, plans straight over it (5.9 m)" (background rebuilds 8, against 32 in QC179
