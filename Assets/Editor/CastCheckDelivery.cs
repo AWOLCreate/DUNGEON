@@ -69,8 +69,9 @@ public static partial class CastCheck
         // What the data says, for every conduit in the game and both grips.
         foreach(var (item,name) in new[]{(staff,"staff"),(symbol,"seal"),(scepter,"scepter"),(mace,"blessed mace")})
             Debug.Log($"CAST data Fireball through the {name} ({Grips.Conduit(item)}): one hand {SpellConduits.Deliver(fire,item,false)}, conductivity {Grips.Conductivity(item,false,fire.category):0.##}; two hands {SpellConduits.Deliver(fire,item,true)}, conductivity {Grips.Conductivity(item,true,fire.category):0.##}");
-        var overridden=AbilityLibrary.All.Where(a=>a.unavailable==null && new[]{staff,symbol,scepter,mace}.Any(i=>SpellConduits.Deliver(a,i,false).source!="spell" || SpellConduits.Deliver(a,i,true).source!="spell")).Select(a=>a.id).ToList();
-        Ok(overridden.Count==1 && overridden[0]=="fireball",$"spells with an item-and-grip override on the gear that exists: {string.Join(", ",overridden)}");
+        var conduits=Resources.LoadAll<ItemDefinition>("").Where(i=>i && Grips.Conduit(i)!=ConduitKind.None).ToArray();
+        var overridden=AbilityLibrary.All.Where(a=>a.unavailable==null && conduits.Any(i=>SpellConduits.Deliver(a,i,false).source!="spell" || SpellConduits.Deliver(a,i,true).source!="spell")).Select(a=>a.id).ToList();
+        Ok(overridden.Count==1 && overridden[0]=="fireball",$"spells with an item-and-grip override on any of the {conduits.Length} conduit items: {string.Join(", ",overridden)}");
 
         // The ground plan: A straight ahead at 8 m, B 2.9 m to its right, C 4.3 m to its right.
         MonsterBrain A=null,B=null,C=null;

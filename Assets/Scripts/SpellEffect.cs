@@ -107,7 +107,9 @@ public sealed class SpellEffect : MonoBehaviour
                 break;
             case Manifestation.Area:
                 if(a.id=="frost_nova"){Show(a,at,radius*2,.3f);break;}
-                SpellVisual.Burst(at,a.tint,Mathf.Max(.6f,radius),.6f);
+                // The dome is kept to a size that does not white out the view of a caster standing at its edge; the ring
+                // on the ground runs out to the true width.
+                SpellVisual.Burst(at,a.tint,Mathf.Clamp(radius,.6f,3),.6f);
                 SpellVisual.Wave(feet,a.tint,radius,.6f);
                 break;
             default:

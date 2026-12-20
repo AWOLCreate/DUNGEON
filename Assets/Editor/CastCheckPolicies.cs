@@ -443,7 +443,7 @@ public static partial class CastCheck
         int tried=0,good=0;var wrong=new List<string>();float ratioLow=99,ratioHigh=0;
         foreach(var item in items)
         {
-            bool main=item.slot==GearSlot.MainHand;
+            bool main=item.slot==GearSlot.MainHand,onlyTwo=false;
             foreach(bool two in new[]{false,true})
             {
                 if(two && (!main || !Grips.TwoHandOk(item)))continue;
@@ -455,6 +455,8 @@ public static partial class CastCheck
                 }
                 var ctx=CastingContext.For(combat,fire);
                 if(two && !ctx.twoHanded){Note($"{item.displayName}: two hands not taken ({grip.LastResult})");continue;}
+                if(!two && ctx.twoHanded)onlyTwo=true;
+                else if(two && onlyTwo)continue;
                 tried++;
                 Unpin();
                 // Let the last cast's patch and the fire it lit die out, so that only this cast is measured.
@@ -462,18 +464,21 @@ public static partial class CastCheck
                 bool near=ctx.manifestation==Manifestation.Melee;
                 var target=PinnedAt(new Vector3(0,0,near?1.7f:6));
                 foreach(var _ in Frames(4))yield return null;
-                foreach(var _ in CastAt(fire,ctx.manifestation==Manifestation.Area?target.transform.position+Vector3.up*.1f:target.Center,null,target))yield return null;
+                foreach(var _ in CastAt(fire,ctx.manifestation==Manifestation.Area || ctx.manifestation==Manifestation.Sustained?target.transform.position+Vector3.up*.1f:target.Center,"Conduit_"+Grips.Conduit(item)+(ctx.twoHanded?"_TwoHands":""),target))yield return null;
                 float power=Expected(fire,used);
-                float ratio=harm[0]/power;
-                bool ok=castDone && used.valid && used.conduit==item && harm[0]>0;
+                // A standing patch gives a third of the spell at each tick; the first tick is what is measured.
+                float ratio=harm[0]*(used.manifestation==Manifestation.Sustained?(float)fire.amount/Mathf.Max(1,fire.amount/3):1)/power;
+                var told=SpellConduits.Deliver(fire,item,used.twoHanded);
+                bool shape=used.manifestation==told.manifestation && missile==(told.manifestation==Manifestation.Projectile) && Mathf.Abs(caster.LastBurst.radius-(told.manifestation==Manifestation.Melee?Mathf.Max(fire.radius*.6f,1.3f):Mathf.Max(fire.radius,told.manifestation==Manifestation.Projectile?0:1.5f))*told.radius)<.02f;
+                bool ok=castDone && used.valid && used.conduit==item && harm[0]>0 && shape;
                 if(ok){good++;ratioLow=Mathf.Min(ratioLow,ratio);ratioHigh=Mathf.Max(ratioHigh,ratio);}
-                else wrong.Add($"{item.displayName}{(two?" 2H":"")}: cast {castDone}, conduit {(used.conduit?used.conduit.displayName:"none")}, harm {harm[0]} ({Why})");
-                Debug.Log($"CAST data {Grips.Conduit(item)} {item.displayName} ({(two?"two hands":main?"one hand":"off hand beside a sword")}): {used.manifestation}, conductivity {used.conductivity:0.##}, power x{power:F2}, harm {harm[0]} ({ratio:F1} per unit of power)");
+                else wrong.Add($"{item.displayName}{(two?" 2H":"")}: cast {castDone}, conduit {(used.conduit?used.conduit.displayName:"none")}, harm {harm[0]}, shape as the data says {shape} ({Why})");
+                Debug.Log($"CAST data {Grips.Conduit(item)} {item.displayName} ({(used.twoHanded?"two hands":main?"one hand":"off hand beside a sword")}): {told}, burst {caster.LastBurst.radius:0.##} m{(missile?", missile "+flight.ToString("F2")+" s to 6 m":"")}, conductivity {used.conductivity:0.##}, power x{power:F2}, harm {harm[0]} ({ratio:F1} per unit of power)");
             }
         }
         Unpin();
         Ok(tried>0 && good==tried && ratioHigh/ratioLow<1.08f,
-            $"Fireball cast through every Magic Conduit item in each grip it allows: {good} of {tried} cast and struck; harm divided by the expected power (1 + attribute share x conductivity) is the same for all of them ({ratioLow:F1} to {ratioHigh:F1}), so conductivity is applied once{(wrong.Count>0?"; wrong: "+string.Join("; ",wrong.Take(6)):"")}");
+            $"Fireball cast through every Magic Conduit item in each grip it allows: {good} of {tried} cast and struck; harm divided by the expected power (1 + attribute share x conductivity) is the same for all of them ({ratioLow:F1} to {ratioHigh:F1}), so conductivity is applied once; each came out in the manifestation and burst width EquipmentCasting.Delivery gives for that item and grip{(wrong.Count>0?"; wrong: "+string.Join("; ",wrong.Take(6)):"")}");
         hp.Invulnerable=false;
     }
 

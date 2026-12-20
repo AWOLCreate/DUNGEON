@@ -142,6 +142,18 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 Blast(a,Chest+ahead*arm,-ahead,Mathf.Max(a.radius*.6f,1.3f)*live.Radius);
                 return;
             }
+            case Manifestation.Sustained:
+            {
+                // Set down as a standing patch: no burst, it burns what stays in it, a third of the spell each second.
+                if(!GroundPoint(a,out var ground)){Fail("No ground there");return;}
+                float wide=Mathf.Max(a.radius,1.5f)*live.Radius;
+                LastBurst=(ground,wide);
+                SpellVisual.Wave(ground+Vector3.up*.03f,a.tint,wide,.5f);
+                Cue(a.impactCue,ground,Bus.Attacks,.45f);
+                if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(ground,wide);
+                StartCoroutine(Linger(a,live,ground+Vector3.up*.25f,wide,live.linger>0?live.linger:Mathf.Max(3,a.duration)));
+                return;
+            }
             case Manifestation.Self:
                 Blast(a,transform.position+Vector3.up*.4f,Vector3.up,Mathf.Max(a.radius,2)*live.Radius);
                 return;
