@@ -177,3 +177,6 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 ## Standing order 2026-12-19 (person)
 Every ledger row must be implemented and verified. No accepted deviations, no 'not applicable' for missing content (build skeleton/flying tribes, greatshields, ranged lookout, lower level, remaining tactic patterns, creature save, etc). Heartbeat takes auditioned and approved by the person (recorded set stays default; synth fallback kept). Only multiplayer remains on hold.
+
+## UI overhaul (2026-12-20)
+Owner brief: Documentation/UI/BRIEF.md (verbatim) with image notes in Documentation/UI/REFERENCES.md. Specialist definition: .claude/agents/dungeon-ui-art-director.md (the session registry could not load it live, so the specialist runs as a general-purpose worker given the same definition; report separately). Worktree .SP-ui, branch sp/ui, Unity copy .SPM-c. Status lives in Documentation/UI/UI_STATUS.md / HANDOFF.md (written by the specialist on sp/ui). Order: audit, shared primitives plus compact inventory proof, title, camp/armory/mirror, remaining surfaces, HUD, the two travel moments. The earlier ledger work (sections 1-51) continues in parallel; multiplayer stays on hold.
