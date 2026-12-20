@@ -26,6 +26,7 @@ public static class StairsCheck
     static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
     public static void Run()=>Begin("all");
     public static void Shots()=>Begin("shots");
+    public static void Entrance()=>Begin("entrance");
     static void Begin(string mode)
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("StairsCheck runs in batch mode");
@@ -79,6 +80,7 @@ public static class StairsCheck
         {var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;}
         Quiet();
         {var e=ShotRun(seed);while(e.MoveNext())yield return e.Current;}
+        if(mode=="entrance"){var e=EntranceRun(int.Parse(Arg("-stairSeeds","20")));while(e.MoveNext())yield return e.Current;}
         if(mode=="all")
         {
             {var e=WalkRun(seed);while(e.MoveNext())yield return e.Current;}
@@ -161,6 +163,7 @@ public static class StairsCheck
     }
 
     // ---- The walk: down the spiral, through the lower level, and back up ------------------------------------------
+    static string Under(Vector3 at)=>Physics.Raycast(at+Vector3.up*.5f,Vector3.down,out var h,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?$"{h.collider.name}<{(h.collider.transform.parent?h.collider.transform.parent.name:"-")}> at {h.point.y:F2}":"nothing within 6 m";
     static IEnumerator Walk(Vector3 from,Vector3 to,string label,List<string> log,Action<bool,float> done)
     {
         var path=new NavMeshPath();
@@ -169,7 +172,7 @@ public static class StairsCheck
         {log.Add($"{label}: no complete NavMesh path");done(false,0);yield break;}
         fpc.enabled=false;
         Put(ha.position+Vector3.up*.05f);
-        float walked=0,lowest=float.MaxValue;var last=p.transform.position;float stall=0;
+        float walked=0,lowest=float.MaxValue;var last=p.transform.position;float stall=0;int dodges=0;
         var corners=path.corners;
         for(int c=1;c<corners.Length;c++)
         {
@@ -184,13 +187,30 @@ public static class StairsCheck
                 cc.Move(step);
                 walked+=(p.transform.position-pos).magnitude;
                 lowest=Mathf.Min(lowest,p.transform.position.y);
+                if(p.transform.position.y<Mathf.Min(corners[c-1].y,corners[c].y)-3f){log.Add($"{label}: FELL below the way near corner {c} {corners[c]} (from {corners[c-1]}), now at {p.transform.position} after {dodges} side-steps; floor under the last corner: {Under(corners[c-1])}");done(false,walked);yield break;}
                 if((p.transform.position-last).magnitude<.02f)stall+=1f/30;else{stall=0;last=p.transform.position;}
-                if(stall>3){log.Add($"{label}: stuck at {p.transform.position:F2} on the way to corner {c} {corners[c]:F2}");fpc.enabled=true;done(false,walked);yield break;}
+                // Something the mesh does not know of (a boulder resting in a passage, an altar's block): step aside and go on, as a
+                // player would (up to six tries, alternating sides, wider each time).
+                if(stall>.8f && dodges<6)
+                {
+                    var side=Vector3.Cross(Vector3.up,d.normalized)*((dodges%2==0)?1:-1);int len=10+dodges*6;dodges++;
+                    var before=p.transform.position;
+                    for(int k=0;k<len;k++){cc.Move(side*4f/30-d.normalized*.02f+Vector3.down*.35f);yield return null;}
+                    if(p.transform.position.y<before.y-3f){log.Add($"{label}: a side-step at {before} toward {side} dropped the body to {p.transform.position} (corner {c} {corners[c]})");done(false,walked);yield break;}
+                    for(int k=0;k<len;k++){cc.Move(d.normalized*4f/30+Vector3.down*.35f);yield return null;}
+                    stall=0;last=p.transform.position;continue;
+                }
+                if(stall>3)
+                {
+                    var ahead=p.transform.position+d.normalized*.45f+Vector3.up*.9f;
+                    var inWay=Physics.OverlapCapsule(ahead+Vector3.down*.55f,ahead+Vector3.up*.4f,.35f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).Where(x=>!x.transform.IsChildOf(p.transform)).Select(x=>$"{x.name}<{(x.transform.parent?x.transform.parent.name:"-")}> top {x.bounds.max.y-p.transform.position.y:F2}");
+                    log.Add($"{label}: stuck at {p.transform.position:F2} on the way to corner {c} {corners[c]:F2}; in the way: {string.Join(", ",inWay)}");fpc.enabled=true;done(false,walked);yield break;
+                }
                 yield return null;
             }
         }
         bool there=Vector3.Distance(p.transform.position,hb.position)<1.2f;
-        log.Add($"{label}: walked {walked:F1} m over {corners.Length} corners, lowest feet y {lowest:F1}, ended {Vector3.Distance(p.transform.position,hb.position):F2} m from the goal");
+        log.Add($"{label}: walked {walked:F1} m over {corners.Length} corners ({dodges} side-steps), lowest feet y {lowest:F1}, ended {Vector3.Distance(p.transform.position,hb.position):F2} m from the goal");
         fpc.enabled=true;
         done(there,walked);
     }
@@ -225,6 +245,56 @@ public static class StairsCheck
         Ok(w.Unreachable==0,$"every room, the lower level's included, is reachable both ways from the entrance (KistaWorld route check: {w.Unreachable} unreachable)");
     }
 
+
+    // ---- From the entrance, down the spiral to the lower level and back (the person's report: the spiral ended in a
+    // closed square). Every seed: the spiral's foot has a way out to every lower-level room without climbing back, and the
+    // player walks entrance -> foot of the spiral -> far lower room -> foot -> entrance on their own controller.
+    static IEnumerator EntranceRun(int seeds)
+    {
+        int ok=0,landingOpen=0;string bad="";
+        var shots=new HashSet<int>{1,7,13};
+        var list=Arg("-stairSeedList","")!=""?Arg("-stairSeedList","").Split(',').Select(int.Parse).ToList():Enumerable.Range(1,seeds).ToList();seeds=list.Count;
+        foreach(int seed in list)
+        {
+            {var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;}
+            Quiet();
+            var w=KistaWorld.Live;int g=Gallery(w);
+            var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+            if(g<0 || lower.Count==0){bad+=$" {seed}(no stair Gallery or lower level)";continue;}
+            // The walk is about the stair and the ways: the traps are made inert (their parts stay where they stand).
+            foreach(var tm in TrapMechanism.All.ToArray()){if(!tm)continue;if(tm is SpikePit sp)sp.threshold=1e6f;tm.enabled=false;}
+            // A long series runs past midnight in game time, and at midnight the day clock carries the player out to the caravan
+            // (DayClock.CarryOut): every seed starts its walk in the morning.
+            DayClock.SetHour(7);
+            if(shots.Contains(seed)){var e=ShotRun(seed);while(e.MoveNext())yield return e.Current;}
+            var room=w.Rooms[g];var r=w.plan.rooms[g];
+            var foot=room.TransformPoint(new Vector3(8.4f,-3.6f,3.2f));
+            // The landing's exits: from the foot, each lower room reached without going back up into the Gallery.
+            int open=0;
+            if(NavMesh.SamplePosition(foot,out var hf,1.5f,NavMesh.AllAreas))
+                foreach(int i in lower)
+                {
+                    var path=new NavMeshPath();
+                    if(!NavMesh.SamplePosition(w.Rooms[i].position,out var hr,2.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(hf.position,hr.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)continue;
+                    if(!path.corners.Any(c=>{var l=room.InverseTransformPoint(c);return l.y>-.5f && Mathf.Abs(l.x)<r.width*.5f && Mathf.Abs(l.z)<r.length*.5f;}))open++;
+                }
+            bool landing=open==lower.Count;if(landing)landingOpen++;
+            int far=lower.OrderByDescending(i=>Vector3.Distance(w.Rooms[i].position,foot)).First();
+            var entrance=w.Rooms[0].position;var goal=w.Rooms[far].position;
+            var log=new List<string>();bool a=false,b=false,c=false,d2=false;float m1=0,m2=0,m3=0,m4=0;
+            {var e=Walk(entrance,foot,"entrance to the spiral's foot",log,(k,m)=>{a=k;m1=m;});while(e.MoveNext())yield return e.Current;}
+            float footY=p.transform.position.y;
+            if(a){var e=Walk(foot,goal,"foot to the far lower room",log,(k,m)=>{b=k;m2=m;});while(e.MoveNext())yield return e.Current;}
+            if(b){var e=Walk(goal,foot,"back to the foot",log,(k,m)=>{c=k;m3=m;});while(e.MoveNext())yield return e.Current;}
+            if(c){var e=Walk(foot,entrance,"up the spiral to the entrance",log,(k,m)=>{d2=k;m4=m;});while(e.MoveNext())yield return e.Current;}
+            bool deep=room.position.y-footY>3;
+            bool pass=landing && a && b && c && d2 && deep;
+            if(pass)ok++;else bad+=$" {seed}({(landing?"":$"landing reaches {open} of {lower.Count} lower rooms; ")}{string.Join("; ",log)})";
+            Data($"seed {seed}: Gallery {r.id}, lower {string.Join(",",lower.Select(i=>w.plan.rooms[i].id+" "+w.plan.rooms[i].theme))}; the spiral's foot reaches {open} of {lower.Count} lower rooms by its own way; walked entrance->foot {m1:F0} m (foot {room.position.y-footY:F1} m below the Gallery floor), foot->{w.plan.rooms[far].id} {m2:F0} m, back {m3:F0} m, up to the entrance {m4:F0} m: {(pass?"ok":"FAILED")}");
+        }
+        Ok(landingOpen==seeds,$"the spiral stair's foot is no closed square: on {landingOpen} of {seeds} seeds its landing has a way out that reaches every room of the lower level without climbing back{bad}");
+        Ok(ok==seeds,$"the player walks from the entrance down the spiral stair into the lower level's far room and back up to the entrance on {ok} of {seeds} seeds");
+    }
     // ---- A fall into the lower route (R41.16): the false floor over the tunnel -----------------------------------------
     static SpikePit DropOf(){var d=TrapDirector.Live;return d?d.Placed.OfType<SpikePit>().FirstOrDefault(x=>x && x.FalseFloor):null;}
     static IEnumerator FallRun(int seed)
@@ -440,7 +510,8 @@ public static class StairsCheck
     static IEnumerator SeedRun(int seeds)
     {
         int with=0,dens=0,traps=0,grew=0,islands=0,drops=0;string missing="",islandNote="",dropNote="";
-        for(int seed=1;seed<=seeds;seed++)
+        var list=Arg("-stairSeedList","")!=""?Arg("-stairSeedList","").Split(',').Select(int.Parse).ToList():Enumerable.Range(1,seeds).ToList();seeds=list.Count;
+        foreach(int seed in list)
         {
             var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;
             var w=KistaWorld.Live;
