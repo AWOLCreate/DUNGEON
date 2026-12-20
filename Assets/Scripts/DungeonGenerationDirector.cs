@@ -156,6 +156,9 @@ public static class DungeonGenerationDirector
 
         if (existingRoot != null)
         {
+            // Destroy waits for the end of the frame: switched off first, the old dungeon's colliders are not there while
+            // the new one is built (room clutter, breakables and trap sites would otherwise differ from a first build).
+            existingRoot.SetActive(false);
             Object.Destroy(existingRoot);
         }
 

@@ -11,25 +11,25 @@ NavMeshProjectSettings:
     cost: 1
   - name: Jump
     cost: 2
-  - name: 
+  - name: Trap
     cost: 1
-  - name: 
+  - name: Trap Scavenger
     cost: 1
-  - name: 
+  - name: Trap Hound
     cost: 1
-  - name: 
+  - name: Trap Brute
     cost: 1
-  - name: 
+  - name: Trap Crystalback
     cost: 1
-  - name: 
+  - name: Trap Burrower
     cost: 1
-  - name: 
+  - name: Trap Sentinel
     cost: 1
-  - name: 
+  - name: Trap Deepcrawler
     cost: 1
-  - name: 
+  - name: Trap Mimic
     cost: 1
-  - name: 
+  - name: Trap Colossus
     cost: 1
   - name: 
     cost: 1
