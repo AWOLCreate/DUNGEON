@@ -792,22 +792,42 @@ public static partial class RigCheck
         public float slide,ankle,peak,time,planted,along;public string peakAt="";
         public Vector3 way;   // the way the body travels, for the signed slip of a planted foot along it
         readonly float band;
-        public FootMeter(float[] standing=null,float band=.02f)
+        // ground: each foot is measured against the ground under its own ball (a ray down onto the floor or the ramp),
+        // and its slide is taken along that ground, so a walk up, down or across a slope is measured as on the flat.
+        readonly bool ground;readonly int floors;
+        public float highest,lowest=9;public int misses;
+        public FootMeter(float[] standing=null,float band=.02f,bool ground=false)
         {
-            this.band=band;
+            this.band=band;this.ground=ground;floors=1<<GameObject.Find("Rig floor").layer;
             stand=standing??balls.Select(f=>f.position.y-p.transform.position.y).ToArray();
             last=balls.Select(f=>f.position).ToArray();lastAnkle=ankles.Select(f=>f.position).ToArray();
         }
         public float[] Standing=>stand;
+        // Each ball's height over the ground under it, standing: what "down" is measured from on a slope.
+        public static float[] GroundStand()
+        {
+            int floors=1<<GameObject.Find("Rig floor").layer;
+            return new[]{B("LeftToes"),B("RightToes")}.Select(b=>Physics.Raycast(b.position+Vector3.up*.5f,Vector3.down,out var under,2f,floors,QueryTriggerInteraction.Ignore)?b.position.y-under.point.y:0).ToArray();
+        }
         public void Sample()
         {
             float dt=Mathf.Max(1e-4f,Time.deltaTime);time+=dt;
             for(int f=0;f<2;f++)
             {
-                bool down=balls[f].position.y-p.transform.position.y<stand[f]+band;
+                bool down=balls[f].position.y-p.transform.position.y<stand[f]+band;var level=Vector3.up;
+                if(ground)
+                {
+                    down=false;
+                    if(Physics.Raycast(balls[f].position+Vector3.up*.5f,Vector3.down,out var under,2f,floors,QueryTriggerInteraction.Ignore))
+                    {
+                        float over=balls[f].position.y-under.point.y;
+                        down=over<stand[f]+band;level=under.normal;highest=Mathf.Max(highest,over-stand[f]);lowest=Mathf.Min(lowest,over-stand[f]);
+                    }
+                    else misses++;
+                }
                 if(down && was[f])
                 {
-                    float d=Vector3.ProjectOnPlane(balls[f].position-last[f],Vector3.up).magnitude;
+                    float d=Vector3.ProjectOnPlane(balls[f].position-last[f],level).magnitude;
                     planted+=dt;along+=Vector3.Dot(balls[f].position-last[f],way);
                     slide+=d;ankle+=Vector3.ProjectOnPlane(ankles[f].position-lastAnkle[f],Vector3.up).magnitude;
                     if(d/dt>peak){peak=d/dt;peakAt=$"{time:F2} s in, {(f==0?"left":"right")} foot {d*1000:F1} mm in {dt*1000:F1} ms{(c.Attack!=null?$" at {c.Progress:F2} of the strike":"")}";}
@@ -911,11 +931,11 @@ public static partial class RigCheck
     // Every way of travelling, at the ball of the planted foot: how fast it moves over the ground while it is down
     // (it should not), and which way (with the travel: the stride is too short for the speed; against it: too long).
     sealed class GaitRow{public string name;public float speed,rate,slip,share,peak;}
-    static IEnumerable GaitCase(string name,Vector2 stick,bool sprint,List<GaitRow> into,float[] standing,float seconds=2.6f)
+    static IEnumerable GaitCase(string name,Vector2 stick,bool sprint,List<GaitRow> into,float[] standing,float seconds=2.6f,bool ground=false)
     {
         pad.MoveInput(stick);pad.SprintInput(sprint);
         foreach(var _ in Seconds(1.2f))yield return null;
-        var m=new FootMeter(standing,.012f);float speed=0;int n=0;
+        var m=new FootMeter(standing,.012f,ground);float speed=0;int n=0;float rise=p.transform.position.y;
         for(float end=Time.time+seconds;Time.time<end;)
         {
             yield return null;
@@ -925,6 +945,7 @@ public static partial class RigCheck
         }
         var row=new GaitRow{name=name,speed=speed/Mathf.Max(1,n),rate=m.slide/Mathf.Max(.01f,m.planted),slip=m.along/Mathf.Max(.01f,m.planted),share=m.planted/Mathf.Max(.01f,2*m.time),peak=m.peak};
         into.Add(row);
+        if(ground)Note($"gait {name}: climbed {p.transform.position.y-rise:+0.00;-0.00} m while measured; a ball is from {m.lowest*100:F1} to {m.highest*100:F1} cm above its standing height over the ground under it ({m.misses} rays found no ground; standing {standing[0]*100:F1}/{standing[1]*100:F1} cm)");
         Note($"gait {name}: {row.speed:F2} m/s; a planted ball moves {row.rate*100:F0} cm a second over the ground ({row.slip*100:+0;-0} along the travel), fastest {row.peak:F2} m/s; a foot is down {row.share:P0} of the time");
     }
     const float GaitMost=.15f;
@@ -935,14 +956,15 @@ public static partial class RigCheck
         var state=InjuryState.Of(c);
         float lockWas=RigTuning.Live.gaitLock;
         var kept=new List<GaitRow>();var loose=new List<GaitRow>();
+        var keptHill=new List<GaitRow>();var looseHill=new List<GaitRow>();
         foreach(var lockNow in new[]{0f,lockWas})
         {
-            RigTuning.Live.gaitLock=lockNow;
+            RigTuning.Live.gaitLock=lockNow;RigTuning.Live.footGround=lockNow>0?1:0;
             var rows=lockNow>0?kept:loose;
             Place();
             foreach(var _ in Rest())yield return null;
             foreach(var _ in Seconds(1))yield return null;
-            var standing=new FootMeter().Standing;
+            var standing=new FootMeter().Standing;var standingOver=FootMeter.GroundStand();
             foreach(var (name,stick,sprint) in new[]{("walk",new Vector2(0,.5f),false),("jog",new Vector2(0,1),false),("run",new Vector2(0,1),true),
                 ("strafe left",new Vector2(-1,0),false),("strafe right",new Vector2(1,0),false),("strafe right slow",new Vector2(.5f,0),false),
                 ("backpedal",new Vector2(0,-1),false),("backpedal slow",new Vector2(0,-.5f),false),("diagonal",new Vector2(.7f,.7f),false)})
@@ -981,9 +1003,41 @@ public static partial class RigCheck
             }
             hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
             foreach(var _ in Seconds(1.2f))yield return null;
+            // On a 12 degree slope: up it, down it and across it, each foot against the ground under its own ball.
+            {
+                var ramp=GameObject.Find("Rig ramp");
+                if(!ramp)
+                {
+                    ramp=GameObject.CreatePrimitive(PrimitiveType.Cube);ramp.name="Rig ramp";ramp.layer=GameObject.Find("Rig floor").layer;
+                    ramp.transform.SetPositionAndRotation(arena+new Vector3(40,.9f,10),Quaternion.Euler(-12,0,0));ramp.transform.localScale=new Vector3(6,.5f,30);
+                    Physics.SyncTransforms();
+                }
+                var hill=lockNow>0?keptHill:looseHill;
+                foreach(var (name,at,yaw,stick,time) in new[]{("walk up a slope",new Vector3(40,.8f,3.2f),0f,new Vector2(0,.5f),2.6f),("jog up a slope",new Vector3(40,.8f,3.2f),0f,new Vector2(0,1),2.2f),
+                    ("walk down a slope",new Vector3(40,4.2f,19),180f,new Vector2(0,.5f),2.6f),("jog down a slope",new Vector3(40,4.2f,19),180f,new Vector2(0,1),2.2f),
+                    ("walk across a slope",new Vector3(38f,2.6f,12),90f,new Vector2(0,.5f),.9f),("strafe up a slope",new Vector3(40,.8f,3.2f),-90f,new Vector2(1,0),2.2f)})
+                {
+                    foreach(var _ in Rest())yield return null;
+                    shell.enabled=false;p.transform.SetPositionAndRotation(arena+at,Quaternion.Euler(0,yaw,0));shell.enabled=true;Physics.SyncTransforms();
+                    foreach(var _ in Seconds(1.4f))yield return null;
+                    foreach(var _ in GaitCase((lockNow>0?"kept ":"free ")+name,stick,false,hill,standingOver,time,true))yield return null;
+                    if(lockNow>0 && name=="walk down a slope")CombatLabCheck.Capture(p.playerCamera,"Rig/Slope_WalkDown_Side",p.transform.position+Vector3.up*.5f,p.transform.eulerAngles.y+90,.75f);
+                    if(lockNow>0 && name=="walk up a slope")CombatLabCheck.Capture(p.playerCamera,"Rig/Slope_WalkUp_Side",p.transform.position+Vector3.up*.5f,p.transform.eulerAngles.y+90,.75f);
+                    foreach(var _ in Rest())yield return null;
+                    foreach(var _ in Seconds(.4f))yield return null;
+                }
+                Place();
+                foreach(var _ in Seconds(.6f))yield return null;
+            }
         }
-        RigTuning.Live.gaitLock=lockWas;
+        RigTuning.Live.gaitLock=lockWas;RigTuning.Live.footGround=1;
         Place();
+        if(keptHill.Count>0)
+        {
+            var worst=keptHill.OrderByDescending(r=>r.rate).First();
+            Note($"gait on a slope, planted-ball speed along the ground, cm a second, kept against free: {string.Join("; ",keptHill.Select((r,i)=>$"{r.name.Substring(5)} {r.rate*100:F0} (was {(i<looseHill.Count?looseHill[i].rate*100:-1):F0}; down {r.share:P0} of the time)"))}");
+            Ok(keptHill.Count>=6 && worst.rate<GaitMost && keptHill.All(r=>r.share>.1f),$"on a 12 degree slope, {keptHill.Count} ways of travelling (up, down, across, sideways), each foot measured against the ground under its own ball: the ball of a planted foot moves under {GaitMost*100:F0} cm a second along the ground (worst {worst.name.Substring(5)}: {worst.rate*100:F0} cm a second at {worst.speed:F2} m/s), and a foot is down at least {keptHill.Min(r=>r.share):P0} of the time");
+        }
         if(kept.Count>0)
         {
             var worst=kept.OrderByDescending(r=>r.rate).First();
