@@ -41,7 +41,7 @@ public static partial class SkillsCheck
         CharacterSkills.StorageKey=Store;
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
-        Ok(all.Count==56,$"library holds 56 abilities, the first twenty, thirty of Phase X and six of Earth and Wind ({all.Count})");
+        Ok(all.Count==57,$"library holds 57 abilities, the first twenty, thirty of Phase X, six of Earth and Wind and Arcane Halo ({all.Count})");
         var poseless=all.Where(a=>!string.IsNullOrEmpty(a.pose) && !DungeonGait.HasPose(a.pose)).Select(a=>a.id+" ("+a.pose+")").ToList();
         Ok(poseless.Count==0,"every ability that names a body pose names one the animation banks hold"+(poseless.Count>0?": missing "+string.Join(", ",poseless):""));
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");
@@ -453,7 +453,9 @@ public static partial class SkillsCheck
             }
             bool cast=caster.Casts>done;
             if(cast)paid=had-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
-            Ok(cast && Mathf.Abs(paid-a.cost)<.5f,$"{a.displayName} casts and costs {a.cost} {a.resource} (paid {paid:0.#}; {caster.LastResult})");
+            // What is asked is the caster's own price: the spell's cost with mastery and the price of the conduit in hand.
+            float price=caster.Cost(a);
+            Ok(cast && Mathf.Abs(paid-price)<.5f,$"{a.displayName} casts and costs {price:0.#} {a.resource} (spell {a.cost}; paid {paid:0.#}; {caster.LastResult})");
             Ok(caster.Cooldown(a)>0 && caster.Unusable(a)=="Recovering",$"{a.displayName} goes on cooldown");
             if(cast)switch(id)
             {
@@ -567,6 +569,8 @@ public static partial class SkillsCheck
             Home();Face(mate.transform.position+Vector3.up*.4f);
             yield return null;
             float mana=combat.Mana,t0=Time.time;int raised=caster.Raised;
+            // What they stand up at is read as they stand up: anything still mending allies nearby adds to it afterwards.
+            int stood=-1;System.Action onUp=()=>stood=Mathf.RoundToInt(mateLife.CurrentHealth);mateLife.Revived+=onUp;
             bool began=caster.TryCast(0);
             // Section 17: the cost is debited at commitment, so the long wind-up itself has cost nothing yet.
             Ok(began && Mathf.Abs(mana-combat.Mana)<.5f,$"the cast begins and nothing is paid before it is released ({caster.LastResult})");
@@ -576,7 +580,8 @@ public static partial class SkillsCheck
             float took=Time.time-t0;
             for(int i=0;i<5;i++)yield return null;
             int third=Mathf.RoundToInt(mateLife.maxHealth*res.amount/100f);
-            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(mateLife.CurrentHealth-third)<=1 && Mathf.Abs(mana-combat.Mana-res.cost)<1.5f,$"after {took:F1}s the companion stands at {mateLife.CurrentHealth} of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana");
+            Ok(caster.Raised==raised+1 && !mateLife.IsDead && Mathf.Abs(stood-third)<=1 && Mathf.Abs(mana-combat.Mana-caster.Cost(res))<1.5f,$"after {took:F1}s the companion stands up at {stood} ({mateLife.CurrentHealth} five frames later) of {mateLife.maxHealth} health, for {mana-combat.Mana:0} mana");
+            mateLife.Revived-=onUp;
             Ok(mateFight.Phase!=CombatPhase.Disabled,"and can fight again");
             Ok(caster.Cooldown(res)>100 && caster.Unusable(res)!=null,$"Resurrection then waits {caster.Cooldown(res):0}s");
             // An interrupted cast raises nobody.

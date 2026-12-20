@@ -276,7 +276,7 @@ public static partial class CastCheck
             combat.Hit-=Landed;
             int extra=burning-plain;
             float allowed=infuse.amount*1.6f+6;
-            Ok(d[6]==1 && d[4]==1 && Mathf.Abs(paid-AbilityMastery.Cost(infuse))<.6f && lit && plainBlows==1 && burningBlows==1 && manaIn<.01f && casts==0 && spellHits==1 && hits.Count==2 && spellHarm>0 && spellHarm<=allowed && spellHarm<fire.amount,
+            Ok(d[6]==1 && d[4]==1 && Mathf.Abs(paid-caster.Cost(infuse))<.6f && lit && plainBlows==1 && burningBlows==1 && manaIn<.01f && casts==0 && spellHits==1 && hits.Count==2 && spellHarm>0 && spellHarm<=allowed && spellHarm<fire.amount,
                 $"Fire Infusion is paid for once when it is cast ({paid:0.#} mana, billed {d[4]}); after that one attack input is one weapon blow ({burningBlows}, as without it: {plainBlows}) that costs no mana ({manaIn:0.#}) and casts nothing ({casts}): every hit on the creature in the infused swing: {burningHits}. The weapon's own blow is {weaponHarm} ({plain} in the swing before the spell; it varies with where the edge lands) and the fire adds {spellHarm}, once (a Fireball is {fire.amount}): not a second full spell hit");
             Unpin();
             foreach(var _ in Seconds(.5f))yield return null;
@@ -318,7 +318,7 @@ public static partial class CastCheck
             Unpin();A=PinnedAt(new Vector3(0,0,7));foreach(var _ in Frames(4))yield return null;
             Home();Face(A.Center);Fresh();foreach(var _ in Ready())yield return null;
             foreach(var _ in Seconds(1))yield return null;
-            var bar0=View(true,BarPart);var world0=View(false,WorldPart);var over0=View(true,BarPart,true);
+            var bar0=View(true,BarPart);var world0=View(false,WorldPart);
             var steady=Changed(bar0,View(true,BarPart));
             var share=new Dictionary<string,float>();
             // Wind-up.
@@ -341,6 +341,11 @@ public static partial class CastCheck
             float pulse=0;
             for(int i=0;i<12;i++){yield return null;pulse=Mathf.Max(pulse,Changed(cool,View(true,BarPart)));}
             share["refused press (against the cooldown look)"]=pulse;
+            // The red pulse of a refusal runs on real time (0.3 s), and a trial runs game time faster than that: it is let fade
+            // out here, or it is still on slot 1 in the looks that follow on a fast run and gone on a slow one.
+            float pulseLeft=0;
+            for(float until=Time.unscaledTime+.45f;Time.unscaledTime<until;)yield return null;
+            pulseLeft=Changed(cool,View(true,BarPart));
             // Not enough mana.
             foreach(var _ in Settle())yield return null;
             caster.ResetCooldowns();SetMana(2);foreach(var _ in Frames(3))yield return null;
@@ -356,8 +361,7 @@ public static partial class CastCheck
             for(float end=Time.time+2;Time.time<end && !caster.Sustaining(lamp);)yield return null;
             foreach(var _ in Seconds(.6f))yield return null;
             share["toggle lit"]=Changed(bar0,View(true,BarPart));
-            // The same moment over the view: the lamp lights the floor behind the slots, and that is not the bar.
-            float litOver=Changed(over0,View(true,BarPart,true));
+            Shot("Evidence_Toggle_Lit",true,true);
             float lampLight=Changed(world0,View(false,WorldPart));
             foreach(var _ in Ready())yield return null;
             foreach(var _ in Tap(2))yield return null;
@@ -383,8 +387,8 @@ public static partial class CastCheck
             foreach(var _ in Settle())yield return null;
             var d=Since(before);string why=Why;
             share["no target (against the ready look)"]=noTarget;
-            Ok(steady<.002f && share.Values.All(v=>v>.005f) && handGlow>.002f && inAir>.002f && burst>.03f,
-                $"with no sound at all, each state of a slot shows in the bar's own pixels (share of the 400x150 bar area, painted over a flat page, that differs from the ready bar; two pictures of the ready bar differ by {steady:P1}): {string.Join(", ",share.Select(kv=>$"{kv.Key} {kv.Value:P1}"))}; and in the view itself: gathering in the hand {handGlow:P1}, missile in the air {inAir:P1}, the burst at its widest {burst:P1}, Mage's Light lit {lampLight:P1}, Soul Drain's tether {tether:P1}. Painted over the view instead, the lit toggle's bar area differs by {litOver:P1}: the rest is the lamp on the floor behind the slots, which is why earlier runs read 1.0 % or 5.9 %");
+            Ok(steady<.002f && share.Values.All(v=>v>.005f) && share["toggle lit"]<.02f && handGlow>.002f && inAir>.002f && burst>.03f,
+                $"with no sound at all, each state of a slot shows in the bar's own pixels (share of the 400x150 bar area, painted over a flat page, that differs from the ready bar; two pictures of the ready bar differ by {steady:P1}): {string.Join(", ",share.Select(kv=>$"{kv.Key} {kv.Value:P1}"))}; and in the view itself: gathering in the hand {handGlow:P1}, missile in the air {inAir:P1}, the burst at its widest {burst:P1}, Mage's Light lit {lampLight:P1}, Soul Drain's tether {tether:P1}. The red pulse of the refused press is gone before the next look ({pulseLeft:P1} of the bar still differs from the cooldown look, the count having moved on): left on slot 1, as it was on a fast run, it made 'toggle lit' read 5.9 % where a slow run read 1.0 %");
             Ok(d[7]==1 && d[4]==0 && Mathf.Approximately(mana,combat.Mana) && noTarget>.01f && why.Length>0,
                 $"Soul Drain with nothing to aim at: refused unpaid (rejected {d[7]}, billed {d[4]}), the trace says '{why}', and the slot shows it ({noTarget:P1} of the bar changes on the press)");
         }

@@ -453,3 +453,131 @@ spell's hits by name: one `fire_infusion 5`).
 Still not verified by anything here: heard audio on speakers, a windowed build, multiplayer (on hold), the real IMGUI
 drawing of the Skills & Magic panel (batch mode does not draw it), a physical keyboard or pad (the trial's devices are
 virtual ones added to the Input System).
+
+## 11. Pass 3 (sp/casting3, logs CA80-CA117, Unity copy .SPM-e)
+
+Four requests left by equipment pass 5 and by the row closure pass.
+
+### 11.1 The conduit's casting traits in a real cast (R13.14, casting side)
+
+Equipment pass 5 gave every conduit grip five traits (GripProfile: price, pace, channel efficiency, healing, duration) and
+applied the price (GearEffects.Mana). The caster now applies the other four, read from the context the cast was resolved
+with (`EquipmentCasting.Traits`):
+
+| Trait | Where it is applied | What it changes |
+|---|---|---|
+| pace | `AbilityCaster.Windup(a)` = cast time / pace, used by `Start` for the wind-up, the gesture, the hand glow and the slot fill | how long the wind-up lasts. Whether a blow breaks it is still the spell's own class |
+| channel efficiency | `Upkeep(context)` divides each pull of a held channel and the per-second drain of a toggle | what a channel or a toggle drinks |
+| healing | `CastPower.heal`, multiplied into `Mend` | what a healing spell mends |
+| duration | `CastPower.lasting`; `AbilityCaster.Lasting(a)` replaces `a.duration` wherever a cast leaves something timed (areas, walls, wards, infusion, slow, veil, wraith, halo) | how long it lasts |
+
+The healing and duration traits travel in the cast's `CastPower`, so they are those of the conduit the cast was committed
+through, not of what is in hand later. A spell cast by the free hand (no conduit in its context) has all traits at one:
+Healing Light is such a spell unless the conduit in hand conducts better than the bare hand, so most conduits' healing
+trait does not reach it (see "left open" below).
+
+Trial `CastCheck.Traits` (CA100 `CAST results 4 checks, 0 failures`): every Magic Conduit item in each grip it allows (26), four real casts each. Measured:
+Fireball's wind-up between the Windup and Executing events and the mana it took; each pull of a held Soul Drain as the
+mana leaves; what Healing Light mends on a caster wounded to the same health; how long an Arcane Halo says it has left
+as it appears. One `CAST data traits` line per conduit and grip is in the log, for example:
+
+- Runic Gauntlet (one hand): pace x1.25, wind-up 0.450 s (spell 0.55 s); channel x0.85, pulls 10.35 mana (plain 8); duration x0.85, halo 11.88 s (spell 14 s); paid 33.00.
+- Ironbound Greatstaff (two hands): pace x0.9, wind-up 0.617 s; channel x1.31, pulls 5.21; duration x1.15, halo 16.08 s; paid 25.65.
+- Saint's Relic (off hand): healing x1.3, Healing Light mends 21 where the others mend 16.
+
+Two older trials had the price or the upkeep hard-wired and were corrected to ask the caster: Fire Infusion's bill
+(Evidence) and Soul Drain's bill at two frame rates (Boundaries). Both failed on master after equipment pass 5 merged.
+
+### 11.2 SpellEffect's flight is public; OrbSteer reads no private field (R14.11)
+
+`SpellEffect` now has `IsProjectile`, `Caster`, `Ability`, `Power` (read only) and `Direction` (settable; a zero vector
+is ignored and the heading is kept normalised). `OrbSteer` uses them; `System.Reflection` is gone from it and
+`OrbSteer.Available` is kept as a constant true for callers. EquipFiveCheck's steering check passes on this branch
+(CA113 `EQUIP5 results 30 checks, 0 failures`: "R14.11 orb Fireball limited steering: Crystal Orb: cast True, turned 32.0 deg in 0.80 s (its rate 40 deg/s)").
+
+### 11.3 Arcane Halo, an exotic spell (R51D.4)
+
+A delivery none of the existing styles give (projectile, beam, area, self, melee, sustained patch, summoned ally): three
+motes of force circle the caster (1.25 m out, a metre up) and each leaps at the first foe that comes within 2.6 m with
+nothing solid between, one at a time (0.3 s apart), and is spent on it. What is left fades after 14 s (times the conduit's
+duration trait), when the caster falls or is switched off, or when the spell is cast again (replaced, never doubled).
+Arcana, Press, 28 mana, 18 s cooldown, any Magic Conduit, rank E at the lectern or a Skill Shard. The harm is the
+caster's own `Hurt` with the power the cast was committed with (`ArcaneHalo.cs`, `AbilityCaster.HaloTarget/HaloStrike`).
+
+Extension point used: an `AbilityLibrary` entry (AbilityAdvanced.Define), a case in `ReleaseAdvanced`, and a small
+component for what it leaves in the world. `SpellConduits.specific` was left alone (any conduit casts it).
+
+Feedback: the motes are small churning orbs with their own light; the leap is a thin tapering streak with an impact
+flash on the foe; `SelfFlash` at the cast; the fade is a small burst per mote. Trial `CastCheck.Exotic` (CA101 `CAST results 7 checks, 0 failures`).
+
+Looked at: `Art/Super/Casting/Exotic_Halo_Circling_frame.png` (from the caster's eyes: one mote passing in front of the
+staff as a small pale ball, another streaking by at the top right) and `Exotic_Halo_Strike_frame.png` (a thin violet
+streak from the right running into the Scavenger's chest). The first version was wrong and was changed after looking:
+a mote 0.95 m out at chest height filled a third of the view as it passed, and the leap was drawn with the lightning
+arc, a thick white slab across the screen.
+
+### 11.4 Spell page layout and the "toggle lit" figure
+
+- Statistics block: it was 96 px high for up to seven lines and ran into the "On key" line. `SkillsPanel.StatsRect`
+  (404,256,456,124), `BoundRect` (404,380,456,50) and `EquipY` 432 are now the panel's and the trial page's shared
+  places. Check (Evidence): "the spell page holds every spell's text: the statistics need at most 116 of 124 px (Flame Wall), the key and mode lines 42 of 50 px (Power Strike), the description 50 of 60 px (Resurrection); the statistics end at 380, the key line starts at 380 and ends at 430, the slot buttons start at 432"
+- "Attack direction": four arrow keys are named once ("Left / Right / Up / Down arrows, thrust Middle mouse, or move the
+  mouse"). Check (Evidence): "every row of the controls page fits its one line: the widest value is 390 of 476 px ('Attack direction: Left / Right / Up / Down arrows, thrust Middle mouse, or move the mouse'), the widest name 213 of 326 px"
+- Looked at: `Evidence_Spellbook_Hold_SoulDrain.png` (six statistics lines, a clear gap, then "On key 2 (gamepad RB)
+  Now: ready" and the two Hold lines, then EQUIP TO SLOT) and `Evidence_Controls.png` (the Attack direction value on one
+  line, ending well inside the row). The widths are measured with the off-screen font (`HudPaint.Measure`), not the
+  game's skin font, with a tenth to spare; the real IMGUI panel is still not drawn in a batch run.
+- "toggle lit" 1.0 % against 5.9 %: neither the lamp nor the toggle. The red pulse of a refused press lasts 0.3 s of
+  real time (`Time.unscaledTime`), and the trial runs game time faster than real time; the pulse from the refused press
+  three steps earlier was still on slot 1 when the lit toggle was measured on a fast run and gone on a slow one (seen in
+  a picture of the bar taken at that moment: slot 1 solid red, slot 3 with its lit frame). The trial now waits the pulse
+  out in real time, and the bar is measured over a flat page so the floor behind the slots cannot count either. The
+  lit toggle is the frame and the filled mode mark: 0.9 % (CA99), beside wind-up 3.1 %, cooldown 5.4 %, not enough mana 4.5 %, silenced 3.2 %, channel held 5.8 %.
+
+### 11.5 Result lines of this pass
+
+- CA99 Evidence: `CAST results 18 checks, 0 failures`
+- CA86 Spells: `CAST results 57 checks, 0 failures`
+- CA87 Policies: `CAST results 14 checks, 0 failures`
+- CA88 Delivery: `CAST results 18 checks, 0 failures`
+- CA98 Boundaries: `CAST results 33 checks, 0 failures`
+- CA90 Baseline: `CAST results 16 checks, 0 failures`
+- CA91 Reliability: `CAST results 11 checks, 0 failures`
+- CA92 InputActions: `CAST results 15 checks, 0 failures`
+- CA93 Scene: `CAST results 2 checks, 0 failures`
+- CA94 Look: `CAST results 1 checks, 0 failures`
+- CA95 Sound: `CAST results 9 checks, 0 failures`
+- CA96 Conduits: `CAST results 1 checks, 0 failures`
+- CA100 Traits: `CAST results 4 checks, 0 failures`
+- CA101 Exotic: `CAST results 7 checks, 0 failures`
+- CA102 SoundDevice (-AudioMuted): `CAST results 5 checks, 0 failures`
+- CA103 SuperCheck.Cast: `SUPER results 7 checks, 0 failures`
+- CA114 SkillsCheck.Library: `SK results 80 checks, 0 failures`
+- CA116 SkillsCheck.Casting: `SK results 24 checks, 0 failures`
+- CA117 SkillsCheck.Rules: `SK results 67 checks, 0 failures`
+- CA107 SkillsCheck.StartingGear: `SK results 29 checks, 0 failures`
+- CA108 CastPoseCheck.Run: `CAST results 12 checks, 0 failures`
+- CA109 PhaseIIITest.Status: `III results 11 checks, 0 failures`
+- CA110 EcologyCheck.More: `ECO results 22 checks, 0 failures`
+- CA111 GripCheck.Run: `GRIP results 66 checks, 0 failures`
+- CA112 BraceCheck.Run: `BRACE results 22 checks, 0 failures`
+- CA113 EquipFiveCheck.Run: `EQUIP5 results 30 checks, 0 failures`
+CA86 to CA96 ran before the last changes, which touched only trial files (CastCheckEvidence, CastCheckBounds, SkillsCheck) and
+added shard assets; the runs after them (CA98 on) are on the final game code, which did not change after CA85.
+
+Runs that failed on the way and why: CA83 ran another worker's tree (the shared copy was re-synced between the sync and
+Unity starting; the runner script now gives way on the claims file and checks the copy afterwards) and showed Fire
+Infusion's bill failing on master; CA84, CA85, CA97 Evidence (Fire Infusion's bill; then two wrong explanations of the
+toggle figure, each disproved by its own run); CA89 Boundaries (Soul Drain's bill); CA104 Library (six prices and the
+Resurrection price asked of the spell, not the caster); CA106 and CA115 Rules (library count; no shard for Arcane Halo
+and, already on master, none for the six Earth and Wind spells: seven shard items added,
+`Assets/Resources/Loadout/Shards/Shard_{arcane_halo,stone_spear,tremor,boulder,wind_blade,gale,squall}.asset`).
+
+### 11.6 Left open
+
+- Healing Light and the other spells that need no conduit are cast "by the free hand" unless the conduit in hand conducts
+  better than the bare hand (equipment's rule in `EquipmentCasting.Resolve`), so a Scepter's healing x1.1 does not reach
+  Healing Light. Only the Relic, the Greatstaff and the two-handed Archmage's Staff carried it in the trial. Whether a
+  held holy conduit should lend its healing to a free spell is equipment's rule to change.
+- Not verified here: heard audio, a windowed build, the real IMGUI panel, a physical keyboard or pad, multiplayer (on
+  hold; the halo is struck from the host side only, guests are not exercised).
