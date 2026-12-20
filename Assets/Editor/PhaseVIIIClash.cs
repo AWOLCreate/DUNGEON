@@ -351,17 +351,21 @@ public static partial class PhaseIIITest
             }
             prey.Life.ConfigureState(top,life,false);
         }
+        // Sections 19-20 (super pass): a broken body can be finished at any health. The finishing strike deals critical
+        // damage once at impact and kills only through that damage; the player is immune to hits from commitment to the
+        // end of the strike; the step in is along the line faced and never turns the view.
         int low=Mathf.FloorToInt(top*rules.executeHealth);
+        bool IsFinisher()=>c.Attack!=null && c.Attack.context==AttackContext.Execution && c.Attack.id==finisher.id;
         Stand(room);
         prey.Life.ConfigureState(top,low,false);
         Check(!prey.posture.Broken && c.Finishable()==null && !c.Execute() && c.Attack==null,"nearly dead but standing firm: no finishing strike");
-        foreach(var _ in Break(low+1))yield return null;
-        Check(prey.posture.Broken && prey.State==HuntState.Stagger && c.Finishable()==null && !c.Execute(),"broken but above the health line: no finishing strike");
+        foreach(var _ in Break(top))yield return null;
+        Check(prey.posture.Broken && prey.State==HuntState.Stagger && c.Finishable()==prey && c.CanExecute,"broken at full health: the finishing strike is offered (no health line)");
         prey.Life.ConfigureState(top,low,false);
         Check(c.Finishable()==prey && c.CanExecute,"broken and nearly dead, in front and in reach: the finishing strike is offered");
         Stand(room,180);
         bool behind=c.Finishable()==null;
-        Stand(prey.Size+rules.executeRange+.5f);
+        Stand(prey.Size+rules.executeRange+c.ExecuteApproach(prey)+.5f);
         bool distant=c.Finishable()==null && !c.Execute();
         Stand(room);
         var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -375,27 +379,40 @@ public static partial class PhaseIIITest
         bool exempt=c.Finishable()==null && !c.Execute();
         prey.data.executable=true;
         Check(behind && distant && hidden && exempt,$"not offered from behind the player ({behind}), out of reach ({distant}), through a wall ({hidden}) or against a creature marked as not finishable ({exempt})");
-        // Struck while winding up: it is not protected.
+        // Committed: hits are refused through the ordinary damage path, and the view is left alone.
         foreach(var _ in Run(Rest()))yield return null;
         Stand(room);
-        if(!prey.posture.Broken)foreach(var _ in Break(low))yield return null;
-        prey.Life.ConfigureState(top,low,false);
+        if(!prey.posture.Broken)foreach(var _ in Break(top))yield return null;
+        prey.Life.ConfigureState(1000,1000,false);
         Stand(room);
         yield return null;
         var stood=p.transform.position;
         var gaze=lens.transform.rotation;
         float had=c.Stamina,opens=prey.posture.Until;
         bool begun=c.Execute();
-        Check(begun && c.Attack==finisher && c.Victim==prey && Mathf.Approximately(c.Stamina,had-finisher.stamina) && (p.transform.position-stood).magnitude<.02f &&
+        Check(begun && IsFinisher() && c.Victim==prey && Mathf.Approximately(c.Stamina,had-finisher.stamina*c.Held.stamina) && (p.transform.position-stood).magnitude<.02f &&
             Quaternion.Angle(gaze,lens.transform.rotation)<.1f && prey.posture.Until-Mathf.Max(opens,Time.time)<=rules.executeHold+.01f,
             "the finishing strike starts from where the player stands, costs stamina, leaves the camera alone and holds the break only briefly");
         yield return null;yield return null;
         vitals=hp.CurrentHealth;
-        bool open=!c.Invulnerable;
+        int refused=c.ImmuneRefused;
         Hit();
         yield return null;
-        Check(open && hp.CurrentHealth<vitals && c.Attack!=finisher && c.Victim==null && !prey.Life.IsDead && c.Executions==0,
-            "the player can be hit out of a finishing strike; nothing dies and the creature is let go");
+        Check(c.ExecutionImmune && hp.CurrentHealth==vitals && IsFinisher() && c.Victim==prey && c.ImmuneRefused==refused+1 && c.Phase!=CombatPhase.Hit,
+            "a hit during the finishing strike is refused: no damage, no flinch, the strike carries on");
+        began=Time.time;
+        while(IsFinisher() && Time.time-began<3)
+        {
+            if(Quaternion.Angle(gaze,lens.transform.rotation)>.1f)gaze=Quaternion.identity;
+            yield return null;
+        }
+        bool viewKept=gaze!=Quaternion.identity;
+        Check(c.Executions==1 && !prey.Life.IsDead && c.LastExecutionDamage>0 && prey.Life.CurrentHealth==1000-c.LastExecutionDamage && c.Victim==null && viewKept,
+            $"a healthy creature survives its finishing strike: {c.LastExecutionDamage} critical damage once, {prey.Life.CurrentHealth}/1000 left, view never turned");
+        vitals=hp.CurrentHealth;
+        Hit();
+        yield return null;
+        Check(!c.ExecutionImmune && hp.CurrentHealth<vitals,"after the strike completes the player can be hurt again");
         // A finishing strike that does not reach does nothing.
         foreach(var _ in Break(low))yield return null;
         Stand(room);
@@ -404,9 +421,9 @@ public static partial class PhaseIIITest
         yield return null;
         prey.transform.position=arena+Vector3.forward*6;
         Physics.SyncTransforms();
-        while(c.Attack==finisher)yield return null;
-        Check(begun && !prey.Life.IsDead && c.Executions==0 && c.Victim==null,"the creature is never pulled in: a finishing strike that does not reach kills nothing");
-        // And the one that reaches.
+        while(c.Attack!=null && c.Attack.context==AttackContext.Execution)yield return null;
+        Check(begun && !prey.Life.IsDead && c.Executions==1 && c.Victim==null && c.LastEnd==ExecutionEnd.Misaligned,"the creature is never pulled in: a finishing strike that does not reach deals nothing and lets go");
+        // And the one that reaches a nearly dead creature: it dies of the damage.
         foreach(var _ in Break(low))yield return null;
         Stand(room);
         yield return null;
@@ -416,14 +433,15 @@ public static partial class PhaseIIITest
         bool shot=false;
         float longest=0;
         began=Time.time;
-        while(c.Attack==finisher)
+        int before=prey.Life.CurrentHealth;
+        while(c.Attack!=null && c.Attack.context==AttackContext.Execution)
         {
-            if(!shot && c.Progress>=finisher.active.x){shot=true;Shot(family+"Finisher");Snap("Clash_"+family+"Finisher");}
+            if(!shot && c.Progress>=c.Attack.active.x){shot=true;Shot(family+"Finisher");Snap("Clash_"+family+"Finisher");}
             longest=Time.time-began;
             yield return null;
         }
-        Check(begun && prey.Life.IsDead && c.Executions==1 && c.Confirmed==confirmed+1 && c.Victim==null && longest<=1.05f,
-            $"the finishing strike that connects ends the creature: one contact, {longest:F2}s, no second hit needed");
+        Check(begun && c.Executions==2 && c.Confirmed==confirmed+1 && c.Victim==null && longest<=1.25f && prey.Life.IsDead==(c.LastExecutionDamage>=before) && prey.Life.IsDead,
+            $"the finishing strike that connects deals its damage once ({c.LastExecutionDamage} against {before}) and the creature dies of it: {longest:F2}s");
         yield return null;
         Check(c.Finishable()==null && !c.Execute(),"nothing is left to finish");
         Object.Destroy(prey.gameObject);

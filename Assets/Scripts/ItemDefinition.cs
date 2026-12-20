@@ -77,6 +77,8 @@ public class ItemDefinition : ScriptableObject
     public GripProfile oneHand=new(), twoHand=new();
     [Tooltip("Magic Conduit kind. Only explicit conduit data lets an item channel spells.")]
     public ConduitKind conduit;
+    [Tooltip("Where the item is carried when a grip switch or a sheath puts it away. Auto: by its kind (long arms on the back, small ones at the belt, blades at the hip).")]
+    public StowPoint stow;
     public bool InArmory=>starterCost>=0;
     public LootItemData Create(int count=1) => new LootItemData(displayName,value,weight){definition=this,quantity=count};
 }

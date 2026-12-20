@@ -38,13 +38,23 @@ public sealed class HandGrip : MonoBehaviour
         if(Local && !combat.MenuOpen && !DungeonParty.Menu && !ExpeditionTable.Reading)
         {
             bool shift=GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift);
-            if(GameKeys.Down(GripBindings.Key))Request(shift?Hand.Off:Hand.Main);
+            var pad=UnityEngine.InputSystem.Gamepad.current;
+            var hand=Route(GameKeys.Down(GripBindings.Key),shift,pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,false)),pad!=null && GameKeys.Pressed(GripBindings.PadControl(pad,true)));
+            if(hand.HasValue)Request(hand.Value);
         }
         if(waiting)
         {
             if(!Busy){waiting=false;Apply(waitingFor);}
             else if(Time.time>waitUntil){waiting=false;Dropped++;Say("Busy");}
         }
+    }
+    // One press, one grip: the key alone is the main hand, Shift + key the off hand (never both); on a gamepad the two
+    // grip buttons. Pressed together on one frame the off hand wins and the main is not also taken.
+    public static Hand? Route(bool keyDown,bool shift,bool padMain,bool padOff)
+    {
+        if(padOff || keyDown && shift)return Hand.Off;
+        if(padMain || keyDown)return Hand.Main;
+        return null;
     }
     // What stops a switch right now (timing, not validity).
     public bool Busy
@@ -132,6 +142,7 @@ public sealed class HandGrip : MonoBehaviour
                 done=$"{off.itemName} in both hands";
             }
         }
+        if(main!=null)main.gripSet=true;
         if(!bag.GripCommit()){Refused++;Say("Not now");return false;}
         Switches++;
         LastResult=done;
@@ -183,5 +194,16 @@ public static class GripBindings
         message=$"Grip is now on {k} (Shift+{k} for the off hand).";
         return true;
     }
-    public static void ResetDefault(){key=Default;PlayerPrefs.DeleteKey(Store);}
+    public static void ResetDefault(){key=Default;PlayerPrefs.DeleteKey(Store);pad=null;PlayerPrefs.DeleteKey(PadStore);}
+    // Gamepad: one d-pad direction for the main hand, its opposite for the off hand (the d-pad is otherwise unused;
+    // the shoulder and face buttons are the ability slots). The pair can be turned (up/down or left/right) and is kept.
+    public enum PadPair { UpDown, DownUp, LeftRight, RightLeft }
+    const string PadStore="Dungeon.Controls.GripPad";
+    static PadPair? pad;
+    public static PadPair Pad {get{pad??=(PadPair)Mathf.Clamp(PlayerPrefs.GetInt(PadStore,0),0,3);return pad.Value;}}
+    public static void RebindPad(PadPair p){pad=p;PlayerPrefs.SetInt(PadStore,(int)p);PlayerPrefs.Save();}
+    public static string PadName(bool off)=>(Pad,off) switch{(PadPair.UpDown,false) or (PadPair.DownUp,true)=>"D-pad up",(PadPair.UpDown,true) or (PadPair.DownUp,false)=>"D-pad down",
+        (PadPair.LeftRight,false) or (PadPair.RightLeft,true)=>"D-pad left",_=>"D-pad right"};
+    public static UnityEngine.InputSystem.Controls.ButtonControl PadControl(UnityEngine.InputSystem.Gamepad g,bool off)=>g==null?null:PadName(off) switch{
+        "D-pad up"=>g.dpad.up,"D-pad down"=>g.dpad.down,"D-pad left"=>g.dpad.left,_=>g.dpad.right};
 }

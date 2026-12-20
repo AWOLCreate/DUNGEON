@@ -53,10 +53,12 @@ public static partial class PhaseIIITest
                 prey.Life.ConfigureState(5000,Mathf.FloorToInt(5000*CombatTuning.Live.executeHealth),false);
                 yield return null;
                 bool offered=prey.posture.Broken && c.Finishable()==prey;
+                int had=prey.Life.CurrentHealth,done=c.Executions;
                 bool began=c.Execute();
                 float until=Time.time+1.6f;
-                while(Time.time<until && !prey.Life.IsDead)yield return null;
-                bool landed=prey.Life.IsDead;
+                while(Time.time<until && c.Executions==done)yield return null;
+                // Sections 19-20: a finishing strike deals critical damage at impact; it no longer ends the body by definition.
+                bool landed=c.Executions==done+1 && prey.Life.CurrentHealth<had;
                 all&=offered && began && landed;
                 report+=$" {gap:F2}:{(landed?"lands":offered?"MISSES":"not offered")}";
                 if(share>.9f && tribe=="Scavenger")CombatLabCheck.Capture(p.playerCamera,"Hunt/Reach_"+(blade?"Blade":"Fist"),(p.transform.position+prey.transform.position)*.5f+Vector3.up,90,2.6f);
@@ -72,7 +74,8 @@ public static partial class PhaseIIITest
         var far=Spawn("Scavenger",arena+Vector3.forward*6,false);
         yield return null;yield return null;
         far.enabled=false;
-        far.transform.SetPositionAndRotation(arena+Vector3.forward*(limit+.12f+far.Size),Quaternion.Euler(0,180,0));
+        // Section 20: the offer covers the strike's reach plus the short step in it is allowed (the approach).
+        far.transform.SetPositionAndRotation(arena+Vector3.forward*(limit+c.ExecuteApproach(far)+.12f+far.Size),Quaternion.Euler(0,180,0));
         Physics.SyncTransforms();
         far.Life.ConfigureState(5000,5000,false);
         far.posture.Add(far.posture.maximum+1,far.transform.position);
@@ -81,7 +84,7 @@ public static partial class PhaseIIITest
         int before=c.Executions;float stamina=c.Stamina;
         bool refused=far.posture.Broken && c.Finishable()==null && !c.Execute();
         yield return null;
-        Check(refused && c.Attack==null && Mathf.Approximately(c.Stamina,stamina),$"0.12 m beyond that the strike is not offered and pressing the key costs nothing");
+        Check(refused && c.Attack==null && Mathf.Approximately(c.Stamina,stamina),$"0.12 m beyond reach plus approach the strike is not offered and pressing the key costs nothing");
         Object.Destroy(far.gameObject);
         hp.ConfigureState(100,100,false);
     }

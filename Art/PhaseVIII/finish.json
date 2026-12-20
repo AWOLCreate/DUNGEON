@@ -1,0 +1,116 @@
+{
+ "FinishThrust": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishOverhead": {
+  "frames": 30,
+  "prep": 0.34,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishRotation": {
+  "frames": 32,
+  "prep": 0.36,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishStab": {
+  "frames": 20,
+  "prep": 0.28,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishCross": {
+  "frames": 26,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishExtend": {
+  "frames": 28,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishShaft": {
+  "frames": 30,
+  "prep": 0.34,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishCleave": {
+  "frames": 26,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishArc": {
+  "frames": 32,
+  "prep": 0.36,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishCrush": {
+  "frames": 26,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishHammer": {
+  "frames": 34,
+  "prep": 0.4,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishDischarge": {
+  "frames": 28,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishStave": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishCombination": {
+  "frames": 24,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "FinishShield": {
+  "frames": 26,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "FinishPlunge": {
+  "frames": 28,
+  "prep": 0.34,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishDrop": {
+  "frames": 30,
+  "prep": 0.36,
+  "mode": "stand",
+  "sword": true
+ },
+ "FinishStomp": {
+  "frames": 26,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": false
+ },
+ "FinishRise": {
+  "frames": 28,
+  "prep": 0.32,
+  "mode": "stand",
+  "sword": true
+ }
+}

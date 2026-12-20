@@ -124,7 +124,9 @@ public static partial class PhaseIIITest
         bool stopped=foe.posture.Broken && !foe.Committed;
         var held=foe.State;
         bool hurtMe=false,struck=false,finish=false;
-        while(foe.posture.Broken){hurtMe|=hp.CurrentHealth<mine;struck|=foe.Committed;finish|=c.Finishable()!=null;yield return null;}
+        // Section 19: the break is an opening at any health (it was a health gate before); it ends with the break.
+        while(foe.posture.Broken){hurtMe|=hp.CurrentHealth<mine;struck|=foe.Committed;finish|=foe.Open;yield return null;}
+        bool closed=!foe.Open;
         float lasted=Time.time-brokeAt;
         float upAt=Time.time;
         bool alive=!foe.Life.IsDead && foe.Life.CurrentHealth>=foeHealth-1;
@@ -133,8 +135,8 @@ public static partial class PhaseIIITest
         bool again=foe.Committed;
         Check(mid && broke && stopped && !hurtMe && !struck && Mathf.Abs(lasted-foe.posture.duration)<.25f,
             $"broken in the middle of its {cut}: the blow is called off and never lands, it is helpless for {lasted:F1} s ({held}) and the player takes nothing in that time");
-        Check(alive && !finish && foe.posture.Value<1 && again && waited>=foe.posture.respite-.1f,
-            $"a break does not kill: the Scavenger keeps {foe.Life.CurrentHealth} of {foe.Life.maxHealth} health and cannot be finished at that health; it gets up by itself with an empty meter, "+
+        Check(alive && finish && closed && foe.posture.Value<1 && again && waited>=foe.posture.respite-.1f,
+            $"a break does not kill: the Scavenger keeps {foe.Life.CurrentHealth} of {foe.Life.maxHealth} health; the break opened a finishing opening at that health that closed with the break ({finish}, {closed}); it gets up by itself with an empty meter, "+
             $"holds off {waited:F1} s (at least {foe.posture.respite:F1}) and then attacks again");
         var d=Resources.Load<MonsterDefinition>("Hunt/Scavenger");
         var clips=new[]{"Scavenger","Hound","Brute"}.ToDictionary(t=>t,t=>Resources.Load<MonsterDefinition>("Hunt/"+t).clips.Where(k=>k).Select(k=>k.name).ToArray());

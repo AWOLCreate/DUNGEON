@@ -204,6 +204,7 @@ public sealed partial class CombatController : MonoBehaviour
     void DisableCombat()
     {
         RiposteUntil=0;
+        if(Victim!=null)ending=ExecutionEnd.Died;
         parryStart=float.NegativeInfinity;
         ClearStrike();
         Phase=CombatPhase.Disabled;
@@ -224,7 +225,7 @@ public sealed partial class CombatController : MonoBehaviour
     }
     void OnHurt(int amount)
     {
-        if(health.CurrentHealth<=0 || Guarding || Phase==CombatPhase.Stagger)return;
+        if(health.CurrentHealth<=0 || Guarding || Phase==CombatPhase.Stagger || ExecutionImmune)return;
         // Section 26: status ticks and repeated chip damage do not flinch; protected execution frames do not react.
         if(!HitReaction.Of(this).Flinch(amount,Phase==CombatPhase.Charging))return;
         // A held heavy is always broken by a hit that lands.
@@ -515,6 +516,7 @@ public sealed partial class CombatController : MonoBehaviour
             Guard(blocking,Sector);
             if(!blocking)Phase=Weapon||Time.time<readyUntil?CombatPhase.Ready:CombatPhase.Idle;
         }
+        if(Victim!=null)ExecutionTick();
         Blend=Mathf.MoveTowards(Blend,Ready?1:0,Time.deltaTime*(Attack!=null?15:6));
     }
     // A landed weapon sounds like the kind of weapon it is: axes chop, mauls and clubs thud, spears and daggers
@@ -540,7 +542,7 @@ public sealed partial class CombatController : MonoBehaviour
     {
         var result=impulse*dt;
         impulse=Vector3.MoveTowards(impulse,Vector3.zero,dt*12);
-        return result+DodgeStep();
+        return result+DodgeStep()+AlignStep(dt);
     }
     public void AfterPose()
     {
@@ -564,6 +566,8 @@ public sealed partial class CombatController : MonoBehaviour
     void Apply(Health target,Vector3 point)
     {
         if(Attack==null || Phase!=CombatPhase.Active)return;
+        // A finishing strike lands once, on its reserved body, at its impact (CombatExecution.Land); its sweep strikes nothing else.
+        if(Attack.context==AttackContext.Execution)return;
         // One calculation (EquipmentStats): base x grip profile + attributes by the grip's grades + run + gear.
         float power=EquipmentStats.Strike(Held,PhysicalBonus,FinesseBonus,CharacterStats.Points(CharacterStats.Attribute.Intelligence),
             CharacterStats.Points(CharacterStats.Attribute.Faith),player.RunBonus,bag.DamageBonus).Total;
@@ -576,11 +580,10 @@ public sealed partial class CombatController : MonoBehaviour
         // Only the inner part of a blade reaching the body, with the rest of it past the target, is a shallow cut.
         bool shallow=rules.contactQuality && Attack.source==StrikeSource.Equipped && Contact.Fraction<rules.forte;
         float quality=shallow?rules.forteScale:1;
-        bool finishing=Attack.context==AttackContext.Execution && foe && foe==Victim && foe.Finishable(this);
-        // Then region, contact quality and weapon condition. A finishing strike that connects ends an eligible creature outright.
-        int amount=finishing?target.CurrentHealth:Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*(1+bonus)*ChargeScale.x*zone.health*quality*Edge));
-        if(!finishing)amount=GearEffects.Strike(this,target,amount);
-        if(!finishing && player && player==DungeonParty.Local<PlayerAttack>())amount=ThiefArts.Strike(this,target,amount);
+        // Then region, contact quality and weapon condition.
+        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*(1+bonus)*ChargeScale.x*zone.health*quality*Edge));
+        amount=GearEffects.Strike(this,target,amount);
+        if(player && player==DungeonParty.Local<PlayerAttack>())amount=ThiefArts.Strike(this,target,amount);
         LastPart=Contact.Part;LastQuality=quality;
         int before=target.CurrentHealth;
         target.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger*zone.stagger,Attack.knockback*Held.knockback,null,default,Contact.Part,zone.posture));
@@ -588,7 +591,7 @@ public sealed partial class CombatController : MonoBehaviour
         landedThisSwing=true;
         Stimulus.Emit(point,transform,NoiseKind.Combat);
         bool heavy=ComboIndex<0;
-        float hold=Attack.hitStop>=0?Mathf.Min(Attack.hitStop,rules.stopLimit):heavy || finishing?rules.stopHeavy:rules.stopLight;
+        float hold=Attack.hitStop>=0?Mathf.Min(Attack.hitStop,rules.stopLimit):heavy?rules.stopHeavy:rules.stopLight;
         LastStop=hold;
         Stop(hold);
         if(foe)foe.Stun(hold);
@@ -597,19 +600,12 @@ public sealed partial class CombatController : MonoBehaviour
         AudioCuePlayer.Play(wound,point,Bus.Combat,.69f,false,32);
         if(target.IsDead && wound!="Fatal")AudioCuePlayer.Play("Fatal",point,Bus.Combat,.3f,false,32);
         HuntCue.Burst(point,target.IsDead?Color.yellow:new Color(1,.74f,.52f),heavy?9:5,transform.forward);
-        SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy || finishing?1.4f:.9f);
+        SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy?1.4f:.9f);
         // What the body is made of sounds under the wound: stone hide, iron plate, crystal, chitin, a chest's boards.
         if(target.TryGetComponent<MonsterBrain>(out var monster) && Hide(monster.data.tribe) is var (hide,gain))
             AudioCuePlayer.Play(hide,point,Bus.Combat,gain);
         if(target.IsDead)Signal("Defeated");
-        if(finishing)
-        {
-            Executions++;
-            Signal("Finished");
-            AudioCuePlayer.Play("Execute",point,Bus.Combat,.7f,false,20);
-            HuntCue.Burst(point,new Color(1,.9f,.5f),16,Vector3.up*.4f);
-        }
-        else if(zone.health>1.05f)
+        if(zone.health>1.05f)
         {
             if(!target.IsDead)Signal("Weak point");
             AudioCuePlayer.Play("Weak",point,Bus.Combat,.5f,false,40);
@@ -641,7 +637,6 @@ public sealed partial class CombatController : MonoBehaviour
         DrawReserves();
         DrawDirection();
         DrawCharge();
-        DrawFinish();
         bag.DrawCondition();
         if(Guarding)GUI.Box(new Rect(Screen.width/2-60,Screen.height*.65f,120,24),"Guard: "+Sector);
         if(Time.time<edgeUntil && AudioCuePlayer.Enabled(2))
@@ -653,7 +648,8 @@ public sealed partial class CombatController : MonoBehaviour
                 new Rect(0,direction.z>0?0:Screen.height-9,Screen.width,9),Texture2D.whiteTexture);
             GUI.color=prior;
         }
-        if(Time.time<resultUntil && AudioCuePlayer.Enabled(1))GUI.Box(new Rect(Screen.width/2-75,Screen.height*.59f,150,25),result);
+        // Section 22: no combat words over the fight. The last result stays readable for the development view only.
+        if(DebugView && Time.time<resultUntil && AudioCuePlayer.Enabled(1))GUI.Box(new Rect(Screen.width/2-75,Screen.height*.59f,150,25),result);
         if(DebugView && Contact!=null)GUI.Box(new Rect(16,Screen.height-225,555,50),
             $"Pitch {Pitch:F1}   {(Elevation>0?AimClip:Attack?.clip)} {Elevation:P0}    {Contact.Count} confirmed    {Contact.Reason}\n"+
             $"{Context} {Direction}   momentum {Momentum:P0}   air {airTime:F2}s   fall {fallSpeed:F1}   charge {ChargeLevel} {Charge:F2}s   steps {Dodges}/{PerfectDodges}");

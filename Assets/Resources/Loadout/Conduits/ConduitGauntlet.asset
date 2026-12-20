@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ConduitGauntlet
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.conduit.gauntlet
+  displayName: Runic Gauntlet
+  description: 'A Magic Conduit: an iron gauntlet with glowing runes across the knuckles.
+    Close-range impact; it strikes as a fist, and Fireball bursts from the punch.
+    Magic Conductivity 85% in one hand.'
+  rarity: 
+  icon: {fileID: 2800000, guid: 9bf0b86b565eb4947a9e640f687b5484, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 4865710592238840128, guid: e80b40da91e034544b85400b2f59e73c, type: 3}
+  equippedModel: {fileID: 3751486051836216562, guid: 563571af9f87fcd4c82354de393d7c10, type: 3}
+  weight: 2
+  value: 85
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: 403146efe10cdad4c87851233896bdff, type: 2}
+  damage: 9
+  bonusDamage: 0
+  scaled: 1
+  strScale: 0
+  dexScale: 0
+  intScale: 5
+  faithScale: 0
+  speed: 1
+  reach: 1
+  defense: 0
+  blockBonus: 0
+  durability: 200
+  clash: 0.6
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  gripRoll: 0
+  sweepStart: 0
+  sweepEnd: 0.1
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0.15
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 1
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.85
+    manifestations:
+    - spell: fireball
+      manifestation: 5
+      radius: 0.9
+      speed: 1
+      range: 0.2
+      linger: 0
+  twoHand:
+    supported: 0
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 13
+  stow: 3
