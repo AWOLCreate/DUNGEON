@@ -99,7 +99,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         return true;
     }
     const float Scale=.61f;
-    float offFree,mainFree,offEngage;
+    float offFree,mainFree,offEngage,twoHeld;
     // Reframe only the owner's presentation bones. Use the knuckle plane rather
     // than assuming either mirrored wrist has a particular local roll axis.
     void Frame(Arm arm,Quaternion basis,float ready,float action,float fov,float run)
@@ -148,6 +148,10 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             posed=Vector3.Lerp(posed,grip,carry);
         }
         arm.palm=Vector3.Lerp(relaxed,posed,ready);
+        // A weapon in both hands: its hands are a forearm's length apart along the shaft, so with the weapon hand low in
+        // the picture the other was below the bottom edge and the eye saw one hand on a staff. The weapon hand is
+        // carried higher for a two-handed hold, which leaves the shaft room below it for the second hand.
+        if(s>0 && twoHeld>0)arm.palm.y=Mathf.Lerp(arm.palm.y,Mathf.Max(arm.palm.y,-.36f*fov*arm.palm.z),twoHeld*ready);
         var forward=arm.middle.position-wrist;
         var normal=Vector3.Cross(forward,arm.index.position-arm.little.position)*s;
         // Thumb up, palm turned in toward the body, fingers ahead: a runner's hand, not a raised open palm.
@@ -164,6 +168,23 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             var lead=sides[1];
             arm.palmRotation=lead.palmRotation;
             arm.palm=lead.palm+lead.palmRotation*(wrist-lead.wrist.position)*Scale;
+            // ...and the second hand closes up along the shaft as far as it must to stay inside the picture (never
+            // nearer than a fist's width to the weapon hand): it stays on the shaft, which a clamp to the edge would not.
+            var model=combat.Contact!=null?combat.Contact.Model:null;
+            if(twoHeld>0 && model)
+            {
+                var between=arm.palm-lead.palm;
+                var shaft=(lead.palmRotation*model.up).normalized;
+                float along=Vector3.Dot(between,shaft),least=Mathf.Sign(along)*Mathf.Min(Mathf.Abs(along),.075f);
+                float k=1;
+                for(;k>0;k-=.05f)
+                {
+                    var at=lead.palm+between+shaft*((Mathf.Lerp(least,along,k))-along);
+                    if(at.y>=-.86f*fov*at.z)break;
+                }
+                k=Mathf.Clamp01(k);
+                arm.palm=lead.palm+between+shaft*((Mathf.Lerp(along,Mathf.Lerp(least,along,k),twoHeld))-along);
+            }
         }
         var limb=wrist-arm.elbow.position;
         // Forearm direction, elbow to wrist: raised into a guard when ready, hanging when not, carried when running.
@@ -257,6 +278,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float pace=body?Vector3.ProjectOnPlane(body.velocity,Vector3.up).magnitude:0;
         moving=Mathf.Lerp(moving,Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.2f,4.6f,pace)),1-Mathf.Exp(-8*Time.deltaTime));
         offFree=Mathf.MoveTowards(offFree,DungeonGait.FreeOffHand(combat)?1:0,Time.deltaTime*6);
+        twoHeld=Mathf.MoveTowards(twoHeld,combat.Weapon && combat.HeldTwoHanded && WeaponHold.Joined(combat)?1:0,Time.deltaTime*4);
         mainFree=Mathf.MoveTowards(mainFree,DungeonGait.FreeMainHand(combat)?1:0,Time.deltaTime*6);
         float taking=Mathf.Max(action,combat.Guarding?1:0);
         var gesture=combat.CastGesture;
