@@ -64,7 +64,7 @@ public sealed partial class MonsterBrain
         for(int i=0;i<n;i++)
         {
             var c=between[i].collider;
-            if(c.transform.IsChildOf(transform) || c.GetComponentInParent<Health>() || c.GetComponentInParent<LootItem>())continue;
+            if(c.transform.IsChildOf(transform) || Parented<Health>.Has(c) || Parented<LootItem>.Has(c))continue;
             // Low things (a kerb, a body, a step) do not stop a smell; a wall or a door leaf does.
             if(c.bounds.max.y<from.y+.3f)continue;
             return true;

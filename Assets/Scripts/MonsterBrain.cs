@@ -241,21 +241,22 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(other!=this && other.Target==h && !other.Life.IsDead)s-=1.5f;
         return s;
     }
-    static int Players{get{int n=0;foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))if(p.TryGetComponent<Health>(out var h) && !h.IsDead)n++;return n;}}
+    static int Players{get{int n=0;foreach(var p in LivingPlayers.Bodies)if(p.TryGetComponent<Health>(out var h) && !h.IsDead)n++;return n;}}
     void Choose(Health to,float hold)
     {
         Target=to;last=to.transform.position;lost=Time.time+data.memory;
         threatUntil=Time.time+hold;
     }
     // Every half second, when it is free to, the creature may turn to a player it wants clearly more.
+    static readonly List<Health> angerKeys=new();
     void Weigh()
     {
         nextWeigh=Time.time+.5f;
-        var keys=new List<Health>(anger.Keys);
+        angerKeys.Clear();foreach(var k0 in anger.Keys)angerKeys.Add(k0);var keys=angerKeys;
         foreach(var k in keys){float v=anger[k]-.5f;if(v<=0 || !k)anger.Remove(k);else anger[k]=v;}
         if(!Target || Committed || Time.time<threatUntil || Fickle<=0)return;
         Health best=Target;float top=Appeal(Target);
-        foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+        foreach(var p in LivingPlayers.Bodies)
         {
             if(!p.TryGetComponent<Health>(out var h) || h==Target || h.IsDead || !Visible(h,false))continue;
             float s=Appeal(h);
@@ -309,7 +310,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         for(int i=0;i<n;i++)
         {
             var h=obstacles[i];
-            if(!h.transform.IsChildOf(transform) && !h.transform.IsChildOf(other) && !h.collider.GetComponentInParent<LootItem>())return false;
+            if(!h.transform.IsChildOf(transform) && !h.transform.IsChildOf(other) && !Parented<LootItem>.Has(h.collider))return false;
         }
         return true;
     }
@@ -317,6 +318,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
     {
         if(!h || h.IsDead || !h.gameObject.activeInHierarchy)return false;
         var diff=h.transform.position-Pos;
+        // Further than this creature could make anyone out in the best light, running: no need to weigh the light at all.
+        float span=diff.magnitude;
+        if(span>=2 && span>data.sight*Senses.sight*1.41f*Mathf.Max(1,SenseTuning.Live.running))return false;
         float angle=Vector3.Angle(transform.forward,Flat(diff));
         // Anything within arm's reach is noticed whatever the light; beyond that, only what the eyes can make out.
         return (diff.magnitude<2 || diff.magnitude<SightFor(h,known,angle) && (known || angle<data.fov/2+data.peripheral)) &&
@@ -327,12 +331,12 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Scan()
     {
         nextScan=Time.time+.14f*ScanPace;ScanCount++;
-        Seen=Visible(Target,true);
+        long s0=Mark();Seen=Visible(Target,true);s0=Mark(14,s0);
         if(!Target)
         {
             // The player it wants most among those it can see (nearest, unless others already press them).
             float best=float.MinValue;
-            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            foreach(var p in LivingPlayers.Bodies)
             {
                 if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Visible(h,false))continue;
                 float s=Appeal(h);
@@ -341,7 +345,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             }
             if(Seen){Enter(HuntState.Alert);Call();}
         }
-        if(Seen){last=Target.transform.position;lost=Time.time+data.memory;}
+        s0=Mark(15,s0);if(Seen){last=Target.transform.position;lost=Time.time+data.memory;}
         if(Time.time>=nextWeigh)Weigh();
     }
     void Turn(Vector3 dir,float speed)
@@ -373,7 +377,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             // (QA 2026-12-19, GuardWarningCheck seed 1068993312: a Hound spawned into a 0.46 m box). A step that leads
             // out of the overlap is allowed; one that goes deeper is not.
             if(hit.distance<=0 && OutOf(hit.collider,dir))continue;
-            if(!hit.collider.GetComponentInParent<MonsterBrain>() && !hit.collider.GetComponentInParent<LootItem>() && hit.normal.y<.64f)return false;
+            if(!Parented<MonsterBrain>.Has(hit.collider) && !Parented<LootItem>.Has(hit.collider) && hit.normal.y<.64f)return false;
         }
         return true;
     }
@@ -398,7 +402,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         for(int i=0;i<n;i++)
         {
             var ground=groundHits[i];
-            if(ground.distance>=best || ground.normal.y<=.65f || ground.collider.GetComponentInParent<Health>() || ground.collider.GetComponentInParent<LootItem>())continue;
+            if(ground.distance>=best || ground.normal.y<=.65f || Parented<Health>.Has(ground.collider) || Parented<LootItem>.Has(ground.collider))continue;
             best=ground.distance;
             at=ground.point;
         }
@@ -500,19 +504,19 @@ public sealed partial class MonsterBrain : MonoBehaviour
             else Go(Origin,data.speed*.65f);
             return;
         }
-        if(Time.time>=nextScan)Scan();
-        Kin();
+        long h0=Mark();if(Time.time>=nextScan)Scan();h0=Mark(6,h0);
+        Kin();h0=Mark();
         if(Target && (Target.IsDead || (Pos-Origin).magnitude>Leash || Time.time>lost))
         {
             Target=null;Seen=false;Calm();Enter(HuntState.Return);return;
         }
-        Crumb();
+        Crumb();h0=Mark();
         if(!Target)
         {
-            if(Quarrel())return;
-            if(Sense())return;
-            if(Forage())return;
-            if(Roam())return;
+            if(Quarrel())return;h0=Mark(9,h0);
+            if(Sense()){Mark(10,h0);return;}h0=Mark(10,h0);
+            if(Forage()){Mark(11,h0);return;}h0=Mark(11,h0);
+            if(Roam()){Mark(12,h0);return;}h0=Mark(12,h0);
             if(State!=HuntState.Patrol && State!=HuntState.Idle)Enter(HuntState.Idle);
             // A restless dungeon wanders sooner and further; a resting one stays put longer. Nothing else about the creature changes.
             float restless=DungeonDirector.Activity;
@@ -529,7 +533,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
                 if(Age>4 || Flat(Goal-Pos).magnitude<.3f)Enter(HuntState.Idle);
                 else Go(Goal,data.speed*.37f);
             }
-            return;
+            Mark(13,h0);return;
         }
         if(Lurk())return;
         // A blow that sweeps its flanks (a tail, a turning body) is for someone beside or behind it, never thrown at someone in front.
@@ -621,14 +625,30 @@ public sealed partial class MonsterBrain : MonoBehaviour
             Enter(retreat?HuntState.Retreat:HuntState.Position);
         }
     }
+    // Where the update allocates (section 49.10), measured in the editor on request: temper, knock step, distant, hunt, pose, steps.
+    public static bool Probe;public static readonly long[] ProbeBytes=new long[16];
+    static long Mark(){
+#if UNITY_EDITOR
+        return Probe?UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong():0;
+#else
+        return 0;
+#endif
+    }
+    static long Mark(int slot,long since){
+#if UNITY_EDITOR
+        if(!Probe)return 0;long now=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();if(now>since)ProbeBytes[slot]+=now-since;return now;
+#else
+        return 0;
+#endif
+    }
     void Update()
     {
         if(!Life.IsDead)
         {
-            TemperTick();
+            long g0=Mark();TemperTick();g0=Mark(0,g0);
             Desired=Vector3.zero;
             poise=Mathf.Max(0,poise-Time.deltaTime*data.poiseDecay);
-            Step(knock);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
+            Step(knock);g0=Mark(1,g0);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
             if(Committed)Attack();
             else if(State==HuntState.Flinch || State==HuntState.Stagger)
             {
@@ -639,11 +659,11 @@ public sealed partial class MonsterBrain : MonoBehaviour
                     Enter(HuntState.Position);
                 }
             }
-            else if(!Distant())Hunt();
+            else if(!Distant()){g0=Mark(2,g0);Hunt();g0=Mark(3,g0);}
         }
         Velocity=Flat(Pos-prior)/Mathf.Max(Time.deltaTime,.0001f);prior=Pos;
-        Pose();
-        Steps();
+        long g1=Mark();Pose();g1=Mark(4,g1);
+        Steps();Mark(5,g1);
     }
     void Pose()
     {

@@ -124,7 +124,7 @@ public sealed partial class MonsterBrain
             nextRival=Time.time+.3f;
             // An adventurer in view matters more than a squabble.
             Health best=null;float top=float.MinValue;
-            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            foreach(var p in LivingPlayers.Bodies)
             {
                 if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Visible(h,false))continue;
                 float s=Appeal(h);

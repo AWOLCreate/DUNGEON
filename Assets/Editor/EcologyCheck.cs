@@ -40,6 +40,9 @@ public static partial class EcologyCheck
     public static void Paths()=>Begin("paths",Dungeon);
     public static void Days()=>Begin("days",Dungeon);
     public static void Perf()=>Begin("perf",Dungeon);
+    public static void Spawn()=>Begin("spawn",Dungeon);
+    public static void TrapRoute()=>Begin("traproute",Dungeon);
+    public static void Vacancy()=>Begin("vacancy",Dungeon);
     public static void Asset()
     {
         const string path="Assets/Resources/Ecology/EcologyTuning.asset";
@@ -72,7 +75,7 @@ public static partial class EcologyCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>2100)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
-            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():null;
+            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():mode=="spawn"?SpawnRun():mode=="traproute"?TrapRouteRun():mode=="vacancy"?VacancyRun():null;
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

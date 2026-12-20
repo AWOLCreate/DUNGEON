@@ -281,10 +281,26 @@ MonoBehaviour:
   hop: 7
   castRadius: 4.5
   scentThroughWalls: 0.4
+  vacancyDelay: 60
+  vacancyPull: 3
   homeGround: 45
   trapBerth: 2.5
   signEvery: 2.4
   boredSeconds: 45
+  spawn:
+    enabled: 1
+    greatHall: 1000
+    closeChamber: 250
+    passageLength: 20
+    passageChance: 0.12
+    perExtraPlayer: 0.5
+    budgetBase: 2
+    budgetPerRoom: 3.5
+    budgetPerExtraPlayer: 0.5
+    rankThreat:
+    - 1
+    - 2
+    - 4
   conflict:
     threatRatio: 0.6
     lossShare: 0.5

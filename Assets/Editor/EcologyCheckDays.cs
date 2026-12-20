@@ -173,6 +173,7 @@ public static partial class EcologyCheck
         float share=float.Parse(Arg("-ecoKill","0.25"),System.Globalization.CultureInfo.InvariantCulture);
         var original=EcologyTuning.Live;var tuning=Object.Instantiate(original);EcologyTuning.Swap(tuning);
         tuning.replenish.enabled=on;
+        if(Arg("-ecoVacancy","on")=="off")tuning.vacancyDelay=0;
         // The ledger's clock runs ten times the world's, so a 4-minute day here is 40 minutes of population accounting.
         const float Fast=10;
         PopulationLedger.Clock=()=>Time.time*Fast;
@@ -239,7 +240,7 @@ public static partial class EcologyCheck
         }
         PopulationLedger.NightApplied-=heard;PopulationLedger.Reinforced-=sentGroup;
         foreach(var line in lines)Data("DAYS "+line);
-        Data($"DAYS summary ({(on?"ON":"off")}): least end-of-day population {leastShare:P0} of initial; most creatures keeping one room {worstRoom}; rooms the player emptied that were held again by evening {refilledAll} of {emptiedAll}; nights applied {reports.Count}; reinforcements {groups}");
+        Data($"DAYS summary ({(on?"ON":"off")}): least end-of-day population {leastShare:P0} of initial; most creatures keeping one room {worstRoom}; rooms the player emptied that were held again by evening {refilledAll} of {emptiedAll}; nights applied {reports.Count}; reinforcements {groups}; neighbours drawn by a vacancy {MonsterBrain.Drawn} (vacancy delay {EcologyTuning.Live.vacancyDelay:0} s)");
         Ok(bounded,"every day, deaths to other creatures stayed inside the day's budget");
         Ok(capped,"no day ended above the living cap (unless it began there): the dungeon does not crowd");
         Ok(once,$"each night was applied exactly once ({reports.Count} nights), and asking again changed nothing");
@@ -306,9 +307,12 @@ public static partial class EcologyCheck
             PopulationLedger.Force=tier;
             foreach(var _ in Wait(3))yield return null;
             int scans=MonsterBrain.ScanCount,smells=MonsterBrain.SmellCount;
+            System.Array.Clear(MonsterBrain.ProbeBytes,0,16);MonsterBrain.Probe=true;
             foreach(var _ in Measure(450))yield return null;
             string line=Line($"{herd.Count} at {tier}",out double m);mean[tier]=m;kb[tier]=bytes.Average()/1024;
+            MonsterBrain.Probe=false;
             int alive=herd.Count(x=>x && !x.Life.IsDead);
+            Data($"PERF {tier} brain allocation a frame, bytes: temper {MonsterBrain.ProbeBytes[0]/450}, knock step {MonsterBrain.ProbeBytes[1]/450}, distant {MonsterBrain.ProbeBytes[2]/450}, hunt {MonsterBrain.ProbeBytes[3]/450}, pose {MonsterBrain.ProbeBytes[4]/450}, steps {MonsterBrain.ProbeBytes[5]/450}; inside hunt: scan {MonsterBrain.ProbeBytes[6]/450} (sight of its quarry {MonsterBrain.ProbeBytes[14]/450}, looking for one {MonsterBrain.ProbeBytes[15]/450}; of which the light probe {MonsterBrain.ProbeBytes[7]/450}, veils {MonsterBrain.ProbeBytes[8]/450}), quarrel {MonsterBrain.ProbeBytes[9]/450}, sense {MonsterBrain.ProbeBytes[10]/450}, forage {MonsterBrain.ProbeBytes[11]/450}, roam {MonsterBrain.ProbeBytes[12]/450}, patrol {MonsterBrain.ProbeBytes[13]/450}; all brains {MonsterBrain.ProbeBytes.Take(6).Sum()/450} of {(kb[tier]-baseKb)*1024:0} over the empty dungeon");
             Data($"PERF {line}; over the empty dungeon {(m-baseMs)*1000/Mathf.Max(1,alive):0} microseconds and {(kb[tier]-baseKb)*1024/Mathf.Max(1,alive):0} bytes a creature a frame; {(MonsterBrain.ScanCount-scans)/450f:0.0} sight scans and {(MonsterBrain.SmellCount-smells)/450f:0.0} scent queries a frame; alive {alive}");
         }
         PopulationLedger.Force=null;

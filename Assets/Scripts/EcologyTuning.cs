@@ -40,6 +40,21 @@ public sealed class SenseRow
     public SenseRow(Tribe t,string what){tribe=t;archetype=what;}
 }
 
+// Section 49.1: what decides how many creatures a den holds and of which kind (DenRules).
+[Serializable]
+public sealed class SpawnRules
+{
+    [Tooltip("Off: every den is one creature of the kind its depth gives, as before these rules.")] public bool enabled=true;
+    [Tooltip("Floor area (m2) from which a room is a great hall and its den keeps one more.")] [Min(0)] public float greatHall=1000;
+    [Tooltip("Floor area (m2) up to which a room is a close chamber: too small for the heaviest kind.")] [Min(0)] public float closeChamber=250;
+    [Tooltip("A passage at least this long (m) may hold a den of its own.")] [Min(0)] public float passageLength=20;
+    [Tooltip("Share of such passages that do.")] [Range(0,1)] public float passageChance=.12f;
+    [Tooltip("Creatures added to each den for every living player beyond the first (fractions by the seed).")] [Min(0)] public float perExtraPlayer=.5f;
+    [Tooltip("Threat a depth band may hold before any room is counted.")] [Min(0)] public float budgetBase=2;
+    [Tooltip("Threat a depth band may hold for each of its rooms.")] [Min(0)] public float budgetPerRoom=3.5f;
+    [Tooltip("Share by which every further living player widens each band's budget.")] [Min(0)] public float budgetPerExtraPlayer=.5f;
+    [Tooltip("Threat of one creature by kind, lightest first.")] public float[] rankThreat={1,2,4};
+}
 // Section 36: what keeps creature-against-creature conflict from emptying the dungeon.
 [Serializable]
 public sealed class ConflictRules
@@ -111,12 +126,15 @@ public sealed class EcologyTuning : ScriptableObject
     [Tooltip("Furthest from the deposit under its nose that it can pick out the next one, metres.")] [Min(1)] public float hop=7;
     [Tooltip("Metres round the last deposit that it casts about in.")] [Min(1)] public float castRadius=4.5f;
     [Tooltip("Share of a scent that seeps through stone or a shut door (1: walls do not matter, 0: nothing passes).")] [Range(0,1)] public float scentThroughWalls=.4f;
+    [Tooltip("Seconds after a death in the next room before the neighbours think of moving in (0: they take no notice).")] [Min(0)] public float vacancyDelay=60;
+    [Tooltip("How much more an emptied room draws a roamer than any other empty room.")] [Min(1)] public float vacancyPull=3;
     [Tooltip("A creature knows the traps this near its first den (its home ground) and plans its roaming round them.")] [Min(0)] public float homeGround=45;
     [Tooltip("How wide a berth a roaming route gives a trap the creature knows of, in metres.")] [Min(0)] public float trapBerth=2.5f;
     [Tooltip("Seconds between the sounds a tracking creature makes.")] [Min(.2f)] public float signEvery=2.4f;
     [Tooltip("Seconds it leaves a trail alone after losing it.")] [Min(0)] public float boredSeconds=45;
     [Header("Section 36: conflict")]
     public ConflictRules conflict=new();
+    public SpawnRules spawn=new();
     [Header("Section 49: simulation tiers")]
     public TierRules tiers=new();
     [Header("Section 50: replenishment experiment (off by default)")]

@@ -169,6 +169,7 @@ public sealed class PopulationLedger : MonoBehaviour
         // Only what a trap did: a death with no author at all (a script, a fall in a trial) is nobody's budget.
         if(!rec.killedByCreature && rec.playerDamage==0 && rec.cause.StartsWith("trap:"))otherDeaths++;
         if(regions.TryGetValue(rec.band,out var region))region.lastDeath=rec.diedAt;
+        if(!rec.unique)MonsterBrain.Vacated(room);
     }
     static void OnCarved(Carvable body,MonsterDefinition def,List<LootItemData> got)
     {
@@ -260,7 +261,7 @@ public sealed class PopulationLedger : MonoBehaviour
             baselineDay=world && world.plan!=null?world.plan.day:0;
         }
         party.Clear();
-        foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+        foreach(var p in LivingPlayers.Bodies)
             if(p.TryGetComponent<Health>(out var h) && !h.IsDead)party.Add(p.transform.position);
         if(now || t>=nextDens)
         {
