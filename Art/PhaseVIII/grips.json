@@ -88,5 +88,23 @@
   "prep": 0.3,
   "mode": "stand",
   "sword": false
+ },
+ "BookRead": {
+  "frames": 48,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "BookGuard": {
+  "frames": 20,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "OrbFrame": {
+  "frames": 20,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
  }
 }

@@ -90,6 +90,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   twoHand:
     supported: 1
@@ -103,7 +108,7 @@ MonoBehaviour:
     knockback: 1
     critical: 1
     execution: 1
-    charge: 1
+    charge: 1.2
     recovery: 1
     reach: 1
     hyperarmor: 0
@@ -112,6 +117,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 20a29c5d5c6069b4ba418b651b5c7e96, type: 2}
     animation: MovesSwordTwo
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   conduit: 0
   stow: 1

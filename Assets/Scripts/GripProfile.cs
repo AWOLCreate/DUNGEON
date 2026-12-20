@@ -28,6 +28,8 @@ public class ManifestationOverride
     public float radius=1, speed=1, range=1;
     [Tooltip("Seconds a lingering patch stays where the spell lands (0 = none).")]
     public float linger;
+    [Tooltip("Degrees a second a projectile may turn in flight toward where its caster aims (0 = flies straight).")]
+    public float steer;
 }
 
 [Serializable]
@@ -59,6 +61,8 @@ public class GripProfile
     [Header("Magic Conduit")]
     [Tooltip("Magic Conductivity in this grip, absolute (1.2 = 120%). Zero: no conduit in this grip.")]
     public float conductivity;
+    [Tooltip("Per-conduit casting traits in this grip (1 = unchanged): mana price, cast pace (above 1 is quicker), channel upkeep efficiency (above 1 drains less), healing and effect duration.")]
+    public float manaCost=1, castSpeed=1, channel=1, healing=1, duration=1;
     public ManifestationOverride[] manifestations=Array.Empty<ManifestationOverride>();
 
     public GripProfile Clone()
@@ -106,12 +110,27 @@ public static class Grips
         }
         // A medium or tower shield can be braced in both hands (section 7: suitable shields are versatile).
         if(Braceable(item))return HandRule.Versatile;
+        // Things that are not wielded (no hand slot) are carried: a small throwable in one hand, cumbersome treasure or a
+        // heavy tool in both arms (Handling, section 7).
+        if(item.slot==GearSlot.None)return Handling.CarryRule(item);
         // Other off-hand pieces: seals, chimes, talismans, relics, torch and lantern.
         return HandRule.OneHanded;
     }
     // A shield sound enough to be braced with both hands (GripTuning.braceFrom block); a tower shield from towerFrom.
     public static bool Braceable(ItemDefinition item)=>item && item.category==ItemKind.Armor && item.slot==GearSlot.OffHand && item.blockBonus>=GripTuning.Live.braceFrom;
     public static bool Tower(ItemDefinition item)=>Braceable(item) && item.blockBonus>=GripTuning.Live.towerFrom;
+    // A massive greatshield: always braced in both hands (section 7: two-handed only).
+    public static bool Great(ItemDefinition item)=>Braceable(item) && item.blockBonus>=GripTuning.Live.greatFrom;
+    // Section 51D: the grip-only Strength allowance. A compatible weapon whose Strength need is above the wielder's may still
+    // be handled in both hands if Strength x GripTuning.twoHandStrength meets it. It only lets the item be held (in both
+    // hands, and kept so): no stat, damage scaling or unlock comes of it.
+    public static int Strength(int[] pending=null)=>CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Strength,pending);
+    public static bool StrongEnough(ItemDefinition item,bool twoHanded,int strength)=>!item || strength>=item.needStrength
+        || twoHanded && TwoHandOk(item) && Mathf.FloorToInt(strength*GripTuning.Live.twoHandStrength+1e-4f)>=item.needStrength;
+    // Held in both hands only because the allowance is what lets this wielder handle it.
+    public static bool AllowanceOnly(ItemDefinition item,int strength)=>item && strength<item.needStrength && StrongEnough(item,true,strength);
+    // Both hands are reserved: by the item's rule, or by the allowance.
+    public static bool Reserves(ItemDefinition item,int strength)=>item && (MustTwoHand(item) || AllowanceOnly(item,strength));
     public static bool OneHandOk(ItemDefinition item)=>Rule(item)!=HandRule.TwoHanded;
     public static bool TwoHandOk(ItemDefinition item)=>Rule(item)!=HandRule.OneHanded;
     public static bool MustTwoHand(ItemDefinition item)=>Rule(item)==HandRule.TwoHanded;
@@ -140,6 +159,12 @@ public static class Grips
     {
         if(!item || !item.moveset)return null;
         string id=(item.id??"").ToLowerInvariant();
+        // Pass 5: the enchanted sword's committed elemental cleaves, the bastard sword's own two-handed set, the book opened
+        // in both hands (one holds, the other turns pages) and the orb framed by both.
+        if(id.Contains("emberbrand"))return "MovesEmberTwo";
+        if(id.Contains("bastard"))return "MovesBastardTwo";
+        if(Conduit(item)==ConduitKind.Grimoire)return "MovesGrimoireTwo";
+        if(Conduit(item)==ConduitKind.Orb)return "MovesOrbTwo";
         if(item.moveset.name=="Sword" && id.Contains("longsword"))return "MovesLongswordTwo";
         if(item.moveset.name=="Sword" && id.Contains("katana"))return "MovesKatanaTwo";
         return item.moveset.name switch{"Sword"=>"MovesSwordTwo","MovesMace"=>"MovesMaceTwo","MovesStaff"=>"MovesStaffTwo",_=>null};
@@ -148,6 +173,8 @@ public static class Grips
     {
         if(!item || !item.moveset)return null;
         string id=(item.id??"").ToLowerInvariant();
+        // The enchanted sword's quick magical melee combinations.
+        if(id.Contains("emberbrand"))return "MovesEmberOne";
         if(item.moveset.name=="Sword" && id.Contains("longsword"))return "MovesLongsword";
         if(item.moveset.name=="Sword" && id.Contains("katana"))return "MovesKatana";
         if(!PrefersTwo(item))return null;
@@ -161,6 +188,7 @@ public static class Grips
         var (kind,one,two)=ConduitDefault(item);
         p.conductivity=twoHanded?two:one;
         p.manifestations=ManifestDefault(item,kind,twoHanded);
+        if(kind!=ConduitKind.None)ApplyTraits(p,kind,twoHanded);
         var row=GripTuning.Live.Find(item);
         var g=WeaponScaling.Of(item);
         if(PrefersTwo(item))
@@ -185,13 +213,14 @@ public static class Grips
         {
             var b=GripTuning.Live.Brace(item);
             p.guard=b.guard;p.movement=b.movement;p.posture=b.charge;p.stamina=b.stamina;
-            p.moveset=Moves(Tower(item)?"MovesTowerBrace":"MovesShieldBrace");p.animation=p.moveset?p.moveset.name:null;
+            p.moveset=Moves(Great(item)?"MovesGreatBrace":Tower(item)?"MovesTowerBrace":"MovesShieldBrace");p.animation=p.moveset?p.moveset.name:null;
             return p;
         }
         // A two-handed-only item: its base numbers are its designed two-handed performance, applied once.
         if(MustTwoHand(item))return p;
         if(row!=null){p.damage=1+row.damage;p.attackSpeed=1+row.attackSpeed;p.posture=1+row.posture;p.stamina=1+row.stamina;p.guard=1+row.guard;}
         else {p.damage=1.1f;p.posture=1.15f;p.guard=1.15f;}
+        p.charge=GripTuning.Live.twoHandCharge;
         // Two hands lend Strength a little more of the work: one grade up, never past S.
         if(g.str!=ScaleGrade.None && g.str<ScaleGrade.S)p.strScale=g.str+1;
         p.moveset=Moves(TwoHandMoveset(item));
@@ -238,6 +267,36 @@ public static class Grips
         if(item.slot==GearSlot.OffHand && (item.arcane>0 || item.divine>0))return ConduitKind.Talisman;
         return ConduitKind.None;
     }
+    // Section 13: a few casting advantages per conduit kind (R13.14), as (mana price, cast pace, channel efficiency,
+    // healing, duration); a second hand on a two-handed-capable focus steadies it a little more. Written into a profile's
+    // trait fields by the default, and into authored profiles by the builder (GripArmsBuild.BuildFive).
+    public static (float mana,float cast,float channel,float heal,float duration) TraitDefault(ConduitKind kind,bool twoHanded)
+    {
+        var r=kind switch
+        {
+            ConduitKind.Staff=>(.92f,1f,1.1f,1f,1.05f),
+            ConduitKind.Greatstaff=>(.9f,.9f,1.25f,1f,1.15f),
+            ConduitKind.Wand=>(1.05f,1.2f,.9f,1f,.9f),
+            ConduitKind.Grimoire=>(1f,.95f,1.15f,1f,1.3f),
+            ConduitKind.Orb=>(.95f,1f,1.2f,1f,1.1f),
+            ConduitKind.Seal=>(.95f,1.1f,1f,1.15f,1f),
+            ConduitKind.Chime=>(1f,1f,1.1f,1.25f,1.1f),
+            ConduitKind.Talisman=>(.95f,1.05f,1f,1.15f,1f),
+            ConduitKind.Relic=>(.9f,.95f,1f,1.3f,1.15f),
+            ConduitKind.Scepter=>(1f,1f,1.05f,1.1f,1.2f),
+            ConduitKind.EnchantedBlade=>(1.1f,1.15f,.85f,1f,.9f),
+            ConduitKind.EnchantedSpear=>(1.05f,1.05f,.9f,1f,1f),
+            ConduitKind.RunicGauntlet=>(1.1f,1.25f,.85f,1f,.85f),
+            _=>(1f,1f,1f,1f,1f)
+        };
+        if(twoHanded && kind!=ConduitKind.None)r=(r.Item1*.95f,r.Item2,r.Item3*1.05f,r.Item4,r.Item5);
+        return r;
+    }
+    public static void ApplyTraits(GripProfile p,ConduitKind kind,bool twoHanded)
+    {
+        var t=TraitDefault(kind,twoHanded);
+        p.manaCost=t.mana;p.castSpeed=t.cast;p.channel=t.channel;p.healing=t.heal;p.duration=t.duration;
+    }
     // Section 13 table (GripTuning) mapped onto the catalogue.
     public static (ConduitKind kind,float one,float two) ConduitDefault(ItemDefinition item)
     {
@@ -274,7 +333,8 @@ public static class Grips
             case ConduitKind.Scepter:return new[]{F(Manifestation.Area,1.2f,1,.8f,3)};
             case ConduitKind.Wand:return new[]{F(Manifestation.Projectile,.8f,1.6f,1.1f)};
             case ConduitKind.Grimoire:return new[]{F(Manifestation.Sustained,1.1f,.9f,1,twoHanded?5:4)};
-            case ConduitKind.Orb:return new[]{F(Manifestation.Projectile,1,.7f,1.25f)};
+            // The orb: slow and long-ranged, and the caster can bend its flight a little toward where they look.
+            case ConduitKind.Orb:{var o=F(Manifestation.Projectile,1,.7f,1.25f);o.steer=twoHanded?GripTuning.Live.orbSteer.y:GripTuning.Live.orbSteer.x;return new[]{o};}
             case ConduitKind.RunicGauntlet:return new[]{F(Manifestation.Melee,.9f,1,.2f)};
         }
         return Array.Empty<ManifestationOverride>();

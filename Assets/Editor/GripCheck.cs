@@ -84,7 +84,10 @@ public static class GripCheck
             else
             {
                 // Two-handed only: its designed base performance, once.
-                if(!one.supported && two.supported && Near(two.damage,1) && Near(two.speed,i.speed) && Near(two.stamina,i.stamina) && two.moveset==i.moveset)once++;
+                // A massive greatshield (two hands only) is always braced: its one grip is the braced profile and set, not its
+                // base numbers (pass 5, R7.24).
+                if(Grips.Great(i)){if(!one.supported && two.supported && two.moveset && two.moveset.name=="MovesGreatBrace")once++;else misses.Add(i.name+" 2H-only brace");}
+                else if(!one.supported && two.supported && Near(two.damage,1) && Near(two.speed,i.speed) && Near(two.stamina,i.stamina) && two.moveset==i.moveset)once++;
                 else misses.Add(i.name+" 2H-only");
             }
             // A grip's own combo set never adds a hidden bonus on top of the profile.

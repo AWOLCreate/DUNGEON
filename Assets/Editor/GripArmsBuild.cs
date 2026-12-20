@@ -14,7 +14,7 @@ using Object=UnityEngine.Object;
 //    a held model kitbashed from existing meshes and materials, a pickup and an icon; and Dirk (a single dagger);
 //  - Resources/GripTuning.asset with the section 9 and 13 starting values.
 // Existing item assets and ids are not touched here (EquipmentMigration writes their hand rules and profiles).
-public static class GripArmsBuild
+public static partial class GripArmsBuild
 {
     const string Dir="Assets/Resources/Loadout/";
     const string Conduits=Dir+"Conduits/";

@@ -80,6 +80,19 @@ public sealed class DungeonFixtures : MonoBehaviour
         var open=Arcana.Where(a=>a.from<=depth+1e-4f).ToArray();
         return open.Length==0?null:Resources.Load<ItemDefinition>(open[pick%open.Length].path);
     }
+    // The rarer arms (pass 5, section 7 classes and the 51D exotics) on the same footing: depth-gated, in a weaponless chest
+    // that found no conduit, on a stream of their own. A crossbow comes with bolts.
+    public static readonly (string path,float from)[] Rarities={
+        ("Loadout/Fist/Claws",0),("Loadout/Fist/Cestus",0),("Loadout/BastardSword",.15f),("Loadout/Exotic/MirroredBuckler",.2f),
+        ("Loadout/Greatswords/Zweihander",.35f),("Loadout/Ranged/HeavyCrossbow",.4f),("Loadout/Shields/Greatshield",.5f),
+        ("Loadout/Exotic/BoneScythe",.6f),("Loadout/Greatswords/ColossalBlade",.7f)};
+    public static ItemDefinition RarityFind(System.Random own,float depth)
+    {
+        double roll=own.NextDouble();int pick=own.Next(1<<20);
+        if(roll>=ArcanaChance(depth))return null;
+        var open=Rarities.Where(a=>a.from<=depth+1e-4f).ToArray();
+        return open.Length==0?null:Resources.Load<ItemDefinition>(open[pick%open.Length].path);
+    }
     public static void Arm(TreasureChest box,System.Random rng,FixtureTuning rules,float depth=0)
     {
         var sheaf=Resources.Load<ItemDefinition>("Loadout/Arrow");
@@ -95,6 +108,17 @@ public sealed class DungeonFixtures : MonoBehaviour
             var own=new System.Random(unchecked((int)(arm*1e9)^(int)(wear*7e8)^which*7919^piece*104729));
             var arcane=ArcanaFind(own,depth);
             if(arcane && arcane.worldPrefab)box.forged.Add(GearForge.Make(arcane,GearForge.Roll(own,depth),own));
+            else
+            {
+                var rare=new System.Random(unchecked((int)(arm*1e9)^(int)(wear*7e8)^which*6151^piece*92821^0x5a17));
+                var piece2=RarityFind(rare,depth);
+                if(piece2 && piece2.worldPrefab)
+                {
+                    box.forged.Add(GearForge.Make(piece2,GearForge.Roll(rare,depth),rare));
+                    if(piece2.weapon==WeaponClass.Bow && !string.IsNullOrEmpty(piece2.ammo) && Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d.id==piece2.ammo) is ItemDefinition quiver && quiver.worldPrefab)
+                    {box.loot.Add(quiver);box.loot.Add(quiver);}
+                }
+            }
         }
         bool bow=found && found.weapon==WeaponClass.Bow;
         if(sheaf && sheaf.worldPrefab && (bow || extra<rules.arrows)){box.loot.Add(sheaf);if(bow)box.loot.Add(sheaf);}

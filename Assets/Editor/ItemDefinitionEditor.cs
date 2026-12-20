@@ -55,34 +55,45 @@ public sealed class ItemDefinitionEditor : Editor
             serializedObject.Update();
         }
     }
+    // The rows one grip column shows (label, value): drawn by the Inspector and read by EquipFiveCheck as its capture.
+    public static List<(string label,string value)> Rows(ItemDefinition item,bool two)
+    {
+        var r=new List<(string,string)>();
+        var h=EquipmentStats.For(item,two);
+        if(!h.supported){r.Add(("Grip","Not supported"));return r;}
+        var pw=EquipmentStats.ForCharacter(h);
+        r.Add(("Damage",pw.Total.ToString("0.0")));
+        r.Add((" ",$"{pw.baseDamage:0} x{pw.grip:0.00} + attr {pw.Attributes:0.0}"));
+        r.Add(("Grades",$"STR {WeaponScaling.Letter(h.str)} DEX {WeaponScaling.Letter(h.dex)} INT {WeaponScaling.Letter(h.intel)} FTH {WeaponScaling.Letter(h.faith)}"));
+        r.Add(("Speed / recovery",$"x{h.speed:0.00} / x{h.recovery:0.00}"));
+        r.Add(("Stamina / posture",$"x{h.stamina:0.00} / x{h.posture:0.00}"));
+        r.Add(("Guard / parry",$"x{h.guard:0.00} / x{h.parry:0.00}"));
+        r.Add(("Charge / poise",$"x{h.charge:0.00} / +{h.hyperarmor:0.00}"));
+        r.Add(("Reach",$"{h.reach:0.00} m"));
+        r.Add(("Moveset",h.moveset?h.moveset.name:"-"));
+        r.Add(("Hold",string.IsNullOrEmpty(h.animation)?"-":h.animation+(WeaponHold.Grips.ContainsKey(h.animation)?" (authored path)":" (clip only)")));
+        // Hand targets: where the hands go on this grip (the authored hold's hand path, or the moveset's stance clip), the
+        // sweep span along the model, and where the item is put away.
+        var hold=!string.IsNullOrEmpty(h.animation) && WeaponHold.Grips.ContainsKey(h.animation)?"authored hand path":h.moveset && !string.IsNullOrEmpty(h.moveset.stance)?"stance "+h.moveset.stance:"socket";
+        r.Add(("Hand targets",$"{(two?"both hands":"main hand")}: {hold}; sweep {item.sweepStart:0.00}-{item.sweepEnd:0.00} m; stow {item.stow}"));
+        if(h.foldDamage!=1 || h.foldSpeed!=1 || h.foldStamina!=1)r.Add(("Moveset fold",$"dmg x{h.foldDamage:0.00} spd x{h.foldSpeed:0.00} sta x{h.foldStamina:0.00}"));
+        if(Grips.IsConduit(item))
+        {
+            r.Add(("Conductivity",$"arcane {Grips.Conductivity(item,two,AbilityCategory.Arcane):P0}  divine {Grips.Conductivity(item,two,AbilityCategory.Divine):P0}"));
+            var t=EquipmentCasting.Traits(item,two);
+            r.Add(("Casting traits",$"mana x{t.mana:0.00} cast x{t.cast:0.00} channel x{t.channel:0.00} heal x{t.heal:0.00} duration x{t.duration:0.00}"));
+            var fb=AbilityLibrary.Get("fireball");
+            r.Add(("Fireball",SpellConduits.Deliver(fb,item,two).ToString()));
+        }
+        return r;
+    }
     static void Column(ItemDefinition item,bool two,SerializedProperty prop)
     {
         using(new EditorGUILayout.VerticalScope(EditorStyles.helpBox,GUILayout.MinWidth(200)))
         {
             EditorGUILayout.LabelField(two?"Two hands":"One hand",EditorStyles.boldLabel);
-            var h=EquipmentStats.For(item,two);
-            if(!h.supported){EditorGUILayout.LabelField("Not supported");}
-            else
-            {
-                var pw=EquipmentStats.ForCharacter(h);
-                EditorGUILayout.LabelField("Damage",pw.Total.ToString("0.0"));
-                EditorGUILayout.LabelField(" ",$"{pw.baseDamage:0} x{pw.grip:0.00} + attr {pw.Attributes:0.0}",EditorStyles.miniLabel);
-                EditorGUILayout.LabelField("Grades",$"STR {WeaponScaling.Letter(h.str)} DEX {WeaponScaling.Letter(h.dex)} INT {WeaponScaling.Letter(h.intel)} FTH {WeaponScaling.Letter(h.faith)}");
-                EditorGUILayout.LabelField("Speed / recovery",$"x{h.speed:0.00} / x{h.recovery:0.00}");
-                EditorGUILayout.LabelField("Stamina / posture",$"x{h.stamina:0.00} / x{h.posture:0.00}");
-                EditorGUILayout.LabelField("Guard / parry",$"x{h.guard:0.00} / x{h.parry:0.00}");
-                EditorGUILayout.LabelField("Reach",$"{h.reach:0.00} m");
-                EditorGUILayout.LabelField("Moveset",h.moveset?h.moveset.name:"-");
-                EditorGUILayout.LabelField("Hold",string.IsNullOrEmpty(h.animation)?"-":h.animation+(WeaponHold.Grips.ContainsKey(h.animation)?" (authored path)":" (clip only)"));
-                if(h.foldDamage!=1 || h.foldSpeed!=1 || h.foldStamina!=1)
-                    EditorGUILayout.LabelField("Moveset fold",$"dmg x{h.foldDamage:0.00} spd x{h.foldSpeed:0.00} sta x{h.foldStamina:0.00}",EditorStyles.miniLabel);
-                if(Grips.IsConduit(item))
-                {
-                    EditorGUILayout.LabelField("Conductivity",$"arcane {Grips.Conductivity(item,two,AbilityCategory.Arcane):P0}  divine {Grips.Conductivity(item,two,AbilityCategory.Divine):P0}");
-                    var fb=AbilityLibrary.Get("fireball");
-                    EditorGUILayout.LabelField("Fireball",SpellConduits.Deliver(fb,item,two).ToString(),EditorStyles.wordWrappedMiniLabel);
-                }
-            }
+            foreach(var (label,value) in Rows(item,two))
+                EditorGUILayout.LabelField(label,value,label==" " || label=="Moveset fold"?EditorStyles.miniLabel:label=="Fireball" || label=="Hand targets" || label=="Casting traits"?EditorStyles.wordWrappedMiniLabel:EditorStyles.label);
             if(item.profilesAuthored)EditorGUILayout.PropertyField(prop,new GUIContent("Profile data"),true);
         }
     }

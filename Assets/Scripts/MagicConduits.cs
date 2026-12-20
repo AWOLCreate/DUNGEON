@@ -12,11 +12,12 @@ public enum ConduitNeed { None, AnyConduit, Specific }
 public readonly struct Delivery
 {
     public readonly Manifestation manifestation;
-    public readonly float radius, speed, range, linger;
+    public readonly float radius, speed, range, linger, steer;
     public readonly string source;   // "spell" or the item and grip that overrode it
     public Delivery(Manifestation m,float radius,float speed,float range,float linger,string source)
-    {manifestation=m;this.radius=radius;this.speed=speed;this.range=range;this.linger=linger;this.source=source;}
-    public override string ToString()=>$"{manifestation} r x{radius:0.##} v x{speed:0.##} reach x{range:0.##}{(linger>0?$" lingers {linger:0.#} s":"")} ({source})";
+    {manifestation=m;this.radius=radius;this.speed=speed;this.range=range;this.linger=linger;this.source=source;steer=0;}
+    public Delivery(Manifestation m,float radius,float speed,float range,float linger,float steer,string source):this(m,radius,speed,range,linger,source){this.steer=Mathf.Max(0,steer);}
+    public override string ToString()=>$"{manifestation} r x{radius:0.##} v x{speed:0.##} reach x{range:0.##}{(linger>0?$" lingers {linger:0.#} s":"")}{(steer>0?$" steers {steer:0} deg/s":"")} ({source})";
 }
 
 public static class SpellConduits
@@ -89,7 +90,7 @@ public static class SpellConduits
         var use=exact??any;
         if(use==null)return mine;
         var m=use.manifestation==Manifestation.Default?mine.manifestation:use.manifestation;
-        return new Delivery(m,Pos(use.radius),Pos(use.speed),Pos(use.range),Mathf.Max(0,use.linger),$"{conduit.displayName} {(twoHanded?"two-handed":"one-handed")}");
+        return new Delivery(m,Pos(use.radius),Pos(use.speed),Pos(use.range),Mathf.Max(0,use.linger),use.steer,$"{conduit.displayName} {(twoHanded?"two-handed":"one-handed")}");
     }
     static float Pos(float v)=>v>0?v:1;
 }
@@ -112,6 +113,9 @@ public static class EquipmentCasting
         if(!actor)return o;
         var bag=actor.GetComponent<Inventory>();
         if(!bag){o.main=actor.Weapon;o.mainFree=o.mainEmpty=!o.main;o.offFree=o.offEmpty=true;return o;}
+        // Cumbersome treasure hauled in both arms (Handling): nothing is operated and no hand is free, though both are
+        // physically holding the load.
+        if(Hauling.Busy(actor))return o;
         var main=bag.Gear(GearSlot.MainHand);var off=bag.Gear(GearSlot.OffHand);
         bool mainIn=main!=null && !main.sheathed, offIn=off!=null && !off.sheathed;
         if(offIn && off.twoHands && Grips.TwoHandOk(off.definition))
@@ -174,6 +178,14 @@ public static class EquipmentCasting
         }
         Consider(h.off,CastHand.Off,h.offTwoHanded);
         if(h.main!=h.off)Consider(h.main,CastHand.Main,h.mainTwoHanded);
+        // The explicit casting hand comes first (R12.10): a compatible conduit in the chosen hand casts even when the other
+        // hand's conducts better. Without a choice, or with nothing compatible there, the predictable rule above stands.
+        var chosen=Chosen(actor);
+        if(chosen!=CastHand.None)
+        {
+            var item=chosen==CastHand.Main?h.main:h.off;bool two=chosen==CastHand.Main?h.mainTwoHanded:h.offTwoHanded;
+            if(item && SpellConduits.Accepts(spell,item)){best=item;bestHand=chosen;bestTwo=two;bestC=Grips.Conductivity(item,two,spell.category);}
+        }
         bool handFree=h.offFree || h.mainFree;
         // A spell cast by gesture needs a free hand, or a conduit in hand to cast through.
         if(spell.requirement==AbilityRequirement.FreeHand && !handFree && best==null)
@@ -196,6 +208,21 @@ public static class EquipmentCasting
         c.valid=true;
         return c;
     }
+    // The explicit casting hand per caster (None: the best compatible conduit in hand). Not saved: a session choice.
+    static readonly Dictionary<CombatController,CastHand> chosen=new();
+    public static CastHand Chosen(CombatController actor)=>actor && chosen.TryGetValue(actor,out var h)?h:CastHand.None;
+    public static void Choose(CombatController actor,CastHand hand)
+    {
+        if(!actor)return;
+        if(hand==CastHand.None)chosen.Remove(actor);else chosen[actor]=hand;
+        CastingContext.RaiseChanged(actor);
+    }
+    public static CastHand CycleHand(CombatController actor)
+    {
+        var next=Chosen(actor) switch{CastHand.None=>CastHand.Main,CastHand.Main=>CastHand.Off,_=>CastHand.None};
+        Choose(actor,next);
+        return next;
+    }
     // A conduit the spell would accept is carried but put away by a grip.
     static bool Stowed(Inventory bag,AbilityDefinition spell)
     {
@@ -203,6 +230,38 @@ public static class EquipmentCasting
         foreach(var i in bag.items)
             if(i.equipped && i.sheathed && i.definition && SpellConduits.Accepts(spell,i.definition))return true;
         return false;
+    }
+    // Section 13 per-conduit casting traits (R13.14) of the conduit a spell is cast through, in its grip: the mana price,
+    // cast pace, channel upkeep efficiency, healing and duration (GripProfile trait fields). All ones with no conduit.
+    public static (float mana,float cast,float channel,float heal,float duration) Traits(ItemDefinition conduit,bool twoHanded)
+    {
+        if(!Grips.IsConduit(conduit))return (1,1,1,1,1);
+        var p=Grips.Profile(conduit,twoHanded);
+        static float P(float v)=>v>0?v:1;
+        return (P(p.manaCost),P(p.castSpeed),P(p.channel),P(p.healing),P(p.duration));
+    }
+    public static (float mana,float cast,float channel,float heal,float duration) Traits(CombatController actor,AbilityDefinition spell)
+    {
+        var c=CastingContext.For(actor,spell);
+        return c.conduit?Traits(c.conduit,c.twoHanded):(1,1,1,1,1);
+    }
+    // The conduit a caster works through when no particular spell is asked (the mana price on GearEffects.Mana): the chosen
+    // hand's, else the main hand's, else the off hand's.
+    public static (ItemDefinition item,bool twoHanded) Focus(CombatController actor)
+    {
+        if(!actor)return (null,false);
+        var h=CastingContext.HandsOf(actor);
+        bool m=Grips.IsConduit(h.main),o=Grips.IsConduit(h.off);
+        var pick=Chosen(actor);
+        if(pick==CastHand.Off && o)return (h.off,h.offTwoHanded);
+        if(pick==CastHand.Main && m)return (h.main,h.mainTwoHanded);
+        return m?(h.main,h.mainTwoHanded):o?(h.off,h.offTwoHanded):(null,false);
+    }
+    public static float ManaPrice(Component who)
+    {
+        var actor=who?who.GetComponent<CombatController>():null;
+        var (item,two)=Focus(actor);
+        return Traits(item,two).mana;
     }
     // The delivery the resolved context implies, with its scales (casting reads this beside For()).
     public static Delivery Delivery(CombatController actor,AbilityDefinition spell)

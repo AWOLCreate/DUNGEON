@@ -76,7 +76,7 @@ public class Inventory : MonoBehaviour
         Defense=BlockBonus=Effort=0;
         // Saved before the grip was recorded: a versatile two-hand-authored weapon with nothing in the other hand is in both.
         var mainEntry=Gear(GearSlot.MainHand);
-        if(mainEntry!=null && !mainEntry.gripSet){mainEntry.twoHands=Grips.PrefersTwo(mainEntry.definition) && Gear(GearSlot.OffHand)==null && !mainEntry.sheathed;mainEntry.gripSet=true;}
+        if(mainEntry!=null && !mainEntry.gripSet){mainEntry.twoHands=(Grips.PrefersTwo(mainEntry.definition) || Grips.AllowanceOnly(mainEntry.definition,Grips.Strength())) && Gear(GearSlot.OffHand)==null && !mainEntry.sheathed;mainEntry.gripSet=true;}
         foreach(var entry in items)
         {
             currentWeight+=entry.TotalWeight;
@@ -180,6 +180,8 @@ public class Inventory : MonoBehaviour
     {
         if(DungeonParty.Guest)return DungeonParty.Order("equip",index,(int)slot);
         if(!Valid(index)||slot==GearSlot.None||!CanSwitch())return false;
+        // Both arms are round a hauled load (Hauling): set it down before taking up a weapon or shield.
+        if((slot==GearSlot.MainHand || slot==GearSlot.OffHand) && Hauling.Busy(GetComponent<CombatController>()))return false;
         var item=items[index];
         var def=item.definition;
         // A main-hand conduit (a staff) may be carried in the off hand beside a weapon (section 8).
@@ -191,9 +193,12 @@ public class Inventory : MonoBehaviour
         if(slot!=GearSlot.MainHand && def.category!=ItemKind.Armor && !lamp && !offWeapon)return false;
         if(slot==GearSlot.MainHand && (def.category!=ItemKind.Weapon||!def.moveset||!def.moveset.Valid||!def.equippedModel))return false;
         // An item that needs both hands reserves both (section 7).
-        if(Grips.MustTwoHand(def) && (slot!=GearSlot.MainHand||Gear(GearSlot.OffHand)!=null))return false;
+        // So does one this character can only handle in both hands (section 51D, Grips.AllowanceOnly). A massive greatshield is
+        // the off-hand exception: it goes on the off arm braced, the main weapon put away (Regrip).
+        int strength=Grips.Strength();
+        if(Grips.Reserves(def,strength) && !Grips.Braceable(def) && (slot!=GearSlot.MainHand||Gear(GearSlot.OffHand)!=null))return false;
         var main=Gear(GearSlot.MainHand);
-        if(slot==GearSlot.OffHand && main!=null && Grips.MustTwoHand(main.definition))return false;
+        if(slot==GearSlot.OffHand && main!=null && Grips.Reserves(main.definition,strength))return false;
         var previous=Gear(slot);
         if(previous!=null)previous.equipped=previous.sheathed=previous.offHand=previous.twoHands=false;
         // A change of gear in either hand returns both hands to the plain pair: nothing stays stowed or two-handed.
@@ -208,7 +213,9 @@ public class Inventory : MonoBehaviour
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
     // An item that asks more Strength or Dexterity than the character has cannot be equipped.
     // Requirements are attribute values (the base 4 plus points spent), as talents read them (QA L2).
-    public static bool MeetsNeeds(ItemDefinition def,int[] pending=null)=>!def || CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Strength,pending)>=def.needStrength && CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity,pending)>=def.needDexterity;
+    // Section 51D: Strength x GripTuning.twoHandStrength meets the need of a compatible weapon that will be held in both hands
+    // (Grips.StrongEnough); it is then kept in both hands.
+    public static bool MeetsNeeds(ItemDefinition def,int[] pending=null)=>!def || Grips.StrongEnough(def,true,Grips.Strength(pending)) && CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity,pending)>=def.needDexterity;
     public bool Outfit(int index)
     {
         if(DungeonParty.Guest || !Valid(index))return false;
@@ -236,13 +243,18 @@ public class Inventory : MonoBehaviour
     void Regrip()
     {
         var main=Gear(GearSlot.MainHand);var off=Gear(GearSlot.OffHand);
+        int strength=Grips.Strength();
         if(off!=null)
         {
-            if(off.twoHands && main!=null)main.sheathed=false;
-            off.twoHands=false;off.sheathed=false;
+            // A massive greatshield stays braced; the main weapon stays put away while it is.
+            bool keep=Grips.Braceable(off.definition) && Grips.Reserves(off.definition,strength);
+            if(off.twoHands && main!=null && !keep)main.sheathed=false;
+            off.twoHands=keep;off.sheathed=false;
+            if(keep && main!=null)main.sheathed=true;
         }
-        // A versatile item authored for two hands (spear, battle axe, war hammer) is taken in both while the other hand is empty.
-        if(main!=null && !Grips.MustTwoHand(main.definition)){main.twoHands=Grips.PrefersTwo(main.definition) && off==null;main.gripSet=true;}
+        // A versatile item authored for two hands (spear, battle axe, war hammer) is taken in both while the other hand is
+        // empty; one this character can only handle in both hands (the Strength allowance) always is.
+        if(main!=null && !Grips.MustTwoHand(main.definition)){main.twoHands=(Grips.PrefersTwo(main.definition) || Grips.AllowanceOnly(main.definition,strength)) && off==null;main.gripSet=true;}
     }
     public bool ToggleDraw()
     {

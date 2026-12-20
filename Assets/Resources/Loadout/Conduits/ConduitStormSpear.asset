@@ -91,6 +91,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 0b6db627032e1aa4f836af74079b7592, type: 2}
     animation: MovesSpearOne
     conductivity: 0.8
+    manaCost: 1.05
+    castSpeed: 1.05
+    channel: 0.9
+    healing: 1
+    duration: 1
     manifestations:
     - spell: fireball
       manifestation: 1
@@ -98,6 +103,7 @@ MonoBehaviour:
       speed: 1.2
       range: 1.35
       linger: 0
+      steer: 0
   twoHand:
     supported: 1
     damage: 1
@@ -119,6 +125,11 @@ MonoBehaviour:
     moveset: {fileID: 0}
     animation: 
     conductivity: 0.9
+    manaCost: 0.99749994
+    castSpeed: 1.05
+    channel: 0.94499993
+    healing: 1
+    duration: 1
     manifestations:
     - spell: fireball
       manifestation: 1
@@ -126,5 +137,6 @@ MonoBehaviour:
       speed: 1.2
       range: 1.35
       linger: 0
+      steer: 0
   conduit: 12
   stow: 2
