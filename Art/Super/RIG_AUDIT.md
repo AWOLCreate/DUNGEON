@@ -193,3 +193,31 @@ RigCheck.Run 222/0; HandWall 70530/0; CastPoseCheck 12/0; ArmsCheck 21/0; Injury
 - AbilityCaster.StageEntered/Ended not adopted in the trial (optional; polling works and the events would not shorten it).
 - Foot hold covers standing strikes only; moving strikes, casts and parries are unmeasured.
 - Network play unverified (multiplayer on hold).
+
+## Pass 5 (branch sp/rig5): foot contacts (R51B.16)
+
+Runs RG110-RG127.
+
+### Finding: the clips were not the fault, the measure and two ankle anchors were
+- The strike sources (`Art/PhaseVII/performance.py`, line 204 on) place each foot by a pivot at the ball: the ball is fixed and the foot turns and rolls over it, so the ankle travels in an arc. Pass 4 measured the ankle and read that arc as slide (Haymaker, Cut and Sweep were never sliding at the ball: 0.9, 1.3 and 2.3 cm with nothing held). The shipped `DungeonCombat.bytes` matches the Phase VII bake in every body bone (largest difference 0.9 degrees, toes), so no clip was re-authored.
+- Pass 4's hold pinned the ankle, which dragged the ball (Haymaker 12.8 cm, Cut 10.7, Sweep 13.6 at the ball). `GroundedFeet` did the same outside strikes (about 7 cm through every cast).
+- Real slides at the ball before this pass: first Jab from the neutral stance 23.8 cm (55 mm in one frame: the stance changes under the feet), StaffSweep 11.5, frost_nova 28.8 and charged divine_smite 33.7 (81 mm in one frame), other casts about 7, guard with deflection 4.7.
+
+### Fix
+- `DungeonGait`: while the body stands (grounded, not low, under 0.3 m/s, not turning faster than 90 degrees a second) the ball of each planted foot is held where it is. When the pose asks for the foot more than `RigTuning.footLeash` (4 cm) away, the foot is lifted (`footStepLift`) and set down there in one step (`footStepTime`), one foot at a time. Applies to strikes, guards, casts and stance changes.
+- `GroundedFeet` (narrow claim): the standing anchor is the ball, not the ankle.
+- Strikes on the move: the legs were planted in the strike's stance (42 to 94 percent) while the body still travelled. They now keep their stride in proportion to the travel speed (`RigTuning.strideKeep`, `strideFrom`, `strideFull`), for standing-context strikes and the back-pedal and strafe step strikes; the share changes over a fifth of a second. Upper body, timing and arcs unchanged (CombatLabCheck 149/0, ArmsCheck 21/0).
+
+### Measured (ball of the planted foot, cm in all, including 0.6 s after)
+- Standing strikes: Jab 23.8 to 1.0; Haymaker 0.9 to 0.8; Cut 1.3 to 0.7; Sword Cleave 0.9 to 0.9; Greatsword Sweep 2.3 to 0.8; Greatsword Cleave 1.4 to 0.9; StaffJab 1.0 to 0.6; StaffSweep 11.5 to 1.8.
+- Guard with a deflection 4.7 to 1.3. Casts: meteor 6.9 to 1.1; frost_nova 28.8 to 0.4; consecration 7.2 to 0.5; summon_wraith 6.8 to 0.7; arcane_bolt 7.0 to 0.7; charged divine_smite 33.7 to 1.0.
+- Strikes while travelling at 4 m/s, cm a second: Fists forward (Jab) 21 (was 288, walking alone 17); Fists sideways (StepHookR) 134 (was 438, walking alone 60); Fists backward (RetreatJab) 54 (was 356, walking alone 45); Sword forward (Cut) 47 (was 438, walking alone 24); Sword sideways (StepSweepR) 118 (was 545, walking alone 66); Sword backward (RetreatCut) 83 (was 424, walking alone 52); Greatsword forward (Sweep) 38 (was 303, walking alone 20); Greatsword sideways (StepSweepR) 104 (was 398, walking alone 61); Greatsword backward (RetreatCut) 80 (was 266, walking alone 64)
+- Captures viewed: `Art/Super/Rig/pass5/Feet_MovingCut_Left.png` (legs in stride under a cut), `Feet_FirstJabStep_Front.png`.
+
+### Results
+RigCheck.Run 224/0; HandWall 70530/0; CombatLabCheck 149/0; ArmsCheck 21/0; ExecutionCheck 56/0; GripCheck 66/0; BraceCheck 22/0; CastPoseCheck 12/0; InjuryCheck 91/0; TorchCheck 9/0.
+
+### Open
+- The sideways step strikes still slide about 0.4 to 0.7 m/s more than walking alone (the strafe itself measures about 0.6 m/s by this measure). The walk and strafe cycles' own skate is not addressed here.
+- Channelled and toggled casts, crouched and airborne strikes, and slopes are not in the foot trial. Stepping while turning slowly on the spot is new behaviour and has only been exercised by the trials, not judged by eye in motion.
+- Network play unverified (multiplayer on hold).

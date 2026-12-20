@@ -10,7 +10,7 @@ internal sealed class GroundedFeet
     readonly RaycastHit[] hits=new RaycastHit[16];
     sealed class Leg
     {
-        public Transform hip,knee,foot;
+        public Transform hip,knee,foot,toe;
         public Vector3 anchor;
         public bool locked;
     }
@@ -20,8 +20,8 @@ internal sealed class GroundedFeet
         visual=a.transform;
         Transform B(HumanBodyBones id)=>a.GetBoneTransform(id);
         legs=new[]{
-            new Leg{hip=B(HumanBodyBones.LeftUpperLeg),knee=B(HumanBodyBones.LeftLowerLeg),foot=B(HumanBodyBones.LeftFoot)},
-            new Leg{hip=B(HumanBodyBones.RightUpperLeg),knee=B(HumanBodyBones.RightLowerLeg),foot=B(HumanBodyBones.RightFoot)}
+            new Leg{hip=B(HumanBodyBones.LeftUpperLeg),knee=B(HumanBodyBones.LeftLowerLeg),foot=B(HumanBodyBones.LeftFoot),toe=B(HumanBodyBones.LeftToes)},
+            new Leg{hip=B(HumanBodyBones.RightUpperLeg),knee=B(HumanBodyBones.RightLowerLeg),foot=B(HumanBodyBones.RightFoot),toe=B(HumanBodyBones.RightToes)}
         };
     }
 
@@ -55,10 +55,13 @@ internal sealed class GroundedFeet
                 normal=hits[j].normal;
             }
             if(!float.IsFinite(nearest)){leg.locked=false;continue;}
-            if(!leg.locked)leg.anchor=foot.position;
-            if((foot.position-leg.anchor).sqrMagnitude>.0049f){leg.locked=false;continue;}
+            // The contact held is the ball of the foot: the poses turn and roll the foot over it (a pivot), so an
+            // anchor at the ankle dragged the ball over the ground whenever the foot turned.
+            var ball=leg.toe?leg.toe.position:foot.position;
+            if(!leg.locked)leg.anchor=ball;
+            if((ball-leg.anchor).sqrMagnitude>.0049f){leg.locked=false;continue;}
             leg.locked=true;
-            var target=leg.anchor;
+            var target=foot.position+(leg.anchor-ball);
             target.y=foot.position.y+Mathf.Clamp(.312f-nearest,-.067f,.067f);
             var aim=Quaternion.FromToRotation(Vector3.up,normal)*foot.rotation;
             var hip=leg.hip.position;
