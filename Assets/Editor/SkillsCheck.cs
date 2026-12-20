@@ -453,9 +453,11 @@ public static partial class SkillsCheck
             }
             bool cast=caster.Casts>done;
             if(cast)paid=had-(a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina);
-            // What is asked is the caster's own price: the spell's cost with mastery and the price of the conduit in hand.
-            float price=caster.Cost(a);
-            Ok(cast && Mathf.Abs(paid-price)<.5f,$"{a.displayName} casts and costs {price:0.#} {a.resource} (spell {a.cost}; paid {paid:0.#}; {caster.LastResult})");
+            // The price is the listed cost as this bearer pays it: through the Magic Conduit doing the work (section 13, its
+            // mana price, EquipmentCasting.ManaPrice); this fresh character has no mastery or worn catalyst to change it.
+            float owed=caster.Cost(a);float conduitPrice=a.resource==AbilityResource.Mana?EquipmentCasting.ManaPrice(caster,a):1;
+            float throughPrice=a.cost*conduitPrice;
+            Ok(cast && Mathf.Abs(paid-throughPrice)<.5f && Mathf.Abs(owed-throughPrice)<.05f,$"{a.displayName} casts and costs {a.cost} {a.resource} listed, {throughPrice:0.#} through {(conduitPrice!=1?"its conduit (x"+conduitPrice.ToString("0.00")+")":"no conduit throughPrice")} (paid {paid:0.#}; {caster.LastResult})");
             Ok(caster.Cooldown(a)>0 && caster.Unusable(a)=="Recovering",$"{a.displayName} goes on cooldown");
             if(cast)switch(id)
             {
@@ -569,8 +571,6 @@ public static partial class SkillsCheck
             Home();Face(mate.transform.position+Vector3.up*.4f);
             yield return null;
             float mana=combat.Mana,t0=Time.time;int raised=caster.Raised;
-            // What they stand up at is read as they stand up: anything still mending allies nearby adds to it afterwards.
-            int stood=-1;System.Action onUp=()=>stood=Mathf.RoundToInt(mateLife.CurrentHealth);mateLife.Revived+=onUp;
             bool began=caster.TryCast(0);
             // Section 17: the cost is debited at commitment, so the long wind-up itself has cost nothing yet.
             Ok(began && Mathf.Abs(mana-combat.Mana)<.5f,$"the cast begins and nothing is paid before it is released ({caster.LastResult})");
