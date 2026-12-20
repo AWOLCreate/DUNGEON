@@ -31,7 +31,6 @@ public sealed partial class MonsterBrain : MonoBehaviour
     public bool Struck(Health who)=>resolved.Contains(who);
     float heldPose,heldBreak;
     bool armorShown;
-    CombatController executioner;
     Health overpowered;
     float carry=1;
     // Presentation only: the pose holds for a moment. Attacks in progress are never held, so their timing is untouched.
@@ -58,23 +57,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     // The blow went through a weaker one: it carries on, with only part of its weight left for that target.
     public void Overpower(Health who,float share){Clashes++;overpowered=who;carry=share;}
-    public bool Finishable(CombatController by)=>data.executable && !Life.IsDead && posture.Broken &&
-        Life.CurrentHealth<=Life.maxHealth*CombatTuning.Live.executeHealth && (!executioner || executioner==by);
-    // One finisher at a time, and the break is kept open for it once: no chain of holds.
-    public bool Claim(CombatController by,float seconds)
-    {
-        if(!Finishable(by))return false;
-        executioner=by;
-        if(heldBreak!=posture.Until)
-        {
-            float until=Mathf.Max(posture.Until,Time.time+Mathf.Min(seconds,CombatTuning.Live.executeHold));
-            posture.Extend(until);
-            heldBreak=posture.Until;
-            resume=Mathf.Max(resume,posture.Until);immune=resume+.55f;
-        }
-        return true;
-    }
-    public void Release(CombatController by){if(executioner==by)executioner=null;}
+    // Finishing strikes (eligibility, hold, release, phase cap) live in MonsterFinish.cs.
     public Vector3 Origin {get;private set;}
     public Vector3 Goal {get;private set;}
     public Vector3 Velocity {get;private set;}
@@ -701,15 +684,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         GUI.color=saved;
         posture.Meter(x+4,y+26,148,debug);
-        if(Armored)
-        {
-            GUI.color=new Color(.8f,.84f,.92f);
-            GUI.Label(new Rect(x+5,y-18,160,22),"ARMORED");
-            GUI.color=saved;
-        }
-        if(State==HuntState.Stagger && !posture.Broken)GUI.Label(new Rect(x+5,y+33,160,22),"Opening   "+Mathf.Max(0,resume-Time.time).ToString("F1")+"s");
-        // Health and posture bars only. Nothing shows when or how to guard: the wind-up itself is the tell,
-        // and only a blow that guarding cannot answer is named (GuardWarning).
+        // Health and posture bars only (section 22): no words over a creature. Armour is heard and seen as it sets in
+        // (Attack), an unblockable wind-up glows crimson (UnblockableGlow) and an opening carries the skull (ExecutionMark).
         GUI.color=saved;
         if(debug)
         {
