@@ -235,6 +235,8 @@ public static class StairsCheck
         var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
         var def=Resources.Load<MonsterDefinition>("Hunt/Hound");
         PopulationLedger.Force=SimTier.Full;
+        // Left to itself it would rest and then pick its own next room (or go and look at a noise): it only walks where sent.
+        var ecoWas=EcologyTuning.Live;var eco=Object.Instantiate(ecoWas);EcologyTuning.Swap(eco);eco.Of(Tribe.Hound).roamEvery=100000;
         var legs=new List<(int from,int to)>();
         // -stairCreatureAll 1: every join of the dungeon, upper rooms too (to tell a lower-level fault from one everywhere).
         var from0=Arg("-stairCreatureAll","0")=="1"?Enumerable.Range(1,w.plan.rooms.Count-1).ToList():lower;
@@ -304,7 +306,7 @@ public static class StairsCheck
             Object.Destroy(h.gameObject);
             foreach(var _ in Frames(3))yield return null;
         }
-        PopulationLedger.Force=null;
+        PopulationLedger.Force=null;EcologyTuning.Swap(ecoWas);
         Ok(legs.Count>0 && made==legs.Count && upstairs>0,$"a Hound walks every join of the lower level on its own, up the spiral into the Gallery included ({made} of {legs.Count} legs, {upstairs} up the stair)");
     }
 

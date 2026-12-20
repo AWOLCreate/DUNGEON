@@ -159,16 +159,22 @@ public sealed partial class KistaWorld
     public const float PitDepth=1.4f;
     public static float DeckHeight(float roomHeight)=>roomHeight>=9?4.2f:3.85f;
     public static Vector2 PitHalf(float x,float z)=>new(Mathf.Min(x-4.5f,5.5f),Mathf.Min(z-4.5f,5.5f));
+    // How deep each tread of a pit's or basin's stair is. 0.3 m treads made a stair so steep that a creature's body met the
+    // edge two treads up as a wall (Hounds and Brutes set down in a pit could not climb out: StairsCheck -stairCreatureAll,
+    // seed 11 r11 Garth and r16 Oubliette). 0.45 m where the pit is wide enough, never less than 0.3 m, a level floor of at
+    // least 2.4 m kept at the bottom.
+    public static float PitGoing(float half,int treads)=>Mathf.Clamp((half-1.2f)/Mathf.Max(1,treads),.3f,.45f);
     // A stepped pit in the middle of the floor: the floor is laid as a ring around it, with stairs down both flanks.
     void Pit(float x,float z,bool deep,string wall,float depth,bool oneStair)
     {
         var half=PitHalf(x,z);float px=half.x,pz=half.y;
         int t=Mathf.RoundToInt(depth/.175f)-1;
+        float go=PitGoing(px,oneStair?t/2:t);
         foreach(int s in new[]{-1,1})
         {
             Floor(x-px,2*z,0,s*(x+px)*.5f,0,deep);
             Floor(2*px,z-pz,0,0,s*(z+pz)*.5f,deep);
-            if(s>0 || !oneStair)for(int k=0;k<t;k++)Floor(.3f,2*pz,-(k+1)*.175f,s*(px-(k+.5f)*.3f),0,true);
+            if(s>0 || !oneStair)for(int k=0;k<t;k++)Floor(go,2*pz,-(k+1)*.175f,s*(px-(k+.5f)*go),0,true);
             // The two ends of the pit are sheer.
             Piece(wall,new(0,-depth,s*pz),s>0?0:180,px/2,depth/5);
             Box(new(0,-depth*.5f,s*(pz+.17f)),new(2*px,depth,.34f));
@@ -178,9 +184,9 @@ public sealed partial class KistaWorld
             // A deep pit with a single stair: the far side is sheer as well.
             Piece(wall,new(-px,-depth,0),270,pz/2,depth/5);
             Box(new(-px-.17f,-depth*.5f,0),new(.34f,depth,2*pz));
-            Floor(2*px-t*.3f+.04f,2*pz,-depth,-t*.15f,0,true);
+            Floor(2*px-t*go+.04f,2*pz,-depth,-t*go*.5f,0,true);
         }
-        else Floor(2*(px-t*.3f)+.04f,2*pz,-depth,0,0,true);
+        else Floor(2*(px-t*go)+.04f,2*pz,-depth,0,0,true);
     }
     // A balcony along one flank with a stair up beside it and a parapet along its edge.
     void Mezzanine(float x,float z,float h,int s,int hue)

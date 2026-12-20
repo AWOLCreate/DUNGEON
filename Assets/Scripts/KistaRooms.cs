@@ -147,6 +147,8 @@ public sealed partial class KistaWorld
     {
         var half=PitHalf(x,z);float px=half.x,pz=half.y;
         int t=Mathf.RoundToInt(depth/.175f)-1;
+        // Treads deep enough for a creature to climb out (KistaWorld.PitGoing).
+        float go=PitGoing(Mathf.Min(px,pz),t);
         foreach(int s in new[]{-1,1})
         {
             Floor(x-px,2*z,0,s*(x+px)*.5f,0,deep);
@@ -154,11 +156,11 @@ public sealed partial class KistaWorld
             for(int k=1;k<=t;k++)
             {
                 float y=-k*.175f;
-                Floor(.3f,2*(pz-(k-1)*.3f),y,s*(px-(k-.5f)*.3f),0,true);
-                Floor(2*(px-k*.3f),.3f,y,0,s*(pz-(k-.5f)*.3f),true);
+                Floor(go,2*(pz-(k-1)*go),y,s*(px-(k-.5f)*go),0,true);
+                Floor(2*(px-k*go),go,y,0,s*(pz-(k-.5f)*go),true);
             }
         }
-        Floor(2*(px-t*.3f)+.04f,2*(pz-t*.3f)+.04f,-depth,0,0,true);
+        Floor(2*(px-t*go)+.04f,2*(pz-t*go)+.04f,-depth,0,0,true);
     }
     // Everything inside a room that its type decides: the structures of its plan, then its furniture.
     void Furnish(KistaPlan.Room r,string lay,string dress,float pit,float x,float z,float h,float rock,int hue,string wall,System.Random rng)
