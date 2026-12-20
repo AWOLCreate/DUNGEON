@@ -19,13 +19,25 @@ public static partial class EcologyCheck
     static int count,errors;
     static IEnumerator<object> job;
     static float started;
-    static EcologyCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
+    static EcologyCheck()
+    {
+        string mode=SessionState.GetString(Key,"");
+        if(mode=="")return;
+        EditorApplication.update+=Tick;
+        // The generated dungeon's first population depends on the save's novice grace (every other den empty on a new character's first day).
+        // The world trials take the full population whatever the test copy's save says, so their counts are the same every run.
+        if(mode!="lab" && mode!="more"){NoviceGrace.Enabled=false;NoviceGrace.EarlyRamp=false;}
+    }
     static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log("ECO "+(pass?"PASS ":"FAIL ")+what);}
     static void Data(string what)=>Debug.Log("ECO data "+what);
     const string Dungeon="Assets/Scenes/DungeonScene.unity";
     public static void Lab()=>Begin("lab",CombatLabBuild.Scene);
     public static void World()=>Begin("world",Dungeon);
+    public static void More()=>Begin("more",CombatLabBuild.Scene);
+    public static void Paths()=>Begin("paths",Dungeon);
+    public static void Days()=>Begin("days",Dungeon);
+    public static void Perf()=>Begin("perf",Dungeon);
     public static void Asset()
     {
         const string path="Assets/Resources/Ecology/EcologyTuning.asset";
@@ -57,8 +69,8 @@ public static partial class EcologyCheck
         try
         {
             if(started==0)started=Time.realtimeSinceStartup;
-            if(Time.realtimeSinceStartup-started>1500)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
-            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():null;
+            if(Time.realtimeSinceStartup-started>2100)throw new TimeoutException("EcologyCheck "+mode+" ran out of time");
+            job??=mode=="lab"?LabRun():mode=="world"?WorldRun():mode=="more"?MoreRun():mode=="paths"?PathsRun():mode=="days"?DaysRun():mode=="perf"?PerfRun():null;
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}

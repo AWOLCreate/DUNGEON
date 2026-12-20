@@ -45,6 +45,7 @@ public sealed class SenseRow
 public sealed class ConflictRules
 {
     [Tooltip("A side starts a fight only if its strength (health of itself and kin near by) is at least this share of the other side's.")] [Min(0)] public float threatRatio=.6f;
+    [Tooltip("Mid-fight, a side whose strength has fallen under this share of the starting threshold (threatRatio) gives up: losses change the plan.")] [Range(0,1)] public float lossShare=.5f;
     [Tooltip("Kin and rivals within this many metres count toward the two sides.")] [Min(0)] public float sideRange=10;
     [Tooltip("An opportunist attacks only a rival at or below this share of its health, or when its side is twice as strong.")] [Range(0,1)] public float opportunity=.5f;
     [Tooltip("A fighter that is not cornered prey breaks off at this share of its health; the winner lets it go.")] [Range(0,1)] public float yieldAt=.35f;
@@ -109,6 +110,7 @@ public sealed class EcologyTuning : ScriptableObject
     [Tooltip("Seconds it stands over a deposit, nose down.")] [Min(0)] public float sniffSeconds=.45f;
     [Tooltip("Furthest from the deposit under its nose that it can pick out the next one, metres.")] [Min(1)] public float hop=7;
     [Tooltip("Metres round the last deposit that it casts about in.")] [Min(1)] public float castRadius=4.5f;
+    [Tooltip("Share of a scent that seeps through stone or a shut door (1: walls do not matter, 0: nothing passes).")] [Range(0,1)] public float scentThroughWalls=.4f;
     [Tooltip("Seconds between the sounds a tracking creature makes.")] [Min(.2f)] public float signEvery=2.4f;
     [Tooltip("Seconds it leaves a trail alone after losing it.")] [Min(0)] public float boredSeconds=45;
     [Header("Section 36: conflict")]

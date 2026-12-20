@@ -342,6 +342,7 @@ public sealed partial class MonsterBrain
         return true;
     }
     // In a fight with another creature. True when the fight was ended here.
+    public int Outmatched {get;private set;}
     bool Bounded()
     {
         var c=EcologyTuning.Live.conflict;
@@ -352,6 +353,15 @@ public sealed partial class MonsterBrain
         if(how!=Relation.Predator && foe.Target==Life && Life.CurrentHealth<=Life.maxHealth*c.yieldAt)
         {
             Yields++;
+            yieldUntil=feudRest=Time.time+c.cooldown;
+            shyUntil=Time.time+KinTuning.Live.shySeconds*2;shyFrom=foe.Pos;
+            Target=null;Seen=false;Calm();
+            return true;
+        }
+        // Losses change the plan (section 36): what it dared with its pack about, it gives up when the pack is gone.
+        if(how!=Relation.Predator && how!=Relation.Territorial && SideStrength(c.sideRange)<foe.SideStrength(c.sideRange)*c.threatRatio*c.lossShare)
+        {
+            Yields++;Outmatched++;
             yieldUntil=feudRest=Time.time+c.cooldown;
             shyUntil=Time.time+KinTuning.Live.shySeconds*2;shyFrom=foe.Pos;
             Target=null;Seen=false;Calm();

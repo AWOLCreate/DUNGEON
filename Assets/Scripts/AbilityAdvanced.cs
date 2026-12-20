@@ -287,11 +287,11 @@ public sealed partial class AbilityCaster
                     if(!Physics.Raycast(spot+Vector3.up*1.5f,Vector3.down,out var g,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || Mathf.Abs(g.point.y-at.y)>.8f)continue;
                     if(i!=0 && !Clear(at+Vector3.up*.4f,g.point+Vector3.up*.4f))continue;
                     var zone=StatusZone.Make(null,"Flame Wall",g.point,ZoneKind.Fire,a.radius);
-                    zone.seconds=a.duration;zone.enabled=false;zone.enabled=true;
+                    zone.seconds=a.duration;zone.enabled=false;zone.enabled=true;zone.owner=transform;
                     lit++;
                 }
                 if(lit==0){Fail("No ground there");return true;}
-                StatusZone.Kindle(at,a.radius*4);
+                StatusZone.Kindle(at,a.radius*4,transform);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
                 Outcome=a.displayName;
                 return true;
@@ -596,7 +596,7 @@ public sealed partial class AbilityCaster
         var keep=live;live=power;
         foreach(var m in Foes(at+Vector3.up*.3f,a.radius,a.radius)){Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-at));n++;}
         live=keep;
-        if(stone){StatusZone.Kindle(at,a.radius);SpellVisual.Wave(at,a.tint,a.radius,.6f);}
+        if(stone){StatusZone.Kindle(at,a.radius,transform);SpellVisual.Wave(at,a.tint,a.radius,.6f);}
         else{SpellEffect.Arc(a,new List<Vector3>{at+Vector3.up*12,at+Vector3.up*6+Random.insideUnitSphere,at});SpellVisual.Pillar(at,a.tint,.5f,8,.35f);}
         SpellEffect.Flash(a,at+Vector3.up*.5f,a.radius*3,.35f);
         Cue(a.impactCue,at,Bus.Attacks,.8f);

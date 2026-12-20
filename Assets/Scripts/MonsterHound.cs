@@ -55,6 +55,22 @@ public sealed partial class MonsterBrain
         if(!Target){Suspicion*=.4f;Enter(HuntState.Return);}
     }
     // A way on foot from where it stands. Where there is no mesh at all (an open test floor) everything in the open counts.
+    static readonly RaycastHit[] between=new RaycastHit[8];
+    bool Blocked(Vector3 deposit)
+    {
+        var from=Eye;var line=deposit+Vector3.up*.25f-from;float far=line.magnitude;
+        if(far<.5f)return false;
+        int n=Physics.RaycastNonAlloc(from,line/far,between,far-.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++)
+        {
+            var c=between[i].collider;
+            if(c.transform.IsChildOf(transform) || c.GetComponentInParent<Health>() || c.GetComponentInParent<LootItem>())continue;
+            // Low things (a kerb, a body, a step) do not stop a smell; a wall or a door leaf does.
+            if(c.bounds.max.y<from.y+.3f)continue;
+            return true;
+        }
+        return false;
+    }
     bool Walkable(Vector3 to)
     {
         if(!NavMesh.SamplePosition(Pos,out var a,1.5f,NavMesh.AllAreas))return true;
@@ -67,12 +83,15 @@ public sealed partial class MonsterBrain
     {
         best=default;bool found=false;float top=0,now=Time.time;
         var row=Senses;
-        ScentLedger.Near(around,radius,smelt,owner);
+        ScentLedger.Near(around,radius,smelt,owner);SmellCount++;
         foreach(var r in smelt)
         {
             if(r.owner==boredOwner && now<boredUntil || r.owner==Life.GetInstanceID())continue;
             float s=ScentLedger.Strength(r,now)*row.Interest(StimulusClass.Blood);
-            if(s<row.scentFloor || s<=top || !Walkable(r.position))continue;
+            if(s<row.scentFloor || s<=top)continue;
+            // Propagation: scent carries on open air. Through stone or a shut door only a trace seeps (section 34).
+            if(Blocked(r.position)){s*=EcologyTuning.Live.scentThroughWalls;if(s<row.scentFloor || s<=top)continue;}
+            if(!Walkable(r.position))continue;
             top=s;best=r;found=true;
         }
         return found;
@@ -139,7 +158,7 @@ public sealed partial class MonsterBrain
             if(Time.time<nextSmell)return false;
             if(State!=HuntState.Idle && State!=HuntState.Patrol && State!=HuntState.Return && State!=HuntState.Migrate)return false;
             // Each creature looks on its own beat.
-            nextSmell=Time.time+EcologyTuning.Live.smellEvery*(1+Mathf.Repeat(GetInstanceID()*.61f,.5f));
+            nextSmell=Time.time+EcologyTuning.Live.smellEvery*ScanPace*(1+Mathf.Repeat(GetInstanceID()*.61f,.5f));
             if(!Whiff(0,Pos,row.smell,out var rec))return false;
             if(migrating){migrating=false;Origin=Pos;}
             BeginTrail(rec,true);
@@ -165,6 +184,7 @@ public sealed partial class MonsterBrain
         last=nose.position;lost=Mathf.Max(lost,Time.time+1);
         return true;
     }
+    public int DressingsFound {get;private set;}
     bool Follow()
     {
         var rules=EcologyTuning.Live;var row=Senses;float now=Time.time;
@@ -188,6 +208,8 @@ public sealed partial class MonsterBrain
             // A deposit a stride from the last needs no second sniff: it is already on the line.
             bool close=Sniffs>0 && (nose.position-sniffed).sqrMagnitude<2.5f*2.5f;
             atNose=true;Sniffs++;sniffed=nose.position;
+            // Evidence changes the plan (section 36): a dressing on the trail says the bleeding was stopped here. It expects little beyond.
+            if(nose.kind==ScentKind.Dressing){Confidence*=.4f;DressingsFound++;close=false;}
             sniffUntil=close?now:now+rules.sniffSeconds;
             nextSmell=0;
             HuntCue.Burst(nose.position+Vector3.up*.08f,new Color(.45f,.05f,.04f),4,Vector3.up*.4f);

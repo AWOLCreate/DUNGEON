@@ -115,9 +115,14 @@ public sealed class PopulationLedger : MonoBehaviour
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Fresh(){Forget();nights.Clear();Clock=()=>Time.time;Force=null;Health.Lost-=OnLost;Health.Lost+=OnLost;Carvable.CarvedOne-=OnCarved;Carvable.CarvedOne+=OnCarved;}
+    // The initial figure, fixed den by den the first time each is seen (and creature by creature for one whose den is not
+    // listed). It only grows, when the plan grows: a den that is later destroyed, or a census taken at another moment, cannot change it.
+    static readonly Dictionary<int,int> baseline=new();
+    static readonly HashSet<int> counted=new(),orphans=new();
+    public static int BaselineDens=>counted.Count;
     static void Forget()
     {
-        actors.Clear();byBrain.Clear();regions.Clear();dens.Clear();verdicts.Clear();
+        actors.Clear();byBrain.Clear();regions.Clear();dens.Clear();verdicts.Clear();baseline.Clear();counted.Clear();orphans.Clear();
         nextId=1;cursor=0;feudDeaths=0;nextCensus=nextDens=0;nextEvaluate=-1;nextFeud=0;baselineDay=0;
         Initial=Living=Pending=Dead=Reinforcements=Evaluations=0;
     }
@@ -255,8 +260,9 @@ public sealed class PopulationLedger : MonoBehaviour
         foreach(var den in dens)
         {
             if(!den || !den.monster)continue;
-            var region=Region(RoomGraph.Band(RoomGraph.RoomOf(den.transform.position)));
-            if(!den.addition){region.initial+=den.count;initial+=den.count;}
+            int denBand=RoomGraph.Band(RoomGraph.RoomOf(den.transform.position));
+            var region=Region(denBand);
+            if(!den.addition && counted.Add(den.GetInstanceID()))baseline[denBand]=(baseline.TryGetValue(denBand,out int had)?had:0)+den.count;
             region.pending+=den.Pending;pending+=den.Pending;
         }
         foreach(var a in actors)
@@ -275,10 +281,10 @@ public sealed class PopulationLedger : MonoBehaviour
             else{region.living++;living++;}
             // A den that is gone (carved away with its parent, or never listed) still counts its creatures as initial.
             if(a.group==0 || a.addition)continue;
-            bool listed=false;
-            foreach(var den in dens)if(den && den.GetInstanceID()==a.group){listed=true;break;}
-            if(!listed){region.initial++;initial++;}
+            if(counted.Contains(a.group) || !orphans.Add(a.id))continue;
+            baseline[a.band]=(baseline.TryGetValue(a.band,out int lone)?lone:0)+1;
         }
+        foreach(var kv in baseline){Region(kv.Key).initial=kv.Value;initial+=kv.Value;}
         Initial=initial;Living=living;Pending=pending;Dead=dead;
     }
     // The day's target for a region or for everything: the initial figure times the night's share.

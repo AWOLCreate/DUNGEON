@@ -15,6 +15,8 @@ public sealed class ThiefTools : MonoBehaviour
     public static ThiefTools Live {get;private set;}
     static readonly HashSet<MonsterBrain> picked=new();
     static readonly List<(Vector3 at,float until)> traps=new();
+    // Who scattered each one (same order as traps): what it does to a creature is that player's doing (section 37).
+    static readonly List<Transform> setters=new();
     public static IReadOnlyList<(Vector3 at,float until)> Traps=>traps;
     public static System.Func<float> Roll=()=>Random.value;
     float nextTrapTick;
@@ -97,7 +99,7 @@ public sealed class ThiefTools : MonoBehaviour
         var bag=me?me.GetComponent<Inventory>():null;
         if(!Spend(bag,Caltrops)){message="No caltrops.";Say(me,message);return false;}
         var at=me.transform.position;
-        traps.Add((at,Time.time+TrapSeconds));
+        traps.Add((at,Time.time+TrapSeconds));setters.Add(me.transform);
         Scatter(at);
         message="Caltrops scattered.";Say(me,message);
         return true;
@@ -119,21 +121,23 @@ public sealed class ThiefTools : MonoBehaviour
         for(int i=traps.Count-1;i>=0;i--)
         {
             var t=traps[i];
-            if(Time.time>=t.until){traps.RemoveAt(i);continue;}
+            if(Time.time>=t.until){traps.RemoveAt(i);setters.RemoveAt(i);continue;}
             foreach(var m in Object.FindObjectsByType<MonsterBrain>())
             {
                 if(!m.Life || m.Life.IsDead)continue;
                 var d=m.transform.position-t.at;d.y=0;
                 if(d.magnitude>TrapRadius || Mathf.Abs(m.transform.position.y-t.at.y)>1.5f)continue;
-                StatusBearer.Apply(m,StatusKind.Bleeding);
+                var outer=StatusBearer.Owner;StatusBearer.Owner=setters[i];
+                try{StatusBearer.Apply(m,StatusKind.Bleeding);}finally{StatusBearer.Owner=outer;}
                 m.Slow(.45f,3);
+                setters.RemoveAt(i);
                 traps.RemoveAt(i);
                 ThiefLedger.Deed("trap");
                 break;
             }
         }
     }
-    public static void Forget(){picked.Clear();traps.Clear();}
+    public static void Forget(){picked.Clear();traps.Clear();setters.Clear();}
 
     // Looks: a grey ball of smoke that thins away, and a scatter of dark iron points.
     static void SmokeCloud(Vector3 at,float radius,float seconds)

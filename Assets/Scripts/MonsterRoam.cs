@@ -29,6 +29,7 @@ public sealed partial class MonsterBrain
     public int FarSteps {get;private set;}
     public int SoughtAllies {get;private set;}
     public float Leash=>data.leash*Senses.pursuit;
+    public Vector3 EyePoint=>Eye;
     float ScanPace=>Tier==SimTier.Full?1:Tier==SimTier.Reduced?EcologyTuning.Live.tiers.reducedPace:EcologyTuning.Live.tiers.simplePace;
     bool homeSet,gateNear,hasRally;
     float nextRoam,nextGate,rallyBy,stallAt;

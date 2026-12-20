@@ -104,7 +104,13 @@ public static class ExpeditionModifiers
     public static List<Modifier> Offered(string destination,bool hasMinerals)
     {
         if(!offers.TryGetValue(destination??"",out var list))
-            offers[destination??""]=list=Roll(destination,System.Guid.NewGuid().ToString("N"),Random.Range(0,int.MaxValue),hasMinerals);
+        {
+            // The table always has word of something: a roll of none is rolled again (an expedition begun without the table
+            // still rolls zero, one or two as before).
+            for(int tries=0;tries<24 && (list==null || list.Count==0);tries++)
+                list=Roll(destination,System.Guid.NewGuid().ToString("N"),Random.Range(0,int.MaxValue),hasMinerals);
+            offers[destination??""]=list;
+        }
         return list;
     }
     public static void Begin(string destination,string expedition,int seed,bool hasMinerals)

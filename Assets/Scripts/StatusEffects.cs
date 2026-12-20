@@ -362,11 +362,12 @@ public sealed class StatusZone : MonoBehaviour
         return true;
     }
     // A fire spell has landed: any oil it reaches catches.
-    public static int Kindle(Vector3 at,float reach)
+    // by: whoever cast it. The fire that catches is theirs (section 37: what it burns is their damage).
+    public static int Kindle(Vector3 at,float reach,Transform by=null)
     {
         int n=0;
         foreach(var z in All.ToArray())
-            if(z.kind==ZoneKind.Oil && Vector3.ProjectOnPlane(z.transform.position-at,Vector3.up).magnitude<=reach+z.radius && z.Ignite())n++;
+            if(z.kind==ZoneKind.Oil && Vector3.ProjectOnPlane(z.transform.position-at,Vector3.up).magnitude<=reach+z.radius && z.Ignite()){n++;if(by)z.owner=by;}
         return n;
     }
     void Update()
