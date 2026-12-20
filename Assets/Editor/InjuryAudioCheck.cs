@@ -159,6 +159,23 @@ public static class InjuryAudioCheck
         }
         Ok(audible,$"R29.9 / R0.9 / R51B.24 masking estimate, each cue at an ordinary distance against the heartbeat at its loudest: every cue has a critical band at least 10 dB above it (lowest {worstKey} +{Math.Min(worst,99):0} dB): "+string.Join("; ",verdict));
 
+        // R0.9: a creature behind the player stays placed behind: its cues are fully 3D, the heartbeat is 2D and centred.
+        {
+            var behind=new List<string>();bool placed=true;
+            foreach(var key in new[]{"ScavengerStep","HoundAlert","Lunge"})
+            {
+                var at=listener.position-listener.forward*3f+Vector3.up*.2f;
+                var s=AudioCuePlayer.Play(key,at,key=="HoundAlert"?Bus.Voices:key=="Lunge"?Bus.Attacks:Bus.Footfalls,.48f);
+                if(!s){placed=false;behind.Add(key+" not emitted");continue;}
+                var local=listener.InverseTransformPoint(s.transform.position);
+                if(s.spatialBlend<.99f || local.z>-2.5f)placed=false;
+                behind.Add($"{key} spatial {s.spatialBlend:0.0} at {local.z:0.0} m (behind)");
+                s.Stop();
+            }
+            var voices=heart.GetComponents<AudioSource>();
+            bool centred=voices.Length>0 && voices.All(v=>v.spatialBlend==0);
+            Ok(placed && centred,$"R0.9: a creature behind the player is heard from behind: {string.Join(", ",behind)}; the heartbeat's {voices.Length} voices are 2D (spatial blend 0), so it never covers direction");
+        }
         // ---- the heartbeat's own controls ------------------------------------------------------------------------------
         GameSettings.HeartbeatVolume=0;foreach(var _ in Wait(1.2f))yield return null;
         int b0=heart.Beats;foreach(var _ in Wait(1.2f))yield return null;
