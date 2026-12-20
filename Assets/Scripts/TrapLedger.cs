@@ -51,6 +51,7 @@ public static class TrapLedger
         r.by=by;r.time=Time.time;r.day=KistaWorld.Live && KistaWorld.Live.plan!=null?KistaWorld.Live.plan.day:0;
         Writes++;
         Changed?.Invoke(t,was,t.State,by);
+        TrapSave.Store();
     }
     public static string Capture()
     {
@@ -70,7 +71,7 @@ public static class TrapLedger
     public static void Remove(string id,string what)
     {
         if(string.IsNullOrEmpty(id) || string.IsNullOrEmpty(what))return;
-        var r=Encounter(id);if(!r.removed.Contains(what))r.removed.Add(what);r.time=Time.time;Writes++;
+        var r=Encounter(id);if(!r.removed.Contains(what))r.removed.Add(what);r.time=Time.time;Writes++;TrapSave.Store();
     }
     public static bool Removed(string id,string what)=>Get(id) is Record r && r.removed.Contains(what);
     // A record for an encounter (or any placement) that is not a trap mechanism: ambushes keep their seed and survivors here.

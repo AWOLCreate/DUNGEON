@@ -69,6 +69,8 @@ public static class SaveVault
         yield return (AmbushLedger.StorageKey,"j");
         // Section 37.13: the creatures of the expedition in progress, with who earned each body (CreatureSave).
         yield return (CreatureSave.StorageKey,"j");
+        // Section 43: the trap ledger of the expedition in progress, beside it (TrapSave).
+        yield return (TrapSave.StorageKey,"j");
         foreach(var f in CaravanWorks.Fittings)yield return (c+".Level."+f.id,"i");
         yield return (c+".Packed","s");yield return (c+".Day","i");
         foreach(var k in new[]{"Treated","Mended","Brewed"})yield return (c+"."+k,"i");

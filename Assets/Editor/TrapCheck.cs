@@ -432,5 +432,24 @@ public static class TrapCheck
         bool navStill=!NavMesh.SamplePosition(pit2.transform.position,out var n2,.25f,NavMesh.AllAreas) || n2.position.y<pit2.FloorY-1;
         Ok(grew && kept && navStill,$"overnight the ruins grow, the old traps keep their states and are not rebuilt, the open pit stays a hole in the rebaked mesh; {night.Count-countBefore} new traps in the new tiles");
         Ok(TrapLedger.All.All(r=>r.day>=1 && !string.IsNullOrEmpty(r.tile)),"each record carries its tile identity, seed and the day it last changed");
+        // -- Saved with the creatures (CreatureSave + TrapSave): a resume in the middle of the expedition --------------
+        var savedStates=dir.Placed.Where(t=>t).ToDictionary(t=>t.id,t=>t.State);
+        bool stored=TrapSave.Stored && TrapSave.Stores>0;
+        string creatures=CreatureSave.Capture(w);
+        int savedDay=w.plan.day;
+        // Built again from the seed (a new expedition id: a fresh ledger), the same day, then the save laid over it.
+        DungeonGenerationDirector.RegenerateDungeon();
+        foreach(var _ in Frames(12))yield return null;
+        w=KistaWorld.Live;
+        while(w.plan.day<savedDay && w.Grow())foreach(var _ in Frames(12))yield return null;
+        var fresh=dir.Placed.Where(t=>t).ToList();
+        bool wasFresh=fresh.Where(t=>savedStates.ContainsKey(t.id)).All(t=>t.State==TrapState.Armed);
+        var rep=CreatureSave.Restore(w,creatures);
+        foreach(var _ in Frames(3))yield return null;
+        var back=dir.Placed.Where(t=>t).ToList();
+        var pit3=back.OfType<SpikePit>().FirstOrDefault(x=>x.id==pit.id);
+        int match=back.Count(t=>savedStates.TryGetValue(t.id,out var s) && t.State==s),total=back.Count(t=>savedStates.ContainsKey(t.id));
+        Ok(stored && wasFresh && rep.ok && rep.traps>0 && match==total && total>0 && pit3 && pit3.Open && pit3.carve.enabled,
+            $"saved with the creatures: the trap ledger is stored on every change ({TrapSave.Stores} writes), and a world built again from the seed takes every trap's saved state back when the creature save is restored ({match} of {total} traps; creature save: {rep}; the opened pit open again){string.Concat(back.Where(t=>savedStates.TryGetValue(t.id,out var s) && t.State!=s).Select(t=>"; DIFFERS "+t.id+" "+t.State+" saved "+savedStates[t.id]))}");
     }
 }
