@@ -1008,8 +1008,9 @@ public sealed class DungeonGait
                         {
                             footStep[f]+=dt/Mathf.Max(.04f,tune.footStepTime);
                             float u=Mathf.Clamp01(footStep[f]);
-                            footOff[f]=footFrom[f]*(1-Mathf.SmoothStep(0,1,u));
-                            lift=Mathf.Sin(Mathf.PI*u)*tune.footStepLift;
+                            // Up first, then across, then down: the foot is clear of the floor while it travels.
+                            footOff[f]=footFrom[f]*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.8f,u)));
+                            lift=Mathf.Pow(Mathf.Sin(Mathf.PI*u),.6f)*tune.footStepLift;
                             if(u>=1){footStep[f]=-1;footOff[f]=Vector3.zero;footDown[f]=false;}
                         }
                         else if(hold && down)

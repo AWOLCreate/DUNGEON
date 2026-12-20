@@ -644,7 +644,7 @@ public static partial class RigCheck
                     float d=Vector3.ProjectOnPlane(balls[f].position-last[f],Vector3.up).magnitude;
                     planted+=dt;along+=Vector3.Dot(balls[f].position-last[f],way);
                     slide+=d;ankle+=Vector3.ProjectOnPlane(ankles[f].position-lastAnkle[f],Vector3.up).magnitude;
-                    if(d/dt>peak){peak=d/dt;peakAt=$"{(f==0?"left":"right")} foot {d*1000:F1} mm in {dt*1000:F1} ms{(c.Attack!=null?$" at {c.Progress:F2} of the strike":"")}";}
+                    if(d/dt>peak){peak=d/dt;peakAt=$"{time:F2} s in, {(f==0?"left":"right")} foot {d*1000:F1} mm in {dt*1000:F1} ms{(c.Attack!=null?$" at {c.Progress:F2} of the strike":"")}";}
                 }
                 was[f]=down;last[f]=balls[f].position;lastAnkle[f]=ankles[f].position;
             }
