@@ -21,7 +21,9 @@ public sealed class ScavMember
     public string id;
     MonsterBrain body;bool hadBody;
     // Once a member has had a body, losing it (a carved corpse cleared away) is death, never a return to the den.
-    public MonsterBrain brain {get=>body;set{body=value;if(value)hadBody=true;}}
+    public MonsterBrain brain {get=>body;set{body=value;if(value){hadBody=true;if(post.Length>0)PopulationLedger.Reserve(value,post);}}}
+    // Section 44 with the ecology ledger: one squad per actor. Held by another squad (an event, another ambush) = not free.
+    public bool HeldElsewhere(string by)=>brain && PopulationLedger.ReservedBy(brain) is string r && r.Length>0 && r!=by;
     public HuntSpawner den;       // the den it belongs to (its place there until it wakes)
     public int room=-1;           // its den room
     public ScavRole role;
@@ -59,12 +61,14 @@ public sealed class ScavGroup
     public int losses;
     public IEnumerable<ScavMember> Alive=>members.Where(m=>m.Alive);
     public int Survivors=>members.Count(m=>m.Alive);
-    public bool Eliminated=>Survivors==0;
+    // Eliminated only when the population ledger (sections 49-50, the authority on who lives) agrees no den of the group
+    // has a living creature or a place left to send.
+    public bool Eliminated=>Survivors==0 && !members.Select(m=>m.den).Where(d=>d).Distinct().Any(d=>PopulationLedger.GroupAlive(d.GetInstanceID()));
     public bool Wounded=>Alive.Any() && Alive.Average(m=>m.Health01)<AmbushTuning.Live.woundedAt;
     // What the group as a whole can act on: facts at least one surviving member knows.
     public IEnumerable<ScavFact> Known=>facts.Where(f=>f.knownBy.Any(k=>members.Any(m=>m.id==k && m.Alive)));
     public ScavMember Holder(ScavRole r)=>members.FirstOrDefault(m=>m.Alive && m.role==r);
-    public void ClearRoles(string post=null){foreach(var m in members)if(post==null || m.post==post){m.role=ScavRole.None;m.post="";}}
+    public void ClearRoles(string post=null){foreach(var m in members)if(post==null || m.post==post){if(m.brain && m.post.Length>0)PopulationLedger.Release(m.brain,m.post);m.role=ScavRole.None;m.post="";}}
     public override string ToString()=>$"{id} ({tribe}) {Survivors}/{members.Count} alive, dens [{string.Join(",",dens)}], territory [{string.Join(",",territory)}], morale {morale:F2}{(discovered?" discovered":"")}";
 
     // ---- Roles --------------------------------------------------------------------------------------------------------
@@ -73,7 +77,7 @@ public sealed class ScavGroup
     public bool Reserve(string post,Vector3 at,ScavRole[] required,ScavRole[] optional,out string why,out List<ScavMember> got)
     {
         why="";got=new();
-        var free=Alive.Where(m=>m.role==ScavRole.None).ToList();
+        var free=Alive.Where(m=>m.role==ScavRole.None && !m.HeldElsewhere(post)).ToList();
         var tune=AmbushTuning.Live;
         float Score(ScavMember m,ScavRole r)
         {
@@ -95,7 +99,7 @@ public sealed class ScavGroup
             var best=free.Where(m=>!picked.Any(p=>p.m==m)).OrderByDescending(m=>Score(m,r)).FirstOrDefault();
             if(best!=null)picked.Add((best,r));
         }
-        foreach(var (m,r) in picked){m.role=r;m.post=post;got.Add(m);}
+        foreach(var (m,r) in picked){m.role=r;m.post=post;if(m.brain)PopulationLedger.Reserve(m.brain,post);got.Add(m);}
         return true;
     }
 
@@ -148,6 +152,7 @@ public static class ScavengerGroups
     public static int Unspawned(HuntSpawner den)
     {
         if(!den || !den.monster || !den.enabled && den.Complete)return 0;
+        if(den.enabled)return den.Pending;   // the den's own count of places not yet sent (population ledger)
         int sent=den.GetComponentsInChildren<MonsterBrain>(true).Length;
         return Mathf.Max(0,den.count-sent);
     }

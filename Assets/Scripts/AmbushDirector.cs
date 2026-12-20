@@ -40,8 +40,17 @@ public sealed class AmbushDirector : MonoBehaviour
         DontDestroyOnLoad(home);
         Live=home.AddComponent<AmbushDirector>();
     }
-    void OnEnable()=>Stimulus.Raised+=Heard;
-    void OnDisable()=>Stimulus.Raised-=Heard;
+    void OnEnable(){Stimulus.Raised+=Heard;PopulationLedger.NightApplied+=OnNight;}
+    void OnDisable(){Stimulus.Raised-=Heard;PopulationLedger.NightApplied-=OnNight;}
+    // Section 47 has one authority: DungeonDirector.Overnight calls PopulationLedger.Night once per day change and raises
+    // NightApplied only the first time for a night id. The night's preparation follows that event; nothing here advances a day.
+    public NightReport LastReport {get;private set;}
+    void OnNight(NightReport r)
+    {
+        if(!world || world.plan==null || r.id!=PopulationLedger.NightId(world))return;
+        LastReport=r;pendingDay=r.day;waitFrames=0;
+        AmbushLedger.Changed();   // the night id is saved at once
+    }
     void Note(string line){Summary.Add(line);if(Summary.Count>400)Summary.RemoveAt(0);Debug.Log(line);}
     static bool Authority=>!DungeonParty.Guest;
 
@@ -57,7 +66,7 @@ public sealed class AmbushDirector : MonoBehaviour
         if(!world || world.plan==null || !AmbushTuning.Live.enabled || !Authority)return;
         if(!Ready(world)){waitFrames++;if(waitFrames<90)return;}
         if(!formed){ScavengerGroups.Form(world);formed=true;Formed++;Note($"AMBUSH groups seed {world.plan.seed} day {world.plan.day}: {string.Join("; ",ScavengerGroups.All)}");}
-        if(world.plan.day>watchedDay && pendingDay<0){pendingDay=world.plan.day;waitFrames=0;}
+        // (the night itself arrives through OnNight)
         if(pendingDay>=0)
         {
             if(!Ready(world) && waitFrames++<90)return;
@@ -194,6 +203,7 @@ public sealed class AmbushDirector : MonoBehaviour
         ScavengerGroups.Form(w);ScavengerGroups.Bind(w);
         Note($"AMBUSH NIGHT {nightId} seed {w.plan.seed}: {rule.label}{(carried?" (carried out at midnight: less time)":"")}");
         Note($"AMBUSH NIGHT before: {night.before}");
+        if(LastReport.id==nightId)Note($"AMBUSH NIGHT population {nightId}: {LastReport.survivors} alive, {LastReport.pending} in dens, {LastReport.dead} dead ({LastReport.killedByPlayers} to players, {LastReport.killedByCreatures} to creatures), groups {LastReport.groupsAlive} alive / {LastReport.groupsGone} gone");
         var candidates=new List<AmbushCandidate>();var budgets=new Dictionary<string,int>();
         foreach(var g in ScavengerGroups.All)
         {
@@ -499,12 +509,12 @@ public sealed class AmbushDirector : MonoBehaviour
                 var hider=c.crew.FirstOrDefault(m=>m.role==ScavRole.Hider);
                 if(hider==null)return "no hider";
                 if(!Unwatched(p.at))return "a player is too near to prepare unseen";
+                if(w.LitIn(p.room)==0)return "no lit fire to put out";
                 var b=hider.brain;
                 if(!b || b.Life.IsDead)
                 {
                     if(!hider.den || ScavengerGroups.Unspawned(hider.den)<=0)return "no body for the hider";
-                    hider.den.count=Mathf.Max(0,hider.den.count-1);
-                    b=CreatureVariants.Spawn(hider.den.monster,p.at,Quaternion.LookRotation(Vector3.ProjectOnPlane(p.facing,Vector3.up).normalized),w.transform);
+                    b=hider.den.SendTo(p.at,Quaternion.LookRotation(Vector3.ProjectOnPlane(p.facing,Vector3.up).normalized));
                     if(!b)return "spawn failed";
                     hider.brain=b;
                 }

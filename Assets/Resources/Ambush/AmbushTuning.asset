@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9444dd836bc2ee4498e7d97ee4b9501d, type: 3}
+  m_Name: AmbushTuning
+  m_EditorClassIdentifier: Assembly-CSharp::AmbushTuning
+  enabled: 1
+  thinkers: 00000000
+  groupHops: 2
+  territoryHops: 3
+  commRange: 14
+  sampleEvery: 0.5
+  woundedAt: 0.5
+  lossMorale: 0.25
+  perMember: 2
+  intelligence: 1
+  nightTime: 1
+  carriedOutTime: 0
+  access: 1
+  resources: 1
+  infrastructure: 1
+  maxBudget: 12
+  lightsCost: 2
+  alarmCost: 1
+  maxChangesPerNight: 5
+  localDanger: 7
+  days:
+  - label: 'Day 2: extra wires, relocated patrols, bait, simple coordination'
+    wires: 1
+    relocate: 1
+    bait: 1
+    coordination: 1
+    lights: 0
+    barricade: 0
+    secondary: 0
+    fallback: 0
+    tracking: 0
+    changes: 3
+  - label: 'Day 3: group ambushes, reinforced chokepoints, more active tracking'
+    wires: 2
+    relocate: 1
+    bait: 1
+    coordination: 2
+    lights: 1
+    barricade: 1
+    secondary: 0
+    fallback: 0
+    tracking: 1
+    changes: 4
+  - label: 'Day 4: secondary traps and fallback positions'
+    wires: 2
+    relocate: 1
+    bait: 1
+    coordination: 2
+    lights: 1
+    barricade: 1
+    secondary: 1
+    fallback: 1
+    tracking: 1
+    changes: 5
+  - label: 'Day 5 onward: capped, more sophisticated combinations'
+    wires: 2
+    relocate: 1
+    bait: 1
+    coordination: 3
+    lights: 1
+    barricade: 1
+    secondary: 1
+    fallback: 1
+    tracking: 1
+    changes: 5
+  shinyValue: 10
+  dropRadius: 2.4
+  watchedAngle: 35
+  spotAngle: 16
+  spotSeconds: 0.5
+  spotRange: 16
+  lightReveal: 0.55
+  releaseTell: 0.45
+  landRecover: 0.6
+  dropStagger: 0.8
+  landMin: 1
+  landMax: 2.6
+  distractRange: 12
+  distractSeconds: 2.5
+  knockedFall: 8
+  knockedStun: 1.6
+  clueEvery: 4.5
+  clueRange: 14

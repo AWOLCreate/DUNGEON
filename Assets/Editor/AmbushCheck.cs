@@ -279,6 +279,8 @@ public static class AmbushCheck
         AmbushLedger.Clear();
         AmbushLedger.Begin(w.plan.expedition);
         string again=AmbushDirector.Live.ApplyNight(w,w.plan.day,false);
+        bool popAgain=PopulationLedger.Night(w);
+        Ok(!popAgain && PopulationLedger.Applied(nightId) && AmbushLedger.PopulationNights.Contains(nightId),$"the single overnight authority (PopulationLedger) refuses the same night again; its id {nightId} is in the saved ambush book");
         foreach(var _ in Frames(5))yield return null;
         Ok(saved && again=="already applied" && GoldenBait.All.Count(x=>x)==baitsBefore && TrapMechanism.All.Count(t=>t)==trapsBefore && w.GetComponentsInChildren<LootItem>(true).Count(l=>!l.Claimed)==lootNow && AmbushLedger.Nights.Count(n=>n.id==nightId)==1,
             $"after a reload of the book (saved with the other stores: {saved}) the same night is refused ({again}): no new bait, traps or loot");

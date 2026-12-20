@@ -50,6 +50,8 @@ public static class AmbushLedger
         public List<Night> nights=new();
         public List<Encounter> encounters=new();
         public List<GroupRecord> groups=new();
+        // Every night id the population ledger (the single overnight authority) has applied for this expedition.
+        public List<string> applied=new();
     }
     static Book book=new();
     public static string Expedition=>book.expedition;
@@ -62,10 +64,13 @@ public static class AmbushLedger
     public static void Begin(string expedition)
     {
         if(expedition==book.expedition)return;
-        if(Load() && book.expedition==expedition)return;
+        if(Load() && book.expedition==expedition){Hand();return;}
         book=new Book{expedition=expedition??""};
     }
     public static bool Applied(string nightId)=>book.nights.Any(n=>n.id==nightId);
+    public static IReadOnlyList<string> PopulationNights=>book.applied;
+    // Gives the saved night ids back to the population ledger, so a reload never advances the same night twice.
+    static void Hand(){foreach(var id in book.applied)PopulationLedger.Remember(id);foreach(var n in book.nights)PopulationLedger.Remember(n.id);}
     public static Night Get(string nightId)=>book.nights.FirstOrDefault(n=>n.id==nightId);
     public static Night Record(Night n){book.nights.Add(n);Changed();return n;}
     public static Encounter Find(string id)=>book.encounters.FirstOrDefault(e=>e.id==id);
@@ -76,14 +81,21 @@ public static class AmbushLedger
         if(g==null){g=new GroupRecord{id=id};book.groups.Add(g);}
         return g;
     }
-    public static void Changed(){Writes++;Store();}
+    public static void Changed()
+    {
+        Writes++;
+        string prefix=book.expedition+":";
+        foreach(var id in PopulationLedger.AppliedNights)if(id.StartsWith(prefix) && !book.applied.Contains(id))book.applied.Add(id);
+        Store();
+    }
     public static string Capture()=>JsonUtility.ToJson(book);
     public static bool Restore(string json)
     {
         if(string.IsNullOrEmpty(json))return false;
         Book b;try{b=JsonUtility.FromJson<Book>(json);}catch{return false;}
         if(b==null)return false;
-        book=b;book.nights??=new();book.encounters??=new();book.groups??=new();
+        book=b;book.nights??=new();book.encounters??=new();book.groups??=new();book.applied??=new();
+        Hand();
         return true;
     }
     // The live copy in PlayerPrefs (SaveVault puts it in the save file with the other stores).

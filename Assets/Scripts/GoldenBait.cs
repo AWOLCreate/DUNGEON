@@ -130,8 +130,7 @@ public sealed class GoldenBait : MonoBehaviour
         }
         if(m.brain || !m.den || !m.den.monster)return null;
         if(ScavengerGroups.Unspawned(m.den)<=0)return null;
-        m.den.count=Mathf.Max(0,m.den.count-1);
-        var spawned=CreatureVariants.Spawn(m.den.monster,at,Quaternion.LookRotation(Inward),transform);
+        var spawned=m.den.SendTo(at,Quaternion.LookRotation(Inward));
         if(spawned)m.brain=spawned;
         return spawned;
     }
