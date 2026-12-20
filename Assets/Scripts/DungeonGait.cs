@@ -671,6 +671,13 @@ public sealed class DungeonGait
                 // A quickstep is a whole-body clip: the feet are part of it.
                 if(combat.ExtraWhole && HasPose(combat.ExtraPose))
                     Sample(strikes.clips[combat.ExtraPose],time,amount*Mathf.Clamp01(Mathf.Min(time*9,(1-time)*5)));
+                // A cast's gesture pose (most spells borrow the sword's "Draw") is an arm and torso gesture: it does not
+                // bring its own stance. Layered whole, it pulled both feet to the sword stance and back within a few
+                // frames each time the cast changed phase, whatever was in the hands.
+                else if(combat.Phase==CombatPhase.Switching && (combat.Casting || caster && caster.Stage!=CastStage.None))
+                {
+                    if(HasPose(combat.ExtraPose))Sample(strikes.clips[combat.ExtraPose],time,amount*Mathf.Clamp01(Mathf.Sin(time*Mathf.PI)*3),true);
+                }
                 else Layer(combat.ExtraPose,time,Mathf.Clamp01(Mathf.Sin(time*Mathf.PI)*3));
             }
         }

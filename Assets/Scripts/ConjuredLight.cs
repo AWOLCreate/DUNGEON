@@ -32,7 +32,11 @@ public sealed class ConjuredLight : MonoBehaviour
         light.follow=divine?40:5;
         home.transform.position=bearer.position+Vector3.up*1.3f+bearer.forward*.4f;
         var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Destroy(ball.GetComponent<Collider>());
+        // The primitive comes with a collider, and Destroy only takes it at the end of the frame: left on for that
+        // frame it stood inside the caster's own capsule and the controller pushed the caster a hand's width back.
+        var solid=ball.GetComponent<Collider>();
+        solid.enabled=false;
+        Destroy(solid);
         ball.transform.SetParent(home.transform,false);
         ball.transform.localScale=Vector3.one*(divine?.3f:.16f);
         ball.GetComponent<Renderer>().sharedMaterial=Interactable.Glow(rule!=null?rule.color:Color.white);
