@@ -111,6 +111,8 @@ public sealed class EcologyTuning : ScriptableObject
     [Tooltip("Furthest from the deposit under its nose that it can pick out the next one, metres.")] [Min(1)] public float hop=7;
     [Tooltip("Metres round the last deposit that it casts about in.")] [Min(1)] public float castRadius=4.5f;
     [Tooltip("Share of a scent that seeps through stone or a shut door (1: walls do not matter, 0: nothing passes).")] [Range(0,1)] public float scentThroughWalls=.4f;
+    [Tooltip("A creature knows the traps this near its first den (its home ground) and plans its roaming round them.")] [Min(0)] public float homeGround=45;
+    [Tooltip("How wide a berth a roaming route gives a trap the creature knows of, in metres.")] [Min(0)] public float trapBerth=2.5f;
     [Tooltip("Seconds between the sounds a tracking creature makes.")] [Min(.2f)] public float signEvery=2.4f;
     [Tooltip("Seconds it leaves a trail alone after losing it.")] [Min(0)] public float boredSeconds=45;
     [Header("Section 36: conflict")]

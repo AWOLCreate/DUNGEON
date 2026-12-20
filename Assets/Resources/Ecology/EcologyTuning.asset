@@ -281,6 +281,8 @@ MonoBehaviour:
   hop: 7
   castRadius: 4.5
   scentThroughWalls: 0.4
+  homeGround: 45
+  trapBerth: 2.5
   signEvery: 2.4
   boredSeconds: 45
   conflict:

@@ -136,6 +136,8 @@ public static partial class EcologyCheck
         if(beside<0)foreach(int closed in shut)foreach(int n in RoomGraph.Neighbours(closed))if(beside<0 && RoomGraph.Suits(houndDef,n))beside=n;
         tuning.Of(Tribe.Hound).roamRooms=3;tuning.Of(Tribe.Hound).roamEvery=4;
         p.gameObject.SetActive(false);                       // nobody to be drawn to
+        // This row is about which rooms may be kept, so the traps in the passages by the gate do not pen the pack in.
+        bool wary=MonsterBrain.TrapWary;MonsterBrain.TrapWary=false;
         var pack=new List<MonsterBrain>();
         if(beside>0)for(int i=0;i<3;i++){var one=Place(world,"Hound",RoomGraph.Position(beside)+Vector3.right*(i-1)*2);if(one)pack.Add(one);}
         yield return null;
@@ -152,7 +154,7 @@ public static partial class EcologyCheck
                 if(zone)nearCaravan=Mathf.Min(nearCaravan,Flat(one.Origin,zone.transform.position));
             }
         }
-        p.gameObject.SetActive(true);
+        p.gameObject.SetActive(true);MonsterBrain.TrapWary=wary;
         Ok(beside>0 && pack.Count>0 && seen.Count>=2 && !trespass,
             $"safe and guarded rooms: Hounds set down in {(beside>0?plan.rooms[beside].id:"-")} beside {(RoomGraph.Neighbours(beside).Contains(0)?"the gate room":"a closed room")} roamed {string.Join(", ",seen.Select(r=>plan.rooms[r].id))} for 150 s and never took a den in {string.Join(", ",shut.Select(r=>plan.rooms[r].id+" ("+plan.rooms[r].theme+")"))}{(zone?$"; nearest den to the caravan {nearCaravan:0} m":"")}");
         EcologyTuning.Swap(original);PopulationLedger.Force=null;

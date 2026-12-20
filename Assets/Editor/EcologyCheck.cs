@@ -26,7 +26,9 @@ public static partial class EcologyCheck
         EditorApplication.update+=Tick;
         // The generated dungeon's first population depends on the save's novice grace (every other den empty on a new character's first day).
         // The world trials take the full population whatever the test copy's save says, so their counts are the same every run.
-        if(mode!="lab" && mode!="more"){NoviceGrace.Enabled=false;NoviceGrace.EarlyRamp=false;}
+        MonsterBrain.TrapWary=Arg("-ecoWary","on")!="off";
+        // -ecoGrace forced gives the thinned first-day dungeon of a new character instead (every other den empty).
+        if(mode!="lab" && mode!="more"){if(Arg("-ecoGrace","off")=="forced")NoviceGrace.Forced=true;else{NoviceGrace.Enabled=false;NoviceGrace.EarlyRamp=false;}}
     }
     static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log("ECO "+(pass?"PASS ":"FAIL ")+what);}
