@@ -177,3 +177,24 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 ## Standing order 2026-12-19 (person)
 Every ledger row must be implemented and verified. No accepted deviations, no 'not applicable' for missing content (build skeleton/flying tribes, greatshields, ranged lookout, lower level, remaining tactic patterns, creature save, etc). Heartbeat takes auditioned and approved by the person (recorded set stays default; synth fallback kept). Only multiplayer remains on hold.
+
+## UI overhaul (2026-12-20)
+Owner brief: Documentation/UI/BRIEF.md (verbatim) with image notes in Documentation/UI/REFERENCES.md. Specialist definition: .claude/agents/dungeon-ui-art-director.md (the session registry could not load it live, so the specialist runs as a general-purpose worker given the same definition; report separately). Worktree .SP-ui, branch sp/ui, Unity copy .SPM-c. Status lives in Documentation/UI/UI_STATUS.md / HANDOFF.md (written by the specialist on sp/ui). Order: audit, shared primitives plus compact inventory proof, title, camp/armory/mirror, remaining surfaces, HUD, the two travel moments. The earlier ledger work (sections 1-51) continues in parallel; multiplayer stays on hold.
+
+## FINAL STAGE: dungeon-release-polisher  —  WAITING FOR TEAM (recorded 2026-12-20)
+Brief saved at Documentation/Polish/RELEASE_POLISH_BRIEF.md (Part I lead gate, Part II polisher). NOT launched. No agent definition exists for it yet (create only after the gate passes; fresh lead authorization per run). Nobody may start it proactively; the earlier docs-only Polish director is a separate historical role.
+Run ID: DUNGEON-2026-12-20-A. Directed scope: super prompt sections 1-51 (all ledger rows Done-verified, multiplayer on hold excluded by the owner), the UI overhaul (Documentation/UI), then release polish. Checkout: C:\Users\Titan\Documents\Dungeon, master.
+
+Roster (field order: worker | assignment | result | integrated | open work | acceptance). Updated whenever a worker reports.
+- rig (a96f1655, then none) | sections 2-6 | pass 9 merged 508c552; RigCheck 274/0 | yes | Open rows R? partial (staff-hand FP view, dagger Cut end) in ledger | pending final audit
+- equipment (ab7868e8) | 7-14 | passes 1-6 merged | yes | Healing Light free-hand rule (equipment rule) | pending
+- casting (a2411de1) | 15-18 | pass 3 + addendum merged | yes | controls page Q shared by Feint and Draw/sheathe; heard audio unverified | pending
+- executions (aa5d0702) | 19-23 | pass 3 merged 38fb69b | yes | real-build glow measurement | pending
+- injury (a5358565) | 26-32 | pass 7 merged | yes | optional | accepted for its passes
+- lighting: first agent af9c9252 STOPPED by lead 2026-12-20 (replaced); lighting3 on Fable ad460f55 | 24-25 | sp/lighting2 merged b6d83a3; lighting3 RUNNING | no | LightCheck.Run full, entrance cost, draw counters | not accepted
+- traps (a17b9ea6) STOPPED, replaced by stairs3 on Fable a2d1c700 | 38-43 + stairs | stairs2 merged 91bbf61; stairs3 RUNNING | no | every Gallery leads down | not accepted
+- ecology (a85d7640) | 33-37, 49-50 | passes 1-5 merged 87b13f5; ecology6 RUNNING | no | Brute radius, fixture restore trial, ledger rows | not accepted
+- ambushes (a5275017) | 44-48 | pass 3 merged e106fc3; ambushes4 RUNNING | no | resume of ambush state, verified rows, funnel crates | not accepted
+- QA (a7e11af8) | 51 | pass 4 merged; qa5 RUNNING | no | row transfer, expedition rerun, perf attribution, RT.7 decision (owner) | not accepted
+- UI art director (a6db10fd, Fable) | UI overhaul brief | RUNNING, first assignment (audit + shared primitives + inventory proof) | no | everything after the inventory proof | not accepted
+Gate (Part I section 2) is CLOSED: workers running, upstream fixes not yet integrated, QA not complete, UI not complete. Do not launch until every box passes and the roster is reconciled with live task state.

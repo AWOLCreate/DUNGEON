@@ -71,7 +71,7 @@ public sealed class AmbushPattern : MonoBehaviour
         var to=point-cam.position;
         return to.magnitude<=range && Vector3.Angle(cam.forward,to)<=angle && TrapAnchors.Sight(cam.position,point);
     }
-    void WakeAll(string why,Health target){foreach(var p in posts)if(p && p.Holding)p.Wake(why,target,target?target.transform.position:Vector3.zero);}
+    void WakeAll(string why,Health target){foreach(var p in posts)if(p && p.Holding && p.Encounter==id)p.Wake(why,target,target?target.transform.position:Vector3.zero);}
 
     // ---- Setting up ------------------------------------------------------------------------------------------------------
     public static AmbushPattern Make(KistaWorld w,Kind kind,string id,ScavGroup g)
