@@ -12,7 +12,7 @@ using Object=UnityEngine.Object;
 public static partial class CastCheck
 {
     static string LookOut=>Path.GetFullPath(Application.dataPath+"/../CastLook/");
-    static void Shot(string name,bool world=false)
+    static void Shot(string name,bool world=false,bool bar=true)
     {
         const int W=1920,H=1080;
         var cam=p.playerCamera;
@@ -28,6 +28,7 @@ public static partial class CastCheck
             tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();
             Directory.CreateDirectory(LookOut);
             if(world)File.WriteAllBytes(LookOut+name+"_frame.png",tex.EncodeToPNG());
+            if(!bar){Debug.Log("CAST data captured "+name);return;}
             // The bar, four times larger.
             const int cx=760,cy=40,cw=400,ch=150,k=4;
             var src=tex.GetPixels(cx,cy,cw,ch);
@@ -125,6 +126,4 @@ public static partial class CastCheck
 }
 public static partial class CastCheck
 {
-    static IEnumerator SoundRun(){yield break;}
-    static IEnumerator DeliveryRun(){yield break;}
 }

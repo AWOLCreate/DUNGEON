@@ -82,6 +82,40 @@ public sealed class SpellEffect : MonoBehaviour
         e.line.sharedMaterial=Ink(a.tint);e.line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         for(int i=0;i<points.Count;i++)e.line.SetPosition(i,points[i]);
     }
+    // A burst as the hands delivered it. The look is sized by the burst that was really set off (a seal's is tighter, a
+    // braced staff's wider), and it is drawn so that the caster can read it from where they stand: a burst at arm's
+    // length is a crescent in front of the fist and not a dome over the eyes; a burst around the caster, who stands
+    // inside it, is a ring running out along the ground.
+    public static void Burst(AbilityDefinition a,Vector3 at,float radius,Manifestation form,Vector3 forward)
+    {
+        var e=Make(a.displayName+" flash",null,a,at,Mode.Arc,radius*2);
+        e.ends=Time.time+.3f;
+        bool grounded=Physics.Raycast(at,Vector3.down,out var floor,2.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        var feet=grounded?floor.point+Vector3.up*.03f:at+Vector3.down*1.3f;
+        switch(form)
+        {
+            case Manifestation.Melee:
+                // The crescent swings about the caster at arm's length, as a blade's would; the pop is where it lands.
+                SpellVisual.Slash(at-forward*1.25f+Vector3.down*.3f,forward,a.tint,1.45f,100,.4f);
+                SpellVisual.Burst(at+forward*.35f+Vector3.down*.2f,a.tint,Mathf.Min(.5f,radius*.28f),.4f);
+                break;
+            case Manifestation.Self:
+                // Seen from inside: a ring running out along the ground, and for a moment a low wall of wisps at the edge.
+                SpellVisual.Wave(feet,a.tint,radius,.7f);
+                e.look=SpellVisual.Zone(feet,a.tint,radius);
+                e.ends=Time.time+.55f;
+                break;
+            case Manifestation.Area:
+                if(a.id=="frost_nova"){Show(a,at,radius*2,.3f);break;}
+                SpellVisual.Burst(at,a.tint,Mathf.Max(.6f,radius),.6f);
+                SpellVisual.Wave(feet,a.tint,radius,.6f);
+                break;
+            default:
+                if(Mathf.Approximately(radius,a.radius) || a.id=="frost_nova")Show(a,at,radius*2,.3f);
+                else SpellVisual.Burst(at,a.tint,Mathf.Max(.6f,radius),.6f);
+                break;
+        }
+    }
     public static void Flash(AbilityDefinition a,Vector3 at,float range=4,float seconds=.25f)
     {
         var e=Make(a.displayName+" flash",null,a,at,Mode.Arc,range);
@@ -117,7 +151,7 @@ public sealed class SpellEffect : MonoBehaviour
     void OnDestroy()
     {
         // A standing zone outlives this object for the moment it takes to dissolve; an orb goes with its bolt.
-        if(look && mode==Mode.Area){look.transform.SetParent(null);look.End();}
+        if(look && (mode==Mode.Area || mode==Mode.Arc)){look.transform.SetParent(null);look.End();}
     }
     void Fly()
     {

@@ -51,14 +51,18 @@ public sealed partial class AbilityCaster : MonoBehaviour
     void Tell(string text,bool denied=true,int slot=-1)
     {
         LastResult=text;
-        if(!denied || quiet)return;
+        // The dead are not told no: a cast cut short by death ends without the refusal sound.
+        if(!denied || quiet || health && health.IsDead)return;
         if(slot>=0 && slot<deniedAt.Length)deniedAt[slot]=Time.unscaledTime;
         if(Time.unscaledTime<nextDeny)return;
-        nextDeny=Time.unscaledTime+.4f;
+        nextDeny=Time.unscaledTime+CastTuning.Live.denySoundEvery;
         AudioCuePlayer.UI("Denied");
     }
     // Word from the host about an order this guest sent.
     public void Report(string text,bool denied=true)=>Tell(text,denied);
+    // What the last effect came to ("Missed", "Recalled", the ability's name). Kept for trials and the dev trace; it is
+    // not put on screen (section 18: no floating combat text).
+    public string Outcome {get;private set;}="";
     internal static int IndexOf(AbilityDefinition a)
     {
         var all=AbilityLibrary.All;
@@ -131,8 +135,13 @@ public sealed partial class AbilityCaster : MonoBehaviour
             }
             case Manifestation.Melee:
                 // Let go at arm's length: a short burst in front of the fist.
-                Blast(a,Chest+Flat(Look)*1.3f,-Flat(Look),Mathf.Max(a.radius*.6f,1.3f)*live.Radius);
+            {
+                // A wall nearer than arm's length: it bursts on this side of the wall, not beyond it.
+                var ahead=Flat(Look);float arm=1.3f;
+                if(Physics.Raycast(Chest,ahead,out var stop,arm+.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && !Mine(stop.collider) && !stop.collider.GetComponentInParent<MonsterBrain>())arm=Mathf.Max(.2f,stop.distance-.25f);
+                Blast(a,Chest+ahead*arm,-ahead,Mathf.Max(a.radius*.6f,1.3f)*live.Radius);
                 return;
+            }
             case Manifestation.Self:
                 Blast(a,transform.position+Vector3.up*.4f,Vector3.up,Mathf.Max(a.radius,2)*live.Radius);
                 return;
@@ -232,7 +241,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         Cue(a.impactCue,at,Bus.Combat,.6f);
         HuntCue.Burst(at,a.tint,26,Vector3.up);
         SpellEffect.Flash(a,at,4,.6f);
-        combat.Announce("Raised a companion");
+        Outcome="Raised a companion";
     }
     Health HealTarget(AbilityDefinition a)
     {
@@ -256,7 +265,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
         if(AbilityMastery.Mine(this))AbilityMastery.Struck(a,m,amount);
         if(!m.Life.IsDead)StatusBearer.FromAbility(m,a.id);
         HuntCue.Burst(point,a.tint,8,-dir);
-        Cue(a.impactCue,point,Bus.Attacks,.5f);
+        // Inside a burst the burst itself is the sound: one cue, not one more for every creature caught in it.
+        if(!inBurst)Cue(a.impactCue,point,Bus.Attacks,.5f);
     }
     // Balance (teamwork): a healer mends a companion fully and themself at half. A lone priest leans on dressings and
     // caution; a party with a priest leans on the priest.
@@ -329,7 +339,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 }
                 if(struck==0)Cue("Swipe",Chest,Bus.Combat,.35f);
                 else if(a.id=="shield_bash" && bag)bag.Wear(GearSlot.OffHand,1);
-                combat.Announce(struck>0?a.displayName:"Missed");
+                Outcome=struck>0?a.displayName:"Missed";
                 break;
             case AbilityTargeting.AroundSelf:
                 Around(a);
@@ -361,7 +371,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 else if(a.id=="divine_light")ConjuredLight.Cast(transform,LightKind.DivineLight);
                 Cue(a.impactCue,Chest,Bus.Combat,.45f);
                 HuntCue.Burst(Chest,a.tint,12,Vector3.up);
-                combat.Announce(a.displayName);
+                Outcome=a.displayName;
                 break;
             case AbilityTargeting.Ally:
                 if(a.id=="resurrection"){Raise(a,pendingTarget);break;}
@@ -369,7 +379,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 if(target.IsDead || (target.transform.position-transform.position).magnitude>a.range+1){Fail("Lost the target");return;}
                 Mend(target,a,a.amount);
                 Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.45f);
-                combat.Announce(target==health?"Healed":"Healed companion");
+                Outcome=target==health?"Healed":"Healed companion";
                 break;
             case AbilityTargeting.Movement:
                 if(a.id=="phantom_step"){dash=Flat(Moving())*a.range/.15f;dashLeft=.15f;break;}
@@ -421,7 +431,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         }
         if(struck<0)Cue(a.impactCue,Chest,Bus.Attacks,.45f);
         else if(struck==0 && a.id=="whirlwind")Cue("Swipe",Chest,Bus.Combat,.35f);
-        combat.Announce(struck==0 && a.id=="whirlwind"?"Missed":a.displayName);
+        Outcome=struck==0 && a.id=="whirlwind"?"Missed":a.displayName;
     }
     void Chain(AbilityDefinition a)
     {
@@ -437,7 +447,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         {
             points.Add(Aim(a.range,out var miss)?miss.point:eye+Look*a.range);
             SpellEffect.Arc(a,points);
-            combat.Announce("No target");
+            Outcome="No target";
             return;
         }
         // Each creature is struck at most once per cast.
@@ -510,40 +520,51 @@ public sealed partial class AbilityCaster : MonoBehaviour
     // A burst at a point: everything hostile within the radius that the point can see.
     void Blast(AbilityDefinition a,Vector3 point,Vector3 normal,float radius)
     {
-        SpellEffect.Flash(a,point+normal*.2f,radius*2,.3f);
+        LastBurst=(point,radius);
+        SpellEffect.Burst(a,point+normal*.2f,radius,live.manifestation,Flat(Look));
         if(a.id=="fireball" || a.id=="meteor")StatusZone.Kindle(point,radius);
         var origin=point+normal*.25f;
-        foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
+        inBurst=true;
+        try{foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));}
+        finally{inBurst=false;}
         HuntCue.Burst(point,a.tint,16,normal);
         Cue(a.impactCue,point,Bus.Attacks,.6f);
         if(live.linger>0)StartCoroutine(Linger(a,live,origin,radius,live.linger));
     }
     // A patch left where a blast landed (a conduit that makes the spell linger): each second, a third of the blast
     // again to what stands in it, with the power the cast was committed with.
+    public int LingerTicks {get;private set;}
+    public int LingerHarm {get;private set;}
+    // Where the last burst was set off and how wide (for trials and the dev trace).
+    public (Vector3 point,float radius) LastBurst {get;private set;}
     System.Collections.IEnumerator Linger(AbilityDefinition a,CastPower power,Vector3 at,float radius,float seconds)
     {
         power.linger=0;
-        for(float end=Time.time+seconds,next=Time.time+1;Time.time<end;)
+        // The patch is there to be seen for as long as it burns, at the size it harms.
+        var ground=Physics.Raycast(at+Vector3.up*.3f,Vector3.down,out var floor,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?floor.point+Vector3.up*.03f:at;
+        var patch=SpellVisual.Zone(ground,a.tint,radius);
+        if(patch)owned.Add(patch);
+        // One tick at each whole second the patch has stood: a 3 s patch gives exactly three.
+        float began=Time.time;
+        for(int tick=1;tick<=Mathf.FloorToInt(seconds+.001f);tick++)
         {
-            yield return null;
-            if(Time.time<next)continue;
-            next+=1;
-            SpellEffect.Flash(a,at,radius*1.5f,.3f);
-            var keep=live;live=power;
-            try{foreach(var m in Foes(at,radius,radius))Hurt(m,a,Mathf.Max(1,a.amount/3),m.Center,Flat(m.transform.position-at));}
-            finally{live=keep;}
+            while(Time.time<began+tick)yield return null;
+            SpellVisual.Wave(ground,a.tint,radius,.45f);
+            LingerTicks++;
+            var keep=live;live=power;inBurst=true;int caught=LingerHarm;
+            try{foreach(var m in Foes(at,radius,radius)){int had=m.Life.CurrentHealth;Hurt(m,a,Mathf.Max(1,a.amount/3),m.Center,Flat(m.transform.position-at));LingerHarm+=had-m.Life.CurrentHealth;}}
+            finally{live=keep;inBurst=false;}
+            // One quiet cue for a tick that caught something.
+            if(LingerHarm>caught)Cue(a.impactCue,at,Bus.Attacks,.3f);
         }
+        if(patch){owned.Remove(patch);patch.End();}
     }
+    bool inBurst;
 
-    // A staff, a holy symbol, robes: equipped gear that strengthens one school. The item named in except is left out:
-    // the conduit a cast is made through gives its strength as conductivity, once, and not here as well.
-    public static float GearPower(Inventory pack,AbilityCategory c,ItemDefinition except=null)
-    {
-        float bonus=0;
-        if(pack)foreach(var i in pack.items)
-            if(i.equipped && i.definition && i.definition!=except)bonus+=c==AbilityCategory.Arcane?i.definition.arcane:c==AbilityCategory.Divine?i.definition.divine:0;
-        return 1+bonus;
-    }
+    // What worn gear (robes, rings: never anything held) adds to one school, as a multiplier. Casting does not use
+    // this: a cast's power is EquipmentStats.SpellPower, where a held conduit counts once, as conductivity. Kept for
+    // callers that only want the worn share, and routed through the same EquipmentStats figure so the two cannot differ.
+    public static float GearPower(Inventory pack,AbilityCategory c,ItemDefinition except=null)=>1+EquipmentStats.WornBonus(pack,c);
     // What this caster pays: mastery first, then any set that makes mana cheaper (EquipmentSets).
     public float Cost(AbilityDefinition a)=>AbilityMastery.Cost(a)*(a.resource==AbilityResource.Mana?GearEffects.Mana(this):1);
     // EquipmentStats.SpellPower: 1 + what the attributes add x the conductivity the cast was committed with + what worn
@@ -585,8 +606,6 @@ public sealed partial class AbilityCaster : MonoBehaviour
         // under it do) and with the text size setting.
         HudPaint.Scale(GameSettings.HudScale,new Vector2(sw*.5f,sh));
         bool dungeon=AnyScene || CampHub.Sparring || SceneManager.GetActiveScene().name=="DungeonScene";
-        if(CharacterSkills.Preset==StartingPreset.None && !FirstSteps.Showing)
-            HudPaint.Label(new Rect(sw*.5f-160,sh-150,320,22),"Press K to choose a starting kit",key);
         // The slots sit above the mana, posture and stamina meters, so nothing covers their names.
         float x0=sw*.5f-(4*66-4)*.5f, y=sh-154;
         bool any=false;
