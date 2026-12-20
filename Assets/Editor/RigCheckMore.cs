@@ -742,6 +742,7 @@ public static partial class RigCheck
         var others=new List<(string name,float slide)>();
         var moving=new List<(string name,float rate,float walk)>();
         var loose=new Dictionary<string,float>();
+        var toggledFree=new List<float>();var toggledHeld=new List<float>();float shoved=0;
         float holdWas=RigTuning.Live.footHold,strideWas=RigTuning.Live.strideKeep,lockWas=RigTuning.Live.gaitLock;
         AbilityCaster.AnyScene=true;
         var caster=c.GetComponent<AbilityCaster>();
@@ -878,17 +879,23 @@ public static partial class RigCheck
                 var toggle=AbilityLibrary.All.FirstOrDefault(a=>a.unavailable==null && a.resource==AbilityResource.Mana && CastRules.Mode(a)==CastMode.Toggle);
                 if(toggle!=null)
                 {
-                    foreach(var _ in Rest())yield return null;
-                    caster.ResetCooldowns();c.RefillReserves();hp.RestoreFullHealth();
-                    Place();
-                    foreach(var _ in Seconds(.8f))yield return null;
-                    var m=new FootMeter();
-                    bool on=caster.CastFor(toggle);
-                    for(float end=Time.time+1.8f;Time.time<end;){yield return null;m.Sample();}
-                    caster.CastFor(toggle);
-                    for(float end=Time.time+1f;Time.time<end;){yield return null;m.Sample();}
-                    if(holdNow>0 && on)others.Add(($"toggle {toggle.id}",m.slide));
-                    Note($"feet {mode} toggled cast ({toggle.id}, began {on}, {caster.LastResult}): {m.Text}");
+                    // Five times over: the pose under a toggle must not move the feet at all, with the holds off as well.
+                    for(int round=0;round<5;round++)
+                    {
+                        foreach(var _ in Rest())yield return null;
+                        caster.ResetCooldowns();c.RefillReserves();hp.RestoreFullHealth();
+                        Place();
+                        foreach(var _ in Seconds(.8f))yield return null;
+                        var m=new FootMeter();
+                        bool on=caster.CastFor(toggle);
+                        Vector3 castFrom=p.transform.position;
+                        for(float end=Time.time+1.8f;Time.time<end;){yield return null;m.Sample();shoved=Mathf.Max(shoved,Vector3.ProjectOnPlane(p.transform.position-castFrom,Vector3.up).magnitude);}
+                        caster.CastFor(toggle);
+                        for(float end=Time.time+1f;Time.time<end;){yield return null;m.Sample();}
+                        if(on)(holdNow>0?toggledHeld:toggledFree).Add(m.slide);
+                        if(holdNow>0 && on && round==0)others.Add(($"toggle {toggle.id}",m.slide));
+                        Note($"feet {mode} toggled cast {round+1} of 5 ({toggle.id}, began {on}, {caster.LastResult}): {m.Text}");
+                    }
                 }
                 else Note($"feet {mode} toggled cast: no toggle spell in the library");
             }
@@ -991,6 +998,8 @@ public static partial class RigCheck
         Ok(rows.Count>=8 && worst<FeetMost,$"through {rows.Count} standing attacks, and the moment after each, the ball of no planted foot slides more than {FeetMost*100:F0} cm in all (worst {worst*100:F1} cm: {(rows.Count>0?rows.OrderByDescending(r=>r.slide).First().name:"-")})");
         float worstOther=others.Count>0?others.Max(r=>r.slide):9;
         Ok(others.Count>=11 && worstOther<FeetMost,$"through {others.Count} other standing actions ({string.Join(", ",others.Select(o=>o.name))}) the ball of no planted foot slides more than {FeetMost*100:F0} cm in all (worst {worstOther*100:F1} cm: {(others.Count>0?others.OrderByDescending(r=>r.slide).First().name:"-")})");
+        Ok(toggledFree.Count==5 && toggledHeld.Count==5 && toggledFree.Max()<.02f && toggledHeld.Max()<.02f && shoved<.005f,
+            $"a toggled cast leaves the feet where they are, five times over: the ball of a planted foot slides at most {(toggledHeld.Count>0?toggledHeld.Max()*100:-1):F1} cm in all, and {(toggledFree.Count>0?toggledFree.Max()*100:-1):F1} cm with the foot holds switched off (the pose itself; each under 2 cm); the caster's own position moves {shoved*1000:F1} mm as the light appears");
         if(moving.Count>0)
         {
             var bad=moving.OrderByDescending(r=>r.rate-r.walk).First();
