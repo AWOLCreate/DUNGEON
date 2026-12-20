@@ -42,6 +42,10 @@ public sealed class ClueLights : MonoBehaviour
             if(groupOf.TryGetValue(key,out int i)){var g=groups[i];g.Encapsulate(r.bounds);groups[i]=g;}
             else{groupOf[key]=groups.Count;groups.Add(r.bounds);}
         }
+        // Pieces whose centres are within a metre share one light (a gas vent and the residue on the floor under it).
+        for(int a=0;a<groups.Count;a++)
+            for(int b=groups.Count-1;b>a;b--)
+                if((groups[a].center-groups[b].center).sqrMagnitude<1){var g=groups[a];g.Encapsulate(groups[b]);groups[a]=g;groups.RemoveAt(b);}
     }
     readonly List<Bounds> groupScratch=new();
 
@@ -107,8 +111,9 @@ public sealed class ClueLights : MonoBehaviour
             var at=s.at+Vector3.up*(.25f+s.size*.3f);
             if(s.face!=Vector3.zero){at=s.at+s.face*(Vector3.Dot(cam.transform.position-s.at,s.face)>=0?.35f:-.35f);}
             light.transform.position=at;
-            light.range=Mathf.Clamp(t.clueRange+s.size*.6f,.8f,2.2f);
-            light.intensity=t.clueIntensity*k;
+            light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
+            // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
+            light.intensity=t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
             light.enabled=true;
         }
         for(int i=n;i<pool.Count;i++)pool[i].enabled=false;
