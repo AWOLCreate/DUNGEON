@@ -30,7 +30,9 @@ public interface IExecutable
     int Cap(int amount);
 }
 
-public enum ExecutionShape { Humanoid, Low, Large, Quadruped }
+// Nonhumanoid: bodies with no torso of a person or a beast to aim at (crystal hides, burrowers, crawlers, mimics);
+// they are finished at their own core joint. Appended last so serialized values keep their meaning.
+public enum ExecutionShape { Humanoid, Low, Large, Quadruped, Nonhumanoid }
 // Why a finishing strike ended. Completed means it reached its impact and played out.
 public enum ExecutionEnd { Completed, Replaced, Disabled, Died, TargetLost, Misaligned, Scene, Disconnected }
 

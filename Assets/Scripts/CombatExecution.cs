@@ -144,6 +144,12 @@ public sealed partial class CombatController
         }
         return Mathf.Max(0,free);
     }
+    // R20.4/R20.5 decision: the player is posed procedurally by DungeonGait from baked strike poses (written to the bones,
+    // not played as Animator clips), so Animator.MatchTarget and Mecanim IK do not apply, and root motion is never used (it would move
+    // the first-person view). Alignment is root-motion-free: a short step through the CharacterController (grounded,
+    // collision-checked, capped by the variant lunge and by Room); the feet are placed on the ground by the gait's own
+    // two-bone leg solver (DungeonGait.Leg) as the body steps, and the
+    // hands by the weapon grip of the baked pose. The view never turns.
     // The approach: the remaining distance to the variant's standoff, spread over the wind-up, through the character
     // controller (FirstPersonController.Move). No rotation: the player's view stays where the player put it.
     Vector3 AlignStep(float dt)
