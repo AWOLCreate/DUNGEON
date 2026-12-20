@@ -195,7 +195,7 @@ public sealed class PopulationLedger : MonoBehaviour
     static void Note(ActorRecord rec)
     {
         var b=rec.actor;
-        if(!b)return;
+        if(!b || !b.Life)return;
         rec.position=b.transform.position;rec.den=b.Origin;
         rec.health=b.Life.CurrentHealth;rec.maxHealth=b.Life.maxHealth;
         rec.intent=b.State;rec.tier=b.Tier;
@@ -284,7 +284,7 @@ public sealed class PopulationLedger : MonoBehaviour
         }
         foreach(var a in actors)
         {
-            if(!a.dead && (!a.actor || a.actor.Life.IsDead))
+            if(!a.dead && (!a.actor || a.actor.Life && a.actor.Life.IsDead))
             {
                 // Gone without a blow we saw (cleared away by its owner at dawn, a scene change): it is no longer counted alive.
                 a.dead=true;if(a.diedAt<0)a.diedAt=Clock();

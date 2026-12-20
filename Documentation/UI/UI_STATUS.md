@@ -115,6 +115,7 @@ SaveCheck passed 22 checks. BeginnerCampaignCheck passed 28. CampaignCheck.Run r
 
 Boss regression follow-up
 
-PhaseIIITest.Sovereign failed one of 82 checks on three runs. The real unarmed swing reported no overlap. Adjusting the test distance and waiting for grounded state did not resolve it, so that experiment was reverted. No boss collision or damage rules were changed for this failure. Logs GuildRegressionPhaseIIITestSovereign, GuildBossRetry and GuildBossReach remain in Dungeon-logs. This failure is unresolved.
+PhaseIIITest.Sovereign failed one of 82 checks on three runs. The real unarmed swing reported no overlap. Adjusting the test distance and waiting for grounded state did not resolve it, so that experiment was reverted. No boss collision or damage rules were changed for this failure. Logs GuildRegressionPhaseIIITestSovereign, GuildBossRetry and GuildBossReach remain in Dungeon-logs. This historical failure was addressed in the later full-verification fixture. FullVerificationBossTorso and FullVerificationBossTorsoRepeat2 each passed 85 checks. See VERIFICATION.md for the setup correction and the original failed attempts.
+
 
 

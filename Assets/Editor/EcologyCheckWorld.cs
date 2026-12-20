@@ -292,9 +292,24 @@ public static partial class EcologyCheck
 
         // ---- Section 35: a pack of Hounds roams connected rooms on the mesh; a Brute stays on its ground.
         var houndDef=Resources.Load<MonsterDefinition>("Hunt/Hound");var bruteDef=Resources.Load<MonsterDefinition>("Hunt/Brute");
+        int SuitedTerritory(int first)
+        {
+            var seen=new System.Collections.Generic.HashSet<int>{first};
+            var todo=new System.Collections.Generic.Queue<int>();
+            todo.Enqueue(first);
+            while(todo.Count>0)
+            {
+                int room=todo.Dequeue();
+                foreach(int next in RoomGraph.Neighbours(room))
+                    if(!seen.Contains(next) && RoomGraph.Suits(houndDef,next) &&
+                       RoomGraph.Hops(first,next)<=tuning.Of(Tribe.Hound).roamRooms)
+                    {seen.Add(next);todo.Enqueue(next);}
+            }
+            return seen.Count;
+        }
         int start=-1;
         for(int i=plan.rooms.Count-1;i>0 && start<0;i--)
-            if(RoomGraph.Suits(houndDef,i) && RoomGraph.Neighbours(i).Count(n=>RoomGraph.Suits(houndDef,n))>=1 && Flat(RoomGraph.Position(i),home)>45)start=i;
+            if(RoomGraph.Suits(houndDef,i) && SuitedTerritory(i)>=3 && Flat(RoomGraph.Position(i),home)>45)start=i;
         int still=-1;
         for(int i=1;i<plan.rooms.Count && still<0;i++)
             if(i!=start && RoomGraph.Suits(bruteDef,i) && Flat(RoomGraph.Position(i),home)>45 && RoomGraph.Hops(start,i)>1)still=i;

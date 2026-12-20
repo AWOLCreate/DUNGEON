@@ -207,6 +207,7 @@ public sealed class AmbushPerch : MonoBehaviour
     bool Rehome(Vector3 at)
     {
         var b=Brain;
+        if(!b || !b.Life){HomeWhy="initializing";return false;}
         HomeWhy=b.Life.IsDead?"dead":b.Target?"has a target ("+b.Target.name+")":b.Committed?"mid-blow":!b.isActiveAndEnabled?"brain off":b.State==HuntState.Flinch||b.State==HuntState.Stagger?"staggered":!MonsterBrain.Fits(b.data,at,out _)?"no room at "+at.ToString("F1"):"";
         if(b.Resettle(at)){HomeWhy="homed";return true;}
         if(HomeWhy=="")HomeWhy="refused (migrating or no way)";
@@ -214,7 +215,7 @@ public sealed class AmbushPerch : MonoBehaviour
     }
     public bool AlertQuarry()
     {
-        if(!Brain || Brain.Life.IsDead || !Quarry || Quarry.IsDead)return false;
+        if(!Brain || !Brain.Life || Brain.Life.IsDead || !Quarry || Quarry.IsDead)return false;
         // The arch is its ground now: a home left behind across the ruins would pull it off the chase at once (its leash).
         if((Brain.transform.position-Brain.Origin).magnitude>Brain.Leash*.5f && !Rehome(Brain.transform.position)){Brain.Strand();Homed=(Brain.Origin-Brain.transform.position).magnitude<1;HomeWhy+="; stranded where it landed";}
         Alerted=Brain.Alert(Quarry.transform,Quarry.transform.position);
@@ -234,7 +235,7 @@ public sealed class AmbushPerch : MonoBehaviour
     void Struck(CombatImpact hit)
     {
         Hits++;
-        if(!Hidden || Brain.Life.IsDead)return;
+        if(!Hidden || !Brain || !Brain.Life || Brain.Life.IsDead)return;
         var by=hit.source?hit.source.GetComponentInParent<Health>():null;if(by && by!=Brain.Life)Quarry=by;
         if(Owner)Owner.Disturbed(this,by);
         AudioCuePlayer.Play(Brain.data.tribe+"Hurt",Head,Bus.Voices,.45f);

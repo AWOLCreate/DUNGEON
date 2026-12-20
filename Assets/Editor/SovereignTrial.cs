@@ -345,19 +345,38 @@ public static partial class PhaseIIITest
             Check(seamClosed!=BodyPart.Gap && vol.Rules(BodyPart.Gap).health<1,"the seams are closed plate in Phase I");
             Check(vol.Rules(BodyPart.Head).health>1 && vol.Rules(BodyPart.Joint).health>1 && vol.Rules(BodyPart.Plate).health<1,"helm and gaps hurt more, plate less");
             // A real swing lands through the regions, not the hull.
+            int regionHealthBefore=king.Life.CurrentHealth;
+            king.Life.ConfigureState(king.Life.BaseMaxHealth,king.Life.BaseMaxHealth,false);
+            // Supply the melee weapon this region-contact trial requires. Camp starts unarmed.
+            var contactBag=p.GetComponent<Inventory>();
+            var contactSword=Resources.Load<ItemDefinition>("Armory/ArmoryIronShortsword");
+            var contactItem=contactSword?contactSword.Create():null;
+            fight.Guard(false);
+            for(int ready=0;ready<90 && !fight.CanChangeGear;ready++)yield return null;
+            bool armed=contactItem!=null && contactBag.AddItem(contactItem);
+            Debug.Log($"III contact setup definition {(contactSword?contactSword.name:"missing")} added {armed} phase {fight.Phase} canChange {fight.CanChangeGear} menu {fight.MenuOpen} count {contactBag.items.Count}");
+            if(armed)armed=contactBag.Equip(contactBag.items.FindLastIndex(item=>item.definition==contactSword && !item.equipped),GearSlot.MainHand);
+            for(int ready=0;ready<20 && fight.Weapon!=contactSword;ready++)yield return null;
+            Check(armed && fight.Weapon==contactSword,$"region-contact trial equips its sword (equip {armed}, held {(fight.Weapon?fight.Weapon.name:"none")})");
+            for(int ready=0;ready<90 && !fight.CanInteract;ready++)yield return null;
             {
-                // Stand at arm's length from the nearer knee and strike at it.
-                int knee=Enumerable.Range(0,vol.Regions).Where(i=>vol.PartAt(i)==BodyPart.Joint).OrderBy(i=>vol.Center(i).y).ThenBy(i=>-Vector3.Dot(vol.Center(i)-king.transform.position,fwd)).First();
-                var k=vol.Center(knee);var stand=k+fwd*.55f;stand.y=king.transform.position.y;
+                // Aim at the torso region, above the leg's moving armour plates.
+                int body=Enumerable.Range(0,vol.Regions).First(i=>vol.PartAt(i)==BodyPart.Body);
+                var k=vol.Center(body);var stand=k+fwd*1.1f;stand.y=king.transform.position.y;
                 MoveK(stand);
                 p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(k-stand,Vector3.up));
             }
             yield return null;
             float swingFrom=Flat(p.transform.position,king.transform.position);
             int kingHp=king.Life.CurrentHealth;
-            fight.Request(false);
+            var aimRoot=p.playerCamera.transform.parent;
+            var aimBefore=aimRoot.localRotation;
+            aimRoot.localRotation=Quaternion.Euler(-25,0,0);
+            fight.Aim(AttackDirection.Thrust);
+            Check(fight.Request(false),"region-contact swing is accepted after equipping");
+            aimRoot.localRotation=aimBefore;
             var pts=new Vector3[8];float closest=99;string near="";
-            for(int i=0;i<40 && king.Life.CurrentHealth==kingHp;i++)
+            for(int i=0;i<90 && king.Life.CurrentHealth==kingHp;i++)
             {
                 if(fight.Attack!=null && fight.Phase==CombatPhase.Active)
                 {
@@ -373,6 +392,9 @@ public static partial class PhaseIIITest
             Debug.Log($"III sovereign swing closest {closest:F2} to {near}");
             Debug.Log($"III sovereign real swing {kingHp}->{king.Life.CurrentHealth} part {fight.LastPart} reason {fight.Contact.Reason} weapon {(fight.Weapon?fight.Weapon.name+" reach "+fight.Weapon.reach:"none")} from {swingFrom:F2} king {king.Phase}");
             Check(king.Life.CurrentHealth<kingHp && king.LastPart==fight.LastPart,"a real swing lands on a region");
+            for(int ready=0;ready<90 && !fight.CanChangeGear;ready++)yield return null;
+            Check(contactBag.Unequip(contactBag.items.FindIndex(item=>item.definition==contactSword && item.equipped)),"region-contact fixture releases its sword");
+            king.Life.ConfigureState(king.Life.BaseMaxHealth,regionHealthBefore,false);
             for(int i=0;i<200 && fight.Attack!=null;i++)yield return null;
         }
         {var settle=Settle();while(settle.MoveNext())yield return settle.Current;}

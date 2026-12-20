@@ -6,7 +6,7 @@ Latest clarification from the owner defines phase transitions as camp, dungeon a
 
 Integration evidence for commit 5d6b69b was built from an archive of committed Assets, Packages and ProjectSettings under Dungeon-polish/ui-integration-source, rather than the dirty main checkout. UICommittedBuild succeeded. Its phases run completed both motion modes with zero logged player errors. UICommittedInventory passed 76 checks. UICommittedRelease is the regular-player build log. The regular player is Dungeon-polish/GuildRelease/Dungeon.exe. The build uses an isolated DungeonUI/DungeonUiShots save profile. Developer screenshot drivers remain inactive in the regular build.
 
-The briefly added boss-caption experiment was removed after this clarification. Existing boss animation, awakening effects and banner are retained. The unrelated Sovereign strike regression remains recorded below in UI_STATUS.md.
+The briefly added boss-caption experiment was removed after this clarification. Existing boss animation, awakening effects and banner are retained. The Sovereign strike fixture and ecology fixture were corrected during full verification. See VERIFICATION.md for the later repeated passes, live two/four-player routes, audio checks, performance measurements and explicit hardware/environment limits. Earlier failed attempts remain in the logs.
 
 Work is in the Dungeon checkout. Use the .SPM-c mirror for editor checks. The Windows development player is Dungeon-polish/GuildPreview/Dungeon.exe, product DungeonUI/DungeonUiShots. Launch normally for manual review. The -uishots driver uses a sandbox character. Its screenshots and append-only logs are in Dungeon-polish/GuildPreviewShots. Read the last run for each script.
 

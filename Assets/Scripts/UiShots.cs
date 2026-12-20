@@ -127,7 +127,8 @@ public sealed partial class UiShots : MonoBehaviour
     }
     void Quiet()
     {
-        foreach(var s in FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.gameObject.SetActive(false);
+        // Leave the den hierarchy active so explicit overnight spawns receive Awake.
+        foreach(var s in FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
         foreach(var m in MonsterBrain.Living.ToArray())if(m)m.gameObject.SetActive(false);
         // A boulder trap resting at the head of the stair fills the whole view: put aside for the capture pose only.
         int hid=0;foreach(var b in FindObjectsByType<RollingBoulder>(FindObjectsInactive.Include,FindObjectsSortMode.None)){if(b.gameObject.activeSelf)hid++;b.gameObject.SetActive(false);}
