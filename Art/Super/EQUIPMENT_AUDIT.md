@@ -122,10 +122,19 @@ stow point and both profiles; held-conduit descriptions now state their Magic Co
   greatstaff/orb; resurrection <- seal/scepter/chime/talisman/relic. Models are kitbashed from the shared materials.
 - Iron Dirk: a single one-handed dagger beside the paired Twin Fangs.
 - Pilgrim Scepter 90/100 accepted. Blessed Mace mapped to the enchanted sword row (75/85).
-- Not built, deviation: braced two-handed shield defence and shield charge. The off-hand two-hand path is for weapons (it
-  makes the item the active weapon and its moveset the combo set); a braced shield needs a guard-only grip with its own
-  guard pose and a charge attack with a body shove, which means new CombatController guard/charge rules in a file executions
-  and injury are also changing. Shields stay one-handed and refuse the grip with "Ward is held in one hand".
-- Not authored: standard and archmage staffs and an enchanted sword item (rows exist in GripTuning; the Staff and Mace cover
-  the kinds' spells).
+- Braced shields (pass 3, R7.19/R10.9): shields with a block share of at least GripTuning.braceFrom (0.08: the Ward, the
+  Wooden Shield) are medium shields and versatile; from towerFrom (0.18) a tower shield (new Iron Tower Shield,
+  Loadout/Shields). Shift + the grip key braces the shield in both hands through HandGrip's off-hand path (the main
+  weapon is stowed and given back on return). While braced CombatController takes the shield's two-handed profile:
+  its set (MovesShieldBrace / MovesTowerBrace: held BraceStance and BraceGuard poses from DungeonGrips, no parry, guard
+  arc 150/170, block effort and pressure lowered for a steadier guard), its guard factor on the shield's block share
+  (x1.3 / x1.45) and its gait (x0.72 / x0.6). The set's strikes are the shield charge (ShieldCharge clip): a committed
+  strike from the shield arm, one forward rush (ShieldBrace, 6.5 / 5.2 m/s, decaying with the body's impulses), posture
+  pressure x3 (x the profile's charge factor), light damage, and the shield covers the front until recovery. All brace
+  numbers are GripTuning brace rows (Inspector) seeded into each shield's two-handed profile. Hands are full while braced.
+- Pass 3 items: Oakheart Staff (standard staff 100/120), Archmage's Staff (115/140, INT grade up, Rare), Emberbrand
+  (enchanted sword 75/85). Sold by the guild shop by value; the dungeon's random arms list (DungeonFixtures.Armory) is
+  unchanged, so they are not floor loot yet (proposal for the fixtures owner: add the staffs to deeper caches).
+- CastingContext.Changed is raised from CombatController's gear refresh whenever what the hands hold or how changes
+  (equip, unequip, drop, break, grip, brace), exactly once; HandGrip no longer raises it itself.
 - Critical, execution, charge and hyperarmor profile values are data only until executions/charge read them.
