@@ -131,6 +131,17 @@ public sealed class ScavGroup
         }
         return passed;
     }
+    // Strictly inside a room's volume (no nearest-room fallback): two members count as sharing a room only when both are
+    // really in it, so a wall between them is never talked through.
+    public static int Within(KistaWorld w,Transform[] rooms,Vector3 at)
+    {
+        for(int i=0;i<rooms.Length && i<w.plan.rooms.Count;i++)
+        {
+            var r=w.plan.rooms[i];var local=rooms[i].InverseTransformPoint(at);
+            if(Mathf.Abs(local.z)<r.length/2 && Mathf.Abs(local.x)<r.width/2 && local.y>=-.5f && local.y<r.height)return i;
+        }
+        return -1;
+    }
     public static bool CanTalk(ScavMember a,ScavMember b,System.Func<Vector3,int> roomOf,float range)
     {
         if(a==null || b==null || !a.Alive || !b.Alive)return false;

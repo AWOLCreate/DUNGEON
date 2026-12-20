@@ -64,11 +64,20 @@ public static class AmbushSigns
             Prim(PrimitiveType.Cube,"fibre",parent,at+new Vector3((float)rng.NextDouble()-.5f,.01f,(float)rng.NextDouble()-.5f)*.4f,Quaternion.Euler(0,(float)rng.NextDouble()*180,0),new Vector3(.12f,.006f,.008f),Rope);
     }
     // A beam over an arch: something to crouch on and grip, a solid shelf against the wall (it casts a shadow).
-    public static GameObject Beam(Transform parent,Vector3 centre,Vector3 along,Vector3 inward,float length)
+    public static GameObject Beam(Transform parent,Vector3 centre,Vector3 along,Vector3 inward,float length,float depth=.6f)
     {
         var rot=Quaternion.LookRotation(inward.normalized,Vector3.up);
 
-        return Prim(PrimitiveType.Cube,"beam",parent,centre,rot,new Vector3(length,.26f,1.0f),Wood,true);
+        return Prim(PrimitiveType.Cube,"beam",parent,centre,rot,new Vector3(length,.26f,depth),Wood,true);
+    }
+    // The hide (section 48, "hide 2"): lashed boards and sacking on the passage edge of the beam. It screens the crouching
+    // hider from anyone coming through the passage and is open toward the room, where the hider sits in plain view.
+    public static GameObject Screen(Transform parent,Vector3 bottomCentre,Vector3 along,Vector3 inward,float length,float height)
+    {
+        var rot=Quaternion.LookRotation(inward.normalized,Vector3.up);
+        var o=Prim(PrimitiveType.Cube,"hide screen",parent,bottomCentre+Vector3.up*height*.5f,rot,new Vector3(length,height,.07f),Wood,true);
+        for(int k=0;k<3;k++)Prim(PrimitiveType.Cube,"hide sacking",parent,bottomCentre+Vector3.up*(height*(.25f+.25f*k))+inward.normalized*.045f+along.normalized*((k-1)*length*.28f),rot*Quaternion.Euler(0,0,(k-1)*6),new Vector3(length*.3f,height*.3f,.02f),Rope);
+        return o;
     }
     // A cheap dust puff (falling grit): a few grey particles that fall and fade.
     static Material grit;

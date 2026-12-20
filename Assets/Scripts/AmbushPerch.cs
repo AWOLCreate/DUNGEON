@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 // Section 45: one Scavenger waiting overhead, on the beam above an arch, and how it comes down.
@@ -30,6 +31,11 @@ public sealed class AmbushPerch : MonoBehaviour
     public float FellFrom {get;private set;}
     public float FallSeconds {get;private set;}
     public Vector3 Head=>transform.position+Vector3.up*(Brain && Brain.data?Brain.data.height*.85f:1.2f);
+    // The room edge of the beam: where it steps off (clear of the beam below it).
+    public Vector3 Edge=>Perch+Facing*.34f-Vector3.up*sit;
+    float sit;
+    // The foot that hangs over the edge (a clue seen from below, through the top of the arch).
+    public Vector3 Foot{get{var f=Brain && Brain.Motion!=null?Brain.Motion.Joint("FootL"):null;return f?f.position:Edge-Vector3.up*.5f;}}
     float since,shiftAt,fallT,fallTotal;
     Vector3 fallFrom,sway;
     ParticleSystem grit;
@@ -48,7 +54,7 @@ public sealed class AmbushPerch : MonoBehaviour
     void Enter(Phase p){Now=p;since=Time.time;}
     void Hold()
     {
-        transform.position=Perch+sway;
+        transform.position=Perch+sway-Vector3.up*sit;
         var face=Time.time<glanceUntil?glance:Facing;
         if(face.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(face,Vector3.up),Now==Phase.Settling?1:Time.deltaTime*5);
     }
@@ -69,7 +75,13 @@ public sealed class AmbushPerch : MonoBehaviour
             case Phase.Settling:
                 // Its brain runs Start (motion, volumes) once before it is paused.
                 Hold();
-                if(Brain.Motion!=null){Brain.enabled=false;Enter(Phase.Waiting);shiftAt=Time.time+2;}
+                if(Brain.Motion!=null)
+                {
+                    Brain.enabled=false;Enter(Phase.Waiting);shiftAt=Time.time+2;
+                    // It sits on the edge of the beam, hips on the wood, legs over the side.
+                    var hip=Brain.Motion.Joint("Hip");
+                    if(hip)sit=Mathf.Clamp(hip.position.y-transform.position.y-.12f,0,1.2f);
+                }
                 break;
             case Phase.Waiting:
                 if(Time.time>=shiftAt)
@@ -79,12 +91,12 @@ public sealed class AmbushPerch : MonoBehaviour
                     sway=Quaternion.LookRotation(Facing)*new Vector3(Mathf.Sin(Time.time)*.12f,0,0);
                     Grit(4);
                 }
-                Hold();Pose("Guard");
+                Hold();Pose("Guard");Dangle();
                 break;
             case Phase.Telling:
-                Hold();Pose("Alert");
+                Hold();Pose("Alert");Dangle();
                 if(DropOn)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(Vector3.ProjectOnPlane(DropOn.transform.position-transform.position,Vector3.up).normalized+Facing*.01f),Time.deltaTime*6);
-                if(PhaseTime>=AmbushTuning.Live.releaseTell)Fall(Landing,Phase.Falling);
+                if(PhaseTime>=AmbushTuning.Live.releaseTell){transform.position=Edge;Fall(Landing,Phase.Falling);}
                 break;
             case Phase.Falling:
             case Phase.Knocked:
@@ -116,13 +128,24 @@ public sealed class AmbushPerch : MonoBehaviour
             }
         }
     }
-    void LateUpdate()
+    Transform legTop;
+    void Dangle()
     {
-        // One foot hangs over the edge of the beam while it waits.
+        // One foot hangs over the edge of the beam while it waits (applied right after the pose, so the position the
+        // spotting rules read is the one drawn).
         if(!Hidden || Brain==null || Brain.Motion==null)return;
         var foot=Brain.Motion.Joint("FootL");
-        var thigh=foot&&foot.parent?foot.parent.parent:null;
-        if(thigh)thigh.rotation=Quaternion.AngleAxis(-38,transform.right)*thigh.rotation;
+        // The top of the left leg: the highest joint above the foot whose parent also carries the other foot (the hips).
+        if(!legTop && foot){legTop=foot;while(legTop.parent && !legTop.parent.GetComponentsInChildren<Transform>().Any(t=>t.name=="FootR"))legTop=legTop.parent;if(legTop==foot)legTop=null;}
+        var thigh=legTop;
+        if(!thigh)return;
+        // Swing the thigh so the foot hangs down past the room edge of the beam (a clue seen from below).
+        var want=(Facing*.45f+Vector3.down).normalized;var have=foot.position-thigh.position;
+        // The other leg hangs too, a little further out.
+        var right=Brain.Motion.Joint("ThighR");var footR=Brain.Motion.Joint("FootR");
+        if(right && footR){var hr=footR.position-right.position;if(hr.sqrMagnitude>.0001f)right.rotation=Quaternion.FromToRotation(hr,(Facing*.7f+Vector3.down).normalized)*right.rotation;}
+
+        if(have.sqrMagnitude>.0001f)thigh.rotation=Quaternion.FromToRotation(have,want)*thigh.rotation;
     }
     void Pose(string clip,float progress=-1,float speed=1){if(Brain && Brain.Motion!=null)Brain.Motion.Play(clip,progress,speed);}
     public void Grit(int n){if(grit){grit.transform.position=Perch+Vector3.up*.05f+Facing*.2f;grit.Emit(n);}}
@@ -175,7 +198,7 @@ public sealed class AmbushPerch : MonoBehaviour
     // Where a body falls straight down from the perch.
     Vector3 Below()
     {
-        var at=transform.position+Vector3.up*.2f;
+        var at=(Hidden?Edge:transform.position)+Vector3.up*.2f;
         foreach(var h in Physics.RaycastAll(at,Vector3.down,30,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
         {
             if(h.collider.GetComponentInParent<Health>() || h.collider.isTrigger || h.distance<.5f || h.normal.y<.6f)continue;
@@ -189,14 +212,14 @@ public sealed class AmbushPerch : MonoBehaviour
         if(!Hidden || Brain.Life.IsDead)return;
         if(Owner)Owner.Disturbed(this,hit.source?hit.source.GetComponent<Health>():null);
         AudioCuePlayer.Play(Brain.data.tribe+"Hurt",Head,Bus.Voices,.45f);
-        Fall(Below(),Phase.Knocked);
+        var to=Below();transform.position=Edge;Fall(to,Phase.Knocked);
     }
     void Killed()
     {
-        if(Now==Phase.Released || Now==Phase.Landed){Enter(Phase.Released);return;}
+        if(Now==Phase.Released || Now==Phase.Landed){Enter(Phase.Released);if(Owner)Owner.Lost(this);return;}
         bool airborne=Now==Phase.Falling || Now==Phase.Knocked;
         if(Owner)Owner.Lost(this);
         if(airborne){Now=Phase.Dead;return;}   // keeps falling where it was going
-        Fall(Below(),Phase.Dead);
+        bool up=Hidden || Now==Phase.Settling;var below=Below();if(up)transform.position=Edge;Fall(below,Phase.Dead);
     }
 }

@@ -69,7 +69,9 @@ public static class AmbushPlanner
         {
             if(c.reason!=""){c.accepted=false;continue;}   // refused while it was drawn up (no cavity, no mechanism, no loot...)
             if(!bought.TryGetValue(c.group,out var mine))bought[c.group]=mine=new HashSet<string>();
-            if(!left.TryGetValue(c.group,out int budget) || budget<=0){c.reason="group has no preparation budget (eliminated or no means)";continue;}
+            if(!budgets.TryGetValue(c.group,out int start) || start<=0){c.reason="group has no preparation budget (eliminated or no means)";continue;}
+            int budget=left[c.group];
+            if(budget<=0){c.reason=$"over budget (spent all {start} points tonight)";continue;}
             string ruleWhy=Allowed(c.kind,rule,coordinated,wires);
             if(ruleWhy!=""){c.reason=ruleWhy;continue;}
             if(changes>=maxChanges){c.reason=$"night change cap reached ({maxChanges})";continue;}

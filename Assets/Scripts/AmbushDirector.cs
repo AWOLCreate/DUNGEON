@@ -115,7 +115,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(Time.time-b.HeardTime<tune.sampleEvery*1.5f)g.Learn("heard",b.HeardAt,RoomOf(b.HeardAt),day,b.HeardKind.ToString(),m);
                 if(m.role==ScavRole.None && m.Health01<tune.woundedAt){m.role=ScavRole.Retreat;Note($"AMBUSH {g.id}: {m.id} wounded, takes the Retreat role");}
             }
-            g.Share(RoomOf);
+            {var rs=w.Rooms;g.Share(x=>ScavGroup.Within(w,rs,x));}
             var gr=AmbushLedger.Group(g.id);
             gr.morale=g.morale;gr.eliminated=g.Eliminated;
             gr.dens.Clear();gr.dens.AddRange(g.dens.Select(d=>d>=0 && d<w.plan.rooms.Count?w.plan.rooms[d].id:"?"));

@@ -52,6 +52,8 @@ public sealed class GoldenBait : MonoBehaviour
     public string BaitTakenBy {get;private set;}="";
     public float LastDropAt {get;private set;}=-99;
     public ParticleSystem Dust {get;private set;}
+    // Why the last waiting frame did not drop (debug; the trial prints it).
+    public string Why {get;private set;}=""; 
     public AmbushDirector.BaitSite Site {get;private set;}
     readonly Dictionary<AmbushPerch,float> spotTime=new();
     float nextClue,signalledAt=-99,nearSince=-1;
@@ -70,10 +72,13 @@ public sealed class GoldenBait : MonoBehaviour
         gb.id=encounter;gb.tile=s.tile;gb.Group=g;gb.Site=s;gb.Door=s.door;gb.Inward=s.inward;gb.day=day;
         var up=Vector3.up;
         float beamTop=5.25f;
-        var perch=s.door+s.inward*.75f+up*beamTop;
+        // The hider crouches on the room edge of a narrow beam; the hide screens the passage edge.
+        var perch=s.door+s.inward*.62f+up*beamTop;
         // The beam over the arch, wide enough to reach over the climb line.
         float span=s.width+2.4f;
-        AmbushSigns.Beam(o.transform,s.door+s.inward*.55f+up*(beamTop-.13f),s.side,s.inward,span);
+        AmbushSigns.Beam(o.transform,s.door+s.inward*.45f+up*(beamTop-.13f),s.side,s.inward,span,.6f);
+        float ceiling=s.room>=0 && s.room<w.plan.rooms.Count?w.plan.rooms[s.room].height:beamTop+2;
+        AmbushSigns.Screen(o.transform,s.door+s.inward*.17f+up*beamTop,s.side,s.inward,s.width+.8f,Mathf.Clamp(ceiling-beamTop-.08f,.9f,1.7f));
         var climbFoot=s.climbFoot;
         float sign=Vector3.Dot(climbFoot-s.door,s.side)>=0?1:-1;
         var ropeTop=s.door+s.inward*.55f+s.side*sign*(s.width*.5f+.9f)+up*(beamTop-.2f);
@@ -191,11 +196,14 @@ public sealed class GoldenBait : MonoBehaviour
             foreach(var (p,_) in party)
             {
                 var eye=Eye(p);var to=h.Head-eye.position;float d=to.magnitude;
+                // The dangling foot, close and looked at: seen from below even where the hide screens the body.
+                var toFoot=h.Foot-eye.position;
+                if(toFoot.magnitude<8 && Vector3.Angle(eye.forward,toFoot)<=tune.spotAngle && TrapAnchors.Sight(eye.position,h.Foot)){seen=true;how="looked up at it";SpottedBy=p.name;break;}
                 if(d>tune.spotRange || !TrapAnchors.Sight(eye.position,h.Head))continue;
                 float ang=Vector3.Angle(eye.forward,to);
                 if(ang<=tune.spotAngle){seen=true;how="looked up at it";}
                 // From the room side it sits in plain view in front of whoever comes toward the arch.
-                else if(ang<=30 && d<10 && Vector3.Dot(p.transform.position-Door,Inward)>2.5f){seen=true;how="in plain view from the room side";}
+                else if(ang<=(p.playerCamera?p.playerCamera.fieldOfView*.5f:30) && d<12 && Vector3.Dot(p.transform.position-Door,Inward)>2.5f){seen=true;how="in plain view from the room side";}
                 else if(LightProbe.At(h.Head)>=tune.lightReveal && ang<=45){seen=true;how="lit up";}
                 if(seen){SpottedBy=p.name;break;}
             }
@@ -215,15 +223,16 @@ public sealed class GoldenBait : MonoBehaviour
         // The drop.
         foreach(var h in waiting)
         {
-            if(h.Distracted)continue;
+            if(h.Distracted){Why="distracted";continue;}
             var target=Choose(h,party,out bool looting);
-            if(target.h==null)continue;
+            if(target.h==null){Why="nobody perceived";continue;}
             float dz=Flat(target.p.transform.position-ZoneCentre).magnitude;
             bool inZone=dz<=tune.dropRadius || looting;
-            if(!inZone)continue;
-            bool watched=Watching(target.p,h.Head,tune.watchedAngle);
-            if(watched && !looting)continue;
-            if(!Landing(h,target.p,party,out var landing)){NoLanding++;continue;}
+            if(!inZone){Why=$"target {dz:F1} m from the zone";continue;}
+            bool watched=Watching(target.p,h.Head,tune.watchedAngle) || Watching(target.p,h.Foot,tune.watchedAngle);
+            if(watched && !looting){Why="watched";continue;}
+            if(!Landing(h,target.p,party,out var landing)){NoLanding++;Why="no landing";continue;}
+            Why="drop";
             if(h.Drop(target.h,landing))
             {
                 Drops++;LastDropAt=Time.time;
@@ -277,7 +286,7 @@ public sealed class GoldenBait : MonoBehaviour
             foreach(var (p,_) in party){var pf=Flat(p.transform.position-at).magnitude;if(pf<tune.landMin)clear=false;}
             if(Flat(predicted-at).magnitude<tune.landMin)clear=false;
             foreach(var o in hiders)if(o && o!=h && !o.Waiting && Flat(o.Landing-at).magnitude<1.3f)clear=false;
-            if(!clear || !TrapAnchors.Sight(h.Perch+Vector3.up*.5f,at+Vector3.up*.5f))continue;
+            if(!clear || !TrapAnchors.Sight(h.Edge+Vector3.up*.4f,at+Vector3.up*.5f))continue;
             // Prefer cutting the target off: in front of it, about one stride away.
             float cost=Flat(at-(predicted+ahead*1.3f)).magnitude;
             if(cost<best){best=cost;landing=at;found=true;}
@@ -304,7 +313,7 @@ public sealed class GoldenBait : MonoBehaviour
         BaitTaken=true;
         var at=Bait?Bait.transform.position:BaitSpot;
         var taker=party.OrderBy(x=>Flat(x.p.transform.position-BaitSpot).magnitude).FirstOrDefault();
-        bool inHand=taker.p && Flat(taker.p.transform.position-BaitSpot).magnitude<3;
+        bool inHand=taker.p && Flat(taker.p.transform.position-BaitSpot).magnitude<3.5f;
         BaitTakenBy=inHand?taker.p.name:taker.p?taker.p.name+" (from afar)":"unknown";
         var rec=Record;if(rec!=null){rec.baitTaken=true;rec.baitBy=BaitTakenBy;AmbushLedger.Changed();}
         Note($"bait taken by {BaitTakenBy}");
@@ -325,7 +334,7 @@ public sealed class GoldenBait : MonoBehaviour
         Note($"{h.Brain.name} killed in phase {h.Now}");
         if(hiders.All(x=>!x || x.Brain.Life.IsDead))
         {
-            Set(Now==Phase.Sprung?Phase.Spent:Phase.Defeated,"no hider left");
+            Set(Now==Phase.Sprung || Now==Phase.Spent?Phase.Spent:Phase.Defeated,"no hider left");
             WakeFlankers("hiders lost");
         }
     }
