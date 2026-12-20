@@ -16,6 +16,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod SuperCheck.Traps    traps per generated Kista run, seeds 1..10, days 1 and 2 (DungeonScene)
 //   -executeMethod SuperCheck.Corpse   harvest from monster-only kills and from player-damaged kills (CombatLab)
 //   -executeMethod SuperCheck.Expedition  section 51A two-day expedition from the camp [-superSeed N, default 11: seed 3 has one lone Scavenger since the den rules of 49.1, so no group to set the archway] (SuperCheckExpedition.cs)
+//   -executeMethod SuperCheck.Grow  the ruins grow twice on every seed of a sweep [-superSeeds a,b,c] (SuperCheckGrow.cs)
 // Each prints "SUPER results N checks, M failures".
 [InitializeOnLoad]
 public static partial class SuperCheck
@@ -53,7 +54,7 @@ public static partial class SuperCheck
         {
             if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>(mode=="expedition"?2700:1380))throw new TimeoutException("SuperCheck "+mode+" ran out of time");
-            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),"expedition"=>ExpeditionRun(),"authority"=>AuthorityRun(),_=>null};
+            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),"expedition"=>ExpeditionRun(),"authority"=>AuthorityRun(),"grow"=>GrowRun(),_=>null};
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
