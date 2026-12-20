@@ -101,6 +101,7 @@ public sealed class AmbushDirector : MonoBehaviour
     {
         ScavengerGroups.Form(w);   // a night's arrivals of a thinking tribe join or found a group
         int day=w.plan.day;var tune=AmbushTuning.Live;
+        var party=new List<(PlayerAttack p,Health h)>();foreach(var pa in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))if(pa.TryGetComponent<Health>(out var ph) && !ph.IsDead)party.Add((pa,ph));
         foreach(var g in ScavengerGroups.All)
         {
             foreach(var m in g.members)
@@ -140,6 +141,22 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(b.Target && b.Seen && b.Target.GetComponent<PlayerAttack>())g.Learn("seen",b.Target.transform.position,RoomOf(b.Target.transform.position),day,"player",m);
                 if(Time.time-b.HeardTime<tune.sampleEvery*1.5f)g.Learn("heard",b.HeardAt,RoomOf(b.HeardAt),day,b.HeardKind.ToString(),m);
                 if(m.role==ScavRole.None && m.Health01<tune.woundedAt){m.role=ScavRole.Retreat;Note($"AMBUSH {g.id}: {m.id} wounded, takes the Retreat role");}
+                // Prey that limps, bleeds or walks alone is remembered where it was seen (section 46's injured prey).
+                if(b.Target && b.Target.GetComponent<PlayerAttack>() && (b.Seen || (b.Target.transform.position-m.Eye).magnitude<=b.data.sight && TrapAnchors.Sight(m.Eye,b.Target.transform.position+Vector3.up*1.2f)))
+                {
+                    var prey=AmbushPattern.Prey(b.Target,party);
+                    if(prey!="")g.Learn("prey",b.Target.transform.position,RoomOf(b.Target.transform.position),day,prey,m);
+                }
+                // A wounded member falls back to its den on foot (a coordinated retreat, not a fight to the death).
+                if(m.role==ScavRole.Retreat && !m.retreating && tune.retreatWounded && g.dens.Count>0 && !b.GetComponent<AmbushErrand>() && !(b.TryGetComponent<AmbushPost>(out var ap) && ap.Holding) && !(b.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden))
+                {
+                    var den=w.Rooms[g.dens[0]].position;var member=m;var from=b.transform.position;
+                    if(Flat(den-from).magnitude>4 && AmbushErrand.Way(from,den)=="")
+                    {
+                        var job=AmbushErrand.Send(b,den,"fall back to the den",.5f,e=>{Note($"AMBUSH retreat {g.id}: {member.id} fell back {e.Walked:F0} m to its den");},e=>{member.retreating=false;Note($"AMBUSH retreat {g.id}: {member.id} could not fall back ({e.Outcome})");});
+                        if(job){job.flee=true;job.pace=tune.errandSpeed*1.4f;m.retreating=true;Note($"AMBUSH retreat {g.id}: {m.id} ({m.Health01*100:F0}% health) falls back from {from:F0} toward its den");}
+                    }
+                }
             }
             {var rs=w.Rooms;g.Share(x=>ScavGroup.Within(w,rs,x));}
             var gr=AmbushLedger.Group(g.id);
@@ -264,19 +281,33 @@ public sealed class AmbushDirector : MonoBehaviour
         if(g==null)return "no such group";
         if(c.roles.Length==0 && (!full || c.optionalRoles.Length==0))return "";
         var need=full?c.roles.Concat(c.optionalRoles).ToArray():c.roles;
-        var at=c.site is BaitSite s?s.door:c.site is Post p?p.at:Vector3.zero;
+        var at=c.site is BaitSite s?s.door:c.site is Post p?p.at:c.site is PatternSite ps?ps.zone:Vector3.zero;
+        // With optional roles, as many of them as there are free members (in order: the first optional role matters most);
+        // the optional parts nobody fills are dropped and not paid for.
+        if(full && c.optionalRoles.Length>0)
+        {
+            for(int k=c.optionalRoles.Length;k>=1;k--)
+                if(g.Reserve(c.note,at,c.roles.Concat(c.optionalRoles.Take(k)).ToArray(),null,out _,out c.crew))
+                {
+                    while(c.optional.Count>k)c.optional.RemoveAt(c.optional.Count-1);
+                    c.optionalRoles=c.optionalRoles.Take(k).ToArray();
+                    return "";
+                }
+            return "missing optional roles";
+        }
         return g.Reserve(c.note,at,need,null,out var why,out c.crew)?"":why;
     }
 
     // ---- Candidates ----------------------------------------------------------------------------------------------------
     public sealed class BaitSite
     {
-        public int room;public string tile;public Vector3 door,inward,side,bait,climbFoot,flankSpot,fallback;public float width;
+        public int room;public string tile;public Vector3 door,inward,side,bait,climbFoot,flankSpot,fallback,rearSpot,lookSpot;public float width;
         public TrapAnchor hide;public readonly List<Vector3> landings=new();
         public LootItem loot;public string lootFrom="";
         public List<ScavMember> crew=new();
     }
     public sealed class Post{public int room;public Vector3 at,facing;public string tile;}
+    public sealed class PatternSite{public int room,from=-1;public Vector3 lure,cover,zone,facing;public float radius=3;public List<Vector3> spots=new();public LootItem loot;public SpikePit pit;}
     IEnumerable<AmbushCandidate> Candidates(KistaWorld w,ScavGroup g,int day,DayRule rule,AmbushPlanner.Means means)
     {
         var list=new List<AmbushCandidate>();
@@ -313,7 +344,9 @@ public sealed class AmbushDirector : MonoBehaviour
                 c.score=s;c.site=site;c.evidence=ev(r)!=""?ev(r):other>=0?ev(other):"";
                 c.parts.Add(("bait@"+c.note,AmbushPlanner.Bait));c.parts.Add(("hide@"+c.note,AmbushPlanner.Hide));
                 c.optional.Add(("flank@"+c.note,AmbushPlanner.Hide));
-                c.roles=new[]{ScavRole.Hider};c.optionalRoles=new[]{ScavRole.Flanker};
+                if(site.rearSpot!=Vector3.zero)c.optional.Add(("rear@"+c.note,AmbushPlanner.Hide));
+                if(site.lookSpot!=Vector3.zero)c.optional.Add(("lookout@"+c.note,AmbushPlanner.Hide));
+                c.roles=new[]{ScavRole.Hider};c.optionalRoles=new[]{ScavRole.Flanker}.Concat(site.rearSpot!=Vector3.zero?new[]{ScavRole.Guard}:new ScavRole[0]).Concat(site.lookSpot!=Vector3.zero?new[]{ScavRole.Observer}:new ScavRole[0]).ToArray();
                 if(seenRooms.Count==0 && known.Count(f=>f.kind=="seen")==0)c.evidence="no sighting: territory and loot only";
                 // Section 44, reacting to discovery: a group whose bait was seen through trusts the trick less.
                 if(g.discovered){c.score*=.3f;c.evidence+=(c.evidence==""?"":"; ")+"their last bait was seen through";}
@@ -424,6 +457,116 @@ public sealed class AmbushDirector : MonoBehaviour
                 else c.parts.Add(("alarm@"+(line?line.tile:mend?mend.tile:newWay??"?"),AmbushPlanner.Alarm));
                 list.Add(c);
             }
+        // ---- Section 46's further patterns (AmbushPattern runs them once the members have walked to their places) ----
+        Vector3 DoorTo(int r,string wayId){var port=plan.rooms[r].ports.FirstOrDefault(p=>p.link==wayId);return port!=null?w.transform.TransformPoint(port.floor):Vector3.zero;}
+        var looseLoot=w.GetComponentsInChildren<LootItem>(false).Where(l=>l && !l.Claimed).ToList();
+        LootItem LootIn(int r)=>looseLoot.Where(l=>w.RoomHolds(r,l.transform.position)).OrderByDescending(l=>l.TotalValue).FirstOrDefault();
+        // False retreat: a wounded member in view in one room, waiting members just inside the next, cover beyond them.
+        foreach(int r in g.territory.Where(x=>x>0 && x<plan.rooms.Count).OrderByDescending(x=>seenRooms.Contains(x)))
+            foreach(var wy in plan.ways.Where(x=>(x.a==r || x.b==r) && !x.azure))
+            {
+                int q=wy.a==r?wy.b:wy.a;
+                if(q<=0 || !g.territory.Contains(q))continue;
+                var c=new AmbushCandidate{group=g.id,kind="falseretreat",tile=plan.rooms[q].id,note=$"{g.id}:falseretreat:{plan.rooms[r].id}>{plan.rooms[q].id}:d{day}",score=seenRooms.Contains(r)?2.2f:.7f,evidence=ev(r)!=""?ev(r):ev(q)};
+                c.parts.Add(("bait@lure:"+plan.rooms[r].id,AmbushPlanner.Bait));c.parts.Add(("hide@"+c.note,AmbushPlanner.Hide));c.optional.Add(("hide2@"+c.note,AmbushPlanner.Hide));
+                c.roles=new[]{ScavRole.Baiter,ScavRole.Hider};c.optionalRoles=new[]{ScavRole.Hider};
+                var dr=DoorTo(r,wy.id);var dq=DoorTo(q,wy.id);
+                var lure=FloorSpots(w,r,2).Where(x=>Flat(x-dr).magnitude>=3 && Flat(x-dr).magnitude<=7).OrderBy(x=>Flat(x-dr).magnitude).FirstOrDefault();
+                var hidden=FloorSpots(w,q,2.5f).Where(x=>Flat(x-dq).magnitude>=3.5f && Flat(x-dq).magnitude<=8 && (lure==Vector3.zero || !TrapAnchors.Sight(lure+Vector3.up*1.6f,x+Vector3.up))).OrderBy(x=>Flat(x-dq).magnitude).ToList();
+                var spots=new List<Vector3>();foreach(var x in hidden)if(spots.All(y=>Flat(y-x).magnitude>=2.5f)){spots.Add(x);if(spots.Count==2)break;}
+                var cover=spots.Count>0?FloorSpots(w,q,2).Where(x=>Flat(x-dq).magnitude>spots.Max(y=>Flat(y-dq).magnitude)+2).OrderByDescending(x=>Flat(x-dq).magnitude).FirstOrDefault(x=>Reachable(lure,x)):Vector3.zero;
+                if(dr==Vector3.zero || dq==Vector3.zero)c.reason="no doorway between the rooms";
+                else if(lure==Vector3.zero)c.reason="nowhere for the lure to stand in view";
+                else if(spots.Count==0)c.reason="nowhere to wait unseen past the doorway";
+                else if(cover==Vector3.zero)c.reason="no cover beyond the waiting place";
+                else{var zone=spots.Aggregate(Vector3.zero,(s,x)=>s+x)/spots.Count;c.site=new PatternSite{room=q,from=r,lure=lure,cover=cover,zone=zone,spots=spots,facing=dq-zone,radius=Mathf.Max(3,spots.Count>1?Flat(spots[0]-spots[1]).magnitude*.5f+2.5f:3)};}
+                list.Add(c);
+            }
+        // Closing jaw: a room with two ways in; a member waits beside each, both close when the party reaches the middle.
+        foreach(int r in g.territory.Where(x=>x>0 && x<plan.rooms.Count).OrderByDescending(x=>seenRooms.Contains(x)))
+        {
+            var doors=plan.rooms[r].ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).ToList();
+            var c=new AmbushCandidate{group=g.id,kind="closingjaw",tile=plan.rooms[r].id,note=$"{g.id}:closingjaw:{plan.rooms[r].id}:d{day}",score=seenRooms.Contains(r)?2f:.6f,evidence=ev(r)};
+            c.parts.Add(("hide@"+c.note+":a",AmbushPlanner.Hide));c.parts.Add(("hide@"+c.note+":b",AmbushPlanner.Hide));
+            c.roles=new[]{ScavRole.Flanker,ScavRole.Flanker};
+            if(doors.Count<2){c.reason="the room has only one way in";list.Add(c);continue;}
+            var pair=(from a in doors from b in doors where a!=b select (a,b)).OrderByDescending(x=>Flat(x.a-x.b).magnitude).First();
+            var centre=w.Rooms[r].position;
+            var axis=Flat(pair.b-pair.a).normalized;
+            Vector3 Beside(Vector3 door)=>FloorSpots(w,r,1.5f).Where(x=>Flat(x-door).magnitude>=2 && Flat(x-door).magnitude<=5 && Vector3.Cross(axis,Flat(x-door)).magnitude>=1.2f).OrderBy(x=>Flat(x-door).magnitude).FirstOrDefault();
+            var sa=Beside(pair.a);var sb=Beside(pair.b);
+            if(sa==Vector3.zero || sb==Vector3.zero)c.reason="nowhere to wait beside both doorways";
+            else c.site=new PatternSite{room=r,zone=centre,spots=new List<Vector3>{sa,sb},facing=Vector3.zero,radius=Mathf.Clamp(Flat(pair.a-pair.b).magnitude*.2f,2.2f,3.5f)};
+            list.Add(c);
+        }
+        // False corpse: a member lies by the treasure of a room as if dead; its breathing gives it away.
+        foreach(int r in g.territory.Where(x=>x>0 && x<plan.rooms.Count).OrderByDescending(x=>seenRooms.Contains(x)))
+        {
+            var loot=LootIn(r);
+            var c=new AmbushCandidate{group=g.id,kind="falsecorpse",tile=plan.rooms[r].id,note=$"{g.id}:falsecorpse:{plan.rooms[r].id}:d{day}",score=(seenRooms.Contains(r)?1.8f:.8f)+(loot?loot.TotalValue/200f:0),evidence=ev(r)!=""?ev(r):"treasure in "+plan.rooms[r].id};
+            c.parts.Add(("hide@"+c.note,AmbushPlanner.Hide));c.roles=new[]{ScavRole.Hider};
+            var lie=loot?FloorSpots(w,r,2).Where(x=>Flat(x-loot.transform.position).magnitude>=1 && Flat(x-loot.transform.position).magnitude<=2.6f).OrderBy(x=>Flat(x-loot.transform.position).magnitude).FirstOrDefault():Vector3.zero;
+            if(!loot)c.reason="no treasure lying in the room";
+            else if(lie==Vector3.zero)c.reason="no floor to lie on beside the treasure";
+            else c.site=new PatternSite{room=r,zone=lie,spots=new List<Vector3>{lie},facing=loot.transform.position-lie,loot=loot};
+            list.Add(c);
+        }
+        // Loot guard: a member keeps watch over loot in the group's den (or another room of theirs).
+        foreach(int r in g.dens.Concat(g.territory).Where(x=>x>0 && x<plan.rooms.Count).Distinct().Take(6))
+        {
+            var loot=LootIn(r);
+            var c=new AmbushCandidate{group=g.id,kind="lootguard",tile=plan.rooms[r].id,note=$"{g.id}:lootguard:{plan.rooms[r].id}:d{day}",score=(g.dens.Contains(r)?1.2f:.5f)+(loot?loot.TotalValue/300f:0),evidence=(g.dens.Contains(r)?"loot in their den ":"loot in ")+plan.rooms[r].id};
+            c.parts.Add(("hide@"+c.note,AmbushPlanner.Hide));c.roles=new[]{ScavRole.Guard};
+            var at=loot?FloorSpots(w,r,1.5f).Where(x=>Flat(x-loot.transform.position).magnitude>=1.5f && Flat(x-loot.transform.position).magnitude<=3.5f).OrderBy(x=>Flat(x-loot.transform.position).magnitude).FirstOrDefault():Vector3.zero;
+            if(!loot)c.reason="no loot to guard";
+            else if(at==Vector3.zero)c.reason="nowhere to stand by the loot";
+            else c.site=new PatternSite{room=r,zone=at,spots=new List<Vector3>{at},facing=w.Rooms[r].position-at,loot=loot};
+            list.Add(c);
+        }
+        // Stalk: where injured or isolated prey was seen, a member waits and attacks only prey that is hurt or alone.
+        {
+            var prey=known.Where(f=>f.kind=="prey" && f.room>0 && f.room<plan.rooms.Count).OrderByDescending(f=>f.day).FirstOrDefault();
+            int r=prey!=null?prey.room:-1;
+            var c=new AmbushCandidate{group=g.id,kind="stalk",tile=r>0?plan.rooms[r].id:"none",note=$"{g.id}:stalk:{(r>0?plan.rooms[r].id:"none")}:d{day}",score=2.5f,evidence=prey!=null?$"prey seen {prey.about} in {plan.rooms[r].id}":""};
+            c.parts.Add(("hide@"+c.note,AmbushPlanner.Hide));c.roles=new[]{ScavRole.Hider};
+            if(prey==null)c.reason="no injured or isolated prey seen";
+            else
+            {
+                var doors=plan.rooms[r].ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).ToList();
+                var at=FloorSpots(w,r,3).OrderByDescending(x=>doors.Count>0?doors.Min(d=>Flat(x-d).magnitude):0).FirstOrDefault(x=>Reachable(w.Rooms[r].position,x));
+                if(at==Vector3.zero)c.reason="nowhere to wait in the room";
+                else c.site=new PatternSite{room=r,zone=at,spots=new List<Vector3>{at},facing=prey.at-at};
+            }
+            list.Add(c);
+        }
+        // Pitfall funnel: crates either side of a hidden pit leave the open way across it; pressure from the group pushes
+        // prey onto it, and anything that does not know the pit falls in as readily.
+        foreach(var pit in TrapMechanism.All.OfType<SpikePit>().Where(x=>x && (x.Live || x.State==TrapState.Exposed || x.State==TrapState.Triggered || x.State==TrapState.Disabled)))
+        {
+            int r=g.territory.FirstOrDefault(x=>x>0 && x<plan.rooms.Count && w.RoomHolds(x,pit.transform.position));
+            if(r<=0)continue;
+            var doors=plan.rooms[r].ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).ToList();
+            var c=new AmbushCandidate{group=g.id,kind="funnel",tile=plan.rooms[r].id,note=$"{g.id}:funnel:{pit.id}:d{day}",score=seenRooms.Contains(r)?1.6f:.6f,evidence=(ev(r)!=""?ev(r)+"; ":"")+(pit.Discovered?"a pit the party has found, ":"a hidden pit, ")+pit.id};if(pit.Discovered)c.score*=.5f;
+            c.parts.Add(("barricade@"+c.note,AmbushPlanner.Barricade));
+            if(!pit.Live)c.parts.Add(("pit@"+pit.id,AmbushPlanner.Pit));   // an opened pit is covered again first (the cavity is there)
+            if(doors.Count<2){c.reason="the pit's room has only one way in";list.Add(c);continue;}
+            var pair=(from a in doors from b in doors where a!=b select (a,b)).OrderBy(x=>Mathf.Abs(Vector3.Cross(Flat(x.b-x.a).normalized,Flat(pit.transform.position-x.a)).magnitude)).First();
+            var axis=Flat(pair.b-pair.a).normalized;var side=Vector3.Cross(Vector3.up,axis);
+            float off=Vector3.Cross(axis,Flat(pit.transform.position-pair.a)).magnitude;
+            float half=Mathf.Max(pit.half.x,pit.half.y);
+            var crates=new List<Vector3>();
+            foreach(int s in new[]{1,-1})for(int k=0;k<4;k++)
+            {
+                var at=pit.transform.position+side*s*(half+.75f+k*1.05f);
+                if(!w.RoomHolds(r,at) || !TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1.5f) || !TrapAnchors.Headroom(new Vector3(at.x,y,at.z),.45f,1.2f))break;
+                if(doors.Any(d=>Flat(d-at).magnitude<1.6f))break;
+                crates.Add(new Vector3(at.x,y,at.z));
+            }
+            if(off>plan.rooms[r].width*.35f+1)c.reason="the pit is off the way between the doors";
+            else if(crates.Count<2)c.reason="no room either side of the pit for crates";
+            else c.site=new PatternSite{room=r,zone=pit.transform.position,spots=crates,facing=axis,pit=pit};
+            list.Add(c);
+        }
         // A net over a floor the party crosses (day 4+: a secondary trap): needs a wall to anchor it and a roof to hang it from.
         foreach(int r in g.territory.Where(x=>x>0 && x<plan.rooms.Count).OrderByDescending(x=>seenRooms.Contains(x)).Take(4))
         {
@@ -503,6 +646,16 @@ public sealed class AmbushDirector : MonoBehaviour
             }
         var site=new BaitSite{room=r,tile=room.id,door=door,inward=inward,side=side,width=width,hide=hide,bait=bait.position,climbFoot=climbFoot,flankSpot=flank,loot=loot,lootFrom=from};
         site.landings.AddRange(lands.Select(a=>a.position));
+        // Rear guard: inside the room's other way in (it holds the back while the hiders drop), or the far side of the room.
+        // Ranged lookout: well back in the room with a view of the passage, from where it signals the hiders.
+        {
+            var others=w.plan.rooms[r].ports.Where(p=>!string.IsNullOrEmpty(p.link)).Select(p=>w.transform.TransformPoint(p.floor)).Where(d=>Flat(d-door).magnitude>3).ToList();
+            var spots=FloorSpots(w,r,1.5f);
+            var back=others.Count>0?others.OrderByDescending(d=>Flat(d-door).magnitude).First():Vector3.zero;
+            site.rearSpot=back!=Vector3.zero?spots.Where(x=>Flat(x-back).magnitude>=1.5f && Flat(x-back).magnitude<=4).OrderBy(x=>Flat(x-back).magnitude).FirstOrDefault():spots.OrderByDescending(x=>Flat(x-door).magnitude).FirstOrDefault();
+            var passage=door-inward*4+Vector3.up*1.2f;
+            site.lookSpot=spots.Where(x=>Flat(x-door).magnitude>=8 && (flank==Vector3.zero || Flat(x-flank).magnitude>=4) && Flat(x-site.rearSpot).magnitude>=3 && TrapAnchors.Sight(x+Vector3.up*1.2f,passage)).OrderBy(x=>Flat(x-door).magnitude).FirstOrDefault();
+        }
         // Fallback: the room centre of the group's first den, or this room's middle.
         int den=g.dens.FirstOrDefault(d=>d>0);
         site.fallback=den>0?w.Rooms[den].position:w.Rooms[r].position;
@@ -515,6 +668,9 @@ public sealed class AmbushDirector : MonoBehaviour
         foreach(var p in DungeonDirector.Party())if((p-at).magnitude<range)return false;
         return true;
     }
+    // A cover laid again over a cavity that was open when the floor was last baked: the floor is walkable again, so the
+    // navigation is rebuilt (in the background, as the trap director does when a trap changes hands).
+    static void Renav(KistaWorld w){var s=w?w.GetComponentInChildren<Unity.AI.Navigation.NavMeshSurface>():null;if(s)TrapPaths.Refresh(s);}
     string Build(KistaWorld w,AmbushCandidate c,int day)
     {
         var g=ScavengerGroups.All.First(x=>x.id==c.group);
@@ -527,7 +683,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(!s.loot || s.loot.Claimed)return "the bait is gone";
                 if(!Unwatched(s.door))return "a player is too near to prepare unseen";
                 if(!anchors.Reserve(s.hide,g.id))return "hide could not be reserved";
-                s.crew=c.crew.Where(m=>m.role==ScavRole.Hider).Concat(c.crew.Where(m=>m.role==ScavRole.Flanker && s.flankSpot!=Vector3.zero)).ToList();
+                s.crew=c.crew.Where(m=>m.role==ScavRole.Hider).Concat(c.crew.Where(m=>m.role==ScavRole.Flanker && s.flankSpot!=Vector3.zero || m.role==ScavRole.Guard && s.rearSpot!=Vector3.zero || m.role==ScavRole.Observer && s.lookSpot!=Vector3.zero)).ToList();
                 if(s.crew.Count(m=>m.role==ScavRole.Hider)==0)return "no hider";
                 string id=c.note;
                 var gb=GoldenBait.Build(w,g,s,id,day);
@@ -596,7 +752,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(!b)return "no body for the repairer";
                 string route="";var goal=goals[0];
                 foreach(var gk in goals){route=AmbushErrand.Way(b.transform.position,gk,t);if(route==""){goal=gk;break;}}
-                if(route!="")return "repairer: "+route+(NavMesh.SamplePosition(b.transform.position,out _,2,NavMesh.AllAreas)?" (at the trap)":" (where it stands)");
+                if(route!="")return "repairer: "+route+(NavMesh.SamplePosition(b.transform.position,out _,2,NavMesh.AllAreas)?" (at the trap)":" (where it stands, "+b.transform.position.ToString("F1")+(b.GetComponent<AmbushPerch>()?", perched":"")+")");
                 var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Repair",group=g.id,tile=c.tile,day=day,at=goal,state="Walking"});
                 rec.members.Clear();rec.members.Add(m.id+" repairer");
                 var job=AmbushErrand.Send(b,goal,"repair "+t.id,2.5f,e=>
@@ -627,6 +783,71 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(!pendingLines.Contains(way))return "no live line to hang the bell on";
                 pendingBells[way]=(g,c.note);
                 AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="AlarmLine",group=g.id,tile=c.tile,day=day,state="Waiting",outcome="waits for tonight's line"});
+                return "";
+            }
+            case "falseretreat": case "closingjaw": case "falsecorpse": case "lootguard": case "stalk":
+            {
+                // Members walk to their places; the pattern runs once they are all there (AmbushPattern).
+                var s=(PatternSite)c.site;
+                if(!Unwatched(s.zone))return "a player is too near to prepare unseen";
+                var kind=c.kind switch{"falseretreat"=>AmbushPattern.Kind.FalseRetreat,"closingjaw"=>AmbushPattern.Kind.ClosingJaw,"falsecorpse"=>AmbushPattern.Kind.FalseCorpse,"lootguard"=>AmbushPattern.Kind.LootGuard,_=>AmbushPattern.Kind.Stalk};
+                // Who goes where: (member, role, spot, facing, the actor rather than a post).
+                var places=new List<(ScavMember m,ScavRole role,Vector3 spot,Vector3 facing,bool actor)>();
+                var crew=c.crew.ToList();
+                if(kind==AmbushPattern.Kind.FalseRetreat)
+                {
+                    var lure=crew.FirstOrDefault(m=>m.role==ScavRole.Baiter);if(lure==null)return "no lure";
+                    places.Add((lure,ScavRole.Baiter,s.lure,s.lure-s.cover,true));
+                    var hiders=crew.Where(m=>m.role==ScavRole.Hider).ToList();if(hiders.Count==0)return "no one to wait in cover";
+                    for(int k=0;k<hiders.Count && k<s.spots.Count;k++)places.Add((hiders[k],ScavRole.Hider,s.spots[k],s.facing,false));
+                }
+                else if(kind==AmbushPattern.Kind.ClosingJaw)
+                {
+                    var sides=crew.Where(m=>m.role==ScavRole.Flanker).ToList();if(sides.Count<2)return "a jaw needs two sides";
+                    for(int k=0;k<2;k++)places.Add((sides[k],ScavRole.Flanker,s.spots[k],s.zone-s.spots[k],false));
+                }
+                else
+                {
+                    var role=kind==AmbushPattern.Kind.LootGuard?ScavRole.Guard:ScavRole.Hider;
+                    var m=crew.FirstOrDefault(x=>x.role==role);if(m==null)return "no "+role;
+                    places.Add((m,role,s.spots[0],s.facing,kind==AmbushPattern.Kind.FalseCorpse));
+                }
+                // Every way is checked before anyone sets out.
+                var bodies=new List<MonsterBrain>();
+                foreach(var pl in places)
+                {
+                    var b=BodyFor(pl.m);if(!b)return "no body for "+pl.m.id;
+                    var route=AmbushErrand.Way(b.transform.position,pl.spot);if(route!="")return pl.m.id+": "+route;
+                    bodies.Add(b);
+                }
+                var pat=AmbushPattern.Make(w,kind,c.note,g);
+                pat.zone=s.zone;pat.radius=s.radius;pat.cover=s.cover;
+                if(s.loot){pat.loot=s.loot;pat.lootAt=s.loot.transform.position;}
+                var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind=kind.ToString(),group=g.id,tile=c.tile,day=day,at=s.zone,state="Walking"});
+                rec.members.Clear();rec.members.AddRange(places.Select(x=>x.m.id+" "+x.role));
+                pat.pending=places.Count;
+                for(int k=0;k<places.Count;k++)
+                {
+                    var pl=places[k];var b=bodies[k];
+                    if(Flat(b.transform.position-pl.spot).magnitude<1.5f){pat.Arrive(b,pl.role,pl.spot,pl.facing,pl.actor);continue;}
+                    var job=AmbushErrand.Send(b,pl.spot,c.kind+" place in "+c.tile,.5f,e=>{pat.Arrive(e.Brain,pl.role,pl.spot,pl.facing,pl.actor);Note($"AMBUSH {c.kind} {c.note}: {pl.m.id} walked {e.Walked:F0} m to its place ({pl.role})");},
+                        e=>{pat.Failed(pl.m.id+" gave up ("+e.Outcome+")");g.ClearRoles(c.note);});
+                    if(!job)pat.Failed(pl.m.id+" could not set out");
+                }
+                Note($"AMBUSH {c.kind} {c.note}: {string.Join(", ",places.Select(x=>x.m.id+" "+x.role+" to "+x.spot.ToString("F0")))}");
+                AmbushLedger.Changed();
+                return "";
+            }
+            case "funnel":
+            {
+                // Crates either side of the hidden pit, stacked last (like a barricade) once the night's errands are walked.
+                var s=(PatternSite)c.site;
+                if(!s.pit || s.pit.State==TrapState.Destroyed)return "the pit is gone";
+                if(!s.pit.Live && (!TrapDirector.Live || !TrapDirector.Live.CoverPit(s.pit,g.tribe.ToString(),out var cw)))return "the pit could not be covered again";
+                if(!s.pit.Live)return "the pit is still open";
+                Renav(w);
+                if(!Unwatched(s.zone))return "a player is too near to prepare unseen";
+                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Funnel",group=g.id,tile=c.tile,day=day,at=s.zone,facing=s.facing,count=s.spots.Count,spots=s.spots.ToList(),state="Building",outcome="crates either side of "+s.pit.id});
                 return "";
             }
             case "combo":
@@ -740,6 +961,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 var pit=(SpikePit)c.site;
                 if(!TrapDirector.Live)return "no trap director";
                 if(!TrapDirector.Live.CoverPit(pit,g.tribe.ToString(),out var why))return why;
+                Renav(w);
                 AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="PitCover",group=g.id,tile=c.tile,day=day,at=pit.transform.position,state=pit.State.ToString()});
                 return "";
             }
@@ -834,25 +1056,26 @@ public sealed class AmbushDirector : MonoBehaviour
     // Barricades waiting in the book are stacked once no errand is out (see the barricade builder).
     void StackBarricades(KistaWorld w)
     {
-        var due=AmbushLedger.Encounters.Where(e=>e.kind=="Barricade" && e.state=="Building").ToList();
+        var due=AmbushLedger.Encounters.Where(e=>(e.kind=="Barricade" || e.kind=="Funnel") && e.state=="Building").ToList();
         if(due.Count==0 || FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude).Length>0)return;
         var prefab=Resources.Load<GameObject>("Breakables/Crate");
         foreach(var e in due)
         {
-            var name="Barricade "+e.id;
+            var name=(e.kind=="Funnel"?"Funnel ":"Barricade ")+e.id;
             var old=w.transform.Find(name);
             var holder=old?old:new GameObject(name).transform;
             if(!old)holder.SetParent(w.transform,true);
             var inward=e.facing.sqrMagnitude>.01f?e.facing.normalized:Vector3.forward;var side=Vector3.Cross(Vector3.up,inward);
             int n=Mathf.Max(2,e.count);
-            if(prefab && holder.childCount==0)for(int k=0;k<n;k++)
+            if(prefab && holder.childCount==0 && e.kind=="Funnel")foreach(var at in e.spots)Instantiate(prefab,at,Quaternion.LookRotation(e.facing.sqrMagnitude>.01f?e.facing:Vector3.forward),holder).name="Crate (funnel)";
+            else if(prefab && holder.childCount==0)for(int k=0;k<n;k++)
             {
                 var at=e.at+inward*.9f+side*((k-(n-1)*.5f)*1.05f);
                 if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1))continue;
                 Instantiate(prefab,new Vector3(at.x,y,at.z),Quaternion.LookRotation(inward),holder).name="Crate (barricade)";
             }
             e.state="Standing";e.outcome=holder.childCount+" crates";
-            Note($"AMBUSH barricade {e.id}: {holder.childCount} crates stacked across the doorway");
+            Note($"AMBUSH {(e.kind=="Funnel"?"funnel":"barricade")} {e.id}: {holder.childCount} crates stacked {(e.kind=="Funnel"?"either side of the pit":"across the doorway")}");
         }
         AmbushLedger.Changed();
     }
