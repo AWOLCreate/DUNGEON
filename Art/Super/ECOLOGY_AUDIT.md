@@ -570,3 +570,41 @@ cut with a held reach of 1.50 m, while an alerted one is. That is independent of
 The editor files PlayerPrefs under company\product, so every copy of the project shared one set. The runner now gives
 the copy (never the worktree or the main project) the product name `Dungeon-<copy folder>`; `-SharedPrefs` opts out.
 A player build made through the runner would carry that name unless the build sets its own (SuperCheckPerf does).
+
+### R49.9 on a development build (monitor 2, muted)
+
+A development build made from the test copy with `SuperCheckPerf.Build` (FD1PerfBuild: `PERFBUILD results 1 checks,
+0 failures`) was started through `Art\Super\screen2.ps1` (windowed 1600x900, muted, placed on `\\.\DISPLAY24`, the
+secondary monitor; its own company/product name, so the real save is not read) with QA's fixed script
+`-superperf <out> -superSeed 3 -superLabel ecology`. It ran to `SUPERPERF done` and closed itself. Frame statistics
+from the build's frame timing (vsync off, Ryzen 5 9600X, RX 9070 XT):
+
+| Scenario | frame avg | median | 99th | CPU main median | GPU median | SetPass |
+|---|---|---|---|---|---|---|
+| Kista, entrance standing | 4.55 ms | 3.75 | 20.88 | 3.73 | 2.10 | 112 |
+| Kista day 1, fixed route | 3.85 ms | 3.66 | 12.26 | 3.67 | 1.57 | 94 |
+| Kista room 1, creatures thinking | 4.11 ms | 3.99 | 5.99 | 3.98 | 1.90 | 105 |
+| Kista room 1, creature brains off | 4.43 ms | 4.36 | 6.36 | 4.38 | 1.90 | 107 |
+| busy fight, 10 creatures on the player | 3.95 ms | 3.69 | 12.32 | 3.69 | 1.08 | 98 |
+| bleeding walk (laying trail deposits) | 4.09 ms | 3.73 | 14.17 | 3.73 | 1.36 | 108 |
+| route with trail deposits live (56 scent records, 30 blood marks) | 4.27 ms | 3.90 | 16.48 | 3.91 | 1.91 | 120 |
+
+Reading: creature thinking is not measurable against the frame in a built player (brains on 3.99 ms median, brains off
+4.36 ms: the difference is inside run-to-run noise and has the wrong sign), ten creatures fighting hold 3.69 ms, and
+the scent and blood records add about 0.2 ms median on the same route. GC runs 40-54 KB a frame in every dungeon
+scenario including "brains off", so it is not the creatures' doing.
+
+What this capture does not give:
+- Draw calls and batches read 0 in the file: the harness's counters for those return nothing in this player; only
+  SetPass calls came through. The editor-side census in section 12 remains the draw-count evidence.
+- The two "overnight" lines read `stayed False`: the build's own save (QA's product folder) had no days left
+  ("No days remain. Head to the Guild"), so the game refused the stay and the "day 3" route is day 1 again. Not an
+  ecology fault; the scenario needs a fresh save folder.
+- `Errors and exceptions logged: 13`: read in the player log. Eleven are "Missing fader ..." from AudioCuePlayer
+  (the test copy has audio disabled, and the build was made from it), one "referenced script on this Behaviour
+  (Game Object 'Knight') is missing" during Resources.LoadAll, one "Failed to create agent because there is no valid
+  NavMesh". None comes from ecology code; the last two are reported to the lead.
+- The Frame Debugger event list itself. It is an editor window: it lists nothing in batch mode (tried, 0 events), a
+  built player cannot list its frame's events without an editor attached to it, and an editor window cannot be put
+  on monitor 2 from the command line without first appearing wherever Windows opens it, which may be the primary
+  monitor; screen2.ps1 only handles a built player. So that one capture stays open under the standing order.
