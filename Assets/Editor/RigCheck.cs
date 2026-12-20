@@ -521,29 +521,39 @@ public static partial class RigCheck
         // Frame rate: the same sprint at 30 and 120 frames a second.
         Place();
         foreach(var _ in Wield(null,null))yield return null;
-        var seen=new List<(int rate,float lean,float rise)>();
-        foreach(int rate in new[]{30,120,60})
+        // The standing line the lean is measured from is taken once the body has settled from what went before (after
+        // a change of what is carried the standing reference takes about two seconds to come home: 3.9 degrees down to
+        // 0.5) and over two whole breaths (the chest rides 0.5 to 1.1 degrees with each, three seconds apiece). Taken
+        // after 1.5 s and over 1.5 s, as it was, the first rate tried read a standing line 1.3 degrees further forward
+        // and so a sprint lean that much short, whichever rate came first: 30 first gave 16.6 against 18.1, 120 first
+        // gave 16.6 at 120 against 18.1 at 30. The lean itself was 18.236 degrees at every rate.
+        var seen=new List<(int rate,float lean,float rise)>();var state=new List<float>();
+        foreach(int rate in new[]{30,120,60,120,30})
         {
             Time.captureFramerate=rate;
             Place();
             foreach(var _ in Rest())yield return null;
-            foreach(var _ in Seconds(1.5f))yield return null;
+            foreach(var _ in Seconds(4f))yield return null;
             Vector2 zero=default;int n=0;
-            for(float end=Time.time+1.5f;Time.time<end;){zero+=Torso();n++;yield return null;}
+            for(float end=Time.time+6f;Time.time<end;){zero+=Torso();n++;yield return null;}
             zero/=n;
             pad.MoveInput(Vector2.up);pad.SprintInput(true);
             float t0=Time.time,at=-1;var trace=new List<(float t,float x)>();
             while(Time.time<t0+2.6f){yield return null;trace.Add((Time.time-t0,Torso().x-zero.x));}
             float steady=trace.Where(s=>s.t>1.4f).Average(s=>s.x);
+            state.Add(Gait.LeanShown.x);
             // Smoothed over a stride so the gait's own bob does not decide the moment.
             for(int i=0;i<trace.Count && at<0;i++){float w=trace.Where(s=>Mathf.Abs(s.t-trace[i].t)<=.12f).Average(s=>s.x);if(w>=steady*.8f)at=trace[i].t;}
             seen.Add((rate,steady,at));
-            Note($"lean at {rate} fps: sprint lean {steady:F2} degrees, 80% of it after {at:F2} s");
+            Note($"lean at {rate} fps: sprint lean {steady:F2} degrees, 80% of it after {at:F2} s; the lean the body is given {Gait.LeanShown.x:F3} degrees; standing line {zero.x:F2}");
             foreach(var _ in Rest())yield return null;
         }
         Time.captureFramerate=60;
         Ok(Mathf.Abs(seen[0].lean-seen[1].lean)<1 && Mathf.Abs(seen[0].rise-seen[1].rise)<.12f,
             $"the lean is the same at 30 and 120 frames a second ({seen[0].lean:F2} against {seen[1].lean:F2} degrees; reached in {seen[0].rise:F2} against {seen[1].rise:F2} s)");
+        float spread=seen.Max(s=>s.lean)-seen.Min(s=>s.lean);
+        Ok(spread<1f && state.Max()-state.Min()<.02f && seen.Max(s=>s.rise)-seen.Min(s=>s.rise)<.12f,
+            $"the sprint lean does not depend on the frame rate or on which rate is tried first: 30, 120, 60, 120 and 30 frames a second read {string.Join(", ",seen.Select(s=>s.lean.ToString("F2")))} degrees (spread {spread:F2}, under 1; the stride under it is sampled differently each run), the lean the body is given is {state.Min():F3} to {state.Max():F3}, and it arrives in {seen.Min(s=>s.rise):F2} to {seen.Max(s=>s.rise):F2} s");
         Intact("after the lean trial");
     }
 
