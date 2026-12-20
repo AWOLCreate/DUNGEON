@@ -55,6 +55,7 @@ public static class StairsCheck
     }
     static IEnumerable Wait(float s){float until=Time.time+s;while(Time.time<until)yield return null;}
     static IEnumerable Frames(int n){for(int i=0;i<n;i++)yield return null;}
+    static Vector3 Flat(Vector3 v){v.y=0;return v;}
 
     static PlayerAttack p;static Health hp;static CharacterController cc;static StarterAssets.FirstPersonController fpc;
     static void Put(Vector3 feet){bool was=cc.enabled;cc.enabled=false;p.transform.position=feet;cc.enabled=was;Physics.SyncTransforms();}
@@ -79,12 +80,14 @@ public static class StairsCheck
         if(mode=="all")
         {
             {var e=WalkRun(seed);while(e.MoveNext())yield return e.Current;}
+            {var e=CreatureRun(int.Parse(Arg("-stairCreatureSeed",seed.ToString())));while(e.MoveNext())yield return e.Current;}
             {var e=SeedRun(int.Parse(Arg("-stairSeeds","20")));while(e.MoveNext())yield return e.Current;}
         }
     }
 
     // ---- The stairwell ------------------------------------------------------------------------------------------------
-    static int Gallery(KistaWorld w)=>w.plan.rooms.FindIndex(r=>r.theme=="Gallery");
+    // The Gallery whose spiral goes down to the lower level (a plan may hold more than one Gallery).
+    static int Gallery(KistaWorld w){int i=w.plan.rooms.FindIndex(r=>r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link));return i>=0?i:w.plan.rooms.FindIndex(r=>r.theme=="Gallery");}
     static Vector3 Axis=>new(6,0,0);
     static IEnumerator ShotRun(int seed)
     {
@@ -220,6 +223,91 @@ public static class StairsCheck
     }
 
     // ---- Every expedition has its lower level --------------------------------------------------------------------------
+    // ---- Creatures use the stair too: a Hound sent to a neighbouring room walks there, lower level to lower level and
+    // up the spiral into the Gallery, by the same roaming move the ecology uses (Resettle), at full simulation.
+    static IEnumerator CreatureRun(int seed)
+    {
+        {var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;}
+        Quiet();
+        Put(p.transform.position+Vector3.up*80);
+        for(int i=0;i<900 && !RoomGraph.Ready;i++)yield return null;
+        var w=KistaWorld.Live;int g=Gallery(w);
+        var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+        var def=Resources.Load<MonsterDefinition>("Hunt/Hound");
+        PopulationLedger.Force=SimTier.Full;
+        var legs=new List<(int from,int to)>();
+        // -stairCreatureAll 1: every join of the dungeon, upper rooms too (to tell a lower-level fault from one everywhere).
+        var from0=Arg("-stairCreatureAll","0")=="1"?Enumerable.Range(1,w.plan.rooms.Count-1).ToList():lower;
+        foreach(var a in from0)foreach(var b in RoomGraph.Neighbours(a))if(b>0 && RoomGraph.Suits(def,a))legs.Add((a,b));
+        int made=0,upstairs=0;
+        foreach(var (from,to) in legs)
+        {
+            // It sets out from inside the doorway the join leaves by: the joins are what is tested here, not the way out of the
+            // room's own furniture (a creature set down on a pit's stair is a separate matter: see -stairCreatureAll).
+            var way=w.plan.ways.Find(x=>x.a==from && x.b==to || x.a==to && x.b==from);
+            var door=way!=null?Array.Find(w.plan.rooms[from].ports,x=>x.link==way.id):null;
+            var setOff=RoomGraph.Position(from);
+            if(door!=null){var d=w.Rooms[from].parent.TransformPoint(door.floor);/* plan points are in the shell's frame */var c=w.Rooms[from].position;c.y=d.y;setOff=d+(c-d).normalized*2.5f;}
+            if(!HuntSpawner.Space(setOff,def.radius,def.height,out var spot)){Data($"hound leg {w.plan.rooms[from].id}->{w.plan.rooms[to].id}: no room to set it down");continue;}
+            var h=CreatureVariants.Spawn(def,spot,Quaternion.identity,w.transform);
+            foreach(var _ in Frames(10))yield return null;
+            // The Gallery's own floor, west of the well (RoomGraph's point for the Gallery is the nearest mesh to its centre: the undercroft).
+            var goal=to==g?w.Rooms[g].TransformPoint(new Vector3(-6,0,0)):RoomGraph.Position(to);
+            bool sent=h.Resettle(goal);
+            float t0=Time.time;var track=new List<string>();Vector3 last=h.transform.position;float walked=0,nextNote=0;bool reached=false;
+            while(sent && h.Migrating && Time.time-t0<150)
+            {
+                walked+=(h.transform.position-last).magnitude;last=h.transform.position;
+                if(RoomGraph.RoomOf(h.transform.position)==to && (to!=g || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f))reached=true;
+                if(Time.time>=nextNote){nextNote=Time.time+4;track.Add($"{Time.time-t0:0}s {w.transform.InverseTransformPoint(h.transform.position):F1} {h.State}");}
+                yield return null;
+            }
+            int at=RoomGraph.RoomOf(h.transform.position);
+            // Into the Gallery means up on its floor, not under it at the foot of the spiral.
+            bool ok=sent && (reached || at==to) && (reached || to!=g || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f);
+            var toRoom=w.Rooms[to];
+            Data($"hound leg {w.plan.rooms[from].id}->{w.plan.rooms[to].id}: goal {toRoom.InverseTransformPoint(h.Origin):F1} in the goal room's frame, ended at {toRoom.InverseTransformPoint(h.transform.position):F1}");
+            if(!ok)
+            {
+                var fromRoom=w.Rooms[from];
+                var path=new NavMeshPath();
+                if(NavMesh.SamplePosition(h.transform.position,out var na,1.5f,NavMesh.AllAreas) && NavMesh.SamplePosition(RoomGraph.Position(to),out var nb,3,NavMesh.AllAreas))
+                    NavMesh.CalculatePath(na.position,nb.position,NavMesh.AllAreas,path);
+                Data($"hound leg {w.plan.rooms[from].id}->{w.plan.rooms[to].id} stuck: path {path.status}, corners (from-room frame) {string.Join(" ",path.corners.Take(8).Select(c=>fromRoom.InverseTransformPoint(c).ToString("F1")))}");
+                var pos=h.transform.position;
+                if(path.corners.Length>1)
+                {
+                    var dir=path.corners[1]-pos;dir.y=0;
+                    var hits=Physics.SphereCastAll(pos+Vector3.up*.6f,def.radius*.9f,dir.normalized,Mathf.Min(6,dir.magnitude),~0,QueryTriggerInteraction.Ignore);
+                    Data($"  in the way toward the next corner: {string.Join(", ",hits.Where(x=>!x.transform.IsChildOf(h.transform)).Select(x=>$"{x.collider.name} ({x.collider.GetType().Name}, parent {(x.transform.parent?x.transform.parent.name:"-")}) at {x.distance:F1} m"))}");
+                    var near=Physics.OverlapSphere(pos+Vector3.up*.6f,1.5f,~0,QueryTriggerInteraction.Ignore).Where(c=>!c.transform.IsChildOf(h.transform)).Select(c=>$"{c.name}({(c.transform.parent?c.transform.parent.name:"-")})");
+                    Data($"  within 1.5 m: {string.Join(", ",near)}");
+                }
+                // A look at where it stuck: from 7 m up, and from behind at eye height.
+                var cam=new GameObject("Stairs camera").AddComponent<Camera>();cam.fieldOfView=70;cam.nearClipPlane=.05f;cam.farClipPlane=120;
+                var rt=new RenderTexture(800,500,24);cam.targetTexture=rt;cam.enabled=false;
+                var ahead=path.corners.Length>1?Flat(path.corners[Mathf.Min(3,path.corners.Length-1)]-pos).normalized:Vector3.forward;
+                foreach(var (name,eye,look) in new[]{("above",pos+Vector3.up*7-ahead*2,pos+ahead*2),("behind",pos-ahead*3+Vector3.up*1.4f,pos+ahead*3)})
+                {
+                    Put(pos-ahead*5);// rooms far from the player are not drawn
+                    cam.transform.position=eye;cam.transform.LookAt(look);
+                    foreach(var _ in Frames(2))yield return null;
+                    cam.Render();var was=RenderTexture.active;RenderTexture.active=rt;
+                    var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();RenderTexture.active=was;
+                    File.WriteAllBytes($"C:/Users/Titan/Documents/Dungeon-logs/Stairs/seed{seed}_stuck_{w.plan.rooms[from].id}_{name}.png",tex.EncodeToPNG());Object.Destroy(tex);
+                }
+                Object.Destroy(cam.gameObject);rt.Release();
+                Put(p.transform.position+Vector3.up*80);
+            }
+            if(ok){made++;if(to==g)upstairs++;}
+            Data($"hound leg {w.plan.rooms[from].id} {w.plan.rooms[from].form}{(w.plan.rooms[from].level>0?" lower":"")}->{w.plan.rooms[to].id} {w.plan.rooms[to].form}{(to==g?" (up the spiral)":"")}: sent {sent}, ended in {(at>=0?w.plan.rooms[at].id:"-")} after {Time.time-t0:0} s, walked {walked:0} m; {string.Join(" | ",track.Take(30))}");
+            Object.Destroy(h.gameObject);
+            foreach(var _ in Frames(3))yield return null;
+        }
+        PopulationLedger.Force=null;
+        Ok(legs.Count>0 && made==legs.Count && upstairs>0,$"a Hound walks every join of the lower level on its own, up the spiral into the Gallery included ({made} of {legs.Count} legs, {upstairs} up the stair)");
+    }
+
     static IEnumerator SeedRun(int seeds)
     {
         int with=0,dens=0,traps=0,grew=0;string missing="";
