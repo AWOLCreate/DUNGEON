@@ -39,6 +39,9 @@ public static partial class EcologyCheck
         public float hour;public Vector3 at,takenAt,brokenAt;
         public int killedPlayer,woundedHealth,woundedPlayer,untouchedOther;
         public bool chest;public string chestId="";
+        // Pass 5: what lay about when the game was closed (put down, carved and left, set out by a chest and left).
+        public List<string> lyName=new(),lyKind=new();public List<Vector3> lyAt=new();public List<int> lyQty=new();public List<float> lyWear=new();public List<bool> lyLoose=new();
+        public int lootAll,bookLying;public string chest2="";
     }
     static void MenuShut()
     {
@@ -72,9 +75,10 @@ public static partial class EcologyCheck
         using(KillCredit.Environment())c0.Life.TakeDamage(99999);
         b.enabled=false; // it stays where it is for the comparison: a trial condition, not a rule
         foreach(var _ in Wait(4))yield return null;
-        var seen=new Seen();
+        var seen=new Seen();var lying=new List<LootItem>();var lyKind=new List<string>();LootItemData carried=null;
         var item=world.GetComponentsInChildren<LootItem>().Where(x=>!x.Claimed && !x.Loose).OrderBy(x=>Flat(x.transform.position,mid)).FirstOrDefault();
-        if(item){seen.taken=item.itemName;seen.takenAt=item.transform.position;item.Pickup();}
+        // Into the pack (it is put down again elsewhere further on, a little worn).
+        if(item){seen.taken=item.itemName;seen.takenAt=item.transform.position;carried=item.GetData();carried.wear=3.5f;item.Pickup();}
         var prop=Breakable.All.Where(x=>x && !x.IsBroken).OrderBy(x=>Flat(x.transform.position,mid)).FirstOrDefault();
         if(prop){seen.brokenAt=prop.transform.position;prop.Break(prop.transform.position,Vector3.up);}
         var chest=world.GetComponentsInChildren<TreasureChest>().FirstOrDefault(x=>!x.Opened && x.needs=="");
@@ -84,8 +88,33 @@ public static partial class EcologyCheck
             yield return null;
             typeof(TreasureChest).GetMethod("Act",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(chest,new object[]{p});
             yield return null;
-            foreach(var spilled in chest.Spilled.ToArray())if(spilled)spilled.Pickup();
+            // What it set out is left lying where it is.
+            foreach(var spilled in chest.Spilled)if(spilled){lying.Add(spilled);lyKind.Add("set out by a chest");}
+            seen.chest2=chest.id;
             seen.chest=chest.Opened;seen.chestId=chest.id;
+        }
+        // ---- Pass 5: things left lying. A second chest opened and its contents left; a body carved and its spoils left;
+        // a thing from the pack put down.
+        var d=Place(world,"Scavenger",mid+f*2.5f);d.name="Resume carved";
+        yield return null;yield return null;
+        d.Life.ReceiveHit(Blow(p.transform,d,9999));
+        foreach(var _ in Wait(4))yield return null;
+        MenuShut();
+        var before=new HashSet<LootItem>(Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None));
+        foreach(var _ in Carve(d,mid.y))yield return null;
+        foreach(var spoil in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if(!before.Contains(spoil) && !spoil.Claimed){lying.Add(spoil);lyKind.Add("carved and left");}
+        string carveLine=$"carve began {carveBegan}, {carveGot} spoil(s) ({carveNote})";
+        var bag=p.GetComponent<Inventory>();string dropLine="nothing to put down";
+        if(carried!=null && bag.AddItem(carried))
+        {
+            before=new HashSet<LootItem>(Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None));
+            var spot=mid+f*4.5f-r*2;if(Flat(spot,seen.takenAt)<2.5f)spot+=r*5;
+            Put(spot,Yaw(-f));yield return null;
+            int at=bag.items.FindIndex(x=>x!=null && x.itemName==carried.itemName && Mathf.Abs(x.wear-3.5f)<.001f);
+            bool put=bag.Drop(at,carried.quantity,p.transform.position+p.transform.forward*1.2f+Vector3.up*.6f);
+            foreach(var _ in Wait(1.5f))yield return null;
+            foreach(var down in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if(!before.Contains(down) && !down.Claimed){lying.Add(down);lyKind.Add("put down by the player");}
+            dropLine=$"'{carried.itemName}' x{carried.quantity} (wear {carried.wear}) put down: {put} (pack slot {at}; {bag.items.Count} in the pack)";
         }
         var site=DenSite.All.Where(s=>s && s.den && !s.Destroyed).OrderBy(s=>s.id).FirstOrDefault();
         if(site){seen.site=site.id;site.Life.TakeDamage(99999);}
@@ -105,13 +134,21 @@ public static partial class EcologyCheck
         seen.seed=plan.seed;seen.day=plan.day;seen.runDay=rm.currentDay;seen.expedition=plan.expedition;seen.destination=plan.destination;seen.rooms=ExpeditionSave.Fingerprint(plan);
         seen.night=PopulationLedger.NightId(world);seen.hour=DayClock.Hour;seen.at=p.transform.position;
         seen.living=PopulationLedger.Living;seen.dead=PopulationLedger.Dead;seen.initial=PopulationLedger.Initial;
-        seen.loot=world.GetComponentsInChildren<LootItem>().Count(x=>!x.Claimed && !x.Loose);
+        seen.loot=-1;
         seen.props=Breakable.All.Count(x=>x && !x.IsBroken);
         seen.sent=Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None).Sum(x=>x.Sent);
         seen.sitesDown=DenSite.All.Count(s=>s && s.Destroyed);seen.dens=Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None).Length;
         seen.killedPlayer=ra?ra.playerDamage:0;seen.woundedHealth=b.Life.CurrentHealth;seen.woundedPlayer=rb?rb.playerDamage:0;seen.untouchedOther=rc?rc.otherDamage:0;
         Ok(a.Life.IsDead && ra && ra.Eligible && !b.Life.IsDead && seen.woundedPlayer==30 && c0.Life.IsDead && rc && !rc.Eligible && DayClock.Night && seen.day==2,
             $"before closing, day {seen.day} at {DayClock.Reading(seen.hour)} (night: {DayClock.Night}): a body the player killed ({seen.killedPlayer} of his damage), a Hound he wounded ({seen.woundedPlayer} damage, {seen.woundedHealth} health), a body nobody touched; '{seen.taken}' picked up, a prop broken ({seen.props} left standing), chest {(seen.chest?seen.chestId+" opened and emptied":"none to open")}, site {seen.site} destroyed; books {seen.living} living, {seen.dead} dead of {seen.initial}; night {seen.night} applied: {PopulationLedger.Applied(seen.night)}");
+        for(int i=0;i<lying.Count;i++)
+        {
+            var it=lying[i];if(!it || it.Claimed)continue;
+            seen.lyName.Add(it.itemName);seen.lyKind.Add(lyKind[i]);seen.lyAt.Add(it.transform.position);seen.lyQty.Add(it.quantity);seen.lyWear.Add(it.wear);seen.lyLoose.Add(it.Loose);
+        }
+        seen.lootAll=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Count(x=>x && !x.Claimed && x.gameObject.activeInHierarchy);
+        Ok(seen.lyKind.Contains("set out by a chest") && seen.lyKind.Contains("carved and left") && seen.lyKind.Contains("put down by the player") && seen.lyLoose.Count(x=>x)==1,
+            $"before closing, {seen.lyName.Count} thing(s) lie about that the dungeon did not lay out: {string.Join(", ",seen.lyName.Select((n,i)=>$"{n} x{seen.lyQty[i]} ({seen.lyKind[i]})"))}; {carveLine}; {dropLine}; {seen.lootAll} things lying in all");
         // The game's own closing path.
         int saves=SaveVault.Saves;
         SaveVault.Quit();
@@ -120,6 +157,9 @@ public static partial class EcologyCheck
         var ex=file?.prefs.FirstOrDefault(x=>x.key==ExpeditionSave.StorageKey);var cr=file?.prefs.FirstOrDefault(x=>x.key==CreatureSave.StorageKey);
         Ok(SaveVault.Saves==saves+1 && file!=null && file.scene=="DungeonScene" && ex!=null && ex.value.Contains(seen.expedition) && cr!=null && cr.value.Contains(seen.expedition),
             $"closing the game writes the save ({SaveVault.LastResult}; {(file!=null?new FileInfo(SaveVault.MainPath).Length:0)} bytes, scene {file?.scene}) with the expedition in progress ({ex?.value.Length} characters) and its creatures ({cr?.value.Length} characters)");
+        var written=ExpeditionSave.Read();
+        if(written!=null){seen.loot=written.loot.Count;seen.bookLying=written.lying.Count;}
+        Ok(written!=null && written.lying.Count>=seen.lyName.Count && written.chests.Contains(seen.chest2),$"the record keeps {written?.lying.Count} lying thing(s) with what they are, {written?.loot.Count} of the dungeon's own, {written?.chests.Count} opened chest(s), {written?.fixtures.Count} fixture state(s)");
         File.WriteAllText(Path.Combine(folder,"seen.json"),JsonUtility.ToJson(seen,true));
         SaveVault.FolderOverride=null;SaveVault.Enabled=false;
     }
@@ -175,6 +215,26 @@ public static partial class EcologyCheck
         var chest=seen.chestId!=""?world.GetComponentsInChildren<TreasureChest>().FirstOrDefault(x=>x.id==seen.chestId):null;
         Ok(seen.taken!="" && !back && loot==seen.loot && !propBack && props==seen.props && (!seen.chest || chest && chest.Opened && chest.loot.Count==0),
             $"the thing picked up ('{seen.taken}') is not lying there again ({ExpeditionSave.LootRemoved} removed, {ExpeditionSave.LootMoved} put back where it lay; {loot} of the dungeon's things left, saved {seen.loot}); the broken prop is not standing again ({ExpeditionSave.PropsRemoved} cleared; {props} standing, saved {seen.props}); chest {(seen.chest?(chest?$"{seen.chestId} open {chest.Opened} with {chest.loot.Count} thing(s) in it":"missing among "+string.Join(",",world.GetComponentsInChildren<TreasureChest>(true).Select(x=>x.id))+" / all "+string.Join(",",Object.FindObjectsByType<TreasureChest>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(x=>x.id))):"none was opened")}");
+        // ---- Pass 5: what lay about lies there again, once, as it was.
+        var all=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(x=>x && !x.Claimed && x.gameObject.activeInHierarchy).ToList();
+        int found=0;string lyingLine="";LootItem putDown=null;
+        for(int i=0;i<seen.lyName.Count;i++)
+        {
+            var near=all.Where(x=>x.itemName==seen.lyName[i] && (x.transform.position-seen.lyAt[i]).magnitude<.75f).ToList();
+            bool same=near.Count==1 && near[0].quantity==seen.lyQty[i] && Mathf.Abs(near[0].wear-seen.lyWear[i])<.001f && near[0].Loose==seen.lyLoose[i];
+            if(same)found++;
+            if(same && seen.lyLoose[i])putDown=near[0];
+            lyingLine+=$"{seen.lyName[i]} ({seen.lyKind[i]}): {near.Count} there{(near.Count==1?$", x{near[0].quantity} wear {near[0].wear} loose {near[0].Loose}, {(near[0].transform.position-seen.lyAt[i]).magnitude:0.00} m off":"")}; ";
+        }
+        var chest2=seen.chest2!=""?world.GetComponentsInChildren<TreasureChest>().FirstOrDefault(x=>x.id==seen.chest2):null;
+        Ok(seen.lyName.Count>=3 && found==seen.lyName.Count && all.Count==seen.lootAll && chest2 && chest2.Opened && chest2.loot.Count==0 && chest2.forged.Count==0,
+            $"what lay about lies there again, once and as it was ({found} of {seen.lyName.Count}; {ExpeditionSave.LootLaid} laid again): {lyingLine}{all.Count} things lying in all (saved {seen.lootAll}); the chest they came from is open and empty ({chest2 && chest2.Opened})");
+        ExpeditionSave.Store();
+        var again=ExpeditionSave.Read();
+        var bag=p.GetComponent<Inventory>();int had=bag.items.Count;LootItemData got=putDown?putDown.GetData():null;
+        bool took=putDown && bag.AddItem(got);if(took)putDown.Pickup();
+        Ok(again!=null && again.lying.Count==seen.bookLying && again.loot.Count==seen.loot && took && Mathf.Abs(got.wear-3.5f)<.001f && got.itemName==seen.taken,
+            $"saved again straight away the record is the same ({again?.lying.Count} lying, {again?.loot.Count} of the dungeon's own; first save {seen.bookLying}, {seen.loot}); the thing put down goes back into the pack as it was ({(got!=null?got.itemName:"-")}, wear {(got!=null?got.wear:-1)}, kind known {(got!=null && got.definition)})");
         // ---- The corpse rule across the closing of the game.
         // Nothing may come at the player while he carves (a trial condition): the dens about him are shut and what they sent is cleared away.
         foreach(var den in Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))if(a && Flat(den.transform.position,a.transform.position)<60)den.enabled=false;

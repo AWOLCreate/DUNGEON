@@ -33,6 +33,15 @@ public static class ExpeditionSave
         public bool things;
         public System.Collections.Generic.List<string> loot=new();public System.Collections.Generic.List<Vector3> lootAt=new();
         public System.Collections.Generic.List<string> chests=new();public System.Collections.Generic.List<Vector3> broken=new();
+        // Pass 5: everything lying about, with what it is. lootKept goes with loot (the dungeon's own things, in case one
+        // is not laid out again); lying is what the dungeon will not lay out by itself: things the player put down, a
+        // carved body's spoils, what an opened chest, a found cache or a shrine set out and nobody has picked up yet.
+        public System.Collections.Generic.List<Kept> lootKept=new(),lying=new();
+        public System.Collections.Generic.List<string> fixtures=new();public System.Collections.Generic.List<int> fixtureState=new();
+    }
+    [Serializable] public sealed class Kept
+    {
+        public string def="";public LootItemData data;public Vector3 at;public Quaternion rot=Quaternion.identity;public bool loose;
     }
     public static bool Persist=true;
     // Told just before the expedition is written, and once a resumed dungeon stands with its creatures back.
@@ -46,7 +55,7 @@ public static class ExpeditionSave
     static Book pending;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset(){pending=null;Settled=true;LastResult="";Resumes=Refused=0;Saving=null;Resumed=null;}
+    static void Reset(){restored.Clear();kinds=null;plain=null;pending=null;Settled=true;LastResult="";Resumes=Refused=0;Saving=null;Resumed=null;}
 
     // The rooms as the plan made them: enough to know a dungeon built again is the same one.
     public static string Fingerprint(KistaPlan plan)
@@ -135,28 +144,85 @@ public static class ExpeditionSave
         for(int i=0;i<900 && TrapPaths.Busy;i++)yield return null;
     }
     // Section 37.13, the loot side of a resume. The dungeon built again lays out everything it first laid out: what the
-    // player had already taken, opened or broken must not be there to take twice. Kept: which of the dungeon's own things
-    // still lay there, which chests stood open, where a crate or urn was broken. Not kept (they are lost on a resume):
-    // things the player put down, a carved body's spoils left lying, an opened chest's contents not yet picked up.
+    // player had already taken, opened or broken must not be there to take twice, and what lay about that the dungeon
+    // would not lay out by itself must lie there again. Kept: the dungeon's own things still lying, every other thing
+    // lying about with what it is (put down by the player, carved from a body, set out by a chest, cache or shrine,
+    // dropped by anything else), the state of every fixture that has one (chests, caches, shrines, gates, levers,
+    // braziers), and where a crate or urn still stood. The caravan's cargo is the run's own and is not kept twice.
+    static readonly System.Collections.Generic.HashSet<LootItem> restored=new();
+    static Kept Keep(LootItem item)
+    {
+        var data=item.GetData().Clone();
+        string def=data.definition?data.definition.name:"";
+        data.definition=null;data.hasLocalTransform=false;
+        return new Kept{def=def,data=data,at=item.transform.position,rot=item.transform.rotation,loose=item.Loose};
+    }
     static void Things(KistaWorld world,Book book)
     {
         book.things=true;
-        foreach(var item in world.GetComponentsInChildren<LootItem>())
+        restored.RemoveWhere(i=>!i);
+        var set=new System.Collections.Generic.HashSet<LootItem>();
+        foreach(var chest in world.GetComponentsInChildren<TreasureChest>())set.UnionWith(chest.Spilled);
+        foreach(var cache in world.GetComponentsInChildren<SecretCache>())set.UnionWith(cache.Spilled);
+        foreach(var shrine in world.GetComponentsInChildren<Shrine>())if(shrine.Given)set.Add(shrine.Given);
+        var cargo=UnityEngine.Object.FindObjectsByType<CaravanZone>(FindObjectsSortMode.None);
+        foreach(var item in UnityEngine.Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))
         {
-            if(item.Claimed || item.Loose)continue;
-            book.loot.Add(item.itemName);book.lootAt.Add(item.transform.position);
+            if(!item || item.Claimed || !item.gameObject.activeInHierarchy)continue;
+            if(cargo.Any(z=>z && z.ContainsLoot(item)))continue;
+            bool own=item.transform.IsChildOf(world.transform) && !item.Loose && !set.Contains(item) && !restored.Contains(item);
+            if(own){book.loot.Add(item.itemName);book.lootAt.Add(item.transform.position);book.lootKept.Add(Keep(item));}
+            else book.lying.Add(Keep(item));
         }
-        foreach(var chest in world.GetComponentsInChildren<TreasureChest>())if(chest.Opened)book.chests.Add(chest.id);
+        foreach(var thing in world.GetComponentsInChildren<Interactable>())
+        {
+            if(thing.id=="" || thing.State==0)continue;
+            if(thing is TreasureChest chest){if(chest.Opened)book.chests.Add(chest.id);continue;}
+            book.fixtures.Add(thing.id);book.fixtureState.Add(thing.State);
+        }
         // A broken prop is gone from the world: what is left to compare is the ones still standing.
         foreach(var prop in Breakable.All)if(prop && !prop.IsBroken)book.broken.Add(prop.transform.position);
     }
+    static System.Collections.Generic.Dictionary<string,ItemDefinition> kinds;
+    static GameObject plain;
+    // A kept thing, made again where it lay. An item whose kind no longer exists keeps its name, value and weight.
+    static bool Lay(Kept kept)
+    {
+        if(kept==null || kept.data==null)return false;
+        if(kept.def!="")
+        {
+            if(kinds==null){kinds=new();foreach(var d in Resources.LoadAll<ItemDefinition>(""))kinds[d.name]=d;}
+            kinds.TryGetValue(kept.def,out kept.data.definition);
+        }
+        if(!plain){var me=DungeonParty.Local<PlayerAttack>();var bag=me?me.GetComponent<Inventory>():null;plain=bag?bag.lootPrefab:null;}
+        var prefab=kept.data.definition && kept.data.definition.worldPrefab?kept.data.definition.worldPrefab:plain;
+        if(!prefab || !prefab.TryGetComponent<LootItem>(out _))return false;
+        var made=UnityEngine.Object.Instantiate(prefab,kept.at,kept.rot);
+        var item=made.GetComponent<LootItem>();
+        item.SetData(kept.data);item.Loose=kept.loose;
+        if(made.TryGetComponent<Rigidbody>(out var body) && !body.isKinematic){body.linearVelocity=Vector3.zero;body.angularVelocity=Vector3.zero;}
+        // A light a player put down burns where it lies.
+        if(kept.loose && made.TryGetComponent<LightSource>(out var glow))glow.Set(true);
+        restored.Add(item);
+        return true;
+    }
+    public static int LootLaid {get;private set;}
+    public static int FixturesSet {get;private set;}
     public static int LootRemoved {get;private set;}
     public static int LootMoved {get;private set;}
     public static int ChestsEmptied {get;private set;}
     public static int PropsRemoved {get;private set;}
     static string Strip(KistaWorld world,Book book)
     {
-        LootRemoved=ChestsEmptied=PropsRemoved=0;
+        LootRemoved=ChestsEmptied=PropsRemoved=LootLaid=FixturesSet=0;
+        // Fixtures first: a cache already found must not set its things out again.
+        foreach(var thing in world.GetComponentsInChildren<Interactable>())
+        {
+            int at=thing.id=="" || thing is TreasureChest?-1:book.fixtures.IndexOf(thing.id);
+            if(at<0 || at>=book.fixtureState.Count || thing.State==book.fixtureState[at])continue;
+            try{thing.Restore(book.fixtureState[at]);if(thing is SecretCache cache)cache.forged.Clear();FixturesSet++;}
+            catch(Exception e){Debug.LogException(e);}
+        }
         var open=typeof(TreasureChest).GetProperty("Opened");
         foreach(var chest in world.GetComponentsInChildren<TreasureChest>())
         {
@@ -209,9 +275,17 @@ public static class ExpeditionSave
             if(stood)continue;
             prop.gameObject.SetActive(false);UnityEngine.Object.Destroy(prop.gameObject);PropsRemoved++;
         }
-        for(int i=0;i<left.Length;i++)if(!left[i])detail+=$" ?{book.loot[i]}@{book.lootAt[i]:0.0}";
+        // One of the dungeon's own things that it did not lay out again (something made it while the expedition ran):
+        // made again from what was kept of it. Then everything else that lay about.
+        for(int i=0;i<left.Length;i++)
+        {
+            if(left[i])continue;
+            if(i<book.lootKept.Count && Lay(book.lootKept[i])){LootLaid++;continue;}
+            detail+=$" ?{book.loot[i]}@{book.lootAt[i]:0.0}";
+        }
+        foreach(var kept in book.lying){if(Lay(kept))LootLaid++;else detail+=$" ?{(kept.data!=null?kept.data.itemName:"nothing")}@{kept.at:0.0}";}
         if(detail!="")Debug.Log("Expedition resume, loot (- removed, ? saved but not found):"+detail);
-        return $"{LootRemoved} thing(s) already taken removed, {LootMoved} put back where it lay, {ChestsEmptied} chest(s) left open and empty, {PropsRemoved} broken prop(s) cleared";
+        return $"{LootRemoved} thing(s) already taken removed, {LootMoved} put back where it lay, {LootLaid} lying thing(s) laid again, {ChestsEmptied} chest(s) left open and empty, {FixturesSet} fixture(s) set as left, {PropsRemoved} broken prop(s) cleared";
     }
     static void Give(string why)
     {
