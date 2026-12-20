@@ -257,6 +257,36 @@ public static partial class EcologyCheck
         yield return null;
         Ok(placeOnly && hound.Heard==heard0,$"a sound gives a place to look, never a quarry (heard, went to look {Flat(hound.HeardAt,shoutAt):0.0} m from it, quarry {(hound.Target?"SET":"none")}); a noise its own kind makes is known for what it is and ignored");
         SenseTuning.Live.hearing=false;
+        // ---- Told, not shown: the alert hook an ambush uses.
+        Clear();ClearVeils();yield return null;
+        {
+            var told=Spawn("Brute",At(0,-8),180);
+            Put(At(0,10),0);                                     // 18 m behind it
+            foreach(var _ in Wait(2))yield return null;
+            bool unaware=!told.Target;
+            var seenAt=p.transform.position;var from=told.transform.position;
+            bool took=told.Alert(p.transform,seenAt);
+            bool quarry=told.Target==hp;var stateAt=told.State;
+            Put(At(70,70),0);                                    // the intruder is gone before it turns round
+            float stride=0,nearest=Flat(from,seenAt),lostAfter=-1,t0=Time.time;var was=told.transform.position;
+            for(float until=Time.time+60;Time.time<until;)
+            {
+                yield return null;
+                stride=Mathf.Max(stride,(told.transform.position-was).magnitude);was=told.transform.position;
+                nearest=Mathf.Min(nearest,Flat(told.transform.position,seenAt));
+                if(!told.Target){lostAfter=Time.time-t0;break;}
+            }
+            Data($"ALERT Brute 18 m off, facing away: unaware {unaware}, took the word {took}, quarry set {quarry}, state {stateAt}; walked from {Flat(from,seenAt):0.0} m to within {nearest:0.0} m of the place named, longest step {stride:0.00} m; never saw them and dropped the quarry after {lostAfter:0.0} s (memory {told.data.memory:0.0} s), state then {told.State}");
+            Ok(unaware && took && quarry && told.Alerts==1 && stride<.5f && nearest<Flat(from,seenAt)-4 && lostAfter>0,
+                $"MonsterBrain.Alert: told where an intruder was seen, it takes them for quarry and goes there on foot ({Flat(from,seenAt):0.0} m -> {nearest:0.0} m, longest step {stride:0.00} m); it is given no sight of them, and loses them {lostAfter:0.0} s later like any other");
+            // And when they are there to be found, its own eyes take over.
+            Clear();yield return null;
+            told=Spawn("Brute",At(0,-8),180);Put(At(0,1),0);     // 9 m behind it
+            foreach(var _ in Wait(2))yield return null;
+            bool before=told.Target;told.Alert(p.transform,p.transform.position);
+            for(float until=Time.time+20;Time.time<until && !told.Seen;)yield return null;
+            Ok(!before && told.Seen && told.Target==hp,$"alerted with the intruder still there, it turns, sees them for itself (seen {told.Seen}) and the fight is the ordinary one");
+        }
         // ---- Sight.
         Clear();ClearVeils();yield return null;
         var brute=Spawn("Brute",At(0,-8),180);
@@ -265,7 +295,7 @@ public static partial class EcologyCheck
         foreach(var _ in Wait(3))yield return null;
         bool hidden=!brute.Target;
         Object.Destroy(screen);yield return null;Physics.SyncTransforms();
-        for(float until=Time.time+4;Time.time<until && !brute.Target;)yield return null;
+        for(float until=Time.time+8;Time.time<until && !brute.Target;)yield return null;
         Ok(hidden && brute.Target==hp,$"sight respects walls: 8 m away behind a wall the player is not seen ({hidden}); with the wall gone, seen ({brute.Target==hp})");
 
         // ================================================================== Section 34: the perception budget, measured

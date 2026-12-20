@@ -359,7 +359,8 @@ public sealed partial class MonsterBrain
             return true;
         }
         // Losses change the plan (section 36): what it dared with its pack about, it gives up when the pack is gone.
-        if(how!=Relation.Predator && how!=Relation.Territorial && SideStrength(c.sideRange)<foe.SideStrength(c.sideRange)*c.threatRatio*c.lossShare)
+        // Not prey at bay: what is being hunted has no fight to give up, and fights back as it always did.
+        if(how!=Relation.Predator && how!=Relation.Territorial && KinTuning.Live.Of(foe.data.tribe,data.tribe)!=Relation.Predator && SideStrength(c.sideRange)<foe.SideStrength(c.sideRange)*c.threatRatio*c.lossShare)
         {
             Yields++;Outmatched++;
             yieldUntil=feudRest=Time.time+c.cooldown;

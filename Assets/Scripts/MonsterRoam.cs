@@ -34,10 +34,13 @@ public sealed partial class MonsterBrain
     bool homeSet,gateNear,hasRally;
     float nextRoam,nextGate,rallyBy,stallAt;
     bool travelled;
-    Vector3 stallPos;
+    Vector3 stallPos,wideFrom;float wideAt;
     // On the road and not getting anywhere (the last metre of a den on a ledge, a packmate in the way): true after a few seconds.
     bool Stalled()
     {
+        // Shuffling against something is not getting anywhere either: it must also leave a 2 m circle every 12 s.
+        if(stallAt<=0 || (Pos-wideFrom).sqrMagnitude>4){wideFrom=Pos;wideAt=Time.time;}
+        else if(Time.time-wideAt>12)return true;
         if((Pos-stallPos).sqrMagnitude>.25f || stallAt<=0){stallPos=Pos;stallAt=Time.time;return false;}
         return Time.time-stallAt>3;
     }

@@ -241,3 +241,70 @@ Failures met on the way and what they were:
 - `CampaignCheck.Run` 23/1 (EC52) "known expedition modifiers can be inspected (0: )": `ExpeditionModifiers.Offered` rolls
   from a fresh Guid and can roll none. Not touched by this branch; the next run (EC53) passed. Reported to the lead.
 - `CampaignCheck.Run` 22/3 (EC47): the `-destination` flag was mangled by my own nested PowerShell call; not a game fault.
+
+## 10. Pass 2 (branch `sp/ecology2`)
+
+### Decisions carried out
+- **Player-placed tools are the player's damage.** `ThiefTools` keeps who scattered each caltrop patch (`setters`, parallel to `traps`) and applies the bleed inside a `StatusBearer.Owner` scope, so the bleed's damage is credited to that player through `Health.Lost`. Dungeon traps are unchanged: `TrapDamage.Current` still blanks the owner.
+- **Player-lit zones are the player's.** `StatusZone.Kindle(at, reach, by)` sets `owner` on every oil zone it lights; the flame wall sets `zone.owner`. All four call sites in `AbilityAdvanced.cs` / `AbilityCaster.cs` pass the caster. Oil lit by nobody (a torch falling, a creature) stays unowned and gives no right.
+- **Summons and missiles needed no mark.** By inspection and by trial: `WraithAlly` strikes through `AbilityCaster.WraithStrike` -> `Hurt` with the caster as the `CombatImpact` source, and `Arrow` carries `owner` (the archer) as its source. `PlayerOwned.Mark` remains for anything later that is neither parented to nor sourced from the player; nothing in the project needs it today.
+- **`ExpeditionModifiers.Offered()` never returns an empty offer.** It rerolls (at most 24 times) while the roll is empty. `Roll` itself is untouched, so an expedition begun without the table still gets 0, 1 or 2. Consequence: an expedition begun at the table no longer has the old chance of no modifier at all. This was the source of the intermittent CampaignCheck failure (the trial inspects the offered list).
+
+### What changed in behaviour
+| Area | Change | Where to tune |
+|---|---|---|
+| Scent (33.7, 34.2) | A deposit with stone or a shut door between it and the nose counts at `scentThroughWalls` (0.4) of its strength; a trail that runs under a shut door is followed to the door, worried at, and dropped (Hounds cannot work a latch). With the door open the same trail is followed through. | `EcologyTuning.scentThroughWalls` |
+| Evidence (33, 36.3) | A trail that ends in a used dressing cuts the Hound's confidence to 40 %: it gives up sooner than where a trail merely ends. `MonsterBrain.DressingsFound` counts them. | in code (`MonsterHound`), one constant |
+| Interruption (33.7) | A Hound struck while on a trail turns on the striker; the trail is dropped for the fight. (Existing behaviour, now with a trial.) | |
+| Target choice (34.11) | The species row's `switching` multiplies `fickle`. Scavenger 1.2 is now live: Scavengers change quarry a little more readily than before. | `SenseRow.switching` |
+| Appeal (34.12) | A creature weighs what shows: the injury band (`InjuryState`) and bleeding, not the health number. Gold and pack never entered and still do not. | `MonsterDefinition.preyOnWounded` |
+| Perception budget (34.3, 49.10) | First scan staggered by instance id over the 0.14 s period; scent queries paced by the fidelity tier like sight scans. | `tiers.reducedPace`, `tiers.simplePace`, `smellEvery` |
+| Losses (36.3) | A side that is not a predator and not defending ground, and whose strength has fallen under `threatRatio * lossShare` of the other side's, gives the fight up and runs (`MonsterBrain.Outmatched`). | `conflict.lossShare` (0.5) |
+| Census (50) | `PopulationLedger.Initial` is a fixed baseline: each den counts once, when first seen, at its full size. It no longer depends on when the first census happened or on how many dens had already sent. | |
+
+### The 7-against-13 initial count
+Root cause: not the census. `NoviceGrace.Active` (read from the save in the test copy) leaves every other den empty on a new character's first day, so the same seed produced 7 creatures with grace and 13 without. The world trials (World, Paths, Days, Perf) now switch `NoviceGrace.Enabled` and `EarlyRamp` off in the harness before the scene loads, and the census baseline no longer moves. Seed 11 is 13 on every run since.
+
+### R37.13: attribution through simulation changes and save/load
+- Simulation changes: the right lives on `HarvestRight` on the body, so a tier change, a den move or a roam does not touch it (EcologyCheck.Lab row "through five tier changes: ... player damage 11 kept on body and record").
+- Save/load: **there is no mid-expedition creature save in this project.** Saves hold the character, the inventory and the expedition plan; living and dead creatures are rebuilt from the plan when a dungeon is entered. A corpse therefore never crosses a save boundary, and there is nothing to persist. If creature state is ever saved, `HarvestRight.playerDamage/otherDamage/first/life` are the four fields to write. Documented, not tested.
+
+### R49.1: where initial populations come from (inspection)
+`KistaWorld` (around line 306) puts one den at the centre of every ordinary room (not the gate, lit camp rooms, azure or boss rooms). The species comes from the biome's `residents` by rank: the first three rooms take the lightest, deep even-numbered rooms (depth over 0.68) the heaviest, the rest the middle one. `CreatureVariants.Pick` then chooses the variant and leader from depth, expedition day and darkness. `NoviceGrace` thins the first day (every other den empty, no heaviest rank) and ramps days two and three. An expedition modifier (`creatures` over 1) can add a second den. **Not inputs today:** room size, corridors, habitat tags, party size, a threat budget. The population is one den a room whatever the room. The census reads the result; it does not decide it. R49.1 is therefore met for biome, depth, rooms and day, and not for the rest; changing it is a spawning decision for the lead (KistaWorld is not mine).
+
+### Measurements (pass 2)
+Perception, 24 creatures, 30 frames a second (EC64More):
+| Tier | sight scans / creature / s | scent queries / creature / s | most scans in one frame |
+|---|---|---|---|
+| Full | 6.00 | 3.95 | 9 of 24 |
+| Reduced | 2.27 | 1.38 | 9 |
+| Simple | 1.13 | 0.00 | 9 |
+
+Frame cost, 60 creatures (28 Hounds, 23 Scavengers, 9 Brutes, one kind to a room) in the generated dungeon, seed 11 (EC67Perf). **Indicative only: editor in batch mode, no rendering, not a build.**
+| | mean ms | median | p95 | GC KB / frame | per creature over empty |
+|---|---|---|---|---|---|
+| no creatures | 1.02 | 0.97 | 1.34 | 5.6 | |
+| all Full | 3.26 | 3.12 | 4.66 | 19.0 | 37 us, 228 B |
+| all Reduced | 3.02 | 2.85 | 4.30 | 12.9 | 33 us, 124 B |
+| all Simple | 2.40 | 2.31 | 3.13 | 11.3 | 23 us, 96 B |
+| as the game runs them (1 Full, 59 Simple) | 2.90 | 2.73 | 4.31 | 10.8 | |
+
+The hot path is **not allocation-free**. By inspection the largest share is `MonsterBrain.Scan` calling `FindObjectsByType<PlayerAttack>` on every scan (an array each time) and `Calm` copying the anger keys; both predate this work. Scans scale with the tier (12.0, 4.6, 2.3 a frame for 60 creatures), and so do the bytes. A cached list of living players would remove most of it; it is left alone here because the lookup is shared with the party code that is on hold.
+
+Days without a player nearby, seed 11, the player killing whole rooms a quarter of the way into each day, ledger clock x10 (EC66Days off, EC67DaysOn). The game has three days, so two nights is every night there is.
+| | day 1 | night | day 2 | night | day 3 |
+|---|---|---|---|---|---|
+| rooms | 14 | | 19 | | 24 |
+| initial (baseline) | 13 | | 16 | | 21 |
+| off: start / killed / end | 13 / 5 / 8 (62 %) | 8 survive, 3 in dens | 12 / 6 / 6 (38 %) | 6 survive, 5 in dens | 13 / 5 / 8 (38 %) |
+| on: start / killed / end | 13 / 4 / 11 (85 %) | 11 survive, 3 in dens | 17 / 7 / 11 (69 %) | 11 survive, 5 in dens | 20 / 5 / 17 (81 %) |
+| on: reinforcements | 2 | | 1 | | 2 (9 creatures over the run) |
+
+Reading: with replenishment off and a player who empties two or three rooms a day, the dungeon thins to about two fifths of its baseline by day 2 and holds there, because each night's extension brings new dens. It does not empty and never crowds (fullest room 3). With it on, it holds between 69 % and 85 %, the fullest room 4, nothing above the cap. Deaths to other creatures were 0 on every day in both runs: with nobody near, everything is at the simple tier and factions do not make war. Rooms the player emptied were rarely re-held the same day by walking alone (1 of 8 off, 1 of 7 on): natural redistribution is slow against a four-minute day, and the night is what refills. That is the argument for leaving the experiment off by default and letting the night do the work; turning it on is a difficulty choice, not a repair.
+
+### Trials added (pass 2)
+`EcologyCheck.More` (lab, 20 checks): real wraith strike, real arrow, player-lit oil burn with no direct hit, unowned oil, caltrops; shut door and open door on a trail; blow interruption; dressing evidence; scent and wall; sound against door and stone; stimulus gives a place, kin noise ignored; sight and wall; perception budget and stagger; switching; appeal from visible state; guard returns to post; wounded Scavenger seeks kin; losses change the plan.
+`EcologyCheck.Paths` (generated dungeon, 6): joins on the mesh; a 6 m change of level walked with no frame off the mesh; a shut door (Hound stops, Scavenger works the latch); a barrier the mesh does not know (stall, settle, no jump); the gate room never taken as a den.
+`EcologyCheck.Days` (6, `-ecoRepl on|off`, `-ecoDays`, `-ecoDaySeconds`, `-ecoKill`), `EcologyCheck.Perf` (3, `-ecoN`).
+
+Note on the wraith row: the cast through `AbilityCaster.CastFor` is refused in the lab (no conduit in hand), so the trial falls back to `WraithAlly.Make` with the real caster and the real ability, and the strike itself goes through the real `WraithStrike`. The cast-to-summon step is not what the row tests.
