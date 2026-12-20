@@ -15,6 +15,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod SuperCheck.Dark     lighting along a route from the Kista entrance to the deepest room [-superSeed N] (DungeonScene)
 //   -executeMethod SuperCheck.Traps    traps per generated Kista run, seeds 1..10, days 1 and 2 (DungeonScene)
 //   -executeMethod SuperCheck.Corpse   harvest from monster-only kills and from player-damaged kills (CombatLab)
+//   -executeMethod SuperCheck.Expedition  section 51A two-day expedition from the camp [-superSeed N, default 3] (SuperCheckExpedition.cs)
 // Each prints "SUPER results N checks, M failures".
 [InitializeOnLoad]
 public static partial class SuperCheck
@@ -27,11 +28,11 @@ public static partial class SuperCheck
     static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log("SUPER "+(pass?"PASS ":"FAIL ")+what);}
     static void Data(string what)=>Debug.Log("SUPER data "+what);
-    static void Begin(string mode,string scene)
+    static void Begin(string mode,string scene,string seed="11")
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
         SessionState.SetString(Key,mode);
-        SessionState.SetInt("Kista.Seed",int.Parse(Arg("-superSeed","11")));
+        SessionState.SetInt("Kista.Seed",int.Parse(Arg("-superSeed",seed)));
         SessionState.SetString("Dungeon.Modifiers.Force","none");
         EditorSceneManager.OpenScene(scene);
         EditorApplication.update-=Tick;EditorApplication.update+=Tick;
@@ -43,6 +44,7 @@ public static partial class SuperCheck
     public static void Dark()=>Begin("dark",Dungeon);
     public static void Traps()=>Begin("traps",Dungeon);
     public static void Corpse()=>Begin("corpse",CombatLabBuild.Scene);
+    public static void Expedition()=>Begin("expedition","Assets/Scenes/CampScene.unity","3");
     static void Tick()
     {
         string mode=SessionState.GetString(Key,"");
@@ -50,11 +52,12 @@ public static partial class SuperCheck
         try
         {
             if(started==0)started=Time.realtimeSinceStartup;
-            if(Time.realtimeSinceStartup-started>1380)throw new TimeoutException("SuperCheck "+mode+" ran out of time");
-            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),_=>null};
+            if(Time.realtimeSinceStartup-started>(mode=="expedition"?2700:1380))throw new TimeoutException("SuperCheck "+mode+" ran out of time");
+            job??=mode switch{"hands"=>HandsRun(),"cast"=>CastRun(),"dark"=>DarkRun(),"traps"=>TrapsRun(),"corpse"=>CorpseRun(),"expedition"=>ExpeditionRun(),_=>null};
             if(job!=null && job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
+        if(mode=="expedition")try{ExpeditionEnd();}catch(Exception e){Debug.LogException(e);}
         SessionState.SetString(Key,"");SessionState.EraseInt("Kista.Seed");SessionState.EraseString("Dungeon.Modifiers.Force");
         EditorApplication.update-=Tick;
         Time.captureFramerate=0;
