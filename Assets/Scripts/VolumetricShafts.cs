@@ -174,6 +174,8 @@ public sealed class VolumetricShafts : MonoBehaviour
                     Add(t,i,0,t.TransformPoint(spot),.8f+(float)rng.NextDouble()*.6f,null);
                 }
             }
+            // A roofed hall whose ceiling has fallen in (KistaWorld.RoofBreach): daylight down through the breach.
+            if(KistaWorld.RoofBreach(plan,i,own,out var hole,out var gap))Add(t,i,3,t.TransformPoint(hole+Vector3.up*.3f),Mathf.Min(gap.x,gap.y)*.7f,null);
             // The entrance: daylight in through the arch the party came in by.
             if(i==0)Add(t,i,1,t.TransformPoint(new Vector3(0,.2f,-r.length*.5f+5)),1.6f,null);
             // The throne hall's high window.
@@ -220,7 +222,7 @@ public sealed class VolumetricShafts : MonoBehaviour
             bool show=tier>=2 && !Solo;
             Vector3 dir;Color colour;float power;
             // The entrance arch and the high window keep their own fixed direction (rooms do not turn).
-            if(s.kind!=0 && !s.hasDir)
+            if((s.kind==1 || s.kind==2) && !s.hasDir)
             {
                 s.hasDir=true;
                 s.dir=s.kind==2?s.root.parent.TransformDirection(new Vector3(0,-1,-.55f)).normalized:(s.root.parent.forward*.8f+Vector3.down*.55f).normalized;
@@ -233,7 +235,7 @@ public sealed class VolumetricShafts : MonoBehaviour
                 power=sunPower*(dir.y<-.25f?1:0);
             }
             if(s.density<0)s.density=Density(s.aim);float density=s.density;
-            power*=t.scattering*density*(s.kind==2?2.2f:.6f);
+            power*=t.scattering*density*(s.kind==2?2.2f:s.kind==3?.5f:.6f);
             show&=power>.002f && (s.aim-eye).sqrMagnitude<reach;
             if(s.shown!=show){s.shown=show;s.root.gameObject.SetActive(show);}
             if(!show)continue;
@@ -246,8 +248,9 @@ public sealed class VolumetricShafts : MonoBehaviour
             {
                 // From high above the spot back along the light, down to the first stone the light meets.
                 float up=s.kind==0?10:s.kind==1?4.5f:12;
-                var origin=s.aim-dir*(up/Mathf.Max(.2f,-dir.y));
-                float len=Vector3.Distance(origin,s.aim)+1;
+                // A roof breach is where its light comes in: the shaft starts there and follows the sun down.
+                var origin=s.kind==3?s.aim:s.aim-dir*(up/Mathf.Max(.2f,-dir.y));
+                float len=s.kind==3?14:Vector3.Distance(origin,s.aim)+1;
                 if(t.shadowQuality>0 && Physics.Raycast(origin+dir*.3f,dir,out var hit,len+6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))len=hit.distance+.3f;
                 s.length=len;
                 s.root.SetPositionAndRotation(origin,Quaternion.LookRotation(dir));

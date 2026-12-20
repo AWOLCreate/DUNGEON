@@ -64,6 +64,24 @@ public static partial class LightCheck
                 stands.Add(($"court{stands.Count}",hit.position,aim+Vector3.up*2.5f));break;
             }
         }
+        // A roofed hall with a fallen-in ceiling (R25.6): from across the hall, looking at the light coming down.
+        bool ownWalls=w.Biome && !string.IsNullOrEmpty(w.Biome.architecture);int breaches=0,open=0;
+        for(int i=0;i<plan.rooms.Count && i<rooms.Count;i++)
+        {
+            if(!rooms[i] || !KistaWorld.RoofBreach(plan,i,ownWalls,out var hole,out var gap))continue;
+            breaches++;
+            var t=rooms[i];var r=plan.rooms[i];
+            // Nothing stands over the breach: the sky is seen from below it, along the sun and straight up.
+            var above=t.TransformPoint(hole+Vector3.up*.6f);
+            if(!Physics.Raycast(above,-sun,80,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && !Physics.Raycast(above,Vector3.up,80,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))open++;
+            if(breaches>1)continue;
+            var back=new Vector3(-hole.x,0,-hole.z);if(back.sqrMagnitude<1)back=Vector3.back;back.Normalize();
+            var stand=new Vector3(Mathf.Clamp(hole.x+back.x*8,-r.width/2+2,r.width/2-2),0,Mathf.Clamp(hole.z+back.z*8,-r.length/2+2,r.length/2-2));
+            Data($"seed {seed} room {i} ({r.theme}, plan depth {r.depth:F2}, shade {w.RoomShade(i):F2}): roof breach {gap.x*2:F1} m by {gap.y*2:F1} m at {hole.x:F1}, {hole.z:F1} of a {r.width:F0} by {r.length:F0} m hall {r.height:F1} m high");
+            // Looking at the middle of the beam: from the breach, half way down along the sun.
+            stands.Add(("breach",t.TransformPoint(stand),t.TransformPoint(hole)+sun*(r.height*.5f/Mathf.Max(.2f,-sun.y))));
+        }
+        if(tier==2)Ok(open==breaches,$"seed {seed}: every roof breach is open to the sky ({open} of {breaches} roofed outer halls with a fallen ceiling)");
         if(plan.boss>=0 && plan.boss<rooms.Count && rooms[plan.boss])
         {
             var t=rooms[plan.boss];var r=plan.rooms[plan.boss];
@@ -81,8 +99,9 @@ public static partial class LightCheck
             Data($"seed {seed} shaft view {name} at tier {tier} ({(vol.Marching?"ray-marched":"geometry")}): {vol.ShaftsLit} shafts lit, {vol.Glows} lights; view mean {off:F4} off, {on:F4} on ({on-off:+0.0000;-0.0000}); centre of view {offCentre:F4} off, {centre:F4} on ({centre-offCentre:+0.0000;-0.0000}); the rest of the view {rimOff:F4} off, {rim:F4} on ({rim-rimOff:+0.0000;-0.0000})");
             // A shaft, not a fog (R25.6, R25.10): the light in the air shows where the shaft is aimed at, and the view round
             // it is not greyed over. (The ray-marched tier once added 0.13 to the whole of an open court: an even haze.)
+            if(name=="breach")Ok(vol.Lit().Any(x=>x.kind==3),$"seed {seed} breach at tier {tier}: the shaft through the fallen roof is lit at 13:00");
             if(tier==2)shaftRim[$"{seed} {name}"]=rim-rimOff;
-            else if(name!="throne" && shaftRim.TryGetValue($"{seed} {name}",out float cone))Ok(rim-rimOff-cone<=.03f,$"seed {seed} {name} at tier {tier}: the march leaves open air clear (outside the centre of view it adds {rim-rimOff-cone:F4} over the shaft cones' own {cone:F4}, at most 0.03)");
+            else if(name!="throne" && name!="breach" && shaftRim.TryGetValue($"{seed} {name}",out float cone))Ok(rim-rimOff-cone<=.03f,$"seed {seed} {name} at tier {tier}: the march leaves open air clear (outside the centre of view it adds {rim-rimOff-cone:F4} over the shaft cones' own {cone:F4}, at most 0.03)");
             Ok(centre-offCentre>=(name=="throne"?.004f:.012f) && centre-offCentre>rim-rimOff,$"seed {seed} {name} at tier {tier}: the shaft shows where it stands (centre of view brightens by {centre-offCentre:F4}, more than the rest of the view's {rim-rimOff:F4})");
             view.localRotation=Quaternion.identity;
         }

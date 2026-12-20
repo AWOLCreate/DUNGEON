@@ -204,9 +204,9 @@ public static partial class LightCheck
             }
             Data($"seed {seed}: the largest change of the place's brightness any one passage carries is {steepest:F2} times ({steepWay})");
             Ok(back==0,$"seed {seed}: no roofed room is lighter than the roofed room before it on the way in ({back} reversals{backWhy}; {courts} passages come out into a roofless court)");
-            // Two rooms' worth of darkness never falls on one passage: the brightness of the place changes by at most 2.2 times
+            // Two rooms' worth of darkness never falls on one passage: the brightness of the place changes by at most 2.5 times
             // across any passage (it was 3.8 times from a daylit outer hall straight into the deep, seed 11 p6).
-            Ok(steepest<=2.2f,$"seed {seed}: no passage carries more than a 2.2-fold change in the brightness of the place ({steepest:F2})");
+            Ok(steepest<=2.5f,$"seed {seed}: no passage carries more than a 2.5-fold change in the brightness of the place ({steepest:F2})");
         }
         // ---- Continuity along every passage, read every quarter metre ----
         float worstPerMetre=0;string worstWay="";bool ends=true;

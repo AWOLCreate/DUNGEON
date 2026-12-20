@@ -51,7 +51,7 @@ public sealed class LightCost : MonoBehaviour
     readonly List<Rec> recs=new();
     // Every time marker the player has registered by now; after a short stand the 80 that cost most are kept, with every
     // lighting one whatever it costs.
-    static readonly string[] Always={"WorldMood","LightLife","VolumetricShafts","ClueLights","ShadowBudget","KistaWorld","Volumetric","Light.","GC.Collect","GarbageCollect"};
+    static readonly string[] Always={"WorldMood","LightLife","VolumetricShafts","ClueLights","ShadowBudget","KistaWorld","Volumetric","Light.","GC.Collect","GarbageCollect","WaitForLastPresent","WaitOnSwapChain","PlayerLoop"};
     IEnumerator Discover()
     {
         foreach(var x in recs)x.r.Dispose();recs.Clear();
@@ -110,6 +110,21 @@ public sealed class LightCost : MonoBehaviour
         foreach(var row in rows.OrderByDescending(x=>x.mean).Take(60))
             Line($"    {row.name,-58} {row.med/1000f,8:0.0} {row.mean/1000,8:0.0} {row.p99/1000f,8:0.0} {row.max/1000f,9:0.0}");
         Line("    lighting scripts: "+string.Join(";  ",rows.Where(x=>Always.Take(8).Any(a=>x.name.Contains(a))).OrderByDescending(x=>x.mean).Select(x=>$"{x.name} median {x.med/1000f:0.0} mean {x.mean/1000:0.0} 99th {x.p99/1000f:0.0} worst {x.max/1000f:0.0}")));
+        // What the long frames are made of: of each frame over 16 ms, the time the main thread spent waiting for the last
+        // frame to be presented (the swap chain: the display, the compositor and whatever else has the GPU), collecting
+        // garbage, and in the lighting scripts.
+        {
+            long At(string marker,int i){var x=recs.FirstOrDefault(q=>q.name==marker);return x!=null && x.v.Count>i+1?x.v[i+1]:0;}
+            var longOnes=Enumerable.Range(0,raw.Count-1).Where(i=>raw[i]>16).ToList();
+            if(longOnes.Count>0)
+            {
+                double wait=longOnes.Average(i=>At("TimeUpdate.WaitForLastPresentationAndUpdateTime",i)/1e6),cpuAll=longOnes.Average(i=>At("PlayerLoop",i)/1e6),gcT=longOnes.Average(i=>(At("GC.Collect",i)+At("GarbageCollectAssets",i))/1e6);
+                double light=longOnes.Average(i=>recs.Where(q=>q.name.StartsWith("Light.") && q.name.Count(c=>c=='.')==1).Sum(q=>q.v.Count>i+1?q.v[i+1]:0)/1e6);
+                Line($"    the {longOnes.Count} frames over 16 ms (mean {longOnes.Average(i=>raw[i]):0.0} ms): player loop mean {cpuAll:0.00} ms, of which waiting for the last present {wait:0.00} ms, garbage collection {gcT:0.00} ms, lighting scripts {light:0.000} ms");
+            }
+            var rest=Enumerable.Range(0,raw.Count-1).Where(i=>raw[i]<=16).ToList();
+            if(rest.Count>0)Line($"    the other {rest.Count} frames: waiting for the last present mean {rest.Average(i=>At("TimeUpdate.WaitForLastPresentationAndUpdateTime",i)/1e6):0.000} ms, lighting scripts mean {rest.Average(i=>recs.Where(q=>q.name.StartsWith("Light.") && q.name.Count(c=>c=='.')==1).Sum(q=>q.v.Count>i+1?q.v[i+1]:0)/1e6):0.000} ms");
+        }
         // The worst frames and what peaked in each (leaf-like markers: the umbrella loops are left out).
         string[] umbrella={"PlayerLoop","Update.","PreLateUpdate.","PostLateUpdate.","EarlyUpdate.","FixedUpdate.","Initialization.","PreUpdate.","BehaviourUpdate","LateBehaviourUpdate","FixedBehaviourUpdate","TimeUpdate","Main Thread","Idle","Semaphore","WaitFor","Job"};
         var worstFrames=Enumerable.Range(0,raw.Count-1).OrderByDescending(i=>raw[i]).Take(8).ToList();
