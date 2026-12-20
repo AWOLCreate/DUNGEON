@@ -26,7 +26,7 @@ public sealed class DepthLightTuning
     public float passageReach=4.5f;
     [Header("Trap clues (section 41 readability in the dark)")]
     [Tooltip("Brightness of the small light at a trap clue at full shade (ClueLights); none in open ruins.")]
-    [Range(0,4)] public float clueIntensity=.25f;
+    [Range(0,4)] public float clueIntensity=.32f;
     [Tooltip("Reach of a clue light beyond the clue itself, metres.")]
     [Range(.3f,2)] public float clueRange=.7f;
     [Tooltip("Shade from which clues get a light (0 open air .. 1 the deep).")]
@@ -189,7 +189,10 @@ public sealed partial class KistaWorld
             if(a<roomLight.Length && b<roomLight.Length)
             {
                 var ra=roomLight[a];var rb=roomLight[b];
-                float f=Mathf.SmoothStep(0,1,bestF);
+                // Even along the walked length (linear): each metre of passage carries the same share of the change, so a short
+                // passage between a lit ruin and the deep never concentrates it in its middle (seed 11 p6, 22.7 m: SmoothStep
+                // put 0.043 of shade in one metre there, a 9.4% darkening of the view; linear gives 0.029).
+                float f=bestF;
                 s.from=ra.mood;s.to=rb.mood;s.blend=f;s.room=-1;
                 s.sky=Mathf.Lerp(ra.sky,rb.sky,f);s.shade=Mathf.Lerp(ra.shade,rb.shade,f);s.depth=Mathf.Lerp(ra.depth,rb.depth,f);
                 return true;
