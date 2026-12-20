@@ -407,10 +407,6 @@ public static class LightCheck
             int readChanged=Enumerable.Range(0,probes.Length).Count(i=>Mathf.Abs(readBefore[i]-readAfter[i])>1e-5f);
             float ambAfter=Lum(RenderSettings.ambientSkyColor),keyAfter=RenderSettings.sun?RenderSettings.sun.intensity:0;
             Data($"seed {seed} extension: grew {grew}, day {plan.day}->{w.plan.day}, rooms {n}->{w.plan.rooms.Count}, passages ->{w.plan.ways.Count}; old rooms changed {changed}, readings changed {readChanged}; ambient where we stand {ambBefore:F4} -> {ambAfter:F4}, key {keyBefore:F3} -> {keyAfter:F3}");
-            // Growth rolled back by the generator (KistaWorld.Grow logs "Kista growth rolled back") is a generation fault, listed
-            // for its owner; the relighting rule is judged on every seed that does grow.
-            if(!grew){Data($"seed {seed} extension NOT JUDGED: the generator rolled the night's growth back (see \"Kista growth rolled back\" in the log); generation fault for the traps/stairs owner");}
-            else
             Ok(grew && w.plan.rooms.Count>n && changed==0 && readChanged==0 && Mathf.Abs(ambAfter-ambBefore)<=Mathf.Max(.0005f,ambBefore*.01f),
                 $"seed {seed}: appending a night's tiles ({n} -> {w.plan.rooms.Count} rooms) relights none of the {n} visited rooms");
         }
@@ -669,14 +665,16 @@ public static class LightCheck
             if(court>=0){var t=rooms[court];var r=plan.rooms[court];Put(t.position-t.forward*(r.length*.42f)+Vector3.up*.15f,t.eulerAngles.y);}
             foreach(var _ in Wait(.4f))yield return null;
             int dust=Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Count(x=>x.name=="Dust" && x.transform.parent && x.transform.parent.name=="Shaft" && x.gameObject.activeInHierarchy);
-            tiers.Append($" tier {q}: {vol.Glows} {(vol.Marching?"marched lights":"glows")}, {vol.ShaftsLit} shafts, {dust} dust;");
+            // Other systems' particle effects named Dust (FallingDebris's trap dust) are gameplay, not volumetric light: listed, not counted.
+            int otherDust=Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Count(x=>x.name=="Dust" && x.gameObject.activeInHierarchy)-dust;
+            tiers.Append($" tier {q}: {vol.Glows} {(vol.Marching?"marched lights":"glows")}, {vol.ShaftsLit} shafts, {dust} shaft dust (+{otherDust} trap dust, not volumetric);");
             if(q==0 && (vol.Glows>0 || vol.ShaftsLit>0))tiersOk=false;
             if(q==1 && vol.ShaftsLit>0)tiersOk=false;
             if(q<3 && dust>0)tiersOk=false;
             if(q==3 && !vol.Marching || q<3 && vol.Marching)tiersOk=false;
             if(court>=0 && q>=2 && vol.ShaftsLit==0)tiersOk=false;
         }
-        Ok(tiersOk,$"seed {seed}: quality tiers fall back in order (off; glows only; plus geometry shafts; ray-marched plus dust):{tiers}");
+        Ok(tiersOk,$"seed {seed}: quality tiers fall back in order (off: no glow, shaft, march or shaft dust; glows only; plus geometry shafts; ray-marched plus shaft dust):{tiers}");
         tune.quality=-1;tune.enabled=true;WorldMood.ForceHour=-1;
         foreach(var _ in Wait(.3f))yield return null;
         // The throne hall's high window.

@@ -480,8 +480,9 @@ public sealed partial class KistaWorld : MonoBehaviour
             // A dying fire gutters out for a few seconds now and then.
             float gutter=f.hue!=2 && WorldMood.Dying(z)?WorldMood.Outage(Time.time,z):1;
             lit&=gutter>.05f;
-            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f)*reach;
-            f.lamp.range=10+5*surge;
+            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f);
+            // The fade is on the light's reach, not its intensity: intensity stays the flame's own state (TorchCheck reads it).
+            f.lamp.range=(10+5*surge)*Mathf.Max(.02f,reach);
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();
         }
