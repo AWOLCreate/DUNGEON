@@ -370,7 +370,9 @@ public sealed partial class MonsterBrain
         }
         // The winner lets a beaten rival go. A predator keeps after its meal unless the budget is spent.
         // Pursuit limit: nobody follows a squabble far from its own den, unless it was the one bitten.
-        bool far=Target!=bitBy && Flat(Target.transform.position-Origin).magnitude>Leash*c.pursuitShare;
+        // A hunter that has its prey bleeding (under half its health) follows to the end of its leash, not the squabble's share of it.
+        bool blooded=how==Relation.Predator && foe.Life.CurrentHealth<foe.Life.maxHealth*.5f;
+        bool far=Target!=bitBy && Flat(Target.transform.position-Origin).magnitude>Leash*(blooded?1:c.pursuitShare);
         if(foe.Yielding && (how!=Relation.Predator || spent) || far)
         {
             Spared++;

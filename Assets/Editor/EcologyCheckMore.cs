@@ -295,8 +295,11 @@ public static partial class EcologyCheck
         foreach(var _ in Wait(3))yield return null;
         bool hidden=!brute.Target;
         Object.Destroy(screen);yield return null;Physics.SyncTransforms();
-        for(float until=Time.time+8;Time.time<until && !brute.Target;)yield return null;
-        Ok(hidden && brute.Target==hp,$"sight respects walls: 8 m away behind a wall the player is not seen ({hidden}); with the wall gone, seen ({brute.Target==hp})");
+        // Facing where they stand (an idle creature glances about) and with them walking across its view.
+        brute.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(p.transform.position-brute.transform.position,Vector3.up));
+        for(int leg=0;leg<4 && !brute.Target;leg++)
+            foreach(var _ in Walk(At(leg%2==0?2:-2,-16),2.5f)){if(brute.Target)break;yield return null;}
+        Ok(hidden && brute.Target==hp,$"sight respects walls: 8 m away behind a wall the player is not seen ({hidden}); with the wall gone, seen ({brute.Target==hp}; it makes out a body at {brute.SightNow:0.0} m just then)");
 
         // ================================================================== Section 34: the perception budget, measured
         Clear();ClearVeils();yield return null;

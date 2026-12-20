@@ -164,7 +164,7 @@ public sealed class ThiefTools : MonoBehaviour
         for(int i=0;i<9;i++)
         {
             var p=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(p.GetComponent<Collider>());
+            ColliderStrip.Strip(p);
             p.transform.SetParent(root.transform,false);
             var o=Random.insideUnitCircle*TrapRadius*.7f;
             p.transform.localPosition=new Vector3(o.x,.03f,o.y);

@@ -396,7 +396,7 @@ public sealed class StatusZone : MonoBehaviour
         o.transform.SetParent(parent,true);o.transform.position=at;
         o.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
         var disc=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        Destroy(disc.GetComponent<Collider>());
+        ColliderStrip.Strip(disc);
         disc.transform.SetParent(o.transform,false);
         disc.transform.localPosition=Vector3.up*.012f;disc.transform.localScale=new Vector3(radius*2,.006f,radius*2);
         var ren=disc.GetComponent<Renderer>();

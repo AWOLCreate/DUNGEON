@@ -579,7 +579,7 @@ public sealed partial class AbilityCaster
         if(stone)
         {
             rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(rock.GetComponent<Collider>());
+            ColliderStrip.Strip(rock);
             rock.name="Meteor";rock.transform.localScale=Vector3.one*.9f;
             rock.GetComponent<Renderer>().sharedMaterial=Interactable.Glow(a.tint);
             Own(rock);
@@ -712,7 +712,7 @@ public sealed class WraithAlly : MonoBehaviour
         var w=go.AddComponent<WraithAlly>();
         w.owner=by;w.ability=a;w.until=Time.time+a.duration;
         var body=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        Destroy(body.GetComponent<Collider>());
+        ColliderStrip.Strip(body);
         body.transform.SetParent(go.transform,false);body.transform.localScale=new Vector3(.5f,.6f,.5f);
         var r=body.GetComponent<Renderer>();r.sharedMaterial=Interactable.Glow(a.tint*.7f);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         var glow=go.AddComponent<Light>();glow.type=LightType.Point;glow.color=a.tint;glow.range=3;glow.intensity=1.2f;glow.shadows=LightShadows.None;
