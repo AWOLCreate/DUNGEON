@@ -581,3 +581,19 @@ and, already on master, none for the six Earth and Wind spells: seven shard item
   held holy conduit should lend its healing to a free spell is equipment's rule to change.
 - Not verified here: heard audio, a windowed build, the real IMGUI panel, a physical keyboard or pad, multiplayer (on
   hold; the halo is struck from the host side only, guests are not exercised).
+
+### 11.7 Addendum: the price by spell (equipment pass 6)
+
+`AbilityCaster.Cost` now asks `GearEffects.Mana(this, a)` (through `EquipmentCasting.ManaPrice(who, spell)`): only the
+conduit doing that spell's work sets its price, and it is applied in `Cost` and nowhere else (the caster does not also
+read `Traits().mana`). Trial line added to `CastCheck.Traits`, CA118 `CAST results 5 checks, 0 failures`: "Fireball
+(needs a conduit) paid its cost times the conduit's price, in one debit, through all 26 (23 of them with a price other
+than x1); Healing Light (needs none, listed 22) cast by the free hand paid the plain cost while a conduit with a price
+other than x1 was held in 20 of them, and paid the conduit's price once in the 3 where the conduit carried it" (for
+example Ashwood Wand x1.05 held: 22.0 paid; Saint's Relic x0.9 carrying it: 19.8).
+
+Master was merged again for this (equipment pass 6): its six Earth and Wind shard items and its SkillsCheck price lines
+were kept in place of this branch's. Rerun after the merge: CA119 SkillsCheck.Library `SK results 80 checks, 0 failures`,
+CA120 Rules `SK results 67 checks, 0 failures`, CA121 Casting `SK results 24 checks, 0 failures`, CA122 Evidence
+`CAST results 18 checks, 0 failures`, CA123 Boundaries `CAST results 33 checks, 0 failures`, CA124 Spells
+`CAST results 57 checks, 0 failures`. The other runs listed in 11.5 were not repeated after this merge.
