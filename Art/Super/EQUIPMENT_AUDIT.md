@@ -134,7 +134,24 @@ stow point and both profiles; held-conduit descriptions now state their Magic Co
   numbers are GripTuning brace rows (Inspector) seeded into each shield's two-handed profile. Hands are full while braced.
 - Pass 3 items: Oakheart Staff (standard staff 100/120), Archmage's Staff (115/140, INT grade up, Rare), Emberbrand
   (enchanted sword 75/85). Sold by the guild shop by value; the dungeon's random arms list (DungeonFixtures.Armory) is
-  unchanged, so they are not floor loot yet (proposal for the fixtures owner: add the staffs to deeper caches).
+  unchanged; pass 4 puts them in deeper chests (below).
+- Pass 4 (sp/equipment4): dungeon loot. DungeonFixtures.Arcana lists the nine conduit items, the Oakheart Staff, the
+  Archmage's Staff and Emberbrand, each opening from a room depth: Ashwood Wand and Carved Talisman from the gate, Temple
+  Chime 0.1, Bound Grimoire and Crystal Orb 0.25, Saint's Relic and Oakheart Staff 0.3, Emberbrand 0.35, Runic Gauntlet
+  0.5, Stormglass Spear 0.55, Ironbound Greatstaff 0.6, Archmage's Staff 0.8. A chest that rolled no weapon holds one
+  of those open to its depth with chance 6% rising to 20% at the deepest (ArcanaChance), forged and veiled like any
+  chest find. The roll runs on its own stream seeded from the chest's existing rolls, so the Armory/Wardrobe rolls,
+  every room's other contents and the saved-seed layout are unchanged; ArmsCheck, PhaseIXArms and PhaseIIITest.Gear
+  encode the six-family Armory list, which is unchanged, so no expectation needed a reason line. BraceCheck measures it
+  (3000 rolls each at depth 0.05 and 0.95). Massive greatshields: not applicable - no greatshield item exists.
+- Pass 4 captures (BraceCheck, Logs/Combat/Brace in the Unity copy; viewed): braced Ward stance and guard, braced tower
+  guard (front, side, first person) and the shield charge (wind-up, drive, contact; side, and first person at contact).
+  Fixed from them: the tower shield was the round Ward scaled 1.4 (now a tall iron-rimmed board, about 0.55 x 1.03 m, on
+  the Ward's strap and boss); first person showed the braced shield edge-on in the lower-left corner with the other fist
+  closed on nothing (FirstPersonViewModel now holds it face-on, low and left, centre of view clear, the weapon hand
+  pressed in beside the shield hand); the charge's rush now ends when the shield's contact lands. Remaining: the trial
+  hound is frozen with its snout at the shield, so at contact its head still passes into the shield (no knockback
+  while frozen; the head lies outside its collider) - live-play look unverified.
 - CastingContext.Changed is raised from CombatController's gear refresh whenever what the hands hold or how changes
   (equip, unequip, drop, break, grip, brace), exactly once; HandGrip no longer raises it itself.
 - Critical, execution, charge and hyperarmor profile values are data only until executions/charge read them.

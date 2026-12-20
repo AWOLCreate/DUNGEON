@@ -470,8 +470,7 @@ public static class GripArmsBuild
         {
             string dir=Dir+"Shields/";
             if(!AssetDatabase.IsValidFolder(dir.TrimEnd('/')))AssetDatabase.CreateFolder("Assets/Resources/Loadout","Shields");
-            var m=FromModel(ward.equippedModel,new(1.4f,1.4f,1.4f));
-            var model=Save(m,dir,"TowerShield");
+            var model=TowerModel(ward,dir);
             var d=Make(dir+"TowerShield.asset",ward,model);
             d.id="dungeon.shield.tower";d.displayName="Iron Tower Shield";
             d.description="A tall iron-faced shield. In one hand a broad, heavy guard; braced in both hands (Shift + the grip key) a near-wall defence with a slow, crushing shield charge, at a walking pace.";
@@ -486,6 +485,37 @@ public static class GripArmsBuild
             EditorUtility.SetDirty(s);made.Add(s.displayName+" (braceable)");
         }
         Debug.Log($"GRIPARMS more items {made.Count}: {string.Join(", ",made)}");
+    }
+    // A tower shield reads as one: a tall iron-rimmed board (about 0.5 m by 1 m) on the Ward's own strap and boss, not the
+    // round Ward scaled up. The disc's face is +z; the board's length runs along the strap's cross axis (y).
+    static GameObject TowerModel(ItemDefinition ward,string dir)
+    {
+        var m=FromModel(ward.equippedModel,Vector3.one);
+        var cube=Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        foreach(Transform t in m.transform.GetChild(0))
+        {
+            if(t.name=="Board"){t.GetComponent<MeshFilter>().sharedMesh=cube;t.localRotation=Quaternion.identity;t.localScale=new(.5f,.98f,.026f);t.localPosition=new(0,0,.068f);}
+            else if(t.name=="Rim"){t.GetComponent<MeshFilter>().sharedMesh=cube;t.localRotation=Quaternion.identity;t.localScale=new(.55f,1.03f,.018f);t.localPosition=new(0,0,.06f);}
+        }
+        var rim=m.transform.GetChild(0).Find("Rim");
+        foreach(float y in new[]{-.3f,.3f})
+        {
+            var band=Object.Instantiate(rim.gameObject,rim.parent);band.name="Band";
+            band.transform.localScale=new(.5f,.035f,.006f);band.transform.localPosition=new(0,y,.083f);
+        }
+        return Save(m,dir,"TowerShield");
+    }
+    public static void BuildTower()
+    {
+        AssetDatabase.Refresh();
+        string dir=Dir+"Shields/";
+        var ward=AssetDatabase.LoadAssetAtPath<ItemDefinition>(Dir+"Ward.asset");
+        var d=AssetDatabase.LoadAssetAtPath<ItemDefinition>(dir+"TowerShield.asset");
+        var model=TowerModel(ward,dir);
+        d.equippedModel=model;d.icon=Icon(dir+"TowerShieldIcon.asset",model);d.worldPrefab=Pickup(dir+"TowerShieldPickup.prefab",model,d);
+        EditorUtility.SetDirty(d);AssetDatabase.SaveAssets();
+        Debug.Log($"GRIPARMS tower model rebuilt: {d.displayName}");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
     }
     public static void BuildMore()
     {
