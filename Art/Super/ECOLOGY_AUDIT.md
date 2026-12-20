@@ -336,3 +336,57 @@ Report from the lead: EcologyCheck.World 30/1 on merged master, "8 of 12 alive",
 
 ### Runs on the final code (branch tip, master merged)
 See the hand-back report for the full list with log names; logs are EC95*, EC97*, EC98*, EC99* in `Documents/Dungeon-logs`.
+
+## 11. Pass 3 (branch `sp/ecology3`)
+
+### R49.1: what decides a den (`DenRules.cs`, called from `KistaWorld.Populate` and the new `KistaWorld.PassageDen`)
+Numbers are `EcologyTuning.spawn` (Inspector, `Assets/Resources/Ecology/EcologyTuning.asset`). `spawn.enabled = false` gives the dungeon as it was.
+| Input | Rule | Default |
+|---|---|---|
+| Biome, depth, day, darkness | unchanged: kind by depth (`DenRules.BaseRank`, the old formula moved, with NoviceGrace and the early ramp), variant by `CreatureVariants.Pick` | |
+| Room size | floor area at or over `greatHall`: the den keeps one more; at or under `closeChamber`: never the heaviest kind | 1000 m2, 250 m2 |
+| Passages (habitat) | a passage at least `passageLength` long, away from the gate and the boss, holds a den of the lightest kind in `passageChance` of cases (by the plan's seed) | 20 m, 0.12 |
+| Party size | every living player beyond the first adds `perExtraPlayer` of a creature to each den (the fraction by seed); solo adds nothing. Counted by `LivingPlayers.Count` when the room is populated | 0.5 |
+| Band threat budget | each depth band may hold `budgetBase + budgetPerRoom x rooms`, widened by `budgetPerExtraPlayer` a further player; threat is `rankThreat[kind] x count`. A den that would overspend loses its extra creatures first, then steps down a kind. A room's den is never removed; a passage den, being an extra, is refused | 2, 3.5, 0.5, {1,2,4} |
+
+Solo, seed 11, day 1 (EcologyCheck.Spawn): 13 creatures before the rules, 14 with them (one passage den; the same single den of the heaviest kind). Room areas in that plan run 256 to 576 m2 and passages 13 to 23 m, so the great-hall rule only touches the plan's occasional great rooms. With the budget out of the way a party of 1 / 2 / 3 / 4 gives 14 / 20 / 27 / 33 creatures in the same number of dens.
+Not covered: the party is counted once, when a room is populated (a player who joins later does not change dens already made); multiplayer is on hold, so the party rows are forecasts from `DenRules.PartyOverride`, not a played session. The "infested" second den an expedition modifier adds is outside the budget, as before.
+The first passage-den and party rolls used `plan.Stream(i + k)`: neighbouring `System.Random` seeds begin alike, and every den got the same answer (13 -> 26 for two players). `DenRules.Chance` is a hash of seed, index and question instead.
+
+### R49.10: the hot path
+Measured with an editor-only probe in `MonsterBrain.Update` (`MonsterBrain.Probe`, `ProbeBytes`; managed heap growth per section, 450 frames, 60 creatures). EcologyCheck.Perf prints it.
+What was allocating, 60 creatures at full fidelity, bytes a frame:
+| Where | Before | After | Cause and change |
+|---|---|---|---|
+| scan: light probe | 6289 | 0 | `LightProbe.Shadowed` asked `GetComponentInParent<Health/LootItem>` for every collider a ray crossed; in the editor a "no" answer allocates. Now `Parented<T>.Has` (a kept list). Also `Visible` returns before weighing the light when the body is beyond any range the creature could see at |
+| scan: veils | 1601 | 0 | same early return (the veil and concealment test is not reached for a body out of range) |
+| pose | 2830 | 0 | `AnimationClip.name` read every frame by every creature (a new string each time, in a build too). `MonsterMotion` keeps the name per clip |
+| forage | 446 | not separately remeasured | `FindObjectsByType<LootItem>` by each Scavenger; now one search shared for half a second |
+| players | (inside scan) | 0 | `FindObjectsByType<PlayerAttack>` per scan, per weigh, per kin check: `LivingPlayers.Bodies`, refreshed four times a second |
+| trap path filter | per path | 0 | `TrapPaths.Filter` built 32 costs and a string per call: kept per tribe, rebuilt when the cost changes |
+
+Whole frame, GC a frame over the empty dungeon (indicative: editor, batch, no rendering):
+| | pass 2 (EC95Perf) | pass 3 (EP06Perf) |
+|---|---|---|
+| all Full | 20.4 KB (240 B a creature) | 7.5 KB (19 B a creature) |
+| all Reduced | 14.3 KB (135 B) | 7.4 KB (18 B) |
+| all Simple | 11.5 KB (87 B) | 7.0 KB (11 B) |
+| empty dungeon | 6.4 KB | 6.4 KB |
+My pass-2 guess that the player search was the main allocator was wrong: caching it alone moved 20.4 to 18.7 KB. Part of what was removed (the "no" answers of `GetComponentInParent`) exists only in the editor; the clip names, the player and loot searches and the path filter are real in a build.
+
+### R49.2 / R49.3: same-day redistribution
+- Added: when a creature dies, creatures keeping a neighbouring room think of moving after `vacancyDelay` (60 s, x0.8 to 1.6) instead of at the end of their own rest, and an emptied room draws `vacancyPull` (3) times as strongly. `MonsterBrain.Vacated`, called from the population ledger. EcologyCheck.Vacancy: a Hound that would have rested 900 s set out 9.3 s after the death next door (delay set to 10 s) and had taken the room 25.3 s after it, on foot.
+- It does not change the multi-day figure: with a player who clears rooms in a row from the shallowest, rooms re-held the same day were 1 of 9 without it and 0 of 10 with it (EP14DaysNoPull, EP14Days). The neighbours of a cleared room are mostly dead themselves, Brutes do not roam, and routes past known traps are refused. **Within a day redistribution fills the gap beside a living neighbour; refilling a cleared wing is the night's work.** That is the documented position for R49.2.
+
+### Trap-route refusal (EcologyCheck.TrapRoute, 6 checks)
+On seed 11 the tripwire p4.wire lies 1.2 m from the walk r5 to r4, and r5 has no other way out.
+- Home ground: 20 m from its first den, the Hound knows it and `RouteClear` is false; with home ground 0 it knows nothing and the route is clear.
+- Own kind: owner "Hound" known anywhere; owner "Scavenger" not.
+- Learned: one Hound struck through `TrapDamage.Deal`; every Hound knows it, a Scavenger does not.
+- On its feet: 120 s of roaming, 20 refusals, never nearer than 17.7 m, trap untouched.
+- Control (wariness off): the same Hound walks to within 0.2 m, the wire fires, it reaches r4.
+Changes that came out of writing it: the berth is measured from the trap's floor footprint (`TrapPaths.Footprint`), not from the post a wire hangs from; a creature's home ground is fixed when it first idles whether or not its kind roams.
+Consequence to know: that Hound never leaves r5 while the wire is live. A room whose only way out is trapped keeps its resident.
+
+### PhaseIXKin
+`Assets/Editor/PhaseIXKin.cs` is a part of `PhaseIIITest`; its entries are `PhaseIIITest.Kin`, `.Roam` and `.Fixtures`. Kin and Roam have been in every list since pass 1.
