@@ -24,6 +24,16 @@ public sealed class DepthLightTuning
     [Range(.05f,1)] public float buriedSpan=.5f;
     [Tooltip("Half width of a passage, in metres, inside which a point is read along the passage.")]
     public float passageReach=4.5f;
+    [Header("Trap clues (section 41 readability in the dark)")]
+    [Tooltip("Brightness of the small light at a trap clue at full shade (ClueLights); none in open ruins.")]
+    [Range(0,4)] public float clueIntensity=.25f;
+    [Tooltip("Reach of a clue light beyond the clue itself, metres.")]
+    [Range(.3f,2)] public float clueRange=.7f;
+    [Tooltip("Shade from which clues get a light (0 open air .. 1 the deep).")]
+    [Range(0,1)] public float clueFrom=.3f;
+    [Tooltip("Clue lights at most, nearest first, and how far from the camera.")]
+    [Range(0,16)] public int clueLights=6;
+    public float clueReach=22;
     // Changes whenever a value is tuned, so the room table is recomputed (Inspector edits while playing).
     public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan).GetHashCode();
 }

@@ -262,7 +262,7 @@ public sealed class VolumetricShafts : MonoBehaviour
             {
                 scanAt=Time.unscaledTime+1;lights.Clear();
                 foreach(var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                    if(l.type==LightType.Point || l.type==LightType.Spot)if(l.name!="NearSight" && l.name!="High window")lights.Add(l);
+                    if(l.type==LightType.Point || l.type==LightType.Spot)if(l.name!="NearSight" && l.name!="High window" && l.name!="Clue light")lights.Add(l);
             }
             var eye=cam.transform.position;float reach=t.viewDistance*t.viewDistance;
             // Nearest first, as many as take part.
