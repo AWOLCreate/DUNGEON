@@ -35,7 +35,8 @@ public static class GuardWarningCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        // Let the generated hall settle (spawners, lights, brains) on game time, not on a frame count.
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null;
         var who=DungeonParty.Local<PlayerAttack>();var life=who.GetComponent<Health>();
         foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
         foreach(var m in MonsterBrain.Living.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);
