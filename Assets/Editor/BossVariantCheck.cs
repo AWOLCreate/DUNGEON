@@ -91,7 +91,7 @@ public static class BossVariantCheck
         if(SessionState.GetString(Key,"")=="run")
         {
             Keys();
-            if(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(++frames>1200){Ok(false,"no world or player");Finish();}return;}
+            if(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(TrialWait.Overdue("BossVariantCheck.load",90f)){Ok(false,"no world or player");Finish();}return;}
             count=SessionState.GetInt("VariantCheck.Count",0);errors=SessionState.GetInt("VariantCheck.Errors",0);
             SessionState.SetString(Key,"steps");frames=0;
             try{Setup();}catch(Exception e){Ok(false,"setup "+e);Finish();return;}

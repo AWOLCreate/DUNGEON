@@ -46,6 +46,7 @@ public sealed class RigTuning : ScriptableObject
     [Tooltip("How much of their stride the legs keep under a strike thrown while the body is still travelling (0 plants them as the strike asks).")] [Range(0,1)] public float strideKeep=.9f;
     [Tooltip("Travel speed at which the legs begin to keep their stride under a strike (m/s).")] [Range(0,3)] public float strideFrom=.15f;
     [Tooltip("Travel speed at which they keep all of it (m/s).")] [Range(.5f,6)] public float strideFull=1.2f;
+    [Tooltip("How much of the planted-foot hold is used while travelling: a foot the stride has put down stays where it landed until it lifts (0 leaves the cycles as baked).")] [Range(0,1)] public float gaitLock=1;
 
     static RigTuning live;
     public static RigTuning Live

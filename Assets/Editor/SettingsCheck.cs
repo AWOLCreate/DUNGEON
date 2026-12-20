@@ -41,7 +41,7 @@ public static class SettingsCheck
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<600 && !DungeonParty.Local<PlayerAttack>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<PlayerAttack>(),90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         var source=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GetAssetPath(GraphicsSettings.defaultRenderPipeline));
         float sourceScale=source?source.renderScale:-1,sourceShadow=source?source.shadowDistance:-1;

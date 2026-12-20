@@ -460,6 +460,7 @@ public sealed class DungeonGait
     readonly float[] footStep={-1,-1};
     readonly int[] toes={-1,-1};
     readonly bool[] footDown=new bool[2];
+    readonly Vector3[] footLast=new Vector3[2];bool footSeen;
     int footFrame=-9;float footYaw,strideKept,plantShown=1;
     // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
     public void LimitTips()=>Joints?.Tips(joints);
@@ -989,20 +990,27 @@ public sealed class DungeonGait
                     footYaw=yawNow;
                     bool hold=still && !turning;
                     // Nothing is carried over a gap: a hold left from an earlier moment is somewhere else by now.
-                    if(footFrame!=Time.frameCount-1){footDown[0]=footDown[1]=false;footOff[0]=footOff[1]=Vector3.zero;footStep[0]=footStep[1]=-1;}
+                    if(footFrame!=Time.frameCount-1){footSeen=false;footDown[0]=footDown[1]=false;footOff[0]=footOff[1]=Vector3.zero;footStep[0]=footStep[1]=-1;}
                     footFrame=Time.frameCount;
                     var balls=new[]{toes[0]>=0?joints[toes[0]].position:lp,toes[1]>=0?joints[toes[1]].position:rp};
                     float floor=Mathf.Min(balls[0].y,balls[1].y);
                     for(int f=0;f<2;f++)
                     {
                         var ball=balls[f];float lift=0;
-                        bool down=ball.y<floor+.025f;
+                        // A foot the pose itself is carrying fast (a hop inside a cast, a lunge) is not planted, and is
+                        // kept clear of the floor while it travels: a ball skimming the ground at speed reads as a slide.
+                        float carried=footSeen && dt>1e-5f?Vector3.ProjectOnPlane(ball-footLast[f],Vector3.up).magnitude/dt:0;
+                        footLast[f]=ball;
+                        bool down=ball.y<floor+.025f && carried<1;
+                        float under=controller.transform.TransformPoint(controller.center-Vector3.up*controller.height*.5f).y-controller.skinWidth;
+                        float skim=Mathf.Max(0,.026f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.3f,1.5f,carried))-(ball.y-under-.033f));
                         if(footStep[f]>=0)
                         {
                             footStep[f]+=dt/Mathf.Max(.04f,tune.footStepTime);
                             float u=Mathf.Clamp01(footStep[f]);
-                            footOff[f]=footFrom[f]*(1-Mathf.SmoothStep(0,1,u));
-                            lift=Mathf.Sin(Mathf.PI*u)*tune.footStepLift;
+                            // Up first, then across, then down: the foot is clear of the floor while it travels.
+                            footOff[f]=footFrom[f]*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.8f,u)));
+                            lift=Mathf.Pow(Mathf.Sin(Mathf.PI*u),.6f)*tune.footStepLift;
                             if(u>=1){footStep[f]=-1;footOff[f]=Vector3.zero;footDown[f]=false;}
                         }
                         else if(hold && down)
@@ -1020,9 +1028,10 @@ public sealed class DungeonGait
                             if(still && down && footOff[f].magnitude>.015f && footStep[1-f]<0){footStep[f]=0;footFrom[f]=footOff[f];}
                             else footOff[f]=Vector3.MoveTowards(footOff[f],Vector3.zero,dt*(still && down?.06f:.5f));
                         }
-                        var footMove=footOff[f]*tune.footHold+Vector3.up*lift;
+                        var footMove=footOff[f]*tune.footHold+Vector3.up*Mathf.Max(lift,still?skim*tune.footHold:0);
                         if(f==0)lp+=footMove;else rp+=footMove;
                     }
+                    footSeen=true;
                 }
                 hips.rotation=Turn(share.x,hipTurn)*hips.rotation;
                 sp.rotation=Turn(share.y,chestTurn*.5f)*sp.rotation;
@@ -1090,6 +1099,6 @@ public sealed class DungeonGait
         ContactPhase=low?lowPhase:phase;
         feet.Apply(low?lowPhase:phase,actual,turnSpeed,(remote?remote.grounded:controller.isGrounded) && dt>0 && pivot<.12f &&
             (!motor || motor.SlideBlend<=0) &&
-            (combat==null || combat.Attack==null),forecast,desired,combat && combat.DebugView);
+            (combat==null || combat.Attack==null || (actual>=.3f?RigTuning.Live.gaitLock>0:RigTuning.Live.footHold>0)),forecast,desired,combat && combat.DebugView);
     }
 }

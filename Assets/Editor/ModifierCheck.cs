@@ -104,7 +104,7 @@ public static class ModifierCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         var w=KistaWorld.Live;
         string forced=SessionState.GetString("Dungeon.Modifiers.Force","none");
         int loot=w.GetComponentsInChildren<LootItem>(true).Count(l=>l.name.Contains(".loot"));
@@ -126,7 +126,7 @@ public static class ModifierCheck
         if(forced.Contains("lost"))Ok(lost>=1,$"Lost Expedition: {lost} caches of another party's supplies");
         if(forced.Contains("arcane"))
         {
-            for(int k=0;k<10;k++)yield return null;
+            foreach(var _ in TrialWait.Until(()=>ModifierSigns.Motes>0,2f))yield return null;
             var mote=w.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name.StartsWith("Arcane Mote"));
             Ok(ModifierSigns.Motes>0 && mote,$"Arcane Disturbance: {ModifierSigns.Motes} drifting motes in the rooms");
             if(mote)

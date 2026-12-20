@@ -39,6 +39,17 @@ public static class TrialWait
         while(!done() && Time.realtimeSinceStartup<stop)yield return null;
     }
 
+    // For step machines driven from EditorApplication.update (no coroutine): true once `seconds` of wall clock have passed
+    // since the first call with this key. Use it for "no world or player" give-ups instead of counting frames:
+    //   if(!KistaWorld.Live){if(TrialWait.Overdue("MyCheck.load",90f)){Ok(false,"no world");Finish();}return;}
+    static readonly Dictionary<string,float> started=new();
+    public static bool Overdue(string key,float seconds)
+    {
+        float now=Time.realtimeSinceStartup;
+        if(!started.TryGetValue(key,out var since))started[key]=since=now;
+        return now-since>seconds;
+    }
+
     public static IEnumerable<object> Frames(int frames)
     {
         for(int i=0;i<frames;i++)yield return null;

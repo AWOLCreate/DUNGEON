@@ -45,7 +45,25 @@ public abstract class TrapMechanism : MonoBehaviour
     protected abstract void Restored(TrapState saved);
     // A real repair: re-arms a trap that has fired or been made safe, where its kind allows. Section 48 hooks call it.
     public abstract bool Repair(string by,out string why);
-    public bool Knows(MonsterBrain m)=>m && m.data && owner!="" && m.data.tribe.ToString()==owner;
+    // A creature knows a trap its tribe laid or took over, and the traps of its own home ground: the room it lives in and
+    // the floor just outside it (TrapTuning.homeKnownRadius from where it settled). Anything else can catch it (section 42).
+    public bool Knows(MonsterBrain m)=>m && m.data && (owner!="" && m.data.tribe.ToString()==owner || Home(m));
+    public bool Home(MonsterBrain m)
+    {
+        // Residents only: a creature that lives in the ruins (one of a den's own). A stranger brought in knows nothing here.
+        if(!m || !m.transform.parent || !m.transform.parent.GetComponent<HuntSpawner>())return false;
+        var o=m.Origin;var at=transform.position;
+        if(Mathf.Abs(o.y-at.y)<3 && Vector3.ProjectOnPlane(o-at,Vector3.up).magnitude<=TrapTuning.Live.homeKnownRadius)return true;
+        var w=KistaWorld.Live;if(!w || w.plan==null)return false;
+        var rs=w.Rooms;
+        for(int i=0;i<rs.Length && i<w.plan.rooms.Count;i++)
+        {
+            var r=w.plan.rooms[i];if(!rs[i])continue;
+            if(Inside(rs[i],r,o) && Inside(rs[i],r,at))return true;
+        }
+        return false;
+    }
+    static bool Inside(Transform room,KistaPlan.Room r,Vector3 p){var l=room.InverseTransformPoint(p);return Mathf.Abs(l.x)<=r.width*.5f+.5f && Mathf.Abs(l.z)<=r.length*.5f+.5f && l.y>-r.depth-4 && l.y<r.height;}
     // Boss rule (section 42): a boss is not caught by the ruins' traps (its fight has its own rules and its own hall).
     public static bool Boss(Component c)=>c && c.GetComponentInParent<KistaSovereign>();
     public static bool Host=>!DungeonParty.Guest;

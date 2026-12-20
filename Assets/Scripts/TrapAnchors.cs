@@ -81,13 +81,22 @@ public sealed class TrapAnchors : MonoBehaviour
         {
             var c=hits[i];
             if(c==ignore || !c.enabled)continue;
-            if(c.GetComponentInParent<LootItem>()){what="loot "+c.name;return false;}
+            // Loot laid by the generation (remains, a spilt chest) counts; loot dropped or left lying about does not.
+            if(c.GetComponentInParent<LootItem>()){if(c.transform.root.name!="__GeneratedDungeon")continue;what="loot "+c.name;return false;}
+            if(RoomClutter.Passerby(c))continue;
             if(c.GetComponentInParent<Health>())continue;
             what=c.name;return false;
         }
         return true;
     }
-    public static bool Headroom(Vector3 floor,float radius,float height)=>!Physics.CheckCapsule(floor+Vector3.up*(radius+.08f),floor+Vector3.up*Mathf.Max(radius+.09f,height-radius),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+    // Nothing fixed in a standing capsule. Creatures, the player (RoomClutter.Passerby) and loose loot are passers-by: a
+    // doorway or bait post surveyed while someone stands in it is still a valid site for the whole expedition.
+    public static bool Headroom(Vector3 floor,float radius,float height)
+    {
+        int n=Physics.OverlapCapsuleNonAlloc(floor+Vector3.up*(radius+.08f),floor+Vector3.up*Mathf.Max(radius+.09f,height-radius),radius,hits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<n;i++)if(hits[i].enabled && !RoomClutter.Passerby(hits[i]) && !hits[i].GetComponentInParent<LootItem>())return false;
+        return true;
+    }
     public static bool Sight(Vector3 eye,Vector3 target)
     {
         foreach(var h in Physics.RaycastAll(eye,target-eye,Vector3.Distance(eye,target)-.05f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))

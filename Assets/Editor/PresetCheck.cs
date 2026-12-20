@@ -36,7 +36,7 @@ public static partial class SkillsCheck
         var life=p.GetComponent<Health>();
         var caster=p.GetComponent<AbilityCaster>();
         var look=p.GetComponentInChildren<Camera>().transform;
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(1f))yield return null; // settle; game-time waits throughout (Art/QA/FRAME_WAITS.md), old frame count / 30 at the trial's 30 fps
         var hub=CampHub.Current;
         var round=typeof(CampHub).GetField("round",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
         Ok(hub && round!=null,"the camp hub is present");
@@ -73,7 +73,7 @@ public static partial class SkillsCheck
             var worn=p.GetComponent<WornGear>();
             Ok(worn && worn.Piece && worn.Worn==have[^1],$"{e.preset}: the {have[^1].displayName} is on the body");
             if(!fight.Weapon)bag.ToggleDraw();
-            for(int i=0;i<40;i++)yield return null;
+            foreach(var _ in TrialWait.Seconds(40/30f))yield return null; // the draw
             var weapon=bag.Gear(GearSlot.MainHand).definition;
             Ok(fight.Weapon==weapon && p.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.enabled),$"{e.preset}: body visible, {weapon.displayName} in hand");
 
@@ -134,10 +134,10 @@ public static partial class SkillsCheck
                 }
                 if(fight.Guarding)fight.Guard(false);
                 bool won=foeLife.IsDead;
-                for(int i=0;i<200 && hub.BoutActive;i++)yield return null;
+                foreach(var _ in TrialWait.Until(()=>!hub.BoutActive,200/30f))yield return null;
                 Debug.Log($"SK preset {e.preset} bout: scavenger {foeHp} hp, won {won} in {Time.time-t0:F1}s, swings {swings}, guards {guards}, casts {caster.Casts-casts}, player hp {hp0}->{life.CurrentHealth}, result '{hub.LastBout}'");
                 Ok(won && !life.IsDead && hub.LastBout.StartsWith("Bout won"),$"{e.preset}: beats a Scavenger alone in {Time.time-t0:F1}s with the starting kit ({swings} swings, {guards} guards, {caster.Casts-casts} casts; {hub.LastBout})");
-                for(int i=0;i<200 && hub.BoutActive;i++)yield return null;
+                foreach(var _ in TrialWait.Until(()=>!hub.BoutActive,200/30f))yield return null;
                 if(hub.BoutActive)hub.Ring();
                 for(int i=0;i<10;i++)yield return null;
             }
@@ -168,7 +168,7 @@ public static partial class SkillsCheck
         var bag=p.GetComponent<Inventory>();
         var life=p.GetComponent<Health>();
         var run=RunManager.Instance;
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(1f))yield return null;
         StartingArmory.Enabled=false; // these checks cover the presets' own kits (the Armory has ArmoryCheck)
         bag.ClearItems();
         CharacterSkills.ChoosePreset(StartingPreset.Knight,bag,out _);

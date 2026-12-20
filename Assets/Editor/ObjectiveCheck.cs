@@ -77,10 +77,10 @@ public static class ObjectiveCheck
         SessionState.SetString("Dungeon.Objective.Force","mechanism");
 
         // ---- Three nights ----
-        for(int i=0;i<900 && !Me();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>Me(),90f))yield return null;
         var rm=RunManager.Instance;rm.maxDays=3;
         rm.TravelToScene("DungeonScene");
-        for(int i=0;i<1800 && (SceneManager.GetActiveScene().name!="DungeonScene" || !KistaWorld.Live || !Me());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(SceneManager.GetActiveScene().name!="DungeonScene" || !KistaWorld.Live || !Me()),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
         var site=KistaWorld.Live.GetComponent<ObjectiveSite>();
         var r=site?site.Record:null;
@@ -97,7 +97,7 @@ public static class ObjectiveCheck
             Put(zone.transform.position);foreach(var _ in Wait(.5f))yield return null;
             int day=rm.currentDay;
             Ok(rm.StayOvernightAtCaravan() && rm.currentDay==day+1,$"a night at the caravan (day {rm.currentDay})");
-            for(int i=0;i<900 && (!KistaWorld.Live || !KistaWorld.Live.GetComponent<ObjectiveSite>() || KistaWorld.Live.GetComponent<ObjectiveSite>().Day!=rm.currentDay);i++)yield return null;
+            foreach(var _ in TrialWait.RealUntil(()=>!(!KistaWorld.Live || !KistaWorld.Live.GetComponent<ObjectiveSite>() || KistaWorld.Live.GetComponent<ObjectiveSite>().Day!=rm.currentDay),90f))yield return null;
             foreach(var _ in Wait(3))yield return null;
             site=KistaWorld.Live.GetComponent<ObjectiveSite>();r=site.Record;
             var plan2=KistaWorld.Live.plan;

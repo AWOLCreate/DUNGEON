@@ -42,27 +42,28 @@ public static class DeathCheck
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && !DungeonParty.Local<Health>();i++)yield return null;
+        // Waits on time, not frames (Art/QA/FRAME_WAITS.md): loads on the wall clock, the death screen on unscaled time.
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Health>(),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         var rm=RunManager.Instance;var life=DungeonParty.Local<Health>();
         Ok(rm && life && RunManager.Solo,"a solo player in the dungeon");
         // QA H1: a development revive undoes the death completely.
         life.TakeDamage(99999);
-        for(int i=0;i<300 && !DeathScreen.Showing;i++)yield return null;
+        foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
         life.GetComponent<PlayerDeathHandler>().RevivePlayer();
         foreach(var _ in Wait(.3f))yield return null;
         Ok(!rm.SoloDeathPending && !DeathScreen.Showing && !life.IsDead && !(bool)typeof(RunManager).GetField("fellThisExpedition",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(rm),"a development revive leaves no death pending for the next extraction");
         int day=rm.currentDay;
         life.TakeDamage(99999);
         float fell=Time.realtimeSinceStartup;
-        for(int i=0;i<600 && !DeathScreen.Showing;i++)yield return null;
+        foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null; // was 600 frames: 1 s at 600 fps though 3 s are allowed
         Ok(DeathScreen.Showing && Time.realtimeSinceStartup-fell<3,$"the death screen comes up within 3 s ({Time.realtimeSinceStartup-fell:F1} s)");
         Ok(rm.SoloDeathPending,"the death is marked at once");
         var saved=File.Exists(SaveVault.MainPath)?File.ReadAllText(SaveVault.MainPath):"";
         Ok(saved.Contains("soloDeathPending\\\":true") || saved.Contains("\"soloDeathPending\":true"),$"and written to the save before anything else happens ({SaveVault.LastResult}, {SaveVault.MainPath}, enabled {SaveVault.Enabled})");
         foreach(var _ in Wait(DeathScreen.Delay+.2f))yield return null;
         DeathScreen.Confirm();
-        for(int i=0;i<1800 && SceneManager.GetActiveScene().name!="CampScene";i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>SceneManager.GetActiveScene().name=="CampScene",90f))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
         life=DungeonParty.Local<Health>();
         Ok(SceneManager.GetActiveScene().name=="CampScene" && !DeathScreen.Showing,"confirming returns to camp");

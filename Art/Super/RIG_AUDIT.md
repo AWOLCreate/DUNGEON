@@ -221,3 +221,28 @@ RigCheck.Run 224/0; HandWall 70530/0; CombatLabCheck 149/0; ArmsCheck 21/0; Exec
 - The sideways step strikes still slide about 0.4 to 0.7 m/s more than walking alone (the strafe itself measures about 0.6 m/s by this measure). The walk and strafe cycles' own skate is not addressed here.
 - Channelled and toggled casts, crouched and airborne strikes, and slopes are not in the foot trial. Stepping while turning slowly on the spot is new behaviour and has only been exercised by the trials, not judged by eye in motion.
 - Network play unverified (multiplayer on hold).
+
+## Pass 6 (branch sp/rig6): locomotion foot contact (R51B.16)
+
+Runs RG130-RG149.
+
+### Measured first
+- New stage `RigCheck.Stride`: 14 ways of travelling (walk, jog, run, strafe left/right, slow strafe, back-pedal fast and slow, diagonal, three crouch-walks, limp at two speeds), speed of the ball of a planted foot over the ground, with the fixes off and on.
+- A frame-by-frame profile showed the stride lengths were right: mid-stance already held at 0.00 m/s. The skate was at the edges of the stance. (a) The old plant used a window of the stride and the ankle's height, so it let go at heel-rise and the ball crept forward at 0.2 to 0.5 m/s until toe-off. (b) In the strafe, back-pedal and diagonal the foot came in and left within millimetres of the floor at 4 to 5 m/s. No cycle was re-baked.
+
+### Fix
+- `GroundedFeet`: while travelling the plant is read from the foot itself (ball low and the pose no longer carrying it), held at the ball until the pose lifts it or carries it away, then let go over a few frames with the foot lifted while it catches up. A foot still moving fast is kept clear of the floor (up to 2.6 cm). The ground is read under the ball, and the foot's tilt to the ground keeps the ball on its anchor. `RigTuning.gaitLock` (0 restores the old window).
+- `DungeonGait`: the plant stays on under strikes thrown on the move and under standing strikes (it was switched off for every strike, which also made feet pop on slopes); a foot the pose carries fast (the hop inside frost_nova) is not treated as planted; a stepping foot lifts before it travels.
+
+### Results (cm a second, off to on)
+- walk 28 to 1; jog 29 to 1; run 42 to 0; strafe left 124 to 0; strafe right 127 to 1; slow strafe 71 to 0; back-pedal 95 to 0; slow back-pedal 54 to 0; diagonal 205 to 0; crouch-walk 38 to 0; sideways 38 to 0; back 37 to 0; limp walk 24 to 0; limp jog 78 to 3.
+- Strikes on the move: all nine within 3 cm a second of walking alone (was 269 to 582 with planted legs); the sideways step strikes 0.
+- Added to `RigCheck.Feet` (cm in all, off to on): channelled soul_drain 4.5 to 1.3; toggled mage_light 41 to 0.9 (4.5 in one run); crouched LowSweep 1.8 to 0.3; landing from a jump 0.8 to 0.3; strike on a 12 degree slope, Cut 5.2 to 0.4, Cleave 5.3 to 0.6.
+- Strips viewed (`Art/Super/Rig/pass6/strip_*.png`, eight frames each): slow turn on the spot (feet stay down and step round, 6 to 13 cm of ball travel counted over 84 degrees, during the steps), strafe, StepSweepR over strafing legs, RetreatCut over back-pedalling legs. Nothing wrong seen in the stills; they are stills, not motion.
+- RigCheck.Run 225/0; CombatLabCheck 149/0; ArmsCheck 21/0; ExecutionCheck 56/0; HandWall 70530/0; GripCheck 66/0; BraceCheck 22/0; CastPoseCheck 12/0; InjuryCheck 91/0; TorchCheck 9/0.
+
+### Open
+- mage_light: at the change from wind-up to recovery the underlying pose moves both feet about 20 cm for some six frames and back (seen with the fixes off; the stance under the cast changes). The feet now step through it; the cause is in the cast/stance layers, not the feet.
+- Walking on a slope is not measured (the measure needs each foot's own ground height); standing on one is.
+- The measure counts a ball within 1.2 cm of the floor; the clearance added to a fast foot is what takes it out of that band, so the strips, not the number, are the evidence for the strafe.
+- Network play unverified (multiplayer on hold).

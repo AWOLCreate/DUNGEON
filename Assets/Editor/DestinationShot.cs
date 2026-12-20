@@ -40,7 +40,7 @@ public static class DestinationShot
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && (!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
         string folder=SessionState.GetString("Dungeon.DestinationShot.Folder","");
         Directory.CreateDirectory(folder);

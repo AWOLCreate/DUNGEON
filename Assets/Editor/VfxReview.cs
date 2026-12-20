@@ -50,7 +50,7 @@ public static class VfxReview
     }
     static IEnumerator Run()
     {
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         Ok(SpellVisual.Ready,"the effect surface, masks and kit load from Resources");
         var names=SpellVisual.KitMeshes.OrderBy(n=>n).ToArray();
         Ok(new[]{"Crescent","Crown","Disc","Funnel","Helix","Shell","Tube"}.All(names.Contains),$"the Blender kit holds all seven meshes ({string.Join(", ",names)})");
