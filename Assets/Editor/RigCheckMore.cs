@@ -436,6 +436,9 @@ public static partial class RigCheck
             {
                 Span("elbow",Inner(side+"UpperArm",side+"LowerArm",side+"Hand"));
                 Span("knee",Inner(side+"UpperLeg",side+"LowerLeg",side+"Foot"));
+                // Frame by frame (R51B.16): the arm keeps its length (reach is never stretched) and no foot goes under the floor.
+                Span("arm"+side,Apart(side+"UpperArm",side+"LowerArm")+Apart(side+"LowerArm",side+"Hand"));
+                Span("sole",B(side+"Foot").position.y-p.transform.position.y);
             }
             Span("trunk",Quaternion.Angle(B("Hips").rotation,B("Chest").rotation));
             Span("neck",Quaternion.Angle(B("Chest").rotation,B("Head").rotation));
@@ -464,6 +467,8 @@ public static partial class RigCheck
         Note($"more joint ranges (sprint, heavy strike, crouch, injured walk, heavy blow): elbows {span["elbow"].x:F0}-{span["elbow"].y:F0} degrees inside, knees {span["knee"].x:F0}-{span["knee"].y:F0}; chest against pelvis up to {span["trunk"].y:F0} (standing {trunkRest.x:F0}), head against chest up to {span["neck"].y:F0} (standing {trunkRest.y:F0})");
         Ok(span["elbow"].x>=20 && span["knee"].x>=35,$"no elbow or knee folds past a living joint (elbows no tighter than {span["elbow"].x:F0}, knees {span["knee"].x:F0} degrees inside)");
         Ok(span["trunk"].y<=65 && span["neck"].y<=55,$"the layered leans, drives and reactions keep the spine and neck within range (chest against pelvis {span["trunk"].y:F0}, head against chest {span["neck"].y:F0} degrees at most)");
+        float stretch=Mathf.Max(span["armLeft"].y-span["armLeft"].x,span["armRight"].y-span["armRight"].x);
+        Ok(stretch<.002f && span["sole"].x>-.03f,$"frame by frame through the sprint, the strike, the crouch and the blow no arm changes length ({stretch*1000:F2} mm at most) and no ankle goes under the floor (lowest {span["sole"].x*100:F1} cm above it)");
         Intact("after the corrective trial");
         var clipsRun=ClipsRun();while(clipsRun.MoveNext())yield return null;
     }
@@ -561,6 +566,44 @@ public static partial class RigCheck
             float older=worst.TryGetValue("older clips",out var o)?o.midOff:45;
             Ok(w.midOff<=Mathf.Max(30,older+1) && w.midBack<=Mathf.Max(5,o.midBack+1),$"{group}: the thumb's middle joint stays as near its hinge as in the older clips ({w.midOff:F1} off against {older:F1}; bent back {w.midBack:F1} against {o.midBack:F1})");
         }
+    }
+    // Both hands on a two-handed staff from the first-person eye (the proxy arms of FirstPersonViewModel).
+    static IEnumerator TwoRun()
+    {
+        HandSetup();
+        var cam=p.playerCamera;
+        var proxy=cam.GetComponentsInChildren<Transform>(true);
+        Transform P(string n)=>Array.Find(proxy,t=>t.name==n);
+        foreach(var (label,path) in new[]{("Staff","Loadout/Staff"),("Greatstaff","Loadout/Conduits/ConduitGreatstaff"),("Greatsword","Loadout/Greatsword")})
+        {
+            Place();
+            foreach(var _ in Wield(null,null))yield return null;
+            foreach(var _ in Wield(path,null))yield return null;
+            var grip=HandGrip.Of(c);
+            if(!c.HeldTwoHanded && grip){grip.Request(HandGrip.Hand.Main);for(float end=Time.time+3;Time.time<end && (grip.Busy || !c.HeldTwoHanded);)yield return null;}
+            foreach(var _ in Seconds(1.5f))yield return null;
+            var haft=c.Contact!=null?c.Contact.Model:null;
+            Transform pl=P("LeftHand"),pr=P("RightHand");
+            if(!haft || !pl || !pr){Note($"two {label}: weapon model {(bool)haft}, proxy hands {(bool)pl} {(bool)pr}, two-handed {c.HeldTwoHanded}");Ok(false,label+": nothing to measure");continue;}
+            // Distance of each first-person wrist from the shaft's line, and whether it is inside the picture.
+            // The shaft as the eye sees it runs through the first-person weapon hand as the body's runs through the body's.
+            var shaftSeen=(pr.rotation*Quaternion.Inverse(B("RightHand").rotation)*haft.up).normalized;
+            float bodyR=Vector3.Cross(haft.up,B("RightHand").position-haft.position).magnitude;
+            float Off(Transform h)=>Vector3.Cross(shaftSeen,h.position-pr.position).magnitude/.61f;
+            Vector3 Seen(Transform h)=>cam.WorldToViewportPoint(h.position);
+            float bodyL=Vector3.Cross(haft.up,B("LeftHand").position-haft.position).magnitude;
+            var vl=Seen(pl);var vr=Seen(pr);
+            bool inside=vl.z>0 && vl.x>0 && vl.x<1 && vl.y>0 && vl.y<1 && vr.y>0 && vr.y<1;
+            Note($"two {label} (style {(c.Style?c.Style.name:"-")}, two-handed {c.HeldTwoHanded}, joined {WeaponHold.Joined(c)}): body's wrists {bodyL*100:F1} and {bodyR*100:F1} cm from the shaft; from the eye the off wrist is {Off(pl)*100:F1} cm (body scale) from the shaft through the weapon hand; left wrist seen at ({vl.x:F2},{vl.y:F2}), right at ({vr.x:F2},{vr.y:F2}); proxies apart {Vector3.Distance(pl.position,pr.position)*100:F0} cm, body's hands {Apart("LeftHand","RightHand")*100:F0} cm");
+            Ok(c.HeldTwoHanded && Off(pl)<bodyL+bodyR+.03f && inside,$"{label} in both hands: from the eye both hands are in the picture (wrists at height {vl.y:F2} and {vr.y:F2} of it) and the off hand is on the shaft ({Off(pl)*100:F1} cm from its line; the body's is {(bodyL+bodyR)*100:F1} at most)");
+            Shots("Two_"+label,false);
+            pad.MoveInput(Vector2.up);
+            foreach(var _ in Seconds(1.2f))yield return null;
+            Ok(Off(pl)<bodyL+bodyR+.05f,$"{label}: and stays on it at a run ({Off(pl)*100:F1} cm)");
+            Shots("Two_"+label+"_Run",false);
+            foreach(var _ in Rest())yield return null;
+        }
+        foreach(var _ in Wield(null,null))yield return null;
     }
     static Vector3 FromHipsRoot()=>visual.InverseTransformPoint(B("Hips").position);
 }
