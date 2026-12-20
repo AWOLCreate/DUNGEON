@@ -115,7 +115,11 @@ public sealed class StatusTuning
 // What one body is carrying. Added the first time anything is applied to it; players and creatures use the same one.
 public sealed class StatusBearer : MonoBehaviour
 {
-    sealed class Held {public StatusDefinition rule;public float until,nextTick;public int stacks;public string source="";}
+    sealed class Held {public StatusDefinition rule;public float until,nextTick;public int stacks;public string source="";public Transform owner;}
+    // Section 37: the player (or player-owned thing) a status belongs to, so its ticks are that player's damage. Set by a
+    // caller around Apply; otherwise the player whose blow on this body has just landed (KillCredit.RecentStriker). Null: nobody's.
+    public static Transform Owner;
+    public Transform OwnerOf(StatusKind kind)=>Find(kind)?.owner;
     // Attribution (section 31): who or what caused a status, set by the caller around Apply. Read with Source(kind).
     public static string Cause;
     public string Source(StatusKind kind)=>Find(kind)?.source??"";
@@ -185,6 +189,7 @@ public sealed class StatusBearer : MonoBehaviour
         h.until=Mathf.Max(h.until,Time.time+seconds);
         h.stacks=Mathf.Min(rule.stacks,h.stacks+add);
         if(!string.IsNullOrEmpty(Cause))h.source=Cause;
+        if(rule.harmful){var by=Owner?Owner:KillCredit.RecentStriker(life);if(by)h.owner=by;}
         if(brain==null && rule.harmful)Tell(rule.name);
         return true;
     }
@@ -255,9 +260,9 @@ public sealed class StatusBearer : MonoBehaviour
             {
                 // What a curse or a weakness adds to a blow it adds to a burn as well.
                 // Ticking: a status tick is not a blow (no flinch, no stagger: section 26).
-                Ticking=true;
+                Ticking=true;var outer=Health.Dealer;Health.Dealer=h.owner;
                 try{life.TakeDamage(Mathf.Max(1,Mathf.RoundToInt(amount*(brain?Taken:1))));}
-                finally{Ticking=false;}
+                finally{Ticking=false;Health.Dealer=outer;}
                 if(life.IsDead)return;
             }
         }
@@ -331,6 +336,8 @@ public sealed class StatusZone : MonoBehaviour
     public float seconds;
     public Renderer skin;
     public int Ignitions {get;private set;}
+    // Who lit it (a caster), when anyone did.
+    public Transform owner;
     float until,next;
     Light glow;
     void OnEnable(){All.Add(this);if(kind==ZoneKind.Fire && seconds>0)until=Time.time+seconds;}
@@ -375,7 +382,9 @@ public sealed class StatusZone : MonoBehaviour
             var b=StatusBearer.Of(life,false);
             // Fire walked into oil sets it alight, before the oil can cling to what carried the fire in.
             if(kind==ZoneKind.Oil && b && b.Has(StatusKind.Burning)){lit=true;continue;}
-            StatusBearer.Apply(life,Gives);
+            // Section 37: a fire somebody lit is theirs (owner); a puddle or a fire nobody owns is the dungeon's.
+            var outer=StatusBearer.Owner;StatusBearer.Owner=owner;
+            try{StatusBearer.Apply(life,Gives);}finally{StatusBearer.Owner=outer;}
         }
         if(lit)Ignite();
         if(kind==ZoneKind.Fire && Application.isPlaying)HuntCue.Burst(transform.position+Vector3.up*.3f,Flame,6,Vector3.up);

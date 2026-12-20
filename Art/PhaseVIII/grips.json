@@ -70,5 +70,23 @@
   "prep": 0.3,
   "mode": "stand",
   "sword": true
+ },
+ "BraceStance": {
+  "frames": 20,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "BraceGuard": {
+  "frames": 20,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
+ },
+ "ShieldCharge": {
+  "frames": 22,
+  "prep": 0.3,
+  "mode": "stand",
+  "sword": false
  }
 }

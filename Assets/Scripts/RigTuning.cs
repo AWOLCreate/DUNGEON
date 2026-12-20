@@ -38,6 +38,7 @@ public sealed class RigTuning : ScriptableObject
     [Tooltip("Scales the plant and drive of strikes (light, heavy, charged, finishing).")] [Range(0,2)] public float strikeDrive=1;
     [Tooltip("Scales the turn and brace of a deflection.")] [Range(0,2)] public float parryDrive=1;
     [Tooltip("Scales the limp, the guarded carriage and the whole-body part of hit reactions.")] [Range(0,2)] public float injury=1;
+    [Tooltip("How much shorter the hurt leg's step is at a full limp (and the sound leg's longer by 0.6 of it).")] [Range(0,.4f)] public float limpStep=.18f;
 
     static RigTuning live;
     public static RigTuning Live

@@ -1,0 +1,243 @@
+# Ecology audit: sections 33-37, 49 and 50
+
+Owner: dungeon-ecology, branch `sp/ecology`. Trial: `Assets/Editor/EcologyCheck.cs` and `EcologyCheckWorld.cs`
+(`EcologyCheck.Lab`, `EcologyCheck.World`, `EcologyCheck.Asset`). Result lines are in section 9.
+Network play is unverified (multiplayer is on hold); everything here runs on the single authority and guests do nothing.
+
+## 1. Root causes found
+
+| Area | What was wrong | Where |
+|---|---|---|
+| Corpse rule (37) | `Carvable` had no attribution check and `Health.TakeDamage` carried no source, so every corpse was carvable (QB19: an untouched Scavenger killed by a Brute gave 3 items). | `Carvable.cs`, `Health.cs` |
+| Scent (33) | `MonsterHound.Crumb/Scent` stored the quarry's own position every 0.4 s and walked those points 2.5 s behind: live coordinates, bleeding or not (commit c8f6c90). | `MonsterHound.cs` |
+| Senses (34) | Perception numbers lived only on each `MonsterDefinition`; no species table, no smell, no per-species interest in kinds of stimulus, no confidence or search time as data. | `MonsterSenses.cs` |
+| Roaming (35) | One `Origin` per creature, patrol radius about 3 m, leash 26 m. A creature changed room only when the director drew it toward the party or overnight. | `MonsterBrain.cs`, `MonsterKin.cs` |
+| Factions (36) | Five relations (no fearful, no opportunistic) and nothing bounding a fight: no threat test, no retreat, no cooldown, no casualty limit. | `MonsterKin.cs` |
+| Population (49, 50) | No record of who is alive, no fidelity tiers, no regional figures, no replenishment switch. Night arrivals were unbounded by any population target. | new |
+
+## 2. Design
+
+### Damage attribution and the corpse rule (37)
+
+- `Health.Dealer` is the ambient dealer of the damage being applied. `Health.ReceiveHit` sets it to `CombatImpact.source`
+  for the whole blow; status ticks set it to the status owner; a bare `TakeDamage` has no dealer (the environment).
+- `Health.Lost(body, amount, dealer)` fires inside `TakeDamage` after health is reduced and **before** `Die()`, with the
+  amount actually lost. A miss, a full block or an invulnerable frame loses nothing and raises nothing.
+- `KillCredit` listens. `KillCredit.Owner(dealer)` is the player's own body or anything under it, or anything carrying
+  `PlayerOwned` (summons, projectiles, placed things). Creatures, hazards and traps have no owner; while
+  `TrapDamage.Current` is set the blow is never a player's, whoever tripped the trap (the traps worker's
+  `TrapDamage.PlayerCredit` is always false: the two agree).
+- `HarvestRight` (one per body) holds `life`, `playerDamage`, `otherDamage`, `firstBy`, `lastBy`, `playerKill`, `granted`.
+  `Eligible` is `playerDamage > 0`: no minimum. Healing does not reduce it. `NewLife()` clears it when the body is revived
+  after a death or a pooled body is re-enabled after a death.
+- `StatusEffects`: a harmful status remembers who put it there (`StatusBearer.Owner` ambient, else the striker of the last
+  second); each tick is dealt in that owner's name. `StatusZone.owner` does the same for a zone.
+- Enforcement, twice: `Carvable.CanCarve` and `Carvable.Begin` refuse a body that is not entitled (the interaction), and the
+  grant re-reads `HarvestRight` (eligible and not already granted) immediately before laying items, then marks it granted.
+  A second request during or after a carve is refused.
+- Persistence: the right lives on the body in the scene, and a copy (`playerDamage`, `harvested`) is on the creature's
+  `ActorRecord`. Creatures are not written to disk in the middle of an expedition (existing save design: a load rebuilds the
+  dungeon from the plan), so there is no save field to add; tier changes never touch it (trial below).
+- Quota credit: `GuildContracts` already credited only player-struck kills; unchanged.
+
+### Scent tracking (33)
+
+The crumb trail is gone (lead decision on R33.6). A tracker now works only from `ScentLedger` records laid by the injury
+system:
+
+1. `Smell()` (no quarry): every `smellEvery` seconds it asks the ledger for deposits within the species' `smell` range,
+   takes the strongest walkable one above its `scentFloor`, and walks to that record's position (bay: tracking sign).
+2. At the deposit it sniffs (`sniffSeconds`), then `Fresher()` asks the ledger for a newer deposit of the **same bleeder**
+   within `hop` metres that it can walk to, and goes there. Older to fresher only; one owner per trail, so a crossing
+   trail is not taken.
+3. No fresher deposit: it casts about within `castRadius` of the last one while `Confidence` falls by the species'
+   `confidenceLoss` per second, then gives up (`TrailsLost`) and leaves that bleeder alone for `boredSeconds`.
+4. Sight or hearing takes over at any point: a seen quarry ends the trail; a sound louder than the species' scent
+   preference pulls it off.
+5. With a quarry that has gone out of view, `Scent()` uses only the quarry's instance id to ask the ledger for that
+   owner's deposits. No `Transform` of the quarry is read anywhere in `MonsterHound.cs`.
+6. `packSearch`: packmates in call range adopt the trail. Species without `tracks` (the Scavenger) go to one deposit and
+   look, but do not follow.
+
+`MonsterBrain.TrailGoal(brain, goal, recordId)` reports every place a tracker decides to walk to; the trial uses it to
+prove each goal is a record's own position or a cast point round the last record.
+
+### Species senses and memory (34)
+
+`EcologyTuning` (ScriptableObject, `Assets/Resources/Ecology/EcologyTuning.asset`; code defaults if the asset is missing)
+holds one `SenseRow` per tribe. The spec's example species mapped to the project's:
+
+| Spec | Project tribe | Row |
+|---|---|---|
+| Hollow Hound | Hound | smell 14 m, tracks, pack search, hearing 1.7 (asset), roams 3 rooms in a pack, pursuit x1.8 |
+| Skeleton | Brute | basic sight and hearing, smell 0, no roaming |
+| Scavenger | Scavenger | sight 15 m, smell 3.5 m without following, seeks allies within 45 m, roams 2 rooms |
+| Spider | Deepcrawler | tremor sense (asset `groundSense`), no scent |
+| Undead knight | Sentinel (and the Brute on its ground) | guarded post, returns after pursuit, no roaming |
+| Blind predator | Burrower | sight 2.2 m, scent 9 m with tracking, tremor 2.6 |
+| (others) | Crystalback, Mimic, Colossus | stationary or guardian rows, no roaming |
+
+Per row: sight, hearing and vibration multipliers (all 1 today so nothing is rebalanced; the definitions already differ),
+hearing threshold, smell range, tracks, scent floor, scent preference, curiosity, confidence loss, search seconds, pack
+search, roam rooms, roam interval, pack roam, pursuit multiplier, seek-allies range and an interest weight for each of
+the eight stimulus classes (blood, footsteps, combat, equipment, magic, traps, impact, voice; `EcologyTuning.ClassOf`
+maps every `NoiseKind`). Hearing already respected distance, walls and doors (`Stimulus`); the row scales it.
+Last known position, suspicion and search already existed per creature (`MonsterSenses`); the row now supplies
+confidence loss and search time, and a creature that loses contact searches there and gives up (trial).
+Unused today: `SenseRow.switching` (target switching is still the existing `Appeal` scoring).
+
+### Roaming (35)
+
+- `RoomGraph`: the generated plan as a graph (rooms, joins, bands, sizes), rebuilt when the plan grows.
+- `MonsterRoam.Roam()`: an idle creature whose species roams picks a neighbouring room within `roamRooms` joins of its
+  first den (its territory), weighted toward rooms nobody keeps, takes its own corner of it, and goes there through
+  `Resettle`, which demands a **complete** NavMesh path. It walks; nothing is ever placed. It rests on arrival before
+  thinking of moving again. A pack moves under one leader. A creature that makes no progress for 3 s settles where it is.
+- Territorial and guardian species (`roamRooms` 0), bosses and everything with a quarry do not roam. The leash is now
+  `leash x pursuit` per species (Hounds chase further, nobody chases across the map).
+- A hurt, fleeing Scavenger makes for living kin within `seekAllies` metres (`SeekAllies`/`Rallying`).
+- Overnight: `PopulationLedger.Night` re-checks every survivor's way to its den on the new mesh; a den that can no longer
+  be reached is given up for the place the creature stands (`Strand`).
+
+### Factions and bounded conflict (36)
+
+Relations: allied, neutral, territorial, hostile, predator, prey, fearful, opportunistic (old serialized numbers kept).
+New default rules: Scavenger opportunistic toward Burrower; Scavenger and Burrower fearful of the Crystalback.
+Hostile is supported and unused by default. Bounds (`EcologyTuning.conflict`):
+
+- threat and group size: a side does not start a fight when its strength (health of its kind within `sideRange`) is under
+  `threatRatio` of the other's (its own ground is the exception: a territorial creature defends it whatever the odds, and
+  home range is the limit there); an opportunist waits until the rival is under `opportunity` of its health;
+- retreat: brought under `yieldAt` of its health by a rival, it breaks off and runs; the winner lets it go (`Spared`);
+- pursuit limit: nobody follows a squabble beyond `pursuitShare` of its leash from its den;
+- cooldown after a retreat, a sparing or a kill (not after a kill on its own ground) and a spacing between new fights anywhere;
+- a day's casualty budget per dungeon (`casualtyShare` of the initial population, at least `casualtyFloor`): once it is
+  spent no new fight starts and predators let prey go;
+- no fights at the simple tier (far from every player).
+
+Nothing in these rules reads a player's inventory, health or route.
+
+### Fidelity tiers and records (49)
+
+`PopulationLedger` keeps an `ActorRecord` per creature (id, tribe, group, band, room, den, health, player damage, dead,
+killed by a creature, harvested, addition, unique) and a `RegionRecord` per depth band. Tier by distance to the nearest
+**player** (never the camera): Full under 40 m, Reduced to 80 m (perception scans at a third of the rate), Simple beyond
+(scans at a sixth, walks its migration corner to corner along the NavMesh path, no quarrels), Abstract for a den that has
+not been sent yet (a count in `Pending`). A creature away from its den, beside a shut door or beside another that is on the
+move behaves in full whatever the distance. A blow, a quarry, a trail or a carried thing puts a creature back to Full at
+once and for `linger` seconds. Changing tier changes nothing but the pace: same object, same health, same record.
+
+### Replenishment experiment (50)
+
+Off by default (`EcologyTuning.replenish.enabled`). Evaluated every `evaluateEvery` seconds whether on or off (the verdict
+is recorded either way so the two can be compared). When on, per region: at target, day budget spent, cooling down,
+recently cleared or no room under the cap all mean nothing is sent; otherwise one group of `groupMin`-`groupMax`
+ordinary biome residents is placed as a den at an entrance (the last room, an Ossuary or Den, or a room with a way that
+changes level) that is at least `playerDistance` from every player, in nobody's line of sight, away from the caravan,
+not holding an encounter, with clear floor and a complete NavMesh path to the gate. Never a leader, a boss, a unique or
+a respawning den. There are no per-room timers. Night arrivals (`DungeonPressure`) are capped by
+`PopulationLedger.NightRoom` so new spawns, arrivals and reinforcements share one account.
+
+Starting values (all Inspector fields on the asset): evaluate 75 s; region cooldown 600 s; group 1-3; player distance
+38 m; cleared protection 300 s; day budget 25% of the region's initial population; living cap 105% of the day's target;
+night targets 100/110/120/130%.
+
+## 3. Older trials changed, with the reason
+
+| Trial | Old expectation | New expectation | Reason |
+|---|---|---|---|
+| `PhaseIIITest.Kin` check 4 (`PhaseIXKin.cs`) | the corpse of a Scavenger killed by a Brute "can be carved exactly as if a player had killed it" | the corpse stays (`Ready`) but `CanCarve` is false | section 37: no player hurt it in that life |
+| `PhaseXEcosystem.Run` (Deepcrawler kill) | "carvable for the same spoils as one the player killed" | left where it fell, gives no harvest | section 37 |
+| `PhaseIIITest.Hound` (`HoundCheck.cs`) | an unwounded hidden player is followed by stored positions | the player in the trial bleeds; the Hound follows the blood | section 33 / R33.6: evidence, never the quarry's path |
+
+## 4. Where to tune
+
+`Assets/Resources/Ecology/EcologyTuning.asset`: `senses` (one row per tribe), tracking (`smellEvery`, `sniffSeconds`, `hop`,
+`castRadius`, `signEvery`, `boredSeconds`), `conflict`, `tiers`, `replenish`. Relations: `KinTuning`.
+
+## 5. Measurements
+
+Filled from the runs quoted in section 9 (seed 11, day 1, Hollowdeep plan of 14 rooms).
+
+- Scent: 25 records over 26 m of bleeding; a bandaged player adds 0 over 28 m more. The Hound worked the trail and gave it
+  up in 19.5 s, 2.6 m from the last deposit, never nearer than 24.6 m to the player.
+- Unattended, everything awake at full fidelity for 180 s with nobody there, two runs. Run A: 18 alive at the start, 18 at every 30 s
+  sample; 11 fights begun, 7 declined, 2 retreats, 3 let go, 0 deaths (budget 2); 165 room moves. Run B: 12 alive, 11 from
+  30 s to 180 s; 6 fights begun, 135 declined, 2 retreats, 2 let go, 1 death to a creature (budget 1); 122 room moves.
+  The two runs used the same seed but counted a different initial population (13 and 7): the census is taken 4 s after
+  every den is woken and not every den has sent by then. The trial shortens the roam interval (Hounds 5 s, Scavengers 12 s).
+- Replenishment off, 30 simulated minutes after the player cleared most of a region: the region stayed at 3 of 4.
+  On, 60 minutes: 'recently cleared' for the first 5 minutes, one group of 1 at 5.0 minutes, 610 m from the player, then
+  'day budget spent'; the region never passed its cap.
+- Night: applied once under `<expedition>:<day>`; rooms 14 to 19; 15 routes re-checked, 0 stranded; arrivals held back by
+  the target: 1.
+
+Not measured: a multi-day expedition played by a person (empty or crowded over days), Profiler/Memory Profiler captures.
+
+## 6. API for the ambushes worker
+
+- Groups: `PopulationLedger.Groups()` returns `GroupRecord` (`id` = the den, `name`, `tribe`, `band`, `room`, `living`, `dead`, `pending`, `members`, `Alive`);
+  `PopulationLedger.GroupAlive(id)`; `PopulationLedger.Of(brain)` returns the `ActorRecord` (its `group`);
+  `PopulationLedger.Survivors(tribe)`.
+- Role hooks: `PopulationLedger.Reserve(brain, by)` (false if another squad holds it), `Release(brain, by)`, `ReservedBy(brain)`: one reservation per actor,
+  kept on the record through tier changes.
+- Night: `PopulationLedger.NightId(world)` ("<expedition>:<day>"), `Applied(id)`, `Night(world)` (true only the first
+  time for an id), `NightApplied` event with `NightReport` (id, day, survivors, pending, dead, killedByPlayers,
+  killedByCreatures, groupsAlive, groupsGone, revalidated, stranded), `LastNight`.
+- Population: `Initial`, `Living`, `Pending`, `Dead`, `Region(band)`, `Regions`, `Target(initial, day)`,
+  `NightRoom(world)` (how many more the night may add), `Census(now)`, `Summary()`.
+- Spawning something of your own: mark the den `HuntSpawner.addition = true` so it is counted as an addition, and ask
+  `NightRoom` first.
+
+## 7. Known gaps
+
+- A fire zone lit by a player's spell with no direct hit, and bleeding from a thief's placed trap, are not credited to the
+  player: the callers do not say who owns them (change requests to casting and to the thief tools owner).
+- The set of applied night ids is in memory only; it is rebuilt per play session. Persisting it belongs with the night
+  preparation save (section 47).
+- `Mimic.Die` spills what it swallowed whatever the attribution (that is the player's own property, not a harvest).
+- Dev console and rehearsal kills that call `TakeDamage` directly are unattributed, so those corpses are not carvable.
+- Hostile relation and `SenseRow.switching` exist as data but nothing uses them by default.
+- Jobs/Burst: not used; nothing measured calls for them.
+
+## 8. Unverified
+
+Network play (guests), Profiler/Timeline/Memory Profiler/Frame Debugger captures (R49.9), a person playing several days.
+
+## 9. Runs (batch mode, muted, `Art/Super/sp.ps1`, logs in `Documents/Dungeon-logs`)
+
+Final state of the branch unless marked otherwise.
+
+| Trial | Log | Result line |
+|---|---|---|
+| EcologyCheck.Asset | EC03 | `ECO results 1 checks, 0 failures` |
+| EcologyCheck.Lab | EC6EcologyCheckLab | `ECO results 50 checks, 0 failures` |
+| EcologyCheck.World | EC6EcologyCheckWorld | `ECO results 30 checks, 0 failures` |
+| SuperCheck.Corpse | EC6SuperCheckCorpse | `SUPER results 2 checks, 0 failures` |
+| PhaseIIITest.Hound | EC6PhaseIIITestHound | `III results 1 checks, 0 failures` |
+| PhaseIIITest.Kin | EC6PhaseIIITestKin | `III results 11 checks, 0 failures` |
+| PhaseXEcosystem.Run | EC51 | `X results 10 checks, 0 failures` |
+| CampaignCheck.Run -destination hollowdeep | EC53 | `CAMPAIGN results 23 checks, 0 failures` |
+| PhaseIIITest.Status | EC6PhaseIIITestStatus | `III results 11 checks, 0 failures` |
+| PhaseIIITest.Rage | EC6PhaseIIITestRage | `III results 8 checks, 0 failures` |
+| ExecutionCheck.Run | EC6ExecutionCheckRun | `EXEC results 45 checks, 0 failures` |
+| PhaseIIITest.Roam | EC44 (before the last two small roam edits) | `III results 9 checks, 0 failures` |
+| PhaseIIITest.Director | EC45 (same) | `III results 7 checks, 0 failures` |
+| PhaseIXField.Pressure | EC46 (same) | `IXF results 10 checks, 0 failures` |
+| PhaseIIITest.Strata | EC25 (before the roam, kin and tier fixes of the last hour) | `III results 105 checks, 0 failures` |
+| PhaseIIITest.Senses | EC26 (same) | `III results 9 checks, 0 failures` |
+| PhaseIIITest.Scavenge | EC27 (same) | `III results 7 checks, 0 failures` |
+| PhaseIIITest.Temper | EC28 (same) | `III results 10 checks, 0 failures` |
+| TrapCheck.Run | EC32 (same) | `TRAP results 49 checks, 0 failures` |
+| InjuryCheck.Run | EC33 (same) | `INJURY results 74 checks, 0 failures` |
+| SaveCheck.Run | EC34 (same) | `SAVE results 22 checks, 0 failures` |
+
+Failures met on the way and what they were:
+
+- `PhaseIIITest.Kin` 11/2 (EC23): the new threat test and post-kill rest stopped a Brute defending its own ground. Fixed:
+  territorial defence is exempt from both.
+- `PhaseXEcosystem.Run` 10/1 (EC31, EC41): a Crystalback far from every player stood still at the simple tier and blocked
+  the loser's way to its new seam. Fixed: a creature beside one that is on the move, or away from its den, behaves in full.
+- `CampaignCheck.Run` 23/1 (EC52) "known expedition modifiers can be inspected (0: )": `ExpeditionModifiers.Offered` rolls
+  from a fresh Guid and can roll none. Not touched by this branch; the next run (EC53) passed. Reported to the lead.
+- `CampaignCheck.Run` 22/3 (EC47): the `-destination` flag was mangled by my own nested PowerShell call; not a game fault.

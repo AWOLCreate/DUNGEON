@@ -162,10 +162,11 @@ public static class GripCheck
         Check(Near(tuned,1.3f) && Near(back,1+was) && Resources.Load<GripTuning>("GripTuning"),$"the section 9 and 13 starting values live in Resources/GripTuning.asset: a row edited to +30% gives x{tuned:0.00}, restored x{back:0.00}");
         // Section 13 table on the new Magic Conduits.
         var table=new[]{("Conduits/ConduitWand",1f,0f),("Conduits/ConduitGrimoire",1f,1.15f),("Conduits/ConduitOrb",.95f,1.15f),("Conduits/ConduitGreatstaff",0f,1.45f),
-            ("Conduits/ConduitChime",1f,0f),("Conduits/ConduitTalisman",.9f,0f),("Conduits/ConduitRelic",1.05f,0f),("Conduits/ConduitGauntlet",.85f,0f),("Conduits/ConduitStormSpear",.8f,.9f)};
+            ("Conduits/ConduitChime",1f,0f),("Conduits/ConduitTalisman",.9f,0f),("Conduits/ConduitRelic",1.05f,0f),("Conduits/ConduitGauntlet",.85f,0f),("Conduits/ConduitStormSpear",.8f,.9f),
+            ("Conduits/ConduitStaff",1f,1.2f),("Conduits/ConduitArchmageStaff",1.15f,1.4f),("Conduits/ConduitEmberbrand",.75f,.85f)};
         var wrong=table.Where(x=>{var it=Def("Loadout/"+x.Item1);var sc=it.divine>it.arcane?AbilityCategory.Divine:AbilityCategory.Arcane;
             return !Near(Grips.Conductivity(it,false,sc),x.Item2) || !Near(Grips.Conductivity(it,true,sc),x.Item3);}).Select(x=>x.Item1).ToList();
-        Check(wrong.Count==0,"section 13 on the new conduits: wand 100/-, grimoire 100/115, orb 95/115, greatstaff -/145, chime 100, talisman 90, relic 105, Runic Gauntlet 85, enchanted spear 80/90"+(wrong.Count>0?" - wrong: "+string.Join(", ",wrong):""));
+        Check(wrong.Count==0,"section 13 on the new conduits: wand 100/-, grimoire 100/115, orb 95/115, greatstaff -/145, chime 100, talisman 90, relic 105, Runic Gauntlet 85, enchanted spear 80/90, standard staff 100/120, archmage staff 115/140, enchanted sword 75/85"+(wrong.Count>0?" - wrong: "+string.Join(", ",wrong):""));
         // Every Specific requirement can be met by an item that exists.
         var specific=AbilityLibrary.All.Where(a=>a.category!=AbilityCategory.Martial && SpellConduits.Need(a)==ConduitNeed.Specific).ToList();
         var have=items.Select(Grips.Conduit).Distinct().ToList();
@@ -435,7 +436,11 @@ public static class GripCheck
         Check(bag.Equip(Index(shield),GearSlot.OffHand),"a shield on the off arm");
         t=0;while(grip.Busy && t<3){t+=Time.deltaTime;yield return null;}
         float guard=bag.BlockBonus;bool shielded=c.Shielded;
-        Check(!grip.Request(HandGrip.Hand.Off) && grip.LastResult.Contains("one hand"),$"a shield cannot be taken in both hands ({grip.LastResult})");
+        // A medium shield braces in both hands (section 10): the sword is stowed, the braced set takes over; again, the pair.
+        bool braced=grip.Request(HandGrip.Hand.Off);t=0;while(grip.Busy && t<3){t+=Time.deltaTime;yield return null;}
+        bool bracedState=c.Braced && c.BracedShield==shield && E(sword).sheathed && c.Style && c.Style.name=="MovesShieldBrace" && !c.Weapon;
+        bool back=grip.Request(HandGrip.Hand.Off);t=0;while(grip.Busy && t<3){t+=Time.deltaTime;yield return null;}
+        Check(braced && bracedState && back && !c.Braced && !E(sword).sheathed && c.Weapon==sword,$"the Ward braces in both hands and back to sword and shield ({grip.LastResult})");
         grip.Request(HandGrip.Hand.Main);t=0;while(grip.Busy && t<3){t+=Time.deltaTime;yield return null;}
         Check(guard>0 && shielded && bag.BlockBonus<guard-.0001f && !c.Shielded && E(shield).sheathed,$"stowed shield grants nothing: guard {guard:P0} -> {bag.BlockBonus:P0}, shielded {shielded} -> {c.Shielded}");
         // Removing the stowed item: the pair comes back with only what is still carried.

@@ -1,0 +1,66 @@
+--- a/Assets/Editor/SuperCheck.cs
++++ b/Assets/Editor/SuperCheck.cs
+@@ -66,7 +66,8 @@
+     static PlayerAttack p;static CombatController c;static Inventory bag;static Health hp;
+     static IEnumerable<object> FindPlayer(bool dungeon)
+     {
+-        for(int i=0;i<1800 && (!(p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>()) || dungeon && !KistaWorld.Live);i++)yield return null;
++        // Scene load and spawn take real time: a real-time timeout, not a frame count (Art/QA/FRAME_WAITS.md).
++        foreach(var _ in TrialWait.RealUntil(()=>!(!(p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>()) || dungeon && !KistaWorld.Live),90f))yield return null;
+         foreach(var _ in Wait(2))yield return null;
+         p=DungeonParty.Local<PlayerAttack>()??Object.FindAnyObjectByType<PlayerAttack>();
+         c=p.GetComponent<CombatController>();bag=p.GetComponent<Inventory>();hp=p.GetComponent<Health>();
+@@ -207,7 +208,7 @@
+             foreach(var slot in new[]{GearSlot.OffHand,GearSlot.MainHand})
+             {
+                 if(bag.Gear(slot)==null)continue;
+-                for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
++                foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
+                 bag.Unequip(bag.items.FindIndex(x=>x==bag.Gear(slot)));
+                 foreach(var _ in Wait(.4f))yield return null;
+             }
+@@ -216,7 +217,7 @@
+         }
+         IEnumerable<object> Hold(ItemDefinition d)
+         {
+-            for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
++            foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
+             if(!bag.items.Any(x=>x.definition==d))bag.AddItem(d.Create());
+             int at=bag.items.FindIndex(x=>x.definition==d);
+             bool ok=at>=0 && bag.Equip(at,GearSlot.MainHand);
+@@ -229,7 +230,7 @@
+         IEnumerable<object> Sample()
+         {
+             var ls=new List<Vector3>();var rs=new List<Vector3>();
+-            for(int i=0;i<30;i++){ls.Add(me.InverseTransformPoint(B(HumanBodyBones.LeftHand).position));rs.Add(me.InverseTransformPoint(B(HumanBodyBones.RightHand).position));yield return null;}
++            foreach(var _ in TrialWait.Sample(1f,()=>{ls.Add(me.InverseTransformPoint(B(HumanBodyBones.LeftHand).position));rs.Add(me.InverseTransformPoint(B(HumanBodyBones.RightHand).position));}))yield return null;
+             mean=ls.Aggregate(Vector3.zero,(a,b)=>a+b)/ls.Count;
+             wander=ls.Max(x=>Vector3.Distance(x,mean));
+             var rm=rs.Aggregate(Vector3.zero,(a,b)=>a+b)/rs.Count;rightWander=rs.Max(x=>Vector3.Distance(x,rm));
+@@ -312,7 +313,7 @@
+             if(c.Request(false))
+             {
+                 var seen=new List<Vector3>();
+-                for(int i=0;i<40 && c.Attack!=null;i++){if(lp)seen.Add(fcam.WorldToViewportPoint(lp.position));yield return null;}
++                foreach(var _ in TrialWait.Sample(4f/3f,()=>{if(lp)seen.Add(fcam.WorldToViewportPoint(lp.position));},()=>c.Attack!=null))yield return null;
+                 if(seen.Count>0)Data($"{d.name} first person light strike: left wrist in view on {seen.Count(v=>v.z>0 && v.x>0 && v.x<1 && v.y>0 && v.y<1)} of {seen.Count} frames");
+             }
+             c.Release();
+@@ -321,7 +322,7 @@
+             if(greatsword && d!=greatsword)
+             {
+                 foreach(var _ in Strip())yield return null;
+-                for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
++                foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
+                 if(!bag.items.Any(x=>x.definition==greatsword))bag.AddItem(greatsword.Create());
+                 bag.Equip(bag.items.FindIndex(x=>x.definition==greatsword),GearSlot.MainHand);
+                 foreach(var _ in Wait(1.2f))yield return null;
+@@ -339,7 +340,7 @@
+         {
+             var d=Resources.Load<ItemDefinition>("Loadout/"+n);if(!d)continue;
+             foreach(var _ in Strip())yield return null;
+-            for(int i=0;i<150 && !c.CanChangeGear;i++)yield return null;
++            foreach(var _ in TrialWait.Until(()=>c.CanChangeGear,5f))yield return null;
+             if(!bag.items.Any(x=>x.definition==d))bag.AddItem(d.Create());
+             bool ok=bag.Equip(bag.items.FindIndex(x=>x.definition==d),d.slot==GearSlot.OffHand?GearSlot.OffHand:GearSlot.MainHand);
+             if(view)view.SetThirdPerson(true);

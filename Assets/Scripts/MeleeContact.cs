@@ -113,7 +113,11 @@ public sealed class MeleeContact
             if(bone=="LeftShoulder")continue;
             if(!arm.TryGetValue(bone,out var t))
             {
-                foreach(var x in owner.GetComponentsInChildren<Transform>())if(x.name==bone){t=x;break;}
+                // The body's own arm: the chain the off hand hangs from. A search from the owner met the first-person
+                // view's arms first whenever they were active, and the pose then never reached the body.
+                var root=left;
+                for(int up=0;up<3 && root.parent;up++)root=root.parent;
+                foreach(var x in root.GetComponentsInChildren<Transform>(true))if(x.name==bone){t=x;break;}
                 arm[bone]=t;
             }
             if(t)t.localRotation=Quaternion.Slerp(t.localRotation,local,ease);

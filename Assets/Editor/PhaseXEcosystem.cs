@@ -124,7 +124,7 @@ public static class PhaseXEcosystem
             if(left>startWalk-2 && frames<30*20)return false;
             Ok(left<=startWalk-2,$"and walks off toward it ({left:0.0} m left to walk of {startWalk:0.0})");
             return true;},30*21));
-        // ---- A Deepcrawler drops on a Scavenger; the kill is carved like any other ----
+        // ---- A Deepcrawler drops on a Scavenger; the kill lies there, with nothing for a player who never touched it ----
         steps.Enqueue(("hunt",()=>{
             Clear();
             var nest=Works.Nests.First();
@@ -142,11 +142,12 @@ public static class PhaseXEcosystem
         steps.Enqueue(("kill",()=>{
             if(frames%90==0)Debug.Log($"X note crawler {crawler.State} {habits.Now} target {(crawler.Target?crawler.Target.name:"none")} hp {crawler.Life.CurrentHealth}; prey {prey.State} hp {prey.Life.CurrentHealth} at {Flat(prey.transform.position-crawler.transform.position):0.0} m");
             return prey.Life.IsDead;},30*60));
-        steps.Enqueue(("carve",()=>prey.GetComponent<Carvable>().CanCarve,30*6));
+        steps.Enqueue(("carve",()=>prey.GetComponent<Carvable>().Ready,30*6));
         steps.Enqueue(("killed",()=>{
             Ok(habits.Drops>=1 && habits.Prey==prey,$"a Scavenger wandering under its perch is dropped on ({habits.Drops} drops)");
             Ok(prey.Life.IsDead,"and killed");
-            Ok(prey.GetComponent<Carvable>().CanCarve && prey.data.harvest.Length>0,"the kill is left where it fell, carvable for the same spoils as one the player killed");
+            // Master spec section 37 (was: "carvable for the same spoils as one the player killed"): untouched by any player, it gives nothing.
+            Ok(prey.GetComponent<Carvable>().Ready && !prey.GetComponent<Carvable>().CanCarve && prey.data.harvest.Length>0,"the kill is left where it fell, but a body no player hurt gives no harvest (section 37)");
             return true;},2));
         // ---- The defeated stay defeated ----
         steps.Enqueue(("den",()=>{

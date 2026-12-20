@@ -29,6 +29,9 @@ public static class ExecutionCheck
             AssetDatabase.CreateAsset(r,path);AssetDatabase.SaveAssets();
         }
         var made=AssetDatabase.LoadAssetAtPath<ExecutionRules>(path);
+        // Families added since the asset was made get their default rows; rows already tuned are left alone.
+        if(made){int added=0;foreach(var d in ExecutionVariants.Defaults())if(!made.families.Exists(x=>x!=null && x.family==d.family)){made.families.Add(d);added++;}
+            if(added>0){EditorUtility.SetDirty(made);AssetDatabase.SaveAssets();Debug.Log($"EXEC rules asset: {added} new family rows");}}
         Debug.Log($"EXEC rules asset {(made?"present":"missing")}, {(made?made.families.Count:0)} family rows");
         if(Application.isBatchMode)EditorApplication.Exit(made?0:1);
     }
@@ -86,7 +89,7 @@ public static partial class PhaseIIITest
         MonsterBrain made=null;
         IEnumerable Make(string tribe,float gap,int life,float side=0,bool real=false)
         {
-            var m=Spawn(tribe,arena+new Vector3(side,0,6),false);
+            var m=tribe.Contains("/")?SpawnPath(tribe,arena+new Vector3(side,0,6)):Spawn(tribe,arena+new Vector3(side,0,6),false);
             yield return null;yield return null;
             m.enabled=false;
             var at=arena+p.transform.rotation*new Vector3(side,0,gap+m.Size);
@@ -176,9 +179,20 @@ public static partial class PhaseIIITest
 
         // --- 3. Damage before, during and after the immunity window ----------------------------------------
         foreach(var _ in Fresh())yield return null;
+        // The break cue (R19.3): the real posture break plays "Fracture"; the key must resolve to real clips.
+        string heard=null;AudioClip heardClip=null;
+        System.Action<string,Bus,AudioSource> ear=(k,b,s)=>{if(k=="Fracture"){heard=k;heardClip=s?s.clip:null;}};
+        AudioCuePlayer.Played+=ear;
         foreach(var _ in Make("Scavenger",.55f,4000,0,true))yield return null;
         var tough=made;
         yield return null;
+        AudioCuePlayer.Played-=ear;
+        {
+            var fracture=Resources.LoadAll<AudioClip>("Resonance/Kista").Where(a=>a.name.StartsWith("Fracture")).Select(a=>a.name).ToArray();
+            bool audioOn=AudioCuePlayer.Count>0 && AudioListener.volume>0 && !AudioListener.pause;
+            Ex(tough.posture.Broken && AudioCuePlayer.Has("Fracture") && fracture.Length>0 && (heard!=null || !audioOn),
+                $"the break has its cue: \"Fracture\" resolves to {string.Join(", ",fracture)}; played at the break: {(heard!=null?"yes, "+(heardClip?heardClip.name:"no clip (muted copy)"):"no")} (audio bank {AudioCuePlayer.Count} keys, listener volume {AudioListener.volume:F2})");
+        }
         int v0=hp.CurrentHealth;Hit();yield return null;
         bool before=hp.CurrentHealth<v0;
         foreach(var _ in Fresh())yield return null;
@@ -253,6 +267,44 @@ public static partial class PhaseIIITest
             Object.Destroy(t.gameObject);
             yield return null;
         }
+        // Tight space (R20.7), in the first-person view: a low wall in the step-in path refuses a strike that needs the step;
+        // with walls close behind and beside, a body already in reach is still finished on the spot (no step at all).
+        view.SetThirdPerson(false);
+        foreach(var _ in Fresh())yield return null;
+        foreach(var _ in Wait(.5f))yield return null;
+        {
+            float stepGap=c.ExecuteReach+.4f;
+            foreach(var _ in Make("Scavenger",stepGap,3000))yield return null;
+            var distant=made;
+            yield return null;
+            bool offeredFar=c.Finishable()==distant;
+            var low=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            low.transform.SetPositionAndRotation(arena+p.transform.forward*(stepGap*.5f)+Vector3.up*.35f,p.transform.rotation);
+            low.transform.localScale=new Vector3(1.6f,.7f,.1f);
+            Physics.SyncTransforms();yield return null;
+            bool refused=!c.Execute() && c.Attack==null && ExecutionLedger.Holder(distant)==null;
+            Object.DestroyImmediate(low);Object.Destroy(distant.gameObject);Physics.SyncTransforms();
+            yield return null;
+            foreach(var _ in Make("Scavenger",.3f,3000))yield return null;
+            var close=made;
+            var walls=new System.Collections.Generic.List<GameObject>();
+            foreach(var (off,size) in new[]{(new Vector3(0,1,-.55f),new Vector3(2,2,.1f)),(new Vector3(-.6f,1,0),new Vector3(.1f,2,1.4f)),(new Vector3(.6f,1,0),new Vector3(.1f,2,1.4f))})
+            {
+                var w=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                w.transform.SetPositionAndRotation(arena+p.transform.rotation*off,p.transform.rotation);w.transform.localScale=size;walls.Add(w);
+            }
+            Physics.SyncTransforms();yield return null;
+            var at0=p.transform.position;
+            bool closeGo=c.Execute();
+            while(Running())yield return null;
+            float closeMoved=Vector3.Distance(at0,p.transform.position);
+            foreach(var w in walls)Object.DestroyImmediate(w);
+            Physics.SyncTransforms();
+            Ex(offeredFar && refused,$"tight space: a body {stepGap:F2} m off (reach {c.ExecuteReach:F2} m plus the step) is offered in the open, and refused with a low wall across the step: no lunge through it, nothing reserved");
+            Ex(closeGo && c.ExecutionLanded && c.LastExecutionDamage>0 && c.Aligned<.02f,$"tight space: hemmed in by walls behind and beside, a body in reach is finished with no alignment step (stepped {c.Aligned:F2} m; the strike's own footwork moved {closeMoved:F2} m), {c.LastExecutionDamage} damage");
+            Object.Destroy(close.gameObject);
+        }
+        view.SetThirdPerson(true);
         // And the completed exit, already seen in 3. A death of the target during the strike:
         foreach(var _ in Fresh())yield return null;
         foreach(var _ in Make("Scavenger",.55f,20))yield return null;
@@ -266,7 +318,9 @@ public static partial class PhaseIIITest
         Object.Destroy(frail.gameObject);
 
         // --- 5. Low four-legged and large targets --------------------------------------------------------
-        foreach(var (tribe,expect) in new[]{("Hound",ExecutionShape.Quadruped),("Brute",ExecutionShape.Large),("Scavenger",ExecutionShape.Humanoid)})
+        // Hollow Fang hound (four-legged, low), Deepcrawler (low, not four-legged), Crystalback (nonhumanoid), Brute (large), Scavenger.
+        const string deep="World/Hollowdeep/Creatures/";
+        foreach(var (tribe,expect) in new[]{("Hound",ExecutionShape.Quadruped),(deep+"Deepcrawler",ExecutionShape.Low),(deep+"Crystalback",ExecutionShape.Nonhumanoid),("Brute",ExecutionShape.Large),("Scavenger",ExecutionShape.Humanoid)})
         {
             foreach(var _ in Fresh())yield return null;
             foreach(var _ in Make(tribe,.5f,5000))yield return null;
@@ -278,15 +332,19 @@ public static partial class PhaseIIITest
             bool go=c.Execute();
             var variant=c.Variant;
             string clip=c.Attack?.clip;
-            bool shot=false;
+            bool shot=false,posing=false,grounded=true,landedYet=false,scaled=true;float stopSeen=0;
             while(Running())
             {
-                if(!shot && c.ExecutionLanded){shot=true;ObserveShot("Exec_"+tribe,body.transform.position,p.transform.position);}
+                if(!shot && c.ExecutionLanded){shot=true;ObserveShot("Exec_"+System.IO.Path.GetFileName(tribe),body.transform.position,p.transform.position);stopSeen=c.LastStop;posing|=body.Posing;}
+                if(c.Aligned>0 && !landedYet)grounded&=shell.isGrounded;
+                landedYet=c.ExecutionLanded;
+                scaled&=Mathf.Approximately(Time.timeScale,1);
                 yield return null;
             }
             float moved=Vector3.Distance(startAt,p.transform.position);
             Ex(offered && go && variant.shape==expect && c.ExecutionLanded && c.LastExecutionDamage>0 && body.Life.CurrentHealth<5000 && moved<=variant.lunge+.05f,
-                $"{tribe} (height {body.data.height:F2} m, {variant.shape}): {variant.name}, pose {clip}, core at {core.y-body.transform.position.y:F2} m, stepped in {moved:F2} m, {c.LastExecutionDamage} damage");
+                $"{System.IO.Path.GetFileName(tribe)} (height {body.data.height:F2} m, {variant.shape}): {variant.name}, pose {clip}, core at {core.y-body.transform.position.y:F2} m, stepped in {moved:F2} m on the ground ({grounded}), {c.LastExecutionDamage} damage");
+            if(tribe=="Scavenger")Ex(stopSeen>0 && posing && scaled,$"hit-stop at impact is local: the player holds {stopSeen:F3} s, the creature's pose holds with it ({posing}), Time.timeScale stays 1 ({scaled})");
             Object.Destroy(body.gameObject);
             yield return null;
         }
@@ -306,6 +364,13 @@ public static partial class PhaseIIITest
         var fams=ExecutionVariants.Families.ToList();
         int distinct=fams.Select(f=>Variant(f).clip).Distinct().Count();
         Ex(distinct==fams.Count,$"{fams.Count} weapon families and grips, {distinct} distinct finishing poses: "+string.Join(", ",fams.Select(f=>f+"="+Variant(f).clip+(ExecutionVariants.Authored(Variant(f).clip)?"":"(fallback)"))));
+        {
+            var katana=Resources.Load<ItemDefinition>("Armory/ArmoryIronKatana");
+            var one=ExecutionVariants.For(katana,false,false,ExecutionShape.Humanoid);var two=ExecutionVariants.For(katana,true,false,ExecutionShape.Humanoid);
+            var sword=Variant(ExecutionFamily.Blade);
+            Ex(katana && one.family==ExecutionFamily.Curved && two.family==ExecutionFamily.Curved && one.clip=="FinishDraw" && ExecutionVariants.Authored("FinishDraw") && one.clip!=sword.clip && one.pace<sword.pace,
+                $"the Iron Katana ({(katana?katana.id:"missing")}) finishes with its own {one.name} ({one.clip}, pace {one.pace:F2} against the arming sword's {sword.pace:F2}) in one hand and two");
+        }
         Ex(ExecutionVariants.Clips.All(ExecutionVariants.Authored),"every finishing pose is in the baked strike library: "+string.Join(", ",ExecutionVariants.Clips.Where(x=>!ExecutionVariants.Authored(x))));
 
         // --- 6. The boss phase rule -----------------------------------------------------------------------
@@ -336,6 +401,7 @@ public static partial class PhaseIIITest
         Debug.Log($"EXEC note skull at {p.playerCamera.WorldToScreenPoint(lapse.Core)} (chest), mark at {ExecutionMark.ScreenOf(lapse)}, appeared {ExecutionMark.Appeared}");
         bool marked=ExecutionMark.Marked(lapse);
         float near=ExecutionMark.Emphasis(lapse);
+        float nearAlpha=ExecutionMark.AlphaOf(lapse),nearDepth=Vector3.Dot(lapse.Core-p.playerCamera.transform.position,p.playerCamera.transform.forward);
         PlacePlayer(arena+Vector3.back*(c.ExecuteReach+c.ExecuteApproach(lapse)+1.2f));
         for(int i=0;i<8;i++)yield return null;
         float far=ExecutionMark.Emphasis(lapse);
@@ -352,6 +418,7 @@ public static partial class PhaseIIITest
         Object.DestroyImmediate(wall);Physics.SyncTransforms();
         Ex(marked && farMarked && near>far,$"the skull marks the opening ({marked}), stays out of reach but smaller ({far:F2} vs {near:F2} in reach)");
         Ex(occluded,"behind a wall the skull is cleared");
+        Ex(nearDepth<1.1f && nearAlpha<.99f && nearAlpha>0,$"close up (core {nearDepth:F2} m ahead) the skull thins to alpha {nearAlpha:F2} so it stays out of the strike's way");
         t0=Time.time;
         while(lapse.posture.Broken && Time.time-t0<6)yield return null;
         for(int i=0;i<15;i++)yield return null;
@@ -363,7 +430,18 @@ public static partial class PhaseIIITest
         foreach(var _ in Fresh())yield return null;
         foreach(var _ in Make("Scavenger",.55f,600))yield return null;
         var used=made;
-        for(int i=0;i<3;i++)yield return null;
+        // Appearance (R23.15): a scale overshoot that settles, and the ink ring turning in.
+        float peakScale=0,firstInk=0,settledScale=0;bool inkSeen=false;
+        for(int i=0;i<15;i++)
+        {
+            yield return null;
+            float s=ExecutionMark.Emphasis(used);
+            if(i<4)peakScale=Mathf.Max(peakScale,s);
+            if(!inkSeen && ExecutionMark.Marked(used)){firstInk=ExecutionMark.InkAngleOf(used);inkSeen=true;}
+            settledScale=s;
+        }
+        float settledInk=ExecutionMark.InkAngleOf(used);
+        Ex(peakScale>settledScale*1.1f && Mathf.Abs(firstInk)>5 && Mathf.Abs(settledInk)<.5f,$"the skull appears with an overshoot ({peakScale:F2} settling to {settledScale:F2}) and its ink ring turning in ({firstInk:F0} to {settledInk:F0} degrees)");
         int dis=ExecutionMark.Dissolved;
         c.Execute();
         for(int i=0;i<15;i++)yield return null;
@@ -386,11 +464,20 @@ public static partial class PhaseIIITest
         var swiper=Winding("Swipe",out var swipe);
         swiper.transform.position+=Vector3.right*2;
         yield return null;yield return null;
+        // Glow cost (R22.16), editor batch: rendered draw calls and batches per frame, before and while the lunge glows.
+        double drawsOff=0,batchesOff=0,drawsOn=0,batchesOn=0;int offN=0,onN=0;
+        var meter=new GameObject("Glow cost camera").AddComponent<Camera>();meter.enabled=false;meter.fieldOfView=50;
+        meter.transform.position=lunger.transform.position+Vector3.up*1.2f+lunger.transform.forward*3.5f;meter.transform.LookAt(lunger.transform.position+Vector3.up*.5f);
+        (int d,int b) Measure(){var rt=RenderTexture.GetTemporary(640,360,24);meter.targetTexture=rt;meter.Render();meter.targetTexture=null;RenderTexture.ReleaseTemporary(rt);return (UnityStats.drawCalls,UnityStats.setPassCalls);}
+        for(int i=0;i<3;i++)yield return null;
+        var baseline=Measure();drawsOff=baseline.d;batchesOff=baseline.b;offN=1;
+        int shells0=UnblockableGlow.ShellCount;
         lunger.enabled=false;swiper.enabled=false;
         launch.Invoke(lunger,new object[]{lunge});
         launch.Invoke(swiper,new object[]{swipe});
         lunger.enabled=true;swiper.enabled=true;
         float early=0,late=0,peak=0;bool swiperGlow=false,slot=false,pulsed=false;
+        float accentGap=float.MaxValue;bool accentSeen=false;int extra=0;
         t0=Time.time;
         while(lunger.Committed && Time.time-t0<lunge.startup+lunge.active)
         {
@@ -402,13 +489,28 @@ public static partial class PhaseIIITest
             swiperGlow|=UnblockableGlow.Glowing(swiper);
             slot|=lunger.GetComponentsInChildren<Renderer>().Any(UnblockableGlow.HasSlot);
             if(a>lunge.startup*.82f && a<lunge.startup*.9f)GlowShot("Exec_Glow",lunger);
+            if(onN==0 && a>lunge.startup*.5f && a<lunge.startup*.78f){var on=Measure();drawsOn=on.d;batchesOn=on.b;onN=1;
+                extra=lunger.GetComponentsInChildren<Renderer>().Where(UnblockableGlow.HasSlot).Sum(r=>r is SkinnedMeshRenderer k?k.sharedMesh.subMeshCount:r.GetComponent<MeshFilter>().sharedMesh.subMeshCount);}
+            var acc=UnblockableGlow.AccentOf(lunger);
+            var motion=(MonsterMotion)typeof(MonsterBrain).GetProperty("Motion",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(lunger);
+            var joint=motion!=null && !string.IsNullOrEmpty(lunge.socket)?motion.Joint(lunge.socket):null;
+            if(acc){accentSeen=true;if(joint)accentGap=Mathf.Min(accentGap,Vector3.Distance(acc.position,joint.position));}
             yield return null;
         }
         Ex(!lunge.blockable && swipe.blockable,"the Hound's lunge is unblockable by definition, its swipe is not");
         Ex(early>0 && late>early && peak>=.99f && pulsed && slot,$"the lunge glows crimson from the wind-up ({early:F2}), builds ({late:F2}), pulses before release and peaks ({peak:F2}) on the body's own renderers");
         Ex(!swiperGlow,"the blockable swipe never glows");
+        Ex(accentSeen && accentGap<.15f,$"the striking limb carries the accent through the wind-up (socket {lunge.socket}, {(accentGap<1e9f?accentGap:-1):F3} m from the joint)");
+        {
+            double dOff=offN>0?drawsOff/offN:0,bOff=offN>0?batchesOff/offN:0,dOn=onN>0?drawsOn/onN:0,bOn=onN>0?batchesOn/onN:0;
+            int shells=UnblockableGlow.ShellCount-shells0;
+            bool measured=dOff>0 || dOn>0;
+            Ex(onN>0 && extra>0 && (!measured || dOn-dOff<=extra+3),$"glow cost, editor batch mode (not a build): {(measured?$"measured draw calls {dOff:F0} without and {dOn:F0} with the glow (+{dOn-dOff:F0}), SetPass calls {bOff:F0} and {bOn:F0} (+{bOn-bOff:F0}); ":"UnityStats reads 0 in batch mode, no measured count; ")}the glow adds {extra} draws per camera (one per sub-mesh of {shells} pooled rim shells, unlit additive, one material ({UnblockableGlow.MaterialsMade}), per-renderer property blocks so outside the SRP Batcher)");
+            Object.Destroy(meter.gameObject);
+
+        }
         for(int i=0;i<20;i++)yield return null;
-        Ex(!UnblockableGlow.Glowing(lunger) && !lunger.GetComponentsInChildren<Renderer>().Any(UnblockableGlow.HasSlot),"after the danger the glow dissipates and the extra material slot is removed");
+        Ex(!UnblockableGlow.Glowing(lunger) && !lunger.GetComponentsInChildren<Renderer>().Any(UnblockableGlow.HasSlot) && UnblockableGlow.AccentOf(lunger)==null,"after the danger the glow and the limb accent dissipate and the rim shells stop drawing");
         // Cancelled mid wind-up: it goes with the attack.
         lunger.enabled=false;
         foreach(var _ in Wait(.3f))yield return null;
@@ -456,11 +558,18 @@ public static partial class PhaseIIITest
             case ExecutionFamily.Hammer:w.weapon=WeaponClass.Hammer;two=true;break;
             case ExecutionFamily.Focus:w.conduit=ConduitKind.Staff;break;
             case ExecutionFamily.Bow:w.weapon=WeaponClass.Bow;two=true;break;
+            case ExecutionFamily.Curved:w.weapon=WeaponClass.Sword;w.id="trial.katana";break;
         }
         var v=ExecutionVariants.For(none?null:w,two,shield,ExecutionShape.Humanoid);
         Object.DestroyImmediate(w);
         if(v.family!=f)Debug.Log($"EXEC note family {f} resolved as {v.family}");
         return v;
+    }
+    static MonsterBrain SpawnPath(string path,Vector3 at)
+    {
+        var m=Object.Instantiate(Resources.Load<MonsterDefinition>(path).prefab,at,Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
+        m.gameObject.name="Clash "+System.IO.Path.GetFileName(path);
+        return m;
     }
     static string Name(IExecutable t)=>t==null?"none":t.Root.name+"@"+t.Root.position.x.ToString("F1");
     // Source scan of the files that draw combat HUD or labels over creatures: no instruction words in drawn strings.
@@ -530,5 +639,122 @@ public static partial class PhaseIIITest
         File.WriteAllBytes("Logs/Executions/"+name+".png",tex.EncodeToPNG());
         cam.targetTexture=old;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);
         Object.Destroy(tex);
+    }
+}
+
+// The crimson telegraph and the skull in real Kista dungeon light (R0.5, R22.12, R22.13): the generated dungeon scene in
+// batch mode, a Hound winding up its unblockable lunge in a hall, and a broken Scavenger with its skull, rendered to PNG
+// (Logs/Executions/Dungeon_*.png) from the player's own camera and from beside. Muted, off-screen.
+//   -executeMethod ExecutionLight.Run    prints "LIGHT results N checks, M failures"
+[InitializeOnLoad]
+public static class ExecutionLight
+{
+    const string Key="Dungeon.ExecutionLight";
+    static IEnumerator job;
+    static int checks,fails;
+    static ExecutionLight(){EditorApplication.update-=Tick;EditorApplication.update+=Tick;}
+    public static void Run()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("batch mode only");
+        Directory.CreateDirectory("Logs/Executions");
+        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        SessionState.SetBool(Key,true);
+        EditorApplication.EnterPlaymode();
+    }
+    static void Ok(bool pass,string what){checks++;if(!pass)fails++;Debug.Log("LIGHT "+(pass?"PASS ":"FAIL ")+what);}
+    static void Tick()
+    {
+        if(!SessionState.GetBool(Key,false) || !EditorApplication.isPlaying)return;
+        try{job??=Play();if(job.MoveNext())return;}
+        catch(Exception e){Debug.LogException(e);fails++;}
+        SessionState.SetBool(Key,false);
+        Debug.Log($"LIGHT results {checks} checks, {fails} failures");
+        EditorApplication.Exit(fails>0?1:0);
+    }
+    static IEnumerator Play()
+    {
+        foreach(var _ in TrialWait.RealUntil(()=>KistaWorld.Live && DungeonParty.Local<PlayerAttack>(),120))yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null;
+        var who=DungeonParty.Local<PlayerAttack>();var life=who.GetComponent<Health>();var c=who.GetComponent<CombatController>();
+        foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>())s.enabled=false;
+        foreach(var m in MonsterBrain.Living.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);
+        NightProwlers.Enabled=false;
+        life.Invulnerable=true;
+        // A hall a little way in, where the dungeon's own darkness and torches apply.
+        var rooms=KistaWorld.Live.Rooms;
+        var hall=rooms[Mathf.Min(2,rooms.Length-1)];
+        UnityEngine.AI.NavMesh.SamplePosition(hall.position,out var stand,6,UnityEngine.AI.NavMesh.AllAreas);
+        var body=who.GetComponent<CharacterController>();
+        // Face the longest clear line in the hall.
+        float bestYaw=0,bestRun=0;
+        for(int turn=0;turn<12;turn++)
+        {
+            var dir=Quaternion.Euler(0,turn*30,0)*Vector3.forward;
+            float run=Physics.Raycast(stand.position+Vector3.up*1.2f,dir,out var hit,12)?hit.distance:12;
+            if(run>bestRun){bestRun=run;bestYaw=turn*30;}
+        }
+        body.enabled=false;who.transform.SetPositionAndRotation(stand.position+Vector3.up*.05f,Quaternion.Euler(0,bestYaw,0));body.enabled=true;
+        foreach(var _ in TrialWait.Seconds(.5f))yield return null;
+        var cam=who.playerCamera;
+        Ok(cam && bestRun>3.5f,$"a hall with {bestRun:F1} m of clear floor ahead (room {Array.IndexOf(rooms,hall)}, at {stand.position})");
+        // 1. The Hound's unblockable lunge, from the player's eyes and from beside.
+        var hound=Resources.Load<MonsterDefinition>("Hunt/Hound");
+        var at=who.transform.position+who.transform.forward*Mathf.Min(4.5f,bestRun-1);
+        var foe=UnityEngine.Object.Instantiate(hound.prefab,at,Quaternion.LookRotation(-who.transform.forward)).GetComponent<MonsterBrain>();
+        foreach(var _ in TrialWait.Frames(3))yield return null;
+        var lunge=foe.data.attacks.First(a=>a.id=="Lunge");
+        foe.enabled=false;
+        typeof(MonsterBrain).GetMethod("Launch",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(foe,new object[]{lunge});
+        foe.enabled=true;
+        bool lit=false,shot=false;
+        foreach(var _ in TrialWait.Until(()=>!foe || foe.AttackTime>lunge.startup*.6f,3))
+        {
+            lit|=UnblockableGlow.Glowing(foe);
+            yield return null;
+        }
+        if(foe && UnblockableGlow.Glowing(foe)){Shot(cam,"Dungeon_Glow_View");Side(foe.transform,"Dungeon_Glow_Side");shot=true;}
+        Ok(lit && shot,$"the lunge glows in dungeon light (level {UnblockableGlow.LevelOf(foe):F2}); Logs/Executions/Dungeon_Glow_View.png and _Side.png");
+        if(foe)UnityEngine.Object.Destroy(foe.gameObject);
+        foreach(var _ in TrialWait.Seconds(.6f))yield return null;
+        // 2. A broken Scavenger 1.6 m ahead, its skull at the chest, from the player's eyes.
+        var scav=Resources.Load<MonsterDefinition>("Hunt/Scavenger");
+        var spot=who.transform.position+who.transform.forward*1.6f;
+        var prey=UnityEngine.Object.Instantiate(scav.prefab,spot,Quaternion.LookRotation(-who.transform.forward)).GetComponent<MonsterBrain>();
+        foreach(var _ in TrialWait.Frames(3))yield return null;
+        prey.enabled=false;
+        prey.Life.ConfigureState(2000,2000,false);
+        prey.posture.Add(prey.posture.maximum+1,prey.transform.position);
+        foreach(var _ in TrialWait.Seconds(.4f))yield return null;
+        bool marked=ExecutionMark.Marked(prey);
+        var canvas=UnityEngine.Object.FindObjectsByType<ExecutionMark>(FindObjectsInactive.Include).FirstOrDefault()?.GetComponent<Canvas>();
+        if(canvas){canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=cam;canvas.planeDistance=Mathf.Max(cam.nearClipPlane*2,.2f);Canvas.ForceUpdateCanvases();}
+        Shot(cam,"Dungeon_Skull_View");
+        if(canvas){canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.worldCamera=null;}
+        Ok(marked,$"the skull marks the broken Scavenger in dungeon light (emphasis {ExecutionMark.Emphasis(prey):F2}, alpha {ExecutionMark.AlphaOf(prey):F2}); Logs/Executions/Dungeon_Skull_View.png");
+        UnityEngine.Object.Destroy(prey.gameObject);
+    }
+    // At the screen's own size: the skull canvas is laid out in screen pixels, so a capture at another size would misplace it.
+    static void Shot(Camera cam,string name)=>Render(cam,name,Screen.width,Screen.height);
+    static void Side(Transform t,string name)
+    {
+        var view=new GameObject("Light observer").AddComponent<Camera>();
+        view.enabled=false;view.fieldOfView=45;view.nearClipPlane=.05f;
+        var at=t.position+Vector3.up*.6f;
+        view.transform.position=at+t.right*2.4f+t.forward*1.1f+Vector3.up*.5f;
+        view.transform.LookAt(at);
+        Render(view,name,960,540);
+        UnityEngine.Object.Destroy(view.gameObject);
+    }
+    static void Render(Camera cam,string name,int w,int h)
+    {
+        var rt=RenderTexture.GetTemporary(w,h,24);
+        var old=cam.targetTexture;var last=RenderTexture.active;
+        cam.targetTexture=rt;cam.Render();
+        RenderTexture.active=rt;
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();
+        File.WriteAllBytes("Logs/Executions/"+name+".png",tex.EncodeToPNG());
+        cam.targetTexture=old;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);
+        UnityEngine.Object.Destroy(tex);
     }
 }

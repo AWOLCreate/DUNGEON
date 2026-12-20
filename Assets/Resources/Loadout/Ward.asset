@@ -66,7 +66,7 @@ MonoBehaviour:
   needDexterity: 0
   starterCost: -1
   outfit: 
-  handRule: 1
+  handRule: 2
   profilesAuthored: 1
   oneHand:
     supported: 1
@@ -91,14 +91,14 @@ MonoBehaviour:
     conductivity: 0
     manifestations: []
   twoHand:
-    supported: 0
+    supported: 1
     damage: 1
     strScale: 0
     dexScale: 0
     attackSpeed: 1
     stamina: 1
     posture: 1
-    guard: 1
+    guard: 1.3
     knockback: 1
     critical: 1
     execution: 1
@@ -107,9 +107,9 @@ MonoBehaviour:
     reach: 1
     hyperarmor: 0
     parry: 1
-    movement: 1
-    moveset: {fileID: 0}
-    animation: 
+    movement: 0.72
+    moveset: {fileID: 11400000, guid: 119702892a398e444aa283e4c3b0f557, type: 2}
+    animation: MovesShieldBrace
     conductivity: 0
     manifestations: []
   conduit: 0

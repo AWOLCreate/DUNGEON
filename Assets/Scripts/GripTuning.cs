@@ -32,10 +32,36 @@ public class GripTuning : ScriptableObject
     public ConduitRow[] conduits=DefaultConduits();
     [Tooltip("Apprentice staffs: below a standard staff.")]
     public Vector2 apprenticeStaff=new(.85f,1f);
+    [Tooltip("Archmage staffs: high magical scaling.")]
+    public Vector2 archmageStaff=new(1.15f,1.4f);
     [Tooltip("Share of its conductivity a conduit keeps for magic of the other school.")]
     [Range(0,1)] public float offAffinity=.8f;
     [Tooltip("Conductivity of an empty hand for a spell that needs no conduit.")]
     public float unaided=1f;
+
+    [Serializable]
+    public class BraceRow
+    {
+        [Tooltip("Braced (two-handed) shield guard: multiplies the shield's block share.")]
+        public float guard=1.3f;
+        [Tooltip("Gait while braced, x the usual allowance (slower).")]
+        public float movement=.72f;
+        [Tooltip("Posture pressure of the shield charge, x the usual light pressure (with the set's posture scale).")]
+        public float charge=1f;
+        [Tooltip("Stamina of the charge, x its set's stamina.")]
+        public float stamina=1f;
+        [Tooltip("Forward speed the charge drives the body at, metres per second (decays over about half a second).")]
+        public float rush=6.5f;
+        public BraceRow(){}
+        public BraceRow(float g,float m,float c,float s,float r){guard=g;movement=m;charge=c;stamina=s;rush=r;}
+    }
+    [Header("Section 10: shields braced in both hands")]
+    [Tooltip("Shields with at least this block share can be braced (medium shields).")]
+    public float braceFrom=.08f;
+    [Tooltip("From this block share a shield is a tower shield (its own braced row and set).")]
+    public float towerFrom=.18f;
+    public BraceRow medium=new(1.3f,.72f,1f,1f,6.5f), tower=new(1.45f,.6f,1.35f,1.25f,5.2f);
+    public BraceRow Brace(ItemDefinition item)=>Grips.Tower(item)?tower:medium;
 
     public static Row[] DefaultRows()=>new[]{
         new Row("shortsword",.05f,.05f,.10f,-.05f,.10f),new Row("broadsword",.18f,-.05f,.25f,.10f,.20f),

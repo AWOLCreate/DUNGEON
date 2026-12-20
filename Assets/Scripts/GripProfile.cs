@@ -104,9 +104,14 @@ public static class Grips
                || item.weapon==WeaponClass.Hammer)return HandRule.Versatile;
             return HandRule.OneHanded;
         }
-        // Off-hand pieces in the catalogue: seals, chimes, talismans, relics, a buckler-sized ward, a wooden shield, torch and lantern.
+        // A medium or tower shield can be braced in both hands (section 7: suitable shields are versatile).
+        if(Braceable(item))return HandRule.Versatile;
+        // Other off-hand pieces: seals, chimes, talismans, relics, torch and lantern.
         return HandRule.OneHanded;
     }
+    // A shield sound enough to be braced with both hands (GripTuning.braceFrom block); a tower shield from towerFrom.
+    public static bool Braceable(ItemDefinition item)=>item && item.category==ItemKind.Armor && item.slot==GearSlot.OffHand && item.blockBonus>=GripTuning.Live.braceFrom;
+    public static bool Tower(ItemDefinition item)=>Braceable(item) && item.blockBonus>=GripTuning.Live.towerFrom;
     public static bool OneHandOk(ItemDefinition item)=>Rule(item)!=HandRule.TwoHanded;
     public static bool TwoHandOk(ItemDefinition item)=>Rule(item)!=HandRule.OneHanded;
     public static bool MustTwoHand(ItemDefinition item)=>Rule(item)==HandRule.TwoHanded;
@@ -174,6 +179,15 @@ public static class Grips
             p.animation=p.moveset?p.moveset.name:null;
             return p;
         }
+        // A braced shield: the guard and the gait are the profile's (GripTuning brace rows); the set is the braced defence
+        // with its shield charge (section 10).
+        if(Braceable(item))
+        {
+            var b=GripTuning.Live.Brace(item);
+            p.guard=b.guard;p.movement=b.movement;p.posture=b.charge;p.stamina=b.stamina;
+            p.moveset=Moves(Tower(item)?"MovesTowerBrace":"MovesShieldBrace");p.animation=p.moveset?p.moveset.name:null;
+            return p;
+        }
         // A two-handed-only item: its base numbers are its designed two-handed performance, applied once.
         if(MustTwoHand(item))return p;
         if(row!=null){p.damage=1+row.damage;p.attackSpeed=1+row.attackSpeed;p.posture=1+row.posture;p.stamina=1+row.stamina;p.guard=1+row.guard;}
@@ -234,6 +248,7 @@ public static class Grips
         string id=(item.id??"").ToLowerInvariant();
         // Both old staffs in the game are apprentice staffs (the Loadout "Apprentice's Staff" and the Armory "Apprentice Staff").
         if(kind==ConduitKind.Staff && (id.Contains("apprentice") || (item.displayName??"").Contains("Apprentice")))return (kind,t.apprenticeStaff.x,t.apprenticeStaff.y);
+        if(kind==ConduitKind.Staff && id.Contains("archmage"))return (kind,t.archmageStaff.x,t.archmageStaff.y);
         var row=t.Conduit(kind);
         return row==null?(kind,1,1):(kind,row.oneHand,row.twoHand);
     }

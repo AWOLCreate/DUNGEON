@@ -124,6 +124,7 @@ public sealed partial class MonsterBrain
     {
         if(State==HuntState.Flee)
         {
+            if(Rallying())return true;
             if(Time.time>fleeUntil || range<Size+1.1f || Flat(Origin-Pos).magnitude<.8f && range>6 && Time.time>routUntil){Enter(HuntState.Position);return false;}
             var home=Flat(Origin-Pos);
             // Away from the threat; toward the den when that is not through it.
@@ -134,6 +135,7 @@ public sealed partial class MonsterBrain
         if(Fled || data.fleeAt<=0 || Committed || Life.CurrentHealth>Life.maxHealth*data.fleeAt || range<Size+1.1f)return false;
         Fled=true;Flights++;
         fleeUntil=Time.time+data.fleeSeconds;
+        SeekAllies();
         Voice("Hurt");
         Enter(HuntState.Flee);
         return true;

@@ -50,6 +50,12 @@ public static partial class CastCheck
     public static void Reliability()=>Begin("reliability");
     public static void Spells()=>Begin("spells");
     public static void Boundaries()=>Begin("boundaries");
+    public static void Look()=>Begin("look");
+    public static void Sound()=>Begin("sound");
+    public static void Delivery()=>Begin("delivery");
+    public static void Policies()=>Begin("policies");
+    public static void Conduits()=>Begin("conduits");
+    public static void Scene()=>Begin("scene");
 
     static void Hook(bool on)
     {
@@ -81,7 +87,7 @@ public static partial class CastCheck
             if(job==null)
             {
                 limit=Time.realtimeSinceStartup+1200;
-                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),_=>Nothing()};
+                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),"look"=>LookRun(),"sound"=>SoundRun(),"sounddevice"=>SoundDeviceRun(),"policies"=>PoliciesRun(),"conduits"=>ConduitsRun(),"scene"=>SceneRun(),"delivery"=>DeliveryRun(),_=>Nothing()};
             }
             Pins();
             if(job.MoveNext())return;

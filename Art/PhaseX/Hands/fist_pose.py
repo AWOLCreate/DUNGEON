@@ -42,7 +42,7 @@ STYLES={
  'Parry':dict(flex=graded((30,40,28),3),gather={'Index':4,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((24.9, 5.6, -0.1), (5.2, 26.1, 31.1), (14.5, 10.4, 7.8))),tip=6),
  'Pickup':dict(flex=graded((30,44,32),4),gather={'Index':2,'Middle':2,'Ring':-2,'Little':-4},thumb=(1,((42.8, -9.5, -0.4), (34.5, 42.0, 30.7), (17.3, 29.0, 8.5))),tip=0),
  'Carry':dict(flex={'Index': (46, 59, 40), 'Middle': (49, 63, 44), 'Ring': (53, 66, 48), 'Little': (51, 63, 46)},gather={'Index':0,'Middle':0,'Ring':-2,'Little':-2},thumb=(1,((31.3, 8.0, 23.5), (39.7, 23.2, 62.4), (30.6, 67.6, 2.3))),tip=68),
- 'Support':dict(flex={'Index': (49, 62, 41), 'Middle': (53, 65, 45), 'Ring': (56, 68, 48), 'Little': (54, 65, 46)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((27.5, 14.4, 26.1), (25.3, 45.0, 59.5), (69.7, 25.7, -8.3))),tip=24),
+ 'Support':dict(flex={'Index': (49, 62, 41), 'Middle': (53, 65, 45), 'Ring': (56, 68, 48), 'Little': (54, 65, 46)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((45.8, 14.4, 26.1), (38.9, 45.0, 59.5), (46.8, 25.7, -8.3))),mid=37,tip=5),
  'Grip':dict(flex={'Index': (49, 63, 41), 'Middle': (53, 66, 44), 'Ring': (56, 68, 47), 'Little': (53, 64, 44)},gather={'Index':2,'Middle':0,'Ring':-2,'Little':-4},thumb=(1,((53.9, 1.8, -2.3), (25.9, 15.1, 76.4), (41.2, 22.1, -22.4))),mid=11,tip=40),
  'Loose':dict(flex={'Index': (43, 65, 41), 'Middle': (47, 68, 45), 'Ring': (50, 72, 48), 'Little': (49, 68, 47)},gather=REST_GATHER,thumb=(1,((32.1, 44.1, 38.8), (10.4, 40.5, 50.7), (48.3, 24.5, 0.4))),tip=20),
 }

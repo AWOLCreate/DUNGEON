@@ -402,7 +402,7 @@ public sealed class DungeonGait
             var mode=CastRules.Mode(a);
             // A toggle is a brief activation; a charge deepens as it builds; a channel is held (see the pose writer).
             if(mode==CastMode.Toggle)c=c.Scaled(.5f,1.5f," toggle");
-            else if(mode==CastMode.Charge){c.charge=true;c.name+=" charge";}
+            else if(mode==CastMode.Charge){c.charge=true;c.name+=" charge";c.sink=Mathf.Max(c.sink,.035f);}   // a charge plants as it builds, whatever its school
             else if(mode==CastMode.Hold)c.name+=" channel";
             return c;
         }
@@ -940,6 +940,19 @@ public sealed class DungeonGait
                     Quaternion.AngleAxis(add.x*part*unit,visual.right)*Quaternion.AngleAxis(-add.y*part*unit,visual.forward);
                 var lf=joints[legs[2]];var rf=joints[legs[5]];
                 Vector3 lp=lf.position,rp=rf.position;Quaternion lr=lf.rotation,rr=rf.rotation;
+                // A limp's step: the hurt leg bears the weight for less of the stride (the timing above), so the ground it
+                // covers under the body is shorter by the same share, and the sound leg's is longer. Without this the
+                // hurt foot would cross its whole range in the shorter time and slide.
+                if(limping>.001f && grounded && !low)
+                {
+                    var way=visual.rotation*new Vector3(direction.x,0,direction.y);
+                    way=way.sqrMagnitude>1e-4f?way.normalized:visual.forward;
+                    float k=tune.limpStep*limping*leanOwn;
+                    var under=hips.position;
+                    float lk=hurtLeg>0?.6f*k:-k,rk=hurtLeg>0?-k:.6f*k;
+                    lp+=way*(Vector3.Dot(lp-under,way)*lk);
+                    rp+=way*(Vector3.Dot(rp-under,way)*rk);
+                }
                 hips.rotation=Turn(share.x,hipTurn)*hips.rotation;
                 sp.rotation=Turn(share.y,chestTurn*.5f)*sp.rotation;
                 ch.rotation=Turn(share.z,chestTurn*.5f)*ch.rotation;

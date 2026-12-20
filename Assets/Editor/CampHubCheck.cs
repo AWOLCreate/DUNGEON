@@ -202,10 +202,11 @@ public static partial class SkillsCheck
         var worn=p.GetComponent<WornGear>();
         Ok(worn,"bodies show worn gear");
         var a=p.GetComponentInChildren<Animator>();
+        // power: what WORN gear adds (robe, vestment). Held conduits count once, as conductivity (EquipmentStats.SpellPower).
         var expected=new (StartingPreset preset,string[] gear,AbilityCategory school,float power,string chest)[]{
             (StartingPreset.Knight,new[]{"Wayfarer","Ward","Hauberk"},AbilityCategory.Martial,1,"Hauberk"),
-            (StartingPreset.Mage,new[]{"Staff","Robe"},AbilityCategory.Arcane,1.3f,"Robe"),
-            (StartingPreset.Priest,new[]{"Mace","Symbol","Vestment"},AbilityCategory.Divine,1.4f,"Vestment")};
+            (StartingPreset.Mage,new[]{"Staff","Robe"},AbilityCategory.Arcane,1.1f,"Robe"),
+            (StartingPreset.Priest,new[]{"Mace","Symbol","Vestment"},AbilityCategory.Divine,1.1f,"Vestment")};
         foreach(var e in expected)
         {
             CharacterSkills.ResetCharacter();
@@ -217,7 +218,7 @@ public static partial class SkillsCheck
             var have=e.gear.Select(g=>Resources.Load<ItemDefinition>("Loadout/"+g)).ToList();
             Ok(have.All(d=>bag.items.Any(i=>i.definition==d && i.equipped)),$"{e.preset} starts with {string.Join(", ",have.Select(d=>d.displayName))}, equipped");
             float power=AbilityCaster.GearPower(bag,e.school);
-            Ok(Mathf.Abs(power-e.power)<.001f,$"{e.preset} gear gives x{power:F2} to {e.school} abilities");
+            Ok(Mathf.Abs(power-e.power)<.001f,$"{e.preset} worn gear gives x{power:F2} to {e.school} abilities (held conduits count as conductivity)");
             Ok(AbilityCaster.GearPower(bag,AbilityCategory.Martial)==1,"gear never changes martial power");
             Ok(worn.Worn==defs[e.chest] && worn.Piece,$"{e.preset} wears the {defs[e.chest].displayName}");
             if(worn.Piece)

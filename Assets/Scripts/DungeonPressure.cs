@@ -25,6 +25,8 @@ public sealed partial class DungeonDirector
     public int Drawn {get;private set;}
     public int Wandered {get;private set;}
     public int Arrived {get;private set;}
+    // Night arrivals not sent because the population was already at the night's target.
+    public int Held {get;private set;}
     // Dynamic events may begin only when the dungeon is neither resting nor already in a fight.
     public bool EventReady=>Threat>=DirectorTuning.Live.uneasy && Mood!=Mood.Relief && Mood!=Mood.Intense;
     KistaWorld watched;
@@ -128,6 +130,12 @@ public sealed partial class DungeonDirector
     // The night the dungeon grew: some of the living change dens, and something may come up from the new depths.
     public void Overnight(KistaWorld world)
     {
+        // Section 49: the once-per-night population update (stable night id; a second call for the same night does nothing).
+        if(!DungeonParty.Guest)PopulationLedger.Night(world);
+        Relocate(world);
+    }
+    void Relocate(KistaWorld world)
+    {
         if(DungeonParty.Guest)return;
         var rooms=world.Rooms;var plan=world.plan;var g=Graph(plan);var rules=PressureTuning.Live;
         var rng=plan.Stream(4242);
@@ -148,6 +156,10 @@ public sealed partial class DungeonDirector
         }
         // Arrivals take a den in the deepest rooms that were already there, as if they had come up out of the new ones.
         int arrivals=Mathf.Min(rules.arrivalCap,rules.nightArrivals*(plan.day-1));
+        // Section 50: overnight additions share the regional accounting. The night may not lift the living population past
+        // the day's target (100, 110, 120, then 130% of the initial figure).
+        int spare=PopulationLedger.NightRoom(world);
+        if(arrivals>spare){Held+=arrivals-Mathf.Max(0,spare);arrivals=Mathf.Max(0,spare);}
         var residents=world.biomeResidents;
         if(arrivals<=0 || residents==null || residents.Length==0)return;
         var dens=new List<int>();
@@ -170,7 +182,7 @@ public sealed partial class DungeonDirector
             if(rank==2 && n>0 && NoviceGrace.Ramping)rank=1;
             while(rank>0 && !Suits(residents[rank],plan,room))rank--;
             var den=HuntSpawner.Place(residents[rank].tribe,rooms[room].position,world.transform);
-            den.monster=CreatureVariants.Pick(residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,room+5000),DungeonDarkness.IsDark(plan,room),true,out den.leader);den.name=r.id+" Night "+plan.day;den.triggerDistance=32;
+            den.monster=CreatureVariants.Pick(residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,room+5000),DungeonDarkness.IsDark(plan,room),true,out den.leader);den.name=r.id+" Night "+plan.day;den.triggerDistance=32;den.addition=true;
             Arrived++;
         }
     }
