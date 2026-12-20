@@ -15,9 +15,11 @@ using Object=UnityEngine.Object;
 public static partial class LightCheck
 {
     const int GradCols=4,GradRows=5,GradW=320,GradH=180;
+    static readonly Dictionary<string,float> shaftRim=new();
     static IEnumerator<object> GradientRun()
     {
         var list=SessionState.GetString(Key+".Seeds","11").Split(',').Select(int.Parse).ToArray();
+        bool shaftsOnly=SessionState.GetString(Key,"")=="shafts";
         int bossSeed=SessionState.GetInt(Key+".Boss",212);
         KistaWorld old=null;
         for(int si=0;si<list.Length;si++)
@@ -25,9 +27,66 @@ public static partial class LightCheck
             int seed=list[si];
             if(si>0){Seed(seed,seed==bossSeed);old=KistaWorld.Live;SceneManager.LoadScene("DungeonScene");}
             foreach(var _ in FindWorld(old))yield return null;
-            var g=GradientSeed(seed);
-            while(g.MoveNext())yield return g.Current;
+
+            if(!shaftsOnly){var g=GradientSeed(seed);while(g.MoveNext())yield return g.Current;}
+            foreach(int tier in new[]{2,3}){var s=ShaftViews(seed,tier);while(s.MoveNext())yield return s.Current;}
         }
+    }
+    // Section 25 (R25.6): the shafts as the eye sees them, from the side, at 13:00: the entrance arch, a court shaft and
+    // (boss seed) the throne's high window, volumetric light on and off, at the geometry tier and the ray-marched tier.
+    // Logs/LightCheck/shaft-seed<N>-tier<T>-<view>-on.png / -off.png, with the brightness each adds in the log.
+    static IEnumerator<object> ShaftViews(int seed,int tier)
+    {
+        paced=false;Time.captureFramerate=30;
+        var w=KistaWorld.Live;var plan=w.plan;var rooms=RoomsOf(w);var vol=VolumetricShafts.Live;var tune=VolumetricTuning.Live;
+        if(!vol)yield break;
+        tune.quality=tier;tune.enabled=true;WorldMood.ForceHour=13;WorldMood.BlendSeconds=0;
+        var cc=p.GetComponent<CharacterController>();cc.enabled=false;
+        var view=p.GetComponent<StarterAssets.FirstPersonController>().CinemachineCameraTarget.transform;
+        var stands=new List<(string name,Vector3 feet,Vector3 look)>();
+        {
+            // The entrance: from inside the gate court, to one side of the arch the party came in by.
+            var t=rooms[0];var r=plan.rooms[0];
+            var aim=t.TransformPoint(new Vector3(0,.2f,-r.length*.5f+5));
+            stands.Add(("entrance",t.TransformPoint(new Vector3(Mathf.Min(7,r.width*.3f),0,-r.length*.5f+11)),aim+Vector3.up*1.6f));
+        }
+        Put(rooms[Mathf.Min(1,rooms.Count-1)].position+Vector3.up*.15f,0);
+        foreach(var _ in Wait(1.5f))yield return null;
+        var sun=RenderSettings.sun?RenderSettings.sun.transform.forward:Vector3.down;
+        foreach(var (kind,length,origin) in vol.Lit().Where(x=>x.kind==0).Take(2))
+        {
+            var aim=origin+sun*(length-1);
+            var side=Vector3.Cross(Vector3.up,new Vector3(sun.x,0,sun.z)).normalized;
+            foreach(float sign in new[]{1f,-1f})
+            {
+                if(!UnityEngine.AI.NavMesh.SamplePosition(aim+side*sign*9,out var hit,2,UnityEngine.AI.NavMesh.AllAreas))continue;
+                if(Physics.Linecast(hit.position+Vector3.up*1.6f,aim+Vector3.up*2.5f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+                stands.Add(($"court{stands.Count}",hit.position,aim+Vector3.up*2.5f));break;
+            }
+        }
+        if(plan.boss>=0 && plan.boss<rooms.Count && rooms[plan.boss])
+        {
+            var t=rooms[plan.boss];var r=plan.rooms[plan.boss];
+            stands.Add(("throne",t.position-t.forward*(r.length*.4f)+t.right*3,t.TransformPoint(new Vector3(0,5,8))));
+        }
+        foreach(var (name,feet,look) in stands)
+        {
+            var flat=look-feet;flat.y=0;
+            Put(feet+Vector3.up*.1f,Quaternion.LookRotation(flat).eulerAngles.y);cc.enabled=false;
+            yield return null;
+            var to=look-view.position;view.localRotation=Quaternion.Euler(Mathf.Atan2(-to.y,new Vector2(to.x,to.z).magnitude)*Mathf.Rad2Deg,0,0);
+            foreach(var _ in Wait(2.5f))yield return null;
+            float off=Seen(false,$"shaft-seed{seed}-tier{tier}-{name}-off"),offCentre=centre,on=Seen(true,$"shaft-seed{seed}-tier{tier}-{name}-on");
+            float rim=(on*960*540-centre*288*162)/(960*540-288*162),rimOff=(off*960*540-offCentre*288*162)/(960*540-288*162);
+            Data($"seed {seed} shaft view {name} at tier {tier} ({(vol.Marching?"ray-marched":"geometry")}): {vol.ShaftsLit} shafts lit, {vol.Glows} lights; view mean {off:F4} off, {on:F4} on ({on-off:+0.0000;-0.0000}); centre of view {offCentre:F4} off, {centre:F4} on ({centre-offCentre:+0.0000;-0.0000}); the rest of the view {rimOff:F4} off, {rim:F4} on ({rim-rimOff:+0.0000;-0.0000})");
+            // A shaft, not a fog (R25.6, R25.10): the light in the air shows where the shaft is aimed at, and the view round
+            // it is not greyed over. (The ray-marched tier once added 0.13 to the whole of an open court: an even haze.)
+            if(tier==2)shaftRim[$"{seed} {name}"]=rim-rimOff;
+            else if(name!="throne" && shaftRim.TryGetValue($"{seed} {name}",out float cone))Ok(rim-rimOff-cone<=.03f,$"seed {seed} {name} at tier {tier}: the march leaves open air clear (outside the centre of view it adds {rim-rimOff-cone:F4} over the shaft cones' own {cone:F4}, at most 0.03)");
+            Ok(centre-offCentre>=(name=="throne"?.004f:.012f) && centre-offCentre>rim-rimOff,$"seed {seed} {name} at tier {tier}: the shaft shows where it stands (centre of view brightens by {centre-offCentre:F4}, more than the rest of the view's {rim-rimOff:F4})");
+            view.localRotation=Quaternion.identity;
+        }
+        cc.enabled=true;tune.quality=-1;WorldMood.ForceHour=-1;WorldMood.BlendSeconds=2.2f;
     }
     static IEnumerator<object> GradientSeed(int seed)
     {
@@ -43,7 +102,7 @@ public static partial class LightCheck
         int n=GradCols*GradRows;
         var sheet=new Texture2D(GradCols*GradW,GradRows*GradH,TextureFormat.RGB24,false);
         var rt=new RenderTexture(GradW,GradH,24,RenderTextureFormat.ARGB32);var tile=new Texture2D(GradW,GradH,TextureFormat.RGB24,false);
-        var amb=new float[n];var seen=new float[n];var place=new float[n];var shade=new float[n];
+        var amb=new float[n];var seen=new float[n];var place=new float[n];var shade=new float[n];var moods=new string[n];
         for(int k=0;k<n;k++)
         {
             float d=total*k/(n-1);
@@ -68,7 +127,7 @@ public static partial class LightCheck
             seen[k]=(float)(sum/px.Length/255);
             sheet.SetPixels32(k%GradCols*GradW,(GradRows-1-k/GradCols)*GradH,GradW,GradH,px);
             place[k]=SmallSeen(cam,true);
-            amb[k]=Lum(RenderSettings.ambientSkyColor);shade[k]=mood.Shade;
+            amb[k]=Lum(RenderSettings.ambientSkyColor);shade[k]=mood.Shade;moods[k]=mood.Place;
             w.LightAt(pos+Vector3.up*.9f,out var s);
             int near=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>l.isActiveAndEnabled && l.type!=LightType.Directional && l.name!="NearSight" && l.intensity>.05f && (l.transform.position-pos).sqrMagnitude<20*20);
             Data($"seed {seed} gradient stop {k+1:00} (row {k/GradCols+1}, column {k%GradCols+1}) at {d:F0} m{(clear?"":" (eye in stone)")}: {mood.Place}, {(s.room>=0?$"room {s.room}":$"passage {s.from}->{s.to}")}, light depth {s.depth:F2}, shade {mood.Shade:F2}, sky {mood.Sky:F2}; view mean {seen[k]:F3}, light of the place {place[k]:F3} (fires and lamps off, less its brightest tenth), ambient {amb[k]:F4}, key light {(RenderSettings.sun?RenderSettings.sun.intensity:0):F3}, fog density {RenderSettings.fogDensity:F4}; {near} fires and lamps lit within 20 m");
@@ -78,12 +137,16 @@ public static partial class LightCheck
         File.WriteAllBytes($"Logs/LightCheck/gradient-seed{seed}.png",sheet.EncodeToPNG());
         Object.Destroy(sheet);Object.Destroy(tile);rt.Release();
         // No reversal on the way in, and the darkening spread over the route.
-        int rises=0;float worstRise=0,biggest=0;int biggestAt=0;
+        int rises=0,lighter=0;float worstRise=0,biggest=0,blueRise=0;int biggestAt=0;
         float whole=Mathf.Log(Mathf.Max(1e-5f,amb[0])/Mathf.Max(1e-5f,amb.Min()));
         for(int k=1;k<n;k++)
         {
             float rise=amb[k]/Mathf.Max(1e-5f,amb[k-1])-1;
-            if(rise>.05f)rises++;worstRise=Mathf.Max(worstRise,rise);
+            // The boss approach turns from the deep's red to a cold blue: a change of colour that reads a little brighter,
+            // under the same full shade. It is bounded on its own; everywhere else the light only falls.
+            if(moods[k]=="throne")blueRise=Mathf.Max(blueRise,amb[k]/Mathf.Max(1e-5f,amb.Take(k).Min())-1);
+            else{if(rise>.05f)rises++;worstRise=Mathf.Max(worstRise,rise);}
+            if(shade[k]<shade[k-1]-.02f)lighter++;
             float step=Mathf.Log(Mathf.Max(1e-5f,amb[k-1])/Mathf.Max(1e-5f,amb[k]));
             if(step>biggest){biggest=step;biggestAt=k;}
         }
@@ -92,7 +155,7 @@ public static partial class LightCheck
         Data($"seed {seed} gradient: shade {string.Join(" ",shade.Select(a=>a.ToString("F2")))}");
         Data($"seed {seed} gradient: light of the place as rendered {string.Join(" ",place.Select(a=>a.ToString("F3")))}");
         Data($"seed {seed} gradient: view mean {string.Join(" ",seen.Select(a=>a.ToString("F3")))}");
-        Ok(rises==0,$"seed {seed} gradient: the light of the place never comes back up on the way in ({rises} rises over 5% between stops, largest {worstRise*100:F1}%)");
+        Ok(rises==0 && lighter==0 && blueRise<=.2f,$"seed {seed} gradient: the light of the place never comes back up on the way in ({rises} rises over 5% between stops, largest {worstRise*100:F1}%; the shade falls back at {lighter} stops; the boss approach's cold blue reads {blueRise*100:F0}% over the darkest red before it, at most 20%)");
         Ok(whole>0 && biggest<=whole*.5f && steps>=4,$"seed {seed} gradient: the darkness arrives over the route, not at one doorway: the largest step between two stops ({total/(n-1):F0} m apart) carries {(whole>0?biggest/whole*100:0):F0}% of the whole darkening (stop {biggestAt} to {biggestAt+1}; at most 50%), and {steps} of the {n-1} steps each carry over 5% of it (at least 4)");
         cc.enabled=true;WorldMood.ForceHour=-1;WorldMood.BlendSeconds=2.2f;
     }

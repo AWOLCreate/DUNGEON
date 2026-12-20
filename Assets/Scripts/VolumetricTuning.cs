@@ -20,10 +20,14 @@ public sealed class VolumetricTuning
     [Range(0,4)] public float lightScatter=.4f;
     [Tooltip("How strongly the sun lights the air where it reaches (shafts through openings), scaled by the open-sky share.")]
     [Range(0,4)] public float sunScatter=.25f;
+    [Tooltip("Share of the sun's scattering kept where the eye looks through wholly sunlit open air (an open court, the sky): 0 clear air, 1 an even haze. Shafts (rays that cross sunlit and shadowed air) are not reduced.")]
+    [Range(0,1)] public float sunHaze=.12f;
     [Tooltip("Forward scattering (0 even, toward 1 bright looking toward the light).")]
     [Range(0,.9f)] public float anisotropy=.5f;
     [Tooltip("Share of the scattering density that also dims what lies behind (0 the air only glows; 1 a real fog).")]
     [Range(0,1)] public float extinction=.1f;
+    [Tooltip("Depth-aware upsampling of the reduced-resolution scattering: at a silhouette each pixel takes the scattering texel nearest its own depth, so lit air behind does not bleed onto near stone. Off: plain bilinear.")]
+    public bool depthAware=true;
     [Tooltip("Resolution of each shaft: segments around and along the beam mesh.")]
     [Range(4,24)] public int segments=12;
     [Tooltip("Samples: stacked shells per shaft (softness of its core).")]

@@ -20,6 +20,9 @@ public sealed class DepthLightTuning
     [Range(0,1)] public float outerSky=.5f;
     [Tooltip("Shade at the top of the intermediate (buried) halls; it deepens to 1 over buriedSpan of light depth.")]
     [Range(0,1)] public float buriedShade=.7f;
+    [Tooltip("Roofed halls of the outer ruins (the intermediate halls): light depth at which a roof begins to tell. Past it the hall's shade rises from the open ruin's toward buriedShade and its share of open sky falls to none, over hallSpan of light depth. Roofless courts stay open to the sky.")]
+    [Range(0,1)] public float hallFrom=.25f;
+    [Range(.05f,1)] public float hallSpan=.3f;
     [Range(0,1)] public float buriedFrom=.2f;
     [Range(.05f,1)] public float buriedSpan=.5f;
     [Tooltip("Half width of a passage, in metres, inside which a point is read along the passage.")]
@@ -37,7 +40,7 @@ public sealed class DepthLightTuning
     [Range(0,16)] public int clueLights=6;
     public float clueReach=22;
     // Changes whenever a value is tuned, so the room table is recomputed (Inspector edits while playing).
-    public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan,doorBlend).GetHashCode();
+    public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan,doorBlend,hallFrom,hallSpan).GetHashCode();
 }
 
 // The light depth of every room, from the generated connection graph, and a continuous reading at any point:
@@ -55,7 +58,7 @@ public sealed partial class KistaWorld
         public int room;           // the room the point is in, -1 in a passage or outside
         public string Place=>blend<.5f?from:to;
     }
-    struct RoomLight{public float metres,depth,sky,shade;public string mood;}
+    struct RoomLight{public float metres,depth,sky,shade;public string mood;public bool roofed;}
     RoomLight[] roomLight=System.Array.Empty<RoomLight>();
     KistaPlan lightPlan;int lightRoomCount=-1;
     readonly List<(Vector3[] at,float[] run,int a,int b,float da,float db)> lightWays=new();
@@ -145,7 +148,8 @@ public sealed partial class KistaWorld
             ref var r=ref roomLight[i];
             r.mood=RoomMood(i);
             r.depth=Mathf.Clamp01(r.metres/Mathf.Max(1,t.deepMetres));
-            Zone(r.mood,r.depth,out r.sky,out r.shade);
+            r.roofed=Roofed(i);
+            Zone(r.mood,r.depth,r.roofed,out r.sky,out r.shade);
         }
         lightWays.Clear();
         foreach(var w in plan.ways)
@@ -158,14 +162,32 @@ public sealed partial class KistaWorld
             lightWays.Add((at,run,w.a,w.b,da>=made?blend:0,db>=made?blend:0));
         }
     }
+    // Whether a room has a roof over it: Kista's shallow rooms are roofless courts (KistaArchitecture: plan depth under
+    // 0.3); a biome with its own architecture is underground throughout.
+    public bool Roofed(int i)=>plan!=null && i>=0 && i<plan.rooms.Count && (biome && !string.IsNullOrEmpty(biome.architecture) || plan.rooms[i].depth>=.3f);
     // The spec's zone table, as open sky and underground shade by mood and light depth.
-    public static void Zone(string mood,float depth,out float sky,out float shade)
+    //   reclaimed ruins     gate and roofless outer courts: open sky, a light shade that grows with depth
+    //   intermediate halls  roofed outer halls and the buried halls: one curve of shade over light depth, so a roofed hall
+    //                       at a given depth is as dark whichever band the plan gave it. (An outer hall kept the courts'
+    //                       light whatever its depth, and the passage on to a buried hall of the same depth carried the
+    //                       whole difference: seed 3 room 5 at 0.35 against room 14 at 0.89, an 8.8% darkening in a metre.)
+    //   deep chambers       the full dark; the throne's cold blue is its mood, not a shade
+    public static void Zone(string mood,float depth,bool roofed,out float sky,out float shade)
     {
         var t=DepthLightTuning.Live;
         switch(mood)
         {
             case "day":case "gate":sky=1;shade=0;return;
-            case "outer":{float f=Mathf.Clamp01(depth/t.outerSpan);sky=Mathf.Lerp(1,t.outerSky,f);shade=t.outerShade*f;return;}
+            case "outer":
+            {
+                float f=Mathf.Clamp01(depth/t.outerSpan);sky=Mathf.Lerp(1,t.outerSky,f);shade=t.outerShade*f;
+                if(roofed)
+                {
+                    float g=Mathf.Clamp01((depth-t.hallFrom)/t.hallSpan),b=Mathf.Clamp01((depth-t.buriedFrom)/t.buriedSpan);
+                    shade=Mathf.Lerp(shade,Mathf.Lerp(t.buriedShade,1,b),g);sky*=1-g;
+                }
+                return;
+            }
             case "buried":{float f=Mathf.Clamp01((depth-t.buriedFrom)/t.buriedSpan);sky=0;shade=Mathf.Lerp(t.buriedShade,1,f);return;}
             default:sky=0;shade=1;return;
         }

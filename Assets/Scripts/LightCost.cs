@@ -197,7 +197,11 @@ public sealed class LightCost : MonoBehaviour
         var names=new List<string>();
         foreach(var h in all){var d=ProfilerRecorderHandle.GetDescription(h);if(d.Category==ProfilerCategory.Render && d.UnitType==ProfilerMarkerDataUnit.Count)names.Add(d.Name);}
         Line("draws: render counters this player registers: "+string.Join(", ",names.OrderBy(x=>x)));
-        string[] wanted={"Draw Calls Count","Batches Count","SetPass Calls Count","Triangles Count","Vertices Count","Shadow Casters Count","Visible Skinned Meshes Count"};
+        // Whatever else this player calls a draw or a batch, in any category and unit.
+        var other=new List<string>();
+        foreach(var h in all){var d=ProfilerRecorderHandle.GetDescription(h);if((d.Name.Contains("Draw Call") || d.Name.Contains("Batches") || d.Name.Contains("DrawCall")) && !names.Contains(d.Name))other.Add($"{d.Name} [{d.Category.Name}, {d.UnitType}]");}
+        Line("draws: other markers naming draws or batches: "+(other.Count>0?string.Join(", ",other.OrderBy(x=>x)):"none"));
+        string[] wanted={"Draw Calls Count","Batches Count","SetPass Calls Count","Triangles Count","Vertices Count","Shadow Casters Count","Visible Skinned Meshes Count","Instanced Batched Draw Calls Count","Instanced Batches Count","Static Batched Draw Calls Count","Dynamic Batched Draw Calls Count"};
         var views=new List<(string name,Vector3 at,Vector3 look)>();
         {var t=rooms[0];var r=plan.rooms[0];views.Add(("entrance, looking out through the arch",t.position,-t.forward));views.Add(("entrance, looking in",t.position-t.forward*(r.length*.3f),t.forward));}
         int court=Enumerable.Range(1,Mathf.Min(rooms.Length,plan.rooms.Count)-1).Where(i=>rooms[i] && plan.rooms[i].depth<.3f && plan.rooms[i].theme!="Throne").DefaultIfEmpty(-1).First();
@@ -236,6 +240,7 @@ public sealed class LightCost : MonoBehaviour
                     if(q==0 && tierName=="off"){base0=med;gpu0=g;}
                     string F(string n)=>$"{med[n]:0}{(q>0?$" ({med[n]-base0[n]:+0;-0;+0})":"")}";
                     Line($"  {viewName,-40} batcher {(batcher?"on ":"off")} {tierName,-24} draw calls {F("Draw Calls Count"),-12} batches {F("Batches Count"),-12} SetPass {F("SetPass Calls Count"),-10} triangles {med["Triangles Count"]/1000:0.0}k ({(med["Triangles Count"]-base0["Triangles Count"])/1000:+0.0;-0.0;+0.0}k)"+
+                         $"  instanced draws {F("Instanced Batched Draw Calls Count")} in {F("Instanced Batches Count")} batches"+
                          $"  volumetric renderers in view {(vis.Count>0?vis[^1]:0):0} ({shells} shaft shells, {glows} glows, {dust} dust){(marched?" + 2 full-screen passes (march, composite)":"")}  lights {(vol?vol.Glows:0)} shafts lit {(vol?vol.ShaftsLit:0)}  GPU median {g:0.00} ms ({g-gpu0:+0.00;-0.00;+0.00})");
                 }
             }

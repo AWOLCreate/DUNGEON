@@ -24,20 +24,33 @@ public sealed class VolumetricShafts : MonoBehaviour
         public Transform root;public MeshRenderer[] shells;public ParticleSystem dust;
         public int room;public Vector3 aim;public float radius;public int kind;   // 0 court sun, 1 entrance, 2 high window
         public Light source;public float length,density=-1;
+        // What was last set on it, so a frame in which nothing changed touches no renderer.
+        public bool shown=true,cones=true,dustOn,hasDir;public Vector3 dir;public Color lit=new(-1,-1,-1),dustLit=new(-1,-1,-1);public ParticleSystemRenderer dustRender;
+    }
+    static readonly Unity.Profiling.ProfilerMarker Marker=new("Light.Volumetric"),PickMarker=new("Light.Volumetric.Pick");
+    static readonly int IdSoft=Shader.PropertyToID("_Soft"),IdFar=Shader.PropertyToID("_FarFade"),IdColor=Shader.PropertyToID("_Color"),
+        IdLightPos=Shader.PropertyToID("_LightPos"),IdLightColor=Shader.PropertyToID("_LightColor"),IdLightCount=Shader.PropertyToID("_LightCount"),
+        IdSunColor=Shader.PropertyToID("_SunColor"),IdSunDir=Shader.PropertyToID("_SunDir"),IdDensity=Shader.PropertyToID("_Density"),IdSteps=Shader.PropertyToID("_Steps"),
+        IdMaxDistance=Shader.PropertyToID("_MaxDistance"),IdShadowFar=Shader.PropertyToID("_ShadowFar"),IdAniso=Shader.PropertyToID("_Aniso"),
+        IdLightScatter=Shader.PropertyToID("_LightScatter"),IdExtinction=Shader.PropertyToID("_Extinction"),IdDepthAware=Shader.PropertyToID("_DepthAware"),IdSunHaze=Shader.PropertyToID("_SunHaze");
+    // A colour counts as changed past a quarter of a percent (the hour's sun creeps every frame; a 1/255 step is 0.4%).
+    static bool Changed(Color a,Color b)
+    {
+        float d=Mathf.Max(Mathf.Abs(a.r-b.r),Mathf.Max(Mathf.Abs(a.g-b.g),Mathf.Abs(a.b-b.b)));
+        return d>Mathf.Max(1e-5f,Mathf.Max(a.maxColorComponent,b.maxColorComponent)*.0025f);
     }
     readonly List<Shaft> shafts=new();
     KistaWorld world;int builtRooms;
     Material glowMat,shaftMat,dustMat,marchMat;
     VolumetricMarchPass march;
-    // High tier: ray-marched scattering (VolumetricMarchPass) instead of glow quads and court sun cones.
+    // High tier: ray-marched scattering (VolumetricMarchPass) instead of glow quads, over the same shaft cones.
     public bool Marching {get;private set;}
     bool marchHasLight;   // nothing to scatter (no light in sight, no sun): the pass is not drawn at all
     readonly Vector4[] marchPos=new Vector4[32],marchCol=new Vector4[32];
-    readonly Dictionary<Light,float> marchWeight=new();
     Mesh quad,cone;
     MaterialPropertyBlock block;
     readonly List<Light> lights=new();
-    float scanAt,aimAt;
+    float aimAt;
     public int Glows {get;private set;}
     // Tests and photographs: when set, only this light glows and no shaft shows.
     public Light Solo;
@@ -74,10 +87,12 @@ public sealed class VolumetricShafts : MonoBehaviour
     }
     void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Queue;
     void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Queue;
+    Camera queueCam;UniversalAdditionalCameraData queueData;
     void Queue(ScriptableRenderContext context,Camera cam)
     {
-        if(!Marching || !marchHasLight || march==null || cam!=Camera.main || cam.cameraType!=CameraType.Game)return;
-        var data=cam.GetUniversalAdditionalCameraData();
+        if(!Marching || !marchHasLight || march==null || cam.cameraType!=CameraType.Game || cam!=Camera.main)return;
+        if(cam!=queueCam || !queueData){queueCam=cam;queueData=cam.GetUniversalAdditionalCameraData();}
+        var data=queueData;
         if(data && data.scriptableRenderer!=null){march.downsample=VolumetricTuning.Live.resolution;data.scriptableRenderer.EnqueuePass(march);}
     }
     void OnDestroy(){foreach(var m in new[]{glowMat,shaftMat,dustMat,marchMat})if(m)Destroy(m);if(quad)Destroy(quad);if(cone)Destroy(cone);}
@@ -119,22 +134,25 @@ public sealed class VolumetricShafts : MonoBehaviour
         foreach(var s in shafts)if(s.root)Destroy(s.root.gameObject);
         shafts.Clear();builtRooms=0;
     }
+    float softSet=-1,farSet=-1;
     void LateUpdate()
     {
+        using var marker=Marker.Auto();
         var w=KistaWorld.Live;
-        if(w!=world){Clear();world=w;judged.Clear();}
+        if(w!=world){Clear();world=w;taking.Clear();takingOf.Clear();kinds.Clear();rosterStamp=-1;}
         int tier=VolumetricTuning.Live.Tier;
         // Soft edges where the pipeline keeps a depth texture (PC); the mobile asset has none.
         var pipe=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         bool soft=!pipe || pipe.supportsCameraDepthTexture;
-        foreach(var m in new[]{glowMat,shaftMat})if(m)m.SetFloat("_Soft",soft?1:0);
-        float far=VolumetricTuning.Live.viewDistance;
-        foreach(var m in new[]{glowMat,shaftMat,dustMat})if(m)m.SetFloat("_FarFade",far);
+        float softNow=soft?1:0,far=VolumetricTuning.Live.viewDistance;
+        if(softNow!=softSet){softSet=softNow;if(glowMat)glowMat.SetFloat(IdSoft,softNow);if(shaftMat)shaftMat.SetFloat(IdSoft,softNow);}
+        if(far!=farSet){farSet=far;if(glowMat)glowMat.SetFloat(IdFar,far);if(shaftMat)shaftMat.SetFloat(IdFar,far);if(dustMat)dustMat.SetFloat(IdFar,far);}
         // The march needs the camera depth texture (the PC pipeline keeps one; the mobile one does not).
         Marching=tier>=3 && march!=null && soft;
         if(w && w.plan!=null && builtRooms<w.plan.rooms.Count)Build(w);
-        Aim(tier);
-        Glow(tier);
+        var cam=Camera.main;
+        Aim(tier,cam);
+        Glow(tier,cam,pipe);
     }
     // ---- Shafts --------------------------------------------------------------------------------------------------
     void Build(KistaWorld w)
@@ -181,39 +199,49 @@ public sealed class VolumetricShafts : MonoBehaviour
         var s=new Shaft{root=root,shells=shells,room=index,aim=aim,radius=radius,kind=kind,source=source};
         shafts.Add(s);
     }
-    void Aim(int tier)
+    void Aim(int tier,Camera cam)
     {
         var key=RenderSettings.sun;
         var mood=WorldMood.Live;
         bool recast=Time.unscaledTime>=aimAt;if(recast)aimAt=Time.unscaledTime+1;
-        var cam=Camera.main;Vector3 eye=cam?cam.transform.position:Vector3.zero;
+        Vector3 eye=cam?cam.transform.position:Vector3.zero;
         var t=VolumetricTuning.Live;
         ShaftsLit=0;
+        if(shafts.Count==0)return;
+        // Sunlight in a shaft is the hour's sun on the open sky: weak at night, none from a sun under the horizon. Read once
+        // for every shaft.
+        float hour=mood?mood.Hour:12,sunPower=WorldMood.OutdoorAt(hour).sunPower;
+        WorldMood.SunAt(hour,out bool moon);if(moon)sunPower*=.35f;
+        Vector3 sunDir=key?key.transform.forward:Vector3.down;Color sunColour=key?key.color:Color.white;
+        float reach=(t.viewDistance+20)*(t.viewDistance+20);
         foreach(var s in shafts)
         {
             if(!s.root)continue;
             bool show=tier>=2 && !Solo;
             Vector3 dir;Color colour;float power;
-            if(s.kind==2){dir=new Vector3(0,-1,-.55f);dir=s.root.parent.TransformDirection(dir).normalized;colour=s.source?s.source.color:new Color(.8f,.88f,1);power=s.source && s.source.isActiveAndEnabled?.9f:0;}
+            // The entrance arch and the high window keep their own fixed direction (rooms do not turn).
+            if(s.kind!=0 && !s.hasDir)
+            {
+                s.hasDir=true;
+                s.dir=s.kind==2?s.root.parent.TransformDirection(new Vector3(0,-1,-.55f)).normalized:(s.root.parent.forward*.8f+Vector3.down*.55f).normalized;
+            }
+            if(s.kind==2){dir=s.dir;colour=s.source?s.source.color:new Color(.8f,.88f,1);power=s.source && s.source.isActiveAndEnabled?.9f:0;}
             else
             {
-                dir=key?key.transform.forward:Vector3.down;
-                if(s.kind==1)dir=(s.root.parent.forward*.8f+Vector3.down*.55f).normalized;
-                colour=key?key.color:Color.white;
-                // Sunlight in the shaft is the hour's sun on the open sky: weak at night, none from a sun under the horizon.
-                var outdoor=WorldMood.OutdoorAt(mood?mood.Hour:12);
-                power=outdoor.sunPower*(dir.y<-.25f?1:0);
-                WorldMood.SunAt(mood?mood.Hour:12,out bool moon);if(moon)power*=.35f;
+                dir=s.kind==1?s.dir:sunDir;
+                colour=sunColour;
+                power=sunPower*(dir.y<-.25f?1:0);
             }
             if(s.density<0)s.density=Density(s.aim);float density=s.density;
             power*=t.scattering*density*(s.kind==2?2.2f:.6f);
-            show&=power>.002f && (s.aim-eye).sqrMagnitude<(t.viewDistance+20)*(t.viewDistance+20);
-            if(s.root.gameObject.activeSelf!=show)s.root.gameObject.SetActive(show);
+            show&=power>.002f && (s.aim-eye).sqrMagnitude<reach;
+            if(s.shown!=show){s.shown=show;s.root.gameObject.SetActive(show);}
             if(!show)continue;
             ShaftsLit++;
-            // While the march draws the sun in the air, the court and entrance cones only carry their dust.
-            bool cones=!Marching || s.kind==2;
-            foreach(var mr in s.shells)if(mr.enabled!=cones)mr.enabled=cones;
+            // The cones stay under the march: it adds the scattering of fires and spells and the edge of every cast shadow in
+            // the air, while the cones are the shafts themselves (the march alone left an open court an even grey haze).
+            bool cones=true;
+            if(s.cones!=cones){s.cones=cones;foreach(var mr in s.shells)mr.enabled=cones;}
             if(recast || s.length<=0)
             {
                 // From high above the spot back along the light, down to the first stone the light meets.
@@ -225,15 +253,19 @@ public sealed class VolumetricShafts : MonoBehaviour
                 s.root.SetPositionAndRotation(origin,Quaternion.LookRotation(dir));
                 s.root.localScale=new Vector3(s.radius,s.radius,len);
             }
-            block.SetColor("_Color",colour*power);
-            foreach(var mr in s.shells)mr.SetPropertyBlock(block);
-            Dust(s,tier,colour*power);
+            var lit=colour*power;
+            if(Changed(lit,s.lit))
+            {
+                s.lit=lit;block.Clear();block.SetColor(IdColor,lit);
+                foreach(var mr in s.shells)mr.SetPropertyBlock(block);
+            }
+            Dust(s,tier,lit);
         }
     }
     void Dust(Shaft s,int tier,Color light)
     {
         bool want=tier>=3 && VolumetricTuning.Live.particleDensity>0;
-        if(!want){if(s.dust)s.dust.gameObject.SetActive(false);return;}
+        if(!want){if(s.dustOn && s.dust){s.dustOn=false;s.dust.gameObject.SetActive(false);}return;}
         if(!s.dust)
         {
             var g=new GameObject("Dust");g.transform.SetParent(s.root,false);
@@ -249,19 +281,18 @@ public sealed class VolumetricShafts : MonoBehaviour
             col.color=grad;
             var pr=ps.GetComponent<ParticleSystemRenderer>();pr.sharedMaterial=dustMat;pr.renderMode=ParticleSystemRenderMode.Billboard;pr.mesh=null;
             pr.shadowCastingMode=ShadowCastingMode.Off;pr.receiveShadows=false;
-            s.dust=ps;ps.Play();
+            s.dust=ps;s.dustRender=pr;s.dustOn=true;ps.Play();
         }
-        if(!s.dust.gameObject.activeSelf){s.dust.gameObject.SetActive(true);s.dust.Play();}
+        if(!s.dustOn){s.dustOn=true;s.dust.gameObject.SetActive(true);s.dust.Play();}
         // Motes catch the shaft's own light: none in a dim shaft, a glint in a bright one.
-        block.SetColor("_Color",light*4);s.dust.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(block);
+        var glint=light*4;
+        if(Changed(glint,s.dustLit)){s.dustLit=glint;block.Clear();block.SetColor(IdColor,glint);s.dustRender.SetPropertyBlock(block);}
     }
     // Local density by how deep the place is: the open ruin, the intermediate halls, the deep chambers.
-    readonly Dictionary<Light,(Vector3 at,float shade)> judged=new();
-    float Density(Light l)
+    float Density(Taking e,Vector3 at)
     {
-        var at=l.transform.position;
-        if(!judged.TryGetValue(l,out var j) || (j.at-at).sqrMagnitude>2.25f){j=(at,world && world.LightAt(at,out var s)?s.shade:0);judged[l]=j;}
-        return Density(j.shade);
+        if(e.shade<0 || (e.judged-at).sqrMagnitude>2.25f){e.judged=at;e.shade=world && world.LightAt(at,out var s)?s.shade:0;}
+        return Density(e.shade);
     }
     float Density(Vector3 at)=>Density(world && world.LightAt(at,out var s)?s.shade:0);
     float Density(float shade)
@@ -269,37 +300,86 @@ public sealed class VolumetricShafts : MonoBehaviour
         var d=VolumetricTuning.Live.zoneDensity;
         return shade<.5f?Mathf.Lerp(d.x,d.y,shade*2):Mathf.Lerp(d.y,d.z,(shade-.5f)*2);
     }
+    // ---- The lights that take part -----------------------------------------------------------------------------------
+    // Chosen four times a second from the shared roster: the nearest lit point and spot lights within the viewing distance.
+    // (This used to sort every light in the scene by distance every frame, reading each one's position in the comparison,
+    // and cast a ray at each of the nearest every frame: most of what the volumetric light cost on the main thread.)
+    sealed class Taking{public Light l;public Vector3 at,judged;public float weight,shade=-1,sightAt;public bool want,sight=true;}
+    readonly List<Taking> taking=new();
+    readonly Dictionary<Light,Taking> takingOf=new();
+    // 0 takes part; 1 never (the player's near sight, clue lights); 2 the high window (the march only: it has its own shaft).
+    readonly Dictionary<Light,byte> kinds=new();
+    readonly List<(float d2,Light l,Vector3 at)> nearest=new();
+    int rosterStamp=-1;float pickAt;Light soloWas;bool marchWas;int maxWas;
+    void Pick(Vector3 eye,bool forMarch,int max)
+    {
+        var roster=LightRoster.All;
+        if(LightRoster.Stamp!=rosterStamp)
+        {
+            rosterStamp=LightRoster.Stamp;lights.Clear();
+            if(kinds.Count>4096)kinds.Clear();
+            foreach(var l in roster)
+            {
+                if(!l || l.type!=LightType.Point && l.type!=LightType.Spot)continue;
+                if(!kinds.TryGetValue(l,out byte kind)){var name=l.name;kind=(byte)(name=="NearSight" || name=="Clue light"?1:name=="High window"?2:0);kinds[l]=kind;}
+                if(kind!=1)lights.Add(l);
+            }
+            pickAt=0;
+        }
+        if(Time.unscaledTime<pickAt && Solo==soloWas && forMarch==marchWas && max==maxWas)return;
+        using var marker=PickMarker.Auto();
+        pickAt=Time.unscaledTime+.25f;soloWas=Solo;marchWas=forMarch;maxWas=max;
+        float reach=VolumetricTuning.Live.viewDistance*VolumetricTuning.Live.viewDistance;
+        nearest.Clear();
+        if(max>0)foreach(var l in lights)
+        {
+            if(!l || !l.isActiveAndEnabled || l.intensity<.05f || Solo && l!=Solo)continue;
+            if(!forMarch && kinds.TryGetValue(l,out byte kind) && kind==2)continue;
+            var at=l.transform.position;float d2=(at-eye).sqrMagnitude;
+            if(d2>reach)continue;
+            int i=nearest.Count;
+            if(i>=max){if(d2>=nearest[i-1].d2)continue;nearest.RemoveAt(--i);}
+            while(i>0 && nearest[i-1].d2>d2)i--;
+            nearest.Insert(i,(d2,l,at));
+        }
+        foreach(var e in taking)e.want=false;
+        foreach(var (_,l,at) in nearest)
+        {
+            if(!takingOf.TryGetValue(l,out var e)){e=new Taking{l=l};takingOf[l]=e;taking.Add(e);}
+            e.want=true;e.at=at;
+        }
+    }
     // ---- Ray-marched scattering ------------------------------------------------------------------------------------
-    // The lights the march may use: nearest first, only those in clear line of sight from the eye (so a fire behind a wall
-    // lights no air on this side of it), each fading in and out over a quarter second so none pops.
-    int MarchLights(Camera cam)
+    // The lights the march may use: only those in clear line of sight from the eye (so a fire behind a wall lights no air
+    // on this side of it; each light's line is tried again about five times a second, not every frame), each fading in and
+    // out over a quarter second so none pops.
+    int MarchLights(Camera cam,UniversalRenderPipelineAsset pipe)
     {
         var t=VolumetricTuning.Live;var eye=cam.transform.position;
-        if(Time.unscaledTime>=scanAt)
+        Pick(eye,true,Mathf.Min(t.participatingLights,32));
+        float now=Time.unscaledTime,dt=Mathf.Min(Time.unscaledDeltaTime,.1f)*4;int n=0;
+        for(int i=taking.Count-1;i>=0;i--)
         {
-            scanAt=Time.unscaledTime+1;lights.Clear();
-            foreach(var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if(l.type==LightType.Point || l.type==LightType.Spot)if(l.name!="NearSight" && l.name!="Clue light")lights.Add(l);
-        }
-        lights.Sort((a,b)=>(a?(a.transform.position-eye).sqrMagnitude:1e9f).CompareTo(b?(b.transform.position-eye).sqrMagnitude:1e9f));
-        float dt=Mathf.Min(Time.unscaledDeltaTime,.1f)*4;int n=0,max=Mathf.Min(t.participatingLights,32);float reach=t.viewDistance*t.viewDistance;
-        foreach(var l in lights)
-        {
-            if(!l)continue;
-            var at=l.transform.position;float d2=(at-eye).sqrMagnitude;
-            bool want=n<max && l.isActiveAndEnabled && l.intensity>=.05f && d2<reach && (!Solo || l==Solo);
+            var e=taking[i];var l=e.l;
+            if(!l){taking.RemoveAt(i);takingOf.Remove(l);continue;}
+            bool want=e.want && l.isActiveAndEnabled && l.intensity>=.05f;
+            var at=e.at;
+            if(want || e.weight>0)at=e.at=l.transform.position;
             if(want)
             {
-                float d=Mathf.Sqrt(d2);
-                want=!(d>.6f && Physics.Raycast(eye,(at-eye)/d,out var hit,d,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.distance<d-.6f);
+                if(Solo || now>=e.sightAt)
+                {
+                    e.sightAt=now+.15f+(i&7)*.0125f;
+                    float d=Vector3.Distance(at,eye);
+                    e.sight=!(d>.6f && Physics.Raycast(eye,(at-eye)/d,out var hit,d,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.distance<d-.6f);
+                }
+                want=e.sight;
             }
-            marchWeight.TryGetValue(l,out float wgt);
-            wgt=Mathf.Clamp01(wgt+(want?dt:-dt));
-            if(Solo)wgt=want?1:0;   // tests and photographs: one light, at once
-            marchWeight[l]=wgt;
-            if(wgt<=0 || n>=32)continue;
+            e.weight=Solo?(want?1:0):Mathf.Clamp01(e.weight+(want?dt:-dt));   // tests and photographs: one light, at once
+            if(e.weight<=0){if(!e.want){taking.RemoveAt(i);takingOf.Remove(l);}continue;}
+            if(n>=32)continue;
             marchPos[n]=new Vector4(at.x,at.y,at.z,Mathf.Max(.5f,l.range));
-            var c=l.color*Mathf.Min(l.intensity,8)*wgt*Density(l);marchCol[n]=new Vector4(c.r,c.g,c.b,0);
+            var c=l.color*Mathf.Min(l.intensity,8)*e.weight*Density(e,at);marchCol[n]=new Vector4(c.r,c.g,c.b,0);
             n++;
         }
         var key=RenderSettings.sun;var mood=WorldMood.Live;
@@ -313,63 +393,61 @@ public sealed class VolumetricShafts : MonoBehaviour
             WorldMood.SunAt(hour,out bool moon);if(moon)power*=.35f;
             sun=key.color*power*sky*t.sunScatter;
         }
-        var pipe=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         float shade=mood?mood.Shade:0;
         marchHasLight=n>0 || sun.maxColorComponent>0;
-        marchMat.SetVectorArray("_LightPos",marchPos);marchMat.SetVectorArray("_LightColor",marchCol);marchMat.SetInt("_LightCount",n);
-        marchMat.SetVector("_SunColor",new Vector4(sun.r,sun.g,sun.b,sky>0?1:0));
-        marchMat.SetVector("_SunDir",key?key.transform.forward:Vector3.down);
-        marchMat.SetFloat("_Density",t.airDensity*t.scattering*Density(shade));
-        marchMat.SetFloat("_Steps",t.marchSamples);marchMat.SetFloat("_MaxDistance",t.viewDistance);
-        marchMat.SetFloat("_ShadowFar",pipe?pipe.shadowDistance:50);marchMat.SetFloat("_Aniso",t.anisotropy);marchMat.SetFloat("_LightScatter",t.lightScatter*.25f);marchMat.SetFloat("_Extinction",t.extinction);
+        if(!marchHasLight)return n;   // the pass is not queued: nothing to upload
+        marchMat.SetVectorArray(IdLightPos,marchPos);marchMat.SetVectorArray(IdLightColor,marchCol);marchMat.SetInt(IdLightCount,n);
+        marchMat.SetVector(IdSunColor,new Vector4(sun.r,sun.g,sun.b,sky>0?1:0));
+        marchMat.SetVector(IdSunDir,key?key.transform.forward:Vector3.down);
+        marchMat.SetFloat(IdDensity,t.airDensity*t.scattering*Density(shade));
+        marchMat.SetFloat(IdSteps,t.marchSamples);marchMat.SetFloat(IdMaxDistance,t.viewDistance);
+        marchMat.SetFloat(IdShadowFar,pipe?pipe.shadowDistance:50);marchMat.SetFloat(IdAniso,t.anisotropy);marchMat.SetFloat(IdLightScatter,t.lightScatter*.25f);marchMat.SetFloat(IdExtinction,t.extinction);marchMat.SetFloat(IdDepthAware,t.depthAware?1:0);marchMat.SetFloat(IdSunHaze,t.sunHaze);
         return n;
     }
     // ---- Glows -----------------------------------------------------------------------------------------------------
     // A small pool of glow quads (billboarded in the shader), one per participating light, drawn GPU-instanced.
     readonly List<MeshRenderer> pool=new();
-    void Glow(int tier)
+    int glowsShown;
+    void Glow(int tier,Camera cam,UniversalRenderPipelineAsset pipe)
     {
         int used=0;
-        var cam=Camera.main;
         var t=VolumetricTuning.Live;
-        if(Marching && cam){Glows=MarchLights(cam);for(int i=0;i<pool.Count;i++)if(pool[i].gameObject.activeSelf)pool[i].gameObject.SetActive(false);return;}
-        if(tier>=1 && cam && glowMat)
+        if(Marching && cam)Glows=MarchLights(cam,pipe);
+        else
         {
-            if(Time.unscaledTime>=scanAt)
+            if(tier>=1 && cam && glowMat)
             {
-                scanAt=Time.unscaledTime+1;lights.Clear();
-                foreach(var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                    if(l.type==LightType.Point || l.type==LightType.Spot)if(l.name!="NearSight" && l.name!="High window" && l.name!="Clue light")lights.Add(l);
-            }
-            var eye=cam.transform.position;float reach=t.viewDistance*t.viewDistance;
-            // Nearest first, as many as take part.
-            lights.Sort((a,b)=>(a?(a.transform.position-eye).sqrMagnitude:1e9f).CompareTo(b?(b.transform.position-eye).sqrMagnitude:1e9f));
-            int max=Mathf.Min(t.participatingLights,64);
-            foreach(var l in lights)
-            {
-                if(used>=max)break;
-                if(!l || !l.isActiveAndEnabled || l.intensity<.05f || Solo && l!=Solo)continue;
-                var at=l.transform.position;
-                if((at-eye).sqrMagnitude>reach)break;
-                float size=Mathf.Clamp(l.range*.16f,.35f,2.2f);
-                // Light from what the player carries would fill the view: kept small and faint.
-                if((at-eye).sqrMagnitude<1.5f*1.5f)size*=.4f;
-                float strength=Mathf.Min(l.intensity,8)*.15f*t.scattering*Density(l);
-                if(used==pool.Count)
+                var eye=cam.transform.position;
+                Pick(eye,false,Mathf.Min(t.participatingLights,64));
+                for(int i=taking.Count-1;i>=0;i--)
                 {
-                    var g=new GameObject("Glow");g.transform.SetParent(transform,false);
-                    g.AddComponent<MeshFilter>().sharedMesh=quad;
-                    var mr=g.AddComponent<MeshRenderer>();mr.sharedMaterial=glowMat;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
-                    mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
-                    pool.Add(mr);
+                    var e=taking[i];var l=e.l;
+                    if(!l || !e.want){taking.RemoveAt(i);takingOf.Remove(l);continue;}
+                    if(!l.isActiveAndEnabled || l.intensity<.05f)continue;
+                    var at=e.at=l.transform.position;
+                    float size=Mathf.Clamp(l.range*.16f,.35f,2.2f);
+                    // Light from what the player carries would fill the view: kept small and faint.
+                    if((at-eye).sqrMagnitude<1.5f*1.5f)size*=.4f;
+                    float strength=Mathf.Min(l.intensity,8)*.15f*t.scattering*Density(e,at);
+                    if(used==pool.Count)
+                    {
+                        var g=new GameObject("Glow");g.transform.SetParent(transform,false);
+                        g.AddComponent<MeshFilter>().sharedMesh=quad;
+                        var mr=g.AddComponent<MeshRenderer>();mr.sharedMaterial=glowMat;mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
+                        mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
+                        g.SetActive(false);
+                        pool.Add(mr);
+                    }
+                    var r=pool[used++];
+                    r.transform.SetPositionAndRotation(at,Quaternion.identity);r.transform.localScale=Vector3.one*size;
+                    block.Clear();block.SetColor(IdColor,l.color*strength);r.SetPropertyBlock(block);
                 }
-                var r=pool[used++];
-                r.transform.SetPositionAndRotation(at,Quaternion.identity);r.transform.localScale=Vector3.one*size;
-                if(!r.gameObject.activeSelf)r.gameObject.SetActive(true);
-                block.Clear();block.SetColor("_Color",l.color*strength);r.SetPropertyBlock(block);
             }
+            Glows=used;
         }
-        Glows=used;
-        for(int i=used;i<pool.Count;i++)if(pool[i].gameObject.activeSelf)pool[i].gameObject.SetActive(false);
+        // Only the quads in use are active: the first 'used' of the pool.
+        for(int i=glowsShown;i<used;i++)pool[i].gameObject.SetActive(true);
+        for(int i=used;i<glowsShown;i++)pool[i].gameObject.SetActive(false);
+        glowsShown=used;
     }
 }
