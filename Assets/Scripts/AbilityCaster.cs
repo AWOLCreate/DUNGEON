@@ -75,8 +75,6 @@ public sealed partial class AbilityCaster : MonoBehaviour
         if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this))return "Silenced";
         if(!pawn && !CharacterSkills.Knows(a.id))return "Not learned";
         if(!AnyScene && !CampHub.Sparring && SceneManager.GetActiveScene().name!="DungeonScene")return "Abilities are for the dungeon";
-        string hands=Hands(a);
-        if(hands!=null)return hands;
         var context=CastingContext.For(combat,a);
         if(!context.valid)return context.reason??"The hands do not fit this";
         float have=a.resource==AbilityResource.Mana?combat.Mana:combat.Stamina;
@@ -112,8 +110,9 @@ public sealed partial class AbilityCaster : MonoBehaviour
     {
         var eye=Eye?Eye.transform.position:Chest;
         var from=Muzzle();
-        bool aimed=Aim(a.range,out var hit);
-        var aimAt=aimed?hit.point:eye+Look*a.range;
+        float reach=a.range*live.Range;
+        bool aimed=Aim(reach,out var hit);
+        var aimAt=aimed?hit.point:eye+Look*reach;
         var struck=aimed?hit.collider.GetComponentInParent<MonsterBrain>():null;
         switch(live.manifestation)
         {
@@ -127,15 +126,15 @@ public sealed partial class AbilityCaster : MonoBehaviour
             {
                 // Set down on the ground aimed at, with no flight.
                 if(!GroundPoint(a,out var ground)){Fail("No ground there");return;}
-                Blast(a,ground,Vector3.up,Mathf.Max(a.radius,1.5f));
+                Blast(a,ground,Vector3.up,Mathf.Max(a.radius,1.5f)*live.Radius);
                 return;
             }
             case Manifestation.Melee:
                 // Let go at arm's length: a short burst in front of the fist.
-                Blast(a,Chest+Flat(Look)*1.3f,-Flat(Look),Mathf.Max(a.radius*.6f,1.3f));
+                Blast(a,Chest+Flat(Look)*1.3f,-Flat(Look),Mathf.Max(a.radius*.6f,1.3f)*live.Radius);
                 return;
             case Manifestation.Self:
-                Blast(a,transform.position+Vector3.up*.4f,Vector3.up,Mathf.Max(a.radius,2));
+                Blast(a,transform.position+Vector3.up*.4f,Vector3.up,Mathf.Max(a.radius,2)*live.Radius);
                 return;
         }
         // A wall or a body nearer than the hand: it bursts there at once.
@@ -504,7 +503,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 if(direct)Hurt(direct,a,a.amount,point,dir);
                 else{HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
             }
-            else Blast(a,point,normal,a.radius);
+            else Blast(a,point,normal,a.radius*live.Radius);
         }
         finally{live=keep;}
     }
@@ -517,6 +516,23 @@ public sealed partial class AbilityCaster : MonoBehaviour
         foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));
         HuntCue.Burst(point,a.tint,16,normal);
         Cue(a.impactCue,point,Bus.Attacks,.6f);
+        if(live.linger>0)StartCoroutine(Linger(a,live,origin,radius,live.linger));
+    }
+    // A patch left where a blast landed (a conduit that makes the spell linger): each second, a third of the blast
+    // again to what stands in it, with the power the cast was committed with.
+    System.Collections.IEnumerator Linger(AbilityDefinition a,CastPower power,Vector3 at,float radius,float seconds)
+    {
+        power.linger=0;
+        for(float end=Time.time+seconds,next=Time.time+1;Time.time<end;)
+        {
+            yield return null;
+            if(Time.time<next)continue;
+            next+=1;
+            SpellEffect.Flash(a,at,radius*1.5f,.3f);
+            var keep=live;live=power;
+            try{foreach(var m in Foes(at,radius,radius))Hurt(m,a,Mathf.Max(1,a.amount/3),m.Center,Flat(m.transform.position-at));}
+            finally{live=keep;}
+        }
     }
 
     // A staff, a holy symbol, robes: equipped gear that strengthens one school. The item named in except is left out:
@@ -530,14 +546,15 @@ public sealed partial class AbilityCaster : MonoBehaviour
     }
     // What this caster pays: mastery first, then any set that makes mana cheaper (EquipmentSets).
     public float Cost(AbilityDefinition a)=>AbilityMastery.Cost(a)*(a.resource==AbilityResource.Mana?GearEffects.Mana(this):1);
-    // Base power, plus what the attributes add times the conductivity of the conduit the cast was committed through
-    // (1 until equipment says otherwise), applied once. A guest's pawn uses the attributes that guest reported.
+    // EquipmentStats.SpellPower: 1 + what the attributes add x the conductivity the cast was committed with + what worn
+    // (not held) gear adds, applied once. Outside a cast the conductivity reads 1.
+    // A guest's pawn uses the attributes that guest reported.
     float Power(AbilityCategory c)
     {
         if(!stats)stats=GetComponent<CharacterStats>();
         float attributes=stats?stats.Power(c):pawn?1:CharacterStats.AbilityPower(c);
-        if(c==AbilityCategory.Martial)return attributes*GearPower(bag,c);
-        return (1+(attributes-1)*live.conduct)*GearPower(bag,c,live.conduit);
+        if(c==AbilityCategory.Martial)return attributes;
+        return EquipmentStats.SpellPower(attributes-1,live.conduct,EquipmentStats.WornBonus(bag,c));
     }
     public float PowerNow(AbilityCategory c)=>Power(c);
 
@@ -636,7 +653,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
                 float px=r.xMax-10,py=r.y+5;
                 if(why.StartsWith("Not enough"))Box(new Rect(px-2,py+2,9,3),a.resource==AbilityResource.Mana?new Color(.45f,.6f,1):new Color(.95f,.8f,.3f));
                 else if(why=="Silenced"){Box(new Rect(px,py+3,7,1),red);Box(new Rect(px+3,py,1,7),red);}
-                else if(Hands(a)!=null || !CastingContext.For(combat,a).valid)
+                else if(!CastingContext.For(combat,a).valid)
                 {
                     Box(new Rect(px,py,7,1),red);Box(new Rect(px,py+6,7,1),red);Box(new Rect(px,py,1,7),red);Box(new Rect(px+6,py,1,7),red);
                 }

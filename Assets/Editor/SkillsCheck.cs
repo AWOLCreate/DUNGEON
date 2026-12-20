@@ -770,6 +770,8 @@ public static partial class SkillsCheck
         // Frost Nova slows creatures around the caster.
         mob.transform.position=new Vector3(0,0,-8.3f);
         CharacterSkills.Equip(2,"frost_nova",out _);
+        // Super-prompt section 12: Frost Nova and Fireball are cast through a Magic Conduit. A staff is carried beside the sword.
+        {var staff=Resources.Load<ItemDefinition>("Loadout/Staff");bag.AddItem(staff.Create());for(float end=Time.time+3;Time.time<end && !combat.CanInteract;)yield return null;bag.Equip(bag.items.FindIndex(i=>i.definition==staff),GearSlot.OffHand);}
         for(float end=Time.time+.6f;Time.time<end;)yield return null;
         // The Scavenger fights back; a hit interrupts a cast, so try again until one goes off.
         int done=caster.Casts;cast=false;

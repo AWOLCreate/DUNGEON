@@ -96,7 +96,8 @@ public static class AbilityBindings
     {
         message="";
         if(slot<0 || slot>=Defaults.Length){message="No such slot.";return false;}
-        string used=Reserved(key);
+        // The grip key is kept out here and not in Reserved: GripBindings asks Reserved about its own key.
+        string used=Reserved(key)??(key==GripBindings.Key?"switching grip":null);
         if(used!=null){message=$"{key} is used for {used}.";return false;}
         var k=Keys;
         if(k[slot]==key){message=$"Ability {slot+1} is already on {Label(slot)}.";return true;}

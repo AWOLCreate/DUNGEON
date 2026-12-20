@@ -8,7 +8,20 @@ public struct CastPower
     public float conduct,charge;
     public ItemDefinition conduit;
     public Manifestation manifestation;
-    public static CastPower One=>new CastPower{conduct=1,charge=1};
+    // How the conduit and grip it was cast through changed its delivery (blast radius, flight speed, reach; seconds a
+    // patch stays where it lands). Zero reads as unchanged.
+    public float radius,speed,range,linger;
+    public float Radius=>radius>0?radius:1;
+    public float Speed=>speed>0?speed:1;
+    public float Range=>range>0?range:1;
+    public static CastPower One=>new CastPower{conduct=1,charge=1,radius=1,speed=1,range=1};
+    public static CastPower From(AbilityDefinition a,in CastContext c,float charge)
+    {
+        var p=One;
+        p.conduct=c.conductivity>0?c.conductivity:1;p.conduit=c.conduit;p.manifestation=c.manifestation;p.charge=charge;
+        if(c.conduit){var d=SpellConduits.Deliver(a,c.conduit,c.twoHanded);p.radius=d.radius;p.speed=d.speed;p.range=d.range;p.linger=d.linger;}
+        return p;
+    }
 }
 
 // Super-prompt sections 15-17: the one authority over a cast.
@@ -327,24 +340,6 @@ public sealed partial class AbilityCaster
     }
 
     // The requirements in the hands that are not a casting matter (a shield to bash with, a blade, empty fists).
-    string Hands(AbilityDefinition a)
-    {
-        var hands=CastingContext.HandsOf(combat);
-        switch(a.requirement)
-        {
-            case AbilityRequirement.Shield:
-                if(!hands.off || hands.off.category!=ItemKind.Armor)return "Needs a shield";
-                if(bag && bag.Broken(GearSlot.OffHand))return "Shield is broken";
-                break;
-            case AbilityRequirement.MeleeWeapon:
-                if(!hands.main)return "Draw a weapon";
-                break;
-            case AbilityRequirement.Unarmed:
-                if(hands.main)return "Put the weapon away";
-                break;
-        }
-        return null;
-    }
 
     void Commit(Attempt t)
     {
@@ -353,7 +348,7 @@ public sealed partial class AbilityCaster
         CastTrace.Step(t.id,CastStage.Committed);
         // The hands are read again now, and what they hold now is what the cast is made with.
         var context=CastingContext.For(combat,a);
-        string gone=!context.valid?context.reason??"The hands no longer fit":Hands(a);
+        string gone=context.valid?null:context.reason??"The hands no longer fit";
         if(gone!=null){Cancel(t,gone);return;}
         if(a.resource==AbilityResource.Mana && StatusBearer.Silenced(this)){Interrupt(t,"Silenced");return;}
         t.context=context;
@@ -365,7 +360,7 @@ public sealed partial class AbilityCaster
         CastTrace.Step(t.id,CastStage.Executing);
         pendingTarget=t.target;
         failure=null;
-        live=new CastPower{conduct=context.conductivity>0?context.conductivity:1,conduit=context.conduit,manifestation=context.manifestation,charge=1+t.rule.chargeBonus*t.charge};
+        live=CastPower.From(a,context,1+t.rule.chargeBonus*t.charge);
         try{Release(a);}
         catch(System.Exception e){Debug.LogException(e,this);failure??="The effect failed";}
         var made=live;

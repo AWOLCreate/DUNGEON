@@ -25,8 +25,7 @@ public static partial class CastCheck
     {
         foreach(var _ in Arm(StartingPreset.Knight))yield return null;
         Time.captureFramerate=60;
-        foreach(var _ in Shield(false))yield return null;
-        foreach(var _ in Drawn(true))yield return null;
+        foreach(var _ in Kit("Armory/ArmoryIronSword","Loadout/Staff"))yield return null;
         var bolt=AbilityLibrary.Get("arcane_bolt");var nova=AbilityLibrary.Get("frost_nova");var drain=AbilityLibrary.Get("soul_drain");
         var lamp=AbilityLibrary.Get("mage_light");var fire=AbilityLibrary.Get("fireball");var strike=AbilityLibrary.Get("power_strike");
         void Slots(params string[] ids){for(int i=0;i<ids.Length;i++)CharacterSkills.Equip(i,ids[i],out _);}
@@ -342,14 +341,75 @@ public static partial class CastCheck
 
         // --- The hands: wrong at the press, changed before the release, power read once at commitment -------------------
         {
-            foreach(var _ in Shield(true))yield return null;
+            foreach(var _ in Kit("Armory/ArmoryIronSword","Loadout/Ward"))yield return null;
             Fresh();foreach(var _ in Ready())yield return null;
             var before=Counts();float mana=combat.Mana;
             foreach(var _ in Tap(1))yield return null;
             foreach(var _ in Settle())yield return null;
             var d=Since(before);
-            Ok(d[7]==1 && d[4]==0 && Why=="Both hands are full" && Mathf.Approximately(mana,combat.Mana),$"sword and shield: Fireball is refused at the press and costs nothing ({Why})");
-            foreach(var _ in Shield(false))yield return null;
+            Ok(d[7]==1 && d[4]==0 && (Why=="Both hands are full" || Why.Contains("Conduit")) && Mathf.Approximately(mana,combat.Mana),$"sword and shield: Fireball is refused at the press and costs nothing ({Why})");
+            foreach(var _ in Kit("Armory/ArmoryIronSword","Loadout/Staff"))yield return null;
+
+            // The real hands (EquipmentCasting): a staff alone. One-handed, Fireball flies; braced in two hands it is
+            // set down at once as a wider blast; with the staff put away it cannot be cast, and a channel through it ends.
+            foreach(var _ in Kit("Loadout/Staff",null))yield return null;
+            {
+                var grip=HandGrip.Of(combat);
+                var one=CastingContext.For(combat,fire);
+                var dummy=Pinned(7);
+                foreach(var _ in Frames(3))yield return null;
+                Face(dummy.transform.position+Vector3.up*.1f);Fresh();foreach(var _ in Ready())yield return null;
+                int life=dummy.Life.CurrentHealth,casts=caster.Casts;
+                foreach(var _ in Tap(1))yield return null;
+                for(float end=Time.time+2;Time.time<end && caster.Casts==casts;)yield return null;
+                bool flew=dummy.Life.CurrentHealth==life && Object.FindObjectsByType<SpellEffect>(FindObjectsSortMode.None).Any(e=>e.GetComponent<TrailRenderer>());
+                for(float end=Time.time+2;Time.time<end && dummy.Life.CurrentHealth==life;)yield return null;
+                int flown=life-dummy.Life.CurrentHealth;
+                foreach(var _ in Settle())yield return null;
+                foreach(var _ in Seconds(.6f))yield return null;
+                bool asked=grip.Request(HandGrip.Hand.Main);
+                foreach(var _ in Seconds(.3f))yield return null;
+                foreach(var _ in Free())yield return null;
+                var two=CastingContext.For(combat,fire);
+                Face(dummy.transform.position+Vector3.up*.1f);Fresh();foreach(var _ in Ready())yield return null;
+                Face(dummy.transform.position+Vector3.up*.1f);yield return null;
+                life=dummy.Life.CurrentHealth;casts=caster.Casts;before=Counts();
+                foreach(var _ in Tap(1))yield return null;
+                for(float end=Time.time+2;Time.time<end && caster.Casts==casts;)yield return null;
+                int atOnce=life-dummy.Life.CurrentHealth;
+                bool missile=Object.FindObjectsByType<SpellEffect>(FindObjectsSortMode.None).Any(e=>e.GetComponent<TrailRenderer>());
+                foreach(var _ in Settle())yield return null;
+                Ok(one.valid && one.manifestation==Manifestation.Projectile && flew && flown>0 && asked && two.valid && two.twoHanded && two.manifestation==Manifestation.Area && atOnce>0 && !missile && Since(before)[4]==1 && atOnce>=flown,
+                    $"Fireball through the staff: one-handed ({one.manifestation}, conductivity {one.conductivity:0.##}) it flies and does {flown}; braced in two hands ({two.manifestation}, conductivity {two.conductivity:0.##}) it is set down at once for {atOnce}, no missile, one bill");
+                // A channel through the staff, and the staff is put away.
+                foreach(var _ in Seconds(.6f))yield return null;
+                Face(dummy.Center);Fresh();foreach(var _ in Ready())yield return null;
+                Face(dummy.Center);yield return null;
+                before=Counts();
+                AbilityBindings.SimPress(2);
+                for(float end=Time.time+2;Time.time<end && caster.Stage!=CastStage.Sustained;)yield return null;
+                bool began=caster.Stage==CastStage.Sustained;
+                foreach(var _ in Seconds(.2f))yield return null;
+                int staffAt=bag.items.FindIndex(i=>i.definition==Item("Loadout/Staff"));
+                bool put=bag.Unequip(staffAt);
+                for(float end=Time.time+1.5f;Time.time<end && !Idle;)yield return null;
+                // The pack may refuse to put a thing away in mid-cast: then the channel simply goes on.
+                bool over=put?Idle:caster.Stage==CastStage.Sustained;string quit=put?Why:"the pack does not let go of it in mid-cast, and the channel goes on";
+                AbilityBindings.SimRelease(2);
+                foreach(var _ in Seconds(.8f))yield return null;
+                foreach(var _ in Settle())yield return null;
+                foreach(var _ in Free())yield return null;
+                if(!put)bag.Unequip(staffAt);
+                foreach(var _ in Seconds(.8f))yield return null;
+                Fresh();foreach(var _ in Free())yield return null;
+                var c0=Counts();mana=combat.Mana;
+                foreach(var _ in Tap(1))yield return null;
+                foreach(var _ in Settle())yield return null;
+                Ok(began && over && Since(c0)[7]==1 && Mathf.Approximately(mana,combat.Mana) && Why.Contains("Conduit"),
+                    $"a channel through the staff while the staff is put away: {quit}; with the staff in the pack Fireball is refused and costs nothing ({Why})");
+                Unpin();
+            }
+            foreach(var _ in Kit("Armory/ArmoryIronSword","Loadout/Staff"))yield return null;
 
             Gear(true);
             Fresh();foreach(var _ in Ready())yield return null;

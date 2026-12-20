@@ -121,7 +121,7 @@ public sealed class SpellEffect : MonoBehaviour
     }
     void Fly()
     {
-        float step=ability.projectileSpeed*Time.deltaTime;
+        float step=ability.projectileSpeed*power.Speed*Time.deltaTime;
         int n=Physics.SphereCastNonAlloc(transform.position,ability.radius>0?.16f:.1f,direction,hits,step,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         float best=float.MaxValue;int pick=-1;
         for(int i=0;i<n;i++)
@@ -141,7 +141,7 @@ public sealed class SpellEffect : MonoBehaviour
         }
         transform.position+=direction*step;
         travelled+=step;
-        if(travelled>=ability.range || !caster)
+        if(travelled>=ability.range*power.Range || !caster)
         {
             if(caster && ability.radius>0)caster.ProjectileImpact(ability,power,transform.position,-direction,null,direction);
             Destroy(gameObject);

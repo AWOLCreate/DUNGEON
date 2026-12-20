@@ -329,7 +329,7 @@ public sealed class SkillsPanel : MonoBehaviour
             $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
             $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
             (effect.Length>0?effect+"\n":"")+
-            $"Requires   {s.Requirement}      Scales with   {s.scaling}\n"+
+            $"Requires   {s.Requirement}{(SpellConduits.Need(s)!=ConduitNeed.None?"; "+SpellConduits.NeedText(s):"")}      Scales with   {s.scaling}\n"+
             $"Learned from   {s.Source}"+
             (s.unavailable!=null?"\n"+s.unavailable:""),label);
         // How the key works, which key it is on now, and (in the dungeon) the reason it cannot be cast at this moment.

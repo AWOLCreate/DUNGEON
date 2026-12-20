@@ -72,6 +72,32 @@ public static partial class CastCheck
         hp.ConfigureState(9000,9000,false);
         AbilityCaster.Cued-=Heard;AbilityCaster.Cued+=Heard;
     }
+    // The hands for a trial: named items are put in the pack and equipped (main hand first, then off hand).
+    static ItemDefinition Item(string path)=>Resources.Load<ItemDefinition>(path);
+    static IEnumerable Free(){for(float end=Time.time+3;Time.time<end && !(combat.CanInteract && !HandGrip.Of(combat).Busy);)yield return null;}
+    static IEnumerable Kit(string main,string off,bool drawn=true)
+    {
+        foreach(var _ in Free())yield return null;
+        bag.ClearItems();
+        foreach(var _ in Seconds(.3f))yield return null;
+        foreach(var (path,slot) in new[]{(main,GearSlot.MainHand),(off,GearSlot.OffHand)})
+        {
+            if(path==null)continue;
+            var d=Item(path);
+            bag.AddItem(d.Create());
+            foreach(var _ in Free())yield return null;
+            bag.Equip(bag.items.FindIndex(i=>i.definition==d),slot);
+            foreach(var _ in Seconds(.5f))yield return null;
+            foreach(var _ in Free())yield return null;
+        }
+        if(main!=null)for(int attempt=0;attempt<4 && (bool)combat.Weapon!=drawn;attempt++)
+        {
+            bag.ToggleDraw();
+            for(float end=Time.time+1.5f;Time.time<end && (bool)combat.Weapon!=drawn;)yield return null;
+        }
+        foreach(var _ in Seconds(.6f))yield return null;
+        foreach(var _ in Free())yield return null;
+    }
     static IEnumerable Shield(bool on)
     {
         int ward=bag.items.FindIndex(i=>i.definition && i.definition.slot==GearSlot.OffHand);
@@ -201,18 +227,18 @@ public static partial class CastCheck
         foreach(var _ in Arm(StartingPreset.Knight))yield return null;
         Time.captureFramerate=60;
         var tools=p.GetComponent<SkillDebugPanel>();
-        var order=AbilityLibrary.All.Where(a=>a.unavailable==null).OrderBy(a=>a.requirement==AbilityRequirement.Shield?1:a.requirement==AbilityRequirement.Unarmed?2:0).ToList();
+        // 0 a sword with a staff beside it, 1 sword and shield, 2 bare hands, 3 a sword with a holy seal beside it.
+        int KitOf(AbilityDefinition a)=>a.requirement==AbilityRequirement.Shield?1:a.requirement==AbilityRequirement.Unarmed?2:a.id=="resurrection"?3:0;
+        var order=AbilityLibrary.All.Where(a=>a.unavailable==null).OrderBy(KitOf).ToList();
         int stage=-1,clean=0;
         var matrix=new List<string>();
         foreach(var a in order)
         {
-            int want=a.requirement==AbilityRequirement.Shield?1:a.requirement==AbilityRequirement.Unarmed?2:0;
+            int want=KitOf(a);
             if(want!=stage)
             {
                 stage=want;
-                foreach(var _ in Shield(false))yield return null;
-                foreach(var _ in Drawn(stage!=2))yield return null;
-                if(stage==1)foreach(var _ in Shield(true))yield return null;
+                foreach(var _ in Kit(stage==2?null:"Armory/ArmoryIronSword",stage==0?"Loadout/Staff":stage==1?"Loadout/Ward":stage==3?"Loadout/Symbol":null))yield return null;
             }
             var rule=CastRules.For(a);
             bool moves=a.targeting==AbilityTargeting.Movement;
@@ -274,7 +300,7 @@ public static partial class CastCheck
             bool billed=Mathf.Abs(paid-caster.Cost(a))<(a.resource==AbilityResource.Mana?.01f:caster.Cost(a)*.6f);
             if(ok && tries==1)clean++;
             Ok(ok && billed && !first.Contains("ACCOUNTING") && !first.Contains("TOGGLE"),$"{a.id} [{rule.mode}] cast through its key: accepted, committed, one effect, billed once ({paid:0.#} {a.resource.ToString().ToLower()}){(tries>1?$"; {tries} presses, the first ended as {first}":"")}{(ok?"":" LAST "+Show(d)+" "+Why)}");
-            matrix.Add($"| {a.displayName} | {a.School} | {rule.mode} | {a.Requirement} | {a.cost:0} {a.resource.ToString().ToLower()}{(rule.drain>0?$" + {rule.drain:0.##}/s":"")} | {a.cooldown:0.#} s | {a.castTime:0.##} s | {(rule.fragile?"any blow":"stagger")} | {(ok?"pass":"FAIL")} |");
+            matrix.Add($"| {a.displayName} | {a.School} | {rule.mode} | {a.Requirement}; {SpellConduits.NeedText(a)} | {a.cost:0} {a.resource.ToString().ToLower()}{(rule.drain>0?$" + {rule.drain:0.##}/s":"")} | {a.cooldown:0.#} s | {a.castTime:0.##} s | {(rule.fragile?"any blow":"stagger")} | {(ok?"pass":"FAIL")} |");
         }
         hp.Invulnerable=false;
         Debug.Log($"CAST data {clean} of {order.Count} abilities cast on the first press; the others were pressed again after a creature's blow broke the wind-up");
