@@ -9,13 +9,18 @@ using UnityEngine.Audio;
 //   Local only: follows DungeonParty.Local's Health, nobody else's. Stops at once on death; pauses with the game
 //   (Time.timeScale 0 or AudioListener.pause) and resumes without a burst; eases BPM and volume when health changes.
 //   Volume: GameSettings.HeartbeatVolume, through the mixer's SFX bus (so Master applies). No ducking of anything else.
-// Clip: Resources/Injury/Heartbeat_0..2 (generated originally by Assets/Editor/HeartbeatForge.cs; provenance in
-// Art/Sound/LICENSES.md).
+// Clips: Resources/Injury/Heartbeat_N and Heartbeat_Slow_N (MOSS-SoundEffect takes, section 28), with the synthesized
+// originals kept as Synth/HeartSynth_N (HeartbeatForge.cs); InjuryTuning.heartSource picks. Provenance: Art/Sound/LICENSES.md.
 public sealed class Heartbeat : MonoBehaviour
 {
     public enum Mode { Silent, Beating, Fading, Paused, Stopped }
     readonly AudioSource[] voices=new AudioSource[2];
-    AudioClip[] clips;
+    AudioClip[] clips,slow,synth;
+    // What the last beat played: "recorded", "recorded-slow" or "synthesized", and its clip.
+    public string Source {get;private set;}="";
+    public AudioClip LastClip {get;private set;}
+    public int SlowCount=>slow?.Length??0;
+    public int SynthCount=>synth?.Length??0;
     int voice,pick;
     Health watched;
     double nextBeat=-1;          // unscaled time of the next beat
@@ -38,8 +43,11 @@ public sealed class Heartbeat : MonoBehaviour
     void Awake()
     {
         var all=Resources.LoadAll<AudioClip>("Injury");
-        clips=System.Array.FindAll(all,c=>c.name.StartsWith("Heartbeat"));
-        System.Array.Sort(clips,(a,b)=>string.CompareOrdinal(a.name,b.name));
+        // Recorded takes (MOSS-SoundEffect, section 28): Heartbeat_N (short, every bracket) and Heartbeat_Slow_N (a longer natural
+        // tail for the slow brackets). The synthesized originals (HeartbeatForge) are kept as HeartSynth_N, used when the
+        // tuning asks for them or no recording is present.
+        AudioClip[] Set(string pattern){var s=System.Array.FindAll(all,c=>System.Text.RegularExpressions.Regex.IsMatch(c.name,pattern));System.Array.Sort(s,(a,b)=>string.CompareOrdinal(a.name,b.name));return s;}
+        clips=Set("^Heartbeat_[0-9]+$");slow=Set("^Heartbeat_Slow_[0-9]+$");synth=Set("^HeartSynth_[0-9]+$");
         AudioMixerGroup route=null;
         var mixer=Resources.Load<AudioMixer>("Resonance/Dungeon");
         if(mixer){var g=mixer.FindMatchingGroups("SFX");if(g.Length>0)route=g[0];}
@@ -117,12 +125,24 @@ public sealed class Heartbeat : MonoBehaviour
         Beats++;
         var v=voices[voice];voice=(voice+1)%voices.Length;
         var other=voices[voice];
-        if(other.isPlaying && other.time<ClipSeconds*.999f && other.time>0)Overlaps++;
-        if(clips==null || clips.Length==0 || Volume<=0)return;
-        pick=(pick+1+Random.Range(0,clips.Length-1))%clips.Length;
-        v.clip=clips[pick];v.volume=Volume;
+        if(other.isPlaying && other.clip && other.time<other.clip.length*.999f && other.time>0 && other.time+inSeconds<other.clip.length)Overlaps++;
+        var set=Pick(out var source);
+        if(set==null || set.Length==0 || Volume<=0)return;
+        pick=(pick+1+Random.Range(0,set.Length-1))%set.Length;
+        Source=source;LastClip=set[pick];
+        v.clip=set[pick];v.volume=Volume;
         v.PlayScheduled(AudioSettings.dspTime+System.Math.Max(0,inSeconds));
     }
+    // The take set for the current beat: never one whose clips are longer than the beat interval (no overlap).
+    AudioClip[] Pick(out string source)
+    {
+        var t=InjuryTuning.Live;
+        bool recorded=clips!=null && clips.Length>0 && t.heartSource==HeartSource.Recorded;
+        if(!recorded){source="synthesized";return synth!=null && synth.Length>0?synth:clips;}
+        if(Bpm<t.slowBelowBpm && slow!=null && slow.Length>0 && Longest(slow)<Interval*.95f){source="recorded-slow";return slow;}
+        source="recorded";return clips;
+    }
+    static float Longest(AudioClip[] s){float m=0;foreach(var c in s)if(c)m=Mathf.Max(m,c.length);return m;}
     // 0..1 pulse envelope for the vignette: lub at the beat, a smaller dub 0.16 s later, eased.
     public float Envelope
     {
