@@ -614,6 +614,23 @@ public static class EquipFiveCheck
                 $"R10.2 per-grip coverage: every supported grip of every handheld item has a light chain, a guard pose and an execution variant; sprint, dodge, parry, clash and recovery columns tabled ({flagged} rows flagged: {string.Join("; ",holes.Take(12))})");
         }
 
+        // ---------- R51D.4 exotic equipment ----------
+        {
+            var si=Add(Liftable(scythe));bool on=bag.Equip(Index(si),GearSlot.MainHand);foreach(var _ in Free())yield return null;
+            bool two=CastingContext.HandsOf(c).mainTwoHanded;
+            foreach(var _ in Strike(false))yield return null;string l=firstLight;
+            foreach(var _ in Strike(true))yield return null;string h=firstLight;
+            foreach(var _ in Clear())yield return null;
+            var swi=Add(sword);bag.Equip(Index(swi),GearSlot.MainHand);foreach(var _ in Free())yield return null;
+            var bi=Add(buckler);bool beside=bag.Equip(Index(bi),GearSlot.OffHand);foreach(var _ in Free())yield return null;
+            bool noBrace=!grip.Request(HandGrip.Hand.Off);string why=grip.LastResult;
+            foreach(var _ in Clear())yield return null;
+            bool listed=DungeonFixtures.Rarities.Any(r=>r.path.EndsWith("BoneScythe")) && DungeonFixtures.Rarities.Any(r=>r.path.EndsWith("MirroredBuckler"));
+            Check(on && two && l!=null && l.StartsWith("scythe.") && h!=null && scythe.inflicts==StatusKind.Bleeding && Grips.Rule(scythe)==HandRule.TwoHanded &&
+                  beside && noBrace && !Grips.Braceable(buckler) && Grips.Rule(buckler)==HandRule.OneHanded && listed,
+                $"R51D.4 exotic equipment: Bone Scythe two hands only, reaps {l} / heavy {h}, bleeding; Mirrored Buckler beside a sword, never braced ({why}); both found in deep chests (extension points in EQUIPMENT_AUDIT 4)");
+        }
+
         // ---------- R9.2 / R14.24 no runtime actor state on the shared assets ----------
         {
             var after=all.ToDictionary(d=>d,Hash);
