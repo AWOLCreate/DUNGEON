@@ -23,8 +23,12 @@ public sealed class SpikePit : TrapMechanism
 {
     // Section 41 variants of the same hole: "bridge" (a plank span on failing supports, no stakes), "remains" (a former
     // expedition at the bottom, its gear by the rim), "chamber" (a hidden alcove off the cavity with what was left there).
+    // "drop" (section 41 alternative falls, a lower route): a false floor with no cavity of its own; it opens into the
+    // passage below (the tunnel under the stair Gallery that leads to the lower level). No stakes and no ladder: a body
+    // that falls lands on that passage's floor and walks on from there.
     public string style="";
-    public override string Kind=>style=="bridge"?"collapsing bridge":"spike pit";
+    public bool FalseFloor=>style=="drop";
+    public override string Kind=>style=="bridge"?"collapsing bridge":FalseFloor?"false floor":"spike pit";
     public Vector2 half;
     public float depth=2.2f;
     // Kilograms the cover holds. A weak cover goes under a Scavenger; a sturdy one only under a player or something heavier.
@@ -62,7 +66,7 @@ public sealed class SpikePit : TrapMechanism
     // ---- Building -----------------------------------------------------------------------------------------------------
     // Cuts the block of stones (i0..i0+1, j0..j0+1) out of a floor tile of the room and builds the pit under it.
     // The caller has validated the site (TrapAnchors.Floor). hull: the floor collider under that tile.
-    public static SpikePit Make(Transform room,Transform tile,BoxCollider hull,int i0,int j0,string id,string tile_,int seed,float depth,bool sturdy,bool quick,string owner="",IList<(Transform tile,int i0,int j0)> alsoCut=null)
+    public static SpikePit Make(Transform room,Transform tile,BoxCollider hull,int i0,int j0,string id,string tile_,int seed,float depth,bool sturdy,bool quick,string owner="",IList<(Transform tile,int i0,int j0)> alsoCut=null,bool drop=false)
     {
         var filter=tile.GetComponent<MeshFilter>();var source=filter.sharedMesh;
         var b=source.bounds;
@@ -73,7 +77,7 @@ public sealed class SpikePit : TrapMechanism
         root.localPosition=tile.localPosition+Vector3.Scale(new Vector3(meshCentre.x,0,meshCentre.z),tile.localScale);
         root.localRotation=tile.localRotation;
         var pit=root.gameObject.AddComponent<SpikePit>();
-        pit.id=id;pit.tile=tile_;pit.seed=seed;pit.owner=owner??"";pit.depth=depth;
+        pit.id=id;pit.tile=tile_;pit.seed=seed;pit.owner=owner??"";pit.depth=depth;if(drop){pit.style="drop";pit.spikeDamage=0;}
         pit.half=new Vector2(cw*tile.localScale.x,ch*tile.localScale.z);
         pit.threshold=sturdy?70:30;pit.crack=quick?.12f:.85f;
         var rng=new System.Random(seed);
@@ -131,6 +135,18 @@ public sealed class SpikePit : TrapMechanism
         pit.cover.gameObject.AddComponent<SurfaceSound>().material=SurfaceSound.Surface.Wood;
         // 3. The cavity: walls under the rim, a floor, stakes and the bones of the last thing that fell in.
         float hx=pit.half.x,hz=pit.half.y,wall=.3f,top=-.2f,h=depth-.2f;
+        if(drop)
+        {
+            // A false floor: under the stones is the passage below. Only the stone's own depth lines the opening.
+            pit.stakes=new GameObject("Stakes").transform;pit.stakes.SetParent(root,false);pit.stakes.localPosition=new Vector3(0,-depth,0);
+            var lip=new GameObject("Carve");lip.transform.SetParent(root,false);
+            pit.carve=lip.AddComponent<NavMeshObstacle>();pit.carve.shape=NavMeshObstacleShape.Box;
+            pit.carve.size=new Vector3(2*hx+.3f,1.2f,2*hz+.3f);pit.carve.center=new Vector3(0,.3f,0);
+            pit.carve.carving=true;pit.carve.carveOnlyStationary=false;pit.carve.enabled=false;
+            pit.Clues(rng);
+            pit.Recall();
+            return pit;
+        }
         foreach(int s in new[]{-1,1})
         {
             Part(root,PrimitiveType.Cube,new Vector3(s*(hx+wall*.5f),top-h*.5f,0),new Vector3(wall,h,2*hz+2*wall),"Masonry",true).name="Pit wall";
@@ -537,7 +553,7 @@ public sealed class SpikePit : TrapMechanism
         if(f!=null && f.damaged && feet>FloorY-.2f){falls.Remove(h);f=null;}
         // A creature down in the pit stays in it (its own stepping would walk it through the cavity walls) until it
         // climbs out by the ladder.
-        if(brain && f!=null && feet<FloorY-.5f)
+        if(brain && f!=null && feet<FloorY-.5f && !(FalseFloor && f.damaged))
         {
             var local=transform.InverseTransformPoint(h.transform.position);
             float r=h.TryGetComponent<CapsuleCollider>(out var cap)?Mathf.Min(cap.radius,Mathf.Min(half.x,half.y)-.1f):.3f;
@@ -552,7 +568,12 @@ public sealed class SpikePit : TrapMechanism
             feet=BottomY;
         }
         if(feet>FloorY-.2f && coverHull.enabled)return;
-        if(f==null){falls[h]=f=new Fall{from=h.transform.position};}
+        if(f==null)
+        {
+            falls[h]=f=new Fall{from=h.transform.position};
+            // Under a false floor is a passage people walk along: first met already down there, it did not fall.
+            if(FalseFloor && feet<FloorY-1)f.damaged=true;
+        }
         // Creatures are moved by their own stepping, not by physics: here they fall.
         if(brain && feet>BottomY+.02f && !coverHull.enabled)
         {
@@ -563,7 +584,7 @@ public sealed class SpikePit : TrapMechanism
         if(feet<=BottomY+.35f && !f.damaged)
         {
             f.damaged=true;f.landed=Time.time;Falls++;
-            bool stakes=State==TrapState.Exposed || State==TrapState.Triggered;
+            bool stakes=!FalseFloor && (State==TrapState.Exposed || State==TrapState.Triggered);
             var at=new Vector3(h.transform.position.x,BottomY+.3f,h.transform.position.z);
             AudioCuePlayer.Play(stakes?"Pierce":"Land",at,Bus.Combat,.55f);
             TrapDamage.Deal(h,fallDamage+(stakes?spikeDamage:0),this,at,.9f,0);
@@ -575,7 +596,8 @@ public sealed class SpikePit : TrapMechanism
             }
         }
         // A creature that lives climbs out by the ladder after a moment.
-        if(brain && f.damaged && !h.IsDead && f.climb<0 && Time.time-f.landed>2.5f){f.climb=Time.time;f.from=h.transform.position;}
+        // Through a false floor it is in the passage below and goes on from there on its own feet.
+        if(brain && f.damaged && !h.IsDead && f.climb<0 && Time.time-f.landed>2.5f && !FalseFloor){f.climb=Time.time;f.from=h.transform.position;}
     }
     void Climb(Health h,Fall f)
     {

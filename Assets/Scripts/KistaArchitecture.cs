@@ -46,7 +46,8 @@ public sealed partial class KistaWorld
         string lay=kind?.plan??"Hall",dress=kind?.dress??(!own && r.theme=="Gate"?"Lair":"None");
         bool cavern=lay=="Rock";
         var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):cavern?"Moss":deep?"Vault":court?"Moss":"Court";
-        if(r.theme=="Gallery")Undercroft(x,z,deep,r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link),hue);
+        bool descent=r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link);
+        if(r.theme=="Gallery")Undercroft(x,z,deep,descent,hue);
         else if(lay=="Pit" || lay=="Garden")Pit(x,z,deep,wall,kind.pit,kind.minWidth>0);
         else if(lay=="Basin")Basin(x,z,deep,kind.pit);
         else Floor(r.width,r.length,0,0,0,deep);
@@ -72,7 +73,10 @@ public sealed partial class KistaWorld
                     int rows=Mathf.CeilToInt(top/6);
                     for(int k=0;k<rows;k++)Piece(wall,At(u,k*top/rows),angle,step/4,top/(5*rows));
                     if(!deep && rng.NextDouble()<(own?.2:.82))Piece("Vines",At(u,0,-.47f),angle,step/4,Mathf.Min(1.3f,top/5));
-                    if(court || damp || !own && r.theme=="Den")
+                    // Nothing grows on the thin floor over the tunnel to the lower level (it may give way: TrapDirector.FalseFloor).
+                    var reed=At(u,0,-1.15f);
+                    bool overTunnel=descent && reed.x>5.4f && reed.z>KistaPlan.UndercroftTunnelZ-TunnelSouth-1.6f && reed.z<KistaPlan.UndercroftTunnelZ+TunnelNorth+1.6f;
+                    if((court || damp || !own && r.theme=="Den") && !overTunnel)
                     {
                         Piece("Sedge",At(u,.01f,-1.15f),angle,1.65f,1.4f,1);
                         if(j==parts-1)Piece("Talus",At(u,0,-1.4f),angle,1.45f,2.1f,1.4f);
@@ -121,6 +125,9 @@ public sealed partial class KistaWorld
             {
                 if(r.theme=="Gallery" && s<0 && end>0)continue;
                 float v=end*(z-3);
+                // No pier stands on the floor over the tunnel to the lower level (that floor is thin, and may give way).
+                if(r.theme=="Gallery" && s>0 && end>0 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link) &&
+                   v-.62f<KistaPlan.UndercroftTunnelZ+TunnelNorth+.3f)continue;
                 bool broken=court && s==end;
                 if(lay=="Corners")continue;
                 if(cavern)Piece("Talus",new(a,0,v),s*end*35,1.5f,2.6f,1.5f);
@@ -276,22 +283,28 @@ public sealed partial class KistaWorld
     }
     // From the foot of the spiral: through the north wall's doorway and east under the Gallery's floor to its east wall,
     // where the stair passage to the lower level begins (KistaPlan.Descent; its door is at x, UndercroftTunnelZ).
+    public const float TunnelSouth=1.6f,TunnelNorth=2.0f;
     void UnderTunnel(float x,int hue)
     {
-        float y=-KistaPlan.UndercroftDepth,zc=KistaPlan.UndercroftTunnelZ,w0=6.9f,half=1.6f;
+        // 1.6 m south of the centre line (the undercroft's north wall is just beyond), 2.0 m north: 3.6 m clear, room for
+        // a false floor's block of stones over it (TrapDirector.FalseFloor).
+        float y=-KistaPlan.UndercroftDepth,zc=KistaPlan.UndercroftTunnelZ,w0=6.9f,half=1.6f,north=TunnelNorth;
         float len=x-w0,mid=(x+w0)*.5f;
-        Floor(len,2*half+.5f,y,mid,zc-.25f,true);
+        // From under the undercroft's north wall (its floor ends at z 4: no gap at the doorway) to under the north wall.
+        float f0=zc-half-.5f,f1=zc+north+.3f;
+        Floor(len,f1-f0,y,mid,(f0+f1)*.5f,true);
         // North wall the whole way; south wall from the undercroft's corner to the Gallery's wall; a west end.
-        Piece("Vault",new Vector3(mid,y,zc+half+.15f),0,len/3.85f,.72f);
-        Box(new Vector3(mid,y*.5f,zc+half+.15f),new(len,-y,.3f),0);
+        Piece("Vault",new Vector3(mid,y,zc+north+.15f),0,len/3.85f,.72f);
+        Box(new Vector3(mid,y*.5f,zc+north+.15f),new(len,-y,.3f),0);
         float s0=10.45f,slen=x-s0;
         Piece("Vault",new Vector3((x+s0)*.5f,y,zc-half-.15f),180,slen/3.85f,.72f);
         Box(new Vector3((x+s0)*.5f,y*.5f,zc-half-.15f),new(slen,-y,.3f),0);
-        Piece("Vault",new Vector3(w0-.15f,y,zc),270,2*half/3.85f,.72f);
-        Box(new Vector3(w0-.15f,y*.5f,zc),new(.3f,-y,2*half),0);
+        Piece("Vault",new Vector3(w0-.15f,y,zc+(north-half)*.5f),270,(half+north)/3.85f,.72f);
+        Box(new Vector3(w0-.15f,y*.5f,zc+(north-half)*.5f),new(.3f,-y,half+north),0);
         // The stair passage is wider than the tunnel: its mouth is closed round the tunnel, below the Gallery's floor.
-        foreach(int s in new[]{-1,1})Box(new Vector3(x+.15f,y*.5f,zc+s*(half+1.0f)),new(.3f,-y,1.7f),0);
-        Fire(new Vector3(mid,y,zc+half-.35f),hue);
+        Box(new Vector3(x+.15f,y*.5f,zc-half-1.0f),new(.3f,-y,1.7f),0);
+        Box(new Vector3(x+.15f,y*.5f,zc+north+.15f+.85f),new(.3f,-y,1.7f),0);
+        Fire(new Vector3(mid,y,zc+north-.35f),hue);
     }
     // A passage follows its steps wherever they turn. Floor and roof are laid between mitred joints, so a curve shows no
     // gap and no overlap; each wall is lengthened on the outside of a turn and shortened on the inside to meet its neighbour.

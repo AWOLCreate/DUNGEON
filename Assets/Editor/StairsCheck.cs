@@ -59,10 +59,12 @@ public static class StairsCheck
 
     static PlayerAttack p;static Health hp;static CharacterController cc;static StarterAssets.FirstPersonController fpc;
     static void Put(Vector3 feet){bool was=cc.enabled;cc.enabled=false;p.transform.position=feet;cc.enabled=was;Physics.SyncTransforms();}
-    static IEnumerator Regenerate(int seed)
+    static IEnumerator Regenerate(int seed,string expedition=null)
     {
         SessionState.SetInt("Kista.Seed",seed);
         DungeonGenerationDirector.RegenerateDungeon();
+        // Re-entering the same expedition (as TrapCheck does): the rebuilt plan keeps the expedition's identity.
+        if(expedition!=null)KistaWorld.Live.plan.expedition=expedition;
         foreach(var _ in Frames(12))yield return null;
     }
     static void Quiet(){foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))m.gameObject.SetActive(false);}
@@ -81,6 +83,7 @@ public static class StairsCheck
         {
             {var e=WalkRun(seed);while(e.MoveNext())yield return e.Current;}
             {var e=CreatureRun(int.Parse(Arg("-stairCreatureSeed",seed.ToString())));while(e.MoveNext())yield return e.Current;}
+            {var e=FallRun(seed);while(e.MoveNext())yield return e.Current;}
             {var e=SeedRun(int.Parse(Arg("-stairSeeds","20")));while(e.MoveNext())yield return e.Current;}
         }
     }
@@ -222,6 +225,106 @@ public static class StairsCheck
         Ok(w.Unreachable==0,$"every room, the lower level's included, is reachable both ways from the entrance (KistaWorld route check: {w.Unreachable} unreachable)");
     }
 
+    // ---- A fall into the lower route (R41.16): the false floor over the tunnel -----------------------------------------
+    static SpikePit DropOf(){var d=TrapDirector.Live;return d?d.Placed.OfType<SpikePit>().FirstOrDefault(x=>x && x.FalseFloor):null;}
+    static IEnumerator FallRun(int seed)
+    {
+        {var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;}
+        Quiet();
+        var w=KistaWorld.Live;int g=Gallery(w);var room=w.Rooms[g];var r=w.plan.rooms[g];
+        foreach(var l in TrapDirector.Live.Log.Where(l=>l.Contains("false floor")).TakeLast(6))Data("director: "+l);
+        var pit=DropOf();
+        if(!pit){Ok(false,$"seed {seed}: no false floor over the stair tunnel");yield break;}
+        float floorY=pit.FloorY,depth=pit.depth;var hole=pit.transform.position;
+        bool overBefore=NavMesh.SamplePosition(hole,out var mo,.3f,NavMesh.AllAreas) && Mathf.Abs(mo.position.y-floorY)<.2f;
+        bool underBefore=NavMesh.SamplePosition(hole+Vector3.down*depth,out var mu,.6f,NavMesh.AllAreas) && Mathf.Abs(mu.position.y-(floorY-depth))<.3f;
+        Data($"false floor {pit.id} at room-local {room.InverseTransformPoint(hole):F1}, hole {pit.half.x*2:F2} x {pit.half.y*2:F2} m, holds {pit.threshold:F0} kg, clues {string.Join("+",pit.clues)}; NavMesh over the cover {overBefore}, in the tunnel under it {underBefore}");
+        // Captures: the cover from the Gallery floor, as a player comes to it.
+        var cam=new GameObject("Stairs camera").AddComponent<Camera>();cam.fieldOfView=70;cam.nearClipPlane=.05f;cam.farClipPlane=120;
+        var rt=new RenderTexture(800,500,24);cam.targetTexture=rt;cam.enabled=false;
+        void Shot(string name,Vector3 eye,Vector3 look)
+        {
+            cam.transform.position=eye;cam.transform.LookAt(look);cam.Render();
+            var was=RenderTexture.active;RenderTexture.active=rt;
+            var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();RenderTexture.active=was;
+            File.WriteAllBytes($"C:/Users/Titan/Documents/Dungeon-logs/Stairs/seed{seed}_{name}.png",tex.EncodeToPNG());Object.Destroy(tex);
+        }
+        var approach=room.TransformPoint(room.InverseTransformPoint(hole)+new Vector3(-3.2f,0,0));
+        Put(approach+Vector3.back*.01f-room.right*1.5f);
+        foreach(var _ in Frames(3))yield return null;
+        Shot("falsefloor_closed",approach+Vector3.up*1.6f,hole);
+        // The player walks onto it.
+        hp.ConfigureState(200,200,false);
+        fpc.enabled=true;
+        Put(hole+Vector3.up*.05f);
+        int before=hp.CurrentHealth;float t0=Time.time;bool fell=false;
+        while(Time.time-t0<8){if(TrapWeight.Feet(hp)<floorY-depth+.4f){fell=true;break;}yield return null;}
+        foreach(var _ in Wait(2.5f))yield return null;
+        int lost=before-hp.CurrentHealth;
+        var feet=TrapWeight.Feet(hp);
+        bool stonesDown=pit.stones.All(s=>s && s.position.y<floorY-1);
+        bool colliderGone=!Physics.Raycast(hole+Vector3.up*1.2f,Vector3.down,out var hit,2.4f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || hit.collider.GetComponentInParent<PlayerAttack>();
+        bool carved=!NavMesh.SamplePosition(hole,out var c2,.3f,NavMesh.AllAreas) || c2.position.y<floorY-1;
+        bool underAfter=NavMesh.SamplePosition(hole+Vector3.down*depth,out var mu2,.6f,NavMesh.AllAreas) && Mathf.Abs(mu2.position.y-(floorY-depth))<.3f;
+        Shot("falsefloor_open",approach+Vector3.up*1.6f,hole+Vector3.down*1.5f);
+        Shot("falsefloor_below",room.TransformPoint(new Vector3(KistaPlan.UndercroftDepth*0+7.6f,-3.6f+1.6f,KistaPlan.UndercroftTunnelZ)),hole+Vector3.down*2.2f);
+        Data($"the player stepped on it: fell {fell}, feet {feet-floorY:F2} m from the Gallery floor, lost {lost} health (fall damage {pit.fallDamage}), falls counted {pit.Falls}, state {pit.State}; stones down {stonesDown}, no collider over the hole {colliderGone}, NavMesh carved over it {carved}, tunnel floor still on the mesh {underAfter}");
+        Ok(overBefore && underBefore && fell && Mathf.Abs(feet-(floorY-depth))<.4f && lost==pit.fallDamage && pit.Falls==1 && stonesDown && colliderGone && carved && underAfter,
+            $"the false floor in the stair Gallery gives way under the player: a {depth:F1} m fall into the tunnel, hurt once ({lost} of {pit.fallDamage}), the stones, the floor's collider and the NavMesh all open over the hole and the tunnel floor stays walkable");
+        // The way on from where it fell: down into the lower level, or back up the spiral.
+        var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+        var log=new List<string>();bool down=false,up=false;float dm=0,um=0;
+        var landing=p.transform.position;
+        {var e=Walk(landing,w.Rooms[lower[0]].position,"from the landing down",log,(ok,m)=>{down=ok;dm=m;});while(e.MoveNext())yield return e.Current;}
+        {var e=Walk(w.Rooms[lower[0]].position,room.TransformPoint(new Vector3(-r.width*.25f,0,0)),"back up to the Gallery",log,(ok,m)=>{up=ok;um=m;});while(e.MoveNext())yield return e.Current;}
+        foreach(var l in log)Data("fall walk "+l);
+        Ok(down && up && hp.CurrentHealth>0,$"whoever survives the fall walks on: into the lower level ({dm:F0} m) and back up the spiral to the Gallery floor ({um:F0} m)");
+        // Re-entry: the same expedition's ruins built again keep the hole open.
+        string state=pit.State.ToString();string pid=pit.id;
+        {var e=Regenerate(seed,w.plan.expedition);while(e.MoveNext())yield return e.Current;}
+        Quiet();
+        var again=DropOf();
+        bool kept=again && again.id==pid && again.State.ToString()==state && again.Open && again.stones.All(s=>s && s.position.y<again.FloorY-1);
+        Ok(kept,$"re-entering the same expedition, {pid} is still open ({(again?again.State.ToString():"gone")}, was {state}; stones down, no cover)");
+        // A creature that does not know of it: a Hound on a weak cover goes through, is hurt once, and walks on.
+        SpikePit weak=null;int wseed=seed;
+        for(int s=seed+1;s<seed+12 && !weak;s++)
+        {
+            var e=Regenerate(s);while(e.MoveNext())yield return e.Current;
+            var d=DropOf();if(d && d.threshold<48/* TrapWeight: a Hound */){weak=d;wseed=s;}
+        }
+        if(!weak){Ok(false,"no seed with a weak false floor within 11 seeds for the Hound");Object.Destroy(cam.gameObject);rt.Release();yield break;}
+        Quiet();
+        w=KistaWorld.Live;
+        // Out of the way (in the entrance room): not over the cover, and nowhere the Hound would go for.
+        Put(w.Rooms[0].position+Vector3.up*1.2f);
+        var def=Resources.Load<MonsterDefinition>("Hunt/Hound");
+        var ecoWas=EcologyTuning.Live;var eco=Object.Instantiate(ecoWas);EcologyTuning.Swap(eco);eco.Of(Tribe.Hound).roamEvery=100000;
+        PopulationLedger.Force=SimTier.Full;
+        var h=CreatureVariants.Spawn(def,weak.transform.position+Vector3.up*.05f,Quaternion.identity,w.transform);
+        var life=h.GetComponent<Health>();
+        yield return null;
+        int hb=life.CurrentHealth;t0=Time.time;bool hfell=false;
+        while(Time.time-t0<8){if(h.transform.position.y<weak.FloorY-weak.depth+.4f){hfell=true;break;}yield return null;}
+        foreach(var _ in Wait(3))yield return null;
+        int hlost=hb-life.CurrentHealth;
+        var agent=h.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        for(int k=0;k<120 && !life.IsDead && agent && !agent.isOnNavMesh;k++)yield return null;
+        var lw=Enumerable.Range(0,w.plan.rooms.Count).First(i=>w.plan.rooms[i].level>0);
+        // Once it has shaken off the landing (a flinch refuses an order).
+        bool sent=false;t0=Time.time;
+        while(!sent && !life.IsDead && Time.time-t0<8){sent=h.Resettle(RoomGraph.Position(lw));if(!sent)yield return null;}
+        if(!sent)Data($"hound would not set off: state {h.State}, target {(h.Target?h.Target.name:"none")}, committed {h.Committed}, on mesh {(agent?agent.isOnNavMesh:false)}, at {h.transform.position:F1}");
+        t0=Time.time;
+        while(sent && h.Migrating && Time.time-t0<120)yield return null;
+        bool walkedOn=!life.IsDead && RoomGraph.RoomOf(h.transform.position)==lw;
+        bool credit=TrapDamage.Last(life,out var th) && !TrapDamage.PlayerCredit(th);
+        Data($"seed {wseed}: a Hound ({TrapWeight.Of(life):F0} kg) on {weak.id} (holds {weak.threshold:F0} kg): fell {hfell}, lost {hlost} (fall damage {weak.fallDamage}), falls {weak.Falls}, state {weak.State}; sent on to {w.plan.rooms[lw].id}: {sent}, there {walkedOn}; no player credit for the trap's harm {credit}");
+        Ok(hfell && hlost==weak.fallDamage && weak.Falls==1 && walkedOn && credit,$"an unknowing Hound breaks a weak false floor, falls into the tunnel hurt once, and walks on into the lower level (seed {wseed})");
+        PopulationLedger.Force=null;EcologyTuning.Swap(ecoWas);
+        Object.Destroy(h.gameObject);Object.Destroy(cam.gameObject);rt.Release();
+    }
+
     // ---- Every expedition has its lower level --------------------------------------------------------------------------
     // ---- Creatures use the stair too: a Hound sent to a neighbouring room walks there, lower level to lower level and
     // up the spiral into the Gallery, by the same roaming move the ecology uses (Resettle), at full simulation.
@@ -255,6 +358,10 @@ public static class StairsCheck
             foreach(var _ in Frames(10))yield return null;
             // The Gallery's own floor, west of the well (RoomGraph's point for the Gallery is the nearest mesh to its centre: the undercroft).
             var goal=to==g?w.Rooms[g].TransformPoint(new Vector3(-6,0,0)):RoomGraph.Position(to);
+            // A den has to have room for the body (HuntSpawner.Space moves it to the nearest free spot, which past the
+            // clutter can be a tread of the spiral): take the first spot on the Gallery's own floor.
+            if(to==g)foreach(var lp in new[]{new Vector3(-6,0,0),new Vector3(-4,0,-4),new Vector3(-4,0,4),new Vector3(-8,0,-3),new Vector3(-8,0,3),new Vector3(-2,0,0)})
+                if(HuntSpawner.Space(w.Rooms[g].TransformPoint(lp),def.radius,def.height,out var fs) && w.Rooms[g].InverseTransformPoint(fs).y>-.5f){goal=fs;break;}
             bool sent=h.Resettle(goal);
             float t0=Time.time;var track=new List<string>();Vector3 last=h.transform.position;float walked=0,nextNote=0;bool reached=false;
             while(sent && h.Migrating && Time.time-t0<150)
@@ -332,7 +439,7 @@ public static class StairsCheck
 
     static IEnumerator SeedRun(int seeds)
     {
-        int with=0,dens=0,traps=0,grew=0,islands=0;string missing="",islandNote="";
+        int with=0,dens=0,traps=0,grew=0,islands=0,drops=0;string missing="",islandNote="",dropNote="";
         for(int seed=1;seed<=seeds;seed++)
         {
             var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;
@@ -340,6 +447,7 @@ public static class StairsCheck
             var lower=w.plan.rooms.Where(x=>x.level>0).ToList();
             if(lower.Count>=2 && w.Unreachable==0)with++;else missing+=$" {seed}({lower.Count} rooms, {w.Unreachable} unreachable)";
             string isl=Islands(w,Gallery(w));if(isl!=""){islands++;islandNote+=$" seed {seed}: {isl};";}
+            var drop=DropOf();if(drop)drops++;else dropNote+=$" {seed}({TrapDirector.Live.Log.LastOrDefault(l=>l.Contains("false floor"))})";
             var ids=new HashSet<string>(lower.Select(x=>x.id));
             traps+=TrapDirector.Live.Placed.Count(t=>t && ids.Contains(t.tile));
             var li=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
@@ -349,6 +457,7 @@ public static class StairsCheck
         }
         Ok(with==seeds,$"every expedition has a lower level below its Gallery, reachable both ways ({with} of {seeds} seeds){missing}");
         Ok(islands==0,$"no walkable floor in or under the stair's Gallery is cut off from the entrance ({seeds-islands} of {seeds} seeds clean){islandNote}");
+        Ok(drops==seeds,$"every expedition's stair Gallery has a false floor over the tunnel, a fall into the lower route ({drops} of {seeds}){dropNote}");
         Ok(grew==seeds,$"the ruins still grow overnight with the lower level in place ({grew} of {seeds})");
         Data($"over {seeds} seeds: traps placed in lower-level rooms {traps}, creature dens in lower-level rooms {dens}");
         Ok(dens>0,$"the population director puts creature dens in the lower level ({dens} over {seeds} seeds)");
