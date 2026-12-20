@@ -60,11 +60,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 16 | Standardize activation | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
 | 17 | Reliable commitment | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
 | 18 | Interruption and feedback | casting | Implemented (merged c87ed7b) | CastCheck 16/0, 11/0, 50/0, 33/0; Library 80/0 |
-| 19 | Actionable posture breaks | executions | In progress (worker running) | |
-| 20 | Execution choreography and immunity | executions | In progress (worker running) | |
-| 21 | Weapon-specific executions | executions | In progress (worker running) | |
-| 22 | Visual telegraphs instead of text | executions | In progress (worker running) | |
-| 23 | Skull asset and UI | executions | In progress (worker running) | |
+| 19 | Actionable posture breaks | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 20 | Execution choreography and immunity | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 21 | Weapon-specific executions | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 22 | Visual telegraphs instead of text | executions | Implemented (merged 1a84847; EXEC 45/0) | |
+| 23 | Skull asset and UI | executions | Implemented (merged 1a84847; EXEC 45/0) | |
 | 24 | Gradual darkness in Kista | lighting | In progress (worker running) | |
 | 25 | Volumetric lighting | lighting | In progress (worker running) | |
 | 26 | Hit reactions | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
@@ -129,7 +129,10 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - 134191f sp/qa: Art/QA/REQUIREMENTS_LEDGER.md (973 rows).
 
+- 1a84847 sp/executions: ExecutionLedger (one reservation, scoped immunity, all exits), 15 family variants (DungeonFinish poses), crimson UnblockableGlow, procedural skull (image generation unavailable), all combat text removed, ExecutionRules asset. Open: R20.4 no IK, R22.16 pipeline cost unmeasured, glow/skull not seen in dungeon light.
+
 ## Known test conflicts
+- InjuryCheck 71/3 on merged master (Pilgrim's Mace equip/drop, heartbeat edge pulse): injury corrective on sp/injury2.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
