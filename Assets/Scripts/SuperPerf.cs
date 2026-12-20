@@ -35,8 +35,9 @@ public sealed class SuperPerf : MonoBehaviour
         int l=Array.IndexOf(args,"-superLabel");if(l>=0 && l+1<args.Length)perf.label=args[l+1];
         perf.onlyEntrance=Array.IndexOf(args,"-superEntrance")>=0;
         perf.profilerOn=Array.IndexOf(args,"-superProfiler")>=0;
+        perf.framesOn=Array.IndexOf(args,"-superFrames")>=0;
     }
-    string folder,label="run";int seed=3,errors;bool onlyEntrance,profilerOn;
+    string folder,label="run";int seed=3,errors;bool onlyEntrance,profilerOn,framesOn;
     readonly List<string> report=new();
     void OnEnable()=>Application.logMessageReceived+=Heard;
     void OnDisable()=>Application.logMessageReceived-=Heard;
@@ -177,6 +178,22 @@ public sealed class SuperPerf : MonoBehaviour
         yield return Sample("Kista, entrance standing",6);
         yield return Attribute("Kista, entrance standing","entrance",6);
         if(profilerOn){Profiler.enabled=true;Line($"Profiler.enabled {Profiler.enabled} (-superProfiler): the render counters again with the profiler collecting");yield return new WaitForSecondsRealtime(1);yield return Attribute("Kista, entrance standing, profiler on","entrance-profiler",6);Profiler.enabled=false;}
+        // Footage (R51B.42): with -superFrames, the first rooms of the fixed route at 10 pictures a second, written as a PNG
+        // sequence (frames-<label>/f0000.png ...) so two builds can be laid side by side frame for frame. After the measured
+        // samples, so the writing never weighs on them.
+        if(framesOn)
+        {
+            var dir=Path.Combine(folder,$"frames-{label}");Directory.CreateDirectory(dir);
+            int shot=0;float nextShot=0;int room=0;float nextRoom=0;float stop=Time.realtimeSinceStartup+8;
+            while(Time.realtimeSinceStartup<stop)
+            {
+                if(Time.realtimeSinceStartup>=nextRoom){nextRoom=Time.realtimeSinceStartup+1.33f;Put(w.Rooms[room++%w.Rooms.Length].position);}
+                if(Time.realtimeSinceStartup>=nextShot){nextShot=Time.realtimeSinceStartup+.1f;ScreenCapture.CaptureScreenshot(Path.Combine(dir,$"f{shot++:0000}.png"));}
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(1);
+            Line($"footage: {shot} pictures of the first {room} rooms of the route in {dir}");
+        }
         if(onlyEntrance){Line("SUPERPERF done (-superEntrance: entrance only)");yield return new WaitForSecondsRealtime(.5f);Application.Quit(0);yield break;}
         yield return Route("Kista day 1, fixed route",30);
         // Creature cost: the same spot with the creatures thinking, then with their brains switched off.
