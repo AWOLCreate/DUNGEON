@@ -49,7 +49,7 @@ public static class RetestCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         var who=DungeonParty.Local<PlayerAttack>();
         var run=RunManager.Instance;
         var world=KistaWorld.Live;
@@ -105,7 +105,7 @@ public static class RetestCheck
         Ok(blocked,"the sealed door is solid; nobody walks through to nothing");
         int day=run.currentDay;
         bool stayed=run.StayOvernightAtCaravan();
-        for(int i=0;i<10;i++)yield return null;
+        foreach(var _ in TrialWait.Frames(10))yield return null; // frame semantics: Grow() and the day change are synchronous; this lets Destroy and Start run
         world=KistaWorld.Live;
         Ok(stayed && run.currentDay==day+1 && !world.Indoors(who.transform.position),"the dungeon grows while the party sleeps at the caravan, outside its walls");
         Ok(world.Rooms.Length>halls.Count,$"the night reveals new rooms ({halls.Count} to {world.Rooms.Length})");

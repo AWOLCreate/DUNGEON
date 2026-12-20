@@ -99,8 +99,7 @@ public static class GenerationQA
     static IEnumerator<bool> Worlds()
     {
         checks=SessionState.GetInt("GenerationQA.checks",0);fails=SessionState.GetInt("GenerationQA.fails",0);
-        int frames=0;
-        while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(++frames>1500){Ok(false,"no world or player");yield break;}yield return true;}
+        while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()){if(TrialWait.Overdue("GenerationQA.load",90f)){Ok(false,"no world or player");yield break;}yield return true;}
         var live=KistaWorld.Live;var root=live.transform.parent;var at=live.transform.position;
         Object.Destroy(live.gameObject);
         yield return true;

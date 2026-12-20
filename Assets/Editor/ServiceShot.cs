@@ -38,7 +38,7 @@ public static class ServiceShot
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && (!DungeonParty.Local<PlayerAttack>() || !Object.FindAnyObjectByType<WorldProcessStation>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!DungeonParty.Local<PlayerAttack>() || !Object.FindAnyObjectByType<WorldProcessStation>()),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
         var me=DungeonParty.Local<PlayerAttack>();
         string folder=SessionState.GetString(Key+".Folder","");

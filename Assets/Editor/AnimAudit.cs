@@ -36,7 +36,7 @@ public static class AnimAudit
         if(!mode.EndsWith("!"))
         {
             var p=Object.FindAnyObjectByType<PlayerAttack>();
-            if(!p){if(++frames>600){Ok(false,"no player");Finish(1);}return;}
+            if(!p){if(TrialWait.Overdue("AnimAudit.load",90f)){Ok(false,"no player");Finish(1);}return;}
             c=p.GetComponent<CombatController>();bag=p.GetComponent<Inventory>();hp=p.GetComponent<Health>();me=p.transform;
             body=me.GetComponentInChildren<Animator>();
             Time.captureFramerate=30;frames=0;

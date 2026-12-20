@@ -43,7 +43,7 @@ public static class BossAudit
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         var run=RunManager.Instance;var w=KistaWorld.Live;
         foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
         NightProwlers.Enabled=false;

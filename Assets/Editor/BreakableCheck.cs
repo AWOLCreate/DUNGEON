@@ -36,7 +36,7 @@ public static class BreakableCheck
     }
     static void InDungeon()
     {
-        if(++frames<900 || !KistaWorld.Live || Breakable.All.Count==0){if(frames>2400){Ok(false,"no props appeared in the dungeon");Done();}return;}
+        if(++frames<900 || !KistaWorld.Live || Breakable.All.Count==0){if(frames>=900 && TrialWait.Overdue("BreakableCheck.dungeon",90f)){Ok(false,"no props appeared in the dungeon");Done();}return;}
         Debug.Log("X note refused: "+string.Join(", ",Breakable.Refused.Select(kv=>kv.Key+" "+kv.Value)));
         // Only the dungeon's own props: each has its hull (scenery copies elsewhere drop theirs).
         var props=Breakable.All.Where(b=>b && b.GetComponent<BoxCollider>()).ToList();
@@ -47,7 +47,7 @@ public static class BreakableCheck
         {
             var box=b.GetComponent<BoxCollider>();Collider floor=null;
             if(!Physics.Raycast(b.transform.position+Vector3.up*.3f,Vector3.down,out var hit,1,~0,QueryTriggerInteraction.Ignore) || hit.collider==box)floating++;
-            else{floor=hit.collider;if(hit.distance<.25f)buried++;else if(hit.distance>.36f)floating++;}
+            else{floor=hit.collider;if(hit.distance<.25f)buried++;else if(hit.distance>.36f)floating++;}
             var hits=Physics.OverlapBox(box.bounds.center,box.size*.45f,b.transform.rotation,~0,QueryTriggerInteraction.Ignore);
             if(hits.Any(h=>h!=box && !h.transform.IsChildOf(b.transform) && h!=floor))crowded++;
         }
@@ -83,7 +83,7 @@ public static class BreakableCheck
         if(mode=="run")
         {
             var p=Object.FindAnyObjectByType<PlayerAttack>();
-            if(!p){if(++frames>600){Ok(false,"no player");Finish(1);}return;}
+            if(!p){if(TrialWait.Overdue("BreakableCheck.load",90f)){Ok(false,"no player");Finish(1);}return;}
             c=p.GetComponent<CombatController>();bag=p.GetComponent<Inventory>();me=p.transform;
             p.GetComponent<Health>().ConfigureState(900,900,false);
             Time.captureFramerate=30;frames=0;

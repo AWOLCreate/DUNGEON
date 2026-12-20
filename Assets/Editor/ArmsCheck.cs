@@ -49,7 +49,7 @@ public static class ArmsCheck
         if(!mode.EndsWith("!"))
         {
             var p=Object.FindAnyObjectByType<PlayerAttack>();
-            if(!p){if(++frames>600){Ok(false,"no player");Finish(1);}return;}
+            if(!p){if(TrialWait.Overdue("ArmsCheck.load",90f)){Ok(false,"no player");Finish(1);}return;}
             c=p.GetComponent<CombatController>();bag=p.GetComponent<Inventory>();hp=p.GetComponent<Health>();me=p.transform;
             Time.captureFramerate=30;frames=0;
             SessionState.SetString(Key,mode+"!");

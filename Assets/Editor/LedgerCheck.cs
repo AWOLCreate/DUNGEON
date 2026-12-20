@@ -48,7 +48,7 @@ public static class LedgerCheck
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<600 && !DungeonParty.Local<Inventory>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         var bag=DungeonParty.Local<Inventory>();var rm=RunManager.Instance;
         Ok(GuildStanding.Transaction("trial:gold") && !GuildStanding.Transaction("trial:gold"),"a transaction that pays no reputation is recorded once");
