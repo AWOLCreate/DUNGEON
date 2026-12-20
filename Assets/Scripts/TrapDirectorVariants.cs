@@ -54,7 +54,54 @@ public sealed partial class TrapDirector
             if(rng.NextDouble()>=tune.roomVariantChance)continue;
             if(PlaceRoom(w,rs,i,rng,anchors))placed++;
         }
+        // Exotic hazards (51D.4): their own random stream, so the established kinds keep the placements they had.
+        for(int i=r0;i<rs.Length && i<plan.rooms.Count;i++)
+        {
+            var r=plan.rooms[i];
+            if(r.depth<=.45f || Excluded(plan,i))continue;
+            var rng=new System.Random(unchecked(plan.seed*9173+i*7717+733));
+            if(rng.NextDouble()>=TrapVariantData.For("hushcap").chance)continue;
+            if(PlaceHushcap(w,rs,i,rng,anchors))break;// one a night: a rarity, not a carpet
+        }
         return placed;
+    }
+    // A hushcap grows at the foot of a deep room's wall: level floor, a wall face 1.1 m off, clear of doors and traps.
+    bool PlaceHushcap(KistaWorld w,Transform[] rs,int i,System.Random rng,TrapAnchors anchors)
+    {
+        var plan=w.plan;var r=plan.rooms[i];var room=rs[i];var tune=TrapTuning.Live;
+        string label=$"hushcap in {r.id} {r.theme}",id=r.id+".hushcap";
+        if(Placed.Any(t=>t && t.id==id))return false;
+        float hx=r.width*.5f-1.6f,hz=r.length*.5f-1.6f;
+        if(hx<1 || hz<1){Reject(label,"room too small");return false;}
+        var tries=new List<(Vector3 local,Vector3 toWall)>();
+        foreach(int s in new[]{-1,1})
+        {
+            for(float z=-hz+.6f;z<=hz-.6f+.01f;z+=1.4f)tries.Add((new Vector3(s*(r.width*.5f-1.5f),0,z),new Vector3(s,0,0)));
+            for(float x=-hx+.6f;x<=hx-.6f+.01f;x+=1.4f)tries.Add((new Vector3(x,0,s*(r.length*.5f-1.5f)),new Vector3(0,0,s)));
+        }
+        foreach(var (local,toWall) in tries.OrderBy(_=>rng.Next()))
+        {
+            var at=room.TransformPoint(local);
+            if(!TrapAnchors.Support(at,out float fy,.5f,.5f) || Mathf.Abs(fy-room.position.y)>.3f){Reject(label,"no level floor");continue;}
+            var floor=new Vector3(at.x,fy,at.z);
+            if(!TrapAnchors.Headroom(floor,.5f,2)){Reject(label,"something stands there");continue;}
+            if(TrapAnchors.Protected(w,floor,tune.doorClear*.6f,out var why)){Reject(label,why);continue;}
+            if(!Spaced(floor,tune.trapSpacing,out why)){Reject(label,why);continue;}
+            if(Placed.OfType<SpikePit>().Any(p=>p && (p.transform.position-floor).magnitude<3)){Reject(label,"over a pit");continue;}
+            var dir=room.TransformDirection(toWall);
+            if(!Wall(floor+Vector3.up*.5f,dir,out var face0)){Reject(label,"no wall face");continue;}
+            float wallAt=Vector3.ProjectOnPlane(face0-floor,Vector3.up).magnitude;
+            if(wallAt<.8f || wallAt>1.6f){Reject(label,$"wall face {wallAt:F1} m away (something stands before it, or an opening)");continue;}
+            // The root faces along the wall with its +x towards it.
+            var rot=Quaternion.LookRotation(Vector3.Cross(dir,Vector3.up));
+            int seed=unchecked(plan.seed*59+i*11+Stable("hushcap"));
+            var t=TrapVariant.Spawn<Hushcap>(room,id,r.id,floor,rot,seed,"",x=>x.wall=wallAt-.02f);
+            Placed.Add(t);Physics.SyncTransforms();
+            anchors.Add(AnchorKind.Floor,r.id,floor,Vector3.up,new Vector3(1,.1f,1),true,"","hushcap").used=id;
+            Note($"TRAP place seed {plan.seed} day {plan.day}: {id} (exotic) in {r.theme} at {w.transform.InverseTransformPoint(floor):F1} (room-local {local:F1}), wall {wallAt:F2} m, clues {string.Join("+",t.clues.Select(c=>c.name.Substring(5)).Distinct())}, state {t.State}");
+            return true;
+        }
+        return false;
     }
 
     // ---- Validation shared by both ------------------------------------------------------------------------------------
