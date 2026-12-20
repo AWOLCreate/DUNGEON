@@ -150,6 +150,10 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - sp/ecology: kill attribution (Health.Dealer, KillCredit, HarvestRight at Carvable grant), Hound follows ScentLedger only (crumb trail removed), EcologyTuning senses per tribe, RoomGraph roaming, Fearful/Opportunistic factions with bounds, population tiers, replenishment off by default (8 params), single night authority. Decision: player-placed tools (ThiefTools) count as player damage.
 
+- 92b8137 sp/equipment4: tower shield model, braced first-person view, charge stops on contact, 12 arcana items in depth-gated chest loot. Equipment section complete.
+- sp/injury4: MOSS heartbeat (take 2805, Apache-2.0, recorded/synth switch; unheard), BPM exact, recovery step + weapon twist, directional hit edge, result lines for downgraded rows.
+- lead: removed the duplicate CastingContext.RaiseChanged in Inventory.DropAny (NoteHands already raises once): INJURY 91/0, BRACE 22/0, EVIDENCE 28/0, GRIP 66/0, SK Casting 24/0.
+
 ## Known test conflicts
 - CampaignCheck "known expedition modifiers" flakes when ExpeditionModifiers.Offered rolls none (fresh Guid).
 - GuardWarningCheck intermittent (Hound sometimes never engages; 2 of 7 runs); a GUARD note line now logs its state.
