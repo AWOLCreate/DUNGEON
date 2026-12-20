@@ -29,6 +29,7 @@ public static partial class RigCheck
     static RigCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
     public static void Run()=>Begin("hands lean view energy more");
     public static void More()=>Begin("more");
+    public static void Clips()=>Begin("clips");
     public static void Hands()=>Begin("hands");
     public static void Lean()=>Begin("lean");
     public static void View()=>Begin("view");
@@ -89,6 +90,7 @@ public static partial class RigCheck
         if(mode.Contains("view")){var run=ViewRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("energy")){var run=EnergyRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("more")){var run=MoreRun();while(run.MoveNext())yield return null;}
+        if(mode.Contains("clips")){var run=ClipsRun();while(run.MoveNext())yield return null;}
         Intact("at the end of the run");
     }
     // Section 2: what kind of rig this is, and that no test or layer ever changed a bone's length or scale.
