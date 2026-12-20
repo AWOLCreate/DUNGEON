@@ -2,10 +2,10 @@
 # only through Art\Super\screen2.ps1 (muted, windowed, on the monitor that holds the Claude window).
 #
 # Before: refuses if another hold is live; recovers an orphaned hold as smoke.ps1 does; copies the person's Saves to
-#         Dungeon-polish\save-backup-<time>, renames it Saves.person-hold, exports and removes the person's PlayerPrefs key;
+#         Dungeon-qa-scratch\perfrun\save-backup-<time>, renames it Saves.person-hold, exports and removes the person's PlayerPrefs key;
 #         moves the player's own identity (its data folder and registry key) aside, so its first launch finds nothing to
 #         migrate and starts clean.
-# After:  moves what the run wrote to Dungeon-polish\qa-perf-<time>, renames the person's Saves back, imports the person's
+# After:  moves what the run wrote to Dungeon-qa-scratch\perfrun\qa-perf-<time>, renames the person's Saves back, imports the person's
 #         settings back, and compares the save's hash. Prints "PERFRUN <label> exit, save intact True|False, settings intact".
 #
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File Art\QA\perfrun.ps1 -Exe <Dungeon.exe> -Company DungeonQA
@@ -17,7 +17,8 @@ $screen2=Join-Path $root 'Art\Super\screen2.ps1'
 $low="$env:USERPROFILE\AppData\LocalLow"
 $data=Join-Path $low 'DefaultCompany\Dungeon'
 $saves=Join-Path $data 'Saves';$hold=Join-Path $data 'Saves.person-hold';$lock=Join-Path $data 'smoke.lock'
-$polish=Join-Path (Split-Path $root) 'Dungeon-polish'
+# Evidence and the person's save copy go outside every checkout (smoke.ps1 run from a worktree would write into the main one).
+$polish='C:\Users\Titan\Documents\Dungeon-qa-scratch\perfrun'
 $stamp=(Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmss')
 $evidence=Join-Path $polish "qa-perf-$stamp"
 if($Company -eq 'DefaultCompany' -or $Company -eq 'Xero Studios'){throw "perfrun runs players under a scratch identity only, not $Company."}

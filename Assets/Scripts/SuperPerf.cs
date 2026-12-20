@@ -34,8 +34,9 @@ public sealed class SuperPerf : MonoBehaviour
         int s=Array.IndexOf(args,"-superSeed");if(s>=0 && s+1<args.Length)int.TryParse(args[s+1],out perf.seed);
         int l=Array.IndexOf(args,"-superLabel");if(l>=0 && l+1<args.Length)perf.label=args[l+1];
         perf.onlyEntrance=Array.IndexOf(args,"-superEntrance")>=0;
+        perf.profilerOn=Array.IndexOf(args,"-superProfiler")>=0;
     }
-    string folder,label="run";int seed=3,errors;bool onlyEntrance;
+    string folder,label="run";int seed=3,errors;bool onlyEntrance,profilerOn;
     readonly List<string> report=new();
     void OnEnable()=>Application.logMessageReceived+=Heard;
     void OnDisable()=>Application.logMessageReceived-=Heard;
@@ -175,6 +176,7 @@ public sealed class SuperPerf : MonoBehaviour
         Put(w.Rooms[0].position);
         yield return Sample("Kista, entrance standing",6);
         yield return Attribute("Kista, entrance standing","entrance",6);
+        if(profilerOn){Profiler.enabled=true;Line($"Profiler.enabled {Profiler.enabled} (-superProfiler): the render counters again with the profiler collecting");yield return new WaitForSecondsRealtime(1);yield return Attribute("Kista, entrance standing, profiler on","entrance-profiler",6);Profiler.enabled=false;}
         if(onlyEntrance){Line("SUPERPERF done (-superEntrance: entrance only)");yield return new WaitForSecondsRealtime(.5f);Application.Quit(0);yield break;}
         yield return Route("Kista day 1, fixed route",30);
         // Creature cost: the same spot with the creatures thinking, then with their brains switched off.
