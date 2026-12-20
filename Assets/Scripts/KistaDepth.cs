@@ -24,6 +24,8 @@ public sealed class DepthLightTuning
     [Range(.05f,1)] public float buriedSpan=.5f;
     [Tooltip("Half width of a passage, in metres, inside which a point is read along the passage.")]
     public float passageReach=4.5f;
+    // Changes whenever a value is tuned, so the room table is recomputed (Inspector edits while playing).
+    public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan).GetHashCode();
 }
 
 // The light depth of every room, from the generated connection graph, and a continuous reading at any point:
@@ -45,6 +47,7 @@ public sealed partial class KistaWorld
     RoomLight[] roomLight=System.Array.Empty<RoomLight>();
     KistaPlan lightPlan;int lightRoomCount=-1;
     readonly List<(Vector3[] at,float[] run,int a,int b)> lightWays=new();
+    int lightStamp;
 
     public float RoomDepth(int i){Refresh();return i>=0 && i<roomLight.Length?roomLight[i].depth:0;}
     public float RoomMetres(int i){Refresh();return i>=0 && i<roomLight.Length?roomLight[i].metres:0;}
@@ -59,20 +62,21 @@ public sealed partial class KistaWorld
         if(!string.IsNullOrEmpty(room.region))return room.region;
         return biome?biome.Region(room.band)?.id??"":"";
     }
-    // Order of a mood among this biome's depth regions (the throne after the last), or -1.
+    // Order of a mood among this biome's depth regions, or -1.
     public int RegionOrder(string id)
     {
         if(!biome || biome.regions==null)return -1;
         for(int i=0;i<biome.regions.Length;i++)if(biome.regions[i]!=null && biome.regions[i].id==id)return i;
-        return id=="throne" || id=="eternal"?biome.regions.Length:-1;
+        // The throne hall is not on the depth ladder: its approach turns straight from the hall before it to the cold blue.
+        return -1;
     }
     public string RegionAt(int order)=>biome && biome.regions!=null && order>=0 && order<biome.regions.Length?biome.regions[order].id:"";
 
     void Refresh()
     {
         if(plan==null){roomLight=System.Array.Empty<RoomLight>();lightWays.Clear();return;}
-        if(plan==lightPlan && plan.rooms.Count==lightRoomCount && lightWays.Count==plan.ways.Count)return;
-        lightPlan=plan;lightRoomCount=plan.rooms.Count;
+        if(plan==lightPlan && plan.rooms.Count==lightRoomCount && lightWays.Count==plan.ways.Count && lightStamp==DepthLightTuning.Live.Stamp)return;
+        lightPlan=plan;lightRoomCount=plan.rooms.Count;lightStamp=DepthLightTuning.Live.Stamp;
         var t=DepthLightTuning.Live;
         int n=plan.rooms.Count;
         roomLight=new RoomLight[n];
@@ -194,6 +198,30 @@ public sealed partial class KistaWorld
         }
         if(near<0)return false;
         Room(near,ref s);return true;
+    }
+    // For tests: how a point was read (nearest passage in plan and height, nearest room box).
+    public string Explain(Vector3 point)
+    {
+        Refresh();
+        float bd=float.MaxValue,by=0;int bw=-1;
+        for(int w=0;w<lightWays.Count;w++)
+        {
+            var (at,_,_,_)=lightWays[w];
+            for(int k=1;k<at.Length;k++)
+            {
+                Vector3 a=at[k-1],b=at[k];var ab=new Vector2(b.x-a.x,b.z-a.z);var ap=new Vector2(point.x-a.x,point.z-a.z);
+                float u=Mathf.Clamp01(Vector2.Dot(ap,ab)/Mathf.Max(1e-5f,ab.sqrMagnitude));float dh=(ap-ab*u).magnitude;
+                if(dh<bd){bd=dh;bw=w;by=point.y-Mathf.Lerp(a.y,b.y,u);}
+            }
+        }
+        int near=-1;float best=float.MaxValue;Vector3 local=default;
+        for(int i=0;i<Mathf.Min(rooms.Count,plan.rooms.Count);i++)
+        {
+            if(!rooms[i])continue;var r=plan.rooms[i];var pt=rooms[i].InverseTransformPoint(point);
+            float d=new Vector2(Mathf.Max(0,Mathf.Abs(pt.x)-r.width/2),Mathf.Max(0,Mathf.Abs(pt.z)-r.length/2)).magnitude;
+            if(d<best){best=d;near=i;local=pt;}
+        }
+        return $"passage {(bw>=0?$"p{bw} {lightWays[bw].a}-{lightWays[bw].b}":"none")} {bd:F1} m across, {by:F1} m up; room {near} box {best:F1} m away (local {local.x:F1},{local.y:F1},{local.z:F1} of {(near>=0?$"{plan.rooms[near].width}x{plan.rooms[near].length} h{plan.rooms[near].height}":"")}); indoors {Indoors(point)}";
     }
     void Room(int i,ref LightSample s)
     {
