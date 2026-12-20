@@ -398,7 +398,10 @@ public static partial class PhaseIIITest
         // --- 5. Low four-legged and large targets --------------------------------------------------------
         // Hollow Fang hound (four-legged, low), Deepcrawler (low, not four-legged), Crystalback (nonhumanoid), Brute (large), Scavenger.
         const string deep="World/Hollowdeep/Creatures/";
-        foreach(var (tribe,expect) in new[]{("Hound",ExecutionShape.Quadruped),(deep+"Deepcrawler",ExecutionShape.Low),(deep+"Crystalback",ExecutionShape.Nonhumanoid),("Brute",ExecutionShape.Large),("Scavenger",ExecutionShape.Humanoid)})
+        foreach(var (tribe,expect) in new[]{("Hound",ExecutionShape.Quadruped),(deep+"Deepcrawler",ExecutionShape.Low),(deep+"Crystalback",ExecutionShape.Nonhumanoid),("Brute",ExecutionShape.Large),("Scavenger",ExecutionShape.Humanoid),
+            // The ecology kinds, by the body each wears: Crypt Skeleton and Grave Knight (Scavenger frame), Vault Spider and
+            // Brood Mother (spider legs), Gloom Bat (on the wing, MonsterDefinition.aloft above the floor).
+            ("Skeleton",ExecutionShape.Humanoid),("Knight",ExecutionShape.Humanoid),("Spider",ExecutionShape.Quadruped),("Broodmother",ExecutionShape.Quadruped),("Bat",ExecutionShape.Flier)})
         {
             foreach(var _ in Fresh())yield return null;
             foreach(var _ in Make(tribe,.5f,5000))yield return null;
@@ -420,8 +423,10 @@ public static partial class PhaseIIITest
                 yield return null;
             }
             float moved=Vector3.Distance(startAt,p.transform.position);
-            Ex(offered && go && variant.shape==expect && c.ExecutionLanded && c.LastExecutionDamage>0 && body.Life.CurrentHealth<5000 && moved<=variant.lunge+.05f,
-                $"{System.IO.Path.GetFileName(tribe)} (height {body.data.height:F2} m, {variant.shape}): {variant.name}, pose {clip}, core at {core.y-body.transform.position.y:F2} m, stepped in {moved:F2} m on the ground ({grounded}), {c.LastExecutionDamage} damage");
+            // A flier is struck where it hangs: its core is above its aloft height, and the pose reaches up to it.
+            bool upThere=expect!=ExecutionShape.Flier || core.y-body.transform.position.y>=body.data.aloft && (clip=="FinishRise" || clip=="FinishSnatch");
+            Ex(offered && go && variant.shape==expect && c.ExecutionLanded && c.LastExecutionDamage>0 && body.Life.CurrentHealth<5000 && moved<=variant.lunge+.05f && upThere && ExecutionVariants.Authored(clip),
+                $"{System.IO.Path.GetFileName(tribe)} ({body.data.title}, body {body.data.Body}, height {body.data.height:F2} m{(body.data.aloft>0?$", flying {body.data.aloft:F2} m up":"")}, {variant.shape}; expected {expect}): {variant.name}, pose {clip}{(ExecutionVariants.Authored(clip)?"":" (not baked)")}, core at {core.y-body.transform.position.y:F2} m, stepped in {moved:F2} m on the ground ({grounded}), {c.LastExecutionDamage} damage");
             if(tribe=="Scavenger")Ex(stopSeen>0 && posing && scaled,$"hit-stop at impact is local: the player holds {stopSeen:F3} s, the creature's pose holds with it ({posing}), Time.timeScale stays 1 ({scaled})");
             Object.Destroy(body.gameObject);
             yield return null;
@@ -437,6 +442,13 @@ public static partial class PhaseIIITest
             live.items.RemoveAt(live.items.Count-1);
             Object.DestroyImmediate(relic);
             Ex(own.clip=="FinishHammer" && own.name=="Relic verdict" && Mathf.Approximately(own.weight,plain.weight*1.5f) && plain.clip=="FinishThrust",$"a unique item override replaces the pose, name and weight ({plain.name}/{plain.clip} becomes {own.name}/{own.clip})");
+        }
+        // A flier by hand: bare hands, a shield arm and a gauntlet reach up and seize it; weapons rise into it.
+        {
+            var bare=ExecutionVariants.For(null,false,false,ExecutionShape.Flier);var shieldArm=ExecutionVariants.For(null,false,true,ExecutionShape.Flier);
+            var blade=Variant(ExecutionFamily.Blade);var bladeUp=ExecutionVariants.For(Resources.Load<ItemDefinition>("Loadout/Wayfarer"),false,false,ExecutionShape.Flier);
+            Ex(bare.clip=="FinishSnatch" && shieldArm.clip=="FinishSnatch" && ExecutionVariants.Authored("FinishSnatch") && bladeUp.clip=="FinishRise" && blade.clip!=bladeUp.clip,
+                $"fliers: bare hands {bare.clip}, shield arm {shieldArm.clip} (baked {ExecutionVariants.Authored("FinishSnatch")}), a sword {bladeUp.clip} instead of its level {blade.clip}");
         }
         // Every family and grip has its own variant.
         var fams=ExecutionVariants.Families.ToList();
