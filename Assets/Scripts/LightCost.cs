@@ -89,12 +89,12 @@ public sealed class LightCost : MonoBehaviour
             FrameTimingManager.CaptureFrameTimings();
             if(FrameTimingManager.GetLatestTimings(1,timings)>0){if(timings[0].cpuMainThreadFrameTime>0)cpu.Add((float)timings[0].cpuMainThreadFrameTime);if(timings[0].gpuFrameTime>0)gpu.Add((float)timings[0].gpuFrameTime);}
             if(alloc.Valid)bytes.Add(alloc.LastValue);
-            if(detail)foreach(var x in recs)x.v.Add(x.r.Valid?x.r.LastValue:0);
+            if(detail)foreach(var x in recs){long v=x.r.Valid?x.r.LastValue:0;x.v.Add(v<0 || v>60_000_000_000?0:v);}
         }
         var raw=new List<float>(frame);
         frame.Sort();cpu.Sort();gpu.Sort();
         var res=into??new Result();
-        res.median=Pct(frame,.5f);res.p95=Pct(frame,.95f);res.p99=Pct(frame,.99f);res.worst=frame.Count>0?frame[^1]:0;res.cpu=Pct(cpu,.5f);res.gpu=Pct(gpu,.5f);res.alloc=bytes.Count>0?bytes.Average():0;res.frames=frame.Count;
+        res.median=Pct(frame,.5f);res.p95=Pct(frame,.95f);res.p99=Pct(frame,.99f);res.worst=frame.Count>0?frame[^1]:0;res.cpu=Pct(cpu,.5f);res.gpu=Pct(gpu,.5f);res.alloc=bytes.Count>0?bytes.Average(v=>(double)v):0;res.frames=frame.Count;
         int over=frame.Count(f=>f>16);
         Line($"{name,-46} frames {frame.Count,5}  frame median {res.median,5:0.00} ms  95th {res.p95,5:0.00}  99th {res.p99,6:0.00}  worst {res.worst,6:0.00}  over 16 ms: {over}  | CPU main median {res.cpu,5:0.00}  GPU median {res.gpu,5:0.00} | GC {res.alloc,7:0} B/frame");
         if(!detail)yield break;
@@ -104,7 +104,7 @@ public sealed class LightCost : MonoBehaviour
         {
             if(x.v.Count==0)continue;
             var s=new List<long>(x.v);s.Sort();
-            rows.Add((x.name,Pct(s,.5f),Pct(s,.99f),s[^1],x.v.Average()));
+            rows.Add((x.name,Pct(s,.5f),Pct(s,.99f),s[^1],x.v.Average(v=>(double)v)));
         }
         Line("    marker (all threads summed)                                 median    mean     99th     worst   [microseconds per frame]");
         foreach(var row in rows.OrderByDescending(x=>x.mean).Take(60))
