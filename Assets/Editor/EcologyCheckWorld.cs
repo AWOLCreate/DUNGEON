@@ -331,7 +331,9 @@ public static partial class EcologyCheck
         if(deep==null)yield break;
         // The player clears the deepest region to a known count: two under its target, whoever has wandered into it since
         // the day began (real blows, with the player's name on them).
-        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && a2.band==deep.band && !a2.unique).ToList();
+        // Counted the way the census counts: a den's own on its home region's books, a stray where it stands.
+        Func<ActorRecord,int> books=a2=>a2.group!=0?a2.band:RoomGraph.Band(a2.room);
+        var victims=PopulationLedger.Actors.Where(a2=>a2.Alive && a2.actor && books(a2)==deep.band && !a2.unique).ToList();
         int heldThen=deep.living+deep.pending,leave=Mathf.Max(1,PopulationLedger.Target(deep.initial,plan.day)-2);
         int kill=Mathf.Clamp(heldThen-leave,1,victims.Count);
         foreach(var v in victims.Take(kill))
@@ -364,7 +366,7 @@ public static partial class EcologyCheck
         PopulationLedger.Reinforced+=noted;
         var on=new List<string>();int peak=0;float switchedAt=fake;
         // A fresh kill, so the five-minute protection is seen from its start.
-        var late=PopulationLedger.Actors.FirstOrDefault(a2=>a2.Alive && a2.actor && a2.band==deep.band && !a2.unique);
+        var late=PopulationLedger.Actors.FirstOrDefault(a2=>a2.Alive && a2.actor && books(a2)==deep.band && !a2.unique);
         if(late!=null){late.actor.Life.Invulnerable=false;late.actor.Life.ReceiveHit(Blow(p.transform,late.actor,99999));}
         yield return null;PopulationLedger.Census(true);
         int afterLate=deep.living+deep.pending;
