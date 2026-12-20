@@ -367,7 +367,8 @@ public sealed class GoldenBait : MonoBehaviour
     void WakeFlankers(string why,Health target=null)
     {
         if(!target){var near=Party().OrderBy(x=>Vector3.Distance(x.p.transform.position,Door)).FirstOrDefault();if(near.h && Vector3.Distance(near.p.transform.position,Door)<25)target=near.h;}
-        foreach(var f in flankers)if(f)f.Wake(why,target,target?target.transform.position:Vector3.zero);
+        // Only posts still held for this setup: a flanker the group sent elsewhere since (a later night) is no longer ours to wake.
+        foreach(var f in flankers)if(f && f.Encounter==id)f.Wake(why,target,target?target.transform.position:Vector3.zero);
     }
     // The setup is discovered: the group reacts to what it now knows.
     public void Exposed(string how,AmbushPerch struck)

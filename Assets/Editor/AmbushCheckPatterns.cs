@@ -425,6 +425,7 @@ public static partial class AmbushCheck
         foreach(var _ in Frames(2))yield return null;
         string apart=AmbushPattern.Prey(hp,Party());
         var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();
+        watcher.brain.Alert(p.transform,p.transform.position);   // it has the lone body in its eye (as the limp trial does), not wandering off in the wait
         int before=g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"));
         foreach(var _ in Wait(AmbushTuning.Live.sampleEvery*2.5f))yield return null;
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey" && f.about.Contains("alone"));
@@ -569,7 +570,7 @@ public static partial class AmbushCheck
         var g=Home();
         // One that can walk home: a member shut in past a trap it knows (a passage watch behind a blade) stays put, rightly.
         bool HomeWay(ScavMember x){var at=x.brain.transform.position;var den=g.dens.Select(d=>W.Rooms[d].position).OrderBy(d=>Flat(d-at).magnitude).First();return AmbushErrand.Way(at,den)=="";}
-        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && Flat(x.brain.transform.position-W.Rooms[g.dens[0]].position).magnitude>6 && HomeWay(x));
+        var m=g.Alive.FirstOrDefault(x=>x.brain && x.brain.enabled && !x.brain.Life.IsDead && x.role==ScavRole.None && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !x.brain.GetComponent<AmbushErrand>() && g.dens.Count>0 && g.dens.All(d=>Flat(x.brain.transform.position-W.Rooms[d].position).magnitude>8) && HomeWay(x));
         if(m==null)
         {
             // Everyone is at home: send one out first so it has somewhere to fall back from.
