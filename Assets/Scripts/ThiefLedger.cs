@@ -45,6 +45,10 @@ public static class ThiefLedger
         D("fingers","Larceny","Light Fingers",3,"T picks the pocket of a creature that has not noticed you, close by. Each rank, surer hands and fuller pockets.",N(DEX,5)),
         D("lockpicking","Larceny","Lockpicking",3,"Lockpicks open what wants a key. A pick snaps 34% of the time, 10% less per further rank.",N(DEX,5)),
         D("fence","Larceny","Fence's Friend",3,"What you turn in at the guild pays 5% more per rank.",N(INT,5)),
+        // Traps (section 41: specialist abilities, discovered and learned like any talent; skills only assist)
+        D("lightstep","Traps","Light Step",3,"Trap covers and pressure plates feel you 12 kg lighter per rank.",N(DEX,5)),
+        D("sapper","Traps","Sapper",3,"Working a trap by hand goes 15% quicker per rank; at rank 3 your hands never slip on the wrong side of a mechanism.",N(DEX,5),N(INT,5)),
+        D("trapper","Traps","Trapper",1,"Take a jaw trap you have made safe up into your pack, and set one yourself (Shift+Z). What a trap you set catches is yours.",N(DEX,6)).After("sapper"),
         // Might
         D("brawler","Might","Heavy Weapon Handling",3,"Weapon blows 5% harder per rank.",N(STR,6)),
         D("discipline","Might","Warrior's Discipline",3,"Martial abilities 5% stronger per rank. Rank 3 teaches Power Strike.",N(STR,5)).Teach("power_strike"),

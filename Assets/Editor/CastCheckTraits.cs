@@ -37,6 +37,7 @@ public static partial class CastCheck
         int tried=0;var wrong=new List<string>();
         var paces=new HashSet<string>();var prices=new HashSet<string>();var upkeeps=new HashSet<string>();var heals=new HashSet<string>();var spans=new HashSet<string>();
         float healLow=99,healHigh=0;
+        int priced=0,freePlain=0,carried=0;var freeNote=new List<string>();
         foreach(var item in items)
         {
             bool main=item.slot==GearSlot.MainHand,onlyTwo=false;
@@ -68,12 +69,15 @@ public static partial class CastCheck
                 for(float end=Time.time+fire.castTime*3+2;Time.time<end && !stageAt.ContainsKey("fireball "+CastStage.Executing);)yield return null;
                 float paid=mana-combat.Mana;
                 float wound=stageAt.TryGetValue("fireball "+CastStage.Executing,out var done) && stageAt.TryGetValue("fireball "+CastStage.Windup,out var began)?done-began:-1;
-                float wantWound=fire.castTime/t.cast,wantPaid=AbilityMastery.Cost(fire)*GearEffects.Mana(caster);
+                // What is worn may change a price too; it is the same for every spell and is divided out of the held conduit's price here.
+                float worn=GearEffects.Mana(caster)/Mathf.Max(.01f,EquipmentCasting.ManaPrice(caster));
+                float wantWound=fire.castTime/t.cast,wantPaid=AbilityMastery.Cost(fire)*worn*t.mana;
                 foreach(var _ in Settle())yield return null;
                 var d=Since(before);
                 if(Mathf.Abs(wound-wantWound)>.036f)problems.Add($"wind-up {wound:F3} s, not {wantWound:F3}");
                 if(Mathf.Abs(paid-wantPaid)>.05f || d[4]!=1)problems.Add($"paid {paid:F2} in {d[4]} debits, not {wantPaid:F2} once");
-                if(Mathf.Abs(EquipmentCasting.ManaPrice(caster)-t.mana)>.001f)problems.Add($"the price trait {t.mana:0.##} is not the one in the mana price");
+                if(Mathf.Abs(EquipmentCasting.ManaPrice(caster,fire)-t.mana)>.001f || Mathf.Abs(caster.Cost(fire)-wantPaid)>.001f)problems.Add($"the caster asks {caster.Cost(fire):F2}, not the spell's cost times the conduit's price {t.mana:0.##} once ({wantPaid:F2})");
+                if(Mathf.Abs(t.mana-1)>.001f)priced++;
                 paces.Add(wound.ToString("F2"));prices.Add(paid.ToString("F1"));
 
                 // --- Channel efficiency: Soul Drain held on a foe, each pull of mana measured as it is taken.
@@ -98,9 +102,19 @@ public static partial class CastCheck
                 hp.ConfigureState(9000,4000,false);
                 Home();Face(home+new Vector3(0,1,30));Fresh();foreach(var _ in Ready())yield return null;
                 float life=hp.CurrentHealth;
+                float healMana=combat.Mana;var healBefore=Counts();
                 foreach(var _ in Tap(2))yield return null;
                 for(float end=Time.time+3;Time.time<end && hp.CurrentHealth<=life;)yield return null;
                 float healed=hp.CurrentHealth-life;
+                float healPaid=healMana-combat.Mana;int healBills=Since(healBefore)[4];
+                // A spell that needs no conduit and is cast by the free hand pays no conduit price, whatever is held; one that the
+                // held conduit carries (it conducts better than the bare hand) pays that conduit's price, once.
+                float heldPrice=EquipmentCasting.Traits(item,ctx.twoHanded).mana;
+                float wantHeal=AbilityMastery.Cost(heal)*worn*(hc.conduit?heldPrice:1);
+                if(Mathf.Abs(healPaid-wantHeal)>.05f || healBills!=1 || Mathf.Abs(caster.Cost(heal)-wantHeal)>.001f)problems.Add($"Healing Light {(hc.conduit?"through it":"by the free hand")} paid {healPaid:F2} in {healBills} debits, not {wantHeal:F2} once");
+                else if(!hc.conduit && Mathf.Abs(heldPrice-1)>.001f)freePlain++;
+                else if(hc.conduit)carried++;
+                freeNote.Add($"{item.displayName}{(ctx.twoHanded?" 2H":"")} x{heldPrice:0.##}: {healPaid:F1}");
                 foreach(var _ in Settle())yield return null;
                 // What is left when the power of the cast and the conduit's healing are divided out must be the same for all.
                 float plainHeal=healed/Expected(heal,hc)/th.heal;
@@ -130,6 +144,8 @@ public static partial class CastCheck
         Unpin();
         Ok(tried>0 && wrong.Count==0,
             $"every Magic Conduit item in each grip it allows ({tried} of them), in real casts: Fireball's wind-up is the spell's divided by the conduit's pace and is paid once at the conduit's price; each pull of a held Soul Drain is the plain pull divided by its channel efficiency; Arcane Halo lasts the spell's time multiplied by its duration{(wrong.Count>0?". Wrong: "+string.Join(" | ",wrong):"")}");
+        Ok(wrong.Count==0 && priced>0 && freePlain>0,
+            $"the conduit's price is applied once and only by the conduit doing the spell's work: Fireball (needs a conduit) paid its cost times the conduit's price, in one debit, through all {tried} ({priced} of them with a price other than x1); Healing Light (needs none, listed {heal.cost:0}) cast by the free hand paid the plain cost while a conduit with a price other than x1 was held in {freePlain} of them, and paid the conduit's price once in the {carried} where the conduit carried it. Held conduit price: paid = {string.Join(", ",freeNote)}");
         Ok(healHigh>0 && healHigh/healLow<1.1f,
             $"Healing Light: what it mends, divided by the power of the cast and by the conduit's healing trait, is the same through all of them ({healLow:F2} to {healHigh:F2}; whole points of health), so the trait is applied once");
         Ok(paces.Count>1 && prices.Count>1 && upkeeps.Count>1 && heals.Count>1 && spans.Count>1,

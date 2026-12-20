@@ -13,6 +13,9 @@ public abstract class TrapMechanism : MonoBehaviour
     // The tribe whose group placed it ("" for the ruins' own traps, which nobody alive remembers). Creatures of that
     // tribe know it and step round it; nobody else gets that knowledge for free.
     public string owner="";
+    // A trap a player set (R51D.3): owner PlayerOwner, and who set it (its blows are theirs).
+    public const string PlayerOwner="player";
+    public Transform setter;
     public abstract string Kind {get;}
     public TrapState State {get;private set;}=TrapState.Armed;
     public bool Live=>State==TrapState.Armed || State==TrapState.Reset;

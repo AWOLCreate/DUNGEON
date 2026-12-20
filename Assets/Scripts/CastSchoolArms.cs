@@ -141,27 +141,58 @@ public sealed class CastSchoolArms
         if(weight<=0){if(want<=0){school=School.None;released=false;}return;}
         float w=Ease(weight)*Mathf.Clamp01(size);
         var lead=arms[side];var other=arms[1-side];
-        // A second hand on the same conduit keeps its hold: where it is against the leading hand is remembered and put back.
-        Vector3 heldAt=default;Quaternion heldTurn=default;
-        if(joined){heldAt=lead.hand.InverseTransformPoint(other.hand.position);heldTurn=Quaternion.Inverse(lead.hand.rotation)*other.hand.rotation;}
-        // With both hands on one conduit the pair moves less far: the hold comes first.
+        // With both hands on one conduit the pair moves less far: the hold comes first (Hold puts the second hand back
+        // on the shaft afterwards). The leading hand goes only as far as leaves the second hand able to follow it.
         // What the leading hand holds keeps most of the line the cast gesture gave it (a staff carried by a lowered arm
         // would otherwise swing up through the head), as far as the wrist allows.
         var carried=lead.hand.rotation;var wristWas=lead.hand.localRotation;
-        Solve(lead,side,Place(school,true,released,Along,gatherClock,Time.time),w*(joined?.6f:1));
-        if(leadHolds)
+        var upperWas=lead.upper.rotation;var foreWas=lead.fore.localRotation;
+        var place=Place(school,true,released,Along,gatherClock,Time.time);
+        float go=w*(joined?.6f:1);
+        for(int tries=0;tries<6;tries++)
         {
-            var keep=Quaternion.Inverse(lead.fore.rotation)*carried;
-            float turn=Quaternion.Angle(wristWas,keep);
-            lead.hand.localRotation=Quaternion.Slerp(wristWas,keep,turn<1?0:Mathf.Min(.8f,55/turn));
+            lead.upper.rotation=upperWas;lead.fore.localRotation=foreWas;lead.hand.localRotation=wristWas;
+            Solve(lead,side,place,go);
+            if(leadHolds)
+            {
+                var keep=Quaternion.Inverse(lead.fore.rotation)*carried;
+                float turn=Quaternion.Angle(wristWas,keep);
+                lead.hand.localRotation=Quaternion.Slerp(wristWas,keep,turn<1?0:Mathf.Min(.8f,55/turn));
+            }
+            if(!joined || !hasRest || !restOn || Vector3.Distance(other.upper.position,restOn.TransformPoint(restAt))<=other.Length*.97f)break;
+            go*=.6f;
         }
-        if(joined)
-        {
-            var to=lead.hand.TransformPoint(heldAt);
-            Reach(other,1-side,to,1);
-            other.hand.rotation=lead.hand.rotation*heldTurn;
-        }
-        else if(otherEmpty && TwoHanded(school))Solve(other,1-side,Place(school,school==School.Divine || school==School.Healing || school==School.Earth,released,Along,gatherClock,Time.time),w);
+        if(!joined && otherEmpty && TwoHanded(school))Solve(other,1-side,Place(school,school==School.Divine || school==School.Healing || school==School.Earth,released,Along,gatherClock,Time.time),w);
+    }
+    // Both hands on one conduit. Rest: where the second hand is against the leading one while nothing is cast (the hold
+    // WeaponHold made). Hold: the second hand put back there, so a cast gesture never takes it off the shaft.
+    // The place is kept against the conduit itself (its mount in the hand is turned by a cast, so a place kept against
+    // the hand left the shaft).
+    Vector3 restAt;Quaternion restTurn;bool hasRest;int restSide=-1;Transform restOn;
+    public void Rest(int leadSide,Transform conduit)
+    {
+        if(arms[0]==null || arms[1]==null || !conduit)return;
+        var other=arms[1-leadSide];
+        restAt=conduit.InverseTransformPoint(other.hand.position);restTurn=Quaternion.Inverse(conduit.rotation)*other.hand.rotation;
+        hasRest=true;restSide=leadSide;restOn=conduit;
+    }
+    public void Forget(){hasRest=false;restSide=-1;restOn=null;}
+    // For trials: how far the second hand's place was from its shoulder (arm lengths), how far short of it the hand
+    // was left (m), and the frame it was last put there.
+    public float HoldAsked {get;private set;}
+    public float HoldMiss {get;private set;}
+    public int HoldFrame {get;private set;}
+    public void Hold(int leadSide,float amount)
+    {
+        if(!hasRest || !restOn || restSide!=leadSide || amount<=0 || arms[0]==null || arms[1]==null || chest==null)return;
+        var lead=arms[leadSide];var other=arms[1-leadSide];
+        float k=Ease(Mathf.Clamp01(amount));
+        var turnWas=other.hand.rotation;
+        var to=restOn.TransformPoint(restAt);
+        HoldAsked=Vector3.Distance(other.upper.position,to)/other.Length;
+        Reach(other,1-leadSide,to,k);
+        HoldMiss=Vector3.Distance(other.hand.position,to);HoldFrame=Time.frameCount;
+        other.hand.rotation=Quaternion.Slerp(turnWas,restOn.rotation*restTurn,k);
     }
     void Solve(Arm arm,int which,Vector3 place,float w)
     {

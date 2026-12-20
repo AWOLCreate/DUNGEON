@@ -48,6 +48,8 @@ public abstract class TrapVariant : TrapMechanism
         t.clues.Clear();
         foreach(var r in t.GetComponentsInChildren<Renderer>(true))if(r.name.StartsWith("Clue"))t.clues.Add(r);
         t.Recall();
+        // Taken up into a pack (R51D.3): the ruins built again do not put it back.
+        if(TrapLedger.Removed(id,"taken"))go.SetActive(false);
         return t;
     }
     // Self-contained parts (a prefab can hold them).
@@ -138,7 +140,8 @@ public abstract class TrapVariant : TrapMechanism
         if(!h.TryGetComponent<Collider>(out _)){var c=o.gameObject.AddComponent<SphereCollider>();c.isTrigger=true;c.radius=.35f;}
         return h;
     }
-    public virtual float HoldFor(TrapHandle h)=>data.hold/CharacterStats.AttackSpeed(CharacterStats.Points(data.skill));
+    // Sapper (R41.9): 15% quicker per rank.
+    public virtual float HoldFor(TrapHandle h)=>data.hold/CharacterStats.AttackSpeed(CharacterStats.Points(data.skill))/(1+.15f*ThiefArts.Rank("sapper"));
     public virtual string Verb(TrapHandle h,PlayerAttack who)=>h.title;
     public virtual bool Workable(TrapHandle h,PlayerAttack who,out string why){why="";return State!=TrapState.Destroyed;}
     public abstract void Work(TrapHandle h,PlayerAttack who);

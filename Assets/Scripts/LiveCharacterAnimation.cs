@@ -316,6 +316,7 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
         {
             gait?.Evaluate(Time.deltaTime);
             WeaponHold.After(GetComponent<CombatController>());
+            gait?.HoldSnapshot();
             GetComponent<CombatController>()?.AfterPose();
             gait?.CastArms(Time.deltaTime);
             ClimbGesture.After(this);

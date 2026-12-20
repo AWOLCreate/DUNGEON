@@ -578,7 +578,9 @@ public sealed partial class AbilityCaster : MonoBehaviour
     // callers that only want the worn share, and routed through the same EquipmentStats figure so the two cannot differ.
     public static float GearPower(Inventory pack,AbilityCategory c,ItemDefinition except=null)=>1+EquipmentStats.WornBonus(pack,c);
     // What this caster pays: mastery first, then any set that makes mana cheaper (EquipmentSets).
-    public float Cost(AbilityDefinition a)=>AbilityMastery.Cost(a)*(a.resource==AbilityResource.Mana?GearEffects.Mana(this):1);
+    // The price of the conduit is that of the one doing this spell's work (GearEffects.Mana for the spell); a spell that needs
+    // none pays none, whatever is held. It is applied here and nowhere else.
+    public float Cost(AbilityDefinition a)=>AbilityMastery.Cost(a)*(a.resource==AbilityResource.Mana?GearEffects.Mana(this,a):1);
     // EquipmentStats.SpellPower: 1 + what the attributes add x the conductivity the cast was committed with + what worn
     // (not held) gear adds, applied once. Outside a cast the conductivity reads 1.
     // A guest's pawn uses the attributes that guest reported.

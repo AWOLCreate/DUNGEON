@@ -150,7 +150,10 @@ public sealed partial class KistaWorld : MonoBehaviour
         Unreachable=0;
         for(int i=1;i<rooms.Count;i++)
         {
-            if(!Route(rooms[0].position,rooms[i].position) || !Route(rooms[i].position,rooms[0].position))
+            // From the floor nearest each room's centre: something standing there that carves the mesh (a den site,
+            // DenSite's obstacle) does not cut the room off.
+            Vector3 home=Nearest(rooms[0].position),there=Nearest(rooms[i].position);
+            if(!Route(home,there) || !Route(there,home))
             {Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");}
         }
         for(int i=wc;i<plan.ways.Count;i++)
@@ -176,6 +179,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         if(!DungeonParty.Guest)for(int i=wc;i<plan.ways.Count;i++)PassageDen(i);
         Debug.Log($"VI seed {plan.seed} day {plan.day} rooms {rooms.Count} passages {plan.ways.Count} inaccessible {Unreachable}");
     }
+    static Vector3 Nearest(Vector3 at)=>NavMesh.SamplePosition(at,out var hit,3f,NavMesh.AllAreas) && Mathf.Abs(hit.position.y-at.y)<1.5f?hit.position:at;
     static bool Route(Vector3 a,Vector3 b,bool direct=false)
     {
         var path=new NavMeshPath();

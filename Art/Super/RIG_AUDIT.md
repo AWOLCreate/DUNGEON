@@ -269,3 +269,46 @@ Runs RG170-RG185.
 - Channelled soul_drain: the drift was not in the pose. Per-frame trace with the holds off: both balls stay put relative to the caster through wind-up, channel and recovery; about 2.5 s in the Scavenger the trial aimed at had walked up and struck, and the stagger's knock-back moved the caster's whole body 4.6 cm. (Its approach also cut the channel to 0.5 s.) The trial now keeps the target where it stands: 2.25 s sustained, 1.2 cm with the holds off, 1.3 cm held, caster's position 0.0 mm, and both are asserted under 2 cm. No production change was needed.
 - RigCheck.Run 229/0; CastCheck.Spells 50/0; CastPoseCheck 12/0; CombatLabCheck 149/0; TrapCheck 49/0; TrapVariantCheck 113/0; AmbushCheck 56/0; SkillsCheck.Library 80/0.
 - Open: the six held sites above; props not reached by the trial (boss hazards, camp and guild stations, Hollowdeep dressing, title backdrop, worn gear) are swept by text, not tested one by one; walking on a slope not measured; network play unverified.
+
+## Pass 9 (branch sp/rig9): the open ledger rows
+
+Runs RG200-RG256. Trials: `RigCheck.Hands`, `RigCheck.Lean`, `RigCheck.More`, `RigCheck.Stride`, new `RigCheck.Nine` (`Assets/Editor/RigCheckNine.cs`), all inside `RigCheck.Run`.
+
+### Sprint lean at 30 fps (R51B.43)
+- Not a frame-rate fault. The lean the body is given is the same at every rate (18.460 to 18.466 degrees). The trial took its standing line before the body had settled, so whichever rate ran first read 0.9 to 1.5 degrees short (120 fps first gave the same shortfall at 120).
+- Trial fixed (4 s settle, 6 s baseline, rates 30, 120, 60, 120, 30): 18.10, 18.47, 18.82, 18.63, 18.19 degrees, spread 0.73 (under 1), arriving in 0.43 s each. No production change.
+
+### Wand hands (R3.20)
+- Each hand on the 24 mm Ashwood Wand, standing and running. Right: fingers 166, nearest joint 16.3 mm from the shaft's line, thumb tip 0 off its hinge. Left, before: closed to 228 with 2 joints inside the shaft and the thumb's middle joint 36 off (the torch hold laid over it). After (`DungeonGait.ThinHold`, in `CastArms`): fingers 162, no joint inside, thumb 0 off.
+
+### Schools (R6.15-R6.26, R18.11, R0.6)
+- New `CastSchoolArms` (arm gesture per school, two-bone IK at the arm's own lengths) and `ElementalAbilities` (Earth: stone_spear, tremor, boulder; Wind: wind_blade, gale, squall). Library 50 to 56, disciplines 10 to 12.
+- Measured from the arm track with effects hidden: Fire sweep 190 degrees; Lightning 0.07 s at 27.2 arm lengths a second; Ice straight (path 1.01x) with no overshoot; Arcane 795 degrees of circle; Divine both hands up and out; Healing hands 18 to 59 cm apart; Earth both hands low and ahead with a 9.8 cm lower stance (5.6 for the rest); Wind 509 degrees of circle after the release; Summoning lowered 0.60 over 0.62 s; Defence forearms crossed and held; Dark and Gravity pass their own lines. The two most alike (Healing and Ice) differ by 0.43 of an arm's length (0.3 asked).
+- Press, channel, toggle, charge: a press gathers 0.38 s and lets go; a toggle is the same gesture small (0.72 against 0.92 of an arm's length); a channel holds 1.42 s; a charge holds and deepens 1.45 s.
+- Contact sheets, effects hidden: `Art/Super/Rig/pass9/Schools_A.png`, `Schools_B.png`, `Kinds.png` (viewed).
+- Both hands on a greatstaff: the cast poses are one-handed and stood the staff upright at the side, its place for the second hand 1.7 to 2 arm lengths from that shoulder (31 to 43 cm off the shaft). The arms now keep the hold they had as the cast began; the second hand stays within 2 cm of its rest line, spacing changes 4.1 cm at most. With both hands on it the school's arm motion is small (5 to 17 cm); the body's cast carries it.
+
+### Walking on a slope (R4.8)
+- The measure now takes each foot against the ground under its own ball (`FootMeter` with `ground`). Before: walking up a 12 degree slope a ball went 5 cm under the surface and no planted foot was found; with the planted measure corrected the ball moved 266 cm a second (walk up) and 425 (jog up).
+- `GroundedFeet.Uneven`: each foot is carried to its own ground and laid along it, the pelvis lowers for the lower foot (`RigTuning.footGround`). After, six ways (walk and jog up, walk and jog down, across, strafe up): 4 cm a second at worst, a foot down at least 15% of the time. Flat ground unchanged (14 ways, worst 4 cm a second).
+
+### RigCheck.Nine
+- R2.11: the pose is finished once a frame (688 frames, 9 actions). In 593 frames with no injured carriage laid over, nothing writes a bone afterwards. Hurt, `InjuryPosture` (order 100) writes Spine, Chest and both Shoulders, and nothing else.
+- R2.12: a two-handed grip asked 3.4 to 4.9 arm lengths away (ahead, overhead, to the side): wrists at 0.62 to 0.98 of the arm, no bone longer by more than 0.06 mm, weapon and second hand stay put. A casting hand sent 3 m off stops at 0.985 of the arm.
+- R5.6: found, two-handed swings carried the forearm over the middle of the view (greatsword 26%, warhammer 35% of the strike). `FirstPersonViewModel.Aside` moves the arm (both, when joined) out of a cone about the aim (`RigTuning.viewAim`), let go slowly. After: nearest 0.057 of the picture's height in 6 strikes and 7 casts; a weapon crosses the aim for 8% of a strike at most.
+- R5.9: per frame, the first-person hand never moves while the body's is still (0 of 895 frames) and makes none of its 60 fast moves where the body's is not moving; in strikes the speeds match best with no shift (weakest 0.72); the blow falls within 0.19 of the hands' travel of one another; what is held is the same in both views every frame.
+- R5.12: an execution (dungeon.SwordFinisher) at six moments from the front, the side and between, `Art/Super/Rig/pass9/Execution.png` (viewed; from the front the creature stands between).
+- R6.1, nine strikes: wind back 8 to 57 cm or hips 13 to 37 degrees away; balls slide 0.6 cm at most; weight moves 2.8 to 7.8 cm onto the blow and the pelvis sinks 4.3 to 18 cm; hips, shoulders, hand fastest in that order; the hand carries on 27 to 157 cm past its fastest; it returns slower than it struck.
+- Found by the same trial and fixed: the pose jumped to the strike's place when an impact hold ended (25 to 29 cm in one frame after a heavy blow), now given back over 0.12 s (`CombatClash.PoseProgress`); a strike that ran its length cut to the stance (2 to 9 cm in the frame it ended), now left through its last pose and settled over its last fifth.
+
+### Open
+- With a staff in one hand, the first-person view shows little of a school's gesture: the view's own framing clamps the hand, so most of the sweep is out of the picture. Timing agrees; extent does not.
+- The dagger's Cut still slows from 8.5 to 0.9 m/s in three frames at its end (the clip's own return).
+- `InjuryPosture` on sp/injury6 adds arm carriage after the pose; the R2.11 trial allows the torso, shoulders, arms and hands to that layer and no fingers.
+- Network play unverified (multiplayer on hold).
+
+### Suites on the branch after merging master d8d1cc1 (RG240-RG256)
+- RG256 RigCheck.Run: "RIG results 274 checks, 0 failures". RG241 CastPoseCheck 12/0. RG242 CastCheck.Spells 56/0. RG243 CombatLabCheck 149/0. RG254 SkillsCheck.Rules 67/0 (after adding six shards for the Earth and Wind spells). RG255 ArmsCheck 21/0. RG248 GripCheck 66/0. RG249 BraceCheck 22/0. RG250 InjuryCheck 95/0. RG252 HandWall 75682/0.
+- Master's RigCheck failure (LEADB7, both hands on a greatstaff) was the trial merged without its fix; the fix is b8f55c0.
+- The strike's settle was shortened from its last fifth to its last eighth: at a fifth the warhammer's off hand left the haft by 5.9 cm in the Sweep (4.0 before and after). In the same run (RG240) the blow-from-the-left reading was 0.1 cm (4.4 in RG230 and RG256); its cause was not isolated.
+- Not the rig's: RG244 SkillsCheck.Library 80/7 (six spells pay 5 to 8% less mana than listed with a conduit held, from equipment's per-conduit mana price, 854c786; one companion healing line); RG246 ExecutionCheck 56/1 (16 of 19 distinct finishing poses, same on master in LEADB6); RG251 TorchCheck 4/1 (the throne does not generate on day 1, "Unreachable Kista section").
