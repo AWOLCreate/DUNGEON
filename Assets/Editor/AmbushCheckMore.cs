@@ -95,6 +95,29 @@ public static partial class AmbushCheck
             $"the alarm bell wakes allies: a stone across {wire.id} rings it ({bell.Rings} rings); the posted guard {Vector3.Distance(at,wire.Slack.transform.position):F1} m away heard it ({bell.Heard} heard), left its post ({post.WokeBy}) and the group knows where ({fact})");
         guard.Life.TakeDamage(guard.Life.CurrentHealth);
         foreach(var _ in Wait(.6f))yield return null;
+        // Rung by the player: a second guard posted by the line is woken and goes for that player.
+        {
+            wire.Repair(bell.group.id,out var rwhy); foreach(var _ in Wait(.3f))yield return null;
+            if(!wire.Live){Ok(false,$"{wire.id} could not be reset for the player trip ({wire.State}: {rwhy})");yield break;}
+            var at2=Floor(wire.Slack.transform.position+wire.Normal*4f);
+            if(!MonsterBrain.Fits(def,at2,out at2))at2=at;
+            var g2=CreatureVariants.Spawn(def,at2,Quaternion.LookRotation(Flat(wire.Mid-at2).normalized+Vector3.forward*.001f));
+            foreach(var _ in Frames(4))yield return null;
+            bell.group.members.Add(new ScavMember{id=bell.group.id+"/bell-guard2",brain=g2,role=ScavRole.Guard});
+            var post2=AmbushPost.Hold(g2,ScavRole.Guard,"test:bell-guard2",at2,wire.Mid-at2);
+            // The player stands on the far side of the line, out of the guard's reach, and the line is crossed by a player.
+            Put(Floor(wire.Mid-wire.Normal*2.5f));
+            foreach(var _ in Wait(.5f))yield return null;
+            float d0=Flat(g2.transform.position-p.transform.position).magnitude;
+            wire.Trip("player");
+            foreach(var _ in Wait(2f))yield return null;
+            float d1=Flat(g2.transform.position-p.transform.position).magnitude;
+            Ok(!post2.Holding && post2.WokeBy=="alarm" && post2.Alerted && post2.Quarry==hp && (g2.Target==hp || d1<d0-.3f),
+                $"rung by the player, the woken guard goes for that player through Alert (target {(g2.Target?g2.Target.name:"none")}; {d0:F1} m -> {d1:F1} m in 2 s)");
+            g2.Life.TakeDamage(g2.Life.CurrentHealth);
+            Put(Caravan());
+            foreach(var _ in Wait(.6f))yield return null;
+        }
     }
 
     // ---- Errands on foot -------------------------------------------------------------------------------------------------
@@ -194,7 +217,7 @@ public static partial class AmbushCheck
         // The ruins stop growing after day 3 (KistaWorld.Grow); a longer campaign's night is the same night without new
         // rooms: the run day, danger and the world's day advance and the once-per-night chain runs as usual.
         if(!grew){run.currentDay++;run.expeditionDangerLevel++;W.plan.day++;}
-        for(int i=0;i<400 && AmbushDirector.Live.NightsApplied==before;i++)yield return null;
+        for(float t0=Time.time;Time.time-t0<25 && AmbushDirector.Live.NightsApplied==before;)yield return null;
         foreach(var _ in Frames(5))yield return null;
         var errands=Errands();while(errands.MoveNext())yield return errands.Current;
         Data($"night to day {W.plan.day}: {(grew?"the ruins grew":"no growth after day 3 (trial advances the day)")}");
@@ -206,6 +229,7 @@ public static partial class AmbushCheck
         foreach(var l in rec.lines.Where(l=>l.Contains("ACCEPT")))Data(l);
         foreach(var l in rec.lines.Where(l=>l.Contains("REJECT")).Take(14))Data(l);
     }
+    static List<string> barricadeReloaded=new();
     static IEnumerator Forced(int seed)
     {
         var t=AmbushTuning.Live;var run=RunManager.Instance;
@@ -237,13 +261,35 @@ public static partial class AmbushCheck
             // Night 2 (day 3) with tuning that leaves room for the other patterns: the bait and new lines are switched off,
             // the budget and caps raised. The player made one of their lines safe (a repair to do).
             t.disabledKinds=new[]{"goldenbait","wire","alarm","net","pit","relocate"};t.perMember=8;t.maxBudget=40;t.maxChangesPerNight=10;t.localDanger=40;d3.changes=10;d3.coordination=1;
-            string fixLine="";
+            string fixLine="";barricadeReloaded=new();
             var theirs=TrapMechanism.All.OfType<Tripwire>().Where(x=>x && x.Live && x.owner=="Scavenger").OrderBy(x=>x.id).FirstOrDefault();
             if(theirs){theirs.Worked(theirs.Slack,p);if(theirs.State==TrapState.Disabled)fixLine=theirs.id;}
             Put(Caravan());
             int putOut0=W.PutOut;
             int crates0=W.GetComponentsInChildren<Transform>(true).Count(x=>x.name=="Crate (barricade)");
-            night=Overnight();while(night.MoveNext())yield return night.Current;
+            // Night 2 is walked through by hand: while its errands are still out the barricade waits in the book
+            // ("Building"); the book is saved and reloaded then, and the crates must still go up afterwards.
+            string midWait="no errand was out when the night was applied";
+            {
+                int before=AmbushDirector.Live.NightsApplied;
+                if(run.currentDay>=run.maxDays)run.currentDay=run.maxDays-1;
+                bool ok2=run.StayOvernightAtCaravan();
+                for(float t0=Time.time;Time.time-t0<25 && AmbushDirector.Live.NightsApplied==before;)yield return null;
+                yield return null;
+                var pend=AmbushLedger.Encounters.Where(e=>e.kind=="Barricade" && e.state=="Building").Select(e=>e.id).ToList();
+                int out2=Object.FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude).Length;
+                if(pend.Count>0 && out2>0)
+                {
+                    AmbushLedger.Store();AmbushLedger.Clear();AmbushLedger.Begin(W.plan.expedition);
+                    var back=AmbushLedger.Encounters.Where(e=>e.kind=="Barricade" && e.state=="Building").ToList();
+                    midWait=$"{pend.Count} barricade(s) waiting behind {out2} errand(s) when the book was saved and reloaded; after the reload {back.Count} still Building ({string.Join(", ",back.Select(e=>e.id+" x"+e.count+" facing "+e.facing.ToString("F1")))})";
+                    barricadeReloaded=pend;
+                }
+                else if(pend.Count==0)midWait=$"no barricade was pending ({out2} errands out)";
+                foreach(var _ in Frames(5))yield return null;
+                var errands=Errands();while(errands.MoveNext())yield return errands.Current;
+                if(!ok2)Ok(false,"the caravan's overnight choice was refused");
+            }
             var rec2=AmbushLedger.Nights.LastOrDefault();
             Dump(rec2,"forced night 2");
             var cands=AmbushDirector.Live.LastNight;
@@ -251,6 +297,9 @@ public static partial class AmbushCheck
             var bar=cands.FirstOrDefault(c=>c.kind=="barricade" && c.accepted);
             int crates=W.GetComponentsInChildren<Transform>(true).Count(x=>x.name=="Crate (barricade)");
             Ok(bar!=null && crates>crates0,$"forced on day 3: a barricade of breakable crates across a doorway of a room with another way out ({(bar!=null?bar.ToString():Why("barricade"))}; {crates-crates0} crates)");
+            var stood=barricadeReloaded.Select(id=>AmbushLedger.Find(id)).Where(e=>e!=null).ToList();
+            Ok(barricadeReloaded.Count>0 && stood.Count==barricadeReloaded.Count && stood.All(e=>e.state=="Standing" && W.transform.Find("Barricade "+e.id) && W.transform.Find("Barricade "+e.id).childCount>0),
+                $"a barricade pending when the book is reloaded mid-wait is still stacked ({midWait}; now {string.Join(", ",stood.Select(e=>e.id+" "+e.state+" "+e.outcome))})");
             var dark=cands.Where(c=>c.kind=="darkcorridor" && c.accepted).OrderByDescending(c=>AmbushLedger.Find(c.note)?.state=="Waiting").FirstOrDefault();
             var darkEnc=dark!=null?AmbushLedger.Find(dark.note):null;
             var darkPost=dark!=null?Object.FindObjectsByType<AmbushPost>(FindObjectsInactive.Exclude).FirstOrDefault(x=>x.Encounter==dark.note):null;
@@ -289,13 +338,22 @@ public static partial class AmbushCheck
             }
             // Day 5: everything but relocation switched off. Survivors free of posts walk to a new den (or did so on an
             // earlier night: day 2's rule already relocates patrols).
-            t.disabledKinds=new[]{"goldenbait","wire","alarm","barricade","darkcorridor","repair","net","pit"};
+            // Day 5 onward also allows a combination in one place (a bell on a line into a room plus a net over its floor):
+            // left switched on with relocation, the raised trial budget (perMember 8, cap 40) pays for it.
+                        t.disabledKinds=new[]{"goldenbait","wire","alarm","barricade","darkcorridor","repair","net","pit"};
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var rec5=AmbushLedger.Nights.LastOrDefault();
             Dump(rec5,"day 5 night");
             var r5=t.Day(5);
             Ok(rec5!=null && rec5.day==5 && rec5.accepted<=Mathf.Min(t.maxChangesPerNight,r5.changes) && t.Day(9)==r5,
                 $"day 5 ({r5.label}): {rec5?.accepted} changes within the cap {Mathf.Min(t.maxChangesPerNight,r5.changes)}; later days reuse the capped rule");
+            var c5=AmbushDirector.Live.LastNight;
+            var combo=c5.FirstOrDefault(c=>c.kind=="combo" && c.accepted);
+            var comboEnc=combo!=null?AmbushLedger.Find(combo.note):null;
+            var comboNet=combo!=null?TrapMechanism.All.OfType<NetTrap>().FirstOrDefault(x=>x && x.id==combo.tile+".net2."+combo.group):null;
+            var comboBell=combo!=null?Object.FindObjectsByType<AlarmBell>(FindObjectsInactive.Exclude).FirstOrDefault(b=>b.encounter.StartsWith(combo.note)):null;
+            Ok(combo!=null && comboEnc!=null && comboEnc.kind=="Combination" && comboNet && comboNet.Live && (comboBell && comboBell.wire && comboBell.wire.Live && comboBell.wire.owner=="Scavenger" && combo.paid>=AmbushPlanner.Net+AmbushPlanner.Alarm || comboEnc.outcome.Contains("fires put out") && combo.paid==AmbushPlanner.Net+AmbushPlanner.Lights && W.LitIn(System.Array.IndexOf(W.plan.rooms.Select(r=>r.id).ToArray(),combo.tile))==0),
+                $"day 5 accepts a sophisticated combination, a net over a room's floor with a bell on a line into it or with the room put in darkness, {combo?.paid} points ({(combo!=null?combo.ToString():string.Join("; ",c5.Where(c=>c.kind=="combo").Take(6).Select(c=>c.tile+": "+c.reason)))}; {comboEnc?.outcome}; net {(comboNet?comboNet.State.ToString():"none")}, bell on {(comboBell&&comboBell.wire?comboBell.wire.id:"none")})");
             var relLine=AmbushLedger.Nights.Where(n=>n.expedition==W.plan.expedition).SelectMany(n=>n.lines).LastOrDefault(l=>l.Contains("ACCEPT") && l.Contains(" relocate "));
             var relEnc=AmbushLedger.Encounters.LastOrDefault(e=>e.kind=="Relocation" && e.state=="Moved");
             var walkedTo=AmbushDirector.Live.Summary.LastOrDefault(l=>l.StartsWith("AMBUSH relocate") && l.Contains(" walked "));

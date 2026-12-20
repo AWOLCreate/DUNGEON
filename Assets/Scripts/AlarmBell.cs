@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 // Section 46, alarm line: a group hangs a bell cord on a tripwire in its territory (a component on a line already paid
@@ -32,6 +33,9 @@ public sealed class AlarmBell : MonoBehaviour
         AudioCuePlayer.Play("Metal",at,Bus.Environment,.75f);
         Stimulus.Emit(at,null,NoiseKind.Mechanism,95,1.5f);
         if(group==null)return;
+        // Tripped by a player: those who hear it go for that player (from where the line was crossed).
+        Health tripper=null;
+        if(by=="player")foreach(var pa in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude).OrderBy(x=>Vector3.Distance(x.transform.position,wire.Mid)))if(pa.TryGetComponent<Health>(out var ph) && !ph.IsDead){tripper=ph;break;}
         var e=new NoiseEvent{position=at,kind=NoiseKind.Mechanism,intensity=95,duration=1.5f,time=Time.time};
         foreach(var m in group.Alive)
         {
@@ -39,7 +43,8 @@ public sealed class AlarmBell : MonoBehaviour
             Heard++;
             group.Learn("alarm",at,-1,KistaWorld.Live?KistaWorld.Live.plan.day:0,wire.id+" tripped by "+by,m);
             var post=m.brain.GetComponent<AmbushPost>();
-            if(post && post.Holding)post.Wake("alarm");
+            if(post && post.Holding)post.Wake("alarm",tripper,wire.Mid);
+            else if(tripper && m.brain.enabled)m.brain.Alert(tripper.transform,wire.Mid);
         }
         Debug.Log($"AMBUSH alarm {wire.id} rang (tripped by {by}); {Heard} of {group.Survivors} members heard it");
         var rec=AmbushLedger.Find(encounter);if(rec!=null){rec.sprung++;rec.state="Rang";rec.outcome="tripped by "+by;AmbushLedger.Changed();}
