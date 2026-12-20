@@ -304,6 +304,84 @@ public static partial class PhaseIIITest
             Ex(closeGo && c.ExecutionLanded && c.LastExecutionDamage>0 && c.Aligned<.02f,$"tight space: hemmed in by walls behind and beside, a body in reach is finished with no alignment step (stepped {c.Aligned:F2} m; the strike's own footwork moved {closeMoved:F2} m), {c.LastExecutionDamage} damage");
             Object.Destroy(close.gameObject);
         }
+        // The highest solid surface under a point, ignoring the player and the given body (the step treads and the floor).
+        float? Tread(Vector3 from,Transform ignore,float depth)
+        {
+            float? best=null;
+            foreach(var hit in Physics.RaycastAll(from,Vector3.down,depth,~0,QueryTriggerInteraction.Ignore))
+            {
+                if(hit.collider.transform.IsChildOf(ignore) || hit.collider.transform.IsChildOf(p.transform))continue;
+                if(best==null || hit.point.y>best)best=hit.point.y;
+            }
+            return best;
+        }
+        // How far the bottom of the player's capsule is above whatever holds it up (a tread, its edge, the floor).
+        float Support(Transform ignore)
+        {
+            var cc=p.GetComponent<CharacterController>();float r=cc.radius*.95f;
+            var from=p.transform.position+cc.center-Vector3.up*(cc.height*.5f-r)+Vector3.up*.5f;
+            float best=9;
+            foreach(var hit in Physics.SphereCastAll(from,r,Vector3.down,1.5f,~0,QueryTriggerInteraction.Ignore))
+            {
+                if(hit.collider.transform.IsChildOf(ignore) || hit.collider.transform.IsChildOf(p.transform) || hit.distance<=0)continue;
+                best=Mathf.Min(best,hit.distance-.5f);
+            }
+            return Mathf.Max(0,best);
+        }
+        // Uneven stairs (R51B.18): steps of unequal rise between the player and the body, up and then down. The step in
+        // climbs or descends on the ground (the controller's own step offset), the blow lands at the body's core, and the
+        // player ends standing on a tread, never floating or sunk into a riser.
+        foreach(bool upward in new[]{true,false})
+        {
+            foreach(var _ in Fresh())yield return null;
+            foreach(var _ in Wait(.3f))yield return null;
+            var parts=new System.Collections.Generic.List<GameObject>();
+            // Uneven rises summing to 0.5 m: within the finisher's height rule (CombatTuning.executeStep 0.6 m).
+            float[] rises=upward?new[]{.09f,.16f,.11f,.14f}:new[]{.11f,.07f,.12f,.06f};
+            float top=rises.Sum();
+            var fwd=p.transform.forward;var rot=p.transform.rotation;
+            GameObject Block(Vector3 centre,Vector3 size){var b=GameObject.CreatePrimitive(PrimitiveType.Cube);b.transform.SetPositionAndRotation(centre,rot);b.transform.localScale=size;parts.Add(b);return b;}
+            // Treads 0.28 m deep from 0.4 m ahead; going down, the player starts on a landing at the top.
+            float h=upward?0:top;
+            for(int i=0;i<rises.Length;i++)
+            {
+                h+=upward?rises[i]:-rises[i];
+                float z=.4f+i*.28f;
+                if(h>.001f)Block(arena+fwd*(z+.14f)+Vector3.up*(h*.5f),new Vector3(2,h,.28f));
+            }
+            if(!upward)Block(arena+fwd*(-.4f)+Vector3.up*(top*.5f),new Vector3(2,top,1.5f));
+            Physics.SyncTransforms();
+            if(!upward){var cc=p.GetComponent<CharacterController>();cc.enabled=false;p.transform.position=arena+Vector3.up*(top+.05f);cc.enabled=true;}
+            foreach(var _ in Wait(.4f))yield return null;
+            foreach(var _ in Make("Scavenger",c.ExecuteReach+.2f,3000))yield return null;
+            var climb=made;
+            // On the tread under it (or the floor at the bottom going down).
+            var feet=climb.transform.position;
+            float ground=Tread(feet+Vector3.up*2,climb.transform,4)??feet.y;
+            climb.transform.position=new Vector3(feet.x,ground,feet.z);Physics.SyncTransforms();
+            yield return null;
+            float rise=climb.transform.position.y-p.transform.position.y;
+            var start=p.transform.position;
+            bool offeredStair=c.Finishable()==climb;
+            float startGap=Vector3.ProjectOnPlane(climb.transform.position-p.transform.position,Vector3.up).magnitude;
+            bool goStair=c.Execute();
+            float worst=0;
+            while(Running())
+            {
+                // Clearance between the player's feet and the tread under them, every frame.
+                worst=Mathf.Max(worst,Support(climb.transform));
+                yield return null;
+            }
+            bool landedStair=c.ExecutionLanded;
+            foreach(var _ in Wait(.3f))yield return null;
+            float floorGap=Support(climb.transform);
+            bool standing=floorGap<.06f && p.GetComponent<CharacterController>().isGrounded;
+            Ex(offeredStair && goStair && landedStair && c.LastExecutionDamage>0 && standing,
+                $"uneven stairs {(upward?"up":"down")} (rises {string.Join("/",rises.Select(r=>r.ToString("F2")))} m): a body {rise:+0.00;-0.00} m {(upward?"above":"below")} is finished with {c.Variant.clip}, {c.LastExecutionDamage} damage; stepped {Vector3.Distance(start,p.transform.position):F2} m, largest gap under the capsule during the strike {worst:F2} m, ends grounded on a tread ({standing}, {floorGap:F2} m; offered {offeredStair}, begun {goStair}, landed {landedStair}, began {startGap:F2} m from the body, alignment step {c.Aligned:F2} m)");
+            Object.Destroy(climb.gameObject);
+            foreach(var b in parts)Object.DestroyImmediate(b);
+            Physics.SyncTransforms();
+        }
         view.SetThirdPerson(true);
         // And the completed exit, already seen in 3. A death of the target during the strike:
         foreach(var _ in Fresh())yield return null;
@@ -370,6 +448,20 @@ public static partial class PhaseIIITest
             var sword=Variant(ExecutionFamily.Blade);
             Ex(katana && one.family==ExecutionFamily.Curved && two.family==ExecutionFamily.Curved && one.clip=="FinishDraw" && ExecutionVariants.Authored("FinishDraw") && one.clip!=sword.clip && one.pace<sword.pace,
                 $"the Iron Katana ({(katana?katana.id:"missing")}) finishes with its own {one.name} ({one.clip}, pace {one.pace:F2} against the arming sword's {sword.pace:F2}) in one hand and two");
+        }
+        // R21.15, R21.16: the shipped wand, grimoire and runic gauntlet each finish with their own pose, distinct from the
+        // staff's discharge and the bare-handed combination, with the low-body and large-body adaptations.
+        foreach(var (path,fam,clip) in new[]{("Loadout/Conduits/ConduitWand",ExecutionFamily.Wand,"FinishBurst"),
+            ("Loadout/Conduits/ConduitGrimoire",ExecutionFamily.Tome,"FinishSeal"),("Loadout/Conduits/ConduitGauntlet",ExecutionFamily.Gauntlet,"FinishRune")})
+        {
+            var item=Resources.Load<ItemDefinition>(path);
+            var v=ExecutionVariants.For(item,false,false,ExecutionShape.Humanoid);
+            var low=ExecutionVariants.For(item,false,false,ExecutionShape.Low);
+            var big=ExecutionVariants.For(item,false,false,ExecutionShape.Large);
+            var odd=ExecutionVariants.For(item,false,false,ExecutionShape.Nonhumanoid);
+            var staff=Variant(ExecutionFamily.Focus);var bare=Variant(ExecutionFamily.Unarmed);
+            Ex(item && v.family==fam && v.clip==clip && ExecutionVariants.Authored(clip) && v.clip!=staff.clip && v.clip!=bare.clip && ExecutionVariants.Authored(low.clip) && low.clip!=clip,
+                $"the {(item?item.displayName:"missing "+path)} ({(item?item.id:"")}, conduit {(item?item.conduit.ToString():"")}) finishes with its own {v.name} ({v.clip}, pace {v.pace:F2}); low body {low.clip}, large {big.clip}, nonhumanoid {odd.clip}");
         }
         Ex(ExecutionVariants.Clips.All(ExecutionVariants.Authored),"every finishing pose is in the baked strike library: "+string.Join(", ",ExecutionVariants.Clips.Where(x=>!ExecutionVariants.Authored(x))));
 
@@ -472,12 +564,23 @@ public static partial class PhaseIIITest
         for(int i=0;i<3;i++)yield return null;
         var baseline=Measure();drawsOff=baseline.d;batchesOff=baseline.b;offN=1;
         int shells0=UnblockableGlow.ShellCount;
+        // Secondary cues (R22.12): the creature's own sounds at the launch, the pulse pattern, and the silhouette brightening
+        // as rendered (mean light over the body's pixels before and while it glows).
+        var heardCues=new System.Collections.Generic.List<string>();
+        System.Action<string,Bus,AudioSource> cueEar=(k,b,s)=>heardCues.Add(k);
+        Color[] Light(){var rt=RenderTexture.GetTemporary(320,180,24);meter.targetTexture=rt;meter.Render();var last=RenderTexture.active;RenderTexture.active=rt;
+            var tex=new Texture2D(320,180,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,320,180),0,0);RenderTexture.active=last;meter.targetTexture=null;RenderTexture.ReleaseTemporary(rt);
+            var px=tex.GetPixels();Object.DestroyImmediate(tex);return px;}
+        var lightOff=Light();Color[] lightOn=null;
+        int keepRate=Time.captureFramerate;Time.captureFramerate=240;
+        AudioCuePlayer.Played+=cueEar;
         lunger.enabled=false;swiper.enabled=false;
         launch.Invoke(lunger,new object[]{lunge});
         launch.Invoke(swiper,new object[]{swipe});
         lunger.enabled=true;swiper.enabled=true;
         float early=0,late=0,peak=0;bool swiperGlow=false,slot=false,pulsed=false;
         float accentGap=float.MaxValue;bool accentSeen=false;int extra=0;
+        int pulsePeaks=0;float prevLv=0,prevSlope=0;
         t0=Time.time;
         while(lunger.Committed && Time.time-t0<lunge.startup+lunge.active)
         {
@@ -485,6 +588,9 @@ public static partial class PhaseIIITest
             if(a<lunge.startup*.3f)early=Mathf.Max(early,lv);
             if(a>lunge.startup*.5f && a<lunge.startup*.7f)late=Mathf.Max(late,lv);
             UnblockableGlow.Level(a,lunge.startup,lunge.active,out bool pul);pulsed|=pul;
+            if(pul){float slope=lv-prevLv;if(prevSlope>0 && slope<0)pulsePeaks++;if(Mathf.Abs(slope)>1e-4f)prevSlope=slope;}
+            prevLv=lv;
+            if(lightOn==null && a>lunge.startup*.55f && a<lunge.startup*.78f)lightOn=Light();
             peak=Mathf.Max(peak,lv);
             swiperGlow|=UnblockableGlow.Glowing(swiper);
             slot|=lunger.GetComponentsInChildren<Renderer>().Any(UnblockableGlow.HasSlot);
@@ -500,6 +606,14 @@ public static partial class PhaseIIITest
         Ex(!lunge.blockable && swipe.blockable,"the Hound's lunge is unblockable by definition, its swipe is not");
         Ex(early>0 && late>early && peak>=.99f && pulsed && slot,$"the lunge glows crimson from the wind-up ({early:F2}), builds ({late:F2}), pulses before release and peaks ({peak:F2}) on the body's own renderers");
         Ex(!swiperGlow,"the blockable swipe never glows");
+        AudioCuePlayer.Played-=cueEar;
+        Time.captureFramerate=keepRate;
+        // Silhouette brightening: the pixels the glow changed, and how much brighter they are (luminance).
+        int litPx=0;float gain=0,redGain=0;
+        if(lightOn!=null)for(int i=0;i<lightOff.Length;i++){float d=(lightOn[i].r*.3f+lightOn[i].g*.59f+lightOn[i].b*.11f)-(lightOff[i].r*.3f+lightOff[i].g*.59f+lightOff[i].b*.11f);if(d>.02f){litPx++;gain+=d;redGain+=lightOn[i].r-lightOff[i].r;}}
+        if(litPx>0){gain/=litPx;redGain/=litPx;}
+        Ex(heardCues.Contains("Lunge") && litPx>40 && gain>.04f && redGain>gain,
+            $"secondary cues: the Hound's own sounds at the launch ({string.Join(", ",heardCues.Distinct())}, played muted), {pulsePeaks} pulse peaks sampled live in the last 30% of the wind-up (frame-limited; the full pattern is the next line), the silhouette brightens: {litPx} pixels of the rendered body light up by {gain:F2} in luminance ({redGain:F2} in red) with its crimson rim");
         Ex(accentSeen && accentGap<.15f,$"the striking limb carries the accent through the wind-up (socket {lunge.socket}, {(accentGap<1e9f?accentGap:-1):F3} m from the joint)");
         {
             double dOff=offN>0?drawsOff/offN:0,bOff=offN>0?batchesOff/offN:0,dOn=onN>0?drawsOn/onN:0,bOn=onN>0?batchesOn/onN:0;
@@ -522,6 +636,25 @@ public static partial class PhaseIIITest
         lunger.Life.TakeDamage(lunger.Life.CurrentHealth+5);
         for(int i=0;i<10;i++)yield return null;
         Ex(lit && !UnblockableGlow.Glowing(lunger) && UnblockableGlow.Cancelled>cut,"a lunge cut short (the hound killed mid wind-up) takes its glow with it");
+        {
+            // The pulse pattern as the glow itself draws it: a fresh lunge held at 61 ages across the last 30% of its
+            // wind-up, one frame each, reading the level the glow painted.
+            var pulser=Winding("Lunge",out var pulseLunge);
+            yield return null;yield return null;
+            pulser.enabled=false;
+            launch.Invoke(pulser,new object[]{pulseLunge});
+            var beganField=typeof(MonsterBrain).GetField("began",BindingFlags.NonPublic|BindingFlags.Instance);
+            var levels=new System.Collections.Generic.List<float>();
+            for(int k=0;k<=60;k++)
+            {
+                beganField.SetValue(pulser,Time.time-pulseLunge.startup*(.7f+.3f*k/60f));
+                yield return null;
+                levels.Add(UnblockableGlow.LevelOf(pulser));
+            }
+            int peaks=0;for(int k=1;k+1<levels.Count;k++)if(levels[k]>levels[k-1] && levels[k]>=levels[k+1] && levels[k]>levels.Min()+.05f)peaks++;
+            Ex(peaks==3,$"pulse pattern: {peaks} pulses in the last 30% of the wind-up as the glow draws it (levels {levels.Min():F2} to {levels.Max():F2})");
+            Object.Destroy(pulser.gameObject);
+        }
         Ex(UnblockableGlow.MaterialsMade==1,$"one shared glow material for the whole run ({UnblockableGlow.MaterialsMade}); intensity by property block");
         Object.Destroy(lunger.gameObject);Object.Destroy(swiper.gameObject);
 
@@ -559,6 +692,9 @@ public static partial class PhaseIIITest
             case ExecutionFamily.Focus:w.conduit=ConduitKind.Staff;break;
             case ExecutionFamily.Bow:w.weapon=WeaponClass.Bow;two=true;break;
             case ExecutionFamily.Curved:w.weapon=WeaponClass.Sword;w.id="trial.katana";break;
+            case ExecutionFamily.Wand:w.conduit=ConduitKind.Wand;break;
+            case ExecutionFamily.Tome:w.conduit=ConduitKind.Grimoire;break;
+            case ExecutionFamily.Gauntlet:w.conduit=ConduitKind.RunicGauntlet;break;
         }
         var v=ExecutionVariants.For(none?null:w,two,shield,ExecutionShape.Humanoid);
         Object.DestroyImmediate(w);
