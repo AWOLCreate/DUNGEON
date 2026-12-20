@@ -394,7 +394,7 @@ public sealed class DungeonGait
                 // Divine: an open posture, the chest lifted and the stance rising.
                 case AbilityDiscipline.DivineMagic:c=new CastBody{name="Divine",sink=-.012f,hipAway=0,chestAway=0,gatherPitch=-5,driveHip=0,driveChest=0,drivePitch=-2,w=8,z=.9f};break;
                 // Dark: restrained tension, hunched and held in.
-                case AbilityDiscipline.Necromancy:case AbilityDiscipline.ShadowArts:c=new CastBody{name="Dark",sink=.035f,hipAway=3,chestAway=2,gatherPitch=6,driveHip=2,driveChest=3,drivePitch=2,w=9,z=.95f};break;
+                case AbilityDiscipline.Necromancy:case AbilityDiscipline.ShadowArts:c=new CastBody{name="Dark",sink=.03f,hipAway=7,chestAway=10,gatherPitch=-3,driveHip=3,driveChest=5,drivePitch=2,w=9,z=.95f};break;   // drawn in and turned away, pulling
                 // Earth (the Gravity school): a grounded push, low and straight.
                 case AbilityDiscipline.GravityMagic:c=new CastBody{name="Earth",sink=.075f,hipAway=2,chestAway=2,gatherPitch=3,driveHip=1,driveChest=2,drivePitch=9,w=10,z=.7f};break;
                 case AbilityDiscipline.UtilityMagic:c=Plain.Scaled(.6f,1,"");c.name="Utility";break;
