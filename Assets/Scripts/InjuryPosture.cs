@@ -116,8 +116,10 @@ public sealed class InjuryPosture : MonoBehaviour
             roll+=Side*state.Limp*moving*bump*4.5f;
             pitch+=state.Limp*moving*bump*2.5f;
             limpBump=state.Limp*moving*bump;
-            // The staff's support follows the step itself (full at the step's peak once the limp and the walk are established).
-            staffBump=bump*Mathf.Clamp01(moving*5)*Mathf.Clamp01(state.Limp*1.6f);
+            // The staff's support: held most of the way down as a walking stick while the limp is established (staffCarry), the
+            // rest following the step itself, so each step moves it only a little.
+            float carry=InjuryTuning.Live.staffCarry;
+            staffBump=Mathf.Clamp01(moving*5)*Mathf.Clamp01(state.Limp*1.6f)*(carry+(1-carry)*bump);
         }
         // Hit reaction: pushed away from the blow.
         if(hit)
@@ -255,7 +257,7 @@ public sealed class InjuryPosture : MonoBehaviour
                     if(len>.05f && to.y/len>needY)
                     {
                         var h=Vector3.ProjectOnPlane(to,Vector3.up);if(h.sqrMagnitude<1e-6f)h=-visual.forward;
-                        h=(h.normalized+visual.right*(first==0?-.5f:.5f)).normalized;
+                        h=(h.normalized+visual.right*(first==0?-1f:1f)).normalized;   // beside the body, clear of the legs
                         var want=h*Mathf.Sqrt(1-needY*needY)+Vector3.up*needY;
                         Quaternion.FromToRotation(to/len,want).ToAngleAxis(out float ang,out var axis);
                         if(ang>180)ang-=360;
