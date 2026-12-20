@@ -95,6 +95,14 @@ public static class GuardWarningCheck
             // Engagement watchdog (setup only): no wind-up yet and the Hound has not left its spot after 6 s: next spot.
             if(windups==0 && Time.time-placed>6 && Vector3.Distance(foe.transform.position,at)<.5f && spot+1<spots.Count)
             {
+                {
+                    var p=foe.transform.position;float rad=foe.Size*.96f;var dir=Vector3.ProjectOnPlane(who.transform.position-p,Vector3.up).normalized;
+                    var cast=Physics.CapsuleCastAll(p+Vector3.up*(rad+.07f),p+Vector3.up*(foe.data.height-rad),rad,dir,.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                    var down=Physics.RaycastAll(p+dir*.1f+Vector3.up*.27f,Vector3.down,.65f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                    UnityEngine.AI.NavMesh.SamplePosition(p,out var nav,2,UnityEngine.AI.NavMesh.AllAreas);
+                    Debug.Log($"GUARD note: stranded spot {p}: navmesh {nav.position} ({nav.position.y-p.y:+0.00;-0.00} m); toward the player the body cast hits "+string.Join("; ",cast.Select(h=>$"{h.collider.name} ({h.collider.GetType().Name}, d {h.distance:0.000}, normal {h.normal}, top {h.collider.bounds.max.y-p.y:+0.00;-0.00} m, trigger {h.collider.isTrigger})"))+
+                        "; ground under the next step: "+string.Join("; ",down.Select(h=>$"{h.collider.name} (d {h.distance:0.00}, normal y {h.normal.y:0.00})")));
+                }
                 Debug.Log($"GUARD note: Hound stuck at {at} (state {foe.State}, target {(foe.Target?foe.Target.name:"none")}); trying spot {spot+1} of {spots.Count}");
                 UnityEngine.Object.Destroy(foe.gameObject);
                 at=spots[++spot];foe=Spawn(at);placed=Time.time;

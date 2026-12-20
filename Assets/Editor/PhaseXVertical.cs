@@ -102,6 +102,13 @@ public static class PhaseXVertical
             var over=Physics.OverlapBox(lift.cage.position+Vector3.up*3f,new Vector3(1.35f,.25f,1.35f),lift.cage.rotation,~0,QueryTriggerInteraction.Collide);
             Debug.Log($"X note lift {lift.key}: position {lift.Position:0.000} target {lift.Target} moving {lift.Moving} stuck {f?.GetValue(lift)} waiting {w?.GetValue(lift)}; cage {lift.cage.position}, lift base {lift.transform.position}; player {me.transform.position} (local {lift.transform.InverseTransformPoint(me.transform.position)}), climbing {me.Climbing}; under the cage: {string.Join(", ",under.Select(c=>c.name+(c.GetComponentInParent<CharacterController>()?"[CC]":"")+(c.GetComponentInParent<MonsterBrain>()?"[monster]":"")))}; over: {string.Join(", ",over.Select(c=>c.name+(c.GetComponentInParent<CharacterController>()?"[CC]":"")+(c.GetComponentInParent<MonsterBrain>()?"[monster]":"")))}");
         };
+        // The ride checks below are about the lift, not wildlife: creatures in and around its shaft are sent away first
+        // (seed 27 had a Hound idling under the cage, which stopped it for good; the lift's answer to a body in its way is
+        // checked on its own at the end).
+        steps.Enqueue(("clear the shaft",()=>{
+            foreach(var s in UnityEngine.Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))s.enabled=false;
+            foreach(var m in MonsterBrain.Living.ToArray())if(m && Vector3.ProjectOnPlane(m.transform.position-lift.transform.position,Vector3.up).magnitude<10)UnityEngine.Object.Destroy(m.gameObject);
+            return true;},2));
         steps.Enqueue(("board the lift",()=>{Put(lift.cage.position+Vector3.up*.3f);deck0=lift.cage.position.y;return true;},2));
         steps.Enqueue(("ride up",()=>lift.Position>=1 && !lift.Moving,1500));
         steps.Enqueue(("arrive at the top",()=>{
@@ -122,5 +129,16 @@ public static class PhaseXVertical
         steps.Enqueue(("descend",()=>lift.Position<=0 && !lift.Moving,1500));
         steps.Enqueue(("down safe",()=>{var l=lift.cage.InverseTransformPoint(me.transform.position);
             Ok(Mathf.Abs(l.y-.24f)<.35f,$"riding down keeps the player on the deck ({l.y:0.00})");return true;},1));
+        // A body under a sinking cage: it stops short (never crushes) and goes back up to the landing it left, with the
+        // rider still on the deck, instead of hanging mid-shaft.
+        MonsterBrain under=null;float lowest=1;
+        steps.Enqueue(("ride up again",()=>{Put(lift.cage.position+Vector3.up*.3f);return lift.Position>=1 && !lift.Moving;},1500));
+        steps.Enqueue(("a creature under the cage",()=>{
+            under=UnityEngine.Object.Instantiate(Resources.Load<MonsterDefinition>("Hunt/Hound").prefab,lift.transform.position,lift.transform.rotation).GetComponent<MonsterBrain>();
+            under.enabled=false;lowest=1;return true;},2));
+        steps.Enqueue(("blocked going down",()=>{lowest=Mathf.Min(lowest,lift.Position);return lowest<.95f && lift.Position>=1 && !lift.Moving;},1500));
+        steps.Enqueue(("back at the top",()=>{var l=lift.cage.InverseTransformPoint(me.transform.position);
+            Ok(lowest>.05f && lift.Position>=1 && Mathf.Abs(l.y-.24f)<.35f,$"a creature under the cage stops it short ({lowest:0.00} of the way down at the lowest) and it returns to the top with the rider on the deck ({l.y:0.00})");
+            if(under)UnityEngine.Object.Destroy(under.gameObject);return true;},1));
     }
 }
