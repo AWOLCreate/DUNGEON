@@ -53,7 +53,7 @@ public sealed class DungeonGait
             var data=Resources.Load<TextAsset>("DungeonCombat");
             if(!data)return false;
             strikes=new Bank(data);
-            foreach(var extra in new[]{"DungeonRush","DungeonContext","DungeonEvasion","DungeonClash","DungeonHands"})
+            foreach(var extra in new[]{"DungeonRush","DungeonContext","DungeonEvasion","DungeonClash","DungeonHands","DungeonGrips"})
             {
                 var more=Resources.Load<TextAsset>(extra);
                 if(!more)continue;

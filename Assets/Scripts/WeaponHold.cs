@@ -311,6 +311,67 @@ public sealed class WeaponHold : MonoBehaviour
             g.guard=new[]{K(0,.06f,.24f,.28f,-.6f,.78f,.18f)};
             all["MovesLongbow"]=g;
         }
+        // Section 10 (sp-equipment): the two-handed grips of the versatile families, each with its own blows.
+        // A one-handed sword taken in both hands: the left hand closes under the right on the short grip. The arming sword,
+        // the longsword and the katana each have their own set (section 10) over these weapon paths: a descending diagonal,
+        // a rising cut, an overhead finish, a plunging thrust, the katana's flowing horizontal cut.
+        foreach(var (set,prefix) in new[]{("MovesSwordTwo","swordtwo."),("MovesLongswordTwo","longswordtwo."),("MovesKatanaTwo","katanatwo.")})
+        {
+            var g=new Grip{kind=Kind.TwoHands,span=.11f,right=.055f};
+            g.stance=new[]{K(0,.08f,.06f,.3f,-.2f,.82f,.52f),K(1,.08f,.07f,.29f,-.22f,.83f,.5f)};
+            g.guard=new[]{K(0,.02f,.22f,.28f,-.62f,.74f,.24f)};
+            g.moves[prefix+"Diagonal"]=Path_(g.stance,
+                K(.27f,.26f,.48f,.06f,.35f,.55f,-.75f),K(.38f,.2f,.38f,.28f,.4f,.6f,.7f),K(.47f,.02f,.16f,.4f,-.35f,-.25f,.9f),
+                K(.6f,-.2f,0,.28f,-.75f,-.4f,.5f),K(.8f,-.22f,0,.14f,-.7f,-.42f,-.45f));
+            g.moves[prefix+"Rising"]=Path_(g.stance,
+                K(.26f,-.24f,0,.12f,-.7f,-.42f,-.45f),K(.38f,-.16f,.02f,.3f,-.55f,-.35f,.75f),K(.47f,.02f,.18f,.4f,.3f,.35f,.9f),
+                K(.6f,.2f,.42f,.26f,.6f,.65f,.4f),K(.8f,.22f,.45f,.08f,.45f,.8f,-.3f));
+            var over=Path_(g.stance,
+                K(.3f,.06f,.62f,.04f,0,.2f,-1),K(.4f,.04f,.55f,.25f,0,.95f,.3f),K(.48f,.02f,.22f,.4f,0,.1f,1),
+                K(.58f,0,-.02f,.35f,0,-.55f,.75f),K(.78f,.04f,-.02f,.3f,0,-.45f,.85f));
+            g.moves[prefix+"Overhead"]=over;g.moves[prefix+"Crown"]=over;
+            g.moves[prefix+"Plunge"]=Path_(g.stance,
+                K(.3f,.14f,.1f,-.06f,-.05f,.1f,1),K(.46f,.03f,.16f,.42f,0,.05f,1),K(.62f,.03f,.16f,.41f,0,.05f,1),K(.82f,.08f,.1f,.22f,-.1f,.3f,.95f));
+            var flow=Path_(g.stance,
+                K(.24f,.28f,.2f,.04f,.6f,.4f,-.65f),K(.36f,.22f,.16f,.26f,.95f,.05f,.3f),K(.46f,.02f,.14f,.38f,.05f,0,1),
+                K(.58f,-.22f,.14f,.26f,-.9f,-.05f,.4f),K(.76f,-.26f,.1f,.08f,-.65f,-.2f,-.7f));
+            g.moves[prefix+"Flow"]=flow;g.moves[prefix+"Flow2"]=flow;
+            all[set]=g;
+        }
+        // A mace or scepter in both hands: planted rotational cleaves, the weight swung through the hips, and a crushing blow.
+        {
+            var g=new Grip{kind=Kind.TwoHands,span=.13f,right=.065f,slide=.06f};
+            g.stance=new[]{K(0,.1f,.02f,.22f,-.45f,.85f,.25f),K(1,.1f,.03f,.21f,-.47f,.84f,.25f)};
+            g.guard=new[]{K(0,.02f,.22f,.26f,-.9f,.4f,.15f)};
+            var wheel=Path_(g.stance,
+                K(.28f,.34f,.18f,-.06f,.55f,.25f,-.8f),K(.4f,.26f,.12f,.26f,.95f,0,.3f),K(.5f,.02f,.1f,.42f,.05f,-.05f,1),
+                K(.62f,-.28f,.1f,.24f,-.95f,-.05f,.3f),K(.8f,-.34f,.08f,0,-.6f,-.2f,-.75f));
+            g.moves["macetwo.Wheel"]=wheel;
+            var back=Mirror(wheel);back[0]=wheel[0];back[^1]=wheel[^1];
+            g.moves["macetwo.WheelBack"]=back;
+            g.moves["macetwo.Crush"]=Path_(g.stance,
+                K(.32f,.1f,.55f,-.04f,.15f,.1f,-1),K(.43f,.05f,.52f,.24f,0,.95f,.3f),K(.5f,.02f,.16f,.42f,0,.05f,1),
+                K(.6f,0,-.12f,.36f,0,-.85f,.52f),K(.82f,.02f,-.12f,.34f,0,-.8f,.6f));
+            all["MovesMaceTwo"]=g;
+        }
+        // A staff braced in both hands, held wide like a quarterstaff: a jab, swings from either side and a low sweep.
+        {
+            var g=new Grip{kind=Kind.TwoHands,span=.46f,right=.23f,slide=-.42f};
+            g.stance=new[]{K(0,.04f,.12f,.26f,-.35f,.75f,.55f),K(1,.04f,.13f,.25f,-.36f,.76f,.54f)};
+            g.guard=new[]{K(0,0,.26f,.28f,-.95f,.25f,.1f)};
+            g.moves["stafftwo.Jab"]=Path_(g.stance,
+                K(.22f,.12f,.1f,.02f,-.2f,.3f,.93f),K(.4f,.02f,.14f,.34f,-.05f,.15f,1),K(.56f,.02f,.14f,.33f,-.05f,.15f,1),K(.8f,.06f,.12f,.24f,-.25f,.55f,.8f));
+            var swing=Path_(g.stance,
+                K(.26f,.26f,.2f,0,.7f,.45f,-.55f),K(.38f,.2f,.2f,.24f,.9f,.3f,.3f),K(.47f,0,.2f,.36f,.1f,.2f,1),
+                K(.6f,-.22f,.18f,.24f,-.9f,.2f,.4f),K(.8f,-.26f,.14f,.06f,-.7f,.1f,-.7f));
+            g.moves["stafftwo.SwingR"]=swing;
+            var other=Mirror(swing);other[0]=swing[0];other[^1]=swing[^1];
+            g.moves["stafftwo.SwingL"]=other;
+            g.moves["stafftwo.Sweep"]=Path_(g.stance,
+                K(.28f,.26f,-.1f,-.02f,.6f,-.3f,-.75f),K(.4f,.22f,-.18f,.22f,.85f,-.45f,.25f),K(.48f,0,-.22f,.36f,.05f,-.55f,.85f),
+                K(.6f,-.24f,-.2f,.22f,-.85f,-.45f,.3f),K(.8f,-.26f,-.12f,.02f,-.6f,-.3f,-.75f));
+            all["MovesStaffTwo"]=g;
+        }
         return all;
     }
 }
