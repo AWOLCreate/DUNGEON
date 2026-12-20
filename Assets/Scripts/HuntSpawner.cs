@@ -16,6 +16,11 @@ public sealed class HuntSpawner : MonoBehaviour
     float next;
     int sent;
     public bool Complete=>sent>=count && actors.Count==0;
+    // Section 49: a den that has not sent yet is the abstract record of its creatures. The population ledger reads these.
+    public int Sent=>sent;
+    public int Pending=>enabled && monster?Mathf.Max(0,count-sent):0;
+    // Came after the day's first population (a night arrival, a reinforcement): counted, but not part of the initial figure.
+    public bool addition;
     void Start(){next=Time.time+delay;}
     void Update()
     {

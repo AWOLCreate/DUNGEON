@@ -5,8 +5,14 @@ using Random=UnityEngine.Random;
 
 // Phase IX: what creatures are to one another, where they live, and lying in wait.
 // Creature-against-creature blows go through the same Health and strike sweep as blows on players.
-// A creature killed by another keeps its corpse and can be carved once, like any other.
-public enum Relation { Neutral, Allied, Territorial, Hostile, Predator, Prey }
+// A creature killed by another keeps its corpse; it gives a harvest only if a player's damage took health from it in that
+// life (section 37: HarvestRight, enforced by Carvable).
+// Section 36: the seven relations, and the bounds that keep creatures from emptying the dungeon among themselves
+// (EcologyTuning.conflict: threat and group size, a casualty budget, spacing, a cooldown, yielding, a pursuit limit).
+// Prey is the spec's "fearful toward its hunter": it runs from one that is coming for it. Fearful runs from the sight of the
+// other kind whether hunted or not. Opportunistic attacks only a rival that is already hurt or badly outnumbered.
+// New values are added at the end: the numbers are serialized.
+public enum Relation { Neutral, Allied, Territorial, Hostile, Predator, Prey, Fearful, Opportunistic }
 
 [Serializable]
 public struct KinRule
@@ -38,6 +44,11 @@ public sealed class KinTuning
         // Phase X: a Deepcrawler drops on anything small enough to carry off.
         new(Tribe.Deepcrawler,Tribe.Scavenger,Relation.Predator),
         new(Tribe.Deepcrawler,Tribe.Burrower,Relation.Predator),
+        // Section 36: a Scavenger finishes off a Burrower that something has already brought low, and wants no part of a
+        // Crystalback; a Burrower gives a Crystalback's seam a wide berth.
+        new(Tribe.Scavenger,Tribe.Burrower,Relation.Opportunistic),
+        new(Tribe.Scavenger,Tribe.Crystalback,Relation.Fearful),
+        new(Tribe.Burrower,Tribe.Crystalback,Relation.Fearful),
     };
     // A predator takes prey it sees within this range, and is sated for a while after a kill.
     [Min(0)] public float preyRange=9, sated=120;
@@ -75,6 +86,11 @@ public sealed partial class MonsterBrain
             var how=rules.Of(data.tribe,other.data.tribe);
             if(how==Relation.Allied || how==Relation.Neutral)continue;
             float d=Flat(other.Pos-Pos).magnitude;
+            if(how==Relation.Fearful)
+            {
+                if(d<rules.shyRange && d>Size+other.Size+1 && Visible(other.Life,false)){shyUntil=Time.time+rules.shySeconds;shyFrom=other.Pos;}
+                continue;
+            }
             if(how==Relation.Prey)
             {
                 // It only runs from a hunter that is coming for it.
@@ -83,7 +99,8 @@ public sealed partial class MonsterBrain
             }
             if(how==Relation.Territorial && (data.territory<=0 || Flat(other.Pos-Origin).magnitude>data.territory))continue;
             if(how==Relation.Predator && (Time.time<satedUntil || d>rules.preyRange))continue;
-            if(Visible(other.Life,false))return other;
+            if(!Dares(other,how))continue;
+            if(Visible(other.Life,false) && PopulationLedger.FeudBegins())return other;
         }
         return null;
     }
@@ -94,7 +111,13 @@ public sealed partial class MonsterBrain
         if(migrating && Target){migrating=false;Origin=Pos;}
         Doors();
         if(!Feud)return;
-        if(Target.IsDead){Prey++;satedUntil=Time.time+KinTuning.Live.sated;return;}
+        if(Target.IsDead)
+        {
+            Prey++;satedUntil=Time.time+KinTuning.Live.sated;
+            // A rest after a kill, except for one holding its own ground: home range is what limits that.
+            if(!Target.TryGetComponent<MonsterBrain>(out var slain) || KinTuning.Live.Of(data.tribe,slain.data.tribe)!=Relation.Territorial)feudRest=Time.time+EcologyTuning.Live.conflict.cooldown;
+            return;
+        }
         if(Committed)return;
         if(Time.time>=nextRival)
         {
@@ -115,6 +138,7 @@ public sealed partial class MonsterBrain
                 return;
             }
         }
+        if(Bounded())return;
         // An intruder that has left its ground, and never hurt it, is let go.
         if(KinTuning.Live.Of(data.tribe,Target.GetComponent<MonsterBrain>().data.tribe)==Relation.Territorial && Target!=bitBy &&
             Flat(Target.transform.position-Origin).magnitude>data.territory*1.15f)
@@ -127,6 +151,8 @@ public sealed partial class MonsterBrain
     {
         if(!hit.source || Life.IsDead || !hit.source.TryGetComponent<MonsterBrain>(out var foe) || foe==this)return;
         bitBy=foe.Life;
+        // Beaten and running: it does not turn round for one more blow.
+        if(Time.time<yieldUntil)return;
         if(Target && !Feud || Target==foe.Life)return;
         if(migrating){migrating=false;Origin=Pos;}
         feudWith=foe.Life;Feuds++;
@@ -136,7 +162,7 @@ public sealed partial class MonsterBrain
     bool Quarrel()
     {
         if(DungeonParty.Guest)return false;
-        if(Time.time>=nextRival && KinTuning.Live.enabled)
+        if(Time.time>=nextRival && KinTuning.Live.enabled && Time.time>=feudRest && Tier<SimTier.Simple)
         {
             nextRival=Time.time+.4f;
             var rival=Rival();
@@ -159,7 +185,7 @@ public sealed partial class MonsterBrain
         if(!migrating){if(State==HuntState.Migrate)Enter(HuntState.Idle);return false;}
         // Something to listen to or pick up comes first; the road is taken up again afterwards.
         if(State!=HuntState.Idle && State!=HuntState.Patrol && State!=HuntState.Migrate)return false;
-        if(Flat(Origin-Pos).magnitude<1 || Time.time>migrateBy)
+        if(Flat(Origin-Pos).magnitude<1 || Time.time>migrateBy || Stalled())
         {
             // Too long on the road: it settles where it has got to.
             if(Flat(Origin-Pos).magnitude>=1)Origin=Pos;
@@ -187,7 +213,7 @@ public sealed partial class MonsterBrain
         }
         if(Carrying)Fumble();
         wanted=null;
-        Origin=spot;migrating=true;migrateBy=Time.time+within;Moves++;
+        Origin=spot;migrating=true;migrateBy=Time.time+within;Moves++;stallAt=0;
         return true;
     }
     // First sight of a quarry that is not on top of it: slip behind something solid and wait for it to come close.
@@ -231,6 +257,7 @@ public sealed partial class MonsterBrain
     // Behind its cover. It knows only where it last saw or heard them; it springs when that place is close.
     bool Lurk()
     {
+        if(Rallying())return true;
         if(State!=HuntState.Ambush)return false;
         lost=Mathf.Max(lost,Time.time+1);
         bool hurt=Life.CurrentHealth<lurkLife;
@@ -283,5 +310,63 @@ public sealed partial class MonsterBrain
         if(migrating){migrating=false;Origin=Pos;}
         Target=null;Seen=false;Calm();Suspicion=0;
         Enter(HuntState.Return);
+    }
+}
+
+// Section 36: bounded conflict. Who dares start a fight, when the loser gives up, and when the winner lets it go.
+public sealed partial class MonsterBrain
+{
+    public int Yields {get;private set;}
+    public int Spared {get;private set;}
+    public int Declined {get;private set;}
+    public bool Yielding=>Time.time<yieldUntil;
+    float feudRest,yieldUntil;
+    // The health of a creature and of its kin standing with it.
+    float SideStrength(float range)
+    {
+        float sum=0;
+        foreach(var peer in group)
+            if(!peer.Life.IsDead && peer.data.tribe==data.tribe && (peer==this || (peer.Pos-Pos).sqrMagnitude<=range*range))sum+=peer.Life.CurrentHealth;
+        return sum;
+    }
+    // Threat and group size: it does not start what it expects to lose, an opportunist wants a rival already brought low,
+    // and once the day's casualty budget is spent nothing new starts at all.
+    bool Dares(MonsterBrain other,Relation how)
+    {
+        var c=EcologyTuning.Live.conflict;
+        if(!PopulationLedger.CasualtiesLeft){Declined++;return false;}
+        float mine=SideStrength(c.sideRange),theirs=other.SideStrength(c.sideRange);
+        // Its own ground is defended whatever the odds (home range is the limit there); anything else is weighed.
+        if(how!=Relation.Territorial && mine<theirs*c.threatRatio){Declined++;return false;}
+        if(how==Relation.Opportunistic && other.Life.CurrentHealth>other.Life.maxHealth*c.opportunity && mine<theirs*2){Declined++;return false;}
+        return true;
+    }
+    // In a fight with another creature. True when the fight was ended here.
+    bool Bounded()
+    {
+        var c=EcologyTuning.Live.conflict;
+        if(!Target.TryGetComponent<MonsterBrain>(out var foe))return false;
+        var how=KinTuning.Live.Of(data.tribe,foe.data.tribe);
+        bool spent=!PopulationLedger.CasualtiesLeft;
+        // Retreat: brought low by a rival that is still on it, it breaks off (a hunter does not run from its own prey).
+        if(how!=Relation.Predator && foe.Target==Life && Life.CurrentHealth<=Life.maxHealth*c.yieldAt)
+        {
+            Yields++;
+            yieldUntil=feudRest=Time.time+c.cooldown;
+            shyUntil=Time.time+KinTuning.Live.shySeconds*2;shyFrom=foe.Pos;
+            Target=null;Seen=false;Calm();
+            return true;
+        }
+        // The winner lets a beaten rival go. A predator keeps after its meal unless the budget is spent.
+        // Pursuit limit: nobody follows a squabble far from its own den, unless it was the one bitten.
+        bool far=Target!=bitBy && Flat(Target.transform.position-Origin).magnitude>Leash*c.pursuitShare;
+        if(foe.Yielding && (how!=Relation.Predator || spent) || far)
+        {
+            Spared++;
+            feudRest=Time.time+c.cooldown;
+            Target=null;Seen=false;Calm();Enter(HuntState.Return);
+            return true;
+        }
+        return false;
     }
 }

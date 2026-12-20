@@ -28,13 +28,18 @@ public sealed partial class MonsterBrain
         if(!this || Life==null || Life.IsDead || !isActiveAndEnabled || data.hearing<=0)return;
         // Its own kind's noise is the background it lives in.
         if(e.source && (e.source==transform || e.source.GetComponent<MonsterBrain>()))return;
-        float strength=Stimulus.Reach(e,Eye,data.hearing*(State==HuntState.Search || State==HuntState.Investigate?1.15f:1));
+        // Section 34: the species row scales its ears, its feel for movement, and what kind of thing interests it at all.
+        var row=Senses;var what=EcologyTuning.ClassOf(e.kind);
+        float interest=row.Interest(what);
+        if(interest<=0)return;
+        float ears=data.hearing*row.hearing*(what==StimulusClass.Footsteps || what==StimulusClass.Impact?row.vibration:1);
+        float strength=Stimulus.Reach(e,Eye,ears*(State==HuntState.Search || State==HuntState.Investigate?1.15f:1));
         // On edge, it takes less to make it look.
         strength=Mathf.Clamp01(strength*Mathf.Max(1,DungeonDirector.Activity));
-        if(strength<=0)return;
+        if(strength<=0 || strength<row.hearingThreshold)return;
         Heard++;
         HeardKind=e.kind;HeardTime=Time.time;
-        Suspicion=Mathf.Clamp01(Suspicion+strength*(e.intensity>=60?.7f:e.intensity>=30?.45f:.28f));
+        Suspicion=Mathf.Clamp01(Suspicion+strength*interest*row.curiosity*(e.intensity>=60?.7f:e.intensity>=30?.45f:.28f));
         // A faint sound is placed only roughly.
         var blur=Random.insideUnitCircle*((1-strength)*2.5f);
         var where=e.position+new Vector3(blur.x,0,blur.y);
@@ -45,6 +50,8 @@ public sealed partial class MonsterBrain
             return;
         }
         if(Committed || State==HuntState.Flinch || State==HuntState.Stagger || State==HuntState.Alert)return;
+        // On a trail, a sound has to be worth more than the scent to pull it off (a distraction).
+        if(Tracking){if(strength*interest<.35f*row.scentPreference)return;EndTrack();}
         HeardAt=where;
         var rules=SenseTuning.Live;
         bool inside=Flat(where-Origin).magnitude<=data.leash*data.reachOut;
@@ -76,6 +83,8 @@ public sealed partial class MonsterBrain
     // Without a target: listening, walking to where the sound was, looking around, giving up.
     bool Sense()
     {
+        // Section 33: blood near by comes before idle listening (a sound strong enough still interrupts it: Hear).
+        if(Smell())return true;
         var rules=SenseTuning.Live;
         if(State==HuntState.Listen)
         {
@@ -135,7 +144,7 @@ public sealed partial class MonsterBrain
     float SightFor(Health h,bool known,float angle)
     {
         var rules=SenseTuning.Live;
-        float range=data.sight*(known?1.22f:1);
+        float range=data.sight*Senses.sight*(known?1.22f:1);
         if(rules.lightMatters)range*=Mathf.Lerp(data.darkSight,1,LightProbe.At(h.transform.position+Vector3.up));
         if(h.TryGetComponent<CombatController>(out var body))
         {

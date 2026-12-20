@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Phase IX Hound scent trail (MonsterHound.cs), measured with the behaviour on and off: the player is hidden in a smoke cloud and walks an L-shaped path away; a Hound that follows the scent
+// Hound scent trail (MonsterHound.cs), measured with the nose on and off. Master spec section 33: the Hound follows blood evidence
+// (ScentLedger records), never the quarry's own path, so the player in this trial is bleeding (was: an unwounded player, followed by
+// stored positions). The player is hidden in a smoke cloud and walks an L-shaped path away; a Hound that follows the blood
 //     ends nearer the player than one that searches round the last place it saw them.
 //   Unity -batchmode -executeMethod PhaseIIITest.Hound     prints "III results N checks, M failures"
 public static partial class PhaseIIITest
@@ -12,7 +14,7 @@ public static partial class PhaseIIITest
 
     static IEnumerator HoundRun()
     {
-        StatusTuning.Live.enabled=false;
+        StatusTuning.Live.enabled=true;
         foreach(var m in MonsterBrain.Living.ToList())m.gameObject.SetActive(false);
         var arena=new Vector3(0,.12f,-12);
         var d=Resources.Load<MonsterDefinition>("Hunt/Hound");
@@ -22,7 +24,7 @@ public static partial class PhaseIIITest
         var result=new Dictionary<bool,(float end,int steps)>();
         foreach(bool on in new[]{true,false})
         {
-            MonsterBrain.Scenting=on;MonsterBrain.ScentSteps=0;
+            MonsterBrain.Scenting=on;MonsterBrain.ScentSteps=0;ScentLedger.Clear();
             hp.ConfigureState(9000,9000,false);
             PlacePlayer(arena,0);
             var hound=Object.Instantiate(d.prefab,p.transform.position+p.transform.forward*6,Quaternion.LookRotation(-p.transform.forward)).GetComponent<MonsterBrain>();
@@ -32,6 +34,7 @@ public static partial class PhaseIIITest
             for(float t=Time.time+1;Time.time<t;)yield return null;
             // Hidden: the whole arena is one smoke cloud, and the player walks away 7 m, then 7 m to the side.
             AbilityCaster.Veil(arena,60,30);
+            var wound=StatusBearer.Of(p);wound.Give(StatusKind.Bleeding,10);wound.Give(StatusKind.Bleeding,10);wound.Give(StatusKind.Bleeding,10);
             var start=p.transform.position;
             var corner=start-p.transform.forward*7;
             var goal=corner+p.transform.right*7;
@@ -45,10 +48,11 @@ public static partial class PhaseIIITest
             float end=hound?Vector3.ProjectOnPlane(hound.transform.position-p.transform.position,Vector3.up).magnitude:99;
             result[on]=(end,MonsterBrain.ScentSteps);
             if(hound)Object.Destroy(hound.gameObject);
+            StatusBearer.Of(p).Clear(StatusKind.Bleeding);
             for(float t=Time.time+.5f;Time.time<t;)yield return null;
         }
         Check(result[true].steps>0 && result[true].end<result[false].end,
-            $"out of sight, a Hound follows the scent: it ends {result[true].end:0.0} m from the player ({result[true].steps} scent steps), without the scent {result[false].end:0.0} m");
+            $"out of sight, a Hound follows the blood a wounded quarry leaves: it ends {result[true].end:0.0} m from the player ({result[true].steps} scent steps), without the scent {result[false].end:0.0} m");
 
         MonsterBrain.Scenting=wasScent;
     }

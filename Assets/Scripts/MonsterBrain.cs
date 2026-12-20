@@ -311,7 +311,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Scan()
     {
-        nextScan=Time.time+.14f;
+        nextScan=Time.time+.14f*ScanPace;
         Seen=Visible(Target,true);
         if(!Target)
         {
@@ -472,7 +472,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         if(Time.time>=nextScan)Scan();
         Kin();
-        if(Target && (Target.IsDead || (Pos-Origin).magnitude>data.leash || Time.time>lost))
+        if(Target && (Target.IsDead || (Pos-Origin).magnitude>Leash || Time.time>lost))
         {
             Target=null;Seen=false;Calm();Enter(HuntState.Return);return;
         }
@@ -482,6 +482,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(Quarrel())return;
             if(Sense())return;
             if(Forage())return;
+            if(Roam())return;
             if(State!=HuntState.Patrol && State!=HuntState.Idle)Enter(HuntState.Idle);
             // A restless dungeon wanders sooner and further; a resting one stays put longer. Nothing else about the creature changes.
             float restless=DungeonDirector.Activity;
@@ -608,7 +609,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
                     Enter(HuntState.Position);
                 }
             }
-            else Hunt();
+            else if(!Distant())Hunt();
         }
         Velocity=Flat(Pos-prior)/Mathf.Max(Time.deltaTime,.0001f);prior=Pos;
         Pose();
