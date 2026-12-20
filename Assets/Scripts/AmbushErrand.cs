@@ -122,7 +122,9 @@ public sealed class AmbushErrand : MonoBehaviour
     public static string Way(Vector3 from,Vector3 goal,TrapMechanism ignore,out Vector3[] corners,out Vector3 end)
     {
         corners=null;end=goal;
-        if(!NavMesh.SamplePosition(from,out var a,2,NavMesh.AllAreas) || !NavMesh.SamplePosition(goal,out var b,2,NavMesh.AllAreas))return "off the walkable floor";
+        // A body standing a little off the mesh (on a crate, a ledge, a post in a corner) steps onto it first.
+        if(!NavMesh.SamplePosition(from,out var a,2,NavMesh.AllAreas) && !NavMesh.SamplePosition(from,out a,6,NavMesh.AllAreas))return "off the walkable floor where it stands ("+from.ToString("F1")+")";
+        if(!NavMesh.SamplePosition(goal,out var b,2,NavMesh.AllAreas))return "off the walkable floor at the goal ("+goal.ToString("F1")+")";
         var path=new NavMeshPath();
         if(!NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)return "no way there";
         corners=path.corners;end=b.position;

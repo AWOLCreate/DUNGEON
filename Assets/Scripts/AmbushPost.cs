@@ -31,12 +31,21 @@ public sealed class AmbushPost : MonoBehaviour
         return p;
     }
     void OnDestroy(){if(Brain)Brain.Life.Impact-=Struck;}
-    void Struck(CombatImpact _){Wake("struck");}
-    public void Wake(string why)
+    void Struck(CombatImpact hit){var by=hit.source?hit.source.GetComponentInParent<Health>():null;Wake("struck",by,by?by.transform.position:Vector3.zero);}
+    public void Wake(string why)=>Wake(why,null,Vector3.zero);
+    // Woken with a quarry (the player it saw, the one dropped on, the one who tripped its bell): it goes for that player
+    // through the creature's own Alert (its senses must confirm within its memory, or it loses the trail).
+    public bool Alerted {get;private set;}
+    public Health Quarry {get;private set;}
+    public void Wake(string why,Health target,Vector3 seenAt)
     {
         if(!Holding)return;
         Holding=false;WokeBy=why;
-        if(Brain && !Brain.Life.IsDead)Brain.enabled=true;
+        if(Brain && !Brain.Life.IsDead)
+        {
+            Brain.enabled=true;
+            if(target && !target.IsDead){Quarry=target;Alerted=Brain.Alert(target.transform,seenAt==Vector3.zero?target.transform.position:seenAt);}
+        }
         Woke?.Invoke(this,why);
     }
     void Update()
@@ -49,19 +58,19 @@ public sealed class AmbushPost : MonoBehaviour
         Brain.Motion.Play("Guard");
         var head=transform.position+Vector3.up*(Brain.data?Brain.data.height*.8f:1.1f);
         var tune=AmbushTuning.Live;
-        bool seen=false;
+        bool seen=false;Health seer=null;
         foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
         {
             if(!p.TryGetComponent<Health>(out var h) || h.IsDead)continue;
             float d=Vector3.Distance(p.transform.position,transform.position);
-            if(d<reach){Wake("reach");return;}
+            if(d<reach){Wake("reach",h,p.transform.position);return;}
             var cam=p.playerCamera?p.playerCamera.transform:p.transform;
             var to=head-cam.position;
             if(to.magnitude>tune.spotRange || !TrapAnchors.Sight(cam.position,head))continue;
-            if(Vector3.Angle(cam.forward,to)<=tune.spotAngle)seen=true;
-            if(revealByLight && LightProbe.At(head)>=tune.lightReveal && Vector3.Angle(cam.forward,to)<=45)seen=true;
+            if(Vector3.Angle(cam.forward,to)<=tune.spotAngle){seen=true;seer=h;}
+            if(revealByLight && LightProbe.At(head)>=tune.lightReveal && Vector3.Angle(cam.forward,to)<=45){seen=true;seer=h;}
         }
         spotted=seen?spotted+Time.deltaTime:Mathf.Max(0,spotted-Time.deltaTime*.5f);
-        if(spotted>=tune.spotSeconds)Wake("seen");
+        if(spotted>=tune.spotSeconds)Wake("seen",seer,seer?seer.transform.position:Vector3.zero);
     }
 }
