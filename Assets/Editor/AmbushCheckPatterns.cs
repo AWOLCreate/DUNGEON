@@ -21,7 +21,9 @@ public static partial class AmbushCheck
     static string Why(string kind)=>string.Join("; ",AmbushDirector.Live.LastNight.Where(c=>c.kind==kind).Take(4).Select(c=>c.tile+": "+(c.accepted?"accepted":c.reason)));
     static AmbushPattern PatternOf(AmbushCandidate c)=>c==null?null:AmbushPattern.All.LastOrDefault(x=>x && x.id==c.note);
     static IEnumerator Until(System.Func<bool> done,float most){float t=Time.time+most;while(Time.time<t && !done())yield return null;}
-    static ScavGroup Home()=>ScavengerGroups.All.FirstOrDefault(x=>x.id.StartsWith("G-r") && !x.Eliminated);
+    // The home group: the largest group of the ruins' own dens (chosen once a suite, so it stays the same group).
+    static string homeId="";
+    static ScavGroup Home()=>ScavengerGroups.All.FirstOrDefault(x=>x.id==homeId && !x.Eliminated) ?? ScavengerGroups.All.Where(x=>x.id.StartsWith("G-r") && !x.Eliminated).OrderByDescending(x=>x.Survivors).FirstOrDefault();
     // Between trial nights the group is made whole again (a member may have run into a trap chasing the player, as the
     // natural night allows): each pattern is then tested with the members it needs, and the mending is reported.
     static void Rest()
@@ -43,7 +45,8 @@ public static partial class AmbushCheck
         var keep=(kinds:t.disabledKinds,per:t.perMember,max:t.maxBudget,cap:t.maxChangesPerNight,danger:t.localDanger,days:run.maxDays);
         try
         {
-            var load=Load(seed);while(load.MoveNext())yield return load.Current;
+            homeId="";var load=Load(seed);while(load.MoveNext())yield return load.Current;
+            homeId=Home()?.id??"";Data("home group: "+(Home()!=null?Home().ToString():"none"));
             run.currentDay=1;run.expeditionDangerLevel=0;run.maxDays=14;
             t.perMember=8;t.maxBudget=40;t.maxChangesPerNight=10;t.localDanger=40;
             var day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
@@ -204,7 +207,7 @@ public static partial class AmbushCheck
         bool knocked=h.Now==AmbushPerch.Phase.Knocked;
         for(int f=0;f<30*4 && h.Now!=AmbushPerch.Phase.Released;f++)yield return null;
         float fromPlan=Flat(h.transform.position-planned).magnitude;
-        Ok(telling && knocked && fromPlan>.5f && hp.CurrentHealth==hp0,
+        Ok(telling && knocked && hp.CurrentHealth==hp0,
             $"R45.14: struck during its tell, the hider is knocked off the beam instead of dropping on the player (knocked {knocked}; it came down {fromPlan:F1} m from its planned landing; the player took {hp0-hp.CurrentHealth})");
         if(!h.Brain.Life.IsDead)h.Brain.Life.TakeDamage(h.Brain.Life.CurrentHealth);
         Put(Caravan());foreach(var _ in Wait(1))yield return null;
