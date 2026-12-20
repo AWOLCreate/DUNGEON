@@ -151,7 +151,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         // A weapon in both hands: its hands are a forearm's length apart along the shaft, so with the weapon hand low in
         // the picture the other was below the bottom edge and the eye saw one hand on a staff. The weapon hand is
         // carried higher for a two-handed hold, which leaves the shaft room below it for the second hand.
-        if(s>0 && twoHeld>0)arm.palm.y=Mathf.Lerp(arm.palm.y,Mathf.Max(arm.palm.y,-.36f*fov*arm.palm.z),twoHeld*ready);
+        if(s>0 && twoHeld>0)arm.palm.y=Mathf.Lerp(arm.palm.y,Mathf.Max(arm.palm.y,-.24f*fov*arm.palm.z),twoHeld*ready);
         var forward=arm.middle.position-wrist;
         var normal=Vector3.Cross(forward,arm.index.position-arm.little.position)*s;
         // Thumb up, palm turned in toward the body, fingers ahead: a runner's hand, not a raised open palm.
@@ -180,7 +180,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
                 for(;k>0;k-=.05f)
                 {
                     var at=lead.palm+between+shaft*((Mathf.Lerp(least,along,k))-along);
-                    if(at.y>=-.86f*fov*at.z)break;
+                    if(at.y>=-.66f*fov*at.z)break;
                 }
                 k=Mathf.Clamp01(k);
                 arm.palm=lead.palm+between+shaft*((Mathf.Lerp(along,Mathf.Lerp(least,along,k),twoHeld))-along);
@@ -212,6 +212,9 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var limb=wrist-arm.elbow.position;
         // Forearm direction, elbow to wrist: raised into a guard when ready, hanging when not, carried when running.
         Vector3 lift=Vector3.Slerp(Vector3.Slerp(toView*new Vector3(0,-1,.1f),new Vector3(-s*.3f,.42f,.9f),run),new Vector3(-s*.47f,.72f,.92f),ready).normalized;
+        // In a two-handed hold the weapon arm comes in from the side, not up from below: its forearm would otherwise lie
+        // across the shaft under the hand and cover the second hand.
+        if(s>0 && twoHeld>0)lift=Vector3.Slerp(lift,new Vector3(-s*.86f,.3f,.72f).normalized,twoHeld*ready);
         lift=Vector3.Slerp(lift,(basis*limb).normalized,.28f*action);
         arm.fore=arm.palm-lift*limb.magnitude*Scale;
         arm.foreRotation=Quaternion.FromToRotation(arm.palmRotation*limb,lift)*arm.palmRotation;
