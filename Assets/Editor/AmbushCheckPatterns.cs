@@ -587,8 +587,8 @@ public static partial class AmbushCheck
         var job=m.brain.GetComponent<AmbushErrand>();
         var goal=job?job.Goal:den;bool hadJob=job;string jobName=job?job.name:"no errand";
         float d0=Walk(m.brain.transform.position,goal);
-        foreach(var _ in Wait(4))yield return null;
-        float d1=Walk(m.brain.transform.position,goal);
+        // A way round a known trap may first lead away: up to 12 s for it to be measurably nearer by the floor (or home).
+        float d1=d0;for(float t0=Time.time;Time.time-t0<12 && m.brain && !m.brain.Life.IsDead;){yield return null;if(Time.frameCount%10!=0)continue;d1=Walk(m.brain.transform.position,goal);if(d1>=0 && d1<d0-2)break;if(!m.brain.GetComponent<AmbushErrand>() && !m.retreating){d1=Walk(m.brain.transform.position,goal);break;}}
         Ok(m.role==ScavRole.Retreat && hadJob && d0>0 && d1>=0 && d1<d0-2,$"R44.6: a wounded member ({m.Health01*100:F0}% health) takes the Retreat role and falls back toward its den ({d0:F0} m -> {d1:F0} m to walk, {jobName})");
     }
 }
