@@ -308,15 +308,36 @@ public static class StairsCheck
         Ok(legs.Count>0 && made==legs.Count && upstairs>0,$"a Hound walks every join of the lower level on its own, up the spiral into the Gallery included ({made} of {legs.Count} legs, {upstairs} up the stair)");
     }
 
+    // Every patch of walkable floor in the Gallery, on its floor and down in the undercroft and tunnel, that has no whole way
+    // to the entrance (a creature standing there could go nowhere). "" when there is none.
+    static string Islands(KistaWorld w,int g)
+    {
+        if(g<0)return "no Gallery";
+        var room=w.Rooms[g];var r=w.plan.rooms[g];
+        if(!NavMesh.SamplePosition(RoomGraph.Position(0),out var gate,3,NavMesh.AllAreas))return "no entrance on the mesh";
+        var path=new NavMeshPath();var cut=new List<string>();var seen=new HashSet<Vector3Int>();
+        foreach(float y in new[]{0f,-3.6f})
+            for(float x=-r.width*.5f+.5f;x<r.width*.5f+12;x+=1)
+                for(float z=-r.length*.5f+.5f;z<r.length*.5f;z+=1)
+                {
+                    if(!NavMesh.SamplePosition(room.TransformPoint(new Vector3(x,y,z)),out var hit,.45f,NavMesh.AllAreas))continue;
+                    var key=Vector3Int.RoundToInt(hit.position*2);if(!seen.Add(key))continue;
+                    if(NavMesh.CalculatePath(hit.position,gate.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete)continue;
+                    cut.Add(room.InverseTransformPoint(hit.position).ToString("F1"));
+                }
+        return cut.Count==0?"":$"{cut.Count} cut-off points in {r.id} (its frame): {string.Join(" ",cut.Take(12))}";
+    }
+
     static IEnumerator SeedRun(int seeds)
     {
-        int with=0,dens=0,traps=0,grew=0;string missing="";
+        int with=0,dens=0,traps=0,grew=0,islands=0;string missing="",islandNote="";
         for(int seed=1;seed<=seeds;seed++)
         {
             var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;
             var w=KistaWorld.Live;
             var lower=w.plan.rooms.Where(x=>x.level>0).ToList();
             if(lower.Count>=2 && w.Unreachable==0)with++;else missing+=$" {seed}({lower.Count} rooms, {w.Unreachable} unreachable)";
+            string isl=Islands(w,Gallery(w));if(isl!=""){islands++;islandNote+=$" seed {seed}: {isl};";}
             var ids=new HashSet<string>(lower.Select(x=>x.id));
             traps+=TrapDirector.Live.Placed.Count(t=>t && ids.Contains(t.tile));
             var li=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
@@ -325,6 +346,7 @@ public static class StairsCheck
             Data($"seed {seed}: lower level {string.Join(",",lower.Select(x=>$"{x.id} {x.theme} y{x.center.y:F0}"))}; day 2 rooms {w.plan.rooms.Count}, unreachable {w.Unreachable}");
         }
         Ok(with==seeds,$"every expedition has a lower level below its Gallery, reachable both ways ({with} of {seeds} seeds){missing}");
+        Ok(islands==0,$"no walkable floor in or under the stair's Gallery is cut off from the entrance ({seeds-islands} of {seeds} seeds clean){islandNote}");
         Ok(grew==seeds,$"the ruins still grow overnight with the lower level in place ({grew} of {seeds})");
         Data($"over {seeds} seeds: traps placed in lower-level rooms {traps}, creature dens in lower-level rooms {dens}");
         Ok(dens>0,$"the population director puts creature dens in the lower level ({dens} over {seeds} seeds)");
