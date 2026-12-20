@@ -303,7 +303,7 @@ public static partial class CastCheck
             bool billed=Mathf.Abs(paid-caster.Cost(a))<(a.resource==AbilityResource.Mana?.01f:caster.Cost(a)*.6f);
             if(ok && tries==1)clean++;
             Ok(ok && billed && !first.Contains("ACCOUNTING") && !first.Contains("TOGGLE"),$"{a.id} [{rule.mode}] cast through its key: accepted, committed, one effect, billed once ({paid:0.#} {a.resource.ToString().ToLower()}){(tries>1?$"; {tries} presses, the first ended as {first}":"")}{(ok?"":" LAST "+Show(d)+" "+Why)}");
-            matrix.Add($"| {a.displayName} | {a.School} | {rule.mode} | {a.Requirement}; {SpellConduits.NeedText(a)} | {a.cost:0} {a.resource.ToString().ToLower()}{(rule.drain>0?$" + {rule.drain:0.##}/s":"")} | {a.cooldown:0.#} s | {a.castTime:0.##} s | {(CastRules.Fragile(a)?"any blow":"stagger")} | {(ok?"pass":"FAIL")} |");
+            matrix.Add($"| {a.displayName} | {a.School} | {(!a.lectern?"Skill Shard only":a.rank>GuildRank.F?$"Lectern rank {a.rank}, {a.price} g, or shard":$"Lectern {a.price} g, or shard")} | {rule.mode}{(rule.mode==CastMode.Toggle?(rule.persists?" (stays on)":" (ends with the hands)"):"")} | {SpellConduits.Default(a)} | {a.Requirement}; {SpellConduits.NeedText(a)} | {a.cost:0} {a.resource.ToString().ToLower()}{(rule.drain>0?$" + {rule.drain:0.##}/s":"")} | {a.cooldown:0.#} s | {a.castTime:0.##} s | {(CastRules.Fragile(a)?"any blow":"stagger")} | {CastRules.EquipmentLoss(a)} | {(ok?"pass":"FAIL")} |");
         }
         hp.Invulnerable=false;
         Debug.Log($"CAST data {clean} of {order.Count} abilities cast on the first press; the others were pressed again after a creature's blow broke the wind-up");
