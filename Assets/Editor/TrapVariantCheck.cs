@@ -158,7 +158,7 @@ public static class TrapVariantCheck
         fpc.enabled=false;
         Put(Away);
         foreach(var _ in Frames(3))yield return null;
-        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Hush,Bosses,Skills};
+        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Hush,Specialist,Bosses,Skills};
         foreach(var part in parts)
         {
             hits.Clear();TrapHold.Free(p);Clear(hp);Put(Away);bag.currentWeight=0;
@@ -579,6 +579,69 @@ public static class TrapVariantCheck
         Ok(t3.State==TrapState.Destroyed && t3.Fired==0 && !t3.Puffing && On(hp,t3.id)==0,"hushcap: fire chars the caps: Destroyed, and they never burst");
         Put(Away);Object.Destroy(t3.gameObject);
     }
+
+    // ---- Trap specialist talents (R41.9) and player trap recovery, crafting and placement (R51D.3) --------------------
+    static System.Collections.Generic.List<string> Ranks()
+    {
+        var data=typeof(ThiefLedger).GetProperty("Data",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+        return (System.Collections.Generic.List<string>)data.GetType().GetField("ranks").GetValue(data);
+    }
+    static void Talent(string id,int n){var r=Ranks();r.RemoveAll(x=>x==id);for(int i=0;i<n;i++)r.Add(id);}
+    static IEnumerator Specialist()
+    {
+        var at=Lane(15);
+        var ids=new[]{"lightstep","sapper","trapper"};
+        var was=ids.ToDictionary(x=>x,ThiefLedger.Talent);
+        foreach(var x in ids)Talent(x,0);
+        var defs=ids.Select(ThiefLedger.Get).ToList();
+        Ok(defs.All(d=>d!=null && d.branch=="Traps") && ids.All(x=>ThiefLedger.StateOf(x)!=ThiefLedger.State.Learned) && ThiefLedger.Get("trapper").after.Contains("sapper"),
+            $"trap specialist talents are ordinary talents of the unlock system (branch Traps; discovered from a source, then learned with a point; Trapper after Sapper): {string.Join(", ",defs.Select(d=>d?.name+" ("+ThiefLedger.Needs(d)+")"))}");
+        // Light Step.
+        bag.currentWeight=20;
+        float w0=TrapWeight.Of(hp);Talent("lightstep",3);float w3=TrapWeight.Of(hp);
+        float sturdy=TrapTuning.Live.sturdyCover;
+        Ok(w0==95 && w3==59 && w0>=sturdy && w3<sturdy,$"Light Step: unlearned the player weighs {w0} kg on a cover (a sturdy cover holds {sturdy}: it breaks); with rank 3, {w3} kg: it holds");
+        bag.currentWeight=0;Talent("lightstep",0);
+        // Sapper.
+        var t=TrapVariant.Spawn<BearTrap>(hall,"hall.spec.jaws","hall",at,Quaternion.identity,61);
+        var hinge=at+new Vector3(0,0,-1.1f);var jaw=at+new Vector3(0,0,1.1f);
+        float h0=t.HoldFor(t.hands);Talent("sapper",3);float h3=t.HoldFor(t.hands);
+        int slips=t.Slips;hits.Clear();
+        bool safe=Use(t.hands,jaw);
+        Ok(Mathf.Abs(h0/h3-1.45f)<.01f && safe && t.Slips==slips && t.State==TrapState.Disabled && On(hp,t.id)==0,$"Sapper: working a trap by hand is quicker ({h0:F2} s to {h3:F2} s at rank 3) and from the wrong side the hands do not slip: pinned (Disabled)");
+        // Trapper: take it up.
+        Ok(t.hands.Verb(p)=="Pin the springs" || t.hands.Verb(p)=="Pull the pin","(a disabled jaw trap without Trapper only re-arms)");
+        Talent("trapper",1);
+        string verb=t.hands.Verb(p);int had=bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity);
+        bool took=Use(t.hands,hinge);
+        int have=bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity);
+        Ok(took && verb=="Take up the trap" && have==had+1 && !t.gameObject.activeSelf && TrapLedger.Removed(t.id,"taken"),$"Trapper: \"{verb}\" puts the made-safe jaw trap in the pack ({had} to {have}) and it is gone from the floor");
+        var again=TrapVariant.Spawn<BearTrap>(hall,"hall.spec.jaws","hall",at,Quaternion.identity,61);
+        Ok(!again.gameObject.activeSelf,"Trapper: the ruins built again do not put a taken trap back (ledger: taken)");
+        Object.Destroy(again.gameObject);Object.Destroy(t.gameObject);
+        // Set it: Shift+Z.
+        Put(at);p.transform.rotation=Quaternion.LookRotation(Vector3.forward);Physics.SyncTransforms();
+        int before=BearTraps().Count;
+        bool set=ThiefTools.SetJaws(p,out var said);
+        var mine=BearTraps().Where(b=>b.owner==TrapMechanism.PlayerOwner).OrderByDescending(b=>b.GetInstanceID()).FirstOrDefault();
+        Ok(set && mine && mine.setter==p.transform && mine.Live && BearTraps().Count==before+1 && bag.items.Where(i=>i.definition && i.definition.id==BearTrap.JawTrapItem).Sum(i=>i.quantity)==have-1,
+            $"Trapper: Shift+Z sets the jaw trap a stride ahead on the floor, Armed, owned by the player (\"{said}\")");
+        Put(Away);
+        var scav=Mon("Scavenger",mine.transform.position);
+        foreach(var _ in Wait(.5f))yield return null;
+        var life=scav.GetComponent<Health>();
+        Ok(mine.State==TrapState.Triggered && TrapDamage.Last(life,out var lh) && lh.trapId==mine.id && TrapDamage.PlayerCredit(lh) && KillCredit.Owner(mine.transform)==p.transform,
+            "Trapper: a creature caught in a trap the player set is the player's catch (credited, as caltrops are), unlike the ruins' own traps");
+        Object.Destroy(scav.gameObject);Object.Destroy(mine.gameObject);
+        Talent("trapper",0);
+        Ok(!ThiefTools.SetJaws(p,out var refused),$"without Trapper no jaw trap can be set (\"{refused}\")");
+        // Crafting.
+        var recipe=Professions.Recipes.FirstOrDefault(r=>r.product==BearTrap.JawTrapItem);
+        Ok(recipe!=null && recipe.skill=="trapper" && Professions.Item(recipe.product),$"crafting: the guild workbench makes jaw traps for a Trapper ({recipe?.name}: {(recipe!=null?Professions.Cost(recipe):"")})");
+        foreach(var kv in was)Talent(kv.Key,kv.Value);
+        bag.items.RemoveAll(i=>i.definition && i.definition.id==BearTrap.JawTrapItem);
+    }
+    static List<BearTrap> BearTraps()=>Object.FindObjectsByType<BearTrap>(FindObjectsSortMode.None).Where(b=>b.gameObject.activeInHierarchy).ToList();
     // Trapped chest and the cursed reliquary.
     static IEnumerator Chest()
     {
