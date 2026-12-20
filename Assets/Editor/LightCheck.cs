@@ -18,7 +18,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod LightCheck.Perf [-lightSeeds 11] [-perfShafts on|off|both]   frame cost along the seed's route (editor batch numbers)
 // Each prints "LIGHT results N checks, M failures".
 [InitializeOnLoad]
-public static class LightCheck
+public static partial class LightCheck
 {
     const string Key="Dungeon.LightCheck";
     static int count,errors;
@@ -35,7 +35,7 @@ public static class LightCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
         SessionState.SetString(Key,mode);
-        SessionState.SetString(Key+".Seeds",Arg("-lightSeeds",mode=="perf"?"11":mode=="vol"?"11,212":mode=="clues"?"11,3,7,212,5,19,42,77,101,150":"11,3,7,212"));
+        SessionState.SetString(Key+".Seeds",Arg("-lightSeeds",mode=="perf"?"11":mode=="vol"?"11,212":mode=="clues"?"11,3,7,212,5,19,42,77,101,150":mode=="gradient"?"11,3,7":"11,3,7,212"));
         SessionState.SetInt(Key+".Boss",int.Parse(Arg("-lightBoss","212")));
         SessionState.SetString(Key+".Shafts",Arg("-perfShafts","both"));
         var list=SessionState.GetString(Key+".Seeds","11").Split(',').Select(int.Parse).ToArray();
@@ -56,6 +56,9 @@ public static class LightCheck
     // brightness, the same view a frame later, the view with every point light off, the lights switched since the last
     // metre and the heading.
     public static void Drops()=>Begin("drops");
+    // The depth gradient as the eye sees it (LightCheckGradient.cs): eye-level views from the entrance to the deepest room
+    // on each seed, one contact sheet a seed.   [-lightSeeds 11,3,7]
+    public static void Gradient()=>Begin("gradient");
     static void Tick()
     {
         string mode=SessionState.GetString(Key,"");
@@ -70,7 +73,7 @@ public static class LightCheck
             // matters; otherwise batch frames run several times faster than the game clock and every blend looks slower.
             if(paced){double wait=1000/30.0-(Time.realtimeSinceStartupAsDouble-lastTick)*1000;if(wait>0)System.Threading.Thread.Sleep((int)wait);}
             lastTick=Time.realtimeSinceStartupAsDouble;
-            job??=mode=="perf"?PerfRun():mode=="drops"?DropsRun():LightRun();
+            job??=mode=="perf"?PerfRun():mode=="drops"?DropsRun():mode=="gradient"?GradientRun():LightRun();
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
