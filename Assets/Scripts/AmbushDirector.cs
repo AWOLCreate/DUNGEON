@@ -150,7 +150,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 // A wounded member falls back to its den on foot (a coordinated retreat, not a fight to the death).
                 if(m.role==ScavRole.Retreat && !m.retreating && tune.retreatWounded && g.dens.Count>0 && !b.GetComponent<AmbushErrand>() && !(b.TryGetComponent<AmbushPost>(out var ap) && ap.Holding) && !(b.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden))
                 {
-                    var den=w.Rooms[g.dens[0]].position;var member=m;var from=b.transform.position;
+                    var den=g.dens.Select(d=>w.Rooms[d].position).OrderBy(d=>Flat(d-b.transform.position).magnitude).First();var member=m;var from=b.transform.position;
                     if(Flat(den-from).magnitude>4 && AmbushErrand.Way(from,den)=="")
                     {
                         var job=AmbushErrand.Send(b,den,"fall back to the den",.5f,e=>{Note($"AMBUSH retreat {g.id}: {member.id} fell back {e.Walked:F0} m to its den");},e=>{member.retreating=false;Note($"AMBUSH retreat {g.id}: {member.id} could not fall back ({e.Outcome})");});
@@ -472,7 +472,10 @@ public sealed class AmbushDirector : MonoBehaviour
                 c.roles=new[]{ScavRole.Baiter,ScavRole.Hider};c.optionalRoles=new[]{ScavRole.Hider};
                 var dr=DoorTo(r,wy.id);var dq=DoorTo(q,wy.id);
                 var lure=FloorSpots(w,r,2).Where(x=>Flat(x-dr).magnitude>=3 && Flat(x-dr).magnitude<=7).OrderBy(x=>Flat(x-dr).magnitude).FirstOrDefault();
-                var hidden=FloorSpots(w,q,2.5f).Where(x=>Flat(x-dq).magnitude>=3.5f && Flat(x-dq).magnitude<=8 && (lure==Vector3.zero || !TrapAnchors.Sight(lure+Vector3.up*1.6f,x+Vector3.up))).OrderBy(x=>Flat(x-dq).magnitude).ToList();
+                // Out of the eye line of someone chasing the lure through the doorway into the room: hidden from the doorway, or
+                // well to one side of the way in (a chaser looks where the lure runs, into the room).
+                bool OffTheChase(Vector3 x)=>!TrapAnchors.Sight(dq+Vector3.up*1.6f,x+Vector3.up) || Vector3.Angle(Flat(x-dq),Flat(w.Rooms[q].position-dq))>=40;
+                var hidden=FloorSpots(w,q,2.5f).Where(x=>Flat(x-dq).magnitude>=3.5f && Flat(x-dq).magnitude<=8 && (lure==Vector3.zero || !TrapAnchors.Sight(lure+Vector3.up*1.6f,x+Vector3.up)) && OffTheChase(x)).OrderBy(x=>Flat(x-dq).magnitude).ToList();
                 var spots=new List<Vector3>();foreach(var x in hidden)if(spots.All(y=>Flat(y-x).magnitude>=2.5f)){spots.Add(x);if(spots.Count==2)break;}
                 var cover=spots.Count>0?FloorSpots(w,q,2).Where(x=>Flat(x-dq).magnitude>spots.Max(y=>Flat(y-dq).magnitude)+2).OrderByDescending(x=>Flat(x-dq).magnitude).FirstOrDefault(x=>Reachable(lure,x)):Vector3.zero;
                 if(dr==Vector3.zero || dq==Vector3.zero)c.reason="no doorway between the rooms";

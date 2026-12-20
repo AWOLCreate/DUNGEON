@@ -23,6 +23,19 @@ public static partial class AmbushCheck
     static IEnumerator Until(System.Func<bool> done,float most){float t=Time.time+most;while(Time.time<t && !done())yield return null;}
     // The home group: the largest group of the ruins' own dens (chosen once a suite, so it stays the same group).
     static string homeId="";
+    // A floor spot at one of the given distances from 'at' with a clear sight of 'look' from eye height, on about the same
+    // level, not within 'keepOff' of 'avoid' (preferring the directions in 'prefer' first). Vector3.zero when none.
+    static Vector3 ViewSpot(Vector3 at,Vector3 look,float[] dists,Vector3 prefer,Vector3 avoid,float keepOff)
+    {
+        var basis=Flat(prefer).sqrMagnitude>.01f?Flat(prefer).normalized:Vector3.forward;
+        foreach(float d in dists)foreach(float a in new[]{0f,30f,-30f,60f,-60f,90f,-90f,135f,-135f,180f})
+        {
+            var s=Floor(at+Quaternion.Euler(0,a,0)*basis*d);
+            if(Mathf.Abs(s.y-at.y)>1.2f || keepOff>0 && Flat(s-avoid).magnitude<keepOff)continue;
+            if(TrapAnchors.Sight(s+Vector3.up*1.6f,look))return s;
+        }
+        return Vector3.zero;
+    }
     static ScavGroup Home()=>ScavengerGroups.All.FirstOrDefault(x=>x.id==homeId && !x.Eliminated) ?? ScavengerGroups.All.Where(x=>x.id.StartsWith("G-r") && !x.Eliminated).OrderByDescending(x=>x.Survivors).FirstOrDefault();
     // Between trial nights the group is made whole again (a member may have run into a trap chasing the player, as the
     // natural night allows): each pattern is then tested with the members it needs, and the mending is reported.
@@ -203,12 +216,14 @@ public static partial class AmbushCheck
         }
         bool telling=h.Now==AmbushPerch.Phase.Telling;
         var planned=h.Landing;
+        int hiderHits=0;System.Action<CombatImpact> onHit=i=>{if(i.source && i.source.GetComponentInParent<MonsterBrain>()==h.Brain)hiderHits++;};hp.Impact+=onHit;
         if(telling)h.Brain.Life.ReceiveHit(new CombatImpact(p.transform,h.Head,"Arrow","player",5,0,0,null,Vector3.up));
         bool knocked=h.Now==AmbushPerch.Phase.Knocked;
         for(int f=0;f<30*4 && h.Now!=AmbushPerch.Phase.Released;f++)yield return null;
         float fromPlan=Flat(h.transform.position-planned).magnitude;
-        Ok(telling && knocked && hp.CurrentHealth==hp0,
-            $"R45.14: struck during its tell, the hider is knocked off the beam instead of dropping on the player (knocked {knocked}; it came down {fromPlan:F1} m from its planned landing; the player took {hp0-hp.CurrentHealth})");
+        hp.Impact-=onHit;
+        Ok(telling && knocked && hiderHits==0,
+            $"R45.14: struck during its tell, the hider is knocked off the beam instead of dropping on the player (knocked {knocked}; it came down {fromPlan:F1} m from its planned landing; no blow from it on the way down ({hiderHits}); the player took {hp0-hp.CurrentHealth} in all, the flanker included)");
         if(!h.Brain.Life.IsDead)h.Brain.Life.TakeDamage(h.Brain.Life.CurrentHealth);
         Put(Caravan());foreach(var _ in Wait(1))yield return null;
     }
@@ -298,7 +313,9 @@ public static partial class AmbushCheck
             {
                 var to=Flat(pat.zone-p.transform.position);
                 if(to.magnitude>.5f)cc.Move(to.normalized*4f*Time.deltaTime+Vector3.down*.05f);
-                Look(to.sqrMagnitude>.01f?to:dir);
+                // Eyes on the fleeing lure, as a chaser's are (not searching the corners for anyone waiting).
+                var lureAt=pat.actor?pat.actor.transform.position+Vector3.up*1.1f:pat.zone;
+                var look=lureAt-(p.transform.position+Vector3.up*1.6f);Look(look.sqrMagnitude>.01f?look:dir);
                 yield return null;
             }
             Ok(fled && pat.State=="Sprung" && pat.posts.All(x=>!x.Holding && x.Alerted && x.Quarry==hp),$"following the lure leads into the waiting members, who go for the player ({pat.State}: {pat.How})");
@@ -322,7 +339,9 @@ public static partial class AmbushCheck
         else
         {
             // Spotted early from the doorway: that side fights, the other falls back.
-            var eye=Floor(a.transform.position+Flat(pat.zone-a.transform.position).normalized*5);
+            var head=a.transform.position+Vector3.up*1.1f;
+            var eye=ViewSpot(a.transform.position,head,new[]{5f,6f,4.5f,7f},a.transform.position-pat.zone,pat.zone,pat.radius+1.5f);
+            if(eye==Vector3.zero){Ok(false,"no place to spot one side of the jaw from outside its middle");yield break;}
             Put(eye);Look(a.transform.position+Vector3.up*1.1f-(eye+Vector3.up*1.6f));
             var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;
             Ok(pat.State=="Disrupted" && !a.Holding && a.WokeBy=="seen" && !b.Holding && b.WokeBy=="disrupted" && !b.Alerted && b.Brain.Migrating,
@@ -341,9 +360,12 @@ public static partial class AmbushCheck
         Ok(pat.BreathRise>.01f && pat.Twitches>0 && pat.State=="Waiting",$"its breathing ({pat.BreathRise*100:F1} cm rise) and twitches ({pat.Twitches} in 9 s) are there to be noticed; nobody near, it keeps still");
         // A player who watches it closely sees it breathing: it knows it is found and gets up.
         var lie=pat.actor.transform.position;
-        var at=Floor(lie+Flat(pat.loot.transform.position-lie).normalized*-4f);
+        var at=ViewSpot(lie,lie+Vector3.up*.3f,new[]{4f,3.5f,5f,4.5f},lie-pat.loot.transform.position,lie,AmbushTuning.Live.corpseReach+1);
+        if(at==Vector3.zero)at=Floor(lie+Flat(pat.loot.transform.position-lie).normalized*-4f);
         Put(at);Look(lie+Vector3.up*.3f-(at+Vector3.up*1.6f));
         var u=Until(()=>pat.Resolved,3);while(u.MoveNext())yield return u.Current;
+        { var cam=p.playerCamera?p.playerCamera.transform:p.transform;var pt=pat.actor.transform.position+Vector3.up*.3f;var to=pt-cam.position;
+          Data($"corpse watch: from {Flat(at-lie).magnitude:F1} m, cam {to.magnitude:F1} m, angle {Vector3.Angle(cam.forward,to):F0}, sight {TrapAnchors.Sight(cam.position,pt)}, eye-height sight {TrapAnchors.Sight(at+Vector3.up*1.6f,lie+Vector3.up*.3f)}, lies at {lie:F1} vs actor {pat.actor.transform.position:F1}"); }
         Ok(pat.State=="SeenThrough" && pat.actor.enabled && pat.actor.Target==hp,$"watched closely, it is seen breathing and rises to fight ({pat.State}: {pat.How}; target {(pat.actor.Target?pat.actor.Target.name:"none")})");
         Put(Caravan());foreach(var _ in Wait(8))yield return null;
     }
@@ -392,6 +414,7 @@ public static partial class AmbushCheck
             var at=Floor(post.transform.position+Quaternion.Euler(0,a,0)*Flat(post.Facing.sqrMagnitude>.01f?post.Facing:Vector3.forward).normalized*d);
             if(stand==Vector3.zero && TrapAnchors.Sight(head,at+Vector3.up*1.2f))stand=at;
         }
+        if(stand==Vector3.zero)stand=ViewSpot(post.transform.position,head,new[]{9f,7f,11f,6f,5f,8f,13f},post.Facing,post.transform.position,4.5f);
         if(stand==Vector3.zero){Ok(false,"R46.12: no place in the stalker's view");yield break;}
         // Healthy, looking away: it lets the party pass.
         Put(stand);Look(Flat(stand-post.transform.position));
@@ -464,11 +487,15 @@ public static partial class AmbushCheck
         }
         if(m==null || g.dens.Count==0){Ok(false,"R44.6: no free member to wound");yield break;}
         var den=W.Rooms[g.dens[0]].position;
-        float d0=Flat(m.brain.transform.position-den).magnitude;
+        // How far it still has to walk to the den it falls back to (by the floor, not as the crow flies).
+        float Walk(Vector3 from,Vector3 to){var path=new NavMeshPath();if(!NavMesh.SamplePosition(from,out var a,3,NavMesh.AllAreas) || !NavMesh.SamplePosition(to,out var b,3,NavMesh.AllAreas) || !NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path))return -1;float l=0;for(int i=1;i<path.corners.Length;i++)l+=Vector3.Distance(path.corners[i-1],path.corners[i]);return l;}
         m.brain.Life.TakeDamage(Mathf.RoundToInt(m.brain.Life.CurrentHealth*.7f));
         var u=Until(()=>m.retreating,AmbushTuning.Live.sampleEvery*3);while(u.MoveNext())yield return u.Current;
+        var job=m.brain.GetComponent<AmbushErrand>();
+        var goal=job?job.Goal:den;bool hadJob=job;string jobName=job?job.name:"no errand";
+        float d0=Walk(m.brain.transform.position,goal);
         foreach(var _ in Wait(4))yield return null;
-        float d1=Flat(m.brain.transform.position-den).magnitude;
-        Ok(m.role==ScavRole.Retreat && m.retreating && d1<d0-2,$"R44.6: a wounded member ({m.Health01*100:F0}% health) takes the Retreat role and falls back toward its den ({d0:F0} m -> {d1:F0} m)");
+        float d1=Walk(m.brain.transform.position,goal);
+        Ok(m.role==ScavRole.Retreat && hadJob && d0>0 && d1>=0 && d1<d0-2,$"R44.6: a wounded member ({m.Health01*100:F0}% health) takes the Retreat role and falls back toward its den ({d0:F0} m -> {d1:F0} m to walk, {jobName})");
     }
 }
