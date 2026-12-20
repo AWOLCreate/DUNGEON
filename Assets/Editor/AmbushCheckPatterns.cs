@@ -252,7 +252,7 @@ public static partial class AmbushCheck
         float dark=LightProbe.At(head);
         foreach(var _ in Wait(1.5f))yield return null;
         bool unseen=post.Holding;
-        PlayerShot("am_dark_corridor_unlit");
+        { var camP=p.playerCamera?p.playerCamera.transform.position:p.transform.position+Vector3.up*1.6f;Look(head-camP);PlayerShot("am_dark_corridor_unlit");Look(Quaternion.Euler(0,30,0)*(head-camP)); }   // one frame-less look for the record
         var lamp=ConjuredLight.Cast(p.transform,LightKind.Torch);
         LightProbe.Refresh();
         float lit=0;
@@ -268,7 +268,7 @@ public static partial class AmbushCheck
           Data($"light reveal: cam sight {TrapAnchors.Sight(cam.position,head)}, eye sight {TrapAnchors.Sight(p.transform.position+Vector3.up*1.6f,head)}, angle {Vector3.Angle(cam.forward,to):F0}, {to.magnitude:F1} m, cam at {cam.position-p.transform.position:F2}, lamp {(lamp?lamp.name:"none")}, brain {post.Brain.enabled}"); }
         Ok(dark<tune.lightReveal && unseen && !post.Holding && post.WokeBy=="seen" && lit>=tune.lightReveal,
             $"R46.9: in the dark corridor the hider goes unnoticed (light {dark:F2} < {tune.lightReveal:F2}, still waiting after 1.5 s at {Flat(stand-post.transform.position).magnitude:F1} m, 30 degrees off); a carried light reveals it (light {lit:F2} at {litAt:F1} m, it is {(post.Holding?"still hidden":"found: "+post.WokeBy)})");
-        PlayerShot("am_dark_corridor_torch");
+        { var camP=p.playerCamera?p.playerCamera.transform.position:p.transform.position+Vector3.up*1.6f;Look(head-camP);PlayerShot("am_dark_corridor_torch"); }
         if(lamp)Object.Destroy(lamp.gameObject);
         Put(Caravan());foreach(var _ in Wait(1))yield return null;
     }
@@ -505,7 +505,13 @@ public static partial class AmbushCheck
         if(s==null || !s.pit)yield break;
         // A creature that does not know the pit is drawn across it after the player.
         var pit=s.pit;
-        { var ax=Flat(s.facing).sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;Shot("am_funnel_crates",pit.transform.position-ax*6.5f+Vector3.up*4.5f,pit.transform.position,60,true); }
+        {
+            // From a clear spot a little above head height off to one side, so the crates and the gap over the pit both show.
+            var ax=Flat(s.facing).sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;Vector3 from=Vector3.zero;
+            foreach(float d in new[]{6f,7.5f,5f,9f})foreach(float a in new[]{0f,35f,-35f,70f,-70f,180f,145f,-145f}){if(from!=Vector3.zero)break;var sp=Floor(pit.transform.position-Quaternion.Euler(0,a,0)*ax*d);if(Mathf.Abs(sp.y-pit.transform.position.y)<1.5f && TrapAnchors.Sight(sp+Vector3.up*3f,pit.transform.position+Vector3.up*.3f) && TrapAnchors.Sight(sp+Vector3.up*1.6f,sp+Vector3.up*3f))from=sp+Vector3.up*3f;}
+            if(from==Vector3.zero)from=pit.transform.position-ax*6+Vector3.up*2.2f;
+            Shot("am_funnel_crates",from,pit.transform.position,60,true);
+        }
         var axis=s.facing.sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;
         var far=Floor(pit.transform.position+axis*(Mathf.Max(pit.half.x,pit.half.y)+3));
         var near=Floor(pit.transform.position-axis*(Mathf.Max(pit.half.x,pit.half.y)+3.5f));
