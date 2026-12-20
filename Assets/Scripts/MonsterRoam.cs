@@ -31,7 +31,15 @@ public sealed partial class MonsterBrain
     public float Leash=>data.leash*Senses.pursuit;
     float ScanPace=>Tier==SimTier.Full?1:Tier==SimTier.Reduced?EcologyTuning.Live.tiers.reducedPace:EcologyTuning.Live.tiers.simplePace;
     bool homeSet,gateNear,hasRally;
-    float nextRoam,nextGate,rallyBy;
+    float nextRoam,nextGate,rallyBy,stallAt;
+    bool travelled;
+    Vector3 stallPos;
+    // On the road and not getting anywhere (the last metre of a den on a ledge, a packmate in the way): true after a few seconds.
+    bool Stalled()
+    {
+        if((Pos-stallPos).sqrMagnitude>.25f || stallAt<=0){stallPos=Pos;stallAt=Time.time;return false;}
+        return Time.time-stallAt>3;
+    }
     int graphSeen=-1,farAt;
     Vector3[] farWay;
     Vector3 farGoal,rally;
@@ -49,17 +57,20 @@ public sealed partial class MonsterBrain
     bool Roam()
     {
         var row=Senses;
-        if(row.roamRooms<=0 || DungeonParty.Guest || migrating || !RoomGraph.Ready)return false;
+        if(row.roamRooms<=0 || DungeonParty.Guest || !RoomGraph.Ready)return false;
+        if(migrating){travelled=true;return false;}
         if(State!=HuntState.Idle && State!=HuntState.Patrol)return false;
         Rooted();
+        // Just arrived: it rests in the new room before it thinks of moving again.
+        if(travelled){travelled=false;nextRoam=Time.time+row.roamEvery*Random.Range(.6f,1.5f)/Mathf.Max(.5f,DungeonDirector.Activity);}
         if(Time.time<nextRoam || HomeRoom<0)return false;
         // Rested: the next rest is as long again, give or take, and shorter in a restless dungeon.
         nextRoam=Time.time+row.roamEvery*Random.Range(.6f,1.5f)/Mathf.Max(.5f,DungeonDirector.Activity);
         // In a pack, the others follow the one that moves: only one of them chooses.
         if(row.packRoam)
             foreach(var peer in group)
-                if(peer!=this && peer.data.tribe==data.tribe && !peer.Life.IsDead && peer.GetInstanceID()<GetInstanceID() &&
-                    (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange && DungeonDirector.Unoccupied(peer))return false;
+                if(peer!=this && peer.data.tribe==data.tribe && !peer.Life.IsDead && peer.isActiveAndEnabled && (peer.migrating || peer.GetInstanceID()<GetInstanceID()) &&
+                    (peer.Pos-Pos).sqrMagnitude<=data.callRange*data.callRange)return false;
         int here=RoomGraph.RoomOf(Origin);
         if(here<0)return false;
         options.Clear();weights.Clear();float total=0;
@@ -83,6 +94,7 @@ public sealed partial class MonsterBrain
         var off=Random.insideUnitCircle*spread;
         var den=RoomGraph.Position(pick)+new Vector3(off.x,0,off.y);
         if(!Resettle(den) && !Resettle(RoomGraph.Position(pick)))return false;
+        travelled=true;stallAt=0;
         Roams++;
         if(row.packRoam)
             foreach(var peer in group)
@@ -90,7 +102,7 @@ public sealed partial class MonsterBrain
                 if(peer==this || peer.data.tribe!=data.tribe || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange || !DungeonDirector.Unoccupied(peer))continue;
                 var beside=Random.insideUnitCircle*2.2f;
                 peer.Rooted();
-                if(peer.Resettle(Origin+new Vector3(beside.x,0,beside.y))){peer.Roams++;peer.nextRoam=nextRoam;}
+                if(peer.Resettle(Origin+new Vector3(beside.x,0,beside.y)) || peer.Resettle(Origin)){peer.Roams++;peer.nextRoam=nextRoam;peer.travelled=true;peer.stallAt=0;}
             }
         return true;
     }
@@ -105,10 +117,16 @@ public sealed partial class MonsterBrain
             nextGate=Time.time+.5f;gateNear=false;
             foreach(var gate in DungeonGate.Gates)
                 if(!gate.IsOpen && (gate.transform.position-Pos).sqrMagnitude<16){gateNear=true;break;}
+            // Somebody beside it is on the move: it behaves in full too, so it shifts about and is not a post in the way.
+            if(!gateNear)
+                foreach(var peer in group)
+                    if(peer!=this && !peer.Life.IsDead && peer.State!=HuntState.Idle && (peer.Pos-Pos).sqrMagnitude<25){gateNear=true;break;}
         }
         if(gateNear)return false;
         if(Time.time>=nextScan)Scan();
         if(Target)return false;
+        // Away from its den with no road set (sent back to a post, home from a chase): the full behaviour walks it there.
+        if(!migrating && Flat(Origin-Pos).sqrMagnitude>16)return false;
         if(!migrating)
         {
             if(State!=HuntState.Idle)Enter(HuntState.Idle);
@@ -125,7 +143,7 @@ public sealed partial class MonsterBrain
             farAt=1;farGoal=Origin;
             if(State!=HuntState.Migrate)Enter(HuntState.Migrate);
         }
-        if(farAt>=farWay.Length || Time.time>migrateBy)
+        if(farAt>=farWay.Length || Time.time>migrateBy || Stalled())
         {
             if(Flat(Origin-Pos).magnitude>=1)Origin=Pos;
             migrating=false;farWay=null;

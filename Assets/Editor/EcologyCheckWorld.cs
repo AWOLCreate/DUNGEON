@@ -246,7 +246,7 @@ public static partial class EcologyCheck
         var guard=still>=0?Place(world,"Brute",RoomGraph.Position(still)):null;
         Ok(h1 && h2 && start>0,$"two Hounds set down in {plan.rooms[start].id} ({plan.rooms[start].theme}), {Flat(RoomGraph.Position(start),home):0} m from the player; a Brute in {(still>=0?plan.rooms[still].id:"-")}");
         yield return null;yield return null;
-        bool onRoad=false;int traces=0;
+        bool onRoad=false;int traces=0;float nextTrace=0;
         var visited=new List<int>{start};float stride=0;Vector3 was=h1.transform.position;int reached=0;
         for(float until=Time.time+240;Time.time<until && visited.Distinct().Count()<3;)
         {
@@ -255,6 +255,7 @@ public static partial class EcologyCheck
             stride=Mathf.Max(stride,(h1.transform.position-was).magnitude);was=h1.transform.position;
             int here=RoomGraph.RoomOf(h1.transform.position);
             if(!h1.Migrating && here!=visited[^1] && RoomGraph.RoomOf(h1.Origin)==here){visited.Add(here);reached++;}
+            if(Time.time>=nextTrace && h2){nextTrace=Time.time+10;foreach(var hd in new[]{h1,h2})Data($"ROAM {Time.time:0}s {(hd==h1?"h1":"h2")} id {hd.GetInstanceID()} state {hd.State} tier {hd.Tier} migrating {hd.Migrating} at {hd.transform.position} origin {hd.Origin} ({plan.rooms[RoomGraph.RoomOf(hd.Origin)].id}) gap {Flat(hd.Origin,hd.transform.position):0.0} target {(hd.Target?hd.Target.name:"-")} tracking {hd.Tracking} roams {hd.Roams} moves {hd.Moves} suspicion {hd.Suspicion:0.0}");}
             if(h1.Migrating!=onRoad && traces++<24){onRoad=h1.Migrating;Data($"ROAM trace {Time.time:0}s migrating {onRoad} state {h1.State} at {h1.transform.position} room {plan.rooms[here].id} origin {h1.Origin} ({plan.rooms[RoomGraph.RoomOf(h1.Origin)].id}) target {(h1.Target?h1.Target.name:"-")} heard {h1.Heard} roams {h1.Roams} balked {h1.Balked}; neighbours {string.Join(",",RoomGraph.Neighbours(here).Select(n=>plan.rooms[n].id+" "+Flat(RoomGraph.Position(n),h1.transform.position).ToString("0")+"m"))}");}
         }
         bool together=h2 && RoomGraph.RoomOf(h2.Origin)==RoomGraph.RoomOf(h1.Origin);
@@ -265,6 +266,7 @@ public static partial class EcologyCheck
         Ok(together && h2.Roams>=1,"the pack moves together");
         Ok(furthest<=tuning.Of(Tribe.Hound).roamRooms,$"never further than its territory ({furthest} of {tuning.Of(Tribe.Hound).roamRooms} joins from its first den)");
         Ok(!guard || guard.Roams==0 && RoomGraph.RoomOf(guard.transform.position)==still,"the Brute never left its room (territorial species do not roam)");
+        if(Arg("-ecoOnly","")=="roam")yield break;
         // The same travel at the simple tier.
         PopulationLedger.Force=SimTier.Simple;
         int far0=h1.FarSteps,roams0=h1.Roams,room0=RoomGraph.RoomOf(h1.Origin);stride=0;was=h1.transform.position;int health0=h1.Life.CurrentHealth;

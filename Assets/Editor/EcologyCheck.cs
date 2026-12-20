@@ -298,6 +298,23 @@ public static partial class EcologyCheck
         foreach(var _ in Dead())yield return null;
         foreach(var _ in Carve(scav,arena.y))yield return null;
         Ok(scav.Life.IsDead && !carveBegan && carveGot==0,$"{Row($"untouched, lured ({lured}) into a trap")}: ineligible, {carveGot} items");
+        // The same through the trap system's own blow (TrapDamage.Deal: source the trap, kind "trap"), struck while a player's blow is in scope.
+        var wire=Tripwire.Make(null,"eco-wire","eco",den+Vector3.left*6,den+Vector3.left*4,arena.y+3,Tripwire.Payload.Deadfall,false,7);
+        foreach(var _ in Pair())yield return null;
+        int trapDealt;using(KillCredit.By(p.transform))trapDealt=TrapDamage.Deal(scav.Life,999,wire,scav.Center);
+        bool trapKnown=TrapDamage.Last(scav.Life,out var trapHit);
+        foreach(var _ in Dead())yield return null;
+        string rowTrap=Row("untouched, killed by a deadfall (TrapDamage.Deal)");
+        foreach(var _ in Carve(scav,arena.y))yield return null;
+        Ok(trapDealt>0 && trapKnown && trapHit.killed && !TrapDamage.PlayerCredit(trapHit) && !carveBegan && carveGot==0,$"{rowTrap}: the trap system and the reward source agree, ineligible, {carveGot} items");
+        foreach(var _ in Pair())yield return null;
+        scav.Life.ReceiveHit(Blow(p.transform,scav,2));
+        TrapDamage.Deal(scav.Life,999,wire,scav.Center);
+        foreach(var _ in Dead())yield return null;
+        string rowTrap2=Row("player hits it for 2, a deadfall kills it");
+        foreach(var _ in Carve(scav,arena.y))yield return null;
+        Ok(carveBegan && carveGot>0,$"{rowTrap2}: eligible by the player's own damage, carved for {carveGot} items");
+        Object.Destroy(wire.gameObject);
 
         // Healing in the same life keeps the right; a new life clears it.
         foreach(var _ in Pair())yield return null;

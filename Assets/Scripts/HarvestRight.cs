@@ -77,7 +77,8 @@ public static class KillCredit
     // traps, hazards and anything nobody owns.
     public static Transform Owner(Transform dealer)
     {
-        if(!dealer)return null;
+        // A trap's blow is the world's, whoever armed or tripped it (TrapDamage.PlayerCredit is always false).
+        if(!dealer || TrapDamage.Current!=null)return null;
         var p=dealer.GetComponentInParent<PlayerAttack>();
         if(p)return p.transform;
         var mark=dealer.GetComponentInParent<PlayerOwned>();

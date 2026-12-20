@@ -111,7 +111,13 @@ public sealed partial class MonsterBrain
         if(migrating && Target){migrating=false;Origin=Pos;}
         Doors();
         if(!Feud)return;
-        if(Target.IsDead){Prey++;satedUntil=Time.time+KinTuning.Live.sated;feudRest=Time.time+EcologyTuning.Live.conflict.cooldown;return;}
+        if(Target.IsDead)
+        {
+            Prey++;satedUntil=Time.time+KinTuning.Live.sated;
+            // A rest after a kill, except for one holding its own ground: home range is what limits that.
+            if(!Target.TryGetComponent<MonsterBrain>(out var slain) || KinTuning.Live.Of(data.tribe,slain.data.tribe)!=Relation.Territorial)feudRest=Time.time+EcologyTuning.Live.conflict.cooldown;
+            return;
+        }
         if(Committed)return;
         if(Time.time>=nextRival)
         {
@@ -179,7 +185,7 @@ public sealed partial class MonsterBrain
         if(!migrating){if(State==HuntState.Migrate)Enter(HuntState.Idle);return false;}
         // Something to listen to or pick up comes first; the road is taken up again afterwards.
         if(State!=HuntState.Idle && State!=HuntState.Patrol && State!=HuntState.Migrate)return false;
-        if(Flat(Origin-Pos).magnitude<1 || Time.time>migrateBy)
+        if(Flat(Origin-Pos).magnitude<1 || Time.time>migrateBy || Stalled())
         {
             // Too long on the road: it settles where it has got to.
             if(Flat(Origin-Pos).magnitude>=1)Origin=Pos;
@@ -207,7 +213,7 @@ public sealed partial class MonsterBrain
         }
         if(Carrying)Fumble();
         wanted=null;
-        Origin=spot;migrating=true;migrateBy=Time.time+within;Moves++;
+        Origin=spot;migrating=true;migrateBy=Time.time+within;Moves++;stallAt=0;
         return true;
     }
     // First sight of a quarry that is not on top of it: slip behind something solid and wait for it to come close.
@@ -330,7 +336,8 @@ public sealed partial class MonsterBrain
         var c=EcologyTuning.Live.conflict;
         if(!PopulationLedger.CasualtiesLeft){Declined++;return false;}
         float mine=SideStrength(c.sideRange),theirs=other.SideStrength(c.sideRange);
-        if(mine<theirs*c.threatRatio){Declined++;return false;}
+        // Its own ground is defended whatever the odds (home range is the limit there); anything else is weighed.
+        if(how!=Relation.Territorial && mine<theirs*c.threatRatio){Declined++;return false;}
         if(how==Relation.Opportunistic && other.Life.CurrentHealth>other.Life.maxHealth*c.opportunity && mine<theirs*2){Declined++;return false;}
         return true;
     }
