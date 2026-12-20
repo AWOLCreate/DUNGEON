@@ -129,6 +129,14 @@ MonoBehaviour:
   armourBleed: 0.5
   bandageSeconds: 1.6
   salveSeconds: 2
+  waterScentShare: 0.5
+  waterScentLife: 0.5
+  markFitTolerance: 0.035
+  markMinSize: 0.08
+  bleedCue: 0.45
+  bleedCuePerStack: 0.1
+  bleedFlash: 0.4
+  bleedFlashSeconds: 0.5
   hits:
     glancing: 0.04
     moderate: 0.12

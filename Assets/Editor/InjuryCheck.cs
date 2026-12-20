@@ -498,6 +498,8 @@ public static class InjuryTuningAsset
     {
         bool had=AssetDatabase.LoadAssetAtPath<InjuryTuning>(Path);
         if(!had){AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<InjuryTuning>(),Path);AssetDatabase.SaveAssets();}
+        // Kept: written again so fields added since appear in the file (their code defaults), and the Inspector shows them.
+        else AssetDatabase.ForceReserializeAssets(new[]{Path});
         Debug.Log($"INJURYTUNING {(had?"kept":"made")} {Path}");
         if(Application.isBatchMode)EditorApplication.Exit(0);
     }
