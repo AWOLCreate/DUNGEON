@@ -26,27 +26,20 @@ public class WeightUI : MonoBehaviour
         if (inventory != null && weightText != null)
         {
             float percent = inventory.currentWeight / inventory.MaxWeight;
-            string loadLabel;
-
-            if (percent > 0.75f)
-            {
-                loadLabel = "Heavy";
-            }
-            else if (percent > 0.4f)
-            {
-                loadLabel = "Burdened";
-            }
-            else
-            {
-                loadLabel = "Light";
-            }
+            // Section 30: the load bands and what they leave of walking speed (injury shown with it when it adds).
+            int band = InjuryRules.LoadBand(percent);
+            string loadLabel = InjuryRules.LoadNames[band];
+            var feet = inventory.GetComponent<WeightMovement>();
+            float load = InjuryTuning.Live.loadMove[band], injury = feet ? feet.InjuryFactor : 1f;
+            float total = InjuryRules.Voluntary(load, injury);
 
             weightText.text = "Carrying "
                 + inventory.currentWeight.ToString("0")
                 + " of "
                 + inventory.MaxWeight.ToString("0")
                 + ", "
-                + loadLabel.ToLowerInvariant();
+                + loadLabel.ToLowerInvariant()
+                + (total < .999f ? $" (speed {total:P0})" : "");
 
             if (percent > 0.8f)
                 weightText.color = new Color(1f, 0.48f, 0.4f);

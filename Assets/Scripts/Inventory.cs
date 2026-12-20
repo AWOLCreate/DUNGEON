@@ -308,6 +308,17 @@ public class Inventory : MonoBehaviour
 
 
     public void DropLastItem(Vector3 position)=>Drop(items.FindLastIndex(item=>!item.equipped),1,position);
+    // Section 30: quick drop of anything carried, equipped or not. An equipped item is unequipped through the normal path
+    // first (grip, Magic Conduit, gear stats and speed are recomputed by Commit), then dropped like any other.
+    public bool DropAny(int index,int count,Vector3 position)
+    {
+        if(!Valid(index))return false;
+        var item=items[index];
+        if(item.equipped && !Unequip(index))return false;
+        if(DungeonParty.Guest)return true;
+        index=items.IndexOf(item);
+        return index>=0 && Drop(index,Mathf.Min(count,item.quantity),position);
+    }
     public bool Drop(int index,int count,Vector3 position)
     {
         if(DungeonParty.Guest)return DungeonParty.Order("drop",index,count);
@@ -323,18 +334,18 @@ public class Inventory : MonoBehaviour
         Vector3 origin=transform.position+Vector3.up*.95f;
         Vector3 delta=position-origin;
         if(delta.magnitude>2.5f)return false;
-        foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
-            if(!hit.transform.IsChildOf(transform))return false;
         var obj=Instantiate(prefab,position,Quaternion.identity);
         var box=obj.GetComponent<Collider>().bounds;
-        foreach(var c in Physics.OverlapBox(box.center,box.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+        // Section 30: onto reachable ground (the asked-for spot, else around the dropper), resting on it, never in a wall.
+        if(!DropPlacement.Find(transform,position,box.extents,obj.transform,out var placed))
         {
-            if(c.transform.IsChildOf(obj.transform))continue;
             obj.SetActive(false);
             Destroy(obj);
             PostInventoryNotice("Make room to drop this item.");
             return false;
         }
+        obj.transform.position=placed+(obj.transform.position-box.center);
+        position=placed;
         obj.GetComponent<LootItem>().SetData(data);
         obj.GetComponent<LootItem>().Loose=true;
         // A light a player puts down burns where it lies.

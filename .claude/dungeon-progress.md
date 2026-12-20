@@ -67,18 +67,18 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 23 | Skull asset and UI | executions | In progress (worker running) | |
 | 24 | Gradual darkness in Kista | lighting | In progress (worker running) | |
 | 25 | Volumetric lighting | lighting | In progress (worker running) | |
-| 26 | Hit reactions | injury | In progress (worker running) | |
-| 27 | Progressive injury | injury | In progress (worker running) | |
-| 28 | Heartbeat | injury | In progress (worker running) | |
-| 29 | Low-health vignette | injury | In progress (worker running) | |
-| 30 | Load, injury and dropping | injury | In progress (worker running) | |
-| 31 | Bleeding separate from low health | injury | In progress (worker running) | |
-| 32 | Physical evidence | injury | In progress (worker running) | |
-| 33 | Predators follow evidence | ecology | Not started | |
-| 34 | Species senses and memory | ecology | Not started | |
-| 35 | Travel between rooms | ecology | Not started | |
-| 36 | Factions and conflict | ecology | Not started | |
-| 37 | Corpse rule | ecology | Not started | |
+| 26 | Hit reactions | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 27 | Progressive injury | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 28 | Heartbeat | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 29 | Low-health vignette | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 30 | Load, injury and dropping | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 31 | Bleeding separate from low health | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 32 | Physical evidence | injury | Implemented (merged da7f9b8; InjuryCheck 71/0) | |
+| 33 | Predators follow evidence | ecology | In progress (worker running) | |
+| 34 | Species senses and memory | ecology | In progress (worker running) | |
+| 35 | Travel between rooms | ecology | In progress (worker running) | |
+| 36 | Factions and conflict | ecology | In progress (worker running) | |
+| 37 | Corpse rule | ecology | In progress (worker running) | |
 | 38 | Recover prototype traps | traps | In progress (worker running) | |
 | 39 | Physical trap mechanisms | traps | In progress (worker running) | |
 | 40 | Tripwires and concealed floors | traps | In progress (worker running) | |
@@ -90,8 +90,8 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 | 46 | Other tactics | ambushes | Not started | |
 | 47 | Danger once per night | ambushes | Not started | |
 | 48 | Preparation budgets | ambushes | Not started | |
-| 49 | Population and distant simulation | ecology | Not started | |
-| 50 | Replenishment experiment | ecology | Not started | off by default |
+| 49 | Population and distant simulation | ecology | In progress (worker running) | |
+| 50 | Replenishment experiment | ecology | In progress (worker running) | off by default |
 | 51 | Integrated verification | qa | Not started | |
 
 ## Batches
@@ -102,6 +102,15 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 ## Completion rule (person, 2026-12-19: "complete everything IN THE MD")
 - A section is closed only when every row for it in Art/QA/REQUIREMENTS_LEDGER.md is Done-verified or an accepted, documented deviation. Partial rows go to corrective passes before the final report.
+
+## Lead decisions on ledger rows (2026-12-19)
+- Follow the spec: battleaxes, warhammers, spears become Versatile with one-handed movesets; shields get a braced two-handed mode if feasible; a single one-handed dagger is added beside the pairs; longsword and katana get their own move lists (no reuse).
+- Accepted: grip key C/Shift+C, Pilgrim Scepter 90/100, batch-1 general-purpose launch. Fix item text promising the removed +20%.
+- Thumb: weapon-grip middle joint is part of the defect (fix); fist base change only if required.
+- Earth gesture -> Gravity school; Wind N/A unless a wind spell exists.
+- Hound crumb trail replaced by evidence (ecology).
+- Starting values tunable in the Inspector for every owner (Decision rule 2).
+- Ledger baseline 134191f: 258/969 rows closed; refreshed by QA after each merge.
 
 ## Merge log
 - cc491a6 sp/qa: SuperCheck repro trials + Art/QA/SUPER_PASS_QA.md (editor only).
@@ -115,7 +124,13 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - c87ed7b sp/casting: one cast authority, 150 ms buffer, Press/Hold/Toggle/Charge, cost once at commitment, refunds, CastTrace; fixtures given conduit kits.
 - lead: SuperCheck.Cast reads the debit across the cast (section 17 bills at commitment).
 
+- da7f9b8 sp/injury: bands, load x injury speed (2.890/3.400 verified), hit reactions, synthesized heartbeat (unheard), crimson OnGUI edge, blood decals + ScentLedger, timed bandage, drop placement.
+- Running corrective passes (person, 2026-12-19): equipment (2H movesets, missing conduit items, 2H staff visibility) on sp/equipment; casting (HUD visuals, audio short of hearing, all delivery styles) on sp/casting; rig (sp/rig2, .SPM-c: section 6 remainder, thumb, free main hand, injury limp/carriage/reactions).
+
+- 134191f sp/qa: Art/QA/REQUIREMENTS_LEDGER.md (973 rows).
+
 ## Known test conflicts
+- SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
 - PhaseIIITest.Dark brazier E-hold fails since 2026-12-15 (given to lighting).

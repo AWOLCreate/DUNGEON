@@ -115,7 +115,10 @@ public sealed class StatusTuning
 // What one body is carrying. Added the first time anything is applied to it; players and creatures use the same one.
 public sealed class StatusBearer : MonoBehaviour
 {
-    sealed class Held {public StatusDefinition rule;public float until,nextTick;public int stacks;}
+    sealed class Held {public StatusDefinition rule;public float until,nextTick;public int stacks;public string source="";}
+    // Attribution (section 31): who or what caused a status, set by the caller around Apply. Read with Source(kind).
+    public static string Cause;
+    public string Source(StatusKind kind)=>Find(kind)?.source??"";
     readonly List<Held> held=new();
     Health life;
     MonsterBrain brain;
@@ -125,6 +128,8 @@ public sealed class StatusBearer : MonoBehaviour
     float nextMark;
     // Counters the tests read.
     public int Reactions {get;private set;}
+    // True only while a status tick is being dealt (HitReaction tells ticks from blows by it).
+    public static bool Ticking {get;private set;}
     public int Resisted {get;private set;}
     public string LastReaction {get;private set;}="";
     public static StatusBearer Of(Component who,bool make=true)
@@ -160,6 +165,9 @@ public sealed class StatusBearer : MonoBehaviour
         if(!brain && !combat && rule.harmful)keep=rule.kind==StatusKind.Silenced?0:rules.bossKeep;
         if(keep<=0){Resisted++;Tell("Immune");return false;}
         if(keep<1)Resisted++;
+        // Section 31: a player's worn armour shortens a wound (Inventory defense 0..0.8, up to InjuryTuning.armourBleed).
+        if(kind==StatusKind.Bleeding && combat && TryGetComponent<Inventory>(out var worn))
+            keep*=1-Mathf.Clamp(worn.Defense,0,.8f)*InjuryTuning.Live.armourBleed;
         float seconds=rule.seconds*scale*keep;int add=1;
         // One reaction at most for each application, and a reaction never applies anything further: nothing can chain.
         foreach(var r in rules.reactions)
@@ -176,6 +184,7 @@ public sealed class StatusBearer : MonoBehaviour
         if(h==null){h=new Held{rule=rule,nextTick=Time.time+rule.tick};held.Add(h);Begin(rule);}
         h.until=Mathf.Max(h.until,Time.time+seconds);
         h.stacks=Mathf.Min(rule.stacks,h.stacks+add);
+        if(!string.IsNullOrEmpty(Cause))h.source=Cause;
         if(brain==null && rule.harmful)Tell(rule.name);
         return true;
     }
@@ -245,7 +254,10 @@ public sealed class StatusBearer : MonoBehaviour
             else
             {
                 // What a curse or a weakness adds to a blow it adds to a burn as well.
-                life.TakeDamage(Mathf.Max(1,Mathf.RoundToInt(amount*(brain?Taken:1))));
+                // Ticking: a status tick is not a blow (no flinch, no stagger: section 26).
+                Ticking=true;
+                try{life.TakeDamage(Mathf.Max(1,Mathf.RoundToInt(amount*(brain?Taken:1))));}
+                finally{Ticking=false;}
                 if(life.IsDead)return;
             }
         }
@@ -281,11 +293,11 @@ public sealed class StatusBearer : MonoBehaviour
         if(!m || !victim || victim.IsDead)return;
         CreatureVariants.Bitten(m,victim,dice);
         foreach(var s in StatusTuning.Live.strikes)
-            if(s.tribe==m.data.tribe && (dice!=null?dice.NextDouble():Random.value)<s.chance)Apply(victim,s.kind,StatusTuning.Live.strikeSeconds);
+            if(s.tribe==m.data.tribe && (dice!=null?dice.NextDouble():Random.value)<s.chance){Cause=m.data.tribe.ToString();try{Apply(victim,s.kind,StatusTuning.Live.strikeSeconds);}finally{Cause=null;}}
     }
     public static void FromAbility(Component target,string ability)
     {
-        foreach(var a in StatusTuning.Live.abilities)if(a.ability==ability)Apply(target,a.kind);
+        foreach(var a in StatusTuning.Live.abilities)if(a.ability==ability){Cause=ability;try{Apply(target,a.kind);}finally{Cause=null;}}
     }
     // The local player's own statuses, each a square of its own colour with its mark and the seconds left.
     void OnGUI()

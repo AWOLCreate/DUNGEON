@@ -53,6 +53,11 @@ public static class GameSettings
     public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
+    // Sections 28-29: the low-health crimson edge (0 off .. 1 full), how much of its heartbeat pulse is removed (0 none ..
+    // 1 steady), and the heartbeat's own volume (0 silent .. 1). All saved per machine.
+    public static float InjuryRed {get=>F("InjuryRed",.8f);set=>SetF("InjuryRed",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
+    public static float PulseReduction {get=>F("PulseReduction",0);set=>SetF("PulseReduction",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
+    public static float HeartbeatVolume {get=>F("Heartbeat",.8f);set=>SetF("Heartbeat",Mathf.Clamp01(Mathf.Round(value*20)/20f));}
     // RR-010: Low, Medium and High set shadows, render scale, light count, anti-aliasing and textures together; any other
     // combination shows as Custom. Low is the setting for the proposed minimum machine.
     public static readonly string[] PresetNames={"Low","Medium","High","Custom"};
@@ -67,7 +72,7 @@ public static class GameSettings
     // Text drawn straight to the screen (warnings, captions, nameplates) grows with the screen above 1080 lines and with
     // the text size setting, as the canvas HUD already grows with the screen.
     public static float HudScale=>Mathf.Max(1,Screen.height/1080f)*Scale;
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -260,6 +265,7 @@ public sealed class SettingsMenu:MonoBehaviour
                 var b=bus;float v=AudioCuePlayer.Level(b);
                 Line(label,$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
+            Line("Heartbeat (low health)",$"{GameSettings.HeartbeatVolume:P0}",()=>GameSettings.HeartbeatVolume-=.05f,()=>GameSettings.HeartbeatVolume+=.05f);
             GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice volume.",body);
         }
         else if(page==2)
@@ -274,6 +280,8 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Captions for sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
             Line("First-expedition objective line",GameSettings.Objectives?"On":"Off",()=>GameSettings.Objectives=!GameSettings.Objectives,()=>GameSettings.Objectives=!GameSettings.Objectives);
             Line("Text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
+            Line("Low-health red edge",$"{GameSettings.InjuryRed:P0}",()=>GameSettings.InjuryRed-=.1f,()=>GameSettings.InjuryRed+=.1f);
+            Line("Heartbeat pulse reduction",$"{GameSettings.PulseReduction:P0}",()=>GameSettings.PulseReduction-=.1f,()=>GameSettings.PulseReduction+=.1f);
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
