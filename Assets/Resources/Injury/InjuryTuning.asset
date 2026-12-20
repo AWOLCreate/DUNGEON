@@ -86,6 +86,18 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   shoulderTension: 4
+  torsoGuard: 1
+  torsoGuardAt: {x: 0.11, y: -0.08, z: 0.17}
+  grimoireDraw: 0.7
+  grimoireAt: {x: 0.09, y: -0.08, z: 0.24}
+  daggerDraw: 0.6
+  daggerAt: {x: 0.13, y: -0.12, z: 0.21}
+  heavyEffort: 5
+  heavyWeight: 8
+  shieldDroop: 16
+  staffSupport: 0.3
+  staffSwing: 55
+  staffSlide: 0.25
   presentationEase: 2.5
   loadEdges:
   - 0.5
@@ -178,3 +190,5 @@ MonoBehaviour:
     devastatingStep: 0.38
     stepSeconds: 0.3
     weaponTwist: 14
+    strainedRecovery: 1.6
+    strainPitch: 5
