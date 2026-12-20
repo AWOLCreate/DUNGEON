@@ -158,7 +158,7 @@ public static class TrapVariantCheck
         fpc.enabled=false;
         Put(Away);
         foreach(var _ in Frames(3))yield return null;
-        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Hush,Specialist,Bosses,Skills};
+        var parts=new Func<IEnumerator>[]{Darts,Axe,Crusher,Boulder,Debris,Net,Flame,Gas,Charge,Jaws,Chest,Glyph,Hush,Specialist,Creatures,Bosses,Skills};
         foreach(var part in parts)
         {
             hits.Clear();TrapHold.Free(p);Clear(hp);Put(Away);bag.currentWeight=0;
@@ -642,6 +642,27 @@ public static class TrapVariantCheck
         bag.items.RemoveAll(i=>i.definition && i.definition.id==BearTrap.JawTrapItem);
     }
     static List<BearTrap> BearTraps()=>Object.FindObjectsByType<BearTrap>(FindObjectsSortMode.None).Where(b=>b.gameObject.activeInHierarchy).ToList();
+
+    // ---- Ecology's new creatures on the triggers (R42.4 a Skeleton on a plate, R42.5 a flier over them) --------------
+    static IEnumerator Creatures()
+    {
+        var at=Lane(16);
+        var plate=TrapVariant.Spawn<DartTrap>(hall,"hall.cre.darts","hall",at,Quaternion.identity,71,"",x=>x.span=2.69f);
+        var jaws=TrapVariant.Spawn<BearTrap>(hall,"hall.cre.jaws","hall",at+new Vector3(-1.2f,0,4),Quaternion.identity,72);
+        // A flier first: hovering over the plate and the jaws, it sets neither off.
+        var bat=Mon("Bat",at);
+        for(float t0=Time.time;Time.time-t0<1.2f;){bat.transform.position=Vector3.Lerp(at,at+new Vector3(-1.2f,0,4),(Time.time-t0)/1.2f);yield return null;}
+        foreach(var _ in Wait(.5f))yield return null;
+        Ok(bat.Aloft>1 && plate.Volleys==0 && plate.Live && jaws.Live && !TrapHold.Held(bat),$"a flying creature (Gloom Bat, {bat.Aloft:F2} m aloft, {TrapWeight.Of(bat.GetComponent<Health>())} kg) passes over a pressure slab and a jaw trap and sets neither off");
+        Object.Destroy(bat.gameObject);
+        foreach(var _ in Frames(3))yield return null;
+        // A Skeleton is a walker: its weight on the slab looses the darts.
+        var sk=Mon("Skeleton",at);
+        foreach(var _ in Wait(plate.data.delay+1))yield return null;
+        var life=sk.GetComponent<Health>();
+        Ok(plate.Volleys>=1 && plate.LastBy.Contains("Skeleton") && TrapDamage.Last(life,out var lh) && lh.kind=="darts" && !TrapDamage.PlayerCredit(lh),$"a Skeleton ({TrapWeight.Of(life)} kg) stepping on a pressure plate sets it off (by {plate.LastBy}) and is struck by the trap, no player credited");
+        Object.Destroy(sk.gameObject);Object.Destroy(plate.gameObject);Object.Destroy(jaws.gameObject);
+    }
     // Trapped chest and the cursed reliquary.
     static IEnumerator Chest()
     {

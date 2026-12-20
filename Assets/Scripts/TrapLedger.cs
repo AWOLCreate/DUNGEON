@@ -148,7 +148,8 @@ public static class TrapWeight
         if(h.TryGetComponent<MonsterBrain>(out var m) && m.data)return m.data.tribe switch
         {
             Tribe.Scavenger=>32,Tribe.Hound=>48,Tribe.Brute=>190,Tribe.Crystalback=>140,Tribe.Burrower=>70,
-            Tribe.Sentinel=>160,Tribe.Deepcrawler=>45,Tribe.Mimic=>90,Tribe.Colossus=>900,_=>60
+            Tribe.Sentinel=>160,Tribe.Deepcrawler=>45,Tribe.Mimic=>90,Tribe.Colossus=>900,
+            Tribe.Skeleton=>28,Tribe.Spider=>40,Tribe.Knight=>150,Tribe.Bat=>2,Tribe.Broodmother=>110,_=>60
         };
         return 60;
     }
@@ -158,7 +159,8 @@ public static class TrapWeight
     {
         if(!c)return 0;
         if(c.TryGetComponent<CharacterController>(out var cc) && cc.enabled)return cc.bounds.min.y;
-        if(c.TryGetComponent<MonsterBrain>(out _))return c.transform.position.y;
+        // A flier (MonsterDefinition.aloft: the Gloom Bat) hangs above the floor it travels: its feet never press a trigger.
+        if(c.TryGetComponent<MonsterBrain>(out var mb))return c.transform.position.y+mb.Aloft;
         return c.TryGetComponent<Collider>(out var col) && col.enabled?col.bounds.min.y:c.transform.position.y;
     }
     public static string Name(Component c)
