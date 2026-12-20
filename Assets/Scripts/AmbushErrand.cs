@@ -59,10 +59,11 @@ public sealed class AmbushErrand : MonoBehaviour
             case Phase.Starting:
                 // Its brain runs Start (motion) once before it is paused.
                 if(Brain.Motion==null)return;
-                if(!NavMesh.SamplePosition(Brain.transform.position,out var a,2,NavMesh.AllAreas) || !NavMesh.SamplePosition(Goal,out var b,2,NavMesh.AllAreas)){Fail("off the walkable floor");return;}
-                var path=new NavMeshPath();
-                if(!NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete){Fail("no way there");return;}
-                corners=path.corners;corner=1;Goal=b.position;
+                {
+                    string why=Way(Brain.transform.position,Goal,ignore,out corners,out var end);
+                    if(why!=""){Fail(why);return;}
+                    corner=1;Goal=end;
+                }
                 Brain.enabled=false;Now=Phase.Walking;since=Time.time;last=Brain.transform.position;
                 break;
             case Phase.Walking:
@@ -114,4 +115,36 @@ public sealed class AmbushErrand : MonoBehaviour
         return false;
     }
     static Vector3 Flat(Vector3 v){v.y=0;return v;}
+    public TrapMechanism ignore;
+    // The way an errand would walk: "" when there is one, else why not. The group lives here and knows where the ruins'
+    // live traps are: an errand never walks through one (the trap it goes to work on excepted). A tripwire it knows of
+    // is stepped over; a pit, a blade or a plate is not crossed.
+    public static string Way(Vector3 from,Vector3 goal,TrapMechanism ignore,out Vector3[] corners,out Vector3 end)
+    {
+        corners=null;end=goal;
+        if(!NavMesh.SamplePosition(from,out var a,2,NavMesh.AllAreas) || !NavMesh.SamplePosition(goal,out var b,2,NavMesh.AllAreas))return "off the walkable floor";
+        var path=new NavMeshPath();
+        if(!NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)return "no way there";
+        corners=path.corners;end=b.position;
+        var through=TrapOnWay(corners,ignore);
+        return through?"the way passes a live trap ("+through.id+")":"";
+    }
+    public static string Way(Vector3 from,Vector3 goal,TrapMechanism ignore=null)=>Way(from,goal,ignore,out _,out _);
+    static TrapMechanism TrapOnWay(Vector3[] way,TrapMechanism except)
+    {
+        if(way==null)return null;
+        foreach(var t in TrapMechanism.All)
+        {
+            if(!t || t==except || !t.Live || t is Tripwire)continue;
+            var at=t is Tripwire w?w.Mid:t.transform.position;
+            for(int i=1;i<way.Length;i++)
+            {
+                var a=way[i-1];var b=way[i];var ab=b-a;
+                float k=ab.sqrMagnitude<.0001f?0:Mathf.Clamp01(Vector3.Dot(at-a,ab)/ab.sqrMagnitude);
+                var near=a+ab*k;
+                if(Mathf.Abs(near.y-at.y)<3 && Flat(near-at).magnitude<1.3f)return t;
+            }
+        }
+        return null;
+    }
 }

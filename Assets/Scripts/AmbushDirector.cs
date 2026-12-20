@@ -60,7 +60,7 @@ public sealed class AmbushDirector : MonoBehaviour
         if(now!=world)
         {
             world=now;formed=false;pendingDay=-1;waitFrames=0;Dusk=null;
-            ScavengerGroups.Clear();GoldenBait.All.RemoveAll(g=>!g);pendingLines.Clear();pendingBells.Clear();
+            ScavengerGroups.Clear();GoldenBait.All.RemoveAll(g=>!g);pendingLines.Clear();pendingBells.Clear();pendingBarricades.Clear();
             if(world && world.plan!=null){watchedDay=world.plan.day;AmbushLedger.Begin(world.plan.expedition);carriedSeen=DayClock.CarriedOut;}
         }
         if(!world || world.plan==null || !AmbushTuning.Live.enabled || !Authority)return;
@@ -75,6 +75,7 @@ public sealed class AmbushDirector : MonoBehaviour
             ApplyNight(world,day,carried);
             return;
         }
+        if(pendingBarricades.Count>0 && FindObjectsByType<AmbushErrand>(FindObjectsInactive.Exclude).Length==0){var jobs=pendingBarricades.ToList();pendingBarricades.Clear();foreach(var j in jobs)j();}
         if(Time.time>=nextSample){nextSample=Time.time+AmbushTuning.Live.sampleEvery;Sample(world);}
         if(Time.time>=nextDusk){nextDusk=Time.time+2;Dusk=Snap(world);}
     }
@@ -318,6 +319,9 @@ public sealed class AmbushDirector : MonoBehaviour
             if(TrapMechanism.All.Any(t=>t && t.id==way.id+".wire"))continue;
             bool near=seenRooms.Contains(way.a) || seenRooms.Contains(way.b);
             var c=new AmbushCandidate{group=g.id,kind="wire",tile=way.id,note=$"{g.id}:wire:{way.id}",score=near?2+(seenRooms.Contains(way.a)&&seenRooms.Contains(way.b)?1:0):.6f,evidence=near?ev(seenRooms.Contains(way.a)?way.a:way.b):"",site=way.id};
+            // A passage that already holds a live trap is not where a member goes to work (it would walk into it).
+            var held=TrapMechanism.All.FirstOrDefault(t=>t && t.tile==way.id && t.Live);
+            if(held)c.reason="the passage already holds a live trap ("+held.id+")";
             c.parts.Add(("wire@"+way.id,AmbushPlanner.Wire));
             c.roles=new[]{ScavRole.WirePlacer};
             list.Add(c);
@@ -353,7 +357,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 .Where(p=>TrapAnchors.Support(p+Vector3.up*.5f,out _,1,1.5f) && TrapAnchors.Headroom(p,.4f,1.8f)).Select(p=>{TrapAnchors.Support(p+Vector3.up*.5f,out float y,1,1.5f);return new Vector3(p.x,y,p.z);}).FirstOrDefault();
             var c=new AmbushCandidate{group=g.id,kind="darkcorridor",tile=room.id,note=$"{g.id}:dark:{room.id}",score=(seenRooms.Contains(r)?2.5f:.8f),evidence=ev(r)};
             // No surveyed cover: the corner of the room farthest from its middle and its doorways (out of the way and of the fire light).
-            if(spot==Vector3.zero)spot=FloorSpots(w,r,3).OrderByDescending(x=>Flat(x-w.Rooms[r].position).magnitude).FirstOrDefault();
+            if(spot==Vector3.zero || !Reachable(w.Rooms[r].position,spot))spot=FloorSpots(w,r,3).OrderByDescending(x=>Flat(x-w.Rooms[r].position).magnitude).Take(12).FirstOrDefault(x=>Reachable(w.Rooms[r].position,x));
             if(spot==Vector3.zero)c.reason="no dark place to wait in";
             c.site=new Post{room=r,at=spot,facing=w.Rooms[r].position-spot,tile=room.id};
             c.parts.Add(("lights@"+room.id,AmbushPlanner.Lights));c.parts.Add(("hide@dark:"+room.id,AmbushPlanner.Hide));
@@ -515,6 +519,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(m==null)return "no wire placer";
                 var b=BodyFor(m);
                 if(!b)return "no body for the wire placer";
+                {var route=AmbushErrand.Way(b.transform.position,goal);if(route!="")return "wire placer: "+route;}
                 var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Wire",group=g.id,tile=c.tile,day=day,at=goal,state="Laying"});
                 rec.members.Clear();rec.members.Add(m.id+" WirePlacer");
                 pendingLines.Add(way);
@@ -551,10 +556,11 @@ public sealed class AmbushDirector : MonoBehaviour
                 var t=(TrapMechanism)c.site;
                 var m=c.crew.FirstOrDefault(x=>x.role==ScavRole.WirePlacer);
                 if(m==null)return "no one to repair it";
-                var b=BodyFor(m);
-                if(!b)return "no body for the repairer";
                 var goal=t is Tripwire tw?tw.Slack.transform.position:t.transform.position;
                 if(TrapAnchors.Support(goal+Vector3.up*.5f,out float ry,1,2.5f))goal.y=ry;
+                var b=BodyFor(m);
+                if(!b)return "no body for the repairer";
+                {var route=AmbushErrand.Way(b.transform.position,goal,t);if(route!="")return "repairer: "+route;}
                 var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Repair",group=g.id,tile=c.tile,day=day,at=goal,state="Walking"});
                 rec.members.Clear();rec.members.Add(m.id+" repairer");
                 var job=AmbushErrand.Send(b,goal,"repair "+t.id,2.5f,e=>
@@ -566,6 +572,7 @@ public sealed class AmbushDirector : MonoBehaviour
                     g.ClearRoles(c.note);AmbushLedger.Changed();
                 },e=>{var r=AmbushLedger.Find(c.note);if(r!=null){r.state="Abandoned";r.outcome=e.Outcome;}g.ClearRoles(c.note);AmbushLedger.Changed();});
                 if(!job){rec.state="Abandoned";return "the repairer could not set out";}
+                job.ignore=t;
                 AmbushLedger.Changed();
                 return "";
             }
@@ -611,6 +618,7 @@ public sealed class AmbushDirector : MonoBehaviour
                 if(w.LitIn(p.room)==0)return "no lit fire to put out";
                 var b=BodyFor(hider);
                 if(!b)return "no body for the hider";
+                {var route=AmbushErrand.Way(b.transform.position,p.at);if(route!="")return "hider: "+route;}
                 var put=w.Extinguish(p.room,2,g.id);
                 if(put.Count==0)return "no lit fire to put out";
                 var rec=AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="DarkCorridor",group=g.id,tile=c.tile,day=day,at=p.at,state="Walking",outcome=$"{put.Count} fires put out"});
@@ -637,14 +645,22 @@ public sealed class AmbushDirector : MonoBehaviour
                 var door=bar.position-Vector3.up*1.25f;var inward=bar.normal.normalized;var side=Vector3.Cross(Vector3.up,inward);
                 int n=Mathf.Max(2,Mathf.RoundToInt(bar.size.x/1.1f));
                 var holder=new GameObject("Barricade "+c.note).transform;holder.SetParent(w.transform,true);
-                for(int k=0;k<n;k++)
-                {
-                    var at=door+inward*.9f+side*((k-(n-1)*.5f)*1.05f);
-                    if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1))continue;
-                    Instantiate(prefab,new Vector3(at.x,y,at.z),Quaternion.LookRotation(inward),holder).name="Crate (barricade)";
-                }
                 bar.used=c.note;
-                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Barricade",group=g.id,tile=c.tile,day=day,at=door,state="Standing"});
+                AmbushLedger.Add(new AmbushLedger.Encounter{id=c.note,kind="Barricade",group=g.id,tile=c.tile,day=day,at=door,state="Building"});
+                // Stacked last, by those who stay behind: the crates close the doorway only after the night's errands are
+                // walked (they would block their own group's way through it).
+                pendingBarricades.Add(()=>
+                {
+                    if(!holder)return;
+                    for(int k=0;k<n;k++)
+                    {
+                        var at=door+inward*.9f+side*((k-(n-1)*.5f)*1.05f);
+                        if(!TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1))continue;
+                        Instantiate(prefab,new Vector3(at.x,y,at.z),Quaternion.LookRotation(inward),holder).name="Crate (barricade)";
+                    }
+                    var e=AmbushLedger.Find(c.note);if(e!=null){e.state="Standing";e.outcome=holder.childCount+" crates";AmbushLedger.Changed();}
+                    Note($"AMBUSH barricade {c.note}: {holder.childCount} crates stacked across the doorway");
+                });
                 return "";
             }
             case "pit":
@@ -668,6 +684,7 @@ public sealed class AmbushDirector : MonoBehaviour
                     {
                         if(!m.brain.isActiveAndEnabled || m.brain.Target)continue;
                         if(!MonsterBrain.Fits(m.brain.data,den+Random.insideUnitSphere.normalized*1.5f,out var spot))continue;
+                        if(AmbushErrand.Way(m.brain.transform.position,spot)!=""){Note($"AMBUSH relocate {g.id}: {m.id} stays ({AmbushErrand.Way(m.brain.transform.position,spot)})");continue;}
                         var from=m.brain.transform.position;var member=m;
                         var job=AmbushErrand.Send(m.brain,spot,"move den to "+c.tile,.5f,e=>
                         {
@@ -697,8 +714,16 @@ public sealed class AmbushDirector : MonoBehaviour
     }
     static int First(IEnumerable<int> rooms){foreach(int r in rooms)return r;return -1;}
     static Vector3 Flat(Vector3 v){v.y=0;return v;}
+    // A walkable way between two floor points (the whole way on the navigation mesh).
+    static bool Reachable(Vector3 a,Vector3 b)
+    {
+        if(!UnityEngine.AI.NavMesh.SamplePosition(a,out var x,2,UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.SamplePosition(b,out var y,1,UnityEngine.AI.NavMesh.AllAreas))return false;
+        var path=new UnityEngine.AI.NavMeshPath();
+        return UnityEngine.AI.NavMesh.CalculatePath(x.position,y.position,UnityEngine.AI.NavMesh.AllAreas,path) && path.status==UnityEngine.AI.NavMeshPathStatus.PathComplete;
+    }
     // ---- Helpers for errands and new sites ----------------------------------------------------------------------------
     readonly HashSet<string> pendingLines=new();
+    readonly List<System.Action> pendingBarricades=new();
     readonly Dictionary<string,(ScavGroup g,string id)> pendingBells=new();
     public int Investigations {get;private set;}
     // A member's body for an errand: its living body, or its den sends it out (one of the den's own places).
