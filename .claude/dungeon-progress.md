@@ -131,8 +131,10 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - 1a84847 sp/executions: ExecutionLedger (one reservation, scoped immunity, all exits), 15 family variants (DungeonFinish poses), crimson UnblockableGlow, procedural skull (image generation unavailable), all combat text removed, ExecutionRules asset. Open: R20.4 no IK, R22.16 pipeline cost unmeasured, glow/skull not seen in dungeon light.
 
+- 9ca073d sp/injury2: InjuryCheck real-time waits, InjuryTuning ScriptableObject asset, execution hook preserved. Injury pass 3 running (R32.8, R30.17, R31.4).
+
 ## Known test conflicts
-- InjuryCheck 71/3 on merged master (Pilgrim's Mace equip/drop, heartbeat edge pulse): injury corrective on sp/injury2.
+- InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
