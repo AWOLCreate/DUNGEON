@@ -122,7 +122,7 @@ public sealed class ExecutionMark : MonoBehaviour
             if(seen)m.root.anchoredPosition=sp;
             // Size by distance: readable at 32 px far away, never past 96 px up close.
             float dist=Mathf.Max(.5f,sp.z);
-            float px=Mathf.Clamp(150f/dist,32,96)*Mathf.Max(.75f,Screen.height/1080f)*GameSettings.HudScale;
+            float px=Mathf.Clamp(150f/dist,rules.markSize.x,Mathf.Max(rules.markSize.x,rules.markSize.y))*Mathf.Max(.75f,Screen.height/1080f)*GameSettings.HudScale;
             bool focus=t==chosen;
             bool inReach=focus && reach;
             // Appear: overshoot then settle. Valid: a slow pulse; quicker as the opening runs out. In reach: larger, brighter.

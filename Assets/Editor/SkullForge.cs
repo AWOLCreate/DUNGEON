@@ -2,7 +2,8 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Section 23: the execution skull, authored procedurally because no image-generation tool was available to this pass.
+// Section 23: the execution skull, authored procedurally because no image-generation tool was available to this pass
+// (variations and the small-size selection: SkullForge.Variants).
 // Original DUNGEON emblem: an angular bone-white skull with fierce slanted sockets, a fracture through the crown, a split
 // jaw, a heavy black outline for bright backgrounds, and a broken crimson ink-brush circle with asymmetric slashes.
 // Writes the 1024 x 1024 transparent master and its two separable layers, imports them as Sprites, and writes a review
@@ -91,14 +92,14 @@ public static class SkullForge
     static Color BoneAt(Vector2 p)
     {
         float body=Mathf.Min(Poly(p,cranium),Poly(p,jaw));
-        float outline=Cov(body-30);
+        float outline=Cov(body-(V==1?16:30));
         if(outline<=0)return Color.clear;
         var ink=new Color(.035f,.03f,.03f,1);
         float inside=Cov(body);
         // Bone planes: the struck side (left of the fracture line) a shade darker; a cheek plane under the sockets.
         bool shade=(p.x-520)<-(p.y-470)*.18f;
         var boneCol=shade?new Color(.80f,.76f,.68f):new Color(.95f,.92f,.85f);
-        float holes=Mathf.Min(Mathf.Min(Poly(p,eyeL),Poly(p,eyeR)),Poly(p,nose));
+        float holes=V==1?Mathf.Min(Mathf.Min((p-new Vector2(410,500)).magnitude-62,(p-new Vector2(614,500)).magnitude-62),Poly(p,nose)):Mathf.Min(Mathf.Min(Poly(p,eyeL),Poly(p,eyeR)),Poly(p,nose));
         holes=Mathf.Min(holes,Line(p,crack,9,4));
         // The jaw is split from the crown, and the teeth are cut as tapered slots.
         holes=Mathf.Min(holes,Box(p,new Vector2(512,610),new Vector2(140,7)));
@@ -121,17 +122,26 @@ public static class SkullForge
         float a=0;
         // Broken circle: two gaps, tapered ends, thickness that swells like a loaded brush, dry-brush distress at the edges.
         float thick=Mathf.Lerp(26,58,Fbm(ang*.035f,3.1f));
-        thick*=Taper(ang,28,66)*Taper(ang,196,224);
+        if(V==0)thick*=Taper(ang,28,66)*Taper(ang,196,224);
+        if(V==2)thick=0;
         float ring=Mathf.Abs(r-428)-thick*.5f;
         float dry=(Fbm(ang*.9f,r*.05f)-.5f)*14;
         if(thick>1)a=Mathf.Max(a,Cov(ring+dry)*(Fbm(ang*2.3f,7.7f)>.18f?1:.55f));
         // Asymmetric slashes: one long stroke across the lower left, one short flick at the upper right, and splatter.
+        if(V==2)
+        {
+            // Variant C: no circle, two long crossed slashes behind the skull.
+            a=Mathf.Max(a,Cov(Stroke(p,new Vector2(150,150),new Vector2(880,860),60)));
+            a=Mathf.Max(a,Cov(Stroke(p,new Vector2(880,170),new Vector2(150,850),60)));
+        }
+        if(V==1)goto done;
         a=Mathf.Max(a,Cov(Stroke(p,new Vector2(170,800),new Vector2(452,676),34)));
         a=Mathf.Max(a,Cov(Stroke(p,new Vector2(742,226),new Vector2(868,150),20)));
         a=Mathf.Max(a,Cov((p-new Vector2(138,836)).magnitude-11));
         a=Mathf.Max(a,Cov((p-new Vector2(116,808)).magnitude-6));
         a=Mathf.Max(a,Cov((p-new Vector2(892,132)).magnitude-8));
         a=Mathf.Max(a,Cov((p-new Vector2(906,170)).magnitude-4));
+        done:
         if(a<=0)return Color.clear;
         var col=Color.Lerp(new Color(.62f,.04f,.07f),new Color(.86f,.11f,.13f),Fbm(p.x*.01f,p.y*.01f));
         col.a=a;
@@ -177,6 +187,83 @@ public static class SkullForge
         return inside?-d:d;
     }
     static float Fbm(float x,float y)=>.6f*Mathf.PerlinNoise(x+13.1f,y+7.3f)+.3f*Mathf.PerlinNoise(x*2.1f+3.7f,y*2.1f+1.9f)+.1f*Mathf.PerlinNoise(x*4.3f,y*4.3f);
+
+    // --- Variations (R23.1-R23.2) ----------------------------------------------------------
+    // Image generation was not available, so the variations are procedural too: A (angular sockets, fractured crown,
+    // broken brush circle, slashes: the master), B (round sockets, thin outline, closed circle), C (no circle, crossed
+    // slashes). Each is rendered, reduced to 32 and 48 px on dark and bright grounds, and scored for legibility: the
+    // weaker of the two grounds' contrast between emblem and ground, plus how dark the sockets read against the bone.
+    static int V;
+    public static void Variants()
+    {
+        count=errors=0;
+        string[] names={"A angular, broken circle","B round, closed circle","C crossed slashes"};
+        const int R=256;   // working size: the small sizes are what is judged
+        Color[] grounds={new(.06f,.055f,.05f),new(.91f,.9f,.86f)};
+        int[] sizes={32,48};
+        int cell=64;
+        var sheet=new Texture2D(cell*sizes.Length*grounds.Length,cell*names.Length,TextureFormat.RGBA32,false);
+        float best=-1;int pick=0;var scores=new float[names.Length];
+        for(V=0;V<names.Length;V++)
+        {
+            var img=new Color[R*R];
+            float k=N/(float)R;
+            for(int y=0;y<R;y++)for(int x=0;x<R;x++)
+            {
+                Color b=Color.clear,i=Color.clear;
+                for(int s=0;s<4;s++){var p=new Vector2((x+.25f+.5f*(s&1))*k,(y+.25f+.5f*(s>>1))*k);b+=BoneAt(p);i+=InkAt(p);}
+                img[(R-1-y)*R+x]=Over(b/4,i/4);
+            }
+            float worst=float.MaxValue,sockets=0;
+            for(int g=0;g<grounds.Length;g++)for(int si=0;si<sizes.Length;si++)
+            {
+                int n=sizes[si];var small=Reduce(img,R,n);
+                float sum=0,area=0;
+                for(int y=0;y<cell;y++)for(int x=0;x<cell;x++)
+                {
+                    var bg=grounds[g];int sx=x-(cell-n)/2,sy=y-(cell-n)/2;
+                    if(sx>=0 && sy>=0 && sx<n && sy<n){var c=small[sy*n+sx];var o=Color.Lerp(bg,c,c.a);if(c.a>.05f){sum+=Mathf.Abs(Lum(o)-Lum(bg))*c.a;area+=c.a;}bg=o;}
+                    sheet.SetPixel((g*sizes.Length+si)*cell+x,(names.Length-1-V)*cell+y,bg);
+                }
+                worst=Mathf.Min(worst,area>0?sum/area:0);
+                if(n==32)
+                {
+                    // Socket centre against the bone between the sockets and the nose, on the emblem itself.
+                    Color At(float u,float v){int px=Mathf.Clamp(Mathf.RoundToInt(u/N*n),0,n-1),py=Mathf.Clamp(Mathf.RoundToInt((N-v)/N*n),0,n-1);return small[py*n+px];}
+                    sockets=Mathf.Max(0,Lum(At(512,400))-(Lum(At(410,500))+Lum(At(614,500)))*.5f);
+                }
+            }
+            scores[V]=worst+.5f*sockets;
+            Debug.Log($"SKULL variant {names[V]}: contrast {worst:F3}, sockets {sockets:F3}, score {scores[V]:F3}");
+            if(scores[V]>best){best=scores[V];pick=V;}
+        }
+        V=0;
+        sheet.Apply();
+        Directory.CreateDirectory("Art/Super/Executions");
+        var big=new Texture2D(sheet.width*3,sheet.height*3,TextureFormat.RGBA32,false);
+        for(int y=0;y<big.height;y++)for(int x=0;x<big.width;x++)big.SetPixel(x,y,sheet.GetPixel(x/3,y/3));
+        big.Apply();
+        File.WriteAllBytes("Art/Super/Executions/skull_variants_x3.png",big.EncodeToPNG());
+        Object.DestroyImmediate(sheet);Object.DestroyImmediate(big);
+        Ok(File.Exists("Art/Super/Executions/skull_variants_x3.png"),"variation sheet written (rows A, B, C; 32 and 48 px on dark then bright)");
+        Ok(pick==0,$"the strongest at small sizes is {names[pick]} (score {best:F3}); the master is variant A");
+        Debug.Log($"SKULL results {count} checks, {errors} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(errors==0?0:1);
+    }
+    static float Lum(Color c)=>.2126f*c.r+.7152f*c.g+.0722f*c.b;
+    // Box reduction with premultiplied alpha.
+    static Color[] Reduce(Color[] src,int size,int n)
+    {
+        var dst=new Color[n*n];float f=size/(float)n;
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            Color acc=Color.clear;int cnt=0;
+            for(int yy=(int)(y*f);yy<(int)((y+1)*f);yy++)for(int xx=(int)(x*f);xx<(int)((x+1)*f);xx++){var c=src[yy*size+xx];acc+=new Color(c.r*c.a,c.g*c.a,c.b*c.a,c.a);cnt++;}
+            acc/=Mathf.Max(1,cnt);
+            dst[y*n+x]=acc.a>0?new Color(acc.r/acc.a,acc.g/acc.a,acc.b/acc.a,acc.a):Color.clear;
+        }
+        return dst;
+    }
 
     // --- Review sheet ------------------------------------------------------------------
     // The imported texture, sampled by the GPU through its mip chain at each size, over dark and bright grounds.

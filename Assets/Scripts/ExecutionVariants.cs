@@ -89,10 +89,27 @@ public static class ExecutionVariants
         if(height>2.35f || radius>.9f)return ExecutionShape.Large;
         return quadruped?ExecutionShape.Quadruped:ExecutionShape.Humanoid;
     }
+    // The code defaults, as Inspector rows (ExecutionRules.families).
+    public static List<ExecutionRules.FamilyTuning> Defaults()
+    {
+        var list=new List<ExecutionRules.FamilyTuning>();
+        foreach(var kv in table)list.Add(new ExecutionRules.FamilyTuning{family=kv.Key,name=kv.Value.name,clip=kv.Value.clip,standoff=kv.Value.standoff,
+            lunge=kv.Value.lunge,pace=kv.Value.pace,impact=kv.Value.impact,stop=kv.Value.stop,weight=kv.Value.weight,recovery=kv.Value.recovery});
+        return list;
+    }
     public static ExecutionVariant For(ItemDefinition w,bool twoHanded,bool shielded,ExecutionShape shape)
     {
-        var f=Family(w,twoHanded,shielded);
+        var rules=ExecutionRules.Live;
+        var unique=rules.Item(w);
+        var f=unique!=null && unique.replaceFamily?unique.family:Family(w,twoHanded,shielded);
         var r=table[f];
+        if(rules.Family(f) is {} t)r=(t.name,t.clip,t.standoff,t.lunge,t.pace,t.impact,t.stop,t.weight,t.recovery);
+        if(unique!=null)
+        {
+            if(!string.IsNullOrEmpty(unique.clip))r.clip=unique.clip;
+            if(!string.IsNullOrEmpty(unique.name))r.name=unique.name;
+            r.weight*=Mathf.Max(0,unique.weight);
+        }
         float aim=shape switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.58f,_=>.66f};
         // A downward finish lands a touch later (the drop), an upward one on a large body needs a longer step in.
         float pace=r.pace*(shape==ExecutionShape.Low || shape==ExecutionShape.Quadruped?1.05f:1);

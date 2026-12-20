@@ -18,6 +18,20 @@ using Object=UnityEngine.Object;
 public static class ExecutionCheck
 {
     public static void Run()=>PhaseIIITest.BeginExecution();
+    // Makes Assets/Resources/ExecutionRules.asset with the code defaults (family rows included) when it is missing.
+    public static void MakeRules()
+    {
+        const string path="Assets/Resources/ExecutionRules.asset";
+        if(!AssetDatabase.LoadAssetAtPath<ExecutionRules>(path))
+        {
+            var r=ScriptableObject.CreateInstance<ExecutionRules>();
+            r.families=ExecutionVariants.Defaults();
+            AssetDatabase.CreateAsset(r,path);AssetDatabase.SaveAssets();
+        }
+        var made=AssetDatabase.LoadAssetAtPath<ExecutionRules>(path);
+        Debug.Log($"EXEC rules asset {(made?"present":"missing")}, {(made?made.families.Count:0)} family rows");
+        if(Application.isBatchMode)EditorApplication.Exit(made?0:1);
+    }
 }
 
 public static partial class PhaseIIITest
@@ -178,8 +192,10 @@ public static partial class PhaseIIITest
         // A status tick (bleeding, poison) is not a hit: it still counts, and it does not interrupt the strike.
         int v2=hp.CurrentHealth;hp.TakeDamage(2);yield return null;
         bool tick=hp.CurrentHealth==v2-2 && Running() && c.Victim==tough;
-        while(Running())yield return null;
+        bool protectedDuring=false;
+        while(Running()){protectedDuring|=HitReaction.Protected!=null && HitReaction.Protected(HitReaction.Of(c));yield return null;}
         float window=c.ImmuneTo-from;
+        Ex(protectedDuring && !(HitReaction.Protected!=null && HitReaction.Protected(HitReaction.Of(c))),"no hit reaction or stagger inside the protected frames (HitReaction.Protected), and none withheld after");
         int v3=hp.CurrentHealth;Hit();yield return null;
         bool after=hp.CurrentHealth<v3;
         Ex(before && during && after,$"hits land before ({before}), are refused during ({during}) and land again after ({after}) the finishing strike; immunity lasted {window:F2}s from commitment to completion");
@@ -273,6 +289,18 @@ public static partial class PhaseIIITest
                 $"{tribe} (height {body.data.height:F2} m, {variant.shape}): {variant.name}, pose {clip}, core at {core.y-body.transform.position.y:F2} m, stepped in {moved:F2} m, {c.LastExecutionDamage} damage");
             Object.Destroy(body.gameObject);
             yield return null;
+        }
+        // Tunable in the Inspector (Decision rule 2), and a unique item can carry its own finishing strike (R21.2).
+        {
+            var live=ExecutionRules.Live;
+            Ex(live.hideFlags!=HideFlags.DontSave && live.families.Count==ExecutionVariants.Families.Count(),$"the rules are an asset (Resources/ExecutionRules) with {live.families.Count} family rows and the telegraph and skull values");
+            var relic=ScriptableObject.CreateInstance<ItemDefinition>();relic.id="trial_relic";relic.weapon=WeaponClass.Sword;
+            var plain=ExecutionVariants.For(relic,false,false,ExecutionShape.Humanoid);
+            live.items.Add(new ExecutionRules.ItemOverride{item="trial_relic",clip="FinishHammer",name="Relic verdict",weight=1.5f});
+            var own=ExecutionVariants.For(relic,false,false,ExecutionShape.Humanoid);
+            live.items.RemoveAt(live.items.Count-1);
+            Object.DestroyImmediate(relic);
+            Ex(own.clip=="FinishHammer" && own.name=="Relic verdict" && Mathf.Approximately(own.weight,plain.weight*1.5f) && plain.clip=="FinishThrust",$"a unique item override replaces the pose, name and weight ({plain.name}/{plain.clip} becomes {own.name}/{own.clip})");
         }
         // Every family and grip has its own variant.
         var fams=ExecutionVariants.Families.ToList();

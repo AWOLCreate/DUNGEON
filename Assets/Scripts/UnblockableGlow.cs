@@ -21,7 +21,7 @@ public sealed class UnblockableGlow : MonoBehaviour
     static UnblockableGlow on;
     static Material rim;
     static Mesh ball;
-    static readonly int intensityId=Shader.PropertyToID("_Intensity"),powerId=Shader.PropertyToID("_Power"),fillId=Shader.PropertyToID("_Fill");
+    static readonly int colorId=Shader.PropertyToID("_Color"),intensityId=Shader.PropertyToID("_Intensity"),powerId=Shader.PropertyToID("_Power"),fillId=Shader.PropertyToID("_Fill");
     readonly Dictionary<Component,Glow> glows=new();
     readonly List<Component> gone=new();
     readonly Stack<Transform> accents=new();
@@ -205,12 +205,14 @@ public sealed class UnblockableGlow : MonoBehaviour
     {
         if(g.shells==null || g.level<=0)return;
         block.Clear();
-        block.SetFloat(intensityId,g.level*1.8f);
+        var rules=ExecutionRules.Live;
+        block.SetFloat(intensityId,g.level*rules.glowStrength);block.SetColor(colorId,rules.glowColor);
         foreach(var s in g.shells)if(s && s.enabled)s.SetPropertyBlock(block);
         if(g.accent && g.accent.gameObject.activeSelf)
         {
             block.Clear();
-            block.SetFloat(intensityId,g.level*1.4f);block.SetFloat(powerId,1.8f);block.SetFloat(fillId,.06f);
+            block.SetFloat(intensityId,g.level*rules.accentStrength);block.SetFloat(powerId,1.8f);block.SetFloat(fillId,.06f);block.SetColor(colorId,rules.glowColor);
+            g.accent.localScale=Vector3.one*rules.accentSize;
             g.accent.GetComponent<Renderer>().SetPropertyBlock(block);
         }
     }
