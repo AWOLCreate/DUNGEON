@@ -24,6 +24,8 @@ Owner clarification defines game phases as camp, dungeon and guild. LoadingVeil 
 
 Final development run also passed reduced-motion arrival and skip in the guild, with zero player errors or exceptions. PhaseFinalTitleCheckRun passed 15 checks, PhaseVerifiedCaravanCheckRun 15, PhaseVerifiedGuildCheckRun 12, PhaseVerifiedUiCheckInventory 76 and PhaseHollowdeep 23. Unity builds report deprecation warnings, which remain outside this UI patch.
 
+Clean integration verification used the committed source of 5d6b69b, exported without unrelated working-tree changes. UICommittedBuild passed, its phases script logged zero errors across the normal and reduced-motion routes, and UICommittedInventory passed all 76 checks.
+
 Run the sheets script for the captures below. Files are in Dungeon-polish/GuildPreviewShots, with the same names and a .png extension. These rows supersede the earlier audit and the applicable rows above. Capture checks use a sandbox character and synthetic inputs. Seeing a page establishes its rendered layout, not every possible action on it.
 
 | IDs | Reviewed evidence | Scope and limits |
