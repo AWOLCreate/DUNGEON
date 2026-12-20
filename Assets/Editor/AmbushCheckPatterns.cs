@@ -39,6 +39,21 @@ public static partial class AmbushCheck
     static ScavGroup Home()=>ScavengerGroups.All.FirstOrDefault(x=>x.id==homeId && !x.Eliminated) ?? ScavengerGroups.All.Where(x=>x.id.StartsWith("G-r") && !x.Eliminated).OrderByDescending(x=>x.Survivors).FirstOrDefault();
     // Between trial nights the group is made whole again (a member may have run into a trap chasing the player, as the
     // natural night allows): each pattern is then tested with the members it needs, and the mending is reported.
+    // Trial scaffolding: free members that wandered off in earlier trials go back to their own ground before a night
+    // whose crew must walk to its places (a member rightly refuses a way past a live trap it knows, and one left on the
+    // far side of the ruins' fire grate would make that night's refusals about the trial, not the pattern).
+    static void SendHome()
+    {
+        var g=Home();if(g==null)return;var moved=new List<string>();
+        foreach(var m in g.Alive.Where(x=>x.brain && !x.brain.Life.IsDead && x.role==ScavRole.None && !x.brain.GetComponent<AmbushErrand>() && !(x.brain.TryGetComponent<AmbushPost>(out var hold) && hold.Holding) && !(x.brain.TryGetComponent<AmbushPerch>(out var pc) && pc.Hidden)))
+        {
+            var home=m.brain.Origin;
+            if(Flat(home-m.brain.transform.position).magnitude<10 || !NavMesh.SamplePosition(home,out var hit,3,NavMesh.AllAreas))continue;
+            m.brain.transform.position=hit.position;moved.Add(m.id);
+        }
+        Physics.SyncTransforms();
+        if(moved.Count>0)Data("trial: sent home before the night: "+string.Join(", ",moved));
+    }
     static void Rest()
     {
         var g=Home();if(g==null)return;var mended=new List<string>();
@@ -105,10 +120,10 @@ public static partial class AmbushCheck
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             cj=JawTrial(true);while(cj.MoveNext())yield return cj.Current; Rest();
             // Days 6 and 7: false retreat; the party breaks off the pursuit, then follows and is led in.
-            Only("falseretreat");
+            SendHome();Only("falseretreat");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var fr=FalseRetreatTrial(false);while(fr.MoveNext())yield return fr.Current; Rest();
-            Only("falseretreat");
+            SendHome();Only("falseretreat");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             fr=FalseRetreatTrial(true);while(fr.MoveNext())yield return fr.Current; Rest();
             // Day 8: false corpse by the treasure.
@@ -427,11 +442,19 @@ public static partial class AmbushCheck
         var torch=ConjuredLight.Cast(p.transform,LightKind.Torch);LightProbe.Refresh();
         watcher.brain.Alert(p.transform,p.transform.position);   // it has the lone body in its eye (as the limp trial does), not wandering off in the wait
         int before=g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"));
-        foreach(var _ in Wait(AmbushTuning.Live.sampleEvery*2.5f))yield return null;
+        // The lone body keeps in the watcher's eye while it looks about (it may turn or step to investigate).
+        float t0=Time.time;
+        while(Time.time-t0<AmbushTuning.Live.sampleEvery*2.5f)
+        {
+            var wb=watcher.brain.transform;var eye=watcher.Eye;
+            bool inSight=Flat(p.transform.position-wb.position).magnitude<8 && Vector3.Angle(wb.forward,Flat(p.transform.position-wb.position))<40 && TrapAnchors.Sight(eye,p.transform.position+Vector3.up*1.2f);
+            if(!inSight)foreach(float d in new[]{3f,4f,2.5f,5f}){var at=Floor(wb.position+Flat(wb.forward).normalized*d);if(Mathf.Abs(at.y-wb.position.y)<1 && TrapAnchors.Sight(eye,at+Vector3.up*1.2f)){Put(at);Look(eye-(at+Vector3.up*1.6f));break;}}
+            yield return null;
+        }
         var fact=g.Known.LastOrDefault(f=>f.kind=="prey" && f.about.Contains("alone"));
         Data($"alone watcher {watcher.id}: enabled {watcher.brain.enabled}, state {watcher.brain.State}, target {(watcher.brain.Target?watcher.brain.Target.name:"none")}, {Flat(p.transform.position-watcher.brain.transform.position).magnitude:F1} m, {Vector3.Angle(watcher.brain.transform.forward,Flat(p.transform.position-watcher.brain.transform.position)):F0} deg off its face, sight {TrapAnchors.Sight(watcher.Eye,p.transform.position+Vector3.up*1.2f)}; facts {string.Join(",",g.Known.Select(f=>f.kind+"@"+f.room))}");
         if(torch)Object.Destroy(torch.gameObject);
-        Ok(size==2 && mate && together=="" && apart.Contains("alone") && fact!=null && g.Known.Count(f=>f.kind=="prey" && f.about.Contains("alone"))>before,
+        Ok(size==2 && mate && together=="" && apart.Contains("alone") && fact!=null && fact.time>=t0,   // seen during the wait (a fact seen again is refreshed, not added)
             $"R46.12: a party of two ({size} bodies): side by side and healthy it is no prey ('{together}'); with the partner {(mate?Flat(mate.transform.position-p.transform.position).magnitude:-1):F0} m off, the one left is ('{apart}'), and {watcher.id} remembers it ({fact?.about} in room {fact?.room})");
         if(mate)Object.Destroy(mate.gameObject);
         Put(Caravan());foreach(var _ in Wait(2))yield return null;
