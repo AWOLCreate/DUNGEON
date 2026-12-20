@@ -430,6 +430,38 @@ public sealed class DungeonGait
         var grip=strikes.clips["Hand_GripX"].rotations;
         for(int i=arms[0][3]+1;i<joints.Length && fingers[i];i++)joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,grip[i],thinOff);
     }
+    // Both arms and hands as the two-handed hold left them, before any cast gesture is laid over (called between
+    // WeaponHold.After and CombatController.AfterPose).
+    Transform[] heldBones;Quaternion[] heldPose;int heldFrame=-1;float heldBack;
+    public void HoldSnapshot()
+    {
+        if(!combat || !animator || !(combat.HeldTwoHanded && combat.Weapon))return;
+        if(heldBones==null)
+        {
+            var list=new System.Collections.Generic.List<Transform>();
+            foreach(var id in new[]{HumanBodyBones.LeftShoulder,HumanBodyBones.RightShoulder})
+            {
+                var root=animator.GetBoneTransform(id);
+                if(!root)continue;
+                foreach(HumanBodyBones each in System.Enum.GetValues(typeof(HumanBodyBones)))
+                {
+                    if(each==HumanBodyBones.LastBone)continue;
+                    var t=animator.GetBoneTransform(each);
+                    if(t && t.IsChildOf(root))list.Add(t);
+                }
+            }
+            heldBones=list.ToArray();heldPose=new Quaternion[heldBones.Length];
+        }
+        // Only the hold itself is kept: while nothing is cast, struck, guarded or suffered, and not while a cast's
+        // hold is still being let go.
+        var conduit=combat.Contact!=null?combat.Contact.Model:null;
+        bool quiet=conduit && WeaponHold.Joined(combat) && combat.Attack==null && !combat.Guarding && combat.ExtraPose==null && combat.CastGesture.Weight<=0 && (schoolArms==null || schoolArms.Weight<=0) && heldBack<=0;
+        if(!quiet)return;
+        for(int i=0;i<heldBones.Length;i++)heldPose[i]=heldBones[i].localRotation;
+        heldFrame=Time.frameCount;
+        // Where the second hand is on the conduit, as the hold has just put it.
+        schoolArms??=new CastSchoolArms(animator);schoolArms.Rest(1,conduit);
+    }
     public void CastArms(float dt)
     {
         if(!combat || !animator)return;
@@ -444,7 +476,25 @@ public sealed class DungeonGait
         int side=gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Symbol?0:1;
         bool joined=gesture.Style==CastPose.Kind.Both || combat.HeldTwoHanded && combat.Weapon;
         bool otherEmpty=!joined && (side==0?held.mainEmpty || !combat.Weapon:held.offEmpty);
+        // Both hands on one conduit: the hold as it stands while nothing is cast is what a cast keeps (the cast gesture
+        // took the second hand 40 cm off a greatstaff's shaft; RigCheck.Nine).
+        // The cast poses are one-handed: they stand a greatstaff upright at the side, where its place for the second
+        // hand is 1.7 to 2 arm lengths from that shoulder (RigCheck.Nine). With both hands on it the arms keep the hold
+        // they had as the cast began (HoldSnapshot), carried by the body's own cast, and the school's motion is made
+        // from there by both hands, as far as the second can follow. The hold is let go over a fifth of a second after.
+        bool both=combat.HeldTwoHanded && combat.Weapon && WeaponHold.Joined(combat) && combat.Attack==null && !combat.Guarding && heldFrame>=0;
+        if(!both){schoolArms.Forget();heldBack=0;}
+        else
+        {
+            heldBack=raised || schoolArms.Weight>0?1:Mathf.MoveTowards(heldBack,0,dt*5);
+            if(heldBack>0)
+            {
+                float k=Mathf.SmoothStep(0,1,heldBack);
+                for(int i=0;i<heldBones.Length;i++)heldBones[i].localRotation=Quaternion.Slerp(heldBones[i].localRotation,heldPose[i],k);
+            }
+        }
         schoolArms.Apply(raised || schoolArms.Weight>0?armsNow:CastSchoolArms.School.None,armsSize,raised?Mathf.Max(0,-castNow):0,raised?Mathf.Max(0,castNow):0,side,side==1?combat.Weapon && !held.mainEmpty:!held.offEmpty,otherEmpty,joined,stop,dt);
+        if(both)schoolArms.Hold(1,heldBack);
         if(schoolArms.Weight<=0 && !raised)armsNow=CastSchoolArms.School.None;
     }
     static Quaternion At(Cycle clip,float t,int i)
