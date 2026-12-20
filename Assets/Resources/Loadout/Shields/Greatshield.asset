@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bulwark Greatshield
   description: 'A massive greatshield, a wall of iron-bound oak. Two hands only:
     always braced, it covers nearly everything in front, at a crawl, and its charge
-    is crushing. The main weapon is put away while it is carried. Strength 8 (7 is
+    is crushing. The main weapon is put away while it is carried. Strength 7 (6 is
     enough in both hands).'
   rarity: 
   icon: {fileID: 2800000, guid: 2462a3a8914348045ac4ac951940241b, type: 2}
@@ -65,7 +65,7 @@ MonoBehaviour:
   recovery: 1
   armorClass: 0
   effort: 0
-  needStrength: 8
+  needStrength: 7
   needDexterity: 0
   starterCost: 70
   outfit: 

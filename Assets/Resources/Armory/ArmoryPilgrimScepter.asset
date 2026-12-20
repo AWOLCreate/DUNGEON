@@ -115,7 +115,7 @@ MonoBehaviour:
     knockback: 1
     critical: 1
     execution: 1
-    charge: 1
+    charge: 1.2
     recovery: 1
     reach: 1
     hyperarmor: 0

@@ -185,8 +185,8 @@ public static partial class GripArmsBuild
             var model=Save(m,Dir+"Shields/","Greatshield");
             var d=Like(Dir+"Shields/Greatshield.asset",towerShield,model);
             d.id="dungeon.shield.greatshield";d.displayName="Bulwark Greatshield";d.handRule=HandRule.TwoHanded;
-            d.description="A massive greatshield, a wall of iron-bound oak. Two hands only: always braced, it covers nearly everything in front, at a crawl, and its charge is crushing. The main weapon is put away while it is carried. Strength 8 (7 is enough in both hands).";
-            d.blockBonus=.32f;d.defense=Mathf.Max(towerShield.defense,.1f);d.weight=15;d.value=230;d.durability=Mathf.Max(towerShield.durability,320);d.needStrength=8;d.starterCost=70;
+            d.description="A massive greatshield, a wall of iron-bound oak. Two hands only: always braced, it covers nearly everything in front, at a crawl, and its charge is crushing. The main weapon is put away while it is carried. Strength 7 (6 is enough in both hands).";
+            d.blockBonus=.32f;d.defense=Mathf.Max(towerShield.defense,.1f);d.weight=15;d.value=230;d.durability=Mathf.Max(towerShield.durability,320);d.needStrength=7;d.starterCost=70;
             Done(d,Dir+"Shields/","Greatshield",model);
         }
         {
@@ -257,10 +257,14 @@ public static partial class GripArmsBuild
         }
         // Section 13 per-conduit traits (R13.14) into every authored conduit profile that still has none.
         int traits=0;
+        int charged=0;
         foreach(var guid in AssetDatabase.FindAssets("t:ItemDefinition",new[]{"Assets/Resources"}))
         {
             var d=AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
             if(!d || !d.profilesAuthored)continue;
+            // R9.9: a versatile weapon held in both hands gathers a charged blow faster (the default's GripTuning.twoHandCharge).
+            if(d.category==ItemKind.Weapon && Grips.Rule(d)==HandRule.Versatile && !Grips.PrefersTwo(d) && d.twoHand!=null && d.twoHand.supported && d.twoHand.charge==1)
+            {d.twoHand.charge=GripTuning.Live.twoHandCharge;EditorUtility.SetDirty(d);charged++;}
             var kind=Grips.Conduit(d);if(kind==ConduitKind.None)continue;
             bool any=false;
             foreach(var (p,two) in new[]{(d.oneHand,false),(d.twoHand,true)})
@@ -270,7 +274,7 @@ public static partial class GripArmsBuild
             }
             if(any){EditorUtility.SetDirty(d);traits++;}
         }
-        Debug.Log($"GRIPARMS five items {made.Count}: {string.Join(", ",made)}; conduit traits written into {traits} authored conduits");
+        Debug.Log($"GRIPARMS five items {made.Count}: {string.Join(", ",made)}; conduit traits written into {traits} authored conduits; two-hand charge rate written into {charged} authored versatile weapons");
     }
     public static void BuildFive()
     {

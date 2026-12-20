@@ -50,6 +50,13 @@ public sealed class MeleeContact
         for(int i=0;i<n;i++)buffer[i]=Where(move,weapon,i,n);
         return n;
     }
+    // The blade's effective reach in the grip it is held in (EquipmentStats: item reach x the grip profile's reach, R9.10).
+    CombatController wielder;
+    float Reach(ItemDefinition weapon)
+    {
+        if(!wielder && owner)wielder=owner.GetComponent<CombatController>();
+        return wielder && wielder.Held.item==weapon?wielder.Held.reach:weapon.reach;
+    }
     public MeleeContact(Animator a,Transform owner)
     {
         this.owner=owner;
@@ -318,7 +325,7 @@ public sealed class MeleeContact
         {
             if(target.IsDead || victims.Contains(target))return;
             var path=contact-chest.position;
-            if(path.magnitude>move.range || (blade && path.magnitude>weapon.reach)){Reason="Beyond reach";return;}
+            if(path.magnitude>move.range || (blade && path.magnitude>Reach(weapon))){Reason="Beyond reach";return;}
             int n=Physics.RaycastNonAlloc(chest.position,path.normalized,walls,path.magnitude,~0,QueryTriggerInteraction.Ignore);
             if(n==walls.Length){Reason="Obstructed";return;}
             for(int k=0;k<n;k++)

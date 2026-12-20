@@ -90,6 +90,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: 3709807173cb2df469ce05baa65fde92, type: 2}
     animation: MovesKatana
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   twoHand:
     supported: 1
@@ -103,7 +108,7 @@ MonoBehaviour:
     knockback: 1
     critical: 1
     execution: 1
-    charge: 1
+    charge: 1.2
     recovery: 1
     reach: 1
     hyperarmor: 0
@@ -112,6 +117,11 @@ MonoBehaviour:
     moveset: {fileID: 11400000, guid: f5b95b5422e37a347a7c790d8a839fa1, type: 2}
     animation: MovesKatanaTwo
     conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
     manifestations: []
   conduit: 0
   stow: 1

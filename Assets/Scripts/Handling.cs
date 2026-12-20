@@ -16,8 +16,8 @@ public static class Handling
     {
         if(!d || d.slot!=GearSlot.None)return false;
         string id=(d.id??"").ToLowerInvariant();
-        return d.category==ItemKind.Consumable && d.weight<=1.5f && (id.Contains("caltrop") || id.Contains("smoke") || id.Contains("bomb") || id.Contains("flask")
-            || id.Contains("knife") || id.Contains("dart") || id.Contains("powder") || id.Contains("oil"));
+        return d.weight<=1.5f && (id.Contains("caltrop") || id.Contains("smoke") || id.Contains("bomb") || id.Contains("flask")
+            || id.Contains("throwingknife") || id.Contains("dart"));
     }
     // Cumbersome treasure or tools: heavy things with no hand slot (cargo crates, idols, furnace hearts, ore loads).
     public static bool Cumbersome(ItemDefinition d)=>d && d.slot==GearSlot.None && d.weight>=CumbersomeWeight;
