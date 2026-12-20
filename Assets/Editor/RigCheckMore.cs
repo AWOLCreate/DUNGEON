@@ -212,6 +212,7 @@ public static partial class RigCheck
             var mark=UnityEngine.Object.Instantiate(Resources.Load<MonsterDefinition>("Hunt/Scavenger").prefab,arena+Vector3.forward*3.5f,Quaternion.Euler(0,180,0)).GetComponent<MonsterBrain>();
             yield return null;yield return null;
             mark.enabled=false;mark.Life.ConfigureState(50000,50000,false);
+            var armRows=new Dictionary<string,ArmMeasure>();
             foreach(var (name,list) in picked.OrderBy(k=>k.Key))
             {
                 AbilityDefinition a=null;bool began=false;
@@ -232,9 +233,28 @@ public static partial class RigCheck
                     if(began)break;
                 }
                 float sink=0,hip=0,pitch=0,drive=0,peak=0,sustained=0,workLo=9,workHi=-9;string shown="";float t0=Time.time;bool shot=false;
+                var track=new List<ArmSample>();int strip=0;bool letGo=false;
                 while(Time.time<t0+(aimed?3:Mathf.Max(1.6f,a.castTime+1.4f)))
                 {
                     var d=g.DriveShown;
+                    // The arms, by school (R6.16-R6.26): both hands against their shoulders, in arm lengths, in the chest's frame.
+                    var sa=g.SchoolArms;
+                    if(sa!=null && sa.Weight>0)
+                    {
+                        track.Add(ArmNow(sa,Time.time-t0));
+                        // Five frames of the motion for the eye: the gather begun, the gather held, and the release a third,
+                        // two thirds and all the way along. Effects, lights and other bodies are hidden.
+                        if(aimed && !letGo && sustained>1.2f){letGo=true;AbilityBindings.SimRelease(0);}
+                        int due=!sa.Released?(sa.Weight>.45f && strip==0?1:(g.CastDrive<-.7f*(name.Contains("toggle")?.6f:1) || sustained>.6f || Time.time>t0+a.castTime*.8f && g.CastDrive<-.3f) && strip<=1?2:0):sa.Along>=.999f && strip<=4?5:sa.Along>=.62f && strip<=3?4:sa.Along>=.3f && strip<=2?3:0;
+                        if(due>strip)
+                        {
+                            strip=due;
+                            var veil=Bare();
+                            CombatLabCheck.Capture(p.playerCamera,$"Rig/Motion_{name.Replace(' ','_')}_{due}",p.transform.position+Vector3.up*.62f,p.transform.eulerAngles.y+150,.82f);
+                            CombatLabCheck.Capture(p.playerCamera,$"Rig/MotionSide_{name.Replace(' ','_')}_{due}",p.transform.position+Vector3.up*.62f,p.transform.eulerAngles.y+90,.82f);
+                            Unbare(veil);
+                        }
+                    }
                     if(g.CastDrive<0){if(d.w>sink)sink=d.w;if(Mathf.Abs(d.y)>Mathf.Abs(hip))hip=d.y;if(Mathf.Abs(d.x)>Mathf.Abs(pitch))pitch=d.x;}
                     else if(Mathf.Abs(d.x)>Mathf.Abs(drive))drive=d.x;
                     peak=Mathf.Max(peak,Mathf.Abs(g.CastDrive));
@@ -253,6 +273,11 @@ public static partial class RigCheck
                     yield return null;
                 }
                 if(aimed)AbilityBindings.SimRelease(0);
+                if(track.Count>4)
+                {
+                    var m=ArmMeasure.Of(track);armRows[name]=m;
+                    Note($"more arms {name} ({a.id}): {m.Text}");
+                }
                 seen[name]=(a.id,sink,hip,pitch,drive,peak);
                 Note($"more cast {name} ({a.id}, {a.discipline}, {CastRules.Mode(a)}, wind-up {a.castTime:F2} s): began {began} ({caster.LastResult}); profile shown '{shown}'; gather lowers {sink*100:F1} cm, hips {hip:F1} deg, pitch {pitch:F1}; release pitch {drive:F1}; drive reached {peak:F2}{(sustained>0?$"; sustained for {sustained:F2} s with the stance working between {workLo*100:F1} and {workHi*100:F1} cm":"")}");
                 if(name.Contains("channel"))Ok(began && sustained>.2f && workLo>.005f,$"a channel holds its effort: the gather stays down while it is sustained ({sustained:F2} s, pelvis {workLo*100:F1} to {workHi*100:F1} cm low)");
@@ -269,9 +294,11 @@ public static partial class RigCheck
                 foreach(var _ in Seconds(.6f))yield return null;
                 int chargeHad=caster.Casts;HoldKey(0);
                 float chargeEarly=0,chargeFull=0,chargeTop=0,pitchEarly=0,pitchFull=0,heldFor=0;bool chargeShot=false;string chargeProfile="";
+                var chargeTrack=new List<ArmSample>();float chargeT0=Time.time;
                 for(float end=Time.time+3.5f;Time.time<end;)
                 {
                     yield return null;
+                    if(g.SchoolArms!=null && g.SchoolArms.Weight>0)chargeTrack.Add(ArmNow(g.SchoolArms,Time.time-chargeT0));
                     if(caster.Pending==null){if(heldFor>0)break;continue;}
                     heldFor+=Time.deltaTime;
                     float chNow=caster.Charge;chargeTop=Mathf.Max(chargeTop,chNow);var drv=g.DriveShown;chargeProfile=g.CastProfile;
@@ -280,7 +307,8 @@ public static partial class RigCheck
                     if(chNow>=.999f && heldFor>spell.castTime+1.3f)AbilityBindings.SimRelease(0);
                 }
                 AbilityBindings.SimRelease(0);
-                for(float end=Time.time+1.5f;Time.time<end && caster.Casts==chargeHad;)yield return null;
+                for(float end=Time.time+1.5f;Time.time<end && caster.Casts==chargeHad;){yield return null;if(g.SchoolArms!=null && g.SchoolArms.Weight>0)chargeTrack.Add(ArmNow(g.SchoolArms,Time.time-chargeT0));}
+                if(chargeTrack.Count>4 && id=="divine_smite"){armRows["Divine charge held"]=ArmMeasure.Of(chargeTrack);Note($"more arms Divine charge held ({id}): {armRows["Divine charge held"].Text}");}
                 Note($"more charge {id} ({CastRules.Mode(spell)}, profile '{chargeProfile}'): held {heldFor:F2} s, charge reached {chargeTop:F2}, cast {caster.Casts>chargeHad} ({caster.LastResult}); stance {chargeEarly*100:F1} cm low while the charge is under a quarter, {chargeFull*100:F1} cm at the full; pitch {pitchEarly:F1} to {pitchFull:F1} degrees");
                 if(id=="power_strike")Ok(chargeTop>.9f && caster.Casts>chargeHad && chargeFull>chargeEarly+.008f,$"a charged weapon art loads the body too: the stance goes from {chargeEarly*100:F1} to {chargeFull*100:F1} cm low as Power Strike charges to {chargeTop:F2}");
                 if(id=="divine_smite")Ok(chargeTop>.9f && caster.Casts>chargeHad && chargeFull>chargeEarly+.008f,$"a held charge builds in the body: the stance goes from {chargeEarly*100:F1} to {chargeFull*100:F1} cm low as Divine Smite charges to {chargeTop:F2}, and it is cast on release");
@@ -298,6 +326,7 @@ public static partial class RigCheck
                 if(apart<3){alike++;twins+=$" {rows[i].Key}/{rows[j].Key}";}
             }
             Ok(rows.Count>=5 && alike==0,$"{rows.Count} fully gathered profiles all differ in stance, turn or pitch (pairs too alike:{(twins==""?" none":twins)})");
+            SchoolChecks(armRows,seen.ToDictionary(k=>k.Key,k=>k.Value.sink));
             foreach(var _ in Rest())yield return null;
         }
         // ---- a held charge and a deflection (R6.5, R6.6) ---------------------------------------------------------------
@@ -503,6 +532,143 @@ public static partial class RigCheck
         UnityEditor.EditorApplication.Exit(0);
     }
     // Hides every effect, light and other body for a capture of the player's body alone; Unbare puts them back.
+    // ---- R6.16-R6.26: what the arms do in a cast, measured ----------------------------------------------------------
+    struct ArmSample { public float t,along;public bool released;public Vector3 lead,other;public float apart,leadHigh,otherHigh; }
+    static ArmSample ArmNow(CastSchoolArms sa,float t)
+    {
+        var chest=B("Chest");int side=sa.Side;
+        Vector3 Rel(int which)
+        {
+            string n=which==0?"Left":"Right";
+            var up=B(n+"UpperArm");var fore=B(n+"LowerArm");var hand=B(n+"Hand");
+            float len=Vector3.Distance(up.position,fore.position)+Vector3.Distance(fore.position,hand.position);
+            var v=Quaternion.Inverse(chest.rotation)*(hand.position-up.position)/len;
+            if(which==0)v.x=-v.x;
+            return v;
+        }
+        return new ArmSample{t=t,along=sa.Along,released=sa.Released,lead=Rel(side),other=Rel(1-side),apart=Vector3.Distance(B("LeftHand").position,B("RightHand").position),
+            leadHigh=B(side==0?"LeftHand":"RightHand").position.y-p.transform.position.y,otherHigh=B(side==0?"RightHand":"LeftHand").position.y-p.transform.position.y};
+    }
+    sealed class ArmMeasure
+    {
+        // sweep: degrees the leading hand goes round the shoulder in the level plane on release. circle: degrees it goes
+        // round in the plane facing the watcher, gather and release together. quick: seconds for nine tenths of the
+        // release path. speed: fastest, arm lengths a second. bent: path length over the straight line. reach: furthest
+        // from the shoulder. travel: straight-line length of the release. drop: how far it comes down on release.
+        // ahead: how far forward it goes on release. apart0/apart1: metres between the hands at the gather's end and the
+        // release's end. low: the higher hand's height above the floor at its lowest. lead0, other0, lead1, other1: where the hands are at
+        // the end of the gather and of the release.
+        public float sweep,circle,circleRelease,quick,speed,bent,reach,travel,drop,ahead,apart0,apart1,still,otherAhead,over,held,size,whole;
+        public Vector3 lead0,other0,lead1,other1,leadMid,otherMid;public int samples;
+        public string Text=>$"gathered at lead ({lead0.x:F2},{lead0.y:F2},{lead0.z:F2}) other ({other0.x:F2},{other0.y:F2},{other0.z:F2}); released to lead ({lead1.x:F2},{lead1.y:F2},{lead1.z:F2}) other ({other1.x:F2},{other1.y:F2},{other1.z:F2}); sweep {sweep:F0} deg, circle {circle:F0} deg ({circleRelease:F0} on release), nine tenths of the release in {quick:F2} s, fastest {speed:F1} arm lengths/s, path {bent:F2} x the straight line, reach {reach:F2}, travel {travel:F2}, drop {drop:F2}, ahead {ahead:F2}, hands {apart0*100:F0} then {apart1*100:F0} cm apart, overshoot {over:F3}, {samples} samples";
+        static float Turned(List<Vector2> pts)
+        {
+            if(pts.Count<3)return 0;
+            var mid=new Vector2(pts.Average(q=>q.x),pts.Average(q=>q.y));float sum=0;
+            for(int i=1;i<pts.Count;i++)
+            {
+                var a=pts[i-1]-mid;var b=pts[i]-mid;
+                if(a.sqrMagnitude<1e-5f || b.sqrMagnitude<1e-5f)continue;
+                sum+=Vector2.SignedAngle(a,b);
+            }
+            return Mathf.Abs(sum);
+        }
+        public static ArmMeasure Of(List<ArmSample> all)
+        {
+            var m=new ArmMeasure{samples=all.Count};
+            var gather=all.Where(s=>!s.released).ToList();var rel=all.Where(s=>s.released && s.along<1).ToList();
+            var after=all.Where(s=>s.released).ToList();
+            if(gather.Count==0)gather.Add(all[0]);
+            if(rel.Count==0)rel.Add(after.Count>0?after[0]:all[all.Count-1]);
+            var g1=gather[gather.Count-1];var r1=after.Count>0?after.FirstOrDefault(s=>s.along>=1).t>0?after.First(s=>s.along>=1):after[after.Count-1]:g1;
+            m.lead0=g1.lead;m.other0=g1.other;m.lead1=r1.lead;m.other1=r1.other;m.apart0=g1.apart;m.apart1=r1.apart;
+            var midS=rel[rel.Count/2];m.leadMid=midS.lead;m.otherMid=midS.other;
+            var path=new List<ArmSample>{g1};path.AddRange(rel);path.Add(r1);
+            float az=0,len=0;
+            for(int i=1;i<path.Count;i++)
+            {
+                var a=new Vector2(path[i-1].lead.x,path[i-1].lead.z);var b=new Vector2(path[i].lead.x,path[i].lead.z);
+                if(a.sqrMagnitude>.01f && b.sqrMagnitude>.01f)az+=Vector2.SignedAngle(a,b);
+                float step=Vector3.Distance(path[i-1].lead,path[i].lead);len+=step;
+                float dt=path[i].t-path[i-1].t;if(dt>1e-4f)m.speed=Mathf.Max(m.speed,step/dt);
+            }
+            m.sweep=Mathf.Abs(az);
+            m.travel=Vector3.Distance(g1.lead,r1.lead);m.bent=m.travel>.02f?len/m.travel:1;
+            m.circle=Turned(gather.Concat(rel).Select(s=>new Vector2(s.lead.x,s.lead.y)).ToList());
+            m.circleRelease=Turned(path.Select(s=>new Vector2(s.lead.x,s.lead.y)).ToList());
+            m.quick=0;
+            foreach(var s in path)if(Vector3.Distance(s.lead,r1.lead)<=m.travel*.1f){m.quick=s.t-g1.t;break;}
+            // held: seconds the arms stay gathered before the release. size: how far the hand goes from where the cast
+            // gesture alone had it (the first sample) at the most. whole: seconds from the first movement to the last.
+            m.held=gather[gather.Count-1].t-gather[0].t;m.size=all.Max(s=>Vector3.Distance(s.lead,all[0].lead));m.whole=all[all.Count-1].t-all[0].t;
+            m.reach=all.Where(s=>!s.released || s.along<1).DefaultIfEmpty(all[0]).Max(s=>s.lead.magnitude);
+            m.drop=g1.lead.y-r1.lead.y;m.ahead=r1.lead.z-g1.lead.z;m.otherAhead=r1.other.z-g1.other.z;
+            // Past its resting place along the line of the release.
+            var line=(r1.lead-g1.lead).normalized;
+            m.over=m.travel>.02f?Mathf.Max(0,path.Max(s=>Vector3.Dot(s.lead-g1.lead,line))-m.travel):0;
+            // How far the hands move while the release is held, for a guard.
+            m.still=rel.Count>1?rel.Max(s=>Vector3.Distance(s.lead,r1.lead)):0;
+            return m;
+        }
+    }
+    static void SchoolChecks(Dictionary<string,ArmMeasure> arms,Dictionary<string,float> sinks)
+    {
+        ArmMeasure M(string n)=>arms.TryGetValue(n,out var m)?m:null;
+        string Miss(string n)=>$"{n}: no cast of that school was played";
+        var fire=M("Fire");var bolt=M("Lightning");var ice=M("Ice");var arc=M("Arcane");var holy=M("Divine");var heal=M("Healing");
+        var dark=M("Dark")??M("Dark channel");var earth=M("Earth");var wind=M("Wind");var call=M("Summoning");var ward=M("Defence");var grav=M("Gravity");
+        if(fire==null)Ok(false,Miss("Fire"));
+        else Ok(fire.sweep>=120 && fire.travel>.8f,$"Fire is a sweeping release (R6.16): the casting hand is carried {fire.sweep:F0} degrees round the shoulder in one flat arc (120 or more), {fire.travel:F2} arm lengths from where it gathered");
+        if(bolt==null)Ok(false,Miss("Lightning"));
+        else
+        {
+            float next=arms.Where(k=>k.Value!=bolt && !k.Key.Contains("toggle")).Max(k=>k.Value.speed);
+            Ok(bolt.quick<=.15f && bolt.speed>next*1.5f,$"Lightning is a sharp snap (R6.17): nine tenths of its release is over in {bolt.quick:F2} s (0.15 or less) at {bolt.speed:F1} arm lengths a second, against {next:F1} for the next fastest school");
+        }
+        if(ice==null)Ok(false,Miss("Ice"));
+        else Ok(ice.bent<1.1f && ice.quick>=.35f && ice.over<.02f && ice.ahead>.4f,$"Ice is a controlled extension (R6.18): the hand goes out {ice.ahead:F2} arm lengths along one line (path {ice.bent:F2} x the straight line, under 1.1), taking {ice.quick:F2} s (0.35 or more), and passes its end by {ice.over:F3} (no overshoot)");
+        if(arc==null)Ok(false,Miss("Arcane"));
+        else Ok(arc.circle>=360,$"Arcane is a rotational gesture (R6.19): the hand draws {arc.circle:F0} degrees of circle in front of the chest (a whole turn or more)");
+        if(holy==null)Ok(false,Miss("Divine"));
+        else Ok(holy.lead0.y>.25f && holy.other0.y>.25f && holy.lead0.x>.4f && holy.other0.x>.4f && holy.apart1>holy.apart0,$"Divine is an open posture (R6.20): both hands are lifted above the shoulders ({holy.lead0.y:F2} and {holy.other0.y:F2} arm lengths up) and spread to the sides ({holy.lead0.x:F2} and {holy.other0.x:F2} out), {holy.apart0*100:F0} cm apart, opening to {holy.apart1*100:F0}");
+        if(heal==null)Ok(false,Miss("Healing"));
+        else Ok(heal.apart0<heal.apart1*.6f && heal.lead0.x<0 && heal.other0.x<0,$"Healing is a gathering (R6.21): the hands are drawn together in front of the heart ({heal.apart0*100:F0} cm apart, both inside the shoulders) and then opened to give ({heal.apart1*100:F0} cm)");
+        if(dark==null)Ok(false,Miss("Dark"));
+        else
+        {
+            var thrown=new[]{fire,bolt,ice,earth,wind}.Where(x=>x!=null).ToList();
+            float least=thrown.Count>0?thrown.Min(x=>x.travel):0;
+            Ok(dark.lead0.magnitude<.5f && dark.travel<.3f && dark.travel<least*.6f && dark.reach<.62f,$"Dark is restrained tension (R6.22): the hand is held in at {dark.lead0.magnitude:F2} of the arm's length, lets go only {dark.travel:F2} (the schools that throw let go {least:F2} or more) and never reaches past {dark.reach:F2}");
+        }
+        if(earth==null)Ok(false,Miss("Earth"));
+        else
+        {
+            float deepest=sinks.Where(k=>k.Key!="Earth").Max(k=>k.Value);sinks.TryGetValue("Earth",out float own);
+            Ok(earth.lead0.y<-.4f && earth.other0.y<-.4f && earth.ahead>.6f && earth.otherAhead>.6f && earth.lead1.y<-.2f && own>deepest,$"Earth is a grounded push (R6.23): both hands start low at the hips ({earth.lead0.y:F2} and {earth.other0.y:F2} arm lengths below the shoulders), drive {earth.ahead:F2} and {earth.otherAhead:F2} ahead and stay low ({earth.lead1.y:F2}); the stance is the lowest of any school ({own*100:F1} cm against {deepest*100:F1})");
+        }
+        if(wind==null)Ok(false,Miss("Wind"));
+        else Ok(wind.circleRelease>=300,$"Wind is a circular follow-through (R6.24): after the release the hand is carried {wind.circleRelease:F0} degrees round a circle in front of the body (300 or more) before it runs out ahead");
+        if(call==null)Ok(false,Miss("Summoning"));
+        else Ok(call.drop>.4f && call.quick>=.45f && Mathf.Abs(call.ahead)<.15f,$"Summoning is a deliberate placement (R6.25): the hand is lowered {call.drop:F2} arm lengths onto one spot (it moves {Mathf.Abs(call.ahead):F2} forward or back) over {call.quick:F2} s (0.45 or more)");
+        if(ward==null)Ok(false,Miss("Defence"));
+        else Ok(ward.lead0.x<-.15f && ward.other0.x<-.15f && ward.lead0.z>.3f && ward.other0.z>.3f && ward.travel<.2f,$"Defence is a braced guard (R6.26): both forearms are raised across the body (hands {-ward.lead0.x:F2} and {-ward.other0.x:F2} arm lengths inside their shoulders, {ward.lead0.z:F2} and {ward.other0.z:F2} ahead) and held there (they move {ward.travel:F2} on release)");
+        // R6.15: press, channel, toggle and charge are told apart by the body alone.
+        var press=M("Arcane");var toggle=M("Arcane toggle");var channel=M("Dark channel");var charge=M("Divine charge held");
+        if(press==null || toggle==null || channel==null || charge==null)Ok(false,$"press, channel, toggle and charge were not all played (press {press!=null}, toggle {toggle!=null}, channel {channel!=null}, charge {charge!=null})");
+        else Ok(toggle.size<press.size*.85f && channel.held>press.held+.6f && charge.held>press.held+.6f,
+            $"press, channel, toggle and charge are told apart by the arms (R6.15): a press gathers for {press.held:F2} s and lets go; a toggle is the same gesture made small ({toggle.size:F2} of an arm's length against {press.size:F2}); a channel holds its gather for {channel.held:F2} s until the key is let go; a charge holds and deepens for {charge.held:F2} s before the blow");
+        // Every pair of schools is told apart by the arms alone at the end of the gather or half way through the release.
+        var full=arms.Where(k=>!k.Key.Contains("toggle") && !k.Key.Contains("Plain") && !k.Key.Contains("Utility") && !k.Key.Contains("charge")).ToList();
+        float closest=9;string pair="";
+        for(int i=0;i<full.Count;i++)for(int j=i+1;j<full.Count;j++)
+        {
+            if(full[i].Key.Split(' ')[0]==full[j].Key.Split(' ')[0])continue;
+            var x=full[i].Value;var y=full[j].Value;
+            float apart=Mathf.Max(Mathf.Max(Vector3.Distance(x.lead0,y.lead0),Vector3.Distance(x.other0,y.other0)),Mathf.Max(Vector3.Distance(x.leadMid,y.leadMid),Vector3.Distance(x.lead1,y.lead1)));
+            if(apart<closest){closest=apart;pair=full[i].Key+" and "+full[j].Key;}
+        }
+        Ok(full.Count>=11 && closest>.3f,$"{full.Count} schools are told apart by the arms alone: the two most alike ({pair}) still differ by {closest:F2} of an arm's length in where a hand is at the gather, half way through the release or at its end (0.3 or more)");
+    }
     static List<(Behaviour light,Renderer r)> Bare()
     {
         var list=new List<(Behaviour,Renderer)>();
