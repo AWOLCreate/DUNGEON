@@ -29,6 +29,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         public Quaternion palmRotation,foreRotation,upperRotation;
         public Vector3 palm,fore,upper;
         public float sign;
+        // What keeps this arm off the thing aimed at (KeepAim), in the view's own space.
+        public Vector3 nudge;
     }
     SkinnedMeshRenderer arms;
     Renderer[] replicaParts;
@@ -209,6 +211,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
                 arm.palm=Vector3.Lerp(arm.palm,on,ready);
             }
         }
+        arm.palm+=arm.nudge;
         var limb=wrist-arm.elbow.position;
         // Forearm direction, elbow to wrist: raised into a guard when ready, hanging when not, carried when running.
         Vector3 lift=Vector3.Slerp(Vector3.Slerp(toView*new Vector3(0,-1,.1f),new Vector3(-s*.3f,.42f,.9f),run),new Vector3(-s*.47f,.72f,.92f),ready).normalized;
@@ -227,6 +230,30 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var socket=toView*new Vector3(s*.21f,-.2f,-.16f);
         arm.upper=Vector3.Lerp(arm.upper,socket,idle);
         arm.upperRotation=Quaternion.FromToRotation(arm.foreRotation*upper,Vector3.Slerp(-back,(arm.fore-socket).normalized,idle))*arm.foreRotation;
+    }
+    // How far an arm must move, across the view, for its forearm, hand and fingers to leave the aim clear: a cone
+    // about the view's axis, aim wide at a metre. Things in the middle are sent down and to their own side of it (the
+    // push is taken from a point above the middle), so a hand passing under the aim is not thrown over it.
+    Vector3 Aside(Arm arm,float aim)
+    {
+        float worst=0;Vector3 way=Vector3.zero;
+        void Try(Vector3 q,float radius)
+        {
+            if(q.z<.05f)return;
+            var flat=new Vector2(q.x,q.y);
+            float need=aim*q.z+radius-flat.magnitude;
+            if(need<=worst)return;
+            var from=flat-new Vector2(0,aim*q.z*.8f);
+            if(from.sqrMagnitude<1e-8f)from=Vector2.down;
+            worst=need;way=from.normalized;
+        }
+        for(int i=0;i<=5;i++)Try(Vector3.Lerp(arm.fore,arm.palm,i/5f),.046f*Scale);
+        Try(arm.palm,.04f*Scale);
+        // Every bone of the hand, where Follow will put it.
+        for(int i=0;i<source.Length;i++)
+            if(side[i]==arm && source[i] && source[i]!=arm.shoulder && source[i]!=arm.elbow && source[i]!=arm.wrist)
+                Try(arm.palm+arm.palmRotation*(source[i].position-arm.wrist.position)*Scale,.02f*Scale);
+        return worst<=0?Vector3.zero:(Vector3)(way*worst*1.08f);
     }
     static Bounds Shape(Transform model)
     {
@@ -319,8 +346,31 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         offEngage=Mathf.Lerp(offEngage,taking,1-Mathf.Exp(-14*Time.deltaTime));
         // The weapon hand first: an off hand on the same weapon is placed from it.
         // A braced shield is led by the shield hand instead.
-        if(combat.Braced && carried){Frame(sides[0],basis,combat.Blend,action,fov,moving);Frame(sides[1],basis,combat.Blend,action,fov,moving);}
-        else{Frame(sides[1],basis,combat.Blend,action,fov,moving);Frame(sides[0],basis,combat.Blend,action,fov,moving);}
+        bool braced=combat.Braced && carried;
+        int first=braced?0:1;
+        // What moved an arm aside last frame is let go slowly, and this frame's need is added to it: the arm leaves the
+        // aim smoothly and by the side it was already on (worked out afresh each frame, it jerked as the nearest part
+        // of the arm changed).
+        float let=Mathf.Exp(-5*Time.deltaTime);
+        sides[0].nudge*=let;sides[1].nudge*=let;
+        if(RigTuning.Live.viewAim<=0)sides[0].nudge=sides[1].nudge=Vector3.zero;
+        Frame(sides[first],basis,combat.Blend,action,fov,moving);Frame(sides[1-first],basis,combat.Blend,action,fov,moving);
+        // The hands and forearms are kept off the thing aimed at (the middle of the view): a two-handed swing carried
+        // the forearm across it for a third of the strike. The arm that would cover it is moved aside as a whole, and
+        // with it the other hand when both are on one weapon or shield, so no hold is opened.
+        float aim=RigTuning.Live.viewAim*2*fov;
+        if(aim>0)
+        {
+            bool together=braced || WeaponHold.Joined(combat);
+            for(int pass=0;pass<6;pass++)
+            {
+                var a=Aside(sides[first],aim);var b=Aside(sides[1-first],aim);
+                if(a.sqrMagnitude<1e-10f && b.sqrMagnitude<1e-10f)break;
+                if(together)sides[first].nudge+=a.sqrMagnitude>=b.sqrMagnitude?a:b;
+                else{sides[first].nudge+=a;sides[1-first].nudge+=b;}
+                Frame(sides[first],basis,combat.Blend,action,fov,moving);Frame(sides[1-first],basis,combat.Blend,action,fov,moving);
+            }
+        }
         for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i]);
         if(replica)Follow(held,replica,sides[1]);
         if(pairCopy)Follow(pair,pairCopy,sides[0]);

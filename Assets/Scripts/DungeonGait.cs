@@ -503,7 +503,10 @@ public sealed class DungeonGait
     readonly Vector3[] footLast=new Vector3[2];bool footSeen;
     int footFrame=-9;float footYaw,strideKept,plantShown=1;
     // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
-    public void LimitTips()=>Joints?.Tips(joints);
+    // The last write of the frame to the body's bones. PoseFinished tells a trial that the pose is finished (RigCheck.Nine
+    // compares the bones at the end of the frame with what they were here: one writer per bone, R2.11).
+    public static System.Action<DungeonGait> PoseFinished;
+    public void LimitTips(){Joints?.Tips(joints);PoseFinished?.Invoke(this);}
     Vector3 center;
     Vector2 direction=Vector2.up;
     float phase, idle, speed, air, landing, load;
@@ -772,9 +775,10 @@ public sealed class DungeonGait
         }
         else aloft=1;
         // A strike that was cut short (withdrawn, stepped out of, struck) also leaves through the pose it was in.
-        if(combat && combat.Attack==null && priorAttack!=null && (priorAttack.fullBody || priorProgress<.9f))
+        if(combat && combat.Attack==null && priorAttack!=null)
         {
-            // Leave a whole-body strike through the pose it ended in, not with a cut.
+            // Leave every strike through the pose it ended in, not with a cut: a strike that ran its whole length still
+            // ended a few centimetres from the stance (the hand jumped 2 to 9 cm in the frame it ended; RigCheck.Nine).
             Array.Copy(previousPose,transitionPose,pose.Length);
             transitionCenter=priorCenter;
             leaving=.2f;

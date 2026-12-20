@@ -172,6 +172,14 @@ public sealed class CastSchoolArms
         var target=arm.upper.position+chest.rotation*dir*arm.Length;
         Reach(arm,which,target,w);
     }
+    // For trials: one arm sent to a point in the world, however far (R2.12: what cannot be reached is not reached for
+    // by lengthening the arm). Gives the wrist's distance from the shoulder as a share of the arm's length.
+    public float ReachFor(int which,Vector3 world)
+    {
+        var arm=arms[which];if(arm==null || chest==null)return -1;
+        Reach(arm,which,world,1);
+        return Vector3.Distance(arm.upper.position,arm.hand.position)/arm.Length;
+    }
     // Two bones onto a point, at their own lengths. The elbow hangs down, out and a little back.
     void Reach(Arm arm,int which,Vector3 target,float w)
     {

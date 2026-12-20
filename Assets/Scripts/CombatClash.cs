@@ -29,7 +29,30 @@ public sealed partial class CombatController
     // --- Hit-stop --------------------------------------------------------------
     // Presentation only: the pose holds for a few hundredths of a second. Progress, contact windows,
     // input, movement, the camera and the clock all keep running, for this player and every other.
-    public float PoseProgress=>Time.time<stopUntil?stopAt:Progress;
+    // The pose is held where the blow landed, then catches the strike up over a few frames: let go all at once, the
+    // hand jumped 25 to 29 cm in one frame after a heavy blow (RigCheck.Nine). What it is behind by is given back
+    // smoothly, so the hand is never faster than the strike by more than half again that distance over the ease.
+    // The strike itself never waits.
+    const float StopEase=.12f,Settle=.8f;
+    float stopGap=-1;
+    public float PoseProgress
+    {
+        get
+        {
+            if(Time.time<stopUntil){stopGap=-1;return stopAt;}
+            float at=Progress;
+            float since=Time.time-stopUntil;
+            if(stopUntil>0 && since<StopEase)
+            {
+                if(stopGap<0)stopGap=Mathf.Max(0,Progress-stopAt);
+                at-=stopGap*(1-Mathf.SmoothStep(0,1,since/StopEase));
+            }
+            // The last fifth of a strike comes to rest: its clip is played at its own pace to there, then slowed to a
+            // stop at the stance (a dagger's hand came back at 6 m/s and stopped dead in one frame).
+            if(at>Settle){float x=Mathf.Clamp01((at-Settle)/(1-Settle));at=Settle+(1-Settle)*(x+x*x-x*x*x);}
+            return at;
+        }
+    }
     public float StopLeft=>Mathf.Max(0,stopUntil-Time.time);
     public void Stop(float seconds)
     {
