@@ -62,6 +62,24 @@ public sealed class DungeonFixtures : MonoBehaviour
     // room changes. A bow comes with arrows; other chests sometimes hold a few.
     public static readonly string[] Armory={"Greatsword","Spear","Warhammer","Dagger","Battleaxe","Longbow"};
     public static readonly string[] Wardrobe={"Hauberk","Robe","Vestment"};
+    // Magic Conduits and the finer staffs and blades are found too, deeper down (sections 11-13): each entry opens from a
+    // room depth (0 at the gate, 1 at the deepest), and a chest with no weapon may hold one of those open to it. The roll
+    // runs on its own stream seeded from the chest's own rolls, so no existing roll or find changes.
+    public static readonly (string path,float from)[] Arcana={
+        ("Loadout/Conduits/ConduitWand",0),("Loadout/Conduits/ConduitTalisman",0),("Loadout/Conduits/ConduitChime",.1f),
+        ("Loadout/Conduits/ConduitGrimoire",.25f),("Loadout/Conduits/ConduitOrb",.25f),("Loadout/Conduits/ConduitRelic",.3f),
+        ("Loadout/Conduits/ConduitStaff",.3f),("Loadout/Conduits/ConduitEmberbrand",.35f),
+        ("Loadout/Conduits/ConduitGauntlet",.5f),("Loadout/Conduits/ConduitStormSpear",.55f),("Loadout/Conduits/ConduitGreatstaff",.6f),
+        ("Loadout/Conduits/ConduitArchmageStaff",.8f)};
+    // Chance a weaponless chest holds one: rising with depth.
+    public static float ArcanaChance(float depth)=>.06f+.14f*Mathf.Clamp01(depth);
+    public static ItemDefinition ArcanaFind(System.Random own,float depth)
+    {
+        double roll=own.NextDouble();int pick=own.Next(1<<20);
+        if(roll>=ArcanaChance(depth))return null;
+        var open=Arcana.Where(a=>a.from<=depth+1e-4f).ToArray();
+        return open.Length==0?null:Resources.Load<ItemDefinition>(open[pick%open.Length].path);
+    }
     public static void Arm(TreasureChest box,System.Random rng,FixtureTuning rules,float depth=0)
     {
         var sheaf=Resources.Load<ItemDefinition>("Loadout/Arrow");
@@ -72,6 +90,12 @@ public sealed class DungeonFixtures : MonoBehaviour
         var tierA=GearForge.Roll(rng,depth);var tierB=GearForge.Roll(rng,depth);
         if(found && found.worldPrefab)box.forged.Add(GearForge.Make(found,tierA,rng));
         if(wear<rules.armour && Resources.Load<ItemDefinition>("Loadout/"+Wardrobe[piece]) is ItemDefinition worn && worn.worldPrefab)box.forged.Add(GearForge.Make(worn,tierB,rng));
+        if(!found)
+        {
+            var own=new System.Random(unchecked((int)(arm*1e9)^(int)(wear*7e8)^which*7919^piece*104729));
+            var arcane=ArcanaFind(own,depth);
+            if(arcane && arcane.worldPrefab)box.forged.Add(GearForge.Make(arcane,GearForge.Roll(own,depth),own));
+        }
         bool bow=found && found.weapon==WeaponClass.Bow;
         if(sheaf && sheaf.worldPrefab && (bow || extra<rules.arrows)){box.loot.Add(sheaf);if(bow)box.loot.Add(sheaf);}
     }

@@ -301,6 +301,10 @@ public sealed class PopulationLedger : MonoBehaviour
     // ---- The night (sections 47 and 49) -------------------------------------------------------------------------------
     public static string NightId(KistaWorld world)=>world && world.plan!=null?world.plan.expedition+":"+world.plan.day:"";
     public static bool Applied(string id)=>nights.Contains(id);
+    // Section 47: applied night ids are saved with the ambush ledger and given back after a reload, so a reload never
+    // advances the same night again.
+    public static IEnumerable<string> AppliedNights=>nights;
+    public static void Remember(string id){if(!string.IsNullOrEmpty(id))nights.Add(id);}
     // The once-per-night population update. Safe to call again: the same night is never applied twice.
     public static bool Night(KistaWorld world)
     {

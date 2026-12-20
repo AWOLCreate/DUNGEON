@@ -321,7 +321,10 @@ public class Inventory : MonoBehaviour
     {
         if(!Valid(index))return false;
         var item=items[index];
+        bool wasEquipped=item.equipped;
         if(item.equipped && !Unequip(index))return false;
+        // R30.19: hands changed: CombatController.NoteHands (CombatShield.cs) raises CastingContext.Changed exactly once from the
+        // gear refresh that Unequip goes through, so nothing is raised here (a second raise would double-notify casts).
         if(DungeonParty.Guest)return true;
         index=items.IndexOf(item);
         return index>=0 && Drop(index,Mathf.Min(count,item.quantity),position);

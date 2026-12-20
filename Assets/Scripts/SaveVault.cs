@@ -65,6 +65,8 @@ public static class SaveVault
         foreach(var a in AbilityLibrary.All){yield return (skills+".Mastery."+a.id+".points","f");yield return (skills+".Mastery."+a.id+".spec","s");}
         yield return (GuildContracts.StorageKey,"j");
         yield return (ExpeditionJournal.StorageKey,"j");
+        // Sections 45-47: applied night ids, ambush encounters and their outcomes for the expedition in progress.
+        yield return (AmbushLedger.StorageKey,"j");
         foreach(var f in CaravanWorks.Fittings)yield return (c+".Level."+f.id,"i");
         yield return (c+".Packed","s");yield return (c+".Day","i");
         foreach(var k in new[]{"Treated","Mended","Brewed"})yield return (c+"."+k,"i");

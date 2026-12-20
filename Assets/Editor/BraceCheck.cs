@@ -82,6 +82,22 @@ public static class BraceCheck
               setW.combo.All(a=>a.clip=="ShieldCharge") && setW.heavy.clip=="ShieldCharge" && DungeonGait.HasPose("ShieldCharge") && !setW.allowParry,
             "the braced sets hold their own stance and guard poses and strike with the ShieldCharge clip (DungeonGrips)");
 
+        // Dungeon loot: weaponless chests hold Magic Conduits and the finer staffs and blades, deeper ones the rarer.
+        {
+            var shallow=new HashSet<string>();var deep=new HashSet<string>();int nShallow=0,nDeep=0;
+            for(int s=0;s<3000;s++)
+            {
+                var a=DungeonFixtures.ArcanaFind(new System.Random(s),.05f);if(a){nShallow++;shallow.Add(a.name);}
+                var b=DungeonFixtures.ArcanaFind(new System.Random(s+77777),.95f);if(b){nDeep++;deep.Add(b.name);}
+            }
+            bool allExist=DungeonFixtures.Arcana.All(x=>{var d=Resources.Load<ItemDefinition>(x.path);return d && d.worldPrefab && Grips.Conduit(d)!=ConduitKind.None;});
+            var box=DungeonFixtures.Chest(null,"brace.chest",arena+new Vector3(30,0,30),Quaternion.identity);
+            int boxed=0;
+            for(int s=0;s<200;s++){box.forged.Clear();DungeonFixtures.Arm(box,new System.Random(s),new FixtureTuning{arms=0,armour=0,arrows=0},.9f);if(box.forged.Any(f=>DungeonFixtures.Arcana.Any(x=>x.path.EndsWith(f.definition?.name??"~"))))boxed++;}
+            Object.Destroy(box.gameObject);
+            Check(allExist && nDeep>nShallow*1.8f && !shallow.Contains("ConduitArchmageStaff") && !shallow.Contains("ConduitGreatstaff") && deep.Contains("ConduitArchmageStaff") && deep.Count==DungeonFixtures.Arcana.Length && boxed>0,
+                $"conduits in dungeon loot: depth 0.05 finds {nShallow}/3000 ({string.Join(", ",shallow.OrderBy(x=>x))}); depth 0.95 finds {nDeep}/3000, all {deep.Count} kinds; {boxed}/200 deep weaponless chests hold one");
+        }
         // Baseline in one hand: a blocked blow from the front.
         var actor=new GameObject("Brace attacker").transform;
         var refill=typeof(CombatController).GetMethod("ResetReserves",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
@@ -105,6 +121,19 @@ public static class BraceCheck
         var hands=CastingContext.HandsOf(c);
         Check(took && c.Braced && c.BracedShield==ward && c.Style==setW && E(sword).sheathed && E(sword).equipped && !c.Weapon && hands.offTwoHanded && !hands.mainFree && !hands.offFree,
             $"Shift + grip braces the Ward: set {c.Style?.name}, sword stowed, both hands on the shield ({grip.LastResult})");
+        // Captures (Logs/Combat/Brace in the Unity copy): the braced stance and guard from the front, the side and first person.
+        System.IO.Directory.CreateDirectory("Logs/Combat/Brace");
+        IEnumerable Shots(string name)
+        {
+            for(int k=0;k<14;k++)yield return null;
+            var centre=p.transform.position+Vector3.up*1.0f;float yaw=p.transform.eulerAngles.y;
+            CombatLabCheck.Capture(p.playerCamera,$"Brace/{name}_front",centre,yaw+155,1.1f);
+            CombatLabCheck.Capture(p.playerCamera,$"Brace/{name}_side",centre,yaw-90,1.1f);
+            CombatLabCheck.Capture(p.playerCamera,$"Brace/{name}_first",centre,999);
+        }
+        foreach(var _ in Shots("ward_stance"))yield return null;
+        c.SetGuardInput(true);foreach(var _ in Shots("ward_guard"))yield return null;c.SetGuardInput(false);
+        foreach(var _ in Free())yield return null;
         float walk1=c.Movement;
         var two=Blocked();
         foreach(var _ in Free())yield return null;
@@ -122,9 +151,16 @@ public static class BraceCheck
         var start=p.transform.position;float stamina=c.Stamina;float post0=hound.posture.Value;int life0=hound.Life.CurrentHealth;
         var rush=ShieldBrace.Of(c);int rushes=rush.Rushes;
         bool charged=c.Request(false);var charge=c.Attack;
-        bool committed=!c.CanInteract;bool askedMid=false,keptMid=true,covered=false;int coverTaken=-1;
+        bool committed=!c.CanInteract;bool askedMid=false,keptMid=true,covered=false;int coverTaken=-1,shotStage=0;
         while(c.Attack!=null && c.Attack==charge)
         {
+            if(shotStage<3 && c.Progress>new[]{.14f,.3f,.44f}[shotStage])
+            {
+                var centre=p.transform.position+Vector3.up*1.0f;float yaw=p.transform.eulerAngles.y;
+                CombatLabCheck.Capture(p.playerCamera,$"Brace/charge_{shotStage}_side",centre+p.transform.forward*.4f,yaw-90,1.3f);
+                if(shotStage==2)CombatLabCheck.Capture(p.playerCamera,"Brace/charge_2_first",centre,999);
+                shotStage++;
+            }
             if(!askedMid && c.Progress>.3f){askedMid=true;grip.Request(HandGrip.Hand.Off);}
             if(askedMid && !c.Braced)keptMid=false;
             if(!covered && c.Progress>.45f && c.Phase==CombatPhase.Active)
@@ -149,6 +185,8 @@ public static class BraceCheck
         Check(!c.Braced && c.Weapon==sword && !E(sword).sheathed,"Shift + grip again: sword and shield");
         bag.Equip(Index(tower),GearSlot.OffHand);foreach(var _ in Free())yield return null;
         grip.Request(HandGrip.Hand.Off);foreach(var _ in Free())yield return null;
+        c.SetGuardInput(true);foreach(var _ in Shots("tower_guard"))yield return null;c.SetGuardInput(false);
+        foreach(var _ in Free())yield return null;
         var three=Blocked();float walk2=c.Movement;
         foreach(var _ in Free())yield return null;
         Check(c.Braced && c.Style==setT && three.arc>=two.arc && walk2<walk1 && three.taken<=two.taken,

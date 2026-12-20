@@ -1,0 +1,127 @@
+{
+ "prompt": "Isolated internal human heartbeat, close chest perspective. Organic deep double pulse with a distinct natural lub-dub, soft tissue resonance and subtle variation. A clean, intimate recording with a sense of exertion. No music, digital static, high hats, metallic clicking, synthetic bass, environmental noise, artificial impacts or reverb tails.",
+ "model": "MOSS-SoundEffect-v2.0",
+ "device": "cuda",
+ "takes": [
+  {
+   "seed": 2801,
+   "file": "heart_2801.wav",
+   "seconds_taken": 128.6,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2802,
+   "file": "heart_2802.wav",
+   "seconds_taken": 75.7,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2803,
+   "file": "heart_2803.wav",
+   "seconds_taken": 52.2,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2804,
+   "file": "heart_2804.wav",
+   "seconds_taken": 51.3,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2805,
+   "file": "heart_2805.wav",
+   "seconds_taken": 52.6,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2806,
+   "file": "heart_2806.wav",
+   "seconds_taken": 53.4,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2807,
+   "file": "heart_2807.wav",
+   "seconds_taken": 133.5,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2808,
+   "file": "heart_2808.wav",
+   "seconds_taken": 128.0,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2809,
+   "file": "heart_2809.wav",
+   "seconds_taken": 125.7,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2810,
+   "file": "heart_2810.wav",
+   "seconds_taken": 124.5,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2811,
+   "file": "heart_2811.wav",
+   "seconds_taken": 125.3,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  },
+  {
+   "seed": 2812,
+   "file": "heart_2812.wav",
+   "seconds_taken": 123.4,
+   "seconds": 8.0,
+   "num_inference_steps": 50,
+   "cfg_scale": 4.0,
+   "sigma_shift": 5.0,
+   "max_inference_seconds": 30
+  }
+ ]
+}

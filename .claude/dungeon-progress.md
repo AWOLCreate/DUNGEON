@@ -150,6 +150,15 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 
 - sp/ecology: kill attribution (Health.Dealer, KillCredit, HarvestRight at Carvable grant), Hound follows ScentLedger only (crumb trail removed), EcologyTuning senses per tribe, RoomGraph roaming, Fearful/Opportunistic factions with bounds, population tiers, replenishment off by default (8 params), single night authority. Decision: player-placed tools (ThiefTools) count as player damage.
 
+- 92b8137 sp/equipment4: tower shield model, braced first-person view, charge stops on contact, 12 arcana items in depth-gated chest loot. Equipment section complete.
+- sp/injury4: MOSS heartbeat (take 2805, Apache-2.0, recorded/synth switch; unheard), BPM exact, recovery step + weapon twist, directional hit edge, result lines for downgraded rows.
+- lead: removed the duplicate CastingContext.RaiseChanged in Inventory.DropAny (NoteHands already raises once): INJURY 91/0, BRACE 22/0, EVIDENCE 28/0, GRIP 66/0, SK Casting 24/0.
+
+- cb5f264 sp/traps2: 12 trap variants on TrapVariantData, pit styles, prefabs, placement in generation (11 of 13 kinds in 10 seeds), INT/Faith assists, boss and persistence tests. TRAPV 106/0, TRAP 49/0. Pass 3: crusher/net placement, monsters avoid known traps, clutter rebuild, Bait headroom.
+- 1d58141 sp/rig4: thumb middle hinge, free-hand opener, power_strike charge, FP two-handed, foot hold. RIG 222/0, WALL 70530/0. Pass 5: re-author Haymaker/Cut/GreatswordSweep.
+- f5f807b sp/ambushes: Scavenger groups and roles, Golden Bait, overnight wires and alarm bell, single night authority with saved night ids, budget and caps. AMBUSH 56/0. Pass 2 running.
+- lead: CampaignCheck hollowdeep on master f5f807b- in clean .MotionTest: 23/0 then 23/1 (modifier flake only). The 4-fail result in .QAMirror/.SPM-b is copy state, not a regression.
+
 ## Known test conflicts
 - CampaignCheck "known expedition modifiers" flakes when ExpeditionModifiers.Offered rolls none (fresh Guid).
 - GuardWarningCheck intermittent (Hound sometimes never engages; 2 of 7 runs); a GUARD note line now logs its state.

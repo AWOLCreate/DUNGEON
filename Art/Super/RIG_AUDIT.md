@@ -163,3 +163,61 @@ Trial stages added to `RigCheck.Run`: the rest of `RigCheck.More`, `RigCheck.Cli
   its shorter share of the stride (42 %), from `RigTuning.limpStep`.
 - First-person two-handed hold: the weapon hand is carried higher and the second hand closes up along the shaft until
   it is inside the picture (never nearer than a fist), so both hands are seen on a staff, greatstaff or greatsword.
+
+## Pass 4 (branch sp/rig4)
+
+Runs RG80-RG104 in the test copy (muted, hidden), after merging master (equipment pass 4) into the branch.
+
+### Thumb middle joint
+- Carry, Pickup and Loose now bend the thumb's middle joint about its hinge (`mid=` rows in `Art/PhaseX/Hands/fist_pose.py`), found with `hand_wall.py thumbtip` (TIP_MID). Degrees off the hinge: Carry 55 to 0, Pickup 49 to 0, Loose 39 to 0. Support and Grip stay 0; the fist base is unchanged (23). `hand_wall.py measure`: 0 walls, both hands. `hand_wall.py` had a search line that never moved the base joint; fixed.
+- Clips (17544 frames): thumb tips 0.0 off / 0.0 back everywhere; middle joint at most 23.3 (fist-shaped frames, e.g. BoxParry 0 Right); "Run 0 Left" 48.9 is gone; the two-handed and staff book reads 0.0.
+
+### Off hand busy, main hand empty
+- `CombatController.Begin`: with no weapon and an item in the off hand (`OffHandBusy`), the bare-handed combo skips the blows thrown by the off hand (Jab, Hook). Measured: first blow Cross (main hand travels 0.44 m, staff hand 0.24 m), second Uppercut. Asserted in RigCheck (More).
+
+### Charged weapon art
+- power_strike read 0.0 in the full run because a stamina art raises no cast gesture, so the body's drive stayed 0 unless an earlier stage had left one. `DungeonGait` now gathers the body for any charged windup without a cast gesture. Measured in the full run: 2.3 cm low under a quarter charge, 4.3 cm at full; asserted.
+
+### Planted feet through standing strikes
+- New stage `RigCheck.Feet`: total ground travel of each planted foot through light and heavy strikes for fists, sword, greatsword and two-handed staff (body root travel 0.0 cm in all).
+- `DungeonGait` holds a planted foot where it was planted from 10-20% of the strike and gives it back over 72-94%, on a leash (`RigTuning.footHold`, `footLeash`); the foot keeps its own turn. Holding from the first frame made a visible jump at the start of the next strike (58 mm in a frame), so the hold eases in and out.
+- Before to after, cm (fastest m/s): Jab 5.9 (0.54) to 2.2 (0.30); Haymaker 5.3 (0.52) to 6.5 (0.34); Sword Cut 5.9 (0.53) to 6.1 (0.47); Sword Cleave 6.6 (0.79) to 5.1 (0.25); Greatsword Sweep 6.1 (0.40) to 7.0 (0.40); Greatsword Cleave 6.2 (0.63) to 4.8 (0.18); StaffJab 5.6 (0.45) to 4.2 (0.30); StaffSweep 11.4 (0.53) to 7.9 (0.46). The worst offender is down by a third and every peak speed is lower; Haymaker, Cut and Sweep totals are not improved (the remainder is the clip's own weight shift before and after the hold). Limit asserted: 10 cm.
+
+### First-person two-handed hold
+- Second hand placed clearly in frame: left wrist at viewport (0.35,0.07) staff, (0.37,0.07) greatstaff, (0.49,0.08) greatsword (pass 3: about 0.01 high); weapon hand at 0.38. Proxies 10 cm apart. Captures viewed: `Art/Super/Rig/pass4/Two_Staff_View.png`, `Two_Greatsword_View.png`, `Two_Staff_Run_View.png` (both hands whole on the shaft, forearm entering from the right). The braced-shield view from equipment pass 4 is kept (BraceCheck 22/0).
+
+### Results
+RigCheck.Run 222/0; HandWall 70530/0; CastPoseCheck 12/0; ArmsCheck 21/0; InjuryCheck 74/0; GripCheck 66/0; CombatLabCheck 149/0; ExecutionCheck 56/0; BraceCheck 22/0; TorchCheck 9/0; PhaseIIITest.Grips 27/0; SuperCheck.Hands 78 checks, 4 failures (ArmoryIron Katana/Longsword/Rapier/Scimitar "could not be equipped", unchanged, not rig).
+
+### Not done
+- AbilityCaster.StageEntered/Ended not adopted in the trial (optional; polling works and the events would not shorten it).
+- Foot hold covers standing strikes only; moving strikes, casts and parries are unmeasured.
+- Network play unverified (multiplayer on hold).
+
+## Pass 5 (branch sp/rig5): foot contacts (R51B.16)
+
+Runs RG110-RG127.
+
+### Finding: the clips were not the fault, the measure and two ankle anchors were
+- The strike sources (`Art/PhaseVII/performance.py`, line 204 on) place each foot by a pivot at the ball: the ball is fixed and the foot turns and rolls over it, so the ankle travels in an arc. Pass 4 measured the ankle and read that arc as slide (Haymaker, Cut and Sweep were never sliding at the ball: 0.9, 1.3 and 2.3 cm with nothing held). The shipped `DungeonCombat.bytes` matches the Phase VII bake in every body bone (largest difference 0.9 degrees, toes), so no clip was re-authored.
+- Pass 4's hold pinned the ankle, which dragged the ball (Haymaker 12.8 cm, Cut 10.7, Sweep 13.6 at the ball). `GroundedFeet` did the same outside strikes (about 7 cm through every cast).
+- Real slides at the ball before this pass: first Jab from the neutral stance 23.8 cm (55 mm in one frame: the stance changes under the feet), StaffSweep 11.5, frost_nova 28.8 and charged divine_smite 33.7 (81 mm in one frame), other casts about 7, guard with deflection 4.7.
+
+### Fix
+- `DungeonGait`: while the body stands (grounded, not low, under 0.3 m/s, not turning faster than 90 degrees a second) the ball of each planted foot is held where it is. When the pose asks for the foot more than `RigTuning.footLeash` (4 cm) away, the foot is lifted (`footStepLift`) and set down there in one step (`footStepTime`), one foot at a time. Applies to strikes, guards, casts and stance changes.
+- `GroundedFeet` (narrow claim): the standing anchor is the ball, not the ankle.
+- Strikes on the move: the legs were planted in the strike's stance (42 to 94 percent) while the body still travelled. They now keep their stride in proportion to the travel speed (`RigTuning.strideKeep`, `strideFrom`, `strideFull`), for standing-context strikes and the back-pedal and strafe step strikes; the share changes over a fifth of a second. Upper body, timing and arcs unchanged (CombatLabCheck 149/0, ArmsCheck 21/0).
+
+### Measured (ball of the planted foot, cm in all, including 0.6 s after)
+- Standing strikes: Jab 23.8 to 1.0; Haymaker 0.9 to 0.8; Cut 1.3 to 0.7; Sword Cleave 0.9 to 0.9; Greatsword Sweep 2.3 to 0.8; Greatsword Cleave 1.4 to 0.9; StaffJab 1.0 to 0.6; StaffSweep 11.5 to 1.8.
+- Guard with a deflection 4.7 to 1.3. Casts: meteor 6.9 to 1.1; frost_nova 28.8 to 0.4; consecration 7.2 to 0.5; summon_wraith 6.8 to 0.7; arcane_bolt 7.0 to 0.7; charged divine_smite 33.7 to 1.0.
+- Strikes while travelling at 4 m/s, cm a second: Fists forward (Jab) 21 (was 288, walking alone 17); Fists sideways (StepHookR) 134 (was 438, walking alone 60); Fists backward (RetreatJab) 54 (was 356, walking alone 45); Sword forward (Cut) 47 (was 438, walking alone 24); Sword sideways (StepSweepR) 118 (was 545, walking alone 66); Sword backward (RetreatCut) 83 (was 424, walking alone 52); Greatsword forward (Sweep) 38 (was 303, walking alone 20); Greatsword sideways (StepSweepR) 104 (was 398, walking alone 61); Greatsword backward (RetreatCut) 80 (was 266, walking alone 64)
+- Captures viewed: `Art/Super/Rig/pass5/Feet_MovingCut_Left.png` (legs in stride under a cut), `Feet_FirstJabStep_Front.png`.
+
+### Results
+RigCheck.Run 224/0; HandWall 70530/0; CombatLabCheck 149/0; ArmsCheck 21/0; ExecutionCheck 56/0; GripCheck 66/0; BraceCheck 22/0; CastPoseCheck 12/0; InjuryCheck 91/0; TorchCheck 9/0.
+
+### Open
+- The sideways step strikes still slide about 0.4 to 0.7 m/s more than walking alone (the strafe itself measures about 0.6 m/s by this measure). The walk and strafe cycles' own skate is not addressed here.
+- Channelled and toggled casts, crouched and airborne strikes, and slopes are not in the foot trial. Stepping while turning slowly on the spot is new behaviour and has only been exercised by the trials, not judged by eye in motion.
+- Network play unverified (multiplayer on hold).

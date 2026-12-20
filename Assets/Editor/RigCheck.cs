@@ -27,10 +27,12 @@ public static partial class RigCheck
     static FirstPersonController legs;static CharacterController shell;static Animator anim;static Transform visual;
     static readonly Dictionary<string,Transform> bone=new();
     static RigCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
-    public static void Run()=>Begin("hands lean view energy more two");
+    public static void Run()=>Begin("hands lean view energy more two feet");
     public static void More()=>Begin("more");
     public static void Clips()=>Begin("clips");
     public static void Two()=>Begin("two");
+    public static void Feet()=>Begin("feet");
+    public static void Late()=>Begin("clips two feet");
     public static void Hands()=>Begin("hands");
     public static void Lean()=>Begin("lean");
     public static void View()=>Begin("view");
@@ -93,6 +95,7 @@ public static partial class RigCheck
         if(mode.Contains("more")){var run=MoreRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("clips")){var run=ClipsRun();while(run.MoveNext())yield return null;}
         if(mode.Contains("two")){var run=TwoRun();while(run.MoveNext())yield return null;}
+        if(mode.Contains("feet")){var run=FeetRun();while(run.MoveNext())yield return null;}
         Intact("at the end of the run");
     }
     // Section 2: what kind of rig this is, and that no test or layer ever changed a bone's length or scale.

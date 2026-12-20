@@ -455,6 +455,12 @@ public sealed class DungeonGait
         knee.rotation=Quaternion.FromToRotation(foot.position-knee.position,h+axis*d-knee.position)*knee.rotation;
         foot.rotation=aim;
     }
+    readonly Vector3[] footPin=new Vector3[2],footOff=new Vector3[2];
+    readonly Vector3[] footFrom=new Vector3[2];
+    readonly float[] footStep={-1,-1};
+    readonly int[] toes={-1,-1};
+    readonly bool[] footDown=new bool[2];
+    int footFrame=-9;float footYaw,strideKept,plantShown=1;
     // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
     public void LimitTips()=>Joints?.Tips(joints);
     Vector3 center;
@@ -491,6 +497,7 @@ public sealed class DungeonGait
         for(int i=0;i<4;i++){arms[0][i]=Array.IndexOf(bank.names,"Left"+arm[i]);arms[1][i]=Array.IndexOf(bank.names,"Right"+arm[i]);}
         var leg=new[]{"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"};
         for(int i=0;i<6;i++)legs[i]=Array.IndexOf(bank.names,leg[i]);
+        toes[0]=Array.IndexOf(bank.names,"LeftToes");toes[1]=Array.IndexOf(bank.names,"RightToes");
         for(int i=0;i<joints.Length;i++)
         {
             var name=bank.names[i];
@@ -626,7 +633,15 @@ public sealed class DungeonGait
         {
             float amount=combat.Blend;
             float commitment=combat.Attack?.movingBody??.1f;
-            float body=(remote?remote.grounded:controller.isGrounded)?amount*Mathf.Lerp(1,commitment,move):0;
+            // A strike plants the body, but only as far as the body is really standing: while it is still travelling
+            // the legs keep their stride under the strike (planted legs over moving ground slide the whole way).
+            var rigTune=RigTuning.Live;
+            strideKept=rigTune.strideKeep*Mathf.SmoothStep(0,1,Mathf.InverseLerp(rigTune.strideFrom,rigTune.strideFull,actual));
+            // The share changes over a fifth of a second, never in one frame: the legs are not thrown from their
+            // stride into the stance (or back) when a strike begins or ends on the move.
+            float plantNow=Mathf.Lerp(1,commitment,move)*(1-strideKept);
+            plantShown=rigTune.strideKeep>0 && dt>0 && move>.05f?Mathf.MoveTowards(plantShown,plantNow,dt*5):plantNow;
+            float body=(remote?remote.grounded:controller.isGrounded)?amount*plantShown:0;
             void Layer(string name,float t,float w)
             {
                 if(!HasPose(name))return;
@@ -693,6 +708,10 @@ public sealed class DungeonGait
             bool flying=combat.Attack.context==AttackContext.Air;
             aloft=flying?Mathf.MoveTowards(aloft,(remote?remote.grounded:controller.isGrounded)?0:1,dt*7):1;
             var strike=strikes.clips[combat.Attack.clip];
+            // A stepping strike thrown while the body keeps travelling (back-pedalling, strafing) leaves the legs their stride.
+            var context=combat.Attack.context;
+            if(!low && !flying && (context==AttackContext.Standing || context==AttackContext.Backpedal || context==AttackContext.StrafeLeft || context==AttackContext.StrafeRight))
+                aloft*=1-strideKept;
             Sample(strike,combat.PoseProgress,combat.Blend*aloft);
             if(aloft<1)Sample(strike,combat.PoseProgress,combat.Blend,true);
             if(combat.Elevation>0 && HasPose(combat.AimClip))
@@ -858,6 +877,9 @@ public sealed class DungeonGait
             if(casting && !StillCast)drive=gesture.Showing.EndsWith("Ready")?-gesture.Weight:gesture.Showing.EndsWith("Release")?gesture.Weight:0;
             bool channel=spell!=null && stage==CastStage.Sustained && !StillCast;
             if(channel)drive=-.7f;
+            // A charged skill that raises no casting arm (a weapon art paid in stamina) still loads the body while its
+            // key is held: the gather is the body's alone.
+            if(!casting && spell!=null && castSpec.charge && stage==CastStage.Windup && !StillCast)drive=-1;
             if(castSpec.charge && drive<0)drive*=.45f+.55f*castCharge;
             Spring(ref castNow,ref castRate,drive,castSpec.w,castSpec.z,dt);
             float gather=Mathf.Max(0,-castNow)*tune.castDrive,through=Mathf.Max(0,castNow)*tune.castDrive;
@@ -927,7 +949,8 @@ public sealed class DungeonGait
             CarriageShown=carriage;
             if(carriage>.01f && combat.HeldTwoHanded)sink+=.015f*carriage;
             DriveShown=new Vector4(add.x-(leanNow.x-(leanBase.x-leanRef.x)*leanOwn),hipTurn,chestTurn,sink);
-            if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f)
+            if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f ||
+               tune.footHold>0 && grounded && !low && actual<.3f || footStep[0]>=0 || footStep[1]>=0 || footOff[0].sqrMagnitude+footOff[1].sqrMagnitude>1e-8f)
             {
                 var sp=joints[spine];var ch=joints[chest];var nk=joints[neck];
                 float whole=Mathf.Max(.01f,(nk.position-hips.position).magnitude);
@@ -952,6 +975,54 @@ public sealed class DungeonGait
                     float lk=hurtLeg>0?.6f*k:-k,rk=hurtLeg>0?-k:.6f*k;
                     lp+=way*(Vector3.Dot(lp-under,way)*lk);
                     rp+=way*(Vector3.Dot(rp-under,way)*rk);
+                }
+                // A planted foot stays planted while the body stands: through a strike, a guard, a cast, a change of
+                // stance. The ground contact is the ball of the foot:
+                // the strike clips turn and roll the foot over it, which is a pivot and is kept. What is held is the
+                // ball's place on the ground. When the pose asks the foot to be somewhere else by more than a short
+                // leash (the change of stance at the first blow, a long sweep), the foot is lifted and set down there
+                // in one short step, one foot at a time, instead of being dragged.
+                {
+                    bool still=grounded && !low && actual<.3f && tune.footHold>0;
+                    float yawNow=visual.eulerAngles.y;
+                    bool turning=Mathf.Abs(Mathf.DeltaAngle(footYaw,yawNow))>90*Mathf.Max(dt,1e-4f);
+                    footYaw=yawNow;
+                    bool hold=still && !turning;
+                    // Nothing is carried over a gap: a hold left from an earlier moment is somewhere else by now.
+                    if(footFrame!=Time.frameCount-1){footDown[0]=footDown[1]=false;footOff[0]=footOff[1]=Vector3.zero;footStep[0]=footStep[1]=-1;}
+                    footFrame=Time.frameCount;
+                    var balls=new[]{toes[0]>=0?joints[toes[0]].position:lp,toes[1]>=0?joints[toes[1]].position:rp};
+                    float floor=Mathf.Min(balls[0].y,balls[1].y);
+                    for(int f=0;f<2;f++)
+                    {
+                        var ball=balls[f];float lift=0;
+                        bool down=ball.y<floor+.025f;
+                        if(footStep[f]>=0)
+                        {
+                            footStep[f]+=dt/Mathf.Max(.04f,tune.footStepTime);
+                            float u=Mathf.Clamp01(footStep[f]);
+                            footOff[f]=footFrom[f]*(1-Mathf.SmoothStep(0,1,u));
+                            lift=Mathf.Sin(Mathf.PI*u)*tune.footStepLift;
+                            if(u>=1){footStep[f]=-1;footOff[f]=Vector3.zero;footDown[f]=false;}
+                        }
+                        else if(hold && down)
+                        {
+                            if(!footDown[f]){footDown[f]=true;footPin[f]=ball+footOff[f];}
+                            var gap=footPin[f]-ball;gap.y=0;
+                            if(gap.magnitude>tune.footLeash*3){gap=gap.normalized*(tune.footLeash*3);footPin[f]=ball+gap;}
+                            if(gap.magnitude>tune.footLeash && footStep[1-f]<0){footStep[f]=0;footFrom[f]=gap;}
+                            footOff[f]=gap;
+                        }
+                        else
+                        {
+                            footDown[f]=false;
+                            // What is left when the strike ends is stepped off if it is more than a shuffle.
+                            if(still && down && footOff[f].magnitude>.015f && footStep[1-f]<0){footStep[f]=0;footFrom[f]=footOff[f];}
+                            else footOff[f]=Vector3.MoveTowards(footOff[f],Vector3.zero,dt*(still && down?.06f:.5f));
+                        }
+                        var footMove=footOff[f]*tune.footHold+Vector3.up*lift;
+                        if(f==0)lp+=footMove;else rp+=footMove;
+                    }
                 }
                 hips.rotation=Turn(share.x,hipTurn)*hips.rotation;
                 sp.rotation=Turn(share.y,chestTurn*.5f)*sp.rotation;

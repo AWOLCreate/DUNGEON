@@ -58,12 +58,21 @@ public static partial class RigCheck
                 foreach(var _ in Rest())yield return null;
                 foreach(var _ in Seconds(.8f))yield return null;
             }
-            var mainRest=FromHips("RightHand");var offRest=FromHips("LeftHand");float mainReach=0,offReach=0,offGrip=999;string blow=c.Style && c.Style.combo.Length>0?c.Style.combo[0].clip:"-";
-            if(c.Request(false))while(c.Attack!=null){mainReach=Mathf.Max(mainReach,(FromHips("RightHand")-mainRest).magnitude);offReach=Mathf.Max(offReach,(FromHips("LeftHand")-offRest).magnitude);offGrip=Mathf.Min(offGrip,Curl("Left"));yield return null;}
-            // The bare-handed combo opens with the off hand's jab: with a staff in that hand it is a short shove of the
-            // staff hand (the carry holds 45 % of the arm through a strike, as it does for a torch).
+            var mainRest=FromHips("RightHand");var offRest=FromHips("LeftHand");float mainReach=0,offReach=0,offGrip=999;string blow="-";
+            if(c.Request(false))while(c.Attack!=null){blow=c.Attack.clip;mainReach=Mathf.Max(mainReach,(FromHips("RightHand")-mainRest).magnitude);offReach=Mathf.Max(offReach,(FromHips("LeftHand")-offRest).magnitude);offGrip=Mathf.Min(offGrip,Curl("Left"));yield return null;}
+            // With the off hand holding something the bare-handed combination opens with the free main hand.
             Note($"more strike with an off-hand staff ({blow}): main hand travels {mainReach:F2} m, staff hand {offReach:F2} m, staff hand fingers never under {offGrip:F0}");
-            Ok(Mathf.Max(mainReach,offReach)>.1f && offGrip>115,$"the body still strikes with it in hand and the off hand keeps its hold (hands travel {mainReach:F2} / {offReach:F2} m, fingers never under {offGrip:F0})");
+            Ok(blow!="Jab" && mainReach>.2f && mainReach>offReach && offGrip>115,$"the first blow comes from the free main hand ({blow}: it travels {mainReach:F2} m, the staff hand {offReach:F2} m) and the off hand keeps its hold (fingers never under {offGrip:F0})");
+            // And it goes on with the main hand: the second blow of the combination.
+            string second="-";float secondReach=0,secondOff=0;
+            if(c.Request(false))
+            {
+                while(c.Attack!=null && c.Progress<c.Attack.buffer.x+.02f)yield return null;
+                c.Request(false);string first=c.Attack!=null?c.Attack.clip:"-";
+                while(c.Attack!=null){if(c.Attack.clip!=first){second=c.Attack.clip;secondReach=Mathf.Max(secondReach,(FromHips("RightHand")-mainRest).magnitude);secondOff=Mathf.Max(secondOff,(FromHips("LeftHand")-offRest).magnitude);}yield return null;}
+            }
+            Note($"more second blow with an off-hand staff: {second}, main hand {secondReach:F2} m, staff hand {secondOff:F2} m");
+            Ok(second!="-" && second!="Jab" && second!="Hook" && secondReach>secondOff,$"the combination goes on with the main hand ({second}: {secondReach:F2} m against {secondOff:F2} m)");
             foreach(var _ in Rest())yield return null;
         }
         // ---- crouch and slide with a free off hand (R3.12) ------------------------------------------------------------
@@ -273,6 +282,7 @@ public static partial class RigCheck
                 AbilityBindings.SimRelease(0);
                 for(float end=Time.time+1.5f;Time.time<end && caster.Casts==chargeHad;)yield return null;
                 Note($"more charge {id} ({CastRules.Mode(spell)}, profile '{chargeProfile}'): held {heldFor:F2} s, charge reached {chargeTop:F2}, cast {caster.Casts>chargeHad} ({caster.LastResult}); stance {chargeEarly*100:F1} cm low while the charge is under a quarter, {chargeFull*100:F1} cm at the full; pitch {pitchEarly:F1} to {pitchFull:F1} degrees");
+                if(id=="power_strike")Ok(chargeTop>.9f && caster.Casts>chargeHad && chargeFull>chargeEarly+.008f,$"a charged weapon art loads the body too: the stance goes from {chargeEarly*100:F1} to {chargeFull*100:F1} cm low as Power Strike charges to {chargeTop:F2}");
                 if(id=="divine_smite")Ok(chargeTop>.9f && caster.Casts>chargeHad && chargeFull>chargeEarly+.008f,$"a held charge builds in the body: the stance goes from {chargeEarly*100:F1} to {chargeFull*100:F1} cm low as Divine Smite charges to {chargeTop:F2}, and it is cast on release");
             }
             UnityEngine.Object.Destroy(mark.gameObject);
@@ -604,6 +614,223 @@ public static partial class RigCheck
             foreach(var _ in Rest())yield return null;
         }
         foreach(var _ in Wield(null,null))yield return null;
+    }
+    // R51B.16: the planted foot through every standing attack, frame by frame. A foot counts as planted while its ankle
+    // is within 2 cm of its standing height; what it travels over the ground then is slide.
+    // Ground contact of the feet. The contact is the ball of the foot (the clips turn and roll the foot over it: a pivot,
+    // not a slide), so what is measured is how far each ball travels over the ground while it is down.
+    sealed class FootMeter
+    {
+        readonly Transform[] balls={B("LeftToes"),B("RightToes")},ankles={B("LeftFoot"),B("RightFoot")};
+        readonly float[] stand;readonly Vector3[] last,lastAnkle;readonly bool[] was={true,true};
+        public float slide,ankle,peak,time;public string peakAt="";
+        readonly float band;
+        public FootMeter(float[] standing=null,float band=.02f)
+        {
+            this.band=band;
+            stand=standing??balls.Select(f=>f.position.y-p.transform.position.y).ToArray();
+            last=balls.Select(f=>f.position).ToArray();lastAnkle=ankles.Select(f=>f.position).ToArray();
+        }
+        public float[] Standing=>stand;
+        public void Sample()
+        {
+            float dt=Mathf.Max(1e-4f,Time.deltaTime);time+=dt;
+            for(int f=0;f<2;f++)
+            {
+                bool down=balls[f].position.y-p.transform.position.y<stand[f]+band;
+                if(down && was[f])
+                {
+                    float d=Vector3.ProjectOnPlane(balls[f].position-last[f],Vector3.up).magnitude;
+                    slide+=d;ankle+=Vector3.ProjectOnPlane(ankles[f].position-lastAnkle[f],Vector3.up).magnitude;
+                    if(d/dt>peak){peak=d/dt;peakAt=$"{(f==0?"left":"right")} foot {d*1000:F1} mm in {dt*1000:F1} ms{(c.Attack!=null?$" at {c.Progress:F2} of the strike":"")}";}
+                }
+                was[f]=down;last[f]=balls[f].position;lastAnkle[f]=ankles[f].position;
+            }
+        }
+        public string Text=>$"the balls of the planted feet slide {slide*100:F1} cm in all (the ankles turn over them {ankle*100:F1} cm), fastest {peak:F2} m/s ({peakAt})";
+    }
+    const float FeetMost=.05f;
+    static IEnumerator FeetRun()
+    {
+        HandSetup();
+        var rows=new List<(string name,float slide)>();
+        var others=new List<(string name,float slide)>();
+        var moving=new List<(string name,float rate,float walk)>();
+        var loose=new Dictionary<string,float>();
+        float holdWas=RigTuning.Live.footHold,strideWas=RigTuning.Live.strideKeep;
+        AbilityCaster.AnyScene=true;
+        var caster=c.GetComponent<AbilityCaster>();
+        foreach(var holdNow in new[]{0f,holdWas})
+        {
+            string mode=holdNow>0?"held":"free";
+            RigTuning.Live.footHold=holdNow;RigTuning.Live.strideKeep=holdNow>0?strideWas:0;
+            // ---- standing strikes ------------------------------------------------------------------------------------
+            foreach(var (label,path,two) in new[]{("Fists",(string)null,false),("Sword","Loadout/Wayfarer",false),("Greatsword","Loadout/Greatsword",true),("Staff two-handed","Loadout/Staff",true)})
+            {
+                Place();
+                foreach(var _ in Wield(null,null))yield return null;
+                if(path!=null)foreach(var _ in Wield(path,null))yield return null;
+                var grip=HandGrip.Of(c);
+                if(two && !c.HeldTwoHanded && grip){grip.Request(HandGrip.Hand.Main);for(float end=Time.time+3;Time.time<end && (grip.Busy || !c.HeldTwoHanded);)yield return null;}
+                foreach(var heavy in new[]{false,true})
+                {
+                    foreach(var _ in Rest())yield return null;
+                    foreach(var _ in Seconds(1))yield return null;
+                    c.RefillReserves();
+                    var m=new FootMeter();Vector3 from=p.transform.position;string clip="-";
+                    if(!c.Request(heavy)){Note($"feet {label} {(heavy?"heavy":"light")}: not started");continue;}
+                    while(c.Attack!=null){clip=c.Attack.clip;yield return null;m.Sample();}
+                    // And the moment after: what the strike leaves is put right in view too.
+                    for(float end=Time.time+.6f;Time.time<end;){yield return null;m.Sample();}
+                    float root=Vector3.ProjectOnPlane(p.transform.position-from,Vector3.up).magnitude;
+                    if(holdNow>0)rows.Add(($"{label} {(heavy?"heavy":"light")} ({clip})",m.slide));
+                    Note($"feet {mode} {label} {(heavy?"heavy":"light")} ({clip}): {m.Text}; the body itself travels {root*100:F1} cm");
+                }
+            }
+            // ---- a guard raised and a deflection ---------------------------------------------------------------------
+            foreach(var _ in Wield(null,null))yield return null;
+            foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+            Place();
+            foreach(var _ in Rest())yield return null;
+            foreach(var _ in Seconds(1))yield return null;
+            {
+                var m=new FootMeter();
+                var foe=new GameObject("Rig striker").transform;foe.position=p.transform.position+p.transform.forward*1.4f;
+                var strikes=Resources.Load<MonsterDefinition>("Hunt/Scavenger").attacks;
+                var strike=strikes.FirstOrDefault(k=>k.blockable)??strikes[0];
+                c.SetGuardInput(true);
+                yield return null;m.Sample();yield return null;m.Sample();
+                bool turned=false;
+                for(int tries=0;tries<14 && !turned;tries++)
+                {
+                    turned=c.Deflect(new CombatImpact(foe,p.transform.position+Vector3.up*1.2f,"rig.parry","trial",10,1,2,strike));
+                    if(!turned){c.SetGuardInput(false);yield return null;m.Sample();c.SetGuardInput(true);yield return null;m.Sample();}
+                }
+                for(float end=Time.time+.9f;Time.time<end;){yield return null;m.Sample();}
+                c.SetGuardInput(false);
+                for(float end=Time.time+.6f;Time.time<end;){yield return null;m.Sample();}
+                UnityEngine.Object.Destroy(foe.gameObject);
+                if(holdNow>0)others.Add(("guard and deflection",m.slide));
+                Note($"feet {mode} guard and deflection (deflected {turned}): {m.Text}");
+            }
+            // ---- casts, a few schools --------------------------------------------------------------------------------
+            if(caster)
+            {
+                CharacterSkills.UseStore("Dungeon.Character.Skills.Test.Rig");
+                foreach(var a in AbilityLibrary.All)if(a.unavailable==null)CharacterSkills.Learn(a.id,out _);
+                foreach(var _ in Wield(null,null))yield return null;
+                foreach(var _ in Wield("Loadout/Staff",null))yield return null;
+                Place();
+                var schools=new[]{AbilityDiscipline.Pyromancy,AbilityDiscipline.Cryomancy,AbilityDiscipline.DivineMagic,AbilityDiscipline.Necromancy,AbilityDiscipline.Arcana};
+                foreach(var school in schools)
+                {
+                    bool began=false;AbilityDefinition spell=null;FootMeter m=null;
+                    foreach(var a in AbilityLibrary.All.Where(a=>a.unavailable==null && a.resource==AbilityResource.Mana && a.discipline==school && CastRules.Mode(a)==CastMode.Press).OrderByDescending(a=>a.castTime))
+                    {
+                        foreach(var _ in Rest())yield return null;
+                        caster.ResetCooldowns();c.RefillReserves();hp.RestoreFullHealth();
+                        foreach(var _ in Seconds(.8f))yield return null;
+                        m=new FootMeter();spell=a;
+                        began=caster.CastFor(a);
+                        if(began)break;
+                    }
+                    if(!began){Note($"feet {mode} cast {school}: no press spell began");continue;}
+                    for(float end=Time.time+Mathf.Max(1.6f,spell.castTime+1.4f);Time.time<end;){yield return null;m.Sample();}
+                    if(caster.Pending!=null){caster.CastFor(spell);foreach(var _ in Seconds(.3f))yield return null;}
+                    if(holdNow>0)others.Add(($"cast {spell.id}",m.slide));
+                    Note($"feet {mode} cast {school} ({spell.id}, wind-up {spell.castTime:F2} s, profile '{DungeonGait.CastBody.For(spell).name}'): {m.Text}");
+                }
+                // A held charge.
+                {
+                    var spell=AbilityLibrary.All.FirstOrDefault(a=>a.id=="divine_smite");
+                    if(spell!=null)
+                    {
+                        foreach(var _ in Rest())yield return null;
+                        caster.ResetCooldowns();c.RefillReserves();hp.RestoreFullHealth();
+                        CharacterSkills.Equip(0,spell.id,out _);
+                        foreach(var _ in Seconds(.8f))yield return null;
+                        var m=new FootMeter();
+                        HoldKey(0);
+                        for(float end=Time.time+1.6f;Time.time<end;){yield return null;m.Sample();}
+                        AbilityBindings.SimRelease(0);
+                        for(float end=Time.time+1.4f;Time.time<end;){yield return null;m.Sample();}
+                        if(holdNow>0)others.Add(("charged divine_smite",m.slide));
+                        Note($"feet {mode} charged cast (divine_smite, {caster.LastResult}): {m.Text}");
+                    }
+                }
+            }
+            // ---- strikes on the move ---------------------------------------------------------------------------------
+            foreach(var (label,path,two) in new[]{("Fists",(string)null,false),("Sword","Loadout/Wayfarer",false),("Greatsword","Loadout/Greatsword",true)})
+            {
+                foreach(var _ in Wield(null,null))yield return null;
+                if(path!=null)foreach(var _ in Wield(path,null))yield return null;
+                var grip=HandGrip.Of(c);
+                if(two && !c.HeldTwoHanded && grip){grip.Request(HandGrip.Hand.Main);for(float end=Time.time+3;Time.time<end && (grip.Busy || !c.HeldTwoHanded);)yield return null;}
+                foreach(var stick in new[]{new Vector2(0,1),new Vector2(1,0),new Vector2(0,-1)})
+                {
+                    Place();
+                    foreach(var _ in Rest())yield return null;
+                    foreach(var _ in Seconds(.6f))yield return null;
+                    c.RefillReserves();
+                    var standing=new FootMeter().Standing;
+                    pad.MoveInput(stick);
+                    foreach(var _ in Seconds(.9f))yield return null;
+                    var walk=new FootMeter(standing,.012f);float walkSpeed=0;int n=0;
+                    for(float end=Time.time+1.2f;Time.time<end;){yield return null;walk.Sample();walkSpeed+=Vector3.ProjectOnPlane(shell.velocity,Vector3.up).magnitude;n++;}
+                    walkSpeed/=Mathf.Max(1,n);
+                    var m=new FootMeter(standing,.012f);float speed=0;n=0;string clip="-";
+                    if(!c.Request(false)){pad.MoveInput(Vector2.zero);Note($"feet {label} moving: not started");continue;}
+                    while(c.Attack!=null){clip=c.Attack.clip;yield return null;m.Sample();speed+=Vector3.ProjectOnPlane(shell.velocity,Vector3.up).magnitude;n++;}
+                    speed/=Mathf.Max(1,n);
+                    pad.MoveInput(Vector2.zero);
+                    string way=stick.y>0?"forward":stick.y<0?"backward":"sideways";
+                    if(holdNow>0)moving.Add(($"{label} {way} ({clip})",m.slide/Mathf.Max(.01f,m.time),walk.slide/Mathf.Max(.01f,walk.time)));
+                    else loose[$"{label} {way} ({clip})"]=m.slide/Mathf.Max(.01f,m.time);
+                    Note($"feet {mode} {label} striking while walking {way} ({clip}, {speed:F2} m/s; walking alone {walkSpeed:F2} m/s): planted balls slide {m.slide/Mathf.Max(.01f,m.time)*100:F1} cm a second through the strike ({m.slide*100:F1} cm in {m.time:F2} s, fastest {m.peak:F2} m/s, {m.peakAt}) against {walk.slide/Mathf.Max(.01f,walk.time)*100:F1} cm a second walking alone");
+                    foreach(var _ in Seconds(.5f))yield return null;
+                }
+            }
+        }
+        RigTuning.Live.footHold=holdWas;RigTuning.Live.strideKeep=strideWas;
+        foreach(var _ in Wield(null,null))yield return null;
+        float worst=rows.Count>0?rows.Max(r=>r.slide):9;
+        Ok(rows.Count>=8 && worst<FeetMost,$"through {rows.Count} standing attacks, and the moment after each, the ball of no planted foot slides more than {FeetMost*100:F0} cm in all (worst {worst*100:F1} cm: {(rows.Count>0?rows.OrderByDescending(r=>r.slide).First().name:"-")})");
+        float worstOther=others.Count>0?others.Max(r=>r.slide):9;
+        Ok(others.Count>=4 && worstOther<FeetMost,$"through a guard with a deflection and {others.Count-1} casts the ball of no planted foot slides more than {FeetMost*100:F0} cm in all (worst {worstOther*100:F1} cm: {(others.Count>0?others.OrderByDescending(r=>r.slide).First().name:"-")})");
+        if(moving.Count>0)
+        {
+            var bad=moving.OrderByDescending(r=>r.rate-r.walk).First();
+            float least=1;string leastAt="-";
+            foreach(var r in moving)if(loose.TryGetValue(r.name,out float was) && was>0 && 1-r.rate/was<least){least=1-r.rate/was;leastAt=r.name;}
+            Note($"feet moving strikes, slide a second with the stride kept against planted legs: {string.Join("; ",moving.Select(r=>$"{r.name} {r.rate*100:F0} (was {(loose.TryGetValue(r.name,out float w)?w*100:-1):F0}, walking alone {r.walk*100:F0})"))}");
+            Ok(moving.Count>=9 && bad.rate<bad.walk+1f && least>.4f,$"a strike thrown on the move leaves the legs their stride: in {moving.Count} cases the planted feet slide at most {(bad.rate-bad.walk)*100:F0} cm a second more than walking alone ({bad.name}), and at least {least:P0} less than with the legs planted ({leastAt})");
+        }
+        // One capture of a strike on the move, for the eye.
+        {
+            foreach(var _ in Wield(null,null))yield return null;
+            foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
+            Place();
+            foreach(var _ in Rest())yield return null;
+            pad.MoveInput(new Vector2(0,1));
+            foreach(var _ in Seconds(.9f))yield return null;
+            if(c.Request(false))
+            {
+                while(c.Attack!=null && c.Progress<.45f)yield return null;
+                Shots("Feet_MovingCut",false);
+            }
+            pad.MoveInput(Vector2.zero);
+            foreach(var _ in Rest())yield return null;
+            foreach(var _ in Wield(null,null))yield return null;
+            Place();
+            foreach(var _ in Seconds(1))yield return null;
+            if(c.Request(false))
+            {
+                while(c.Attack!=null && c.Progress<.12f)yield return null;
+                Shots("Feet_FirstJabStep",false);
+                while(c.Attack!=null)yield return null;
+            }
+            foreach(var _ in Rest())yield return null;
+        }
     }
     static Vector3 FromHipsRoot()=>visual.InverseTransformPoint(B("Hips").position);
 }

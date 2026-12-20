@@ -48,6 +48,15 @@ public sealed class HuntSpawner : MonoBehaviour
         actors.Add(actor);sent++;
         next=Time.time+delay;
     }
+    // Section 45: the den sends one of its own places straight to an ambush post (overnight). It is the same creature the den
+    // would have sent: counted once, a child of this den on the population books, and the den sends one fewer later.
+    public MonsterBrain SendTo(Vector3 at,Quaternion rot)
+    {
+        if(!monster || !monster.prefab || sent>=count)return null;
+        var actor=CreatureVariants.Spawn(leader && sent==0?leader:monster,at,rot,transform);
+        if(actor){actors.Add(actor);sent++;}
+        return actor;
+    }
     public static bool Space(Vector3 center,float radius,float height,out Vector3 spot)
     {
         for(int i=0;i<60;i++)
