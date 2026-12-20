@@ -252,7 +252,7 @@ public static partial class AmbushCheck
         float dark=LightProbe.At(head);
         foreach(var _ in Wait(1.5f))yield return null;
         bool unseen=post.Holding;
-        { var camT=p.playerCamera?p.playerCamera.transform:p.transform;Shot("am_dark_corridor_unlit",camT.position,head,60,false); }
+        PlayerShot("am_dark_corridor_unlit");
         var lamp=ConjuredLight.Cast(p.transform,LightKind.Torch);
         LightProbe.Refresh();
         float lit=0;
@@ -268,7 +268,7 @@ public static partial class AmbushCheck
           Data($"light reveal: cam sight {TrapAnchors.Sight(cam.position,head)}, eye sight {TrapAnchors.Sight(p.transform.position+Vector3.up*1.6f,head)}, angle {Vector3.Angle(cam.forward,to):F0}, {to.magnitude:F1} m, cam at {cam.position-p.transform.position:F2}, lamp {(lamp?lamp.name:"none")}, brain {post.Brain.enabled}"); }
         Ok(dark<tune.lightReveal && unseen && !post.Holding && post.WokeBy=="seen" && lit>=tune.lightReveal,
             $"R46.9: in the dark corridor the hider goes unnoticed (light {dark:F2} < {tune.lightReveal:F2}, still waiting after 1.5 s at {Flat(stand-post.transform.position).magnitude:F1} m, 30 degrees off); a carried light reveals it (light {lit:F2} at {litAt:F1} m, it is {(post.Holding?"still hidden":"found: "+post.WokeBy)})");
-        { var camT=p.playerCamera?p.playerCamera.transform:p.transform;Shot("am_dark_corridor_torch",camT.position,head,60,false); }
+        PlayerShot("am_dark_corridor_torch");
         if(lamp)Object.Destroy(lamp.gameObject);
         Put(Caravan());foreach(var _ in Wait(1))yield return null;
     }
