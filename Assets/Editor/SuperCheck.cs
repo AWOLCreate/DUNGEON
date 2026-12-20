@@ -15,7 +15,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod SuperCheck.Dark     lighting along a route from the Kista entrance to the deepest room [-superSeed N] (DungeonScene)
 //   -executeMethod SuperCheck.Traps    traps per generated Kista run, seeds 1..10, days 1 and 2 (DungeonScene)
 //   -executeMethod SuperCheck.Corpse   harvest from monster-only kills and from player-damaged kills (CombatLab)
-//   -executeMethod SuperCheck.Expedition  section 51A two-day expedition from the camp [-superSeed N, default 3] (SuperCheckExpedition.cs)
+//   -executeMethod SuperCheck.Expedition  section 51A two-day expedition from the camp [-superSeed N, default 11: seed 3 has one lone Scavenger since the den rules of 49.1, so no group to set the archway] (SuperCheckExpedition.cs)
 // Each prints "SUPER results N checks, M failures".
 [InitializeOnLoad]
 public static partial class SuperCheck
@@ -44,7 +44,7 @@ public static partial class SuperCheck
     public static void Dark()=>Begin("dark",Dungeon);
     public static void Traps()=>Begin("traps",Dungeon);
     public static void Corpse()=>Begin("corpse",CombatLabBuild.Scene);
-    public static void Expedition()=>Begin("expedition","Assets/Scenes/CampScene.unity","3");
+    public static void Expedition()=>Begin("expedition","Assets/Scenes/CampScene.unity","11");
     static void Tick()
     {
         string mode=SessionState.GetString(Key,"");
