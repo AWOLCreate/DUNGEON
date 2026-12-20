@@ -67,3 +67,51 @@ MonoBehaviour:
   needDexterity: 6
   starterCost: 30
   outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 3709807173cb2df469ce05baa65fde92, type: 2}
+    animation: MovesKatana
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1.12
+    strScale: 3
+    dexScale: 0
+    attackSpeed: 1.08
+    stamina: 0.95
+    posture: 1.1800001
+    guard: 1.15
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: f5b95b5422e37a347a7c790d8a839fa1, type: 2}
+    animation: MovesKatanaTwo
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 1

@@ -189,6 +189,7 @@ public sealed class InventoryPanel : MonoBehaviour
             }
         }
         GUI.Label(new Rect(581,510,280,25),$"Q  Draw / sheathe   G  Drop one   {GripBindings.Key}  Two hands (Shift: off hand)",small);
+        if(UnityEngine.InputSystem.Gamepad.current!=null)GUI.Label(new Rect(581,528,280,22),$"Pad: {GripBindings.PadName(false)} two hands, {GripBindings.PadName(true)} off hand",small);
         if(dragging && drag>=0 && drag<bag.items.Count)
         {
             var mouse=Event.current.mousePosition;

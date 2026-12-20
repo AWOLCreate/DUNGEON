@@ -10,6 +10,8 @@ public class LootItemData
     // Sections 7-8: carried in the off hand although its slot is the main hand (a staff beside a sword), and held in
     // both hands. A sheathed off-hand item was stowed by a grip switch: it weighs what it weighs and does nothing.
     public bool offHand, twoHands;
+    // Set once the grip has been chosen for this entry (saves made before spears, axes and hammers became versatile lack it).
+    public bool gripSet;
     // Wear taken so far, in the definition's durability points.
     public float wear;
     // Enchantment ids, comma separated, and the rarity tier (Rarity) they make it. Empty and 0 for ordinary things.
@@ -49,7 +51,7 @@ public class LootItemData
         clone.quantity=quantity;
         clone.equipped=equipped;
         clone.sheathed=sheathed;
-        clone.offHand=offHand;clone.twoHands=twoHands;
+        clone.offHand=offHand;clone.twoHands=twoHands;clone.gripSet=gripSet;
         clone.wear=wear;
         clone.enchant=enchant;clone.grade=grade;
         clone.unknown=unknown;clone.hiddenEnchant=hiddenEnchant;clone.hiddenName=hiddenName;clone.curse=curse;clone.curseKnown=curseKnown;

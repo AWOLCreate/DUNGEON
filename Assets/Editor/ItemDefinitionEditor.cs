@@ -204,7 +204,28 @@ public static class EquipmentMigration
         var rule=Grips.Rule(i);
         var kind=Grips.Conduit(i);
         var one=Grips.Profile(i,false).Clone();var two=Grips.Profile(i,true).Clone();
-        i.handRule=rule;i.conduit=kind;i.oneHand=one;i.twoHand=two;i.profilesAuthored=true;
+        i.handRule=rule;i.conduit=kind;i.oneHand=one;i.twoHand=two;i.profilesAuthored=true;i.stow=Stows.Point(i);
+    }
+    // Held conduits no longer add a flat bonus (section 13): their text says what they now do, with the item's own numbers.
+    static readonly (string id,string text)[] Texts={
+        ("dungeon.Staff","An oak staff holding a blue stone, an apprentice's Magic Conduit: arcane spells draw on it at {0} Magic Conductivity in one hand and {1} braced in both, where Fireball becomes a wider, slower blast. It strikes like a light sword."),
+        ("dungeon.Symbol","A brass sunburst carried in the off hand: a Sacred Seal, the Magic Conduit of divine spells, at {0} Magic Conductivity. Fireball leaves it as a quick spark. It steadies a guard a little."),
+        ("dungeon.Mace","A flanged mace, blessed: a Magic Conduit like an enchanted blade, {0} Magic Conductivity in one hand and {1} in both; Fireball leaves it as a fiery arc. Slower than a sword and harder to turn aside."),
+        ("dungeon.armory.apprenticestaff","A basic arcane Magic Conduit: {0} Magic Conductivity in one hand, {1} in both hands. It strikes harder with Intelligence."),
+        ("dungeon.armory.pilgrimscepter","A basic divine Magic Conduit: {0} Magic Conductivity in one hand, {1} in both hands; Fireball lingers where it lands. It strikes harder with Faith.")};
+    public static int FixTexts()
+    {
+        int n=0;
+        foreach(var i in EquipmentValidator.AllItems())
+            foreach(var (id,text) in Texts)
+            {
+                if(i.id!=id)continue;
+                var school=i.divine>i.arcane?AbilityCategory.Divine:AbilityCategory.Arcane;
+                string one=Mathf.RoundToInt(Grips.Conductivity(i,false,school)*100)+"%",two=Mathf.RoundToInt(Grips.Conductivity(i,true,school)*100)+"%";
+                var want=string.Format(text,one,two);
+                if(i.description!=want){i.description=want;EditorUtility.SetDirty(i);n++;}
+            }
+        return n;
     }
     [MenuItem("Dungeon/Equipment/Write derived grip profiles into every item")]
     public static void Run()
@@ -215,8 +236,9 @@ public static class EquipmentMigration
             if(i.profilesAuthored || !EquipmentValidator.Handheld(i))continue;
             Write(i);EditorUtility.SetDirty(i);n++;
         }
+        int texts=FixTexts();
         AssetDatabase.SaveAssets();
-        Debug.Log($"EquipmentMigration wrote profiles into {n} items");
+        Debug.Log($"EquipmentMigration wrote profiles into {n} items, rewrote {texts} conduit descriptions");
         if(Application.isBatchMode)EditorApplication.Exit(0);
     }
 }

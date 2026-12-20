@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class MeleeContact
 {
-    readonly Transform owner,chest,left,right,hip,shoulder,leftFoot,rightFoot;
+    readonly Transform owner,chest,left,right,hip,back,shoulder,leftFoot,rightFoot;
     readonly HashSet<Health> victims=new();
     readonly Collider[] overlaps=new Collider[64];
     readonly RaycastHit[] walls=new RaycastHit[32];
@@ -68,7 +68,7 @@ public sealed class MeleeContact
         left=Socket("LeftGrip",HumanBodyBones.LeftHand);
         right=Socket("RightGrip",HumanBodyBones.RightHand);
         hip=Socket("HipCarry",HumanBodyBones.Hips);
-        Socket("BackCarry",HumanBodyBones.Chest);
+        back=Socket("BackCarry",HumanBodyBones.Chest);
     }
     // Set by whatever puts a second weapon in the other hand (WeaponArts).
     public Transform OffBlade;
@@ -138,6 +138,7 @@ public sealed class MeleeContact
     public void Steady(bool striking=false)
     {
         Carry(striking);
+        PlaceStowed();
         if(OffModel && off && off.light==LightKind.None && off.category==ItemKind.Armor)
         {
             var target=Strapped(left,off,owner,out float hung);
@@ -170,7 +171,8 @@ public sealed class MeleeContact
         hung=1-keep;
         return Quaternion.Slerp(carry,held,keep);
     }
-    // Section 8: the item a grip switch put away hangs at the left hip, opposite the sheath: carried and seen, never held.
+    // Section 8: the item a grip switch put away is carried at its stow point (Stows.Point: the hip opposite the sheath,
+    // across the back, or at the belt): carried and seen, never held.
     // Its lights are out and its colliders off; it never strikes, blocks or casts.
     public Transform StowedModel {get;private set;}
     ItemDefinition stowedItem;
@@ -184,10 +186,53 @@ public sealed class MeleeContact
         StowedModel.name=item.equippedModel.name+" (stowed)";
         StowedModel.localPosition=new Vector3(-.243f,.055f,-.07f);
         StowedModel.localRotation=Quaternion.Euler(153,0,0);
+        Place(StowedModel,item,false);
         foreach(var l in StowedModel.GetComponentsInChildren<Light>(true))l.enabled=false;
         foreach(var s in StowedModel.GetComponentsInChildren<LightSource>(true))s.enabled=false;
         foreach(var c in StowedModel.GetComponentsInChildren<Collider>(true))c.enabled=false;
         foreach(var p in StowedModel.GetComponentsInChildren<ParticleSystem>(true))p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+    // Each frame after the pose: put-away gear follows the body at its stow point. The hip keeps its old fixed place;
+    // the back and the belt are set from the body's own facing, so a twist of the hips never swings a slung staff through it.
+    void PlaceStowed()
+    {
+        if(StowedModel && stowedItem)Place(StowedModel,stowedItem,false);
+        if(Model && stowed && equipped)Place(Model,equipped,true);
+    }
+    public static string StowName(ItemDefinition item)=>Stows.Point(item) switch{StowPoint.Back=>"back",StowPoint.Belt=>"belt",_=>"hip"};
+    void Place(Transform m,ItemDefinition item,bool mainSide)
+    {
+        if(!m || !item)return;
+        var p=Stows.Point(item);
+        float side=mainSide?1:-1;
+        if(p==StowPoint.Hip || !back)
+        {
+            if(m.parent!=hip)m.SetParent(hip,false);
+            m.localPosition=new Vector3(.243f*side,.055f,-.07f);
+            m.localRotation=Quaternion.Euler(153,0,0);
+            return;
+        }
+        var socket=p==StowPoint.Back?back:hip;
+        if(m.parent!=socket)m.SetParent(socket,true);
+        Vector3 r=owner.right,u=owner.up,f=owner.forward,dir,face,at;
+        if(p==StowPoint.Back)
+        {
+            face=-f;
+            if(item.category==ItemKind.Armor){dir=u;at=socket.position-f*.2f;}
+            else
+            {
+                dir=((r*(-.5f*side)+u*.86f)*(Stows.HeadUp(item)?1:-1)).normalized;
+                // The middle of the length sits across the shoulder blades.
+                at=socket.position-f*.17f-dir*(item.sweepEnd*.5f);
+            }
+        }
+        else
+        {
+            dir=(-u*.95f+f*.3f).normalized;face=r*side;
+            at=socket.position+r*(.17f*side)+f*.08f-u*.02f;
+        }
+        m.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(face,dir).normalized,dir);
+        m.position=at;
     }
     public void Attach(ItemDefinition item,bool sheathed)
     {

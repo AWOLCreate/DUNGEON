@@ -66,3 +66,51 @@ MonoBehaviour:
   needDexterity: 0
   starterCost: 30
   outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: c81ab034677b49e4db0feb6e8b6d2e55, type: 2}
+    animation: MovesLongsword
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1.15
+    strScale: 5
+    dexScale: 0
+    attackSpeed: 1.05
+    stamina: 1.05
+    posture: 1.2
+    guard: 1.2
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: ccf6111c7776a134bb80145262afd96e, type: 2}
+    animation: MovesLongswordTwo
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 1
