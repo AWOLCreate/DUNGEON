@@ -128,7 +128,7 @@ public sealed class ArmourerStation : InteractiveStationBase
         void Part(string name,PrimitiveType type,Vector3 at,Vector3 size,Color tint,float tilt=0)
         {
             var p=GameObject.CreatePrimitive(type);
-            p.name=name;Destroy(p.GetComponent<Collider>());
+            p.name=name;ColliderStrip.Strip(p);
             p.transform.SetParent(root.transform,false);p.transform.localPosition=at;p.transform.localScale=size;
             p.transform.localRotation=Quaternion.Euler(0,0,tilt);
             p.GetComponent<Renderer>().sharedMaterial=new Material(shader){color=tint};

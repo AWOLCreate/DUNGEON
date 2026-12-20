@@ -41,6 +41,13 @@ public sealed class TrapTuning : ScriptableObject
     [Range(0,1)] public float bridgeShare=.2f, remainsShare=.25f, chamberShare=.2f;
     [Tooltip("Metres kept between any two traps.")]
     [Min(0)] public float trapSpacing=6;
+    [Tooltip("Chance a passage with rare ground (a long level straight run, a falling grade) gets a variant, and how much more the kinds needing that ground weigh there (crushing walls, net, powder, boulder).")]
+    [Range(0,1)] public float rareGroundChance=.7f;
+    [Min(1)] public float rareGroundBoost=10;
+    [Tooltip("Path cost a creature puts on the floor of a trap its own group laid or knows (NavMesh area \"Trap <tribe>\"; 1 = no detour). Unknown traps cost what plain floor costs, so unaware creatures walk into them.")]
+    [Min(1)] public float knownTrapCost=30;
+    [Tooltip("Metres from where a creature settled within which it knows the traps (besides those in its whole home room).")]
+    [Min(0)] public float homeKnownRadius=8;
     [Header("Protected space")]
     [Min(0)] public float doorClear=4.5f;
     [Tooltip("Half width of the clear lanes kept through a room's middle, door to door.")]

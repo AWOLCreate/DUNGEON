@@ -80,7 +80,7 @@ public sealed class ModifierSigns:MonoBehaviour
             mote.transform.position=hit.position+Vector3.up*1.3f;
             var lamp=mote.AddComponent<Light>();lamp.type=LightType.Point;lamp.color=new Color(.66f,.42f,1);lamp.range=6;lamp.intensity=2.2f;lamp.shadows=LightShadows.None;
             var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(ball.GetComponent<Collider>());
+            ColliderStrip.Strip(ball);
             ball.transform.SetParent(mote.transform,false);ball.transform.localScale=Vector3.one*.28f;
             var mat=new Material(Resources.Load<Material>("ExpeditionUnlit"));mat.color=new Color(.8f,.55f,1)*2.5f;
             ball.GetComponent<Renderer>().sharedMaterial=mat;

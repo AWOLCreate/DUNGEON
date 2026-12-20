@@ -31,14 +31,17 @@ public sealed partial class TrapDirector
         for(int k=w0;k<plan.ways.Count && placed<passageCap;k++)
         {
             var rng=new System.Random(unchecked(plan.seed*4253+k*86969+515));
-            if(rng.NextDouble()>=tune.passageVariantChance)continue;
+            double roll=rng.NextDouble();
             var spots=PassageSpots(w,k);
             if(spots.Count==0)continue;
+            // Rare ground (a long level run in a straight arcade, a falling grade) is used more often, and for what needs it.
+            bool rare=spots.Any(x=>x.longLevel && x.flat || x.run!=null);
+            if(roll>=(rare?Mathf.Max(tune.passageVariantChance,tune.rareGroundChance):tune.passageVariantChance))continue;
             // The kind first (by its chance), then a site that suits it: a kind that needs rarer ground (a long level run,
             // a falling grade) is placed wherever the passage has it, instead of almost never.
             var order=spots.OrderBy(_=>rng.Next()).ToList();
             var fits=PassageKinds.Where(kind=>order.Any(x=>PassageAllows(kind,x))).ToArray();
-            foreach(var kind in Kinds(fits,rng,kd=>Rare(kd)?4:1))
+            foreach(var kind in Kinds(fits,rng,kd=>Rare(kd)?tune.rareGroundBoost:1))
             {
                 var s=order.First(x=>PassageAllows(kind,x));
                 if(PlacePassage(w,k,s,rng,anchors,kind)){placed++;break;}
@@ -212,7 +215,9 @@ public sealed partial class TrapDirector
     {
         var plan=w.plan;var r=plan.rooms[i];var room=rs[i];var tune=TrapTuning.Live;
         string label=$"variant in {r.id} {r.theme}";
-        if(Pick(RoomKinds,_=>true,rng,out string kind)<=0 || kind==null)return false;
+        // The kinds that rarely find their ground elsewhere (a net, a powder niche) weigh more where a room wall serves.
+        var kind=Kinds(RoomKinds,rng,kd=>Rare(kd)?tune.rareGroundBoost*.5f:1).FirstOrDefault();
+        if(kind==null)return false;
         bool chest=kind=="chest" || kind=="reliquary";
         float hx=r.width*.5f-1.6f,hz=r.length*.5f-1.6f;
         if(hx<1 || hz<1){Reject(label,"room too small");return false;}

@@ -63,7 +63,7 @@ public static class BeginnerCampaignCheck
     static IEnumerable<object> Travel(string scene)
     {
         RunManager.Instance.TravelToScene(scene);
-        for(int i=0;i<1800 && (SceneManager.GetActiveScene().name!=scene || !DungeonParty.Local<Inventory>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(SceneManager.GetActiveScene().name!=scene || !DungeonParty.Local<Inventory>()),90f))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
     }
     // Loose spoils are set down inside the caravan, a little apart, the richest for their weight first, as far as its
@@ -85,7 +85,7 @@ public static class BeginnerCampaignCheck
     }
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && !DungeonParty.Local<Inventory>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         Keys(true);Clean();CharacterSkills.ResetCharacter();
         var rm=RunManager.Instance;
@@ -97,7 +97,7 @@ public static class BeginnerCampaignCheck
 
         // ---- Days one to three. ----
         foreach(var _ in Travel("DungeonScene"))yield return null;
-        for(int i=0;i<600 && !KistaWorld.Live;i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>KistaWorld.Live,90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         var seen=new HashSet<int>();int spoils=0,keptOvernight=0;var brutes=new int[rm.maxDays+1];
         for(int day=1;day<=rm.maxDays;day++)
@@ -132,7 +132,7 @@ public static class BeginnerCampaignCheck
             Put(me(),zone.transform.position);
             foreach(var _ in Wait(.5f))yield return null;
             Ok(rm.StayOvernightAtCaravan(),$"the night after day {day} is spent at the caravan");
-            for(int i=0;i<300 && !KistaWorld.Live;i++)yield return null;
+            foreach(var _ in TrialWait.RealUntil(()=>KistaWorld.Live,90f))yield return null;
             foreach(var _ in Wait(2))yield return null;
         }
         var hold=Object.FindAnyObjectByType<CaravanZone>();

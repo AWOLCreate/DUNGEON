@@ -35,7 +35,7 @@ public sealed class TitleBackdrop : MonoBehaviour
     {
         var prefab=Kit(key);if(!prefab)return null;
         var o=Instantiate(prefab,transform,false);
-        foreach(var c in o.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(o);
         o.transform.localRotation=Quaternion.Euler(0,yaw,0);
         var rs=o.GetComponentsInChildren<Renderer>();
         if(rs.Length==0){Destroy(o);return null;}
@@ -66,7 +66,7 @@ public sealed class TitleBackdrop : MonoBehaviour
 
         // The ground: flagstones near, rough earth beyond.
         var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground";ground.transform.SetParent(transform,false);
-        Destroy(ground.GetComponent<Collider>());
+        ColliderStrip.Strip(ground);
         ground.transform.localScale=new Vector3(12,1,12);
         var earth=new Material(Shader.Find("Universal Render Pipeline/Lit"));earth.SetColor("_BaseColor",new Color(.2f,.17f,.15f));earth.SetFloat("_Smoothness",.05f);
         ground.GetComponent<Renderer>().sharedMaterial=earth;
@@ -88,7 +88,7 @@ public sealed class TitleBackdrop : MonoBehaviour
         }
         // The dark beyond the arch, and something azure far inside it.
         var deep=GameObject.CreatePrimitive(PrimitiveType.Quad);deep.name="Beyond";deep.transform.SetParent(transform,false);
-        Destroy(deep.GetComponent<Collider>());
+        ColliderStrip.Strip(deep);
         deep.transform.localPosition=new Vector3(0,3,1.6f);deep.transform.localScale=new Vector3(6,6.5f,1);
         var dark=new Material(Shader.Find("Universal Render Pipeline/Lit"));dark.SetColor("_BaseColor",new Color(.05f,.06f,.08f));dark.SetFloat("_Smoothness",.2f);
         deep.GetComponent<Renderer>().sharedMaterial=dark;

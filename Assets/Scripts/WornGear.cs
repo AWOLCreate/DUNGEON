@@ -45,7 +45,7 @@ public sealed class WornGear : MonoBehaviour
         if(!def)return null;
         var t=Instantiate(def.equippedModel,transform).transform;
         t.name="Worn "+def.displayName;
-        foreach(var c in t.GetComponentsInChildren<Collider>())Destroy(c);
+        ColliderStrip.StripAll(t);
         drawn=t.GetComponentsInChildren<Renderer>();
         return t;
     }

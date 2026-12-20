@@ -155,7 +155,7 @@ public static class CampWorks
             for(int k=0;k<l;k++)
             {
                 var tent=GameObject.CreatePrimitive(k==0?PrimitiveType.Cube:PrimitiveType.Cylinder);
-                Object.Destroy(tent.GetComponent<Collider>());
+                ColliderStrip.Strip(tent);
                 tent.name=Facilities[i].name+" "+(k+1);tent.transform.SetParent(site.transform,false);
                 tent.transform.localPosition=new Vector3(k*1.8f,k==0?1:.6f,0);tent.transform.localScale=k==0?new Vector3(2.6f,2,2.2f):new Vector3(1.1f,.6f,1.1f);
                 var m=src?new Material(src):new Material(Shader.Find("Universal Render Pipeline/Unlit"));

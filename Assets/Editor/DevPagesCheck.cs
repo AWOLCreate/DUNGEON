@@ -59,7 +59,7 @@ public static class DevPagesCheck
     }
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && (!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
         Ok(DevConsole.Live && DevPages.All.Length==4,"the developer console carries four more pages");
         Ok(KistaWorld.Live.plan.destination=="hollowdeep","in the Hollowdeep Mines");

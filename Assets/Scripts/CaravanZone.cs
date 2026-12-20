@@ -110,7 +110,7 @@ public class CaravanZone : MonoBehaviour
                 if(model)
                 {
                     crate=Instantiate(model,rack.transform);
-                    foreach(var c in crate.GetComponentsInChildren<Collider>())Destroy(c);
+                    ColliderStrip.StripAll(crate);
                     foreach(var m in crate.GetComponentsInChildren<MonoBehaviour>())Destroy(m);
                     var size=Size(crate);float fit=size.y>0?.55f/size.y:1;
                     crate.transform.localScale=Vector3.one*fit*(k==2?.85f:1);
@@ -123,7 +123,7 @@ public class CaravanZone : MonoBehaviour
                 }
                 else
                 {
-                    crate=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(crate.GetComponent<Collider>());
+                    crate=GameObject.CreatePrimitive(PrimitiveType.Cube);ColliderStrip.Strip(crate);
                     crate.transform.SetParent(rack.transform,false);
                     crate.transform.localPosition=new Vector3(0,.3f+k*.58f,0);crate.transform.localScale=new Vector3(.9f,.55f,1.1f);
                     crate.GetComponent<Renderer>().sharedMaterial=wood;

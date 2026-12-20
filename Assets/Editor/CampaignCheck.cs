@@ -59,7 +59,7 @@ public static class CampaignCheck
     static void Put(PlayerAttack me,Vector3 p){var cc=me.GetComponent<CharacterController>();cc.enabled=false;me.transform.position=p+Vector3.up*.05f;cc.enabled=true;Physics.SyncTransforms();}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && !DungeonParty.Local<Inventory>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
         foreach(var _ in Wait(1))yield return null;
         Keys(true);Clean();
         var rm=RunManager.Instance;
@@ -91,7 +91,7 @@ public static class CampaignCheck
 
         // ---- 12-31: the expedition. ----
         rm.TravelToScene("DungeonScene");
-        for(int i=0;i<1800 && (SceneManager.GetActiveScene().name!="DungeonScene" || !KistaWorld.Live || !me());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(SceneManager.GetActiveScene().name!="DungeonScene" || !KistaWorld.Live || !me()),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         var world=KistaWorld.Live;
         Ok(world && world.plan.destination=="hollowdeep",$"the expedition is the Hollowdeep Mines ({(world?world.plan.destination:"none")})");
@@ -125,7 +125,7 @@ public static class CampaignCheck
         Put(me(),zone.transform.position);
         foreach(var _ in Wait(.5f))yield return null;
         Ok(rm.StayOvernightAtCaravan() && rm.currentDay==day+1,$"they stay overnight at the caravan (day {rm.currentDay})");
-        for(int i=0;i<300 && !KistaWorld.Live;i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>KistaWorld.Live,90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         world=KistaWorld.Live;
         Ok(world.plan.rooms.Count>=roomsBefore && (world.Rooms[0].position-first).sqrMagnitude<.01f,$"the mines grow overnight and what was explored stays ({roomsBefore} to {world.plan.rooms.Count} rooms)");
@@ -136,12 +136,12 @@ public static class CampaignCheck
         // ---- 46-51: extraction, the recap and the guild. ----
         int rep=GuildStanding.Reputation;
         rm.TravelToScene("CampScene");
-        for(int i=0;i<1800 && (SceneManager.GetActiveScene().name!="CampScene" || !me());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(SceneManager.GetActiveScene().name!="CampScene" || !me()),90f))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
         var recap=ExpeditionJournal.Last;
         Ok(recap!=null && recap.outcome=="Extracted" && recap.rooms>=3 && recap.days>=2,$"the recap records what really happened ({recap?.outcome}, {recap?.rooms} rooms, {recap?.felled} felled, {recap?.days} days)");
         rm.TravelToScene("GuildScene");
-        for(int i=0;i<1800 && (SceneManager.GetActiveScene().name!="GuildScene" || !me());i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>!(SceneManager.GetActiveScene().name!="GuildScene" || !me()),90f))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
         var taken=GuildContracts.Taken.FirstOrDefault();
         if(taken!=null && taken.progress>=taken.needed)

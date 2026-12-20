@@ -56,11 +56,12 @@ public sealed class Breakable:MonoBehaviour
             if(!prefab)continue;
             var size=prefab.GetComponent<BoxCollider>().size;
             var top=room.TransformPoint(local+Vector3.up*2.2f);
-            if(!Physics.Raycast(top,Vector3.down,out var ground,3.4f+pit,~0,QueryTriggerInteraction.Ignore) || ground.normal.y<.9f){Refuse("no floor");continue;}
+            // Only the dungeon being built is read (RoomClutter.Part): creatures, the player and loose loot do not change a seed.
+            if(!RoomClutter.Ground(top,3.4f+pit,out var ground,room.root) || ground.normal.y<.9f){Refuse("no floor");continue;}
             {float y=room.InverseTransformPoint(ground.point).y;if(y>.35f || y<-pit-.3f){Refuse("floor at "+y.ToString("F1"));continue;}}
             var yaw=room.rotation*Quaternion.Euler(0,(float)rng.NextDouble()*360,0);
             var centre=ground.point+Vector3.up*(size.y*.5f+.03f);
-            var crowd=Physics.OverlapBox(centre,new Vector3(size.x*.5f+.08f,size.y*.5f,size.z*.5f+.08f),yaw,~0,QueryTriggerInteraction.Ignore);
+            var crowd=System.Array.FindAll(Physics.OverlapBox(centre,new Vector3(size.x*.5f+.08f,size.y*.5f,size.z*.5f+.08f),yaw,~0,QueryTriggerInteraction.Ignore),c=>RoomClutter.Part(c,room.root));
             if(crowd.Length>0){Refuse("crowded by "+crowd[0].name+" "+crowd[0].GetType().Name);continue;}
             var o=Object.Instantiate(prefab,ground.point,yaw,room);
             o.name=kind;placed++;
@@ -171,7 +172,7 @@ public sealed class Debris:MonoBehaviour
         {
             sinkFrom=Time.time;
             if(TryGetComponent<Rigidbody>(out var rb))Destroy(rb);
-            if(TryGetComponent<Collider>(out var c))Destroy(c);
+            ColliderStrip.Strip(gameObject);
         }
         float u=(Time.time-sinkFrom)/Sink;
         if(u>=1){Destroy(gameObject);return;}

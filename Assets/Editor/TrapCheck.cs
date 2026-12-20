@@ -420,7 +420,7 @@ public static class TrapCheck
         var lost=saved.Keys.Where(k=>!rebuilt.Any(t=>t.id==k)).ToList();
         bool same=saved.Where(kv=>!lost.Contains(kv.Key)).All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
         var pit2=rebuilt.OfType<SpikePit>().FirstOrDefault(x=>x.id==pit.id);var wire2=rebuilt.OfType<Tripwire>().FirstOrDefault(x=>x.id==wire.id);
-        Ok(same && pit2 && wire2 && pit2.Open && pit2.carve.enabled && !pit2.Live && !wire2.Live && lost.Count<=saved.Count/4,$"rebuilt from the same plan (re-entering the tiles), every trap that is rebuilt comes back once in its saved state, the opened pit and tripped wire included: {string.Join(", ",rebuilt.Select(t=>t.id+" "+t.State))}{(lost.Count>0?$"; not rebuilt (room clutter laid differently): {string.Join(",",lost)}":"")}");
+        Ok(same && pit2 && wire2 && pit2.Open && pit2.carve.enabled && !pit2.Live && !wire2.Live && lost.Count==0,$"rebuilt from the same plan (re-entering the tiles), every trap comes back once in its saved state, the opened pit and tripped wire included: {string.Join(", ",rebuilt.Select(t=>t.id+" "+t.State))}{(lost.Count>0?$"; NOT rebuilt: {string.Join(",",lost)}":"")}");
         var before2=rebuilt.ToDictionary(t=>t.id,t=>t.State);
         int countBefore=rebuilt.Count;
         bool grew=w.Grow();

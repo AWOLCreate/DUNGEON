@@ -177,7 +177,7 @@ public sealed class ObjectiveSite:MonoBehaviour
     Transform Build(string name,Vector3 at,Color colour,PrimitiveType shape,Vector3 size,float lift=0)
     {
         var go=GameObject.CreatePrimitive(shape);go.name=name;
-        Destroy(go.GetComponent<Collider>());
+        ColliderStrip.Strip(go);
         go.transform.SetParent(transform,true);
         go.transform.position=at+Vector3.up*(size.y+lift);go.transform.localScale=size;
         var src=Resources.Load<Material>("ExpeditionUnlit");

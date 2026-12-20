@@ -38,15 +38,16 @@ public sealed partial class TrapDirector : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;rooms=ways=0;Placed.Clear();Rejected.Clear();}
+        if(now!=world){world=now;rooms=ways=0;Placed.Clear();Rejected.Clear();marked.Clear();}
         if(!world || world.plan==null || !TrapTuning.Live.generate)return;
         // As with fixtures: until trap state travels between machines, a party's dungeon has none (network play unverified).
         if(DungeonParty.Host || DungeonParty.Guest)return;
         TrapLedger.Begin(world.plan.expedition);
         var rs=world.Rooms;
-        if(rooms>=rs.Length && ways>=world.plan.ways.Count)return;
+        if(rooms>=rs.Length && ways>=world.plan.ways.Count){Areas(world);return;}
         try{Furnish(world,rs);}
         catch(System.Exception e){Debug.LogWarning($"TRAP placement skipped: {e}");rooms=rs.Length;ways=world.plan.ways.Count;}
+        Areas(world,true);
     }
     void Note(string line){Log.Add(line);Debug.Log(line);}
     void Reject(string what,string why){string key=what+": "+why;Rejected.TryGetValue(key,out int n);Rejected[key]=n+1;}

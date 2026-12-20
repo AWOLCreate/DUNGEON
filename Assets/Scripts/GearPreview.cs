@@ -144,7 +144,7 @@ public sealed class GearPreview : MonoBehaviour
     // ---- Shared.
     static void Strip(GameObject g)
     {
-        foreach(var c in g.GetComponentsInChildren<Collider>(true))Destroy(c);
+        ColliderStrip.StripAll(g,true);
         foreach(var r in g.GetComponentsInChildren<Rigidbody>(true))Destroy(r);
         foreach(var l in g.GetComponentsInChildren<Light>(true))l.enabled=false;
         foreach(var a in g.GetComponentsInChildren<AudioSource>(true))a.enabled=false;

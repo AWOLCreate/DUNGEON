@@ -374,7 +374,7 @@ public sealed class DungeonEvents : MonoBehaviour
         for(int i=0;i<20;i++)
         {
             var rock=GameObject.CreatePrimitive(i%3==0?PrimitiveType.Sphere:PrimitiveType.Cube);
-            Destroy(rock.GetComponent<Collider>());
+            ColliderStrip.Strip(rock);
             rock.transform.SetParent(root.transform,false);
             float x=((float)rng.NextDouble()-.5f)*4.2f,z=((float)rng.NextDouble()-.5f)*1.9f;
             // Heaped: highest in the middle of its depth.

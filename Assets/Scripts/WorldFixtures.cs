@@ -72,7 +72,7 @@ public abstract class Interactable : MonoBehaviour
         var o=GameObject.CreatePrimitive(shape);
         o.transform.SetParent(parent,false);o.transform.localPosition=at;o.transform.localScale=size;
         var m=Mat(material);if(m)o.GetComponent<Renderer>().sharedMaterial=m;
-        if(!solid)Destroy(o.GetComponent<Collider>());
+        if(!solid)ColliderStrip.Strip(o);
         return o;
     }
     public static Material Glow(Color colour)

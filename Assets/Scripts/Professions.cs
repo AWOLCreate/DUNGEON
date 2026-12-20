@@ -276,7 +276,7 @@ public sealed class Workbench : Interactable
         Material Mat(Color c,Color glow=default){var m=new Material(shader){color=c};if(glow!=default){m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",glow);}return m;}
         void Part(string name,PrimitiveType shape,Vector3 at,Vector3 size,Material m)
         {
-            var p=GameObject.CreatePrimitive(shape);p.name=name;Object.Destroy(p.GetComponent<Collider>());
+            var p=GameObject.CreatePrimitive(shape);p.name=name;ColliderStrip.Strip(p);
             p.transform.SetParent(root.transform,false);p.transform.localPosition=at;p.transform.localScale=size;
             p.GetComponent<Renderer>().sharedMaterial=m;
         }

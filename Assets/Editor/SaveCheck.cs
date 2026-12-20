@@ -54,8 +54,8 @@ public static class SaveCheck
     }
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<600 && !DungeonParty.Local<Inventory>();i++)yield return null;
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         var rm=RunManager.Instance;var bag=DungeonParty.Local<Inventory>();
         string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"..","Library","SaveCheck"));
         if(Directory.Exists(folder))Directory.Delete(folder,true);

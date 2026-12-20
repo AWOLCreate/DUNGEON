@@ -49,7 +49,7 @@ public static class DayClockCheck
     static IEnumerator Play()
     {
         while(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>())yield return null;
-        for(int i=0;i<20;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(.7f))yield return null; // settle after the load on game time (Art/QA/FRAME_WAITS.md)
         var run=RunManager.Instance;var world=KistaWorld.Live;var who=DungeonParty.Local<PlayerAttack>();var life=who.GetComponent<Health>();
         Ok(DayClock.Reading(6)=="6:00 AM" && DayClock.Reading(13.25f)=="1:15 PM" && DayClock.Reading(12)=="12:00 PM" && DayClock.Reading(22)=="10:00 PM" && DayClock.Reading(24)=="12:00 AM" && DayClock.Reading(21.99f)=="9:55 PM",
             $"the face reads in twelve-hour time ({DayClock.Reading(6)}, {DayClock.Reading(13.25f)}, {DayClock.Reading(22)}, {DayClock.Reading(21.99f)})");
@@ -123,7 +123,7 @@ public static class DayClockCheck
         foreach(var _ in Until(()=>DayClock.Hour>=22.05f,8))yield return null;
         Ok(DayClock.Night && !DayClock.Benighted && DayClock.Warning.Contains("Rest in the caravan"),$"10 PM outside offers the caravan or camp (\"{DayClock.Warning}\")");
         foreach(var _ in Until(()=>DayClock.Hour>=24,12))yield return null;
-        for(int i=0;i<30;i++)yield return null;
+        foreach(var _ in TrialWait.Seconds(1f))yield return null; // holding at midnight is proved over a second of play, not 30 frames (0.05 s at 600 fps)
         Ok(Mathf.Approximately(DayClock.Hour,24) && run.currentDay==day && life.CurrentHealth==hp && DayClock.CarriedOut==0,$"outside, the clock holds at midnight and nothing is taken (hour {DayClock.Hour:F2}, hp {life.CurrentHealth}/{hp})");
         // A night at the caravan starts the next day at dawn.
         DayClock.Rate=1;

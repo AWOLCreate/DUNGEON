@@ -46,7 +46,7 @@ public static class ProfessionCheck
     static void Learn(string id){ThiefLedger.Discover(id,"Trial",out _);ThiefLedger.Spend(id,out var m);Debug.Log("PROF learn "+m);}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && !DungeonParty.Local<Inventory>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         var bag=DungeonParty.Local<Inventory>();var me=DungeonParty.Local<PlayerAttack>();var combat=me?me.GetComponent<CombatController>():null;var life=me?me.GetComponent<Health>():null;
         Ok(bag && me && combat && life,"the guild gives a local player");

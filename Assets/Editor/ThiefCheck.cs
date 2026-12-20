@@ -42,7 +42,7 @@ public static class ThiefCheck
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static IEnumerator<object> Play()
     {
-        for(int i=0;i<900 && !DungeonParty.Local<Inventory>();i++)yield return null;
+        foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<Inventory>(),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         var bag=DungeonParty.Local<Inventory>();var me=DungeonParty.Local<PlayerAttack>();var combat=me?me.GetComponent<CombatController>():null;
         Ok(bag && me && combat,"the dungeon gives a local player");

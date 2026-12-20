@@ -193,7 +193,7 @@ public sealed class ForgeAnvil : Interactable
         void Part(string name,PrimitiveType shape,Vector3 at,Vector3 size,Material m)
         {
             var p=GameObject.CreatePrimitive(shape);
-            p.name=name;Destroy(p.GetComponent<Collider>());
+            p.name=name;ColliderStrip.Strip(p);
             p.transform.SetParent(root.transform,false);p.transform.localPosition=at;p.transform.localScale=size;
             p.GetComponent<Renderer>().sharedMaterial=m;
         }
