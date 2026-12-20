@@ -57,12 +57,16 @@ public sealed partial class KistaWorld : MonoBehaviour
 #if UNITY_EDITOR
         seed=UnityEditor.SessionState.GetInt("Kista.Seed",seed);
 #endif
+        // An expedition left in the middle (ExpeditionSave): the same dungeon again, under its own name, grown as far as it had.
+        seed=ExpeditionSave.Seed(destination.id,seed);
         w.plan=new(seed==0?System.Guid.NewGuid().GetHashCode():seed,destination.id);
+        ExpeditionSave.Adopt(w.plan);
         w.shell=new GameObject("Architecture").transform;w.shell.SetParent(w.transform,false);
         w.surface=w.shell.gameObject.AddComponent<NavMeshSurface>();
         w.surface.collectObjects=CollectObjects.Children;w.surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders;
         w.surface.overrideVoxelSize=true;w.surface.voxelSize=.14f;
         if(!w.Grow())throw new System.InvalidOperationException("Kista entrance could not be built");
+        ExpeditionSave.Regrow(w);
         return w;
     }
     // Stage the next day without mutating the accepted graph or spending a night.
