@@ -246,3 +246,14 @@ Runs RG130-RG149.
 - Walking on a slope is not measured (the measure needs each foot's own ground height); standing on one is.
 - The measure counts a ball within 1.2 cm of the floor; the clearance added to a fast foot is what takes it out of that band, so the strips, not the number, are the evidence for the strafe.
 - Network play unverified (multiplayer on hold).
+
+## Pass 7 (branch sp/rig7): the feet under a cast
+
+Runs RG150-RG163.
+
+- Two separate causes, neither a blend window nor a stance key at the phase boundary.
+- (1) mage_light: the caster's own position moved 20 cm back in one frame as the light appeared (root z 0 to -0.200, controller velocity 12 m/s for that frame). `ConjuredLight.Cast` builds the orb from a sphere primitive and removed its collider with `Destroy`, which only takes effect at the end of the frame; for that frame the collider stood inside the caster's capsule and the controller pushed the caster out of it. The feet then stepped back under the body. Fixed in `ConjuredLight.cs` (narrow): the collider is switched off before it is destroyed. Divine Light shares the code.
+- (2) Every cast that uses the "Draw" gesture pose: the pose was layered whole-body, so it pulled the feet to the sword stance and back at each phase change (about 7 cm at the ball with the holds off). In `DungeonGait` a cast's gesture pose is now upper body only. With the holds off: meteor 6.9 to 0.8, frost_nova to 0.6, consecration 7.2 to 0.6, summon_wraith 6.8 to 0.8, arcane_bolt 7.0 to 0.6, charged divine_smite to 1.0.
+- `RigCheck.Feet` asserts five toggled mage_light casts under 2 cm each with the foot holds on and with them off, and that the caster's position does not move: worst 1.0 cm held, 1.0 to 1.1 cm with the holds off, 0.0 mm of shove.
+- RigCheck.Run 226/0; CastPoseCheck 12/0; CastCheck.Spells 50/0; CombatLabCheck 149/0; ArmsCheck 21/0; ExecutionCheck 56/0; HandWall 70530/0; GripCheck 66/0; BraceCheck 22/0; InjuryCheck 91/0; TorchCheck 9/0.
+- Open: 41 other places in `Assets/Scripts` remove a primitive's collider with a deferred `Destroy` (inspection only: a text search, none tested); any that spawn inside the player's capsule can shove the player the same way for a frame. With the foot holds off, the channelled soul_drain still drifts 4.5 to 7.9 cm at the ball near its release (1.1 to 1.3 with the holds on).
