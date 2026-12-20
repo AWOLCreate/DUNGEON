@@ -142,6 +142,9 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - 4d161a0 sp/qa: ledger refresh 404/969 closed (42%), FRAME_WAITS.md, TrialWait helper. MOSS is installed locally (C:\Users\Titan\MOSS-DUNGEON-Test): heartbeat to be generated with it.
 - a580e35 sp/casting corrective: HUD slot visuals reviewed (40 captures), audio verified short of hearing (device run silenced), all delivery styles incl. 9 new conduits, Sustained branch, CastTuning asset, Announce/Press K removed, Start renamed BeginAttempt. Open: R17.17, R18.9, R18.16 monitor-2 build review.
 
+- 8c2cbbf sp/equipment3: braced shields (medium/tower) + shield charge, Iron Tower Shield, Oakheart Staff, Archmage's Staff, Emberbrand, Changed raised on every hand change, BraceCheck 21/0 (R8.16, R8.19). Pass 4 running: brace captures, loot placement.
+- QA converting legacy frame-count waits (sp/qa, .PhaseXTest).
+
 ## Known test conflicts
 - CampaignCheck hollowdeep 22/3 in .QAMirror on base c87ed7b too (no Hollowdeep work offered): test-copy save/contract state suspected; QB15 passed 23/0 earlier. Lead to re-run in a clean copy.
 - InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
