@@ -20,7 +20,7 @@ public static class AmbushSigns
     static GameObject Prim(PrimitiveType t,string name,Transform parent,Vector3 at,Quaternion rot,Vector3 scale,Material m,bool solid=false)
     {
         var o=GameObject.CreatePrimitive(t);o.name="Sign "+name;
-        if(!solid)Object.Destroy(o.GetComponent<Collider>());
+        if(!solid)ColliderStrip.Strip(o);
         o.transform.SetParent(parent,true);o.transform.SetPositionAndRotation(at,rot);o.transform.localScale=scale;
         var r=o.GetComponent<Renderer>();r.sharedMaterial=m;r.shadowCastingMode=solid?UnityEngine.Rendering.ShadowCastingMode.On:UnityEngine.Rendering.ShadowCastingMode.Off;
         return o;
