@@ -455,6 +455,9 @@ public sealed class DungeonGait
         knee.rotation=Quaternion.FromToRotation(foot.position-knee.position,h+axis*d-knee.position)*knee.rotation;
         foot.rotation=aim;
     }
+    readonly Vector3[] footPin=new Vector3[2],footOff=new Vector3[2];
+    readonly bool[] footDown=new bool[2];
+    int footFrame=-9;
     // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
     public void LimitTips()=>Joints?.Tips(joints);
     Vector3 center;
@@ -858,6 +861,9 @@ public sealed class DungeonGait
             if(casting && !StillCast)drive=gesture.Showing.EndsWith("Ready")?-gesture.Weight:gesture.Showing.EndsWith("Release")?gesture.Weight:0;
             bool channel=spell!=null && stage==CastStage.Sustained && !StillCast;
             if(channel)drive=-.7f;
+            // A charged skill that raises no casting arm (a weapon art paid in stamina) still loads the body while its
+            // key is held: the gather is the body's alone.
+            if(!casting && spell!=null && castSpec.charge && stage==CastStage.Windup && !StillCast)drive=-1;
             if(castSpec.charge && drive<0)drive*=.45f+.55f*castCharge;
             Spring(ref castNow,ref castRate,drive,castSpec.w,castSpec.z,dt);
             float gather=Mathf.Max(0,-castNow)*tune.castDrive,through=Mathf.Max(0,castNow)*tune.castDrive;
@@ -927,7 +933,8 @@ public sealed class DungeonGait
             CarriageShown=carriage;
             if(carriage>.01f && combat.HeldTwoHanded)sink+=.015f*carriage;
             DriveShown=new Vector4(add.x-(leanNow.x-(leanBase.x-leanRef.x)*leanOwn),hipTurn,chestTurn,sink);
-            if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f)
+            if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f ||
+               footDown[0] || footDown[1] || footOff[0].sqrMagnitude+footOff[1].sqrMagnitude>1e-8f)
             {
                 var sp=joints[spine];var ch=joints[chest];var nk=joints[neck];
                 float whole=Mathf.Max(.01f,(nk.position-hips.position).magnitude);
@@ -952,6 +959,38 @@ public sealed class DungeonGait
                     float lk=hurtLeg>0?.6f*k:-k,rk=hurtLeg>0?-k:.6f*k;
                     lp+=way*(Vector3.Dot(lp-under,way)*lk);
                     rp+=way*(Vector3.Dot(rp-under,way)*rk);
+                }
+                // A planted foot stays where it was planted through a standing strike: the strike clips let a
+                // supporting ankle drift a few centimetres over the ground while the body turns over it. The foot keeps
+                // its own turn (a pivot is not a slide) and is let go on a short leash, and eased back when it lifts.
+                {
+                    bool hold=combat && combat.Attack!=null && combat.Progress>.1f && grounded && !low && actual<.3f && tune.footHold>0;
+                    float floor=Mathf.Min(lp.y,rp.y);
+                    // The hold comes on once the strike is under way and is given back before it ends, so the foot is
+                    // on the clip's own mark again when the stance takes over (nothing is left to jump at the next strike).
+                    float ease=hold?Mathf.SmoothStep(0,1,Mathf.InverseLerp(.1f,.2f,combat.Progress))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.72f,.94f,combat.Progress))):0;
+                    // Nothing is carried over a gap: a hold left from an earlier strike is somewhere else by now.
+                    if(footFrame!=Time.frameCount-1){footDown[0]=footDown[1]=false;footOff[0]=footOff[1]=Vector3.zero;}
+                    footFrame=Time.frameCount;
+                    for(int f=0;f<2;f++)
+                    {
+                        var at=f==0?lp:rp;
+                        bool down=hold && at.y<floor+.03f;
+                        if(down)
+                        {
+                            if(!footDown[f]){footDown[f]=true;footPin[f]=at+footOff[f];}
+                            var gap=footPin[f]-at;gap.y=0;
+                            if(gap.magnitude>tune.footLeash)footPin[f]-=gap.normalized*(gap.magnitude-tune.footLeash);
+                            gap=footPin[f]-at;gap.y=0;
+                            footOff[f]=gap*(tune.footHold*ease);
+                        }
+                        else
+                        {
+                            footDown[f]=false;
+                            footOff[f]=Vector3.MoveTowards(footOff[f],Vector3.zero,dt*.5f);
+                        }
+                        if(f==0)lp+=footOff[f];else rp+=footOff[f];
+                    }
                 }
                 hips.rotation=Turn(share.x,hipTurn)*hips.rotation;
                 sp.rotation=Turn(share.y,chestTurn*.5f)*sp.rotation;

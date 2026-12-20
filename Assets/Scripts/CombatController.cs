@@ -400,6 +400,10 @@ public sealed partial class CombatController : MonoBehaviour
         DeepClip=attack?"Deep_"+Attack.clip:null;
         AimClip=attack?(pitch>0?"Down_":"High_")+Attack.clip:null;
     }
+    // The off hand holds an item while the body fights bare-handed.
+    public bool OffHandBusy=>!Weapon && Contact!=null && Contact.OffModel;
+    // The bare-handed blows thrown by the off (left) hand.
+    static bool OffHandBlow(AttackDefinition a)=>a!=null && (a.clip=="Jab" || a.clip=="Hook");
     bool Begin(int index,bool opener=false,AttackDirection direction=AttackDirection.None)
     {
         bool heavy=index<0;
@@ -409,6 +413,17 @@ public sealed partial class CombatController : MonoBehaviour
             direction!=AttackDirection.None?Style.Resolve(AttackContext.Standing,heavy,direction):null;
         if(strike==null && opener && (BodySliding || BodyLow || Airborne))return false;
         if(strike!=null && opener)index=strike.heavy?-1:0;
+        // Bare-handed with something carried in the off hand (a staff, a torch, a catalyst): the free main hand does
+        // the striking. The combination opens with its first main-hand blow and passes over the off hand's.
+        if(strike==null && !heavy && OffHandBusy)
+        {
+            while(index<Style.combo.Length && OffHandBlow(Style.combo[index]))index++;
+            if(index>=Style.combo.Length)
+            {
+                if(!opener)return false;
+                index=0;
+            }
+        }
         strike??=heavy?Style.heavy:Style.combo[index];
         float speed=opener && strike.minSpeed>0?EntrySpeed(strike):0;
         bool carried=opener && strike.minSpeed>0 && (strike.axis==MomentumAxis.Descent || strike.Momentum(speed)>0);
