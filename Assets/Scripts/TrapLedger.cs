@@ -22,6 +22,11 @@ public static class TrapLedger
         public int seed,state,charges,day;
         public bool discovered;
         public float time;
+        // Section 43: what has been taken from it or near it (loot, bait), the encounter seed, and how many of an
+        // encounter's participants survived (-1: not an encounter, or not yet decided). Kept so re-entering never
+        // duplicates loot or bait.
+        public List<string> removed=new();
+        public int encounterSeed,survivors=-1;
         public TrapState State=>(TrapState)state;
     }
     [Serializable] sealed class Book{public string expedition;public List<Record> records=new();}
@@ -61,6 +66,20 @@ public static class TrapLedger
         foreach(var r in b.records)if(r!=null && !string.IsNullOrEmpty(r.id))book[r.id]=r;
         return true;
     }
+    // Records that something was taken (loot from a trapped chest, bait from an ambush) so it is never put back.
+    public static void Remove(string id,string what)
+    {
+        if(string.IsNullOrEmpty(id) || string.IsNullOrEmpty(what))return;
+        var r=Encounter(id);if(!r.removed.Contains(what))r.removed.Add(what);r.time=Time.time;Writes++;
+    }
+    public static bool Removed(string id,string what)=>Get(id) is Record r && r.removed.Contains(what);
+    // A record for an encounter (or any placement) that is not a trap mechanism: ambushes keep their seed and survivors here.
+    public static Record Encounter(string id,int seed=0)
+    {
+        if(!book.TryGetValue(id,out var r)){book[id]=r=new Record{id=id,kind="encounter",encounterSeed=seed,time=Time.time,day=KistaWorld.Live && KistaWorld.Live.plan!=null?KistaWorld.Live.plan.day:0};}
+        return r;
+    }
+    public static void Survivors(string id,int alive){var r=Encounter(id);r.survivors=alive;r.time=Time.time;Writes++;}
     // Tests only.
     public static void Clear(){book.Clear();Expedition="";}
 }
