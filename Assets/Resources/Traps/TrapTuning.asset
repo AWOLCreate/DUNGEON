@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87f24fee80e90eb4288f20bc2f8d51b7, type: 3}
+  m_Name: TrapTuning
+  m_EditorClassIdentifier: Assembly-CSharp::TrapTuning
+  generate: 1
+  pitChance: 0.4
+  wireChance: 0.45
+  maxPitsPerDay: 3
+  maxWiresPerDay: 3
+  atLeastOne: 1
+  pitDepth: 2.2
+  fallDamage: 10
+  spikeDamage: 18
+  weakCover: 30
+  sturdyCover: 70
+  sturdyShare: 0.35
+  quickCrack: 0.12
+  slowCrack: 0.85
+  quickShare: 0.5
+  stakesSnap: 150
+  wireHeight: 0.22
+  wireClearance: 0.12
+  deadfallDamage: 18
+  deadfallCreak: 0.35
+  alarmShare: 0.4
+  alarmLoudness: 90
+  easeDexterity: 6
+  doorClear: 4.5
+  laneHalf: 2.3
+  passageEndClear: 4
+  wireCost: 2
+  hideCost: 2
+  baitCost: 3
+  barricadeCost: 4
+  netCost: 4
+  pitCost: 6

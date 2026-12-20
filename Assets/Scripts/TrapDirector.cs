@@ -113,7 +113,7 @@ public sealed class TrapDirector : MonoBehaviour
     }
 
     // ---- Pits ---------------------------------------------------------------------------------------------------------
-    public sealed class Site{public Transform tile;public BoxCollider hull;public int i0,j0;public Vector3 centre;public Vector2 half;public TrapAnchor anchor;}
+    public sealed class Site{public Transform tile;public BoxCollider hull;public int i0,j0;public Vector3 centre;public Vector2 half;public TrapAnchor anchor;public readonly List<(Transform tile,int i0,int j0)> extra=new();}
     static bool Excluded(KistaPlan plan,int i)
     {
         var r=plan.rooms[i];
@@ -172,6 +172,18 @@ public sealed class TrapDirector : MonoBehaviour
             if(Mathf.Abs(c.x-hc.x)+hx+.35f<=h.size.x*.5f && Mathf.Abs(c.z-hc.z)+hz+.35f<=h.size.z*.5f){hull=h;break;}
         }
         if(!hull)return "no single floor under it";
+        // Nothing else drawn over the opening (a step, a column, clutter): the hole must look like a hole. A second floor
+        // slab over the same ground is cut too, but only where its stone joints meet the opening's edges.
+        // In the room's own frame: a room stands at any yaw, and world-aligned bounds of its tiles would overlap their neighbours.
+        var face=new Bounds(c,new Vector3(2*hx-.3f,.08f,2*hz-.3f));
+        s.extra.Clear();
+        foreach(var mr in room.GetComponentsInChildren<MeshRenderer>())
+        {
+            if(mr.transform==s.tile || !mr.enabled || !mr.TryGetComponent<MeshFilter>(out var omf) || !omf.sharedMesh || !InRoom(room,mr.transform,omf.sharedMesh.bounds).Intersects(face))continue;
+            var o=mr.transform;
+            if(!Joints(o,s,out int oi,out int oj))return "another piece laid over it ("+mr.name.Split(' ','(')[0]+")";
+            s.extra.Add((o,oi,oj));
+        }
         s.hull=hull;
         var rot=room.rotation;
         for(int k=0;k<8;k++)
@@ -200,13 +212,37 @@ public sealed class TrapDirector : MonoBehaviour
         if(!seen)return "not visible from any doorway";
         return "";
     }
+    static Bounds InRoom(Transform room,Transform t,Bounds local)
+    {
+        var box=new Bounds(room.InverseTransformPoint(t.TransformPoint(local.min)),Vector3.zero);
+        for(int k=1;k<8;k++)box.Encapsulate(room.InverseTransformPoint(t.TransformPoint(new Vector3((k&1)!=0?local.max.x:local.min.x,(k&2)!=0?local.max.y:local.min.y,(k&4)!=0?local.max.z:local.min.z))));
+        return box;
+    }
+    // Whether another floor tile of the room lies flat at the same height with a stone grid whose joints meet the edges of
+    // the opening, and which 2x2 block of its stones that is.
+    static bool Joints(Transform o,Site s,out int i0,out int j0)
+    {
+        i0=j0=-1;
+        if(!(o.name.StartsWith("Flags") || o.name.StartsWith("Crypt")) || o.parent!=s.tile.parent || Mathf.Abs(o.localPosition.y-s.tile.localPosition.y)>.01f)return false;
+        if(Quaternion.Angle(o.localRotation,Quaternion.identity)>.5f || Mathf.Abs(o.localScale.y-1)>.01f)return false;
+        if(!o.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh || !mf.sharedMesh.isReadable)return false;
+        var b=mf.sharedMesh.bounds;
+        float cw=b.size.x/4*o.localScale.x,ch=b.size.z/4*o.localScale.z;
+        if(Mathf.Abs(cw-s.half.x)>.02f || Mathf.Abs(ch-s.half.y)>.02f)return false;
+        var min=o.localPosition+Vector3.Scale(b.min,o.localScale);
+        float fi=(s.centre.x-s.half.x-min.x)/cw,fj=(s.centre.z-s.half.y-min.z)/ch;
+        i0=Mathf.RoundToInt(fi);j0=Mathf.RoundToInt(fj);
+        if(Mathf.Abs(fi-i0)*cw>.03f || Mathf.Abs(fj-j0)*ch>.03f)return false;
+        // The opening must lie wholly within this slab's stones; part of a block would leave a stone half over the hole.
+        return i0>=0 && i0<=2 && j0>=0 && j0<=2;
+    }
     bool Dig(KistaWorld w,Transform[] rs,int i,Site s,System.Random rng)
     {
         var plan=w.plan;var r=plan.rooms[i];var tune=TrapTuning.Live;
         string id=r.id+".pit";
         if(Placed.Any(t=>t && t.id==id))return false;
         bool sturdy=rng.NextDouble()<tune.sturdyShare,quick=rng.NextDouble()<tune.quickShare;
-        var pit=SpikePit.Make(rs[i],s.tile,s.hull,s.i0,s.j0,id,r.id,unchecked(plan.seed*31+i),tune.pitDepth,sturdy,quick);
+        var pit=SpikePit.Make(rs[i],s.tile,s.hull,s.i0,s.j0,id,r.id,unchecked(plan.seed*31+i),tune.pitDepth,sturdy,quick,"",s.extra);
         pit.threshold=sturdy?tune.sturdyCover:tune.weakCover;pit.crack=quick?tune.quickCrack:tune.slowCrack;
         pit.fallDamage=tune.fallDamage;pit.spikeDamage=tune.spikeDamage;pit.snaps=tune.stakesSnap;
         s.anchor.used=id;
@@ -225,26 +261,38 @@ public sealed class TrapDirector : MonoBehaviour
         string label=$"wire in {way.id} {way.style}";
         if(way.azure || way.a==plan.boss || way.b==plan.boss){Reject(label,"protected passage");return found;}
         if(way.style=="Bridge"){Reject(label,"open bridge");return found;}
-        // Walked distance along the passage, so the ends (the rooms' landing zones) stay clear.
-        float total=0;var at=new float[way.steps.Length];
-        for(int j=1;j<way.steps.Length;j++){total+=Vector3.Distance(way.steps[j-1],way.steps[j]);at[j]=total;}
-        for(int j=1;j<way.steps.Length;j++)
+        // Walked distance along the passage, so the ends (the rooms' landing zones) stay clear. The steps are short
+        // (a metre or two), so sites are sampled along the walked line every few metres rather than per step.
+        int n=way.steps.Length;
+        float total=0;var at=new float[n];
+        for(int j=1;j<n;j++){total+=Vector3.Distance(way.steps[j-1],way.steps[j]);at[j]=total;}
+        Vector3 Point(float d)
         {
-            Vector3 s0=way.steps[j-1],s1=way.steps[j];
-            if(Mathf.Abs(s0.y-s1.y)>.01f){Reject(label,"sloped or stepped segment");continue;}
-            var flat=Vector3.ProjectOnPlane(s1-s0,Vector3.up);
-            if(flat.magnitude<3){Reject(label,"segment too short");continue;}
-            float mid=(at[j-1]+at[j])*.5f;
-            if(mid<tune.passageEndClear+1 || total-mid<tune.passageEndClear+1){Reject(label,"too near a doorway");continue;}
-            var m=w.transform.TransformPoint((s0+s1)*.5f);
+            d=Mathf.Clamp(d,0,total);
+            for(int j=1;j<n;j++)if(at[j]>=d)return Vector3.Lerp(way.steps[j-1],way.steps[j],Mathf.InverseLerp(at[j-1],at[j],d));
+            return way.steps[n-1];
+        }
+        for(float d=tune.passageEndClear+1;d<=total-tune.passageEndClear-1;d+=3)
+        {
+            Vector3 back=Point(d-1.5f),here=Point(d),fore=Point(d+1.5f);
+            var flat=Vector3.ProjectOnPlane(fore-back,Vector3.up);
+            if(flat.magnitude<2.6f || Vector3.Angle(Vector3.ProjectOnPlane(here-back,Vector3.up),Vector3.ProjectOnPlane(fore-here,Vector3.up))>20){Reject(label,"on a turn");continue;}
+            // Grades and stairs are fine as long as the floor is level across the passage where the cord crosses.
+            if(Mathf.Abs(fore.y-back.y)>flat.magnitude*.6f){Reject(label,"too steep");continue;}
+            var m=w.transform.TransformPoint(here);
             var ahead=w.transform.TransformDirection(flat.normalized);var right=Vector3.Cross(Vector3.up,ahead);
-            if(!TrapAnchors.Support(m,out float fy,.5f,.6f)){Reject(label,"no floor");continue;}
+            if(!TrapAnchors.Support(m,out float fy,.8f,1f)){Reject(label,"no floor");continue;}
+            if(!TrapAnchors.Support(new Vector3(m.x,fy,m.z)+right*1.2f,out float ry,.3f,.3f) || !TrapAnchors.Support(new Vector3(m.x,fy,m.z)-right*1.2f,out float ly,.3f,.3f) || Mathf.Abs(ry-fy)>.04f || Mathf.Abs(ly-fy)>.04f){Reject(label,"floor not level across");continue;}
             var h=new Vector3(m.x,fy+tune.wireHeight,m.z);
             if(!Wall(h,right,out var pb) || !Wall(h,-right,out var pa)){Reject(label,"no wall to peg");continue;}
             float span=Vector3.Distance(pa,pb);
             if(span<3.5f || span>7){Reject(label,$"span {span:F1} m");continue;}
             if(TrapAnchors.Protected(w,h,tune.passageEndClear,out var why)){Reject(label,why);continue;}
-            float ceiling=Physics.Raycast(h,Vector3.up,out var roof,9,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?roof.point.y:-1;
+            // The passage roof is a render-only slab laid 6.1 m above the walked line (KistaArchitecture.Passage): its
+            // underside is the rack's ceiling. A collider above (a room's roof) wins if lower.
+            float ceiling=fy+5.75f;
+            if(Physics.Raycast(h,Vector3.up,out var roof,9,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))ceiling=Mathf.Min(ceiling,roof.point.y);
+            if(ceiling-fy<3){Reject(label,"roof too low");continue;}
             var line=new Line{a=pa,b=pb,mid=h,ceiling=ceiling};
             line.endA=anchors.Add(AnchorKind.WireEndpoint,way.id,pa,-right,new Vector3(.2f,.2f,.2f),true);
             line.endB=anchors.Add(AnchorKind.WireEndpoint,way.id,pb,right,new Vector3(.2f,.2f,.2f),true);

@@ -10,7 +10,7 @@ public sealed class DeadfallStone : MonoBehaviour
     public bool Resting {get;private set;}
     Rigidbody body;
     float since,still;
-    bool landed;
+    bool landed;float landedAt;
     readonly Collider[] touch=new Collider[12];
     void Awake()=>body=GetComponent<Rigidbody>();
     public void Fall(){Falling=true;Resting=false;since=Time.time;still=0;landed=false;}
@@ -31,12 +31,13 @@ public sealed class DeadfallStone : MonoBehaviour
             for(int i=0;i<n;i++)if(touch[i].GetComponentInParent<Health>() is Health h)trap.Struck(h,transform.position);
         }
         still=body.linearVelocity.magnitude<.25f?still+Time.fixedDeltaTime:0;
-        if(still>.6f || Time.time-since>7)Settle();
+        // On a grade a stone would slide on and on: a second and a half after it first lands it stays where it is.
+        if(still>.6f || landed && Time.time-landedAt>1.5f || Time.time-since>7)Settle();
     }
     void OnCollisionEnter(Collision c)
     {
         if(!Falling || !trap)return;
         if(c.collider.GetComponentInParent<Health>() is Health h){if(c.relativeVelocity.magnitude>2.2f)trap.Struck(h,c.GetContact(0).point);return;}
-        if(!landed){landed=true;trap.Landed(transform.position);}
+        if(!landed){landed=true;landedAt=Time.time;trap.Landed(transform.position);}
     }
 }

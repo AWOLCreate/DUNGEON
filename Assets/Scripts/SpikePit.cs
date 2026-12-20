@@ -59,7 +59,7 @@ public sealed class SpikePit : TrapMechanism
     // ---- Building -----------------------------------------------------------------------------------------------------
     // Cuts the block of stones (i0..i0+1, j0..j0+1) out of a floor tile of the room and builds the pit under it.
     // The caller has validated the site (TrapAnchors.Floor). hull: the floor collider under that tile.
-    public static SpikePit Make(Transform room,Transform tile,BoxCollider hull,int i0,int j0,string id,string tile_,int seed,float depth,bool sturdy,bool quick,string owner="")
+    public static SpikePit Make(Transform room,Transform tile,BoxCollider hull,int i0,int j0,string id,string tile_,int seed,float depth,bool sturdy,bool quick,string owner="",IList<(Transform tile,int i0,int j0)> alsoCut=null)
     {
         var filter=tile.GetComponent<MeshFilter>();var source=filter.sharedMesh;
         var b=source.bounds;
@@ -98,6 +98,9 @@ public sealed class SpikePit : TrapMechanism
         for(int s=0;s<source.subMeshCount;s++)cut.SetTriangles(kept[s],s,false);
         cut.RecalculateBounds();
         filter.sharedMesh=cut;pit.made.Add(cut);
+        // Where the room lays a second slab over the same ground, its stones over the opening go too (the director
+        // checked that its joints meet the opening's edges).
+        if(alsoCut!=null)foreach(var (other,oi,oj) in alsoCut)pit.made.Add(CutOnly(other,oi,oj));
         var paint=tile.GetComponent<MeshRenderer>().sharedMaterials;
         pit.cover=new GameObject("Cover").transform;pit.cover.SetParent(root,false);
         for(int k=0;k<4;k++)
@@ -119,7 +122,7 @@ public sealed class SpikePit : TrapMechanism
             pit.stones.Add(stone);pit.laid.Add((stone.localPosition,stone.localRotation));
         }
         // 2. The floor collider is cut round the hole; the cover carries its own, the same thickness, sounding hollow.
-        Split(room,hull,root.localPosition,pit.half);
+        SplitAll(room,hull,root.localPosition,pit.half);
         pit.coverHull=pit.cover.gameObject.AddComponent<BoxCollider>();
         pit.coverHull.size=new Vector3(pit.half.x*2,.3f,pit.half.y*2);pit.coverHull.center=new Vector3(0,-.15f,0);
         pit.cover.gameObject.AddComponent<SurfaceSound>().material=SurfaceSound.Surface.Wood;
@@ -166,12 +169,49 @@ public sealed class SpikePit : TrapMechanism
         return pit;
     }
     // Replaces one floor collider with up to four round a hole (room-local centre and half size of the hole).
+    static Mesh CutOnly(Transform tile,int i0,int j0)
+    {
+        var filter=tile.GetComponent<MeshFilter>();var source=filter.sharedMesh;
+        var b=source.bounds;float cw=b.size.x/4,ch=b.size.z/4;
+        var verts=source.vertices;
+        var cut=Object.Instantiate(source);cut.name=source.name+" (pit cut)";
+        for(int s=0;s<source.subMeshCount;s++)
+        {
+            var kept=new List<int>();var tris=source.GetTriangles(s);
+            for(int t=0;t<tris.Length;t+=3)
+            {
+                Vector3 p0=verts[tris[t]],p1=verts[tris[t+1]],p2=verts[tris[t+2]];
+                var n=Vector3.Cross(p1-p0,p2-p0);n=n.sqrMagnitude>1e-12f?n.normalized:Vector3.up;
+                var c=(p0+p1+p2)/3-n*Mathf.Min(cw,ch)*.1f;
+                int ix=Mathf.Clamp(Mathf.FloorToInt((c.x-b.min.x)/cw),0,3),iz=Mathf.Clamp(Mathf.FloorToInt((c.z-b.min.z)/ch),0,3);
+                if(ix>=i0 && ix<=i0+1 && iz>=j0 && iz<=j0+1)continue;
+                kept.Add(tris[t]);kept.Add(tris[t+1]);kept.Add(tris[t+2]);
+            }
+            cut.SetTriangles(kept,s,false);
+        }
+        cut.RecalculateBounds();filter.sharedMesh=cut;
+        return cut;
+    }
+    // Cuts the hole out of every floor collider of the room that reaches over it (a room's floor can be laid as several
+    // overlapping slabs): each becomes up to four boxes round the opening.
+    static void SplitAll(Transform room,BoxCollider hull,Vector3 centre,Vector2 half)
+    {
+        float top=hull.transform.localPosition.y+hull.center.y+hull.size.y*.5f;
+        foreach(var b in room.GetComponentsInChildren<BoxCollider>())
+        {
+            if(b.name!="Hull" || !b.enabled || b.transform.parent!=room || Quaternion.Angle(b.transform.localRotation,Quaternion.identity)>.5f || (b.transform.localScale-Vector3.one).sqrMagnitude>1e-4f)continue;
+            var c=b.transform.localPosition+b.center;
+            if(Mathf.Abs(c.y+b.size.y*.5f-top)>.03f)continue;
+            if(Mathf.Abs(c.x-centre.x)>=b.size.x*.5f+half.x || Mathf.Abs(c.z-centre.z)>=b.size.z*.5f+half.y)continue;
+            Split(room,b,centre,half);
+        }
+    }
     static void Split(Transform room,BoxCollider hull,Vector3 centre,Vector2 half)
     {
         var t=hull.transform;
         var hc=t.localPosition+hull.center;var hs=hull.size;
         float x0=hc.x-hs.x*.5f,x1=hc.x+hs.x*.5f,z0=hc.z-hs.z*.5f,z1=hc.z+hs.z*.5f;
-        float a0=centre.x-half.x,a1=centre.x+half.x,b0=centre.z-half.y,b1=centre.z+half.y;
+        float a0=Mathf.Max(x0,centre.x-half.x),a1=Mathf.Min(x1,centre.x+half.x),b0=Mathf.Max(z0,centre.z-half.y),b1=Mathf.Min(z1,centre.z+half.y);
         var pieces=new List<(float x0,float x1,float z0,float z1)>
         {
             (x0,a0,z0,z1),(a1,x1,z0,z1),(a0,a1,z0,b0),(a0,a1,b1,z1)
@@ -329,51 +369,63 @@ public sealed class SpikePit : TrapMechanism
     {
         coverHull.enabled=false;
         carve.enabled=true;
-        var rng=new System.Random(seed+Fired);
+        // The stones drop straight into the cavity and lie broken on its floor. They are moved here, not by physics: free
+        // rigid bodies wedged in the opening and caught whoever stood on them above the pit (the hole must be a hole).
+        dropFrom.Clear();
         for(int k=0;k<stones.Count;k++)
         {
             var s=stones[k];
-            var r=s.GetComponent<Renderer>();
-            if(!s.TryGetComponent<BoxCollider>(out var box))box=s.gameObject.AddComponent<BoxCollider>();
-            var mb=s.GetComponent<MeshFilter>().sharedMesh.bounds;box.center=mb.center;box.size=mb.size*.9f;
-            if(loud)
-            {
-                if(!s.TryGetComponent<Rigidbody>(out var body))body=s.gameObject.AddComponent<Rigidbody>();
-                body.isKinematic=false;body.mass=60;body.angularVelocity=new Vector3((float)rng.NextDouble()-.5f,0,(float)rng.NextDouble()-.5f)*4;
-                body.linearVelocity=Vector3.down*.5f;
-                box.enabled=true;
-            }
-            else Rubble(s,k);
+            var body=s.GetComponent<Rigidbody>();if(body)Destroy(body);
+            var box=s.GetComponent<BoxCollider>();if(box)box.enabled=false;
+            dropFrom.Add((s.position,s.rotation));
+            if(!loud)Rubble(s,k);
         }
+        dropAt=loud?Time.time:-1;
         if(loud)
         {
             AudioCuePlayer.Play("Collapse",transform.position,Bus.Environment,.65f);
             HuntCue.Burst(transform.position+Vector3.up*.2f,new Color(.55f,.52f,.47f),18,Vector3.up*.6f);
             Stimulus.Emit(transform.position,transform,NoiseKind.Landing,70);
-            settleAt=Time.time+2.5f;
         }
         Learn();
         Set(TrapState.Exposed,LastBy);
     }
-    float settleAt=-1;
+    float dropAt=-1;
+    readonly List<(Vector3 at,Quaternion turn)> dropFrom=new();
+    (Vector3 at,Quaternion turn) RubblePose(int k)
+    {
+        var rng=new System.Random(seed*7+k);
+        var at=transform.TransformPoint(new Vector3(((float)rng.NextDouble()-.5f)*half.x*.5f,-depth+.12f+k*.05f,((float)rng.NextDouble()-.5f)*half.y*.5f));
+        var turn=transform.rotation*Quaternion.Euler((float)rng.NextDouble()*30-15,(float)rng.NextDouble()*60-30,(float)rng.NextDouble()*30-15);
+        return (at,turn);
+    }
     void Rubble(Transform s,int k)
     {
-        var body=s.GetComponent<Rigidbody>();if(body)body.isKinematic=true;
+        var body=s.GetComponent<Rigidbody>();if(body)Destroy(body);
         var box=s.GetComponent<BoxCollider>();if(box)box.enabled=false;
-        var rng=new System.Random(seed*7+k);
-        s.position=transform.TransformPoint(new Vector3(((float)rng.NextDouble()-.5f)*half.x,-depth+.12f,((float)rng.NextDouble()-.5f)*half.y));
-        s.rotation=transform.rotation*Quaternion.Euler((float)rng.NextDouble()*40-20,(float)rng.NextDouble()*360,(float)rng.NextDouble()*40-20);
+        var pose=RubblePose(k);
+        s.SetPositionAndRotation(pose.at,pose.turn);
+    }
+    void Drop()
+    {
+        float t=Time.time-dropAt;bool all=true;
+        for(int k=0;k<stones.Count && k<dropFrom.Count;k++)
+        {
+            float tk=Mathf.Max(0,t-k*.06f);
+            var (from,turn)=dropFrom[k];var to=RubblePose(k);
+            float fell=.5f*9.81f*tk*tk,whole=Mathf.Max(.01f,from.y-to.at.y);
+            float u=Mathf.Clamp01(fell/whole);
+            if(u<1)all=false;
+            var p=Vector3.Lerp(from,to.at,u);p.y=from.y-Mathf.Min(fell,whole);
+            stones[k].SetPositionAndRotation(p,Quaternion.Slerp(turn,to.turn,u));
+        }
+        if(all){dropAt=-1;AudioCuePlayer.Play("Heavy",transform.TransformPoint(0,-depth,0),Bus.Environment,.55f);}
     }
     // Bodies over or in the open pit: creatures fall (they are not physics bodies), every body is struck once per fall,
     // survivors climb out by the ladder, and nothing ever ends up under the pit's floor.
     void Bodies()
     {
-        if(settleAt>=0 && Time.time>=settleAt)
-        {
-            settleAt=-1;
-            foreach(var s in stones){var body=s.GetComponent<Rigidbody>();if(body){body.isKinematic=true;}var box=s.GetComponent<BoxCollider>();if(box)box.enabled=false;
-                if(s.position.y<BottomY-.5f || s.position.y>FloorY)Rubble(s,stones.IndexOf(s));}
-        }
+        if(dropAt>=0)Drop();
         int n=Physics.OverlapBoxNonAlloc(transform.TransformPoint(0,-depth*.5f+.8f,0),new Vector3(half.x+.1f,depth*.5f+1.4f,half.y+.1f),near,transform.rotation,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         seen.Clear();
         for(int i=0;i<n;i++)
@@ -383,7 +435,11 @@ public sealed class SpikePit : TrapMechanism
             Track(h);
         }
         gone.Clear();
-        foreach(var kv in falls)if(!kv.Key || !seen.Contains(kv.Key))gone.Add(kv.Key);
+        // A climber is finished even once it has stepped off the ladder past the edge of the watched box.
+        foreach(var kv in falls)if(kv.Key && !seen.Contains(kv.Key) && kv.Value.climb>=0)gone.Add(kv.Key);
+        foreach(var g in gone)if(g is Health gh)Climb(gh,falls[gh]);
+        gone.Clear();
+        foreach(var kv in falls)if(!kv.Key || !seen.Contains(kv.Key) && kv.Value.climb<0)gone.Add(kv.Key);
         foreach(var g in gone)falls.Remove(g);
     }
     void Track(Health h)
@@ -393,6 +449,17 @@ public sealed class SpikePit : TrapMechanism
         falls.TryGetValue(h,out var f);
         var brain=h.GetComponent<MonsterBrain>();
         if(f!=null && f.climb>=0){Climb(h,f);return;}
+        // Back up at floor level (climbed, lifted, carried): the next drop is a new fall.
+        if(f!=null && f.damaged && feet>FloorY-.2f){falls.Remove(h);f=null;}
+        // A creature down in the pit stays in it (its own stepping would walk it through the cavity walls) until it
+        // climbs out by the ladder.
+        if(brain && f!=null && feet<FloorY-.5f)
+        {
+            var local=transform.InverseTransformPoint(h.transform.position);
+            float r=h.TryGetComponent<CapsuleCollider>(out var cap)?Mathf.Min(cap.radius,Mathf.Min(half.x,half.y)-.1f):.3f;
+            var held=new Vector3(Mathf.Clamp(local.x,-half.x+r,half.x-r),local.y,Mathf.Clamp(local.z,-half.y+r,half.y-r));
+            if(held!=local){h.transform.position=transform.TransformPoint(held);inside=true;}
+        }
         if(!inside){if(f!=null && feet>FloorY-.2f)falls.Remove(h);return;}
         // Never under the floor of the pit.
         if(feet<BottomY-1.2f)
