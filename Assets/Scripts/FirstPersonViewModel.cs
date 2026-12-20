@@ -22,6 +22,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     LightSource lampFlame;
     Mesh crop;
     readonly Arm[] sides=new Arm[2];
+    LiveCharacterAnimation live;float schoolShown;
     Arm[] side;
     sealed class Arm
     {
@@ -131,13 +132,22 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var pump=Vector3.Lerp(new Vector3(s*.7f*.42f*edge,-2f*.42f*fov,.42f),new Vector3(s*.5f*.52f*edge,-.72f*.52f*fov,.52f),swing);
         pump.x=Mathf.Min(Mathf.Abs(pump.x),pump.z*fov*view.aspect*.64f)*s;
         var relaxed=Vector3.Lerp(hang,pump,run);
-        var posed=new Vector3(local.x*.7f,local.y*.44f-.045f,.31f+local.z*.5f);
+        // The body's hand is shown at a reduced scale about a point low in the view; a school's gesture at a larger one
+        // (schoolShown, below), so its sweep, rise or push is seen for what it is.
+        var posed=new Vector3(local.x*Mathf.Lerp(.7f,.9f,schoolShown),local.y*Mathf.Lerp(.44f,.62f,schoolShown)-.045f,.31f+local.z*Mathf.Lerp(.5f,.7f,schoolShown));
         if(combat.Weapon && s<0)posed=Vector3.Lerp(relaxed,posed,Mathf.Max(action*.8f,carry));
         // A carried light sits low and to the side so its flame stays inside the view and out of the middle of it.
-        float depth=Mathf.Clamp(posed.z,.36f,.74f);
-        float width=Mathf.Min(.29f,depth*fov*view.aspect*.64f);
+        float depth=Mathf.Clamp(posed.z,Mathf.Lerp(.36f,.3f,schoolShown),.74f);
+        // A school's gesture is wider than a guard: held to a guard's frame, the hand sat still in the lower corner
+        // while the body's swept, drew back or rose (a fifth of the body's path was seen, RigCheck.Nine). While a
+        // school's arms are at work the frame opens: the hand may go out to nine tenths of the way to the side edge,
+        // down out of the picture as it is drawn back behind the body, and up beside the aim (never over it: that is
+        // kept clear by Aside), higher the further out to the side it is.
+        float wide=schoolShown;
+        float width=Mathf.Min(Mathf.Lerp(.29f,.5f,wide),depth*fov*view.aspect*Mathf.Lerp(.64f,.9f,wide));
         posed.x=Mathf.Clamp(posed.x,-width,width);
-        posed.y=Mathf.Clamp(posed.y,-depth*fov*.64f,depth*fov*.19f);
+        float top=Mathf.Lerp(.19f,Mathf.Lerp(.19f,.62f,Mathf.Clamp01(Mathf.Abs(posed.x)/Mathf.Max(.01f,width))),wide);
+        posed.y=Mathf.Clamp(posed.y,-depth*fov*Mathf.Lerp(.64f,1.2f,wide),depth*fov*top);
         posed.z=depth;
         if(carry>0)
         {
@@ -344,6 +354,11 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var gesture=combat.CastGesture;
         if(gesture.Weight>0 && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Both))taking=Mathf.Max(taking,gesture.Weight);
         offEngage=Mathf.Lerp(offEngage,taking,1-Mathf.Exp(-14*Time.deltaTime));
+        // How much of a school's arm gesture the body is making (CastSchoolArms): the frame opens and closes with the
+        // gesture itself, so the hand in the view moves only while the body's does.
+        if(!live && actor)live=actor.GetComponentInParent<LiveCharacterAnimation>()??actor.GetComponentInChildren<LiveCharacterAnimation>();
+        var school=live && live.Gait!=null?live.Gait.SchoolArms:null;
+        schoolShown=school!=null?Mathf.SmoothStep(0,1,Mathf.Clamp01(school.Weight)):0;
         // The weapon hand first: an off hand on the same weapon is placed from it.
         // A braced shield is led by the shield hand instead.
         bool braced=combat.Braced && carried;
