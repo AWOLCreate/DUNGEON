@@ -154,8 +154,10 @@ public static partial class PhaseIIITest
         yield return null;yield return null;
         bool ready=cold.Usable(p,out _);
         // Looked at and held, the way a player does it.
+        var tpv=p.GetComponent<ThirdPersonAnimationTest>();bool wasThird=tpv && tpv.IsThirdPerson;if(wasThird)tpv.SetThirdPerson(false);
+        yield return null;
         var view=p.GetComponent<StarterAssets.FirstPersonController>().CinemachineCameraTarget.transform;
-        var d=cold.Point-view.position;
+        var d=cold.GetComponent<Collider>().bounds.center-view.position;
         p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(d,Vector3.up));
         view.localRotation=Quaternion.Euler(Mathf.Atan2(-d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg,0,0);
         foreach(var _ in Hold(.3f))yield return null;
@@ -164,6 +166,7 @@ public static partial class PhaseIIITest
         foreach(var _ in Hold(.8f))yield return null;
         InteractionHands.Live.Pressed=false;
         bool kindled=cold.Kindled && cold.Uses==1;
+        if(wasThird)tpv.SetThirdPerson(true);
         if(!kindled)cold.Use(p);
         yield return null;
         float warm=LightProbe.At(at+new Vector3(2,1,0));

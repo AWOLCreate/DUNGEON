@@ -276,3 +276,103 @@ move (QC134 11/0). PhaseXEcosystem went 10/1 -> 10/0 ("walks off toward it" fail
 | PhaseXVertical.Run | QC166 | 15/0 |
 | EcologyCheck.Lab / World | QC167 / QC168 | 50/0, 30/0 |
 | SettingsCheck.Run, BossAudit.Run (`-AudioMuted`) | QC169 / QC170 | 26/0, 22/0 |
+
+## 6. QA pass 3: ledger re-audit (2026-12-19, branch sp/qa3 on master d5b1c13, then b8484f7, ecology on 604e5fd)
+
+Scope: every REQUIREMENTS_LEDGER.md row of ecology (33-37, 49-50), traps (passes 1-3, 38-43), ambushes (44-48, including
+sp/ambushes2 merged as b8484f7), rig (passes 4-8, 2-6), equipment 4 (7-14), injury 4 (26-32) and executions 2 (19-23),
+plus the cross-section rows those owners hold. Each open row was read against its audit and set from a result line of a
+QA rerun below (or left open with the gap named). Counts were recomputed by script.
+
+The person then gave a standing order, relayed by the lead: no accepted deviations and no "not applicable"; missing
+content gets built; only multiplayer stays on hold. So the ledger no longer uses Deviation-accepted,
+Deviation-needs-decision or Out of scope. The 45 + 1 + 4 such rows were reopened with what must be built, or promoted
+where the content now exists (the new conduits, QC190 `GRIP results 66 checks, 0 failures`). The three multiplayer rows
+are On hold. The heartbeat rows R28.1-R28.3, R28.12 and R0.8 are Done-verified on the person's audition and approval.
+R28.22 stays Partial because of the overlap failure below. No other audio has been heard by the person.
+
+Result: **717 of 970 rows not on hold are Done-verified (74 %)**. The rest are 78 Done-unverified, 86 Partial,
+89 Not started and 3 On hold. Before the order, 743 of 969 were counted closed (77 %), with Deviation-accepted rows
+included.
+
+Open rows by owner: lead 47, rig 21, equipment 27, casting 19, executions 12, lighting 34, injury 13, ecology 11,
+traps 13, ambushes 12, qa 47.
+
+The corrective-pass input is in the ledger under three headings: "New content that must be built", "Prioritized gap list
+by owner", and every row not Done-verified, generated from the status column.
+
+All runs batch mode through Art/Super/sp.ps1 in .PhaseXTest, hidden; audio disabled unless marked muted (`-AudioMuted`:
+audio device on, `QUIET AudioListener.volume == 0` logged). Logs in Documents/Dungeon-logs.
+
+| Trial | Log | Result line |
+|---|---|---|
+| EcologyCheck.Lab | QC171 | `ECO results 50 checks, 0 failures` |
+| EcologyCheck.World | QC172 / QC210 / QC211 | `ECO results 30 checks, 1 failures` / `30 checks, 1 failures` / `30 checks, 0 failures` |
+| PhaseXEcosystem.Run | QC173 / QC212 | `X results 12 checks, 4 failures` / `X results 10 checks, 0 failures` |
+| PhaseIIITest.Hound | QC174 | `III results 1 checks, 0 failures` |
+| SuperCheck.Corpse / Traps | QC175 / QC183 | `SUPER results 2 checks, 0 failures` (both) |
+| TrapCheck.Run / Seeds / Mechanisms | QC176 / QC177 / QC178 | `TRAP results 49 checks, 0 failures` / `8 checks, 0 failures` / `41 checks, 0 failures` |
+| TrapVariantCheck.Run / Kinds / Seeds | QC179 / QC180 / QC181 | `TRAPV results 113 checks, 0 failures` / `89 checks, 0 failures` / `16 checks, 0 failures` |
+| TrapVariantCheck.Avoid | QC182 / QC213 / QC214 | `TRAPV results 7 checks, 2 failures` / `7 checks, 0 failures` / `7 checks, 0 failures` |
+| AmbushCheck.Run / Seeds (before b8484f7) | QC184 / QC185 | `AMBUSH results 56 checks, 0 failures` / `1 checks, 0 failures` |
+| AmbushCheck.Run / Seeds (master b8484f7) | QC208 / QC209 | `AMBUSH results 73 checks, 0 failures` / `AMBUSH results 2 checks, 0 failures` |
+| InjuryCheck.Run, muted | QC186 / QC216 | `INJURY results 91 checks, 1 failures` (both: "no two beats overlapped (1)") |
+| InjuryCheck.Run, audio disabled | QC215 | `INJURY results 91 checks, 0 failures` |
+| EvidenceCheck.Run | QC187 | `EVIDENCE results 28 checks, 0 failures` |
+| ExecutionCheck.Run | QC188 | `EXEC results 56 checks, 0 failures` |
+| PhaseIIITest.Posture | QC189 | `III results 10 checks, 0 failures` |
+| GripCheck.Run / BraceCheck.Run | QC190 / QC191 | `GRIP results 66 checks, 0 failures` / `BRACE results 22 checks, 0 failures` |
+| RigCheck.Run | QC192 | `RIG results 229 checks, 0 failures` |
+| RigCheck stages alone: More, Clips, Two, Feet, Props, Stride, Late, Hands, View, Energy | QC193-QC200, QC202, QC203 | 41/0, 6/0, 8/0, 7/0, 4/0, 3/0, 17/0, 93/0, 9/0, 8/0 |
+| RigCheck.Lean alone | QC201 | `RIG results 72 checks, 1 failures` |
+| SuperCheck.Hands / PhaseIIITest.Grips | QC204 / QC205 | `SUPER results 90 checks, 0 failures` / `III results 27 checks, 0 failures` |
+| HandWall.Run / SkullForge.Run | QC206 / QC207 | `WALL results 70530 checks, 0 failures` / `SKULL results 5 checks, 0 failures` |
+| EcologyCheck.Lab / World x2 (master 604e5fd, after sp/ecology2) | QC217 / QC218 / QC219 | `ECO results 50 checks, 0 failures` / `30 checks, 0 failures` / `30 checks, 0 failures` |
+| PhaseXEcosystem.Run x2 (604e5fd) | QC220 / QC221 | `X results 10 checks, 1 failures` ("and walks off toward it (39.8 m left to walk of 39.1)") / `X results 10 checks, 0 failures` |
+| EcologyCheck.More / Paths / Days (604e5fd) | QC222 / QC223 / QC224 | `ECO results 22 checks, 0 failures` / `6 checks, 0 failures` / `6 checks, 0 failures` |
+
+Failures and what they are (precise reports for the owners, through the lead):
+
+1. **injury, Heartbeat overlap (new, P1).** InjuryCheck fails "no two beats overlapped (1)" whenever the audio device is
+   live (QC186, QC216, both muted through `-AudioMuted`), and passes with audio disabled (QC215). `Heartbeat.cs:128` counts
+   an overlap only while the other AudioSource `isPlaying` with time left, which never holds when audio is disabled, so
+   every earlier pass (IJ33, injury 4, QC215) could not have seen one. The check sits right after the pause/resume step
+   (InjuryCheck.cs:513-521), so the overlap is most likely a beat scheduled on resume over the paused take (inspection,
+   not traced). Repro: `sp.ps1 -Method InjuryCheck.Run -AudioMuted`.
+2. **ecology, EcologyCheck.World simple-tier travel (P1).** 30/1 in QC172 and QC210, 30/0 in QC211 (and in QC168 on
+   pass 2): "far from every player it still travels room to room, corner to corner along the mesh (15 simple steps,
+   longest 0.16 m, arrived in r11)" / "(8 simple steps, longest 0.14 m, arrived in r11)". It did move, step and arrive, so
+   the failing term is `h1.Tier==SimTier.Simple` or unchanged health at arrival (EcologyCheckWorld.cs:280). In the failing
+   runs the unattended phase also differs (QC172: feuds 12, declined 0, spared 4; QC168: feuds 5, declined 170). Rerun
+   with `-Method EcologyCheck.World`; adding the tier and health to the message would name the term. After sp/ecology2
+   (master 604e5fd, which changed the World trial's region clearing) it passed twice (QC218, QC219): watch, not open.
+3. **ecology, PhaseXEcosystem Deepcrawler drop (intermittent).** QC173 12/4: "kill timed out", "carve timed out", "and
+   killed", "the kill is left where it fell ... (section 37)" after "a Scavenger wandering under its perch is dropped on
+   (1 drops)"; QC212 10/0. Fixed by ecology2 900a784 (a predator follows blooded prey to its full leash); on 604e5fd QC221
+   10/0 and QC220 10/1 on another row, "and walks off toward it (39.8 m left to walk of 39.1)", which ECOLOGY_AUDIT 10 lists as
+   still intermittent with no cause established.
+4. **traps, TrapVariantCheck.Avoid run alone (intermittent).** QC182 7/2: "covering r1.pit, the Scavenger group takes it
+   over: its floor becomes area "Trap Scavenger" on the rebaked mesh" and "a Scavenger plans round its own pit (5.9 m, not
+   over the cover) while a Hound, unaware, plans straight over it (5.9 m)" (background rebuilds 8, against 32 in QC179
+   where the stage passed); QC213 and QC214 7/0. The area check likely reads the mesh before the background rebake that
+   carries the new area has finished.
+5. **rig, lean at 30 fps.** RigCheck.Lean alone, QC201 72/1: "the lean is the same at 30 and 120 frames a second (16.65
+   against 18.13 degrees ...)". Across QC192, QC201 and EC97Rig the 30 fps sprint lean reads 17.05-17.23 and 16.65 against
+   18.0-18.1 at 120 fps: a steady shortfall of 0.9-1.5 degrees against the 1 degree tolerance, so the pass inside
+   RigCheck.Run is marginal, not a fix.
+
+Captures looked at by QA this pass: Art/Super/Rig/pass3/School_Fire_Front.png and School_Divine_Front.png (both gather
+frames hold the free hand at the chest; differences are small, so R6.16-R6.26 stay Partial); Dungeon-logs/AM-captures/
+am_hider_on_beam_from_room.png (Scavenger seated on the beam, legs hanging) and am_foot_from_passage.png (two feet show under
+the beam from the passage). Not looked at: every other capture cited by owners.
+
+Ambushes after the b8484f7 merge: the 67 rows written "Done" were checked against QC208/QC209 and promoted to Done-verified
+where the rerun's lines hold; R44.1 (no loot guard), R44.6 (wounded Retreat), R45.14 (interrupt the drop), R46.9 (light
+reveal) are Partial; R47.16 Done-unverified (day 5 accepted 0 changes); R46.4/6/10/11/12 Deviation-accepted pending the
+lead's confirmation (R46.3 met three times).
+
+PhaseIIITest.Dark brazier E-hold: left with lighting as instructed (not rerun this pass; QC155 11/1 in pass 2).
+
+Unverified: network play (on hold), anything audible (the person's listening pass), build-only measurements (R22.16,
+R49.9), the two-day expedition by a person. The test copy's AudioManager.asset was set back to `m_DisableAudio: 1` after
+the muted runs.
