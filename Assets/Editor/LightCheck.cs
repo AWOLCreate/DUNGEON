@@ -35,7 +35,7 @@ public static class LightCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
         SessionState.SetString(Key,mode);
-        SessionState.SetString(Key+".Seeds",Arg("-lightSeeds",mode=="perf"?"11":mode=="vol"?"11,212":"11,3,7,212"));
+        SessionState.SetString(Key+".Seeds",Arg("-lightSeeds",mode=="perf"?"11":mode=="vol"?"11,212":mode=="clues"?"11,3,7,212,5,19,42,77,101,150":"11,3,7,212"));
         SessionState.SetInt(Key+".Boss",int.Parse(Arg("-lightBoss","212")));
         SessionState.SetString(Key+".Shafts",Arg("-perfShafts","both"));
         var list=SessionState.GetString(Key+".Seeds","11").Split(',').Select(int.Parse).ToArray();
@@ -50,6 +50,8 @@ public static class LightCheck
     public static void Perf()=>Begin("perf");
     // Section 25 checks only, on the first seed (a quicker loop while tuning).
     public static void Volume()=>Begin("vol");
+    // The generated traps' own clues (TrapMechanism.All) under ClueLights, over ten seeds so every kind turns up.
+    public static void Clues()=>Begin("clues");
     // Diagnosis of rendered-brightness drops along the seed's route (what SuperCheck.Dark counts): per metre the view's
     // brightness, the same view a frame later, the view with every point light off, the lights switched since the last
     // metre and the heading.
@@ -138,7 +140,9 @@ public static class LightCheck
                 SceneManager.LoadScene("DungeonScene");
             }
             foreach(var _ in FindWorld(old))yield return null;
-            if(si==0 || seed==bossSeed){var vol=VolumeRun(seed);while(vol.MoveNext())yield return vol.Current;var clue=ClueRun(seed);while(clue.MoveNext())yield return clue.Current;}
+            if(SessionState.GetString(Key,"")=="clues"){var only=RealClueRun(seed);while(only.MoveNext())yield return only.Current;continue;}
+            if(si==0 || seed==bossSeed){var vol=VolumeRun(seed,3);while(vol.MoveNext())yield return vol.Current;if(si==0){vol=VolumeRun(seed,2);while(vol.MoveNext())yield return vol.Current;}var clue=ClueRun(seed);while(clue.MoveNext())yield return clue.Current;}
+            {var real=RealClueRun(seed);while(real.MoveNext())yield return real.Current;}
             if(SessionState.GetString(Key,"")=="vol"){if(si+1<list.Length && list[si+1]==bossSeed){continue;}yield break;}
             var run=SeedRun(seed,seed==bossSeed);
             while(run.MoveNext())yield return run.Current;
@@ -257,7 +261,7 @@ public static class LightCheck
             float d0=back?total:0;
             Put(Floor(Along(corners,d0)),0);cc.enabled=false;
             foreach(var _ in Wait(4))yield return null;
-            float prevSeen=-1,prevRaw=-1,lastMetre=-1,travelled=0;int drops=0,small=0,rawDrops=0,views=0,skipped=0;var where=new List<string>();
+            float prevSeen=-1,prevRaw=-1,lastMetre=-1,travelled=0;int drops=0,small=0,rawDrops=0,views=0,skipped=0,lightFalls=0;float worstLight=0;string worstLightAt="";WorldMood.State? prevState=null;var where=new List<string>();
             while(travelled<total)
             {
                 travelled=Mathf.Min(total,travelled+speed/30f);
@@ -269,8 +273,19 @@ public static class LightCheck
                 if(metre==lastMetre || Mathf.Abs(d-metre)>speed/60f)continue;
                 lastMetre=metre;
                 var cam=Camera.main;
-                if(!cam || InStone(cam.transform.position)){skipped++;prevSeen=prevRaw=-1;continue;}
+                if(!cam || InStone(cam.transform.position)){skipped++;prevSeen=prevRaw=-1;prevState=null;continue;}
                 SmallSeen(cam);float plainRaw=rawSeen;float seen=SmallSeen(cam,true);views++;
+                // The same view under the light of the previous metre: what the change of light alone does to it.
+                var nowState=mood.Applied;
+                if(prevState.HasValue)
+                {
+                    float under=SmallSeen(cam);float underRaw=rawSeen;
+                    mood.Show(prevState.Value);SmallSeen(cam);float wasRaw=rawSeen;mood.Show(nowState);
+                    float fall=(wasRaw-underRaw)/Mathf.Max(1e-4f,wasRaw);
+                    if(fall>worstLight){worstLight=fall;worstLightAt=$"{metre:F0} m ({mood.Place}, {wasRaw:F3} -> {underRaw:F3})";}
+                    if(fall>.4f && wasRaw-underRaw>.01f)lightFalls++;
+                }
+                prevState=nowState;
                 // Counted: over 40% and over 0.03 of luminance (8 of 255 levels; the reported step was 0.084). Smaller falls in the
                 // near-black of the deep (a flame's own glow leaving the frame) are listed, not counted.
                 if(prevSeen>0 && seen<prevSeen*.6f && prevSeen-seen>.01f){bool big=prevSeen-seen>.03f;if(big)drops++;else small++;if(where.Count<8)where.Add($"{metre:F0} m {prevSeen:F3}->{seen:F3} ({mood.Place}{(big?"":", under 0.03")})");}
@@ -278,7 +293,11 @@ public static class LightCheck
                 prevSeen=seen;prevRaw=plainRaw;
             }
             Data($"seed {seed} rendered {name} at {speed} m/s: {views} views a metre apart ({skipped} skipped with the eye in stone), {drops} falls over 40% and 0.03 within a metre ({small} more under 0.03) in the light of the place (view with fires and lamps off, less its brightest tenth){(where.Count>0?": "+string.Join("; ",where):"")}; {rawDrops} in the plain view (where looked at: fires and lit door frames passing out of view)");
-            Ok(drops==0,$"seed {seed} rendered {name}: the light of the place never darkens by 40% within a metre ({drops} found)");
+            Data($"seed {seed} rendered {name}: the same view under the previous metre's light and this one's: largest darkening {worstLight*100:F1}% at {worstLightAt}");
+            Ok(lightFalls==0 && worstLight<.08f,$"seed {seed} rendered {name}: a metre's change of light never darkens the view by more than 8% ({lightFalls} over 40%, largest {worstLight*100:F1}%)");
+            // Listed, not judged: falls in the view itself also come from what enters and leaves it (a lit door jamb at the eye,
+            // drop-153/155 on seed 7); the check above holds the view still and changes only the light.
+            Data($"seed {seed} rendered {name}: view falls by 40% and 0.03 within a metre with fires and lamps off: {drops}");
         }
         cc.enabled=true;
         Directory.CreateDirectory("Logs/LightCheck");
@@ -320,15 +339,46 @@ public static class LightCheck
             if(i==plan.boss)z="throne";
             if(!zones.ContainsKey(z) || plan.rooms[i].width*plan.rooms[i].length>plan.rooms[zones[z]].width*plan.rooms[zones[z]].length)zones[z]=i;
         }
+        // Per zone (R24.13-17): local contrast (bright pools against dark recesses, never one flat level), what a carried
+        // light adds (it should matter in the deep and hardly at all in daylight), and no dark screen overlay anywhere.
+        int flat=0,overlays=0;float deepGain=-1,openGain=-1,deepShade=-1;string zoneLine="";
+        (float p10,float p50,float p95) Spread(){var px=shotTex.GetPixels32();var v=new float[px.Length];for(int k=0;k<px.Length;k++)v[k]=(px[k].r*.3f+px[k].g*.59f+px[k].b*.11f)/255;Array.Sort(v);return (v[v.Length/10],v[v.Length/2],v[v.Length*95/100]);}
         foreach(var (z,i) in zones.OrderBy(x=>x.Value))
         {
             var t=rooms[i];var r=plan.rooms[i];
             Put(t.position-t.forward*(r.length*.4f)+Vector3.up*.15f,t.eulerAngles.y);
             foreach(var _ in Wait(3.2f))yield return null;
             Shoot($"seed{seed}-{i:00}-{z}",out float lum);
+            var (p10,p50,p95)=Spread();
+            float spread=p95/Mathf.Max(p50,.004f);if(spread<1.5f)flat++;
+            // A dark overlay: any active screen-space graphic covering most of the screen in a dark colour, or a volume
+            // pushing exposure down.
+            foreach(var g in Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None))
+            {
+                if(!g.isActiveAndEnabled || !g.canvas || g.canvas.renderMode!=RenderMode.ScreenSpaceOverlay || g.color.a<.05f || g.canvasRenderer.GetAlpha()<.05f)continue;
+                var rc=g.rectTransform.rect;var sc=g.canvas.transform.localScale;
+                if(rc.width*sc.x<Screen.width*.8f || rc.height*sc.y<Screen.height*.8f)continue;
+                if(g.color.maxColorComponent<.3f){overlays++;Data($"seed {seed} capture {z}: full-screen dark graphic {g.name} ({g.color})");}
+            }
+            foreach(var vol in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
+                if(vol.isActiveAndEnabled && vol.weight>0 && vol.profile && vol.profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var ca) && ca.active && ca.postExposure.overrideState && ca.postExposure.value<-.01f){overlays++;Data($"seed {seed} capture {z}: volume {vol.name} exposure {ca.postExposure.value:F2}");}
+            // A carried light: the Mage's Light on the player's shoulder.
+            var orb=ConjuredLight.Cast(p.transform,LightKind.MageLight);
+            foreach(var _ in Wait(1.2f))yield return null;
+            Shoot(null,out float withOrb);
+            if(orb)orb.End();
+            foreach(var _ in Wait(.6f))yield return null;
+            float gain=(withOrb-lum)/Mathf.Max(lum,.004f);
+            if(mood.Shade>deepShade){deepShade=mood.Shade;deepGain=gain;}
+            if(z=="outer-shallow")openGain=gain;
+            zoneLine+=$" {z}: 10/50/95% {p10:F3}/{p50:F3}/{p95:F3} (spread {spread:F1}), carried light +{gain*100:F0}%;";
             Seen(false,$"seed{seed}-{i:00}-{z}-novolume");Seen(true);
             Data($"seed {seed} capture {z} (room {i}, depth {w.RoomDepth(i):F2}, shade {mood.Shade:F2}): mean brightness {lum:F3}");
         }
+        Data($"seed {seed} zones:{zoneLine}");
+        Ok(flat==0,$"seed {seed}: every zone keeps local contrast (brightest 5% at least 1.5x the median; {flat} flat of {zones.Count})");
+        Ok(overlays==0,$"seed {seed}: no dark screen overlay or exposure cut stands in for the lighting ({overlays} found over {zones.Count} zones)");
+        Ok(deepGain>.25f && (openGain<0 || openGain<deepGain*.5f),$"seed {seed}: a carried light matters in the deepest zone (+{deepGain*100:F0}% at shade {deepShade:F2}) and far less in daylight ({(openGain<0?"no daylight capture":$"+{openGain*100:F0}%")})");
         // ---- Overnight extension: no visited room relights ----
         if(plan.day<3 && !bossSeed)
         {
@@ -366,6 +416,87 @@ public static class LightCheck
     // seam, three holes in an odd stone) built 6 m ahead in the deepest passage of the route, seen with and without its
     // clue light. The traps measured 0.036 peak change for such a clue in a deep passage (mean view 0.027). The clue must
     // stand out (peak change at least 0.08) while the view as a whole stays dark (mean up by under 0.006).
+    // The generated traps themselves (TrapMechanism.All, section 41): each one in a shaded place, seen from a standing spot
+    // 4 to 7 m off with a clear line to its clue, the way the traps pass looked from doorways. Its clue must stand out under
+    // its clue light while the view stays dark; the dart trap's figures are reported against the traps pass's 0.027 mean.
+    static IEnumerator<object> RealClueRun(int seed)
+    {
+        var w=KistaWorld.Live;var clueLights=ClueLights.Live;if(!clueLights)yield break;
+        WorldMood.ForceHour=13;
+        var traps=TrapMechanism.All.Where(t=>t && ClueLights.ClueBounds(t.transform,out _)).ToList();
+        Data($"seed {seed}: {traps.Count} generated traps with clues ({string.Join(", ",traps.GroupBy(t=>t.Kind).Select(g=>$"{g.Count()} {g.Key}"))})");
+        var cc=p.GetComponent<CharacterController>();
+        var view=p.GetComponent<StarterAssets.FirstPersonController>().CinemachineCameraTarget.transform;
+        int tested=0,readable=0,dark=0;float dartMean=-1,dartBefore=-1,dartAfter=-1;
+        foreach(var trap in traps.OrderBy(t=>t.Kind=="darts"?0:1))
+        {
+            if(tested>=6)break;
+            ClueLights.ClueBounds(trap.transform,out var b);
+            if(!w.LightAt(b.center,out var ls) || ls.shade<.5f)continue;
+            // Clue parts placed inside other geometry (a pillar, a wall) cannot be seen whatever the light: listed for the traps owner.
+            var buried=trap.GetComponentsInChildren<Renderer>().Where(r=>r.name.StartsWith("Clue") && r.enabled)
+                .Where(r=>Physics.OverlapSphere(r.bounds.center,.01f,~0,QueryTriggerInteraction.Ignore).Any(c=>!c.transform.IsChildOf(trap.transform) && !c.transform.IsChildOf(p.transform)))
+                .Select(r=>$"{r.transform.parent?.name}/{r.name}").Distinct().ToList();
+            if(buried.Count>0)Data($"seed {seed} trap {trap.Kind} '{trap.id}': clue parts inside other geometry: {string.Join(", ",buried)}");
+            // A standing spot with a clear view of the clue.
+            var stands=new List<Vector3>();
+            for(int k=0;k<24 && stands.Count<6;k++)
+            {
+                float ang=k*15f,r=4+(k%3);
+                var tryAt=b.center+Quaternion.Euler(0,ang,0)*Vector3.forward*r;
+                if(!UnityEngine.AI.NavMesh.SamplePosition(tryAt,out var hit,1.2f,UnityEngine.AI.NavMesh.AllAreas))continue;
+                var eye=hit.position+Vector3.up*1.6f;
+                // Every clue part in clear sight (a pillar or a door jamb in front of it does not count as a view of it).
+                bool clear=true;
+                foreach(var part in trap.GetComponentsInChildren<Renderer>().Where(r=>r.name.StartsWith("Clue") && r.enabled))
+                {
+                    var c=part.bounds.center;
+                    if(Physics.Linecast(eye,c,out var block,~0,QueryTriggerInteraction.Ignore) && !block.collider.transform.IsChildOf(trap.transform) && Vector3.Distance(block.point,c)>Mathf.Max(.15f,part.bounds.extents.magnitude)){clear=false;break;}
+                }
+                if(!clear)continue;
+                stands.Add(hit.position);
+            }
+            // The stand with the best view of the clue: the most pixels the clue changes in the dark, its light off (a pillar
+            // without a collider can still hide it from a stand the line test passed).
+            bool seen=false;int bestPx=0;string bestLine=null;float bMean=0,bBefore=0,bAfter=0,bUp=0;
+            foreach(var standAt in stands)
+            {
+            Vector3? stand=standAt;
+            var fwd=b.center-stand.Value;fwd.y=0;
+            Put(stand.Value,Quaternion.LookRotation(fwd).eulerAngles.y);cc.enabled=false;
+            var to=b.center-view.position;view.localRotation=Quaternion.Euler(Mathf.Atan2(-to.y,new Vector2(to.x,to.z).magnitude)*Mathf.Rad2Deg,0,0);
+            foreach(var _ in Wait(2))yield return null;
+            var parts=trap.GetComponentsInChildren<Renderer>().Where(r=>r.name.StartsWith("Clue") && r.enabled).ToArray();
+            var mine=clueLights.GetComponentsInChildren<Light>().Where(l=>l.enabled).ToArray();
+            float[] View(){Shoot(null,out _);var px=shotTex.GetPixels32();var v=new float[px.Length];for(int i=0;i<px.Length;i++)v[i]=(px[i].r*.3f+px[i].g*.59f+px[i].b*.11f)/255;return v;}
+            float Peak(float[] a,float[] c){float pk=0;for(int i=0;i<a.Length;i++)pk=Mathf.Max(pk,Mathf.Abs(a[i]-c[i]));return pk;}
+            foreach(var l in mine)l.enabled=true;
+            foreach(var r in parts)r.enabled=false;var bareLit=View();
+            foreach(var r in parts)r.enabled=true;var withLit=View();
+            foreach(var l in mine)l.enabled=false;var unlit=View();
+            foreach(var r in parts)r.enabled=false;var bare=View();
+            foreach(var r in parts)r.enabled=true;foreach(var l in mine)l.enabled=true;
+            float before=Peak(bare,unlit),after=Peak(bareLit,withLit),mean=unlit.Average(),up=withLit.Average()-mean;
+            int px=0;for(int i=0;i<bare.Length;i++)if(Mathf.Abs(bare[i]-unlit[i])>.004f || Mathf.Abs(bareLit[i]-withLit[i])>.004f)px++;
+            if(px<=bestPx)continue;
+            bestPx=px;seen=true;bMean=mean;bBefore=before;bAfter=after;bUp=up;
+            foreach(var l in mine)l.enabled=true;Shoot($"seed{seed}-trap-{trap.Kind}-{tested}-lit",out _);foreach(var l in mine)l.enabled=false;Shoot($"seed{seed}-trap-{trap.Kind}-{tested}-unlit",out _);foreach(var l in mine)l.enabled=true;
+            bestLine=$"seed {seed} trap {trap.Kind} '{trap.id}' at shade {ls.shade:F2}, seen from {Vector3.Distance(stand.Value,b.center):F1} m (best of {stands.Count} stands, clue on {px} pixels): view mean {mean:F3}; clue peak change {before:F3} without its light, {after:F3} with ({mine.Length} clue lights near); view mean up {up:F4}";
+            }
+            if(seen)
+            {
+                Data(bestLine);
+                tested++;if(bAfter>=.08f)readable++;if(bUp<.006f)dark++;
+                if(trap.Kind=="darts" && dartMean<0){dartMean=bMean;dartBefore=bBefore;dartAfter=bAfter;}
+            }
+            if(!seen && stands.Count>0)Data($"seed {seed} trap {trap.Kind} '{trap.id}': its clue changes no pixel from any of {stands.Count} clear stands (not counted)");
+        }
+        view.localRotation=Quaternion.identity;cc.enabled=true;WorldMood.ForceHour=-1;
+        if(tested==0){Data($"seed {seed}: no generated trap stands in a shaded place with a clear view of its clue");yield break;}
+        if(dartMean>=0)Data($"seed {seed} dart trap clue: view mean luminance {dartMean:F3}, clue peak change {dartBefore:F3} -> {dartAfter:F3} with its clue light");
+        Ok(readable==tested,$"seed {seed}: every generated trap clue in the shade stands out under its clue light ({readable} of {tested} at a peak change of 0.08 or more)");
+        Ok(dark==tested,$"seed {seed}: no clue light lifts the dark around it ({dark} of {tested} with the view mean up under 0.006)");
+    }
     static IEnumerator<object> ClueRun(int seed)
     {
         var w=KistaWorld.Live;var clueLights=ClueLights.Live;
@@ -391,26 +522,19 @@ public static class LightCheck
         if(spot<0)yield break;
         var eye=Floor(Along(corners,spot));var at=Floor(Along(corners,spot+6f));var fwd=at-eye;fwd.y=0;fwd.Normalize();
         Put(eye,Quaternion.LookRotation(fwd).eulerAngles.y);var cc=p.GetComponent<CharacterController>();cc.enabled=false;
-        // The dart trap's clue in the floor's own stone.
-        Material stone=null;foreach(var h in Physics.RaycastAll(at+Vector3.up,Vector3.down,2,~0,QueryTriggerInteraction.Ignore))if(h.collider.GetComponent<Renderer>()){stone=h.collider.GetComponent<Renderer>().sharedMaterial;break;}
-        var root=new GameObject("Test dart trap").transform;root.SetPositionAndRotation(at,Quaternion.LookRotation(fwd));
-        GameObject Part(string name,Vector3 pos,Vector3 size,Color tint)
-        {
-            var g=GameObject.CreatePrimitive(PrimitiveType.Cube);Object.DestroyImmediate(g.GetComponent<Collider>());g.name=name;g.transform.SetParent(root,false);
-            g.transform.localPosition=pos;g.transform.localScale=size;var r=g.GetComponent<Renderer>();
-            if(stone)r.sharedMaterial=stone;var mpb=new MaterialPropertyBlock();mpb.SetColor("_BaseColor",tint);r.SetPropertyBlock(mpb);return g;
-        }
-        Part("Clue seam",new Vector3(0,.004f,0),new Vector3(.62f,.008f,.62f),new Color(.3f,.3f,.3f));
-        Part("Clue plate",new Vector3(0,.02f,0),new Vector3(.5f,.04f,.5f),Color.white);
-        for(int k=0;k<3;k++)Part("Clue hole",new Vector3(-.12f+k*.12f,.042f,0),new Vector3(.04f,.004f,.04f),Color.black);
-        ClueLights.Extra.Add(root);
+        // A real dart trap (section 41's DartTrap, through TrapVariant.Spawn as TrapDirectorVariants places one in a passage):
+        // its proud slab and gap on the floor 6 m ahead, its holes and odd stone in the wall to the right at waist height.
+        float half=2.6f;if(Physics.Raycast(at+Vector3.up*1.05f,Vector3.Cross(Vector3.up,fwd),out var wallHit,8,~0,QueryTriggerInteraction.Ignore))half=wallHit.distance-.01f;
+        var dart=TrapVariant.Spawn<DartTrap>(KistaWorld.Live.transform,"lightcheck.darts","lightcheck",at,Quaternion.LookRotation(fwd),seed,"",x=>x.span=half);
+        var root=dart.transform;
+        Ok(TrapMechanism.All.Contains(dart),$"seed {seed}: the dart trap is a real TrapMechanism ({dart.Kind}, launcher wall {half:F1} m to the side)");
         foreach(var _ in Wait(3))yield return null;
-        var parts=root.GetComponentsInChildren<Renderer>();
+        var parts=root.GetComponentsInChildren<Renderer>().Where(r=>r.name.StartsWith("Clue")).ToArray();
         float[] View(){Shoot(null,out _);var px=shotTex.GetPixels32();var v=new float[px.Length];for(int i=0;i<px.Length;i++)v[i]=(px[i].r*.3f+px[i].g*.59f+px[i].b*.11f)/255;return v;}
         (float peak,float mean) Diff(float[] a,float[] b){float pk=0,m=0;for(int i=0;i<a.Length;i++){float d=Mathf.Abs(a[i]-b[i]);pk=Mathf.Max(pk,d);m+=b[i];}return (pk,m/b.Length);}
         // Looking at the clue, the way a wary player scans the floor ahead.
         var view=p.GetComponent<StarterAssets.FirstPersonController>().CinemachineCameraTarget.transform;
-        var toClue=at-view.position;view.localRotation=Quaternion.Euler(Mathf.Atan2(-toClue.y,new Vector2(toClue.x,toClue.z).magnitude)*Mathf.Rad2Deg,0,0);
+        var toClue=Vector3.Lerp(at,dart.launcher.position,.35f)-view.position;view.localRotation=Quaternion.Euler(Mathf.Atan2(-toClue.y,new Vector2(toClue.x,toClue.z).magnitude)*Mathf.Rad2Deg,0,0);
         foreach(var _ in Wait(1))yield return null;
         // Four renders in the same frame (nothing else may change between them): clue hidden or shown, its light off or on.
         int lit=clueLights.Lit;var mine=clueLights.GetComponentsInChildren<Light>().Where(l=>l.enabled).ToArray();
@@ -424,18 +548,21 @@ public static class LightCheck
         view.localRotation=Quaternion.identity;
         var before=Diff(bare,unlit);var after=Diff(bareLit,withLit);
         float meanBare=bare.Average(),meanLit=withLit.Average();
-        Data($"seed {seed} trap clue 6 m ahead in a passage of shade {bestShade:F2}: {lit} clue light(s); clue peak change {before.peak:F3} without, {after.peak:F3} with; view mean {meanBare:F3} bare, {unlit.Average():F3} with the clue, {meanLit:F3} with clue and light");
+        Data($"seed {seed} dart trap clue (real DartTrap) 6 m ahead in a passage of shade {bestShade:F2}: {lit} clue light(s); clue peak change {before.peak:F3} without, {after.peak:F3} with; view mean {meanBare:F3} bare, {unlit.Average():F3} with the clue, {meanLit:F3} with clue and light");
         Ok(lit>=1 && after.peak>=.08f && after.peak>before.peak,$"seed {seed}: a trap clue in the deep stands out under its clue light (peak change {before.peak:F3} -> {after.peak:F3})");
         Ok(meanLit-unlit.Average()<.006f,$"seed {seed}: the clue light does not lift the dark around it (view mean up {meanLit-unlit.Average():F4})");
-        ClueLights.Extra.Remove(root);Object.Destroy(root.gameObject);cc.enabled=true;WorldMood.ForceHour=-1;
+        Data($"seed {seed} dart trap clue: view mean luminance {unlit.Average():F3} without its clue light, {meanLit:F3} with; clue peak change {before.peak:F3} -> {after.peak:F3}");
+        Object.Destroy(root.gameObject);cc.enabled=true;WorldMood.ForceHour=-1;
     }
-    static IEnumerator<object> VolumeRun(int seed)
+    static IEnumerator<object> VolumeRun(int seed,int quality)
     {
         Time.captureFramerate=30;
         var w=KistaWorld.Live;var plan=w.plan;var rooms=RoomsOf(w);var vol=VolumetricShafts.Live;var tune=VolumetricTuning.Live;
         Ok(vol && vol.isActiveAndEnabled,$"seed {seed}: the volumetric light is installed and its shader is supported");
         if(!vol || !vol.isActiveAndEnabled)yield break;
-        tune.quality=3;WorldMood.ForceHour=13;
+        tune.quality=quality;WorldMood.ForceHour=13;
+        string how=quality>=3?"ray-marched":"geometry";
+        Ok(quality<3 || vol.Marching,$"seed {seed}: the high tier ray-marches the scattering at 1/{tune.resolution} resolution, {tune.marchSamples} samples a ray");
         foreach(var _ in Wait(.5f))yield return null;
         Data($"seed {seed}: {vol.Shafts} shafts built ({plan.rooms.Count} rooms)");
         // A ruined court at midday: shafts down through the open roof.
@@ -449,10 +576,10 @@ public static class LightCheck
             float off=Seen(false,$"seed{seed}-court{court}-shafts-off"),on=Seen(true,$"seed{seed}-court{court}-shafts-on");
             courtGain=on-off;
             Data($"seed {seed} court room {court} at 13:00: {vol.ShaftsLit} shafts lit, {vol.Glows} glows; mean brightness {off:F4} off, {on:F4} on");
-            Ok(vol.ShaftsLit>0 && courtGain>.002f,$"seed {seed}: sun shafts stand in the roofless court at midday and show ({courtGain:+0.0000;-0.0000})");
+            Ok(vol.ShaftsLit>0 && courtGain>.002f,$"seed {seed} ({how}): sun shafts stand in the roofless court at midday and show ({courtGain:+0.0000;-0.0000})");
             WorldMood.ForceHour=23.5f;foreach(var _ in Wait(.3f))yield return null;
             float offN=Seen(false),onN=Seen(true);
-            Ok(onN-offN<courtGain,$"seed {seed}: at night the court's shafts are fainter (moonlight, {onN-offN:+0.0000;-0.0000} against {courtGain:+0.0000;-0.0000})");
+            Ok(onN-offN<courtGain,$"seed {seed} ({how}): at night the court's shafts are fainter (moonlight, {onN-offN:+0.0000;-0.0000} against {courtGain:+0.0000;-0.0000})");
             WorldMood.ForceHour=13;
         }
         else Data($"seed {seed}: no roofless court");
@@ -466,7 +593,7 @@ public static class LightCheck
             foreach(var _ in Wait(3.2f))yield return null;
             float off=Seen(false,$"seed{seed}-passage-off"),on=Seen(true,$"seed{seed}-passage-on");
             Data($"seed {seed} enclosed passage {deepWay.id}: {vol.Glows} glows; brightness {off:F4} off, {on:F4} on");
-            Ok(on-off<Mathf.Max(.002f,courtGain*.5f),$"seed {seed}: an enclosed passage stays clearer than a shaft ({on-off:+0.0000;-0.0000})");
+            Ok(on-off<Mathf.Max(.002f,courtGain*.5f),$"seed {seed} ({how}): an enclosed passage stays clearer than a shaft ({on-off:+0.0000;-0.0000})");
         }
         // A fire seen across open floor glows; the same kind of fire behind a wall adds nothing.
         var fires=w.Flames.Select(f=>f.at).ToList();
@@ -499,8 +626,8 @@ public static class LightCheck
             Seen(true,$"seed{seed}-fire-{(name=="in view"?"seen":"walled")}-on");float onC=centre;int drawn=vol.Glows;
             vol.Solo=null;
             Data($"seed {seed} fire {name} {Vector3.Distance(spot.Value,fire):F1} m away: its glow drawn {drawn}; centre of view brightness {offC:F4} off, {onC:F4} on");
-            if(name=="in view")Ok(drawn==1 && onC-offC>.002f,$"seed {seed}: a fire in view scatters a glow into the air ({onC-offC:+0.0000;-0.0000} at the centre of view)");
-            else Ok(drawn==1 && Mathf.Abs(onC-offC)<.001f,$"seed {seed}: a fire behind a wall shows nothing through the stone ({onC-offC:+0.0000;-0.0000} at the centre of view, glow drawn behind it)");
+            if(name=="in view")Ok(drawn==1 && onC-offC>.002f,$"seed {seed} ({how}): a fire in view scatters a glow into the air ({onC-offC:+0.0000;-0.0000} at the centre of view)");
+            else Ok((quality>=3?drawn==0:drawn==1) && Mathf.Abs(onC-offC)<.001f,$"seed {seed} ({how}): a fire behind a wall shows nothing through the stone ({onC-offC:+0.0000;-0.0000} at the centre of view, {(quality>=3?"left out of the march: no line of sight":"glow drawn behind it, hidden by depth")})");
         }
         // A spell's light that comes and goes takes part like any other.
         var spell=new GameObject("Test spell light").AddComponent<Light>();spell.type=LightType.Point;spell.color=new Color(.55f,.3f,1);spell.intensity=3;spell.range=8;
@@ -508,7 +635,7 @@ public static class LightCheck
         int before=vol.Glows;foreach(var _ in Wait(1.2f))yield return null;
         bool joined=false;foreach(var _ in Wait(.2f)){joined|=vol.Glows>before || vol.Glows>=tune.participatingLights;yield return null;}
         Object.Destroy(spell.gameObject);
-        Ok(joined,$"seed {seed}: a transient spell light gets its glow ({before} -> {vol.Glows})");
+        Ok(joined,$"seed {seed} ({how}): a transient spell light gets its glow ({before} -> {vol.Glows})");
         // Tiers.
         var tiers=new StringBuilder();bool tiersOk=true;
         foreach(int q in new[]{0,1,2,3})
@@ -516,14 +643,15 @@ public static class LightCheck
             tune.quality=q;
             if(court>=0){var t=rooms[court];var r=plan.rooms[court];Put(t.position-t.forward*(r.length*.42f)+Vector3.up*.15f,t.eulerAngles.y);}
             foreach(var _ in Wait(.4f))yield return null;
-            int dust=Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Count(x=>x.name=="Dust" && x.gameObject.activeInHierarchy);
-            tiers.Append($" tier {q}: {vol.Glows} glows, {vol.ShaftsLit} shafts, {dust} dust;");
+            int dust=Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Count(x=>x.name=="Dust" && x.transform.parent && x.transform.parent.name=="Shaft" && x.gameObject.activeInHierarchy);
+            tiers.Append($" tier {q}: {vol.Glows} {(vol.Marching?"marched lights":"glows")}, {vol.ShaftsLit} shafts, {dust} dust;");
             if(q==0 && (vol.Glows>0 || vol.ShaftsLit>0))tiersOk=false;
             if(q==1 && vol.ShaftsLit>0)tiersOk=false;
             if(q<3 && dust>0)tiersOk=false;
+            if(q==3 && !vol.Marching || q<3 && vol.Marching)tiersOk=false;
             if(court>=0 && q>=2 && vol.ShaftsLit==0)tiersOk=false;
         }
-        Ok(tiersOk,$"seed {seed}: quality tiers fall back in order (off; glows only; plus shafts; plus dust):{tiers}");
+        Ok(tiersOk,$"seed {seed}: quality tiers fall back in order (off; glows only; plus geometry shafts; ray-marched plus dust):{tiers}");
         tune.quality=-1;tune.enabled=true;WorldMood.ForceHour=-1;
         foreach(var _ in Wait(.3f))yield return null;
         // The throne hall's high window.
