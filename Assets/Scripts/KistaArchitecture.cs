@@ -46,7 +46,7 @@ public sealed partial class KistaWorld
         string lay=kind?.plan??"Hall",dress=kind?.dress??(!own && r.theme=="Gate"?"Lair":"None");
         bool cavern=lay=="Rock";
         var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):cavern?"Moss":deep?"Vault":court?"Moss":"Court";
-        if(r.theme=="Gallery")Undercroft(x,z,deep);
+        if(r.theme=="Gallery")Undercroft(x,z,deep,r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link),hue);
         else if(lay=="Pit" || lay=="Garden")Pit(x,z,deep,wall,kind.pit,kind.minWidth>0);
         else if(lay=="Basin")Basin(x,z,deep,kind.pit);
         else Floor(r.width,r.length,0,0,0,deep);
@@ -57,7 +57,8 @@ public sealed partial class KistaWorld
             var rot=Quaternion.Euler(0,angle,0);
             Vector3 At(float u,float y,float v=0)=>rot*new Vector3(u,y,dist+v);
             bool seal=index==plan.last && i==0 && plan.day<3;
-            bool opening=!string.IsNullOrEmpty(r.ports[i].link) || seal || index==0 && i==2;
+            // The Gallery's stair door is reached from below (the tunnel off the spiral's foot): its wall stays whole.
+            bool opening=!string.IsNullOrEmpty(r.ports[i].link) && !(r.theme=="Gallery" && r.ports[i].kind==KistaPlan.StairPort) || seal || index==0 && i==2;
             float gap=opening?(throne?4:2.3f):0;
             for(int sign=-1;sign<=1;sign+=2)
             {
@@ -227,7 +228,7 @@ public sealed partial class KistaWorld
             Box(at+Vector3.up*.6f,new(1.5f,1.2f,1.5f));
         }
     }
-    void Undercroft(float x,float z,bool deep)
+    void Undercroft(float x,float z,bool deep,bool descent=false,int hue=0)
     {
         // Cut the shaft out of the floor instead of covering the stairs with a collider.
         Floor(x+2,2*z,0,1-x*.5f,0,deep);
@@ -239,6 +240,13 @@ public sealed partial class KistaWorld
         {
             float yaw=i*90;
             var side=axis+Quaternion.Euler(0,yaw,0)*Vector3.forward*4.23f;
+            if(i==0 && descent)
+            {
+                // The north wall opens at its east end, under the stair's highest treads (2.9 m clear below them).
+                Piece("Vault",new Vector3(4.35f,-3.6f,4.23f),0,5.1f/3.85f,.72f);
+                Box(new Vector3(4.35f,-1.8f,4.23f),new(5.1f,3.6f,.45f),0);
+                continue;
+            }
             Piece("Vault",side-Vector3.up*3.6f,yaw,2.18f,.72f);
             Box(side-Vector3.up*1.8f,new(8.4f,3.6f,.45f),yaw);
             if(i==0)continue;
@@ -258,6 +266,26 @@ public sealed partial class KistaWorld
             Box(tread-Vector3.up*.13f,new(.974f,.26f,2.96f),yaw);
         }
         Fire(new(8.85f,-3.6f,-2.85f),deep?1:0);
+        if(descent)UnderTunnel(x,hue);
+    }
+    // From the foot of the spiral: through the north wall's doorway and east under the Gallery's floor to its east wall,
+    // where the stair passage to the lower level begins (KistaPlan.Descent; its door is at x, UndercroftTunnelZ).
+    void UnderTunnel(float x,int hue)
+    {
+        float y=-KistaPlan.UndercroftDepth,zc=KistaPlan.UndercroftTunnelZ,w0=6.9f,half=1.6f;
+        float len=x-w0,mid=(x+w0)*.5f;
+        Floor(len,2*half+.5f,y,mid,zc-.25f,true);
+        // North wall the whole way; south wall from the undercroft's corner to the Gallery's wall; a west end.
+        Piece("Vault",new Vector3(mid,y,zc+half+.15f),0,len/3.85f,.72f);
+        Box(new Vector3(mid,y*.5f,zc+half+.15f),new(len,-y,.3f),0);
+        float s0=10.45f,slen=x-s0;
+        Piece("Vault",new Vector3((x+s0)*.5f,y,zc-half-.15f),180,slen/3.85f,.72f);
+        Box(new Vector3((x+s0)*.5f,y*.5f,zc-half-.15f),new(slen,-y,.3f),0);
+        Piece("Vault",new Vector3(w0-.15f,y,zc),270,2*half/3.85f,.72f);
+        Box(new Vector3(w0-.15f,y*.5f,zc),new(.3f,-y,2*half),0);
+        // The stair passage is wider than the tunnel: its mouth is closed round the tunnel, below the Gallery's floor.
+        foreach(int s in new[]{-1,1})Box(new Vector3(x+.15f,y*.5f,zc+s*(half+1.0f)),new(.3f,-y,1.7f),0);
+        Fire(new Vector3(mid,y,zc+half-.35f),hue);
     }
     // A passage follows its steps wherever they turn. Floor and roof are laid between mitred joints, so a curve shows no
     // gap and no overlap; each wall is lengthened on the outside of a turn and shortened on the inside to meet its neighbour.
