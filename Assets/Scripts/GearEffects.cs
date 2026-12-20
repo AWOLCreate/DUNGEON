@@ -330,6 +330,8 @@ public sealed class GearEffects : MonoBehaviour
         // Times the price of the Magic Conduit in hand (section 13 per-conduit traits, EquipmentCasting.ManaPrice).
         return (g?1-g.catalyst:1)*EquipmentCasting.ManaPrice(who);
     }
+    // The same for one spell: only the conduit that does that spell's work sets its price (a spell needing none pays none).
+    public static float Mana(Component who,AbilityDefinition spell){var g=Of(who);return (g?1-g.catalyst:1)*EquipmentCasting.ManaPrice(who,spell);}
     // Extra strength for the disciplines a set attunes (Arcana, Cryomancy, Gravity Magic).
     public static float School(Component who,AbilityDiscipline d)
     {
