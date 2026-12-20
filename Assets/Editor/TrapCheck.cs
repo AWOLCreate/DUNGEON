@@ -262,6 +262,21 @@ public static class TrapCheck
         Ok(wire.State==TrapState.Triggered && wire.TrippedBy=="Hound",$"a Hound that does not know the line rushes through and trips it (by {wire.TrippedBy})");
         Object.Destroy(hound.gameObject);
         foreach(var _ in Wait(1.5f))yield return null;
+        // The player trips a line that kills a creature under the stones: the world's hazard did it, not the player.
+        wire.Repair("Scavenger",out _);
+        var under=Spawn("Scavenger",new Vector3(wire.Drop.x,wire.WireY-TrapTuning.Live.wireHeight,wire.Drop.z));
+        foreach(var _ in Frames(2))yield return null;
+        under.Life.ConfigureState(10,10,false);
+        string blamedDuring=null;void Blame(Health h,int n){if(h==under.Life)blamedDuring=TrapDamage.Current;}
+        Health.AnyDamage+=Blame;
+        foreach(var _ in Cross(p,wire,-1.6f,.6f,.02f,.15f))yield return null;
+        for(float t=0;t<2.5f;t+=Time.deltaTime){if(under && !under.Life.IsDead)under.transform.position=new Vector3(wire.Drop.x,wire.WireY-TrapTuning.Live.wireHeight,wire.Drop.z);yield return null;}
+        Health.AnyDamage-=Blame;
+        bool ukilled=TrapDamage.Last(under.Life,out var uh);
+        Ok(wire.TrippedBy=="player" && ukilled && uh.killed && uh.triggeredBy=="player" && !TrapDamage.PlayerCredit(uh) && blamedDuring==wire.id,
+            $"a creature killed by stones the player released is the trap's kill (triggered by {uh.triggeredBy}, source {wire.id}): no player credit, the hazard stays the world's");
+        Object.Destroy(under.gameObject);
+        foreach(var _ in Wait(1))yield return null;
         // An alarm line: a loud mechanism stimulus at the peg that nearby creatures hear.
         wire.Repair("Scavenger",out _);wire.payload=Tripwire.Payload.Alarm;
         SenseTuning.Live.hearing=true;

@@ -321,7 +321,7 @@ public sealed class SpikePit : TrapMechanism
             if(h)
             {
                 if(h.IsDead || Mathf.Abs(TrapWeight.Feet(h)-FloorY)>.35f || !InHole(h.transform.position))continue;
-                if(h.TryGetComponent<MonsterBrain>(out var m) && Knows(m))continue;
+                if(Boss(h) || h.TryGetComponent<MonsterBrain>(out var m) && Knows(m))continue;
                 w=TrapWeight.Of(h);
             }
             else
@@ -448,6 +448,8 @@ public sealed class SpikePit : TrapMechanism
         float feet=TrapWeight.Feet(h);
         falls.TryGetValue(h,out var f);
         var brain=h.GetComponent<MonsterBrain>();
+        // A boss is not caught; a creature wider than the opening straddles it (its weight still broke the cover).
+        if(Boss(h) || brain && Width(h)>Mathf.Min(half.x,half.y)*2-.1f)return;
         if(f!=null && f.climb>=0){Climb(h,f);return;}
         // Back up at floor level (climbed, lifted, carried): the next drop is a new fall.
         if(f!=null && f.damaged && feet>FloorY-.2f){falls.Remove(h);f=null;}
@@ -502,6 +504,7 @@ public sealed class SpikePit : TrapMechanism
         h.transform.position=p;
         if(t>=1){f.climb=-1;falls.Remove(h);Climbed++;}
     }
+    static float Width(Health h)=>h.TryGetComponent<CapsuleCollider>(out var cap)?cap.radius*2*Mathf.Max(Mathf.Abs(h.transform.lossyScale.x),Mathf.Abs(h.transform.lossyScale.z)):.6f;
     static void Place(Health h,Vector3 at)
     {
         if(h.TryGetComponent<CharacterController>(out var cc)){bool on=cc.enabled;cc.enabled=false;h.transform.position=at;cc.enabled=on;}

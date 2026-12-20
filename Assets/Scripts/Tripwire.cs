@@ -176,7 +176,7 @@ public sealed class Tripwire : TrapMechanism
             {
                 float u=Param(pos);
                 float low=Mathf.Min(was.feet,feet)-WireY;
-                bool knows=body.TryGetComponent<MonsterBrain>(out var m) && Knows(m);
+                bool knows=Boss(body) || body.TryGetComponent<MonsterBrain>(out var m) && Knows(m);
                 if(u>-.05f && u<1.05f && low<clearance && !knows)Trip(TrapWeight.Name(body));
             }
             track[body]=(s,feet);

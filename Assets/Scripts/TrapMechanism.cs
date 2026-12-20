@@ -46,6 +46,8 @@ public abstract class TrapMechanism : MonoBehaviour
     // A real repair: re-arms a trap that has fired or been made safe, where its kind allows. Section 48 hooks call it.
     public abstract bool Repair(string by,out string why);
     public bool Knows(MonsterBrain m)=>m && m.data && owner!="" && m.data.tribe.ToString()==owner;
+    // Boss rule (section 42): a boss is not caught by the ruins' traps (its fight has its own rules and its own hall).
+    public static bool Boss(Component c)=>c && c.GetComponentInParent<KistaSovereign>();
     public static bool Host=>!DungeonParty.Guest;
     // The local player's swing this frame, if it is live: who, its reach, whether it is heavy.
     protected static bool Swinging(out PlayerAttack who,out float reach,out bool heavy)
