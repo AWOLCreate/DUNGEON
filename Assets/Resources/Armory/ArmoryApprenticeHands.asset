@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Apprentice Wraps
   description: Light robes. They do not help or hinder casting.
   rarity: Common
-  icon: {fileID: 2800000, guid: 3b0426b830a221443ac56bfe3c7c1787, type: 2}
+  icon: {fileID: 2800000, guid: 01e70aaa9fbaf8c4589d7375e7c31c3b, type: 3}
   category: 3
   slot: 6
   worldPrefab: {fileID: 3352975634692535027, guid: 76eb80ef205e9c244bf5554feafb59f2, type: 3}

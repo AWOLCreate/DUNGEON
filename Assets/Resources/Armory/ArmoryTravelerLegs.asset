@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Traveler's Trousers
   description: 'Plain travelling clothes: almost no protection and almost no weight.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 80d50c196613f40449cb381f5e9c70a2, type: 2}
+  icon: {fileID: 2800000, guid: 90c50801e864bf14aa1b9c4be12e61c1, type: 3}
   category: 3
   slot: 5
   worldPrefab: {fileID: 4615128204331214161, guid: 381f09f573539014698afbf7a6bf8749, type: 3}

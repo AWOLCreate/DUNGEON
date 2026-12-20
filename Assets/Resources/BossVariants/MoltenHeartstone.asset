@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Molten Heartstone
   description: 
   rarity: Royal
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 5f3f48fc07eb3684d9df20a2eb698b89, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 1425970676060205015, guid: 2798bf8aa1b778f4591dd84a28f1208e, type: 3}

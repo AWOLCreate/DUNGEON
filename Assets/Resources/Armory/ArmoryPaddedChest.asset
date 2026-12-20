@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'Thick quilted cloth: more protection than leather, more weight, a
     low price.'
   rarity: Common
-  icon: {fileID: 2800000, guid: 43bcc441638dc9a4c8f3a6bc9022d8f0, type: 2}
+  icon: {fileID: 2800000, guid: 070bec01f4bec084b975c0a7707871d0, type: 3}
   category: 3
   slot: 4
   worldPrefab: {fileID: 8745250456995503754, guid: ba02401bda6f84f478fb78fecd026938, type: 3}

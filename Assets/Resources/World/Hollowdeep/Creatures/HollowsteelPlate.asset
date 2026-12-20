@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'A plate of the Colossus''s armour: pale steel, lighter than iron
     and harder than any forged since.'
   rarity: Rare
-  icon: {fileID: 2800000, guid: 517441973a4b9da40ac0857f4bfc98bc, type: 3}
+  icon: {fileID: 2800000, guid: f761a114133ed964a84ee22769db4592, type: 3}
   category: 0
   slot: 0
   worldPrefab: {fileID: 485017417899759849, guid: 5f9b7c782745fbc48b3152230b45a484, type: 3}

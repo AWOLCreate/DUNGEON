@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Azure Relic
   description: 
   rarity: Royal
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 47173e5a0ef360e48825c55647f730a6, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 5898099138676425595, guid: 3a8fa3a663c17a8459df307ee4a236ec, type: 3}

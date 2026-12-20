@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chainmail Leggings
   description: Medium protection at a moderate weight.
   rarity: Common
-  icon: {fileID: 2800000, guid: f8868b22de3ede844a82e89e4034973e, type: 2}
+  icon: {fileID: 2800000, guid: 111d1aea5dd857c4db40c0537b4d69a8, type: 3}
   category: 3
   slot: 5
   worldPrefab: {fileID: 451134848188422638, guid: 3221f31b4c09d524f9257c5f825af9ca, type: 3}

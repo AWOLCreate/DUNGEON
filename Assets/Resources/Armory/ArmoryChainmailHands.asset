@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chainmail Gauntlets
   description: Medium protection at a moderate weight.
   rarity: Common
-  icon: {fileID: 2800000, guid: b2eea5b0e9ee4ea4090ad7e0edf99e1e, type: 2}
+  icon: {fileID: 2800000, guid: 16043cf989ee1974c893fb39554d5f88, type: 3}
   category: 3
   slot: 6
   worldPrefab: {fileID: 5994028359414180472, guid: f513169ec7378e44eacc4ad79c07d380, type: 3}

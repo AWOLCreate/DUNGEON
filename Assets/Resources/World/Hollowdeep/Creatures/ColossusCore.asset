@@ -17,7 +17,7 @@ MonoBehaviour:
   description: The Iron Colossus's furnace in its cage. It has burned since before
     the foundry had a name, and it is burning still.
   rarity: Legendary
-  icon: {fileID: 2800000, guid: 714534658c1376845a350e1a6d28c791, type: 3}
+  icon: {fileID: 2800000, guid: 1e199ad3ed8897f4893963293b7ee4a3, type: 3}
   category: 7
   slot: 0
   worldPrefab: {fileID: 6475074865941669985, guid: 4b24b3910a9e80f4ab21c86a27820c0e, type: 3}

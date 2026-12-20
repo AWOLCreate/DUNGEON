@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Apprentice Skirts
   description: Light robes. They do not help or hinder casting.
   rarity: Common
-  icon: {fileID: 2800000, guid: 3def27e892b94ac40ae1ebd85dbf9640, type: 2}
+  icon: {fileID: 2800000, guid: 7c93fbf1be4f42d44b4c53959950d4cb, type: 3}
   category: 3
   slot: 5
   worldPrefab: {fileID: 9196862610172554583, guid: f5ee2205f8d41144d967fa6d7fe4742f, type: 3}
