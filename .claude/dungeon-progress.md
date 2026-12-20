@@ -145,7 +145,11 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - 8c2cbbf sp/equipment3: braced shields (medium/tower) + shield charge, Iron Tower Shield, Oakheart Staff, Archmage's Staff, Emberbrand, Changed raised on every hand change, BraceCheck 21/0 (R8.16, R8.19). Pass 4 running: brace captures, loot placement.
 - QA converting legacy frame-count waits (sp/qa, .PhaseXTest).
 
+- 8e4ba23 sp/rig3: MeleeContact carry-bone lookup bug (off-hand items now posed in every load order), thumb middle joint hinged in Support, limp step length, VFX-off school captures, FP two-handed second hand. RIG 219/0, WALL 67778/0. Pass 4 running.
+- sp/executions2: Curved family + katana FinishDraw, Nonhumanoid shape, R20.4/20.5 decision documented, hit-stop/tight space/skull/accent result lines, glow and skull in real Kista light (viewed). EXEC 56/0. R22.16 needs a build/profiler measurement: do it in the section 51 performance pass (monitor 2 build).
+
 ## Known test conflicts
+- GuardWarningCheck intermittent (Hound sometimes never engages; 2 of 7 runs); a GUARD note line now logs its state.
 - CampaignCheck hollowdeep 22/3 in .QAMirror on base c87ed7b too (no Hollowdeep work offered): test-copy save/contract state suspected; QB15 passed 23/0 earlier. Lead to re-run in a clean copy.
 - InjuryCheck 71/3 was a frame-count wait in the trial (fixed 9ca073d: INJURY 74/0). QA auditing other frame-count waits.
 - SettingsCheck.Run 26/1 "creature volume reaches the mixer" identical on master before injury: audio disabled in test copies.
