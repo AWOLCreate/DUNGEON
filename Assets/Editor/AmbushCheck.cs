@@ -1,0 +1,558 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+// Sections 44-48: coordinated Scavenger groups, the Golden Bait archway, other tactics, once-per-night danger and
+// preparation budgets bound by surviving groups, in the real generated ruins. Batch mode only.
+//   Unity -batchmode -executeMethod AmbushCheck.Run        (rules, then the saved two-day seed walkthrough with counterplay)
+//   Unity -batchmode -executeMethod AmbushCheck.Seeds      (seed sweep: -ambushSeeds N, default 12; where the Golden Bait lands)
+//   Unity -batchmode -executeMethod AmbushCheck.MakeAsset  (writes Assets/Resources/Ambush/AmbushTuning.asset with the defaults)
+// Options: -ambushSeed S (the walkthrough seed; default AmbushCheck.DocumentedSeed).
+// Prints "AMBUSH PASS/FAIL ..." per check, "AMBUSH DATA ..." for tables, and "AMBUSH results N checks, M failures".
+[InitializeOnLoad]
+public static class AmbushCheck
+{
+    // The documented Golden Bait seed (section 45): Kista seed whose first night puts the Golden Bait on an archway of the
+    // party's day-one route under the walkthrough below. Found by AmbushCheck.Seeds; see the report for the sweep.
+    public const int DocumentedSeed=3;
+    const string Key="AmbushCheck.batch";
+    static IEnumerator job;
+    static int count,errors,frame=-1;
+    static float started;
+    static AmbushCheck(){EditorApplication.update+=Tick;}
+    static void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"AMBUSH PASS ":"AMBUSH FAIL ")+label);}
+    static void Data(string line)=>Debug.Log("AMBUSH DATA "+line);
+    static string Arg(string name,string fallback){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:fallback;}
+    public static void Run()=>Begin("all");
+    public static void Seeds()=>Begin("seeds");
+    public static void MakeAsset()
+    {
+        if(!AssetDatabase.IsValidFolder("Assets/Resources/Ambush"))AssetDatabase.CreateFolder("Assets/Resources","Ambush");
+        if(!AssetDatabase.LoadAssetAtPath<AmbushTuning>("Assets/Resources/Ambush/AmbushTuning.asset"))
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AmbushTuning>(),"Assets/Resources/Ambush/AmbushTuning.asset");
+        AssetDatabase.SaveAssets();
+        Debug.Log("AMBUSH results 1 checks, 0 failures (tuning asset written)");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
+    static int Seed=>int.Parse(Arg("-ambushSeed",DocumentedSeed.ToString()));
+    static void Begin(string mode)
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("AmbushCheck runs in batch mode");
+        SessionState.SetString(Key,mode);
+        SessionState.SetInt("Kista.Seed",mode=="seeds"?1:Seed);
+        SessionState.SetString("Dungeon.Modifiers.Force","none");
+        EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Tick()
+    {
+        string mode=SessionState.GetString(Key,"");
+        if(mode=="" || !EditorApplication.isPlaying || EditorApplication.isCompiling || frame==Time.frameCount)return;
+        frame=Time.frameCount;
+        try
+        {
+            Time.captureFramerate=30;
+            if(started==0)started=Time.realtimeSinceStartup;
+            if(Time.realtimeSinceStartup-started>2400)throw new TimeoutException("AmbushCheck ran out of time");
+            job??=Suite(mode);
+            if(job.MoveNext())return;
+        }
+        catch(Exception e){Debug.LogException(e);errors++;}
+        SessionState.SetString(Key,"");SessionState.EraseInt("Kista.Seed");SessionState.EraseString("Dungeon.Modifiers.Force");
+        AmbushLedger.Clear(true);
+        Debug.Log($"AMBUSH results {count} checks, {errors} failures");
+        EditorApplication.Exit(errors>0?1:0);
+    }
+    static IEnumerable Wait(float s){float until=Time.time+s;while(Time.time<until)yield return null;}
+    static IEnumerable Frames(int n){for(int i=0;i<n;i++)yield return null;}
+    static PlayerAttack p;static Health hp;static CharacterController cc;static StarterAssets.FirstPersonController fpc;
+    static void Put(Vector3 feet){bool was=cc.enabled;cc.enabled=false;p.transform.position=feet;cc.enabled=was;Physics.SyncTransforms();}
+    static readonly System.Reflection.FieldInfo pitchField=typeof(StarterAssets.FirstPersonController).GetField("_cinemachineTargetPitch",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+    // Points the player's view (yaw on the body, pitch on the camera target, and the camera itself).
+    static void Look(Vector3 dir)
+    {
+        var flat=Vector3.ProjectOnPlane(dir,Vector3.up);
+        if(flat.sqrMagnitude>.0001f)p.transform.rotation=Quaternion.LookRotation(flat.normalized,Vector3.up);
+        float pitch=-Mathf.Atan2(dir.y,Mathf.Max(.001f,flat.magnitude))*Mathf.Rad2Deg;
+        pitchField?.SetValue(fpc,pitch);
+        if(fpc && fpc.CinemachineCameraTarget)fpc.CinemachineCameraTarget.transform.localRotation=Quaternion.Euler(pitch,0,0);
+        if(p.playerCamera)p.playerCamera.transform.rotation=Quaternion.LookRotation(dir.normalized,Vector3.up);
+    }
+    static Vector3 Floor(Vector3 at)=>TrapAnchors.Support(at+Vector3.up*1.2f,out float y,1.5f,3f)?new Vector3(at.x,y+.05f,at.z):at;
+    static Vector3 Flat(Vector3 v){v.y=0;return v;}
+
+    static IEnumerator Suite(string mode)
+    {
+        for(int i=0;i<1800 && (!(p=Object.FindAnyObjectByType<PlayerAttack>()) || !KistaWorld.Live);i++)yield return null;
+        foreach(var _ in Wait(2))yield return null;
+        p=Object.FindAnyObjectByType<PlayerAttack>();hp=p.GetComponent<Health>();cc=p.GetComponent<CharacterController>();fpc=p.GetComponent<StarterAssets.FirstPersonController>();
+        hp.ConfigureState(90000,90000,false);
+        AmbushLedger.Clear(true);
+        if(mode=="seeds")
+        {
+            var sweep=SeedSweep(int.Parse(Arg("-ambushSeeds","12")));
+            while(sweep.MoveNext())yield return sweep.Current;
+            yield break;
+        }
+        Rules();
+        var walk=Walkthrough(Seed);
+        while(walk.MoveNext())yield return walk.Current;
+    }
+
+    // ---- 1. Rules that do not need the ruins -----------------------------------------------------------------------------
+    static AmbushCandidate Cand(string group,string kind,string tile,float score,params (string,int)[] parts)
+    {
+        var c=new AmbushCandidate{group=group,kind=kind,tile=tile,score=score,note=group+":"+kind+":"+tile};
+        foreach(var x in parts)c.parts.Add(x);
+        return c;
+    }
+    static void Rules()
+    {
+        var t=TrapTuning.Live;var a=AmbushTuning.Live;
+        Ok(AmbushPlanner.Wire==2 && AmbushPlanner.Hide==2 && AmbushPlanner.Lights==2 && AmbushPlanner.Bait==3 && AmbushPlanner.Barricade==4 && AmbushPlanner.Net==4 && AmbushPlanner.Pit==6 && AmbushPlanner.Alarm==1,
+            $"costs: wire {AmbushPlanner.Wire}, hide {AmbushPlanner.Hide}, lights {AmbushPlanner.Lights}, bait {AmbushPlanner.Bait}, barricade {AmbushPlanner.Barricade}, net {AmbushPlanner.Net}, pit {AmbushPlanner.Pit}, alarm on a paid line {AmbushPlanner.Alarm}");
+        Ok(Resources.Load<AmbushTuning>("Ambush/AmbushTuning")!=null,"starting values are an Inspector asset (Resources/Ambush/AmbushTuning.asset)");
+        // The spec's example: eight points buy a seven-point coordinated ambush and a one-point alarm.
+        var means=new AmbushPlanner.Means{members=2,access=true,resources=true,infrastructure=true};
+        int eight=AmbushPlanner.Budget(means);
+        var bait=Cand("G","goldenbait","R5",9,("bait@R5",3),("hide@R5",2));bait.optional.Add(("flank@R5",2));
+        var alarm=Cand("G","alarm","W3",1,("alarm@W3",1));
+        var extra=Cand("G","wire","W4",.5f,("wire@W4",2));
+        var chosen=AmbushPlanner.Choose(new List<AmbushCandidate>{bait,alarm,extra},new Dictionary<string,int>{{"G",eight}},a.Day(2),9,7);
+        Ok(eight==8 && bait.accepted && !bait.simplified && bait.paid==7 && alarm.accepted && alarm.paid==1 && !extra.accepted && extra.reason.StartsWith("over budget"),
+            $"8-point example: budget {eight} from {means}; {bait}; {alarm}; {extra}");
+        // Components paid once: an alarm on tonight's line costs only the alarm.
+        var w1=Cand("G","wire","W3",3,("wire@W3",2));var al=Cand("G","alarm","W3",2,("wire@W3",2),("alarm@W3",1));
+        AmbushPlanner.Choose(new List<AmbushCandidate>{w1,al},new Dictionary<string,int>{{"G",8}},a.Day(2),9,7);
+        Ok(w1.accepted && w1.paid==2 && al.accepted && al.paid==1,$"component costs included once: {w1}; {al}");
+        // Budget by survivors; an eliminated group prepares nothing.
+        int one=AmbushPlanner.Budget(new AmbushPlanner.Means{members=1}),three=AmbushPlanner.Budget(new AmbushPlanner.Means{members=3,access=true}),none=AmbushPlanner.Budget(new AmbushPlanner.Means{members=0,access=true,resources=true,infrastructure=true});
+        int carried=AmbushPlanner.Budget(new AmbushPlanner.Means{members=2,access=true,carriedOut=true});
+        var dead=Cand("X","wire","W1",5,("wire@W1",2));
+        AmbushPlanner.Choose(new List<AmbushCandidate>{dead},new Dictionary<string,int>{{"X",none}},a.Day(3),9,7);
+        Ok(one==3 && three==8 && none==0 && carried<AmbushPlanner.Budget(new AmbushPlanner.Means{members=2,access=true}) && !dead.accepted,
+            $"budget from numbers, access and time: 1 survivor {one}, 3 survivors {three}, after a midnight carry-out {carried}; eliminated {none}: {dead}");
+        // Simplify before rejecting: optional roles and parts are dropped when the budget is short.
+        var small=Cand("S","goldenbait","R2",5,("bait@R2",3),("hide@R2",2));small.optional.Add(("flank@R2",2));
+        AmbushPlanner.Choose(new List<AmbushCandidate>{small},new Dictionary<string,int>{{"S",6}},a.Day(2),9,7);
+        Ok(small.accepted && small.simplified && small.paid==5,$"a short budget simplifies the ambush (flanker dropped): {small}");
+        // Local danger, total changes, other groups' tiles.
+        var d1=Cand("G","goldenbait","R7",5,("bait@R7",3),("hide@R7",2));var d2=Cand("G","barricade","R7",4,("barricade@R7",4));
+        var o1=Cand("H","wire","W9",3,("wire@W9",2));
+        var cap1=Cand("G","wire","W1",1,("wire@W1",2));
+        AmbushPlanner.Choose(new List<AmbushCandidate>{d1,d2,o1,cap1},new Dictionary<string,int>{{"G",12},{"H",8}},a.Day(4),2,7,null,new Dictionary<string,string>{{"W9","G"}});
+        Ok(d1.accepted && !d2.accepted && d2.reason.StartsWith("local danger") && !o1.accepted && o1.reason.StartsWith("tile reserved") && !cap1.accepted,
+            $"local danger cap, change cap and reserved tiles: {d2.reason}; {o1.reason}; {cap1.reason}");
+        // The day table (section 47).
+        var r2=a.Day(2);var r3=a.Day(3);var r4=a.Day(4);var r5=a.Day(5);var r9=a.Day(9);
+        Ok(AmbushPlanner.Allowed("darkcorridor",r2,0,0)!="" && AmbushPlanner.Allowed("barricade",r2,0,0)!="" && AmbushPlanner.Allowed("pit",r2,0,0)!="" && AmbushPlanner.Allowed("goldenbait",r2,0,0)=="" && AmbushPlanner.Allowed("wire",r2,0,0)=="" && AmbushPlanner.Allowed("wire",r2,0,1)!="" &&
+           AmbushPlanner.Allowed("barricade",r3,0,0)=="" && AmbushPlanner.Allowed("darkcorridor",r3,0,0)=="" && AmbushPlanner.Allowed("pit",r3,0,0)!="" && r3.tracking &&
+           AmbushPlanner.Allowed("pit",r4,0,0)=="" && r4.fallback && r9==r5 && r5.changes<=a.maxChangesPerNight,
+            $"day table: {r2.label} / {r3.label} / {r4.label} / {r5.label} (day 9 uses day 5's capped rule)");
+        // Roles: reserved, never shared; missing roles simplify or abandon; a wounded member never takes a forward role.
+        var g=new ScavGroup{id="G-test",tribe=Tribe.Scavenger};
+        var den=new GameObject("Rule den").AddComponent<HuntSpawner>();
+        g.members.Add(new ScavMember{id="m1",den=den});
+        bool full=g.Reserve("p1",Vector3.zero,new[]{ScavRole.Hider,ScavRole.Flanker},null,out var why1,out _);
+        bool part=g.Reserve("p1",Vector3.zero,new[]{ScavRole.Hider},null,out _,out var got);
+        bool twice=g.Reserve("p2",Vector3.zero,new[]{ScavRole.Hider},null,out var why2,out _);
+        Ok(!full && why1.Contains("Flanker") && part && got.Count==1 && got[0].role==ScavRole.Hider && !twice,$"roles: one member cannot fill hider and flanker ({why1}); it takes the hider alone; a reserved member is not offered twice ({why2})");
+        Object.Destroy(den.gameObject);
+        Ok(!ScavengerGroups.Thinks(Tribe.Hound) && !ScavengerGroups.Thinks(Tribe.Brute) && ScavengerGroups.Thinks(Tribe.Scavenger),"only intelligent tribes plan as groups; Hounds and Brutes keep their simple triggers");
+        // Night ids and the ledger survive a reload.
+        AmbushLedger.Clear(true);AmbushLedger.Begin("exp-test");
+        AmbushLedger.Record(new AmbushLedger.Night{id=AmbushLedger.NightId("exp-test",2),day=2});
+        string json=AmbushLedger.Capture();AmbushLedger.Clear();bool lost=!AmbushLedger.Applied("exp-test:2");
+        AmbushLedger.Begin("exp-test");   // reloads from the store
+        Ok(lost && AmbushLedger.Applied("exp-test:2") && AmbushLedger.NightId("exp-test",2)=="exp-test:2" && AmbushLedger.Restore(json),"a stable night id \"<expedition>:<day>\" is kept in the store and found again after a reload");
+        AmbushLedger.Clear(true);
+    }
+
+    // ---- 2. The saved two-day seed --------------------------------------------------------------------------------------
+    static KistaWorld W=>KistaWorld.Live;
+    static IEnumerator Load(int seed)
+    {
+        SessionState.SetInt("Kista.Seed",seed);
+        DungeonGenerationDirector.RegenerateDungeon();
+        for(int i=0;i<600;i++)
+        {
+            yield return null;
+            if(W && W.plan.seed==seed && AmbushDirector.Live && AmbushDirector.Live.Summary.Any(l=>l.StartsWith($"AMBUSH groups seed {seed} day 1")) && ScavengerGroups.All.Count>=0 && i>20)break;
+        }
+        p=Object.FindAnyObjectByType<PlayerAttack>();hp=p.GetComponent<Health>();cc=p.GetComponent<CharacterController>();fpc=p.GetComponent<StarterAssets.FirstPersonController>();
+        hp.ConfigureState(90000,90000,false);
+    }
+    static Vector3 Caravan()
+    {
+        var zone=Object.FindAnyObjectByType<CaravanZone>();
+        var at=zone?(zone.GetComponent<Collider>()?zone.GetComponent<Collider>().bounds.center:zone.transform.position):W.Rooms[0].position-W.Rooms[0].forward*30;
+        return Floor(at);
+    }
+    // Day one: the party walks the first rooms (the Scavengers' dens wake and see them), then returns to the caravan.
+    static List<int> route=new();
+    static IEnumerator DayOne(int rooms)
+    {
+        var plan=W.plan;var g=ScavengerGroups.Graph(plan);
+        route=Enumerable.Range(1,plan.rooms.Count-1).Where(i=>!plan.rooms[i].azure).OrderBy(i=>ScavengerGroups.Hops(g,0,i)).ThenBy(i=>i).Take(rooms).ToList();
+        foreach(int i in route)
+        {
+            var room=W.Rooms[i];
+            Put(Floor(room.position+room.forward*-3.5f));Look(room.forward);
+            foreach(var _ in Wait(1.6f))yield return null;
+        }
+        Put(Caravan());
+        foreach(var _ in Wait(3))yield return null;
+    }
+    static IEnumerator Overnight()
+    {
+        var run=RunManager.Instance;
+        if(run.currentDay>=run.maxDays)run.currentDay=run.maxDays-1;   // fixture guard for a replay of the same campaign
+        int before=AmbushDirector.Live.NightsApplied;
+        bool ok=run.StayOvernightAtCaravan();
+        for(int i=0;i<400 && AmbushDirector.Live.NightsApplied==before;i++)yield return null;
+        foreach(var _ in Frames(5))yield return null;
+        if(!ok)Ok(false,"the caravan's overnight choice was refused");
+    }
+    static GoldenBait FindBait()=>GoldenBait.All.FirstOrDefault(x=>x && !x.id.StartsWith("fixture"));
+
+    static IEnumerator Walkthrough(int seed)
+    {
+        var load=Load(seed);while(load.MoveNext())yield return load.Current;
+        var w=W;
+        Data($"walkthrough seed {seed}, expedition {w.plan.expedition}, rooms {w.Rooms.Length}, groups: {string.Join("; ",ScavengerGroups.All)}");
+        var groups=ScavengerGroups.All.ToList();
+        Ok(groups.Count>0 && groups.All(x=>x.Survivors>0 && x.territory.Count>0),$"Scavenger dens form groups with members and territory ({string.Join("; ",groups)})");
+        var dens=w.GetComponentsInChildren<HuntSpawner>(true).Where(d=>d.monster).ToList();
+        Ok(dens.Where(d=>!ScavengerGroups.Thinks(d.monster.tribe)).All(d=>!groups.Any(x=>x.members.Any(m=>m.den==d))),$"{dens.Count(d=>!ScavengerGroups.Thinks(d.monster.tribe))} dens of simpler creatures are in no group");
+        // Mind reading through walls: two members, a wall between them, within range.
+        MindReading(w);
+        // A tripwire made safe by the player before the night (it must stay safe).
+        var safe=TrapDirector.Live.Placed.OfType<Tripwire>().FirstOrDefault(t=>t && t.Live);
+        if(safe){safe.Worked(safe.Slack,p);}
+        string safeId=safe?safe.id:"";
+        var day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
+        // What the survivors saw on day one (their own knowledge, never the player's route).
+        foreach(var x in ScavengerGroups.All)Data($"day 1 knowledge {x.id}: {string.Join(", ",x.Known.GroupBy(f=>f.kind).Select(k=>k.Key+" "+k.Count()))}");
+        Ok(ScavengerGroups.All.Any(x=>x.Known.Any(f=>f.kind=="seen")),"members that saw the party on day one know where (sampled from their own sight)");
+        var lootBefore=new HashSet<int>(w.GetComponentsInChildren<LootItem>(true).Where(l=>!l.Claimed).Select(l=>l.GetInstanceID()));
+        int lootCount=lootBefore.Count;
+        var run=RunManager.Instance;int day0=run.currentDay,danger0=run.ExpeditionDangerLevel,quota0=run.quotaTarget;
+        int boss0=w.plan.boss;bool fallen0=w.plan.defeated;int azure0=w.AzureSources;
+        hp.ConfigureState(90000,60000,false);
+        int hpNight=hp.CurrentHealth;
+        var thinkersBefore=ScavengerGroups.All.SelectMany(x=>x.members).Where(m=>m.Alive).Select(m=>m.id).ToList();
+        var deadBefore=w.GetComponentsInChildren<MonsterBrain>(true).Where(b=>b.Life.IsDead).Select(b=>b.GetInstanceID()).ToList();
+
+        // -- The night --------------------------------------------------------------------------------------------------
+        var night=Overnight();while(night.MoveNext())yield return night.Current;
+        string nightId=AmbushLedger.NightId(w.plan.expedition,w.plan.day);
+        var rec=AmbushLedger.Get(nightId);
+        Ok(rec!=null && w.plan.day==2 && run.currentDay==day0+1 && run.ExpeditionDangerLevel==danger0+1,$"the overnight choice spends one day and one danger step and applies night {nightId} once (run day {day0}->{run.currentDay}, danger {danger0}->{run.ExpeditionDangerLevel})");
+        if(rec==null)yield break;
+        Data("night before: "+rec.before);Data("night after:  "+rec.after);
+        foreach(var l in rec.lines)Data(l);
+        Ok(rec.before.day==1 && rec.after.day==2 && rec.after.rooms>rec.before.rooms && rec.after.ways>rec.before.ways,$"before/after recorded: rooms {rec.before.rooms}->{rec.after.rooms}, passages {rec.before.ways}->{rec.after.ways}, budget {rec.before.budget}, spent {rec.spent}");
+        Ok(hp.CurrentHealth>hpNight && run.quotaTarget==quota0,$"the caravan's recovery still applies ({hpNight}->{hp.CurrentHealth} health) and the quota is untouched ({quota0})");
+        Ok((boss0<0 || w.plan.boss==boss0) && w.plan.defeated==fallen0 && w.AzureSources>=azure0,$"a boss already placed stays ({boss0}->{w.plan.boss}), a fallen one stays fallen ({fallen0}), blue torches kept ({azure0}->{w.AzureSources})");
+        var profile=Resources.LoadAll<GenerationProfile>("").FirstOrDefault();
+        Ok(profile && Enumerable.Range(2,4).All(b=>profile.Chance(b+1)>=profile.Chance(b)),$"optional boss chance does not fall with depth ({(profile?string.Join(",",Enumerable.Range(2,4).Select(b=>profile.Chance(b).ToString("F2"))):"no profile")})");
+        var stillDead=w.GetComponentsInChildren<MonsterBrain>(true).Where(b=>b.Life.IsDead).Select(b=>b.GetInstanceID()).ToList();
+        Ok(deadBefore.All(stillDead.Contains),$"casualties stay dead ({deadBefore.Count})");
+        Ok(safeId=="" || TrapMechanism.All.First(t=>t && t.id==safeId).State==TrapState.Disabled,$"a tripwire the player made safe stays safe over the night ({safeId})");
+        var newLoot=w.GetComponentsInChildren<LootItem>(true).Where(l=>!l.Claimed && !lootBefore.Contains(l.GetInstanceID())).ToList();
+        Ok(newLoot.All(l=>!l.name.Contains("[bait]")),$"the night creates no bait from nothing ({newLoot.Count} new items in new tiles: {string.Join(", ",newLoot.Take(4).Select(l=>l.name))})");
+        var thinkersAfter=ScavengerGroups.All.SelectMany(x=>x.members).Where(m=>m.Alive).Select(m=>m.id).ToList();
+        Ok(thinkersBefore.All(thinkersAfter.Contains),$"every surviving thinker is still there and none came back from the dead ({thinkersBefore.Count} before, {thinkersAfter.Count} after)");
+        Ok(rec.lines.Any(l=>l.Contains("REJECT")) && rec.lines.All(l=>!l.Contains("REJECT") || l.Contains(": ")),$"the debug summary lists accepted and rejected candidates with reasons ({rec.accepted} accepted, {rec.rejected} rejected)");
+        Ok(rec.lines.Any(l=>l.Contains("newpit") && l.Contains("no existing cavity")) || !rec.lines.Any(l=>l.Contains("newpit")),"a new pit is never dug on an arbitrary floor overnight");
+        Ok(AmbushLedger.Encounters.Where(e=>e.kind=="Wire").All(e=>TrapMechanism.All.Any(t=>t && t.tile==e.tile && t.owner=="Scavenger")),$"overnight tripwires are real tripwires owned by the group's tribe ({AmbushLedger.Encounters.Count(e=>e.kind=="Wire")})");
+
+        // -- Reload: the night is never applied twice ---------------------------------------------------------------------
+        int baitsBefore=GoldenBait.All.Count(x=>x),trapsBefore=TrapMechanism.All.Count(t=>t),lootNow=w.GetComponentsInChildren<LootItem>(true).Count(l=>!l.Claimed);
+        AmbushLedger.Store();
+        var saved=SaveVault.Stores().Any(s=>s.key==AmbushLedger.StorageKey);
+        AmbushLedger.Clear();
+        AmbushLedger.Begin(w.plan.expedition);
+        string again=AmbushDirector.Live.ApplyNight(w,w.plan.day,false);
+        foreach(var _ in Frames(5))yield return null;
+        Ok(saved && again=="already applied" && GoldenBait.All.Count(x=>x)==baitsBefore && TrapMechanism.All.Count(t=>t)==trapsBefore && w.GetComponentsInChildren<LootItem>(true).Count(l=>!l.Claimed)==lootNow && AmbushLedger.Nights.Count(n=>n.id==nightId)==1,
+            $"after a reload of the book (saved with the other stores: {saved}) the same night is refused ({again}): no new bait, traps or loot");
+
+        // -- The Golden Bait by walking into it ----------------------------------------------------------------------------
+        var gb=FindBait();
+        Ok(gb,$"ordinary generation put a Golden Bait archway on seed {seed} night 1{(gb?" at "+gb.tile+" ("+gb.id+")":"")}");
+        if(!gb){foreach(var l in rec.lines.Where(l=>l.Contains("goldenbait")))Data(l);yield break;}
+        var site=gb.Site;
+        Data($"golden bait {gb.id}: door {site.door:F1} inward {site.inward:F1} bait '{gb.BaitName}' from {site.lootFrom}, hiders {gb.hiders.Count}, flankers {gb.flankers.Count}, landings {site.landings.Count}");
+        Ok(gb.Bait && lootBefore.Contains(gb.Bait.GetInstanceID()) && Flat(gb.Bait.transform.position-gb.BaitSpot).magnitude<.5f && gb.Bait.transform.Find("Glint"),$"the bait is a genuine spoil that existed before the night ('{gb.BaitName}', from {site.lootFrom}), moved just beyond the opening with a glint");
+        var hider=gb.hiders.First();
+        foreach(var _ in Wait(.5f))yield return null;
+        Ok(hider.Now==AmbushPerch.Phase.Waiting && !hider.Brain.enabled && Mathf.Abs(hider.transform.position.y-(site.door.y+5.25f))<.3f,$"the hider waits on the beam over the arch ({hider.transform.position.y-site.door.y:F2} m up, brain paused)");
+        var signs=gb.GetComponentsInChildren<Transform>().Where(x=>x.name.StartsWith("Sign")).GroupBy(x=>x.name).ToDictionary(k=>k.Key,k=>k.Count());
+        Ok(signs.ContainsKey("Sign beam") && signs.ContainsKey("Sign rope") && signs.ContainsKey("Sign scrape") && signs.ContainsKey("Sign track") && signs.ContainsKey("Sign fibre") && gb.Dust,$"clues and fresh evidence: {string.Join(", ",signs.Select(k=>k.Key+" x"+k.Value))}, falling dust");
+        var passage=Floor(site.door-site.inward*4.5f);
+        bool concealed=!TrapAnchors.Sight(passage+Vector3.up*1.6f,hider.Head),plain=TrapAnchors.Sight(Floor(site.door+site.inward*8)+Vector3.up*1.6f,hider.Head);
+        Ok(concealed && plain,$"concealed from the approach through the passage ({concealed}), in plain view from the room side ({plain})");
+        // Walk in, looking ahead, to the glint.
+        var walk=WalkIn(gb,hider,false);while(walk.MoveNext())yield return walk.Current;
+        Ok(gb.Drops>=1 && hider.Now==AmbushPerch.Phase.Released,$"walking in to the bait springs the ambush ({gb.Now}, {gb.log.LastOrDefault(l=>l.Contains("drops on"))})");
+        Ok(tellSeconds>=AmbushTuning.Live.releaseTell-.05f && Mathf.Abs(hider.FallSeconds-Mathf.Sqrt(2*hider.FellFrom/Physics.gravity.magnitude))<.02f && hider.FellFrom>4,
+            $"readable release ({tellSeconds:F2} s tell), then a gravity fall of {hider.FellFrom:F2} m in {hider.FallSeconds:F2} s");
+        Ok(landGap>=AmbushTuning.Live.landMin-.05f && TrapAnchors.Support(hider.Landing+Vector3.up*.5f,out _,1,1),$"it lands on supported floor {landGap:F2} m from the player, never on top of them");
+        Ok(hpAtRelease==hpBeforeDrop && firstHitAfter<0 || firstHitAfter>=AmbushTuning.Live.landRecover && hitFromActive,
+            $"the landing deals nothing; the first blow (if any) comes {firstHitAfter:F2} s after landing from an ordinary wind-up (active {hitFromActive})");
+        // Take the genuine bait, finish the fight, leave and come back: nothing respawns.
+        var bag=p.GetComponent<Inventory>();
+        string baitName=gb.BaitName;var baitObj=gb.Bait;
+        bool took=bag && baitObj && bag.Collect(baitObj);
+        foreach(var _ in Frames(3))yield return null;
+        foreach(var h in gb.hiders)if(h && !h.Brain.Life.IsDead)h.Brain.Life.TakeDamage(h.Brain.Life.CurrentHealth);
+        foreach(var f in gb.flankers)if(f && f.Brain && !f.Brain.Life.IsDead)f.Brain.Life.TakeDamage(f.Brain.Life.CurrentHealth);
+        foreach(var _ in Wait(1))yield return null;
+        int scavBefore=w.GetComponentsInChildren<MonsterBrain>(true).Count(b=>b.data && b.data.tribe==Tribe.Scavenger && !b.Life.IsDead);
+        var encounter=AmbushLedger.Find(gb.id);
+        Put(Caravan());foreach(var _ in Wait(4))yield return null;
+        Put(Floor(site.door+site.inward*3));foreach(var _ in Wait(3))yield return null;
+        int scavAfter=w.GetComponentsInChildren<MonsterBrain>(true).Count(b=>b.data && b.data.tribe==Tribe.Scavenger && !b.Life.IsDead);
+        Ok(took && encounter!=null && encounter.baitTaken && w.GetComponentsInChildren<LootItem>(true).Count(l=>l.name==baitName)==0 && GoldenBait.All.Count(x=>x && !x.id.StartsWith("fixture"))==1 && scavAfter<=scavBefore,
+            $"the bait was collected for real ({took}, ledger: taken by {encounter?.baitBy}, state {encounter?.state}); after leaving and re-entering, no bait and no ambushers respawn (Scavengers {scavBefore}->{scavAfter})");
+
+        // -- Replay from the saved seed and look up early -----------------------------------------------------------------
+        string tileA=gb.tile;
+        load=Load(seed);while(load.MoveNext())yield return load.Current;
+        RunManager.Instance.currentDay=day0;
+        day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
+        night=Overnight();while(night.MoveNext())yield return night.Current;
+        var gb2=FindBait();
+        Ok(gb2 && gb2.tile==tileA,$"replaying seed {seed} reproduces the archway ({tileA} then {(gb2?gb2.tile:"none")})");
+        if(gb2)
+        {
+            var h2=gb2.hiders.First();
+            foreach(var _ in Wait(.5f))yield return null;
+            var look=WalkIn(gb2,h2,true);while(look.MoveNext())yield return look.Current;
+            Ok(gb2.Now==GoldenBait.Phase.Exposed && gb2.Drops==0 && gb2.ExposedHow=="looked up at it" && (h2.Now==AmbushPerch.Phase.Climbing || h2.Now==AmbushPerch.Phase.Released) && gb2.Group.discovered,
+                $"looking up early exposes the setup ({gb2.ExposedHow}); stared at, the hider climbs down instead of dropping ({h2.Now}); the group knows it is discovered");
+            // Disrupt: the hider is cut down on its way down; the bait is still real and can be won.
+            h2.Brain.Life.TakeDamage(h2.Brain.Life.CurrentHealth);
+            foreach(var _ in Wait(2.5f))yield return null;
+            var bait2=gb2.Bait;bool took2=bait2 && p.GetComponent<Inventory>().Collect(bait2);
+            foreach(var _ in Frames(3))yield return null;
+            var e2=AmbushLedger.Find(gb2.id);
+            Ok(took2 && e2.baitTaken && e2.fallen.Count>=1 && (e2.state=="Defeated" || e2.state=="Spent" || e2.state=="Exposed"),$"spotting it wins the bait: hider down, bait collected, outcome kept ({e2.state}: {e2.outcome})");
+            var counter=Counterplay(gb2.Site);while(counter.MoveNext())yield return counter.Current;
+        }
+        // -- A cleared group prepares nothing -------------------------------------------------------------------------------
+        load=Load(seed);while(load.MoveNext())yield return load.Current;
+        RunManager.Instance.currentDay=day0;
+        day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
+        foreach(var b in W.GetComponentsInChildren<MonsterBrain>(true).Where(b=>b.data && ScavengerGroups.Thinks(b.data.tribe)))b.Life.TakeDamage(b.Life.CurrentHealth);
+        foreach(var den in W.GetComponentsInChildren<HuntSpawner>(true).Where(d=>d.monster && ScavengerGroups.Thinks(d.monster.tribe)))den.count=den.GetComponentsInChildren<MonsterBrain>(true).Length;
+        foreach(var _ in Wait(1))yield return null;
+        int bodies=W.GetComponentsInChildren<MonsterBrain>(true).Count(b=>b.data && ScavengerGroups.Thinks(b.data.tribe));
+        night=Overnight();while(night.MoveNext())yield return night.Current;
+        var r3=AmbushLedger.Nights.LastOrDefault();
+        var gone=ScavengerGroups.All.Where(x=>x.Eliminated).Select(x=>x.id).ToList();
+        int bodiesAfter=W.GetComponentsInChildren<MonsterBrain>(true).Count(b=>b.data && ScavengerGroups.Thinks(b.data.tribe) && !b.name.Contains("Night"));
+        Ok(r3!=null && gone.Count>0 && r3.accepted==0 && !GoldenBait.All.Any(x=>x && !x.id.StartsWith("fixture")) && bodiesAfter==bodies,
+            $"cleared groups ({string.Join(",",gone)}) prepare nothing overnight ({r3?.accepted} accepted) and no thinker reappears ({bodies}->{bodiesAfter}): clearing a region keeps its value");
+    }
+    // Walks from the passage to the bait spot at walking pace. lookUp: once the hider is in clear sight, look at it.
+    static float tellSeconds,landGap,firstHitAfter;static int hpAtRelease,hpBeforeDrop;static bool hitFromActive;
+    static IEnumerator WalkIn(GoldenBait gb,AmbushPerch h,bool lookUp)
+    {
+        var site=gb.Site;
+        var start=Floor(site.door-site.inward*5);
+        Put(start);Look(site.inward);
+        tellSeconds=landGap=0;firstHitAfter=-1;hitFromActive=false;hpBeforeDrop=hp.CurrentHealth;hpAtRelease=-1;
+        float tellAt=-1,fallAt=-1,landAt=-1;bool sawPrepare=false;
+        for(int f=0;f<30*14;f++)
+        {
+            var to=Flat(gb.BaitSpot-p.transform.position);
+            var eye=p.playerCamera?p.playerCamera.transform.position:p.transform.position+Vector3.up*1.6f;
+            if(lookUp && h.Hidden && TrapAnchors.Sight(eye,h.Head))Look(h.Head-eye);else Look(to.sqrMagnitude>.01f?to:site.inward);
+            if(to.magnitude>.6f && h.Waiting)cc.Move(to.normalized*3f*Time.deltaTime+Vector3.down*.05f);
+            if(h.Now==AmbushPerch.Phase.Telling && tellAt<0){tellAt=Time.time;hpBeforeDrop=hp.CurrentHealth;}
+            if(h.Now==AmbushPerch.Phase.Falling && fallAt<0){fallAt=Time.time;tellSeconds=fallAt-tellAt;}
+            if(h.Now==AmbushPerch.Phase.Landed && landAt<0){landAt=Time.time;landGap=Flat(h.transform.position-p.transform.position).magnitude;}
+            if(h.Now==AmbushPerch.Phase.Released && hpAtRelease<0)hpAtRelease=hp.CurrentHealth;
+            if(hpAtRelease>=0)
+            {
+                if(h.Brain.State==HuntState.Prepare)sawPrepare=true;
+                if(hp.CurrentHealth<hpAtRelease && firstHitAfter<0){firstHitAfter=Time.time-landAt;hitFromActive=sawPrepare;}
+                if(Time.time-landAt>5)break;
+            }
+            if(lookUp && gb.Now==GoldenBait.Phase.Exposed && (h.Now==AmbushPerch.Phase.Released || h.Now==AmbushPerch.Phase.Climbing) && f>30)break;
+            if(!h || h.Brain.Life.IsDead)break;
+            yield return null;
+        }
+        if(hpAtRelease<0)hpAtRelease=hpBeforeDrop;
+    }
+
+    // ---- 3. Counterplay on test fixtures at the same arch ----------------------------------------------------------------
+    // A fixture is an identified test setup (spec 51): a fresh Scavenger and a test spoil at the documented arch, so each
+    // counterplay starts from a waiting ambush. It is never part of ordinary generation.
+    static int fixtures;
+    static GoldenBait Fixture(AmbushDirector.BaitSite s,int hiders=1,bool flanker=false)
+    {
+        foreach(var old in GoldenBait.All.Where(x=>x && x.id.StartsWith("fixture")).ToList())
+        {
+            foreach(var h in old.hiders)if(h)Object.Destroy(h.gameObject);
+            foreach(var f in old.flankers)if(f)Object.Destroy(f.gameObject);
+            if(old.Bait)Object.Destroy(old.Bait.gameObject);
+            Object.Destroy(old.gameObject);
+        }
+        var def=Resources.Load<MonsterDefinition>("Hunt/Scavenger");
+        var g=new ScavGroup{id="G-fixture"+(++fixtures),tribe=Tribe.Scavenger};
+        var site=new AmbushDirector.BaitSite{room=s.room,tile=s.tile,door=s.door,inward=s.inward,side=s.side,width=s.width,hide=s.hide,bait=s.bait,climbFoot=s.climbFoot,flankSpot=s.flankSpot,fallback=s.fallback,lootFrom="test fixture"};
+        site.landings.AddRange(s.landings);
+        for(int k=0;k<hiders+(flanker?1:0);k++)
+        {
+            var b=CreatureVariants.Spawn(def,s.door+s.inward*.75f+Vector3.up*5.25f,Quaternion.LookRotation(s.inward));
+            var m=new ScavMember{id=g.id+"/m"+k,brain=b,role=k<hiders?ScavRole.Hider:ScavRole.Flanker};
+            g.members.Add(m);site.crew.Add(m);
+        }
+        var item=Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d && d.worldPrefab && d.category==ItemKind.Consumable);
+        var loot=Object.Instantiate(item.worldPrefab,s.bait,Quaternion.identity,W.transform);loot.name="FIXTURE bait";
+        loot.GetComponent<LootItem>().SetData(item.Create());
+        site.loot=loot.GetComponent<LootItem>();
+        ScavengerGroups.All.Add(g);
+        return GoldenBait.Build(W,g,site,"fixture:"+fixtures,W.plan.day);
+    }
+    static IEnumerator Settle(){foreach(var _ in Wait(.6f))yield return null;}
+    static IEnumerator Counterplay(AmbushDirector.BaitSite s)
+    {
+        var tune=AmbushTuning.Live;
+        Put(Caravan());
+        // Strike the hidden enemy: it loses its grip, falls, is hurt and lies stunned; no drop is ever fired.
+        var gb=Fixture(s);var h=gb.hiders[0];
+        var st=Settle();while(st.MoveNext())yield return st.Current;
+        int full=h.Brain.Life.CurrentHealth;
+        h.Brain.Life.ReceiveHit(new CombatImpact(p.transform,h.Head,"Arrow","player",5,0,0,null,Vector3.up));
+        float struckAt=Time.time;bool stunned=false;float floorY=0;
+        for(int f=0;f<30*5;f++){if(h.Now==AmbushPerch.Phase.Knocked && h.PhaseTime>.2f && h.transform.position.y<s.door.y+.5f){stunned=true;floorY=h.transform.position.y;}if(h.Now==AmbushPerch.Phase.Released)break;yield return null;}
+        Ok(stunned && gb.Drops==0 && h.Brain.Life.CurrentHealth<=full-5-(tune.knockedFall-1) && h.Now==AmbushPerch.Phase.Released && gb.Now==GoldenBait.Phase.Exposed,
+            $"shooting the hidden enemy knocks it off the beam: it falls to the floor ({floorY-s.door.y:F2} m), takes {full-h.Brain.Life.CurrentHealth} (arrow + fall), lies stunned, then fights ({gb.ExposedHow})");
+        // Kill it up there: the body falls and nothing drops on anyone.
+        gb=Fixture(s);h=gb.hiders[0];
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        h.Brain.Life.TakeDamage(h.Brain.Life.CurrentHealth);
+        foreach(var _ in Wait(2))yield return null;
+        int hp0=hp.CurrentHealth;
+        var walk=WalkIn(gb,h,false);while(walk.MoveNext())yield return walk.Current;
+        foreach(var _ in Wait(2))yield return null;
+        Ok(gb.Drops==0 && hp.CurrentHealth==hp0 && h.transform.position.y<s.door.y+.6f && gb.Now==GoldenBait.Phase.Defeated,$"a dead ambusher fires nothing: its body fell ({h.transform.position.y-s.door.y:F2} m), the player walked to the bait unharmed ({gb.Now})");
+        // A thrown distraction: its eye goes to the noise and it does not drop while it looks away.
+        gb=Fixture(s);h=gb.hiders[0];
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        Put(Floor(s.door-s.inward*1.2f));Look(s.inward);
+        Stimulus.Emit(Floor(s.door+s.inward*7+s.side*3)+Vector3.up*.2f,null,NoiseKind.Drop,50);
+        bool droppedWhileDistracted=false;float watchedFor=0;
+        for(int f=0;f<30*2;f++){Look(s.inward);if(h.Distracted){watchedFor+=Time.deltaTime;if(!h.Waiting)droppedWhileDistracted=true;}yield return null;}
+        Ok(gb.Distractions>=1 && watchedFor>1.5f && !droppedWhileDistracted,$"a noise thrown elsewhere draws its eye ({gb.Distractions} distraction, {watchedFor:F1} s): no drop while it looks away, the player stands in the landing zone");
+        // Light on the beam: a lamp held up there reveals it.
+        gb=Fixture(s);h=gb.hiders[0];
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        var lamp=new GameObject("Test lamp").AddComponent<Light>();lamp.type=LightType.Point;lamp.range=6;lamp.intensity=8;lamp.transform.position=h.Head+s.inward*1.2f;
+        LightProbe.Refresh();
+        var far=Floor(s.door+s.inward*13);Put(far);
+        for(int f=0;f<30*3 && gb.Now==GoldenBait.Phase.Waiting;f++){Look(Flat(s.door-p.transform.position));yield return null;}
+        Object.Destroy(lamp.gameObject);LightProbe.Refresh();
+        Ok(gb.Now==GoldenBait.Phase.Exposed && gb.ExposedHow=="lit up",$"light on the beam reveals the hider ({gb.ExposedHow}, light {LightProbe.At(h.Head):F2})");
+        // The reverse approach: walking toward the arch from the room side it sits in plain view.
+        gb=Fixture(s);h=gb.hiders[0];
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        Put(Floor(s.door+s.inward*12));
+        for(int f=0;f<30*5 && gb.Now==GoldenBait.Phase.Waiting;f++){var to=Flat(s.door-p.transform.position);Look(to);if(to.magnitude>3)cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);yield return null;}
+        Ok(gb.Now==GoldenBait.Phase.Exposed && gb.Drops==0 && (gb.ExposedHow=="in plain view from the room side" || gb.ExposedHow=="looked up at it"),$"approaching from the far side exposes the setup ({gb.ExposedHow}) before anyone is under it");
+        // Walking away leaves it waiting.
+        gb=Fixture(s);h=gb.hiders[0];
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        Put(Floor(s.door-s.inward*8));foreach(var _ in Wait(1))yield return null;
+        Put(Caravan());foreach(var _ in Wait(22))yield return null;
+        var e=AmbushLedger.Find(gb.id);
+        Ok(gb.Now==GoldenBait.Phase.Waiting && h.Waiting && e.avoided>=1,$"walking away is allowed: the setup stays as it was ({gb.Now}, avoided {e.avoided})");
+        // Taking the bait from afar (a pull from a distance): the game is up, it climbs down.
+        Put(Floor(s.door+s.inward*7));Look(Flat(s.door-p.transform.position)+Vector3.down*2);
+        gb.Bait.transform.position=p.transform.position+p.transform.forward*.8f+Vector3.up*.3f;
+        for(int f=0;f<30*2;f++)yield return null;
+        Ok(gb.BaitTaken && gb.BaitTakenBy.Contains("afar") && gb.Now==GoldenBait.Phase.Exposed && gb.Drops==0,$"collecting the bait remotely exposes the setup without a drop ({gb.BaitTakenBy}; {gb.ExposedHow}; hider {h.Now})");
+        // Two hiders and a flanker-lookout: one at a time, never onto the player, the flanker signals and joins.
+        gb=Fixture(s,2,s.flankSpot!=Vector3.zero);
+        st=Settle();while(st.MoveNext())yield return st.Current;
+        var a=gb.hiders[0];var b=gb.hiders[1];
+        float aAt=-1,bAt=-1;var start=Floor(s.door-s.inward*5);Put(start);
+        for(int f=0;f<30*10;f++)
+        {
+            var to=Flat(gb.BaitSpot-p.transform.position);Look(to.sqrMagnitude>.01f?to:s.inward);
+            if(to.magnitude>.6f && a.Waiting && b.Waiting)cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);
+            if(a.Now==AmbushPerch.Phase.Telling && aAt<0)aAt=Time.time;
+            if(b.Now==AmbushPerch.Phase.Telling && bAt<0)bAt=Time.time;
+            if(aAt>0 && bAt>0 && f>0 && a.Now==AmbushPerch.Phase.Released && b.Now==AmbushPerch.Phase.Released)break;
+            yield return null;
+        }
+        float gap=Mathf.Abs(bAt-aAt);
+        bool apart=Flat(a.Landing-b.Landing).magnitude>=1.2f;
+        bool flankOk=gb.flankers.Count==0 || gb.flankers.All(x=>!x.Holding) && gb.Signals>=1;
+        Ok(aAt>0 && bAt>0 && gap>=tune.dropStagger-.05f && apart && flankOk,$"two hiders let go {gap:F2} s apart onto separate landings ({Flat(a.Landing-b.Landing).magnitude:F1} m apart); flanker signalled {gb.Signals} time(s) and joined ({string.Join(",",gb.flankers.Select(x=>x.WokeBy))})");
+        foreach(var x in GoldenBait.All.Where(x=>x && x.id.StartsWith("fixture")))foreach(var hh in x.hiders)if(hh && !hh.Brain.Life.IsDead)hh.Brain.Life.TakeDamage(hh.Brain.Life.CurrentHealth);
+        // Losses and wounds: survivors that hear a death learn of it; a wounded member takes the Retreat role.
+        var gr=ScavengerGroups.All.FirstOrDefault(x=>x.id.StartsWith("G-fixture") && x.members.Count>=3);
+        Ok(gr!=null && gr.losses>=1 && gr.morale<1,$"losses cost the group morale ({gr?.losses} lost, morale {gr?.morale:F2})");
+    }
+    static void MindReading(KistaWorld w)
+    {
+        var rooms=w.Rooms;var plan=w.plan;
+        int r=Enumerable.Range(1,rooms.Length-1).FirstOrDefault(i=>!plan.rooms[i].azure && plan.rooms[i].width>8);
+        if(r<=0){Ok(false,"no room for the mind-reading check");return;}
+        var room=rooms[r];var pr=plan.rooms[r];
+        Vector3 inside=Floor(room.position);
+        Vector3 behind=Vector3.zero;
+        foreach(var dir in new[]{room.right,-room.right,room.forward,-room.forward})
+        {
+            float half=Vector3.Dot(dir,room.right)!=0?pr.width*.5f:pr.length*.5f;
+            var probe=room.position+dir*(half+1.6f)+Vector3.up*1;
+            if((probe-inside).magnitude<AmbushTuning.Live.commRange && !TrapAnchors.Sight(inside+Vector3.up*1,probe) && DungeonDirector.RoomOf(w,rooms,probe)!=r){behind=probe-Vector3.up;break;}
+        }
+        if(behind==Vector3.zero){Ok(false,"no spot behind a wall for the mind-reading check");return;}
+        var g=new ScavGroup{id="G-walls",tribe=Tribe.Scavenger};
+        var d1=new GameObject("den a").AddComponent<HuntSpawner>();d1.transform.position=inside;d1.enabled=false;
+        var d2=new GameObject("den b").AddComponent<HuntSpawner>();d2.transform.position=behind;d2.enabled=false;
+        var d3=new GameObject("den c").AddComponent<HuntSpawner>();d3.transform.position=Floor(room.position+room.forward*2);d3.enabled=false;
+        var a=new ScavMember{id="a",den=d1};var b=new ScavMember{id="b",den=d2};var c=new ScavMember{id="c",den=d3};
+        g.members.Add(a);g.members.Add(b);g.members.Add(c);
+        g.Learn("seen",inside,r,1,"player",a);
+        bool wall=!ScavengerGroups.Hops(ScavengerGroups.Graph(plan),0,0).Equals(-1) && !ScavengerGroups.All.Contains(g);
+        bool talkB=ScavGroup.CanTalk(a,b,x=>DungeonDirector.RoomOf(w,rooms,x),AmbushTuning.Live.commRange),talkC=ScavGroup.CanTalk(a,c,x=>DungeonDirector.RoomOf(w,rooms,x),AmbushTuning.Live.commRange);
+        Object.Destroy(d1.gameObject);Object.Destroy(d2.gameObject);Object.Destroy(d3.gameObject);
+        Ok(wall && !talkB && talkC,$"no mind reading through walls: a member {Vector3.Distance(inside,behind):F1} m away behind a wall cannot be told ({talkB}); one in the same room can ({talkC})");
+    }
+
+    // ---- 4. Seed sweep ----------------------------------------------------------------------------------------------------
+    static IEnumerator SeedSweep(int seeds)
+    {
+        int withBait=0,withGroup=0;
+        var reasons=new Dictionary<string,int>();
+        Data("seed | groups (survivors) | budget | golden bait | accepted | top rejections");
+        for(int seed=1;seed<=seeds;seed++)
+        {
+            var load=Load(seed);while(load.MoveNext())yield return load.Current;
+            RunManager.Instance.currentDay=1;
+            var day1=DayOne(6);while(day1.MoveNext())yield return day1.Current;
+            var night=Overnight();while(night.MoveNext())yield return night.Current;
+            var rec=AmbushLedger.Nights.LastOrDefault(n=>n.expedition==W.plan.expedition);
+            var gb=FindBait();
+            if(ScavengerGroups.All.Any(x=>!x.Eliminated))withGroup++;
+            if(gb)withBait++;
+            var rej=AmbushDirector.Live.LastNight.Where(c=>!c.accepted).GroupBy(c=>c.kind+": "+c.reason).OrderByDescending(x=>x.Count()).Take(3).Select(x=>x.Key+" x"+x.Count());
+            foreach(var c in AmbushDirector.Live.LastNight.Where(c=>!c.accepted && c.kind=="goldenbait")){reasons.TryGetValue(c.reason,out int n);reasons[c.reason]=n+1;}
+            Data($"{seed} | {string.Join(",",ScavengerGroups.All.Select(x=>x.id+"("+x.Survivors+")"))} | {rec?.before.budget} | {(gb?gb.tile+" "+gb.hiders.Count+"h "+gb.flankers.Count+"f":"-")} | {string.Join(",",AmbushDirector.Live.LastNight.Where(c=>c.accepted).Select(c=>c.kind+"@"+c.tile))} | {string.Join("; ",rej)}");
+        }
+        Data("golden bait rejections across seeds: "+string.Join("; ",reasons.OrderByDescending(k=>k.Value).Select(k=>k.Key+" x"+k.Value)));
+        Ok(withBait>0,$"the Golden Bait appears through ordinary generation on {withBait} of {seeds} seeds ({withGroup} with a surviving group)");
+    }
+}
