@@ -27,7 +27,12 @@ public static partial class AmbushCheck
         float mean=0;
         try
         {
-            cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();
+            // The ruins switch off what lies over 110 m from the player (KistaWorld sectors); the capture camera stands elsewhere,
+            // so for its one frame everything is drawn, and put back as it was.
+            var culled=KistaWorld.Live?KistaWorld.Live.GetComponentsInChildren<Renderer>(true).Where(x=>x.forceRenderingOff).ToList():new List<Renderer>();
+            foreach(var x in culled)x.forceRenderingOff=false;
+            cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;
+            foreach(var x in culled)if(x)x.forceRenderingOff=true;tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();
             var px=tex.GetPixels32();foreach(var c in px)mean+=(c.r+c.g+c.b)/3f;mean/=px.Length;
             Directory.CreateDirectory(ShotDir);
             File.WriteAllBytes(Path.Combine(ShotDir,name+".png"),tex.EncodeToPNG());

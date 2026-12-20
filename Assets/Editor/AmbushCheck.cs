@@ -569,7 +569,7 @@ public static partial class AmbushCheck
         for(int f=0;f<30*10;f++)
         {
             var to=Flat(gb.BaitSpot-p.transform.position);Look(to.sqrMagnitude>.01f?to:s.inward);
-            if(to.magnitude>.6f && a.Waiting && b.Waiting)cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);
+            if(to.magnitude>.6f && (a.Waiting || b.Waiting))cc.Move(to.normalized*3*Time.deltaTime+Vector3.down*.05f);   // the party keeps on toward the glint
             if(a.Now==AmbushPerch.Phase.Telling && aAt<0)aAt=Time.time;
             if(b.Now==AmbushPerch.Phase.Telling && bAt<0)bAt=Time.time;
             if(f%15==0)Data($"two f{f}: player {Vector3.Dot(p.transform.position-s.door,s.inward):F1} in; a {a.Now}, b {b.Now} ({Vector3.Dot(b.Perch-s.door,s.side):F1} side); why {gb.Why}; no landing {gb.NoLanding}");

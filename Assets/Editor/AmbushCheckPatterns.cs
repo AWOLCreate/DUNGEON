@@ -116,8 +116,9 @@ public static partial class AmbushCheck
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
             var fc=CorpseTrial();while(fc.MoveNext())yield return fc.Current; Rest();
             // Day 9: injured prey: seen limping by day, stalked by night; a healthy party passes, a hurt one is attacked.
-            var al=AloneTrial();while(al.MoveNext())yield return al.Current; Rest();
             var pr=PreyTrial();while(pr.MoveNext())yield return pr.Current; Rest();
+            // After the stalker's night (a lone body seen first would be the prey it waits for instead).
+            var al=AloneTrial();while(al.MoveNext())yield return al.Current; Rest();
             // Day 10: pitfall funnel; a hound is drawn across the hidden pit.
             Only("funnel");
             adv=Advance();while(adv.MoveNext())yield return adv.Current;
@@ -504,7 +505,7 @@ public static partial class AmbushCheck
         if(s==null || !s.pit)yield break;
         // A creature that does not know the pit is drawn across it after the player.
         var pit=s.pit;
-        Snap("am_funnel_crates",pit.transform.position,Vector3.Cross(Vector3.up,s.facing.sqrMagnitude>.01f?s.facing:Vector3.forward));
+        { var ax=Flat(s.facing).sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;Shot("am_funnel_crates",pit.transform.position-ax*6.5f+Vector3.up*4.5f,pit.transform.position,60,true); }
         var axis=s.facing.sqrMagnitude>.01f?Flat(s.facing).normalized:Vector3.forward;
         var far=Floor(pit.transform.position+axis*(Mathf.Max(pit.half.x,pit.half.y)+3));
         var near=Floor(pit.transform.position-axis*(Mathf.Max(pit.half.x,pit.half.y)+3.5f));
