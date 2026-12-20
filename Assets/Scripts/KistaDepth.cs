@@ -24,6 +24,8 @@ public sealed class DepthLightTuning
     [Range(.05f,1)] public float buriedSpan=.5f;
     [Tooltip("Half width of a passage, in metres, inside which a point is read along the passage.")]
     public float passageReach=4.5f;
+    [Tooltip("Metres the change of light begins inside each room before its door (blend across doorways). Only into a room at least as new as the passage, so a night's new passage never relights a visited room.")]
+    [Range(0,10)] public float doorBlend=5;
     [Header("Trap clues (section 41 readability in the dark)")]
     [Tooltip("Brightness of the small light at a trap clue at full shade (ClueLights); none in open ruins.")]
     [Range(0,4)] public float clueIntensity=.32f;
@@ -35,7 +37,7 @@ public sealed class DepthLightTuning
     [Range(0,16)] public int clueLights=6;
     public float clueReach=22;
     // Changes whenever a value is tuned, so the room table is recomputed (Inspector edits while playing).
-    public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan).GetHashCode();
+    public int Stamp=>(deepMetres,perDrop,perClimb,outerSpan,outerShade,outerSky,buriedShade,buriedFrom,buriedSpan,doorBlend).GetHashCode();
 }
 
 // The light depth of every room, from the generated connection graph, and a continuous reading at any point:
@@ -56,7 +58,7 @@ public sealed partial class KistaWorld
     struct RoomLight{public float metres,depth,sky,shade;public string mood;}
     RoomLight[] roomLight=System.Array.Empty<RoomLight>();
     KistaPlan lightPlan;int lightRoomCount=-1;
-    readonly List<(Vector3[] at,float[] run,int a,int b)> lightWays=new();
+    readonly List<(Vector3[] at,float[] run,int a,int b,float da,float db)> lightWays=new();
     int lightStamp;
 
     public float RoomDepth(int i){Refresh();return i>=0 && i<roomLight.Length?roomLight[i].depth:0;}
@@ -64,6 +66,17 @@ public sealed partial class KistaWorld
     public float RoomShade(int i){Refresh();return i>=0 && i<roomLight.Length?roomLight[i].shade:0;}
 
     // The mood name for one room: the throne hall's, or the region of the room's depth band.
+    // The shade at a share f of a passage's walked length so that what the eye sees darkens by the same proportion each
+    // metre. WorldMood dims the place's light by about 1-(1-D)s^2 at shade s (colour toward its dark floor, times the
+    // Darkness factor D, both by s), so an even change of shade would put most of the darkening in the deep half (seed 11
+    // p6: 8.6% in one metre); this interpolates that brightness geometrically and returns the shade that gives it.
+    public static float EvenDark(float a,float b,float f)
+    {
+        float k=1-WorldMood.Darkness;
+        float la=Mathf.Max(1e-3f,1-k*a*a),lb=Mathf.Max(1e-3f,1-k*b*b);
+        float l=Mathf.Exp(Mathf.Lerp(Mathf.Log(la),Mathf.Log(lb),f));
+        return Mathf.Clamp01(Mathf.Sqrt(Mathf.Max(0,(1-l)/Mathf.Max(1e-4f,k))));
+    }
     public string RoomMood(int i)
     {
         if(plan==null || i<0 || i>=plan.rooms.Count)return "";
@@ -139,7 +152,10 @@ public sealed partial class KistaWorld
         {
             var at=new Vector3[w.steps.Length];var run=new float[w.steps.Length];
             for(int k=0;k<at.Length;k++){at[k]=transform.TransformPoint(w.steps[k]);run[k]=k==0?0:run[k-1]+Vector3.Distance(at[k-1],at[k]);}
-            lightWays.Add((at,run,w.a,w.b));
+            // A passage dates from the newer of its rooms: it reaches into a room only when that room is at least as new.
+            int da=w.a<plan.rooms.Count?plan.rooms[w.a].day:0,db=w.b<plan.rooms.Count?plan.rooms[w.b].day:0,made=Mathf.Max(da,db);
+            float blend=t.doorBlend;
+            lightWays.Add((at,run,w.a,w.b,da>=made?blend:0,db>=made?blend:0));
         }
     }
     // The spec's zone table, as open sky and underground shade by mood and light depth.
@@ -165,12 +181,25 @@ public sealed partial class KistaWorld
         {
             if(!rooms[i])continue;
             var r=plan.rooms[i];var pt=rooms[i].InverseTransformPoint(point);
-            if(Mathf.Abs(pt.x)<r.width/2+.3f && Mathf.Abs(pt.z)<r.length/2+.3f && pt.y>-5 && pt.y<r.height+2){Room(i,ref s);return true;}
+            if(Mathf.Abs(pt.x)<r.width/2+.3f && Mathf.Abs(pt.z)<r.length/2+.3f && pt.y>-5 && pt.y<r.height+2)
+            {
+                Room(i,ref s);
+                // Near a door the passage's change of light has already begun (blend across the doorway).
+                int bw=-1;float bu=0,bd=float.MaxValue;
+                for(int w=0;w<lightWays.Count;w++)
+                {
+                    var (at,run,a,b,ea,eb)=lightWays[w];float whole=run[^1];if(whole<=0)continue;
+                    if(a==i && ea>0){var d=Flat(point,at[0]);if(d<ea && d<bd){bd=d;bw=w;bu=(ea-d)/(whole+ea+eb);}}
+                    if(b==i && eb>0){var d=Flat(point,at[^1]);if(d<eb && d<bd){bd=d;bw=w;bu=(ea+whole+d)/(whole+ea+eb);}}
+                }
+                if(bw>=0)Blend(bw,bu,ref s);
+                return true;
+            }
         }
         float reach=DepthLightTuning.Live.passageReach,bestD=float.MaxValue;int bestW=-1;float bestF=0;
         for(int w=0;w<lightWays.Count;w++)
         {
-            var (at,run,_,_)=lightWays[w];
+            var (at,run,_,_,_,_)=lightWays[w];
             float whole=run[^1];if(whole<=0)continue;
             for(int k=1;k<at.Length;k++)
             {
@@ -180,23 +209,13 @@ public sealed partial class KistaWorld
                 float dh=(ap-ab*u).magnitude;
                 float dy=point.y-Mathf.Lerp(a.y,b.y,u);
                 if(dh>reach || dy<-2.5f || dy>7 || dh>=bestD)continue;
-                bestD=dh;bestW=w;bestF=Mathf.Lerp(run[k-1],run[k],u)/whole;
+                var (_,_,_,_,ea,eb)=lightWays[w];
+                bestD=dh;bestW=w;bestF=(ea+Mathf.Lerp(run[k-1],run[k],u))/(whole+ea+eb);
             }
         }
         if(bestW>=0)
         {
-            var (_,_,a,b)=lightWays[bestW];
-            if(a<roomLight.Length && b<roomLight.Length)
-            {
-                var ra=roomLight[a];var rb=roomLight[b];
-                // Even along the walked length (linear): each metre of passage carries the same share of the change, so a short
-                // passage between a lit ruin and the deep never concentrates it in its middle (seed 11 p6, 22.7 m: SmoothStep
-                // put 0.043 of shade in one metre there, a 9.4% darkening of the view; linear gives 0.029).
-                float f=bestF;
-                s.from=ra.mood;s.to=rb.mood;s.blend=f;s.room=-1;
-                s.sky=Mathf.Lerp(ra.sky,rb.sky,f);s.shade=Mathf.Lerp(ra.shade,rb.shade,f);s.depth=Mathf.Lerp(ra.depth,rb.depth,f);
-                return true;
-            }
+            if(Blend(bestW,bestF,ref s)){s.room=-1;return true;}
         }
         if(!Indoors(point)){s.from=s.to="day";s.sky=1;s.room=-1;return true;}
         // Inside the walls but in no room or passage (behind a wall, under a stair): the nearest room.
@@ -219,7 +238,7 @@ public sealed partial class KistaWorld
         float bd=float.MaxValue,by=0;int bw=-1;
         for(int w=0;w<lightWays.Count;w++)
         {
-            var (at,_,_,_)=lightWays[w];
+            var (at,_,_,_,_,_)=lightWays[w];
             for(int k=1;k<at.Length;k++)
             {
                 Vector3 a=at[k-1],b=at[k];var ab=new Vector2(b.x-a.x,b.z-a.z);var ap=new Vector2(point.x-a.x,point.z-a.z);
@@ -235,6 +254,26 @@ public sealed partial class KistaWorld
             if(d<best){best=d;near=i;local=pt;}
         }
         return $"passage {(bw>=0?$"p{bw} {lightWays[bw].a}-{lightWays[bw].b}":"none")} {bd:F1} m across, {by:F1} m up; room {near} box {best:F1} m away (local {local.x:F1},{local.y:F1},{local.z:F1} of {(near>=0?$"{plan.rooms[near].width}x{plan.rooms[near].length} h{plan.rooms[near].height}":"")}); indoors {Indoors(point)}";
+    }
+    static float Flat(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Distance(a,b);}
+    // The light at share f of passage w's blend (its walked length plus the stretch it reaches into each room).
+    bool Blend(int w,float share,ref LightSample s)
+    {
+        var (_,_,a,b,_,_)=lightWays[w];
+            if(a<roomLight.Length && b<roomLight.Length)
+            {
+                var ra=roomLight[a];var rb=roomLight[b];
+                // Even along the walked length: each metre of passage darkens the view by the same proportion (EvenDark), so a short
+                // passage between a lit ruin and the deep never concentrates it in its middle (seed 11 p6, 22.7 m: SmoothStep
+                // put 0.043 of shade in one metre there, a 9.4% darkening of the view; an even shade change still gave 8.6%).
+                float f=share;
+                float shadeHere=EvenDark(ra.shade,rb.shade,f);
+                if(Mathf.Abs(rb.shade-ra.shade)>1e-4f)f=Mathf.Clamp01((shadeHere-ra.shade)/(rb.shade-ra.shade));
+                s.from=ra.mood;s.to=rb.mood;s.blend=f;
+                s.sky=Mathf.Lerp(ra.sky,rb.sky,f);s.shade=shadeHere;s.depth=Mathf.Lerp(ra.depth,rb.depth,f);
+                return true;
+            }
+        return false;
     }
     void Room(int i,ref LightSample s)
     {
