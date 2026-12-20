@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus }
+// New kinds are added at the end: the numbers are serialized.
+public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus, Skeleton, Spider, Knight, Bat, Broodmother }
 public enum Defense { Either, WeaponOnly, UnarmedOnly, None }
 
 [System.Serializable]
@@ -40,6 +41,17 @@ public class Harvest
 public sealed class MonsterDefinition : ScriptableObject
 {
     public Tribe tribe;
+    // A kind that wears another kind's body (its rig, hit regions, gait and voice): the Skeleton wears the Scavenger's.
+    public bool borrowed;
+    public Tribe frame;
+    public Tribe Body=>borrowed?frame:tribe;
+    // Carried this far above the floor on wings: its body is really up there, so plates, cords and covers never feel it.
+    [Min(0)] public float aloft;
+    // Its voice, as a multiple of the pitch of the body it wears.
+    [Min(.1f)] public float pitch=1;
+    // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").
+    public string voice="";
+    public string Voice=>string.IsNullOrEmpty(voice)?Body.ToString():voice;
     public string title;
     public GameObject prefab;
     public AnimationClip[] clips;
@@ -96,7 +108,7 @@ public sealed class MonsterDefinition : ScriptableObject
     static readonly PartRule[] brute={new(BodyPart.Head,1.35f,1.25f,1.2f),new(BodyPart.Joint,1.25f,1.4f,1.3f),new(BodyPart.Plate,.6f,.7f,.5f),new(BodyPart.Limb,.8f,.9f,.8f)};
     public PartRule Rule(BodyPart part)
     {
-        var rules=parts!=null && parts.Length>0?parts:tribe==Tribe.Hound?hound:tribe==Tribe.Brute?brute:scavenger;
+        var rules=parts!=null && parts.Length>0?parts:Body==Tribe.Hound?hound:Body==Tribe.Brute?brute:scavenger;
         foreach(var r in rules)if(r.part==part)return r;
         return PartRule.Even;
     }

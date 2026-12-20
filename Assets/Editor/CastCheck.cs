@@ -30,6 +30,7 @@ public static partial class CastCheck
         Hook(false);
         Time.captureFramerate=0;
         AbilityBindings.SimClear();
+        InputEnd();
         if(installed){CastingContext.Resolve=priorResolve;installed=false;}
         if(SettingsMenu.Live && SettingsMenu.Live.Open)SettingsMenu.Live.Show(false);
         Debug.Log($"CAST results {count} checks, {errors} failures");
@@ -87,7 +88,7 @@ public static partial class CastCheck
             if(job==null)
             {
                 limit=Time.realtimeSinceStartup+1200;
-                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),"look"=>LookRun(),"sound"=>SoundRun(),"sounddevice"=>SoundDeviceRun(),"policies"=>PoliciesRun(),"conduits"=>ConduitsRun(),"scene"=>SceneRun(),"delivery"=>DeliveryRun(),_=>Nothing()};
+                job=SessionState.GetString(Key,"") switch {"baseline"=>BaselineRun(),"reliability"=>ReliabilityRun(),"spells"=>SpellsRun(),"boundaries"=>BoundariesRun(),"look"=>LookRun(),"sound"=>SoundRun(),"sounddevice"=>SoundDeviceRun(),"policies"=>PoliciesRun(),"conduits"=>ConduitsRun(),"scene"=>SceneRun(),"input"=>InputRun(),"evidence"=>EvidenceRun(),"delivery"=>DeliveryRun(),_=>Nothing()};
             }
             Pins();
             if(job.MoveNext())return;

@@ -31,9 +31,31 @@ public static class AbilityBindings
         }
     }
     public static KeyCode Key(int slot)=>slot>=0 && slot<Defaults.Length?Keys[slot]:KeyCode.None;
-    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Down(Keys[slot]) || GameKeys.Down(Pad[slot]) || SimDown(slot));
+    // Each slot is one Input Action (GameKeys.Watch) bound to its key and its pad button: the press and the release are the
+    // action's own started and canceled transitions. A key the Input System has no control for, and a joystick that is
+    // not a standard pad, are still read the old way, through GameKeys as well.
+    static readonly GameKeys.Watch[] watch=new GameKeys.Watch[4];
+    static readonly KeyCode[] watched={KeyCode.None,KeyCode.None,KeyCode.None,KeyCode.None};
+    static readonly bool[] oldKey=new bool[4];
+    static GameKeys.Watch Action(int slot)
+    {
+        var k=Keys[slot];
+        if(watch[slot]!=null && watched[slot]==k)return watch[slot];
+        GameKeys.Drop(watch[slot]);
+        string path=GameKeys.Path(k);
+        oldKey[slot]=path==null;
+        watched[slot]=k;
+        return watch[slot]=GameKeys.Make("Ability "+(slot+1),path,GameKeys.Path(Pad[slot]));
+    }
+    public static string Controls(int slot)=>slot>=0 && slot<Defaults.Length?Action(slot).Paths+(oldKey[slot]?", "+Keys[slot]+" (old input)":""):"";
+    public static GameKeys.Watch Transitions(int slot)=>slot>=0 && slot<Defaults.Length?Action(slot):null;
+    static bool OldDown(int slot)=>oldKey[slot] && GameKeys.Down(Keys[slot]) || !GameKeys.PadPresent && GameKeys.Down(Pad[slot]);
+    static bool OldHeld(int slot)=>oldKey[slot] && GameKeys.Held(Keys[slot]) || !GameKeys.PadPresent && GameKeys.Held(Pad[slot]);
+    public static bool Down(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Pressed(Action(slot)) || OldDown(slot) || SimDown(slot));
     // Still down: Hold and Charge abilities read it. While a menu owns the keyboard nothing is held.
-    public static bool Held(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Held(Keys[slot]) || GameKeys.Held(Pad[slot]) || SimHeld(slot));
+    public static bool Held(int slot)=>slot>=0 && slot<Defaults.Length && (GameKeys.Held(Action(slot)) || OldHeld(slot) || SimHeld(slot));
+    // Let go this frame (the action's canceled transition). A tap inside one frame is Down and Up together.
+    public static bool Up(int slot)=>slot>=0 && slot<Defaults.Length && GameKeys.Released(Action(slot)) && !OldHeld(slot) && !SimHeld(slot);
 #if UNITY_EDITOR
     // Trials press the ability keys here (CastCheck), so they go through the same reads, in the same frame order and
     // behind the same menu ownership as a real key. Editor only: none of this is in a build.

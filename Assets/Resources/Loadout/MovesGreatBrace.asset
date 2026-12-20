@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesGreatBrace
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: BraceStance
+  guard: BraceGuard
+  draw: 
+  allowParry: 0
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.18
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: brace.great.Charge
+    clip: ShieldCharge
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.84582394
+    damageScale: 0.55
+    postureScale: 4.14
+    active: {x: 0.36, y: 0.58}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 1
+    rotation: 0.25
+    movingBody: 0.42
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 0.7
+    radius: 0.48
+    knockback: 2.76
+    stagger: 0.6
+    stamina: 16
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  heavy:
+    id: brace.great.Drive
+    clip: ShieldCharge
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 1.05728
+    damageScale: 0.75
+    postureScale: 4.968
+    active: {x: 0.4, y: 0.62}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 1
+    rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 0.7
+    radius: 0.48
+    knockback: 3.68
+    stagger: 0.8
+    stamina: 24
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushLight:
+    id: 
+    clip: 
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1
+    postureScale: 1
+    active: {x: 0.32, y: 0.6}
+    buffer: {x: 0.23, y: 0.85}
+    chain: {x: 0.7, y: 0.94}
+    commit: 0
+    movement: 0.55
+    rotation: 0.75
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1
+    radius: 0.095
+    knockback: 0
+    stagger: 0
+    stamina: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: 
+    clip: 
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 0
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1
+    postureScale: 1
+    active: {x: 0.32, y: 0.6}
+    buffer: {x: 0.23, y: 0.85}
+    chain: {x: 0.7, y: 0.94}
+    commit: 0
+    movement: 0.55
+    rotation: 0.75
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1
+    radius: 0.095
+    knockback: 0
+    stagger: 0
+    stamina: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves: []
+  mitigation: 0.77
+  guardArc: 180
+  blockEffort: 0.2
+  blockPressure: 0.48000002
+  perfectCost: 2

@@ -361,10 +361,12 @@ public sealed class DungeonGait
     public struct CastBody
     {
         public string name;public float sink,hipAway,chestAway,gatherPitch,driveHip,driveChest,drivePitch,w,z;public bool charge;
+        // What the arms do (CastSchoolArms), and how much of it: a toggle is a brief activation.
+        public CastSchoolArms.School arms;public float armSize;
         public static readonly CastBody Plain=new CastBody{name="Plain",sink=.045f,hipAway=9,chestAway=8,gatherPitch=1.5f,driveHip=5,driveChest=7,drivePitch=5,w=13,z=.6f};
         CastBody Scaled(float k,float quick,string tag)
         {
-            var c=this;c.name+=tag;c.sink*=k;c.hipAway*=k;c.chestAway*=k;c.gatherPitch*=k;c.driveHip*=k;c.driveChest*=k;c.drivePitch*=k;c.w*=quick;return c;
+            var c=this;c.name+=tag;c.sink*=k;c.hipAway*=k;c.chestAway*=k;c.gatherPitch*=k;c.driveHip*=k;c.driveChest*=k;c.drivePitch*=k;c.w*=quick;c.armSize=(c.armSize<=0?1:c.armSize)*Mathf.Lerp(k,1,.3f);return c;
         }
         public static CastBody For(AbilityDefinition a)
         {
@@ -374,29 +376,33 @@ public sealed class DungeonGait
             bool ward=a.targeting==AbilityTargeting.Self && (id.Contains("barrier") || id.Contains("armor") || id.Contains("shield") || id.Contains("ward") || id.Contains("guard"));
             if(id.Contains("summon"))
                 // Summoning: a deliberate placement, slow, reaching down to the ground.
-                c=new CastBody{name="Summoning",sink=.05f,hipAway=2,chestAway=2,gatherPitch=7,driveHip=1,driveChest=2,drivePitch=3,w=6,z=.95f};
+                c=new CastBody{arms=CastSchoolArms.School.Summoning,name="Summoning",sink=.05f,hipAway=2,chestAway=2,gatherPitch=7,driveHip=1,driveChest=2,drivePitch=3,w=6,z=.95f};
             else if(ward)
                 // Defence: a braced guard. It lowers and holds; nothing is thrown.
-                c=new CastBody{name="Defence",sink=.05f,hipAway=0,chestAway=0,gatherPitch=2,driveHip=0,driveChest=0,drivePitch=-1,w=16,z=.8f};
+                c=new CastBody{arms=CastSchoolArms.School.Defence,name="Defence",sink=.05f,hipAway=0,chestAway=0,gatherPitch=2,driveHip=0,driveChest=0,drivePitch=-1,w=16,z=.8f};
             else if(a.Heals)
                 // Healing: gathers inward, then opens to give.
-                c=new CastBody{name="Healing",sink=.02f,hipAway=0,chestAway=0,gatherPitch=5,driveHip=0,driveChest=0,drivePitch=-3,w=8,z=.9f};
+                c=new CastBody{arms=CastSchoolArms.School.Healing,name="Healing",sink=.02f,hipAway=0,chestAway=0,gatherPitch=5,driveHip=0,driveChest=0,drivePitch=-3,w=8,z=.9f};
             else switch(a.discipline)
             {
                 // Fire: a sweeping release, the chest carried well through.
-                case AbilityDiscipline.Pyromancy:c=new CastBody{name="Fire",sink=.04f,hipAway=8,chestAway=12,gatherPitch=1,driveHip=8,driveChest=14,drivePitch=3,w=11,z=.55f};break;
+                case AbilityDiscipline.Pyromancy:c=new CastBody{arms=CastSchoolArms.School.Fire,name="Fire",sink=.04f,hipAway=8,chestAway=12,gatherPitch=1,driveHip=8,driveChest=14,drivePitch=3,w=11,z=.55f};break;
                 // Lightning: a small gather and a sharp snap.
-                case AbilityDiscipline.StormMagic:c=new CastBody{name="Lightning",sink=.02f,hipAway=4,chestAway=6,gatherPitch=0,driveHip=3,driveChest=9,drivePitch=4,w=24,z=.5f};break;
+                case AbilityDiscipline.StormMagic:c=new CastBody{arms=CastSchoolArms.School.Lightning,name="Lightning",sink=.02f,hipAway=4,chestAway=6,gatherPitch=0,driveHip=3,driveChest=9,drivePitch=4,w=24,z=.5f};break;
                 // Ice: a controlled extension, slow, no overshoot, straight ahead.
-                case AbilityDiscipline.Cryomancy:c=new CastBody{name="Ice",sink=.03f,hipAway=3,chestAway=3,gatherPitch=1,driveHip=2,driveChest=3,drivePitch=8,w=7,z=.95f};break;
+                case AbilityDiscipline.Cryomancy:c=new CastBody{arms=CastSchoolArms.School.Ice,name="Ice",sink=.03f,hipAway=3,chestAway=3,gatherPitch=1,driveHip=2,driveChest=3,drivePitch=8,w=7,z=.95f};break;
                 // Arcane: rotation, hips and shoulders wound and unwound.
-                case AbilityDiscipline.Arcana:c=new CastBody{name="Arcane",sink=.035f,hipAway=13,chestAway=12,gatherPitch=0,driveHip=11,driveChest=12,drivePitch=2,w=12,z=.6f};break;
+                case AbilityDiscipline.Arcana:c=new CastBody{arms=CastSchoolArms.School.Arcane,name="Arcane",sink=.035f,hipAway=13,chestAway=12,gatherPitch=0,driveHip=11,driveChest=12,drivePitch=2,w=12,z=.6f};break;
                 // Divine: an open posture, the chest lifted and the stance rising.
-                case AbilityDiscipline.DivineMagic:c=new CastBody{name="Divine",sink=-.012f,hipAway=0,chestAway=0,gatherPitch=-5,driveHip=0,driveChest=0,drivePitch=-2,w=8,z=.9f};break;
+                case AbilityDiscipline.DivineMagic:c=new CastBody{arms=CastSchoolArms.School.Divine,name="Divine",sink=-.012f,hipAway=0,chestAway=0,gatherPitch=-5,driveHip=0,driveChest=0,drivePitch=-2,w=8,z=.9f};break;
                 // Dark: restrained tension, hunched and held in.
-                case AbilityDiscipline.Necromancy:case AbilityDiscipline.ShadowArts:c=new CastBody{name="Dark",sink=.03f,hipAway=7,chestAway=10,gatherPitch=-3,driveHip=3,driveChest=5,drivePitch=2,w=9,z=.95f};break;   // drawn in and turned away, pulling
-                // Earth (the Gravity school): a grounded push, low and straight.
-                case AbilityDiscipline.GravityMagic:c=new CastBody{name="Earth",sink=.075f,hipAway=2,chestAway=2,gatherPitch=3,driveHip=1,driveChest=2,drivePitch=9,w=10,z=.7f};break;
+                case AbilityDiscipline.Necromancy:case AbilityDiscipline.ShadowArts:c=new CastBody{arms=CastSchoolArms.School.Dark,name="Dark",sink=.03f,hipAway=7,chestAway=10,gatherPitch=-3,driveHip=3,driveChest=5,drivePitch=2,w=9,z=.95f};break;   // drawn in and turned away, pulling
+                // Gravity: a weight pressed down from above; the body settles under it.
+                case AbilityDiscipline.GravityMagic:c=new CastBody{arms=CastSchoolArms.School.Gravity,name="Gravity",sink=.055f,hipAway=2,chestAway=2,gatherPitch=-2,driveHip=1,driveChest=2,drivePitch=7,w=9,z=.8f};break;
+                // Earth: a grounded push, the lowest stance of any school, driven straight ahead from the legs.
+                case AbilityDiscipline.EarthMagic:c=new CastBody{arms=CastSchoolArms.School.Earth,name="Earth",sink=.095f,hipAway=1,chestAway=1,gatherPitch=4,driveHip=0,driveChest=1,drivePitch=10,w=10,z=.75f};break;
+                // Wind: wound up across the body and unwound through a whole turn of the shoulders.
+                case AbilityDiscipline.WindMagic:c=new CastBody{arms=CastSchoolArms.School.Wind,name="Wind",sink=.025f,hipAway=10,chestAway=17,gatherPitch=0,driveHip=10,driveChest=19,drivePitch=2,w=10,z=.5f};break;
                 case AbilityDiscipline.UtilityMagic:c=Plain.Scaled(.6f,1,"");c.name="Utility";break;
             }
             var mode=CastRules.Mode(a);
@@ -406,6 +412,40 @@ public sealed class DungeonGait
             else if(mode==CastMode.Hold)c.name+=" channel";
             return c;
         }
+    }
+    // The arms' share of a cast, by school, laid over the cast gesture once it has been applied (LiveCharacterAnimation).
+    CastSchoolArms schoolArms;
+    float thinOff;
+    CastSchoolArms.School armsNow;float armsSize=1;
+    public CastSchoolArms SchoolArms=>schoolArms;
+    // R3.20: a thin wand carried in the off hand is held in the weapon grip's own finger shape (the same the main hand
+    // closes on it with). The off hand's hold (MeleeContact.Carry, laid on after the pose) is a full clench made for a
+    // torch's haft: on a shaft this thin it closed the fingers through it.
+    void ThinHold(float dt)
+    {
+        if(!HasPose("Hand_GripX"))return;
+        var carried=CastingContext.HandsOf(combat).off;
+        thinOff=Mathf.MoveTowards(thinOff,carried && carried.conduit==ConduitKind.Wand && !combat.HeldTwoHanded?1:0,dt*6);
+        if(thinOff<=0)return;
+        var grip=strikes.clips["Hand_GripX"].rotations;
+        for(int i=arms[0][3]+1;i<joints.Length && fingers[i];i++)joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,grip[i],thinOff);
+    }
+    public void CastArms(float dt)
+    {
+        if(!combat || !animator)return;
+        ThinHold(dt);
+        schoolArms??=new CastSchoolArms(animator);
+        if(castSpec.arms!=CastSchoolArms.School.None){armsNow=castSpec.arms;armsSize=castSpec.armSize<=0?1:castSpec.armSize;}
+        var gesture=combat.CastGesture;
+        bool raised=gesture.Weight>0;
+        bool stop=StillCast || combat.Attack!=null || combat.Guarding || combat.Phase==CombatPhase.Hit || combat.Phase==CombatPhase.Stagger || combat.Phase==CombatPhase.Disabled
+            || gesture.Showing.StartsWith("CastBroken");
+        var held=CastingContext.HandsOf(combat);
+        int side=gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Symbol?0:1;
+        bool joined=gesture.Style==CastPose.Kind.Both || combat.HeldTwoHanded && combat.Weapon;
+        bool otherEmpty=!joined && (side==0?held.mainEmpty || !combat.Weapon:held.offEmpty);
+        schoolArms.Apply(raised || schoolArms.Weight>0?armsNow:CastSchoolArms.School.None,armsSize,raised?Mathf.Max(0,-castNow):0,raised?Mathf.Max(0,castNow):0,side,side==1?combat.Weapon && !held.mainEmpty:!held.offEmpty,otherEmpty,joined,stop,dt);
+        if(schoolArms.Weight<=0 && !raised)armsNow=CastSchoolArms.School.None;
     }
     static Quaternion At(Cycle clip,float t,int i)
     {
@@ -463,7 +503,10 @@ public sealed class DungeonGait
     readonly Vector3[] footLast=new Vector3[2];bool footSeen;
     int footFrame=-9;float footYaw,strideKept,plantShown=1;
     // Holds the thumb tips to their hinge once more, after the poses laid over the limited hand (LiveCharacterAnimation).
-    public void LimitTips()=>Joints?.Tips(joints);
+    // The last write of the frame to the body's bones. PoseFinished tells a trial that the pose is finished (RigCheck.Nine
+    // compares the bones at the end of the frame with what they were here: one writer per bone, R2.11).
+    public static System.Action<DungeonGait> PoseFinished;
+    public void LimitTips(){Joints?.Tips(joints);PoseFinished?.Invoke(this);}
     Vector3 center;
     Vector2 direction=Vector2.up;
     float phase, idle, speed, air, landing, load;
@@ -732,9 +775,10 @@ public sealed class DungeonGait
         }
         else aloft=1;
         // A strike that was cut short (withdrawn, stepped out of, struck) also leaves through the pose it was in.
-        if(combat && combat.Attack==null && priorAttack!=null && (priorAttack.fullBody || priorProgress<.9f))
+        if(combat && combat.Attack==null && priorAttack!=null)
         {
-            // Leave a whole-body strike through the pose it ended in, not with a cut.
+            // Leave every strike through the pose it ended in, not with a cut: a strike that ran its whole length still
+            // ended a few centimetres from the stance (the hand jumped 2 to 9 cm in the frame it ended; RigCheck.Nine).
             Array.Copy(previousPose,transitionPose,pose.Length);
             transitionCenter=priorCenter;
             leaving=.2f;

@@ -102,7 +102,7 @@ public static class AmbushPlanner
         }
         return accepted;
     }
-    public static bool Coordinated(string kind)=>kind=="goldenbait" || kind=="darkcorridor";
+    public static bool Coordinated(string kind)=>kind=="goldenbait" || kind=="darkcorridor" || kind=="combo";
     // What the expedition day lets a group add (section 47's table).
     public static string Allowed(string kind,DayRule rule,int coordinated,int wires)
     {
@@ -117,6 +117,7 @@ public static class AmbushPlanner
             case "darkcorridor": return !rule.lights?"lights are put out from day 3":coordinated<rule.coordination?"":$"day allows {rule.coordination} coordinated ambushes";
             case "barricade": return rule.barricade?"":"chokepoints are reinforced from day 3";
             case "pit": case "net": return rule.secondary?"":"secondary traps come from day 4";
+            case "combo": return !rule.secondary?"combinations come from day 5":coordinated<rule.coordination?"":$"day allows {rule.coordination} coordinated ambushes";
             default: return "";
         }
     }

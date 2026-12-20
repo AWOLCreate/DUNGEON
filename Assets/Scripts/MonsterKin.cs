@@ -49,6 +49,20 @@ public sealed class KinTuning
         new(Tribe.Scavenger,Tribe.Burrower,Relation.Opportunistic),
         new(Tribe.Scavenger,Tribe.Crystalback,Relation.Fearful),
         new(Tribe.Burrower,Tribe.Crystalback,Relation.Fearful),
+        // Section 34: the dead stand together (a Knight answers a Skeleton's call, and the other way about); a Knight drives the
+        // living off the ground it guards; a Spider takes a Bat that comes within reach, and Bats keep clear of Spiders.
+        new(Tribe.Skeleton,Tribe.Knight,Relation.Allied),
+        new(Tribe.Knight,Tribe.Skeleton,Relation.Allied),
+        new(Tribe.Knight,Tribe.Scavenger,Relation.Territorial),
+        new(Tribe.Knight,Tribe.Hound,Relation.Territorial),
+        new(Tribe.Spider,Tribe.Bat,Relation.Predator),
+        new(Tribe.Bat,Tribe.Spider,Relation.Prey),
+        // Section 51D.4, the Brood: a Brood Mother and her Spiders are one side; she drives Scavengers off her nest and takes Bats.
+        new(Tribe.Broodmother,Tribe.Spider,Relation.Allied),
+        new(Tribe.Spider,Tribe.Broodmother,Relation.Allied),
+        new(Tribe.Broodmother,Tribe.Scavenger,Relation.Territorial),
+        new(Tribe.Broodmother,Tribe.Bat,Relation.Predator),
+        new(Tribe.Bat,Tribe.Broodmother,Relation.Prey),
     };
     // A predator takes prey it sees within this range, and is sated for a while after a kill.
     [Min(0)] public float preyRange=9, sated=120;
@@ -124,7 +138,7 @@ public sealed partial class MonsterBrain
             nextRival=Time.time+.3f;
             // An adventurer in view matters more than a squabble.
             Health best=null;float top=float.MinValue;
-            foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+            foreach(var p in LivingPlayers.Bodies)
             {
                 if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Visible(h,false))continue;
                 float s=Appeal(h);
@@ -321,6 +335,8 @@ public sealed partial class MonsterBrain
     public int Declined {get;private set;}
     public bool Yielding=>Time.time<yieldUntil;
     float feudRest,yieldUntil;
+    // Section 36.2: seconds this creature still leaves others alone after its last fight (ConflictRules.cooldown).
+    public float FeudRest=>Mathf.Max(0,feudRest-Time.time);
     // The health of a creature and of its kin standing with it.
     float SideStrength(float range)
     {

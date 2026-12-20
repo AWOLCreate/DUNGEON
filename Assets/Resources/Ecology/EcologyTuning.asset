@@ -72,8 +72,8 @@ MonoBehaviour:
     - 1
     - 1
   - tribe: 2
-    archetype: 'Skeleton row: basic sight and hearing, no scent tracking; holds its
-      ground and returns to it'
+    archetype: 'Grave Brute: basic sight and hearing, no nose; holds its ground and
+      returns to it'
     sight: 1
     hearing: 1
     hearingThreshold: 0
@@ -102,8 +102,7 @@ MonoBehaviour:
     - 1
     - 1
   - tribe: 5
-    archetype: 'Undead knight row: guards its post, predictable, investigates and
-      returns'
+    archetype: 'Foundry Sentinel: guards its post, investigates and returns'
     sight: 1
     hearing: 1
     hearingThreshold: 0
@@ -132,7 +131,7 @@ MonoBehaviour:
     - 1
     - 1
   - tribe: 6
-    archetype: 'Spider: strong movement and vibration response'
+    archetype: 'Deepcrawler: feels the rock, drops from above'
     sight: 1
     hearing: 1
     hearingThreshold: 0
@@ -276,11 +275,160 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+  - tribe: 9
+    archetype: 'Skeleton: basic sight and hearing, no scent tracking'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.2
+    searchSeconds: 6
+    switching: 1
+    packSearch: 0
+    roamRooms: 1
+    roamEvery: 95
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 0.6
+    - 0.8
+    - 0.6
+    - 1
+    - 1
+  - tribe: 10
+    archetype: 'Spider: strong movement and vibration response'
+    sight: 0.8
+    hearing: 0.7
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 2.2
+    curiosity: 1.4
+    confidenceLoss: 0.18
+    searchSeconds: 6
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1.8
+    - 1
+    - 0.4
+    - 0.4
+    - 0.8
+    - 1.8
+    - 0.4
+  - tribe: 11
+    archetype: 'Undead knight: guarded allied territory, predictable patrol and investigation'
+    sight: 1
+    hearing: 1
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1
+    confidenceLoss: 0.16
+    searchSeconds: 8
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 0.8
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1.2
+    - 1
+    - 1
+    - 1
+  - tribe: 12
+    archetype: 'Gloom Bat: keen ears, poor eyes; on the wing over anything set in
+      the floor'
+    sight: 0.6
+    hearing: 1.4
+    hearingThreshold: 0.02
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 1
+    curiosity: 1.3
+    confidenceLoss: 0.25
+    searchSeconds: 4
+    switching: 1
+    packSearch: 0
+    roamRooms: 1
+    roamEvery: 45
+    packRoam: 0
+    pursuit: 1
+    seekAllies: 0
+    interest:
+    - 0
+    - 1
+    - 1
+    - 0.5
+    - 0.8
+    - 0
+    - 1
+    - 1.3
+  - tribe: 13
+    archetype: 'Brood Mother (exotic): feels every tread about her nest, never leaves
+      it, calls her brood when hurt'
+    sight: 0.8
+    hearing: 0.8
+    hearingThreshold: 0
+    smell: 0
+    tracks: 0
+    scentFloor: 0.05
+    scentPreference: 1
+    vibration: 2.6
+    curiosity: 0.8
+    confidenceLoss: 0.15
+    searchSeconds: 5
+    switching: 1
+    packSearch: 0
+    roamRooms: 0
+    roamEvery: 60
+    packRoam: 0
+    pursuit: 0.6
+    seekAllies: 0
+    interest:
+    - 0
+    - 1.8
+    - 1
+    - 0.4
+    - 0.4
+    - 0.8
+    - 1.8
+    - 0.4
   smellEvery: 0.4
   sniffSeconds: 0.45
   hop: 7
   castRadius: 4.5
   scentThroughWalls: 0.4
+  vacancyDelay: 60
+  vacancyPull: 3
   homeGround: 45
   trapBerth: 2.5
   signEvery: 2.4
@@ -296,6 +444,23 @@ MonoBehaviour:
     casualtyShare: 0.2
     casualtyFloor: 1
     pursuitShare: 0.6
+  spawn:
+    enabled: 1
+    greatHall: 1000
+    closeChamber: 250
+    passageLength: 20
+    passageChance: 0.12
+    perExtraPlayer: 0.5
+    budgetBase: 2
+    budgetPerRoom: 3.5
+    budgetPerExtraPlayer: 0.5
+    rankThreat:
+    - 1
+    - 2
+    - 4
+    habitats: 1
+    sites: 1
+    siteHealth: 70
   tiers:
     full: 40
     reduced: 80
@@ -319,3 +484,4 @@ MonoBehaviour:
     - 1.1
     - 1.2
     - 1.3
+    siteShare: 0.6

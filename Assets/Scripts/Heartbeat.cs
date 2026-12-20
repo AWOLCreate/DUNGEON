@@ -3,7 +3,9 @@ using UnityEngine.Audio;
 
 // Section 28: the local injured player's heartbeat. One clip is one heartbeat (a lub-dub double pulse); beats are scheduled
 // on the DSP clock (AudioSource.PlayScheduled) alternately on two 2D voices, and each clip is shorter than the shortest beat
-// interval, so no two beats ever overlap and there is never a loop to double up. The beat clock itself runs on unscaled
+// interval, so no two beats overlap and there is never a loop to double up. R28.22: a late frame starts the next interval
+// from the real start, a DSP guard never starts a beat before the other voice has ended on the audio clock, and a pause
+// freezes a sounding beat and cancels a scheduled one (which would otherwise fire on resume over the next beat). The beat clock itself runs on unscaled
 // time, so the state is the same with audio disabled (the trials read it).
 //   BPM: 80 at 31-40% health, 95 at 21-30%, 115 at 11-20%, 130 at 1-10% (InjuryTuning); silent above 40% (fades out).
 //   Local only: follows DungeonParty.Local's Health, nobody else's. Stops at once on death; pauses with the game
@@ -36,7 +38,23 @@ public sealed class Heartbeat : MonoBehaviour
     public float ClipSeconds=>clips!=null && clips.Length>0 && clips[0]?clips[0].length:0;
     public int ClipCount=>clips?.Length??0;
     public int Voices=>voices.Length;
+    // R28.22. Overlaps: beats whose start fell inside another beat's clip, on the scheduler's own timeline (unscaled time,
+    // pause-aware), which exists with audio disabled too. HeardOverlaps: frames in which both voices were actually sounding
+    // at once (only measurable with a live audio device; Sounding counts the frames a voice was heard at all).
     public int Overlaps {get;private set;}
+    public int HeardOverlaps {get;private set;}
+    public int Sounding {get;private set;}
+    public int Pushed {get;private set;}        // beats the DSP guard moved later to clear the previous clip
+    public int Cancelled {get;private set;}     // beats scheduled but not yet started when the game paused (dropped)
+    public bool AudioLive=>AudioSettings.dspTime>0;
+    // Per voice: unscaled start and end of its clip, the DSP end, and the remainder frozen by a pause.
+    readonly double[] uStart={-1,-1},uEnd={-1,-1},dEnd={-1,-1};
+    readonly float[] remain=new float[2];
+    // A beat is scheduled but has not started yet (the trial pauses exactly then).
+    public bool Pending=>uStart[0]>Time.unscaledTimeAsDouble || uStart[1]>Time.unscaledTimeAsDouble;
+    // A beat is sounding now on the scheduler's timeline.
+    public bool MidBeat{get{double n=Time.unscaledTimeAsDouble;for(int i=0;i<2;i++)if(uStart[i]>=0 && uStart[i]<=n && uEnd[i]>n)return true;return false;}}
+    const double Gap=.01;
     // Test override for the watched body (null: the local player).
     public static Health Override;
 
@@ -58,7 +76,7 @@ public sealed class Heartbeat : MonoBehaviour
             voices[i]=s;
         }
     }
-    void StopAll(){foreach(var v in voices)if(v){v.Stop();}nextBeat=-1;}
+    void StopAll(){foreach(var v in voices)if(v){v.Stop();}nextBeat=-1;for(int i=0;i<2;i++){uStart[i]=uEnd[i]=dEnd[i]=-1;remain[i]=0;}}
     public void Watch(Health h)
     {
         if(h==watched)return;
@@ -77,18 +95,58 @@ public sealed class Heartbeat : MonoBehaviour
         bool paused=Time.timeScale<=0 || AudioListener.pause;
         if(paused)
         {
-            if(State!=Mode.Paused){foreach(var v in voices)v.Pause();State=Mode.Paused;}
+            if(State!=Mode.Paused)Pause();
             return;
         }
-        if(State==Mode.Paused)
-        {
-            foreach(var v in voices)v.UnPause();
-            // Resume on a fresh beat instead of the ones the pause skipped.
-            if(nextBeat>=0)nextBeat=Time.unscaledTimeAsDouble+.15;
-            State=Mode.Beating;
-        }
+        if(State==Mode.Paused)Resume();
+        Listen();
         if(State==Mode.Stopped)State=Mode.Silent;   // revived
         Advance(Time.unscaledDeltaTime);
+    }
+    // R28.22 pause: a beat already sounding is frozen where it is (its remainder plays out on resume); a beat scheduled but not
+    // yet started is cancelled, because a scheduled source keeps its DSP start time through a pause and would otherwise fire
+    // the instant the game resumes, on top of the next beat.
+    // Review only (the trials' reproduction of R28.22): the old pause, which paused every voice and resumed them all, with a
+    // fresh beat 0.15 s after the resume.
+    public static bool LegacyPause;
+    void Pause()
+    {
+        double n=Time.unscaledTimeAsDouble;
+        if(LegacyPause){foreach(var v in voices)v.Pause();State=Mode.Paused;return;}
+        for(int i=0;i<voices.Length;i++)
+        {
+            var v=voices[i];remain[i]=0;
+            if(uStart[i]>n){v.Stop();uStart[i]=uEnd[i]=dEnd[i]=-1;Cancelled++;continue;}
+            if(uEnd[i]>n){remain[i]=(float)(uEnd[i]-n);v.Pause();}
+            else{v.Stop();uStart[i]=uEnd[i]=dEnd[i]=-1;}
+        }
+        State=Mode.Paused;
+    }
+    // Resume: the frozen remainder plays out first; the next beat starts only after it (never on top of it).
+    void Resume()
+    {
+        double n=Time.unscaledTimeAsDouble,dsp=AudioSettings.dspTime,clear=n+.15;
+        if(LegacyPause){foreach(var v in voices)v.UnPause();if(nextBeat>=0)nextBeat=clear;State=Mode.Beating;return;}
+        for(int i=0;i<voices.Length;i++)
+        {
+            if(remain[i]<=0)continue;
+            var v=voices[i];
+            // With a live device the source itself says how much is left; otherwise the scheduler's own record.
+            float left=AudioLive && v.clip?Mathf.Max(0,v.clip.length-v.time):remain[i];
+            v.UnPause();
+            uStart[i]=n-.0001;uEnd[i]=n+left;dEnd[i]=dsp+left;remain[i]=0;
+            clear=System.Math.Max(clear,uEnd[i]+Gap);
+        }
+        if(nextBeat>=0)nextBeat=clear;
+        State=Mode.Beating;
+    }
+    // What is actually heard (live device only): both voices sounding inside their clips in the same frame.
+    void Listen()
+    {
+        int on=0;
+        foreach(var v in voices)if(v && v.isPlaying && v.clip && v.time>.002f && v.time<v.clip.length-.002f)on++;
+        if(on>0)Sounding++;
+        if(on>1)HeardOverlaps++;
     }
     // The beat clock. Public for the trials (they step it with known time).
     public void Advance(float dt)
@@ -114,24 +172,35 @@ public sealed class Heartbeat : MonoBehaviour
         // Schedule one beat ahead (never more): a late frame cannot stack beats.
         if(nextBeat-now<.12)
         {
-            Schedule(nextBeat-now);
-            LastBeat=(float)nextBeat;
-            nextBeat+=Interval;
-            if(nextBeat<now)nextBeat=now+Interval;
+            // A late frame starts the beat now and the next interval from the real start, so a hitch can shorten no gap.
+            double start=Schedule(System.Math.Max(nextBeat,now),now);
+            LastBeat=(float)start;
+            nextBeat=start+Interval;
         }
     }
-    void Schedule(double inSeconds)
+    // Starts a beat at unscaled time 'at' (now or within the look-ahead) and returns when it really starts.
+    double Schedule(double at,double now)
     {
         Beats++;
-        var v=voices[voice];voice=(voice+1)%voices.Length;
-        var other=voices[voice];
-        if(other.isPlaying && other.clip && other.time<other.clip.length*.999f && other.time>0 && other.time+inSeconds<other.clip.length)Overlaps++;
+        int j=voice;var v=voices[j];voice=(voice+1)%voices.Length;
         var set=Pick(out var source);
-        if(set==null || set.Length==0 || Volume<=0)return;
+        if(set==null || set.Length==0 || Volume<=0)return at;
         pick=(pick+1+Random.Range(0,set.Length-1))%set.Length;
-        Source=source;LastClip=set[pick];
-        v.clip=set[pick];v.volume=Volume;
-        v.PlayScheduled(AudioSettings.dspTime+System.Math.Max(0,inSeconds));
+        var clip=set[pick];
+        double dsp=AudioSettings.dspTime,dStart=dsp+(at-now);
+        if(AudioLive)
+        {
+            // DSP guard: the audio clock is the one that is heard; never start before the other voice's clip has ended there
+            // (frame-to-DSP jitter and buffer granularity cannot shave the gap to nothing).
+            double clearAt=-1;for(int i=0;i<voices.Length;i++)if(i!=j)clearAt=System.Math.Max(clearAt,dEnd[i]+Gap);
+            if(dStart<clearAt){at+=clearAt-dStart;dStart=clearAt;Pushed++;}
+        }
+        for(int i=0;i<voices.Length;i++)if(i!=j && uStart[i]>=0 && at<uEnd[i]-1e-4)Overlaps++;
+        Source=source;LastClip=clip;
+        v.Stop();v.clip=clip;v.volume=Volume;
+        v.PlayScheduled(dStart);
+        uStart[j]=at;uEnd[j]=at+clip.length;dEnd[j]=dStart+clip.length;
+        return at;
     }
     // The take set for the current beat: never one whose clips are longer than the beat interval (no overlap).
     AudioClip[] Pick(out string source)

@@ -18,17 +18,20 @@ public sealed partial class MonsterBrain
     Vector3 HoldPoint=>Pos+transform.forward*(Size+.12f)+Vector3.up*(data.height*.55f);
     static bool Attended(Vector3 at,float radius)
     {
-        foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsInactive.Exclude))
+        foreach(var p in LivingPlayers.Bodies)
             if(p.TryGetComponent<Health>(out var h) && !h.IsDead && (p.transform.position-at).sqrMagnitude<radius*radius)return true;
         return false;
     }
+    static LootItem[] lootSeen;static float lootNext;
     LootItem Spot()
     {
         LootItem best=null;
         float nearest=data.greed*data.greed;
-        foreach(var item in FindObjectsByType<LootItem>(FindObjectsInactive.Exclude))
+        // One look at what lies about, shared by every forager for half a second (section 49.10).
+        if(Time.time>=lootNext || lootSeen==null || Time.time<lootNext-1){lootSeen=FindObjectsByType<LootItem>(FindObjectsInactive.Exclude);lootNext=Time.time+.5f;}
+        foreach(var item in lootSeen)
         {
-            if(!item.Loose || item.Claimed || stashed.Contains(item) || item.transform.parent && item.transform.parent.GetComponentInParent<MonsterBrain>())continue;
+            if(!item || !item.isActiveAndEnabled || !item.Loose || item.Claimed || stashed.Contains(item) || item.transform.parent && item.transform.parent.GetComponentInParent<MonsterBrain>())continue;
             var at=item.transform.position;
             float d=(at-Pos).sqrMagnitude;
             if(d>=nearest || Mathf.Abs(at.y-Pos.y)>1.2f || Flat(at-Origin).magnitude>data.leash || !Clear(at+Vector3.up*.15f,item.transform) || Attended(at,4))continue;
@@ -110,7 +113,7 @@ public sealed partial class MonsterBrain
         Stimulus.Emit(Eye,transform,NoiseKind.Shout);
         foreach(var peer in group)
         {
-            if(peer==this || peer.Life.IsDead || peer.Target || peer.data.tribe!=data.tribe || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange)continue;
+            if(peer==this || peer.Life.IsDead || peer.Target || !(peer.data.tribe==data.tribe || KinTuning.Live.Of(peer.data.tribe,data.tribe)==Relation.Allied) || (peer.Pos-Pos).sqrMagnitude>data.callRange*data.callRange)continue;
             if(peer.State==HuntState.Flinch || peer.State==HuntState.Stagger || peer.Committed)continue;
             if(peer.Carrying)peer.Fumble();
             peer.wanted=null;

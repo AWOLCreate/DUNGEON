@@ -32,6 +32,10 @@ public sealed class AmbushTuning : ScriptableObject
     [Min(5)] public float errandTimeout=90;
     [Tooltip("A survivor that hears an ally die goes to look at the body.")]
     public bool investigateLosses=true;
+    [Tooltip("At nightfall, how long the planner waits for members still chasing a party that has left to stand down.")]
+    [Min(0)] public float standDownSeconds=8;
+    [Tooltip("From this expedition day (section 47: day 5 onward) a group may combine tactics in one place: a bell on a line into a room and a net over that room's floor, so the bell draws the party's pursuers while the net holds whoever runs in.")]
+    [Min(2)] public int comboFromDay=5;
     [Tooltip("Tactics switched off (designers, trials): candidates of these kinds are listed but rejected.")]
     public string[] disabledKinds=new string[0];
 

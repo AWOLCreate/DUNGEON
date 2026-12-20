@@ -37,8 +37,8 @@ public sealed class MonsterVolumes : MonoBehaviour
         // Phase X: the Hollowdeep creatures lay out their own anatomy.
         if(CreatureAnatomy.Bind(this,brain,motion))return;
         // Phase IX: the Mimic has a shell, a mouth and a tongue rather than a head and limbs.
-        if(brain.data.tribe==Tribe.Mimic){Mimic.Anatomy(this,brain,motion);return;}
-        if(brain.data.tribe==Tribe.Hound)
+        if(brain.data.Body==Tribe.Mimic){Mimic.Anatomy(this,brain,motion);return;}
+        if(brain.data.Body==Tribe.Hound)
         {
             Add("Skull","Muzzle",.26f,.174f,BodyPart.Head);
             Add("Muzzle","Skull",.16f,.085f,BodyPart.Head);
@@ -55,7 +55,7 @@ public sealed class MonsterVolumes : MonoBehaviour
             }
             return;
         }
-        bool big=brain.data.tribe==Tribe.Brute;
+        bool big=brain.data.Body==Tribe.Brute;
         if(big)
         {
             // The Brute's upper chest is considerably wider than its abdomen.

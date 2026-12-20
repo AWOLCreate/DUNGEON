@@ -40,6 +40,24 @@ public sealed class SenseRow
     public SenseRow(Tribe t,string what){tribe=t;archetype=what;}
 }
 
+// Section 49.1: what decides how many creatures a den holds and of which kind (DenRules).
+[Serializable]
+public sealed class SpawnRules
+{
+    [Tooltip("Off: every den is one creature of the kind its depth gives, as before these rules.")] public bool enabled=true;
+    [Tooltip("Floor area (m2) from which a room is a great hall and its den keeps one more.")] [Min(0)] public float greatHall=1000;
+    [Tooltip("Floor area (m2) up to which a room is a close chamber: too small for the heaviest kind.")] [Min(0)] public float closeChamber=250;
+    [Tooltip("A passage at least this long (m) may hold a den of its own.")] [Min(0)] public float passageLength=20;
+    [Tooltip("Share of such passages that do.")] [Range(0,1)] public float passageChance=.12f;
+    [Tooltip("Creatures added to each den for every living player beyond the first (fractions by the seed).")] [Min(0)] public float perExtraPlayer=.5f;
+    [Tooltip("Threat a depth band may hold before any room is counted.")] [Min(0)] public float budgetBase=2;
+    [Tooltip("Threat a depth band may hold for each of its rooms.")] [Min(0)] public float budgetPerRoom=3.5f;
+    [Tooltip("Share by which every further living player widens each band's budget.")] [Min(0)] public float budgetPerExtraPlayer=.5f;
+    [Tooltip("Threat of one creature by kind, lightest first.")] public float[] rankThreat={1,2,4};
+    [Tooltip("Habitat: a crypt keeps Skeletons (a Grave Knight over them in the deep), a chapel deep down a Grave Knight, a den Spiders, a gallery Bats. Off: every den is one of the biome's three residents.")] public bool habitats=true;
+    [Tooltip("Section 51D: dens, nests, crypts and altars stand in the rooms they belong to and can be destroyed.")] public bool sites=true;
+    [Tooltip("Damage a den site takes before it falls in.")] [Min(1)] public int siteHealth=70;
+}
 // Section 36: what keeps creature-against-creature conflict from emptying the dungeon.
 [Serializable]
 public sealed class ConflictRules
@@ -82,6 +100,7 @@ public sealed class ReplenishRules
     [Tooltip("Living creatures a region may hold, as a share of the day's target (100-110%).")] [Min(0)] public float livingCap=1.05f;
     [Tooltip("The night's target as a share of the initial population: day 1, 2, 3, then 4 onward (100, 110, 120, 130%).")]
     public float[] nightTarget={1,1.1f,1.2f,1.3f};
+    [Tooltip("Section 51D. Share of its target a region loses when every den site in it (den, nest, crypt, altar) has been destroyed; one site of several loses its part of that.")] [Range(0,1)] public float siteShare=.6f;
     public float Target(int day)=>nightTarget==null || nightTarget.Length==0?1:nightTarget[Mathf.Clamp(day-1,0,nightTarget.Length-1)];
 }
 
@@ -111,12 +130,15 @@ public sealed class EcologyTuning : ScriptableObject
     [Tooltip("Furthest from the deposit under its nose that it can pick out the next one, metres.")] [Min(1)] public float hop=7;
     [Tooltip("Metres round the last deposit that it casts about in.")] [Min(1)] public float castRadius=4.5f;
     [Tooltip("Share of a scent that seeps through stone or a shut door (1: walls do not matter, 0: nothing passes).")] [Range(0,1)] public float scentThroughWalls=.4f;
+    [Tooltip("Seconds after a death in the next room before the neighbours think of moving in (0: they take no notice).")] [Min(0)] public float vacancyDelay=60;
+    [Tooltip("How much more an emptied room draws a roamer than any other empty room.")] [Min(1)] public float vacancyPull=3;
     [Tooltip("A creature knows the traps this near its first den (its home ground) and plans its roaming round them.")] [Min(0)] public float homeGround=45;
     [Tooltip("How wide a berth a roaming route gives a trap the creature knows of, in metres.")] [Min(0)] public float trapBerth=2.5f;
     [Tooltip("Seconds between the sounds a tracking creature makes.")] [Min(.2f)] public float signEvery=2.4f;
     [Tooltip("Seconds it leaves a trail alone after losing it.")] [Min(0)] public float boredSeconds=45;
     [Header("Section 36: conflict")]
     public ConflictRules conflict=new();
+    public SpawnRules spawn=new();
     [Header("Section 49: simulation tiers")]
     public TierRules tiers=new();
     [Header("Section 50: replenishment experiment (off by default)")]
@@ -128,9 +150,8 @@ public sealed class EcologyTuning : ScriptableObject
         if(senses!=null)foreach(var r in senses)if(r!=null && r.tribe==t)return r;
         return fallback;
     }
-    // The spec's table, on the species this project has. There is no skeleton and no knight in the project: the Brute is the
-    // plain sight-and-hearing creature with no nose (the "Skeleton" row) that holds ground and goes back to it, and the
-    // Sentinel is the stationary guardian that watches its post (the "Undead knight" row).
+    // The spec's table, on the species this project has. The Skeleton, the Spider and the Undead Knight are creatures of their
+    // own (Resources/Hunt); the Brute, the Sentinel and the Deepcrawler, which stood in for them, keep rows of their own.
     // Sight, hearing and vibration multipliers start at 1: each species' strength in those is already in its definition asset
     // (Hound hearing 1.7, Scavenger sight 15 m, Burrower sight 2.2 m and tremor sense 2.6, Deepcrawler tremor sense 0.6), so
     // nothing already tuned is rebalanced here; the rows add the nose, the memory and the territory.
@@ -142,17 +163,27 @@ public sealed class EcologyTuning : ScriptableObject
         new SenseRow(Tribe.Scavenger,"Scavenger: good vision, hearing, reasoning, limited direct tracking")
             {smell=3.5f,tracks=false,scentFloor=.3f,scentPreference=.5f,confidenceLoss=.14f,searchSeconds=9,
              switching=1.2f,roamRooms=2,roamEvery=75,pursuit=1.2f,seekAllies=45,interest=new[]{.6f,1,1,1.5f,1.1f,1.3f,1,1}},
-        new SenseRow(Tribe.Brute,"Skeleton row: basic sight and hearing, no scent tracking; holds its ground and returns to it")
+        new SenseRow(Tribe.Brute,"Grave Brute: basic sight and hearing, no nose; holds its ground and returns to it")
             {confidenceLoss=.2f,searchSeconds=6,interest=new[]{0,1,1,.6f,.8f,.6f,1,1}},
-        new SenseRow(Tribe.Sentinel,"Undead knight row: guards its post, predictable, investigates and returns")
+        new SenseRow(Tribe.Sentinel,"Foundry Sentinel: guards its post, investigates and returns")
             {confidenceLoss=.16f,searchSeconds=8,interest=new[]{0,1,1,1,1.3f,1.2f,1,1}},
-        new SenseRow(Tribe.Deepcrawler,"Spider: strong movement and vibration response")
+        new SenseRow(Tribe.Deepcrawler,"Deepcrawler: feels the rock, drops from above")
             {confidenceLoss=.18f,searchSeconds=6,interest=new[]{0,1,1,.5f,.5f,.8f,1,1}},
         new SenseRow(Tribe.Burrower,"Blind predator: strong sound and scent, no sight")
             {smell=9,tracks=true,scentFloor=.08f,scentPreference=1.2f,confidenceLoss=.14f,searchSeconds=8,
              interest=new[]{1.3f,1,1,.6f,.5f,.6f,1,1}},
         new SenseRow(Tribe.Crystalback,"Seam keeper: ordinary senses, feels the rock, never leaves its seam")
             {confidenceLoss=.2f,searchSeconds=5,interest=new[]{0,1,1,.6f,.8f,.5f,1,1}},
+        new SenseRow(Tribe.Skeleton,"Skeleton: basic sight and hearing, no scent tracking")
+            {confidenceLoss=.2f,searchSeconds=6,roamRooms=1,roamEvery=95,pursuit=1,interest=new[]{0,1,1,.6f,.8f,.6f,1,1}},
+        new SenseRow(Tribe.Spider,"Spider: strong movement and vibration response")
+            {sight=.8f,hearing=.7f,vibration=2.2f,curiosity=1.4f,confidenceLoss=.18f,searchSeconds=6,interest=new[]{0,1.8f,1,.4f,.4f,.8f,1.8f,.4f}},
+        new SenseRow(Tribe.Knight,"Undead knight: guarded allied territory, predictable patrol and investigation")
+            {confidenceLoss=.16f,searchSeconds=8,pursuit=.8f,interest=new[]{0,1,1,1,1.2f,1,1,1}},
+        new SenseRow(Tribe.Bat,"Gloom Bat: keen ears, poor eyes; on the wing over anything set in the floor")
+            {sight=.6f,hearing=1.4f,hearingThreshold=.02f,curiosity=1.3f,confidenceLoss=.25f,searchSeconds=4,roamRooms=1,roamEvery=45,interest=new[]{0,1,1,.5f,.8f,0,1,1.3f}},
+        new SenseRow(Tribe.Broodmother,"Brood Mother (exotic): feels every tread about her nest, never leaves it, calls her brood when hurt")
+            {sight=.8f,hearing=.8f,vibration=2.6f,curiosity=.8f,confidenceLoss=.15f,searchSeconds=5,roamRooms=0,pursuit=.6f,interest=new[]{0,1.8f,1,.4f,.4f,.8f,1.8f,.4f}},
         new SenseRow(Tribe.Mimic,"Mimic: waits; no interest in trails"){interest=new[]{0,1,1,1,1,.5f,1,1}},
         new SenseRow(Tribe.Colossus,"Boss: its own hall and rules"){interest=new float[]{0,1,1,1,1,1,1,1}},
     };

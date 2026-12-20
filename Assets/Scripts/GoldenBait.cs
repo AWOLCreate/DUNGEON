@@ -101,7 +101,7 @@ public sealed class GoldenBait : MonoBehaviour
         // The crew.
         foreach(var m in s.crew)
         {
-            var b=gb.Body(w,m,m.role==ScavRole.Hider?perch:s.flankSpot);
+            var b=gb.Body(w,m,m.role==ScavRole.Hider?perch:s.flankSpot,m.role==ScavRole.Hider?climbFoot:default);
             if(!b)continue;
             if(m.role==ScavRole.Hider)
             {
@@ -124,11 +124,14 @@ public sealed class GoldenBait : MonoBehaviour
     }
     // A member's body for its post: a living body is moved there (overnight, unseen); a den place not yet filled is filled
     // here instead of at the den (the den sends one fewer), so the group never gains a creature.
-    MonsterBrain Body(KistaWorld w,ScavMember m,Vector3 at)
+    MonsterBrain Body(KistaWorld w,ScavMember m,Vector3 at,Vector3 home=default)
     {
         if(m.brain && !m.brain.Life.IsDead)
         {
             var b=m.brain;
+            // A hider takes the floor under the arch as its home while it can still walk there (a home left across the
+            // ruins would pull it off the chase once it is down: its leash).
+            if(home!=Vector3.zero)b.Resettle(home);
 
             b.transform.position=at;
             return b;
@@ -238,7 +241,7 @@ public sealed class GoldenBait : MonoBehaviour
                 Drops++;LastDropAt=Time.time;
                 Set(Phase.Sprung,$"{h.Brain.name} drops on {target.p.name} ({(looting?"looting":"in the landing zone")}{(Time.time-signalledAt<6?", signalled":"")}), landing {landing:F1}, {Flat(landing-target.p.transform.position).magnitude:F1} m from the target");
                 if(Record!=null){Record.sprung++;AmbushLedger.Changed();}
-                WakeFlankers("sprung");
+                WakeFlankers("sprung",target.h);
                 return;   // one at a time
             }
         }
@@ -341,6 +344,7 @@ public sealed class GoldenBait : MonoBehaviour
     public void Released(AmbushPerch h)
     {
         if(Group!=null && (Group.Wounded || Group.morale<.5f) && Now==Phase.Exposed && Fallback!=Vector3.zero)h.Brain.Resettle(Fallback);
+        else if(h.AlertQuarry())Note($"{h.Brain.name} down and going for {h.Quarry.name}");
         if(hiders.All(x=>!x || x.Now==AmbushPerch.Phase.Released || x.Brain.Life.IsDead) && (Now==Phase.Sprung || Now==Phase.Exposed))
             Set(Phase.Spent,"every hider is down and fighting");
     }
@@ -348,7 +352,12 @@ public sealed class GoldenBait : MonoBehaviour
     {
         if(Now==Phase.Waiting && (why=="seen" || why=="reach" || why=="struck"))Exposed("flanker "+why,null);
     }
-    void WakeFlankers(string why){foreach(var f in flankers)if(f)f.Wake(why);}
+    // Woken flankers go for the player at the arch: the one dropped on, else whoever is nearest the door.
+    void WakeFlankers(string why,Health target=null)
+    {
+        if(!target){var near=Party().OrderBy(x=>Vector3.Distance(x.p.transform.position,Door)).FirstOrDefault();if(near.h && Vector3.Distance(near.p.transform.position,Door)<25)target=near.h;}
+        foreach(var f in flankers)if(f)f.Wake(why,target,target?target.transform.position:Vector3.zero);
+    }
     // The setup is discovered: the group reacts to what it now knows.
     public void Exposed(string how,AmbushPerch struck)
     {
@@ -368,6 +377,7 @@ public sealed class GoldenBait : MonoBehaviour
             {
                 if(h.Drop(target.h,landing)){Drops++;LastDropAt=Time.time;Note($"{h.Brain.name} drops anyway on {target.p.name}");continue;}
             }
+            if(!h.Quarry)h.Quarry=target.h?target.h:party.OrderBy(x=>Vector3.Distance(x.p.transform.position,Door)).FirstOrDefault().h;
             h.ClimbDown();
             Note($"{h.Brain.name} climbs down ({(strong?"to fight with its group":"to fall back")})");
         }

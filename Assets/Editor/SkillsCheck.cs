@@ -41,7 +41,7 @@ public static partial class SkillsCheck
         CharacterSkills.StorageKey=Store;
         CharacterSkills.ResetCharacter();
         var all=AbilityLibrary.All;
-        Ok(all.Count==50,$"library holds 50 abilities, the first twenty and thirty of Phase X ({all.Count})");
+        Ok(all.Count==56,$"library holds 56 abilities, the first twenty, thirty of Phase X and six of Earth and Wind ({all.Count})");
         var poseless=all.Where(a=>!string.IsNullOrEmpty(a.pose) && !DungeonGait.HasPose(a.pose)).Select(a=>a.id+" ("+a.pose+")").ToList();
         Ok(poseless.Count==0,"every ability that names a body pose names one the animation banks hold"+(poseless.Count>0?": missing "+string.Join(", ",poseless):""));
         Ok(all.Select(a=>a.id).Distinct().Count()==all.Count,"ability ids are unique");

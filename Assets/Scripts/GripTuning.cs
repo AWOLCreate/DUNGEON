@@ -60,8 +60,18 @@ public class GripTuning : ScriptableObject
     public float braceFrom=.08f;
     [Tooltip("From this block share a shield is a tower shield (its own braced row and set).")]
     public float towerFrom=.18f;
-    public BraceRow medium=new(1.3f,.72f,1f,1f,6.5f), tower=new(1.45f,.6f,1.35f,1.25f,5.2f);
-    public BraceRow Brace(ItemDefinition item)=>Grips.Tower(item)?tower:medium;
+    [Tooltip("From this block share a shield is a massive greatshield: two-handed only, always braced.")]
+    public float greatFrom=.28f;
+    public BraceRow medium=new(1.3f,.72f,1f,1f,6.5f), tower=new(1.45f,.6f,1.35f,1.25f,5.2f), great=new(1.6f,.5f,1.6f,1.4f,4.2f);
+    public BraceRow Brace(ItemDefinition item)=>Grips.Great(item)?great:Grips.Tower(item)?tower:medium;
+    [Header("Section 14: the orb's limited steering")]
+    [Tooltip("Degrees a second an orb's Fireball may turn toward the caster's aim: one hand, both hands.")]
+    public Vector2 orbSteer=new(40,60);
+    [Header("Section 51D: grip-only Strength allowance")]
+    [Tooltip("Effective Strength for handling a compatible weapon held in both hands (requirements only; no damage, stats or unlocks).")]
+    public float twoHandStrength=1.25f;
+    [Tooltip("How fast a versatile weapon held in both hands gathers a charged blow, against one hand (GripProfile.charge, read by the charge gather).")]
+    public float twoHandCharge=1.2f;
 
     public static Row[] DefaultRows()=>new[]{
         new Row("shortsword",.05f,.05f,.10f,-.05f,.10f),new Row("broadsword",.18f,-.05f,.25f,.10f,.20f),
