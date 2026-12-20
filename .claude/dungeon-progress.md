@@ -173,3 +173,7 @@ Status: Not started / In progress / Implemented / Verified in Unity / Verified b
 - Spec deviations by equipment: grip key C/Shift+C because G already drops; spears, battleaxes, warhammers stay two-handed only (no one-handed moveset exists); no wand/grimoire/orb/gauntlet items exist (data supports them).
 - PhaseIIITest.Kin check 4 and PhaseXEcosystem.Run (~line 149) assert a monster-only kill is carvable: must change with section 37.
 - PhaseIIITest.Dark brazier E-hold fails since 2026-12-15 (given to lighting).
+
+
+## Standing order 2026-12-19 (person)
+Every ledger row must be implemented and verified. No accepted deviations, no 'not applicable' for missing content (build skeleton/flying tribes, greatshields, ranged lookout, lower level, remaining tactic patterns, creature save, etc). Heartbeat takes auditioned and approved by the person (recorded set stays default; synth fallback kept). Only multiplayer remains on hold.

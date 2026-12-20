@@ -123,28 +123,59 @@ public sealed class WorldMood : MonoBehaviour
         RenderSettings.ambientMode=AmbientMode.Trilight;
     }
     // The mood for where the local player is now, at this hour.
+    // Section 24: underground the place is read continuously from the dungeon's graph depth (KistaDepth.cs): a room has
+    // its region's mood, and along a passage the mood, the open-sky share and the underground shade blend from one room to
+    // the next (through any region the route skips), so no doorway switches the light in one step.
+    public float Sky {get;private set;}
+    public float Shade {get;private set;}
+    float skyTarget,shadeTarget;
     public Mood Target(out string place)
     {
         bool dungeon=SceneName=="DungeonScene";
         Hour=ForceHour>=0?ForceHour:dungeon && DayClock.Running?DayClock.Hour:CampHour;
         if(dungeon && DayClock.Running)dungeonHour=DayClock.Hour;
         place=ForcePlace;
-        if(place=="")
+        if(place!="")
         {
-            if(SceneName=="GuildScene")place="guild";
-            else if(!dungeon)place="day";
-            else
-            {
-                var who=DungeonParty.Local<PlayerAttack>();
-                var w=KistaWorld.Live;
-                Vector3 at=who?who.transform.position:Camera.main?Camera.main.transform.position:Vector3.zero;
-                place=w && w.Indoors(at)?w.MoodAt(at):"day";
-            }
+            skyTarget=OpenSky(place)?1:0;shadeTarget=1-skyTarget;
+            return Region(place,skyTarget);
         }
+        skyTarget=1;shadeTarget=0;
+        if(SceneName=="GuildScene"){place="guild";return Region(place,1);}
+        place="day";
+        if(!dungeon)return OutdoorAt(Hour);
+        var who=DungeonParty.Local<PlayerAttack>();
+        var w=KistaWorld.Live;
+        Vector3 at=who?who.transform.position:Camera.main?Camera.main.transform.position:Vector3.zero;
+        if(!w || !w.LightAt(at,out var s) || s.from=="day")return OutdoorAt(Hour);
+        place=s.Place;skyTarget=s.sky;shadeTarget=s.shade;
+        // Kista's gate and outer halls stand open to the sky: they keep part of the hour's light, less the deeper they lie.
+        var m=Along(w,s.from,s.to,s.blend);
+        return s.sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*s.sky):m;
+    }
+    Mood Region(string place,float sky)
+    {
         if(place=="day")return OutdoorAt(Hour);
         if(place=="guild")return Mood.Lerp(Guild,OutdoorAt(Hour),.7f);   // the guild yard: a warmer town light, still under the sky
-        // Kista's gate and outer halls stand open to the sky: they keep part of the hour's light.
-        if(Regions.TryGetValue(place,out var m))return OpenSky(place)?Mood.Lerp(m,OutdoorAt(Hour),.45f):m;
+        var m=RegionMood(place);
+        return sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*sky):m;
+    }
+    // The mood between two rooms: straight from one region to the other, or through each region the route skips (Kista
+    // can step from the outer halls straight to the crimson deep; that passage passes through the buried halls' light).
+    static Mood Along(KistaWorld w,string from,string to,float t)
+    {
+        if(from==to || t<=0)return RegionMood(from);
+        if(t>=1)return RegionMood(to);
+        int a=w.RegionOrder(from),b=w.RegionOrder(to);
+        if(a<0 || b<0 || Mathf.Abs(a-b)<2)return Mood.Lerp(RegionMood(from),RegionMood(to),t);
+        int steps=Mathf.Abs(a-b),dir=b>a?1:-1;
+        float x=t*steps;int k=Mathf.Min(steps-1,Mathf.FloorToInt(x));
+        string Id(int o)=>o==a?from:o==b?to:w.RegionAt(o);
+        return Mood.Lerp(RegionMood(Id(a+dir*k)),RegionMood(Id(a+dir*(k+1))),x-k);
+    }
+    public static Mood RegionMood(string place)
+    {
+        if(Regions.TryGetValue(place,out var m))return m;
         // An untuned region: the generic underground, tinted toward its region light.
         var region=KistaWorld.Live?KistaWorld.Live.RegionLight(place):(Color?)null;
         if(region is Color c)
@@ -181,10 +212,15 @@ public sealed class WorldMood : MonoBehaviour
     {
         if(KistaWorld.Live)KistaWorld.Live.TintLanterns();
         var target=Target(out var place);
-        if(!started || place!=Place && BlendSeconds<=0){now=target;started=true;}
-        else now=Mood.Lerp(now,target,1-Mathf.Exp(-Time.unscaledDeltaTime*3/Mathf.Max(.05f,BlendSeconds)));
+        if(!started || place!=Place && BlendSeconds<=0){now=target;Sky=skyTarget;Shade=shadeTarget;started=true;}
+        else
+        {
+            // The light follows over a couple of seconds as well as across the passage, so a sprint smooths too.
+            float k=1-Mathf.Exp(-Time.unscaledDeltaTime*3/Mathf.Max(.05f,BlendSeconds));
+            now=Mood.Lerp(now,target,k);Sky=Mathf.Lerp(Sky,skyTarget,k);Shade=Mathf.Lerp(Shade,shadeTarget,k);
+        }
         Place=place;
-        Apply(now,OpenSky(place));
+        Apply(now,Sky,Shade);
     }
     // Underground darkness (the person asked for near pitch black, like Lethal Company): ambient and the
     // cast through the stone fall far down, fog thickens, fires are few, and a faint light around the player keeps
@@ -201,7 +237,7 @@ public sealed class WorldMood : MonoBehaviour
         return g>.66f?Mathf.Clamp01(1-(g-.66f)*14):1;
     }
     Light near;
-    void Near(bool outside)
+    void Near(float shade)
     {
         var cam=Camera.main;
         if(!cam)return;
@@ -212,27 +248,33 @@ public sealed class WorldMood : MonoBehaviour
             near=go.AddComponent<Light>();near.type=LightType.Point;near.shadows=LightShadows.None;near.color=new Color(.62f,.66f,.78f);
             LightLife.Skip.Add(near);
         }
-        near.enabled=!outside;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f;
+        // It fades in with the dark instead of switching on at a doorway.
+        near.enabled=shade>.01f;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=(Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f)*shade;
     }
-    static Color Floor(Color c,bool outside,float dark)=>outside?c:new Color(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
-    void Apply(in Mood m,bool outside)
+    static Color Floor(Color c,float dark)=>new(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
+    // shade: 0 open air, 1 the full underground dark (ambient, fog colour, reflections and the cast through the stone fall,
+    // the fog thickens). Everything between blends, so nothing steps when the shade moves. skyShare turns the key light
+    // from the fixed underground cast toward the hour's sun.
+    void Apply(in Mood m,float skyShare,float shade)
     {
         SenseSky=m.sky;
         RenderSettings.ambientMode=AmbientMode.Trilight;
-        float dark=outside?1:Darkness;
-        RenderSettings.ambientSkyColor=Floor(m.sky,outside,dark);RenderSettings.ambientEquatorColor=Floor(m.equator,outside,dark);RenderSettings.ambientGroundColor=Floor(m.ground,outside,dark);
-        RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=outside?m.fog:m.fog*dark*.8f;RenderSettings.fogDensity=outside?m.fogDensity:m.fogDensity*1.8f;
+        float dark=Mathf.Lerp(1,Darkness,shade);
+        Color A(Color c)=>Color.Lerp(c,Floor(c,dark),shade);
+        RenderSettings.ambientSkyColor=A(m.sky);RenderSettings.ambientEquatorColor=A(m.equator);RenderSettings.ambientGroundColor=A(m.ground);
+        RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=Color.Lerp(m.fog,m.fog*dark*.8f,shade);RenderSettings.fogDensity=m.fogDensity*Mathf.Lerp(1,1.8f,shade);
         // Sky reflections would light the stone from nowhere underground.
-        RenderSettings.reflectionIntensity=outside?1:dark*.5f;
-        Near(outside);
+        RenderSettings.reflectionIntensity=Mathf.Lerp(1,dark*.5f,shade);
+        Near(shade);
         if(key)
         {
-            key.color=m.sun;key.intensity=outside?m.sunPower:m.sunPower*dark*.5f;
-            // Outside the sun moves with the hour; underground the key keeps its old fixed angle, a dim cast through the stone.
-            key.transform.rotation=outside?SunAt(Hour,out _):Quaternion.Euler(48,-32,0);
+            key.color=m.sun;key.intensity=m.sunPower*Mathf.Lerp(1,dark*.5f,shade);
+            // Under the sky the sun moves with the hour; underground the key keeps its old fixed angle, a dim cast through the stone.
+            var cast=Quaternion.Euler(48,-32,0);
+            key.transform.rotation=skyShare<=0?cast:Quaternion.Slerp(cast,SunAt(Hour,out _),Mathf.SmoothStep(0,1,skyShare/.3f));
             RenderSettings.sun=key;
         }
-        if(fill){fill.intensity=outside?m.fill:m.fill*dark;fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
+        if(fill){fill.intensity=m.fill*Mathf.Lerp(1,dark,shade);fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
         if(sky)
         {
             if(sky.HasProperty("_SkyTint"))sky.SetColor("_SkyTint",m.skyTint);
@@ -245,7 +287,7 @@ public sealed class WorldMood : MonoBehaviour
         {
             volume.weight=on?1:0;
             bloom.intensity.Override(m.bloom);
-            grade.postExposure.Override(m.exposure+(GameSettings.Brightness-.5f)*(outside?.8f:1.2f));grade.saturation.Override(m.saturation);grade.contrast.Override(m.contrast);grade.colorFilter.Override(m.filter);
+            grade.postExposure.Override(m.exposure+(GameSettings.Brightness-.5f)*Mathf.Lerp(.8f,1.2f,shade));grade.saturation.Override(m.saturation);grade.contrast.Override(m.contrast);grade.colorFilter.Override(m.filter);
             vignette.intensity.Override(m.vignette);vignette.color.Override(m.vignetteTint);
         }
         var cam=Camera.main;
@@ -274,12 +316,8 @@ public sealed partial class KistaWorld
             float d=dx*dx+dz*dz+dy*dy*4;
             if(d<best){best=d;nearest=i;}
         }
-        if(nearest<0)return "";
-        if(nearest==plan.boss && biome)return biome.name=="Fortress"?"throne":biome.name=="HollowdeepBiome"?"eternal":plan.rooms[nearest].region??"";
-        var room=plan.rooms[nearest];
-        if(!string.IsNullOrEmpty(room.region))return room.region;
-        // Kista names no region on its rooms: the region is the one for the room's depth band.
-        return biome?biome.Region(room.band)?.id??"":"";
+        // Kista names no region on its rooms: the region is the one for the room's depth band (KistaDepth.RoomMood).
+        return nearest<0?"":RoomMood(nearest);
     }
     // Lanterns take on their region's light: Hollowdeep's ember lanterns turn amber in the works, cyan in the hollows,
     // deep orange in the foundry and pale in the dig below. The royal azure flames are never changed; play reads them.

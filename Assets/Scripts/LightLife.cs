@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 public sealed class LightLife : MonoBehaviour
 {
     public enum Kind{Steady,Flame,Lava,Crystal,Magic}
-    sealed class Entry{public Light light;public Kind kind;public float seed,owner,wrote;}
+    sealed class Entry{public Light light;public Kind kind;public float seed,owner,wrote,shade=-1;public Vector3 judged;}
     public static readonly HashSet<Light> Skip=new();
     public static LightLife Live {get;private set;}
     public static float Reach=45;
@@ -43,14 +43,33 @@ public sealed class LightLife : MonoBehaviour
     }
     // Underground, most flames are cold and many of the rest are dying (WorldMood.FireShare, Outage).
     static bool Underground=>WorldMood.Live && !WorldMood.OpenSky(WorldMood.Live.Place);
-    public static float Deep(Kind kind,float t,float seed)
+    public static float Deep(Kind kind,float t,float seed)=>Deep(kind,t,seed,Underground?1:0);
+    // Section 24: judged by how deep the light itself stands (KistaDepth shade, 0 open air to 1 the deep), not by where the
+    // player is: crossing a doorway once switched every flame and fill in view at the same moment.
+    public static float Deep(Kind kind,float t,float seed,float shade)
     {
-        if(!Underground || kind==Kind.Lava)return 1;
-        // Room fills and glows are cut down too: the deep stays dark between the few real fires.
-        if(kind!=Kind.Flame)return kind==Kind.Steady?Mathf.Lerp(.15f,.5f,GameSettings.Brightness):Mathf.Lerp(.35f,.8f,GameSettings.Brightness);
+        if(shade<=0 || kind==Kind.Lava)return 1;
+        // Room fills and glows are cut down too, more the deeper they stand: the deep stays dark between the few real fires.
+        if(kind!=Kind.Flame)return Mathf.Lerp(1,kind==Kind.Steady?Mathf.Lerp(.15f,.5f,GameSettings.Brightness):Mathf.Lerp(.35f,.8f,GameSettings.Brightness),shade);
+        // A flame either burns or is cold; it is a fixed light, so its place decides once and it never flips.
+        if(shade<.5f)return 1;
         if(Mathf.Repeat(Mathf.Abs(seed)*53.3f,1)>WorldMood.FireShare+.15f)return 0;
         return WorldMood.Dying(seed)?WorldMood.Outage(t,seed):1;
     }
+    // How deep a light stands: read again only when it has moved.
+    static float ShadeOf(Entry e)
+    {
+        var w=KistaWorld.Live;
+        if(!w)return 0;
+        var at=e.light.transform.position;
+        if(e.shade<0 || (at-e.judged).sqrMagnitude>2.25f)
+        {
+            e.judged=at;
+            e.shade=w.LightAt(at,out var s)?s.shade:0;
+        }
+        return e.shade;
+    }
+    KistaWorld judgedIn;int judgedRooms;
     public static float Factor(Kind kind,float t,float seed)
     {
         switch(kind)
@@ -87,13 +106,17 @@ public sealed class LightLife : MonoBehaviour
         if(Time.unscaledTime>=scanAt)Scan();
         var cam=Camera.main;if(!cam)return;
         var eye=cam.transform.position;float reach=Reach*Reach,t=Time.time;
+        // A new dungeon, or one grown overnight: judge every light's place again (old rooms keep their depth, KistaDepth).
+        var world=KistaWorld.Live;int roomsNow=world && world.plan!=null?world.plan.rooms.Count:0;
+        if(world!=judgedIn || roomsNow!=judgedRooms){judgedIn=world;judgedRooms=roomsNow;foreach(var e in list)e.shade=-1;}
         foreach(var e in list)
         {
             var l=e.light;
             if(!l || !l.isActiveAndEnabled)continue;
             if(float.IsNaN(e.wrote) || Mathf.Abs(l.intensity-e.wrote)>.002f*Mathf.Max(1,e.wrote))e.owner=l.intensity;
-            if((l.transform.position-eye).sqrMagnitude>reach){float far=e.owner*Deep(e.kind,t,e.seed);if(!Mathf.Approximately(l.intensity,far))l.intensity=far;e.wrote=l.intensity;continue;}
-            l.intensity=e.owner*Mathf.Max(0,Factor(e.kind,t,e.seed))*Deep(e.kind,t,e.seed);
+            float shade=ShadeOf(e);
+            if((l.transform.position-eye).sqrMagnitude>reach){float far=e.owner*Deep(e.kind,t,e.seed,shade);if(!Mathf.Approximately(l.intensity,far))l.intensity=far;e.wrote=l.intensity;continue;}
+            l.intensity=e.owner*Mathf.Max(0,Factor(e.kind,t,e.seed))*Deep(e.kind,t,e.seed,shade);
             e.wrote=l.intensity;
         }
     }
