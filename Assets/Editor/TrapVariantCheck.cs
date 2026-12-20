@@ -801,6 +801,7 @@ public static class TrapVariantCheck
                 // Home ground: a Hound that settled beside the wire (its own room's doorway) knows it; one from far off does not.
                 wire.owner="";bool re=wire.Repair("",out var rwhy);
                 var local=Mon("Hound",wa.position);
+                var homeDen=Object.FindAnyObjectByType<HuntSpawner>();if(homeDen)local.transform.SetParent(homeDen.transform,true);
                 typeof(MonsterBrain).GetField("<Origin>k__BackingField",BindingFlags.NonPublic|BindingFlags.Instance)?.SetValue(local,wa.position);
                 for(int i=0;i<=45;i++){local.transform.position=Vector3.Lerp(wa.position,wb.position,i/45f);Physics.SyncTransforms();yield return null;}
                 var homeState=wire.State;

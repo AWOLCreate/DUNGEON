@@ -81,7 +81,9 @@ public sealed class TrapAnchors : MonoBehaviour
         {
             var c=hits[i];
             if(c==ignore || !c.enabled)continue;
-            if(c.GetComponentInParent<LootItem>()){what="loot "+c.name;return false;}
+            // Loot laid by the generation (remains, a spilt chest) counts; loot dropped or left lying about does not.
+            if(c.GetComponentInParent<LootItem>()){if(c.transform.root.name!="__GeneratedDungeon")continue;what="loot "+c.name;return false;}
+            if(RoomClutter.Passerby(c))continue;
             if(c.GetComponentInParent<Health>())continue;
             what=c.name;return false;
         }

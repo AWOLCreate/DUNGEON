@@ -50,7 +50,8 @@ public abstract class TrapMechanism : MonoBehaviour
     public bool Knows(MonsterBrain m)=>m && m.data && (owner!="" && m.data.tribe.ToString()==owner || Home(m));
     public bool Home(MonsterBrain m)
     {
-        if(!m)return false;
+        // Residents only: a creature that lives in the ruins (one of a den's own). A stranger brought in knows nothing here.
+        if(!m || !m.transform.parent || !m.transform.parent.GetComponent<HuntSpawner>())return false;
         var o=m.Origin;var at=transform.position;
         if(Mathf.Abs(o.y-at.y)<3 && Vector3.ProjectOnPlane(o-at,Vector3.up).magnitude<=TrapTuning.Live.homeKnownRadius)return true;
         var w=KistaWorld.Live;if(!w || w.plan==null)return false;
