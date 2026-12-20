@@ -42,6 +42,9 @@ public abstract class TrapVariant : TrapMechanism
         if(!t.built)t.Shape(rng);
         t.built=true;
         t.Site(rng);
+        // Pressure flagstones sit on the floor where they are, even on a slight grade.
+        foreach(var c in t.GetComponentsInChildren<Transform>(true))
+            if(c.name.StartsWith("Plate") && TrapAnchors.Support(c.position,out float fy,.3f,.3f) && Mathf.Abs(fy-c.position.y)>.003f)c.position=new Vector3(c.position.x,fy,c.position.z);
         t.clues.Clear();
         foreach(var r in t.GetComponentsInChildren<Renderer>(true))if(r.name.StartsWith("Clue"))t.clues.Add(r);
         t.Recall();

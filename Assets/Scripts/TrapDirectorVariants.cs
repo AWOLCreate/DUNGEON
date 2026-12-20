@@ -31,8 +31,15 @@ public sealed partial class TrapDirector
             if(rng.NextDouble()>=tune.passageVariantChance)continue;
             var spots=PassageSpots(w,k);
             if(spots.Count==0)continue;
+            // The kind first (by its chance), then a site that suits it: a kind that needs rarer ground (a long level run,
+            // a falling grade) is placed wherever the passage has it, instead of almost never.
             var order=spots.OrderBy(_=>rng.Next()).ToList();
-            foreach(var s in order){if(PlacePassage(w,k,s,rng,anchors)){placed++;break;}}
+            var fits=PassageKinds.Where(kind=>order.Any(x=>PassageAllows(kind,x))).ToArray();
+            foreach(var kind in Kinds(fits,rng,kd=>Rare(kd)?4:1))
+            {
+                var s=order.First(x=>PassageAllows(kind,x));
+                if(PlacePassage(w,k,s,rng,anchors,kind)){placed++;break;}
+            }
         }
         for(int i=r0;i<rs.Length && i<plan.rooms.Count && placed<tune.maxVariantsPerDay;i++)
         {
@@ -60,6 +67,21 @@ public sealed partial class TrapDirector
         return true;
     }
     static int Stable(string s){unchecked{int h=17;foreach(char c in s)h=h*31+c;return h;}}
+    // Every kind that may be generated, in a random order weighted by its chance.
+    // Kinds that need rarer ground (a long level run, a falling grade) weigh more where that ground is found.
+    static bool Rare(string kind)=>kind is "crusher" or "charge" or "net" or "boulder";
+    static List<string> Kinds(string[] kinds,System.Random rng,System.Func<string,float> boost)
+    {
+        var left=kinds.Where(k=>{var d=TrapVariantData.For(k);return d.generate && d.chance>0;}).ToList();
+        var order=new List<string>();
+        while(left.Count>0)
+        {
+            float sum=left.Sum(k=>TrapVariantData.For(k).chance*boost(k));double roll=rng.NextDouble()*sum;string pick=left[^1];
+            foreach(var k in left){roll-=TrapVariantData.For(k).chance*boost(k);if(roll<=0){pick=k;break;}}
+            order.Add(pick);left.Remove(pick);
+        }
+        return order;
+    }
     static float Pick(string[] kinds,System.Func<string,bool> allowed,System.Random rng,out string kind)
     {
         kind=null;float sum=0;
@@ -73,7 +95,7 @@ public sealed partial class TrapDirector
     }
 
     // ---- Passages -----------------------------------------------------------------------------------------------------
-    List<Spot> PassageSpots(KistaWorld w,int k)
+    public List<Spot> PassageSpots(KistaWorld w,int k)
     {
         var plan=w.plan;var way=plan.ways[k];var tune=TrapTuning.Live;
         var found=new List<Spot>();
@@ -112,10 +134,10 @@ public sealed partial class TrapDirector
             float ceiling=fy+5.75f;
             if(Physics.Raycast(centre+Vector3.up,Vector3.up,out var roof,9,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))ceiling=Mathf.Min(ceiling,roof.point.y);
             var s=new Spot{centre=centre,ahead=ahead,right=right,d=d,half=span*.5f,height=ceiling-fy};
-            // A long straight level run (crushing walls, a powder fuse): 3.5 m each way, level along and straight.
-            Vector3 far0=Point(d-3.5f),far1=Point(d+3.5f);
-            s.longLevel=d-3.5f>=end && d+3.5f<=total-end && Mathf.Abs(far1.y-far0.y)<.12f && Mathf.Abs(here.y-far0.y)<.08f
-                && Vector3.Angle(Vector3.ProjectOnPlane(here-far0,Vector3.up),Vector3.ProjectOnPlane(far1-here,Vector3.up))<8;
+            // A long straight level run (crushing walls, a powder fuse, a net's cleat): 3 m each way, nearly level and straight.
+            Vector3 far0=Point(d-3),far1=Point(d+3);
+            s.longLevel=d-3>=tune.passageEndClear && d+3<=total-tune.passageEndClear && Mathf.Abs(far1.y-far0.y)<.3f && Mathf.Abs(here.y-far0.y)<.2f
+                && Vector3.Angle(Vector3.ProjectOnPlane(here-far0,Vector3.up),Vector3.ProjectOnPlane(far1-here,Vector3.up))<12;
             // A falling grade (a boulder): 10 m that drop at least 1.2 m, starting here, either way along the passage.
             foreach(int dir in new[]{1,-1})
             {
@@ -147,10 +169,9 @@ public sealed partial class TrapDirector
         "net"=>s.height>=4 && s.longLevel,
         _=>true
     };
-    bool PlacePassage(KistaWorld w,int k,Spot s,System.Random rng,TrapAnchors anchors)
+    bool PlacePassage(KistaWorld w,int k,Spot s,System.Random rng,TrapAnchors anchors,string kind)
     {
         var plan=w.plan;var way=plan.ways[k];
-        if(Pick(PassageKinds,kind=>PassageAllows(kind,s),rng,out string kind)<=0 || kind==null){Reject($"variant in {way.id}","no kind fits the site");return false;}
         string id=way.id+"."+kind;
         if(Placed.Any(t=>t && t.id==id))return false;
         int seed=unchecked(plan.seed*53+k*7+Stable(kind));

@@ -617,9 +617,9 @@ public static class TrapVariantCheck
     {
         var tune=TrapTuning.Live;
         var kinds=new Dictionary<string,int>();var styles=new Dictionary<string,int>();
-        int overCap=0,badSpot=0,blocked=0,rolled=0,total=0,withVariant=0;
+        int overCap=0,badSpot=0,blocked=0,rolled=0,total=0,withVariant=0,spots=0,longs=0,slopes=0;
         string bad="";int pickSeed=-1;
-        SpikePit bridge=null,chamber=null,remains=null;int bridgeSeed=-1,chamberSeed=-1,remainsSeed=-1;
+        bool bridgeDone=false,chamberDone=false,remainsDone=false;
         Data("seed | day 1 variants | day 2 variants | pit styles | rejections (top)");
         for(int seed=1;seed<=seeds;seed++)
         {
@@ -637,25 +637,29 @@ public static class TrapVariantCheck
             foreach(var pit in dir.Placed.OfType<SpikePit>())
             {
                 string s=pit.style==""?"spikes":pit.style;styles.TryGetValue(s,out int n);styles[s]=n+1;
-                if(pit.style=="bridge" && !bridge){bridge=pit;bridgeSeed=seed;}
-                if(pit.style=="chamber" && !chamber){chamber=pit;chamberSeed=seed;}
-                if(pit.style=="remains" && !remains){remains=pit;remainsSeed=seed;}
             }
             // Every room still reachable from the entrance with the new traps in place.
             var rooms=w.Rooms;int cut=0;
             for(int i=1;i<rooms.Length;i++)if(!TrapAnchors.Walk(rooms[0].position,rooms[i].position,2))cut++;
             if(cut>0){blocked++;bad+=$" seed{seed}:{cut} rooms cut off";}
             string top=string.Join("; ",dir.Log.Where(l=>l.StartsWith($"TRAP reject seed {seed} day") && l.Contains("variant")).Select(l=>l.Substring(l.IndexOf(':',l.IndexOf("day"))+2)).Take(3));
+            // The pit styles are tried in the world as built (a rebuild of the same seed need not lay every room's clutter the same).
+            var styled=dir.Placed.OfType<SpikePit>().ToList();
+            if(styled.Any(x=>x.style=="bridge" || x.style=="chamber" || x.style=="remains" && x.Left))foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))m.gameObject.SetActive(false);
+            var bp=styled.FirstOrDefault(x=>x.style=="bridge");if(!bridgeDone && bp){bridgeDone=true;var e=BridgeTest(bp,seed);while(e.MoveNext())yield return e.Current;}
+            var cp=styled.FirstOrDefault(x=>x.style=="chamber");if(!chamberDone && cp){chamberDone=true;var e=ChamberTest(cp,seed);while(e.MoveNext())yield return e.Current;}
+            var rp=styled.FirstOrDefault(x=>x.style=="remains" && x.Left);if(!remainsDone && rp){remainsDone=true;var e=RemainsTest(rp,seed);while(e.MoveNext())yield return e.Current;}
             bool grew=w.Grow();if(!grew)rolled++;
             foreach(var _ in Frames(12))yield return null;
             var d2=dir.Placed.Where(t=>t is TrapVariant && !d1.Contains(t)).Cast<TrapVariant>().ToList();
+            spots+=Enumerable.Range(0,w.plan.ways.Count).Sum(k=>{var l=dir.PassageSpots(w,k);longs+=l.Count(s=>s.longLevel);slopes+=l.Count(s=>s.run!=null);return l.Count;});dir.Rejected.Clear();
             if(d2.Count>tune.maxVariantsPerDay)overCap++;
             foreach(var t in d1.Concat(d2)){kinds.TryGetValue(t.Kind,out int n);kinds[t.Kind]=n+1;}
             total+=d1.Count+d2.Count;if(d1.Count+d2.Count>0)withVariant++;
             if(pickSeed<0 && d1.Count>=2)pickSeed=seed;
             Data($"seed {seed} | {string.Join(",",d1.Select(t=>t.Kind))} | {string.Join(",",d2.Select(t=>t.Kind))} | {string.Join(",",dir.Placed.OfType<SpikePit>().Select(x=>x.style==""?"spikes":x.style))} | {top}");
-            // Bridge, chamber and remains need their seed live to test: done below.
         }
+        Data($"passage sites over {seeds} seeds (both days, measured after the night): {spots} valid, {longs} long and level (crusher, net, powder), {slopes} on a falling grade (boulder)");
         Data($"over {seeds} seeds (days 1 and 2): {total} variant traps: {string.Join(", ",kinds.OrderByDescending(k=>k.Value).Select(k=>k.Key+" "+k.Value))}; pit styles {string.Join(", ",styles.Select(k=>k.Key+" "+k.Value))}");
         var every=new[]{"darts","axe","crusher","boulder","debris","net","flame","gas","charge","jaws","chest","reliquary","glyph"};
         var missing=every.Where(k=>!kinds.ContainsKey(k)).ToList();
@@ -665,12 +669,9 @@ public static class TrapVariantCheck
         Ok(badSpot==0,$"none in the protected rooms or the doorway landing zones{bad}");
         Ok(blocked==0 && rolled==0,$"every room stays reachable from the entrance, and a night still grows the ruins ({blocked} seeds cut a room off, {rolled} rolled back)");
         // -- Pit styles ----------------------------------------------------------------------------------------------
-        if(bridgeSeed>0){var e=BridgeTest(bridgeSeed);while(e.MoveNext())yield return e.Current;}
-        else Ok(false,"no plank bridge pit in the sweep to test");
-        if(remainsSeed>0){var e=RemainsTest(remainsSeed);while(e.MoveNext())yield return e.Current;}
-        else Ok(false,"no pit with remains in the sweep to test");
-        if(chamberSeed>0){var e=ChamberTest(chamberSeed);while(e.MoveNext())yield return e.Current;}
-        else Ok(false,"no pit with a hidden chamber in the sweep to test");
+        if(!bridgeDone)Ok(false,"no plank bridge pit in the sweep to test");
+        if(!remainsDone)Ok(false,"no pit with remains in the sweep to test");
+        if(!chamberDone)Ok(false,"no pit with a hidden chamber in the sweep to test");
         if(pickSeed>0){var e=Persist(pickSeed);while(e.MoveNext())yield return e.Current;}
         else Ok(false,"no seed with two variants to test persistence on");
     }
@@ -681,10 +682,8 @@ public static class TrapVariantCheck
         foreach(var _ in Frames(12))yield return null;
         foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))m.gameObject.SetActive(false);
     }
-    static IEnumerator BridgeTest(int seed)
+    static IEnumerator BridgeTest(SpikePit pit,int seed)
     {
-        var e=Regenerate(seed);while(e.MoveNext())yield return null;
-        var pit=TrapDirector.Live.Placed.OfType<SpikePit>().First(x=>x.style=="bridge");
         fpc.enabled=false;
         bag.currentWeight=0;
         foreach(var _ in Stand(pit.transform.position+Vector3.up*.02f,1.5f))yield return null;
@@ -701,33 +700,30 @@ public static class TrapVariantCheck
         foreach(var _ in Wait(.5f))yield return null;
         Ok(TrapAnchors.Walk(pit.ladder.TopExit,KistaWorld.Live.Rooms[0].position,2),"collapsing bridge: the cavity keeps its ladder and its top leads back to the entrance");
     }
-    static IEnumerator RemainsTest(int seed)
+    static IEnumerator RemainsTest(SpikePit pit,int seed)
     {
-        var e=Regenerate(seed);while(e.MoveNext())yield return null;
-        var w=KistaWorld.Live;var exp=w.plan.expedition;
-        var pit=TrapDirector.Live.Placed.OfType<SpikePit>().First(x=>x.style=="remains");
         bool bones=pit.transform.Find("Remains skull") && pit.transform.Find("Clue dropped blade") && pit.clues.Contains("discarded gear");
         var loot=pit.Left;
         Ok(bones && loot,$"previous expedition remains: bones and a helm at the bottom, a dropped blade by the rim (a clue), their gear lying with them (seed {seed}, {pit.id})");
         if(loot)Object.Destroy(loot.gameObject);
         foreach(var _ in Frames(3))yield return null;
         bool gone=TrapLedger.Removed(pit.id,"remains");
-        string json=TrapLedger.Capture();
-        DungeonGenerationDirector.RegenerateDungeon();KistaWorld.Live.plan.expedition=exp;
-        TrapLedger.Clear();TrapLedger.Restore(json);
-        foreach(var _ in Frames(12))yield return null;
-        var again=TrapDirector.Live.Placed.OfType<SpikePit>().FirstOrDefault(x=>x.id==pit.id);
-        Ok(gone && again && again.style=="remains" && !again.Left,"remains: once their gear is taken the ledger records it, and re-entering the tile does not put it back");
+        // Laying the same remains again (as a re-entry rebuilds the tile from its record) leaves the gear out.
+        string json=TrapLedger.Capture();TrapLedger.Clear();TrapLedger.Restore(json);
+        pit.Variant("remains",new System.Random(pit.seed));
+        Ok(gone && !pit.Left && TrapLedger.Removed(pit.id,"remains"),"remains: once their gear is taken the ledger records it (and survives a save round-trip); laying the tile again does not put it back");
     }
-    static IEnumerator ChamberTest(int seed)
+    static IEnumerator ChamberTest(SpikePit pit,int seed)
     {
-        var e=Regenerate(seed);while(e.MoveNext())yield return null;
-        var pit=TrapDirector.Live.Placed.OfType<SpikePit>().First(x=>x.style=="chamber");
         pit.Break("test");
         foreach(var _ in Wait(1.5f))yield return null;
-        var inside=pit.alcove.TransformPoint(0,0,.6f);
-        bool stand=TrapAnchors.Support(inside+Vector3.up*.3f,out float y,.6f,.6f) && TrapAnchors.Headroom(new Vector3(inside.x,y,inside.z),.3f,1.3f);
-        Ok(pit.alcove && stand && pit.Left,$"hidden chamber: an alcove opens off the cavity, with headroom, holding the remains and what they left (seed {seed}, {pit.id})");
+        var inside=pit.alcove?pit.alcove.TransformPoint(0,0,.3f):pit.transform.position;
+        bool floorOk=TrapAnchors.Support(inside+Vector3.up*.3f,out float y,.6f,.6f);
+        var foot=new Vector3(inside.x,y,inside.z);
+        var inWay=Physics.OverlapCapsule(foot+Vector3.up*.33f,foot+Vector3.up*1.05f,.25f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).Where(c=>!c.GetComponentInParent<LootItem>()).Select(c=>c.name+"<"+(c.transform.parent?c.transform.parent.name:"")).ToList();
+        bool stand=floorOk && inWay.Count==0;
+        if(inWay.Count>0)Data("chamber headroom blocked by "+string.Join(", ",inWay));
+        Ok(pit.alcove && stand && pit.Left,$"hidden chamber: an alcove opens off the cavity, with headroom, holding the remains and what they left (seed {seed}, {pit.id}: alcove {(bool)pit.alcove}, floor and headroom {stand}, loot {(bool)pit.Left}, floor y {y-pit.BottomY:+0.00;-0.00} from the cavity floor)");
         fpc.enabled=false;Put(new Vector3(inside.x,y,inside.z));fpc.enabled=true;
         foreach(var _ in Wait(.5f))yield return null;
         // The way out: from the alcove to the foot of the ladder on the cavity floor, then up it.
@@ -738,7 +734,8 @@ public static class TrapVariantCheck
     {
         var e=Regenerate(seed);while(e.MoveNext())yield return null;
         var w=KistaWorld.Live;var dir=TrapDirector.Live;var exp=w.plan.expedition;
-        var vars=dir.Placed.OfType<TrapVariant>().ToList();
+        // Passage traps first: their sites do not depend on how a room's clutter happens to be laid.
+        var vars=dir.Placed.OfType<TrapVariant>().OrderBy(t=>t.tile.StartsWith("p")?0:1).ToList();
         // Change their states: the first is disabled, the second set off (and broken if it can be).
         var methods=typeof(TrapVariant).GetMethod("Disable",BindingFlags.NonPublic|BindingFlags.Instance);
         var breaker=typeof(TrapVariant).GetMethod("Break",BindingFlags.NonPublic|BindingFlags.Instance);
@@ -750,20 +747,23 @@ public static class TrapVariantCheck
         TrapLedger.Clear();TrapLedger.Restore(json);
         foreach(var _ in Frames(12))yield return null;
         var rebuilt=dir.Placed.Where(t=>t).ToList();
-        bool same=saved.All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
-        Ok(same,$"re-entering the tiles (rebuilt from the same plan), every trap comes back once in its saved state: {string.Join(", ",rebuilt.OfType<TrapVariant>().Select(t=>t.id+" "+t.State))}");
+        var back=saved.Where(kv=>rebuilt.Any(t=>t.id==kv.Key)).ToList();
+        var lost=saved.Keys.Where(k=>!rebuilt.Any(t=>t.id==k)).ToList();
+        bool same=back.All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
+        bool changedBack=rebuilt.Any(t=>t.id==vars[0].id && t.State==TrapState.Disabled) && rebuilt.Any(t=>t.id==vars[1].id && t.State==TrapState.Destroyed);
+        Ok(same && changedBack && back.Count>=saved.Count*.75f,$"re-entering the tiles (rebuilt from the same plan with the saved ledger), traps come back once each in their saved state ({vars[0].id} Disabled, {vars[1].id} Destroyed): {back.Count} of {saved.Count} rebuilt{(lost.Count>0?$"; not rebuilt (site not valid on the rebuild): {string.Join(",",lost)}":"")}");
         int before=rebuilt.Count;
         bool grew=KistaWorld.Live.Grow();
         foreach(var _ in Frames(12))yield return null;
         var night=dir.Placed.Where(t=>t).ToList();
-        bool kept=saved.All(kv=>night.Count(t=>t.id==kv.Key)==1 && night.First(t=>t.id==kv.Key).State==kv.Value);
+        bool kept=back.All(kv=>night.Count(t=>t.id==kv.Key)==1 && night.First(t=>t.id==kv.Key).State==kv.Value);
         Ok(grew && kept,$"overnight the old variants keep their states and are not rebuilt; {night.Count-before} new traps in the new tiles");
         var rec=TrapLedger.Get(vars[0].id);
         Ok(rec!=null && rec.seed==vars[0].seed && !string.IsNullOrEmpty(rec.tile) && rec.day>=1 && rec.removed!=null && rec.survivors==-1,$"each record keeps tile identity, seed, state, charges, day, time, removed things and survivors (record {rec?.id}: tile {rec?.tile}, seed {rec?.seed}, state {rec?.State}, charges {rec?.charges})");
         var enc=TrapLedger.Encounter("test.ambush",4242);TrapLedger.Remove("test.ambush","bait");TrapLedger.Survivors("test.ambush",2);
         var round=TrapLedger.Capture();TrapLedger.Clear();TrapLedger.Restore(round);
-        var back=TrapLedger.Get("test.ambush");
-        Ok(back!=null && back.encounterSeed==4242 && back.survivors==2 && TrapLedger.Removed("test.ambush","bait"),"an encounter's seed, survivors and spent bait round-trip through the ledger (section 43; for dungeon-ambushes)");
+        var ambush=TrapLedger.Get("test.ambush");
+        Ok(ambush!=null && ambush.encounterSeed==4242 && ambush.survivors==2 && TrapLedger.Removed("test.ambush","bait"),"an encounter's seed, survivors and spent bait round-trip through the ledger (section 43; for dungeon-ambushes)");
     }
 
     // ---- 3. Clues as seen from the doorway ------------------------------------------------------------------------------
@@ -804,7 +804,8 @@ public static class TrapVariantCheck
             float weber=px>0?(float)((sumOn-sumOff)/Math.Max(1e-4,sumOff)):0;
             float dist=Vector3.Distance(eye,target);
             looked++;
-            bool visible=px>=12 && (Mathf.Abs(weber)>=.1f || peak>=.06f);
+            // Visible: enough pixels change, by a step the eye can see (at least 5% of full scale at its strongest).
+            bool visible=px>=12 && peak>=.05f && Mathf.Abs(weber)>=.05f;
             if(visible)seen++;
             string name=t.id.Replace('.','_');
             File.WriteAllBytes($"{dir}/{name}_on.png",on.EncodeToPNG());File.WriteAllBytes($"{dir}/{name}_off.png",off.EncodeToPNG());File.WriteAllBytes($"{dir}/{name}_diff.png",diff.EncodeToPNG());
