@@ -57,7 +57,7 @@ public static class AmbushPlanner
     //   reserveRoles    fills the candidate's roles (required, then optional) for its group; null to skip roles
     //   tileHolder      which group already holds a tile (another group's tile is refused)
     public static List<AmbushCandidate> Choose(List<AmbushCandidate> candidates,Dictionary<string,int> budgets,DayRule rule,int maxChanges,int localDanger,
-        System.Func<AmbushCandidate,bool,string> reserveRoles=null,Dictionary<string,string> tileHolder=null)
+        System.Func<AmbushCandidate,bool,string> reserveRoles=null,Dictionary<string,string> tileHolder=null,System.Func<AmbushCandidate,string> build=null,System.Action<AmbushCandidate> unreserve=null)
     {
         var accepted=new List<AmbushCandidate>();
         var bought=new Dictionary<string,HashSet<string>>();
@@ -72,6 +72,7 @@ public static class AmbushPlanner
             if(!budgets.TryGetValue(c.group,out int start) || start<=0){c.reason="group has no preparation budget (eliminated or no means)";continue;}
             int budget=left[c.group];
             if(budget<=0){c.reason=$"over budget (spent all {start} points tonight)";continue;}
+            if(System.Array.IndexOf(AmbushTuning.Live.disabledKinds??new string[0],c.kind)>=0){c.reason="switched off in AmbushTuning";continue;}
             string ruleWhy=Allowed(c.kind,rule,coordinated,wires);
             if(ruleWhy!=""){c.reason=ruleWhy;continue;}
             if(changes>=maxChanges){c.reason=$"night change cap reached ({maxChanges})";continue;}
@@ -88,6 +89,8 @@ public static class AmbushPlanner
                 if(why!=""){c.reason=why;continue;}
             }
             if(!full && (c.optional.Count>0 || c.optionalRoles.Length>0))c.simplified=true;
+            // Carried out at once: a tactic that cannot be built costs nothing and takes no change from the night.
+            if(build!=null){c.paid=cost;string fail=build(c);if(fail!=""){c.reason="failed when carried out: "+fail;c.simplified=false;c.paid=0;unreserve?.Invoke(c);continue;}}
             foreach(var p in c.parts)mine.Add(p.key);
             if(full)foreach(var p in c.optional)mine.Add(p.key);
             c.paid=cost;left[c.group]=budget-cost;danger[c.tile]=danger.GetValueOrDefault(c.tile)+cost;

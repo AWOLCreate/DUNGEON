@@ -25,6 +25,15 @@ public sealed class AmbushTuning : ScriptableObject
     [Range(0,1)] public float woundedAt=.5f;
     [Tooltip("Morale lost by the group for each member killed.")]
     [Range(0,1)] public float lossMorale=.25f;
+    [Header("Errands on foot (section 44)")]
+    [Tooltip("Walking speed of a member on an errand (laying a wire, looking at a body, answering a bell, moving den).")]
+    [Min(.5f)] public float errandSpeed=2.2f;
+    [Tooltip("An errand not finished in this many seconds is given up.")]
+    [Min(5)] public float errandTimeout=90;
+    [Tooltip("A survivor that hears an ally die goes to look at the body.")]
+    public bool investigateLosses=true;
+    [Tooltip("Tactics switched off (designers, trials): candidates of these kinds are listed but rejected.")]
+    public string[] disabledKinds=new string[0];
 
     [Header("Preparation budget (section 48)")]
     [Tooltip("Points per surviving member, before intelligence.")]
