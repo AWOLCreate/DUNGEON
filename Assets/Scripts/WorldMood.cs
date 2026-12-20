@@ -83,6 +83,11 @@ public sealed class WorldMood : MonoBehaviour
     public Mood Current=>now;
 
     Mood now;bool started;
+    // Tests: the light as last applied, and a way to show an earlier one for a single render (the same view under the
+    // light of the previous metre, so a change of light is told apart from a change of what is in view).
+    public readonly struct State{public readonly Mood mood;public readonly float sky,shade;public State(Mood m,float k,float s){mood=m;sky=k;shade=s;}}
+    public State Applied=>new(now,Sky,Shade);
+    public void Show(State s)=>Apply(s.mood,s.sky,s.shade);
     Light key,fill;
     Material sky;
     Volume volume;Bloom bloom;Tonemapping tone;ColorAdjustments grade;Vignette vignette;
