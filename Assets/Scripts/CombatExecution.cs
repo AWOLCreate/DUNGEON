@@ -200,14 +200,16 @@ public sealed partial class CombatController
     // The last finishing strike was ended by raising the guard in its return to stance (trials).
     public bool ReadyAgain {get;private set;}
     // A finishing strike on its own clock: the controller's linear clock does not end it (CombatController.Update).
-    bool Staged=>Victim!=null && Attack!=null && Attack.context==AttackContext.Execution && Stage!=ExecutionStage.Done;
+    bool Staged=>Victim!=null && ExecutionLedger.Exists(Victim) && Attack!=null && Attack.context==AttackContext.Execution && Stage!=ExecutionStage.Done;
     ExecutionStage stageCued;
 
     void ExecutionTick()
     {
         if(Victim==null || Attack==null || Attack.context!=AttackContext.Execution)return;
         var t=Victim;
-        if(!ExecutionLedger.Exists(t)){if(!landed)Abandon(ExecutionEnd.TargetLost);return;}
+        // A body removed at any point (despawned, carried off) ends the strike's hold on this player: the strike plays out
+        // on the ordinary clock and nothing waits for a body that is gone.
+        if(!ExecutionLedger.Exists(t)){Abandon(landed?ExecutionEnd.Completed:ExecutionEnd.TargetLost);return;}
         // The staged clock drives the pose: fast, deliberate, explosive, heavy, fluid. Before the blow the clock waits at
         // the impact for the contact test below; after it, it runs on to the end.
         Clock+=Time.deltaTime;
@@ -221,7 +223,7 @@ public sealed partial class CombatController
         if(Stage!=stageCued){stageCued=Stage;ExecutionPresence.Enter(this,t,Stage);}
         GuideView(t);
         // Readiness: in the return to stance a guard or a dodge takes over at once (raise the weapon for the next blow).
-        if(landed && Stage>=ExecutionStage.Recover && blocking){ReadyAgain=true;ClearStrike();Phase=CombatPhase.Ready;Guard(true,Sector);return;}
+        if(landed && Stage>=ExecutionStage.Recover && guardInput){ReadyAgain=true;ClearStrike();Phase=CombatPhase.Ready;Guard(true,Sector);return;}
         if(landed && Stage==ExecutionStage.Done){ClearStrike();Phase=CombatPhase.Ready;return;}
         // After the blow a body that falls, is removed or carried off is simply done with: the strike completes.
         if(!landed && (t.Root==null || !t.Root.gameObject.activeInHierarchy || !t.Life || t.Life.IsDead))
