@@ -151,9 +151,29 @@ public sealed class AudioCuePlayer : MonoBehaviour
     {
         foreach(var v in pool)if(v.source.loop && v.source!=bed)v.source.Stop();
         listener=null;
-        old=bed;
-        bedKey=current.name.Contains("Guild")?"Guild":current.name.Contains("Camp")?"Camp":PlaceBed();
-        bed=Play(bedKey,default,Bus.Ambience,0,true,32);
+        old=bed;blue=null;blueMix=0;
+        // Leaving the title, its music fades out in a little over a second; a place's bed fades as before.
+        oldFade=Mathf.Max(.16f,(old?old.volume:0)/1.2f);
+        bedKey=current.name==TitleScreen.SceneName?"Title":current.name.Contains("Guild")?"Guild":current.name.Contains("Camp")?"Camp":PlaceBed();
+        // The title's bed is the person's menu theme, "One More Night in Kista": music, so it goes to the master bus
+        // (not the ambience slider) with its own level, MusicLevel, on the settings Audio page.
+        bed=Play(BedCue(bedKey),default,bedKey=="Title"?Bus.Master:Bus.Ambience,0,true,32);
+    }
+    // Kista's halls have two beds of the person's design, crossfaded (equal power) by how blue the fires around the
+    // listener are (KistaWorld.Blueness): Overgrown Arches among the amber and crimson fires, Blue Torch Halls among the
+    // azure ones. The mix moves slowly, a full crossfade in about eight seconds, so it is felt more than heard.
+    AudioSource blue;
+    float blueMix,blueWant;
+    string BedCue(string key)=>key=="Kista"?(bank.ContainsKey("KistaArches")?"KistaArches":"Dungeon"):key=="Title"?"MenuTheme":key;
+    float oldFade=.16f;
+    public static float MusicLevel {get=>PlayerPrefs.GetFloat("Mix.Music",1);set{PlayerPrefs.SetFloat("Mix.Music",Mathf.Clamp01(value));PlayerPrefs.Save();}}
+    void Blue()
+    {
+        blueWant=0;
+        if(bedKey!="Kista" || !bank.ContainsKey("KistaBlue"))return;
+        var at=listener?listener.position:Camera.main?Camera.main.transform.position:default;
+        if(KistaWorld.Live)blueWant=KistaWorld.Live.Blueness(at);
+        if(!blue)blue=Play("KistaBlue",default,Bus.Ambience,0,true,32);
     }
     string bedKey;
     // In the dungeon scene the bed follows the player: open air on the field before the gates, Kista's halls, or the mines.
@@ -162,16 +182,17 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(!KistaWorld.Live)return "Dungeon";
         var who=DungeonParty.Local<PlayerAttack>();
         if(!who || !KistaWorld.Live.Indoors(who.transform.position))return "Field";
-        return KistaWorld.Live.plan!=null && KistaWorld.Live.plan.destination=="hollowdeep"?"Mines":"Dungeon";
+        return KistaWorld.Live.plan!=null && KistaWorld.Live.plan.destination=="hollowdeep"?"Mines":"Kista";
     }
     void FollowPlace()
     {
-        if(bedKey!="Dungeon" && bedKey!="Field" && bedKey!="Mines")return;
+        if(bedKey!="Dungeon" && bedKey!="Field" && bedKey!="Mines" && bedKey!="Kista")return;
         string want=PlaceBed();
-        if(want==bedKey)return;
+        if(want==bedKey){Blue();return;}
         if(old)old.Stop();
-        old=bed;bedKey=want;
-        bed=Play(want,default,Bus.Ambience,0,true,32);
+        old=bed;bedKey=want;oldFade=.16f;
+        bed=Play(BedCue(want),default,Bus.Ambience,0,true,32);
+        Blue();
     }
     public static AudioSource Play(string key,Vector3 point,Bus bus=Bus.World,float gain=.48f,bool loop=false,int priority=128,AudioClip custom=null)
     {
@@ -201,7 +222,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
     AudioSource Emit(string key,Vector3 p,Bus bus,float gain,bool loop,int rank,AudioClip clip)
     {
         if(bus==Bus.Combat || bus==Bus.Attacks)duckUntil=Time.unscaledTime+1.2f;
-        bool spatial=bus!=Bus.UI && bus!=Bus.Ambience;
+        bool spatial=bus!=Bus.UI && bus!=Bus.Ambience && bus!=Bus.Master;
         if(!listener && Camera.main)listener=Camera.main.transform;
         if(spatial && listener && (listener.position-p).sqrMagnitude>=576)return null;
         Voice free=null,replace=null;
@@ -210,7 +231,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
         foreach(var v in pool)
         {
             var a=v.source;
-            if(!a.isPlaying && a!=bed && a!=old){free??=v;continue;}
+            if(!a.isPlaying && a!=bed && a!=old && a!=blue){free??=v;continue;}
             running++;
             if(!loop && v.key==key && !a.loop)
             {
@@ -269,8 +290,16 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(Time.frameCount%15==0){FollowPlace();Limit();}
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
         // The place's bed steps back about 5 dB while a fight is sounding, so blows and warnings are never under it.
-        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,Time.unscaledTime<duckUntil?.052f:.095f,Time.unscaledDeltaTime*.126f);
-        if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
+        float level=bedKey=="Title"?.55f*MusicLevel:Time.unscaledTime<duckUntil?.052f:.095f;
+        blueMix=Mathf.MoveTowards(blueMix,blueWant,Time.unscaledDeltaTime*.125f);
+        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,level*(bedKey=="Kista"?Mathf.Cos(blueMix*Mathf.PI/2):1),Time.unscaledDeltaTime*.126f);
+        if(blue)
+        {
+            if(!blue.isPlaying && !AudioListener.pause)blue.Play();
+            blue.volume=Mathf.MoveTowards(blue.volume,bedKey=="Kista"?level*Mathf.Sin(blueMix*Mathf.PI/2):0,Time.unscaledDeltaTime*.126f);
+            if(bedKey!="Kista" && blue.volume<=0){blue.Stop();blue=null;blueMix=0;}
+        }
+        if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*oldFade))<=0){old.Stop();old=null;}
         if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F9))panel=!panel; // the cue board is a developer tool (RR-003)
         if(!panel)return;
         int n=labels.Length+flags.Length+1;

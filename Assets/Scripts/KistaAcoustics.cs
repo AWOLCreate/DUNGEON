@@ -78,6 +78,23 @@ public sealed partial class KistaWorld
         }
         return SpaceTone.Outside;
     }
+    // 0 to 1: how blue the fires around a point are, for the ambience crossfade (the person's design: as the red torches
+    // give way to blue, the Overgrown Arches bed gives way to Blue Torch Halls, so danger is felt before it is seen).
+    // Lit fires within 30 m, nearer ones counting more; the royal halls themselves are fully blue, the crimson deep a little.
+    public float Blueness(Vector3 p)
+    {
+        float least=Region(p) switch{SpaceTone.Vigil or SpaceTone.Throne=>1f,SpaceTone.Crimson=>.25f,_=>0f};
+        float all=0,blue=0;
+        foreach(var f in fires)
+        {
+            if(!f.lamp || !f.lamp.gameObject.activeInHierarchy)continue;   // put-out fires only: far lamps are switched off for speed
+            float d2=(f.lamp.transform.position-p).sqrMagnitude;
+            if(d2>900)continue;
+            float k=1/(1+d2/36);
+            all+=k;if(f.hue==2)blue+=k;
+        }
+        return Mathf.Max(least,all>0?blue/all:0);
+    }
     public void Reflections(AudioReverbFilter fx,Vector3 p,Vector3 ear,string name,bool wall)
     {
         cue=name;blocked=wall;sourceTone=Region(p);listenerTone=Region(ear);

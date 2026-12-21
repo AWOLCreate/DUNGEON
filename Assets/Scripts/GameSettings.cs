@@ -80,7 +80,7 @@ public static class GameSettings
         (Bus.World,"World"),(Bus.Ambience,"Ambience"),(Bus.Movement,"Movement (your gear)"),(Bus.Footfalls,"Footfalls"),(Bus.UI,"Interface")};
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
-    public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));}
+    public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));AudioCuePlayer.MusicLevel=1;}
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
@@ -282,6 +282,7 @@ public sealed class SettingsMenu:MonoBehaviour
                 var b=bus;float v=AudioCuePlayer.Level(b);
                 Line(label,v<=.001f?"0%  (silent)":$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
+            Line("Music (title screen)",$"{AudioCuePlayer.MusicLevel:P0}",()=>AudioCuePlayer.MusicLevel-=.05f,()=>AudioCuePlayer.MusicLevel+=.05f);
             Line("Heartbeat (low health)",$"{GameSettings.HeartbeatVolume:P0}",()=>GameSettings.HeartbeatVolume-=.05f,()=>GameSettings.HeartbeatVolume+=.05f);
             GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice-chat volume.",body);
         }
