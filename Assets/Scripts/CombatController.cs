@@ -319,6 +319,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void Press()
     {
         if(MenuOpen || !player.enabled)return;
+        if(PressExecute())return;
         if(WeaponArts.Draw(this,true))return;
         holding=true;
         if(Phase==CombatPhase.Dodge || Phase==CombatPhase.Feint || Phase==CombatPhase.Parry){Queue();return;}
@@ -506,7 +507,7 @@ public sealed partial class CombatController : MonoBehaviour
                 Buffered=false;
                 if(Begin(heavyQueued?-1:ComboIndex+1,false,queuedDirection))return;
             }
-            if(next>=1)
+            if(next>=1 && !Staged)
             {
                 ClearStrike();
                 Phase=CombatPhase.Ready;
@@ -572,6 +573,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void AfterPose()
     {
         PoseCast();
+        ExecutionPose();
         Contact?.Steady(Attack!=null);
         if(DungeonParty.Guest || !isActiveAndEnabled || Attack==null || health.IsDead || !player.enabled)return;
         if(!released && Progress>=Attack.active.x*.74f)

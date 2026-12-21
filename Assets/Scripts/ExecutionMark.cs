@@ -12,7 +12,7 @@ public sealed class ExecutionMark : MonoBehaviour
     sealed class Mark
     {
         public RectTransform root;
-        public Image ink,bone;
+        public Image ink,bone,glow;
         public IExecutable body;
         public float shown,fade=-1;   // fade >= 0: dissolving since that time
         public bool used;
@@ -30,6 +30,8 @@ public sealed class ExecutionMark : MonoBehaviour
     public static bool Marked(IExecutable body){if(!on)return false;foreach(var m in on.marks)if(m.body==body && m.fade<0 && m.root.gameObject.activeSelf)return true;return false;}
     public static float Emphasis(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return m.root.localScale.x;return 0;}
     public static Vector2 ScreenOf(IExecutable body){if(!on)return default;foreach(var m in on.marks)if(m.body==body)return m.root.anchoredPosition;return default;}
+    public static Color ColorOf(IExecutable body){if(!on)return default;foreach(var m in on.marks)if(m.body==body)return m.bone.color;return default;}
+    public static Color GlowOf(IExecutable body){if(!on)return default;foreach(var m in on.marks)if(m.body==body && m.glow)return m.glow.color;return default;}
     public static float AlphaOf(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return m.bone.color.a;return 0;}
     public static float InkAngleOf(IExecutable body){if(!on)return 0;foreach(var m in on.marks)if(m.body==body)return Mathf.DeltaAngle(0,m.ink.rectTransform.localEulerAngles.z);return 0;}
 
@@ -65,7 +67,10 @@ public sealed class ExecutionMark : MonoBehaviour
             im.sprite=s;im.raycastTarget=false;im.preserveAspect=true;
             return im;
         }
-        var m=new Mark{root=root,ink=Layer("Ink",inkSprite),bone=Layer("Bone",boneSprite)};
+        // A soft crimson glow behind the emblem (the person's brief: a small, glowing, dark-crimson symbol).
+        var glow=Layer("Glow",GlowSprite());
+        glow.rectTransform.anchorMin=new Vector2(-.45f,-.45f);glow.rectTransform.anchorMax=new Vector2(1.45f,1.45f);glow.rectTransform.offsetMin=glow.rectTransform.offsetMax=Vector2.zero;glow.preserveAspect=false;
+        var m=new Mark{root=root,glow=glow,ink=Layer("Ink",inkSprite),bone=Layer("Bone",boneSprite)};
         root.gameObject.SetActive(false);
         return m;
     }
@@ -138,12 +143,36 @@ public sealed class ExecutionMark : MonoBehaviour
             if(sp.z<1.1f)alpha*=Mathf.InverseLerp(.35f,1.1f,sp.z);
             m.root.sizeDelta=new Vector2(px,px);
             m.root.localScale=Vector3.one*scale;
-            m.bone.color=new Color(1,1,1,alpha);
-            m.ink.color=new Color(1,inReach?.92f:.8f,inReach?.92f:.8f,alpha*(m.fade>=0 && m.used?1:.95f));
+            // Dark crimson: the bone takes the mark colour (its black lines stay black), the ink ring a deeper red, the glow
+            // breathing with the pulse and brighter in reach.
+            var tint=rules.markColor;
+            m.bone.color=new Color(Mathf.Min(1,tint.r*(inReach?1.35f:1.1f)),tint.g,tint.b,alpha);
+            var halo=rules.markGlow;
+            m.glow.color=new Color(halo.r,halo.g,halo.b,halo.a*alpha*(inReach?1:.7f)*(.75f+.25f*Mathf.Sin(now*(left<.6f?14:6))));
+            m.ink.color=new Color(.55f,.02f,.04f,alpha*(m.fade>=0 && m.used?1:.95f));
             m.ink.rectTransform.localRotation=Quaternion.Euler(0,0,age<.25f?Mathf.Lerp(-40,0,age/.25f):0);
         }
     }
     Mark Find(IExecutable t){foreach(var m in marks)if(m.body==t)return m;return null;}
+    static Sprite glowSprite;
+    // A radial falloff, made once: bright at the centre, gone at the edge.
+    static Sprite GlowSprite()
+    {
+        if(glowSprite)return glowSprite;
+        const int n=64;
+        var tex=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
+        var px=new Color32[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float dx=(x+.5f)/n*2-1,dy=(y+.5f)/n*2-1,d=Mathf.Sqrt(dx*dx+dy*dy);
+            float a=Mathf.Clamp01(1-d);a=a*a*(3-2*a);
+            px[y*n+x]=new Color32(255,255,255,(byte)(a*255));
+        }
+        tex.SetPixels32(px);tex.Apply(false,true);
+        glowSprite=Sprite.Create(tex,new Rect(0,0,n,n),new Vector2(.5f,.5f),100);
+        glowSprite.hideFlags=HideFlags.DontSave;
+        return glowSprite;
+    }
     void Retire(Mark m)
     {
         if(marks.Remove(m))Dissolved++;

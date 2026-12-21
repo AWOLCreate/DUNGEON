@@ -60,6 +60,13 @@ public sealed partial class MonsterBrain : IExecutable
         }
         holding=false;
     }
+    // Execution presentation (ExecutionBody). A body finished by the blow stays on the blade through the follow-through
+    // and falls when it is pushed away: its death pose waits until then. Nothing about the death itself changes.
+    public void HoldDeath(float seconds){if(State==HuntState.Dead && seconds>0)entered=Mathf.Max(entered,Time.time+seconds);}
+    public void ReleaseDeath(){if(State==HuntState.Dead && entered>Time.time)entered=Time.time;}
+    public bool DeathHeld=>State==HuntState.Dead && entered>Time.time;
+    // Pushed along the floor (a shove or a stumble), alive or dead, through the creature's own collision-checked step.
+    public void Drift(Vector3 velocity){if(velocity.sqrMagnitude>1e-6f)Step(Flat(velocity));}
     // Boss phase rule: a body with a phase threshold is not carried past it by one blow; the phase change happens as usual.
     public int Cap(int amount)
     {

@@ -138,7 +138,7 @@ public static partial class PhaseIIITest
         var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
         var eye=p.playerCamera.transform.position;
         slab.transform.SetPositionAndRotation(Vector3.Lerp(eye,right.Core,.75f),Quaternion.LookRotation(right.Core-eye));
-        slab.transform.localScale=new Vector3(.3f,.6f,.02f);
+        slab.transform.localScale=new Vector3(.3f,.9f,.02f);   // tall enough for the broken body's slump (the core drops a little)
         Physics.SyncTransforms();yield return null;
         var walled=c.Finishable();
         Ex(walled==left,$"with a wall in front of the aimed body the one in sight is chosen ({Name(walled)})");

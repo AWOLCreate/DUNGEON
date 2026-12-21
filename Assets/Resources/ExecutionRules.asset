@@ -16,7 +16,7 @@ MonoBehaviour:
   composure: 0.55
   dissolve: 0.35
   markRange: 14
-  markSize: {x: 32, y: 96}
+  markSize: {x: 26, y: 64}
   glowColor: {r: 1, g: 0.06, b: 0.04, a: 1}
   glowStrength: 1.8
   accentStrength: 1.4
