@@ -82,6 +82,7 @@ public static class StakesCheck
         life.Invulnerable=false;life.TakeDamage(99999);
         foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
         Ok(DeathScreen.Showing && rm.SoloDeathPending,"a solo death brings up the death screen");
+        foreach(var o in Card(carried,worn))yield return o;
         var saved=File.Exists(SaveVault.MainPath)?File.ReadAllText(SaveVault.MainPath):"";
         Ok(saved.Contains("highStakesLive\\\":true") || saved.Contains("\"highStakesLive\":true"),"the save already holds the high-stakes expedition");
         // Closed on the death screen: statics are gone at the next start, the save's flag is not.
@@ -98,6 +99,9 @@ public static class StakesCheck
         // ---- A high-stakes death confirmed on the death screen, as a player usually leaves it. ----
         rm.currentDay=1;
         Bag.items.Add(new LootItemData("Second gem",25,.1f));
+        // A full pack: more kinds than the card has lines for, stacks of one thing, and a long name.
+        foreach(var (n,v,q) in new[]{("Kingwood reliquary of the drowned chancellor, sealed",620,1),("Gold idol",310,1),("Silver chalice",140,2),("Hound pelt",22,5),("Bone charm",9,3),("Old coin",2,20),("Cracked cup",0,1)})
+            Bag.items.Add(new LootItemData(n,v,.1f){quantity=q});
         rm.HighStakesChosen=true;
         rm.GoToDungeon();
         foreach(var _ in TrialWait.RealUntil(()=>In("DungeonScene"),120f))yield return null;
@@ -105,8 +109,10 @@ public static class StakesCheck
         life=DungeonParty.Local<Health>();
         life.Invulnerable=false;life.TakeDamage(99999);
         foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
+        foreach(var o in Card(Bag.items.Count(i=>i!=null && !i.equipped),Bag.items.Count(i=>i!=null && i.equipped),true))yield return o;
         foreach(var _ in Wait(DeathScreen.Delay+.2f))yield return null;
         DeathScreen.Confirm();
+        Ok(DeathScreen.Recap==null,"the card closes with the death screen");
         foreach(var _ in TrialWait.RealUntil(()=>In("CampScene"),90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         items=Get<List<LootItemData>>(rm,"savedItems");
@@ -128,6 +134,7 @@ public static class StakesCheck
         foreach(var _ in TrialWait.RealUntil(()=>In("DungeonScene"),120f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         DeathScreen.Lines("",Bag,out lost,out kept);
+        Ok(LootLostCard.From(Bag,"")==null,"without the wager there is no loot-lost card");
         Ok(!rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept && kept.Contains("What you carry"),$"an expedition without it keeps loot again (kept: {kept})");
         rm.GoToCamp();
         foreach(var _ in TrialWait.RealUntil(()=>In("CampScene"),90f))yield return null;
@@ -150,5 +157,31 @@ public static class StakesCheck
             else Ok(gem!=null && gem.value==54,$"but only once per thing carried ({gem?.value})");
         }
         Ok(DeathRules.carriedLoot==OnDeath.Kept && !rm.HighStakesLive,"and the rules are back to the default afterwards");
+    }
+    // ---- Build queue follow-up (December 21, 2026): the loot-lost card on a high-stakes death. ----
+    static readonly Vector2Int[] Sizes={new(1920,1080),new(2560,1440),new(1280,720),new(3440,1440),new(1280,800),new(1024,768)};
+    static IEnumerable<object> Card(int carried,int worn,bool full=false)
+    {
+        var d=DeathScreen.Recap;
+        var pack=Bag.items.Where(i=>i!=null && !i.equipped).ToList();
+        int things=pack.Sum(i=>Mathf.Max(1,i.quantity)),worth=pack.Sum(i=>i.value*Mathf.Max(1,i.quantity));
+        Ok(d!=null && pack.Count==carried && d.things==things && d.worth==worth && d.rows.Sum(r=>r.worth)+d.moreWorth==worth && d.rows.Sum(r=>r.count)+d.moreThings==things,$"the loot-lost card accounts for the whole pack ({d?.things} things worth {d?.worth}; the pack held {things} worth {worth})");
+        if(d==null)yield break;
+        Ok(d.rows.Count>0 && d.rows.Count<=LootLostCard.Rows && d.rows.Zip(d.rows.Skip(1),(a,b)=>a.worth>=b.worth).All(x=>x) && (d.moreThings==0 || d.rows.Count==LootLostCard.Rows-1),$"dearest first, at most {LootLostCard.Rows} lines ({string.Join("; ",d.rows.Select(r=>r.name+" x"+r.count+" "+r.worth))}; {d.moreThings} more worth {d.moreWorth})");
+        Ok((Bag.gold==0 || d.kept.Contains("gold")) && (worn==0 || d.kept.Contains(worn+" piece")) && d.also.Contains("the day"),$"and says what else goes and what stays ({d.also} {d.kept})");
+        var bad=new List<string>();
+        foreach(var z in Sizes)bad.AddRange(LootLostCard.Problems(LootLostCard.Measure(z.x,z.y,d)).Select(b=>$"{z.x}x{z.y}: {b}"));
+        Ok(bad.Count==0,"nothing overlaps or leaves the screen at six sizes "+string.Join("; ",bad));
+        string tag=full?"Full":"Few";
+        Shot($"{tag}_1920",3,1920,1080);
+        if(full){Shot("Full_early",.3f,1920,1080);Shot("Full_mid",.62f,1920,1080);Shot("Full_1024",3,1024,768);Shot("Full_3440",3,3440,1440);Shot("Full_1280",3,1280,720);}
+        yield return null;
+    }
+    static void Shot(string name,float t,int w,int h)
+    {
+        var rt=new RenderTexture(w,h,24){antiAliasing=1};
+        DeathScreen.PaintTo(rt,t);
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();RenderTexture.active=null;rt.Release();
+        Directory.CreateDirectory("Logs/LootLost");File.WriteAllBytes("Logs/LootLost/"+name+".png",tex.EncodeToPNG());
     }
 }

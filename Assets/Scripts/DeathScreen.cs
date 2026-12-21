@@ -13,6 +13,18 @@ public sealed class DeathScreen : MonoBehaviour
     public const float Delay=1.2f;
     bool shown;float since;string lost="",kept="";
     GUIStyle body,button;
+    // A high-stakes expedition's death shows what the pack held instead (LootLostCard.cs). Null for any other death.
+    LootLostCard.Data recap;readonly List<(float at,string key,float gain)> cues=new();
+    public static LootLostCard.Data Recap=>Showing?live.recap:null;
+    // Trials only: paint the recap as it stands t seconds after the fall was shown (batch mode draws no IMGUI).
+    public static void PaintTo(RenderTexture target,float t)
+    {
+        if(!live || live.recap==null || !target)return;
+        UiGuild.Begin(target);
+        GL.Clear(true,true,new Color(.12f,.11f,.1f));
+        LootLostCard.Draw(t,target.width,target.height,live.recap,t>=Delay);
+        UiGuild.End();
+    }
     public static void Show()
     {
         if(!live){var go=new GameObject("DeathScreen");DontDestroyOnLoad(go);live=go.AddComponent<DeathScreen>();}
@@ -25,6 +37,15 @@ public sealed class DeathScreen : MonoBehaviour
         string bonuses=rm?rm.DeathLossPreview():"";
         var bag=DungeonParty.Local<Inventory>();
         Lines(bonuses,bag,out lost,out kept);
+        recap=LootLostCard.From(bag,bonuses);
+        cues.Clear();
+        if(recap!=null)
+        {
+            // The game over screen's own cues, quieter: the panel, the band landing, a tick for each thing, the total.
+            cues.Add((since+.05f,"GoUiSlam",.38f));cues.Add((since+.22f,"GoBandSlam",.55f));
+            for(int i=0;i<recap.rows.Count;i++)cues.Add((since+LootLostCard.RowsAt+LootLostCard.RowEvery*i,"GoTick",.2f));
+            cues.Add((since+LootLostCard.TotalAt(recap),"GoTick",.35f));
+        }
         Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
     // What the screen lists follows DeathRules, the same rules the return to camp applies.
@@ -45,7 +66,8 @@ public sealed class DeathScreen : MonoBehaviour
     public static void Confirm()
     {
         if(!Showing)return;
-        live.shown=false;
+        live.shown=false;live.cues.Clear();
+        if(live.recap!=null){live.recap=null;GameOverCutaway.Release();}
         RunManager.Instance?.ConfirmSoloDeath();
     }
     void Update()
@@ -53,12 +75,26 @@ public sealed class DeathScreen : MonoBehaviour
         if(!shown)return;
         // Revived (development builds) or already away from the dungeon: nothing to show.
         var life=DungeonParty.Local<Health>();
-        if(life && !life.IsDead || SceneManager.GetActiveScene().name!="DungeonScene"){shown=false;return;}
+        if(life && !life.IsDead || SceneManager.GetActiveScene().name!="DungeonScene"){shown=false;cues.Clear();return;}
+        float now=Time.unscaledTime;
+        for(int i=cues.Count-1;i>=0;i--)if(now>=cues[i].at){var c=cues[i];cues.RemoveAt(i);if(AudioCuePlayer.Has(c.key))AudioCuePlayer.Play(c.key,default,Bus.UI,c.gain,false,40);}
         if(Time.unscaledTime-since>=Delay && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space)))Confirm();
+    }
+    void Card()
+    {
+        float at=Time.unscaledTime-since;bool ready=at>=Delay;
+        var old=GUI.color;var was=GUI.matrix;
+        GUI.depth=-100;GUI.color=Color.white;
+        // Reduced interface motion: everything in place at once, only the button waits.
+        LootLostCard.Draw(UiGuild.ReducedMotion?at+10:at,Screen.width,Screen.height,recap,ready);
+        GUI.matrix=was;
+        if(ready && GUI.Button(LootLostCard.Measure(Screen.width,Screen.height,recap).DrawnButton,GUIContent.none,GUIStyle.none))Confirm();
+        GUI.color=old;
     }
     void OnGUI()
     {
         if(!shown)return;
+        if(recap!=null){Card();return;}
         float t=Mathf.Clamp01((Time.unscaledTime-since)/Delay);
         var old=GUI.color;
         GUI.color=new Color(0,0,0,.85f*t);
