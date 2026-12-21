@@ -68,15 +68,15 @@ public static class WeaponLookCheck
             var d0=Resources.Load<ItemDefinition>(path);
             if(!d0){Ok(false,"no item "+path);continue;}
             // the lab character has base attributes: a copy without the strength and dexterity asks (as EquipFiveCheck does)
-            var d=Object.Instantiate(d0);d.name=d0.name;d.needStrength=0;d.needDexterity=0;
+            var d=Object.Instantiate(d0);d.name=d0.name;d.needStrength=0;d.needDexterity=0;bool off=d.slot==GearSlot.OffHand;Transform Held()=>off?c.Contact.OffModel:c.Contact.Model;
             var shots=new List<Texture2D>();float nearest=float.MaxValue;string nearAt="";
             steps.Enqueue(("wield "+d.name,()=>{
-                if(c.Weapon==d)return c.CanInteract && frames>15;
+                if(off?bag.Gear(GearSlot.OffHand)?.definition==d:c.Weapon==d)return c.CanInteract && frames>15;
                 if(frames==1){for(int k=bag.items.Count-1;k>=0;k--)if(!bag.items[k].equipped && added.Contains(bag.items[k].definition))bag.Remove(k,1);if(!bag.items.Any(i=>i.definition==d)){if(!bag.AddItem(d.Create()))Note("bag refused "+d.name);added.Add(d);}bag.Equip(bag.items.FindIndex(i=>i.definition==d),d.slot);}
                 return false;},120));
             void Look(string at)
             {
-                var cam=Camera.main;var m=c.Contact.Model;if(!cam||!m)return;
+                var cam=Camera.main;var m=Held();if(!cam||!m)return;
                 foreach(var mf in m.GetComponentsInChildren<MeshFilter>())
                 {
                     if(!mf.sharedMesh || mf.name=="LOD1")continue;
@@ -105,7 +105,7 @@ public static class WeaponLookCheck
                 if(c.Attack!=null && frames<60)return false;
                 var cam=new GameObject("look").AddComponent<Camera>();cam.enabled=false;
                 cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.16f,.17f,.19f);cam.fieldOfView=30;
-                var m=c.Contact.Model;var mfc=m.GetComponentsInChildren<MeshFilter>().FirstOrDefault(x=>x.sharedMesh && x.name!="LOD1");var centre=mfc?mfc.transform.TransformPoint(mfc.sharedMesh.bounds.center):m.position;
+                var m=Held();var mfc=m.GetComponentsInChildren<MeshFilter>().FirstOrDefault(x=>x.sharedMesh && x.name!="LOD1");var centre=mfc?mfc.transform.TransformPoint(mfc.sharedMesh.bounds.center):m.position;
                 foreach(var yaw in new[]{90f,-90f})
                 {
                     var dir=Quaternion.AngleAxis(yaw,m.up)*m.forward;
@@ -118,9 +118,9 @@ public static class WeaponLookCheck
                 sheet.Apply();
                 File.WriteAllBytes(Path.Combine(outDir,d.name+".png"),sheet.EncodeToPNG());
                 float near=Camera.main?Camera.main.nearClipPlane:.01f;
-                Note($"{d.name}: nearest on-screen point {nearest:0.000} m ({nearAt}), near plane {near:0.000}; LOD {(c.Contact.Model.GetComponent<LODGroup>()?"yes":"no")}");
+                Note($"{d.name}: nearest on-screen point {nearest:0.000} m ({nearAt}), near plane {near:0.000}; LOD {(Held().GetComponent<LODGroup>()?"yes":"no")}");
                 Ok(nearest>near+.005f,$"{d.name} stays outside the near plane ({nearest:0.000} m at {nearAt})");
-                Ok(c.Contact.Model.GetComponent<LODGroup>(),$"{d.name} has a distance LOD");
+                Ok(Held().GetComponent<LODGroup>(),$"{d.name} has a distance LOD");
                 return true;},90));
         }
     }

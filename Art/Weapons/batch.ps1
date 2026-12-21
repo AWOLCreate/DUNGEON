@@ -8,7 +8,7 @@ $tree=Split-Path (Split-Path $PSScriptRoot)
 $gen='C:\Users\Titan\Documents\Dungeon-weapons-gen'
 $py='C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
 # fit overrides found by review: a named turn of the head, and how to press a puffed or doubled shell flat
-$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';OakheartStaff='a2n0,shaft,flatall'}
+$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';TowerShield='longz';Orb='headup';Relic='headup'}
 $blender='C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe'
 $S="$tree\Assets\Resources\Starter\StarterArms.fbx";$A="$tree\Assets\Resources\Loadout\Armory.fbx";$G="$tree\Assets\Resources\Loadout\StartGear.fbx"
 # Long hafts get a finer remesh grid so the head keeps its detail; small pieces keep the template grid.
@@ -69,6 +69,7 @@ $Table=@{
  Staff           =@($G,'Staff','!a plain quarterstaff: one perfectly straight long round wooden pole of even thickness, iron caps on both ends, two thin iron bands and a leather grip wrap in the middle, nothing else',4000,$pole)
 }
 # Not long and thin: the reference picture is not held to the single-long-subject check.
+# Round and compact things take the plain picture set-up: the long style's 'tip at the top' grows a spike on them
 $round=@('WoodenShield','Ward','TowerShield','Greatshield','MirroredBuckler','Orb','Chime','Relic','Talisman','Grimoire','Gauntlet','Cestus','Claws','HeavyCrossbow','Symbol')
 New-Item -ItemType Directory -Force "$gen\logs" | Out-Null
 foreach($n in $Names)
@@ -77,7 +78,7 @@ foreach($n in $Names)
     $log="$gen\logs\$n.log"
     try
     {
-        if($Steps -contains 'ref'){$long=if($round -contains $n){0}else{1.8};& $py -I "$PSScriptRoot\comfy_run.py" ref $n $w[2] $Seed $long *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
+        if($Steps -contains 'ref'){$long=if($round -contains $n){0}else{1.8};& $py -I "$PSScriptRoot\comfy_run.py" ref $n $(if($round -contains $n -and -not $w[2].StartsWith('!')){'!'+$w[2]}else{$w[2]}) $Seed $long *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
         if($Steps -contains 'mesh')
         {
             $p=if($Preset){$Preset}else{'hq'}

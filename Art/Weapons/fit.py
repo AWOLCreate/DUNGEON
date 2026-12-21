@@ -1,3 +1,4 @@
+import re
 # Build queue item 7: fit a Pixal3D weapon to the old model's frame, cut it to budget, make a distance LOD, export.
 #   blender -b --factory-startup -P fit.py -- <glb> <old fbx> <old object name> <out folder> <Name> [tris] [lod tris] [flip]
 # Writes <out>/<Name>.fbx (objects <Name> and <Name>_LOD1), <Name>_Base.png, <Name>_Mask.png (URP: metal in R,
@@ -165,8 +166,11 @@ ext = N.max(0) - N.min(0)
 AXR = {2: np.eye(3), 0: np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]]), 1: np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])}
 S_raw = surface(new) - c
 best = None
-forced = bool(force) and force.split(',')[0] not in ('', 'keepbend', 'headup', 'shaft')
+forced = bool(re.match(r'a\d[nf]\d$', force.split(',')[0])) if force else False
 for ax in (2, 0, 1):
+    # 'longz': the generated thing's longest side is its height (a tower shield standing on its edge)
+    if 'longz' in force and ax != {0: 0, 1: 1, 2: 2}[int(np.argmax(ext))]:
+        continue
     R = AXR[ax]
     base = (N - c) @ R.T
     S_new = S_raw @ R.T
@@ -203,7 +207,7 @@ for ax in (2, 0, 1):
             # a flat old model (blade, axe, spear leaf) has its width in X: the new one must lie the same way
             if not forced and np.ptp(P[:, 0]) > 1.3 * np.ptp(P[:, 1]) and np.ptp(T[:, 0]) < np.ptp(T[:, 1]):
                 continue
-            if force and force.split(',')[0] not in (key, key[2:]) and force.split(',')[0] not in ('', 'keepbend', 'headup', 'shaft'):
+            if force and force.split(',')[0] not in (key, key[2:]) and forced:
                 continue
             if best is None or score < best[0]:
                 best = (score, Rz @ F, s, key, R)
