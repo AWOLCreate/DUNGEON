@@ -158,6 +158,7 @@ public static class PhaseXWorld
     {
         int errors=0,count=0;
         void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
+        bool wasPlayable=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset") is var before && before && before.playable;
         var source=new[]{"Art/PhaseX/Hollowdeep/Hollowdeep.fbx","../Art/PhaseX/Hollowdeep/Hollowdeep.fbx"}.FirstOrDefault(System.IO.File.Exists);
         if(source==null){Debug.LogError("X FAIL no Hollowdeep.fbx: run Art/PhaseX/Hollowdeep/kit.py");if(Application.isBatchMode)EditorApplication.Exit(1);return;}
         if(!AssetDatabase.IsValidFolder("Assets/Resources/World/Hollowdeep"))AssetDatabase.CreateFolder("Assets/Resources/World","Hollowdeep");
@@ -212,7 +213,8 @@ public static class PhaseXWorld
         Ok(biome.kit.All(k=>k.GetComponent<MeshFilter>().sharedMesh.isReadable && k.GetComponent<MeshRenderer>().sharedMaterials.All(m=>m && m.shader==lit)),
             "every Hollowdeep piece has a readable mesh and URP Lit materials");
         var place=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset");
-        Ok(!place.Built,"importing the kit does not chart Hollowdeep");
+        // Milestone 3 asked that the import not chart Hollowdeep; it has been charted since, so the import must leave that as it was.
+        Ok(place.playable==wasPlayable,"importing the kit leaves Hollowdeep's charting as it was ("+(place.Built?"charted":"uncharted")+")");
         Debug.Log($"X results {count} checks, {errors} failures");
         if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
     }

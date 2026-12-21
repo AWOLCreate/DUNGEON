@@ -299,6 +299,14 @@ public static class ZoneReview
         foreach(var _ in Load("GuildScene",null))yield return null;
         foreach(var _ in Round("Guild"))yield return null;
         }
+        // Hollowdeep alone (art passes on the mines): the adit four ways round, each kind of hall and the first passages.
+        if(Only=="Hollowdeep")
+        {
+            foreach(var _ in Load("DungeonScene","hollowdeep"))yield return null;
+            foreach(var _ in Round("Hollowdeep"))yield return null;
+            foreach(var _ in Halls("Hollowdeep"))yield return null;
+            yield break;
+        }
         foreach(var _ in Load("DungeonScene","kista"))yield return null;
         foreach(var _ in Round("Kista"))yield return null;
         // The caravan's decision posts, from the side the player works them.

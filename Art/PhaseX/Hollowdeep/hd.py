@@ -46,7 +46,7 @@ def uv_box(ob, frame=None, grain=None):
     if not me.uv_layers: me.uv_layers.new(name='UVMap')
     uv = me.uv_layers[0].data
     s = 1 / metres(me.materials[0])
-    ox, oy = random.random() * 7, random.random() * 7     # each part starts at its own place in the texture
+    ox, oy = _uvr.random() * 7, _uvr.random() * 7     # each part starts at its own place in the texture (own RNG: the seeded shapes stay as they were)
     for poly in me.polygons:
         if frame:
             o, q, ext = frame
@@ -97,6 +97,7 @@ def stone(x, y, z, w, d, h, m, rot=0):
     return ob
 
 models = []
+_uvr = random.Random(77)
 def done(label, bevel=.023, spacing=(7, 8), lod_ratio=.35, clip=None, lod=True):
     for part in parts:
         if not part.data.uv_layers: uv_box(part)   # tube()/ball() parts made directly with forge
