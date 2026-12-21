@@ -287,7 +287,7 @@ public static partial class CastCheck
     {
         if(!Application.isBatchMode)throw new System.InvalidOperationException();
         // This test copy only: the device on, the output silent twice over.
-        EditorUtility.audioMasterMute=true;
+        EditorUtility.audioMasterMute=true;EditorApplication.quitting+=QuietPlay.Release; // the mute is shared by every editor: give it back on quit
         AudioListener.volume=0;
         SetUnityAudio(false);
         Begin("sounddevice");
