@@ -13,6 +13,17 @@ public static class AudioUnmuteCheck
     public static void Run()
     {
         count=errors=0;
+        // With Unity audio off (sp.ps1 leaves the copy so), the limiter no longer logs "Audio system is disabled".
+        Check(AudioOnBuild.AudioDisabled(),"this run has Unity audio switched off, as a silent test copy does");
+        int warned=0;
+        Application.LogCallback watch=(m,s,t)=>{if(m.Contains("Audio system is disabled"))warned++;};
+        Application.logMessageReceived+=watch;
+        var go=new GameObject("limiter probe",typeof(AudioListener));
+        var lim=go.AddComponent<MasterLimiter>();
+        typeof(MasterLimiter).GetMethod("OnEnable",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(lim,null);
+        Application.logMessageReceived-=watch;
+        Object.DestroyImmediate(go);
+        Check(warned==0,$"the master limiter starts without an 'Audio system is disabled' warning ({warned})");
         // The editor master mute a muted trial leaves behind is cleared by an ordinary editor.
         EditorUtility.audioMasterMute=true;
         Check(QuietPlay.UnmuteLeftover() && !EditorUtility.audioMasterMute,"a leftover editor master mute is cleared");

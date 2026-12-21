@@ -14,7 +14,9 @@ public sealed class MasterLimiter : MonoBehaviour
     public static long Held;             // blocks in which the limiter lowered the gain
     public static float LoudestIn;       // the loudest peak that reached it (1 is full scale)
     public static float DeepestCut=1;    // the smallest gain it applied
-    void OnEnable(){if(release<0)release=Mathf.Exp(-1f/(.15f*AudioSettings.outputSampleRate));}
+    // GetConfiguration, not outputSampleRate: with Unity audio switched off (the silent test copies) outputSampleRate logs
+    // "Audio system is disabled" on every run; the configuration just reports 0, and the limiter then has nothing to do.
+    void OnEnable(){if(release<0){int rate=AudioSettings.GetConfiguration().sampleRate;release=Mathf.Exp(-1f/(.15f*(rate>0?rate:48000)));}}
     void OnAudioFilterRead(float[] data,int channels)
     {
         bool held=false;

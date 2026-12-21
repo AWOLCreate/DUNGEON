@@ -33,6 +33,11 @@ public static class QuietPlay
     {
         if(Application.isBatchMode || SessionState.GetBool(Checked,false))return;
         SessionState.SetBool(Checked,true);
+        // Silent test copies switch Unity's audio off in their own settings (sp.ps1). If that setting ever reaches a project
+        // the person opens (copied back with a copy's ProjectSettings), switch it on: their play always has sound.
+        // (After load: the asset database is not ready inside an InitializeOnLoad constructor.)
+        EditorApplication.delayCall+=()=>{if(AudioOnBuild.EnsureAudioOn())
+            Debug.LogWarning("QuietPlay: Unity's audio was switched off in this project's settings (a silent test copy's setting); switched it back on so the game has sound.");};
         if(UnmuteLeftover())
             Debug.Log("QuietPlay: the editor's master mute was on (left by a muted test run; Unity shares it between projects). Turned it off so the game has sound. The Game view's Mute Audio button still mutes for this session.");
     }
