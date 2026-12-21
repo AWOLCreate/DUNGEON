@@ -33,7 +33,7 @@ public sealed partial class CombatController
     // hand jumped 25 to 29 cm in one frame after a heavy blow (RigCheck.Nine). What it is behind by is given back
     // smoothly, so the hand is never faster than the strike by more than half again that distance over the ease.
     // The strike itself never waits.
-    const float StopEase=.12f,Settle=.88f;
+    const float StopEase=.12f,Settle=.88f,SettleTime=.16f;
     float stopGap=-1;
     public float PoseProgress
     {
@@ -47,9 +47,21 @@ public sealed partial class CombatController
                 if(stopGap<0)stopGap=Mathf.Max(0,Progress-stopAt);
                 at-=stopGap*(1-Mathf.SmoothStep(0,1,since/StopEase));
             }
-            // The last eighth of a strike comes to rest: its clip is played at its own pace to there, then slowed to a
-            // stop at the stance (a dagger's hand came back at 6 m/s and stopped dead in one frame).
-            if(at>Settle){float x=Mathf.Clamp01((at-Settle)/(1-Settle));at=Settle+(1-Settle)*(x+x*x-x*x*x);}
+            // The end of a strike comes to rest: its clip is played at its own pace to there, then slowed to a stop (a
+            // dagger's hand came back at 6 m/s and stopped dead in one frame). The last eighth of a long strike; of a
+            // short one the last SettleTime seconds (an eighth of a third of a second is two frames, no rest at all),
+            // but never from before its blow has ended.
+            float from=Attack!=null?Mathf.Max(Attack.active.y,Mathf.Min(Settle,1-SettleTime/Mathf.Max(.05f,duration))):Settle;
+            if(at>from && from<1)
+            {
+                float x=Mathf.Clamp01((at-from)/(1-from));
+                // A weapon with a hold of its own (WeaponHold) is carried by it, and the hold goes back to its stance
+                // as the clip reaches its end: there the clip is played out whole (cut short, the hold stepped 2 to
+                // 6 cm as the strike ended). Anything else is never played faster than its own pace, only ever
+                // slower, down to nothing: it does not reach its last frame, and what is left is taken up by the blend
+                // out of the strike (DungeonGait leaves every strike through its last pose).
+                at=from+(1-from)*(Attack==null || WeaponHold.Joined(this)?x+x*x-x*x*x:x-x*x*.5f);
+            }
             return at;
         }
     }

@@ -1,0 +1,1135 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-16T03:14:47.9966925Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-16T03:14:47Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              0b69d7afaa7649cea5470874392470c8
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 5446554556139061921
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-16T03:14:48.0766471Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.08s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+ProfessionItemsBuild.Build
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB372-ProfItems.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [10780]  Target information:
+
+Player connection [10780]  * "[IP] 10.0.0.229 [Port] 55504 [Flags] 2 [Guid] 613824999 [EditorId] 613824999 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [10780] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [10780] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-45208" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 2 unused hashed content files
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56208
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002812 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.298 seconds
+Domain Reload Profiling: 601ms
+	BeginReloadAssembly (99ms)
+		CreateAndSetChildDomain (17ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (45ms)
+	LoadAllAssembliesAndSetupDomain (127ms)
+		LoadAssemblies (79ms)
+		AnalyzeDomain (121ms)
+			TypeCache.Refresh (120ms)
+				TypeCache.ScanAssembly (111ms)
+	FinalizeReload (300ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (34ms)
+			BeforeProcessingInitializeOnLoad (56ms)
+			ProcessInitializeOnLoadAttributes (72ms)
+			ProcessInitializeOnLoadMethodAttributes (88ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.03 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+ExitCode: 4 Duration: 2s441ms
+[ 373/1016  0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (2.41 seconds), 3 items updated, 790 evaluated
+ExitCode: 0 Duration: 0s754ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+ExitCode: 0 Duration: 5s153ms
+Finished compiling graph: 1020 nodes, 19419 flattened edges (16053 ToBuild, 160 ToUse), maximum node priority 1123
+[ 551/1016  0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[ 552/1016  0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1008/1016  1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\AbilityMastery.cs(105,27): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\AbilityAdvanced.cs(214,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\AbilityAdvanced.cs(214,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\BuildPerf.cs(110,223): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\BuildPerf.cs(110,192): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Burrower.cs(181,50): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Burrower.cs(181,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\AbilityAdvanced.cs(488,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\AbilityAdvanced.cs(488,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(28,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(28,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(32,76): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\CrystalRivalry.cs(32,92): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\Crystalback.cs(50,48): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Crystalback.cs(50,14): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(49,49): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(49,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(51,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(51,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CampHub.cs(401,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CampHub.cs(401,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DayClock.cs(147,80): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DayClock.cs(147,55): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DistantCalls.cs(56,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DistantCalls.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DistantCalls.cs(65,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DistantCalls.cs(65,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Deepcrawler.cs(85,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Deepcrawler.cs(85,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\MonsterBrain.cs(104,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\MonsterBrain.cs(155,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartyActions.cs(235,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(111,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(134,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GameSettings.cs(154,81): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameSettings.cs(154,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GameplaySceneLighting.cs(55,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(55,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GuildContracts.cs(342,33): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GuildContracts.cs(372,103): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GuildContracts.cs(375,38): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\LightLife.cs(75,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\LightLife.cs(75,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\LightLife.cs(79,53): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\Mimic.cs(241,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Mimic.cs(241,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\HollowdeepWorks.cs(518,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\HollowdeepWorks.cs(518,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\MoltenChannel.cs(25,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\MoltenChannel.cs(25,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\RoyalHazards.cs(27,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\RoyalHazards.cs(27,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Sentinel.cs(165,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Sentinel.cs(165,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Sentinel.cs(205,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Sentinel.cs(205,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\WorldSync.cs(65,78): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+[1009/1016  1s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 140 defines and 331 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1010/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1011/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1012/1016  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Editor\BossSheet.cs(35,15): warning CS8321: The local function 'Flat' is declared but never used
+
+Assets\Editor\BossVariantCheck.cs(138,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\BossVariantCheck.cs(138,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\BossVariantCheck.cs(177,57): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\BossVariantCheck.cs(177,22): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\BossVariantCheck.cs(217,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\BossVariantCheck.cs(217,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampaignCheck.cs(108,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampaignCheck.cs(108,17): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\BossAudit.cs(48,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\BossAudit.cs(48,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(123,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(123,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(167,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(167,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CampHubCheck.cs(167,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CampHubCheck.cs(167,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\CastPoseCheck.cs(43,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\CastPoseCheck.cs(43,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\DifficultyCheck.cs(100,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\DifficultyCheck.cs(100,17): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\DayClockCheck.cs(76,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\DayClockCheck.cs(76,22): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\DayClockCheck.cs(77,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\DayClockCheck.cs(77,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\DayClockCheck.cs(113,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\DayClockCheck.cs(113,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\GuardWarningCheck.cs(40,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\GuardWarningCheck.cs(40,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\EnemyCombatAudit.cs(73,71): warning CS0219: The variable 'landed' is assigned but its value is never used
+
+Assets\Editor\ModifierCheck.cs(111,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\ModifierCheck.cs(111,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXEcosystem.cs(74,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXEcosystem.cs(74,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXColossus.cs(107,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXColossus.cs(107,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXCrystalback.cs(62,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXCrystalback.cs(62,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXBurrower.cs(66,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXBurrower.cs(66,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXCarts.cs(64,77): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXCarts.cs(64,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXEcosystem.cs(103,62): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXEcosystem.cs(103,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SkillsCheck.cs(349,18): warning CS0219: The variable 'left' is assigned but its value is never used
+
+Assets\Editor\PhaseXColossusOne.cs(104,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXColossusOne.cs(104,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXMining.cs(90,78): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXMining.cs(90,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXMining.cs(91,81): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXMining.cs(91,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXSentinel.cs(65,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXSentinel.cs(65,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\ProwlCheck.cs(40,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\ProwlCheck.cs(40,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXBurrower.cs(174,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXBurrower.cs(174,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXDeepcrawler.cs(66,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXDeepcrawler.cs(66,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\PhaseXMachinery.cs(72,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXMachinery.cs(72,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXColossusTwo.cs(105,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXColossusTwo.cs(105,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\RetestCheck.cs(56,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\RetestCheck.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Editor\TorchCheck.cs(48,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\TorchCheck.cs(48,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\ShapeCheck.cs(151,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\ShapeCheck.cs(151,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXDisciplines.cs(260,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXDisciplines.cs(260,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\PhaseXDisciplines.cs(273,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\PhaseXDisciplines.cs(273,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\SovereignTrial.cs(108,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\SovereignTrial.cs(108,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(199,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(199,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(306,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(306,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(306,204): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(306,168): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Editor\UnboundTrial.cs(422,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Editor\UnboundTrial.cs(422,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1013/1016  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1014/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (5.13 seconds), 11 items updated, 1016 evaluated
+Assets\Scripts\AbilityMastery.cs(105,27): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\AbilityAdvanced.cs(214,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\AbilityAdvanced.cs(214,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\BuildPerf.cs(110,223): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\BuildPerf.cs(110,192): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Burrower.cs(181,50): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Burrower.cs(181,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\AbilityAdvanced.cs(488,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\AbilityAdvanced.cs(488,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(28,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(28,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(32,76): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\CrystalRivalry.cs(32,92): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\Crystalback.cs(50,48): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Crystalback.cs(50,14): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(49,49): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(49,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(51,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(51,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CampHub.cs(401,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CampHub.cs(401,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DayClock.cs(147,80): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DayClock.cs(147,55): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DistantCalls.cs(56,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DistantCalls.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DistantCalls.cs(65,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DistantCalls.cs(65,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Deepcrawler.cs(85,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Deepcrawler.cs(85,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\MonsterBrain.cs(104,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\MonsterBrain.cs(155,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartyActions.cs(235,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(111,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(134,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GameSettings.cs(154,81): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameSettings.cs(154,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GameplaySceneLighting.cs(55,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(55,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GuildContracts.cs(342,33): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GuildContracts.cs(372,103): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GuildContracts.cs(375,38): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\LightLife.cs(75,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\LightLife.cs(75,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\LightLife.cs(79,53): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\Mimic.cs(241,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Mimic.cs(241,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\HollowdeepWorks.cs(518,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\HollowdeepWorks.cs(518,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\MoltenChannel.cs(25,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\MoltenChannel.cs(25,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\RoyalHazards.cs(27,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\RoyalHazards.cs(27,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Sentinel.cs(165,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Sentinel.cs(165,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Sentinel.cs(205,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Sentinel.cs(205,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\WorldSync.cs(65,78): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Editor\BossSheet.cs(35,15): warning CS8321: The local function 'Flat' is declared but never used
+Assets\Editor\BossVariantCheck.cs(138,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\BossVariantCheck.cs(138,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\BossVariantCheck.cs(177,57): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\BossVariantCheck.cs(177,22): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\BossVariantCheck.cs(217,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\BossVariantCheck.cs(217,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampaignCheck.cs(108,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampaignCheck.cs(108,17): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\BossAudit.cs(48,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\BossAudit.cs(48,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(123,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(123,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(167,47): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(167,12): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CampHubCheck.cs(167,125): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CampHubCheck.cs(167,90): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\CastPoseCheck.cs(43,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\CastPoseCheck.cs(43,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\DifficultyCheck.cs(100,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\DifficultyCheck.cs(100,17): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\DayClockCheck.cs(76,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\DayClockCheck.cs(76,22): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\DayClockCheck.cs(77,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\DayClockCheck.cs(77,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\DayClockCheck.cs(113,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\DayClockCheck.cs(113,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\GuardWarningCheck.cs(40,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\GuardWarningCheck.cs(40,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\EnemyCombatAudit.cs(73,71): warning CS0219: The variable 'landed' is assigned but its value is never used
+Assets\Editor\ModifierCheck.cs(111,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\ModifierCheck.cs(111,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXEcosystem.cs(74,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXEcosystem.cs(74,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXColossus.cs(107,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXColossus.cs(107,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXCrystalback.cs(62,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXCrystalback.cs(62,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXBurrower.cs(66,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXBurrower.cs(66,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXCarts.cs(64,77): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXCarts.cs(64,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXEcosystem.cs(103,62): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXEcosystem.cs(103,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SkillsCheck.cs(349,18): warning CS0219: The variable 'left' is assigned but its value is never used
+Assets\Editor\PhaseXColossusOne.cs(104,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXColossusOne.cs(104,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXMining.cs(90,78): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXMining.cs(90,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXMining.cs(91,81): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXMining.cs(91,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PlayerOwnershipDiagnostic.cs(14,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXSentinel.cs(65,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXSentinel.cs(65,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\ProwlCheck.cs(40,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\ProwlCheck.cs(40,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXBurrower.cs(174,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXBurrower.cs(174,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXDeepcrawler.cs(66,65): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXDeepcrawler.cs(66,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SelectedCharacterValidation.cs(37,26): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\PhaseXMachinery.cs(72,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXMachinery.cs(72,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXColossusTwo.cs(105,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXColossusTwo.cs(105,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\RetestCheck.cs(56,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\RetestCheck.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\ThirdPersonLocomotionCheck.cs(31,18): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Editor\TorchCheck.cs(48,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\TorchCheck.cs(48,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\ShapeCheck.cs(151,76): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\ShapeCheck.cs(151,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXDisciplines.cs(260,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXDisciplines.cs(260,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\PhaseXDisciplines.cs(273,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\PhaseXDisciplines.cs(273,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\SovereignTrial.cs(108,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\SovereignTrial.cs(108,16): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(199,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(199,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(306,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(306,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(306,204): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(306,168): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Editor\UnboundTrial.cs(422,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Editor\UnboundTrial.cs(422,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+AssetDatabase: script compilation time: 8.661501s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (Import Result ID: 'b30ea7df90ca79b64bc87415b0a8a3ec') in 0.0108723 seconds [static dependencies only]. Details - ImportResultOutputID=d3ca6db29495033f6ec6c171ea098da8 DependenciesID=bd713c4ed179da72babf419247041316 StaticDependenciesID=a46516ea9bcb5c67d23e423898e53867 
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.278 seconds
+Domain Reload Profiling: 3276ms
+	BeginReloadAssembly (234ms)
+		DisableScriptedObjects (5ms)
+		CreateAndSetChildDomain (141ms)
+	RebuildCommonClasses (23ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (264ms)
+	LoadAllAssembliesAndSetupDomain (469ms)
+		LoadAssemblies (268ms)
+		AnalyzeDomain (261ms)
+			TypeCache.Refresh (199ms)
+				TypeCache.ScanAssembly (192ms)
+			BuildScriptInfoCaches (51ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2278ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			BeforeProcessingInitializeOnLoad (111ms)
+			ProcessInitializeOnLoadAttributes (1875ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (10ms)
+		AwakeInstancesAfterBackupRestoration (10ms)
+Start importing Assets/Settings/UniversalRenderPipelineGlobalSettings.asset using Guid(18dc0cd2c080841dea60987a38ce93fa) (NativeFormatImporter) -> (Import Result ID: '25f066a9f61fe8d24ce8024e9f5aa5eb') in 0.0026488 seconds [static dependencies only]. Details - ImportResultOutputID=602d9a97619cacfbcbcff0a1da2faa22 DependenciesID=c5233b13c516038446ac952e0ca36679 StaticDependenciesID=006918c69f589f36ab0c7fdc13a877c1 
+Start importing Assets/Settings/PC_RPAsset.asset using Guid(4b83569d67af61e458304325a23e5dfd) (NativeFormatImporter) -> (Import Result ID: 'f0ee41b5ebf4992e2812baa58ef64ac2') in 0.0018554 seconds [static dependencies only]. Details - ImportResultOutputID=cee73c21887c00e9faf90c4364d9e3b1 DependenciesID=60f7a986203d973553000fea0988993d StaticDependenciesID=9ed88be02a8e9e684d9a04212d64b68d 
+Start importing Assets/Resources/Variants/TrickCharmPickup.prefab using Guid(00f69b01e19c6e349980c734fc51ffd8) (PrefabImporter) -> (Import Result ID: '8849538982b0e966aadd7ab144398193') in 0.0101845 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f652857c395d95efd64fccdf91a8af9d DependenciesID=f2c0589b5fcb0224f82b9dd720e51590 StaticDependenciesID=9433c63162400dc9b21dfa1f804de9f0 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/EmberstoneCluster.prefab using Guid(10ee2cdc86df6b24cb4eb3ee17578c80) (PrefabImporter) -> (Import Result ID: '4aee750e7f96a3a75c056971957b74b8') in 0.0037463 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2a3b93ea2f3ebdd417a0c04bc4bca29d DependenciesID=3c5c4118a28d539e90c323f4cd6f31e2 StaticDependenciesID=1a1c39f0a365c8e5f3acae3f8e017da3 
+Start importing Assets/Resources/Hunt/Horn.prefab using Guid(3076a006821847940aa1b76cb370da7a) (PrefabImporter) -> (Import Result ID: '4edfea724ede4004c56c263ad6dc6868') in 0.0154359 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1b18160140869daa772eeafc863a16b4 DependenciesID=3762722fcf9f63b13711cb0a7f32231e StaticDependenciesID=d8bcd0ad0c13e6acae88b4c0b965524c 
+Start importing Assets/Resources/Kista/Blade.prefab using Guid(8036bbffd4173b04eb542d77c26bdc66) (PrefabImporter) -> (Import Result ID: '36a914ecfb9b0cf6d15343f24bcb28a3') in 0.0077329 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2c0759b079962828c9480740cf7fafc4 DependenciesID=f17cf7f8b6cbbc860f2d8cd95f860f15 StaticDependenciesID=85413f22e3cc6e6b1330ea12101d1d06 
+Start importing Assets/Resources/Loadout/GlowstonePickup.prefab using Guid(a0ec71a9ee11a854d80c66234abc1479) (PrefabImporter) -> (Import Result ID: '5bf2a81efc5c33baa751cea17fd6452c') in 0.0079829 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=516e3cd3d55ec914ae257c85394e671d DependenciesID=7c3e047b4269cd057e56682b569b450f StaticDependenciesID=21f35420cd4b992c378ace964b328fe6 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/ResonantCore.prefab using Guid(3117b27b38774f843ae6e764bfa180ae) (PrefabImporter) -> (Import Result ID: 'd1c8de92ea55809e8e372864bea598f4') in 0.0068095 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a59169573d56f4c7346debdc8344761c DependenciesID=d0820dd9b61b40e0856faff834a04042 StaticDependenciesID=f4e4d7865ccd0337580b8373799aedb0 
+Start importing Assets/Resources/Loadout/WardPickup.prefab using Guid(41261c62b7fa58a4087dced92aabae4e) (PrefabImporter) -> (Import Result ID: '5741c0dc354e78b5a62656f115b92dbb') in 0.0076721 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a0c7666b86f619aada53dca7cc063de4 DependenciesID=a23a85bb083925ffb91ee8a2f9a94e02 StaticDependenciesID=bf10bac6aef8f3f953d3cc7895a4a233 
+Start importing Assets/Resources/Loadout/Sets/HollowHunterChestPickup.prefab using Guid(51aeb81e092e82c429e714c03087cf36) (PrefabImporter) -> (Import Result ID: '154760251a0e993f5f285ad721251ba0') in 0.0042355 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=64a197fd2ec215fe96684a20ab6e4379 DependenciesID=a553a9761a79e8e1f6bda1da2c3d67dc StaticDependenciesID=524bfd838ea5ddfa387075a2c18deced 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/CrystalFragment.prefab using Guid(c10823a5233db8c4e90100a34106debd) (PrefabImporter) -> (Import Result ID: 'b0d630387b9d20e0f6dd23da418eca4e') in 0.0071554 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=578c191e804d458d54d12ee6677401c6 DependenciesID=71a7ce9a16a25d3d13993fde15203a38 StaticDependenciesID=b5076e6a877a23eb4e2c23a27850fa82 
+Start importing Assets/Resources/Kista/Diadem.prefab using Guid(0201822c14541584387852aaac52f269) (PrefabImporter) -> (Import Result ID: 'f5fa9a59162a5d232cec469f697c7cac') in 0.0063107 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2375940cf843942bf2f4a935976e4572 DependenciesID=f74c21db7d3b2031722d20436669dcf5 StaticDependenciesID=3fdd460feca6663107671a47d3050faf 
+Start importing Assets/Resources/Loadout/Sets/HollowHunterHandsPickup.prefab using Guid(526aec5857121b84f90656d85cb53d40) (PrefabImporter) -> (Import Result ID: '31191e1fed84fba4faff844a9de6ee66') in 0.0040066 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=62eb4ff0ed0ad6c6f5494bc6c3dd233a DependenciesID=b2cba3b3aa4f124ab439aa9ba98df23c StaticDependenciesID=186c8f79d609ffd9a89eeeb29d77755e 
+Start importing Assets/Resources/Loadout/LockpicksPickup.prefab using Guid(92eb5680f83b43f3b6ac06fab57c73c3) (PrefabImporter) -> (Import Result ID: 'eba6d74d82be0411b8f1aad2bc96b0b4') in 0.0037291 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a8dd8daa5c2da53649f830a263fbd65 DependenciesID=bc0e89b3d43c506ecc23d2f7d48bf3cc StaticDependenciesID=5e9a4bafffc93f50034bcf9f19a42232 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/hollowsteel.prefab using Guid(23afeef3ebb557441be2bab2e11790e1) (PrefabImporter) -> (Import Result ID: 'f24992717ea5b64f176ab58cac123bcb') in 0.0069064 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3a6ea112ec847fa8a5dee6b25ccb5875 DependenciesID=1f955bd25ff81c3d2149ef3320ace232 StaticDependenciesID=9c235ea0ebcac84af9e6302c65be1e0e 
+Start importing Assets/Resources/Loadout/StaffPickup.prefab using Guid(53c5c67fe56b33f479e17302adf667bf) (PrefabImporter) -> (Import Result ID: '09dcb157b54b2880c45719a6dd370442') in 0.0197372 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=614ac48e3373f0af202dbacc4658758f DependenciesID=d37e90b1dd2ef9273908d6b7bf007607 StaticDependenciesID=f349ae5c8f3cab7397e6962546f507ef 
+Start importing Assets/Resources/Hunt/Idol.prefab using Guid(531eac213e95e734bb93ab916227feab) (PrefabImporter) -> (Import Result ID: 'da7143482d326c69819217e8c96c1fcf') in 0.0078294 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=23fad3a072005abd636883ab67d1bd03 DependenciesID=886bba1432131f654dddc73b89b39191 StaticDependenciesID=3103152e287c5b50769172d06e8c640d 
+Start importing Assets/Resources/Variants/ShadowPeltPickup.prefab using Guid(837bdff1ee278874e89569c156ea2f67) (PrefabImporter) -> (Import Result ID: 'f609451e0c2f2bb52efd6a2eb9bc7356') in 0.0074933 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=cc0c8e5f5be8fa362c105e0c248c714a DependenciesID=5715151537ab35837b483d4de186e041 StaticDependenciesID=00b28c5df95528d909a1e634f6121364 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/LampEye.prefab using Guid(a3ba8f593852f55478daf697a4f2841c) (PrefabImporter) -> (Import Result ID: '45c6ea454225365d30f0864e9a4fb97e') in 0.0081556 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d212c210855fd558b20b6375044d3f5f DependenciesID=b126dc91076c8ffd39baefd31582d64f StaticDependenciesID=5c100901c9c217c60d658c7f62541728 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/CrawlerMandible.prefab using Guid(d391550b9b8f39248ad10772246b0db5) (PrefabImporter) -> (Import Result ID: 'ed9005f6acffb5364cfaf2afd5ad141f') in 0.0063236 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f3df392ccd7962b1f1fcc520e3124225 DependenciesID=2646d815df6e30fe5b10b7fada948066 StaticDependenciesID=c5aebe4b5db45cfadb4bbf4fc62d8efa 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/BrassFittings.prefab using Guid(e362eb830fde8ca4d812465cf95a80ca) (PrefabImporter) -> (Import Result ID: '89b0225de577de66d3b5c094e02c5704') in 0.0069622 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=08cfcb7ba66744aa23023d1c5930c7c6 DependenciesID=69fddc8bfe1d3d1c6d6d6d34a13173e2 StaticDependenciesID=612ada525ff79aa92e7ea93e4d97472a 
+Start importing Assets/Resources/World/Hollowdeep/Tools/PickAdvancedPickup.prefab using Guid(f3b58f90a80e9ca4c880a1b677395f70) (PrefabImporter) -> (Import Result ID: 'cafe5a53326d6b7d3a7239c9d96992d1') in 0.0111201 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bf2ce76d2ca7665a8b40abc0f11c6414 DependenciesID=597ff6e5b006ee166b66f9651ebdcc4b StaticDependenciesID=2aa446dc00cb3f9e616941e3cc7ef00f 
+Start importing Assets/Resources/Variants/CursedMarrowPickup.prefab using Guid(f39e84ebbd2691542a0b1a6bc5cb7257) (PrefabImporter) -> (Import Result ID: 'b249bd24793ef178d9c956a70fbe7ef1') in 0.0087735 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0da1ee062af7145fdeb3dd1df6b6e3da DependenciesID=f5e94f43cff199a7bd2bc4a491c875e2 StaticDependenciesID=07f0e79580acb7a2099c2233835e5886 
+Start importing Assets/Resources/Loadout/VestmentPickup.prefab using Guid(04e1b4001a9f51944868f64ab0a7ae34) (PrefabImporter) -> (Import Result ID: '854387a422b48584d9c95781edb2bd69') in 0.0083668 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5d94fad3d6783747977baef186e34406 DependenciesID=8619c0d2334e7ed634d94b44d0b459c5 StaticDependenciesID=4fb5c8dc65db379b2f4d534efda5260f 
+Start importing Assets/Resources/Loadout/Sets/SovereignFeetPickup.prefab using Guid(54ec1cfb3ed7bf64b89197628632e880) (PrefabImporter) -> (Import Result ID: '30cbdf149ed7455196acebc264ac280f') in 0.0043266 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ae2ca21c6d8b5ad3538935ff87d3bbac DependenciesID=19258c9c6363c8fd7a26b234ff7e08b6 StaticDependenciesID=67395bd4486da99ef1416ac2a8c0bc63 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/CrystalbackScale.prefab using Guid(64db5435d3af86b47a63dca49e50983d) (PrefabImporter) -> (Import Result ID: '92707a5bf4be23d5594735cba827b33e') in 0.0076436 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b73c9c06a18ab935329812f2d3777b63 DependenciesID=10a4eb6c769a6377de714c628f3be088 StaticDependenciesID=e5cd45f2583c69993c6d1ceec871ffad 
+Start importing Assets/Prefabs/PlayerCapsule.prefab using Guid(8438a6beff37a96419c905b2876ff4e8) (PrefabImporter) -> (Import Result ID: 'f1049e1931e1dcd986f2769fff5107b8') in 0.0107243 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=67a86a720346d54868335404175c6a4e DependenciesID=9bf8b3c7a840633fdd261f345e81ae59 StaticDependenciesID=ccaf397ba043dbc2c3e6170d5c5c15e7 
+Start importing Assets/Resources/Loadout/Sets/HollowHunterFeetPickup.prefab using Guid(25338bae622a8884dad9a62af75e4fe7) (PrefabImporter) -> (Import Result ID: '7d3c4674cc418575fcbc74dea158af10') in 0.0052356 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e5eca9aa44fded0b28b622661d33e4ce DependenciesID=81c3d2928636be1c7dac4d22ae8f32b6 StaticDependenciesID=f24792627349c505e8ba964a08ae6a43 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/FurnaceHeart.prefab using Guid(35b00e5f66a84b049854cd9728f1d942) (PrefabImporter) -> (Import Result ID: 'e76ba9871bd4d7938052f49e054747da') in 0.0035085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9c2e359066875a35bd042dccc0ab2eb8 DependenciesID=3436e7d13147120745a200d8d01238c9 StaticDependenciesID=c42e4672f6ec3ed9f7dad983bb3baa85 
+Start importing Assets/Resources/Mimic/MimicTonguePickup.prefab using Guid(a581bbd5b01c6754c9b276a05a0f881a) (PrefabImporter) -> (Import Result ID: '5e01b83301e841bb19e00a5a15acbad3') in 0.0072966 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5194e194d8069601eabab55ebaf6946f DependenciesID=25dde6f7d2e8956cd5f02191fdd2742e StaticDependenciesID=3ece04332aa7640cd9d5812bb5a3d167 
+Start importing Assets/Resources/Hunt/Bone.prefab using Guid(a52665187f73ac2429608ab056bcf433) (PrefabImporter) -> (Import Result ID: '76dc314e5bfbb355392cd665f2c2698a') in 0.0061836 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=85c95132b9cc3573ddb1efba25006a09 DependenciesID=de1d59e536f963d8c8c22d22d4048614 StaticDependenciesID=1d1f5627c219254aeaa165c1407858c4 
+Start importing Assets/Resources/Hunt/Pouch.prefab using Guid(a54e555924448424b9a96e86b4536045) (PrefabImporter) -> (Import Result ID: '07e3db2d8947192b8edcde96ca66253b') in 0.0061387 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aa9403c2e9e092e431eac97567742dd3 DependenciesID=b10cabd7273ae8e62b1dfbce6192ab73 StaticDependenciesID=d6eaaee54093fca5a28159d6949dd688 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/FurnaceCore.prefab using Guid(a51ff70a741f2d3459a0eea3a7277b08) (PrefabImporter) -> (Import Result ID: '60ad03ba3a40aaba730370bd136f9a52') in 0.0071008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e7864fa195c1af9c16fda621784bd292 DependenciesID=8b59d8f5e0fcf2e18453305fddf691e8 StaticDependenciesID=6f1941c9f9ee312bc18591e66fd77a7a 
+Start importing Assets/Resources/Loadout/HauberkPickup.prefab using Guid(461986b43a17a834b993a718754bcaaa) (PrefabImporter) -> (Import Result ID: '3f267e9fa021f1b56471b58fdcee7878') in 0.0071418 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=57a2248b8fa7eeb51035e7728312e04e DependenciesID=0f207dac32a6da3ce1bb91b5cdb57547 StaticDependenciesID=88235b32170d0b9a828eaf3d3be4562c 
+Start importing Assets/Resources/Hunt/Ear.prefab using Guid(56d10e0784ed6d34187adfdb48544faf) (PrefabImporter) -> (Import Result ID: 'd17a90e039692c02f5781497cf71fd8b') in 0.0058877 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1365a62679b2338281c9dbc6abbb2827 DependenciesID=53b1a582fbdbef4e28012049da7ff13a StaticDependenciesID=724be5d34bdd0795636395117d32485a 
+Start importing Assets/Resources/Hunt/Beast.prefab using Guid(86e2b95515360e74da0bb3799ffe48b7) (PrefabImporter) -> (Import Result ID: 'd4a6724940a206df11b679324ed03d66') in 0.006359 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=79898a86e4c1e922696ee268d35bad35 DependenciesID=4334e3c4d3fa4ae5b5f25ab7e134343e StaticDependenciesID=aada8044e9964ae748e8561ecc29a874 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/ResonantAlloy.prefab using Guid(869c2a1b05c9289498b877ecdd138f57) (PrefabImporter) -> (Import Result ID: 'c017aff33c3beb96034c509fd947a83e') in 0.0033195 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=05c3e06398b4e2777dc1e906c1c141a8 DependenciesID=99ede81034e63eb307540ceb0cd5941d StaticDependenciesID=a76c1e76c98c0a6712ca3b724bfddd92 
+Start importing Assets/Resources/Variants/AlphaFangPickup.prefab using Guid(e6bd63574cb29bf41b0b49ead8a78aaa) (PrefabImporter) -> (Import Result ID: '83182bb60e11e01348bf4c1840f0bf89') in 0.0057754 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=01c32d4a694a2b762a8d071cc0c33add DependenciesID=07ec348fbd643da05a62d366fb3af7b8 StaticDependenciesID=651195dcb7718c4b60dacf63f0585b25 
+Start importing Assets/Resources/Loadout/TorchPickup.prefab using Guid(f6fb952c5737a7e449d72a8db7e9428d) (PrefabImporter) -> (Import Result ID: 'd75744a8d265ac42d686199125403ee6') in 0.006977 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e488f2ff140a1b1c0923935387106381 DependenciesID=d427de54a16dfc10b28d0aae77cbb071 StaticDependenciesID=4feee1173be0b465d4fa61e66da75e4d 
+Start importing Assets/Resources/Loadout/LanternPickup.prefab using Guid(075988fd0c5966d42ad223327858502d) (PrefabImporter) -> (Import Result ID: 'b49da5272e8b5e7600b604f935642246') in 0.0066691 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a9c8809f3bf238738ae2716a561909f0 DependenciesID=0697e8b971c550fb14b5c82b4049af30 StaticDependenciesID=3b005f9d3c4fd1c0d0c3fd611322028d 
+Start importing Assets/Prefabs/PlayerHumanoid.prefab using Guid(274f4fada6405334dba033b48569ed6b) (PrefabImporter)Problem detected while importing the Prefab file: 'Assets/Prefabs/PlayerHumanoid.prefab'.
+The file might be corrupt or have a missing Variant parent or nested Prefabs. See details below.
+Errors:
+	Nested Prefab problem. Missing Nested Prefab Asset: 'HumanoidVisual (Missing Prefab with guid: f77e8a5626ed8d147a1ee39c598f33f3)'
+ -> (Import Result ID: 'b60b0d0fd968cd6425d90db964498c52') in 0.0071056 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f13f3de75104770c46bc16b3ab2583a2 DependenciesID=446ffb4a68b002aee130940202877f3d StaticDependenciesID=6edde4e3e839d96855f51ccd248dd7df 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/JointFragment.prefab using Guid(47781ae23293c154f843f41c1a316888) (PrefabImporter) -> (Import Result ID: '420e6726b6219fd39e8116a86c77887c') in 0.003517 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=761c191298a1c0d004bf40b371396810 DependenciesID=38ab174b5e9f393d1e59ffdae04a4627 StaticDependenciesID=64bd4da2880eb28f40fecbbf37c86bbc 
+Start importing Assets/Resources/Loadout/ThiefLeathersPickup.prefab using Guid(978cc92e22c446b687c2800e05d15197) (PrefabImporter) -> (Import Result ID: 'b01ca289463b0813275fdf1aae1e7761') in 0.0041939 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=503eb6a65627f6dd7c1f379a4f71e7cc DependenciesID=c63a5e923ddb961bd597993463e7c14e StaticDependenciesID=9ac8105464f7c672e18a412535efa496 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/CrawlerCarapace.prefab using Guid(c7e8871fc116f294288edfc23eb2409c) (PrefabImporter) -> (Import Result ID: '1223bad7eb2da778cc626eef4c219e1a') in 0.0061145 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9c30add0556671bc477a091dfb28d10a DependenciesID=f876ef064e2e9657b5263ffd3bc6aa0d StaticDependenciesID=4a1ce5a0416d5c8990bc53729d3d27ca 
+Start importing Assets/Resources/Loadout/SymbolPickup.prefab using Guid(f7e1c40872704dd4fad2ddf5c310e9d0) (PrefabImporter) -> (Import Result ID: 'f03ddd81b085e725bbecb663e2bad102') in 0.0067404 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1f4dee712395b2013ab1e38a27e74e0c DependenciesID=dc0e733e63c6d82af2dabd4d9b4502ca StaticDependenciesID=cddf44c9581b6cf5ba93300c48fc8480 
+Start importing Assets/Resources/Loadout/DaggerPickup.prefab using Guid(08ee89c5d44ed2448a7b14d3803ad59d) (PrefabImporter) -> (Import Result ID: 'eee875b10cfca3f082dd9edfb4998c98') in 0.0068463 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=791b86adc3f9ab2d67f44063ffbb2ce3 DependenciesID=486125e5e94ca677e0833918fd22f403 StaticDependenciesID=923559a98e6b78da0f96fdf27303658f 
+Start importing Assets/Resources/Loadout/Shards/ShardPickup.prefab using Guid(285365c94228d4640a1fcedf967241f0) (PrefabImporter) -> (Import Result ID: '350d65326e6ee54e6d973bdeef29b55b') in 0.0062079 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a5d7b41ed8e998b3b221adf018285214 DependenciesID=2c9b86269f23f9363a3a781e463af45f StaticDependenciesID=c534d3ac6e49bf827c1238d4605a3685 
+Start importing Assets/Resources/Loadout/Sets/HollowHunterHeadPickup.prefab using Guid(2848bf6b335d550428d39fda3d74b9be) (PrefabImporter) -> (Import Result ID: 'cecbd2a515293a186c3fd950f6425aa5') in 0.0033435 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=44eea565f954a10f543d8f6d318eec16 DependenciesID=7bd68f09b55755867da25cbd07e2235d StaticDependenciesID=a00a65ddec37d83e6ae36eb4ab66a34b 
+Start importing Assets/Resources/Loadout/Sets/SovereignHeadPickup.prefab using Guid(6830a2dcfa70b7742b911066b538d495) (PrefabImporter) -> (Import Result ID: 'f24813e5a07606739c6409934ab49047') in 0.0042612 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dbef056ca65ae3e4ff04302a26906858 DependenciesID=84871330ffb9ae86314c5ea29a27ff16 StaticDependenciesID=f5f78a94d5e671190573439480741292 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/SensoryFrill.prefab using Guid(78810a8533a14f94aa977b2ea7165f00) (PrefabImporter) -> (Import Result ID: 'a5347d3494a0560669aa8cc6813dae8b') in 0.007569 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3777d29de04b19f0d356fc409c3f6c2f DependenciesID=bd09176fb0498478f94f1c658125d61c StaticDependenciesID=7fb69901ea1c382e212c61ecfa30db1f 
+Start importing Assets/Resources/Mimic/MimicBarkPickup.prefab using Guid(78047e6156a24324a84898c24ab1aedf) (PrefabImporter) -> (Import Result ID: '53708f2a5d8584144a032363e7e37113') in 0.0112496 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5a025c4478f20bdbda5d967ec547fc81 DependenciesID=5b7d0a32d332ea0a9e8132f53d688de9 StaticDependenciesID=7faad8a8c580440fc8127057725310d8 
+Start importing Assets/Resources/Loadout/LongbowPickup.prefab using Guid(9894a370f8673af439b3484df3e43e2a) (PrefabImporter) -> (Import Result ID: '4b0d60b1cc7834825fcdf48de94cb4f5') in 0.0218895 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7de52dbe35c3c18eb3e37b258bdb1dfc DependenciesID=33208641df9cd6eccecfc9c01227218c StaticDependenciesID=bf20d4612fc4895d8d142b673559a771 
+Start importing Assets/Resources/Mimic/MimicFangPickup.prefab using Guid(d83aeb8524d64aa4fb29a3f9c2107a4a) (PrefabImporter) -> (Import Result ID: '95113c97a494daa98c3844b5944015cd') in 0.0084889 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d9a38273135b2c0994c2da98ae68361e DependenciesID=25789929721a6d972646dc88f9569532 StaticDependenciesID=cef994f69a48294748bed20b6ea19076 
+Start importing Assets/Resources/Hunt/Gem.prefab using Guid(29074fddca8314144b56cfc7edc1877f) (PrefabImporter) -> (Import Result ID: 'd53130e226818aba674d27ccecbf96bb') in 0.0088224 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=31aa295dba8c95f88e149f0977b23cd2 DependenciesID=ce6b04cca76f54c6eba8ddafe162bef5 StaticDependenciesID=5762ca8ed9bc7bfb9689b2041410f30a 
+Start importing Assets/Resources/Loadout/SmokeBombPickup.prefab using Guid(4907ae2b2c5d497aa6be83024ceaf523) (PrefabImporter) -> (Import Result ID: '728d806a527933f1d854b25ce1695b64') in 0.0248125 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2a1e21870c0f96e74600ce93462aa59b DependenciesID=e3d5e1c3252abcc1a6cdae30d603b168 StaticDependenciesID=fbb73babe48b627eccc74234d8b6c38d 
+Start importing Assets/Resources/Loadout/OrePickup.prefab using Guid(59c0794285b0a7e47a97228e23d39c1f) (PrefabImporter) -> (Import Result ID: 'fc115d4df11264bb4e0858e478b1aa5d') in 0.0060639 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=375c321e1ed863562c6360b38ac06ff6 DependenciesID=6ff8023dfc847071104137519ccd8068 StaticDependenciesID=8517a74432494c70055d2de5f7617427 
+Start importing Assets/Resources/Loadout/CargoPickup.prefab using Guid(794b56d430005764ebc08d3dea946899) (PrefabImporter) -> (Import Result ID: '176fb441aebbc69e297cd285763a7f42') in 0.0058846 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5773b92115c9a2844c9ce0cd0f96bd76 DependenciesID=97c9e0f57baa4d0c169d3dbe250719ba StaticDependenciesID=ab307834b53a7a4175ef3ddf96b6e2b9 
+Start importing Assets/Resources/Loadout/RobePickup.prefab using Guid(892b3fb64bfc048479b885de95c994d4) (PrefabImporter) -> (Import Result ID: '8169d26c3738a78443ecbcb3a9cb743d') in 0.0058439 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=758dee81967e3cdd37ff27cf1cb716d1 DependenciesID=511f7a8a1808ec3fd3aabf2126830a23 StaticDependenciesID=4605585ac8c0b44f1e8e45ec5dc0522b 
+Start importing Assets/Prefabs/Loot.prefab using Guid(a9828c6376ff08d49a12de20e6cb3c36) (PrefabImporter) -> (Import Result ID: '4c858cf8ba7dc96e7f85f1e7d04a0062') in 0.0057822 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=500313279cc11b5abe7bbf61805d6cbb DependenciesID=b585582011a14908868f68350f660ee9 StaticDependenciesID=2e4e467fe548970640761a43a9c4077f 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/deepstone.prefab using Guid(b9409a2894f5e8d4aad1749cead59b78) (PrefabImporter) -> (Import Result ID: '47fd2880654ee3cd41ed421c60085c64') in 0.0056086 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fa00e1efc0dcf96b18030933e647e92a DependenciesID=70edabd9165172b6a324ff8ac1ea7951 StaticDependenciesID=b133b4c5fe02dec58d9578ae52cd4b89 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/silver.prefab using Guid(f986486e9bafeaf41b38d2476c4d02ce) (PrefabImporter) -> (Import Result ID: 'b0c95e2715926ea475f8e8e9220f9bb4') in 0.0058032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2975d12e819d6d235a7af8bd57c43535 DependenciesID=72593fa1830a8b8f0a7c6d59ee08bd6a StaticDependenciesID=e0aeb89b5d5432cc4651bff45eefb00b 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/copper.prefab using Guid(0a631c6be29a1a04abebc81b6a2d7e8e) (PrefabImporter) -> (Import Result ID: '2ee66f28e49f60c23adecc0d769bb82a') in 0.0056085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=abaeec666098fb7355e75039b8d317a6 DependenciesID=daca66aee72609105cd58a3ae003f8f4 StaticDependenciesID=e574f1690406abb430601ede63020d0e 
+Start importing Assets/Resources/Loadout/CaltropsPickup.prefab using Guid(1a5927b063bb457393cd5e664d35d05d) (PrefabImporter) -> (Import Result ID: '5ec52c1a6fc918f03c0d465e158a947a') in 0.0026032 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6648c86d6d8582da29ed584848a9c64f DependenciesID=3a724a9051ced0d664f2f527f98d66bb StaticDependenciesID=02e81199dac3e1ce279b775134a99612 
+Start importing Assets/Resources/Kista/Heart.prefab using Guid(3a8fa3a663c17a8459df307ee4a236ec) (PrefabImporter) -> (Import Result ID: 'e2ce85991f31e42080ecf0921ef7429b') in 0.0058833 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d9a1460b559468ec4e1820e25036655d DependenciesID=9d355a6d29e0e73969609d1d515a8c54 StaticDependenciesID=e6b02913a827b205bbe3f38cc8e06437 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/ember.prefab using Guid(5aae040a1c9b8cc4b967510575d40057) (PrefabImporter) -> (Import Result ID: 'bd8ad7caf8fb45750bf222c2ce77260f') in 0.0059269 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f056fd01598751599b591f7b7849d4e1 DependenciesID=b7e731e12314d0f0ffa1d034563c26f4 StaticDependenciesID=e3d84565d398e5f67115408e090ae597 
+Start importing Assets/Resources/Loadout/Sets/HollowdeepChestPickup.prefab using Guid(6ab78601340cef74eb1fbd26b267ffb8) (PrefabImporter) -> (Import Result ID: 'fb1b885c8f26ba6c8fb5b77866b4266d') in 0.0044013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8d1ac08476415481fb5e624c20b68ead DependenciesID=900bbaf8454f0ca1861ddd65efd43e79 StaticDependenciesID=4e29af89661f474df5fa610312e6da06 
+Start importing Assets/Resources/Hunt/Goblet.prefab using Guid(6aeec9b81de59a145b29dc2f5def3303) (PrefabImporter) -> (Import Result ID: 'b5506b780ea9f259f4344d97c357c463') in 0.0071033 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f36cecea76b6532e8f0377e5f5009d25 DependenciesID=ba27dca80a4fb306346bfb67b43133cc StaticDependenciesID=ffc111a49d2a0982fa80e03864896f85 
+Start importing Assets/Resources/Loadout/SpearPickup.prefab using Guid(8a64aa31d0b335e43922ff2133ae8470) (PrefabImporter) -> (Import Result ID: '24e4df31e98cd9e541c01cb8bfa989d8') in 0.0107025 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7f71dc29f8ccdf25b2bde74604d7ceb5 DependenciesID=9014c3d76c9534b8c00ad01ed0604537 StaticDependenciesID=6f923bf30179c81e64bbd56dcd1d4a5d 
+Start importing Assets/Resources/Loadout/WayfarerPickup.prefab using Guid(fac100a36d98c9941bc28f26aeb9dec3) (PrefabImporter) -> (Import Result ID: 'c4d747ecf0ab37ba531fa7e241a782ee') in 0.0096787 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f93781a0c6d4877091582f0b917df72c DependenciesID=7e3b617f5527b8cf48637a84957b40e6 StaticDependenciesID=75daa187c2992d05f19b4a5697c6e9c0 
+Start importing Assets/Resources/Hunt/Crude.prefab using Guid(1b0f3fd8ab3aab9408d43fd2cbbde195) (PrefabImporter) -> (Import Result ID: 'c6dc9b50bd82b61c0ffdddbc7be60635') in 0.0079002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=76c047642d63fa92efba9d1038997040 DependenciesID=fb62434eeb3d6140348d91b3639161bf StaticDependenciesID=b2ebf3f623b3d9f7447a26d4440e00ab 
+Start importing Assets/Resources/Loadout/ArrowPickup.prefab using Guid(3b4168b61932a2a408cd5235b3581263) (PrefabImporter) -> (Import Result ID: 'e40ba926cf17ecf80609e4343f88342d') in 0.0089303 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=21021c6a3896632507fa61d55ae16389 DependenciesID=379e62e79a7e6deb66568e04715a3b1c StaticDependenciesID=23bf70b1fde7480d30e31d62c6f6a05d 
+Start importing Assets/Resources/Mimic/MimicEyePickup.prefab using Guid(3bc9dfe0966bc35419727ae3349fff03) (PrefabImporter) -> (Import Result ID: 'a92cae1b21718ae9b0dae015772fcbc6') in 0.0098 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c58bf9886269016447e459123fcbdcb4 DependenciesID=4ba90e2580e44c0874a45633c57b03f8 StaticDependenciesID=11ca6d3e64029f304e3545eb1d01514d 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/iron.prefab using Guid(4be13283b40dab54396b94341afe47ae) (PrefabImporter) -> (Import Result ID: '7b25a9cce7cc59849e0ac4b7c4e9ac55') in 0.0082533 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=35a7264528aebe40f58b1743efb35b35 DependenciesID=e2045e9caeb289879673684c54a3eb03 StaticDependenciesID=7cbc1a6e4a75c4f06a91801edae42193 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/ColossusCore.prefab using Guid(4b24b3910a9e80f4ab21c86a27820c0e) (PrefabImporter) -> (Import Result ID: 'ea4b051e97e95affa4b1caa1202b4aeb') in 0.0041723 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=affc82db17b8e222b806aeb3f9ae66bc DependenciesID=87437612baf46b0299a56ffbcfd51ecb StaticDependenciesID=f61ff32f608a10c043bebf83e6010546 
+Start importing Assets/Resources/Hunt/Tattered.prefab using Guid(bb84ac6c729025b45a772a4c864ebccc) (PrefabImporter) -> (Import Result ID: '23eee0ec6934af5b6bb2288ae1bcb05b') in 0.0077934 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b6555fc3a8f3ccb8508475cbdc723864 DependenciesID=d814b79c7305fcef037ab35ead481424 StaticDependenciesID=9dadf2524dc0450b05d8ecc730323ca7 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/BurrowerHide.prefab using Guid(bbd9d7c11e4bd6f4a839017c27f6ac31) (PrefabImporter) -> (Import Result ID: '6f63e5e338d0c295b71f0cbdef33cb39') in 0.0092296 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ca4222776355a66e180dca820a440b3e DependenciesID=5802691371f3e6b202a9799ff60ca0ca StaticDependenciesID=e3149955e5fa8dcc700c2dfd3edb466b 
+Start importing Assets/Resources/Loadout/Sets/SovereignHandsPickup.prefab using Guid(db43439765178f74cbbcf54708b83d1c) (PrefabImporter) -> (Import Result ID: '4bc61f2206d3050f2cf9c031b9052239') in 0.0050996 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=55d47de20ca31e4989a888a737216d4a DependenciesID=4d108a0ea9d56b4d4c10514e4890478d StaticDependenciesID=b0fc64a4c3ce226750ea5fa5e3902a7b 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/azure.prefab using Guid(fb9af451663275c47a1ca7636805c672) (PrefabImporter) -> (Import Result ID: '9e77c137e2dd28cf9b2c5325541731b3') in 0.0079647 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=27125cbe0c22cf3ee485cdfefe5525ec DependenciesID=e34bb207fee9b6806b4d03bb97928a83 StaticDependenciesID=485fd7d35b4ae4974343a7b3ad51c355 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/BurrowerClaw.prefab using Guid(fb9f5b0acd5a54e4ebb640cdd989e37a) (PrefabImporter) -> (Import Result ID: 'cea067e6b074490f03f3e1e29eefece9') in 0.0073393 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=627f990e146d3741067de8e018dab589 DependenciesID=35511cfe53784579ce2b9917e8635018 StaticDependenciesID=b67a67f04c5c6fcca596296763f37e10 
+Start importing Assets/Resources/World/Hollowdeep/Tools/PickBasicPickup.prefab using Guid(3cf0d9f2b678c7d45ac4afcaed6df682) (PrefabImporter) -> (Import Result ID: 'de2a00beab0fa773df5f11d019a7f83e') in 0.0083212 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=69f7ebe0640b61fadeb366f0ea76e23f DependenciesID=755bc30f07cad750e70e4cc8f9a8257e StaticDependenciesID=adae297e44408ac713d3f7ea92119120 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/gold.prefab using Guid(cc3ec5ecec754fa4da446dcb87ce1c7b) (PrefabImporter) -> (Import Result ID: '45324ffd4b49d246180c07432bd0dc06') in 0.0072161 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=34bece9172e445359956293c2a2a0dbd DependenciesID=25ba5280782e5743e6664f7efbf84b3a StaticDependenciesID=4915bf0c6aabbe6bcb20979412ff679a 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/resonant.prefab using Guid(ecf8b585ef7960540bd5b8775e32918b) (PrefabImporter) -> (Import Result ID: 'fdb7cea86db76a0769fa419295327cf2') in 0.0062218 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=52c41d3585908bf0ca125b40d9a4fd98 DependenciesID=6f015aa189b6e1073c51283d8502a2db StaticDependenciesID=5d0f38afdf46010ac4cae96419fdbd73 
+Start importing Assets/Resources/Loadout/Sets/SovereignChestPickup.prefab using Guid(0d48de0c9dc38e44e894992e71168b3d) (PrefabImporter) -> (Import Result ID: 'bcb63f75c74dde047463ed74cb3117c4') in 0.0048666 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1601cb5c382790c12ce68532bf74c273 DependenciesID=bbcf9debc811721c268ebe09a3896859 StaticDependenciesID=fb3c74a6e46f2dd80c3919b8e367cfb4 
+Start importing Assets/Resources/Loadout/AncientKeyPickup.prefab using Guid(2d3038d33c218714bac1c30787e103c5) (PrefabImporter) -> (Import Result ID: '7d18cb89891031479619b8049cd87b28') in 0.0097612 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=195121850133e4c99750db1ef18504a8 DependenciesID=79da3a5bebffe557dc6616fc88a58b84 StaticDependenciesID=5171e8d289a894091144a15d41755f12 
+Start importing Assets/Resources/World/Hollowdeep/Minerals/alloy.prefab using Guid(2d2511478e846114fa17f1cb2e21e9d2) (PrefabImporter) -> (Import Result ID: '6e3640299b292af1a8c1b181998bf592') in 0.0072063 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=68ff5a9fefabf6587f26d314dd57c5fb DependenciesID=9f1ebf3c0fe3e89f0dd9d083d6ac4310 StaticDependenciesID=22324eca72e0cc519b72def4b98a5df6 
+Start importing Assets/Resources/Kista/Plate.prefab using Guid(3dc10d621b492d3469613305105c6814) (PrefabImporter) -> (Import Result ID: '192d2784a5acbb9d7f1a7075f5244f0d') in 0.0068343 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=89bd4cbd4cb8beb8aceca8e808881120 DependenciesID=37eba19ad85196935b3561d0a7e374f7 StaticDependenciesID=951cc1c1078f3b005934562574901a1a 
+Start importing Assets/Resources/Loadout/Sets/HollowdeepHeadPickup.prefab using Guid(9d3177c04031c3244b537bf29494d893) (PrefabImporter) -> (Import Result ID: 'a48ab346e5262fea80b0f61ce2fd3686') in 0.0040999 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bae009c2aa6b6d0654e359ab9006809b DependenciesID=84482d6af8b6a6f177fb6706b5bc0885 StaticDependenciesID=97a8bb5c8130564e04d42f57f6258df5 
+Start importing Assets/Resources/Kista/Signet.prefab using Guid(ad4b21bae1437ae40a405e8e2d5133b3) (PrefabImporter) -> (Import Result ID: '278d5c6f3b91cb8da0e90cd98ab226a4') in 0.0073855 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5f460ec47e6f76dc1f660b6361ad63c3 DependenciesID=f78f956c537dececf6731b1fcdf5f27a StaticDependenciesID=90bbff454767e7a2c9b129cb9478a59d 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/SentinelPlate.prefab using Guid(edc4439202a198b4fb8813b352ecc350) (PrefabImporter) -> (Import Result ID: '5e6f686127049a3c9ae9e3d113ec49be') in 0.0077406 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a6fd6e84057060e7ac7afe93cfa287e2 DependenciesID=6012d909e0ecd510505440c41e6ef873 StaticDependenciesID=38d2acfcd9bd796483f333ba8b5f647c 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/CrystalbackHorn.prefab using Guid(0e6694cf19ab3d7488b5cd72efc928bd) (PrefabImporter) -> (Import Result ID: '4545808420eba1fcdd6e029fe2a6efb1') in 0.0376432 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8b71491a804f6452c3cb080073797e97 DependenciesID=675edafe0db38d5137d9cb016ab5d946 StaticDependenciesID=794776e462607926aeccbef785c030a5 
+Start importing Assets/Resources/Loadout/WarhammerPickup.prefab using Guid(0e5f1aac5f161a34783752fee70544b6) (PrefabImporter) -> (Import Result ID: 'bce1d4eb42bd62b9a1955312ba10a92a') in 0.0085897 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8cf80df716d1d54a5bc54a2ef35b7043 DependenciesID=22ffd002e2b1f21961f9b7e2279cef9c StaticDependenciesID=653859c1a05864e4e753b9b82db87934 
+Start importing Assets/Resources/Loadout/Sets/HollowdeepFeetPickup.prefab using Guid(2e9e930ed72c2a243b9c718ca2c0b0fc) (PrefabImporter) -> (Import Result ID: '4092e613e64809b0a555edb23a44dec4') in 0.0040219 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8606152543941518105b04b642532f35 DependenciesID=bbfb16eb7c737d3f0d833458d2c8153f StaticDependenciesID=ce5b78eb5573e9e1c5628679312b6035 
+Start importing Assets/Resources/Hunt/Thick.prefab using Guid(4e2168d7de248dd4d86e431392a30052) (PrefabImporter) -> (Import Result ID: 'efa6d8147ca892e0f07fca721d051744') in 0.0060752 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=09aa69289439df93d47a75bee77a8c78 DependenciesID=ed96c0bbc1564b9ac674de30cfee2284 StaticDependenciesID=cd4c2ab7f6d1424fb464e43916987002 
+Start importing Assets/Resources/Hunt/Hollow.prefab using Guid(4ed1b7b5baca9dd40a9453d8a951ec82) (PrefabImporter) -> (Import Result ID: '39df1af36d3ed5fb0385055e0bee1422') in 0.0065278 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2ffa5e5562c9689ea23c0ed08d970ace DependenciesID=f051a1792ad3598bdf6da95c9c9860c1 StaticDependenciesID=63cbafda6f4b43e5ae4e24fae6efa466 
+Start importing Assets/Resources/Loadout/GreatswordPickup.prefab using Guid(0fe084e1e541cb94c8d64d8cae9fd49e) (PrefabImporter) -> (Import Result ID: '16666a8f9a8068bee20eab5d54b61b0f') in 0.0074482 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a2e40fdb14c3f6a362fe798737463ec1 DependenciesID=f5767195a754e38fed384a6fcd7d77b9 StaticDependenciesID=10a70a622292ec267b591e705a14227d 
+Start importing Assets/Resources/Variants/HeartstonePickup.prefab using Guid(1f3fc79c76f7a3b4f85068bc7ed53de7) (PrefabImporter) -> (Import Result ID: 'c00fd1cdf110f209b26f65d2eda23f54') in 0.0065341 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6f77d29d421c9e79c788313536eb77bd DependenciesID=0a390bc0f4d96c0658c466050a02d027 StaticDependenciesID=bc9298ad177466966013d283febd9dae 
+Start importing Assets/Resources/Loadout/Sets/HollowdeepHandsPickup.prefab using Guid(4fbdf328485a52c41a16982625922f65) (PrefabImporter) -> (Import Result ID: 'a25a7effa86dbb2b17431f7f5b837543') in 0.0039174 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=97942b8b5a6bb8bd24d907c189c4264b DependenciesID=c70751dd74898edd9c3c87bce4457b9d StaticDependenciesID=a896860b30dc5ab182a258832f909e88 
+Start importing Assets/Resources/Hunt/Claw.prefab using Guid(5f512bbe61f01e2448cdefc35759e0a4) (PrefabImporter) -> (Import Result ID: '0e176beff8f434503dacbefaf6025f87') in 0.0065756 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=945daf1d24d939b1a2b6c2dfe39b7b5c DependenciesID=0c3530c07474c76db0e9dfb1cd4c59f1 StaticDependenciesID=0862a9dc4942b1a066ccf23f6fed2340 
+Start importing Assets/Resources/World/Hollowdeep/Creatures/HollowsteelPlate.prefab using Guid(5f9b7c782745fbc48b3152230b45a484) (PrefabImporter) -> (Import Result ID: 'd85cd3c1d7c2755a27f1f491fd319047') in 0.0036504 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=196502cd4158c9c2035c3672a9311f22 DependenciesID=7e42de866f9ae3360823f1d4e6d26f4a StaticDependenciesID=62893ad4edb16f3c01c10763aa894a8c 
+Start importing Assets/Resources/World/Hollowdeep/Tools/DriveCogPickup.prefab using Guid(8f685453aaa787947b58e609a9027be9) (PrefabImporter) -> (Import Result ID: '3c06a432d07e7dd6467f9da68ef79592') in 0.0061633 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e2306295c99672e6fb17209e1cd1dbf7 DependenciesID=83d579c5fb678fd2a7a4c2d537a5bbb5 StaticDependenciesID=c7b8c725fa01833b23d31cadfdc1e946 
+Start importing Assets/Resources/Loadout/BattleaxePickup.prefab using Guid(9fed5dc00289534428aa5361ffbf10d9) (PrefabImporter) -> (Import Result ID: '059c220b7ee3dea07d53c44ef980577f') in 0.0074713 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=121d9ff75f9441e11bc8c855d4d87587 DependenciesID=d2ddd9531cfa2d7a44f8ca754cce5931 StaticDependenciesID=7572f9a7fdbfe8fb05d4048729a26974 
+Start importing Assets/Resources/Hunt/Relic.prefab using Guid(af3cb538ab535ad46b38fa6527b545f6) (PrefabImporter) -> (Import Result ID: '104999b5702b3d97f34ce07dc939d61a') in 0.0403806 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0e29002517a24f22d116ea39b698d96a DependenciesID=2d85acda2ae2c67f4144d15c9b6d9016 StaticDependenciesID=5385eafd1ce7f78b26124b551ec9b261 
+Start importing Assets/Resources/Loadout/MacePickup.prefab using Guid(ef88bf0ceb59c57418fd0d3603da44f8) (PrefabImporter) -> (Import Result ID: '12bcf9ad961a19846dde94fdd75336f8') in 0.0101799 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=cad86af0e8863e2e9537595de8e9405f DependenciesID=f4afa81599bafbb6eb40d272abd3c213 StaticDependenciesID=2407eb016d54834ffc679bf7353e82e9 
+Start importing Assets/Resources/World/Hollowdeep/Tools/PickReinforcedPickup.prefab using Guid(ffc9a43718fe67e4292365df289c3b64) (PrefabImporter) -> (Import Result ID: '44f086703ed8e542dbc54886ac602584') in 0.0064905 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=47a16f2e58350d101c0b4c2aab0f2a97 DependenciesID=3deef8b18a5e25bd67f480d9a8aa4fff StaticDependenciesID=53311e0e063f633a2744d9bda4b8887b 
+Start importing Assets/Resources/Variants/ScrapPlatePickup.prefab using Guid(ff9e47ea4373ce743a048f9b0cf1fe48) (PrefabImporter) -> (Import Result ID: '7382be3a17dbc10aa2240876689d72d5') in 0.0064093 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a167f129c78171dc965fe5dd4449fc16 DependenciesID=ffbfb0f40f458eb96b49ccf5251db9d0 StaticDependenciesID=9d36acce3005b6d29b99a6bf8aac9a13 
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=6a7346d8e2beb69418a68a1e263e9980): Total: 13.917 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=104 (actual=104, local cache=0, cache server=0)
+		Asset DB Process Time: managed=34 ms, native=3796 ms
+		Asset DB Callback time: managed=333 ms, native=36 ms
+		Scripting: domain reloads=1, domain reload time=1004 ms, compile time=8665 ms, other=45 ms
+		Project Asset Count: scripts=1470, non-scripts=4271
+		Asset File Changes: new=2, changed=16, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 29.313ms
+	ApplyChangesToAssetFolders: 0.589ms
+	Scan: 137.674ms
+	OnSourceAssetsModified: 0.714ms
+	CategorizeScriptCompilationAssets: 41.689ms
+	ProcessAssetsWithTransientArtifactChanges: 56.489ms
+	CategorizeAssets: 50.025ms
+	CompileScripts: 8665.228ms
+	ImportOutOfDateAssets: 3431.318ms (2284.447ms without children)
+		ImportManagerImport: 1142.618ms (287.698ms without children)
+			UpdateCategorizedAssets: 0.564ms
+		ReloadNativeAssets: 2.018ms
+		UnloadImportedAssets: 0.873ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.917ms
+		OnDemandSchedulerStart: 0.432ms
+	PostProcessAllAssets: 339.636ms
+		VCAutoAddAssetPostprocess 1.137ms
+		XRBuildSystem.XRAssetImported 0.413ms
+		PostProcessCallbackCreateDeferredMaterials 0.248ms
+		ShaderAssetModifiedCallback 0.139ms
+		VersionControlSettings.HiddenFilePostprocess 0.130ms
+		ComputeShaderImportPostprocess 0.108ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.105ms
+		SpeedTreeImporter.PostprocessAllAssets 0.093ms
+		RaytracingShaderImportPostprocess 0.084ms
+		BlockShaderImporter.PostprocessAllAssets 0.056ms
+		AssemblyValidation.PostprocessAllAssets 0.056ms
+		MonoPostProcessAllAssets: 332.496ms
+			SyncVS.PostprocessSyncProject 170.986ms
+			AssetPostprocessor.OnPostprocessAllAssets 116.769ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 14.370ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.075ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 3.466ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.889ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.429ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.215ms
+			AssetChangedListener.OnPostprocessAllAssets 0.974ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.725ms
+			PostProcessor.OnPostprocessAllAssets 0.674ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.652ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.528ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.420ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.406ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.405ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.383ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.363ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.326ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.242ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.239ms
+			CinemachineSettings.OnPostprocessAllAssets 0.223ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.213ms
+			AssetEvents.OnPostprocessAllAssets 0.163ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.157ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.134ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.133ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.101ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.089ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.087ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.073ms
+	PostAssetChangesProfiler: 2.673ms
+	UnloadStreamsBegin: 1.129ms
+	PersistCurrentRevisions: 0.606ms
+	GenerateScriptTypeHashes: 5.003ms
+	GenerateScriptTypeSerializationHashes: 10.629ms
+	Untracked: 1157.183ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2016.292ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 85 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7259 unused Assets / (15.3 MB). Loaded Objects now: 8004.
+Memory consumption went from 251.1 MB to 235.8 MB.
+Total: 8.882300 ms (FindLiveObjects: 0.498800 ms CreateObjectMapping: 0.207000 ms MarkObjects: 3.972100 ms  DeleteObjects: 4.202900 ms)
+
+Start importing Assets/Resources/Loadout/Professions using Guid(92d9dea6d21f59444bdb21afc1c661e6) (DefaultImporter) -> (Import Result ID: '9c188d89b87ac72c8651235495327761') in 0.005146 seconds [static dependencies only]. Details - ImportResultOutputID=5723d37d5f257afc01b46b20ff2515e8 DependenciesID=9d24dfb59ddf959b8c54edec77fe839c StaticDependenciesID=44286b31ca58f69f056fe37239d43242 
+Start importing Assets/Resources/Loadout/Professions/BandageMat.mat using Guid(d8180040ead6b3547af8f50007ae817a) (NativeFormatImporter) -> (Import Result ID: '7ca1e7314241253621cfdb741d8696d3') in 0.0015338 seconds [static dependencies only]. Details - ImportResultOutputID=0ceffe681de189e4a11253812c7e959f DependenciesID=14c41950376971c2425aabe6ba9fc9de StaticDependenciesID=baace47c8afcba01889d8b8cdb561fc7 
+Asset Pipeline Refresh (id=62f2e720ba5cb8a458a7f6695d0084c0): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/CorkMat.mat using Guid(74c38bfe1a1417748ad997c920fdbde2) (NativeFormatImporter) -> (Import Result ID: '004f786609ba78e314e57f8a5741460c') in 0.0016372 seconds [static dependencies only]. Details - ImportResultOutputID=2ffbc27f2fbbef03f6523b380d678976 DependenciesID=e8374be7b6fdb1a86b2ebdc5173b9038 StaticDependenciesID=71248d73106b3a86bf948d6733ec8cd1 
+Asset Pipeline Refresh (id=891d78bcab9263b4a9e9857d0f4534b8): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BandageIcon.png using Guid(c73bcdc95960a3348a0560b16ae31c1a) (TextureImporter) -> (Import Result ID: 'b4aab1e68e38fbda424a9f41a94909fc') in 0.0136003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a0d9109d825cfe34b739fe90da075b5a DependenciesID=9893f21c6343d58450d6ee5910a637b8 StaticDependenciesID=d19986d63960de1c9d69c02095140224 
+Asset Pipeline Refresh (id=ffb039d206cf2a444a688943cc45ac7e): Total: 0.041 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/Bandage.asset using Guid(2a89d7de5cd1e474198de529dcc6f89f) (NativeFormatImporter) -> (Import Result ID: 'ac4c7f4b213eb4bb0c7364904c9bf504') in 0.001859 seconds [static dependencies only]. Details - ImportResultOutputID=a12c9f58f9d1cd8b88cb04b5b4f5f7cc DependenciesID=c6978fcbc103c8b2612932cebca2a72f StaticDependenciesID=ef0a716e887b8453b785092dcab8b2fe 
+Asset Pipeline Refresh (id=7daab0a713bd9244299cc3cab0057975): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BandagePickup.prefab using Guid(2ca052aa5e7c1c44b9066dbaf46a322b) (PrefabImporter) -> (Import Result ID: 'e3c68509b393c53e3dd581307c98461c') in 0.0070237 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f865a0c6144f3dc2147355b676f672f1 DependenciesID=3efc899c2cf3c95389c2fece3ee96a07 StaticDependenciesID=0eb91e604248aabd70250d0b85e8fc3e 
+Asset Pipeline Refresh (id=000885107f5ceaa408dbca946f803ea7): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/SalveMat.mat using Guid(18a8d04226119534fa174981346bee55) (NativeFormatImporter) -> (Import Result ID: '0e45852688b04ad43fc85a3e96ee9629') in 0.0021087 seconds [static dependencies only]. Details - ImportResultOutputID=132958ae0bd0992de78b67fc68df7e39 DependenciesID=e4d6529c3d60263f6bbd50c9da6b9d75 StaticDependenciesID=cd4676dcdc76cd34348eb532cff8ad44 
+Asset Pipeline Refresh (id=aebdb9fcf2888d74097b8a5ca897f8ef): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/SalveIcon.png using Guid(197635548d0522b44bee1cad90d2f561) (TextureImporter) -> (Import Result ID: '7b33a6ecd79158bfef64c9dd1c1dbb5f') in 0.0082628 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a260fba74486a1becd574cacb17b8f38 DependenciesID=2485e3521c32c6dc211010390fcb7b4b StaticDependenciesID=d6e8b15085ac485bc769d3870c2b1beb 
+Asset Pipeline Refresh (id=d860274f02308f64ab491247304ae8f1): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/Salve.asset using Guid(12dde52bb8e426749a687c24067c0995) (NativeFormatImporter) -> (Import Result ID: '2303965baa9c56f30ffab57e32b9e556') in 0.0020105 seconds [static dependencies only]. Details - ImportResultOutputID=8246370552eff80e0fc0fb94ba655d3b DependenciesID=074b9fefffc36b1b9b62cd36b5860cb1 StaticDependenciesID=d75b8a37123b9de41cea26363193f4c3 
+Asset Pipeline Refresh (id=b03f1dbf64bb103478bf1005ed0d72fb): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/SalvePickup.prefab using Guid(9076147764144ec4f993e8cca34695da) (PrefabImporter) -> (Import Result ID: 'd8d6c2862ade141c4a8fde4385e0ea21') in 0.0072905 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b7b5379e59fce426cbd61ecbc7641091 DependenciesID=2a75af7dc8bf7b8157cd466d9d94eea7 StaticDependenciesID=2f1b37fc311f37595e0d0473ccf598a6 
+Asset Pipeline Refresh (id=2ef35125ba1eadd45b339c3a209fe6e6): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/HealingDraughtMat.mat using Guid(f5eaeb0d71f4b7c4181a0d3b3843423a) (NativeFormatImporter) -> (Import Result ID: '19ee7cd6158580a473a62765e1f3f0c4') in 0.0019278 seconds [static dependencies only]. Details - ImportResultOutputID=451ba4a486c37dba19adbe7414ef2598 DependenciesID=8a6863c545f9455e6c4f5f72c0625130 StaticDependenciesID=e431166ab3b92db70cb0bee210c3d749 
+Asset Pipeline Refresh (id=da302a7c9c2f4e544af42d27cf419520): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/HealingDraughtIcon.png using Guid(f51650cba06e01f46a4f3ef4df994118) (TextureImporter) -> (Import Result ID: '2a9471a90f43299a73288d8ad19bf6db') in 0.0076166 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7f3521e2ad7543c261be0f7e05603926 DependenciesID=e1c3764d333ed14d1d683b0278d216ed StaticDependenciesID=2e6e3f4da971797a7a94096793857a2d 
+Asset Pipeline Refresh (id=c440fe5141c5b7843add64d34d4cec6b): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/HealingDraught.asset using Guid(c1ac91ab3e41fff418697d7587269696) (NativeFormatImporter) -> (Import Result ID: '1f302c33dad524363cd0eaad55211b2f') in 0.002011 seconds [static dependencies only]. Details - ImportResultOutputID=1f619fbc7d91be8a7acd8d8f510ab278 DependenciesID=1a26fce22941cc577f6b60c0b2b2a0a8 StaticDependenciesID=3a929f9b3e7675004a14f7da79f7454e 
+Asset Pipeline Refresh (id=a68bc5b8352f90440916e8e184bc31aa): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/HealingDraughtPickup.prefab using Guid(1b8b04b5703b5e046b9c9a36f0bddaab) (PrefabImporter) -> (Import Result ID: 'ee07847513598906ab6c7adf8d4882bd') in 0.0070667 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=501a992baba09c511cc37598937a55d1 DependenciesID=a08a2a516f15f9b80699347ded307dc1 StaticDependenciesID=8ee89b357ef6b9e8929198d92d1c2d85 
+Asset Pipeline Refresh (id=99747f9cf9bc0b34c8514c8553bb91ea): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/StaminaTonicMat.mat using Guid(fc23ccb1a45c27d459790eb95d7b4013) (NativeFormatImporter) -> (Import Result ID: 'cd807f4c05d5a0e0b3704092717cbfd2') in 0.0016095 seconds [static dependencies only]. Details - ImportResultOutputID=b8ba4d517c677d3d47ef7258546611d7 DependenciesID=0e7628d463829fbf5f722563183dc3b6 StaticDependenciesID=18bfaa2d9030b8f9fadcf59186c1043f 
+Asset Pipeline Refresh (id=636f0d5b43ca2494283aeaeed3c87541): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/StaminaTonicIcon.png using Guid(0fbf270d64922d243b8e48c34a3c1d8b) (TextureImporter) -> (Import Result ID: '3914563fcdeb91fb09c6c3c667a7f94f') in 0.007757 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b7ad647416988e495a4feb3cf79b1fe5 DependenciesID=fae6c2411166108d30a30486a399c218 StaticDependenciesID=9b789a051b5c759bdcf48545d1ff1da6 
+Asset Pipeline Refresh (id=026629493b707754eb3744be31417205): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/StaminaTonic.asset using Guid(1d78d19742ba47241bcb044a5c8ca728) (NativeFormatImporter) -> (Import Result ID: 'a4176a376464b25188a5191e268bd2cb') in 0.0016499 seconds [static dependencies only]. Details - ImportResultOutputID=f654ab8ab224d5707ac110ada8a8dda7 DependenciesID=486eb2ee22e91e5e63536a7d6c219c1a StaticDependenciesID=014dbe0076117365b4154735782806c2 
+Asset Pipeline Refresh (id=0e567a5047dec674c889f26e15ed1204): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/StaminaTonicPickup.prefab using Guid(c4a6047385de5ec43af4f070bc78af3b) (PrefabImporter) -> (Import Result ID: '4238755a3bf9016c4f3b61dc39d2ab54') in 0.0071039 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=cbbf098b45a2e2528524cbe32403b205 DependenciesID=3f39d69d871f7284e633330378c14da0 StaticDependenciesID=fc5722f38e009be283f6269cb0b8fafd 
+Asset Pipeline Refresh (id=e2a19e0206ea5d7438df256e56d10851): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/ManaPhilterMat.mat using Guid(d34787f1e7ebc8b418cb3800ad7c4c8c) (NativeFormatImporter) -> (Import Result ID: '93413eefadc296cf6cb1302068036cad') in 0.0017963 seconds [static dependencies only]. Details - ImportResultOutputID=5021cffeb8fe12c21d182e2950f0c69e DependenciesID=4c627c919d50cf6f4ddfcfd66af6600e StaticDependenciesID=bec6603acd976a0b86b442b2540d68bc 
+Asset Pipeline Refresh (id=8fd6756c85623fd4a8a0d53bac1ec4fc): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/ManaPhilterIcon.png using Guid(3fd3f817a41a0764d87eec2c9096cec2) (TextureImporter) -> (Import Result ID: '067bd9c1ebd85ae5a58d9d6745dedb00') in 0.008045 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6d18208c4cc632afeac8c20ea9cdafa9 DependenciesID=f13d744b9e66ac4d78d7bf66d89735f1 StaticDependenciesID=48e196d4f5912e8f44c48f92ae6c4806 
+Asset Pipeline Refresh (id=496a1c6f464df6541ab57f815f8319c6): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/ManaPhilter.asset using Guid(9f35f142f932b244bbf10592e7ead6af) (NativeFormatImporter) -> (Import Result ID: '1e7189034e0ec3b63d6a8d6204901517') in 0.0019708 seconds [static dependencies only]. Details - ImportResultOutputID=bacf88dd1113adcc6127bd5eaf60bb14 DependenciesID=ee8dd56a9ea1916ede853e2c40491fc4 StaticDependenciesID=1210a339dd108d5237ef83fb5b1a81af 
+Asset Pipeline Refresh (id=aef8daac4acc7ef49917f2fc82ab6df7): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/ManaPhilterPickup.prefab using Guid(07da942aeb9699244aab36773652757b) (PrefabImporter) -> (Import Result ID: '466149cf2f6a0e1dbc17560e4698502d') in 0.0073401 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c4361e158d6cdb90522416b1d67ff4e8 DependenciesID=2eab289523c6cca71a36049fceb724fa StaticDependenciesID=16de91874d2b9b92123892245381fad4 
+Asset Pipeline Refresh (id=8d3941aa263583143b3c66bb86fa9ed1): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AntidoteMat.mat using Guid(aafcad6493244744586464f22a02c411) (NativeFormatImporter) -> (Import Result ID: '15353278981d096493ea80fa38193f75') in 0.0028546 seconds [static dependencies only]. Details - ImportResultOutputID=aca48c06bb8535ec479fe98df44eb1e4 DependenciesID=29e2a956e4611975543d5cdc82d027ac StaticDependenciesID=42366671091c3fbc97822cb100fa0440 
+Asset Pipeline Refresh (id=3075ee5ec1e9c614c87a464ff92e6650): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AntidoteIcon.png using Guid(536417fe3d4a43048a136b6bef9f4c6c) (TextureImporter) -> (Import Result ID: 'eb7c63d07e0f2febf559cf1332bc23cb') in 0.010078 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5241913820a909e977cc224f2d96df53 DependenciesID=76bc0eada4123ed31ee39b5e798e2a5d StaticDependenciesID=2c07a69465c69fe0d0e79b2362ce7e20 
+Asset Pipeline Refresh (id=50abd5368a790ed4591a332acd31d6b4): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/Antidote.asset using Guid(1c3f0a05f4756714c95d4f7f5c5d10b4) (NativeFormatImporter) -> (Import Result ID: 'b2f3c24aef4d9e25b1a7141e560160e5') in 0.001833 seconds [static dependencies only]. Details - ImportResultOutputID=12defb6158b1eb9ab1f1ac568bf14be6 DependenciesID=a5111e77ed4d8643a48cbd6b15a29aa0 StaticDependenciesID=eec8fa5c29c5cfceb893c0f324a5f5dd 
+Asset Pipeline Refresh (id=ac452005470d0cf4986a6258fa1d36e8): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AntidotePickup.prefab using Guid(ce5a86ce88cad5f4cb00edc5524d24ba) (PrefabImporter) -> (Import Result ID: 'a58f8afecedc9c927a3c1f6145117065') in 0.0069564 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=632a1628942a2773a8550c60d1cfde61 DependenciesID=7bf7c8da2a93bcf4918f35d25f269911 StaticDependenciesID=1df066eedd5c64937726e66d0710a709 
+Asset Pipeline Refresh (id=4ce5eeea84568c04c84b355d405da545): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BladeVenomMat.mat using Guid(413a95599f1912d46b5304c097c4c372) (NativeFormatImporter) -> (Import Result ID: '9e43625455926d9314be58f3420b1cac') in 0.001671 seconds [static dependencies only]. Details - ImportResultOutputID=3ac7d175879e7312030c7d0f9e825c6a DependenciesID=891b943f263704f2fb4e1d9899320214 StaticDependenciesID=6c7d3186b290413e668089b16c78289a 
+Asset Pipeline Refresh (id=31de27cf6485f5845ab5666137570a35): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BladeVenomIcon.png using Guid(471bbbea4584d5a4cbe30cb497155458) (TextureImporter) -> (Import Result ID: 'ba443244c99a7032de2d2e7f41bc626c') in 0.0078375 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2cb3ec092eff65fdfa4783da6c31b128 DependenciesID=cd195cf74f66a14142d0164e3a6de6c2 StaticDependenciesID=8200df00f0240a038a702a9b888b9c9d 
+Asset Pipeline Refresh (id=0f063914b2f63df48a8e6a05fa5fc035): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BladeVenom.asset using Guid(bc8d23e3b41d7074388743387313eb01) (NativeFormatImporter) -> (Import Result ID: 'ab12ec1d4b936d35f3345e94d77c3928') in 0.0018104 seconds [static dependencies only]. Details - ImportResultOutputID=7df51fd90d6f32387210694e1b433542 DependenciesID=906f71cc3b81987f8cc27fc73c487ee5 StaticDependenciesID=292c1bf2b17c0520e43e0c7a10c84a0e 
+Asset Pipeline Refresh (id=eb0166920aec94047b5b94efb9eb3695): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BladeVenomPickup.prefab using Guid(c5b88b4abc84d1f4c984b376094d2faf) (PrefabImporter) -> (Import Result ID: 'b43935775e078b72f496bd33ed8879e9') in 0.0065575 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=417c3cd042a1c13984a42038b4aad82f DependenciesID=4549b1c0b144c2b3749d268dfdc4af61 StaticDependenciesID=856fd0ecdaeba51d33bbc285cb3ce92d 
+Asset Pipeline Refresh (id=9e3e58c9940a23146826750040f538e7): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AncientTabletMat.mat using Guid(9a1e3c13eaab80543bd642d2f9015fe5) (NativeFormatImporter) -> (Import Result ID: '722d21b72e9ff792fa280e1759203367') in 0.0015961 seconds [static dependencies only]. Details - ImportResultOutputID=67f1c3b3d25492d79e034e942a88f8cf DependenciesID=eeac47d2df61ffb80391f51dfc55599f StaticDependenciesID=f912a6d4d8bc66012d3a09344399238b 
+Asset Pipeline Refresh (id=058767e778bf12746a305b1002b1a16d): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AncientTabletIcon.png using Guid(b519caf93ba5a9b46980625576814d3e) (TextureImporter) -> (Import Result ID: 'd7d44b882ebf5d623542e64a4e2ed3a9') in 0.0071333 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eeb9150585aa1443a860a1ad8c551c62 DependenciesID=9de6e119df845241ff38d2a8d5b715d0 StaticDependenciesID=47b86ea34fd38facac3c2519454145e9 
+Asset Pipeline Refresh (id=a998da282b7d71c418c7db22bbfac83c): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AncientTablet.asset using Guid(6645238437b3ff44a8ddba4c8f4a9d5d) (NativeFormatImporter) -> (Import Result ID: 'c2bdd64422b3933249fb0098ae91e810') in 0.0017066 seconds [static dependencies only]. Details - ImportResultOutputID=b965852c6db18a1270c4042b6e9601ad DependenciesID=b50ff84103c73eaf6847d12062139c80 StaticDependenciesID=5684f231eab9ad4865944c71e1b221a3 
+Asset Pipeline Refresh (id=ca8894bf8d157d3459dda7743996848a): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/AncientTabletPickup.prefab using Guid(506e468c9862f1242a01629692032b2d) (PrefabImporter) -> (Import Result ID: '13a9bb5af40653b24aaa8d842d3b1974') in 0.0065628 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6193229a17799eb75a33276ff76bf327 DependenciesID=53f0e95a3377225af1a37f4147100871 StaticDependenciesID=7486418096b54fc9f376383c24d0d9bd 
+Asset Pipeline Refresh (id=5f4935ea1da7e5c42966d9c924e89cb0): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/TranslatedTabletMat.mat using Guid(6ee5b0c54c1598e4ca714c5e2372d0d8) (NativeFormatImporter) -> (Import Result ID: 'c5b79415d1d108cf709bceca53749cba') in 0.0016284 seconds [static dependencies only]. Details - ImportResultOutputID=e2f75e3bb85c983bbc8fbbd0439bbeb7 DependenciesID=021c09a660c8a5369512b3bdd7ad9b26 StaticDependenciesID=7e549b356ac185c6ca5a7e487d45974b 
+Asset Pipeline Refresh (id=58f02ab15d08f4149b991954afcaafd7): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/TranslatedTabletIcon.png using Guid(c56a2e05e485b22439de1f9a5e3640f7) (TextureImporter) -> (Import Result ID: 'f2cf408d1ab20aca8f992e6fd5bae3c3') in 0.0067314 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d0ee6d0699c9571b20068dbadee7931c DependenciesID=6cb8ad04658eed20504fffcc7840f25b StaticDependenciesID=d02e3f7e868ad165b2847a7ad64b44e5 
+Asset Pipeline Refresh (id=0251f48bde6ea9047b4dcd44e93c3249): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/TranslatedTablet.asset using Guid(b0b425b9a5b2fc34e8bb9dda6e6d3401) (NativeFormatImporter) -> (Import Result ID: '4977409673d13209c65933d6f2bf565a') in 0.0019671 seconds [static dependencies only]. Details - ImportResultOutputID=fc86f74ea680f071b24ba9844939eefe DependenciesID=a3d2e6cdbbcbca004bab081ecac11ccd StaticDependenciesID=f25f86d30185322a3e3ecd1013a62f9a 
+Asset Pipeline Refresh (id=8192ebdc22d87c14ebe998398e6d0a34): Total: 0.026 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/TranslatedTabletPickup.prefab using Guid(16829a7858c0cb247a69c3464895dea9) (PrefabImporter) -> (Import Result ID: '83f5da3b50052540721426005da65205') in 0.006307 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=827677ee4605ec97f63a175448aa09f7 DependenciesID=2211a6d04037ba8b836dfb4626550833 StaticDependenciesID=9420348a81b9a744587f21fd33e45b3b 
+Asset Pipeline Refresh (id=e5223c898d4403b429f5c31d3f643b00): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Loadout/Professions/BladeVenomMat.mat using Guid(413a95599f1912d46b5304c097c4c372) (NativeFormatImporter) -> (Import Result ID: 'af2fba0f5db2018165866919ef0d09bc') in 0.0017953 seconds [static dependencies only]. Details - ImportResultOutputID=3ac7d175879e7312030c7d0f9e825c6a DependenciesID=6c07871297a89e28c9114c2a005bc4c6 StaticDependenciesID=bb7b80a364e9049327b11e749f13c1f0 
+Start importing Assets/Resources/Loadout/Professions/ManaPhilterMat.mat using Guid(d34787f1e7ebc8b418cb3800ad7c4c8c) (NativeFormatImporter) -> (Import Result ID: '34396dea28d5bcc2c9faf4c464dec101') in 0.0015917 seconds [static dependencies only]. Details - ImportResultOutputID=5021cffeb8fe12c21d182e2950f0c69e DependenciesID=2dd4a50626ede682d9bf65fdfa0e3da4 StaticDependenciesID=9f7fe5acf9e1558cfb2a3268139c65f0 
+Start importing Assets/Resources/Loadout/Professions/CorkMat.mat using Guid(74c38bfe1a1417748ad997c920fdbde2) (NativeFormatImporter) -> (Import Result ID: 'f91f9856591c8687fb1c43847620d28a') in 0.0015946 seconds [static dependencies only]. Details - ImportResultOutputID=2ffbc27f2fbbef03f6523b380d678976 DependenciesID=47c43256a4481eb596c657098c7477df StaticDependenciesID=aac1c1eae041333859a03974658d1b4a 
+Start importing Assets/Resources/Loadout/Professions/HealingDraughtMat.mat using Guid(f5eaeb0d71f4b7c4181a0d3b3843423a) (NativeFormatImporter) -> (Import Result ID: '1540b5911c0865b2ee9c0cb57342eb5b') in 0.0016827 seconds [static dependencies only]. Details - ImportResultOutputID=451ba4a486c37dba19adbe7414ef2598 DependenciesID=f42ec548781132b914433600d58d3c58 StaticDependenciesID=ba5ad8c345f5f38bacee9206a4d48d1f 
+Start importing Assets/Resources/Loadout/Professions/SalveMat.mat using Guid(18a8d04226119534fa174981346bee55) (NativeFormatImporter) -> (Import Result ID: '41f577c5b04755cf33d83641086cfa26') in 0.0014618 seconds [static dependencies only]. Details - ImportResultOutputID=132958ae0bd0992de78b67fc68df7e39 DependenciesID=18f41f8e6343f9f20390cd596e170bb4 StaticDependenciesID=15ad93daf305c6e4f34a1aa43839b487 
+Start importing Assets/Resources/Loadout/Professions/BandageMat.mat using Guid(d8180040ead6b3547af8f50007ae817a) (NativeFormatImporter) -> (Import Result ID: 'fa92a9db7bd05ea04ff7609474269bc2') in 0.001601 seconds [static dependencies only]. Details - ImportResultOutputID=0ceffe681de189e4a11253812c7e959f DependenciesID=d0c04a349d3b463b3ce83146f8df237b StaticDependenciesID=995c4246d206846a54a0abd4df6989b9 
+Start importing Assets/Resources/Loadout/Professions/AncientTabletMat.mat using Guid(9a1e3c13eaab80543bd642d2f9015fe5) (NativeFormatImporter) -> (Import Result ID: '4cd6a226b24388d396b3e30377d852af') in 0.0015517 seconds [static dependencies only]. Details - ImportResultOutputID=67f1c3b3d25492d79e034e942a88f8cf DependenciesID=ac477f3296cd29473e36886788c42cf6 StaticDependenciesID=d073d3a714cf4218cc8442105526d178 
+Start importing Assets/Resources/Loadout/Professions/AntidoteMat.mat using Guid(aafcad6493244744586464f22a02c411) (NativeFormatImporter) -> (Import Result ID: '8f614b6aeeb568478dd1f884af6d2c27') in 0.0014156 seconds [static dependencies only]. Details - ImportResultOutputID=aca48c06bb8535ec479fe98df44eb1e4 DependenciesID=90c83be6251576f37757a429d8036940 StaticDependenciesID=e38e5e2cc41546641439b7e790d35522 
+Start importing Assets/Resources/Loadout/Professions/StaminaTonicMat.mat using Guid(fc23ccb1a45c27d459790eb95d7b4013) (NativeFormatImporter) -> (Import Result ID: '48780ae3a51927d3c4e8442bc3843f39') in 0.0015219 seconds [static dependencies only]. Details - ImportResultOutputID=b8ba4d517c677d3d47ef7258546611d7 DependenciesID=b30b32f302a3685be7908655dec475a1 StaticDependenciesID=2ae90c838a7fbeea639a7661feb5a181 
+Start importing Assets/Resources/Loadout/Professions/TranslatedTabletMat.mat using Guid(6ee5b0c54c1598e4ca714c5e2372d0d8) (NativeFormatImporter) -> (Import Result ID: 'a668687957cc472f1a1d0b9f730ad219') in 0.0014631 seconds [static dependencies only]. Details - ImportResultOutputID=e2f75e3bb85c983bbc8fbbd0439bbeb7 DependenciesID=d5fa67d96e37c34071ab3befcc98deb4 StaticDependenciesID=25bb8caae61e46c150272c1546133150 
+Start importing Assets/Resources/Loadout/Professions/TranslatedTablet.asset using Guid(b0b425b9a5b2fc34e8bb9dda6e6d3401) (NativeFormatImporter) -> (Import Result ID: 'd8156683a66702e04fcbdd4d225e0d23') in 0.0014896 seconds [static dependencies only]. Details - ImportResultOutputID=fc86f74ea680f071b24ba9844939eefe DependenciesID=34dd44ca387d38eb6b4ed262cddf4e56 StaticDependenciesID=d017a0383b6543d6913c9e8e66246423 
+Start importing Assets/Resources/Loadout/Professions/HealingDraught.asset using Guid(c1ac91ab3e41fff418697d7587269696) (NativeFormatImporter) -> (Import Result ID: '920415f259ff97b939c5c65841bc0f45') in 0.0015035 seconds [static dependencies only]. Details - ImportResultOutputID=1f619fbc7d91be8a7acd8d8f510ab278 DependenciesID=579a5c4e640109fc81ebd7c2db5bed4c StaticDependenciesID=48b4e26f0cac3cd075a9961f1f821b2b 
+Start importing Assets/Resources/Loadout/Professions/Salve.asset using Guid(12dde52bb8e426749a687c24067c0995) (NativeFormatImporter) -> (Import Result ID: '742b2ab5fe8ff9fff8daf995fa57fc99') in 0.0014331 seconds [static dependencies only]. Details - ImportResultOutputID=8246370552eff80e0fc0fb94ba655d3b DependenciesID=cfc7958d7a9794bd74cb8b1dad9d2b46 StaticDependenciesID=08b5e3e0dd3d8f7bcc3133af615c503e 
+Start importing Assets/Resources/Loadout/Professions/AncientTablet.asset using Guid(6645238437b3ff44a8ddba4c8f4a9d5d) (NativeFormatImporter) -> (Import Result ID: 'bbd14bb3eead131e870e174475d83857') in 0.001477 seconds [static dependencies only]. Details - ImportResultOutputID=b965852c6db18a1270c4042b6e9601ad DependenciesID=6651d385d6d3b05275eda0cf726f8bbb StaticDependenciesID=de2f706b14d52d9ffece71187b736aea 
+Start importing Assets/Resources/Loadout/Professions/Bandage.asset using Guid(2a89d7de5cd1e474198de529dcc6f89f) (NativeFormatImporter) -> (Import Result ID: '4d31e19e2883765e957dc629c6716355') in 0.0015927 seconds [static dependencies only]. Details - ImportResultOutputID=a12c9f58f9d1cd8b88cb04b5b4f5f7cc DependenciesID=de422cb0723461ef5b3c102e803db585 StaticDependenciesID=5ab8519f1590c0e1ec20d5707b44e85a 
+Start importing Assets/Resources/Loadout/Professions/Antidote.asset using Guid(1c3f0a05f4756714c95d4f7f5c5d10b4) (NativeFormatImporter) -> (Import Result ID: 'ad6fa2b4198b3f47a8d37d612dc9afa6') in 0.0015468 seconds [static dependencies only]. Details - ImportResultOutputID=12defb6158b1eb9ab1f1ac568bf14be6 DependenciesID=c012673305dd8d5a120bc6742b76eb3a StaticDependenciesID=eb31f7478f8974d3773b231f4705662d 
+Start importing Assets/Resources/Loadout/Professions/BladeVenom.asset using Guid(bc8d23e3b41d7074388743387313eb01) (NativeFormatImporter) -> (Import Result ID: '69d03cbf8fbdc9356f07ba8f2e646d24') in 0.0015074 seconds [static dependencies only]. Details - ImportResultOutputID=7df51fd90d6f32387210694e1b433542 DependenciesID=dd791e54bba50e6119f9bb24ab43561e StaticDependenciesID=b19bcf3f0a6fb182b88fb6c51f599bdd 
+Start importing Assets/Resources/Loadout/Professions/StaminaTonic.asset using Guid(1d78d19742ba47241bcb044a5c8ca728) (NativeFormatImporter) -> (Import Result ID: '5b705aeed4a27da3f25f67d9ee592c43') in 0.0014021 seconds [static dependencies only]. Details - ImportResultOutputID=f654ab8ab224d5707ac110ada8a8dda7 DependenciesID=40e0b0282345ecfcf96a9fe8b9f2e5e5 StaticDependenciesID=02b0ad228f73859c5006e7f19c05743b 
+Start importing Assets/Resources/Loadout/Professions/ManaPhilter.asset using Guid(9f35f142f932b244bbf10592e7ead6af) (NativeFormatImporter) -> (Import Result ID: 'f820b65060432918f0e49527c9ade909') in 0.0012624 seconds [static dependencies only]. Details - ImportResultOutputID=bacf88dd1113adcc6127bd5eaf60bb14 DependenciesID=ad0c53bf188bb463bcfed82572ee35f4 StaticDependenciesID=8affe209a7476f7a45f7e83626bb9d7c 
+Asset Pipeline Refresh (id=2eb682535dcf6b84891790161002891d): Total: 0.064 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+PROFESSIONS built 9 items in Assets/Resources/Loadout/Professions
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ProfessionItemsBuild:Build () (at Assets/Editor/ProfessionItemsBuild.cs:43)
+
+(Filename: Assets/Editor/ProfessionItemsBuild.cs Line: 43)
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+[Project] Loading completed in 19.138 seconds
+	Project init time: 				17.398 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.201 seconds
+		Asset Database init time: 		0.144 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			0.634 seconds
+		Unity extensions init time: 	0.006 seconds
+		Asset Database refresh time: 	13.917 seconds
+	Scene opening time: 			1.506 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797390907125,"processId":45208,"projectLoad":19.1381965,"projectInit":17.3981909,"templateInit":0.0,"packageManagerInit":0.2014888,"assetDatabaseInit":0.144075,"globalIlluminationInit":0.0020729,"assembliesLoad":0.6344576,"unityExtensionsInit":0.0060778,"assetDatabaseRefresh":13.9172246,"sceneOpening":1.5063188}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797390907125,"processId":45208,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+Asset Pipeline Refresh (id=925e23d741254894bb79caf7527dd878): Total: 0.039 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[Licensing::Client] Successfully resolved entitlement details
+Couldn't find a readme
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ReadmeEditor:SelectReadme () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:59)
+ReadmeEditor:SelectReadmeAutomatically () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:26)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs Line: 59)
+
+Opening scene 'Assets/Scenes/CampScene.unity'
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/CampScene.unity'
+	Deserialize:            3.574 ms
+	Integration:            228.418 ms
+	Integration of assets:  0.016 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   232.016 ms
+Unloading 183 unused Assets / (17.7 MB). Loaded Objects now: 8249.
+Memory consumption went from 235.1 MB to 217.4 MB.
+Total: 5.137700 ms (FindLiveObjects: 0.321200 ms CreateObjectMapping: 0.088400 ms MarkObjects: 4.494900 ms  DeleteObjects: 0.232400 ms)
+
+Opening scene 'Assets/Scenes/DungeonScene.unity'
+Unloading 16 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/DungeonScene.unity'
+	Deserialize:            1.794 ms
+	Integration:            164.355 ms
+	Integration of assets:  0.007 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   166.168 ms
+Unloading 27 unused Assets / (3.8 KB). Loaded Objects now: 8271.
+Memory consumption went from 216.7 MB to 216.7 MB.
+Total: 4.771500 ms (FindLiveObjects: 0.314600 ms CreateObjectMapping: 0.078500 ms MarkObjects: 4.344900 ms  DeleteObjects: 0.032700 ms)
+
+Opening scene 'Assets/Scenes/GuildScene.unity'
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/GuildScene.unity'
+	Deserialize:            0.924 ms
+	Integration:            167.857 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   168.792 ms
+Unloading 39 unused Assets / (4.9 KB). Loaded Objects now: 8450.
+Memory consumption went from 225.2 MB to 225.2 MB.
+Total: 4.968400 ms (FindLiveObjects: 0.342900 ms CreateObjectMapping: 0.078900 ms MarkObjects: 4.501700 ms  DeleteObjects: 0.044100 ms)
+
+Asset Pipeline Refresh (id=2ac28d8986f05c844addaddc248fccf9): Total: 0.008 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+[UnityConnectServicesConfig] config is NOT valid, switching to default
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.023s, timestamps: [19.142 - 19.165]
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+TrimDiskCacheJob: Current cache size 0mb

@@ -1,0 +1,6 @@
+WeaponScalingCheck.Scaling               exit 1    failLines 0  CSerr 0  154s
+SkillsCheck.Rules                        exit 0  SK results 67 checks, 0 failures  failLines 1  CSerr 0  20s
+SkillsCheck.Library                      exit 1  SK results 77 checks, 3 failures  failLines 3  CSerr 0  33s
+SkillsCheck.Casting                      exit 0  SK results 24 checks, 0 failures  failLines 0  CSerr 0  27s
+SkillsCheck.Camp                         exit 0  SK results 10 checks, 0 failures  failLines 0  CSerr 0  18s
+SkillsCheck.Guild                        exit 0  SK results 12 checks, 0 failures  failLines 0  CSerr 0  15s

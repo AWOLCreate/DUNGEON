@@ -1,0 +1,906 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T16:08:05.9000994Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-15T16:08:05Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+PhaseXWorld.Check
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB161-World.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [35888]  Target information:
+
+Player connection [35888]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 2500740891 [EditorId] 2500740891 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [35888] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [35888] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              0692cfdf68bb41a38852ee0bb1cc4cd4
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 3828714282858204181
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T16:08:05.9744054Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.08s
+[Package Manager] Connected to IPC stream "Upm-42104" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56104
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002398 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.246 seconds
+Domain Reload Profiling: 545ms
+	BeginReloadAssembly (97ms)
+		CreateAndSetChildDomain (18ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (48ms)
+	LoadAllAssembliesAndSetupDomain (120ms)
+		LoadAssemblies (76ms)
+		AnalyzeDomain (114ms)
+			TypeCache.Refresh (113ms)
+				TypeCache.ScanAssembly (105ms)
+	FinalizeReload (248ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (28ms)
+			BeforeProcessingInitializeOnLoad (51ms)
+			ProcessInitializeOnLoadAttributes (63ms)
+			ProcessInitializeOnLoadMethodAttributes (61ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s267ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.24 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.569153s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.135 seconds
+Domain Reload Profiling: 2899ms
+	BeginReloadAssembly (269ms)
+		DisableScriptedObjects (22ms)
+		CreateAndSetChildDomain (143ms)
+	RebuildCommonClasses (28ms)
+	RebuildNativeTypeToScriptingClass (9ms)
+	initialDomainReloadingComplete (54ms)
+	LoadAllAssembliesAndSetupDomain (403ms)
+		LoadAssemblies (283ms)
+		AnalyzeDomain (190ms)
+			TypeCache.Refresh (133ms)
+				TypeCache.ScanAssembly (126ms)
+			BuildScriptInfoCaches (45ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2136ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (20ms)
+			BeforeProcessingInitializeOnLoad (125ms)
+			ProcessInitializeOnLoadAttributes (1598ms)
+			ProcessInitializeOnLoadMethodAttributes (78ms)
+			AfterProcessingInitializeOnLoad (10ms)
+		AwakeInstancesAfterBackupRestoration (10ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=c57e4570ea4909e45a4d8377a14ee387): Total: 4.019 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2594 ms
+		Asset DB Callback time: managed=18 ms, native=22 ms
+		Scripting: domain reloads=1, domain reload time=770 ms, compile time=570 ms, other=42 ms
+		Project Asset Count: scripts=1460, non-scripts=4044
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 24.058ms
+	ApplyChangesToAssetFolders: 0.465ms
+	Scan: 196.673ms
+	CategorizeScriptCompilationAssets: 38.214ms
+	ProcessAssetsWithTransientArtifactChanges: 59.799ms
+	CategorizeAssets: 45.193ms
+	CompileScripts: 570.193ms
+	ImportOutOfDateAssets: 2143.088ms (2141.295ms without children)
+		UnloadImportedAssets: 0.859ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.618ms
+		OnDemandSchedulerStart: 0.293ms
+	PostProcessAllAssets: 18.749ms
+		MonoPostProcessAllAssets: 18.705ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.375ms
+			SyncVS.PostprocessSyncProject 2.111ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.259ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.101ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.482ms
+			CinemachineSettings.OnPostprocessAllAssets 0.246ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.196ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.160ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.145ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.142ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.107ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.094ms
+	UnloadStreamsBegin: 1.155ms
+	PersistCurrentRevisions: 0.108ms
+	GenerateScriptTypeHashes: 3.120ms
+	GenerateScriptTypeSerializationHashes: 5.426ms
+	Untracked: 907.582ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2016.426ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 85 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7171 unused Assets / (15.2 MB). Loaded Objects now: 7910.
+Memory consumption went from 236.3 MB to 221.1 MB.
+Total: 8.575500 ms (FindLiveObjects: 0.465600 ms CreateObjectMapping: 0.175300 ms MarkObjects: 4.043100 ms  DeleteObjects: 3.889700 ms)
+
+Start importing Assets/Resources/Kista/Fortress.asset using Guid(2009a1eea4d75fc4998b95751b4551db) (NativeFormatImporter) -> (Import Result ID: 'b3563fff87a5fcdf1d0ef172586e7a2d') in 0.0090323 seconds [static dependencies only]. Details - ImportResultOutputID=1819cde8b8f902965c465a8ba267f978 DependenciesID=c653de11bbc292e381d386ff6be17d43 StaticDependenciesID=b0182cd3b7cc1461902267014851e820 
+Start importing Assets/Resources/World/CathedralBiome.asset using Guid(e01d0eedadf9037419d66913136e7143) (NativeFormatImporter) -> (Import Result ID: '35e8e41869bfa36b63c2f799e733dd1f') in 0.0047515 seconds [static dependencies only]. Details - ImportResultOutputID=a4f70ed1e2b262bf7ffbe7f497586602 DependenciesID=cb8916affb3fd6a1352fd2728bdc69e9 StaticDependenciesID=ac35e08338ac52b7c4876b9963917c3f 
+Start importing Assets/Resources/Kista/Ruins.asset using Guid(818392f396f8b7542842f84827093e30) (NativeFormatImporter) -> (Import Result ID: '166aa9aa9c097e3d05e6f7ad12c4f828') in 0.004292 seconds [static dependencies only]. Details - ImportResultOutputID=a0e3a6d2b70697ce913d1efae829b602 DependenciesID=157ab7187f9860a259c4a9915ed8fff7 StaticDependenciesID=086823b41a425b33be98aa2875c2da7b 
+Start importing Assets/Resources/World/Citadel.asset using Guid(a13739b6d0e67b847b67c44cba217a07) (NativeFormatImporter) -> (Import Result ID: 'e88cc5693e77bc7cf5d2cba45d701d81') in 0.0043405 seconds [static dependencies only]. Details - ImportResultOutputID=f82f01babaa18ed658eb406fccc4df14 DependenciesID=728c63cc941b8f937b68fbc5b5d4a8f8 StaticDependenciesID=5352319a1574d46f9bb2643846e3f28e 
+Start importing Assets/Resources/World/Grove.asset using Guid(029ee387486b33145bfa8c64092c10e4) (NativeFormatImporter) -> (Import Result ID: '4ed325db222554de9ebcc85ea02d3db8') in 0.0039379 seconds [static dependencies only]. Details - ImportResultOutputID=7ba1a2c47ebb614107e2e29533bda79d DependenciesID=6bd7e5a3eea697590ead6494785ae85a StaticDependenciesID=0d1c4c576abb02469764d3de6caf739a 
+Start importing Assets/Resources/World/Abyss.asset using Guid(93cc761a3eb7e45449e54436f41b4251) (NativeFormatImporter) -> (Import Result ID: 'fabcb968391bcf1d229f5918794b094a') in 0.0036297 seconds [static dependencies only]. Details - ImportResultOutputID=de3deee20637f40b10c5c6f6f498c78e DependenciesID=f0edd2f44d85d2ebf03b5e2634a975ce StaticDependenciesID=54f0a4adf10f1c1c4df6f55285552c49 
+Start importing Assets/Resources/World/GroveBiome.asset using Guid(977e3c6d75ca91648aa9a5764b58702b) (NativeFormatImporter) -> (Import Result ID: 'd73de42272657a3dfb3e52238b4ad0c8') in 0.0044508 seconds [static dependencies only]. Details - ImportResultOutputID=25162344063b611692b698b950642016 DependenciesID=19629e58971b528d34feb04be15be8e6 StaticDependenciesID=84e282aee7cf8b65b240f7dd63618523 
+Start importing Assets/Resources/World/CitadelBiome.asset using Guid(6be9a1613f010174494ac66a6fc4843d) (NativeFormatImporter) -> (Import Result ID: 'fa8b67d3ebf21d8d4bb316b9adc5909d') in 0.0038178 seconds [static dependencies only]. Details - ImportResultOutputID=8d0b3438cd81d970794a6e11e637e5ae DependenciesID=445f827b4f08640754d7c8d6df6b7562 StaticDependenciesID=62275f8983125763a1e83bfbdea2d203 
+Start importing Assets/Resources/World/HollowdeepDepths.asset using Guid(bb63abf675b90014ba52cd4470c46783) (NativeFormatImporter) -> (Import Result ID: '53c37c65cd0d0119308d494c76405399') in 0.0040222 seconds [static dependencies only]. Details - ImportResultOutputID=1c749f8e700cc160c7a403822dc9ab4f DependenciesID=4b8a5c1253a97abd08888c1bf836eecd StaticDependenciesID=505c69d3f8dd174b445e7b5af94d6f5f 
+Start importing Assets/Resources/World/HollowdeepBiome.asset using Guid(fb623ee8b66a9be4f922684fac0526f6) (NativeFormatImporter) -> (Import Result ID: '461311254e069d6a2690b9e74aa4b56e') in 0.0040543 seconds [static dependencies only]. Details - ImportResultOutputID=47f79b8cd2d9948ddb4437fd280fc7d1 DependenciesID=3677d6d9007fe2e6c92c07404323b17c StaticDependenciesID=6179b6bd1697dda793b3f014a0f3abe1 
+Start importing Assets/Resources/World/AbyssBiome.asset using Guid(8c42cd92bed7d994eb851d180eae1925) (NativeFormatImporter) -> (Import Result ID: '0a9442f1f24bfe8d18ff5be8b754db2b') in 0.0038485 seconds [static dependencies only]. Details - ImportResultOutputID=7848bce4a7de7194493b568e57756c1b DependenciesID=919976b678600c963e7c14b7bc3e4cb0 StaticDependenciesID=313eb9db4e82e27a15c1158948ff3b37 
+Start importing Assets/Resources/World/Cathedral.asset using Guid(cc2cf10b6ee1356439f028baddc0b7b1) (NativeFormatImporter) -> (Import Result ID: '6fa9d229a14150e8befd791431d7ef5c') in 0.0040147 seconds [static dependencies only]. Details - ImportResultOutputID=c6a9694d053cfdb72f466396d9cb7c45 DependenciesID=b03e97b53f4851c3d8afece223d04c06 StaticDependenciesID=dccce6edb3091814968026ed88da8061 
+Start importing Assets/Resources/World/Hollowdeep.asset using Guid(1d832683a17dd184ea55e4ef693093af) (NativeFormatImporter) -> (Import Result ID: '3f385d55ec87880daf51bbb1f9e2b525') in 0.0040779 seconds [static dependencies only]. Details - ImportResultOutputID=2951520a86d0c4a12b04185cbeb0b246 DependenciesID=5f760569ace1a285d815b355becff418 StaticDependenciesID=e2d2636a879974ab250fa0f7126da452 
+Asset Pipeline Refresh (id=d99b3ba781d6ff64589d3b3ad62ca5b7): Total: 0.221 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+X world built 6
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld:Build () (at Assets/Editor/PhaseXWorld.cs:131)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:219)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 131)
+
+X PASS six destinations are defined (6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:222)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS destination ids are unique
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:223)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS destination order is unique
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:224)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS roadmap order matches the specification
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:225)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS difficulty ranges match the specification
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:228)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Kista is first on the expedition table
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:229)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Kista can be entered by a new adventurer ()
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:230)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS with nothing selected the active destination is Kista
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:231)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Drowned Cathedral is not shown on the expedition table
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:234)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Drowned Cathedral cannot be entered (Uncharted)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:235)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Drowned Cathedral carries its design definition
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:236)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Weeping Grove is not shown on the expedition table
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:234)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Weeping Grove cannot be entered (Uncharted)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:235)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Weeping Grove carries its design definition
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:236)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Shattered Citadel is not shown on the expedition table
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:234)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Shattered Citadel cannot be entered (Uncharted)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:235)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Shattered Citadel carries its design definition
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:236)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Nameless Abyss is not shown on the expedition table
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:234)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Nameless Abyss cannot be entered (Uncharted)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:235)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS The Nameless Abyss carries its design definition
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:236)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep has its four depth regions in order
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:239)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS every Hollowdeep depth band belongs to a region
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:241)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep's boss signal differs from Kista's
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:242)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep asks for rank D
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:243)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS an Initiate is refused a rank D destination (Requires guild rank D)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:246)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS a rank D adventurer is admitted
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:249)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS the introductory contract admits an Initiate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:251)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS an unfinished destination is refused whatever the rank
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:254)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Kista's boss comes from its biome definition
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:257)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS every Kista depth band belongs to a region
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:258)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep's generation profile lays out and validates for 60 seeds over 3 days (23 to 29 rooms)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:299)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS most three-day Hollowdeep expeditions reach the foundry or below (60 of 60)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:300)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep is on the expedition table exactly when charted (True)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:301)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Hollowdeep is second on the expedition table, after Kista
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:304)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS a new adventurer is refused Hollowdeep until rank D (Requires guild rank D)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:305)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS a rank D adventurer may enter Hollowdeep
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:307)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS a biome's dressing never changes the generated layout (40 seeds, 3 days)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:310)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS the same seed dresses the same way twice
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:311)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS Kista rooms carry no biome module
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:312)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS every Hollowdeep expedition starts at the adit
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:313)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS every Hollowdeep room takes a module from its own depth region (896 rooms)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:314)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS the boss arena takes its region's arena module and nothing else does (35 arenas)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:315)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X PASS generation uses a spread of Hollowdeep modules (23 distinct)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld/<>c__DisplayClass11_0:<Check>g__Ok|0 (bool,string) (at Assets/Editor/PhaseXWorld.cs:218)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:316)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 218)
+
+X results 43 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseXWorld:Check () (at Assets/Editor/PhaseXWorld.cs:317)
+
+(Filename: Assets/Editor/PhaseXWorld.cs Line: 317)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797350896051,"processId":42104,"allocatedMemory":19538287,"memoryLabels":[{"Default":209499},{"Permanent":15276},{"NewDelete":65379},{"Thread":4230384},{"Manager":32717},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":14934},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":7376},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":106297},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8913412},{"EditorGi":328},{"UnityConnect":37753},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

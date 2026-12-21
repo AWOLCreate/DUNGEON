@@ -1,0 +1,78 @@
+UiShots script 'phases', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+camp to dungeon command cover True
+shot phase_dungeon_loading saved 1280x720
+arrived DungeonScene, cover False, caption True, health 79
+shot phase_dungeon saved 1280x720
+direct dungeon to guild refused
+arrived CampScene, cover False, caption False, health 100
+shot phase_camp_return saved 1280x720
+shot phase_guild_loading saved 1280x720
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild saved 1280x720
+shot phase_camp_loading saved 1280x720
+arrived CampScene, cover False, caption True, health 100
+shot phase_camp saved 1280x720
+arrival skip caption False, cover False
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'phases', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+camp to dungeon command cover True
+shot phase_dungeon_loading saved 1280x720
+arrived DungeonScene, cover False, caption True, health 79
+shot phase_dungeon saved 1280x720
+direct dungeon to guild refused
+arrived CampScene, cover False, caption False, health 100
+shot phase_camp_return saved 1280x720
+shot phase_guild_loading saved 1280x720
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild saved 1280x720
+shot phase_camp_loading saved 1280x720
+arrived CampScene, cover False, caption True, health 100
+shot phase_camp saved 1280x720
+arrival skip caption False, cover False
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild_reduced saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'phases', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+camp to dungeon command cover True
+shot phase_dungeon_loading saved 1280x720
+arrived DungeonScene, cover False, caption True, health 79
+shot phase_dungeon saved 1280x720
+direct dungeon to guild refused
+arrived CampScene, cover False, caption False, health 100
+shot phase_camp_return saved 1280x720
+shot phase_guild_loading saved 1280x720
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild saved 1280x720
+shot phase_camp_loading saved 1280x720
+arrived CampScene, cover False, caption True, health 100
+shot phase_camp saved 1280x720
+arrival skip caption False, cover False
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild_reduced saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'phases', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+camp to dungeon command cover True
+shot phase_dungeon_loading saved 1280x720
+arrived DungeonScene, cover False, caption True, health 79
+shot phase_dungeon saved 1280x720
+direct dungeon to guild refused
+arrived CampScene, cover False, caption False, health 100
+shot phase_camp_return saved 1280x720
+shot phase_guild_loading saved 1280x720
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild saved 1280x720
+shot phase_camp_loading saved 1280x720
+arrived CampScene, cover False, caption True, health 100
+shot phase_camp saved 1280x720
+arrival skip caption False, cover False
+arrived GuildScene, cover False, caption True, health 100
+shot phase_guild_reduced saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

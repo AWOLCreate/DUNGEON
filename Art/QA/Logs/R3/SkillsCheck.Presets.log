@@ -1,0 +1,1817 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-16T03:49:35.3689327Z"
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-16T03:49:35Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.QAMirror
+-executeMethod
+SkillsCheck.Presets
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\QA\Logs\R3\SkillsCheck.Presets.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.QAMirror
+C:/Users/Titan/Documents/Dungeon/.QAMirror
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [43544]  Target information:
+
+Player connection [43544]  * "[IP] 10.0.0.229 [Port] 55506 [Flags] 2 [Guid] 3344479188 [EditorId] 3344479188 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [43544] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [43544] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              a90da6a9984f4e1cb09476def2ebbe07
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 1439393777315675813
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.11s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-16T03:49:35.4855111Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.13s
+[Package Manager] Connected to IPC stream "Upm-7560" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.QAMirror/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56560
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002436 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.248 seconds
+Domain Reload Profiling: 564ms
+	BeginReloadAssembly (93ms)
+		CreateAndSetChildDomain (5ms)
+	RebuildCommonClasses (26ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (52ms)
+	LoadAllAssembliesAndSetupDomain (136ms)
+		LoadAssemblies (85ms)
+		AnalyzeDomain (129ms)
+			TypeCache.Refresh (128ms)
+				TypeCache.ScanAssembly (119ms)
+	FinalizeReload (249ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (30ms)
+			BeforeProcessingInitializeOnLoad (55ms)
+			ProcessInitializeOnLoadAttributes (63ms)
+			ProcessInitializeOnLoadMethodAttributes (59ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.QAMirror
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s261ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.24 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.539338s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.178 seconds
+Domain Reload Profiling: 2871ms
+	BeginReloadAssembly (237ms)
+		DisableScriptedObjects (7ms)
+		CreateAndSetChildDomain (134ms)
+	RebuildCommonClasses (24ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (47ms)
+	LoadAllAssembliesAndSetupDomain (377ms)
+		LoadAssemblies (257ms)
+		AnalyzeDomain (188ms)
+			TypeCache.Refresh (129ms)
+				TypeCache.ScanAssembly (122ms)
+			BuildScriptInfoCaches (48ms)
+			ResolveRequiredComponents (8ms)
+	FinalizeReload (2178ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			BeforeProcessingInitializeOnLoad (112ms)
+			ProcessInitializeOnLoadAttributes (1791ms)
+			ProcessInitializeOnLoadMethodAttributes (72ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (7ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=c51a1bcb6f4607448be574faa64fddeb): Total: 3.877 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2546 ms
+		Asset DB Callback time: managed=21 ms, native=22 ms
+		Scripting: domain reloads=1, domain reload time=700 ms, compile time=540 ms, other=44 ms
+		Project Asset Count: scripts=1473, non-scripts=4434
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 24.358ms
+	ApplyChangesToAssetFolders: 0.461ms
+	Scan: 122.540ms
+	CategorizeScriptCompilationAssets: 42.197ms
+	ProcessAssetsWithTransientArtifactChanges: 49.245ms
+	CategorizeAssets: 43.157ms
+	CompileScripts: 540.201ms
+	ImportOutOfDateAssets: 2185.170ms (2183.491ms without children)
+		UnloadImportedAssets: 0.821ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.554ms
+		OnDemandSchedulerStart: 0.284ms
+	PostProcessAllAssets: 21.923ms
+		MonoPostProcessAllAssets: 21.882ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 9.523ms
+			SyncVS.PostprocessSyncProject 2.369ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.322ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.098ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.500ms
+			CinemachineSettings.OnPostprocessAllAssets 0.242ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.189ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.162ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.147ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.144ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.110ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.092ms
+	UnloadStreamsBegin: 1.026ms
+	PersistCurrentRevisions: 0.115ms
+	GenerateScriptTypeHashes: 2.997ms
+	GenerateScriptTypeSerializationHashes: 5.281ms
+	Untracked: 844.454ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2014.363ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 86 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7268 unused Assets / (15.6 MB). Loaded Objects now: 8000.
+Memory consumption went from 236.6 MB to 221.0 MB.
+Total: 9.517600 ms (FindLiveObjects: 0.546300 ms CreateObjectMapping: 0.163600 ms MarkObjects: 4.164300 ms  DeleteObjects: 4.641100 ms)
+
+Opening scene 'Assets/Scenes/CampScene.unity'
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/CampScene.unity'
+	Deserialize:            3.635 ms
+	Integration:            231.143 ms
+	Integration of assets:  0.019 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   234.807 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8214.
+Memory consumption went from 203.1 MB to 203.1 MB.
+Total: 4.542000 ms (FindLiveObjects: 0.309800 ms CreateObjectMapping: 0.099600 ms MarkObjects: 4.115300 ms  DeleteObjects: 0.016400 ms)
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+[Project] Loading completed in 9.843 seconds
+	Project init time: 				7.562 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.262 seconds
+		Asset Database init time: 		0.189 seconds
+		Global illumination init time: 	0.003 seconds
+		Assemblies load time: 			0.602 seconds
+		Unity extensions init time: 	0.021 seconds
+		Asset Database refresh time: 	3.878 seconds
+	Scene opening time: 			0.402 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797392983385,"processId":7560,"projectLoad":9.8433587,"projectInit":7.562249,"templateInit":0.0,"packageManagerInit":0.2615989,"assetDatabaseInit":0.1885282,"globalIlluminationInit":0.0027776,"assembliesLoad":0.6016352,"unityExtensionsInit":0.0210628,"assetDatabaseRefresh":3.8777513,"sceneOpening":0.4022055}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797392983385,"processId":7560,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.624 seconds
+Domain Reload Profiling: 1199ms
+	BeginReloadAssembly (331ms)
+		DisableScriptedObjects (27ms)
+		CreateAndSetChildDomain (222ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (42ms)
+	LoadAllAssembliesAndSetupDomain (172ms)
+		LoadAssemblies (84ms)
+		AnalyzeDomain (141ms)
+			TypeCache.Refresh (4ms)
+			BuildScriptInfoCaches (126ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (624ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			BeforeProcessingInitializeOnLoad (101ms)
+			ProcessInitializeOnLoadAttributes (213ms)
+			ProcessInitializeOnLoadMethodAttributes (59ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (36ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=f41dd24bb53f3974282064483d90dfa3): Total: 1.338 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=702 ms
+		Asset DB Callback time: managed=17 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=616 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1473, non-scripts=4434
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 1.704ms
+	ApplyChangesToAssetFolders: 0.215ms
+	ProcessAssetsWithTransientArtifactChanges: 3.563ms
+	CategorizeAssets: 42.863ms
+	CompileScripts: 0.928ms
+	ImportOutOfDateAssets: 630.914ms (629.373ms without children)
+		CollectScriptTypesHashes: 1.101ms
+		ReloadNativeAssets: 0.766ms
+		UnloadImportedAssets: 0.057ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.485ms
+		OnDemandSchedulerStart: 0.210ms
+	PostProcessAllAssets: 17.531ms
+		MonoPostProcessAllAssets: 17.527ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.099ms
+			SyncVS.PostprocessSyncProject 1.706ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.164ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.014ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.495ms
+			CinemachineSettings.OnPostprocessAllAssets 0.243ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.194ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.179ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.174ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.156ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.116ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.094ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.115ms
+	UnloadStreamsBegin: 0.173ms
+	PersistCurrentRevisions: 0.107ms
+	GenerateScriptTypeHashes: 4.021ms
+	GenerateScriptTypeSerializationHashes: 6.508ms
+	Untracked: 631.351ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            2.649 ms
+	Integration:            1310.904 ms
+	Integration of assets:  0.018 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   1313.582 ms
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 1163)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1164)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/CaravanZone.cs Line: 205)
+
+Asset Pipeline Refresh (id=3bbc40aa1ba457c4aac0a067e8ae787a): Total: 0.041 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Couldn't find a readme
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ReadmeEditor:SelectReadme () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:59)
+ReadmeEditor:SelectReadmeAutomatically () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:26)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs Line: 59)
+
+Start Indexing on Editor startup
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <f713e1c3c5f545ce9b1df47230f4f853>:0 
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__80.MoveNext () [0x00089] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) [0x00045] in <101642b95873440bbf9fec45cfcaa487>:0 
+  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) [0x00000] in <101642b95873440bbf9fec45cfcaa487>:0 
+  at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () [0x00005] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at UnityEditor.Search.SearchInit.IndexationOnStartup () [0x0000a] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at UnityEditor.EditorApplication.Internal_CallDelayFunctions () [0x00029] in <3b89d68715d841fd8878d2557b46f30d>:0 
+
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.016s, timestamps: [12.892 - 12.908]
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+SK PASS the camp hub is present
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:42)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: a new character starts with nothing
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:53)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: Knight chosen. Learned Shield Bash; received Wayfarer, Ward, Knight's Hauberk; 3 attribute points to spend.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:55)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: exactly Wayfarer, Ward, Knight's Hauberk, each once and equipped
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:60)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: one starting ability, Shield Bash (Martial), in slot 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:63)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: attributes at the base of 4, 3 points to spend
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:66)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: base health 100 and mana 100
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:67)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: choosing again gives nothing (This character already chose Knight.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:71)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: the Knight's Hauberk is on the body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:74)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: body visible, Wayfarer in hand
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:78)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+A Scavenger answers the bell. Wounds from sparring do not last; you yield at 45 % health.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:Ring () (at Assets/Scripts/CampHub.cs:425)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:84)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK PASS Knight: a Scavenger answers the Sparring Bell
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:87)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+Sparring Scavenger took damage: 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:302)
+AbilityCaster:Release (AbilityDefinition) (at Assets/Scripts/AbilityCaster.cs:369)
+AbilityCaster:Resolve () (at Assets/Scripts/AbilityCaster.cs:184)
+AbilityCaster:Update () (at Assets/Scripts/AbilityCaster.cs:75)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+SK PASS Knight: Shield Bash can be used in a fight and spends stamina (Recovering)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:117)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: Shield Bash has its effect (dealt 8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:118)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+PlayerHumanoid took damage: 2
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 33
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 33
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger died
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:Die () (at Assets/Scripts/Health.cs:191)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:95)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 191)
+
+Carving enabled on Sparring Scavenger
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Carvable:EnableCarving () (at Assets/Scripts/Carvable.cs:145)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:628)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Carvable.cs Line: 145)
+
+Bout won. Ring the bell for the next partner.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:EndBout (string) (at Assets/Scripts/CampHub.cs:443)
+CampHub:Update () (at Assets/Scripts/CampHub.cs:478)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK preset Knight bout: scavenger 60 hp, won True in 7.2s, swings 4, guards 2, casts 1, player hp 100->100, result 'Bout won. Ring the bell for the next partner.'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:138)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PresetCheck.cs Line: 138)
+
+SK PASS Knight: beats a Scavenger alone in 7.2s with the starting kit (4 swings, 2 guards, 1 casts; Bout won. Ring the bell for the next partner.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:139)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: learns Arcane Bolt (Arcane)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: learns Healing Light (Divine)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Knight: equips them alongside the first
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:146)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: a new character starts with nothing
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:53)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: Mage chosen. Learned Arcane Bolt; received Apprentice's Staff, Apprentice's Robe; 3 attribute points to spend.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:55)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: exactly Apprentice's Staff, Apprentice's Robe, each once and equipped
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:60)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: one starting ability, Arcane Bolt (Arcane), in slot 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:63)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: attributes at the base of 4, 3 points to spend
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:66)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: base health 100 and mana 100
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:67)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: choosing again gives nothing (This character already chose Mage.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:71)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: the Apprentice's Robe is on the body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:74)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: body visible, Apprentice's Staff in hand
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:78)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+A Scavenger answers the bell. Wounds from sparring do not last; you yield at 45 % health.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:Ring () (at Assets/Scripts/CampHub.cs:425)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:84)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK PASS Mage: a Scavenger answers the Sparring Bell
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:87)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+Sparring Scavenger took damage: 18
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+AbilityCaster:Hurt (MonsterBrain,AbilityDefinition,int,UnityEngine.Vector3,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:302)
+AbilityCaster:ProjectileImpact (AbilityDefinition,UnityEngine.Vector3,UnityEngine.Vector3,MonsterBrain,UnityEngine.Vector3) (at Assets/Scripts/AbilityCaster.cs:536)
+SpellEffect:Fly () (at Assets/Scripts/SpellEffect.cs:135)
+SpellEffect:Update () (at Assets/Scripts/SpellEffect.cs:107)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+SK PASS Mage: Arcane Bolt can be used in a fight and spends mana (Recovering)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:117)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: Arcane Bolt has its effect (dealt 18)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:118)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+PlayerHumanoid took damage: 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+PlayerHumanoid took damage: 5
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+PlayerHumanoid took damage: 5
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+PlayerHumanoid took damage: 5
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger died
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:Die () (at Assets/Scripts/Health.cs:191)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:95)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 191)
+
+Carving enabled on Sparring Scavenger
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Carvable:EnableCarving () (at Assets/Scripts/Carvable.cs:145)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:628)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Carvable.cs Line: 145)
+
+Bout won. Ring the bell for the next partner.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:EndBout (string) (at Assets/Scripts/CampHub.cs:443)
+CampHub:Update () (at Assets/Scripts/CampHub.cs:478)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK preset Mage bout: scavenger 60 hp, won True in 8.5s, swings 4, guards 4, casts 1, player hp 100->100, result 'Bout won. Ring the bell for the next partner.'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:138)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PresetCheck.cs Line: 138)
+
+SK PASS Mage: beats a Scavenger alone in 8.5s with the starting kit (4 swings, 4 guards, 1 casts; Bout won. Ring the bell for the next partner.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:139)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: learns Shield Bash (Martial)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: learns Healing Light (Divine)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Mage: equips them alongside the first
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:146)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: a new character starts with nothing
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:53)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: Priest chosen. Learned Healing Light; received Pilgrim's Mace, Holy Symbol, Pilgrim's Vestments; 3 attribute points to spend.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:55)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: exactly Pilgrim's Mace, Holy Symbol, Pilgrim's Vestments, each once and equipped
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:60)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: one starting ability, Healing Light (Divine), in slot 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:63)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: attributes at the base of 4, 3 points to spend
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:66)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: base health 100 and mana 100
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:67)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: choosing again gives nothing (This character already chose Priest.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:71)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: the Pilgrim's Vestments is on the body
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:74)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: body visible, Pilgrim's Mace in hand
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:78)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+A Scavenger answers the bell. Wounds from sparring do not last; you yield at 45 % health.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:Ring () (at Assets/Scripts/CampHub.cs:425)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:84)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK PASS Priest: a Scavenger answers the Sparring Bell
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:87)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+PlayerHumanoid took damage: 30
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:104)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+PlayerHumanoid took damage: 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at Assets/Scripts/MonsterBrain.cs:717)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:616)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+SK PASS Priest: Healing Light can be used in a fight and spends mana (Recovering)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:117)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: Healing Light has its effect (healed 21)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:118)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+Sparring Scavenger took damage: 30
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger took damage: 30
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+Sparring Scavenger died
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:Die () (at Assets/Scripts/Health.cs:191)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:95)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:545)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:521)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 191)
+
+Carving enabled on Sparring Scavenger
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Carvable:EnableCarving () (at Assets/Scripts/Carvable.cs:145)
+MonsterBrain:Pose () (at Assets/Scripts/MonsterBrain.cs:628)
+MonsterBrain:Update () (at Assets/Scripts/MonsterBrain.cs:602)
+
+(Filename: Assets/Scripts/Carvable.cs Line: 145)
+
+Bout won. Ring the bell for the next partner.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:Notify (string) (at Assets/Scripts/RunManager.cs:2198)
+RunManager:PostNotice (string) (at Assets/Scripts/RunManager.cs:1017)
+CampHub:Say (string) (at Assets/Scripts/CampHub.cs:430)
+CampHub:EndBout (string) (at Assets/Scripts/CampHub.cs:443)
+CampHub:Update () (at Assets/Scripts/CampHub.cs:478)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 2198)
+
+SK preset Priest bout: scavenger 60 hp, won True in 5.4s, swings 2, guards 0, casts 1, player hp 100->100, result 'Bout won. Ring the bell for the next partner.'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:138)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PresetCheck.cs Line: 138)
+
+SK PASS Priest: beats a Scavenger alone in 5.4s with the starting kit (2 swings, 0 guards, 1 casts; Bout won. Ring the bell for the next partner.)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:139)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: learns Shield Bash (Martial)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: learns Arcane Bolt (Arcane)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:145)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS Priest: equips them alongside the first
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:146)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK PASS another delver's pack is separate: what one receives the other does not (gave True, theirs 4, mine 3->3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Ok (bool,string) (at Assets/Editor/SkillsCheck.cs:20)
+SkillsCheck/<PresetRun>d__7:MoveNext () (at Assets/Editor/PresetCheck.cs:156)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:692)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 20)
+
+SK results 50 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:23)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:696)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/SkillsCheck.cs Line: 23)
+
+Clearing [Bangers SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:696)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: 'ef715491761e5469e77fbb5711f2bda0') in 0.0069134 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=e5d7cf7eebd0c412256beffe3b105fa1 StaticDependenciesID=18c9d6f8e3768991382a119818a95030 
+Asset Pipeline Refresh (id=bde607575a0cc5441a8ba8fe54bad600): Total: 0.156 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SkillsCheck:Finish () (at Assets/Editor/SkillsCheck.cs:27)
+SkillsCheck:Tick () (at Assets/Editor/SkillsCheck.cs:696)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/SkillsCheck.cs line 27]
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797392989119,"processId":7560,"allocatedMemory":20444954,"memoryLabels":[{"Default":208850},{"Permanent":15276},{"NewDelete":67203},{"Thread":4230344},{"Manager":33101},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850226},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":23925},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":7377},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111869},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8913124},{"EditorGi":328},{"UnityConnect":37777},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

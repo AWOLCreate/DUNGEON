@@ -1,0 +1,125 @@
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+shot overnight saved 1280x720
+return True, 
+shot return saved 1280x720
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.6 s
+overnight True, day 2, 
+shot overnight saved 1920x1080
+return True, 
+shot return saved 1920x1080
+skip: caption False, journal True, day 3
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1920x1080
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+caption visible True, journal False
+shot overnight saved 1920x1080
+return True, 
+caption visible True, journal False
+shot return saved 1920x1080
+skip: caption False, journal True, day unchanged True
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1920x1080
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+caption visible True, journal False
+shot overnight saved 1280x720
+return True, 
+caption visible True, journal False
+shot return saved 1280x720
+skip: caption True, journal False, day unchanged True
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+caption visible True, journal False
+shot overnight saved 1280x720
+return True, 
+caption visible True, journal False
+shot return saved 1280x720
+skip: caption False, journal True, day unchanged True
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+caption visible True, journal False
+shot overnight saved 1280x720
+shot overnight_hold saved 1280x720
+return True, 
+caption visible True, journal False
+shot return saved 1280x720
+shot return_hold saved 1280x720
+skip: caption False, journal True, day unchanged True
+scene DungeonScene ready in 3.3 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'hud', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.4 s
+shot camp_hud saved 1280x720
+scene DungeonScene ready in 3.5 s
+overnight True, day 2, 
+caption visible True, journal False
+shot overnight saved 1280x720
+shot overnight_hold saved 1280x720
+return True, 
+caption visible True, journal False
+shot return saved 1280x720
+shot return_hold saved 1280x720
+skip: caption False, journal True, day unchanged True
+scene DungeonScene ready in 3.2 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot dungeon_hud saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

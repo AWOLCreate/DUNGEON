@@ -1,0 +1,1160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesStaff
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: SwordReady
+  guard: SwordBlock
+  draw: Draw
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.16
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: staff.Stab
+    clip: Stab
+    swingCue: Cut
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.5667
+    damageScale: 0.9
+    postureScale: 0.68
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.SlashR
+    - staff.Chop
+    - staff.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.Sweep
+    clip: Sweep
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.73333335
+    damageScale: 1
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.39
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.Chop
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 9.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.Stab2
+    clip: Stab
+    swingCue: Cut
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.5667
+    damageScale: 1.15
+    postureScale: 0.68
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.SlashR
+    - staff.Chop
+    - staff.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: staff.Sweep2
+    clip: Sweep
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.73333335
+    damageScale: 1.6
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.39
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.Chop
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 9.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  rushLight:
+    id: staff.RunCut
+    clip: RunCut
+    swingCue: Cut
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.73333335
+    damageScale: 1.17
+    postureScale: 0.8
+    active: {x: 0.32, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.9
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 1.43
+    stagger: 0.54
+    stamina: 12.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: staff.Lunge
+    clip: Lunge
+    swingCue: Cleave
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.93333334
+    damageScale: 1.63
+    postureScale: 0.8
+    active: {x: 0.37, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.82, y: 0.91}
+    commit: 0
+    movement: 0.84
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 2.7299998
+    stagger: 1.1
+    stamina: 20.400002
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: staff.SlashL
+    clip: SlashL
+    swingCue: ReturnCut
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashR
+    - staff.Chop
+    - staff.Undercut
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.SlashR
+    clip: SlashR
+    swingCue: Cut
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6333
+    damageScale: 1.05
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.Chop
+    - staff.Undercut
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.Chop
+    clip: Chop
+    swingCue: Cut
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6667
+    damageScale: 1.15
+    postureScale: 0.92
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.SlashR
+    - staff.Undercut
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 8.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.Undercut
+    clip: Undercut
+    swingCue: ReturnCut
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.7
+    damageScale: 1.1
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.SlashR
+    - staff.Chop
+    - staff.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 8.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.Stab3
+    clip: Stab
+    swingCue: Cut
+    context: 0
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.5667
+    damageScale: 1
+    postureScale: 0.68
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.4
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - staff.SlashL
+    - staff.SlashR
+    - staff.Chop
+    - staff.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: staff.LowSweep
+    clip: LowSweep
+    swingCue: Sweep
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.25
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 9.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.RisingCut
+    clip: RisingCut
+    swingCue: Cleave
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.9333
+    damageScale: 1.7
+    postureScale: 1
+    active: {x: 0.38, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.15
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 2.34
+    stagger: 0.9
+    stamina: 17
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.SlideCut
+    clip: SlideCut
+    swingCue: Sweep
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.7333
+    damageScale: 1.25
+    postureScale: 0.8
+    active: {x: 0.34, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 1.3
+    stagger: 0.5
+    stamina: 14.450001
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: staff.DownStrike
+    clip: DownStrike
+    swingCue: Cut
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.7
+    damageScale: 1.3
+    postureScale: 0.8
+    active: {x: 0.34, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 1.3
+    stagger: 0.5
+    stamina: 17
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: staff.AirCleave
+    clip: AirCleave
+    swingCue: Cleave
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.9333
+    damageScale: 1.9
+    postureScale: 1.04
+    active: {x: 0.36, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.4
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 2.86
+    stagger: 1.1
+    stamina: 22.1
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: staff.RetreatCut
+    clip: RetreatCut
+    swingCue: Cut
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6667
+    damageScale: 0.95
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.85
+    rotation: 0.65
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: staff.StepSweepL
+    clip: StepSweepL
+    swingCue: Sweep
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 9.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: staff.StepSweepR
+    clip: StepSweepR
+    swingCue: Sweep
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 9.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: staff.SideCutL
+    clip: SideCutL
+    swingCue: Cut
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.7
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.SideCutR
+    clip: SideCutR
+    swingCue: ReturnCut
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.7
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.BackSlash
+    clip: BackSlash
+    swingCue: ReturnCut
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.6
+    damageScale: 1
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 6.8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.LungeThrust
+    clip: LungeThrust
+    swingCue: Cut
+    context: 8
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.56
+    damageScale: 1.15
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.75
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.585
+    stagger: 0.2
+    stamina: 7.65
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: staff.PunishCut
+    clip: PunishCut
+    swingCue: Cleave
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.56
+    damageScale: 1.5
+    postureScale: 1.2800001
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 1.5600001
+    stagger: 0.8
+    stamina: 4.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: staff.RiposteCut
+    clip: RiposteCut
+    swingCue: ReturnCut
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.02
+    duration: 0.5
+    damageScale: 1.4
+    postureScale: 1.2
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.8
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 1.3
+    stagger: 0.7
+    stamina: 4.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: staff.SwordFinisher
+    clip: SwordFinisher
+    swingCue: Cleave
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: 0
+    hitStop: 0.02
+    duration: 0.93
+    damageScale: 1.8
+    postureScale: 0.8
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.35
+    rotation: 0.4
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.9
+    radius: 0.055
+    knockback: 0.78000003
+    stagger: 1
+    stamina: 10.200001
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.45
+  guardArc: 130
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

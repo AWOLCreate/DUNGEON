@@ -1,0 +1,47 @@
+UiShots script 'pack2', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+pack: Chainmail Hauberk (equipped), Traveler's Trousers (equipped), Traveler's Boots (equipped), Ashen Greatsword (equipped), Wayfarer, Ward (equipped), Knight's Hauberk, Arrow x5, Pilgrim's Mace, Ashen Greatsword, Apprentice Robe
+I key: open True menu True cursor None visible True view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+arrows: right 1, down 7, up and left back to 0
+Tab then down: zone 1 action 1 of 3 (Move / merge)
+shot pack2_01_keys_action_focus saved 1280x720
+Enter on Move / merge: moving True; Escape: moving False, open True, pack changed False
+  pointer mouseDown at 96,261: selected 8 dragging False moving False
+  pointer mouseUp at 96,261: selected 8 dragging False moving False
+Move again: moving True; right mouse button over slot 0: moving False, open True, pack changed False, still chosen True
+  pointer mouseDown at 216,261: selected 8 dragging False moving False
+dragging True; right mouse button: dragging False, pack changed False
+Escape with nothing in hand: open False menu False cursor Locked visible False
+mid-open: 65 ms after the command of a 160 ms opening; selected 8, open True
+shot pack2_02_mid_open saved 1280x720
+reduced motion: 7 ms after the command (one frame)
+shot pack2_03_reduced_motion_first_frame saved 1280x720
+sheathe Ashen Greatsword: done True, sheathed True, equipped True
+shot pack2_04_stowed saved 1280x720
+draw again: sheathed False
+arrows carried over the main hand: dragging True, fits False
+shot pack2_05_invalid_hand_hover saved 1280x720
+compare Ashen Greatsword with Ashen Greatsword: Condition 76% -> 100% (1)
+shot pack2_06_compare_weapon saved 1280x720
+compare Apprentice Robe with Chainmail Hauberk: Defence 9% -> 2% (-1); Effort 3% -> 0% (1); Condition 97% -> 100% (1); Weight 8 lb -> 2.2 lb (1)
+shot pack2_07_compare_armour saved 1280x720
+long name, worn: Oathkeeper's Reforged Sovereign Mace of the Azure Depths condition 15 %
+shot pack2_08_long_name_worn saved 1280x720
+broken: Chainmail Hauberk condition 0 %
+shot pack2_09_broken saved 1280x720
+31 items, 2 pages; Page Down: page 2, selected 24
+shot pack2_10_second_page saved 1280x720
+carrying Traveler's Trousers and resting on the next-page arrow: page 1 -> 2 after 0.46 s, still carrying True, still chosen True
+shot pack2_11_dwell_turned_page saved 1280x720
+  pointer mouseUp at 216,261: selected 26 dragging False moving False
+let go over slot 3 of page 2: dragging False, revision +1, Traveler's Trousers now in slot 26
+pad: right 1, down 7, top button zone 1, down action 1
+shot pack2_12_pad_action_focus saved 1280x720
+pad shoulders: page 2 then 1
+pad right button: open False menu False cursor Locked visible False view pos -29.125,257.542,467.177 rot 352.00,247.89,0.00 fov 40.0
+shot pack2_13_closed saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

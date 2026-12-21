@@ -1,0 +1,1677 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-16T03:05:15.1174008Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-16T03:05:15Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              49e2a90ddb5d41a8b5c7026242e786e1
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 6239260465521480186
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-16T03:05:15.1827998Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+PhaseIIITest.Clash
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB363-Clash.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [18272]  Target information:
+
+Player connection [18272]  * "[IP] 10.0.0.229 [Port] 55504 [Flags] 2 [Guid] 3228952354 [EditorId] 3228952354 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18272] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [18272] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-32484" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 1 unused hashed content files
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56484
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002315 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.321 seconds
+Domain Reload Profiling: 666ms
+	BeginReloadAssembly (113ms)
+		CreateAndSetChildDomain (20ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (49ms)
+	LoadAllAssembliesAndSetupDomain (149ms)
+		LoadAssemblies (90ms)
+		AnalyzeDomain (139ms)
+			TypeCache.Refresh (138ms)
+				TypeCache.ScanAssembly (129ms)
+	FinalizeReload (322ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (34ms)
+			BeforeProcessingInitializeOnLoad (68ms)
+			ProcessInitializeOnLoadAttributes (90ms)
+			ProcessInitializeOnLoadMethodAttributes (77ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s306ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.27 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.651974s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Refreshing native plugins compatible for Editor in 3.11 ms, found 3 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.181 seconds
+Domain Reload Profiling: 3062ms
+	BeginReloadAssembly (280ms)
+		DisableScriptedObjects (52ms)
+		CreateAndSetChildDomain (125ms)
+	RebuildCommonClasses (39ms)
+	RebuildNativeTypeToScriptingClass (52ms)
+	initialDomainReloadingComplete (86ms)
+	LoadAllAssembliesAndSetupDomain (423ms)
+		LoadAssemblies (280ms)
+		AnalyzeDomain (217ms)
+			TypeCache.Refresh (155ms)
+				TypeCache.ScanAssembly (148ms)
+			BuildScriptInfoCaches (51ms)
+			ResolveRequiredComponents (8ms)
+	FinalizeReload (2182ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (20ms)
+			BeforeProcessingInitializeOnLoad (113ms)
+			ProcessInitializeOnLoadAttributes (1641ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (9ms)
+		AwakeInstancesAfterBackupRestoration (10ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=68c8d0edde5eec342b48fe02b31fc47a): Total: 4.325 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2661 ms
+		Asset DB Callback time: managed=43 ms, native=26 ms
+		Scripting: domain reloads=1, domain reload time=889 ms, compile time=656 ms, other=47 ms
+		Project Asset Count: scripts=1470, non-scripts=4271
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 29.373ms
+	ApplyChangesToAssetFolders: 0.517ms
+	Scan: 181.929ms
+	CategorizeScriptCompilationAssets: 41.627ms
+	ProcessAssetsWithTransientArtifactChanges: 60.114ms
+	CategorizeAssets: 63.545ms
+	CompileScripts: 655.621ms
+	ImportOutOfDateAssets: 2195.776ms (2193.163ms without children)
+		UnloadImportedAssets: 1.413ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.843ms
+		OnDemandSchedulerStart: 0.329ms
+	PostProcessAllAssets: 43.322ms
+		MonoPostProcessAllAssets: 43.274ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 19.140ms
+			SyncVS.PostprocessSyncProject 5.414ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 3.972ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.571ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.891ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.448ms
+			CinemachineSettings.OnPostprocessAllAssets 0.415ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.342ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.262ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.246ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.183ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.154ms
+	UnloadStreamsBegin: 1.133ms
+	PersistCurrentRevisions: 0.153ms
+	GenerateScriptTypeHashes: 5.434ms
+	GenerateScriptTypeSerializationHashes: 8.424ms
+	Untracked: 1048.726ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.04 seconds
+Scanning for USB devices : 2016.580ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 85 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7257 unused Assets / (15.8 MB). Loaded Objects now: 7996.
+Memory consumption went from 235.1 MB to 219.3 MB.
+Total: 10.138300 ms (FindLiveObjects: 0.561900 ms CreateObjectMapping: 0.234400 ms MarkObjects: 4.456800 ms  DeleteObjects: 4.883300 ms)
+
+Opening scene 'Assets/CharacterValidation/CombatLab.unity'
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/CharacterValidation/CombatLab.unity'
+	Deserialize:            1.984 ms
+	Integration:            213.749 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   215.746 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8377.
+Memory consumption went from 197.0 MB to 197.0 MB.
+Total: 5.575100 ms (FindLiveObjects: 0.398400 ms CreateObjectMapping: 0.110800 ms MarkObjects: 5.041000 ms  DeleteObjects: 0.023800 ms)
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+[Project] Loading completed in 8.539 seconds
+	Project init time: 				7.916 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.202 seconds
+		Asset Database init time: 		0.139 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			0.706 seconds
+		Unity extensions init time: 	0.025 seconds
+		Asset Database refresh time: 	4.326 seconds
+	Scene opening time: 			0.405 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797390323585,"processId":32484,"projectLoad":8.5386994,"projectInit":7.9161008,"templateInit":0.0,"packageManagerInit":0.2015803,"assetDatabaseInit":0.1385104,"globalIlluminationInit":0.0019045,"assembliesLoad":0.7061788,"unityExtensionsInit":0.0249379,"assetDatabaseRefresh":4.326134,"sceneOpening":0.4047365}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797390323585,"processId":32484,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.730 seconds
+Domain Reload Profiling: 1554ms
+	BeginReloadAssembly (440ms)
+		DisableScriptedObjects (22ms)
+		CreateAndSetChildDomain (284ms)
+	RebuildCommonClasses (37ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (86ms)
+	LoadAllAssembliesAndSetupDomain (247ms)
+		LoadAssemblies (143ms)
+		AnalyzeDomain (195ms)
+			TypeCache.Refresh (4ms)
+			BuildScriptInfoCaches (175ms)
+			ResolveRequiredComponents (14ms)
+	FinalizeReload (730ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (19ms)
+			BeforeProcessingInitializeOnLoad (123ms)
+			ProcessInitializeOnLoadAttributes (265ms)
+			ProcessInitializeOnLoadMethodAttributes (65ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (22ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=e67cb3ccbcfd9a04b9ccdda84a9e449f): Total: 1.748 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=833 ms
+		Asset DB Callback time: managed=19 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=893 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1470, non-scripts=4271
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 1.870ms
+	ApplyChangesToAssetFolders: 0.333ms
+	ProcessAssetsWithTransientArtifactChanges: 3.746ms
+	CategorizeAssets: 55.574ms
+	CompileScripts: 0.819ms
+	ImportOutOfDateAssets: 737.793ms (736.013ms without children)
+		CollectScriptTypesHashes: 1.804ms
+		ReloadNativeAssets: 0.860ms
+		UnloadImportedAssets: 0.055ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.581ms
+		OnDemandSchedulerStart: 0.260ms
+	PostProcessAllAssets: 19.834ms
+		MonoPostProcessAllAssets: 19.830ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 7.453ms
+			SyncVS.PostprocessSyncProject 1.953ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.170ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.099ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.607ms
+			CinemachineSettings.OnPostprocessAllAssets 0.319ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.212ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.175ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.171ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.124ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.121ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.090ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.148ms
+	UnloadStreamsBegin: 0.281ms
+	PersistCurrentRevisions: 0.124ms
+	GenerateScriptTypeHashes: 5.465ms
+	GenerateScriptTypeSerializationHashes: 8.593ms
+	Untracked: 913.918ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            3.440 ms
+	Integration:            1003.068 ms
+	Integration of assets:  0.037 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   1006.552 ms
+Asset Pipeline Refresh (id=035a2a41b421cb5448cf098995ba8005): Total: 0.046 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Couldn't find a readme
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ReadmeEditor:SelectReadme () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:59)
+ReadmeEditor:SelectReadmeAutomatically () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:26)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs Line: 59)
+
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.035s, timestamps: [11.791 - 11.826]
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+III PASS riposte, finishing strike and recoil exist with authored clips; the finishing strike never clashes
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:43)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the riposte hits harder than a light and arrives in 0.15s against a heavy's 0.33s; the finishing strike lands inside a second
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:47)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS without a perfect guard a press throws the ordinary opener
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:69)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Context target took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:214)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS a perfect guard opens the answer
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:80)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the answer is asked for, never thrown by itself, and waits for the arms
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:84)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS one press during the parry throws RiposteCross 0.07s after contact
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:87)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Context target took damage: 19
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:214)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS BoxRiposte one contact for 19, expected 19
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<Track>d__164:MoveNext () (at Assets/Editor/PhaseVIIIEvasion.cs:362)
+PhaseIIITest/<Run>d__143:MoveNext () (at Assets/Editor/PhaseVIIIContext.cs:17)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:89)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the answer presses posture at 1.50
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:90)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the answer is spent by use: the next press is ordinary again
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:94)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS an unused answer lapses after its window
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:107)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Context target took damage: 16
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:214)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS a landed strike holds its pose for 0.033s and no longer than the cap
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:143)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the strike takes the same time landed (0.60s) as missed (0.60s); the clock never changes
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:144)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS the camera is not moved by impacts
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:145)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Context target took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:214)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS with hit-stop switched off the hit lands and nothing is held
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:152)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS Scavenger: 13 hurt volumes name 3 regions (Head, Body, Limb); weak Head; hardened Limb
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:178)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Clash Scavenger took damage: 21
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Scavenger aimed Head: landed 1 part Head dealt 21
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Scavenger took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Scavenger aimed Limb: landed 1 part Limb dealt 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Scavenger took damage: 15
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Scavenger aimed Body: landed 1 part Head dealt 15
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Scavenger aimed Body: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Scavenger aimed Body: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III PASS Scavenger: real strikes reached Head 21hp/6.5p, Limb 11hp/4.0p; each paid exactly its region's rate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:238)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Clash Scavenger took damage: 33
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS a heavy sweep through several regions is one hit on one region: Head
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:249)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS Hound: 14 hurt volumes name 5 regions (Head, Shoulder, Body, Hind, Limb); weak Head; hardened Hind/Limb
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:178)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Clash Hound took damage: 20
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Head: landed 1 part Head dealt 20
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Hound took damage: 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Shoulder: landed 1 part Shoulder dealt 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Hound took damage: 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Body: landed 1 part Shoulder dealt 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Hound took damage: 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Hind: landed 1 part Shoulder dealt 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Hound took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Hind: landed 1 part Limb dealt 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Hound took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Hound aimed Hind: landed 1 part Limb dealt 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III PASS Hound: real strikes reached Head 20hp/6.5p, Shoulder 14hp/6.3p, Limb 11hp/4.0p; each paid exactly its region's rate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:238)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III PASS Brute: 24 hurt volumes name 5 regions (Plate, Joint, Body, Head, Limb); weak Joint/Head; hardened Plate/Limb
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:178)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Clash Brute took damage: 19
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Head: landed 1 part Head dealt 19
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Plate: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Plate: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Plate: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Limb: landed 0 part Head dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Brute took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Limb: landed 1 part Limb dealt 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Body: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Plate: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Plate: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Body: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Brute took damage: 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Joint: landed 1 part Limb dealt 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Joint: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Body: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Body: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III region Brute aimed Body: landed 0 part Limb dealt 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Brute took damage: 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Plate: landed 1 part Plate dealt 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Brute took damage: 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Joint: landed 1 part Plate dealt 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+Clash Brute took damage: 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:221)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III region Brute aimed Joint: landed 1 part Plate dealt 9
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:231)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseVIIIClash.cs Line: 231)
+
+III PASS Brute: real strikes reached Head 19hp/6.3p, Limb 11hp/4.5p, Plate 9hp/3.5p; each paid exactly its region's rate
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:238)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+Context target took damage: 11
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Health:TakeDamage (int) (at Assets/Scripts/Health.cs:87)
+Health:ReceiveHit (CombatImpact) (at Assets/Scripts/Health.cs:65)
+CombatController:Apply (Health,UnityEngine.Vector3) (at Assets/Scripts/CombatController.cs:543)
+MeleeContact:<Sample>g__TryContact|64_0 (Health,UnityEngine.Vector3,MeleeContact/<>c__DisplayClass64_0&) (at Assets/Scripts/MeleeContact.cs:242)
+MeleeContact:Sample (AttackDefinition,ItemDefinition,bool,System.Action`2<Health, UnityEngine.Vector3>) (at Assets/Scripts/MeleeContact.cs:214)
+CombatController:AfterPose () (at Assets/Scripts/CombatController.cs:519)
+LiveCharacterAnimation:LateUpdate () (at Assets/Scripts/LiveCharacterAnimation.cs:314)
+
+(Filename: Assets/Scripts/Health.cs Line: 87)
+
+III PASS fists have no shallow part: a close hit is a full hit
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Check (bool,string) (at Assets/Editor/PhaseIIITest.cs:61)
+PhaseIIITest/<ClashRun>d__130:MoveNext () (at Assets/Editor/PhaseVIIIClash.cs:291)
+PhaseIIITest/<Suite>d__36:MoveNext () (at Assets/Editor/PhaseIIITest.cs:87)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:50)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 61)
+
+III results 22 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/PhaseIIITest.cs Line: 54)
+
+Clearing [Bangers SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:55)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: '947b239ecbc45f14a0c25fa800266122') in 0.0095231 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=931a9814d7daf5792cd148579dfa12b7 StaticDependenciesID=c793bc8ff60e17374443e0431b65fec7 
+Asset Pipeline Refresh (id=d6b2b78a0c8cb0742938eaeac4a9e7ad): Total: 0.237 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+PhaseIIITest:Tick () (at Assets/Editor/PhaseIIITest.cs:55)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/PhaseIIITest.cs line 55]
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797390330155,"processId":32484,"allocatedMemory":21242049,"memoryLabels":[{"Default":223707},{"Permanent":15276},{"NewDelete":67115},{"Thread":4230344},{"Manager":819597},{"VertexData":680},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55745},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":24190},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2264},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":640},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":112165},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8913256},{"EditorGi":328},{"UnityConnect":37777},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":260},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2907},{"Windowing":456},{"Licensing":776},{"AssetReference":32},{"IPCStream":32}]}

@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: Longbow
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.Longbow
+  displayName: Yew Longbow
+  description: A tall bow. Hold the attack to nock and draw, release to loose; a
+    fuller draw flies faster and hits harder. Drawing slows you to less than half
+    pace, a blow breaks the draw, and it is no use without arrows.
+  rarity: 
+  icon: {fileID: 2800000, guid: 900b030b57dc5384fa51b7802fd608aa, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 7015583294565203138, guid: 9894a370f8673af439b3484df3e43e2a, type: 3}
+  equippedModel: {fileID: 6028869083100046862, guid: 95fc37dbce303624197368139f68ca3a, type: 3}
+  weight: 2.5
+  value: 100
+  stackLimit: 1
+  weapon: 8
+  twoHanded: 1
+  paired: 0
+  ammo: dungeon.Arrow
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: 60b97b348ae98be43a5076a1970ea2a7, type: 2}
+  damage: 24
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 1
+  reach: 1.2
+  defense: 0
+  blockBonus: 0
+  durability: 140
+  clash: 0.4
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.1
+  sweepEnd: 0.8
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 8300000, guid: a487f4d264f71e94e8a4e6e730b48c2c, type: 3}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 3
+  profilesAuthored: 1
+  oneHand:
+    supported: 0
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 2

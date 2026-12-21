@@ -45,7 +45,7 @@ public static class StairsCheck
         {
             Time.captureFramerate=30;
             if(started==0)started=Time.realtimeSinceStartup;
-            if(Time.realtimeSinceStartup-started>3000)throw new TimeoutException("StairsCheck ran out of time");
+            if(Time.realtimeSinceStartup-started>6000)throw new TimeoutException("StairsCheck ran out of time");
             job??=Suite(mode);
             if(job.MoveNext())return;
         }
@@ -94,9 +94,9 @@ public static class StairsCheck
     // The Gallery whose spiral goes down to the lower level (a plan may hold more than one Gallery).
     static int Gallery(KistaWorld w){int i=w.plan.rooms.FindIndex(r=>r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link));return i>=0?i:w.plan.rooms.FindIndex(r=>r.theme=="Gallery");}
     static Vector3 Axis=>new(6,0,0);
-    static IEnumerator ShotRun(int seed)
+    static IEnumerator ShotRun(int seed,int g=-1,string tag="")
     {
-        var w=KistaWorld.Live;int g=Gallery(w);
+        var w=KistaWorld.Live;if(g<0)g=Gallery(w);
         if(g<0){Ok(false,$"seed {seed}: no Gallery room (the spiral stair stands in every Gallery)");yield break;}
         var room=w.Rooms[g];var r=w.plan.rooms[g];
         string dir="C:/Users/Titan/Documents/Dungeon-logs/Stairs";Directory.CreateDirectory(dir);
@@ -122,10 +122,10 @@ public static class StairsCheck
             var was=RenderTexture.active;RenderTexture.active=rt;
             var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
             RenderTexture.active=was;
-            File.WriteAllBytes($"{dir}/seed{seed}_{v.name}.png",tex.EncodeToPNG());Object.Destroy(tex);
+            File.WriteAllBytes($"{dir}/seed{seed}{tag}_{v.name}.png",tex.EncodeToPNG());Object.Destroy(tex);
         }
         // The lower level: its landing hall from the door the stair passage comes in by.
-        int hallIndex=w.plan.rooms.FindIndex(x=>x.level>0);
+        int hallIndex=StairEnd(w,g);if(hallIndex<0)hallIndex=w.plan.rooms.FindIndex(x=>x.level>0);
         if(hallIndex>=0)
         {
             var hall=w.Rooms[hallIndex];var hr=w.plan.rooms[hallIndex];
@@ -135,7 +135,7 @@ public static class StairsCheck
             foreach(var _ in Frames(30))yield return null;
             cam.Render();var was=RenderTexture.active;RenderTexture.active=rt;
             var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();RenderTexture.active=was;
-            File.WriteAllBytes($"{dir}/seed{seed}_lowerhall.png",tex.EncodeToPNG());Object.Destroy(tex);
+            File.WriteAllBytes($"{dir}/seed{seed}{tag}_lowerhall.png",tex.EncodeToPNG());Object.Destroy(tex);
         }
         Object.Destroy(cam.gameObject);rt.Release();
         fpc.enabled=true;
@@ -157,19 +157,33 @@ public static class StairsCheck
                 }
             }
         }
-        var lower=w.plan.rooms.Where(x=>x.level>0).ToList();
+        // This Gallery's own lower level (a plan holds one per stair, or one shared by several).
+        var lower=hallIndex>=0?LowerGroup(w,hallIndex).Select(i=>w.plan.rooms[i]).ToList():new List<KistaPlan.Room>();
         Data($"seed {seed}: from the foot of the spiral, {reach} rooms are reached without climbing back into the Gallery:{where}; lower-level rooms in the plan: {lower.Count} ({string.Join(",",lower.Select(x=>x.id+" "+x.theme+" y"+x.center.y.ToString("F1")))})");
         Ok(reach>0 && lower.Count>0 && lower.All(x=>where.Contains(" "+x.id)),$"the spiral stair leads somewhere: from its foot {reach} rooms of a lower level are reached without going back up (captures in {dir})");
     }
 
     // ---- The walk: down the spiral, through the lower level, and back up ------------------------------------------
     static string Under(Vector3 at)=>Physics.Raycast(at+Vector3.up*.5f,Vector3.down,out var h,6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?$"{h.collider.name}<{(h.collider.transform.parent?h.collider.transform.parent.name:"-")}> at {h.point.y:F2}":"nothing within 6 m";
-    static IEnumerator Walk(Vector3 from,Vector3 to,string label,List<string> log,Action<bool,float> done)
+    // Where a way that should be whole stops, and what stands there (carving obstacles and colliders within 4 m).
+    static string Broken(Vector3 from,Vector3 to)
+    {
+        if(!NavMesh.SamplePosition(from,out var ha,2,NavMesh.AllAreas))return $"no mesh within 2 m of the start {from:F1}";
+        if(!NavMesh.SamplePosition(to,out var hb,2.5f,NavMesh.AllAreas))return $"no mesh within 2.5 m of the goal {to:F1}";
+        var path=new NavMeshPath();NavMesh.CalculatePath(ha.position,hb.position,NavMesh.AllAreas,path);
+        if(path.corners.Length==0)return $"no path at all from {ha.position:F1} to {hb.position:F1}";
+        var end=path.corners[^1];
+        var obs=Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Where(o=>o.enabled && o.gameObject.activeInHierarchy && Vector3.Distance(o.transform.position,end)<5).Select(o=>$"{o.name}<{(o.transform.parent?o.transform.parent.name:"-")}> {Vector3.Distance(o.transform.position,end):F1} m, size {Vector3.Scale(o.size,o.transform.lossyScale):F1}, carve {o.carving}");
+        var room=KistaWorld.Live?RoomGraph.RoomOf(end):-1;
+        if(room>=0){var tr=KistaWorld.Live.Rooms[room];obs=obs.Concat(new[]{$"(in the room's frame: stop {tr.InverseTransformPoint(end):F1}, obstacles {string.Join(" ",Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Where(o=>o.enabled && o.gameObject.activeInHierarchy && Vector3.Distance(o.transform.position,end)<8).Select(o=>o.name.Split(' ')[0]+tr.InverseTransformPoint(o.transform.position).ToString("F1")))})"});}
+        return $"path {path.status} with {path.corners.Length} corners stops at {end:F1} ({Vector3.Distance(end,hb.position):F1} m short of the goal, in {(room>=0?KistaWorld.Live.plan.rooms[room].id:"no room")}); under it {Under(end)}; obstacles near: {string.Join(" | ",obs)}";
+    }
+    static IEnumerator Walk(Vector3 from,Vector3 to,string label,List<string> log,Action<bool,float> done,Action<Vector3> each=null)
     {
         var path=new NavMeshPath();
         if(!NavMesh.SamplePosition(from,out var ha,2,NavMesh.AllAreas) || !NavMesh.SamplePosition(to,out var hb,2.5f,NavMesh.AllAreas)
            || !NavMesh.CalculatePath(ha.position,hb.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)
-        {log.Add($"{label}: no complete NavMesh path");done(false,0);yield break;}
+        {log.Add($"{label}: no complete NavMesh path; {Broken(from,to)}");done(false,0);yield break;}
         fpc.enabled=false;
         Put(ha.position+Vector3.up*.05f);
         float walked=0,lowest=float.MaxValue;var last=p.transform.position;float stall=0;int dodges=0;
@@ -186,6 +200,7 @@ public static class StairsCheck
                 var step=d.normalized*Mathf.Min(d.magnitude,4f/30)+Vector3.down*.35f;
                 cc.Move(step);
                 walked+=(p.transform.position-pos).magnitude;
+                each?.Invoke(p.transform.position);
                 lowest=Mathf.Min(lowest,p.transform.position.y);
                 if(p.transform.position.y<Mathf.Min(corners[c-1].y,corners[c].y)-3f){log.Add($"{label}: FELL below the way near corner {c} {corners[c]} (from {corners[c-1]}), now at {p.transform.position} after {dodges} side-steps; floor under the last corner: {Under(corners[c-1])}");done(false,walked);yield break;}
                 if((p.transform.position-last).magnitude<.02f)stall+=1f/30;else{stall=0;last=p.transform.position;}
@@ -195,7 +210,8 @@ public static class StairsCheck
                 {
                     var side=Vector3.Cross(Vector3.up,d.normalized)*((dodges%2==0)?1:-1);int len=10+dodges*6;dodges++;
                     var before=p.transform.position;
-                    for(int k=0;k<len;k++){cc.Move(side*4f/30-d.normalized*.02f+Vector3.down*.35f);yield return null;}
+                    // Never off an edge (the well's rim, a pit's lip): a side-step stops where the floor does.
+                    for(int k=0;k<len;k++){if(!Physics.Raycast(p.transform.position+side*.45f+Vector3.up*.5f,Vector3.down,1.3f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))break;cc.Move(side*4f/30-d.normalized*.02f+Vector3.down*.35f);yield return null;}
                     if(p.transform.position.y<before.y-3f){log.Add($"{label}: a side-step at {before} toward {side} dropped the body to {p.transform.position} (corner {c} {corners[c]})");done(false,walked);yield break;}
                     for(int k=0;k<len;k++){cc.Move(d.normalized*4f/30+Vector3.down*.35f);yield return null;}
                     stall=0;last=p.transform.position;continue;
@@ -217,7 +233,7 @@ public static class StairsCheck
     static IEnumerator WalkRun(int seed)
     {
         var w=KistaWorld.Live;int g=Gallery(w);
-        var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+        var lower=StairEnd(w,g)>=0?LowerGroup(w,StairEnd(w,g)):new List<int>();
         if(g<0 || lower.Count==0){Ok(false,"no lower level to walk");yield break;}
         var room=w.Rooms[g];
         var top=room.TransformPoint(new Vector3(4.7f,0,2.6f));
@@ -249,51 +265,119 @@ public static class StairsCheck
     // ---- From the entrance, down the spiral to the lower level and back (the person's report: the spiral ended in a
     // closed square). Every seed: the spiral's foot has a way out to every lower-level room without climbing back, and the
     // player walks entrance -> foot of the spiral -> far lower room -> foot -> entrance on their own controller.
+    // Every Gallery's stair, on every day: the ruins are grown to day 3 first, then each Gallery (day 1, 2 or 3) is walked.
+    // The lower room a Gallery's own stair passage goes down to; -1 when its stair goes nowhere.
+    static int StairEnd(KistaWorld w,int g)
+    {
+        if(g<0)return -1;
+        var r=w.plan.rooms[g];
+        if(r.theme!="Gallery" || r.ports.Length<2 || r.ports[1].kind!=KistaPlan.StairPort || string.IsNullOrEmpty(r.ports[1].link))return -1;
+        var way=w.plan.ways.FirstOrDefault(x=>x.id==r.ports[1].link);
+        return way==null?-1:way.a==g?way.b:way.a;
+    }
+    // The lower-level rooms joined to a hall by ways on the lower level.
+    static List<int> LowerGroup(KistaWorld w,int hall)
+    {
+        var seen=new List<int>{hall};
+        for(int k=0;k<seen.Count;k++)
+            foreach(var way in w.plan.ways)
+            {
+                int o=way.a==seen[k]?way.b:way.b==seen[k]?way.a:-1;
+                if(o>=0 && w.plan.rooms[o].level>0 && !seen.Contains(o))seen.Add(o);
+            }
+        return seen;
+    }
     static IEnumerator EntranceRun(int seeds)
     {
-        int ok=0,landingOpen=0;string bad="";
+        int ok=0,trod=0,landingOpen=0,galleries=0,nowhere=0,shared=0,later=0,cloisters=0;string bad="",lost="";
         var shots=new HashSet<int>{1,7,13};
         var list=Arg("-stairSeedList","")!=""?Arg("-stairSeedList","").Split(',').Select(int.Parse).ToList():Enumerable.Range(1,seeds).ToList();seeds=list.Count;
+        int dayTo=int.Parse(Arg("-stairDays","3"));
+        var shotPairs=new HashSet<int>();
         foreach(int seed in list)
         {
             {var e=Regenerate(seed);while(e.MoveNext())yield return e.Current;}
+            var w=KistaWorld.Live;
+            void Descents(){if(w.plan.descentLog!=null)foreach(var line in w.plan.descentLog.Where(l=>l.StartsWith($"day {w.plan.day} "))){Data($"seed {seed} descent {line}");if(line.Contains("Cloister"))cloisters++;}}
+            Descents();
+            while(w.plan.day<dayTo){if(!w.Grow()){var lr=w.plan.rooms[w.plan.last];var door=w.transform.TransformPoint(lr.ports[0].floor);lost+=$" {seed}(day {w.plan.day+1} did not grow; entrance to the frontier door of {lr.id}: {Broken(w.Rooms[0].position,door+(w.Rooms[w.plan.last].position-door).normalized*2)})";break;}Descents();foreach(var _ in Frames(12))yield return null;}
             Quiet();
-            var w=KistaWorld.Live;int g=Gallery(w);
-            var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
-            if(g<0 || lower.Count==0){bad+=$" {seed}(no stair Gallery or lower level)";continue;}
-            // The walk is about the stair and the ways: the traps are made inert (their parts stay where they stand).
             foreach(var tm in TrapMechanism.All.ToArray()){if(!tm)continue;if(tm is SpikePit sp)sp.threshold=1e6f;tm.enabled=false;}
-            // A long series runs past midnight in game time, and at midnight the day clock carries the player out to the caravan
-            // (DayClock.CarryOut): every seed starts its walk in the morning.
             DayClock.SetHour(7);
-            if(shots.Contains(seed)){var e=ShotRun(seed);while(e.MoveNext())yield return e.Current;}
-            var room=w.Rooms[g];var r=w.plan.rooms[g];
-            var foot=room.TransformPoint(new Vector3(8.4f,-3.6f,3.2f));
-            // The landing's exits: from the foot, each lower room reached without going back up into the Gallery.
-            int open=0;
-            if(NavMesh.SamplePosition(foot,out var hf,1.5f,NavMesh.AllAreas))
-                foreach(int i in lower)
+            var gals=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].theme=="Gallery").ToList();
+            if(gals.Count==0){bad+=$" {seed}(no Gallery)";}
+            var shown=new HashSet<int>();
+            foreach(int g in gals)
+            {
+                galleries++;
+                var room=w.Rooms[g];var r=w.plan.rooms[g];
+                int hall=StairEnd(w,g);
+                if(hall<0){nowhere++;bad+=$" {seed}/{r.id}(day {r.day}: its stair goes nowhere)";continue;}
+                if(r.day>1)later++;
+                var lower=LowerGroup(w,hall);
+                bool isShared=gals.Any(o=>o!=g && StairEnd(w,o) is int h2 && h2>=0 && LowerGroup(w,h2).Contains(hall));
+                if(isShared)shared++;
+                // The walk is about the stair and the ways: traps inert, the clock in the morning (a long series runs past midnight,
+                // when the day clock carries the player out to the caravan).
+                DayClock.SetHour(7);
+                // Captures: seeds 1, 7, 13 (first Gallery), and the first Gallery after the first one that is found.
+                // Captures (top, stairwell, landing, tunnel, lower hall): the first Gallery of seeds 1, 7, 13, and two Galleries
+                // each of the first four seeds that hold more than one (and of seed 3, where QA found the closed square).
+                bool pair=gals.Count>1 && (seed==3 || shotPairs.Count<4 || shotPairs.Contains(seed)) && shown.Count<2;
+                if(shots.Contains(seed) && shown.Count==0 || pair)
                 {
-                    var path=new NavMeshPath();
-                    if(!NavMesh.SamplePosition(w.Rooms[i].position,out var hr,2.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(hf.position,hr.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)continue;
-                    if(!path.corners.Any(c=>{var l=room.InverseTransformPoint(c);return l.y>-.5f && Mathf.Abs(l.x)<r.width*.5f && Mathf.Abs(l.z)<r.length*.5f;}))open++;
+                    if(pair)shotPairs.Add(seed);
+                    shown.Add(g);
+                    var e=ShotRun(seed,g,"_"+r.id+"_day"+r.day);while(e.MoveNext())yield return e.Current;
                 }
-            bool landing=open==lower.Count;if(landing)landingOpen++;
-            int far=lower.OrderByDescending(i=>Vector3.Distance(w.Rooms[i].position,foot)).First();
-            var entrance=w.Rooms[0].position;var goal=w.Rooms[far].position;
-            var log=new List<string>();bool a=false,b=false,c=false,d2=false;float m1=0,m2=0,m3=0,m4=0;
-            {var e=Walk(entrance,foot,"entrance to the spiral's foot",log,(k,m)=>{a=k;m1=m;});while(e.MoveNext())yield return e.Current;}
-            float footY=p.transform.position.y;
-            if(a){var e=Walk(foot,goal,"foot to the far lower room",log,(k,m)=>{b=k;m2=m;});while(e.MoveNext())yield return e.Current;}
-            if(b){var e=Walk(goal,foot,"back to the foot",log,(k,m)=>{c=k;m3=m;});while(e.MoveNext())yield return e.Current;}
-            if(c){var e=Walk(foot,entrance,"up the spiral to the entrance",log,(k,m)=>{d2=k;m4=m;});while(e.MoveNext())yield return e.Current;}
-            bool deep=room.position.y-footY>3;
-            bool pass=landing && a && b && c && d2 && deep;
-            if(pass)ok++;else bad+=$" {seed}({(landing?"":$"landing reaches {open} of {lower.Count} lower rooms; ")}{string.Join("; ",log)})";
-            Data($"seed {seed}: Gallery {r.id}, lower {string.Join(",",lower.Select(i=>w.plan.rooms[i].id+" "+w.plan.rooms[i].theme))}; the spiral's foot reaches {open} of {lower.Count} lower rooms by its own way; walked entrance->foot {m1:F0} m (foot {room.position.y-footY:F1} m below the Gallery floor), foot->{w.plan.rooms[far].id} {m2:F0} m, back {m3:F0} m, up to the entrance {m4:F0} m: {(pass?"ok":"FAILED")}");
+                var foot=room.TransformPoint(new Vector3(8.4f,-3.6f,3.2f));
+                int open=0;
+                if(NavMesh.SamplePosition(foot,out var hf,1.5f,NavMesh.AllAreas))
+                    foreach(int i in lower)
+                    {
+                        var path=new NavMeshPath();
+                        if(!NavMesh.SamplePosition(w.Rooms[i].position,out var hr,2.5f,NavMesh.AllAreas) || !NavMesh.CalculatePath(hf.position,hr.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete)continue;
+                        if(!path.corners.Any(c=>{var l=room.InverseTransformPoint(c);return l.y>-.5f && Mathf.Abs(l.x)<r.width*.5f && Mathf.Abs(l.z)<r.length*.5f;}))open++;
+                    }
+                bool landing=open==lower.Count;if(landing)landingOpen++;
+                else
+                {
+                    // Where the stair passage stops being whole: its first step the foot cannot reach.
+                    var stair=w.plan.ways.First(x=>x.id==r.ports[1].link);
+                    for(int j=0;j<stair.steps.Length;j++)
+                    {
+                        var at=w.transform.TransformPoint(stair.steps[j]);var pth=new NavMeshPath();
+                        if(NavMesh.SamplePosition(at,out var hs,1.5f,NavMesh.AllAreas) && NavMesh.CalculatePath(hf.position,hs.position,NavMesh.AllAreas,pth) && pth.status==NavMeshPathStatus.PathComplete)continue;
+                        Data($"seed {seed} {r.id}: stair passage {stair.id} ({stair.style}, {stair.steps.Length} steps) is cut at step {j} {at:F1}: {Broken(foot,at)}; colliders there: {string.Join(", ",Physics.OverlapSphere(at+Vector3.up,2.5f,~0,QueryTriggerInteraction.Ignore).Select(x=>x.name+"<"+(x.transform.parent?x.transform.parent.name:"-")+">").Distinct().Take(14))}");
+                        break;
+                    }
+                }
+                int far=lower.OrderByDescending(i=>Vector3.Distance(w.Rooms[i].position,foot)).First();
+                var entrance=w.Rooms[0].position;var goal=w.Rooms[far].position;
+                var log=new List<string>();bool a=false,b=false,c=false,d2=false;float m1=0,m2=0,m3=0,m4=0;
+                // On the treads of this Gallery's own spiral: within the well, between its floor and its foot.
+                float downHi=-9,downLo=9,upHi=-9,upLo=9;
+                bool Tread(Vector3 at,out float y){var l=room.InverseTransformPoint(at);y=l.y;float rad=new Vector2(l.x-Axis.x,l.z-Axis.z).magnitude;return rad>.6f && rad<3.8f && l.y<-.5f && l.y>-3.3f;}
+                {var e=Walk(entrance,foot,"entrance to the spiral's foot",log,(k,m)=>{a=k;m1=m;},at=>{if(Tread(at,out float y)){downHi=Mathf.Max(downHi,y);downLo=Mathf.Min(downLo,y);}});while(e.MoveNext())yield return e.Current;}
+                float footY=p.transform.position.y;
+                if(a){var e=Walk(foot,goal,"foot to the far lower room",log,(k,m)=>{b=k;m2=m;});while(e.MoveNext())yield return e.Current;}
+                if(b){var e=Walk(goal,foot,"back to the foot",log,(k,m)=>{c=k;m3=m;});while(e.MoveNext())yield return e.Current;}
+                if(c){var e=Walk(foot,entrance,"up the spiral to the entrance",log,(k,m)=>{d2=k;m4=m;},at=>{if(Tread(at,out float y)){upHi=Mathf.Max(upHi,y);upLo=Mathf.Min(upLo,y);}});while(e.MoveNext())yield return e.Current;}
+                // Both ways by the treads themselves (not round by some other stair): from near the Gallery floor to near the foot.
+                bool trodDown=downHi>-1.2f && downLo<-2.6f,trodUp=upHi>-1.2f && upLo<-2.6f;
+                if(trodDown && trodUp)trod++;else if(a && d2)log.Add($"not by the spiral's own treads (down {downLo:F1}..{downHi:F1}, up {upLo:F1}..{upHi:F1})");
+                bool deep=room.position.y-footY>3;
+                bool pass=landing && a && b && c && d2 && deep && trodDown && trodUp;
+                if(pass)ok++;else bad+=$" {seed}/{r.id}({(landing?"":$"landing reaches {open} of {lower.Count} lower rooms; ")}{string.Join("; ",log)})";
+                Data($"seed {seed}: Gallery {r.id} (day {r.day}), stair to {w.plan.rooms[hall].id}{(isShared?" (shared level)":"")}, lower {string.Join(",",lower.Select(i=>w.plan.rooms[i].id+" "+w.plan.rooms[i].theme))}; the foot reaches {open} of {lower.Count} by its own way; walked entrance->foot {m1:F0} m (foot {room.position.y-footY:F1} m below), foot->{w.plan.rooms[far].id} {m2:F0} m, back {m3:F0} m, up {m4:F0} m: {(pass?"ok":"FAILED")}");
+            }
         }
-        Ok(landingOpen==seeds,$"the spiral stair's foot is no closed square: on {landingOpen} of {seeds} seeds its landing has a way out that reaches every room of the lower level without climbing back{bad}");
-        Ok(ok==seeds,$"the player walks from the entrance down the spiral stair into the lower level's far room and back up to the entrance on {ok} of {seeds} seeds");
+        Data($"{galleries} Galleries on {seeds} seeds grown to day {dayTo}: {later} laid out on day 2 or 3, {shared} on a shared lower level, {nowhere} whose stair goes nowhere; {cloisters} would-be Galleries built as Cloisters for want of room{lost}");
+        Ok(lost=="",$"every seed grows to day {dayTo}{lost}");
+        Ok(nowhere==0 && galleries>=seeds,$"every Gallery's spiral stair has a stair passage down to a lower level: {galleries-nowhere} of {galleries} Galleries on {seeds} seeds, days 1 to {dayTo} ({later} grown later, {shared} sharing a level)");
+        Ok(landingOpen==galleries,$"no spiral stair's foot is a closed square: for {landingOpen} of {galleries} Galleries the landing has a way out to every room of its lower level without climbing back{bad}");
+        Ok(trod==galleries,$"each walk goes down and comes up by that Gallery's own spiral treads (from its floor to its foot, 3.6 m): {trod} of {galleries}");
+        Ok(ok==galleries,$"the player walks from the entrance down each Gallery's spiral stair into its lower level's far room and back up to the entrance: {ok} of {galleries} Galleries on {seeds} seeds");
     }
     // ---- A fall into the lower route (R41.16): the false floor over the tunnel -----------------------------------------
     static SpikePit DropOf(){var d=TrapDirector.Live;return d?d.Placed.OfType<SpikePit>().FirstOrDefault(x=>x && x.FalseFloor):null;}
@@ -342,7 +426,7 @@ public static class StairsCheck
         Ok(overBefore && underBefore && fell && Mathf.Abs(feet-(floorY-depth))<.4f && lost==pit.fallDamage && pit.Falls==1 && stonesDown && colliderGone && carved && underAfter,
             $"the false floor in the stair Gallery gives way under the player: a {depth:F1} m fall into the tunnel, hurt once ({lost} of {pit.fallDamage}), the stones, the floor's collider and the NavMesh all open over the hole and the tunnel floor stays walkable");
         // The way on from where it fell: down into the lower level, or back up the spiral.
-        var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+        var lower=LowerGroup(w,StairEnd(w,g));
         var log=new List<string>();bool down=false,up=false;float dm=0,um=0;
         var landing=p.transform.position;
         {var e=Walk(landing,w.Rooms[lower[0]].position,"from the landing down",log,(ok,m)=>{down=ok;dm=m;});while(e.MoveNext())yield return e.Current;}
@@ -406,6 +490,7 @@ public static class StairsCheck
         for(int i=0;i<900 && !RoomGraph.Ready;i++)yield return null;
         var w=KistaWorld.Live;int g=Gallery(w);
         var lower=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
+        bool Gal(int i)=>w.plan.rooms[i].theme=="Gallery";
         var def=Resources.Load<MonsterDefinition>("Hunt/Hound");
         PopulationLedger.Force=SimTier.Full;
         // Left to itself it would rest and then pick its own next room (or go and look at a noise): it only walks where sent.
@@ -427,23 +512,23 @@ public static class StairsCheck
             var h=CreatureVariants.Spawn(def,spot,Quaternion.identity,w.transform);
             foreach(var _ in Frames(10))yield return null;
             // The Gallery's own floor, west of the well (RoomGraph's point for the Gallery is the nearest mesh to its centre: the undercroft).
-            var goal=to==g?w.Rooms[g].TransformPoint(new Vector3(-6,0,0)):RoomGraph.Position(to);
+            var goal=Gal(to)?w.Rooms[to].TransformPoint(new Vector3(-6,0,0)):RoomGraph.Position(to);
             // A den has to have room for the body (HuntSpawner.Space moves it to the nearest free spot, which past the
             // clutter can be a tread of the spiral): take the first spot on the Gallery's own floor.
-            if(to==g)foreach(var lp in new[]{new Vector3(-6,0,0),new Vector3(-4,0,-4),new Vector3(-4,0,4),new Vector3(-8,0,-3),new Vector3(-8,0,3),new Vector3(-2,0,0)})
-                if(HuntSpawner.Space(w.Rooms[g].TransformPoint(lp),def.radius,def.height,out var fs) && w.Rooms[g].InverseTransformPoint(fs).y>-.5f){goal=fs;break;}
+            if(Gal(to))foreach(var lp in new[]{new Vector3(-6,0,0),new Vector3(-4,0,-4),new Vector3(-4,0,4),new Vector3(-8,0,-3),new Vector3(-8,0,3),new Vector3(-2,0,0)})
+                if(HuntSpawner.Space(w.Rooms[to].TransformPoint(lp),def.radius,def.height,out var fs) && w.Rooms[to].InverseTransformPoint(fs).y>-.5f){goal=fs;break;}
             bool sent=h.Resettle(goal);
             float t0=Time.time;var track=new List<string>();Vector3 last=h.transform.position;float walked=0,nextNote=0;bool reached=false;
             while(sent && h.Migrating && Time.time-t0<150)
             {
                 walked+=(h.transform.position-last).magnitude;last=h.transform.position;
-                if(RoomGraph.RoomOf(h.transform.position)==to && (to!=g || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f))reached=true;
+                if(RoomGraph.RoomOf(h.transform.position)==to && (!Gal(to) || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f))reached=true;
                 if(Time.time>=nextNote){nextNote=Time.time+4;track.Add($"{Time.time-t0:0}s {w.transform.InverseTransformPoint(h.transform.position):F1} {h.State}");}
                 yield return null;
             }
             int at=RoomGraph.RoomOf(h.transform.position);
             // Into the Gallery means up on its floor, not under it at the foot of the spiral.
-            bool ok=sent && (reached || at==to) && (reached || to!=g || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f);
+            bool ok=sent && (reached || at==to) && (reached || !Gal(to) || w.Rooms[to].InverseTransformPoint(h.transform.position).y>-1.5f);
             var toRoom=w.Rooms[to];
             Data($"hound leg {w.plan.rooms[from].id}->{w.plan.rooms[to].id}: goal {toRoom.InverseTransformPoint(h.Origin):F1} in the goal room's frame, ended at {toRoom.InverseTransformPoint(h.transform.position):F1}");
             if(!ok)
@@ -478,8 +563,8 @@ public static class StairsCheck
                 Object.Destroy(cam.gameObject);rt.Release();
                 Put(p.transform.position+Vector3.up*80);
             }
-            if(ok){made++;if(to==g)upstairs++;}
-            Data($"hound leg {w.plan.rooms[from].id} {w.plan.rooms[from].form}{(w.plan.rooms[from].level>0?" lower":"")}->{w.plan.rooms[to].id} {w.plan.rooms[to].form}{(to==g?" (up the spiral)":"")}: sent {sent}, ended in {(at>=0?w.plan.rooms[at].id:"-")} after {Time.time-t0:0} s, walked {walked:0} m; {string.Join(" | ",track.Take(30))}");
+            if(ok){made++;if(Gal(to))upstairs++;}
+            Data($"hound leg {w.plan.rooms[from].id} {w.plan.rooms[from].form}{(w.plan.rooms[from].level>0?" lower":"")}->{w.plan.rooms[to].id} {w.plan.rooms[to].form}{(Gal(to)?" (up the spiral)":"")}: sent {sent}, ended in {(at>=0?w.plan.rooms[at].id:"-")} after {Time.time-t0:0} s, walked {walked:0} m; {string.Join(" | ",track.Take(30))}");
             Object.Destroy(h.gameObject);
             foreach(var _ in Frames(3))yield return null;
         }
@@ -509,7 +594,7 @@ public static class StairsCheck
 
     static IEnumerator SeedRun(int seeds)
     {
-        int with=0,dens=0,traps=0,grew=0,islands=0,drops=0;string missing="",islandNote="",dropNote="";
+        int with=0,dens=0,traps=0,grew=0,islands=0,drops=0,gals=0;string missing="",islandNote="",dropNote="",stuck="",blind="";
         var list=Arg("-stairSeedList","")!=""?Arg("-stairSeedList","").Split(',').Select(int.Parse).ToList():Enumerable.Range(1,seeds).ToList();seeds=list.Count;
         foreach(int seed in list)
         {
@@ -517,19 +602,25 @@ public static class StairsCheck
             var w=KistaWorld.Live;
             var lower=w.plan.rooms.Where(x=>x.level>0).ToList();
             if(lower.Count>=2 && w.Unreachable==0)with++;else missing+=$" {seed}({lower.Count} rooms, {w.Unreachable} unreachable)";
-            string isl=Islands(w,Gallery(w));if(isl!=""){islands++;islandNote+=$" seed {seed}: {isl};";}
+            bool cut=false;for(int gi=0;gi<w.plan.rooms.Count;gi++){if(w.plan.rooms[gi].theme!="Gallery")continue;gals++;if(StairEnd(w,gi)<0)blind+=$" {seed}/{w.plan.rooms[gi].id}";string isl=Islands(w,gi);if(isl!=""){cut=true;islandNote+=$" seed {seed}: {isl};";}}
+            if(cut)islands++;
             var drop=DropOf();if(drop)drops++;else dropNote+=$" {seed}({TrapDirector.Live.Log.LastOrDefault(l=>l.Contains("false floor"))})";
             var ids=new HashSet<string>(lower.Select(x=>x.id));
             traps+=TrapDirector.Live.Placed.Count(t=>t && ids.Contains(t.tile));
             var li=Enumerable.Range(0,w.plan.rooms.Count).Where(i=>w.plan.rooms[i].level>0).ToList();
             dens+=w.GetComponentsInChildren<HuntSpawner>(true).Count(d=>li.Any(i=>{var r=w.plan.rooms[i];var l=w.Rooms[i].InverseTransformPoint(d.transform.position);return Mathf.Abs(l.x)<r.width*.5f+.5f && Mathf.Abs(l.z)<r.length*.5f+.5f && l.y>-4 && l.y<r.height;}));
-            if(w.Grow()){grew++;foreach(var _ in Frames(12))yield return null;}
-            Data($"seed {seed}: lower level {string.Join(",",lower.Select(x=>$"{x.id} {x.theme} y{x.center.y:F0}"))}; day 2 rooms {w.plan.rooms.Count}, unreachable {w.Unreachable}");
+            // Two nights: the ruins of day 2 and of day 3, each with whatever lower levels its new Galleries bring.
+            bool g2=w.Grow();if(g2)foreach(var _ in Frames(12))yield return null;
+            bool g3=g2 && w.Grow();if(g3)foreach(var _ in Frames(12))yield return null;
+            if(g2 && g3)grew++;else stuck+=$" {seed}(day {(g2?3:2)})";
+            for(int gi=0;gi<w.plan.rooms.Count;gi++)if(w.plan.rooms[gi].theme=="Gallery" && w.plan.rooms[gi].day>1){gals++;if(StairEnd(w,gi)<0)blind+=$" {seed}/{w.plan.rooms[gi].id}";string isl=Islands(w,gi);if(isl!=""){islands++;islandNote+=$" seed {seed} day {w.plan.rooms[gi].day}: {isl};";}}
+            Data($"seed {seed}: lower level {string.Join(",",lower.Select(x=>$"{x.id} {x.theme} y{x.center.y:F0}"))}; day {w.plan.day} rooms {w.plan.rooms.Count}, unreachable {w.Unreachable}");
         }
         Ok(with==seeds,$"every expedition has a lower level below its Gallery, reachable both ways ({with} of {seeds} seeds){missing}");
         Ok(islands==0,$"no walkable floor in or under the stair's Gallery is cut off from the entrance ({seeds-islands} of {seeds} seeds clean){islandNote}");
         Ok(drops==seeds,$"every expedition's stair Gallery has a false floor over the tunnel, a fall into the lower route ({drops} of {seeds}){dropNote}");
-        Ok(grew==seeds,$"the ruins still grow overnight with the lower level in place ({grew} of {seeds})");
+        Ok(grew==seeds,$"the ruins still grow overnight, twice (to day 3), with the lower levels in place ({grew} of {seeds}){stuck}");
+        Ok(blind=="" && gals>=seeds,$"no Gallery, of day 1 or grown overnight, has a stair that goes nowhere ({gals} Galleries on {seeds} seeds){blind}");
         Data($"over {seeds} seeds: traps placed in lower-level rooms {traps}, creature dens in lower-level rooms {dens}");
         Ok(dens>0,$"the population director puts creature dens in the lower level ({dens} over {seeds} seeds)");
     }

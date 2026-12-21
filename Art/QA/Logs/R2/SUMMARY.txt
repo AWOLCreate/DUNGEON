@@ -1,0 +1,31 @@
+SkillsCheck.Guild                        exit 0  SK results 12 checks, 0 failures  failLines 0  CSerr 0  37s
+WeaponScalingCheck.Scaling               exit 1    failLines 0  CSerr 0  12s
+ArmoryCheck.Armory                       exit 1    failLines 0  CSerr 0  14s
+ArmoryCatalogCheck.Catalog               exit 1    failLines 0  CSerr 0  15s
+ProfessionCheck.Run                      exit 0  PROF results 41 checks, 0 failures  failLines 0  CSerr 0  26s
+SkillsCheck.Rules                        exit 0  SK results 67 checks, 0 failures  failLines 1  CSerr 0  16s
+SkillsCheck.Library                      exit 1  SK results 77 checks, 3 failures  failLines 3  CSerr 0  33s
+SkillsCheck.Casting                      exit 0  SK results 24 checks, 0 failures  failLines 0  CSerr 0  19s
+SkillsCheck.Camp                         exit 0  SK results 10 checks, 0 failures  failLines 0  CSerr 0  19s
+SkillsCheck.Dungeon                      exit 0  SK results 6 checks, 0 failures  failLines 0  CSerr 0  35s
+PresetCheck.Presets                      exit 1    failLines 0  CSerr 0  10s
+PresetCheck.Campaign                     exit 1    failLines 0  CSerr 0  9s
+ThiefCheck.Run                           exit 0  THIEF results 43 checks, 0 failures  failLines 0  CSerr 0  24s
+MenuKeysCheck.Run                        exit 0  MENUS results 13 checks, 0 failures  failLines 0  CSerr 0  24s
+SaveCheck.Run                            exit 0  SAVE results 22 checks, 0 failures  failLines 0  CSerr 0  23s
+SettingsCheck.Run                        exit 0  SETTINGS results 15 checks, 0 failures  failLines 0  CSerr 0  18s
+CampWorksCheck.Run                       exit 0  CAMP results 23 checks, 0 failures  failLines 0  CSerr 0  19s
+EconomyCheck.Run                         exit 0  ECON results 8 checks, 0 failures  failLines 0  CSerr 0  12s
+ForgeCheck.Run                           exit 0  FORGE results 16 checks, 0 failures  failLines 0  CSerr 0  33s
+LedgerCheck.Run                          exit 0  LEDGER results 8 checks, 0 failures  failLines 0  CSerr 0  22s
+EnemyCombatAudit.Enemies                 exit 1    failLines 0  CSerr 0  14s
+EnemyCombatAudit.EnemyReach              exit 1    failLines 0  CSerr 0  15s
+PhaseIIITest.Clash                       exit 0  III results 22 checks, 0 failures  failLines 0  CSerr 0  21s
+PhaseIIITest.Grips                       exit 1  III results 2 checks, 1 failures  failLines 0  CSerr 0  15s
+PhaseIIITest.StartArms                   exit 0  III results 5 checks, 0 failures  failLines 0  CSerr 0  19s
+PhaseIIITest.Gear                        exit 1  III results 9 checks, 1 failures  failLines 1  CSerr 0  25s
+PhaseIIITest.Kit                         exit 0  III results 14 checks, 0 failures  failLines 0  CSerr 0  24s
+MoodCheck.Run                            exit 0  MOOD results 10 checks, 0 failures  failLines 0  CSerr 0  45s
+AnimAudit.Run                            exit 0  X results 8 checks, 0 failures  failLines 0  CSerr 0  27s
+HandWall.Run                             exit 0  WALL results 41714 checks, 0 failures  failLines 0  CSerr 0  36s
+DONE

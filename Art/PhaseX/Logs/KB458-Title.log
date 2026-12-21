@@ -1,0 +1,1321 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-16T04:42:24.1310517Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-16T04:42:24Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+TitleCheck.Run
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB458-Title.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [15720]  Target information:
+
+Player connection [15720]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 3214888499 [EditorId] 3214888499 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [15720] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [15720] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              5bb49ec4f8db43bf8f0b18aa9281655e
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 6748581525717727180
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.07s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-16T04:42:24.1998529Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
+[Package Manager] Connected to IPC stream "Upm-48088" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 1021 unused hashed content files
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56088
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002593 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.253 seconds
+Domain Reload Profiling: 563ms
+	BeginReloadAssembly (89ms)
+		CreateAndSetChildDomain (7ms)
+	RebuildCommonClasses (26ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (56ms)
+	LoadAllAssembliesAndSetupDomain (130ms)
+		LoadAssemblies (80ms)
+		AnalyzeDomain (123ms)
+			TypeCache.Refresh (122ms)
+				TypeCache.ScanAssembly (113ms)
+	FinalizeReload (254ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (28ms)
+			BeforeProcessingInitializeOnLoad (52ms)
+			ProcessInitializeOnLoadAttributes (64ms)
+			ProcessInitializeOnLoadMethodAttributes (67ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 12s
+[ 408/1016  0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+[ 791/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[BUSY       6s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[1008/1016 10s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Scripts\AbilityMastery.cs(105,27): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\AbilityAdvanced.cs(214,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\AbilityAdvanced.cs(214,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CampGuildSummaryUI.cs(50,22): warning CS0618: 'SceneHandle.implicit operator int(SceneHandle)' is obsolete: 'Implicit conversion from SceneHandle to int is deprecated. Use SceneHandle.GetRawData() instead'
+
+Assets\Scripts\BuildPerf.cs(110,223): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\BuildPerf.cs(110,192): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Burrower.cs(181,50): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Burrower.cs(181,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\AbilityAdvanced.cs(488,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\AbilityAdvanced.cs(488,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(28,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(28,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(32,76): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\CrystalRivalry.cs(32,92): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\CampHub.cs(401,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CampHub.cs(401,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(49,49): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(49,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\CrystalRivalry.cs(51,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\CrystalRivalry.cs(51,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Crystalback.cs(50,48): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Crystalback.cs(50,14): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\MonsterBrain.cs(104,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\MonsterBrain.cs(155,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\Deepcrawler.cs(85,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Deepcrawler.cs(85,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DayClock.cs(147,80): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DayClock.cs(147,55): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DistantCalls.cs(56,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DistantCalls.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\DistantCalls.cs(65,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\DistantCalls.cs(65,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\PartyActions.cs(235,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(111,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\PartySnapshots.cs(134,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GameSettings.cs(173,139): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameSettings.cs(173,84): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GameplaySceneLighting.cs(55,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\GameplaySceneLighting.cs(55,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\GuildContracts.cs(342,33): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GuildContracts.cs(372,103): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\GuildContracts.cs(375,38): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\LightLife.cs(75,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\LightLife.cs(75,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\LightLife.cs(79,53): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\Mimic.cs(241,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Mimic.cs(241,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\MoltenChannel.cs(25,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\MoltenChannel.cs(25,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\RoyalHazards.cs(27,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\RoyalHazards.cs(27,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\HollowdeepWorks.cs(518,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\HollowdeepWorks.cs(518,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\ShadowBudget.cs(30,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\ShadowBudget.cs(30,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Sentinel.cs(165,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Sentinel.cs(165,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\Sentinel.cs(205,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Scripts\Sentinel.cs(205,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Scripts\WorldSync.cs(65,78): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+
+Assets\Scripts\WornArmor.cs(60,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+[1010/1016  1s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 140 defines and 331 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1011/1016  1s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 138 defines and 351 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1012/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1015/1016  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (12.01 seconds), 7 items updated, 1016 evaluated
+Assets\Scripts\AbilityMastery.cs(105,27): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\AbilityAdvanced.cs(214,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\AbilityAdvanced.cs(214,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CampGuildSummaryUI.cs(50,22): warning CS0618: 'SceneHandle.implicit operator int(SceneHandle)' is obsolete: 'Implicit conversion from SceneHandle to int is deprecated. Use SceneHandle.GetRawData() instead'
+Assets\Scripts\BuildPerf.cs(110,223): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\BuildPerf.cs(110,192): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Burrower.cs(181,50): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Burrower.cs(181,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\AbilityAdvanced.cs(488,56): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\AbilityAdvanced.cs(488,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(28,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(28,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(32,76): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\CrystalRivalry.cs(32,92): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\CampHub.cs(401,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CampHub.cs(401,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(49,49): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(49,18): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\CrystalRivalry.cs(51,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\CrystalRivalry.cs(51,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Crystalback.cs(50,48): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Crystalback.cs(50,14): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\MonsterBrain.cs(104,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\MonsterBrain.cs(155,44): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\Deepcrawler.cs(85,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Deepcrawler.cs(85,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DayClock.cs(147,80): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DayClock.cs(147,55): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DistantCalls.cs(56,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DistantCalls.cs(56,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\DistantCalls.cs(65,87): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\DistantCalls.cs(65,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\PartyActions.cs(235,70): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(111,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\PartySnapshots.cs(134,54): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GameSettings.cs(173,139): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameSettings.cs(173,84): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GameplaySceneLighting.cs(36,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(36,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GameplaySceneLighting.cs(55,71): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\GameplaySceneLighting.cs(55,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\GuildContracts.cs(342,33): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GuildContracts.cs(372,103): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\GuildContracts.cs(375,38): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\LightLife.cs(75,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\LightLife.cs(75,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\LightLife.cs(79,53): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\Mimic.cs(241,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Mimic.cs(241,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\MoltenChannel.cs(25,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\MoltenChannel.cs(25,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\RoyalHazards.cs(27,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\RoyalHazards.cs(27,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\HollowdeepWorks.cs(518,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\HollowdeepWorks.cs(518,26): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\ShadowBudget.cs(30,55): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\ShadowBudget.cs(30,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Sentinel.cs(165,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Sentinel.cs(165,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\Sentinel.cs(205,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Scripts\Sentinel.cs(205,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Scripts\WorldSync.cs(65,78): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Assets\Scripts\WornArmor.cs(60,30): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+AssetDatabase: script compilation time: 12.337252s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (Import Result ID: 'b30ea7df90ca79b64bc87415b0a8a3ec') in 0.0149478 seconds [static dependencies only]. Details - ImportResultOutputID=d3ca6db29495033f6ec6c171ea098da8 DependenciesID=bd713c4ed179da72babf419247041316 StaticDependenciesID=a46516ea9bcb5c67d23e423898e53867 
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.282 seconds
+Domain Reload Profiling: 3150ms
+	BeginReloadAssembly (242ms)
+		DisableScriptedObjects (7ms)
+		CreateAndSetChildDomain (141ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (196ms)
+	LoadAllAssembliesAndSetupDomain (397ms)
+		LoadAssemblies (265ms)
+		AnalyzeDomain (196ms)
+			TypeCache.Refresh (131ms)
+				TypeCache.ScanAssembly (124ms)
+			BuildScriptInfoCaches (54ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (2282ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			BeforeProcessingInitializeOnLoad (144ms)
+			ProcessInitializeOnLoadAttributes (1721ms)
+			ProcessInitializeOnLoadMethodAttributes (93ms)
+			AfterProcessingInitializeOnLoad (10ms)
+		AwakeInstancesAfterBackupRestoration (22ms)
+Start importing Assets/Settings/UniversalRenderPipelineGlobalSettings.asset using Guid(18dc0cd2c080841dea60987a38ce93fa) (NativeFormatImporter) -> (Import Result ID: '25f066a9f61fe8d24ce8024e9f5aa5eb') in 0.0021371 seconds [static dependencies only]. Details - ImportResultOutputID=602d9a97619cacfbcbcff0a1da2faa22 DependenciesID=c5233b13c516038446ac952e0ca36679 StaticDependenciesID=006918c69f589f36ab0c7fdc13a877c1 
+Start importing Assets/Settings/PC_RPAsset.asset using Guid(4b83569d67af61e458304325a23e5dfd) (NativeFormatImporter) -> (Import Result ID: 'f0ee41b5ebf4992e2812baa58ef64ac2') in 0.0018676 seconds [static dependencies only]. Details - ImportResultOutputID=cee73c21887c00e9faf90c4364d9e3b1 DependenciesID=60f7a986203d973553000fea0988993d StaticDependenciesID=9ed88be02a8e9e684d9a04212d64b68d 
+Start importing Assets/Resources/Resonance/Foley/Slide_1.wav using Guid(0066557d6a0daa243bebaccd3bd08870) (AudioImporter) -> (Import Result ID: '3539f8dd64f8ec8676b4c2f36c7aa229') in 0.0525566 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bc85c56916dcddb2cf5bbef53fbe8f72 DependenciesID=67aabfd9cff9c46ba039b1ba32ba521d StaticDependenciesID=1d6467ee91b787bf863dd28d5de36927 
+Start importing Assets/Resources/Resonance/Contact/Trap_0.wav using Guid(10609e75241af4640baed3af3eeab3f6) (AudioImporter) -> (Import Result ID: 'ded16727e3235f672cab971499fa83f3') in 0.0492649 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8abd67b9588ea87d077b8a2da5b4f905 DependenciesID=7ed46569f5ef9e8c1373b483946db1e4 StaticDependenciesID=1fdfcc08374b09b206edaf2631fcd342 
+Start importing Assets/Resources/Resonance/Combat/WoodBreak_2.wav using Guid(10a7ec74796e509438ce91207047a433) (AudioImporter) -> (Import Result ID: 'eaf4e7fe7df8578fd79c39ed67f66704') in 0.0428895 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ff6a23af6b865a78b979302d5d901711 DependenciesID=f4f06b64bc4c1a3ad24320c1ea1ba241 StaticDependenciesID=99904f4dbc3baf355edc328a1c6a4e55 
+Start importing Assets/Resources/Resonance/Contact/Trap_1.wav using Guid(10f9b8452ebd0c742b5d2e4e78d29b3a) (AudioImporter) -> (Import Result ID: '9503c0408f5b27b631bddba67a40d392') in 0.0442386 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bd71d0ebb4783c4fc0519ca4143b30b5 DependenciesID=df3364d00e6847a65fa72979062b6b47 StaticDependenciesID=561d008c5c55cfef182def7153f3db14 
+Start importing Assets/Resources/Resonance/Foley/CarveStart_0.wav using Guid(30a2d66a352b6b34cbd9520a09709897) (AudioImporter) -> (Import Result ID: '7468693f460b3971a26254e54ceb3b64') in 0.0489554 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b4a5a78c7d26a5bb028a5da8cce2a21f DependenciesID=cc950840f4f4f4d8a23943edcd020521 StaticDependenciesID=06e1efaca002e355f72d8ac662e3100a 
+Start importing Assets/Resources/Resonance/Signals/Mastery_2.wav using Guid(60758bdf444b36344b656b1c6d3da292) (AudioImporter) -> (Import Result ID: '84eac61ad7eb404bb0ac20a582c7f444') in 0.0451778 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ac15a8c3f1e126703bc26be9b1cb16bf DependenciesID=6f852a82bb2f97e7958ba98411f50327 StaticDependenciesID=f9c70a20757c4edc3e672a78e6e24b93 
+Start importing Assets/Resources/Resonance/Contact/Punch_0.wav using Guid(70b316ad476977a48bd7eeb77cabff4f) (AudioImporter) -> (Import Result ID: 'a60f9c83ac1af433459838600137128a') in 0.039963 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b4f0476fa082e7ba610be025b7288ef9 DependenciesID=e4f57239e40e4d313ab914b495e818bd StaticDependenciesID=69fd5a8863f43406006d6f950f65cdd0 
+Start importing Assets/Resources/Resonance/Contact/Cancel_1.wav using Guid(80c6ed8d43c1fab4fac4402f0dc831f2) (AudioImporter) -> (Import Result ID: '00fd9ce55000ee28d6796ad38732dde1') in 0.0442209 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=31ea2163e24a02333e6a17bb13899e8e DependenciesID=88caa8550e26b707631e26f46b2d55dd StaticDependenciesID=050115f2d6a805c24d2d156d841fc08c 
+Start importing Assets/Resources/Resonance/Contact/Land_2.wav using Guid(a075e2be9b959df4ebb6a8d2085a386b) (AudioImporter) -> (Import Result ID: '586722862c0eb93d803e2ca8db447a4f') in 0.0401013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b344a4f6ad59a9c416a3c2a1c34a9417 DependenciesID=c9443baf84bf8ec761ae408631bb08a8 StaticDependenciesID=cbb34358e6e2e118c54d04bb869f4dc2 
+Start importing Assets/Resources/Resonance/Signals/Lost_0.wav using Guid(a0fe9a92f7ae20e45a952a58ba2f099b) (AudioImporter) -> (Import Result ID: '9b2715f4d4f45bceff6b375b268ad17e') in 0.0583568 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f723af44308b1156f38d9f05c105b228 DependenciesID=dacad9f4066fb265c0bc279347d5d53e StaticDependenciesID=534db9e8cfcd012a3e844e638d5a97c0 
+Start importing Assets/Resources/Resonance/Signals/Promotion_2.wav using Guid(f0976c90a1a6f124ea0adac72823b357) (AudioImporter) -> (Import Result ID: 'd844c69e34b0a86ec39f768abd328d9b') in 0.0673312 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7a412b61ec55fda49ab81e17078c4fe5 DependenciesID=b3fce9e8865eece9afaeac86fcd35ed7 StaticDependenciesID=09e1c2aecb49a4c08c534a8d7da56b66 
+Start importing Assets/Resources/Resonance/Contact/Jump_2.wav using Guid(31e3b00c6af29ef48a240e8882dca3d1) (AudioImporter) -> (Import Result ID: 'c12d8d0e1d26a0fd64ba9acbd79e32ae') in 0.0466285 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f4abf46245b92ea71e4a2d85be933cb3 DependenciesID=c584f1cb1c9ea013c9c2cec193a7a7f6 StaticDependenciesID=23e19c176ef77a8b8e6931d20c3bc15e 
+Start importing Assets/Resources/Resonance/Signals/ContractSealed_2.wav using Guid(41780dfd315c5e648a8ba469ed841130) (AudioImporter) -> (Import Result ID: '2baddf82d2e5ab2d1aa2692596afc911') in 0.0482585 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dddae272e7a9212b9e9a0e699880b8f7 DependenciesID=61ea65213539593feed411cde0cc1d19 StaticDependenciesID=3b9f3c0eb927ae10459838f5e953d7cd 
+Start importing Assets/Resources/Resonance/Contact/Hurt_0.wav using Guid(81a6fe2b69344104ebac082b82f4a685) (AudioImporter) -> (Import Result ID: '0ffb91c0cb21865376343a2e788a3ca0') in 0.0401929 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f11c6a037cf2c2181b30b688bae1fb12 DependenciesID=e05d7c906a74df5d3e96d179070e9c21 StaticDependenciesID=045214682291ee6c54e771b52a362ab4 
+Start importing Assets/Resources/Resonance/Signals/Hover_2.wav using Guid(a123f53bafba8084395117ef97128f4c) (AudioImporter) -> (Import Result ID: '8ea65652eea1761474309ced0c30de97') in 0.0519144 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d5f6d55bb2f38f2fff30a2cce2d1406c DependenciesID=9c0250500e6d7601d9f49da3367a3288 StaticDependenciesID=e93ce6921e4c802cef45b64726aebea7 
+Start importing Assets/Resources/Resonance/Contact/Full_0.wav using Guid(b1c18f6158ffec1479dfb349f2de6288) (AudioImporter) -> (Import Result ID: 'e9f0d31578009e36526286f7e5cc1bb8') in 0.0441066 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ba22dba3b319b175ad1ac809aa5277a5 DependenciesID=d0f3da9952345501aa45c1f64705d985 StaticDependenciesID=5b764f8fc0a1df87071ab5673b60e4a6 
+Start importing Assets/Resources/Resonance/Contact/Full_2.wav using Guid(12bd6693146b99d4ea3bab0fd6cf6374) (AudioImporter) -> (Import Result ID: 'bddeb1395209f0d6b1ccb96aab4a6d94') in 0.0390714 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2ec8fa4c027f02bb19ed9f147dc53990 DependenciesID=b4f69712d76cd752823cebedfbf568e4 StaticDependenciesID=bd420ada715c8ffabf1e6559b680cdcc 
+Start importing Assets/Resources/Resonance/Signals/Revive_0.wav using Guid(4234f8224b39e8b4fafc2054846b348f) (AudioImporter) -> (Import Result ID: '34d766d28c7d787af41600c9f79172e9') in 0.0575553 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d6a851dcca82ac5a6b6ee4f81488b0b7 DependenciesID=5bcb4a8b8e2fb27d09954f440964ea5d StaticDependenciesID=34afca5f581ac3feaaa64052087708ee 
+Start importing Assets/Resources/Resonance/Combat/Weak_0.wav using Guid(52ce0858d9bdd1640bd4fd558626ff70) (AudioImporter) -> (Import Result ID: 'd6dc73d8ec6b5ad2225604d64edd9c6c') in 0.0369613 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=11eead5522408ec293f0b7d69feba778 DependenciesID=d547968b7a4e4dd49f34d878a8c7e921 StaticDependenciesID=c7f77df94006c800886061b92c263837 
+Start importing Assets/Resources/Resonance/Contact/Punch_1.wav using Guid(c2f5e0685d167d24fab01589aef38576) (AudioImporter) -> (Import Result ID: '4a4fda71f886e26d39de9f11f592f096') in 0.0379878 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=36bc2435fec1ed015919bdb9bb003623 DependenciesID=af2877336bba7949f0924cb350bd2e37 StaticDependenciesID=5e289103b0c2353d949e1614fdef661b 
+Start importing Assets/Resources/Resonance/Combat/Gather_0.wav using Guid(c258a195a8536aa44b24743bcceb10d3) (AudioImporter) -> (Import Result ID: '8d687f7fd1d2a2bf687662040f9b6b42') in 0.043316 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=21fb3be65e8395610917771bbbbb5bad DependenciesID=1dd33860b623df87a8bbd0ec67293bcf StaticDependenciesID=c547894097cd61980f0e675343c98b7c 
+Start importing Assets/Resources/Resonance/Contact/Fall_2.wav using Guid(d2e5723442d60534f8ac53fbfa102781) (AudioImporter) -> (Import Result ID: '41434af9fbc990a53f592696c6efc48b') in 0.0400868 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5f60b4bbff47062e2f54c9e6e6204673 DependenciesID=85ef97ced723180d9cc085e1da7469bb StaticDependenciesID=4e6b30c9d5c0bbbbbd7b59ba360270f6 
+Start importing Assets/Resources/Resonance/Contact/Release_2.wav using Guid(d2bb1ce01826a974795f9c68787eaf01) (AudioImporter) -> (Import Result ID: 'e179deb5c81b077b12c425f467d40e16') in 0.0658968 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3aa1cb77cda80b7d90543d4f28937604 DependenciesID=b718f5b8d95c3dd4a3879dbcab0304a6 StaticDependenciesID=39cb154cc0423cc993f79e80036a82c1 
+Start importing Assets/Resources/Resonance/Signals/Pickup_0.wav using Guid(f2338a6c89b067043b78e3f5116407fe) (AudioImporter) -> (Import Result ID: '8374902eb6e9db4ef1e865dcb89a6bf1') in 0.0483893 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=60c2596cf0fa9b071c36b9bd0981b4de DependenciesID=c9973f2b13ed34c9c7050fb0417ea9f4 StaticDependenciesID=5a1fd8d4684805af7d5a5e86829d8390 
+Start importing Assets/Resources/Resonance/Combat/ClayBreak_0.wav using Guid(03fc464580e60a449a6c0dcceaf9563a) (AudioImporter) -> (Import Result ID: 'ce5ab307e950277066f1ba2d69405b27') in 0.0492774 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9eebffb73ed1a786da25c7aaafd09654 DependenciesID=cf59ee7111ab8c5138f544702a96a3ba StaticDependenciesID=c7a7235cea7d0b17cb4c44fb529ca36e 
+Start importing Assets/Resources/Resonance/Combat/Weak_2.wav using Guid(13074be5fefcbf74fb22d1decc3863e2) (AudioImporter) -> (Import Result ID: '8e6eca549df1567ab18bafdbd7e3765c') in 0.0386066 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63a0c3877b560930466f447f423a182b DependenciesID=9c177fcbeb001ba627ee4601fe00fba9 StaticDependenciesID=426377b363183c4f8b9260671873d9a1 
+Start importing Assets/Resources/Resonance/Contact/Palm_0.wav using Guid(63a2f567bcdd69a4684ed51a61fcb055) (AudioImporter) -> (Import Result ID: 'fde13b99d3858b8db5fd20bf6db44977') in 0.0541667 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=46cead18d69e76efefbd77e5592a7362 DependenciesID=3bbe016977be9107c89bd9b43dab966f StaticDependenciesID=73b07df2512748cc6691474193b9088d 
+Start importing Assets/Resources/Resonance/Signals/Fitting_2.wav using Guid(83faa538416564b4f8d05ed092a9f27f) (AudioImporter) -> (Import Result ID: 'be89e6158ef9bbeed5933291ceaaf0c4') in 0.04702 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=719c2358872969bbf76f2996ab2a593b DependenciesID=c7ebcf5f2b15daedd3877b533e5f5b29 StaticDependenciesID=6215e5a45bc6ae7879426e4844fccb7b 
+Start importing Assets/Resources/Resonance/Signals/Rest_0.wav using Guid(b3c37c0a62cbc384886d13ff55705ac4) (AudioImporter) -> (Import Result ID: '700a7807f80355d9ad45a74b6ad76b6b') in 0.0583544 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a8adb46b3423c6ec85156410f0e7a441 DependenciesID=1c99506ee1876eb6ebfa5fbd950c23b1 StaticDependenciesID=2e1c3cbca1995f105be3d8e756b6069b 
+Start importing Assets/Resources/Resonance/Combat/Dodge_1.wav using Guid(c3d3cf9ae9319c247b666a16c1db83ae) (AudioImporter) -> (Import Result ID: '8fd27b1bdde18f4006c92c4c08bd8541') in 0.0527236 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=813509cd5f3aa428ca400f41973dedb7 DependenciesID=1b9510df557feab51912d30c9edf718b StaticDependenciesID=f573fe6c01d05e749f675898c1470f4d 
+Start importing Assets/Resources/Resonance/Foley/Slide_0.wav using Guid(e30bc43b3213c3f43b8967287c42979c) (AudioImporter) -> (Import Result ID: '8cad0f1d3f14f5f13d6d1b778e54d1ec') in 0.0482137 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8ea3f88a40e2c2b45e37ea005a9c6a15 DependenciesID=5ad29bf661db35ac3fc2c88fa7234219 StaticDependenciesID=87108bf8789abe399ea785bba4409b4c 
+Start importing Assets/Resources/Resonance/Foley/CarveStart_1.wav using Guid(f30f26ffb40010c499a7fd5e3c9b9962) (AudioImporter) -> (Import Result ID: '97d4cb365b272a0af22ba663df07fb71') in 0.0469616 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f41edb602dde78858abe073e34add0c0 DependenciesID=6d0b8174178d9208a4b1b577219824d1 StaticDependenciesID=27b5c2cd55b2be0a930dcfdf249ec6a2 
+Start importing Assets/Resources/Resonance/Signals/Mastery_0.wav using Guid(1472e560bd2cfcb42a0aeb3971ca6181) (AudioImporter) -> (Import Result ID: 'c77236d13b6978c0990a1eb2ac4a15db') in 0.0503041 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c6834419850cb46438a1fb9bd97ad4e3 DependenciesID=8fb32aadcbd09f77bf83f2f3b186d29d StaticDependenciesID=b68821f3dcc42d2deb2548c428781436 
+Start importing Assets/Resources/Resonance/Signals/Leave_0.wav using Guid(14afd0066c8462a478e0c55e7dc97afd) (AudioImporter) -> (Import Result ID: '1fef01dabfc75721edb7c93f53ad0b47') in 0.0422345 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ba34908888b6f6c97f600115fc0d7f95 DependenciesID=7227571305cfd510d17af18e7e30fd1c StaticDependenciesID=d62116477875d92edbd8e011a1fd4d79 
+Start importing Assets/Resources/Resonance/Foley/Scrape_2.wav using Guid(74646ce3f5fcec9479198ce15577e9fe) (AudioImporter) -> (Import Result ID: '78e8e82d035a9a079f54c1b3e2ba6853') in 0.0455486 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f243d39e5d93f7debba4a61720e0323f DependenciesID=b4588991425148fe40a337dfca4be40e StaticDependenciesID=e7a19a386720c047df61803d6c775710 
+Start importing Assets/Resources/Resonance/Contact/Break_2.wav using Guid(84feb0b68bb67e249a287efce6896625) (AudioImporter) -> (Import Result ID: '815c4498695790d2c488e5ea5005f91e') in 0.0519486 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e337918cbd4b33ae3cea910f0d8e4602 DependenciesID=a292cb4344fe0284d161bd2a9364540c StaticDependenciesID=7415d9dbd2aeac3294d6e096247a8d79 
+Start importing Assets/Resources/Resonance/Signals/Fitting_0.wav using Guid(a468c51b43b4195418824fdb6e78ac7b) (AudioImporter) -> (Import Result ID: 'bf0e00060fe55875fe0b5cf9d76d13cc') in 0.0421302 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dc2a6228804195f2c96b6b01280bcf71 DependenciesID=0f3bb067169155505bdbc5bbe435b303 StaticDependenciesID=4174263c4cb05a59951d88d42e7251a9 
+Start importing Assets/Resources/Resonance/Contact/Hurt_1.wav using Guid(b482c101b87aec24faa9d9ce55c18b24) (AudioImporter) -> (Import Result ID: '140179b694c449d61c5708f561ca889e') in 0.0350736 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=524bed93096c62238ffc9969466f0ee2 DependenciesID=373aa3988293e4be85b458bf1ec8ea82 StaticDependenciesID=f0e6cf7180e89fe1bd61a6bdec2f6e6e 
+Start importing Assets/Resources/Resonance/Signals/Quota_0.wav using Guid(d43b23f27921d584eaecdf7778c7dd0d) (AudioImporter) -> (Import Result ID: '2c767330d55160dc4d0532b7c39de258') in 0.156722 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7cce1ccf939d733683bbf32fe5350514 DependenciesID=462a5a55ada082a59a6da51a99150bd2 StaticDependenciesID=b0c388976b291bb2bce9920ffad99544 
+Start importing Assets/Resources/Resonance/Combat/ClayBreak_1.wav using Guid(f420a56cc2621684caa6e39cf0b5ecd4) (AudioImporter) -> (Import Result ID: '321310f6b1808f7781734b6be62ae73b') in 0.0671851 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bcc7dac74596e1980a9f9c7885263db1 DependenciesID=360d37c3ada78dca852a265f1c0557d4 StaticDependenciesID=0d443d0b6c0bbf88706270faf313fa0a 
+Start importing Assets/Resources/Resonance/Combat/Evade_2.wav using Guid(057c71288b0b6704984f1cfb86bda39a) (AudioImporter) -> (Import Result ID: '29f73a5bab22d614fd6327bc159fd3f3') in 0.0442301 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e841a740aa5bb65aa2436f13632e61a3 DependenciesID=aeff659abd04b21a3ec28f6ab83f9b69 StaticDependenciesID=e0e9e25a63346a16c53008b61253d11c 
+Start importing Assets/Resources/Resonance/Signals/ContractSealed_0.wav using Guid(2512e90189dafb24d8fd63f52894b5fe) (AudioImporter) -> (Import Result ID: 'e79d4d0105988873a05a09c133a6de03') in 0.0421971 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b19cf57972e103f15aa73f21e4e0b7d4 DependenciesID=30ec535a1698b35e645f31735b8e82a3 StaticDependenciesID=f7663130001fb5786a5d7250b9ffe8fa 
+Start importing Assets/Resources/Resonance/Signals/Buy_0.wav using Guid(25379240573832943a2a264e725852cb) (AudioImporter) -> (Import Result ID: '26feae9e3cf85d64ebd39d2209848e7a') in 0.0434105 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=82745dcba8b1af717eeb48334aea8ce6 DependenciesID=6531a91f8d3187809c9134958b498993 StaticDependenciesID=e74f0085cd40fda78f9e0112dbcef45d 
+Start importing Assets/Resources/Resonance/Contact/Cancel_2.wav using Guid(35859b4ee11909d439008697b96c3c3d) (AudioImporter) -> (Import Result ID: 'b0e87496ff4557b2f64e70178cdf00f9') in 0.0513046 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b52a38ab7ad0a56a7608bed6d9cfc6b6 DependenciesID=bafc58e7fe3fa19afdaa5f9935a254fb StaticDependenciesID=41004bf663d1aab1ac6f957ee91e9365 
+Start importing Assets/Resources/Resonance/Signals/ContractSealed_1.wav using Guid(45481f8289eac5d4d9f2f689043da935) (AudioImporter) -> (Import Result ID: 'a97b094f93b431d0b5ab6c17fd958391') in 0.0629085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=76d9e1813ac96a016d9636a0b38260a3 DependenciesID=73594441079af01c80608fe3e8b333fa StaticDependenciesID=c8763a0f76b89cd130945f4411f47cfa 
+Start importing Assets/Resources/Resonance/Contact/Palm_1.wav using Guid(6570e5b57962f1e479094c2a24896eaa) (AudioImporter) -> (Import Result ID: 'd1fb98810d1dc736e138d7aae34c32d9') in 0.0568563 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aadcb5c56f04fb051e7ea7c7404767e1 DependenciesID=abeac140d41d27709428f5d1291f290a StaticDependenciesID=fa090cecd15ecef5a1f60f54a571bc4a 
+Start importing Assets/Resources/Resonance/Contact/Break_0.wav using Guid(85f47aad0febdb9469b45d2d612eebf4) (AudioImporter) -> (Import Result ID: '91246d542fcd39bcfa57dd27db6ac16e') in 0.0868441 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b2208e9e12db8ea116996d688614be10 DependenciesID=ac69a13d348cbf48f051b7081f0296b4 StaticDependenciesID=e3c6c5e089363ac8303fdc88f94c92da 
+Start importing Assets/Resources/Resonance/Contact/Jump_1.wav using Guid(9550e10844713e2488ee329837d22bff) (AudioImporter) -> (Import Result ID: '992b904bfa78bc5b7e4dabb40600d06a') in 0.0438597 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c2f0f23bb4b5d281f1a5908f0c31d2ad DependenciesID=bd82222fff461f58db5ef331529005c4 StaticDependenciesID=7fb6074b0fd0476da5f5037a0e315fbb 
+Start importing Assets/Resources/Resonance/Combat/Weak_1.wav using Guid(b5ef42e790ad57e4a94dbdd83b0b405f) (AudioImporter) -> (Import Result ID: '18b4509e8f4a666e2df0d21cc5da9e49') in 0.0431519 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b85d5c33401cec12b301e7434cd8b62c DependenciesID=bc601d6b20a9cb8adcfcc08434ef361c StaticDependenciesID=87c14267365380f1b39a613262f7aa08 
+Start importing Assets/Resources/Resonance/Signals/Threshold_2.wav using Guid(d50370a677170dc40bf88288c8fa94e7) (AudioImporter) -> (Import Result ID: 'ad0ff6c238085d0fd970d6364210d635') in 0.0359934 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3ea93a6e24d7847aa3d731e5b8640355 DependenciesID=20bf5d23e06ecf84d3b51c022ed4a675 StaticDependenciesID=7ce7759038117f729ddd4a7c01068a91 
+Start importing Assets/Resources/Resonance/Combat/Execute_2.wav using Guid(f57eeb37ada1ca943878cf61f84e4e74) (AudioImporter) -> (Import Result ID: '24d04a88fe2199d2c08d6d52b239d1c4') in 0.0412149 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=cb9ef7454b3b3e9c6053d2cec51fcc80 DependenciesID=de2053d75e67736c69d0610181b2db50 StaticDependenciesID=23fb05b96acaa6c5c65728274473ecbc 
+Start importing Assets/Resources/Resonance/Combat/Primed_0.wav using Guid(56499c78ef42aaa43a873c1edf097a7d) (AudioImporter) -> (Import Result ID: 'bc6268f041d3f4880a4eaaf5485f66ed') in 0.0375932 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=177d2c60a82f981073f7734235cb0d5b DependenciesID=72c778e2dcc220ea3f10f3630f301972 StaticDependenciesID=f913e5abb6dc631c46c24a7b919c3237 
+Start importing Assets/Resources/Resonance/Foley/Move_1.wav using Guid(7682652278dcf694bbe6b4d2483dcb2d) (AudioImporter) -> (Import Result ID: 'dda2d2e926f2875381522fb504bba270') in 0.0423609 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=69eca6f5940cf41f53afbafb28aa34ff DependenciesID=20fe5990854f75ea221f9a7dd5856543 StaticDependenciesID=d18a8e5262a674d37f961483d84639a3 
+Start importing Assets/Resources/Resonance/Foley/Merge_2.wav using Guid(960761318a959a74c8ffbfba89ccf6eb) (AudioImporter) -> (Import Result ID: '2977452bbaa09849db75d19716f19cb9') in 0.0365278 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a3c0f358f0c0e18f9c44c39092990212 DependenciesID=1ef2a322370a7e00645c0082e642f4ca StaticDependenciesID=9a68d20d851a48d49a8e9fc6e755df39 
+Start importing Assets/Resources/Resonance/Contact/Brace_1.wav using Guid(962f0ea8b5ea629448515dc8207ea5a8) (AudioImporter) -> (Import Result ID: 'c4009cf4e86be4134ecb668f5b9fc085') in 0.0389844 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6205892273555372493bcb653a51595d DependenciesID=16755883a96e20fa0be09c52e7be5a2a StaticDependenciesID=1008c11483896dfe22e7d84bcb21bf32 
+Start importing Assets/Resources/Resonance/Contact/Palm_2.wav using Guid(d6befd65709752043adaf87bc8aab240) (AudioImporter) -> (Import Result ID: 'c3bc808041229e72fffddee3789988df') in 0.0402118 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=202ff425d12aff2d587092829438435a DependenciesID=ff84ae40bac23a6987f40baca16f91eb StaticDependenciesID=d203ea23103be9c1728b991aec335d86 
+Start importing Assets/Resources/Resonance/Contact/Release_1.wav using Guid(e6bfbf136ee3a464a8fb0744a102eae2) (AudioImporter) -> (Import Result ID: '23a808333d6e044c4a844576e6533e01') in 0.0369628 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bdb9ef4b9c9f5134d41e023e7ec19634 DependenciesID=555fd63f2e03166dc817e69a3549477b StaticDependenciesID=8c14a844cb59e6f8d270fd6b47a31765 
+Start importing Assets/Resources/Resonance/Combat/Execute_0.wav using Guid(f67afdf02045fb6418af0285163d6c42) (AudioImporter) -> (Import Result ID: '6b3293fd3fc9813b7472aa351e2e688d') in 0.0389538 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=218c5d994b573ba3c3f9d34dd88bac6d DependenciesID=9d2fc9db8437231f44948b5d6def10a4 StaticDependenciesID=47e5965bfdcd6c3a377ecaefe1e2171d 
+Start importing Assets/Resources/Resonance/Foley/Harvest_2.wav using Guid(0762e15900cd7d749a1de8c54abb7bbc) (AudioImporter) -> (Import Result ID: 'f9f155a2755855f7c24a2fa82a76750e') in 0.0386096 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5296ad44dfc5770eed3f0a54cc67d0dc DependenciesID=0126c992ef586980ff4dd10a367b21c6 StaticDependenciesID=70618c2d79ec4d528a63bf682e16505f 
+Start importing Assets/Resources/Resonance/Contact/Scuff_0.wav using Guid(174a1ea94595d0d46a7980696aabfc8c) (AudioImporter) -> (Import Result ID: '23574406008aaab569469ceef4f8c1d3') in 0.0379466 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=358693899003d28154bd8e17ff60e20f DependenciesID=c8396186e505425f2ccf3f5b8e9992f4 StaticDependenciesID=d64365bc8943115346f381713f7e29d4 
+Start importing Assets/Resources/Resonance/Foley/Merge_0.wav using Guid(379b2ebf745b2114f9f6c57497c74451) (AudioImporter) -> (Import Result ID: '73aa1228b918123a0a0dcfe283a4d6f0') in 0.0435079 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8ecd3f3acdcd2bbb2f76eb3d2af75069 DependenciesID=d5db258e93ee447141a3dfca01672059 StaticDependenciesID=ed60a979c8c1df16d436d4a77904340d 
+Start importing Assets/Resources/Resonance/Combat/Gather_1.wav using Guid(97dd283801f668442bb5a511a6e4f55b) (AudioImporter) -> (Import Result ID: '232ffa488e52be68b3ada727723c59fc') in 0.0729887 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4e9708f3809097d8b3281926e591bbfc DependenciesID=135bbcc235f4a4e66d2e1f7ff212bcc3 StaticDependenciesID=9a71030cbe26a27cbac4d08fa048cec4 
+Start importing Assets/Resources/Resonance/Contact/Full_1.wav using Guid(b7a68e0cc300e1444bacd9d275daeb87) (AudioImporter) -> (Import Result ID: '8641162638ac7268d5fad86e677bcb64') in 0.0616994 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ecb8d23e291fc36449d679ef28af8b73 DependenciesID=9ec67bbb95adda56d9dde769b3c6ea4d StaticDependenciesID=cfc5e3c2266595fb48ebf48da339e518 
+Start importing Assets/Resources/Resonance/Signals/Denied_0.wav using Guid(c799957558084534a8f760ba4c4fd288) (AudioImporter) -> (Import Result ID: '932d902f6d96f7fc74c902b2d317f6b0') in 0.0461085 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b9583960bc963f0a01cb163b1ea74be4 DependenciesID=6479fca6aa8bdc354b2572f672c8c974 StaticDependenciesID=560a6f93bac7dedb0762c1b66b65c8f1 
+Start importing Assets/Resources/Resonance/Signals/Promotion_1.wav using Guid(e71b2f49b117eeb40ad577103cb74b2b) (AudioImporter) -> (Import Result ID: 'd84fc4d48119606491f1f38bd2e092cb') in 0.0461846 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=da54c43986a81a8f8f0553fdc9a68f2e DependenciesID=f21f76b1411977d03f7a027cba3d0432 StaticDependenciesID=32be4984d8890518e947f64ab8660b45 
+Start importing Assets/Resources/Resonance/Combat/Primed_2.wav using Guid(f787c5bc184c6214eb459d05b09655d0) (AudioImporter) -> (Import Result ID: '8bc731aed2676d2c00c6d4dbeb188d1f') in 0.0594611 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aca64cd3ab1c3d2c6376e3bbc6ec72a8 DependenciesID=b452b92c4d484805b38e960a49b4f4af StaticDependenciesID=71776d317489a82021ed11423f1919e7 
+Start importing Assets/Resources/Resonance/Contact/Cancel_0.wav using Guid(08235a56eb1ddfd4283c408bdb3ed065) (AudioImporter) -> (Import Result ID: '2dd06f566e57275faa0de2764c611446') in 0.0398262 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9d2f8711a1fd575ad5dde07ae2286421 DependenciesID=32daeead74865a9b9ab4b7cd87d27ccb StaticDependenciesID=0f8e6c3e5667819a2ec69aa0b737b383 
+Start importing Assets/Resources/Resonance/Contact/Fall_1.wav using Guid(586d4ccd74252bb4684df1a40bd0fa24) (AudioImporter) -> (Import Result ID: '7adb5db1def5a4b6974f672a697425f3') in 0.0442488 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2860d81f12c044ab8a647b9de16ec817 DependenciesID=c9e79b4e34f408aeab13692c6d56186a StaticDependenciesID=cff049e866e2cbfd96c47670a102dbce 
+Start importing Assets/Resources/Resonance/Contact/Jump_0.wav using Guid(68803902cd3ef934a8f408fca3849034) (AudioImporter) -> (Import Result ID: '786500bbb4400ec38b55f2b716f68def') in 0.0391737 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=01ff9178909e6c47bcd528beafbd64e0 DependenciesID=07a731cc2ca21c443454775215ffe90a StaticDependenciesID=3a52ac7b02a4974a9ff85b74e7708878 
+Start importing Assets/Resources/Resonance/Combat/ClayBreak_2.wav using Guid(68424bc77585c45419beb4701983c1ef) (AudioImporter) -> (Import Result ID: '1283e6d559ee01af65715d9795d48aaf') in 0.0456052 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fd5d616066209a514f5e6fc409d5e6c3 DependenciesID=85c1891de3589028512ff31b49366237 StaticDependenciesID=cb08e41a93e9bb7af9dc0e8a58a8197d 
+Start importing Assets/Resources/Resonance/Signals/Rare_0.wav using Guid(a8d39d1794bc8ac4482ac433b539d7ef) (AudioImporter) -> (Import Result ID: 'bee35c5d7051f408e07469a0a624d40b') in 0.043389 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5522fc1e5e174a5a2ca90a6c2dae7115 DependenciesID=43e6277b106168e3334737784c3ebfb3 StaticDependenciesID=95eca4e4efad7df14adf79aa6629d395 
+Start importing Assets/Resources/Resonance/Signals/Hover_0.wav using Guid(a8e5a15742dc96747938c38132f69662) (AudioImporter) -> (Import Result ID: '3caefe0fd007cc274a628b9446d32a62') in 0.0395121 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dc25ce338b7c90c4b6f578a12e21da12 DependenciesID=eee8019020a8ac2ab4d3537808ccb9f9 StaticDependenciesID=0b84887633ab9081fe2e4f5c78d6597b 
+Start importing Assets/Resources/Resonance/Foley/Scrape_1.wav using Guid(d8118eabe9e0e08458c075ccfe67737a) (AudioImporter) -> (Import Result ID: 'd2ed7f3bb2120166f973f1c511628461') in 0.0474699 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=88f6c309d053f951f8dfb0e43a055705 DependenciesID=937a3c418dd2d70ece28675491afc618 StaticDependenciesID=66e01304d052ef5791ff5dd96810a4d8 
+Start importing Assets/Resources/Resonance/Signals/Hover_1.wav using Guid(096f45c990713ec408fc733008c85f67) (AudioImporter) -> (Import Result ID: 'f49ae2a25057a3f52db258c4a2ffa4b3') in 0.0411205 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6e2132cf74895562417311d9e6c604d1 DependenciesID=587c00b41eaf169ed9ddfd0a5cf67b69 StaticDependenciesID=9cb25c479ef244f4e8634f01bc8cd797 
+Start importing Assets/Resources/Resonance/Foley/Split_2.wav using Guid(19d0690b060a6764e93ca40e3c1adc4e) (AudioImporter) -> (Import Result ID: '932fce21fb787ee626048e3069dd5b1d') in 0.0423975 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f16c3fcc4e087163f4b5784bd98cde69 DependenciesID=97092eb11f99b38dc238d42e9b079ad9 StaticDependenciesID=b7888aaff7ca192dbd81705384323d56 
+Start importing Assets/Resources/Resonance/Combat/Evade_0.wav using Guid(19ce8c1ddde0f784d89ea28d6575ccab) (AudioImporter) -> (Import Result ID: 'b2213a98bd5a430bff0551086694b554') in 0.0407878 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3cbffdfef31060a57f8f979804eecbe4 DependenciesID=0bc3fc24b922badd4a6f769c8b07e929 StaticDependenciesID=829aad37de8a899901d6817cc72903e9 
+Start importing Assets/Resources/Resonance/Contact/Land_1.wav using Guid(597100afd81e20a4f86dc1b04f16fa89) (AudioImporter) -> (Import Result ID: '8afafe68594795a0f680ad959c62f081') in 0.0387434 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bce3dfa75462ad69653e515196f44eea DependenciesID=3190cb638328bfd18ebb1510b342447f StaticDependenciesID=3f77cc2591374be41c21babc157f9f8b 
+Start importing Assets/Resources/Resonance/Combat/Dodge_2.wav using Guid(69796afc29033f1488be21f957c0af0b) (AudioImporter) -> (Import Result ID: 'dfc67602df254e86fb4d1f1ef7655e21') in 0.0426582 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7f6c7188fae449a50f5cb2a33ee9ec68 DependenciesID=cb6b0a55c031d719db8320175cd9a950 StaticDependenciesID=ceea3d22c44573fafc3215059d8040dd 
+Start importing Assets/Resources/Resonance/Combat/Primed_1.wav using Guid(796f27bfcf829084e9e1f274b0eaffed) (AudioImporter) -> (Import Result ID: 'c7ab098dd64774107ffc356ec6b09d30') in 0.0425787 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=368d478ad7e2aa38eae02373196dca85 DependenciesID=d7aef238e597d809b95b357be7f86e51 StaticDependenciesID=2eda9494d8fc889ec9fa561b7926114f 
+Start importing Assets/Resources/Resonance/Combat/WoodBreak_1.wav using Guid(99d9065a8e7bc7941bf74ef3025b1e44) (AudioImporter) -> (Import Result ID: 'b92d9b7471a7e6df0cb4e79ea262773e') in 0.0356946 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=17aece6176b5d25cd20e24c975f23d8d DependenciesID=3bebcd7465ea4ac9ada112663e206ddb StaticDependenciesID=bd18cada71c29ccb32af95557a7247c3 
+Start importing Assets/Resources/Resonance/Foley/Harvest_0.wav using Guid(e926db01d61bd7f42a3c209744afaf0b) (AudioImporter) -> (Import Result ID: '19d8c8db2be15f4b7490d165acb69c0a') in 0.0335848 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d5d215fb2dc25133bcd99a5fc50fe7bd DependenciesID=e59bef56abb06ffb36dce63a1862f9f2 StaticDependenciesID=c1bf42ffb8bb389427de20919b58c43f 
+Start importing Assets/Resources/Resonance/Signals/Travel_0.wav using Guid(4ab6f09a5f8363a4596ce33c71d2a250) (AudioImporter) -> (Import Result ID: 'af5b7c86ca99c3c1a58009a4862a76b4') in 0.0378747 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c492636f624cbb599e4450c215bcc971 DependenciesID=3214caa46c76889b8a047b919068c89e StaticDependenciesID=a51e1acfbb859b9c11ff7c7bfa47e894 
+Start importing Assets/Resources/Resonance/Contact/Scuff_2.wav using Guid(7a241714abe9abb408ded541d8bdfe2a) (AudioImporter) -> (Import Result ID: 'ed0f754efd688f741f61ca3eeff9ffa3') in 0.0371909 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1f7b24a8ac13b50bf2f099f8165e234f DependenciesID=1586eac4cd72a7e4df07ce8019c18269 StaticDependenciesID=6b3db4dd4b5c65fa7de1a56b80fd8b5c 
+Start importing Assets/Resources/Resonance/Contact/Scuff_1.wav using Guid(8aae49a496835bc4dbd1f9cd1c93e110) (AudioImporter) -> (Import Result ID: '243cc7d1c03bc3a17da8c2b478bfbdcd') in 0.0385651 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=be78b5dc77d645098a7961066ed2f0d4 DependenciesID=565a0d61a150e06d8d9d6442a4b3cf9f StaticDependenciesID=d9f8627293991d38544247903534ca00 
+Start importing Assets/Resources/Resonance/Foley/Split_1.wav using Guid(aa19d237519e1924f8fb73eb814b5100) (AudioImporter) -> (Import Result ID: '4983fdbea2f7318119d7f61a46795af2') in 0.0390426 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=02afdfdd97c102430ee9020d35a493f5 DependenciesID=2fdfc3d0f0b5c0fa781f0afa95aaef6b StaticDependenciesID=fb6193b3d63f7a9f98c7536323604f31 
+Start importing Assets/Resources/Resonance/Contact/Punch_2.wav using Guid(caea927e31682a94aaa608be286fc7f8) (AudioImporter) -> (Import Result ID: 'd221f447239d42c66cd4064b9de646e4') in 0.0422269 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0394be1c09e96fbf6f68f1d136f84961 DependenciesID=71d71ea2fd462c79fb5d7d474af606ed StaticDependenciesID=6f92023cc15055eb0a6fde3e8e29c922 
+Start importing Assets/Resources/Resonance/Signals/Warning_0.wav using Guid(eae9f54184a1b7a45934cdf368d02aa3) (AudioImporter) -> (Import Result ID: '35ec0b0fc8c15dae3cde92784626818c') in 0.0546145 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3b56646e3b9f0d592ef2222f5a2659dc DependenciesID=a973cef07ab9dc15635291c1c62cec79 StaticDependenciesID=9595068f7ec205e54960efbb9b25a361 
+Start importing Assets/Resources/Resonance/Signals/Confirm_0.wav using Guid(0bf284c15a557b84c8e3221d602db01d) (AudioImporter) -> (Import Result ID: '5f7ccda575e204bcee5b5049e24117a5') in 0.0406586 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d822229f3f6614f21809cbc928bf1112 DependenciesID=63f8940477d26513bb07a8228238c530 StaticDependenciesID=a3f05b4c4015b8f54d18e8446be73ad7 
+Start importing Assets/Resources/Resonance/Signals/Promotion_0.wav using Guid(3be16bfddb7b43248bf8c5b39d1da63e) (AudioImporter) -> (Import Result ID: '10054dff701dc6fce02554906941c9ef') in 0.0451166 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f6e87d88c31ceeccdd66c83aae9cc525 DependenciesID=0da97e9e5a4bbd8095cf824dd7d3b847 StaticDependenciesID=3838b15a72bc79c1b2200177de21bd25 
+Start importing Assets/Resources/Resonance/Contact/Break_1.wav using Guid(4b2a86e090bb699478d3ba71738b5acb) (AudioImporter) -> (Import Result ID: 'decf0f5bca5be766af3a8e1fe8925f31') in 0.0484441 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fce04af91c7e513867394b40bf0aa0d2 DependenciesID=2f0100851cae63def91811d7ac63605c StaticDependenciesID=d4525e6d117f8d7a0ac70f66a4bfd595 
+Start importing Assets/Resources/Resonance/Contact/Release_0.wav using Guid(6bd30d7fd2d081142822316c2d9303fe) (AudioImporter) -> (Import Result ID: '60b5e05ebf9d91bb396e94ee4eadc490') in 0.0404863 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8428afa77185f4b3b795ed0374057639 DependenciesID=d7d9b17c600e944e3d69f52532347dbc StaticDependenciesID=0abe9ec19e1269ddab4e8be3e1db00e9 
+Start importing Assets/Resources/Resonance/Combat/Gather_2.wav using Guid(bba8351786de7cc4d832d4bc08d77696) (AudioImporter) -> (Import Result ID: '340ea74c7af77cf1251215696b9e7618') in 0.0411736 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e7deb25b0cc7f1d4e53d73fe8abf6f42 DependenciesID=0c06eeef74d6eb66f67cd01b928d26e7 StaticDependenciesID=96cee6b25c3c64e503daae2eb4079ced 
+Start importing Assets/Resources/Resonance/Contact/Hurt_2.wav using Guid(bb3dbaa61cd5aec4d8be091e394bd2b2) (AudioImporter) -> (Import Result ID: 'd37fc1d1df38517c9d52c66b0e9ef317') in 0.0370099 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2991bb84469c57c4eb51a47b5414fbc2 DependenciesID=415dde3f47638d446a20af7cf9186390 StaticDependenciesID=8fb7afe357137957b8975963f725ec80 
+Start importing Assets/Resources/Resonance/Foley/Scrape_0.wav using Guid(fbaeb7af0ffacef43bb34b633d34f4db) (AudioImporter) -> (Import Result ID: '2f16dec1ffc0f11c2073d487d957f446') in 0.0444562 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8817edb1b43633bb587cb47529e5c2c9 DependenciesID=30522b79fd91a3cc4181e854b9a88f0e StaticDependenciesID=6ee4724e08e48f2fbfb8b6cbd360fbdb 
+Start importing Assets/Resources/Resonance/Foley/CarveStart_2.wav using Guid(0cf50249facb5734ea507188e05c4703) (AudioImporter) -> (Import Result ID: 'c4e0e9e6fe22edb1ed48f630d590b300') in 0.0437057 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=79083c610e0af139e946a567c83998f8 DependenciesID=b75ed869c8be43a40f222de5749fb166 StaticDependenciesID=752b0a3c9fc045128c70b8ef405762e4 
+Start importing Assets/Resources/Resonance/Combat/Evade_1.wav using Guid(1cd98d3ab12d4574bb88f172fccc1f05) (AudioImporter) -> (Import Result ID: '48b8714687e7c2200ea6af0648ede67a') in 0.0439367 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b42be53c9ac472e9c9a1d93631917094 DependenciesID=e91379212992479a5ff64845403d4be0 StaticDependenciesID=69aecc04973b898faf888f6719506b20 
+Start importing Assets/Resources/Resonance/Combat/Execute_1.wav using Guid(2c119b4851b75b9428b53fe7c68d6ee3) (AudioImporter) -> (Import Result ID: 'c22de8fe9232d35cd7b2d86e0ea8f1d8') in 0.0443609 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ae7b18e0cff64e193603f8f03617e987 DependenciesID=c5983c9080dd99aac2f1ac85acf8f259 StaticDependenciesID=109fb517b1bf7835bc6539971f0fc706 
+Start importing Assets/Resources/Resonance/Signals/Select_1.wav using Guid(ec28245165c733c4593a2ef390268698) (AudioImporter) -> (Import Result ID: 'd22a160a8af29b2fde831c80d9921815') in 0.0511036 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e02fe7afd3380373dc18d1f28cf156ac DependenciesID=9667bc9d41aedbd3f485d8aa23c3ffa4 StaticDependenciesID=4a266db31989223465e192c7fa402f2b 
+Start importing Assets/Resources/Resonance/Contact/Trap_2.wav using Guid(2d86337b28dfb0c43bd2904a18e86267) (AudioImporter) -> (Import Result ID: '447daf02848ad40c716f9f181e4e1707') in 0.0463972 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f79271a1f5d7bc13524577c2d71f0404 DependenciesID=f835b437b910d58268e08b850d587082 StaticDependenciesID=6a54967c3e550f022e0a6ce95dfa518f 
+Start importing Assets/Resources/Resonance/Contact/Brace_0.wav using Guid(3d243757469549d41b94e1ace5188b87) (AudioImporter) -> (Import Result ID: 'a12a4c4a518fbfebcb8bcdee069f6f0f') in 0.050057 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2125309277e200588e58cc332ed1ab6b DependenciesID=c841262dcb1cea455f6d988e440b4a6d StaticDependenciesID=8be64b7afdd6016bfe9cd42f2c021839 
+Start importing Assets/Resources/Resonance/Foley/Harvest_1.wav using Guid(3d5cb925d3cc2f540b10a920888c7fbb) (AudioImporter) -> (Import Result ID: 'f95dff87b7093cc7d4aee36f2a1dad7a') in 0.0420579 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0df6d6585398a2970a8c5d600638e188 DependenciesID=c36f54ff5b1270c4b1564eaac69d1ca6 StaticDependenciesID=8f27d5670a1407166910da07bd0d4184 
+Start importing Assets/Resources/Resonance/Combat/Feint_1.wav using Guid(4d5558d73623237428bb997fe49f1605) (AudioImporter) -> (Import Result ID: '73e1ed67163c00db04b29235d8583c3c') in 0.0402116 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6663d8e54565af1076dbcf296e151694 DependenciesID=31e215f6fc456e7e14ed00878f143724 StaticDependenciesID=c39988047212f6d8f076a2c18b2ff257 
+Start importing Assets/Resources/Resonance/Foley/Merge_1.wav using Guid(4da735732b8c8fb4f9f96aab20d292bc) (AudioImporter) -> (Import Result ID: '52aaaa9b486fdf90457c7e31f4f1df94') in 0.0392344 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=14dd4b3efb2f9bed39a4eb958ee9997e DependenciesID=097e3652181642b5de0a35b4d54ae71c StaticDependenciesID=ce6b137bff39c7faec403b22e1b5ccbd 
+Start importing Assets/Resources/Resonance/Contact/Land_0.wav using Guid(6d18c44b8ffd3bd4cbb2119efdc3fea9) (AudioImporter) -> (Import Result ID: '0a25f7881393c36d7780dd044f2657c5') in 0.0372971 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2e5c53750830fb09185188c88792dac0 DependenciesID=2462aa4eda7fa5ba44d1d2f411f1de53 StaticDependenciesID=b654c2127aed46673cc4b91a180d982b 
+Start importing Assets/Resources/Resonance/Combat/WoodBreak_0.wav using Guid(6d2e41100988e9a41965d00c10694eb5) (AudioImporter) -> (Import Result ID: 'ec1d97a5fb8d7b8960e52bfc9266ac0a') in 0.041614 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9577f72a40e788846982498e43880213 DependenciesID=fe6cd37f4b93275ad53fa4bdab89badc StaticDependenciesID=90612637629dff781128b84ae456044e 
+Start importing Assets/Resources/Resonance/Signals/Fitting_1.wav using Guid(cd751826251707f4db0c7ef5ab67c7d2) (AudioImporter) -> (Import Result ID: 'dc87a58fba99be06768f6f96a9dad8e3') in 0.0420049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=696ea55fc5c12dbe741e0b399da16acf DependenciesID=bbd5fb9f0ac87f9edecd856ce7b81984 StaticDependenciesID=83c73058c7977e1ad830fce7bf69716f 
+Start importing Assets/Resources/Resonance/Foley/Split_0.wav using Guid(ed3e46b8c74ba414ba6404e1bf40159f) (AudioImporter) -> (Import Result ID: 'fde1e530a31cc7ea625476b3569bcda9') in 0.0392246 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d328e5c8ff9569aa4bc8fd492e0143ed DependenciesID=01834bc9e77aa0ebca924855932aac6b StaticDependenciesID=17bd59c1ba75f7d41b25477cff0d6b8b 
+Start importing Assets/Resources/Resonance/Combat/Feint_0.wav using Guid(ed4f282a60b75524899a430c80d0a207) (AudioImporter) -> (Import Result ID: '77dffdf7920a58f5e962c4376b0f5137') in 0.0393775 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4246b8933398ed442e3c3988ec29e567 DependenciesID=c7ad9af5171937c2639221b1511ef16c StaticDependenciesID=aaed54746b1f76efc3c52a5bf5a9abe3 
+Start importing Assets/Resources/Resonance/Combat/Dodge_0.wav using Guid(fddb55cf494ffe144b72cc47ea5f9468) (AudioImporter) -> (Import Result ID: '5299b1c3572de494cfc27d3480e69284') in 0.0393094 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=23c526628a81a856c78d3e7976061bcc DependenciesID=04e7e1b31c6b2cce9bd56d4c8a636ea5 StaticDependenciesID=fdb01b3cb64ca23bff89f9a32bcd6854 
+Start importing Assets/Resources/Resonance/Combat/Feint_2.wav using Guid(fd4f7f9e46b30bd428b4e490863a0446) (AudioImporter) -> (Import Result ID: '0cb4a055a857224780b8f9951373661f') in 0.0334333 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4dcbf059ca6dbc364be5bf7b29509b11 DependenciesID=ceed86fad5b5c51342796244a82ba26d StaticDependenciesID=860dfa3546b25cbc244ca7ef10957e59 
+Start importing Assets/Resources/Resonance/Signals/Sale_0.wav using Guid(5eef30702740a40438b56b8015d5b18f) (AudioImporter) -> (Import Result ID: '814950e5207c21214bdcc9ad439e96a6') in 0.0408926 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=07addac09479cf8966ea5f5aec8612a6 DependenciesID=527128864731954b0c5f2ceed2850a11 StaticDependenciesID=88f96a26483c83ff1fd1f3a7a601d5dd 
+Start importing Assets/Resources/Resonance/Signals/Select_0.wav using Guid(8ef2d654a794fb942a9b190d71fdbe77) (AudioImporter) -> (Import Result ID: '212fe03b4de268db08050b1afd24667a') in 0.0385645 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=78ef718692ce90a47a7f794386dd66ff DependenciesID=9b4676e0802e4a7d694dedb1fc95b917 StaticDependenciesID=14910cfa68078d85caebbbfe15c55c69 
+Start importing Assets/Resources/Resonance/Contact/Brace_2.wav using Guid(8e4cdd0b5ac28524e826526df53f4123) (AudioImporter) -> (Import Result ID: '01ee4aa56202b46e2dbcc2e5ea09412e') in 0.0447735 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0c9d895b39e7ce64ae37fd255ab29215 DependenciesID=44c6c42d7a92d356636a8712d9230da4 StaticDependenciesID=cd4f526c00cb594bc3ec4423991e4fa8 
+Start importing Assets/Resources/Resonance/Signals/Threshold_1.wav using Guid(8e2fef9ea81474544a9f37df91b169af) (AudioImporter) -> (Import Result ID: '7de00f2df2455dd72da28d38b616ef95') in 0.0357035 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=456d639fe30f9373cee572ff6e659699 DependenciesID=33c9ae1748ec563f568083078692844b StaticDependenciesID=cb725866ad47e4b9bb8bbc6f5f9a0bae 
+Start importing Assets/Resources/Resonance/Contact/Fall_0.wav using Guid(ee75f4c6f2fd1b94ebb8e4ba9a8e3d07) (AudioImporter) -> (Import Result ID: '0038755d77ef9937f034929209c615a6') in 0.0605382 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eb05b2f7bb38876283b0ce4b3a7b5221 DependenciesID=256b54421d875588c3d1177dc665e8df StaticDependenciesID=21861f6e1e5b39eafb42e8aa4ef72bb0 
+Start importing Assets/Resources/Resonance/Signals/Threshold_0.wav using Guid(ee27d05956c2ae34d8f36ebd286d1983) (AudioImporter) -> (Import Result ID: 'a8e1c961fc0d3ac5b58abead3046616d') in 0.0439036 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=19b5ed123be801f99d022fc90f9229e3 DependenciesID=37fb997efc7db8a27ce0f09d503b228e StaticDependenciesID=04a12f3193a7c09e6eec8b233dc4f770 
+Start importing Assets/Resources/Resonance/Signals/Mastery_1.wav using Guid(eef86c52d1dde0a45b0f8981533e2ca7) (AudioImporter) -> (Import Result ID: 'f124b9c1bbacd95447486a019e8aaf2c') in 0.0435829 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e47475dba3141b0c7322f37a64b3b71e DependenciesID=ca5f3dca35a0d190a222ad0d1722746c StaticDependenciesID=f83be0b2b623a008f1e74d59ef5d85ee 
+Start importing Assets/Resources/Resonance/Signals/Enter_0.wav using Guid(0f55b79495385b14384b7bf238435795) (AudioImporter) -> (Import Result ID: 'fc35fd174e1a4e8ee4379c626df9d0c5') in 0.0380963 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=12dd5e740a6adc57f2bfc621ff9e25e4 DependenciesID=a098c2c54a57fcab876f41f75d63ba38 StaticDependenciesID=299a2acb7c2bbfee72ef34e99dd43f7e 
+Start importing Assets/Resources/Resonance/Signals/Select_2.wav using Guid(3f3d0aac75ab1ca49850f9bf3edc756c) (AudioImporter) -> (Import Result ID: '01ce1aeaff243d188c65b1178e0d93bb') in 0.0497716 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5d2903e56def4251e1beeb7b84e90dca DependenciesID=e4acae8026b329a657f2ecf145974635 StaticDependenciesID=dd0fc1ab9019c3e5ae1ada72ffc32901 
+Start importing Assets/Resources/Resonance/Foley/Slide_2.wav using Guid(afcaa791a3ec8e94a9cf3f3e19b6fe2b) (AudioImporter) -> (Import Result ID: '274b03130c051217c5f6090a8acc67db') in 0.0457469 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72b9266b09c0a962eb642d50d7c75b31 DependenciesID=bd373475d3884c793eed3717386d5d1b StaticDependenciesID=37e9cec14c7b166222f79b09c4ae15a3 
+Start importing Assets/Resources/Resonance/Foley/Move_0.wav using Guid(af1db378fea67a24b81274c8b27e58bd) (AudioImporter) -> (Import Result ID: '8629f0b74c9b8640155df7e6135fab6a') in 0.0342343 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=190a1081cf1868b51662d8a7b134e887 DependenciesID=06824458f0746078818ed4e3033136bf StaticDependenciesID=458fb92616cefcdf209f8499eef4eb5b 
+Start importing Assets/Resources/Resonance/Foley/Move_2.wav using Guid(dfa4b2d5a47abef4d8312814682166cb) (AudioImporter) -> (Import Result ID: '7d290c58c89b1487db722a04c890d3cd') in 0.0432683 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9d314040a50e4d11b5d4d1ef149a865f DependenciesID=adfd1410e4f0d4d5d2913973d18e57fc StaticDependenciesID=e9fe0244d4f0f3c95dfaa08700437f5d 
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=19c40664d30701c42bcc8ddf54f309c9): Total: 21.996 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=123 (actual=123, local cache=0, cache server=0)
+		Asset DB Process Time: managed=61 ms, native=8478 ms
+		Asset DB Callback time: managed=167 ms, native=31 ms
+		Scripting: domain reloads=1, domain reload time=874 ms, compile time=12338 ms, other=42 ms
+		Project Asset Count: scripts=1473, non-scripts=4531
+		Asset File Changes: new=0, changed=126, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 24.775ms
+	ApplyChangesToAssetFolders: 0.620ms
+	Scan: 330.269ms
+	OnSourceAssetsModified: 0.874ms
+	CategorizeScriptCompilationAssets: 33.673ms
+	ProcessAssetsWithTransientArtifactChanges: 60.364ms
+	CategorizeAssets: 53.070ms
+	CompileScripts: 12338.162ms
+	ImportOutOfDateAssets: 7960.577ms (2290.469ms without children)
+		ImportManagerImport: 5665.371ms (6.035ms without children)
+			UpdateCategorizedAssets: 0.519ms
+		ReloadNativeAssets: 2.236ms
+		UnloadImportedAssets: 1.031ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.127ms
+		OnDemandSchedulerStart: 0.327ms
+	PostProcessAllAssets: 171.793ms
+		VCAutoAddAssetPostprocess 0.849ms
+		XRBuildSystem.XRAssetImported 0.381ms
+		PostProcessCallbackCreateDeferredMaterials 0.208ms
+		ShaderAssetModifiedCallback 0.125ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.097ms
+		RaytracingShaderImportPostprocess 0.076ms
+		ComputeShaderImportPostprocess 0.069ms
+		SpeedTreeImporter.PostprocessAllAssets 0.067ms
+		AssemblyValidation.PostprocessAllAssets 0.054ms
+		MonoPostProcessAllAssets: 166.245ms
+			AssetPostprocessor.OnPostprocessAllAssets 115.553ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 13.457ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 5.764ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 4.241ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 4.040ms
+			SyncVS.PostprocessSyncProject 3.215ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.750ms
+			AssetChangedListener.OnPostprocessAllAssets 1.520ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.244ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.036ms
+			PostProcessor.OnPostprocessAllAssets 0.835ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.703ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.610ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.602ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.432ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.380ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.348ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.346ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.331ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.269ms
+			AssetEvents.OnPostprocessAllAssets 0.216ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.201ms
+			CinemachineSettings.OnPostprocessAllAssets 0.168ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.167ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.155ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.136ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.134ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.123ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.094ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.077ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.072ms
+	PostAssetChangesProfiler: 4.352ms
+	UnloadStreamsBegin: 1.030ms
+	PersistCurrentRevisions: 0.498ms
+	GenerateScriptTypeHashes: 2.868ms
+	GenerateScriptTypeSerializationHashes: 4.776ms
+	Untracked: 1012.875ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 4015.756ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 85 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7285 unused Assets / (16.0 MB). Loaded Objects now: 8026.
+Memory consumption went from 255.9 MB to 239.9 MB.
+Total: 10.506800 ms (FindLiveObjects: 0.576000 ms CreateObjectMapping: 0.202900 ms MarkObjects: 4.253700 ms  DeleteObjects: 5.470000 ms)
+
+Opening scene 'Assets/Scenes/TitleScene.unity'
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/TitleScene.unity'
+	Deserialize:            0.931 ms
+	Integration:            213.089 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   214.035 ms
+Unloading 2 unused Assets / (1.1 KB). Loaded Objects now: 8038.
+Memory consumption went from 203.5 MB to 203.5 MB.
+Total: 5.085200 ms (FindLiveObjects: 0.362800 ms CreateObjectMapping: 0.139200 ms MarkObjects: 4.560100 ms  DeleteObjects: 0.022000 ms)
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+[Project] Loading completed in 28.524 seconds
+	Project init time: 				27.602 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.212 seconds
+		Asset Database init time: 		0.358 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			0.597 seconds
+		Unity extensions init time: 	0.007 seconds
+		Asset Database refresh time: 	21.997 seconds
+	Scene opening time: 			0.348 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797396172146,"processId":48088,"projectLoad":28.5238209,"projectInit":27.6024981,"templateInit":0.0,"packageManagerInit":0.2115269,"assetDatabaseInit":0.358139,"globalIlluminationInit":0.0022679,"assembliesLoad":0.5970745,"unityExtensionsInit":0.00676,"assetDatabaseRefresh":21.9967434,"sceneOpening":0.3483928}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797396172146,"processId":48088,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.695 seconds
+Domain Reload Profiling: 1363ms
+	BeginReloadAssembly (395ms)
+		DisableScriptedObjects (18ms)
+		CreateAndSetChildDomain (277ms)
+	RebuildCommonClasses (25ms)
+	RebuildNativeTypeToScriptingClass (10ms)
+	initialDomainReloadingComplete (49ms)
+	LoadAllAssembliesAndSetupDomain (189ms)
+		LoadAssemblies (96ms)
+		AnalyzeDomain (155ms)
+			TypeCache.Refresh (4ms)
+			BuildScriptInfoCaches (140ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (695ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			BeforeProcessingInitializeOnLoad (117ms)
+			ProcessInitializeOnLoadAttributes (264ms)
+			ProcessInitializeOnLoadMethodAttributes (64ms)
+			AfterProcessingInitializeOnLoad (8ms)
+		AwakeInstancesAfterBackupRestoration (20ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=28c7421602219004a930dacac9597af0): Total: 1.522 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=781 ms
+		Asset DB Callback time: managed=18 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=720 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1473, non-scripts=4531
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 1.535ms
+	ApplyChangesToAssetFolders: 0.238ms
+	ProcessAssetsWithTransientArtifactChanges: 3.585ms
+	CategorizeAssets: 46.883ms
+	CompileScripts: 0.875ms
+	ImportOutOfDateAssets: 703.051ms (701.425ms without children)
+		CollectScriptTypesHashes: 1.028ms
+		ReloadNativeAssets: 0.724ms
+		UnloadImportedAssets: 0.056ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.610ms
+		OnDemandSchedulerStart: 0.214ms
+	PostProcessAllAssets: 18.657ms
+		MonoPostProcessAllAssets: 18.652ms
+			AssetPostprocessor.OnPostprocessAllAssets 115.553ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 13.457ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 6.606ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 4.241ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 4.040ms
+			SyncVS.PostprocessSyncProject 1.791ms
+			AssetChangedListener.OnPostprocessAllAssets 1.520ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.272ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.139ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.036ms
+			PostProcessor.OnPostprocessAllAssets 0.835ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.703ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.664ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.602ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.380ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.348ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.346ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.331ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.269ms
+			CinemachineSettings.OnPostprocessAllAssets 0.259ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.251ms
+			AssetEvents.OnPostprocessAllAssets 0.216ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.176ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.160ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.155ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.136ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.132ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.105ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.094ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.077ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.072ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.160ms
+	UnloadStreamsBegin: 0.054ms
+	PersistCurrentRevisions: 0.115ms
+	GenerateScriptTypeHashes: 4.189ms
+	GenerateScriptTypeSerializationHashes: 6.868ms
+	Untracked: 737.337ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            0.424 ms
+	Integration:            932.186 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   932.618 ms
+Asset Pipeline Refresh (id=8342e01223730b54f8c10c703f48bd94): Total: 0.046 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Couldn't find a readme
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ReadmeEditor:SelectReadme () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:59)
+ReadmeEditor:SelectReadmeAutomatically () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:26)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs Line: 59)
+
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.032s, timestamps: [31.103 - 31.135]
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+TITLE ok the title scene is first in the build list
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:71)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok the game opens on the title screen
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:72)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok no save: Continue is hidden
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:73)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok test runs (batch mode, -smoke, -perf, -hudshot, -destination) skip the title in a build
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:74)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok with a save: Continue is offered
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:81)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+Unloading 12 Unused Serialized files (Serialized files now loaded: 0)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnloadTime: 2.617000 ms
+Loaded scene 'Assets/Scenes/CampScene.unity'
+	Deserialize:            20.547 ms
+	Integration:            789.590 ms
+	Integration of assets:  8.275 ms
+	Thread Wait Time:       0.004 ms
+	Total Operation Time:   818.417 ms
+Unloading 7854 unused Assets / (45.9 MB). Loaded Objects now: 11139.
+Memory consumption went from 487.1 MB to 441.2 MB.
+Total: 13.993800 ms (FindLiveObjects: 0.747600 ms CreateObjectMapping: 0.310000 ms MarkObjects: 5.041000 ms  DeleteObjects: 7.894400 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1213)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 1213)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1214)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/CaravanZone.cs Line: 205)
+
+TITLE ok New Game goes to camp
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:85)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok the old save is set aside, not deleted: dungeon.save.replaced-20261215-224255
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:86)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok a fresh campaign (day 1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:87)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok progress starts over
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:88)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok settings are kept
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:89)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE ok the Escape menu is there
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:93)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+CaravanZone snapshot created with 0 item(s) in scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CaravanZone:CreateSnapshot () (at Assets/Scripts/CaravanZone.cs:149)
+RunManager:SaveCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1202)
+RunManager:SaveSceneState () (at Assets/Scripts/RunManager.cs:1715)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+SaveVault:Gather () (at Assets/Scripts/SaveVault.cs:304)
+SettingsMenu:QuitToTitle () (at Assets/Scripts/GameSettings.cs:186)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:94)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/CaravanZone.cs Line: 149)
+
+Saved caravan cargo count: 0 from scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:SaveCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1203)
+RunManager:SaveSceneState () (at Assets/Scripts/RunManager.cs:1715)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+SaveVault:Gather () (at Assets/Scripts/SaveVault.cs:304)
+SettingsMenu:QuitToTitle () (at Assets/Scripts/GameSettings.cs:186)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:94)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/RunManager.cs Line: 1203)
+
+Unloading 1346 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 22.645300 ms
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            0.526 ms
+	Integration:            307.358 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   307.900 ms
+Unloading 377 unused Assets / (1.6 MB). Loaded Objects now: 10529.
+Memory consumption went from 389.7 MB to 388.1 MB.
+Total: 11.245900 ms (FindLiveObjects: 0.698300 ms CreateObjectMapping: 0.214500 ms MarkObjects: 8.965800 ms  DeleteObjects: 1.365900 ms)
+
+TITLE ok Quit to title saves and returns to the title
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:97)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.271500 ms
+Loaded scene 'Assets/Scenes/CampScene.unity'
+	Deserialize:            2.407 ms
+	Integration:            519.992 ms
+	Integration of assets:  0.182 ms
+	Thread Wait Time:       0.006 ms
+	Total Operation Time:   522.586 ms
+Unloading 7746 unused Assets / (40.6 MB). Loaded Objects now: 11241.
+Memory consumption went from 487.1 MB to 446.5 MB.
+Total: 14.218800 ms (FindLiveObjects: 0.708500 ms CreateObjectMapping: 0.231800 ms MarkObjects: 6.693100 ms  DeleteObjects: 6.584600 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1213)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 1213)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1214)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/CaravanZone.cs Line: 205)
+
+TITLE ok Continue goes to camp
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:100)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+Save: dungeon.save set aside as dungeon.save.corrupt-20261216044300 (not readable (cut short or damaged))
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+SaveVault:Quarantine (string,string) (at Assets/Scripts/SaveVault.cs:239)
+SaveVault:Load () (at Assets/Scripts/SaveVault.cs:225)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:104)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/SaveVault.cs Line: 239)
+
+Save: no trustworthy save: starting from the stores alone
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+SaveVault:Load () (at Assets/Scripts/SaveVault.cs:227)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:104)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Scripts/SaveVault.cs Line: 227)
+
+TITLE ok a damaged save is set aside and the title says so: Your save could not be read and was set aside (not deleted). Starting without it.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Ok (bool,string) (at Assets/Editor/TitleCheck.cs:23)
+TitleCheck/<Play>d__14:MoveNext () (at Assets/Editor/TitleCheck.cs:105)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:56)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 23)
+
+TITLE results 14 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:62)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/TitleCheck.cs Line: 62)
+
+Clearing [Bangers SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:64)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: 'df53fae3270b855043b22ccf9d1eaf08') in 0.0081142 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=c3777651869bab4228246c98f59a3a3a StaticDependenciesID=8388255f97cb1cdbe6086e4a1b382b47 
+Asset Pipeline Refresh (id=9f10047a076eded4ca1be6368dd23cea): Total: 0.119 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+TitleCheck:Tick () (at Assets/Editor/TitleCheck.cs:64)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/TitleCheck.cs line 64]
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797396181269,"processId":48088,"allocatedMemory":28235171,"memoryLabels":[{"Default":215170},{"Permanent":15276},{"NewDelete":66995},{"Thread":4230344},{"Manager":33101},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":8616500},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":6938},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":56786},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":27392},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":112013},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8913336},{"EditorGi":328},{"UnityConnect":37777},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

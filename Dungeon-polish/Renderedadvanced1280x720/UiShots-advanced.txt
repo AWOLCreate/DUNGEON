@@ -1,0 +1,96 @@
+UiShots script 'advanced', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.2 s
+shot camp_locked_0 saved 1280x720
+shot camp_locked_1 saved 1280x720
+shot camp_locked_2 saved 1280x720
+shot camp_locked_3 saved 1280x720
+shot camp_locked_4 saved 1280x720
+shot camp_built_0 saved 1280x720
+shot camp_built_1 saved 1280x720
+shot camp_built_2 saved 1280x720
+shot camp_built_3 saved 1280x720
+shot camp_built_4 saved 1280x720
+shot talents_shadow saved 1280x720
+talent branch Shadow, discovered 2
+shot talents_blade saved 1280x720
+talent branch Blade, discovered 6
+shot talents_larceny saved 1280x720
+talent branch Larceny, discovered 3
+shot talents_traps saved 1280x720
+talent branch Traps, discovered 3
+shot talents_might saved 1280x720
+talent branch Might, discovered 6
+shot talents_guard saved 1280x720
+talent branch Guard, discovered 4
+shot talents_faith saved 1280x720
+talent branch Faith, discovered 5
+shot talents_arcane saved 1280x720
+talent branch Arcane, discovered 3
+shot talents_lore saved 1280x720
+talent branch Lore, discovered 10
+shot talents_survival saved 1280x720
+talent branch Survival, discovered 4
+shot talents_medicine saved 1280x720
+talent branch Medicine, discovered 4
+shot talents_alchemy saved 1280x720
+talent branch Alchemy, discovered 5
+shot talents_smithing saved 1280x720
+talent branch Smithing, discovered 5
+shot talents_logistics saved 1280x720
+talent branch Logistics, discovered 2
+shot talents_harvest & trade saved 1280x720
+talent branch Harvest & Trade, discovered 4
+shot talents_lore_bottom_locked saved 1280x720
+shot talents_lore_learned_eligible saved 1280x720
+shot talents_lore_bottom_eligible saved 1280x720
+advanced coverage 15 talent branches, 10 camp states, learned/eligible/locked cards and Lore scroll
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'advanced', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+shot camp_locked_0 saved 1280x720
+shot camp_locked_1 saved 1280x720
+shot camp_locked_2 saved 1280x720
+shot camp_locked_3 saved 1280x720
+shot camp_locked_4 saved 1280x720
+shot camp_built_0 saved 1280x720
+shot camp_built_1 saved 1280x720
+shot camp_built_2 saved 1280x720
+shot camp_built_3 saved 1280x720
+shot camp_built_4 saved 1280x720
+shot talents_shadow saved 1280x720
+talent branch Shadow, discovered 2
+shot talents_blade saved 1280x720
+talent branch Blade, discovered 6
+shot talents_larceny saved 1280x720
+talent branch Larceny, discovered 3
+shot talents_traps saved 1280x720
+talent branch Traps, discovered 3
+shot talents_might saved 1280x720
+talent branch Might, discovered 6
+shot talents_guard saved 1280x720
+talent branch Guard, discovered 4
+shot talents_faith saved 1280x720
+talent branch Faith, discovered 5
+shot talents_arcane saved 1280x720
+talent branch Arcane, discovered 3
+shot talents_lore saved 1280x720
+talent branch Lore, discovered 10
+shot talents_survival saved 1280x720
+talent branch Survival, discovered 4
+shot talents_medicine saved 1280x720
+talent branch Medicine, discovered 4
+shot talents_alchemy saved 1280x720
+talent branch Alchemy, discovered 5
+shot talents_smithing saved 1280x720
+talent branch Smithing, discovered 5
+shot talents_logistics saved 1280x720
+talent branch Logistics, discovered 2
+shot talents_harvest & trade saved 1280x720
+talent branch Harvest & Trade, discovered 4
+shot talents_lore_bottom_locked saved 1280x720
+shot talents_lore_learned_eligible saved 1280x720
+shot talents_lore_bottom_eligible saved 1280x720
+advanced coverage 15 talent branches, 10 camp states, learned/eligible/locked cards and Lore scroll
+errors and exceptions logged: 0
+UISHOTS done

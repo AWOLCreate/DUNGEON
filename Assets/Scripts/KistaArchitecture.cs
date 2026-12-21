@@ -32,6 +32,21 @@ public sealed partial class KistaWorld
             Piece(deep?"Crypt":"Flags",new(x-width/2+dx*(i+.5f),y,z-length/2+dz*(j+.5f)),0,dx/4,1,dz/4);
         Box(new(x,y-.15f,z),new(width,.3f,length));
     }
+    // Where a roofed hall's ceiling has fallen in: the roofed halls of the outer ruins on the entrance level (plan depth
+    // 0.3 to 0.45: the intermediate halls), one breach each, well clear of the walls. Room-local centre at ceiling height
+    // and half-size. The same for every day of the plan (a room's roof does not move overnight).
+    public static bool RoofBreach(KistaPlan plan,int index,bool own,out Vector3 centre,out Vector2 half)
+    {
+        centre=default;half=default;
+        if(plan==null || index<0 || index>=plan.rooms.Count || own || index==plan.boss)return false;
+        var r=plan.rooms[index];
+        if(r.depth<.3f || r.depth>.45f || r.level!=0 || r.theme=="Throne" || r.theme=="Gallery" || r.width<12 || r.length<12)return false;
+        var rng=new System.Random(unchecked(plan.seed*7919+index*104729+17));
+        half=new Vector2(1.5f+(float)rng.NextDouble()*1.1f,1.4f+(float)rng.NextDouble()*1.2f);
+        float rx=r.width/2-half.x-3.5f,rz=r.length/2-half.y-3.5f;
+        centre=new Vector3(((float)rng.NextDouble()*2-1)*rx,r.height+.25f,((float)rng.NextDouble()*2-1)*rz);
+        return true;
+    }
     void Build(KistaPlan.Room r,int index)
     {
         var rng=plan.Stream(1200+index);
@@ -51,7 +66,17 @@ public sealed partial class KistaWorld
         else if(lay=="Pit" || lay=="Garden")Pit(x,z,deep,wall,kind.pit,kind.minWidth>0);
         else if(lay=="Basin")Basin(x,z,deep,kind.pit);
         else Floor(r.width,r.length,0,0,0,deep);
-        if(!court)Piece("Crypt",new(0,h+.25f,0),0,x/2,1,z/2);
+        // The roof. A hall of the outer ruins that still has one has lost part of it (section 25: the damaged ceiling
+        // daylight falls through): the slab is laid in four round the breach.
+        if(!court && RoofBreach(plan,index,own,out var breach,out var breachHalf))
+        {
+            float x0=breach.x-breachHalf.x,x1=breach.x+breachHalf.x,z0=breach.z-breachHalf.y,z1=breach.z+breachHalf.y,roofY=h+.25f;
+            Piece("Crypt",new((x0-x)/2,roofY,0),0,(x0+x)/4,1,z/2);
+            Piece("Crypt",new((x1+x)/2,roofY,0),0,(x-x1)/4,1,z/2);
+            Piece("Crypt",new(breach.x,roofY,(z0-z)/2),0,breachHalf.x/2,1,(z0+z)/4);
+            Piece("Crypt",new(breach.x,roofY,(z1+z)/2),0,breachHalf.x/2,1,(z-z1)/4);
+        }
+        else if(!court)Piece("Crypt",new(0,h+.25f,0),0,x/2,1,z/2);
         for(int i=0;i<4;i++)
         {
             float angle=90*i,span=i%2==0?x:z,dist=i%2==0?z:x;

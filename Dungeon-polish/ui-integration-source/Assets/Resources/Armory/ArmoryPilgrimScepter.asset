@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ArmoryPilgrimScepter
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.armory.pilgrimscepter
+  displayName: Pilgrim's Scepter
+  description: 'A basic divine Magic Conduit: 90% Magic Conductivity in one hand,
+    100% in both hands; Fireball lingers where it lands. It strikes harder with Faith.'
+  rarity: Common
+  icon: {fileID: 2800000, guid: 2443998539be8254c94a87dfa4b953d5, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 3154346610990623421, guid: 7be73513aa1d2e34f901a5b960af7b69, type: 3}
+  equippedModel: {fileID: 3828346708111735867, guid: b22b3c7e8faf38642aa748f645562ee4, type: 3}
+  weight: 3
+  value: 60
+  stackLimit: 1
+  weapon: 4
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: dca2034ec84681a4ba0609385c27deb3, type: 2}
+  damage: 14
+  bonusDamage: 0
+  scaled: 1
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 5
+  speed: 0.95
+  reach: 1.3
+  defense: 0
+  blockBonus: 0
+  durability: 150
+  clash: 1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.3
+  sweepEnd: 0.49
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0.2
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 20
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.9
+    manaCost: 1
+    castSpeed: 1
+    channel: 1.05
+    healing: 1.1
+    duration: 1.2
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.2
+      speed: 1
+      range: 0.8
+      linger: 3
+      steer: 0
+  twoHand:
+    supported: 1
+    damage: 1.15
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1.1
+    posture: 1.35
+    guard: 1.2
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1.2
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 0b1e35cc9e907114db5fc45915fbe451, type: 2}
+    animation: MovesMaceTwo
+    conductivity: 1
+    manaCost: 0.95
+    castSpeed: 1
+    channel: 1.1024998
+    healing: 1.1
+    duration: 1.2
+    manifestations:
+    - spell: fireball
+      manifestation: 3
+      radius: 1.2
+      speed: 1
+      range: 0.8
+      linger: 3
+      steer: 0
+  conduit: 10
+  stow: 1

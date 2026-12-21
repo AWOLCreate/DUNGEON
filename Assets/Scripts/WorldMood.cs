@@ -213,8 +213,10 @@ public sealed class WorldMood : MonoBehaviour
         float d=Mathf.InverseLerp(5.6f,20.6f,hour);
         return Quaternion.Euler(Mathf.Lerp(3,62,Mathf.Sin(d*Mathf.PI)),Mathf.Lerp(-80,80,d),0);
     }
+    static readonly Unity.Profiling.ProfilerMarker Marker=new("Light.WorldMood");
     void LateUpdate()
     {
+        using var marker=Marker.Auto();
         if(KistaWorld.Live)KistaWorld.Live.TintLanterns();
         var target=Target(out var place);
         if(!started || place!=Place && BlendSeconds<=0){now=target;Sky=skyTarget;Shade=shadeTarget;started=true;}

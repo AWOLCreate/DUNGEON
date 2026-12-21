@@ -18,7 +18,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod LightCheck.Perf [-lightSeeds 11] [-perfShafts on|off|both]   frame cost along the seed's route (editor batch numbers)
 // Each prints "LIGHT results N checks, M failures".
 [InitializeOnLoad]
-public static class LightCheck
+public static partial class LightCheck
 {
     const string Key="Dungeon.LightCheck";
     static int count,errors;
@@ -56,6 +56,11 @@ public static class LightCheck
     // brightness, the same view a frame later, the view with every point light off, the lights switched since the last
     // metre and the heading.
     public static void Drops()=>Begin("drops");
+    // The depth gradient as the eye sees it (LightCheckGradient.cs): eye-level views from the entrance to the deepest room
+    // on each seed, one contact sheet a seed.   [-lightSeeds 11,3,7]
+    public static void Gradient()=>Begin("gradient");
+    // The shaft views alone (LightCheckGradient.ShaftViews): -executeMethod LightCheck.Shafts [-lightSeeds 3,212]
+    public static void Shafts()=>Begin("shafts");
     static void Tick()
     {
         string mode=SessionState.GetString(Key,"");
@@ -70,7 +75,7 @@ public static class LightCheck
             // matters; otherwise batch frames run several times faster than the game clock and every blend looks slower.
             if(paced){double wait=1000/30.0-(Time.realtimeSinceStartupAsDouble-lastTick)*1000;if(wait>0)System.Threading.Thread.Sleep((int)wait);}
             lastTick=Time.realtimeSinceStartupAsDouble;
-            job??=mode=="perf"?PerfRun():mode=="drops"?DropsRun():LightRun();
+            job??=mode=="perf"?PerfRun():mode=="drops"?DropsRun():mode=="gradient" || mode=="shafts"?GradientRun():LightRun();
             if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
@@ -177,12 +182,32 @@ public static class LightCheck
         {
             var c=plan.rooms[i].center;
             bool under=entrance.y-c.y>=6 && new Vector2(c.x-entrance.x,c.z-entrance.z).magnitude<45;
-            KistaWorld.Zone(w.RoomMood(i),Mathf.Clamp01(w.RoomMetres(i)/tune.deepMetres),out _,out float want);
+            KistaWorld.Zone(w.RoomMood(i),Mathf.Clamp01(w.RoomMetres(i)/tune.deepMetres),w.Roofed(i),out _,out float want);
             if(under && (plan.rooms[i].band<2 || w.RoomShade(i)<tune.buriedShade-1e-4f) && plan.rooms[i].band>=2)deepStays=false;
             if(Mathf.Abs(want-w.RoomShade(i))>1e-4f){deepStays=false;deepWhy+=$" room {i} shade {w.RoomShade(i):F2} vs {want:F2}";}
             if(under)deepWhy+=$" [room {i} lies {entrance.y-c.y:F0} m under, {new Vector2(c.x-entrance.x,c.z-entrance.z).magnitude:F0} m across: band {plan.rooms[i].band}, shade {w.RoomShade(i):F2}]";
         }
         Ok(deepStays,$"seed {seed}: rooms below the entrance keep the shade of their depth by the way in{deepWhy}");
+        // No reversal: from one roofed room to a roofed room deeper along a passage, the shade never falls (R24.19). A roofless
+        // court further in is open sky again and is listed, not judged.
+        {
+            int back=0,courts=0;string backWhy="";float steepest=0;string steepWay="";
+            foreach(var way in plan.ways)
+            {
+                int a=way.a,b=way.b;if(a<0 || b<0 || a>=plan.rooms.Count || b>=plan.rooms.Count)continue;
+                if(w.RoomMetres(a)>w.RoomMetres(b))(a,b)=(b,a);
+                float fall=w.RoomShade(a)-w.RoomShade(b);
+                if(fall>.02f){if(w.Roofed(a) && w.Roofed(b)){back++;backWhy+=$" {way.id} room {a} {w.RoomShade(a):F2} -> room {b} {w.RoomShade(b):F2}";}else courts++;}
+                // What the passage has to carry: the ratio of the place's brightness (1-(1-D)s^2) between its two rooms.
+                float k=1-WorldMood.Darkness,la=1-k*w.RoomShade(a)*w.RoomShade(a),lb=1-k*w.RoomShade(b)*w.RoomShade(b),ratio=Mathf.Max(la,lb)/Mathf.Max(1e-3f,Mathf.Min(la,lb));
+                if(ratio>steepest){steepest=ratio;steepWay=$"{way.id} room {a} ({w.RoomMood(a)}{(w.Roofed(a)?"":", court")}, shade {w.RoomShade(a):F2}) -> room {b} ({w.RoomMood(b)}, shade {w.RoomShade(b):F2})";}
+            }
+            Data($"seed {seed}: the largest change of the place's brightness any one passage carries is {steepest:F2} times ({steepWay})");
+            Ok(back==0,$"seed {seed}: no roofed room is lighter than the roofed room before it on the way in ({back} reversals{backWhy}; {courts} passages come out into a roofless court)");
+            // Two rooms' worth of darkness never falls on one passage: the brightness of the place changes by at most 2.5 times
+            // across any passage (it was 3.8 times from a daylit outer hall straight into the deep, seed 11 p6).
+            Ok(steepest<=2.5f,$"seed {seed}: no passage carries more than a 2.5-fold change in the brightness of the place ({steepest:F2})");
+        }
         // ---- Continuity along every passage, read every quarter metre ----
         float worstPerMetre=0;string worstWay="";bool ends=true;
         for(int k=0;k<plan.ways.Count;k++)
@@ -268,7 +293,7 @@ public static class LightCheck
             float d0=back?total:0;
             Put(Floor(Along(corners,d0)),0);cc.enabled=false;
             foreach(var _ in Wait(4))yield return null;
-            float prevSeen=-1,prevRaw=-1,lastMetre=-1,travelled=0;int drops=0,small=0,rawDrops=0,views=0,skipped=0,lightFalls=0;float worstLight=0;string worstLightAt="";WorldMood.State? prevState=null;var where=new List<string>();
+            float prevSeen=-1,prevRaw=-1,lastMetre=-1,travelled=0;int drops=0,small=0,rawDrops=0,views=0,skipped=0,lightFalls=0,litDrops=0;float worstLight=0;string worstLightAt="";WorldMood.State? prevState=null;var where=new List<string>();
             while(travelled<total)
             {
                 travelled=Mathf.Min(total,travelled+speed/30f);
@@ -283,19 +308,19 @@ public static class LightCheck
                 if(!cam || InStone(cam.transform.position)){skipped++;prevSeen=prevRaw=-1;prevState=null;continue;}
                 SmallSeen(cam);float plainRaw=rawSeen;float seen=SmallSeen(cam,true);views++;
                 // The same view under the light of the previous metre: what the change of light alone does to it.
-                var nowState=mood.Applied;
+                var nowState=mood.Applied;float lightOnly=0;
                 if(prevState.HasValue)
                 {
                     float under=SmallSeen(cam);float underRaw=rawSeen;
                     mood.Show(prevState.Value);SmallSeen(cam);float wasRaw=rawSeen;mood.Show(nowState);
-                    float fall=(wasRaw-underRaw)/Mathf.Max(1e-4f,wasRaw);
+                    float fall=(wasRaw-underRaw)/Mathf.Max(1e-4f,wasRaw);lightOnly=fall;
                     if(fall>worstLight){worstLight=fall;worstLightAt=$"{metre:F0} m ({mood.Place}, {wasRaw:F3} -> {underRaw:F3})";}
                     if(fall>.4f && wasRaw-underRaw>.01f)lightFalls++;
                 }
                 prevState=nowState;
                 // Counted: over 40% and over 0.03 of luminance (8 of 255 levels; the reported step was 0.084). Smaller falls in the
                 // near-black of the deep (a flame's own glow leaving the frame) are listed, not counted.
-                if(prevSeen>0 && seen<prevSeen*.6f && prevSeen-seen>.01f){bool big=prevSeen-seen>.03f;if(big)drops++;else small++;if(where.Count<8)where.Add($"{metre:F0} m {prevSeen:F3}->{seen:F3} ({mood.Place}{(big?"":", under 0.03")})");}
+                if(prevSeen>0 && seen<prevSeen*.6f && prevSeen-seen>.01f){bool big=prevSeen-seen>.03f;if(big){drops++;if(lightOnly>=.08f)litDrops++;}else small++;if(where.Count<8)where.Add($"{metre:F0} m {prevSeen:F3}->{seen:F3} ({mood.Place}{(big?"":", under 0.03")}; the change of light alone darkens this same view by {lightOnly*100:F1}%)");}
                 if(prevRaw>0 && plainRaw<prevRaw*.6f && prevRaw-plainRaw>.01f)rawDrops++;
                 prevSeen=seen;prevRaw=plainRaw;
             }
@@ -304,11 +329,30 @@ public static class LightCheck
             Ok(lightFalls==0 && worstLight<.08f,$"seed {seed} rendered {name}: a metre's change of light never darkens the view by more than 8% ({lightFalls} over 40%, largest {worstLight*100:F1}%)");
             // Listed, not judged: falls in the view itself also come from what enters and leaves it (a lit door jamb at the eye,
             // drop-153/155 on seed 7); the check above holds the view still and changes only the light.
-            Data($"seed {seed} rendered {name}: view falls by 40% and 0.03 within a metre with fires and lamps off: {drops}");
+            Ok(litDrops==0,$"seed {seed} rendered {name}: no fall of the view by 40% within a metre comes from the light ({drops} such falls with fires and lamps off; in {litDrops} of them the change of light alone darkens the same view by 8% or more: the rest is what passes out of view)");
         }
         cc.enabled=true;
         Directory.CreateDirectory("Logs/LightCheck");
         File.WriteAllText($"Logs/LightCheck/route-seed{seed}.csv",csv.ToString());
+        // ---- Local per player (R24.12): the light of the place is the local player's place, whoever else stands elsewhere.
+        // A party member's replica (NetworkTraveller, as DungeonParty makes for a remote player) stands in the deepest room
+        // with a lamp while the local player stands at the gate. Network play itself is not exercised (on hold).
+        {
+            Put(rooms[0].position+Vector3.up*.15f,0);
+            foreach(var _ in Wait(3.5f))yield return null;
+            float amb0=Lum(RenderSettings.ambientSkyColor),shade0=mood.Shade;string place0=mood.Place;
+            var other=new GameObject("Party replica (LightCheck)");other.AddComponent<NetworkTraveller>();
+            other.transform.position=rooms[target].position+Vector3.up;
+            var lamp=other.AddComponent<Light>();lamp.type=LightType.Point;lamp.intensity=2;lamp.range=8;
+            foreach(var _ in Wait(2))yield return null;
+            bool mine=DungeonParty.Local<PlayerAttack>()==p;
+            w.LightAt(other.transform.position,out var theirs);
+            float amb1=Lum(RenderSettings.ambientSkyColor);
+            Data($"seed {seed} local light: local player at the gate ({place0}, shade {shade0:F2}, ambient {amb0:F4}); with a party replica in room {target} ({theirs.Place}, shade {theirs.shade:F2}): place {mood.Place}, shade {mood.Shade:F2}, ambient {amb1:F4}");
+            Ok(mine && mood.Place==place0 && Mathf.Abs(mood.Shade-shade0)<1e-3f && Mathf.Abs(amb1-amb0)<=amb0*.01f && theirs.shade>shade0+.3f,
+                $"seed {seed}: the light stays the local player's own while a party member stands in the deep (their place reads shade {theirs.shade:F2}, ours stays {mood.Shade:F2}); network play unverified");
+            Object.Destroy(other);
+        }
         // ---- Boss approach: warm torches give way to cold blue ----
         if(plan.boss>=0)
         {
@@ -649,6 +693,26 @@ public static class LightCheck
             Data($"seed {seed} fire {name} {Vector3.Distance(spot.Value,fire):F1} m away: its glow drawn {drawn}; centre of view brightness {offC:F4} off, {onC:F4} on");
             if(name=="in view")Ok(drawn==1 && onC-offC>.002f,$"seed {seed} ({how}): a fire in view scatters a glow into the air ({onC-offC:+0.0000;-0.0000} at the centre of view)");
             else Ok((quality>=3?drawn==0:drawn==1) && Mathf.Abs(onC-offC)<.001f,$"seed {seed} ({how}): a fire behind a wall shows nothing through the stone ({onC-offC:+0.0000;-0.0000} at the centre of view, {(quality>=3?"left out of the march: no line of sight":"glow drawn behind it, hidden by depth")})");
+        }
+        // Light leakage at silhouettes (R25.12): the half-resolution scattering against the same view marched at full
+        // resolution, upsampled plainly (bilinear) and with regard to depth. Looking at the fire in view, where lit air lies
+        // behind nearer stone.
+        if(quality>=3 && clear!=null)
+        {
+            var look=clearFire-clear.Value;look.y=0;
+            Put(clear.Value+Vector3.up*.05f,Quaternion.LookRotation(look).eulerAngles.y);
+            foreach(var _ in Wait(1.5f))yield return null;
+            float[] View(){Seen(true);var px=shotTex.GetPixels32();var v=new float[px.Length];for(int i=0;i<px.Length;i++)v[i]=(px[i].r*.3f+px[i].g*.59f+px[i].b*.11f)/255;return v;}
+            (float mean,float p999,float max) Against(float[] a,float[] b){var d=new float[a.Length];double s=0;for(int i=0;i<a.Length;i++){d[i]=Mathf.Abs(a[i]-b[i]);s+=d[i];}Array.Sort(d);return ((float)(s/d.Length),d[(int)(d.Length*.999f)],d[^1]);}
+            int res0=tune.resolution;bool aware0=tune.depthAware;
+            tune.resolution=1;var full=View();
+            tune.resolution=2;tune.depthAware=false;var plain=View();
+            tune.depthAware=true;var aware=View();
+            tune.resolution=4;var quarter=View();
+            tune.resolution=res0;tune.depthAware=aware0;
+            var pl=Against(plain,full);var aw=Against(aware,full);var qu=Against(quarter,full);
+            Data($"seed {seed} scattering at reduced resolution against full resolution (luminance difference, mean / 99.9th percentile / largest): half bilinear {pl.mean:F5} / {pl.p999:F4} / {pl.max:F4}; half depth-aware {aw.mean:F5} / {aw.p999:F4} / {aw.max:F4}; quarter depth-aware {qu.mean:F5} / {qu.p999:F4} / {qu.max:F4}");
+            Ok(aw.p999<=pl.p999+.001f && aw.p999<.02f,$"seed {seed} (ray-marched): the half-resolution scattering upsampled by depth stays within 0.02 of the full-resolution march on 99.9% of the view ({aw.p999:F4}; bilinear {pl.p999:F4}): no halo of lit air on nearer stone");
         }
         // A spell's light that comes and goes takes part like any other.
         var spell=new GameObject("Test spell light").AddComponent<Light>();spell.type=LightType.Point;spell.color=new Color(.55f,.3f,1);spell.intensity=3;spell.range=8;

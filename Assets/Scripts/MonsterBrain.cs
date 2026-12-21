@@ -113,7 +113,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
     readonly RaycastHit[] groundHits=new RaycastHit[12];
     readonly RaycastHit[] obstacles=new RaycastHit[32];
     NavMeshPath path;
-    Vector3[] corners;
+    // The way to the goal: corners read into a kept buffer (R49.10: path.corners made a new array every third of a second).
+    readonly Vector3[] corners=new Vector3[48];
+    int cornerCount;
     int corner;
     CapsuleCollider shape;
     public float Size=>data.radius;
@@ -421,12 +423,12 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Time.time>=nextPath)
         {
             nextPath=Time.time+.32f;
-            corners=null;corner=1;
+            cornerCount=0;corner=1;
             if(NavMesh.SamplePosition(Pos,out var a,1,NavMesh.AllAreas) && NavMesh.SamplePosition(goal,out var b,1.2f,NavMesh.AllAreas)
-               && TrapPaths.Path(this,a.position,b.position,path))corners=path.corners;
+               && TrapPaths.Path(this,a.position,b.position,path))cornerCount=path.GetCornersNonAlloc(corners);
         }
-        while(corners!=null && corner<corners.Length-1 && Flat(corners[corner]-Pos).magnitude<.32f)corner++;
-        Vector3 dir=Flat((corners!=null && corner<corners.Length?corners[corner]:goal)-Pos);
+        while(corner<cornerCount-1 && Flat(corners[corner]-Pos).magnitude<.32f)corner++;
+        Vector3 dir=Flat((corner<cornerCount?corners[corner]:goal)-Pos);
         if(dir.magnitude<.075f)return;
         dir.Normalize();
         var way=dir;
@@ -771,7 +773,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Gizmos.DrawWireSphere(Eye,data.sight);
         foreach(int sign in new[]{-1,1})Gizmos.DrawRay(Eye,Quaternion.Euler(0,sign*data.fov/2,0)*transform.forward*data.sight);
         var start=Pos;
-        if(corners!=null)foreach(var at in corners){Gizmos.DrawLine(start,at);start=at;}
+        for(int i=0;i<cornerCount;i++){Gizmos.DrawLine(start,corners[i]);start=corners[i];}
         if(Strike!=null){Gizmos.color=Color.red;Gizmos.DrawWireSphere(previous,Strike.radius);}
     }
     void Sweep(Vector3 end)

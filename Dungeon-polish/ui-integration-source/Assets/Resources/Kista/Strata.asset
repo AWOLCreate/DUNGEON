@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c089313d7883ec4f9d27972a28b56b63, type: 3}
+  m_Name: Strata
+  m_EditorClassIdentifier: Assembly-CSharp::GenerationProfile
+  spine: 8
+  additions:
+  - 1
+  - 0.3
+  - 0.4
+  opportunity:
+  - 0.05
+  - 0.15
+  - 0.3
+  - 0.5
+  seedOverride: 0

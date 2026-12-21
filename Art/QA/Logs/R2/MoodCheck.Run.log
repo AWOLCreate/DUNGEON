@@ -1,0 +1,954 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-16T03:45:00.2094424Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-16T03:45:00Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.QAMirror
+-executeMethod
+MoodCheck.Run
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\QA\Logs\R2\MoodCheck.Run.log
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.QAMirror
+C:/Users/Titan/Documents/Dungeon/.QAMirror
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [22240]  Target information:
+
+Player connection [22240]  * "[IP] 10.0.0.229 [Port] 55506 [Flags] 2 [Guid] 1266885218 [EditorId] 1266885218 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [22240] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [22240] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              7aca1a06a1f44b96b6f6aa7ce8c27ad6
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 1647067675031279489
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.12s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-16T03:45:00.3324867Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.14s
+[Package Manager] Connected to IPC stream "Upm-17148" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.QAMirror/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56148
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.004178 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.545 seconds
+Domain Reload Profiling: 1232ms
+	BeginReloadAssembly (135ms)
+		CreateAndSetChildDomain (12ms)
+	RebuildCommonClasses (39ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (236ms)
+	LoadAllAssembliesAndSetupDomain (263ms)
+		LoadAssemblies (118ms)
+		AnalyzeDomain (254ms)
+			TypeCache.Refresh (252ms)
+				TypeCache.ScanAssembly (238ms)
+	FinalizeReload (547ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (53ms)
+			BeforeProcessingInitializeOnLoad (77ms)
+			ProcessInitializeOnLoadAttributes (186ms)
+			ProcessInitializeOnLoadMethodAttributes (135ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.QAMirror\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.06 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.QAMirror
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s473ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.41 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.992053s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.852 seconds
+Domain Reload Profiling: 4835ms
+	BeginReloadAssembly (335ms)
+		DisableScriptedObjects (54ms)
+		CreateAndSetChildDomain (163ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (72ms)
+	LoadAllAssembliesAndSetupDomain (536ms)
+		LoadAssemblies (358ms)
+		AnalyzeDomain (255ms)
+			TypeCache.Refresh (178ms)
+				TypeCache.ScanAssembly (170ms)
+			BuildScriptInfoCaches (63ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (3853ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (31ms)
+			BeforeProcessingInitializeOnLoad (194ms)
+			ProcessInitializeOnLoadAttributes (3185ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (15ms)
+		AwakeInstancesAfterBackupRestoration (17ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=4cfd4505139afa443abd882e654d2c97): Total: 8.047 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=5746 ms
+		Asset DB Callback time: managed=23 ms, native=67 ms
+		Scripting: domain reloads=1, domain reload time=991 ms, compile time=993 ms, other=224 ms
+		Project Asset Count: scripts=1473, non-scripts=4434
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 68.989ms
+	ApplyChangesToAssetFolders: 0.655ms
+	Scan: 941.393ms
+	CategorizeScriptCompilationAssets: 65.474ms
+	ProcessAssetsWithTransientArtifactChanges: 64.116ms
+	CategorizeAssets: 63.191ms
+	CompileScripts: 993.338ms
+	ImportOutOfDateAssets: 3862.305ms (3859.837ms without children)
+		UnloadImportedAssets: 1.170ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.912ms
+		OnDemandSchedulerStart: 0.347ms
+	PostProcessAllAssets: 23.265ms
+		MonoPostProcessAllAssets: 23.219ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 8.691ms
+			SyncVS.PostprocessSyncProject 2.434ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.605ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.547ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.737ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.331ms
+			CinemachineSettings.OnPostprocessAllAssets 0.274ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.219ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.209ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.205ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.176ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.128ms
+	UnloadStreamsBegin: 1.514ms
+	PersistCurrentRevisions: 0.129ms
+	GenerateScriptTypeHashes: 4.223ms
+	GenerateScriptTypeSerializationHashes: 7.225ms
+	Untracked: 1956.161ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2132.427ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 87 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7269 unused Assets / (15.5 MB). Loaded Objects now: 7999.
+Memory consumption went from 234.6 MB to 219.1 MB.
+Total: 11.384500 ms (FindLiveObjects: 0.533000 ms CreateObjectMapping: 0.185900 ms MarkObjects: 4.751800 ms  DeleteObjects: 5.911400 ms)
+
+Opening scene 'Assets/Scenes/CampScene.unity'
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/CampScene.unity'
+	Deserialize:            11.837 ms
+	Integration:            454.364 ms
+	Integration of assets:  0.025 ms
+	Thread Wait Time:       0.005 ms
+	Total Operation Time:   466.232 ms
+Unloading 2 unused Assets / (1.0 KB). Loaded Objects now: 8213.
+Memory consumption went from 198.9 MB to 198.9 MB.
+Total: 12.186200 ms (FindLiveObjects: 0.557900 ms CreateObjectMapping: 0.295700 ms MarkObjects: 11.287300 ms  DeleteObjects: 0.043800 ms)
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+[Project] Loading completed in 16.018 seconds
+	Project init time: 				14.360 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.320 seconds
+		Asset Database init time: 		1.828 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			1.282 seconds
+		Unity extensions init time: 	0.095 seconds
+		Asset Database refresh time: 	8.047 seconds
+	Scene opening time: 			0.702 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1797392715349,"processId":17148,"projectLoad":16.017858,"projectInit":14.36025,"templateInit":0.0,"packageManagerInit":0.3197419,"assetDatabaseInit":1.8279025,"globalIlluminationInit":0.0022465,"assembliesLoad":1.2821957,"unityExtensionsInit":0.0954575,"assetDatabaseRefresh":8.0470271,"sceneOpening":0.7019759}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1797392715349,"processId":17148,"editorVersion":"6000.4.1f1 (8535861f39e1)","branch":"6000.4/staging","buildType":"Release","platform":"Windows"}
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.079 seconds
+Domain Reload Profiling: 1908ms
+	BeginReloadAssembly (474ms)
+		DisableScriptedObjects (51ms)
+		CreateAndSetChildDomain (302ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (53ms)
+	LoadAllAssembliesAndSetupDomain (260ms)
+		LoadAssemblies (115ms)
+		AnalyzeDomain (216ms)
+			TypeCache.Refresh (5ms)
+			BuildScriptInfoCaches (200ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (1080ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (26ms)
+			BeforeProcessingInitializeOnLoad (205ms)
+			ProcessInitializeOnLoadAttributes (405ms)
+			ProcessInitializeOnLoadMethodAttributes (116ms)
+			AfterProcessingInitializeOnLoad (16ms)
+		AwakeInstancesAfterBackupRestoration (63ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=20fce940e870f354c84e8baf2f4293c8): Total: 2.209 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1187 ms
+		Asset DB Callback time: managed=21 ms, native=0 ms
+		Scripting: domain reloads=1, domain reload time=998 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1473, non-scripts=4434
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 2.220ms
+	ApplyChangesToAssetFolders: 0.264ms
+	ProcessAssetsWithTransientArtifactChanges: 5.486ms
+	CategorizeAssets: 61.181ms
+	CompileScripts: 1.144ms
+	ImportOutOfDateAssets: 1088.650ms (1086.938ms without children)
+		CollectScriptTypesHashes: 1.520ms
+		ReloadNativeAssets: 0.871ms
+		UnloadImportedAssets: 0.052ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.533ms
+		OnDemandSchedulerStart: 0.226ms
+	PostProcessAllAssets: 21.607ms
+		MonoPostProcessAllAssets: 21.602ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 8.296ms
+			SyncVS.PostprocessSyncProject 2.515ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.391ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.125ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.640ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.265ms
+			CinemachineSettings.OnPostprocessAllAssets 0.257ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.216ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.161ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.143ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.126ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.126ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.138ms
+	UnloadStreamsBegin: 0.225ms
+	PersistCurrentRevisions: 0.119ms
+	GenerateScriptTypeHashes: 5.295ms
+	GenerateScriptTypeSerializationHashes: 8.541ms
+	Untracked: 1017.169ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            4.238 ms
+	Integration:            2310.954 ms
+	Integration of assets:  0.022 ms
+	Thread Wait Time:       1.308 ms
+	Total Operation Time:   2316.522 ms
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/RunManager.cs Line: 1163)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at Assets/Scripts/RunManager.cs:1164)
+CaravanZone:Start () (at Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: Assets/Scripts/CaravanZone.cs Line: 205)
+
+Asset Pipeline Refresh (id=e796398a7cf62174a9433a12847a2d65): Total: 0.060 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Couldn't find a readme
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ReadmeEditor:SelectReadme () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:59)
+ReadmeEditor:SelectReadmeAutomatically () (at Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs:26)
+UnityEditor.EditorApplication:Internal_CallDelayFunctions ()
+
+(Filename: Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs Line: 59)
+
+Start Indexing on Editor startup
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <f713e1c3c5f545ce9b1df47230f4f853>:0 
+  at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__80.MoveNext () [0x00089] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) [0x00045] in <101642b95873440bbf9fec45cfcaa487>:0 
+  at System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) [0x00000] in <101642b95873440bbf9fec45cfcaa487>:0 
+  at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () [0x00005] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at UnityEditor.Search.SearchInit.IndexationOnStartup () [0x0000a] in <6ee2fb6ec8f0454c8b8ba3e6fd0c5860>:0 
+  at UnityEditor.EditorApplication.Internal_CallDelayFunctions () [0x00029] in <3b89d68715d841fd8878d2557b46f30d>:0 
+
+Created GICache directory at C:/Users/Titan/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.031s, timestamps: [21.084 - 21.115]
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+MOOD ok the scene has a mood
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:69)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok the sun climbs to midday; the moon lights the night
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:75)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok noon is brightest, then dawn, then night
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:76)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok dawn and dusk are warm, night is blue
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:77)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok underground ambient stays in the range creatures see by
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:78)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok lights are read by colour: flame, crystal, lava, magic, steady
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:80)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok a flame flickers (0.81 to 1.16, mean 0.98) without changing its average
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:84)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD ok a torch in the scene flickers about its owner's value and follows a new one (1.72-2.13, then 3.82)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:91)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD shot camp-dawn mean brightness 0.322
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-morning mean brightness 0.373
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD ok camp is lit as day
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:102)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD shot camp-noon mean brightness 0.390
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-noon-back mean brightness 0.362
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:104)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-afternoon mean brightness 0.386
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-dusk mean brightness 0.279
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-dusk-back mean brightness 0.235
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:104)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-twilight mean brightness 0.262
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD shot camp-night mean brightness 0.077
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Shoot (string) (at Assets/Editor/MoodCheck.cs:56)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:103)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 56)
+
+MOOD ok camp keeps the hour the party came home at (evening here)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Ok (bool,string) (at Assets/Editor/MoodCheck.cs:20)
+MoodCheck/<Play>d__15:MoveNext () (at Assets/Editor/MoodCheck.cs:110)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:37)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 20)
+
+MOOD results 10 checks, 0 failures
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:42)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/Editor/MoodCheck.cs Line: 42)
+
+Clearing [Bangers SDF] dynamic font asset data.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+TMPro.EditorEventCallbacks/<>c:<InitializeFontAssetResourceChangeCallBacks>b__0_0 () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs:36)
+UnityEditor.EditorApplication:Internal_EditorApplicationQuit ()
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:43)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Editor/TMP/TMP_EditorResourceManager.cs Line: 36)
+
+Start importing Assets/Resources/Art/Materials/BlueLeather.mat using Guid(20e389cb7444987488a0d5adf19a8e59) (NativeFormatImporter) -> (Import Result ID: '483124a4d74d2a808fb632597cd5625a') in 0.0248391 seconds [static dependencies only]. Details - ImportResultOutputID=428c8b06e01d08c415fbbb1c2ab561b7 DependenciesID=4216249bb6581b49e9ceda89766764df StaticDependenciesID=2d5b85475c5a816b9b1498df610bb49a 
+Start importing Assets/Resources/Art/Materials/Bark.mat using Guid(e1439e7b6549e9c4faf1d0e1cf119ce5) (NativeFormatImporter) -> (Import Result ID: '63be0f92aa37c955ac125b64624af6e3') in 0.0089505 seconds [static dependencies only]. Details - ImportResultOutputID=dc4bd3e7b49b65a253279d77350daa09 DependenciesID=6b2751bca04f156ead863af534df62e3 StaticDependenciesID=c385f1e883006319368cd3cb485fdc9e 
+Start importing Assets/Resources/Art/Materials/Ground.mat using Guid(e1afbf48e909d26429dc9bd6cee971ac) (NativeFormatImporter) -> (Import Result ID: '6086d6d57ebc380ac21446dc8c87f4ff') in 0.0045123 seconds [static dependencies only]. Details - ImportResultOutputID=e7c2a517f820faf5d5d74df716afc40f DependenciesID=c956ba977d459251a8ef18e5f59f1b2b StaticDependenciesID=41f3f5bf4a5f1e0c3b42ac355d8900a1 
+Start importing Assets/Resources/Art/Materials/Ember.mat using Guid(f1fbf56de705474428d71fd35f25e028) (NativeFormatImporter) -> (Import Result ID: '4b154b4b346338e25093fd6f80e0d18c') in 0.0046134 seconds [static dependencies only]. Details - ImportResultOutputID=4896eea0e6a14c83d96fa39be7c5dc2c DependenciesID=47cfe1c354fa9b1c6367cf5018c1888a StaticDependenciesID=eff07982f7823b616277f1bf8e4a8585 
+Start importing Assets/Resources/Art/Materials/RedCloth.mat using Guid(63a59644342256b45811dc1d694a30b2) (NativeFormatImporter) -> (Import Result ID: 'f21730a03adbe17afdceaa160af16055') in 0.0048439 seconds [static dependencies only]. Details - ImportResultOutputID=d4886dc015a446da0ff7222bd926b9f4 DependenciesID=307d25920c5fa4c3ac7774971db22991 StaticDependenciesID=063e353fb57a44e4fedd4c3d0fa1e8d5 
+Start importing Assets/Resources/Art/Materials/DarkWood.mat using Guid(6346b926d97dc0740b264e9132de4268) (NativeFormatImporter) -> (Import Result ID: '766e9a9f392b1225a66d8c45e331f7bc') in 0.0037848 seconds [static dependencies only]. Details - ImportResultOutputID=92bbcad7c87fb47722e4d3a6b71b1727 DependenciesID=7338a2e4aa6b0158bebd02e477806a2f StaticDependenciesID=a55eaac60bd6ecb210ff5089a5c09553 
+Start importing Assets/Resources/Art/Materials/Wood.mat using Guid(14de0faedabd9ba488fac4f2730f0a1d) (NativeFormatImporter) -> (Import Result ID: 'e0f58e31474f631d7c169eb1ec626a6c') in 0.010856 seconds [static dependencies only]. Details - ImportResultOutputID=ddb6b7ebbfc49a18e3221a473eaa4c39 DependenciesID=4f0a032f5fab846fd0332dc771387f4d StaticDependenciesID=e23e56fd81d6e0deeec964a56dea00c2 
+Start importing Assets/Resources/Art/Materials/FlameCore.mat using Guid(e5a8865bb99b275468d8d1a14135c553) (NativeFormatImporter) -> (Import Result ID: 'b32cb7ae542249c6a8a975be7f28e861') in 0.0080464 seconds [static dependencies only]. Details - ImportResultOutputID=aae9dc6baf49d59baa7f3d93ed45d383 DependenciesID=fccc30085fbefb8eac0674d0748b3957 StaticDependenciesID=c96d8fc286e8af769ae852c055664dcf 
+Start importing Assets/Resources/Art/Materials/Brass.mat using Guid(388773f362253c343a7083d1990017c0) (NativeFormatImporter) -> (Import Result ID: '2ba087d397083f08d771da9e32c05f54') in 0.0099684 seconds [static dependencies only]. Details - ImportResultOutputID=07eaf31d2aa4a3535c396bc40fc8441a DependenciesID=8d9fa493b3c876d67ef123218b426500 StaticDependenciesID=a5873431fcd3d3239ec948a57ac51daf 
+Start importing Assets/Resources/Art/Materials/Leather.mat using Guid(5808d26ff96e6f846b4ddb9cb8ecc6d9) (NativeFormatImporter) -> (Import Result ID: '1d6fcac74268ce9d8c207890b458010e') in 0.0041609 seconds [static dependencies only]. Details - ImportResultOutputID=51521cb48fb4adc9ffcfcf1fce783ba0 DependenciesID=c828694ce2c313cd479dfba0526ae676 StaticDependenciesID=41ba8dbc43dd0438ad2508523e26a967 
+Start importing Assets/Resources/Art/Materials/Canvas.mat using Guid(688d7c8ef65a14c4ba7d6274e7c563c6) (NativeFormatImporter) -> (Import Result ID: '00481a6434a39b87c45c5a2cd9b5920e') in 0.0035779 seconds [static dependencies only]. Details - ImportResultOutputID=5534db7320c31f7f772290bffb6bff62 DependenciesID=285949a4caac831860a975e940857983 StaticDependenciesID=28cdeb18a44428d1357d9b16f66c94fc 
+Start importing Assets/Resources/Art/Materials/Straw.mat using Guid(c9f172470684c9147a509fab209248a3) (NativeFormatImporter) -> (Import Result ID: '7e566809ccf8b16563f10b2684aebd99') in 0.0083541 seconds [static dependencies only]. Details - ImportResultOutputID=9545b171b7c93b935694ca61e3796fbb DependenciesID=769bf1a10a6d2b35e5ee06de5c4fc624 StaticDependenciesID=c5e2b29fd7fed15f0915e493a49b2762 
+Start importing Assets/Resources/Art/Materials/Rope.mat using Guid(e98b371394f16d54d9aa4be3fae71a74) (NativeFormatImporter) -> (Import Result ID: 'b4f8f43fcd8633b23c1f3125c31fa070') in 0.0045151 seconds [static dependencies only]. Details - ImportResultOutputID=cf4f90e7aedd7046ec83b81ca5355bec DependenciesID=6a2cb56ba92b70e7ac25a58187cadd38 StaticDependenciesID=87d0e2c026883478115826275916153b 
+Start importing Assets/Resources/Art/Materials/Iron.mat using Guid(6ac021b84330f124e9b491c3ce2af342) (NativeFormatImporter) -> (Import Result ID: '21498248fc55d4d3171555319e123fed') in 0.0039317 seconds [static dependencies only]. Details - ImportResultOutputID=3309e19b741e915d0342ad226b21c16f DependenciesID=527b2174999905db138625fe5bb44d96 StaticDependenciesID=50a26913f769c8307417abab2779b1e2 
+Start importing Assets/Resources/Art/Materials/Ash.mat using Guid(0c5b58df248ae1149b9048ee4cfac166) (NativeFormatImporter) -> (Import Result ID: 'df914ec44a35563dc2baf42902214e7e') in 0.0096907 seconds [static dependencies only]. Details - ImportResultOutputID=d4bac056f5e35fe7c03b6319a2e8a427 DependenciesID=ff8dbb05f1b61de7d0c1ea4db7ee5edd StaticDependenciesID=debc1da646ef1a4babfc037861de3c9d 
+Start importing Assets/Resources/Art/Materials/Parchment.mat using Guid(3d45d96e51a967e4485b81ed792f44ad) (NativeFormatImporter) -> (Import Result ID: '559c028f5c0f02c5891d70f621e74e27') in 0.0077155 seconds [static dependencies only]. Details - ImportResultOutputID=ff28aad4d90df47156af8055ef6ead43 DependenciesID=47bc118f4cdfc65fde1eccb09e5ff9ab StaticDependenciesID=d4cd7ff22f7b51cb54658304ad8d35d8 
+Start importing Assets/Resources/Art/Materials/Crystal.mat using Guid(7eca4bb32d417b94bab4d22399cb3032) (NativeFormatImporter) -> (Import Result ID: '8279a9346a6dfa482ce72f03b467364f') in 0.0048851 seconds [static dependencies only]. Details - ImportResultOutputID=f78add143fcd0e436c9684de0780a930 DependenciesID=2a6e766f520c0e47a6fcdb7bf4787ee8 StaticDependenciesID=3bca3ccea0e99bbab6c66fbbc834d800 
+Start importing Assets/Resources/Art/Materials/Stone.mat using Guid(8e49c6f62f5be4e4a9c7d35f49575910) (NativeFormatImporter) -> (Import Result ID: '3d0154621902359a182662a5b082f00b') in 0.0054101 seconds [static dependencies only]. Details - ImportResultOutputID=73898350c0a5eb68b3dc0a6224c1c6fe DependenciesID=e97ae1a013105770c3ce7127399833f3 StaticDependenciesID=d7abf38531796e9e87c0ca0f64adf7ba 
+Start importing Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset using Guid(125cb55b44b24c4393181402bc6200e6) (NativeFormatImporter) -> (Import Result ID: 'ef715491761e5469e77fbb5711f2bda0') in 0.0089805 seconds [static dependencies only]. Details - ImportResultOutputID=f4d4890b25542fc32260bfd85a861922 DependenciesID=e5d7cf7eebd0c412256beffe3b105fa1 StaticDependenciesID=18c9d6f8e3768991382a119818a95030 
+Refreshing native plugins compatible for Editor in 2.11 ms, found 3 plugins.
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=d68b8754866de2942b0037a63af0fb84): Total: 0.535 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=274 ms
+		Asset DB Callback time: managed=201 ms, native=53 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=1473, non-scripts=4434
+		Asset File Changes: new=0, changed=18, moved=0, deleted=0
+		Scan Filter Count: 27
+	ApplyChangesToAssetFolders: 0.247ms
+	Scan: 46.600ms
+	OnSourceAssetsModified: 1.490ms
+	CategorizeScriptCompilationAssets: 0.060ms
+	ProcessAssetsWithTransientArtifactChanges: 0.113ms
+	CategorizeAssets: 54.826ms
+	ImportOutOfDateAssets: 165.480ms (0.575ms without children)
+		ImportManagerImport: 160.606ms (10.473ms without children)
+		ReloadNativeAssets: 1.345ms
+		UnloadImportedAssets: 0.676ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.865ms
+		OnDemandSchedulerStart: 0.389ms
+	PostProcessAllAssets: 250.818ms
+		XRBuildSystem.XRAssetImported 47.317ms
+		PostProcessCallbackCreateDeferredMaterials 0.084ms
+		MonoPostProcessAllAssets: 200.186ms
+			AssetPostprocessor.OnPostprocessAllAssets 142.738ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 24.048ms
+			MaterialPostprocessor.OnPostprocessAllAssets 11.460ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 6.378ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.421ms
+			AssetChangedListener.OnPostprocessAllAssets 1.863ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.640ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.571ms
+			SyncVS.PostprocessSyncProject 0.769ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.583ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.516ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.455ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.452ms
+			AssetEvents.OnPostprocessAllAssets 0.365ms
+			PostProcessor.OnPostprocessAllAssets 0.346ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.331ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.266ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.230ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.192ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.173ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.168ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.168ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.057ms
+	PostAssetChangesProfiler: 3.257ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.640ms
+	UnloadStreamsBegin: 3.088ms
+	PersistCurrentRevisions: 0.337ms
+	UnloadStreamsEnd: 0.061ms
+	Untracked: 7.881ms
+
+Some objects were not cleaned up when closing the scene. (Did you spawn new GameObjects from OnDestroy?)
+The following scene GameObjects were found:
+RunManager
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+MoodCheck:Tick () (at Assets/Editor/MoodCheck.cs:43)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+[Assets/Editor/MoodCheck.cs line 43]
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797392743610,"processId":17148,"allocatedMemory":21230232,"memoryLabels":[{"Default":212434},{"Permanent":15276},{"NewDelete":66995},{"Thread":4230344},{"Manager":819789},{"VertexData":1112},{"Geometry":816},{"Texture":24},{"Shader":850226},{"Material":24},{"GfxDevice":55889},{"Animation":392},{"Audio":2632},{"FreeType":8},{"FontEngine":879952},{"Physics":2090},{"Physics2D":16},{"Serialization":952},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":4013},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":23940},{"StaticString":6718},{"Utility":2672774},{"Curl":2676},{"PoolAlloc":2264},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":9536},{"WebRequest":808},{"VR":48050},{"SceneManager":504},{"Video":208},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":111821},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8913164},{"EditorGi":328},{"UnityConnect":37777},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

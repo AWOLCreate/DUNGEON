@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8ea017e0ad8d74a205bb185454a58aa, type: 3}
+  m_Name: Hollowdeep
+  m_EditorClassIdentifier: Assembly-CSharp::DestinationDefinition
+  id: hollowdeep
+  title: The Hollowdeep Mines
+  description: The mines of a people who dug until they broke into something older
+    than themselves. Their tunnels, lifts and foundries still stand. The seams are
+    rich, and anything that strikes the rock is heard a long way off.
+  danger: Moderate to high. The rock carries every blow
+  loot: Ore, crystal, hollowsteel and what the miners left behind
+  travelCost: 0
+  days: 3
+  unlocked: 1
+  preview: {fileID: 2800000, guid: b3d2a207fcbd484c82f461289f6b5b4a, type: 3}
+  biome: {fileID: 11400000, guid: fb623ee8b66a9be4f922684fac0526f6, type: 2}
+  order: 1
+  playable: 1
+  difficultyMin: 2
+  difficultyMax: 4
+  requiredRank: 2
+  unlockContract: intro.hollowdeep
+  identity: 'Abandoned underground mining civilization: narrow timbered tunnels,
+    cart tracks, vast crystal caverns, vertical shafts and a buried foundry.'
+  mechanics:
+  - Mining
+  - Minecarts
+  - Ladders and lifts
+  - Vibration-sensing creatures
+  - Unstable ground
+  - Ancient machinery
+  modifiers: []
+  contracts: []

@@ -1,0 +1,38 @@
+UiShots script 'sheets', seed 3, 1600x1000, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot settings_0 saved 1600x1000
+shot settings_1 saved 1600x1000
+shot settings_2 saved 1600x1000
+shot settings_3 saved 1600x1000
+shot settings_large saved 1600x1000
+scene CampScene ready in 3.2 s
+shot kits saved 1600x1000
+shot armory saved 1600x1000
+shot mirror saved 1600x1000
+shot party saved 1600x1000
+shot table saved 1600x1000
+scene DungeonScene ready in 3.4 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot skills_0 saved 1600x1000
+shot skills_1 saved 1600x1000
+shot skills_2 saved 1600x1000
+shot talents saved 1600x1000
+shot journal_0 saved 1600x1000
+shot journal_1 saved 1600x1000
+shot journal_2 saved 1600x1000
+shot journal_3 saved 1600x1000
+shot journal_4 saved 1600x1000
+shot journal_5 saved 1600x1000
+scene GuildScene ready in 3.1 s
+shot board saved 1600x1000
+shot forge saved 1600x1000
+shot shop saved 1600x1000
+shot spellwright saved 1600x1000
+scene DungeonScene ready in 3.2 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot death saved 1600x1000
+errors and exceptions logged: 0
+UISHOTS done

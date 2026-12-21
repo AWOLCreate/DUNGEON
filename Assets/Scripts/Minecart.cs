@@ -263,6 +263,21 @@ public sealed class Minecart : Interactable
         return false;
     }
     public override int State=>Mathf.RoundToInt(Load);
+    public float RailAt=>railS;
+    // Pass 7 (ecology, expedition save): the cart as it was left. Where it stands, which way it faces, whether it is on
+    // its rails, and what is in it. Nobody holds the handle of a cart that has just been put back.
+    public void Restore(Vector3 at,float yaw,bool rails,IEnumerable<LootItemData> load)
+    {
+        LetGo();rollVelocity=0;Speed=0;
+        transform.SetPositionAndRotation(at,Quaternion.Euler(0,yaw,0));
+        Physics.SyncTransforms();
+        MineTrack line=null;float best=float.MaxValue,along=0;
+        foreach(var t in MineTrack.All){float s=t.Along(at,out float off);if(off<best){best=off;line=t;along=s;}}
+        if(rails && line && best<.6f){track=line;onRail=true;wandered=false;railS=along;}
+        else{onRail=false;wandered=!track || track.Along(at,out float mine)<0 || mine>1.2f;}
+        cargo.Clear();
+        if(load!=null)foreach(var item in load)if(item!=null)cargo.Add(item);
+    }
 }
 
 public sealed class CartTailgate : Interactable

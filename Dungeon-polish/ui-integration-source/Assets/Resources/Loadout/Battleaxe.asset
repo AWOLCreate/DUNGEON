@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: Battleaxe
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.Battleaxe
+  displayName: Bearded Axe
+  description: A long axe with one bearded blade. Two sweeps into an overhead cut;
+    it hurts more than a greatsword and one wound in three bleeds, but it guards
+    worse and has no thrust.
+  rarity: 
+  icon: {fileID: 2800000, guid: d185636ba6fe2894abd4691e739d6d65, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 2643662948592942620, guid: 9fed5dc00289534428aa5361ffbf10d9, type: 3}
+  equippedModel: {fileID: 2170136094241119955, guid: 8893620fea27ddf47a304ea45beedf34, type: 3}
+  weight: 7.5
+  value: 115
+  stackLimit: 1
+  weapon: 7
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 4
+  inflictChance: 0.35
+  moveset: {fileID: 11400000, guid: eb594399fa0694d45b53bff303097a15, type: 2}
+  damage: 28
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.84
+  reach: 1.85
+  defense: 0
+  blockBonus: 0
+  durability: 220
+  clash: 1.45
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 270
+  sweepStart: 0.6
+  sweepEnd: 1.02
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 0.8333333
+    strScale: 4
+    dexScale: 0
+    attackSpeed: 1.0526316
+    stamina: 0.8695652
+    posture: 0.7692308
+    guard: 0.8695652
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 2e330e8a94eafc348b7fd1ad4b7d20de, type: 2}
+    animation: MovesAxeOne
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 2

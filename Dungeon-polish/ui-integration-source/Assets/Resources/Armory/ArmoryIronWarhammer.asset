@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ArmoryIronWarhammer
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.armory.ironwarhammer
+  displayName: Iron Warhammer
+  description: Built to break posture and stagger, not to cut.
+  rarity: Common
+  icon: {fileID: 2800000, guid: a242fceb672badc40ba7ac49d3225900, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 8857219385614301913, guid: 111ae85a141f8a64fb03fe96a2db187f, type: 3}
+  equippedModel: {fileID: 8509300045005286937, guid: 8537c6dc884770a448f46436f5e2a46e, type: 3}
+  weight: 10
+  value: 120
+  stackLimit: 1
+  weapon: 6
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: 1e18caf7d1d71fb4480e174dda9776ff, type: 2}
+  damage: 26
+  bonusDamage: 0
+  scaled: 1
+  strScale: 6
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.7
+  reach: 1.8
+  defense: 0
+  blockBonus: 0
+  durability: 300
+  clash: 1.9
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 270
+  sweepStart: 0.9
+  sweepEnd: 1.05
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1.2
+  posture: 1.6
+  recovery: 0.85
+  armorClass: 0
+  effort: 0
+  needStrength: 7
+  needDexterity: 0
+  starterCost: 40
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 0.8
+    strScale: 5
+    dexScale: 0
+    attackSpeed: 1.1111112
+    stamina: 0.8333333
+    posture: 0.71428573
+    guard: 0.8
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 7a66db334e2af82469e38179e8833a4a, type: 2}
+    animation: MovesHammerOne
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 2

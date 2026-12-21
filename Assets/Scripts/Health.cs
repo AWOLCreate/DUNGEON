@@ -32,6 +32,14 @@ public class Health : MonoBehaviour
     public float HealthPercent => maxHealth <= 0 ? 0f : (float)currentHealth / maxHealth;
     public bool IsDead => isDead;
 
+    // Every Health on an active object, kept as they come and go: what FindObjectsByType<Health>(Exclude) would
+    // return, without the array (R49.10: a status zone asked for that array every 0.4 s).
+    public static readonly System.Collections.Generic.List<Health> Active=new();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget()=>Active.Clear();
+    void OnEnable(){if(!Active.Contains(this))Active.Add(this);}
+    void OnDisable()=>Active.Remove(this);
+
     void Awake()
     {
         if(TryGetComponent<MonsterBrain>(out var creature) && creature.data)maxHealth=creature.data.hp;

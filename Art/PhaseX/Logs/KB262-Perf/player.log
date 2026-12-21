@@ -1,0 +1,1157 @@
+Mono path[0] = 'C:/Users/Titan/Documents/Dungeon/Art/PhaseX/Test/Dungeon_Data/Managed'
+Mono config path = 'C:/Users/Titan/Documents/Dungeon/Art/PhaseX/Test/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Found 1 interfaces on host : 0) 10.0.0.229
+Player connection [10908]  Target information:
+
+Player connection [10908]  * "[IP] 10.0.0.229 [Port] 55000 [Flags] 2 [Guid] 1154578468 [EditorId] 3756609826 [Version] 1048832 [Id] WindowsPlayer(2,AWOLPC) [Debug] 0 [PackageName] WindowsPlayer [ProjectName] Dungeon" 
+
+Player connection [10908] Started UDP target info broadcast (1) on [225.0.0.222:54997].
+
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/Art/PhaseX/Test/Dungeon_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: ATI
+[D3D12 Device Filter] Device Name: AMD Radeon RX 9070 XT
+[D3D12 Device Filter] Driver Version: 32.0.32029.2010
+[D3D12 Device Filter] Feature Level: 12.2
+[D3D12 Device Filter] Graphics Memory: 16191 MB
+[D3D12 Device Filter] Processor Count: 12
+[D3D12 Device Filter] Device Type: Discrete
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:          ATI
+    VRAM:            16191 MB
+    App VRAM Budget: 15419 MB
+    Driver:          32.0.32029.2010
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+D3D11 device created for Microsoft Media Foundation video decoding.
+<RI> Initializing input.
+Using Windows.Gaming.Input
+<RI> Input initialized.
+UnloadTime: 0.591800 ms
+Direct3D: detected that using refresh rate causes time drift. Will stop trusting refresh rate until the game window is moved.
+Direct3D: detected that vsync is broken (it does not limit frame rate properly). Delta time will now be calculated using cpu-side time stampling until the game window is moved.
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Build 0.1.0 (development build: profiler hooks on), Unity 6000.4.1f1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:72)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Machine: AMD Ryzen 5 9600X 6-Core Processor  (12 threads), 63092 MB RAM, AMD Radeon RX 9070 XT (16191 MB), Windows 11  (10.0.26300)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:73)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Screen 1920x1080 Windowed, vsync 1, frame limit -1, quality PC, render scale 100 %, shadows Medium
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:74)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Measured with vertical sync off and no frame limit.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:76)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 13.560600 ms
+Unloading 5922 unused Assets / (9.5 MB). Loaded Objects now: 5840.
+Memory consumption went from 285.8 MB to 276.3 MB.
+Total: 7.615600 ms (FindLiveObjects: 0.415600 ms CreateObjectMapping: 0.255600 ms MarkObjects: 3.530800 ms  DeleteObjects: 3.413100 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Camp                               ready in 0.75 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Camp, standing                        531 fps avg   median   1.2 ms   99th  18.0 ms   worst   46.3 ms   over 16.7 ms   1 %   GCs  27   heap 16 MB (-4.3 MB)   frames 4245
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.541900 ms
+Failed to create agent because there is no valid NavMesh
+VI seed -621389131 day 1 rooms 19 passages 19 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5805 unused Assets / (22.7 MB). Loaded Objects now: 28491.
+Memory consumption went from 339.2 MB to 316.6 MB.
+Total: 6.846500 ms (FindLiveObjects: 1.323900 ms CreateObjectMapping: 0.205100 ms MarkObjects: 2.483300 ms  DeleteObjects: 2.833900 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Kista dungeon generated            ready in 0.23 s   19 rooms, 0 creatures, 38 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Kista, standing at the entrance       494 fps avg   median   1.9 ms   99th   3.7 ms   worst   16.1 ms   over 16.7 ms   0 %   GCs  25   heap 18 MB (+0.2 MB)   frames 2962
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Kista, touring every room             292 fps avg   median   2.8 ms   99th  16.0 ms   worst   27.0 ms   over 16.7 ms   1 %   GCs  17   heap 19 MB (+1.4 MB)   frames 1583
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PlayerHumanoid took damage: 12
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Health:TakeDamage (int) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:85)
+Health:ReceiveHit (CombatImpact) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:63)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:702)
+MonsterBrain:Pose () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:581)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PlayerHumanoid took damage: 20
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Health:TakeDamage (int) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:85)
+Health:ReceiveHit (CombatImpact) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:63)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:702)
+MonsterBrain:Pose () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:581)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PlayerHumanoid took damage: 12
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Health:TakeDamage (int) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:85)
+Health:ReceiveHit (CombatImpact) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:63)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:702)
+MonsterBrain:Pose () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:581)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Kista, 200 physical loot objects      236 fps avg   median   4.1 ms   99th   6.4 ms   worst   36.7 ms   over 16.7 ms   0 %   GCs  20   heap 20 MB (+0.4 MB)   frames 1635
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 11.836200 ms
+Failed to create agent because there is no valid NavMesh
+VI seed 1061914841 day 1 rooms 16 passages 17 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5819 unused Assets / (23.9 MB). Loaded Objects now: 24249.
+Memory consumption went from 374.4 MB to 350.5 MB.
+Total: 9.402300 ms (FindLiveObjects: 1.268500 ms CreateObjectMapping: 0.331600 ms MarkObjects: 3.537300 ms  DeleteObjects: 4.264700 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Hollowdeep mines generated         ready in 0.22 s   16 rooms, 1 creatures, 0 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+OBJECTIVE mechanism day 1: A sealed mechanism wants 2 brass cogs (0 recovered). New halls may hold them. (0 here)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+ObjectiveSite/<Lay>d__19:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/ExpeditionObjectives.cs:173)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+No baked poses for Body Rig|Idle: run DUNGEON/Animation/Rebuild creature poses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:LogWarning (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:213)
+MonsterMotion:Apply (UnityEngine.AnimationClip,single) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:38)
+MonsterMotion:.ctor (UnityEngine.GameObject,MonsterDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:32)
+MonsterBrain:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:154)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 213)
+
+No baked poses for Body Rig|Idle: run DUNGEON/Animation/Rebuild creature poses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:LogWarning (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:213)
+MonsterMotion:Apply (UnityEngine.AnimationClip,single) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:38)
+MonsterMotion:.ctor (UnityEngine.GameObject,MonsterDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:32)
+MonsterBrain:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:154)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 213)
+
+No baked poses for Body Rig|Idle: run DUNGEON/Animation/Rebuild creature poses
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:LogWarning (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:213)
+MonsterMotion:Apply (UnityEngine.AnimationClip,single) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:38)
+MonsterMotion:.ctor (UnityEngine.GameObject,MonsterDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterMotion.cs:32)
+MonsterBrain:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:154)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 213)
+
+A sealed mechanism wants 2 brass cogs (0 recovered). New halls may hold them.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+ObjectiveSite:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/ExpeditionObjectives.cs:219)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+UnityEngine.Rendering.Universal.Internal.AdditionalLightsShadowCasterPass:Setup (UnityEngine.Rendering.Universal.UniversalRenderingData,UnityEngine.Rendering.Universal.UniversalCameraData,UnityEngine.Rendering.Universal.UniversalLightData,UnityEngine.Rendering.Universal.UniversalShadowData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/Passes/AdditionalLightsShadowCasterPass.cs:417)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRendererRenderGraph.cs:753)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRendererRenderGraph.cs:647)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/ScriptableRenderer.cs:918)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RecordAndExecuteRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.ScriptableRenderer,UnityEngine.Rendering.CommandBuffer,UnityEngine.Camera,UnityEngine.Rendering.RenderGraphModule.RenderTextureUVOriginStrategy) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRenderPipelineRenderGraph.cs:23)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderSingleCamera (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.UniversalCameraData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRenderPipeline.cs:866)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderCameraStack (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Camera,bool) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRenderPipeline.cs:1078)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:Render (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@580a03820d50/Runtime/UniversalRenderPipeline.cs:483)
+UnityEngine.Rendering.RenderPipeline:InternalRender (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at C:/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipeline.cs:58)
+UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal (UnityEngine.Rendering.RenderPipelineAsset,intptr,object) (at C:/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineManager.cs:159)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Hollowdeep, touring every hall        266 fps avg   median   3.4 ms   99th  15.2 ms   worst   26.9 ms   over 16.7 ms   1 %   GCs 116   heap 25 MB (-0.3 MB)   frames 5322
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PlayerHumanoid took damage: 15
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Health:TakeDamage (int) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:85)
+Health:ReceiveHit (CombatImpact) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:63)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:702)
+MonsterBrain:Pose () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:581)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PlayerHumanoid took damage: 12
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Health:TakeDamage (int) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:85)
+Health:ReceiveHit (CombatImpact) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/Health.cs:63)
+MonsterBrain:Sweep (UnityEngine.Vector3) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:702)
+MonsterBrain:Pose () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:595)
+MonsterBrain:Update () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/MonsterBrain.cs:581)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Hollowdeep, heavy tremors every 2 s    227 fps avg   median   4.3 ms   99th   6.2 ms   worst    9.6 ms   over 16.7 ms   0 %   GCs  12   heap 25 MB (+0.6 MB)   frames 588
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Sample>d__9:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:43)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 14.571500 ms
+Unloading 5046 unused Assets / (13.7 MB). Loaded Objects now: 7536.
+Memory consumption went from 340.8 MB to 327.0 MB.
+Total: 7.538600 ms (FindLiveObjects: 0.376500 ms CreateObjectMapping: 0.205300 ms MarkObjects: 2.823300 ms  DeleteObjects: 4.133100 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 1: camp                   ready in 0.14 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.993900 ms
+Failed to create agent because there is no valid NavMesh
+VI seed -1324103240 day 1 rooms 18 passages 17 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4763 unused Assets / (18.6 MB). Loaded Objects now: 25362.
+Memory consumption went from 373.6 MB to 355.0 MB.
+Total: 6.595900 ms (FindLiveObjects: 1.164300 ms CreateObjectMapping: 0.194700 ms MarkObjects: 2.744600 ms  DeleteObjects: 2.491800 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 1: Kista                  ready in 0.12 s   18 rooms, 0 creatures, 47 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+OBJECTIVE survey day 1: A lost survey: 0 of 3 markers found. The rest lie in halls not yet grown. (1 here)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+ObjectiveSite/<Lay>d__19:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/ExpeditionObjectives.cs:173)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 8.213700 ms
+Unloading 5798 unused Assets / (16.4 MB). Loaded Objects now: 6564.
+Memory consumption went from 364.0 MB to 347.6 MB.
+Total: 5.744900 ms (FindLiveObjects: 0.314600 ms CreateObjectMapping: 0.146500 ms MarkObjects: 2.431800 ms  DeleteObjects: 2.851600 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 2: camp                   ready in 0.10 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.987500 ms
+Failed to create agent because there is no valid NavMesh
+VI seed 2017710285 day 1 rooms 12 passages 11 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5691 unused Assets / (12.9 MB). Loaded Objects now: 18846.
+Memory consumption went from 343.6 MB to 330.6 MB.
+Total: 6.814600 ms (FindLiveObjects: 0.942200 ms CreateObjectMapping: 0.176600 ms MarkObjects: 2.539400 ms  DeleteObjects: 3.155900 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 2: Hollowdeep             ready in 0.09 s   12 rooms, 0 creatures, 0 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 5.593700 ms
+Unloading 5160 unused Assets / (13.4 MB). Loaded Objects now: 7067.
+Memory consumption went from 336.7 MB to 323.3 MB.
+Total: 5.798500 ms (FindLiveObjects: 0.320200 ms CreateObjectMapping: 0.168100 ms MarkObjects: 2.654400 ms  DeleteObjects: 2.655600 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 3: camp                   ready in 0.10 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.197400 ms
+Failed to create agent because there is no valid NavMesh
+VI seed 199795421 day 1 rooms 19 passages 18 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5003 unused Assets / (10.7 MB). Loaded Objects now: 27098.
+Memory consumption went from 377.2 MB to 366.6 MB.
+Total: 6.789000 ms (FindLiveObjects: 1.267100 ms CreateObjectMapping: 0.234900 ms MarkObjects: 2.687700 ms  DeleteObjects: 2.599100 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 3: Kista                  ready in 0.13 s   19 rooms, 0 creatures, 34 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 9.357800 ms
+Unloading 5759 unused Assets / (16.1 MB). Loaded Objects now: 6660.
+Memory consumption went from 366.3 MB to 350.2 MB.
+Total: 6.071600 ms (FindLiveObjects: 0.328700 ms CreateObjectMapping: 0.152100 ms MarkObjects: 2.606700 ms  DeleteObjects: 2.983800 ms)
+
+Loading caravan cargo count: 0 into scene CampScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene CampScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 4: camp                   ready in 0.10 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.119300 ms
+Failed to create agent because there is no valid NavMesh
+VI seed -215616541 day 1 rooms 21 passages 21 inaccessible 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+KistaWorld:Stage (KistaPlan) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:175)
+KistaWorld:Grow () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:80)
+KistaWorld:Create (UnityEngine.Transform,UnityEngine.Vector3,DestinationDefinition) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/KistaWorld.cs:64)
+DungeonGenerationDirector:GenerateDungeonInternal () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:220)
+DungeonGenerationDirector:RegenerateDungeon () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/DungeonGenerationDirector.cs:162)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1721)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Dungeon services  Field Clinic +22 hp/day  |  Sharpening Stone +6 dmg/visit  |  Overnight buffs loose loot by 18% Buffs: No temp buffs
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:Notify (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:2197)
+RunManager:PostNotice (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1017)
+RunManager:OnSceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1724)
+UnityEngine.SceneManagement.SceneManager:Internal_SceneLoaded (UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.LoadSceneMode) (at C:/build/output/unity/unity/Runtime/Export/SceneManager/SceneManager.cs:244)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 5661 unused Assets / (14.7 MB). Loaded Objects now: 25924.
+Memory consumption went from 350.6 MB to 335.9 MB.
+Total: 8.215400 ms (FindLiveObjects: 1.365800 ms CreateObjectMapping: 0.266100 ms MarkObjects: 2.832500 ms  DeleteObjects: 3.750600 ms)
+
+Loading caravan cargo count: 0 into scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1162)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone restore skipped in scene DungeonScene. Items: 0, Loot Prefab assigned: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:RestoreCargo (System.Collections.Generic.List`1<LootItemData>) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:205)
+RunManager:LoadCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1163)
+CaravanZone:Start () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:37)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF   repeat 4: Hollowdeep             ready in 0.16 s   21 rooms, 1 creatures, 0 props
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Load>d__10:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:54)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 562 unused Assets / (319.2 KB). Loaded Objects now: 27633.
+Memory consumption went from 326.9 MB to 326.6 MB.
+Total: 6.193900 ms (FindLiveObjects: 1.609200 ms CreateObjectMapping: 0.262900 ms MarkObjects: 3.912300 ms  DeleteObjects: 0.409300 ms)
+
+OBJECTIVE survey day 1: A lost survey: 0 of 3 markers found. The rest lie in halls not yet grown. (1 here)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+ObjectiveSite/<Lay>d__19:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/ExpeditionObjectives.cs:173)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Memory after 8 more scene loads: allocated 322 MB (was 332 MB), reserved 573 MB, audio sources 32
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:105)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Errors and exceptions logged: 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:106)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF Not measured here: both cinematic bosses, large creature fights, two- and four-player sessions, network bandwidth.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf:Line (string) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:31)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:107)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+PERF done
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+BuildPerf/<Start>d__12:MoveNext () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/BuildPerf.cs:109)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+CaravanZone snapshot created with 0 item(s) in scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+CaravanZone:CreateSnapshot () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/CaravanZone.cs:149)
+RunManager:SaveCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1151)
+RunManager:SaveSceneState () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1661)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+SaveVault:Gather () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/SaveVault.cs:304)
+SaveVault:Quit () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/SaveVault.cs:294)
+UnityEngine.Application:Internal_ApplicationQuit () (at C:/build/output/unity/unity/Runtime/Export/Application/Application.cs:370)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Saved caravan cargo count: 0 from scene DungeonScene
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+RunManager:SaveCaravanCargo (CaravanZone) (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1152)
+RunManager:SaveSceneState () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/RunManager.cs:1661)
+System.Reflection.RuntimeMethodInfo:Invoke (object,System.Reflection.BindingFlags,System.Reflection.Binder,object[],System.Globalization.CultureInfo)
+System.Reflection.MethodBase:Invoke (object,object[])
+SaveVault:Gather () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/SaveVault.cs:304)
+SaveVault:Quit () (at C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets/Scripts/SaveVault.cs:294)
+UnityEngine.Application:Internal_ApplicationQuit () (at C:/build/output/unity/unity/Runtime/Export/Application/Application.cs:370)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed
+PlayerConnection::Cleanup##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797373955058,"processId":44944,"allocatedMemory":33401252,"memoryLabels":[{"Default":229512},{"Thread":13248},{"Manager":534007},{"Shader":8},{"GfxDevice":2192},{"GfxThread":16896},{"Audio":752},{"FontEngine":32563960},{"Serialization":520},{"Input":2440},{"JobScheduler":32768},{"String":465},{"PoolAlloc":288},{"CloudService":144},{"VR":1928},{"Video":144},{"NativeArray":3468},{"Subsystems":96},{"Accessibility":80},{"CoreBusinessMetrics":120}]}

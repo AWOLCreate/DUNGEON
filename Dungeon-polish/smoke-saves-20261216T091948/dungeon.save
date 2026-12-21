@@ -1,0 +1,26 @@
+{
+    "game": "Dungeon",
+    "version": 2,
+    "savedAt": "2026-12-16T09:21:28.0953790Z",
+    "scene": "DungeonScene",
+    "run": "{\"currentDay\":1,\"maxDays\":3,\"cycleNumber\":1,\"startingQuotaTarget\":100,\"quotaTarget\":100,\"quotaGrowthMultiplier\":1.399999976158142,\"guildTurnInGoldReturnRate\":0.44999998807907107,\"enableDebugHotkeys\":true,\"enemiesTemporarilyDisabled\":false,\"expeditionDangerLevel\":0,\"playerStartingMaxHealth\":100,\"cycleDifficultyStep\":0.15000000596046449,\"dangerDifficultyStep\":0.25,\"overnightCaravanHealPercent\":0.699999988079071,\"campReturnHealPercent\":0.4000000059604645,\"quotaSuccessGoldBaseReward\":60,\"quotaSuccessGoldRewardStep\":20,\"carryUpgradeBaseCost\":35,\"carryUpgradeCostStep\":18,\"carryUpgradeAmount\":5.0,\"vitalityUpgradeBaseCost\":55,\"vitalityUpgradeCostStep\":28,\"vitalityUpgradeAmount\":10,\"payoutUpgradeBaseCost\":50,\"payoutUpgradeCostStep\":24,\"payoutUpgradeAmount\":0.029999999329447748,\"recoveryUpgradeBaseCost\":40,\"recoveryUpgradeCostStep\":18,\"recoveryUpgradeAmount\":0.05000000074505806,\"combatUpgradeBaseCost\":55,\"combatUpgradeCostStep\":26,\"combatUpgradeAmount\":5,\"carryOfferWeight\":5,\"vitalityOfferWeight\":4,\"payoutOfferWeight\":3,\"recoveryOfferWeight\":4,\"combatOfferWeight\":2,\"dungeonFieldClinicHealAmount\":22,\"dungeonSharpeningDamageAmount\":6,\"dangerContractGoldPerLevel\":18,\"overnightLooseLootValueBonusRate\":0.18000000715255738,\"savedItems\":[],\"savedCaravanCargo\":[],\"savedGold\":0,\"savedBonusMaxWeight\":0.0,\"savedPlayerBaseMaxHealth\":100,\"savedPlayerCurrentHealth\":100,\"savedCarryUpgradePurchases\":0,\"savedVitalityUpgradePurchases\":0,\"savedPayoutUpgradePurchases\":0,\"savedRecoveryUpgradePurchases\":0,\"savedCombatUpgradePurchases\":0,\"savedGuildPayoutBonusRate\":0.0,\"savedOvernightHealBonusPercent\":0.0,\"savedPlayerDamageBonus\":0,\"savedTemporaryDungeonDamageBonus\":0,\"savedGuildStationRollCounter\":1,\"savedCampVisitCounter\":6,\"savedDungeonVisitCounter\":6,\"savedGuildStationStock\":[{\"stationId\":\"quartermaster\",\"offerType\":2,\"soldOut\":false,\"rolledCycleNumber\":1},{\"stationId\":\"surgeon\",\"offerType\":2,\"soldOut\":false,\"rolledCycleNumber\":1},{\"stationId\":\"broker\",\"offerType\":3,\"soldOut\":false,\"rolledCycleNumber\":1},{\"stationId\":\"provisioner\",\"offerType\":1,\"soldOut\":false,\"rolledCycleNumber\":1}],\"savedWorldProcessStates\":[{\"stationId\":\"dungeon_field_clinic\",\"lastUsedCycleNumber\":-1,\"lastUsedDay\":-1,\"lastUsedCampVisit\":-1,\"lastUsedDungeonVisit\":-1},{\"stationId\":\"dungeon_sharpening\",\"lastUsedCycleNumber\":-1,\"lastUsedDay\":-1,\"lastUsedCampVisit\":-1,\"lastUsedDungeonVisit\":-1}],\"currentQuotaValue\":0,\"cycleResolved\":false,\"cycleToken\":\"\",\"fellThisExpedition\":false,\"soloDeathPending\":false,\"lastCycleSucceeded\":false,\"cycleSummary\":\"Cycle active.\",\"hasRecentCycleResult\":false,\"recentCycleSucceeded\":false,\"recentCycleSummary\":\"\",\"pendingCampReturnHealthEnforcementFrames\":0,\"pendingCampReturnTargetHealth\":-1,\"selectedCaravanDecision\":0,\"savedPendingDangerContractBonus\":0,\"savedLastReturnedDangerLevel\":0,\"recentDeathPenaltySummary\":\"\",\"recentCampReturnSummary\":\"\",\"pendingCampReturnRecapNotice\":false}",
+    "items": [],
+    "prefs": [
+        {
+            "key": "Dungeon.Guild.Reputation",
+            "kind": "i",
+            "value": "18"
+        },
+        {
+            "key": "Dungeon.Guild.Done",
+            "kind": "s",
+            "value": "met:Scavenger trickster|met:Scavenger|met:Hound|met:Scavenger armored|met:Hound alpha|met:Sentinel"
+        },
+        {
+            "key": "Dungeon.Journal",
+            "kind": "j",
+            "value": "{\"beasts\":[{\"id\":\"Scavenger\",\"title\":\"Dungeon Scavenger\",\"habitat\":\"The Ruins of Kista, The Hollowdeep Mines\",\"seen\":10,\"felled\":0,\"carved\":0,\"attacks\":[\"Swing\",\"Reverse\"],\"materials\":[],\"variants\":[\"Scavenger Trickster\",\"Armored Scavenger\"],\"places\":[\"The Ruins of Kista\",\"The Hollowdeep Mines\"]},{\"id\":\"Hound\",\"title\":\"Hollow Hound\",\"habitat\":\"The Ruins of Kista, The Hollowdeep Mines\",\"seen\":10,\"felled\":0,\"carved\":0,\"attacks\":[],\"materials\":[],\"variants\":[\"Alpha Hollow Hound\"],\"places\":[\"The Ruins of Kista\",\"The Hollowdeep Mines\"]},{\"id\":\"Sentinel\",\"title\":\"Foundry Sentinel\",\"habitat\":\"The Hollowdeep Mines\",\"seen\":1,\"felled\":0,\"carved\":0,\"attacks\":[],\"materials\":[],\"variants\":[],\"places\":[\"The Hollowdeep Mines\"]}],\"archive\":[],\"last\":{\"destination\":\"The Ruins of Kista\",\"expedition\":\"31976d3c82584ef1bdb22d71d81c3844\",\"outcome\":\"Extracted\",\"minutes\":0.027235286310315133,\"days\":1,\"felled\":0,\"bosses\":0,\"rooms\":0,\"quota\":0,\"reputation\":0,\"carried\":0,\"carriedValue\":0,\"shards\":0,\"uncovered\":0,\"healed\":0,\"warded\":0,\"found\":[],\"notable\":[\"Expedition: Infested\"]},\"expeditions\":5}"
+        }
+    ],
+    "check": "f8830074"
+}

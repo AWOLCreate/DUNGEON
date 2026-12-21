@@ -13,7 +13,7 @@ public sealed class ClueLights : MonoBehaviour
     public static ClueLights Live {get;private set;}
     public static readonly List<Transform> Extra=new();
     readonly List<Light> pool=new();
-    readonly List<(Transform root,Vector3 at,float size,Vector3 face)> sites=new();
+    readonly List<(Transform root,Vector3 at,float size,Vector3 face,float k)> sites=new();
     float scanAt;
     System.Type trapType;System.Reflection.FieldInfo allField;bool looked;
     public int Lit {get;private set;}
@@ -69,36 +69,83 @@ public sealed class ClueLights : MonoBehaviour
         if(allField?.GetValue(null) is IList all)foreach(var o in all)if(o is Component c && c)yield return c.transform;
         foreach(var t in Extra)if(t)yield return t;
     }
+    // What a trap shows, found once (its renderers named "Clue ..." and the piece each belongs to) and read again every
+    // few seconds: the half-second scan used to walk every renderer of every trap in the dungeon and read each one's name
+    // (a new string each time), wherever the player stood.
+    sealed class Parts{public Renderer[] clues;public Transform[] piece;public float readAt;}
+    readonly Dictionary<Transform,Parts> partsOf=new();
+    readonly List<Renderer> rendererScratch=new();
+    static readonly Unity.Profiling.ProfilerMarker Marker=new("Light.ClueLights"),ScanMarker=new("Light.ClueLights.Scan");
+    KistaWorld scannedIn;
+    Parts PartsOf(Transform root)
+    {
+        if(partsOf.TryGetValue(root,out var p) && Time.unscaledTime<p.readAt)return p;
+        p??=new Parts();
+        root.GetComponentsInChildren(true,rendererScratch);
+        int n=0;foreach(var r in rendererScratch)if(r.name.StartsWith("Clue"))n++;
+        if(p.clues==null || p.clues.Length!=n){p.clues=new Renderer[n];p.piece=new Transform[n];}
+        n=0;foreach(var r in rendererScratch)if(r.name.StartsWith("Clue")){p.clues[n]=r;p.piece[n]=r.transform.parent?r.transform.parent:r.transform;n++;}
+        // A trap still building its clue is read again at the next scan; the rest every few seconds, spread out so the
+        // traps near the eye are not all read in the same frame.
+        p.readAt=n==0?0:Time.unscaledTime+4+(root.GetInstanceID()&255)/128f;
+        partsOf[root]=p;
+        return p;
+    }
+    // ClueGroups over the remembered parts: the same grouping, without walking the hierarchy.
+    void Groups(Parts p,List<Bounds> groups)
+    {
+        groups.Clear();groupOf.Clear();
+        for(int k=0;k<p.clues.Length;k++)
+        {
+            var r=p.clues[k];
+            if(!r || !r.enabled || !r.gameObject.activeInHierarchy)continue;
+            var key=p.piece[k];
+            if(groupOf.TryGetValue(key,out int i)){var g=groups[i];g.Encapsulate(r.bounds);groups[i]=g;}
+            else{groupOf[key]=groups.Count;groups.Add(r.bounds);}
+        }
+        for(int a=0;a<groups.Count;a++)
+            for(int b=groups.Count-1;b>a;b--)
+                if((groups[a].center-groups[b].center).sqrMagnitude<1){var g=groups[a];g.Encapsulate(groups[b]);groups[a]=g;groups.RemoveAt(b);}
+    }
     void LateUpdate()
     {
+        using var marker=Marker.Auto();
         var t=DepthLightTuning.Live;
         var cam=Camera.main;var w=KistaWorld.Live;
         if(!cam){for(int i=0;i<pool.Count;i++)pool[i].enabled=false;Lit=0;return;}
+        var eye=cam.transform.position;
         if(Time.unscaledTime>=scanAt)
         {
+            using var scan=ScanMarker.Auto();
             scanAt=Time.unscaledTime+.5f;
             sites.Clear();
-            if(cam && w)foreach(var root in Traps())
+            if(w!=scannedIn){scannedIn=w;partsOf.Clear();}
+            // A trap is looked at only when it stands near enough for one of its clues to be in reach (a clue lies within
+            // metres of its trap: the plate before a boulder's run, the launcher in the wall beside a slab).
+            float near=(t.clueReach+30)*(t.clueReach+30);
+            if(w)foreach(var root in Traps())
             {
-                ClueGroups(root,groupScratch);
+                if((root.position-eye).sqrMagnitude>near)continue;
+                Groups(PartsOf(root),groupScratch);
                 foreach(var b in groupScratch)
                 {
-                    if((b.center-cam.transform.position).sqrMagnitude>t.clueReach*t.clueReach)continue;
+                    if((b.center-eye).sqrMagnitude>t.clueReach*t.clueReach)continue;
+                    // The place is read here, twice a second, not every frame: clues do not move.
+                    float k=Mathf.InverseLerp(t.clueFrom,1,w.LightAt(b.center,out var ls)?ls.shade:0);
+                    if(k<=0)continue;
                     // A group standing in a wall (taller than it is thick): its light sits out from the wall face.
                     var e=b.extents;Vector3 face=Vector3.zero;
                     if(e.y>Mathf.Min(e.x,e.z)*2)face=e.x<e.z?Vector3.right:Vector3.forward;
-                    sites.Add((root,b.center,b.extents.magnitude,face));
+                    sites.Add((root,b.center,b.extents.magnitude,face,k));
                 }
             }
-            sites.Sort((x,y)=>(x.at-cam.transform.position).sqrMagnitude.CompareTo((y.at-cam.transform.position).sqrMagnitude));
+            sites.Sort((x,y)=>(x.at-eye).sqrMagnitude.CompareTo((y.at-eye).sqrMagnitude));
         }
         int n=0;
         foreach(var s in sites)
         {
             if(n>=t.clueLights || !s.root)break;
-            float shade=w && w.LightAt(s.at,out var ls)?ls.shade:0;
-            float k=Mathf.InverseLerp(t.clueFrom,1,shade);
-            if(k<=0)continue;
+            float k=s.k;
             if(n>=pool.Count)
             {
                 var l=new GameObject("Clue light").AddComponent<Light>();l.transform.SetParent(transform,false);
@@ -109,14 +156,14 @@ public sealed class ClueLights : MonoBehaviour
             // Just above the clue so its top faces catch it, reaching only a hand past the clue's own size.
             // A clue in a wall gets it out from the wall face, on the side the eye is on, so its face is lit and not the stone.
             var at=s.at+Vector3.up*(.25f+s.size*.3f);
-            if(s.face!=Vector3.zero){at=s.at+s.face*(Vector3.Dot(cam.transform.position-s.at,s.face)>=0?.35f:-.35f);}
+            if(s.face!=Vector3.zero){at=s.at+s.face*(Vector3.Dot(eye-s.at,s.face)>=0?.35f:-.35f);}
             light.transform.position=at;
             light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
             // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
             light.intensity=t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
             light.enabled=true;
         }
-        for(int i=n;i<pool.Count;i++)pool[i].enabled=false;
+        for(int i=n;i<pool.Count;i++)if(pool[i].enabled)pool[i].enabled=false;
         Lit=n;
     }
 }

@@ -1,0 +1,10 @@
+UiShots script 'boss', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.1,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+shot boss_phase1 saved 1280x720
+shot boss_phase2 saved 1920x1080
+boss sequence kneel False, hush False, awaken False, glow False, completed True, protected False
+errors and exceptions logged: 76
+UISHOTS done

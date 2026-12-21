@@ -1,0 +1,1066 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesMace
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: SwordReady
+  guard: SwordBlock
+  draw: Draw
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.15
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: mace.Chop
+    clip: Chop
+    swingCue: Cut
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.72003603
+    damageScale: 1
+    postureScale: 1.7249999
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.SlashR
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 12.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.SlashR
+    clip: SlashR
+    swingCue: Cut
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.683964
+    damageScale: 1.05
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.Chop
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.Chop2
+    clip: Chop
+    swingCue: Cut
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.80644035
+    damageScale: 1.3
+    postureScale: 1.7249999
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.SlashR
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 12.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: mace.Cleave
+    clip: Cleave
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 1.08
+    damageScale: 1.85
+    postureScale: 1.5
+    active: {x: 0.39, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.135
+    rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 3.4499998
+    stagger: 1.54
+    stamina: 27.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 97
+  rushLight:
+    id: mace.RunCut
+    clip: RunCut
+    swingCue: Cut
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 0.79200006
+    damageScale: 1.17
+    postureScale: 1.5
+    active: {x: 0.32, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.67499995
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 1.6500001
+    stagger: 0.75600004
+    stamina: 18.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: mace.Lunge
+    clip: Lunge
+    swingCue: Cleave
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 1.008
+    damageScale: 1.63
+    postureScale: 1.5
+    active: {x: 0.37, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.82, y: 0.91}
+    commit: 0
+    movement: 0.63
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 3.1499999
+    stagger: 1.54
+    stamina: 30
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: mace.SlashL
+    clip: SlashL
+    swingCue: ReturnCut
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.72003603
+    damageScale: 1.05
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashR
+    - mace.Chop
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.SlashR2
+    clip: SlashR
+    swingCue: Cut
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.683964
+    damageScale: 1.05
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.Chop
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.Chop3
+    clip: Chop
+    swingCue: Cut
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.72003603
+    damageScale: 1.15
+    postureScale: 1.7249999
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.SlashR
+    - mace.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 12.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.Undercut
+    clip: Undercut
+    swingCue: ReturnCut
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.75600004
+    damageScale: 1.1
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - mace.SlashL
+    - mace.SlashR
+    - mace.Chop
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 12.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: mace.LowSweep
+    clip: LowSweep
+    swingCue: Sweep
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.72003603
+    damageScale: 1.05
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.1875
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 13.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: mace.RisingCut
+    clip: RisingCut
+    swingCue: Cleave
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 1.007964
+    damageScale: 1.7
+    postureScale: 1.875
+    active: {x: 0.38, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.112500004
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 2.6999998
+    stagger: 1.26
+    stamina: 25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: mace.SlideCut
+    clip: SlideCut
+    swingCue: Sweep
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.791964
+    damageScale: 1.25
+    postureScale: 1.5
+    active: {x: 0.34, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.75
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 1.5
+    stagger: 0.7
+    stamina: 21.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: mace.DownStrike
+    clip: DownStrike
+    swingCue: Cut
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 0.75600004
+    damageScale: 1.3
+    postureScale: 1.5
+    active: {x: 0.34, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.75
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 1.5
+    stagger: 0.7
+    stamina: 25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: mace.AirCleave
+    clip: AirCleave
+    swingCue: Cleave
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: 0.08
+    duration: 1.007964
+    damageScale: 1.9
+    postureScale: 1.9499999
+    active: {x: 0.36, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.75
+    rotation: 0.4
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 3.3000002
+    stagger: 1.54
+    stamina: 32.5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: mace.RetreatCut
+    clip: RetreatCut
+    swingCue: Cut
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.72003603
+    damageScale: 0.95
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.63750005
+    rotation: 0.65
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: mace.StepSweepL
+    clip: StepSweepL
+    swingCue: Sweep
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.791964
+    damageScale: 1.15
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 13.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: mace.StepSweepR
+    clip: StepSweepR
+    swingCue: Sweep
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.791964
+    damageScale: 1.15
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 13.75
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: mace.SideCutL
+    clip: SideCutL
+    swingCue: Cut
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.64800006
+    damageScale: 1.1
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.525
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: mace.SideCutR
+    clip: SideCutR
+    swingCue: ReturnCut
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.64800006
+    damageScale: 1.1
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.525
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 11.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: mace.BackSlash
+    clip: BackSlash
+    swingCue: ReturnCut
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.64800006
+    damageScale: 1
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.45000002
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.67499995
+    stagger: 0.28
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: mace.PunishCut
+    clip: PunishCut
+    swingCue: Cleave
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.60480005
+    damageScale: 1.5
+    postureScale: 2.4
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 1.8000001
+    stagger: 1.12
+    stamina: 6.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: mace.RiposteCut
+    clip: RiposteCut
+    swingCue: ReturnCut
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: 0.05
+    duration: 0.54
+    damageScale: 1.4
+    postureScale: 2.25
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.6
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 1.5
+    stagger: 0.97999996
+    stamina: 6.25
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: mace.SwordFinisher
+    clip: SwordFinisher
+    swingCue: Cleave
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: 0
+    hitStop: 0.05
+    duration: 1.0044
+    damageScale: 1.8
+    postureScale: 1.5
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.2625
+    rotation: 0.4
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.35
+    radius: 0.1
+    knockback: 0.90000004
+    stagger: 1.4
+    stamina: 15
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.5
+  guardArc: 105
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

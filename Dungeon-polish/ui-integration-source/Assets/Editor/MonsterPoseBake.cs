@@ -1,0 +1,59 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// Generic FBX curves sampled in Editor can be stripped in standalone players.
+// Bake the same local space channels that drive gameplay sockets, not world poses.
+public static class MonsterPoseBake
+{
+    [MenuItem("DUNGEON/Animation/Rebuild creature poses")]
+    public static void Run()
+    {
+        foreach(string path in Paths)Bake(path);
+    }
+    // Every creature a player build can meet (MonsterPoseBank looks for the bank beside its definition).
+    public static readonly string[] Paths={"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent","Mimic/Mimic",
+        "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus"};
+    public static void Bake(string path)
+    {
+        {
+            var def=Resources.Load<MonsterDefinition>(path);
+            var root=UnityEngine.Object.Instantiate(def.prefab);
+            try
+            {
+                var brain=root.GetComponent<MonsterBrain>();
+                var model=brain?brain.visual:root;
+                var joints=model.GetComponentsInChildren<Transform>();
+                using var buffer=new MemoryStream();
+                using var writer=new BinaryWriter(buffer);
+                writer.Write(joints.Length);
+                foreach(var joint in joints)writer.Write(AnimationUtility.CalculateTransformPath(joint,model.transform));
+                writer.Write(def.clips.Length);
+                foreach(var clip in def.clips)
+                {
+                    int steps=Mathf.Max(1,Mathf.CeilToInt(clip.length*45));
+                    writer.Write(clip.name);
+                    writer.Write(steps);
+                    for(int i=0;i<=steps;i++)
+                    {
+                        clip.SampleAnimation(model,clip.length*i/steps);
+                        foreach(var joint in joints)
+                        {
+                            var p=joint.localPosition;
+                            var q=joint.localRotation;
+                            writer.Write(p.x);writer.Write(p.y);writer.Write(p.z);
+                            writer.Write(q.x);writer.Write(q.y);writer.Write(q.z);writer.Write(q.w);
+                        }
+                    }
+                }
+                writer.Flush();
+                string file="Assets/Resources/"+path+"Motion.bytes";
+                File.WriteAllBytes(file,buffer.ToArray());
+                AssetDatabase.ImportAsset(file);
+                Debug.Log($"Pose bank {file}: {joints.Length} joints, {def.clips.Length} clips, {buffer.Length} bytes");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+    }
+}

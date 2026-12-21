@@ -1,0 +1,24 @@
+Build 0.1.0 (development build: profiler hooks on), Unity 6000.4.1f1
+Machine: AMD Ryzen 5 9600X 6-Core Processor  (12 threads), 63092 MB RAM, AMD Radeon RX 9070 XT (16191 MB), Windows 11  (10.0.26300)
+Screen 1920x1080 Windowed, vsync 1, frame limit -1, quality PC, render scale 100 %, shadows Medium
+Measured with vertical sync off and no frame limit.
+Camp                               ready in 0.62 s
+Camp, standing                        597 fps avg   median   1.1 ms   99th  16.7 ms   worst   23.4 ms   over 16.7 ms   1 %   GCs  31   heap 16 MB (-4.4 MB)   frames frames 4774, focused 100%
+Kista dungeon generated            ready in 0.18 s   13 rooms, 0 creatures, 28 props
+Kista, standing at the entrance       560 fps avg   median   1.6 ms   99th   3.4 ms   worst   15.5 ms   over 16.7 ms   0 %   GCs  25   heap 17 MB (-3.4 MB)   frames frames 3361, focused 78%
+Kista, touring every room             322 fps avg   median   2.6 ms   99th  14.8 ms   worst   49.6 ms   over 16.7 ms   1 %   GCs  80   heap 19 MB (+1.5 MB)   frames frames 6448, focused 0%
+Kista, 200 physical loot objects      210 fps avg   median   4.6 ms   99th   6.5 ms   worst   20.6 ms   over 16.7 ms   0 %   GCs  23   heap 19 MB (+0.5 MB)   frames frames 1675, focused 0%
+Hollowdeep mines generated         ready in 0.17 s   16 rooms, 1 creatures, 0 props
+Hollowdeep, touring every hall        329 fps avg   median   2.6 ms   99th   9.8 ms   worst   35.6 ms   over 16.7 ms   0 %   GCs 129   heap 24 MB (+2.6 MB)   frames frames 6574, focused 9%
+Hollowdeep, heavy tremors every 2 s    476 fps avg   median   2.0 ms   99th   3.9 ms   worst   25.1 ms   over 16.7 ms   0 %   GCs  78   heap 24 MB (+0.5 MB)   frames frames 3806, focused 15%
+  repeat 1: camp                   ready in 0.13 s
+  repeat 1: Kista                  ready in 0.10 s   13 rooms, 0 creatures, 30 props
+  repeat 2: camp                   ready in 0.10 s
+  repeat 2: Hollowdeep             ready in 0.09 s   13 rooms, 1 creatures, 0 props
+  repeat 3: camp                   ready in 0.13 s
+  repeat 3: Kista                  ready in 0.14 s   19 rooms, 2 creatures, 31 props
+  repeat 4: camp                   ready in 0.13 s
+  repeat 4: Hollowdeep             ready in 0.11 s   14 rooms, 0 creatures, 0 props
+Memory after 8 more scene loads: allocated 309 MB (was 323 MB), reserved 537 MB, audio sources 32
+Errors and exceptions logged: 0
+Not measured here: both cinematic bosses, large creature fights, two- and four-player sessions, network bandwidth.

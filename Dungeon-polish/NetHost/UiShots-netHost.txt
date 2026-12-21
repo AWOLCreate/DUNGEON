@@ -1,0 +1,13 @@
+UiShots script 'netHost', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene CampScene ready in 3.3 s
+network host scene CampScene
+shot network_CampScene saved 1280x720
+network host scene DungeonScene
+shot network_DungeonScene saved 1280x720
+network host scene CampScene
+shot network_CampScene saved 1280x720
+network host scene GuildScene
+shot network_GuildScene saved 1280x720
+network result dungeon True camp True guild True
+errors and exceptions logged: 0
+UISHOTS done

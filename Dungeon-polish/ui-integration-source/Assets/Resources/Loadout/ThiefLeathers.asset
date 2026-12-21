@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ThiefLeathers
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.ThiefLeathers
+  displayName: Shadow Leathers
+  description: Soot-dark leather that does not creak. Light protection, light enough
+    for the Slippery talent.
+  rarity: 
+  icon: {fileID: 2800000, guid: 2efb5076fbc0e604497a7156cb38e771, type: 2}
+  category: 3
+  slot: 4
+  worldPrefab: {fileID: 1173076788792788066, guid: 978cc92e22c446b687c2800e05d15197, type: 3}
+  equippedModel: {fileID: 4040201716582540548, guid: c9cc9bf92f7e4a5b8957137d5abb3705, type: 3}
+  weight: 1.5
+  value: 55
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.06
+  blockBonus: 0
+  durability: 90
+  clash: 1
+  gripOffset: {x: 0, y: -0.16, z: 0}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}

@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ConduitStormSpear
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.conduit.stormspear
+  displayName: Stormglass Spear
+  description: 'An enchanted spear and a Magic Conduit: crystal bands below the head
+    carry magic along the haft. Magical reach; Fireball flies further and faster
+    from its point. Magic Conductivity 80% in one hand, 90% in both.'
+  rarity: 
+  icon: {fileID: 2800000, guid: 61bc8c68c758a2944b1624ac70a526cf, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 538639455333058774, guid: 606398e3ccb302f4c81c08499d203667, type: 3}
+  equippedModel: {fileID: 2642631229975470946, guid: 80676ca82d6c6d14f82861f93ef7882c, type: 3}
+  weight: 4.5
+  value: 140
+  stackLimit: 1
+  weapon: 5
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: 6f82b02d7f6e6914dbdeae6ed6bad785, type: 2}
+  damage: 19
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 5
+  faithScale: 0
+  speed: 1
+  reach: 2.7
+  defense: 0
+  blockBonus: 0
+  durability: 150
+  clash: 0.9
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 1.05
+  sweepEnd: 1.6
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0.15
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 0.89285713
+    strScale: 2
+    dexScale: 0
+    attackSpeed: 0.95238096
+    stamina: 1.0526316
+    posture: 0.8333333
+    guard: 0.8695652
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 0b6db627032e1aa4f836af74079b7592, type: 2}
+    animation: MovesSpearOne
+    conductivity: 0.8
+    manaCost: 1.05
+    castSpeed: 1.05
+    channel: 0.9
+    healing: 1
+    duration: 1
+    manifestations:
+    - spell: fireball
+      manifestation: 1
+      radius: 0.8
+      speed: 1.2
+      range: 1.35
+      linger: 0
+      steer: 0
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0.9
+    manaCost: 0.99749994
+    castSpeed: 1.05
+    channel: 0.94499993
+    healing: 1
+    duration: 1
+    manifestations:
+    - spell: fireball
+      manifestation: 1
+      radius: 0.8
+      speed: 1.2
+      range: 1.35
+      linger: 0
+      steer: 0
+  conduit: 12
+  stow: 2

@@ -1,0 +1,4906 @@
+{
+  "AxeHeavy": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeHeavy_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeHeavy_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeHeavy_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "AxeSwing": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeSwing_0.wav",
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeSwing_1.wav",
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/AxeSwing_2.wav",
+      "seconds": 0.45,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BowLoose": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/BowLoose_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/BowLoose_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/BowLoose_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "DaggerHeavy": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerHeavy_0.wav",
+      "seconds": 0.34,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerHeavy_1.wav",
+      "seconds": 0.34,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerHeavy_2.wav",
+      "seconds": 0.34,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "DaggerSlash": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerSlash_0.wav",
+      "seconds": 0.24,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerSlash_1.wav",
+      "seconds": 0.24,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/DaggerSlash_2.wav",
+      "seconds": 0.24,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "GreatswordHeavy": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordHeavy_0.wav",
+      "seconds": 0.72,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordHeavy_1.wav",
+      "seconds": 0.72,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordHeavy_2.wav",
+      "seconds": 0.72,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "GreatswordSwing": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordSwing_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordSwing_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/GreatswordSwing_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "MaulHeavy": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulHeavy_0.wav",
+      "seconds": 0.66,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulHeavy_1.wav",
+      "seconds": 0.66,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulHeavy_2.wav",
+      "seconds": 0.66,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "MaulSwing": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulSwing_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulSwing_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/MaulSwing_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "SpearLunge": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearLunge_0.wav",
+      "seconds": 0.348,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearLunge_1.wav",
+      "seconds": 0.3881,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearLunge_2.wav",
+      "seconds": 0.3574,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "SpearThrust": [
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearThrust_0.wav",
+      "seconds": 0.2548,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearThrust_1.wav",
+      "seconds": 0.2769,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Arms/SpearThrust_2.wav",
+      "seconds": 0.2513,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Camp": [
+    {
+      "path": "Assets/Resources/Resonance/Beds/Camp_0.wav",
+      "seconds": 12.0,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Dungeon": [
+    {
+      "path": "Assets/Resources/Resonance/Beds/Dungeon_0.wav",
+      "seconds": 12.0,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Field": [
+    {
+      "path": "Assets/Resources/Resonance/Beds/Field_0.wav",
+      "seconds": 12.0,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Guild": [
+    {
+      "path": "Assets/Resources/Resonance/Beds/Guild_0.wav",
+      "seconds": 12.0,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Mines": [
+    {
+      "path": "Assets/Resources/Resonance/Beds/Mines_0.wav",
+      "seconds": 12.0,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Backhand": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/Backhand_0.wav",
+      "seconds": 0.95,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Backhand_1.wav",
+      "seconds": 0.95,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Backhand_2.wav",
+      "seconds": 0.95,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteAlert_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteAlert_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteAlert_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteDeath_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteDeath_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteDeath_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteHurt_0.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteHurt_1.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteHurt_2.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteIdle_0.wav",
+      "seconds": 0.82,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteIdle_1.wav",
+      "seconds": 0.82,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteIdle_2.wav",
+      "seconds": 0.82,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteStep": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStep_0.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStep_1.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStep_2.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BruteStun": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStun_0.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStun_1.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/BruteStun_2.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Crush": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/Crush_0.wav",
+      "seconds": 1.046,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Crush_1.wav",
+      "seconds": 1.046,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Crush_2.wav",
+      "seconds": 1.046,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Drive": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/Drive_0.wav",
+      "seconds": 1.09,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Drive_1.wav",
+      "seconds": 1.09,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Drive_2.wav",
+      "seconds": 1.09,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Smash": [
+    {
+      "path": "Assets/Resources/Resonance/Brute/Smash_0.wav",
+      "seconds": 1.553,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Smash_1.wav",
+      "seconds": 1.553,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Brute/Smash_2.wav",
+      "seconds": 1.553,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "BurrowerAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerAlert_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerAlert_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerAlert_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BurrowerDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerDeath_0.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerDeath_1.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerDeath_2.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BurrowerHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerHurt_0.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerHurt_1.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerHurt_2.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BurrowerIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerIdle_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerIdle_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerIdle_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BurrowerStep": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStep_0.wav",
+      "seconds": 0.25,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStep_1.wav",
+      "seconds": 0.25,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStep_2.wav",
+      "seconds": 0.25,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStep_3.wav",
+      "seconds": 0.25,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BurrowerStun": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStun_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStun_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/BurrowerStun_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Creep": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Creep_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Creep_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Creep_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Dig": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Dig_0.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Dig_1.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Dig_2.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Erupt": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Erupt_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Erupt_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Erupt_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Maul": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Maul_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Maul_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Maul_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Rake": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Rake_0.wav",
+      "seconds": 0.32,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Rake_1.wav",
+      "seconds": 0.32,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Rake_2.wav",
+      "seconds": 0.32,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Spring": [
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Spring_0.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Spring_1.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Burrower/Spring_2.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusAdvance": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAdvance_0.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAdvance_1.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAdvance_2.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAlert_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAlert_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAlert_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusArmor": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusArmor_0.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusArmor_1.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusArmor_2.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusAssembly": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAssembly_0.wav",
+      "seconds": 4.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAssembly_1.wav",
+      "seconds": 4.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusAssembly_2.wav",
+      "seconds": 4.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusBarrage": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBarrage_0.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBarrage_1.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBarrage_2.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusBreach": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreach_0.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreach_1.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreach_2.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusBreachIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreachIdle_0.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreachIdle_1.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusBreachIdle_2.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusCharge": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusCharge_0.wav",
+      "seconds": 3.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusCharge_1.wav",
+      "seconds": 3.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusCharge_2.wav",
+      "seconds": 3.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDeath_0.wav",
+      "seconds": 4.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDeath_1.wav",
+      "seconds": 4.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDeath_2.wav",
+      "seconds": 4.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusDischarge": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDischarge_0.wav",
+      "seconds": 4.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDischarge_1.wav",
+      "seconds": 4.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusDischarge_2.wav",
+      "seconds": 4.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusEruption": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusEruption_0.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusEruption_1.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusEruption_2.wav",
+      "seconds": 3.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusFaultline": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusFaultline_0.wav",
+      "seconds": 3.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusFaultline_1.wav",
+      "seconds": 3.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusFaultline_2.wav",
+      "seconds": 3.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusHammer": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHammer_0.wav",
+      "seconds": 2.85,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHammer_1.wav",
+      "seconds": 2.85,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHammer_2.wav",
+      "seconds": 2.85,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHurt_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHurt_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusHurt_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusIdle_0.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusIdle_1.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusIdle_2.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusLastFurnace": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusLastFurnace_0.wav",
+      "seconds": 8.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusLastFurnace_1.wav",
+      "seconds": 8.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusLastFurnace_2.wav",
+      "seconds": 8.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusOverdrive": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusOverdrive_0.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusOverdrive_1.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusOverdrive_2.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusPlateBreak": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusPlateBreak_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusPlateBreak_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusPlateBreak_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusRuin": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusRuin_0.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusRuin_1.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusRuin_2.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusStep": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStep_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStep_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStep_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStep_3.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusStir": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStir_0.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStir_1.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStir_2.wav",
+      "seconds": 2.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusStun": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStun_0.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStun_1.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusStun_2.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusSweep": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusSweep_0.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusSweep_1.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusSweep_2.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ColossusWake": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusWake_0.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusWake_1.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/ColossusWake_2.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DebrisFall": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/DebrisFall_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/DebrisFall_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/DebrisFall_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "FoundryRumble": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FoundryRumble_0.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FoundryRumble_1.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FoundryRumble_2.wav",
+      "seconds": 6.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "FurnaceWarning": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FurnaceWarning_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FurnaceWarning_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/FurnaceWarning_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MoltenSplash": [
+    {
+      "path": "Assets/Resources/Resonance/Colossus/MoltenSplash_0.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/MoltenSplash_1.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Colossus/MoltenSplash_2.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Armor": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Armor_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Armor_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Armor_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ClashFist": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashFist_0.wav",
+      "seconds": 0.32,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashFist_1.wav",
+      "seconds": 0.32,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashFist_2.wav",
+      "seconds": 0.32,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ClashSteel": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashSteel_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashSteel_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashSteel_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ClashWood": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashWood_0.wav",
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashWood_1.wav",
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClashWood_2.wav",
+      "seconds": 0.4,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ClayBreak": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClayBreak_0.wav",
+      "seconds": 0.85,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClayBreak_1.wav",
+      "seconds": 0.85,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ClayBreak_2.wav",
+      "seconds": 0.85,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Cleave": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cleave_0.wav",
+      "seconds": 0.3916,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cleave_1.wav",
+      "seconds": 0.4053,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cleave_2.wav",
+      "seconds": 0.4144,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Cross": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cross_0.wav",
+      "seconds": 0.1752,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cross_1.wav",
+      "seconds": 0.1698,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cross_2.wav",
+      "seconds": 0.159,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Cut": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cut_0.wav",
+      "seconds": 0.2822,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cut_1.wav",
+      "seconds": 0.3034,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Cut_2.wav",
+      "seconds": 0.3046,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Dodge": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Dodge_0.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Dodge_1.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Dodge_2.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Evade": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Evade_0.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Evade_1.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Evade_2.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Execute": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Execute_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Execute_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Execute_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Feint": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Feint_0.wav",
+      "seconds": 0.16,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Feint_1.wav",
+      "seconds": 0.16,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Feint_2.wav",
+      "seconds": 0.16,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Gather": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Gather_0.wav",
+      "seconds": 0.34,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Gather_1.wav",
+      "seconds": 0.34,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Gather_2.wav",
+      "seconds": 0.34,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Glance": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Glance_0.wav",
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Glance_1.wav",
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Glance_2.wav",
+      "seconds": 0.36,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Haymaker": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Haymaker_0.wav",
+      "seconds": 0.2751,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Haymaker_1.wav",
+      "seconds": 0.2637,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Haymaker_2.wav",
+      "seconds": 0.2544,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Hook": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Hook_0.wav",
+      "seconds": 0.1984,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Hook_1.wav",
+      "seconds": 0.2091,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Hook_2.wav",
+      "seconds": 0.216,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Jab": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Jab_0.wav",
+      "seconds": 0.1373,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Jab_1.wav",
+      "seconds": 0.1451,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Jab_2.wav",
+      "seconds": 0.1497,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Primed": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Primed_0.wav",
+      "seconds": 0.46,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Primed_1.wav",
+      "seconds": 0.46,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Primed_2.wav",
+      "seconds": 0.46,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ReturnCut": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/ReturnCut_0.wav",
+      "seconds": 0.304,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ReturnCut_1.wav",
+      "seconds": 0.3009,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/ReturnCut_2.wav",
+      "seconds": 0.3432,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Sweep": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Sweep_0.wav",
+      "seconds": 0.3972,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Sweep_1.wav",
+      "seconds": 0.3831,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Sweep_2.wav",
+      "seconds": 0.3913,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Uppercut": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Uppercut_0.wav",
+      "seconds": 0.1954,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Uppercut_1.wav",
+      "seconds": 0.2032,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Uppercut_2.wav",
+      "seconds": 0.2122,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Weak": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/Weak_0.wav",
+      "seconds": 0.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Weak_1.wav",
+      "seconds": 0.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/Weak_2.wav",
+      "seconds": 0.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "WoodBreak": [
+    {
+      "path": "Assets/Resources/Resonance/Combat/WoodBreak_0.wav",
+      "seconds": 0.75,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/WoodBreak_1.wav",
+      "seconds": 0.75,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Combat/WoodBreak_2.wav",
+      "seconds": 0.75,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Block": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Block_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Block_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Block_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Brace": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Brace_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Brace_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Brace_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Break": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Break_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Break_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Break_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Cancel": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Cancel_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Cancel_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Cancel_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Chop": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Chop_0.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Chop_1.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Chop_2.wav",
+      "seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Door": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Door_0.wav",
+      "seconds": 0.9226,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Door_1.wav",
+      "seconds": 1.4759,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Door_2.wav",
+      "seconds": 0.7363,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Draw": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Draw_0.wav",
+      "seconds": 1.1161,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Draw_1.wav",
+      "seconds": 1.1915,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Draw_2.wav",
+      "seconds": 1.0076,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Drop": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Drop_0.wav",
+      "seconds": 0.3363,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Drop_1.wav",
+      "seconds": 0.3629,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Drop_2.wav",
+      "seconds": 0.3136,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Equip": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Equip_0.wav",
+      "seconds": 0.7252,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Equip_1.wav",
+      "seconds": 0.591,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Equip_2.wav",
+      "seconds": 0.4445,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Fall": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fall_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fall_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fall_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Fatal": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fatal_0.wav",
+      "seconds": 0.5443,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fatal_1.wav",
+      "seconds": 0.6412,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Fatal_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Full": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Full_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Full_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Full_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Heavy": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Heavy_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Heavy_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Heavy_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Hurt": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Hurt_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Hurt_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Hurt_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Jump": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Jump_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Jump_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Jump_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Land": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Land_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Land_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Land_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Latch": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Latch_0.wav",
+      "seconds": 0.2739,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Latch_1.wav",
+      "seconds": 0.4116,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Latch_2.wav",
+      "seconds": 0.2712,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Palm": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Palm_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Palm_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Palm_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Pierce": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Pierce_0.wav",
+      "seconds": 0.432,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Pierce_1.wav",
+      "seconds": 0.432,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Pierce_2.wav",
+      "seconds": 0.432,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Punch": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Punch_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Punch_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Punch_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Release": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Release_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Release_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Release_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Scuff": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Scuff_0.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Scuff_1.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Scuff_2.wav",
+      "seconds": 0.44,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Sheathe": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Sheathe_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Sheathe_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Sheathe_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Slash": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Slash_0.wav",
+      "seconds": 0.5135,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Slash_1.wav",
+      "seconds": 0.48,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Slash_2.wav",
+      "seconds": 0.5149,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Steel": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Steel_0.wav",
+      "seconds": 1.31,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Steel_1.wav",
+      "seconds": 1.31,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Steel_2.wav",
+      "seconds": 1.31,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Thud": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Thud_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Thud_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Thud_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Trap": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Trap_0.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Trap_1.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Trap_2.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Unequip": [
+    {
+      "path": "Assets/Resources/Resonance/Contact/Unequip_0.wav",
+      "seconds": 0.4233,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Unequip_1.wav",
+      "seconds": 0.2695,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Contact/Unequip_2.wav",
+      "seconds": 0.7495,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Bristle": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Bristle_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Bristle_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Bristle_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Charge": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Charge_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Charge_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Charge_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackAlert_0.wav",
+      "seconds": 1.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackAlert_1.wav",
+      "seconds": 1.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackAlert_2.wav",
+      "seconds": 1.3,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackDeath_0.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackDeath_1.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackDeath_2.wav",
+      "seconds": 2.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackHurt_0.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackHurt_1.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackHurt_2.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackIdle_0.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackIdle_1.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackIdle_2.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackStep": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStep_0.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStep_1.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStep_2.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStep_3.wav",
+      "seconds": 0.42,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalbackStun": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStun_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStun_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalbackStun_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CrystalBreak": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalBreak_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalBreak_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/CrystalBreak_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Graze": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Graze_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Graze_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Graze_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Headbutt": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Headbutt_0.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Headbutt_1.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Headbutt_2.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Quake": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Quake_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Quake_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Quake_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Tailsweep": [
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Tailsweep_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Tailsweep_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Crystalback/Tailsweep_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "BodySweep": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/BodySweep_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/BodySweep_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/BodySweep_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Climb": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Climb_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Climb_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Climb_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Curl": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Curl_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Curl_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Curl_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerAlert_0.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerAlert_1.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerAlert_2.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerDeath_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerDeath_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerDeath_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerHurt_0.wav",
+      "seconds": 0.35,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerHurt_1.wav",
+      "seconds": 0.35,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerHurt_2.wav",
+      "seconds": 0.35,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerIdle_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerIdle_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerIdle_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerStep": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStep_0.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStep_1.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStep_2.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStep_3.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerStun": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStun_0.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStun_1.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerStun_2.wav",
+      "seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "DeepcrawlerWarn": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerWarn_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerWarn_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/DeepcrawlerWarn_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Descend": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Descend_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Descend_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Descend_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Flurry": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Flurry_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Flurry_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Flurry_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Lash": [
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Lash_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Lash_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Deepcrawler/Lash_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Lash_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Lash_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Lash_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CarveStart": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/CarveStart_0.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/CarveStart_1.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/CarveStart_2.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Cloth": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Cloth_0.wav",
+      "seconds": 0.6185,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Cloth_1.wav",
+      "seconds": 0.3964,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Cloth_2.wav",
+      "seconds": 0.4887,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Harvest": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Harvest_0.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Harvest_1.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Harvest_2.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Merge": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Merge_0.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Merge_1.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Merge_2.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Move": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Move_0.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Move_1.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Move_2.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "PackClose": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackClose_0.wav",
+      "seconds": 0.2846,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackClose_1.wav",
+      "seconds": 0.3006,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackClose_2.wav",
+      "seconds": 0.2687,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "PackOpen": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackOpen_0.wav",
+      "seconds": 0.2519,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackOpen_1.wav",
+      "seconds": 0.2658,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/PackOpen_2.wav",
+      "seconds": 0.2395,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Scrape": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Scrape_0.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Scrape_1.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Scrape_2.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Slide": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Slide_0.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Slide_1.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Slide_2.wav",
+      "seconds": 1.17,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Split": [
+    {
+      "path": "Assets/Resources/Resonance/Foley/Split_0.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Split_1.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Foley/Split_2.wav",
+      "seconds": 0.27,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Bite": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/Bite_0.wav",
+      "seconds": 0.4134,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Bite_1.wav",
+      "seconds": 0.5431,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Bite_2.wav",
+      "seconds": 0.4034,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundAlert_0.wav",
+      "seconds": 0.3673,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundAlert_1.wav",
+      "seconds": 0.3732,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundAlert_2.wav",
+      "seconds": 0.3279,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundDeath_0.wav",
+      "seconds": 1.7921,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundDeath_1.wav",
+      "seconds": 0.8609,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundDeath_2.wav",
+      "seconds": 0.6669,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundHurt_0.wav",
+      "seconds": 0.26,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundHurt_1.wav",
+      "seconds": 0.26,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundHurt_2.wav",
+      "seconds": 0.26,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundIdle_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundIdle_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundIdle_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundStep": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStep_0.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStep_1.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStep_2.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "HoundStun": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStun_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStun_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/HoundStun_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Lunge": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/Lunge_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Lunge_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Lunge_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Swipe": [
+    {
+      "path": "Assets/Resources/Resonance/Hound/Swipe_0.wav",
+      "seconds": 0.651,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Swipe_1.wav",
+      "seconds": 0.651,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Hound/Swipe_2.wav",
+      "seconds": 0.651,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Arise": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Arise_0.wav",
+      "seconds": 2.35,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Arise_1.wav",
+      "seconds": 2.35,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Arise_2.wav",
+      "seconds": 2.35,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Decree": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Decree_0.wav",
+      "seconds": 1.16,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Decree_1.wav",
+      "seconds": 1.16,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Decree_2.wav",
+      "seconds": 1.16,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Draft": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Draft_0.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Draft_1.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Draft_2.wav",
+      "seconds": 3.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Dust": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Dust_0.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Dust_1.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Dust_2.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Fracture": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Fracture_0.wav",
+      "seconds": 0.89,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Fracture_1.wav",
+      "seconds": 0.89,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Fracture_2.wav",
+      "seconds": 0.89,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Funeral": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Funeral_0.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Funeral_1.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Funeral_2.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Portcullis": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Portcullis_0.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Portcullis_1.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Portcullis_2.wav",
+      "seconds": 2.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SovereignLeap": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignLeap_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignLeap_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignLeap_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SovereignPlate": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignPlate_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignPlate_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignPlate_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SovereignStep": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignStep_0.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignStep_1.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/SovereignStep_2.wav",
+      "seconds": 0.45,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Toll": [
+    {
+      "path": "Assets/Resources/Resonance/Kista/Toll_0.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Toll_1.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Kista/Toll_2.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Chomp": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Chomp_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Chomp_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Chomp_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Crash": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Crash_0.wav",
+      "seconds": 0.93,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Crash_1.wav",
+      "seconds": 0.93,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Crash_2.wav",
+      "seconds": 0.93,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Gulp": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Gulp_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Gulp_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/Gulp_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicAlert_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicAlert_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicAlert_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicCreak": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicCreak_0.wav",
+      "seconds": 0.7661,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicCreak_1.wav",
+      "seconds": 0.9116,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicCreak_2.wav",
+      "seconds": 0.404,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicCreak_3.wav",
+      "seconds": 0.8453,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "MimicDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicDeath_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicDeath_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicDeath_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicHurt_0.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicHurt_1.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicHurt_2.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicIdle_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicIdle_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicIdle_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicReveal": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicReveal_0.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicReveal_1.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicReveal_2.wav",
+      "seconds": 1.0,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicSettle": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicSettle_0.wav",
+      "seconds": 1.15,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicSettle_1.wav",
+      "seconds": 1.15,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicSettle_2.wav",
+      "seconds": 1.15,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicStep": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStep_0.wav",
+      "seconds": 0.22,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStep_1.wav",
+      "seconds": 0.22,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStep_2.wav",
+      "seconds": 0.22,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStep_3.wav",
+      "seconds": 0.22,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "MimicStun": [
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStun_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStun_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mimic/MimicStun_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CartBump": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartBump_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartBump_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartBump_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "CartLoad": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartLoad_0.wav",
+      "seconds": 0.62,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartLoad_1.wav",
+      "seconds": 0.62,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/CartLoad_2.wav",
+      "seconds": 0.62,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Collapse": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/Collapse_0.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Collapse_1.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Collapse_2.wav",
+      "seconds": 2.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "EngineStart": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/EngineStart_0.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/EngineStart_1.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/EngineStart_2.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Groan": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/Groan_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Groan_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Groan_2.wav",
+      "seconds": 1.576,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Lever": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/Lever_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Lever_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/Lever_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "LiftWinch": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/LiftWinch_0.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/LiftWinch_1.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/LiftWinch_2.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "OreCrack": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/OreCrack_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/OreCrack_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/OreCrack_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "PickStrike": [
+    {
+      "path": "Assets/Resources/Resonance/Mine/PickStrike_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/PickStrike_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Mine/PickStrike_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Overhead": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Overhead_0.wav",
+      "seconds": 1.18,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Overhead_1.wav",
+      "seconds": 1.18,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Overhead_2.wav",
+      "seconds": 1.18,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Reverse": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Reverse_0.wav",
+      "seconds": 0.63,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Reverse_1.wav",
+      "seconds": 0.63,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Reverse_2.wav",
+      "seconds": 0.63,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerAlert_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerAlert_1.wav",
+      "seconds": 0.58,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerAlert_2.wav",
+      "seconds": 0.58,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerDeath_0.wav",
+      "seconds": 1.27,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerDeath_1.wav",
+      "seconds": 1.27,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerDeath_2.wav",
+      "seconds": 1.27,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerHurt_0.wav",
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerHurt_1.wav",
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerHurt_2.wav",
+      "seconds": 0.3,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerIdle_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerIdle_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerIdle_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerStep": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStep_0.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStep_1.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStep_2.wav",
+      "seconds": 0.33,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "ScavengerStun": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStun_0.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStun_1.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/ScavengerStun_2.wav",
+      "seconds": 0.57,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Swing": [
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Swing_0.wav",
+      "seconds": 0.5976,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Swing_1.wav",
+      "seconds": 0.5862,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Scavenger/Swing_2.wav",
+      "seconds": 0.5988,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Advance": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Advance_0.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Advance_1.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Advance_2.wav",
+      "seconds": 1.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ArmSweep": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/ArmSweep_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/ArmSweep_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/ArmSweep_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Bulwark": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Bulwark_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Bulwark_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Bulwark_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Hammerfall": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Hammerfall_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Hammerfall_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Hammerfall_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "PlateBreak": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/PlateBreak_0.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/PlateBreak_1.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/PlateBreak_2.wav",
+      "seconds": 0.7,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelAlert": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelAlert_0.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelAlert_1.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelAlert_2.wav",
+      "seconds": 1.2,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelDeath": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelDeath_0.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelDeath_1.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelDeath_2.wav",
+      "seconds": 1.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelHurt": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelHurt_0.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelHurt_1.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelHurt_2.wav",
+      "seconds": 0.5,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelIdle": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelIdle_0.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelIdle_1.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelIdle_2.wav",
+      "seconds": 1.1,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelStep": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStep_0.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStep_1.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStep_2.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStep_3.wav",
+      "seconds": 0.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelStun": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStun_0.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStun_1.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelStun_2.wav",
+      "seconds": 0.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "SentinelWake": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelWake_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelWake_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/SentinelWake_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Slam": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Slam_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Slam_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Slam_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Vent": [
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Vent_0.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Vent_1.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Sentinel/Vent_2.wav",
+      "seconds": 1.4,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Buy": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Buy_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Confirm": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Confirm_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "ContractSealed": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/ContractSealed_0.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/ContractSealed_1.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/ContractSealed_2.wav",
+      "seconds": 0.8,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Denied": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Denied_0.wav",
+      "seconds": 0.3,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Enter": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Enter_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Fitting": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Fitting_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Fitting_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Fitting_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Hover": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Hover_0.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Hover_1.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Hover_2.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Leave": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Leave_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Lost": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Lost_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Mastery": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Mastery_0.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Mastery_1.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Mastery_2.wav",
+      "seconds": 0.9,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Pickup": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Pickup_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Promotion": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Promotion_0.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Promotion_1.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Promotion_2.wav",
+      "seconds": 1.6,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Quota": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Quota_0.wav",
+      "seconds": 1.16,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Rare": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Rare_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Rest": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Rest_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Revive": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Revive_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Sale": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Sale_0.wav",
+      "seconds": 0.87,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Select": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Select_0.wav",
+      "seconds": 0.12,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Select_1.wav",
+      "seconds": 0.12,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Select_2.wav",
+      "seconds": 0.12,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Threshold": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Threshold_0.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Threshold_1.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Signals/Threshold_2.wav",
+      "seconds": 0.1059,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Travel": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Travel_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Warning": [
+    {
+      "path": "Assets/Resources/Resonance/Signals/Warning_0.wav",
+      "seconds": 0.58,
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  ],
+  "Bone": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Bone_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Bone_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Bone_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Bone_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Coin": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Coin_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Coin_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Coin_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Coin_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Dirt": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Dirt_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Dirt_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Dirt_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Dirt_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Glass": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Glass_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Glass_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Glass_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Glass_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Grass": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Grass_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Grass_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Grass_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Grass_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Gravel": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Gravel_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Gravel_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Gravel_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Gravel_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Hide": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Hide_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Hide_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Hide_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Hide_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Metal": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Metal_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Metal_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Metal_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Metal_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Sand": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Sand_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Sand_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Sand_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Sand_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Stone": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Stone_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Stone_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Stone_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Stone_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Water": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Water_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Water_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Water_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Water_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ],
+  "Wood": [
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Wood_0.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Wood_1.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Wood_2.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "path": "Assets/Resources/Resonance/Surfaces/Wood_3.wav",
+      "seconds": 0.43,
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ]
+}

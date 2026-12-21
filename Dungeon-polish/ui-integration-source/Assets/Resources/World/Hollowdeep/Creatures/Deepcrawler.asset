@@ -1,0 +1,253 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Deepcrawler
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 6
+  title: Deepcrawler
+  prefab: {fileID: 1215252902732843712, guid: 1597998d10b7b094489dec44c07261b5, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 3240660949223253611, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -8485063963669055750, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -506169071637851480, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 8258680117737976322, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 5853113653780947187, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 5768110121315746154, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -8591211085790774229, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -7322089339177721069, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 1025148693167157054, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 532234448478737171, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 8315290793390554353, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -717810754512203155, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -429512112410174799, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 1462551268287828206, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 7456477738032007237, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 4066770695162203370, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -5181486892397411127, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 3070409317834707196, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 5240965303524659051, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: 577985762338180775, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -315209460805757711, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -192858967908568869, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  - {fileID: -7264356326966739861, guid: a693575e514a6ed43a3b0f6bdb53f25b, type: 3}
+  hp: 170
+  concurrent: 1
+  height: 0.75
+  radius: 0.45
+  speed: 5
+  poise: 30
+  poiseDecay: 9
+  resist: 0.3
+  carveSeconds: 3
+  sight: 8
+  fov: 200
+  memory: 5
+  leash: 22
+  patrol: 1.2
+  turnSpeed: 320
+  hearing: 1.1
+  darkSight: 0.95
+  groundSense: 0.6
+  peripheral: 50
+  reachOut: 1.3
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0
+  fleeSeconds: 0
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 0
+  warnRange: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.2
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0.1
+  fickle: 0.3
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.5
+    posture: 1.3
+    stagger: 1.4
+  - part: 4
+    health: 0.5
+    posture: 0.7
+    stagger: 0.45
+  - part: 2
+    health: 0.9
+    posture: 0.8
+    stagger: 0.9
+  - part: 0
+    health: 1.1
+    posture: 1
+    stagger: 1.1
+  nerve: 3
+  attacks:
+  - id: Lash
+    socket: MawTip
+    damage: 15
+    minimum: 1.6
+    reach: 3.6
+    startup: 0.5
+    active: 0.2
+    recovery: 0.55
+    cooldown: 2.5
+    advance: 2.4
+    turn: 35
+    radius: 0.38
+    stagger: 0.4
+    push: 1.05
+    opening: 1.2
+    weight: 1.3
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: BodySweep
+    socket: TailTip
+    damage: 14
+    minimum: 0
+    reach: 2.4
+    startup: 0.55
+    active: 0.25
+    recovery: 0.6
+    cooldown: 1
+    advance: 0
+    turn: 35
+    radius: 0.6
+    stagger: 0.4
+    push: 0.98
+    opening: 1.2
+    weight: 1
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Flurry
+    socket: MawTip
+    damage: 7
+    minimum: 0
+    reach: 1.9
+    startup: 0.45
+    active: 0.75
+    recovery: 0.6
+    cooldown: 1
+    advance: 0
+    turn: 35
+    radius: 0.35
+    stagger: 0.4
+    push: 0.49
+    opening: 1.2
+    weight: 1.1
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Curl
+    socket: Croup
+    damage: 4
+    minimum: 0
+    reach: 1.2
+    startup: 0.3
+    active: 1.1
+    recovery: 0.5
+    cooldown: 6
+    advance: 0
+    turn: 35
+    radius: 1
+    stagger: 0.4
+    push: 2.5
+    opening: 1.2
+    weight: 0.4
+    clash: 1.4
+    armor: 100
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Descend
+    socket: MawTip
+    damage: 24
+    minimum: 0
+    reach: 2.8
+    startup: 0.15
+    active: 0.25
+    recovery: 0.75
+    cooldown: 1
+    advance: 0
+    turn: 35
+    radius: 0.9
+    stagger: 1
+    push: 1.6800001
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 30
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: f203aae4b53799c4fb9c8192cf4a7162, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: fc92168fbe5589f41ba51a6a24eff411, type: 2}
+    min: 1
+    max: 3
+    chance: 0.8
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: 5178913a209eb004991863ed6d20b1f7, type: 2}
+    min: 1
+    max: 2
+    chance: 0.3
+    firstCycle: 0
+    guaranteed: 0

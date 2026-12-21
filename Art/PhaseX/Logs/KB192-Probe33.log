@@ -1,0 +1,1106 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.4/staging' branch; Version is '6000.4.1f1 (8535861f39e1) revision 8729990'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan" at "2026-12-15T17:07:28.4327427Z"
+OS: 'Windows 11  (10.0.26300) Core' Language: 'en' Physical Memory: 63092 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-15T17:07:28Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Unity.exe
+-batchmode
+-projectPath
+C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+-executeMethod
+ShapeCheck.Probe
+-logFile
+C:\Users\Titan\Documents\Dungeon\Art\PhaseX\Logs\KB192-Probe33.log
+-shapeSeed
+33
+Successfully changed project path to: C:\Users\Titan\Documents\Dungeon\.PhaseXTest
+C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Player connection [45888]  Target information:
+
+Player connection [45888]  * "[IP] 10.0.0.229 [Port] 55505 [Flags] 2 [Guid] 1154522703 [EditorId] 1154522703 [Version] 1048832 [Id] WindowsEditor(7,AWOLPC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [45888] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [45888] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 19908, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              a20bc38b2dab42b695624bd6c3fc0173
+  Correlation Id:          c229f36f275f5792f7b69449b0a3bdf9
+  External correlation Id: 8648959304309408179
+  Machine Id:              JpZXZNOV8ecl8YN9JkVhL71LV8o=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Titan" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Titan-notifications" at "2026-12-15T17:07:28.4989496Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 2473921241672-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.07s
+[Package Manager] Connected to IPC stream "Upm-43216" after 0.2 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.4.1f1 (8535861f39e1)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Titan/Documents/Dungeon/.PhaseXTest/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 9070 XT (ID=0x7550)
+    Vendor:   ATI
+    VRAM:     16191 MB
+    Driver:   32.0.32029.2010
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56216
+CodeReloadManager initialized
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.4.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002142 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.247 seconds
+Domain Reload Profiling: 519ms
+	BeginReloadAssembly (85ms)
+		CreateAndSetChildDomain (12ms)
+	RebuildCommonClasses (21ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (41ms)
+	LoadAllAssembliesAndSetupDomain (116ms)
+		LoadAssemblies (71ms)
+		AnalyzeDomain (110ms)
+			TypeCache.Refresh (109ms)
+				TypeCache.ScanAssembly (101ms)
+	FinalizeReload (248ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (27ms)
+			BeforeProcessingInitializeOnLoad (49ms)
+			ProcessInitializeOnLoadAttributes (67ms)
+			ProcessInitializeOnLoadMethodAttributes (66ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 64 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.navigation@2.0.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ai.navigation@78534c21b27d)
+    com.unity.cinemachine@3.1.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.cinemachine@285f38545487)
+    com.unity.collab-proxy@2.11.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collab-proxy@a5329f833fa8)
+    com.unity.ide.rider@3.0.39 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.rider@4504839d03f7)
+    com.unity.ide.visualstudio@2.0.27 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ide.visualstudio@dc1ddd4f09b6)
+    com.unity.inputsystem@1.19.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.inputsystem@21a28c3a6c83)
+    com.unity.timeline@1.8.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.timeline@bfd27f8016ff)
+    com.unity.visualscripting@1.9.11 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.visualscripting@8bed5ad90189)
+    com.unity.editorcoroutines@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.performance.profile-analyzer@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.performance.profile-analyzer@10347e9ce886)
+    com.unity.testtools.codecoverage@1.3.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.testtools.codecoverage@19a841221620)
+    com.unity.splines@2.8.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.splines@9b00833aca09)
+    com.unity.searcher@4.9.4 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.28 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.burst@07790c2d06d9)
+    com.unity.mathematics@1.3.3 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+  Built-in packages:
+    com.unity.feature.development@1.0.2 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.multiplayer.center@1.0.1 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.multiplayer.center@f01f4ba8d00a)
+    com.unity.render-pipelines.universal@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal@580a03820d50)
+    com.unity.test-framework@1.6.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.test-framework@76560ee600cb)
+    com.unity.ugui@2.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ugui@d8a2716f3013)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.core@e6c93b445dd3)
+    com.unity.shadergraph@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.shadergraph@6ab0d236faac)
+    com.unity.render-pipelines.universal-config@17.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.render-pipelines.universal-config@0db4263b9e6b)
+    com.unity.collections@6.4.0 (location: C:\Users\Titan\Documents\Dungeon\.PhaseXTest\Library\PackageCache\com.unity.collections@538ace9075bc)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.4.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Titan/Documents/Dungeon/.PhaseXTest
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s240ms
+[ 793/1016  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.22 seconds), 1 items updated, 1016 evaluated
+AssetDatabase: script compilation time: 0.515152s
+Begin MonoManager ReloadAssembly
+Assembly Assembly-CSharp-Editor-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-Editor-firstpass.dll not valid. Loading of assembly skipped.
+Assembly Assembly-CSharp-firstpass.dll at Library/ScriptAssemblies/Assembly-CSharp-firstpass.dll not valid. Loading of assembly skipped.
+Assembly DocCodeExamples.dll at Library/ScriptAssemblies/DocCodeExamples.dll not valid. Loading of assembly skipped.
+Assembly TestNewCustomAssembly.dll at Library/ScriptAssemblies/TestNewCustomAssembly.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.BurstCompatibilityGen.dll at Library/ScriptAssemblies/Unity.Collections.BurstCompatibilityGen.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.DocCodeSamples.dll at Library/ScriptAssemblies/Unity.Collections.DocCodeSamples.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.PerformanceTests.dll at Library/ScriptAssemblies/Unity.Collections.PerformanceTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.dll at Library/ScriptAssemblies/Unity.Collections.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Collections.Tests.Playmode.dll at Library/ScriptAssemblies/Unity.Collections.Tests.Playmode.dll not valid. Loading of assembly skipped.
+Assembly Unity.InputSystem.IntegrationTests.dll at Library/ScriptAssemblies/Unity.InputSystem.IntegrationTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Mathematics.Tests.dll at Library/ScriptAssemblies/Unity.Mathematics.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Editor.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Multiplayer.Center.Tests.dll at Library/ScriptAssemblies/Unity.Multiplayer.Center.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Nuget.Mono-Cecil.dll at Library/ScriptAssemblies/Unity.Nuget.Mono-Cecil.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.PathTracing.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.PathTracing.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Performance.Profile-Analyzer.EditorTests.dll at Library/ScriptAssemblies/Unity.Performance.Profile-Analyzer.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Core.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Config.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Config.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Editor.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.RenderPipelines.Universal.Runtime.Tests.dll at Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Searcher.EditorTests.dll at Library/ScriptAssemblies/Unity.Searcher.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly Unity.Settings.Tests.dll at Library/ScriptAssemblies/Unity.Settings.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.ShaderGraph.Editor.Tests.dll at Library/ScriptAssemblies/Unity.ShaderGraph.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TestTools.CodeCoverage.Editor.Compatibility.dll at Library/ScriptAssemblies/Unity.TestTools.CodeCoverage.Editor.Compatibility.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Editor.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.TextMeshPro.Tests.dll at Library/ScriptAssemblies/Unity.TextMeshPro.Tests.dll not valid. Loading of assembly skipped.
+Assembly Unity.UnifiedRayTracing.Editor.Tests.dll at Library/ScriptAssemblies/Unity.UnifiedRayTracing.Editor.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.Common.Tests.dll at Library/ScriptAssemblies/UnityEditor.UI.Common.Tests.dll not valid. Loading of assembly skipped.
+Assembly UnityEditor.UI.EditorTests.dll at Library/ScriptAssemblies/UnityEditor.UI.EditorTests.dll not valid. Loading of assembly skipped.
+Assembly UnityEngine.UI.Tests.dll at Library/ScriptAssemblies/UnityEngine.UI.Tests.dll not valid. Loading of assembly skipped.
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.906 seconds
+Domain Reload Profiling: 2588ms
+	BeginReloadAssembly (244ms)
+		DisableScriptedObjects (16ms)
+		CreateAndSetChildDomain (141ms)
+	RebuildCommonClasses (21ms)
+	RebuildNativeTypeToScriptingClass (8ms)
+	initialDomainReloadingComplete (43ms)
+	LoadAllAssembliesAndSetupDomain (365ms)
+		LoadAssemblies (242ms)
+		AnalyzeDomain (180ms)
+			TypeCache.Refresh (126ms)
+				TypeCache.ScanAssembly (119ms)
+			BuildScriptInfoCaches (45ms)
+			ResolveRequiredComponents (8ms)
+	FinalizeReload (1907ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (21ms)
+			BeforeProcessingInitializeOnLoad (107ms)
+			ProcessInitializeOnLoadAttributes (1437ms)
+			ProcessInitializeOnLoadMethodAttributes (60ms)
+			AfterProcessingInitializeOnLoad (11ms)
+		AwakeInstancesAfterBackupRestoration (13ms)
+(Values over 0.050ms)
+Asset Pipeline Refresh (id=5751f07d1a4bf434dad0d6d33ff06f75): Total: 3.656 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2348 ms
+		Asset DB Callback time: managed=38 ms, native=20 ms
+		Scripting: domain reloads=1, domain reload time=689 ms, compile time=516 ms, other=41 ms
+		Project Asset Count: scripts=1461, non-scripts=4088
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 22.152ms
+	ApplyChangesToAssetFolders: 0.473ms
+	Scan: 200.361ms
+	CategorizeScriptCompilationAssets: 32.895ms
+	ProcessAssetsWithTransientArtifactChanges: 54.822ms
+	CategorizeAssets: 52.467ms
+	CompileScripts: 516.288ms
+	ImportOutOfDateAssets: 1913.530ms (1911.710ms without children)
+		UnloadImportedAssets: 0.879ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.568ms
+		OnDemandSchedulerStart: 0.351ms
+	PostProcessAllAssets: 38.297ms
+		MonoPostProcessAllAssets: 38.250ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 12.728ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.563ms
+			SyncVS.PostprocessSyncProject 2.193ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.402ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.633ms
+			CinemachineSettings.OnPostprocessAllAssets 0.539ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.319ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.245ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.173ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.173ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.165ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.119ms
+	UnloadStreamsBegin: 1.158ms
+	PersistCurrentRevisions: 0.103ms
+	GenerateScriptTypeHashes: 3.374ms
+	GenerateScriptTypeSerializationHashes: 5.848ms
+	Untracked: 820.168ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 2015.767ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Dungeon
+Unloading 85 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7181 unused Assets / (15.0 MB). Loaded Objects now: 7920.
+Memory consumption went from 236.3 MB to 221.3 MB.
+Total: 8.732300 ms (FindLiveObjects: 0.413200 ms CreateObjectMapping: 0.190100 ms MarkObjects: 4.241600 ms  DeleteObjects: 3.885900 ms)
+
+PROBE day 1: 20 rooms, 21 ways
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:119)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 119)
+
+PROBE day 2: 24 rooms, 25 ways
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:119)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 119)
+
+PROBE day 3: 32 rooms, 33 ways
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:119)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 119)
+
+PROBE room 0 r0 Gate day 1 at (0.00, 0.00, 0.00) 22x24 yaw 0.0 form  flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 1 r1 Chapel day 1 at (-0.43, -4.00, 48.01) 22x28 yaw -5.6 form Choir Loft flank 3 h 14
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 2 r2 Treasury day 1 at (37.60, -2.00, 56.02) 20x16 yaw 161.4 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 3 r3 Treasury day 1 at (66.37, -2.00, 73.26) 16x22 yaw 47.4 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 4 r4 Treasury day 1 at (1.04, -10.00, 96.55) 28x26 yaw 19.0 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 5 r5 Treasury day 1 at (38.32, -8.00, 82.11) 18x16 yaw 24.0 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 6 r6 Prison day 1 at (-35.02, -8.00, 100.62) 16x16 yaw -11.0 form Warden's Walk flank 3 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 7 r7 Gallery day 1 at (19.48, -14.00, 138.51) 30x22 yaw 36.7 form Gallery flank -1 h 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 8 r8 Guard day 1 at (45.31, -20.00, 174.17) 26x26 yaw 25.2 form Armoury flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 9 r9 Treasury day 1 at (13.56, -20.00, 186.06) 16x16 yaw -75.8 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 10 r10 Ossuary day 1 at (-15.58, -20.00, 193.17) 18x16 yaw 103.2 form Charnel Pit flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 11 r11 Prison day 1 at (76.43, -22.00, 156.25) 16x18 yaw 36.2 form Warden's Walk flank 1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 12 r12 Prison day 1 at (70.07, -26.00, 215.07) 26x30 yaw 39.0 form Oubliette flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 13 r13 Cloister day 1 at (103.67, -28.00, 198.94) 20x20 yaw -80.0 form Collapsed Cloister flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 14 r14 Barracks day 1 at (137.47, -26.00, 196.07) 22x18 yaw 0.0 form Muster Hall flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 15 r15 Cloister day 1 at (44.99, -26.00, 244.36) 20x22 yaw -29.0 form Collapsed Cloister flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 16 r16 Gallery day 1 at (101.02, -31.00, 243.45) 30x22 yaw 48.7 form Gallery flank -1 h 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 17 r17 Treasury day 1 at (80.65, -29.00, 276.20) 16x18 yaw -108.3 form Strongroom flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 18 r18 Guard day 1 at (68.39, -27.00, 303.49) 16x20 yaw -29.3 form Drill Yard flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 19 r19 Den day 1 at (130.84, -35.00, 272.90) 22x30 yaw 37.6 form Wallow flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 20 r20 Barracks day 2 at (163.57, -41.00, 306.45) 20x28 yaw 48.8 form Quartermaster's Store flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 21 r21 Treasury day 2 at (188.17, -46.00, 343.57) 26x26 yaw 25.5 form Reliquary flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 22 r22 Cloister day 2 at (226.21, -46.00, 325.79) 18x20 yaw -155.5 form Collapsed Cloister flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 23 r23 Cloister day 2 at (257.27, -48.00, 306.00) 18x22 yaw 40.5 form Collapsed Cloister flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 24 r24 Chapel day 3 at (214.39, -51.00, 376.65) 38x28 yaw 53.4 form Baptistery flank -1 h 18
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 25 r25 Guard day 3 at (250.96, -47.00, 401.01) 24x24 yaw 62.3 form Watch Loft flank 1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 26 r26 Prison day 3 at (234.65, -49.00, 441.74) 16x22 yaw 164.3 form Warden's Walk flank 1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 27 r27 Shrine day 3 at (223.86, -47.00, 473.95) 18x16 yaw -111.7 form Hermit's Grotto flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 28 r28 Cloister day 3 at (293.16, -53.00, 406.92) 28x28 yaw 100.0 form Collapsed Cloister flank -1 h 10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 29 r29 Treasury day 3 at (285.32, -55.00, 370.79) 16x20 yaw 15.0 form Reliquary flank -1 h 8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 30 r30 Vigil day 3 at (300.80, -59.00, 450.26) 16x18 yaw 10.0 form  flank -1 h 13
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE room 31 r31 Throne day 3 at (311.74, -65.00, 512.30) 40x60 yaw 10.0 form  flank -1 h 24
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:121)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 121)
+
+PROBE way p0 Grade 0->1 port yaws 0 174 bends 89: (0.0,0.0,12.0) (0.0,-0.3,13.6) (-0.4,-0.8,16.3) (-1.3,-1.3,19.1) (-1.8,-1.8,21.8) (-1.6,-2.2,24.5) (-0.5,-2.7,27.2) (0.7,-3.2,29.8) (1.1,-3.7,32.5) (0.9,-4.0,34.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p1 Stairs 1->2 port yaws 84 251 bends 13: (10.5,-4.0,49.1) (12.1,-3.8,49.2) (15.1,-3.5,49.6) (18.0,-3.2,50.1) (20.9,-2.8,50.7) (23.8,-2.5,51.4) (26.6,-2.2,52.3) (28.1,-2.0,52.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p2 Bend 2->3 port yaws 431 227 bends 24: (47.1,-2.0,59.2) (48.6,-2.0,59.7) (50.9,-2.0,60.6) (53.1,-2.0,61.8) (55.2,-2.0,63.2) (57.1,-2.0,64.7) (58.3,-2.0,65.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p3 Grade 1->4 port yaws -6 199 bends 39: (-1.8,-4.0,61.9) (-1.9,-4.4,63.5) (-2.3,-5.2,66.3) (-2.9,-5.9,69.1) (-3.6,-6.7,71.9) (-4.1,-7.4,74.6) (-4.4,-8.1,77.4) (-4.3,-8.9,80.1) (-3.7,-9.6,82.7) (-3.2,-10.0,84.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p4 Stairs 4->5 port yaws 109 294 bends 5: (14.3,-10.0,92.0) (15.8,-9.8,91.5) (18.4,-9.5,90.6) (21.0,-9.2,89.6) (23.5,-8.8,88.6) (26.1,-8.5,87.5) (28.6,-8.2,86.4) (30.1,-8.0,85.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p5 Stairs 4->6 port yaws 289 79 bends 30: (-12.2,-10.0,101.1) (-13.7,-9.8,101.6) (-16.6,-9.4,102.4) (-19.6,-9.0,102.8) (-22.6,-8.6,102.8) (-25.6,-8.2,102.5) (-27.2,-8.0,102.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p6 Grade 4->7 port yaws 19 217 bends 29: (5.3,-10.0,108.8) (5.8,-10.3,110.4) (6.6,-10.8,113.0) (7.2,-11.3,115.7) (7.9,-11.8,118.4) (8.6,-12.3,121.1) (9.4,-12.8,123.7) (10.5,-13.2,126.1) (11.9,-13.7,128.4) (12.9,-14.0,129.7)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p7 Stairs 7->8 port yaws 37 205 bends 40: (26.1,-14.0,147.3) (27.0,-14.5,148.6) (28.9,-15.3,150.8) (31.1,-16.2,152.7) (33.4,-17.0,154.6) (35.6,-17.9,156.5) (37.6,-18.7,158.6) (39.1,-19.5,161.0) (39.8,-20.0,162.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p8 Bend 8->9 port yaws 295 104 bends 11: (33.6,-20.0,179.7) (32.1,-20.0,180.4) (29.9,-20.0,181.4) (27.6,-20.0,182.3) (25.2,-20.0,183.0) (22.9,-20.0,183.7) (21.3,-20.0,184.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p9 Arcade 9->10 port yaws -76 103 bends 1: (5.8,-20.0,188.0) (4.3,-20.0,188.4) (1.6,-20.0,189.1) (-1.0,-20.0,189.7) (-3.6,-20.0,190.4) (-6.2,-20.0,191.0) (-7.8,-20.0,191.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p10 Stairs 8->11 port yaws 115 306 bends 11: (57.1,-20.0,168.6) (58.5,-20.2,168.0) (61.2,-20.6,166.6) (63.7,-21.0,165.2) (66.3,-21.4,163.6) (68.7,-21.8,161.9) (70.0,-22.0,161.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p11 Stairs 8->12 port yaws 25 219 bends 14: (50.9,-20.0,185.9) (51.5,-20.5,187.4) (52.7,-21.3,189.9) (53.9,-22.2,192.5) (55.2,-23.0,195.0) (56.5,-23.8,197.5) (58.0,-24.7,199.9) (59.6,-25.5,202.2) (60.6,-26.0,203.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p12 Grade 12->13 port yaws 129 -80 bends 29: (80.2,-26.0,206.9) (81.4,-26.2,205.9) (83.9,-26.6,204.2) (86.5,-27.0,202.7) (89.3,-27.4,201.7) (92.3,-27.8,200.9) (93.8,-28.0,200.7)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p13 Stairs 11->13 port yaws 36 190 bends 52: (81.7,-22.0,163.5) (82.7,-22.3,164.8) (84.6,-22.8,167.1) (86.7,-23.4,169.3) (89.0,-23.9,171.4) (91.4,-24.5,173.4) (93.7,-25.1,175.5) (95.9,-25.6,177.6) (97.9,-26.2,179.8) (99.6,-26.7,182.2) (100.9,-27.2,184.7) (101.7,-27.7,187.5) (101.9,-28.0,189.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p14 Stairs 13->14 port yaws 100 270 bends 10: (113.5,-28.0,197.2) (115.1,-27.8,196.9) (117.5,-27.4,196.6) (120.0,-27.0,196.3) (122.4,-26.6,196.1) (124.9,-26.2,196.1) (126.5,-26.0,196.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p15 Bend 12->15 port yaws 309 151 bends 22: (60.0,-26.0,223.2) (58.7,-26.0,224.3) (56.9,-26.0,225.8) (55.3,-26.0,227.5) (53.7,-26.0,229.4) (52.3,-26.0,231.3) (51.1,-26.0,233.3) (50.3,-26.0,234.7)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p16 Stairs 12->16 port yaws 39 229 bends 39: (79.5,-26.0,226.7) (80.5,-26.5,228.0) (82.4,-27.3,229.7) (84.6,-28.1,231.1) (87.0,-28.9,232.3) (89.4,-29.7,233.6) (91.6,-30.5,235.1) (92.8,-31.0,236.2)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p17 Stairs 16->17 port yaws 319 162 bends 23: (91.1,-31.0,254.7) (90.1,-30.8,255.9) (88.4,-30.5,257.9) (87.0,-30.2,260.1) (85.7,-29.8,262.3) (84.6,-29.5,264.7) (83.7,-29.2,267.1) (83.2,-29.0,268.6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p18 Grade 15->17 port yaws 61 -108 bends 92: (53.7,-26.0,249.2) (55.1,-26.2,250.0) (57.3,-26.4,251.6) (59.0,-26.7,253.8) (60.4,-26.9,256.3) (61.5,-27.2,259.1) (62.6,-27.5,262.0) (63.7,-27.8,264.8) (64.9,-28.1,267.5) (66.4,-28.3,269.8) (68.2,-28.6,271.6) (70.6,-28.8,272.9) (72.1,-29.0,273.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p19 Stairs 17->18 port yaws -18 151 bends 11: (78.1,-29.0,283.8) (77.6,-28.7,285.3) (76.9,-28.4,287.4) (76.0,-28.0,289.4) (75.1,-27.6,291.4) (74.1,-27.3,293.4) (73.3,-27.0,294.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p20 Stairs 16->19 port yaws 49 218 bends 26: (109.3,-31.0,250.7) (110.5,-31.4,251.8) (112.5,-32.0,253.4) (114.7,-32.7,254.8) (116.9,-33.3,256.3) (118.9,-34.0,257.9) (120.7,-34.6,259.8) (121.7,-35.0,261.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p21 Grade 19->20 port yaws 38 229 bends 14: (140.0,-35.0,284.8) (141.0,-35.5,286.1) (142.6,-36.4,287.9) (144.3,-37.2,289.7) (146.1,-38.0,291.4) (148.0,-38.8,293.0) (149.9,-39.6,294.6) (151.8,-40.5,296.2) (153.0,-41.0,297.2)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p22 Stairs 20->21 port yaws 49 206 bends 36: (174.1,-41.0,315.7) (175.3,-41.4,316.7) (177.0,-42.1,318.6) (178.2,-42.8,320.7) (179.2,-43.5,323.1) (180.1,-44.2,325.6) (180.9,-44.9,328.0) (181.9,-45.6,330.4) (182.6,-46.0,331.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p23 Arcade 21->22 port yaws 116 -65 bends 1: (199.9,-46.0,338.0) (201.3,-46.0,337.3) (203.9,-46.0,336.1) (206.4,-46.0,334.9) (208.9,-46.0,333.7) (211.5,-46.0,332.5) (214.0,-46.0,331.4) (216.6,-46.0,330.2) (218.0,-46.0,329.5)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p24 Grade 22->23 port yaws 115 311 bends 16: (234.4,-46.0,322.1) (235.9,-46.2,321.4) (238.2,-46.4,320.2) (240.6,-46.7,319.0) (242.8,-47.0,317.6) (245.0,-47.3,316.1) (247.2,-47.6,314.6) (249.2,-47.8,312.9) (250.4,-48.0,311.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p25 Stairs 21->24 port yaws 26 233 bends 28: (193.8,-46.0,355.3) (194.5,-46.5,356.8) (195.6,-47.3,359.1) (196.9,-48.1,361.4) (198.3,-48.9,363.6) (200.0,-49.7,365.6) (201.9,-50.5,367.3) (203.2,-51.0,368.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p26 Stairs 24->25 port yaws 53 242 bends 13: (225.6,-51.0,385.0) (226.9,-50.6,386.0) (228.9,-50.1,387.5) (230.8,-49.5,389.0) (232.8,-49.0,390.6) (234.7,-48.4,392.1) (236.8,-47.9,393.5) (238.9,-47.4,394.7) (240.3,-47.0,395.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p27 Grade 25->26 port yaws 332 164 bends 12: (245.4,-47.0,411.6) (244.6,-47.2,413.1) (243.3,-47.4,415.7) (242.1,-47.7,418.4) (240.9,-48.0,421.2) (239.9,-48.3,423.9) (238.9,-48.6,426.8) (238.1,-48.8,429.6) (237.6,-49.0,431.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p28 Stairs 26->27 port yaws 344 158 bends 6: (231.7,-49.0,452.3) (231.2,-48.8,453.9) (230.5,-48.4,456.5) (229.6,-48.0,459.0) (228.7,-47.6,461.6) (227.8,-47.2,464.1) (227.2,-47.0,465.6)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p29 Stairs 25->28 port yaws 62 280 bends 38: (261.6,-47.0,406.6) (263.0,-47.5,407.3) (265.8,-48.5,408.5) (268.7,-49.5,409.4) (271.7,-50.5,409.9) (274.8,-51.5,409.9) (277.8,-52.5,409.6) (279.4,-53.0,409.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p30 Grade 28->29 port yaws 190 15 bends 5: (290.7,-53.0,393.1) (290.4,-53.2,391.6) (290.0,-53.6,389.2) (289.5,-54.0,386.8) (288.9,-54.4,384.4) (288.3,-54.8,382.0) (287.9,-55.0,380.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p31 Stairs 28->30 port yaws 370 190 bends 0: (295.6,-53.0,420.7) (295.9,-53.5,422.3) (296.3,-54.2,424.8) (296.7,-54.9,427.3) (297.2,-55.6,429.8) (297.6,-56.4,432.3) (298.1,-57.1,434.8) (298.5,-57.8,437.3) (299.0,-58.5,439.8) (299.2,-59.0,441.4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+PROBE way p32 Stairs 30->31 port yaws 10 190 bends 0: (302.4,-59.0,459.1) (302.6,-59.4,460.7) (303.2,-60.1,463.6) (303.7,-60.9,466.5) (304.2,-61.6,469.5) (304.7,-62.4,472.4) (305.2,-63.1,475.3) (305.7,-63.9,478.3) (306.3,-64.6,481.2) (306.5,-65.0,482.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+ShapeCheck:Probe () (at Assets/Editor/ShapeCheck.cs:126)
+
+(Filename: Assets/Editor/ShapeCheck.cs Line: 126)
+
+Curl error 42: Callback aborted
+Request timed out while processing request "https://public-cdn.cloud.unity3d.com/config/production", HTTP error code 0
+.[UnityConnect] Request timed out.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Titan-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Titan channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1797354456458,"processId":43216,"allocatedMemory":19500563,"memoryLabels":[{"Default":209635},{"Permanent":15276},{"NewDelete":65377},{"Thread":4230384},{"Manager":32749},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":850354},{"Material":24},{"GfxDevice":55313},{"Animation":392},{"Audio":3008},{"FreeType":8},{"FontEngine":736},{"Physics":2090},{"Physics2D":16},{"Serialization":576},{"Input":9880},{"JobScheduler":33024},{"TextLib":216},{"Mono":32},{"MonoCode":64},{"ScriptingNativeRuntime":155052},{"BaseObject":1620368},{"Resource":1184},{"Renderer":3008},{"Transform":4685},{"File":1088},{"WebCam":616},{"Culling":32},{"Terrain":11394},{"Wind":24},{"STL":40},{"String":11049},{"StaticString":6718},{"Utility":2672774},{"Curl":1712},{"PoolAlloc":2168},{"AI":80},{"TypeTree":5341},{"ScriptManager":448},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":120},{"GI":7792},{"Director":8320},{"CloudService":7376},{"WebRequest":845},{"VR":48050},{"SceneManager":504},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":2113},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":464},{"Hierarchy":608},{"CoreStats":13032},{"Identifiers":12960},{"Gui":128},{"EditorUtility":106297},{"VersionControl":4},{"Undo":931},{"AssetDatabase":8880408},{"EditorGi":328},{"UnityConnect":37716},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":64},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2866},{"Windowing":456},{"Licensing":664},{"AssetReference":32},{"IPCStream":32}]}

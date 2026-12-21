@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8ea017e0ad8d74a205bb185454a58aa, type: 3}
+  m_Name: Cathedral
+  m_EditorClassIdentifier: Assembly-CSharp::DestinationDefinition
+  id: cathedral
+  title: The Drowned Cathedral
+  description: A sanctuary the sea took room by room. Its glass still holds colour
+    under the water.
+  danger: High. The water rises and falls
+  loot: Sacred artifacts, drowned silver and relic glass
+  travelCost: 0
+  days: 3
+  unlocked: 1
+  preview: {fileID: 0}
+  biome: {fileID: 11400000, guid: e01d0eedadf9037419d66913136e7143, type: 2}
+  order: 2
+  playable: 0
+  difficultyMin: 3
+  difficultyMax: 5
+  requiredRank: 3
+  unlockContract: 
+  identity: 'Flooded religious sanctuary: submerged naves, stained glass, half-drowned
+    chambers and old tidal mechanisms.'
+  mechanics:
+  - Rising and falling water
+  - Water-dependent routes
+  - Sacred mechanisms
+  - Possible underwater exploration
+  - Aquatic creatures
+  modifiers: []
+  contracts: []

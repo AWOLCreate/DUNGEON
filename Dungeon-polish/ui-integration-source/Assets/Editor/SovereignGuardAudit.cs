@@ -1,0 +1,87 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// The enemy combat audit for the Sovereign: each sword blow he can be guarded against must be turned by a perfect guard
+// raised as its wind-up ends, every blow is heard as it is drawn back, and hits on him show their numbers and build posture.
+//   Unity -batchmode -executeMethod PhaseIIITest.Sovereign -guards
+public static partial class PhaseIIITest
+{
+    static readonly string[] SwordBlows={"Reap","Judgment","Return","Counter","Crownfall1","Crownfall2","Crownfall3","Procession"};
+    static IEnumerator SovereignGuards(KistaWorld w,Transform hall)
+    {
+        var king=w.King;
+        var life=p.GetComponent<Health>();
+        var fight=p.GetComponent<CombatController>();
+        var regent=Resources.Load<MonsterDefinition>("Kista/Regent");
+        void Fresh()=>life.ConfigureState(5000,5000,false);
+        void Face(float distance)
+        {
+            var f=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;
+            var at=king.transform.position+f*distance;
+            if(UnityEngine.AI.NavMesh.SamplePosition(at,out var g,2,UnityEngine.AI.NavMesh.AllAreas))at=g.position;
+            MoveK(at);
+            p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-at,Vector3.up));
+        }
+        IEnumerator Settle()
+        {
+            if(fight.Guarding)fight.Guard(false);
+            for(int i=0;i<400 && (king.Awakening || fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || king.InStance
+                || king.Phase=="Hit" || king.Phase=="Recoil" || king.Phase=="Break" || king.Phase=="Decree");i++)yield return null;
+            for(int i=0;i<3;i++)yield return null;
+            Fresh();king.posture.Clear();
+        }
+        Fresh();
+        var unheard=new List<string>();
+        foreach(var id in SwordBlows)
+        {
+            var move=regent.attacks.FirstOrDefault(a=>a.id==id);
+            if(move==null){Check(false,$"Sovereign: {id} is in his book of moves");continue;}
+            // Every blow he can be guarded against is drawn back with the Sweep cue (KistaSovereign.Command).
+            if(!AudioCuePlayer.Has(id) && !move.cue && !(move.blockable && AudioCuePlayer.Has("Sweep")))unheard.Add(id);
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            bool turned=false,broken=false;float landedAfter=-1;
+            for(int attempt=0;attempt<3 && !turned;attempt++)
+            {
+                {var s=Settle();while(s.MoveNext())yield return s.Current;}
+                king.SkipOpening();
+                Face(2.2f);
+                yield return null;
+                float before=life.CurrentHealth;
+                king.Command(id);
+                float begun=Time.time;
+                bool raised=false;
+                while(king.Attack==move || king.Phase==id)
+                {
+                    p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-p.transform.position,Vector3.up));
+                    if(!raised && Time.time-begun>=move.startup-.072f){fight.Guard(true);raised=true;}
+                    if(life.CurrentHealth<before && landedAfter<0)landedAfter=Time.time-begun-move.startup;
+                    yield return null;
+                    if(Time.time-begun>move.Duration+1)break;
+                }
+                for(int i=0;i<3;i++)
+                {
+                    if(king.Phase=="Recoil" || king.Phase=="Break"){turned=true;broken=king.Phase=="Break";}
+                    yield return null;
+                }
+                if(fight.Guarding)fight.Guard(false);
+                Debug.Log($"III sovereign guard {id} attempt {attempt}: phase {king.Phase} turned {turned} lost {before-life.CurrentHealth} landed {(landedAfter<0?"never":$"{landedAfter:+0.00;-0.00} s")}");
+            }
+            Check(turned,$"Sovereign: a perfect guard raised as {id}'s wind-up ends turns it{(turned?broken?" and breaks his posture":"":landedAfter<0?" (it never landed)":$" (it landed {landedAfter:+0.00;-0.00} s from the wind-up's end)")}");
+        }
+        Check(unheard.Count==0,$"Sovereign: every sword blow is heard as it is drawn back{(unheard.Count>0?" (silent: "+string.Join(", ",unheard)+")":"")}");
+        // His posture and the numbers on him.
+        {var s=Settle();while(s.MoveNext())yield return s.Current;}
+        king.SkipOpening();Face(1.8f);
+        int shown=DamageNumbers.Shown;float kingBefore=king.Life.CurrentHealth;
+        var sword=p.GetComponent<PlayerAttack>();
+        for(int i=0;i<4;i++)
+        {
+            king.Life.ReceiveHit(new CombatImpact(p.transform,king.transform.position+Vector3.up*1.6f,"Cut","Player",30,.3f,0,null,p.transform.forward));
+            for(int k=0;k<20;k++)yield return null;
+        }
+        Check(king.Life.CurrentHealth<kingBefore && DamageNumbers.Shown>shown,$"Sovereign: blows on him take health and show their numbers ({kingBefore-king.Life.CurrentHealth:0} taken, {DamageNumbers.Shown-shown} numbers)");
+        Check(king.posture.Value>0 || king.Phase=="Break","Sovereign: blows on him build his posture");
+    }
+}

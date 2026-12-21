@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: Bone
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: hunt.Bone
+  displayName: Dense Bone
+  description: 
+  rarity: Uncommon
+  icon: {fileID: 2800000, guid: 55debd416f8a8664883c6e5e13cb7b3d, type: 3}
+  category: 0
+  slot: 0
+  worldPrefab: {fileID: 8722262682570590067, guid: a52665187f73ac2429608ab056bcf433, type: 3}
+  equippedModel: {fileID: 0}
+  weight: 7
+  value: 35
+  stackLimit: 10
+  weapon: 0
+  twoHanded: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0
+  blockBonus: 0
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  sound: {fileID: 0}
+  impact: {fileID: 0}

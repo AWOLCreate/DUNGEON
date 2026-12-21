@@ -1,0 +1,190 @@
+# Cue-specific sound design; category/name syntax disambiguates duplicate names.
+AxeHeavy|A two-handed axe winds up and releases a broad forceful low air rush, the thick iron head whipping past with a chopping edge and leather grip creak; no impact.
+AxeSwing|One compact axe swing, heavy iron head displacing air with a crisp chopping whoosh, short leather grip movement, abrupt clean decay; no impact.
+BowLoose|A taut medieval bowstring snaps forward once, with a sharp twang, tiny wooden limb vibration and fleeting arrow fletching hiss.
+DaggerHeavy|One committed close dagger slash, a quick sharp narrow blade hiss with a slightly forceful wrist and cloth movement; no hit.
+DaggerSlash|One exceptionally quick small steel blade air slice, fine high hiss and clean immediate end; no contact.
+GreatswordHeavy|Very heavy two-handed greatsword committed cleaving motion, low rushing air rising into a powerful broad swept blade hiss, brief leather movement, no collision.
+MaulHeavy|A massive blunt warhammer head accelerates through air, deep buffeting rush with short handle creak and weighty finish; no impact.
+MaulSwing|One short heavy hammer swing, dense low air displacement, wood handle movement and quickly fading wind; no collision.
+SpearLunge|A long spear shoots forward with a forceful straight air hiss, wood shaft and grip scuff then sharp tip rush; no impact.
+SpearThrust|One quick linear spear jab, fine fast air zip and brief sliding wooden shaft against glove; no target hit.
+Camp|Quiet medieval caravan camp outdoors, soft campfire crackle, sparse leaves and gentle breeze, distant night insects, steady low level without any close voices or abrupt events; continuous loop.
+Dungeon|Still ruined underground stone halls, faint air moving through cracks, occasional very distant drip and subtle low stone room tone, continuous unobtrusive dark atmosphere; no foreground actions.
+Field|Quiet open grassy field outside ruined castle gates, irregular soft wind through grass, distant leaves and occasional subtle birds far away, no close sounds; continuous loop.
+Guild|Warm sheltered medieval guild interior, distant fireplace, faint wood creaks and gentle air, subtle indistinct movement without voices, steady ambient texture suitable for looping.
+Mines|Deep abandoned mine ambience, subtle distant rock settling, soft ventilation draft, infrequent remote water drip and almost inaudible machinery vibration; continuous loop without close impacts.
+Backhand|A massive brute lashes sideways with the back of its hand, deep rushing arm motion, leather and rough skin friction, one heavy aggressive attack whoosh.
+Crush|Brute brings both enormous fists down in a crushing blow, low accelerating arm rush followed by one thick stone-shaking impact and short rubble rattles.
+Drive|Brute surges forward with a heavy shoulder charge, abrupt bassy body motion and grinding boots scraping the ground, powerful finish.
+Smash|A giant brute smashes downward with tremendous weight, heavy air displacement then a hard low body impact and scattered grit.
+Creep|Burrower creeps forward, claws scrape dirt in short deliberate movements, gritty stones shift under its belly and a faint animal breath.
+Dig|Burrower digs violently through loose soil, multiple claws rake and throw earth, gravel ticks against stone, compact mechanical rhythm.
+Erupt|Burrower bursts out of earth, sudden upward dirt explosion, gritty stones tumble and a short forceful beast grunt.
+Maul|Burrower tears forward with a heavy claw swipe and rough breath, one decisive raking impact, quick gritty tail.
+Rake|Burrower sweeps sharp claws across hard ground, sharp gritty scrape with short dirt hiss, one action.
+Spring|Burrower abruptly springs from crouch, fast claw scuff and short animal body rush with a strained breath.
+ColossusAdvance|Gigantic stone iron construct takes a deliberate advancing sequence, synchronized heavy joint grinding and planted footsteps with low metallic weight.
+ColossusArmor|Huge armor slabs lock into place, several tightly timed iron clunks and mineral grinding, final substantial latch.
+ColossusAssembly|Ancient construct assembles from loose masonry and armor, rising stone grinding, massive plates sliding into alignment with three decisive metallic locks.
+ColossusBarrage|A sequence of rapid gigantic mechanical strikes, repeated distinct iron and stone impacts with short heated steam bursts between them.
+ColossusBreach|Massive masonry barrier gives way, slow cracking and strained stone grinding builds to explosive rock collapse and falling debris.
+ColossusBreachIdle|Unstable breach quietly settling, low stone friction, occasional tiny rocks tumble, faint furnace breathing.
+ColossusCharge|Furnace-powered construct charges forward, accelerating thunderous iron footfalls and groaning gears, forceful rushing end.
+ColossusDischarge|Pressurized furnace energy releases in a sustained violent rush, hot steam roar, metallic vibration and a final sharply falling hiss.
+ColossusEruption|Molten furnace erupts from under stone, low rumble builds into a fiery pressure burst with rocks popping and ember crackle.
+ColossusFaultline|Stone floor splits along a fault, deep traveling crack, uneven rapid rock snaps and short subterranean rumble.
+ColossusHammer|Gigantic mechanical hammer arm descends, heavy joint groan, broad air rush then one enormous iron-on-stone impact with grit.
+ColossusLastFurnace|Failing construct furnace reaches its last violent cycle, accelerating deep thermal roar, unstable metal rattles, intermittent pressure vents, eventual sputtering decay.
+ColossusOverdrive|Furnace core enters overdrive, intense rising mechanical rumble, iron housing rattles, hot steam cycles and crackling heat at a sustained peak.
+ColossusPlateBreak|A huge brittle metal armor plate splits and drops, one violent metallic crack followed by short stone and iron fragments.
+ColossusRuin|Massive construct collapses into rubble, a sequence of collapsing heavy stone blocks and iron plates, deep final thud then sparse debris.
+ColossusStir|Sleeping stone machine begins moving, low rock grinding, heavy metal joints shift slowly, faint furnace ignition breath.
+ColossusSweep|Enormous iron arm sweeps across the ground, deep air rush, gritty stone scrape and heavy mechanical end.
+ColossusWake|Ancient furnace construct awakens, stone grinding builds, iron joints unlock, low fuel ignition and rising mechanical roar.
+DebrisFall|Loose stone chunks fall and bounce in a brief cascade, deep initial thud followed by smaller gritty taps.
+FoundryRumble|Distant underground forge atmosphere, steady low industrial stone vibration, subtle furnace breath and iron resonances, no discrete attack.
+FurnaceWarning|A pressurized furnace gives a recognizable warning, short rising hot hiss and harsh metallic vibration that ends abruptly.
+MoltenSplash|Thick molten metal splashes on stone, heavy liquid slap and short intense sizzling crackle.
+Armor|Steel weapon hits a worn armor plate, compact hard metallic knock and dull body resonance, tiny trailing ring.
+ClashFist|Two bare fists collide in a blocked punch, compact meaty slap and deep padded impact, no voice.
+ClashWood|Two wooden weapon shafts collide once, crisp hollow crack with short fibrous rattle.
+ClayBreak|A terracotta pot breaks, sharp brittle ceramic crack and little fragments scatter across stone.
+Cleave|One forceful broad sword swing from high to low, rich blade air rush with a sharp edge hiss, no contact.
+Cross|One quick straight rear-hand punch through air, short tight cloth and glove swish, no impact.
+Cut|A swift steel sword cut through empty air, bright metallic air hiss and compact whoosh, no impact.
+Evade|A precisely timed evasive sidestep, quick boot pivot, tight air swish and subtle sharp cloth snap.
+Execute|A decisive finishing weapon hit, dense forceful impact and sharp metallic edge accent, short grounded decay.
+Feint|A false attack twitch, tiny sudden weapon and leather rush that stops abruptly before striking.
+Gather|Weapon charge begins, tightly focused ascending airy tension and faint metallic shimmer, short restrained magical accent.
+Glance|A blade glances off hard armor, sharp skittering steel scrape and little short ring, lighter than a clean hit.
+Haymaker|One wide powerful swinging fist through air, low arm rush and fabric snap, no hit.
+Hook|One fast curved fist swing, curved compact air rush and brief sleeve snap, no impact.
+Jab|One extremely quick straight punch air flick, close short tight glove and sleeve hiss, no hit.
+Primed|Charged attack reaches readiness, a brief rising concentrated low pulse with clean high metallic magical shimmer and decisive cutoff.
+ReturnCut|Sword reverses direction in one quick backhand cut, sharp airy blade hiss with slight cloth rustle, no hit.
+Sweep|One wide horizontal blade sweep, broad fast air displacement, bright cutting hiss and short tail, no contact.
+Uppercut|One upward fist swing, quick rising rush and sleeve flick, no impact.
+Weak|A precise weak-point hit, compact sharp penetrating crack with a clean bright accent and short weighted body.
+WoodBreak|A wooden object splinters, abrupt sharp crack and tiny dry wooden fragments clatter.
+Brace|Raise a defensive weapon into guard, leather grip flex, small metal clink and firm settling movement.
+Break|Defender's guard fails from exhaustion, sudden heavy dry collision, weapon and armor rattle and abrupt falling tail.
+Cancel|A small interrupted physical interaction, brief muted hand movement and soft wooden click stopping suddenly.
+Chop|A heavy cutting weapon strikes a solid surface once, sharp edge bite and low woody body.
+Draw|A sword is pulled from a leather and wood scabbard, rising steel friction and small guard clink, ends with the blade free.
+Drop|A small equipment object falls onto stone, one compact impact and short loose rattle.
+Equip|Adventurer fastens a piece of equipment, leather strap tightening and a short metal buckle click, deliberate physical fit.
+Fall|A body drops heavily against hard ground, deep thump and small leather and boot movement, short decay.
+Fatal|A decisive heavy weapon contact with a thick low impact, sharp cutting accent and quick cloth rustle.
+Full|An inventory is at capacity, compact muted low wooden double knock indicating no more room.
+Heavy|A very heavy close combat impact, deep compressed body thud, sharp edge transient and quick decay.
+Hurt|A human adventurer makes a brief involuntary nonverbal exertion grunt from a painful hit, close and immediate, no words.
+Jump|Adventurer pushes off stone, compact boot scrape and upward cloth movement with a brief exertion breath.
+Latch|One small medieval iron latch opens or closes, short precise metal click, subtle wooden contact.
+Palm|An open hand strikes a solid target, compact flat skin slap and grounded low thud.
+Pierce|A sword tip or spear makes one precise penetrating impact, sharp narrow puncture crack and short dense body.
+Punch|One bare or gloved fist connects, close crisp skin slap and dense low body thud, no vocalization.
+Release|A guarded stance relaxes, quick soft leather and cloth rustle with a tiny equipment movement.
+Scuff|A boot slides briefly across gritty stone, short sole scrape and grainy debris hiss.
+Sheathe|Steel blade slips into fitted leather scabbard, short metallic slide and final muted guard knock.
+Slash|One cutting sword impact on a target, immediate sharp slicing transient over a compact weighty contact, no speech.
+Steel|A successful precise steel parry, bright single ringing blade contact with a strong clean transient and controlled resonant decay.
+Thud|A single dense blunt impact, low weight with a crisp contact edge and rapidly damped body.
+Trap|A hidden mechanical trap snaps, spring-loaded iron click and sharp release, immediate warning transient.
+Unequip|Adventurer unfastens armor or gear, quick buckle release with leather strap moving away.
+Bristle|Crystalback raises its crystalline spines, sharp small crystal clicks and gritty plate friction with a tense creature breath.
+Charge|Crystalback lunges forward, rapid heavy claw and stone movement, crystal armor rattling and low animal force.
+CrystalBreak|Brittle crystalline armor fractures once, clear glassy crack, little high ringing shards and granular tail.
+Graze|An attack scrapes across Crystalback armor, glassy mineral friction with a small high ringing chip.
+Headbutt|A huge crystal-armored creature strikes with its head, short heavy stone impact and sharp mineral chip.
+Quake|Crystalback slams the ground, deep seismic body impact, small rocks and crystal fragments shake briefly.
+Tailsweep|Heavy armored tail sweeps sideways, rough stone and crystal brushing with a broad air rush, quick finish.
+BodySweep|Deepcrawler swings its long chitinous body, many small shell rubs over a fast low sweeping rush.
+Climb|Deepcrawler climbs rough stone, repeated sharp claws grip and scrape, chitin plates click in a compact sequence.
+Curl|Deepcrawler curls inward defensively, close armored chitin joints folding and rubbing, faint animal breath.
+DeepcrawlerWarn|A threatening deepcrawler warning hiss, rising dry rasp and chitin clicking, stops distinctly before attack.
+Descend|Deepcrawler crawls down a wall, claws release and regrip in succession with small falling grit.
+Flurry|Deepcrawler lashes rapidly with several claws, short clustered sharp air swipes and chitin ticks.
+Deepcrawler/Lash|Deepcrawler whips one long chitinous limb, sharp scratchy air lash and brief shell click.
+CarveStart|A knife first presses into a monster hide, brief leather-like scrape and soft cut initiation.
+Cloth|A short close rustle of coarse medieval linen and leather, natural folds moving then settling.
+Harvest|A small resource is plucked or cut free, quick tool scrape and satisfying organic snap.
+Merge|Two small inventory stacks combine, soft bag rustle with a compact pair of object clicks.
+Move|A small inventory object is moved to another slot, short soft wood and leather tick.
+PackClose|A leather pack flap closes with a soft slap, strap and small buckle click.
+PackOpen|A leather pack opens, strap releases and a brief cloth flap rustles.
+Scrape|A tool or body scrapes roughly along stone for a brief sustained movement, granular friction with clear onset and stop.
+Slide|Adventurer slides across gritty stone, broad clothing and boot friction, grains skitter underneath then motion stops.
+Split|A small item stack is divided, two tiny separate material clicks and soft cloth movement.
+Bite|Dungeon hound snaps jaws once, sharp tooth click with a compact rough canine growl.
+Lunge|Dungeon hound launches forward, claws scrape stone and a fast predatory body rush accompanied by a short canine breath.
+Swipe|Hound swipes with paws, swift claw air hiss and rough paw movement over stone.
+Arise|Ancient divine or royal power awakens, deep ethereal breath, rising layered metallic harmonic resonance and subtle stone tremor, no words.
+Decree|A powerful arcane command effect, forceful low magical pulse, sharp crystalline metallic accent and short ominous resonance, no spoken words.
+Draft|Cold air rushes through an ancient doorway, sustained hollow windy texture with tiny gritty stone movement.
+Dust|Fine rubble and dust fall onto stone, small dry grains with a quiet short gritty cascade.
+Fracture|Posture shatters, distinct hard brittle crack with a heavy underlying impact and fine fragments, decisive combat warning.
+Funeral|Ancient sovereign falls, deep somber metallic resonance and fading supernatural breath over crumbling stone, no music or words.
+SovereignLeap|A heavily armored sovereign launches into the air, hard boot push-off, plate rattle and powerful ascending air rush.
+SovereignPlate|A large royal armor plate shifts with one weighty iron clang and short metal scrape.
+SovereignStep|One measured heavy armored boot falls onto stone, low impact, crisp armor clink and gritty tail.
+Toll|One enormous medieval bronze bell toll, defined hammer impact, rich low ringing overtones decaying naturally.
+Chomp|Mimic chest snaps its jaws shut, loud wooden lid clap, iron hardware clank and rough beast mouth accent.
+Crash|A heavy mimic chest slams onto stone, low wooden body thud, iron fittings shake and small debris scatter.
+Gulp|A mimic swallows with an unnatural deep wet throat gulp, wood and hinge creak, short nonverbal sound.
+Mimic/Lash|Mimic whips its tongue or limb, fast flexible wet air snap and short wooden hinge rattle.
+MimicCreak|Old treasure chest lid slowly flexes, dry wood creak and rusty hinge strain.
+MimicReveal|Seemingly ordinary treasure chest reveals a monster, sudden hinge snap, lid creak and aggressive raspy creature growl.
+MimicSettle|Mimic resumes still chest shape, wooden lid closes slowly, hardware clicks and animal breath disappears.
+CartBump|A wooden mine cart bumps over an uneven rail, single hollow wood and iron clatter.
+CartLoad|Chunks of ore are dropped into a wooden iron-bound cart, compact rocky impacts and short hollow cart resonance.
+Collapse|A section of mine roof collapses, cracking rock and wood supports followed by a heavy falling rubble cascade.
+EngineStart|Old mechanical mine engine starts, iron gears engage in a short accelerating sequence and settle into a low rumble.
+Groan|Mine timber and iron supports strain under pressure, low wooden creak and metallic groan with a subtle stone rumble.
+Lever|A heavy mine lever is pulled once, rusty pivot scrape and mechanical iron click at the stop.
+LiftWinch|A mine lift winch turns, taut rope and iron ratchet clicks with a weighted wooden pulley creak.
+OreCrack|A mineral ore deposit fractures, hard rocky crack with tiny stones falling and a faint mineral ring.
+PickStrike|One iron pickaxe hits rock, tight metallic attack and brittle stone chips scatter briefly.
+Overhead|Scavenger raises and swings a worn weapon downward, rough sleeve, heavy short weapon rush and strained breath.
+Reverse|Scavenger reverses a weapon swing, quick backhand air rush and worn clothing movement.
+Swing|Scavenger swings an improvised weapon once, uneven wooden or steel air rush and a short strained breath.
+Advance|Sentinel moves forward with heavy armor weight, grinding joint and a firm iron foot placement.
+ArmSweep|Sentinel sweeps one massive armored arm, mechanical joint scrape and broad low air rush.
+Bulwark|Sentinel braces behind heavy iron plating, brief mechanical lock and deep resonant metal clunk.
+Hammerfall|Sentinel strikes downward, massive hammer rush into one dense iron and stone impact.
+PlateBreak|Sentinel armor plate breaks, sharp iron fracture and heavy falling fragments with short rattle.
+SentinelWake|Dormant sentinel activates, old iron joints grind, armor locks click, low mechanical resonance rises.
+Slam|Sentinel slams the floor, massive blunt metal impact with stone grit and short heavy reverberation.
+Vent|Sentinel opens a pressure vent, sharp metal valve click followed by a sustained steam hiss that subsides.
+Buy|Successful purchase, small coin clinks and a warm short wooden confirmation tap.
+Confirm|A clear restrained medieval menu confirmation, a single warm wooden click with a tiny pleasant metallic tail.
+ContractSealed|Guild contract is sealed, wax stamp landing on parchment and a small authoritative warm chime.
+Denied|An unavailable action, muted dry low wooden knock with a short falling accent.
+Enter|Enter menu or location, compact soft wooden latch and warm rising single accent.
+Fitting|A camp or caravan fitting installed, two compact wood and iron attachment clicks and firm settling thud.
+Hover|Very short subtle soft wood tick when moving UI focus, no melody or long ringing.
+Leave|Close a menu or leave location, gentle short descending wooden click and cloth flick.
+Lost|A loss notification, soft somber low bell tap and short downward resonant decay, no melody.
+Mastery|Ability mastery earned, small clear warm bell shimmer and satisfying resolute metallic accent.
+Promotion|Guild rank promotion, short dignified rising bronze bell motif with a warm satisfying finish, restrained no background music.
+Quota|Guild quota achieved, firm wax-stamp impact and a brief warm celebratory bronze chime.
+Rare|Rare loot notification, bright compact delicate crystalline shimmer, short warm resolution.
+Rest|Rest begins, gentle soft cloth movement and a warm quiet bell-like breath.
+Revive|An ally revives, brief ascending airy magical shimmer and clear warm resonant resolution.
+Sale|An item is sold, compact cluster of coins landing and a soft wooden confirmation tick.
+Select|Single short clear wooden selection click with a tiny subtle brighter edge, no tail.
+Threshold|Tiny restrained tactile tick when a value crosses a threshold, short and precise.
+Travel|Travel confirmation, small leather and wooden gear movement with a warm forward-moving chime.
+Warning|An immediate danger warning, two compact low wooden knocks and a sharp restrained metallic accent.
+Bone|A single bootstep on loose dry bones, brittle hollow crunch and several small bone ticks.
+Coin|A single bootstep through scattered metal coins, compact metallic clinks beneath a solid sole impact.
+Dirt|One bootstep on dry compact soil, muted footfall and fine dusty grain crunch.
+Glass|One bootstep on scattered glass, crisp brittle shard crunch and tiny high tinkles.
+Grass|One bootstep on grass, soft soil thump and close leafy blades bending and rustling.
+Gravel|One bootstep on loose gravel, dense pebble crunch and small gritty particles shifting.
+Hide|One bootstep on a thick animal hide, muffled soft leather thump and textured friction.
+Metal|One bootstep on metal flooring, clear solid iron clang and brief damped plate resonance.
+Sand|One bootstep into fine sand, soft low impact and close granular dry hiss.
+Stone|One bootstep on hard rough stone, clear sole impact and tiny dry grit scuff.
+Water|One bootstep into a shallow puddle, compact splash with small droplets and brief liquid slosh.
+Wood|One bootstep on old wooden boards, hollow low knock and tiny board creak.

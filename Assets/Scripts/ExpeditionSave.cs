@@ -38,6 +38,13 @@ public static class ExpeditionSave
         // carved body's spoils, what an opened chest, a found cache or a shrine set out and nobody has picked up yet.
         public System.Collections.Generic.List<Kept> lootKept=new(),lying=new();
         public System.Collections.Generic.List<string> fixtures=new();public System.Collections.Generic.List<int> fixtureState=new();
+        // Pass 7: minecarts, where each stands and what it carries.
+        public System.Collections.Generic.List<Cart> carts=new();
+    }
+    [Serializable] public sealed class Cart
+    {
+        public string id="";public Vector3 at;public float yaw;public bool rails;
+        public System.Collections.Generic.List<Kept> cargo=new();
     }
     [Serializable] public sealed class Kept
     {
@@ -187,6 +194,17 @@ public static class ExpeditionSave
             if(thing is TreasureChest chest){if(chest.Opened)book.chests.Add(chest.id);continue;}
             book.fixtures.Add(thing.id);book.fixtureState.Add(thing.State);
         }
+        foreach(var cart in world.GetComponentsInChildren<Minecart>())
+        {
+            if(cart.id=="")continue;
+            var kept=new Cart{id=cart.id,at=cart.transform.position,yaw=cart.transform.eulerAngles.y,rails=cart.OnTrack};
+            foreach(var item in cart.cargo)
+            {
+                var data=item.Clone();string def=data.definition?data.definition.name:"";data.definition=null;data.hasLocalTransform=false;
+                kept.cargo.Add(new Kept{def=def,data=data});
+            }
+            book.carts.Add(kept);
+        }
         // A fixture the resume took away for good (a mimic killed before the game was closed) stays on record, or the
         // next resume would build it again alive.
         foreach(var kv in gone)if(!book.fixtures.Contains(kv.Key)){book.fixtures.Add(kv.Key);book.fixtureState.Add(kv.Value);}
@@ -195,6 +213,18 @@ public static class ExpeditionSave
     }
     static System.Collections.Generic.Dictionary<string,ItemDefinition> kinds;
     static GameObject plain;
+    // The kind a kept thing was, found again by name.
+    static bool Named(Kept kept)
+    {
+        if(kept==null || kept.data==null)return false;
+        if(kept.def!="")
+        {
+            if(kinds==null){kinds=new();foreach(var d in Resources.LoadAll<ItemDefinition>(""))kinds[d.name]=d;}
+            kinds.TryGetValue(kept.def,out kept.data.definition);
+        }
+        return true;
+    }
+    public static int CartsSet {get;private set;}
     // A kept thing, made again where it lay. An item whose kind no longer exists keeps its name, value and weight.
     static bool Lay(Kept kept)
     {
@@ -225,6 +255,16 @@ public static class ExpeditionSave
     static string Strip(KistaWorld world,Book book)
     {
         LootRemoved=ChestsEmptied=PropsRemoved=LootLaid=FixturesSet=0;
+        // Carts before the other fixtures: put back with its load, a cart reads the state it was saved with.
+        CartsSet=0;
+        foreach(var cart in world.GetComponentsInChildren<Minecart>())
+        {
+            var kept=book.carts.Find(c=>c.id==cart.id);
+            if(kept==null)continue;
+            var load=new System.Collections.Generic.List<LootItemData>();
+            foreach(var k in kept.cargo)if(Named(k))load.Add(k.data);
+            cart.Restore(kept.at,kept.yaw,kept.rails,load);CartsSet++;
+        }
         // Fixtures first: a cache already found must not set its things out again.
         var met=new System.Collections.Generic.HashSet<string>();
         foreach(var thing in world.GetComponentsInChildren<Interactable>())

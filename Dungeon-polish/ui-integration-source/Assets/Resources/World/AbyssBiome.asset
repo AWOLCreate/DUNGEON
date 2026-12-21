@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f1b0891754bdb1b8791ff79a4d6f57d, type: 3}
+  m_Name: AbyssBiome
+  m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
+  kit: []
+  spoils: []
+  residents: []
+  generation: {fileID: 0}
+  responses:
+  - decay: 0.12
+    early: -4800
+    tail: -5600
+    damping: 0.5
+    delay: 0.009
+  - decay: 0.36
+    early: -1840
+    tail: -2450
+    damping: 0.74
+    delay: 0.011
+  - decay: 0.53
+    early: -2210
+    tail: -2690
+    damping: 0.55
+    delay: 0.021
+  - decay: 1.05
+    early: -1720
+    tail: -2210
+    damping: 0.57
+    delay: 0.044
+  - decay: 0.92
+    early: -1590
+    tail: -2080
+    damping: 0.79
+    delay: 0.025
+  - decay: 0.26
+    early: -2370
+    tail: -3020
+    damping: 0.46
+    delay: 0.013
+  - decay: 1.14
+    early: -1630
+    tail: -2100
+    damping: 0.72
+    delay: 0.033
+  - decay: 1.88
+    early: -1460
+    tail: -1910
+    damping: 0.78
+    delay: 0.06
+  flames:
+  - {r: 1, g: 0.39, b: 0.055, a: 1}
+  - {r: 1, g: 0.048, b: 0.022, a: 1}
+  - {r: 0.05, g: 0.46, b: 1, a: 1}
+  architecture: abyss
+  regions:
+  - id: threshold
+    title: The Threshold
+    identity: Where the architecture stops being familiar.
+    fromBand: 0
+    toBand: 1
+    themes: []
+    light: {r: 0.5411765, g: 0.47843137, b: 1, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: fold
+    title: The Folded Halls
+    identity: Rooms that connect in more ways than they should.
+    fromBand: 2
+    toBand: 3
+    themes: []
+    light: {r: 0.3529412, g: 0.22745098, b: 1, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  - id: nameless
+    title: The Nameless
+    identity: What the halls were built around.
+    fromBand: 4
+    toBand: 5
+    themes: []
+    light: {r: 1, g: 0.22745098, b: 0.8156863, a: 1}
+    tone: 0
+    residents: []
+    treasure: []
+    materials: []
+  boss: {fileID: 0}
+  bossSignal: Sound arriving before its source
+  events:
+  - Fold
+  - Echo of the party
+  - Silence

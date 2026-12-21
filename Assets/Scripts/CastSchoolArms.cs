@@ -141,6 +141,7 @@ public sealed class CastSchoolArms
         if(weight<=0){if(want<=0){school=School.None;released=false;}return;}
         float w=Ease(weight)*Mathf.Clamp01(size);
         var lead=arms[side];var other=arms[1-side];
+        if(joined && hasRest && restSide==side){Together(lead,other,w);return;}
         // With both hands on one conduit the pair moves less far: the hold comes first (Hold puts the second hand back
         // on the shaft afterwards). The leading hand goes only as far as leaves the second hand able to follow it.
         // What the leading hand holds keeps most of the line the cast gesture gave it (a staff carried by a lowered arm
@@ -169,10 +170,47 @@ public sealed class CastSchoolArms
     // The place is kept against the conduit itself (its mount in the hand is turned by a cast, so a place kept against
     // the hand left the shaft).
     Vector3 restAt;Quaternion restTurn;bool hasRest;int restSide=-1;Transform restOn;
+    // Both hands on one conduit, the gesture itself. The two hands and what they hold are carried as one piece: each
+    // hand keeps the place and the turn it had against the chest in the hold, and the pair is moved together along
+    // the school's path, as far as both arms reach (never past JoinedTravel). Nothing is turned, so the second hand
+    // cannot leave the shaft and the spacing of the hands cannot change.
+    public const float JoinedTravel=.3f;
+    Vector3 restLead,restOther;Quaternion restLeadTurn,restOtherTurn;
+    // For trials: how far the pair was carried from its hold in the last frame (m).
+    public float Carried {get;private set;}
+    void Together(Arm lead,Arm other,float w)
+    {
+        float sign=side==0?-1:1;
+        var place=Place(school,true,released,Along,gatherClock,Time.time);
+        var from=chest.TransformPoint(restLead);var fromOther=chest.TransformPoint(restOther);
+        var to=lead.upper.position+chest.rotation*new Vector3(place.x*sign,place.y,place.z)*lead.Length;
+        var move=Vector3.ClampMagnitude(to-from,JoinedTravel)*w;
+        // As far as both arms can follow: each hand stays between an elbow folded to 55 degrees and 97 % of its arm
+        // (or as folded or as straight as the hold itself already has that arm). Where the path leaves that, the pair
+        // slides along the limit instead of stopping: the nearest place both arms can reach.
+        void Within(Arm arm,Vector3 held,ref Vector3 by)
+        {
+            var s=arm.upper.position;var at=held+by-s;float d=at.magnitude,was=Vector3.Distance(s,held);
+            if(d<1e-5f)return;
+            float least=Mathf.Min(Mathf.Sqrt(arm.a*arm.a+arm.b*arm.b-2*arm.a*arm.b*Mathf.Cos(55*Mathf.Deg2Rad)),was);
+            float most=Mathf.Max(arm.Length*.97f,Mathf.Min(was,arm.Length*.985f));
+            by+=at/d*(Mathf.Clamp(d,least,most)-d);
+        }
+        for(int i=0;i<10;i++){Within(lead,from,ref move);Within(other,fromOther,ref move);}
+        Carried=move.magnitude;
+        if(move.sqrMagnitude<1e-8f)return;
+        // The arms come off the hold's own pose as the pair leaves its place (no step where the gesture begins).
+        float k=Ease(Mathf.Clamp01(move.magnitude/.03f));
+        Reach(lead,side,from+move,k);Reach(other,1-side,fromOther+move,k);
+        lead.hand.rotation=Quaternion.Slerp(lead.hand.rotation,chest.rotation*restLeadTurn,k);
+        other.hand.rotation=Quaternion.Slerp(other.hand.rotation,chest.rotation*restOtherTurn,k);
+    }
     public void Rest(int leadSide,Transform conduit)
     {
-        if(arms[0]==null || arms[1]==null || !conduit)return;
+        if(arms[0]==null || arms[1]==null || !conduit || chest==null)return;
         var other=arms[1-leadSide];
+        restLead=chest.InverseTransformPoint(arms[leadSide].hand.position);restOther=chest.InverseTransformPoint(other.hand.position);
+        restLeadTurn=Quaternion.Inverse(chest.rotation)*arms[leadSide].hand.rotation;restOtherTurn=Quaternion.Inverse(chest.rotation)*other.hand.rotation;
         restAt=conduit.InverseTransformPoint(other.hand.position);restTurn=Quaternion.Inverse(conduit.rotation)*other.hand.rotation;
         hasRest=true;restSide=leadSide;restOn=conduit;
     }

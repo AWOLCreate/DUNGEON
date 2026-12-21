@@ -1,0 +1,1150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesDaggerOne
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: SwordReady
+  guard: SwordBlock
+  draw: Draw
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.18
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: daggerone.Cut
+    clip: Cut
+    swingCue: DaggerSlash
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.45
+    damageScale: 0.9
+    postureScale: 0.6
+    active: {x: 0.32, y: 0.56}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.51600003
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.Stab
+    clip: Stab
+    swingCue: DaggerSlash
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.42
+    damageScale: 1
+    postureScale: 0.6
+    active: {x: 0.3, y: 0.55}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.51600003
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.Return
+    clip: ReturnCut
+    swingCue: DaggerSlash
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.48
+    damageScale: 1.05
+    postureScale: 0.6
+    active: {x: 0.32, y: 0.56}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.51600003
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: daggerone.Heavy
+    clip: Cleave
+    swingCue: DaggerHeavy
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.85
+    damageScale: 1.6
+    postureScale: 0.6
+    active: {x: 0.39, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.21600002
+    rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.Stab2
+    - daggerone.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 1.38
+    stagger: 1.1
+    stamina: 22
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 97
+  rushLight:
+    id: daggerone.RunCut
+    clip: RunCut
+    swingCue: DaggerSlash
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.73333335
+    damageScale: 1.17
+    postureScale: 0.6
+    active: {x: 0.32, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.66
+    stagger: 0.54
+    stamina: 15
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: daggerone.Lunge
+    clip: Lunge
+    swingCue: DaggerSlash
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.79333335
+    damageScale: 1.6
+    postureScale: 0.6
+    active: {x: 0.37, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.82, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 1.26
+    stagger: 1.1
+    stamina: 24
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: daggerone.SlashL
+    clip: SlashL
+    swingCue: DaggerSlash
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48000002
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.SlashR
+    - daggerone.Chop
+    - daggerone.Undercut
+    - daggerone.Stab2
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.SlashR
+    clip: SlashR
+    swingCue: DaggerSlash
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6333
+    damageScale: 1.05
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48000002
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.SlashL
+    - daggerone.Chop
+    - daggerone.Undercut
+    - daggerone.Stab2
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.Chop
+    clip: Chop
+    swingCue: DaggerSlash
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.15
+    postureScale: 0.69
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48000002
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.SlashL
+    - daggerone.SlashR
+    - daggerone.Undercut
+    - daggerone.Stab2
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.Undercut
+    clip: Undercut
+    swingCue: DaggerSlash
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.1
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48000002
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.SlashL
+    - daggerone.SlashR
+    - daggerone.Chop
+    - daggerone.Stab2
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.Stab2
+    clip: Stab
+    swingCue: DaggerSlash
+    context: 0
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5667
+    damageScale: 1
+    postureScale: 0.51000005
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.48000002
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - daggerone.SlashL
+    - daggerone.SlashR
+    - daggerone.Chop
+    - daggerone.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: daggerone.LowSweep
+    clip: LowSweep
+    swingCue: DaggerSlash
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.3
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.RisingCut
+    clip: RisingCut
+    swingCue: DaggerSlash
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.79330504
+    damageScale: 1.6
+    postureScale: 0.75
+    active: {x: 0.38, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.18
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 1.08
+    stagger: 0.9
+    stamina: 20
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.SlideCut
+    clip: SlideCut
+    swingCue: DaggerSlash
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.25
+    postureScale: 0.6
+    active: {x: 0.34, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.6
+    stagger: 0.5
+    stamina: 17
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: daggerone.DownStrike
+    clip: DownStrike
+    swingCue: DaggerSlash
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.3
+    postureScale: 0.6
+    active: {x: 0.34, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.6
+    stagger: 0.5
+    stamina: 20
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: daggerone.AirCleave
+    clip: AirCleave
+    swingCue: DaggerSlash
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.79330504
+    damageScale: 1.6
+    postureScale: 0.78000003
+    active: {x: 0.36, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.4
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 1.32
+    stagger: 1.1
+    stamina: 26
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: daggerone.RetreatCut
+    clip: RetreatCut
+    swingCue: DaggerSlash
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 0.95
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.65
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: daggerone.StepSweepL
+    clip: StepSweepL
+    swingCue: DaggerSlash
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.96000004
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: daggerone.StepSweepR
+    clip: StepSweepR
+    swingCue: DaggerSlash
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.96000004
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: daggerone.SideCutL
+    clip: SideCutL
+    swingCue: DaggerSlash
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.84000003
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.SideCutR
+    clip: SideCutR
+    swingCue: DaggerSlash
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.84000003
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.BackSlash
+    clip: BackSlash
+    swingCue: DaggerSlash
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.72
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.LungeThrust
+    clip: LungeThrust
+    swingCue: DaggerSlash
+    context: 8
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.15
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.90000004
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.27
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: daggerone.PunishCut
+    clip: PunishCut
+    swingCue: DaggerSlash
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.5
+    postureScale: 0.96000004
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.96000004
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.72
+    stagger: 0.8
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: daggerone.RiposteCut
+    clip: RiposteCut
+    swingCue: DaggerSlash
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1.4
+    postureScale: 0.90000004
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.96000004
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.6
+    stagger: 0.7
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: daggerone.SwordFinisher
+    clip: SwordFinisher
+    swingCue: DaggerSlash
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: 0
+    hitStop: -1
+    duration: 0.93
+    damageScale: 1.8
+    postureScale: 0.6
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.42000002
+    rotation: 0.4
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.1
+    radius: 0.06
+    knockback: 0.36
+    stagger: 1
+    stamina: 12
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.3
+  guardArc: 80
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

@@ -53,6 +53,7 @@ public static partial class EcologyCheck
         public string destination="",expedition="",rooms="";public int seed,day;
         public List<string> id=new(),kind=new(),how=new();public List<int> was=new(),now=new();
         public List<string> absent=new();
+        public List<string> cartId=new(),cartThing=new();public List<Vector3> cartStart=new(),cartAt=new();public List<float> cartYaw=new(),cartLoad=new();public List<bool> cartRails=new();public List<int> cartPieces=new();
     }
     // Trap parts follow their traps (TrapSave); chests are in the other trial.
     static bool FixSkip(Interactable t)=>t is TrapHandle or TripwireAnchor or SpikePitStakes or TreasureChest;
@@ -100,6 +101,51 @@ public static partial class EcologyCheck
                 life.ReceiveHit(new CombatImpact(p.transform,lure.owner.transform.position+Vector3.up*.5f,"Test","Box",999999,0,0));
                 foreach(var _ in Wait(1.5f))yield return null;
             }
+            else if(thing is Minecart)
+            {
+                // The first cart is loaded by hand and towed along its rail; a second is pulled off its rails and dragged.
+                how="loaded from the pack and towed along its rail";
+                var ore=Resources.LoadAll<ItemDefinition>("").Where(d=>d.worldPrefab && d.category==ItemKind.Material && d.weight>0).OrderBy(d=>d.name).FirstOrDefault();
+                int nth=0;
+                foreach(var cart in group.Cast<Minecart>().Take(2))
+                {
+                    var start=cart.transform.position;
+                    Put(cart.transform.position-cart.transform.forward*2.2f+Vector3.up*.1f,Yaw(cart.transform.forward));
+                    yield return null;
+                    int pieces=nth==0?3:1;
+                    if(ore && bag.AddItem(ore.Create(pieces)))cart.LoadFrom(bag,bag.items.FindLastIndex(i=>i.definition==ore));
+                    cart.Take(p);
+                    var line=cart.track;
+                    if(nth==0 && line)
+                    {
+                        float to=cart.RailAt<line.Length*.5f?cart.RailAt+4:cart.RailAt-4;
+                        var stand=line.At(to);stand.y=p.transform.position.y;
+                        Put(stand,Yaw(line.Axis));
+                        foreach(var _ in Wait(4))yield return null;
+                    }
+                    else if(line)
+                    {
+                        var side=Vector3.Cross(Vector3.up,line.Axis);
+                        foreach(float sign in new[]{1f,-1f})
+                        {
+                            var stand=cart.transform.position+side*sign*3.4f;
+                            if(Physics.Raycast(stand+Vector3.up*1.5f,Vector3.down,out var floor,4,~0,QueryTriggerInteraction.Ignore) && !Physics.CheckSphere(floor.point+Vector3.up*1.1f,.45f,~0,QueryTriggerInteraction.Ignore))
+                            {
+                                Put(floor.point+Vector3.up*.1f,Yaw(-side*sign));
+                                foreach(var _ in Wait(4))yield return null;
+                                if(!cart.OnTrack)break;
+                            }
+                        }
+                        if(cart.OnTrack)cart.Derail();
+                        foreach(var _ in Wait(1))yield return null;
+                    }
+                    cart.LetGo();
+                    foreach(var _ in Wait(2))yield return null;
+                    seen.cartId.Add(cart.id);seen.cartStart.Add(start);seen.cartAt.Add(cart.transform.position);seen.cartYaw.Add(cart.transform.eulerAngles.y);
+                    seen.cartRails.Add(cart.OnTrack);seen.cartPieces.Add(cart.cargo.Sum(x=>x.quantity));seen.cartLoad.Add(cart.Load);seen.cartThing.Add(cart.cargo.Count>0?cart.cargo[0].itemName:"");
+                    nth++;
+                }
+            }
             else if(thing is MineralDeposit)
             {
                 how="worked down by two pieces (its state set)";
@@ -115,7 +161,7 @@ public static partial class EcologyCheck
             foreach(var _ in Wait(.5f))yield return null;
             seen.id.Add(thing.id);seen.kind.Add(group.Key.Name);seen.how.Add(how);seen.was.Add(was);seen.now.Add(thing.State);
         }
-        foreach(string need in plan.destination=="hollowdeep"?new[]{"MineralDeposit","MineEngine","MineLever"}:new[]{"DungeonGate","DungeonLever","SecretCache","Shrine","MimicLure","ColdBrazier"})
+        foreach(string need in plan.destination=="hollowdeep"?new[]{"MineralDeposit","MineEngine","MineLever","Minecart"}:new[]{"DungeonGate","DungeonLever","SecretCache","Shrine","MimicLure","ColdBrazier"})
             if(!seen.kind.Contains(need))seen.absent.Add(need);
         int changed=Enumerable.Range(0,seen.id.Count).Count(i=>seen.was[i]!=seen.now[i]);
         Ok(seen.id.Count>=3 && changed>=seen.id.Count-1,
@@ -178,6 +224,23 @@ public static partial class EcologyCheck
             line+=$"{seen.kind[i]} {seen.id[i]}: {(thing?thing.State.ToString():"not there")} (left at {seen.now[i]}, built at {seen.was[i]}){more}; ";
         }
         Ok(same==seen.id.Count && seen.id.Count>=3,$"every fixture is as it was left ({same} of {seen.id.Count}; {ExpeditionSave.FixturesSet} set by the resume): {line}");
+        // Minecarts: where each stood, which way it faced, on or off its rails, and what it carried.
+        if(seen.cartId.Count>0)
+        {
+            int right=0;string carts="";
+            var live=world.GetComponentsInChildren<Minecart>();
+            for(int i=0;i<seen.cartId.Count;i++)
+            {
+                var cart=live.FirstOrDefault(x=>x.id==seen.cartId[i]);
+                float off=cart?Vector3.Distance(cart.transform.position,seen.cartAt[i]):99,turn=cart?Mathf.Abs(Mathf.DeltaAngle(cart.transform.eulerAngles.y,seen.cartYaw[i])):180;
+                int pieces=cart?cart.cargo.Sum(x=>x.quantity):-1;
+                bool kind=cart && (seen.cartThing[i]=="" || cart.cargo.Count>0 && cart.cargo[0].itemName==seen.cartThing[i] && cart.cargo[0].definition);
+                bool ok=cart && off<.15f && turn<3 && cart.OnTrack==seen.cartRails[i] && pieces==seen.cartPieces[i] && Mathf.Abs(cart.Load-seen.cartLoad[i])<.01f && kind && !cart.Tow;
+                if(ok)right++;
+                carts+=$"{seen.cartId[i]}: {off:0.00} m from where it was left (it had been moved {Vector3.Distance(seen.cartStart[i],seen.cartAt[i]):0.0} m from where the mine put it), turned {turn:0.0} deg, on its rails {(cart && cart.OnTrack)} (left {seen.cartRails[i]}), {pieces} piece(s) of {seen.cartThing[i]} weighing {(cart?cart.Load:0):0.0} kg (left {seen.cartPieces[i]}, {seen.cartLoad[i]:0.0} kg); ";
+            }
+            Ok(right==seen.cartId.Count,$"every minecart is as it was left ({right} of {seen.cartId.Count}; {ExpeditionSave.CartsSet} put back by the resume): {carts}");
+        }
         // And the rest of them were not disturbed: a second save reads the same states as the first.
         ExpeditionSave.Store();
         var again=ExpeditionSave.Read();
@@ -189,6 +252,39 @@ public static partial class EcologyCheck
             if(at<0 || again.fixtureState[at]!=first.fixtureState[i]){differ++;if(differ<=6)which+=$" {first.fixtures[i]} {first.fixtureState[i]}->{(at<0?"gone":again.fixtureState[at].ToString())}";}
         }
         Ok(again!=null && first!=null && differ==0 && again.fixtures.Count==first.fixtures.Count,$"saved again straight away, all {first?.fixtures.Count} fixture states read as they were saved ({differ} differ:{which})");
+        if(again!=null && first!=null && seen.cartId.Count>0)
+        {
+            int same2=0;
+            foreach(var was in first.carts){var now=again.carts.Find(x=>x.id==was.id);if(now!=null && Vector3.Distance(now.at,was.at)<.15f && now.rails==was.rails && now.cargo.Count==was.cargo.Count && now.cargo.Zip(was.cargo,(a,b)=>a.def==b.def && a.data.quantity==b.data.quantity).All(x=>x))same2++;}
+            Ok(first.carts.Count>0 && same2==first.carts.Count && again.carts.Count==first.carts.Count,$"and all {first.carts.Count} minecarts read as they were saved ({same2} the same)");
+        }
+        if(seen.cartId.Count>0)
+        {
+            var live=world.GetComponentsInChildren<Minecart>();
+            // And it is still a cart: what it carries comes out into the pack, and on its rails it rolls when towed.
+            var first1=live.FirstOrDefault(x=>x.id==seen.cartId[0]);
+            if(first1)
+            {
+                int had=first1.cargo.Sum(x=>x.quantity),inPack=bag.items.Where(x=>x.itemName==seen.cartThing[0]).Sum(x=>x.quantity);
+                Put(first1.transform.position-first1.transform.forward*2.2f+Vector3.up*.1f,Yaw(first1.transform.forward));
+                yield return null;
+                bool took=first1.Unload(bag);
+                int packNow=bag.items.Where(x=>x.itemName==seen.cartThing[0]).Sum(x=>x.quantity);
+                var from=first1.transform.position;float rolled=0;
+                if(first1.OnTrack)
+                {
+                    first1.Take(p);
+                    var rail=first1.track;
+                    float to=first1.RailAt<rail.Length*.5f?first1.RailAt+4:first1.RailAt-4;
+                    var stand=rail.At(to);stand.y=p.transform.position.y;
+                    Put(stand,Yaw(rail.Axis));
+                    foreach(var _ in Wait(3)){rolled=Mathf.Max(rolled,Vector3.Distance(first1.transform.position,from));yield return null;}
+                    first1.LetGo();
+                }
+                Ok(took && first1.cargo.Sum(x=>x.quantity)==0 && packNow==inPack+had && (!seen.cartRails[0] || rolled>.5f),
+                    $"the cart put back still works: its {had} piece(s) come out into the pack ({inPack} -> {packNow}, {first1.cargo.Count} left in it), and towed along its rail it rolls {rolled:0.0} m");
+            }
+        }
         SaveVault.FolderOverride=null;SaveVault.Enabled=false;
     }
 }

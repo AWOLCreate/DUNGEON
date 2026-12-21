@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: TowerShield
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.shield.tower
+  displayName: Iron Tower Shield
+  description: A tall iron-faced shield. In one hand a broad, heavy guard; braced
+    in both hands (Shift + the grip key) a near-wall defence with a slow, crushing
+    shield charge, at a walking pace.
+  rarity: 
+  icon: {fileID: 2800000, guid: 1fd28b0f1ef03594ab5a88260477cbde, type: 2}
+  category: 3
+  slot: 2
+  worldPrefab: {fileID: 1724284991455135317, guid: 17e445b62e614304f9d5e746e453774a, type: 3}
+  equippedModel: {fileID: 8596719122262452332, guid: b9db720ca5070fc47a289c0010eadb08, type: 3}
+  weight: 7
+  value: 150
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.08
+  blockBonus: 0.2
+  durability: 200
+  clash: 1
+  gripOffset: {x: -0.01, y: 0.05, z: 0.06}
+  gripEuler: {x: 308, y: -312, z: -44}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1.25
+    posture: 1.35
+    guard: 1.45
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 0.6
+    moveset: {fileID: 11400000, guid: f2cdb5cca7b4f6d4c847ac4af94a17f3, type: 2}
+    animation: MovesTowerBrace
+    conductivity: 0
+    manifestations: []
+  conduit: 0
+  stow: 2

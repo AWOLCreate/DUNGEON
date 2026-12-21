@@ -1,0 +1,49 @@
+diff --git a/Assets/Scripts/AmbushDirector.cs b/Assets/Scripts/AmbushDirector.cs
+index 342481e..f35cab7 100644
+--- a/Assets/Scripts/AmbushDirector.cs
++++ b/Assets/Scripts/AmbushDirector.cs
+@@ -79,7 +79,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
+             if(!Ready(world) && waitFrames++<90)return;
+             // The night is long: members still on the heels of a party that has left stand down first (their memory runs
+             // out within seconds), so a stale chase never holds a member out of the night's plans.
+-            var hunting=ScavengerGroups.All.SelectMany(g=>g.Alive).Where(m=>m.brain && m.brain.enabled && m.brain.Target && !m.brain.Life.IsDead).ToList();
++            var hunting=ScavengerGroups.All.SelectMany(g=>g.Alive).Where(m=>m.brain && m.brain.Life && m.brain.enabled && m.brain.Target && !m.brain.Life.IsDead).ToList();
+             if(hunting.Count>0 && Time.time-nightAt<AmbushTuning.Live.standDownSeconds)return;
+             if(hunting.Count>0)Note($"AMBUSH NIGHT still hunting at nightfall: {string.Join(", ",hunting.Select(m=>m.id+" -> "+m.brain.Target.name))}");
+             int day=pendingDay;pendingDay=-1;watchedDay=day;
+@@ -112,7 +112,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
+             foreach(var m in g.members)
+             {
+                 if(m.dead)continue;
+-                if(m.brain && m.brain.Life.IsDead)
++                if(m.brain && m.brain.Life && m.brain.Life.IsDead)
+                 {
+                     m.dead=true;g.losses++;g.morale=Mathf.Max(0,g.morale-tune.lossMorale);
+                     var at=m.brain.transform.position;
+@@ -594,7 +595,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
+         {
+             var options=g.territory.Where(r=>r>0 && !g.dens.Contains(r) && DungeonDirector.Suits(Resources.Load<MonsterDefinition>("Hunt/"+g.tribe),plan,r)).ToList();
+             // Only a den every member can walk to (the ruins' live traps they know of are not crossed on the way).
+-            var walkers=g.Alive.Where(m=>m.brain && !m.brain.Life.IsDead).Select(m=>m.brain.transform.position).ToList();
++            var walkers=g.Alive.Where(m=>m.brain && m.brain.Life && !m.brain.Life.IsDead).Select(m=>m.brain.transform.position).ToList();
+             options=options.Where(r=>walkers.All(at=>AmbushErrand.Way(at,w.Rooms[r].position)=="")).ToList();
+             int to=-1;
+             if(rule.tracking)
+@@ -1061,7 +1062,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
+     // One member's walk to its group's new den: "" when it set off, else why it stays.
+     string Mover(KistaWorld w,ScavGroup g,ScavMember m,int to,string id,string tile)
+     {
+-        if(!m.brain || m.brain.Life.IsDead)return "dead";
++        if(!m.brain || !m.brain.Life || m.brain.Life.IsDead)return "dead";
+         if(!m.brain.isActiveAndEnabled || m.brain.Target)return m.brain.Target?"hunting "+m.brain.Target.name:"brain off";
+         var den=w.Rooms[to].position;
+         // Room on the den floor: the centre, then a ring around it (level offsets: a vertical one would probe from mid-air).
+@@ -1144,7 +1145,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
+     // A member's body for an errand: its living body, or its den sends it out (one of the den's own places).
+     static MonsterBrain BodyFor(ScavMember m)
+     {
+-        if(m.brain && !m.brain.Life.IsDead)return m.brain;
++        if(m.brain && m.brain.Life && !m.brain.Life.IsDead)return m.brain;
+         if(m.brain || !m.den || !m.den.monster || ScavengerGroups.Unspawned(m.den)<=0)return null;
+         if(!HuntSpawner.Space(m.den.transform.position,m.den.monster.radius,m.den.monster.height,out var spot))return null;
+         var b=m.den.SendTo(spot,m.den.transform.rotation);

@@ -1,0 +1,215 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2b2f5b5a50090949a7da63193fc0a43, type: 3}
+  m_Name: ExecutionRules
+  m_EditorClassIdentifier: Assembly-CSharp::ExecutionRules
+  critical: 2.2
+  composure: 0.55
+  dissolve: 0.35
+  markRange: 14
+  markSize: {x: 32, y: 96}
+  glowColor: {r: 1, g: 0.06, b: 0.04, a: 1}
+  glowStrength: 1.8
+  accentStrength: 1.4
+  accentSize: 0.2
+  families:
+  - family: 2
+    name: Displacing thrust
+    clip: FinishThrust
+    standoff: 0.55
+    lunge: 1.1
+    pace: 0.95
+    impact: 0.42
+    stop: 0.1
+    weight: 1
+    recovery: 1
+  - family: 3
+    name: Planted overhead
+    clip: FinishOverhead
+    standoff: 0.6
+    lunge: 0.9
+    pace: 1.05
+    impact: 0.46
+    stop: 0.13
+    weight: 1.1
+    recovery: 1.05
+  - family: 4
+    name: Rotational finish
+    clip: FinishRotation
+    standoff: 0.7
+    lunge: 0.8
+    pace: 1.12
+    impact: 0.5
+    stop: 0.15
+    weight: 1.2
+    recovery: 1.15
+  - family: 5
+    name: Close precision
+    clip: FinishStab
+    standoff: 0.3
+    lunge: 1.25
+    pace: 0.85
+    impact: 0.4
+    stop: 0.08
+    weight: 0.95
+    recovery: 0.9
+  - family: 6
+    name: Crossing finish
+    clip: FinishCross
+    standoff: 0.32
+    lunge: 1.2
+    pace: 0.9
+    impact: 0.44
+    stop: 0.09
+    weight: 1
+    recovery: 0.9
+  - family: 7
+    name: Step-in extension
+    clip: FinishExtend
+    standoff: 0.95
+    lunge: 0.8
+    pace: 1
+    impact: 0.42
+    stop: 0.1
+    weight: 1
+    recovery: 1
+  - family: 8
+    name: Shaft sweep
+    clip: FinishShaft
+    standoff: 0.9
+    lunge: 0.8
+    pace: 1.08
+    impact: 0.5
+    stop: 0.12
+    weight: 1.1
+    recovery: 1.1
+  - family: 9
+    name: Compact cleave
+    clip: FinishCleave
+    standoff: 0.5
+    lunge: 1
+    pace: 1
+    impact: 0.44
+    stop: 0.12
+    weight: 1.05
+    recovery: 1
+  - family: 10
+    name: Weighted arc
+    clip: FinishArc
+    standoff: 0.65
+    lunge: 0.85
+    pace: 1.12
+    impact: 0.5
+    stop: 0.15
+    weight: 1.2
+    recovery: 1.15
+  - family: 11
+    name: Planted crush
+    clip: FinishCrush
+    standoff: 0.5
+    lunge: 1
+    pace: 1.02
+    impact: 0.46
+    stop: 0.14
+    weight: 1.05
+    recovery: 1.1
+  - family: 12
+    name: Hammer crush
+    clip: FinishHammer
+    standoff: 0.6
+    lunge: 0.85
+    pace: 1.1
+    impact: 0.5
+    stop: 0.16
+    weight: 1.2
+    recovery: 1.3
+  - family: 13
+    name: Concentrated discharge
+    clip: FinishDischarge
+    standoff: 0.7
+    lunge: 0.9
+    pace: 1
+    impact: 0.45
+    stop: 0.1
+    weight: 1
+    recovery: 1
+  - family: 14
+    name: Stave drive
+    clip: FinishStave
+    standoff: 0.55
+    lunge: 1
+    pace: 1
+    impact: 0.44
+    stop: 0.1
+    weight: 0.85
+    recovery: 1
+  - family: 0
+    name: Displacing combination
+    clip: FinishCombination
+    standoff: 0.35
+    lunge: 1.2
+    pace: 0.95
+    impact: 0.44
+    stop: 0.1
+    weight: 1
+    recovery: 0.95
+  - family: 1
+    name: Shield drive
+    clip: FinishShield
+    standoff: 0.45
+    lunge: 1.1
+    pace: 1
+    impact: 0.44
+    stop: 0.12
+    weight: 1.05
+    recovery: 1
+  - family: 15
+    name: Drawing cut
+    clip: FinishDraw
+    standoff: 0.6
+    lunge: 1.05
+    pace: 0.88
+    impact: 0.4
+    stop: 0.1
+    weight: 1.05
+    recovery: 0.95
+  - family: 16
+    name: Focused burst
+    clip: FinishBurst
+    standoff: 0.45
+    lunge: 1.15
+    pace: 0.85
+    impact: 0.42
+    stop: 0.09
+    weight: 0.95
+    recovery: 0.9
+  - family: 17
+    name: Sealing page
+    clip: FinishSeal
+    standoff: 0.5
+    lunge: 1.05
+    pace: 1
+    impact: 0.46
+    stop: 0.12
+    weight: 1
+    recovery: 1.05
+  - family: 18
+    name: Runic cross
+    clip: FinishRune
+    standoff: 0.38
+    lunge: 1.2
+    pace: 0.92
+    impact: 0.44
+    stop: 0.11
+    weight: 1.05
+    recovery: 0.95
+  items: []

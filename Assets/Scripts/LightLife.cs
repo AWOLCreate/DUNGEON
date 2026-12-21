@@ -14,13 +14,13 @@ using UnityEngine.SceneManagement;
 public sealed class LightLife : MonoBehaviour
 {
     public enum Kind{Steady,Flame,Lava,Crystal,Magic}
-    sealed class Entry{public Light light;public Kind kind;public float seed,owner,wrote,shade=-1;public Vector3 judged;}
+    sealed class Entry{public Light light;public Kind kind;public float seed,owner,wrote,shade=-1;public Vector3 judged;public bool far;}
     public static readonly HashSet<Light> Skip=new();
     public static LightLife Live {get;private set;}
     public static float Reach=45;
     readonly Dictionary<Light,Entry> known=new();
     readonly List<Entry> list=new();
-    float scanAt;
+
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -28,7 +28,7 @@ public sealed class LightLife : MonoBehaviour
         if(Live)return;
         var o=new GameObject("Light Life");DontDestroyOnLoad(o);Live=o.AddComponent<LightLife>();
         // Lights from the last scene are gone; their entries in Skip would otherwise pile up over a long session.
-        SceneManager.sceneLoaded+=(_,_)=>{Skip.RemoveWhere(l=>!l);if(Live)Live.scanAt=0;};
+        SceneManager.sceneLoaded+=(_,_)=>{Skip.RemoveWhere(l=>!l);if(Live)Live.rosterStamp=-1;};
     }
     public static Kind Classify(Color c)
     {
@@ -57,11 +57,10 @@ public sealed class LightLife : MonoBehaviour
         return WorldMood.Dying(seed)?WorldMood.Outage(t,seed):1;
     }
     // How deep a light stands: read again only when it has moved.
-    static float ShadeOf(Entry e)
+    static float ShadeOf(Entry e,Vector3 at)
     {
         var w=KistaWorld.Live;
         if(!w)return 0;
-        var at=e.light.transform.position;
         if(e.shade<0 || (at-e.judged).sqrMagnitude>2.25f)
         {
             e.judged=at;
@@ -87,14 +86,22 @@ public sealed class LightLife : MonoBehaviour
         }
     }
     public static Kind KindOf(Light l)=>Live && Live.known.TryGetValue(l,out var e)?e.kind:Kind.Steady;
-    void Scan()
+    static readonly Unity.Profiling.ProfilerMarker Marker=new("Light.LightLife");
+    readonly List<Light> dead=new();
+    int rosterStamp=-1;
+    // New lights are classified whenever the shared roster (LightRoster) has read the scene again, once a second.
+    void Scan(List<Light> roster)
     {
-        scanAt=Time.unscaledTime+2;
-        list.RemoveAll(e=>!e.light);
-        var dead=new List<Light>();foreach(var k in known.Keys)if(!k)dead.Add(k);foreach(var k in dead)known.Remove(k);
-        foreach(var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+        bool gone=false;foreach(var e in list)if(!e.light){gone=true;break;}
+        if(gone)
         {
-            if(known.ContainsKey(l))continue;
+            list.RemoveAll(e=>!e.light);
+            dead.Clear();foreach(var k in known.Keys)if(!k)dead.Add(k);foreach(var k in dead)known.Remove(k);
+        }
+        else if(known.Count>list.Count+512){dead.Clear();foreach(var k in known.Keys)if(!k)dead.Add(k);foreach(var k in dead)known.Remove(k);}
+        foreach(var l in roster)
+        {
+            if(!l || known.ContainsKey(l))continue;
             var kind=l.type==LightType.Directional || Skip.Contains(l) || l.GetComponentInParent<LightSource>() || l.GetComponentInParent<ConjuredLight>()?Kind.Steady:Classify(l.color);
             var e=new Entry{light=l,kind=kind,seed=(l.GetInstanceID()&1023)*.137f,owner=l.intensity,wrote=float.NaN};
             known[l]=e;
@@ -103,19 +110,34 @@ public sealed class LightLife : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(Time.unscaledTime>=scanAt)Scan();
+        using var marker=Marker.Auto();
+        var roster=LightRoster.All;
+        if(LightRoster.Stamp!=rosterStamp){rosterStamp=LightRoster.Stamp;Scan(roster);}
         var cam=Camera.main;if(!cam)return;
         var eye=cam.transform.position;float reach=Reach*Reach,t=Time.time;
         // A new dungeon, or one grown overnight: judge every light's place again (old rooms keep their depth, KistaDepth).
         var world=KistaWorld.Live;int roomsNow=world && world.plan!=null?world.plan.rooms.Count:0;
-        if(world!=judgedIn || roomsNow!=judgedRooms){judgedIn=world;judgedRooms=roomsNow;foreach(var e in list)e.shade=-1;}
-        foreach(var e in list)
+        if(world!=judgedIn || roomsNow!=judgedRooms){judgedIn=world;judgedRooms=roomsNow;foreach(var e in list){e.shade=-1;e.far=false;}}
+        int turn=Time.frameCount&7;
+        for(int i=0;i<list.Count;i++)
         {
-            var l=e.light;
-            if(!l || !l.isActiveAndEnabled)continue;
-            if(float.IsNaN(e.wrote) || Mathf.Abs(l.intensity-e.wrote)>.002f*Mathf.Max(1,e.wrote))e.owner=l.intensity;
-            float shade=ShadeOf(e);
-            if((l.transform.position-eye).sqrMagnitude>reach){float far=e.owner*Deep(e.kind,t,e.seed,shade);if(!Mathf.Approximately(l.intensity,far))l.intensity=far;e.wrote=l.intensity;continue;}
+            var e=list[i];var l=e.light;
+            if(!l)continue;
+            float has=l.intensity;
+            // A light beyond reach does not flicker: it is looked at every eighth frame, in turn, unless its owner has just set
+            // it (then at once, as before, so an owner that writes every frame never shows through).
+            if(e.far && (i&7)!=turn && has==e.wrote)continue;
+            if(!l.isActiveAndEnabled)continue;
+            if(float.IsNaN(e.wrote) || Mathf.Abs(has-e.wrote)>.002f*Mathf.Max(1,e.wrote))e.owner=has;
+            var at=l.transform.position;
+            float shade=ShadeOf(e,at);
+            e.far=(at-eye).sqrMagnitude>reach;
+            if(e.far)
+            {
+                float far=e.owner*Deep(e.kind,t,e.seed,shade);
+                if(!Mathf.Approximately(has,far)){l.intensity=far;e.wrote=l.intensity;}else e.wrote=has;
+                continue;
+            }
             l.intensity=e.owner*Mathf.Max(0,Factor(e.kind,t,e.seed))*Deep(e.kind,t,e.seed,shade);
             e.wrote=l.intensity;
         }

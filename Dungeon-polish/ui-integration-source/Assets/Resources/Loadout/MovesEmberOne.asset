@@ -1,0 +1,1190 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e1d24fc6b764642aa62b25072891542, type: 3}
+  m_Name: MovesEmberOne
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveset
+  stance: SwordReady
+  guard: SwordBlock
+  draw: Draw
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.19800001
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
+  combo:
+  - id: ember.Flick
+    clip: Cut
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.46
+    damageScale: 0.95
+    postureScale: 0.9
+    active: {x: 0.3, y: 0.55}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.4945
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Return
+    clip: ReturnCut
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.48
+    damageScale: 1
+    postureScale: 0.9
+    active: {x: 0.31, y: 0.56}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.4945
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Lance
+    clip: Stab
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.44
+    damageScale: 1.05
+    postureScale: 0.9
+    active: {x: 0.3, y: 0.54}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.4945
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 6
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Arc
+    clip: Sweep
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.52
+    damageScale: 1.15
+    postureScale: 0.9
+    active: {x: 0.32, y: 0.57}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.4945
+    rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 7
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  heavy:
+    id: ember.Flare
+    clip: RisingCut
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.5
+    postureScale: 0.9
+    active: {x: 0.34, y: 0.58}
+    buffer: {x: 0.2, y: 0.86}
+    chain: {x: 0.74, y: 0.93}
+    commit: 0
+    movement: 0.207
+    rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 2.3
+    stagger: 1.1
+    stamina: 12
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 97
+  rushLight:
+    id: ember.RunCut
+    clip: RunCut
+    swingCue: Cut
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.73333335
+    damageScale: 1.17
+    postureScale: 0.9
+    active: {x: 0.32, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1.1
+    stagger: 0.54
+    stamina: 15
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: ember.Lunge
+    clip: Lunge
+    swingCue: Cleave
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.93333334
+    damageScale: 1.63
+    postureScale: 0.9
+    active: {x: 0.37, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.82, y: 0.91}
+    commit: 0
+    movement: 0.96599996
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 2.1
+    stagger: 1.1
+    stamina: 24
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  moves:
+  - id: ember.SlashL
+    clip: SlashL
+    swingCue: ReturnCut
+    context: 0
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.46
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - ember.SlashR
+    - ember.Chop
+    - ember.Undercut
+    - ember.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.SlashR
+    clip: SlashR
+    swingCue: Cut
+    context: 0
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6333
+    damageScale: 1.05
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.46
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - ember.SlashL
+    - ember.Chop
+    - ember.Undercut
+    - ember.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Chop
+    clip: Chop
+    swingCue: Cut
+    context: 0
+    direction: 3
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.15
+    postureScale: 1.035
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.46
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - ember.SlashL
+    - ember.SlashR
+    - ember.Undercut
+    - ember.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Undercut
+    clip: Undercut
+    swingCue: ReturnCut
+    context: 0
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.1
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.46
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - ember.SlashL
+    - ember.SlashR
+    - ember.Chop
+    - ember.Stab
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 10
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.Stab
+    clip: Stab
+    swingCue: Cut
+    context: 0
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5667
+    damageScale: 1
+    postureScale: 0.765
+    active: {x: 0.38, y: 0.6}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.46
+    rotation: 0.65
+    movingBody: 0.75
+    fullBody: 0
+    rises: 0
+    morphs:
+    - ember.SlashL
+    - ember.SlashR
+    - ember.Chop
+    - ember.Undercut
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 115
+  - id: ember.LowSweep
+    clip: LowSweep
+    swingCue: Sweep
+    context: 2
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 1.05
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.2875
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.RisingCut
+    clip: RisingCut
+    swingCue: Cleave
+    context: 2
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.9333
+    damageScale: 1.7
+    postureScale: 1.125
+    active: {x: 0.38, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.1725
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1.8
+    stagger: 0.9
+    stamina: 20
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.SlideCut
+    clip: SlideCut
+    swingCue: Sweep
+    context: 3
+    direction: 0
+    heavy: 0
+    axis: 1
+    minSpeed: 2.2
+    referenceSpeed: 6.5
+    healthMomentum: 0.15
+    postureMomentum: 0.3
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.25
+    postureScale: 0.9
+    active: {x: 0.34, y: 0.64}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.3
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1
+    stagger: 0.5
+    stamina: 17
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: ember.DownStrike
+    clip: DownStrike
+    swingCue: Cut
+    context: 4
+    direction: 0
+    heavy: 0
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7
+    damageScale: 1.3
+    postureScale: 0.9
+    active: {x: 0.34, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.65
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1
+    stagger: 0.5
+    stamina: 20
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: ember.AirCleave
+    clip: AirCleave
+    swingCue: Cleave
+    context: 4
+    direction: 0
+    heavy: 1
+    axis: 2
+    minSpeed: 1.5
+    referenceSpeed: 9
+    healthMomentum: 0.25
+    postureMomentum: 0.4
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.9333
+    damageScale: 1.9
+    postureScale: 1.17
+    active: {x: 0.36, y: 0.68}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 1
+    rotation: 0.4
+    movingBody: 1
+    fullBody: 1
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 2.2
+    stagger: 1.1
+    stamina: 26
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: ember.RetreatCut
+    clip: RetreatCut
+    swingCue: Cut
+    context: 5
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6667
+    damageScale: 0.95
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.9775
+    rotation: 0.65
+    movingBody: 0.6
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: ember.StepSweepL
+    clip: StepSweepL
+    swingCue: Sweep
+    context: 6
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.92
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: ember.StepSweepR
+    clip: StepSweepR
+    swingCue: Sweep
+    context: 7
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.7333
+    damageScale: 1.15
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.92
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 11
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 51
+  - id: ember.SideCutL
+    clip: SideCutL
+    swingCue: Cut
+    context: 8
+    direction: 1
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.80499995
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.SideCutR
+    clip: SideCutR
+    swingCue: ReturnCut
+    context: 8
+    direction: 2
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1.1
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.80499995
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.BackSlash
+    clip: BackSlash
+    swingCue: ReturnCut
+    context: 8
+    direction: 4
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.6
+    damageScale: 1
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.69
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 8
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.LungeThrust
+    clip: LungeThrust
+    swingCue: Cut
+    context: 8
+    direction: 5
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.15
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.86249995
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.45
+    stagger: 0.2
+    stamina: 9
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 33
+  - id: ember.PunishCut
+    clip: PunishCut
+    swingCue: Cleave
+    context: 9
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.56
+    damageScale: 1.5
+    postureScale: 1.4399999
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.92
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1.2
+    stagger: 0.8
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: ember.RiposteCut
+    clip: RiposteCut
+    swingCue: ReturnCut
+    context: 10
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: -1
+    hitStop: -1
+    duration: 0.5
+    damageScale: 1.4
+    postureScale: 1.3499999
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.92
+    rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 1
+    stagger: 0.7
+    stamina: 5
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  - id: ember.SwordFinisher
+    clip: SwordFinisher
+    swingCue: Cleave
+    context: 11
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
+    source: 2
+    clash: 0
+    hitStop: -1
+    duration: 0.93
+    damageScale: 1.8
+    postureScale: 0.9
+    active: {x: 0.36, y: 0.625}
+    buffer: {x: 0.18, y: 0.86}
+    chain: {x: 0.76, y: 0.91}
+    commit: 0
+    movement: 0.40249997
+    rotation: 0.4
+    movingBody: 0.86
+    fullBody: 0
+    rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.62
+    radius: 0.077
+    knockback: 0.6
+    stagger: 1
+    stamina: 12
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  mitigation: 0.64
+  guardArc: 116
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

@@ -1,0 +1,272 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Sections 19-21: finishing strikes. One deliberate press picks the best open body (line of sight, aim, distance and
+// angle, with a sticky choice when several overlap), reserves it through ExecutionLedger, steps the player in along the
+// line already faced (through the character controller: walls stop it, the view is never turned), and makes the player
+// immune to hits from commitment to the end of the strike through the ordinary damage path (Health.ReceiveHit). Critical
+// damage is applied once, at impact, and can kill only through that damage. Every exit releases the reservation, the
+// target's hold and the immunity.
+public sealed partial class CombatController
+{
+    public int Executions {get;private set;}
+    // The body being finished (null when none). Compared against creatures directly in the trials.
+    public IExecutable Victim {get;private set;}
+    public ExecutionVariant Variant {get;private set;}
+    public ExecutionEnd LastEnd {get;private set;}=ExecutionEnd.Completed;
+    // Hits the execution immunity refused, and the last immunity window (for trials and the development console).
+    public int ImmuneRefused {get;private set;}
+    public float ImmuneFrom {get;private set;}=float.NegativeInfinity;
+    public float ImmuneTo {get;private set;}=float.NegativeInfinity;
+    public int LastExecutionDamage {get;private set;}
+    public bool ExecutionLanded=>landed;
+    bool executing,landed;
+    float aligned,lungeLeft;
+    Vector3 alignDir;
+    IExecutable focus;
+    readonly List<IExecutable> candidates=new();
+
+    AttackDefinition Finisher=>Style.Resolve(AttackContext.Execution,false)??Style.Resolve(AttackContext.Execution,true);
+    // Scoped immunity: from the frame the finishing strike is committed until it completes or is abandoned.
+    public bool ExecutionImmune=>Victim!=null && Attack!=null && Attack.context==AttackContext.Execution;
+    // Called by Health.ReceiveHit before anything else: a refused hit deals no damage, stagger, push or interruption.
+    // Only hits are refused; status ticks, traps and falls are not this window's business, and no other immunity is touched.
+    public bool Refuse(CombatImpact hit)=>RefuseHit();
+    public bool RefuseHit()
+    {
+        if(!ExecutionImmune)return false;
+        ImmuneRefused++;
+        return true;
+    }
+
+    // --- Choosing the body -------------------------------------------------------------------
+    // A finishing strike is only offered where it can land: no further than the weapon in hand, held as it is, reaches.
+    public float ExecuteReach=>Mathf.Min(CombatTuning.Live.executeRange,Weapon?Held.reach*CombatTuning.Live.executeBlade:CombatTuning.Live.executeFist);
+    // How far the approach (the step in along the line faced) may close beyond the strike's own reach.
+    public float ExecuteApproach(IExecutable t)=>t==null?0:Mathf.Min(ExecutionVariants.For(Weapon,HeldTwoHanded,Shielded,t.Physique).lunge,CombatTuning.Live.executeRange);
+    public bool CanExecute=>isActiveAndEnabled && player.enabled && !health.IsDead && !MenuOpen && !player.UsingDoor && !Broken &&
+        (CanInteract || Guarding) && Grounded && Clearance && Finisher!=null && Stamina>=Finisher.stamina*Held.stamina;
+    Vector3 Eye=>player && player.playerCamera?player.playerCamera.transform.position:transform.position+Vector3.up*1.55f;
+    Vector3 Look=>player && player.playerCamera?player.playerCamera.transform.forward:transform.forward;
+    // Lower is better. Aim counts most, then distance, then the body's facing.
+    float Score(IExecutable t,out bool inReach)
+    {
+        var rules=CombatTuning.Live;
+        inReach=false;
+        if(t==null || !t.Open || !ExecutionLedger.FreeFor(t,this))return float.MaxValue;
+        var flat=Vector3.ProjectOnPlane(t.Root.position-transform.position,Vector3.up);
+        float gap=flat.magnitude-t.Radius;
+        float allowed=Weapon || t.BareHanded?ExecuteReach*t.Gap:0;
+        if(allowed<=0 || Mathf.Abs(t.Root.position.y-transform.position.y)>rules.executeStep)return float.MaxValue;
+        float body=Vector3.Angle(transform.forward,flat);
+        if(body>rules.executeArc*.5f)return float.MaxValue;
+        // The step in may close some of the distance, never more than the variant's approach.
+        float approach=ExecuteApproach(t);
+        if(gap>allowed+approach)return float.MaxValue;
+        if(!t.InSight(Eye,transform))return float.MaxValue;
+        inReach=gap<=allowed;
+        float aim=Vector3.Angle(Look,t.Core-Eye);
+        return aim/45f+Mathf.Max(0,gap)/Mathf.Max(.1f,allowed+approach)*.8f+body/Mathf.Max(1,rules.executeArc)*.4f;
+    }
+    // The body a finishing strike would be aimed at, or null. A body already chosen keeps the choice unless another
+    // is clearly better, so two overlapping openings do not flicker between them.
+    public IExecutable Finishable()=>Finishable(out _);
+    public IExecutable Finishable(out bool inReach)
+    {
+        ExecutionLedger.Candidates(candidates);
+        IExecutable best=null;float top=float.MaxValue;bool bestReach=false;
+        if(!ExecutionLedger.Exists(focus))focus=null;
+        float kept=focus!=null?Score(focus,out var keptReach):float.MaxValue;
+        foreach(var t in candidates)
+        {
+            float s=Score(t,out var r);
+            if(s<top){top=s;best=t;bestReach=r;}
+        }
+        if(focus!=null && kept<float.MaxValue && best!=focus && top>kept-.25f){best=focus;top=kept;Score(focus,out bestReach);}
+        focus=best;
+        inReach=bestReach;
+        return best;
+    }
+
+    // --- Commitment ------------------------------------------------------------------------
+    // Deliberate and optional. The approach is a short step along the line already faced; the view is never turned.
+    public bool Execute()
+    {
+        if(DungeonParty.Guest || !CanExecute)return false;
+        var target=Finishable();
+        if(target==null)return false;
+        var variant=ExecutionVariants.For(Weapon,HeldTwoHanded,Shielded,target.Physique);
+        var move=ExecutionVariants.Strike(Finisher,variant);
+        // Clearance: the step in must not pass through a wall. Without room, only a strike already in reach is allowed.
+        var flat=Vector3.ProjectOnPlane(target.Root.position-transform.position,Vector3.up);
+        float gap=flat.magnitude-target.Radius;
+        float allowed=ExecuteReach*target.Gap;
+        float want=Mathf.Max(0,gap-Mathf.Min(variant.standoff,allowed));
+        float room=Room(flat.normalized,want);
+        if(gap-room>allowed+.02f)return false;
+        if(!ExecutionLedger.Reserve(target,this))return false;
+        if(Guarding)Guard(false);
+        executing=true;
+        bool began=Begin(0,true);
+        executing=false;
+        if(!began || Attack==null || Attack.context!=AttackContext.Execution)
+        {
+            ExecutionLedger.Free(target,this);
+            return false;
+        }
+        // The variant's copy of the finisher: its pose, timing and contact window.
+        Attack=move;
+        duration=Attack.duration/Mathf.Clamp(Held.speed*SwingSpeed,.2f,3);
+        DeepClip="Deep_"+Attack.clip;AimClip=(Pitch>0?"Down_":"High_")+Attack.clip;
+        Victim=target;Variant=variant;landed=false;LastExecutionDamage=0;
+        alignDir=flat.normalized;lungeLeft=Mathf.Min(room,variant.lunge);aligned=0;
+        ImmuneFrom=Time.time;ImmuneTo=float.PositiveInfinity;
+        // The opening is held until the blow can land, and no longer; once per break.
+        target.Hold(duration*Attack.active.x+.12f);
+        AudioCuePlayer.Play("Gather",transform.position+Vector3.up,Bus.Combat,.4f,false,60);
+        ExecutionLedger.RaiseCommitted(this,target,variant);
+        return true;
+    }
+    // How far the body can travel along dir before something solid stops it (bodies of creatures do not count).
+    float Room(Vector3 dir,float want)
+    {
+        if(want<=0 || !TryGetComponent<CharacterController>(out var cc))return Mathf.Max(0,want);
+        float r=cc.radius*.95f;
+        var bottom=transform.position+Vector3.up*(r+cc.stepOffset+.02f);
+        var top=transform.position+Vector3.up*Mathf.Max(r+cc.stepOffset+.03f,cc.height-r);
+        var hits=Physics.CapsuleCastAll(bottom,top,r,dir,want,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float free=want;
+        foreach(var h in hits)
+        {
+            if(h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<Health>() || h.collider.GetComponentInParent<LootItem>())continue;
+            if(h.distance<=0)continue;
+            free=Mathf.Min(free,h.distance);
+        }
+        return Mathf.Max(0,free);
+    }
+    // R20.4/R20.5 decision: the player is posed procedurally by DungeonGait from baked strike poses (written to the bones,
+    // not played as Animator clips), so Animator.MatchTarget and Mecanim IK do not apply, and root motion is never used (it would move
+    // the first-person view). Alignment is root-motion-free: a short step through the CharacterController (grounded,
+    // collision-checked, capped by the variant lunge and by Room); the feet are placed on the ground by the gait's own
+    // two-bone leg solver (DungeonGait.Leg) as the body steps, and the
+    // hands by the weapon grip of the baked pose. The view never turns.
+    // The approach: the remaining distance to the variant's standoff, spread over the wind-up, through the character
+    // controller (FirstPersonController.Move). No rotation: the player's view stays where the player put it.
+    Vector3 AlignStep(float dt)
+    {
+        if(Victim==null || landed || Attack==null || !ExecutionImmune || lungeLeft<=0 || Progress>=Attack.active.x || !ExecutionLedger.Exists(Victim))return Vector3.zero;
+        var flat=Vector3.ProjectOnPlane(Victim.Root.position-transform.position,Vector3.up);
+        float gap=flat.magnitude-Victim.Radius;
+        float want=gap-Mathf.Min(Variant.standoff,ExecuteReach*Victim.Gap);
+        if(want<=.005f)return Vector3.zero;
+        float left=Mathf.Max(.02f,(Attack.active.x-Progress)*duration);
+        float step=Mathf.Min(want,lungeLeft,want*Mathf.Clamp01(dt/left*1.6f)+dt*.5f);
+        lungeLeft-=step;aligned+=step;
+        return flat.normalized*step;
+    }
+    public float Aligned=>aligned;
+
+    // --- The blow ------------------------------------------------------------------------
+    // Once per frame while a finishing strike runs: the target must still be there, and the blow lands once.
+    void ExecutionTick()
+    {
+        if(Victim==null || Attack==null || Attack.context!=AttackContext.Execution)return;
+        var t=Victim;
+        if(!ExecutionLedger.Exists(t)){if(!landed)Abandon(ExecutionEnd.TargetLost);return;}
+        // After the blow a body that falls, is removed or carried off is simply done with: the strike completes.
+        if(!landed && (t.Root==null || !t.Root.gameObject.activeInHierarchy || !t.Life || t.Life.IsDead))
+        {
+            Abandon(ExecutionEnd.TargetLost);
+            return;
+        }
+        if(landed || Progress<Attack.active.x)return;
+        // The blow arrives. It must still reach: a body that moved away or something solid between ends it with nothing dealt.
+        var flat=Vector3.ProjectOnPlane(t.Root.position-transform.position,Vector3.up);
+        float gap=flat.magnitude-t.Radius;
+        float reach=Mathf.Max(Weapon?Held.reach:CombatTuning.Live.executeFist,ExecuteReach*t.Gap)+.15f;
+        if(gap>reach || !t.InSight(Eye,transform) || Vector3.Angle(transform.forward,flat)>CombatTuning.Live.executeArc*.5f+15)
+        {
+            Abandon(ExecutionEnd.Misaligned);
+            return;
+        }
+        Land(t);
+    }
+    void Land(IExecutable t)
+    {
+        landed=true;
+        var rules=CombatTuning.Live;
+        // Weapon power through the one calculation (base x grip + attributes + run + gear), the finisher's own scale, the
+        // variant's weight, and the grip's critical and execution coefficients (GripProfile). Then gear, then the body's
+        // own rule (the boss phase cap). Nothing sets health: a body survives what does not exceed it.
+        float power=EquipmentStats.Strike(Held,PhysicalBonus,FinesseBonus,CharacterStats.Points(CharacterStats.Attribute.Intelligence),
+            CharacterStats.Points(CharacterStats.Attribute.Faith),player.RunBonus,bag.DamageBonus).Total;
+        float critical=ExecutionRules.Live.critical*Mathf.Max(.1f,Held.critical)*Mathf.Max(.1f,Held.execution);
+        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*Variant.weight*critical*Edge));
+        amount=GearEffects.Strike(this,t.Life,amount);
+        int cap=Mathf.Max(0,t.Cap(int.MaxValue));
+        amount=Mathf.Min(amount,cap);
+        var point=t.Core;
+        int before=t.Life.CurrentHealth;
+        if(amount>0)t.Life.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger,Attack.knockback*Held.knockback*.3f,null,transform.forward,BodyPart.Body,0));
+        // A body that weighs blows itself (a broken king) may scale the blow after the cap: the phase line still holds.
+        if(!t.Life.IsDead && before-t.Life.CurrentHealth>cap)t.Life.RestoreHealth(before-t.Life.CurrentHealth-cap);
+        int dealt=Mathf.Max(0,before-t.Life.CurrentHealth);
+        LastExecutionDamage=dealt;
+        bool killed=t.Life.IsDead;
+        landedThisSwing=true;
+        Executions++;Confirmed++;
+        float hold=Mathf.Min(Variant.stop>0?Variant.stop:rules.stopHeavy,rules.stopLimit);
+        LastStop=hold;
+        Stop(hold);
+        if(t is MonsterBrain m)m.Stun(hold);
+        WearWeapon(rules.wearHeavy);
+        Stimulus.Emit(point,transform,NoiseKind.Combat);
+        string wound=Wound(Attack,Weapon,true,killed);
+        AudioCuePlayer.Play(wound,point,Bus.Combat,.69f,false,32);
+        AudioCuePlayer.Play("Execute",point,Bus.Combat,.7f,false,20);
+        if(killed && wound!="Fatal")AudioCuePlayer.Play("Fatal",point,Bus.Combat,.3f,false,32);
+        HuntCue.Burst(point,new Color(1,.9f,.5f),16,Vector3.up*.4f);
+        SpellVisual.Impact(point,-transform.forward,Variant.family==ExecutionFamily.Focus?new Color(.55f,.75f,1):new Color(1,.86f,.4f),1.6f);
+        if(t is MonsterBrain brain && Hide(brain.data.tribe) is var (hide,gain))AudioCuePlayer.Play(hide,point,Bus.Combat,gain);
+        Signal(killed?"Defeated":"Finished");
+        if(!GetComponent<NetworkTraveller>())CombatFeedbackUI.ShowHitMarker();
+        // A survivor gathers itself: the hold is let go and it regains composure after its own respite.
+        if(!killed)t.Unhold(true);
+        ExecutionLedger.RaiseImpacted(this,t,dealt,killed);
+        Hit?.Invoke(t.Life,dealt);
+    }
+    // Ends the finishing strike early: the strike plays out as a miss, but immunity, hold and reservation end now.
+    void Abandon(ExecutionEnd why)
+    {
+        var t=Victim;
+        if(t==null)return;
+        EndExecution(why);
+    }
+    // Releases everything a finishing strike holds. Safe to call more than once.
+    void EndExecution(ExecutionEnd why)
+    {
+        var t=Victim;
+        if(t==null)return;
+        Victim=null;
+        ImmuneTo=Time.time;
+        LastEnd=why;
+        if(!landed && t.Life)t.Unhold(false);
+        ExecutionLedger.Free(t,this);
+        ExecutionLedger.RaiseEnded(this,t,why);
+    }
+    // From ClearStrike: whichever way the strike ended. A strike that landed and ran out completed.
+    ExecutionEnd ending=ExecutionEnd.Replaced;
+    void ReleaseVictim()
+    {
+        if(Victim==null)return;
+        EndExecution(landed && ending==ExecutionEnd.Replaced?ExecutionEnd.Completed:ending);
+        ending=ExecutionEnd.Replaced;
+    }
+    void OnDisable()
+    {
+        if(Victim==null)return;
+        ending=pawn?ExecutionEnd.Disconnected:ExecutionEnd.Disabled;
+        ReleaseVictim();
+        ExecutionLedger.FreeAll(this);
+    }
+}

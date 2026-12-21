@@ -1,0 +1,9 @@
+PhaseIIITest.Scaling                     exit 0  III results 14 checks, 0 failures  failLines 0  CSerr 0  14s
+PhaseIIITest.Armory                      exit 0  III results 27 checks, 0 failures  failLines 0  CSerr 0  14s
+PhaseIIITest.Catalog                     exit 0  III results 18 checks, 0 failures  failLines 0  CSerr 0  17s
+SkillsCheck.Presets                      exit 0  SK results 50 checks, 0 failures  failLines 0  CSerr 0  16s
+SkillsCheck.Campaign                     exit 0  SK results 15 checks, 0 failures  failLines 1  CSerr 0  14s
+PhaseIIITest.Enemies                     exit 0  III results 93 checks, 0 failures  failLines 0  CSerr 0  19s
+PhaseIIITest.EnemyReach                  exit 1  III results 0 checks, 1 failures  failLines 0  CSerr 0  18s
+PhaseIIITest.Grips                       exit 0  III results 27 checks, 0 failures  failLines 0  CSerr 0  20s
+DONE

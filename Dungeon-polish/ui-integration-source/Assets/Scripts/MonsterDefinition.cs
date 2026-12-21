@@ -1,0 +1,139 @@
+using UnityEngine;
+
+// New kinds are added at the end: the numbers are serialized.
+public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus, Skeleton, Spider, Knight, Bat, Broodmother }
+public enum Defense { Either, WeaponOnly, UnarmedOnly, None }
+
+[System.Serializable]
+public class MonsterStrike
+{
+    public string id, socket;
+    public int damage;
+    public float minimum, reach, startup, active, recovery, cooldown, advance, turn=35;
+    public float radius, stagger, push, opening=1.2f, weight=1;
+    // Strength when this blow meets a weapon. Zero never clashes: bites, shockwaves.
+    public float clash;
+    // While committed, hits worth less than this neither flinch nor stagger. They still hurt and still build posture.
+    public float armor;
+    [Range(0,1)] public float armorFrom=.35f;
+    public LayerMask targets=~0;
+    public Defense defense;
+    public bool blockable=true;
+    // Sweeps its flanks (a tail, a turning body): thrown only at someone beside or behind it, without turning to face them.
+    public bool flank;
+    public AudioClip cue;
+    public GameObject effect;
+    public float Duration=>startup+active+recovery;
+    public bool Eligible(bool armed)=>defense==Defense.Either || defense==(armed?Defense.WeaponOnly:Defense.UnarmedOnly);
+}
+
+[System.Serializable]
+public class Harvest
+{
+    public ItemDefinition item;
+    [Min(1)] public int min=1,max=1;
+    [Range(0,1)] public float chance=1;
+    public int firstCycle;
+    public bool guaranteed;
+}
+
+[CreateAssetMenu(menuName="Dungeon/Monster")]
+public sealed class MonsterDefinition : ScriptableObject
+{
+    public Tribe tribe;
+    // A kind that wears another kind's body (its rig, hit regions, gait and voice): the Skeleton wears the Scavenger's.
+    public bool borrowed;
+    public Tribe frame;
+    public Tribe Body=>borrowed?frame:tribe;
+    // Carried this far above the floor on wings: its body is really up there, so plates, cords and covers never feel it.
+    [Min(0)] public float aloft;
+    // Its voice, as a multiple of the pitch of the body it wears.
+    [Min(.1f)] public float pitch=1;
+    // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").
+    public string voice="";
+    public string Voice=>string.IsNullOrEmpty(voice)?Body.ToString():voice;
+    public string title;
+    public GameObject prefab;
+    public AnimationClip[] clips;
+    public int hp, concurrent=1;
+    public float height,radius,speed,poise,poiseDecay=6,resist,carveSeconds;
+    public float sight=15, fov=135, memory=4, leash=26, patrol=3, turnSpeed=240;
+    // Ears: 0 deaf, 1 ordinary. Share of sight kept in the dark. Extra angle seen only close by.
+    // How far beyond its leash a sound may draw it, as a multiple.
+    [Min(0)] public float hearing=1;
+    [Range(0,1)] public float darkSight=.6f;
+    // Phase X: feet that read the rock. 0 feels nothing; 1 feels a tremor as far as it carries (see GroundShake).
+    [Min(0)] public float groundSense;
+    [Range(0,120)] public float peripheral=35;
+    [Min(0)] public float reachOut=1;
+    // Picks up unattended valuables within this many metres and carries them to its den. Zero: no interest.
+    public bool thief;
+    [Min(0)] public float greed=9;
+    // Kin within this range are told where an intruder was seen.
+    [Min(0)] public float callRange;
+    // Breaks off once when its health falls to this share, for this long.
+    [Range(0,1)] public float fleeAt;
+    [Min(0)] public float fleeSeconds=5;
+    // Shadows a quarry at this distance before committing, for at most this long. Zero: goes straight in.
+    [Min(0)] public float stalk;
+    [Min(0)] public float stalkSeconds=5;
+    // Holds this radius round its den: warns an intruder first, and does not follow one out of it. Zero: no ground of its own.
+    [Min(0)] public float territory;
+    [Min(0)] public float warnSeconds=2.5f,warnRange=7;
+    // Slips behind cover at first sight and springs once the quarry is known to be within this many metres. Zero: never lies in wait.
+    [Min(0)] public float ambush;
+    [Min(0)] public float ambushSeconds=10;
+    // Works the latch of an ordinary shut door. Barred and mechanism-driven gates stop everything.
+    public bool opensDoors;
+    // A light that appears in view draws it this strongly (0: indifferent). Added to suspicion like a sound.
+    [Range(0,1)] public float lightCuriosity;
+    // Dislike of standing in light, 0-1: a stalker keeps this much further off a lit quarry and will not use a turned back while lit itself.
+    [Range(0,1)] public float lightShy;
+    // Share of a finishing strike's usual reach that still lands on this body, and whether bare hands can finish it at all.
+    [Range(0,1.5f)] public float finishGap=1;
+    public bool finishUnarmed=true;
+    public bool showHealth=true;
+    // Chance to give ground on seeing a strike wound up within reach. Zero never reacts.
+    [Range(0,1)] public float caution;
+    // How readily it turns to a different player: 0 keeps its first target until it is lost, 2 chases every opening.
+    [Range(0,2)] public float fickle=1;
+    // Extra pull toward a wounded player, per missing fraction of their health.
+    [Min(0)] public float preyOnWounded;
+    // May be ended by a finishing strike when broken and nearly dead.
+    public bool executable=true;
+    // What a hit to each region is worth. Empty uses the tribe's anatomy.
+    public PartRule[] parts;
+    static readonly PartRule[] scavenger={new(BodyPart.Head,1.5f,1.3f,1.5f),new(BodyPart.Limb,.75f,.8f,.8f)};
+    static readonly PartRule[] hound={new(BodyPart.Head,1.4f,1.3f,1.4f),new(BodyPart.Shoulder,1,1.25f,1),new(BodyPart.Hind,.85f,1.1f,1.2f),new(BodyPart.Limb,.75f,.8f,.8f)};
+    static readonly PartRule[] brute={new(BodyPart.Head,1.35f,1.25f,1.2f),new(BodyPart.Joint,1.25f,1.4f,1.3f),new(BodyPart.Plate,.6f,.7f,.5f),new(BodyPart.Limb,.8f,.9f,.8f)};
+    public PartRule Rule(BodyPart part)
+    {
+        var rules=parts!=null && parts.Length>0?parts:Body==Tribe.Hound?hound:Body==Tribe.Brute?brute:scavenger;
+        foreach(var r in rules)if(r.part==part)return r;
+        return PartRule.Even;
+    }
+    // Seconds a beast holds its nerve after giving ground once, so pressure is never answered by endless retreat.
+    [Min(0)] public float nerve=3;
+    public MonsterStrike[] attacks;
+    public Harvest[] harvest;
+}
+
+public readonly struct CombatImpact
+{
+    public readonly Transform source;
+    public readonly Vector3 point, direction;
+    public readonly string id, kind;
+    public readonly MonsterStrike strike;
+    public readonly int damage;
+    public readonly float stagger,push;
+    // Region struck and how much of the usual posture pressure the hit carries.
+    public readonly BodyPart part;
+    public readonly float pressure;
+    public CombatImpact(Transform actor,Vector3 contact,string attack,string type,int amount,float stun,float impulse,MonsterStrike monster=null,Vector3 travel=default,
+        BodyPart region=BodyPart.Body,float posture=1)
+    {
+        part=region;pressure=posture;
+        source=actor; point=contact; direction=travel.sqrMagnitude>.00001f?travel.normalized:(contact-actor.position).normalized;
+        id=attack; kind=type; damage=amount; stagger=stun; push=impulse; strike=monster;
+    }
+}

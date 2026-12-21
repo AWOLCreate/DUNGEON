@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: SovereignFeet
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.set.sovereign.feet
+  displayName: Sovereign Sabatons
+  description: Plated boots with brass bands.
+  rarity: Rare
+  icon: {fileID: 2800000, guid: d2012ebe486170f40b95337485a32cc4, type: 2}
+  category: 3
+  slot: 7
+  worldPrefab: {fileID: 8404376789908861077, guid: 54ec1cfb3ed7bf64b89197628632e880, type: 3}
+  equippedModel: {fileID: 4792862127054750464, guid: f74503895cd14824180521b24ab9909f, type: 3}
+  weight: 3
+  value: 90
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.03
+  blockBonus: 0
+  durability: 150
+  clash: 1
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: sovereign
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}

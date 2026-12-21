@@ -1,0 +1,8 @@
+UiShots script 'title', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'title', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

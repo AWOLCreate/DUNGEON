@@ -388,6 +388,9 @@ public static partial class SuperCheck
         tough.posture.Add(tough.posture.maximum+1,tough.transform.position);
         foreach(var _ in Wait(.3f))yield return null;
         bool skull=ExecutionMark.Marked(tough);
+        // As a player would: press once the opening is offered and the hands are free (the previous step can leave a recovery).
+        foreach(var _ in TrialWait.Until(()=>c.CanInteract && c.Finishable()!=null,2f))yield return null;
+        Data($"EXEC offered {(c.Finishable()!=null)}, can act {c.CanInteract}, phase {c.Phase}, distance {Vector3.Distance(p.transform.position,tough.transform.position):F2}");
         bool begun=c.Execute();
         float from=c.ImmuneFrom;bool immuneDuring=c.ExecutionImmune;
         foreach(var _ in TrialWait.Until(()=>c.Attack==null || c.Attack.context!=AttackContext.Execution,6f))yield return null;
@@ -398,7 +401,7 @@ public static partial class SuperCheck
         float ready=Time.time-done;
         bool back=c.CanInteract && !c.ExecutionImmune && ExecutionLedger.Holder(tough)==null;
         Data($"EXEC back to combat {ready:F2} s after the strike ended (phase {c.Phase})");
-        Ok(skull && begun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && !tough.Life.IsDead && c.LastExecutionDamage>0,$"[A15] the skull shows ({skull}); the execution completes on a survivor: {c.LastExecutionDamage} critical damage, {tough.Life.CurrentHealth}/4000 left");
+        Ok(skull && begun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && !tough.Life.IsDead && c.LastExecutionDamage>0,$"[A15] the skull shows ({skull}); begun {begun}; the execution completes on a survivor: {c.LastExecutionDamage} critical damage, {tough.Life.CurrentHealth}/4000 left");
         Ok(immuneDuring && window>0 && window<4 && back,$"[A15] immunity exactly while executing ({window:F2} s, from commitment to completion), then back to combat (can act {c.CanInteract}, immune {c.ExecutionImmune}); variant for the sword: {variant}");
         Object.Destroy(tough.gameObject);
         // R1.26: a low target executed as well (the Hollow Hound).
@@ -409,10 +412,11 @@ public static partial class SuperCheck
         low.transform.position=p.transform.position+p.transform.forward*(.55f+low.Size);Physics.SyncTransforms();
         low.posture.Add(low.posture.maximum+1,low.transform.position);
         foreach(var _ in Wait(.3f))yield return null;
+        foreach(var _ in TrialWait.Until(()=>c.CanInteract && c.Finishable()!=null,2f))yield return null;
         bool lowSkull=ExecutionMark.Marked(low),lowBegun=c.Execute();
         foreach(var _ in TrialWait.Until(()=>c.Attack==null || c.Attack.context!=AttackContext.Execution,6f))yield return null;
         var lowVariant=ExecutionVariants.For(c.Weapon,c.HeldTwoHanded,c.Shielded,low.Physique);
-        Ok(lowSkull && lowBegun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && c.LastExecutionDamage>0,$"[A15][R1.26] a low target (Hollow Hound, size {low.Size:F2}) is executed too: {c.LastEnd}, {c.LastExecutionDamage} damage, variant {lowVariant}");
+        Ok(lowSkull && lowBegun && c.LastEnd==ExecutionEnd.Completed && c.ExecutionLanded && c.LastExecutionDamage>0,$"[A15][R1.26] a low target (Hollow Hound, size {low.Size:F2}) is executed too: skull {lowSkull}, begun {lowBegun}, landed {c.ExecutionLanded}, {c.LastEnd}, {c.LastExecutionDamage} damage, variant {lowVariant}");
         Object.Destroy(low.gameObject);
     }
 
@@ -623,8 +627,14 @@ public static partial class SuperCheck
     {
         var at=OpenFloor(out float yaw);
         var results=new List<string>();bool okA=false,okB=false;
+        // The rule is tested on a quiet floor: by now (after A20's night) roaming creatures can reach the open floor and hit the
+        // player mid-carve, which breaks the carve off (QC408 seed 3). The bystanders are stilled for the test and woken after.
+        var hushed=Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None).Where(m=>m && m.enabled && (m.transform.position-at).sqrMagnitude<50*50).ToList();
+        foreach(var m in hushed)m.enabled=false;
+        Data($"HARVEST {hushed.Count} bystanders within 50 m stilled for the test");
         foreach(bool playerFirst in new[]{false,true})
         {
+            float hp0=hp.CurrentHealth;
             Feet(at);p.transform.rotation=Quaternion.Euler(0,yaw,0);
             var brute=Make("Brute",at+p.transform.forward*8,-p.transform.forward);
             var prey=Make("Scavenger",at+p.transform.forward*5,p.transform.forward);
@@ -651,12 +661,13 @@ public static partial class SuperCheck
             }
             int gained=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Length-loot;
             var right=KillCredit.Of(prey);
-            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible before the carve {elig}, player damage {pdmg}, after {(right?right.playerDamage+(right.Eligible?" eligible":" spent"):"no record")}, CanCarve {can}, carved {began}, items {gained}, second carve {again}");
+            results.Add($"{(playerFirst?"player hit first":"untouched")}: eligible before the carve {elig}, player damage {pdmg}, after {(right?right.playerDamage+(right.Eligible?" eligible":" spent"):"no record")}, CanCarve {can}, carved {began}, items {gained}, second carve {again}, player hurt meanwhile {hp0-hp.CurrentHealth:0}");
             if(playerFirst)okB=elig && pdmg>0 && can && began && gained>0 && !again;else okA=!elig && !can && !began && gained==0;
             Object.Destroy(brute.gameObject);if(prey)Object.Destroy(prey.gameObject);
             foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if(l && (l.transform.position-at).sqrMagnitude<400 && !bag.items.Any(i=>i==l.GetData()))Object.Destroy(l.gameObject);
             foreach(var _ in Wait(.5f))yield return null;
         }
+        foreach(var m in hushed)if(m)m.enabled=true;
         foreach(var r in results)Data("HARVEST "+r);
         Ok(okA,"[A21] a monster kills an untouched creature: no harvest, so nothing that could count toward the quota: "+results[0]);
         Ok(okB,"[A22] after player damage, the harvest happens exactly once (the second carve is refused): "+results[1]);

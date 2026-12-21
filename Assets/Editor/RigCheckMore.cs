@@ -440,17 +440,21 @@ public static partial class RigCheck
         foreach(var (name,dir) in new[]{("front",Vector3.forward),("rear",Vector3.back),("left",Vector3.left),("right",Vector3.right)})
         {
             react.Judge(Mathf.RoundToInt(hp.maxHealth*.3f),0,false,dir);
-            Vector4 most=default;Vector3 hips0=FromHipsRoot();float moved=0;Vector3 at0=default;
+            Vector4 most=default;Vector3 hips0=FromHipsRoot();float moved=0;Vector3 at0=default;float tall=0,far=0;Vector3 atFar=default;
             for(float end=Time.time+.7f;Time.time<end;)
             {
                 var d=g.DriveShown;if(Mathf.Abs(d.y)>Mathf.Abs(most.y))most.y=d.y;if(d.w>most.w)most.w=d.w;
-                var now=FromHipsRoot()-hips0;if(now.magnitude>moved){moved=now.magnitude;at0=now;}
+                // Where the pelvis is furthest over the ground from where the blow found it; its height is told apart.
+                var now=FromHipsRoot()-hips0;float flat=new Vector2(now.x,now.z).magnitude;if(flat>moved){moved=flat;at0=now;}
+                if(Mathf.Abs(now.y)>Mathf.Abs(tall))tall=now.y;
+                // The earlier measure, kept in the note: the frame furthest in all three directions, height included.
+                if(now.magnitude>far){far=now.magnitude;atFar=now;}
                 view.Add(cam);
                 if(end-Time.time<.6f && end-Time.time>.58f)Shots("More_Hit_"+name,false);
                 yield return null;
             }
             most.x=at0.x;most.z=at0.z;tilt[name]=most;
-            Note($"more blow from the {name} ({react.Last}, side {react.LastSide}): pelvis gives {at0.x*100:F1} cm right, {at0.z*100:F1} cm ahead, lowers {most.w*100:F1} cm, hips turn {most.y:F1} deg");
+            Note($"more blow from the {name} ({react.Last}, side {react.LastSide}): pelvis gives {at0.x*100:F1} cm right, {at0.z*100:F1} cm ahead, lowers {most.w*100:F1} cm (pelvis height changes {tall*100:F1} cm at most; in the frame furthest in every direction, height included, it is {atFar.x*100:F1} cm right, {atFar.z*100:F1} ahead, {atFar.y*100:F1} up), hips turn {most.y:F1} deg");
             foreach(var _ in Seconds(.5f))yield return null;
         }
         Ok(tilt["front"].z<-.005f && tilt["rear"].z>.005f && tilt["left"].x>.005f && tilt["right"].x<-.005f,

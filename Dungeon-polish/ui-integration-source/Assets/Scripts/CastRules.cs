@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+
+// Super-prompt sections 16-18: how each ability is activated, sustained and interrupted. One explicit rule per ability;
+// nothing is inferred from a cost. Press is the default: Hold, Toggle and Charge are named here, one by one.
+public enum CastMode { Press, Hold, Toggle, Charge }
+// Where an attempt is. One caster holds one attempt at a time; AbilityCaster is the only writer.
+public enum CastStage { None, Requested, Buffered, Windup, Committed, Executing, Sustained, Recovery, Terminal }
+// How an attempt ended. Rejected: validation said no and nothing was paid. Expired: a buffered press ran out of time.
+// Cancelled: the caster's own doing (release of a channel is Completed; gear that no longer fits at commitment is
+// Cancelled, paid back in full). Interrupted: something else broke it. SpawnFailed: committed, but the world gave the
+// effect nowhere to be; paid back in full.
+public enum CastEnd { None, Completed, Rejected, Expired, Cancelled, Interrupted, SpawnFailed }
+
+[System.Serializable]
+public sealed class CastRule
+{
+    [UnityEngine.Tooltip("Ability id.")] public string id;
+    public CastMode mode;
+    // Toggle: mana per second while it is on. Hold: resource per second while held, paid pulse by pulse.
+    public float drain;
+    // Hold: seconds between pulses after the first, and the share of the ability's amount each one carries.
+    public float tick=.5f, pulse=.5f;
+    // Charge: seconds of holding past the wind-up for a full charge, and what a full charge adds to damage and posture.
+    public float chargeTime, chargeBonus;
+    // Any blow that lands breaks the wind-up. Otherwise only a stagger, a stun or death does: a light blow is ridden out.
+    public bool fragile;
+    // Toggle: it stays on when the hands change (it needs no conduit to keep going).
+    public bool persists=true;
+}
+
+public static class CastRules
+{
+    // Starting values live in CastTuning (Inspector): the one input buffer, when a wind-up is vulnerable, the waits.
+    public static float Buffer=>CastTuning.Live.buffer;
+    public static float FragileFrom=>CastTuning.Live.fragileFrom;
+    public static float FailWait=>CastTuning.Live.failWait;
+    public static float InterruptWait=>CastTuning.Live.interruptWait;
+    static CastRule Named(string id){foreach(var r in CastTuning.Live.rules)if(r!=null && r.id==id)return r;return null;}
+    static readonly Dictionary<string,CastRule> made=new();
+    public static CastRule For(AbilityDefinition a)
+    {
+        if(a==null)return null;
+        var r=Named(a.id);
+        if(r!=null)
+        {
+            return r;
+        }
+        if(!made.TryGetValue(a.id,out r))made[a.id]=r=new CastRule{id=a.id,mode=CastMode.Press};
+        return r;
+    }
+    // Any blow breaks it: said so by its rule, or by the length of its wind-up. (The tuning asset is never written to.)
+    public static bool Fragile(AbilityDefinition a)=>a!=null && (For(a).fragile || a.castTime>=FragileFrom);
+    public static CastMode Mode(AbilityDefinition a)=>a==null?CastMode.Press:For(a).mode;
+    // What the key does, for the spell menu and the controls page.
+    public static string Contract(AbilityDefinition a)
+    {
+        var r=For(a);
+        return r.mode switch
+        {
+            CastMode.Hold=>$"Hold: starts on the press and keeps going while the key is held ({r.drain:0.#} {a.resource.ToString().ToLower()} a second). A tap gives the first pull.",
+            CastMode.Toggle=>$"Toggle: press to start, press again to stop. Feeds on {r.drain:0.##} mana a second and ends when the mana is gone.",
+            CastMode.Charge=>$"Charge: a tap strikes after the wind-up. Hold up to {r.chargeTime:0.#} s longer for up to {r.chargeBonus:P0} more, and let go to strike.",
+            _=>"Press: one cast for one press. Letting go does not take it back."
+        };
+    }
+    public static string Interruptions(AbilityDefinition a)
+    {
+        var r=For(a);
+        string windup=Fragile(a)?"Any blow that lands breaks the wind-up":"A light blow is ridden out; a stagger breaks the wind-up";
+        string after=r.mode switch
+        {
+            CastMode.Hold=>"; the channel ends on release, when the resource runs out, on a stagger or when the target is lost",
+            CastMode.Toggle=>"; once lit it stays through blows and ends on the second press, at no mana, or on death",
+            _=>"; once released it cannot be stopped"
+        };
+        return windup+after+".";
+    }
+    // What happens when the hands change.
+    public static string EquipmentLoss(AbilityDefinition a)
+    {
+        var r=For(a);
+        if(r.mode==CastMode.Toggle)return r.persists?"Stays on when the hands change.":"Ends when the hands no longer fit.";
+        if(a.requirement==AbilityRequirement.None)return "Needs nothing in the hands.";
+        return r.mode==CastMode.Hold?"Checked again at release and at every pull: the channel ends if the hands no longer fit. What has left the hand flies on."
+            :"Checked again at release: if the hands no longer fit, nothing is cast and nothing is paid. What has left the hand flies on.";
+    }
+    // The catalogue's own words, except where the activation changed what they say.
+    public static string Describe(AbilityDefinition a)=>a.id=="mage_light"
+        ?"A pale orb rises over your shoulder and follows you for as long as you feed it. Press again to let it go."
+        :a.description;
+}

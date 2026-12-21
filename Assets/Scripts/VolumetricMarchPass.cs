@@ -11,6 +11,7 @@ using UnityEngine.Rendering.Universal;
 public sealed class VolumetricMarchPass : ScriptableRenderPass
 {
     readonly Material material;
+    static readonly int IdFogTexel=Shader.PropertyToID("_FogTexel");
     public int downsample=2;
     sealed class MarchData{public Material material;}
     sealed class CompositeData{public Material material;public TextureHandle fog;}
@@ -30,6 +31,8 @@ public sealed class VolumetricMarchPass : ScriptableRenderPass
         desc.width=Mathf.Max(1,desc.width/Mathf.Max(1,downsample));desc.height=Mathf.Max(1,desc.height/Mathf.Max(1,downsample));
         desc.depthBufferBits=0;desc.msaaSamples=1;desc.graphicsFormat=GraphicsFormat.R16G16B16A16_SFloat;desc.depthStencilFormat=GraphicsFormat.None;
         var fog=UniversalRenderer.CreateRenderGraphTexture(graph,desc,"_VolumetricMarch",false,FilterMode.Bilinear);
+        // The composite finds the four scattering texels round each pixel by this.
+        material.SetVector(IdFogTexel,new Vector4(1f/desc.width,1f/desc.height,desc.width,desc.height));
         using(var builder=graph.AddRasterRenderPass<MarchData>("Volumetric march",out var data))
         {
             data.material=material;
@@ -42,6 +45,8 @@ public sealed class VolumetricMarchPass : ScriptableRenderPass
         {
             data.material=material;data.fog=fog;
             builder.UseTexture(fog);
+            if(resources.cameraDepthTexture.IsValid())builder.UseTexture(resources.cameraDepthTexture);
+            builder.UseAllGlobalTextures(true);
             builder.SetRenderAttachment(resources.activeColorTexture,0);
             builder.SetRenderFunc((CompositeData d,RasterGraphContext ctx)=>Blitter.BlitTexture(ctx.cmd,d.fog,new Vector4(1,1,0,0),d.material,1));
         }

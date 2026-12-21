@@ -1,0 +1,12 @@
+UiShots script 'title', seed 3, 1600x1000, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate saved 1600x1000
+errors and exceptions logged: 1
+UISHOTS done
+UiShots script 'title', seed 3, 1600x1000, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate saved 1600x1000
+errors and exceptions logged: 0
+UISHOTS done
+UiShots script 'title', seed 3, 1600x1000, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate saved 1600x1000
+errors and exceptions logged: 0
+UISHOTS done

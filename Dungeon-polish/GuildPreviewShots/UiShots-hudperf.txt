@@ -1,0 +1,15 @@
+UiShots script 'hudperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+HUD comparison round 1 legacy frames 1315, median 2.39 ms, p99 14.99 ms, GCs 16
+HUD comparison round 1 guild frames 1462, median 2.49 ms, p99 8.02 ms, GCs 21
+HUD comparison round 2 legacy frames 1501, median 2.21 ms, p99 12.61 ms, GCs 19
+HUD comparison round 2 guild frames 1573, median 2.30 ms, p99 10.94 ms, GCs 23
+HUD comparison round 3 legacy frames 1386, median 2.42 ms, p99 12.89 ms, GCs 17
+shot hud_perf_legacy saved 1280x720
+HUD comparison round 3 guild frames 1308, median 2.61 ms, p99 12.63 ms, GCs 19
+shot hud_perf_guild saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: HeavyCrossbow
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.crossbow.heavy
+  displayName: Heavy Crossbow
+  description: 'A heavy crossbow spanned with a crank. Two hands only: slow to span,
+    but it holds the bolt without effort and hits far harder than a bow. Shoots crossbow
+    bolts. Strength 6 (5 is enough in both hands).'
+  rarity: 
+  icon: {fileID: 2800000, guid: 067b8f10961916d45b639a598941f9c6, type: 2}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 1522966875194337435, guid: 423a2c479be1de84f9170cee74839a9b, type: 3}
+  equippedModel: {fileID: 3932634011853964287, guid: a758ea3587d11d247a9057ed56f4527d, type: 3}
+  weight: 7
+  value: 210
+  stackLimit: 1
+  weapon: 8
+  twoHanded: 1
+  paired: 0
+  ammo: dungeon.Bolt
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 11400000, guid: edf233b93d6b40b4fb9ac3ad0ba9b901, type: 2}
+  damage: 40
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.45
+  reach: 1.2
+  defense: 0
+  blockBonus: 0
+  durability: 200
+  clash: 0.4
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.1
+  sweepEnd: 0.8
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 8300000, guid: a487f4d264f71e94e8a4e6e730b48c2c, type: 3}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 6
+  needDexterity: 0
+  starterCost: 60
+  outfit: 
+  handRule: 3
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0

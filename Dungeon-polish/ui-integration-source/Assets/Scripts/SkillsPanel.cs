@@ -1,0 +1,383 @@
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Skills & Magic menu (K). Choose a starting preset once, see every ability, equip four, buy new ones at the guild.
+[DefaultExecutionOrder(-150)]
+public sealed class SkillsPanel : MonoBehaviour
+{
+    public KeyCode toggleKey=KeyCode.K;
+    Inventory bag;
+    CombatController combat;
+    CursorLockMode savedLock;
+    bool savedVisible, open, merchant;
+    int selected, tab;
+    readonly int[] pending=new int[CharacterStats.Count];
+    Vector2 scroll;
+    string notice="",naming;
+    bool typing;
+    GUIStyle title,label,small,dim;
+    static readonly Color Brass=UiGuild.Sun;
+    static readonly Color Slate=new(.115f,.14f,.21f);
+    public bool IsOpen=>open;
+    public bool AtMerchant=>open && merchant;
+    static void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
+    void Awake(){bag=GetComponent<Inventory>();combat=GetComponent<CombatController>();}
+    void OnDisable(){Close();}
+    public void Close()
+    {
+        if(!open)return;
+        open=false;
+        merchant=false;
+        System.Array.Clear(pending,0,pending.Length);
+        if(combat)combat.MenuOpen=false;
+        AudioCuePlayer.UI("PackClose");
+        Cursor.lockState=savedLock;Cursor.visible=savedVisible;
+    }
+    // Opened from the Spellwright's Lectern: the trading buttons work.
+    public bool OpenAtMerchant()
+    {
+        if(!open)Toggle();
+        if(!open)return false;
+        merchant=true;
+        if(tab!=1)tab=0;
+        return true;
+    }
+    // Opened from a camp station on a given page (0 skills, 1 character).
+    public bool OpenAt(int page)
+    {
+        if(!open)Toggle();
+        if(!open)return false;
+        tab=page;
+        return true;
+    }
+    public void Toggle()
+    {
+        if(open){Close();return;}
+        if(!combat || combat.MenuOpen || !combat.TryOpenMenu())return;
+        savedLock=Cursor.lockState;savedVisible=Cursor.visible;
+        open=true;combat.MenuOpen=true;
+        Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        notice="";
+        AudioCuePlayer.UI("PackOpen");
+    }
+    void Update()
+    {
+        if(DungeonParty.Menu || !combat)return;
+        if(combat.Phase==CombatPhase.Disabled){Close();return;}
+        if(GameKeys.Down(toggleKey) && !(open && typing) && !Rebinding)Toggle();
+        if(!open)typing=false;
+        if(open && GameKeys.Down(KeyCode.Escape) && !Rebinding)Close();
+        if(!open || tab!=2)binding=-1;
+    }
+    bool Button(Rect rect,string text,bool active=false,bool enabled=true)
+    {
+        if(active && enabled)return GuildSheet.Tab(rect,text,true);
+        Fill(rect,!enabled?UiGuild.Ink:rect.Contains(Event.current.mousePosition)?UiGuild.Lapis:new Color(.13f,.15f,.22f));
+        GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,enabled?label:dim);
+        bool clicked=GUI.Button(rect,"",GUIStyle.none) && enabled;
+        if(clicked)AudioCuePlayer.UI("Select",.18f);
+        return clicked;
+    }
+    void Say(bool ok,string message){notice=message;AudioCuePlayer.UI(ok?"Equip":"Denied");}
+    public void Hear(string message,bool ok)=>Say(ok,message);
+    void OnGUI()
+    {
+        if(!open || !combat || DungeonParty.Menu)return;
+        title??=new GUIStyle(GUI.skin.label){fontSize=25,fontStyle=FontStyle.Bold,normal={textColor=Brass}};
+        label??=new GUIStyle(GUI.skin.label){fontSize=14,wordWrap=true,normal={textColor=Color.white}};
+        small??=new GUIStyle(label){fontSize=12,normal={textColor=Brass}};
+        dim??=new GUIStyle(label){normal={textColor=UiGuild.Silver}};
+        GUI.depth=-200;
+        var matrix=GUI.matrix;
+        float scale=Mathf.Min(Screen.width/920f,Screen.height/610f,1.35f);
+        GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width/2f-442*scale,Screen.height/2f-282*scale,0),Quaternion.identity,Vector3.one*scale);
+        GuildSheet.Frame(new Rect(0,0,884,564));
+        string heading=CharacterSkills.Preset==StartingPreset.None?"Starting kit":tab==1?"Character":tab==2?"Controls":StartingArmory.Enabled && !StartingArmory.Claimed?"Starting armory":"Skills & magic";
+        UiGuild.Heading(25,15,heading,null,25,1);
+        if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
+        if(CharacterSkills.Preset==StartingPreset.None)Presets();
+        else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)
+        {
+            // Attributes and the kit are set together before setting out (spec 30, 41, 42): the Character page stays reachable.
+            if(Button(new Rect(452,19,84,32),"Armory",tab!=1))tab=0;
+            if(Button(new Rect(540,19,124,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(tab==1)Character();else ArmoryPanel.Draw(bag,Say);
+        }
+        else
+        {
+            if(Button(new Rect(452,19,84,32),"Skills",tab==0))tab=0;
+            if(Button(new Rect(540,19,124,32),CharacterProgress.Unspent>0?$"Character ({CharacterProgress.Unspent})":"Character",tab==1))tab=1;
+            if(Button(new Rect(668,19,90,32),"Controls",tab==2))tab=2;
+            if(tab==0)Library();
+            else if(tab==2)Controls();
+            else Character();
+        }
+        GUI.Label(new Rect(24,526,836,26),notice,small);
+        GUI.matrix=matrix;
+    }
+    // RR-004 and RR-011: the presets are starting kits. Each card says what it suggests (a skill, a kit and its weight, and
+    // the Armory budget it uses); the Armory comes next, where every piece and the skill can be changed.
+    void Presets()
+    {
+        bool armory=StartingArmory.Enabled;
+        GUI.Label(new Rect(24,64,830,44),armory?"Choose a starting kit. It is a starting point, not a class: next, in the Armory, you can change every piece and the skill, and any ability can be learned later.":"Choose a starting kit. It is a starting point, not a class: any ability can be learned later, whatever you choose. You choose once.",label);
+        var options=new[]{
+            (StartingPreset.Knight,"Knight's kit","Sword, ward and mail. Holds the line and breaks posture."),
+            (StartingPreset.Mage,"Mage's kit","Staff and robes that strengthen arcane abilities. Fights at range on mana."),
+            (StartingPreset.Priest,"Priest's kit","Mace, holy symbol and padded vestments. Heals and endures."),
+            (StartingPreset.Thief,"Thief's kit","Daggers, leathers, lockpicks, smoke and caltrops. Strikes from behind, opens what is locked.")};
+        for(int i=0;i<options.Length;i++)
+        {
+            var (preset,name,text)=options[i];
+            var r=new Rect(24+i*209,124,201,300);
+            Fill(r,Slate);
+            UiGuild.Rule(r.x+10,r.y,r.width-20,.85f,UiGuild.Lapis);
+            GUI.Label(new Rect(r.x+12,r.y+10,184,34),name,new GUIStyle(title){fontSize=20});
+            GUI.Label(new Rect(r.x+12,r.y+46,180,64),text,small);
+            var kit=StartingArmory.Suggest(preset);
+            string skill=armory?(string.IsNullOrEmpty(kit.skill)?"Your pick, in the Armory":AbilityLibrary.Get(kit.skill)?.displayName??kit.skill):AbilityLibrary.Get(AbilityLibrary.StartingAbility(preset))?.displayName;
+            string pieces=string.Join(", ",kit.Items.Take(5).Select(d=>d.displayName));
+            GUI.Label(new Rect(r.x+12,r.y+114,180,20),"Suggested skill",dim);
+            GUI.Label(new Rect(r.x+12,r.y+132,180,22),skill,label);
+            GUI.Label(new Rect(r.x+12,r.y+158,180,20),armory?$"Kit: {kit.Cost} of {StartingArmory.Budget} credits, {kit.Weight:0.#} lb":"Kit",dim);
+            GUI.Label(new Rect(r.x+12,r.y+176,180,66),pieces,small);
+            if(Button(new Rect(r.x+12,r.y+246,177,40),armory?"Start from this kit":"Begin with this kit",true))
+                Say(CharacterSkills.ChoosePreset(preset,bag,out notice),notice);
+        }
+    }
+    // Attributes: plan with + and -, see the result, then confirm or cancel. Nothing is spent until Confirm.
+    void Character()
+    {
+        bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
+        int planned=pending.Sum();
+        int free=CharacterProgress.Unspent-planned;
+        var hp=GetComponent<Health>();
+        GUI.Label(new Rect(24,489,60,24),"Name",dim);
+        GUI.SetNextControlName("charname");
+        naming??=CharacterSkills.Name;
+        naming=GUI.TextField(new Rect(76,487,190,26),naming,CharacterSkills.NameLimit);
+        typing=GUI.GetNameOfFocusedControl()=="charname";
+        if(Button(new Rect(272,487,96,26),"Set name",false,naming.Trim()!=CharacterSkills.Name)){bool ok=CharacterSkills.Rename(naming,out notice);if(ok){naming=CharacterSkills.Name;DungeonParty.TakeName();}Say(ok,notice);}
+        GUI.Label(new Rect(24,62,520,22),$"{CharacterSkills.Name}, started as {CharacterSkills.Preset}     Points to spend: {free}     Earned in total: {CharacterProgress.Earned}",small);
+        GUI.Label(new Rect(24,84,520,22),$"Each successful quota campaign grants {CharacterProgress.CampaignReward} points. Early points in an attribute count the most.",dim);
+        for(int i=0;i<CharacterStats.Count;i++)
+        {
+            float y=118+i*52;
+            int have=CharacterStats.Base+CharacterProgress.Allocated(i);
+            Fill(new Rect(24,y,520,46),Slate);
+            GUI.Label(new Rect(36,y+3,150,22),((CharacterStats.Attribute)i).ToString(),label);
+            GUI.Label(new Rect(36,y+23,330,22),CharacterStats.Meaning[i],dim);
+            GUI.Label(new Rect(372,y+12,70,22),pending[i]>0?$"{have} +{pending[i]}":have.ToString(),pending[i]>0?small:label);
+            if(Button(new Rect(446,y+8,40,30),"-",false,pending[i]>0))pending[i]--;
+            if(Button(new Rect(492,y+8,40,30),"+",false,free>0))pending[i]++;
+        }
+        GUI.Label(new Rect(566,62,294,22),planned>0?"WITH PLANNED POINTS":"FROM ATTRIBUTES",small);
+        GUI.Label(new Rect(566,86,294,190),CharacterStats.Describe(pending),label);
+        GUI.Label(new Rect(566,282,294,110),
+            $"Health   {(hp?hp.CurrentHealth:0)} / {(hp?hp.maxHealth:0)}\n"+
+            $"Stamina   {Mathf.CeilToInt(combat.Stamina)} / {combat.MaxStamina:0}\n"+
+            $"Mana   {Mathf.FloorToInt(combat.Mana)} / {combat.MaxMana:0}\n"+
+            $"Carry   {(bag?bag.currentWeight:0):0.#} / {(bag?bag.MaxWeight:0):0.#} lb",label);
+        if(Button(new Rect(566,398,142,36),"Confirm",planned>0,planned>0))
+        {
+            bool ok=CharacterSkills.Allocate((int[])pending.Clone(),out notice);
+            if(ok)System.Array.Clear(pending,0,pending.Length);
+            Say(ok,notice);
+        }
+        if(Button(new Rect(716,398,144,36),"Cancel",false,planned>0)){System.Array.Clear(pending,0,pending.Length);notice="Plan cleared.";}
+        int spent=Enumerable.Range(0,CharacterStats.Count).Sum(CharacterProgress.Allocated);
+        if(guild && spent>0 && Button(new Rect(566,442,294,34),$"Redistribute all for {CharacterProgress.RespecPrice} gold",false,bag && bag.gold>=CharacterProgress.RespecPrice))
+        {
+            System.Array.Clear(pending,0,pending.Length);
+            Say(CharacterSkills.Respec(bag,out notice),notice);
+        }
+        else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the Spellwright's Lectern.",dim);
+    }
+    // The control reference, read from the live bindings so it never disagrees with the game.
+    public static string[,] ControlRows()
+    {
+        var r=CombatTuning.Live;
+        string K(KeyCode k)=>k switch {KeyCode.Mouse0=>"Left mouse",KeyCode.Mouse1=>"Right mouse",KeyCode.Mouse2=>"Middle mouse",
+            KeyCode.LeftAlt=>"Left Alt",KeyCode.LeftControl=>"Left Ctrl",KeyCode.LeftShift=>"Left Shift",
+            KeyCode.UpArrow=>"Up arrow",KeyCode.DownArrow=>"Down arrow",KeyCode.LeftArrow=>"Left arrow",KeyCode.RightArrow=>"Right arrow",_=>k.ToString()};
+        // Four arrow keys are named once ("Left / Right / Up / Down arrows"), so the row fits its column.
+        static bool Arrow(KeyCode k)=>k==KeyCode.UpArrow || k==KeyCode.DownArrow || k==KeyCode.LeftArrow || k==KeyCode.RightArrow;
+        bool arrows=Arrow(r.left) && Arrow(r.right) && Arrow(r.high) && Arrow(r.low);
+        string D(KeyCode k)=>arrows?K(k).Replace(" arrow",""):K(k);
+        string directions=$"{D(r.left)} / {D(r.right)} / {D(r.high)} / {D(r.low)}{(arrows?" arrows":"")}, thrust {K(r.thrust)}, or move the mouse";
+        return new[,]{
+            {"Move / look","W A S D  /  mouse"},
+            {"Sprint","Left Shift"},
+            {"Crouch (slide while sprinting)","Left Ctrl"},
+            {"Jump","Space"},
+            {"Attack (hold to charge)","Left mouse"},
+            {"Attack direction",r.modifierKeys?directions:"Move the mouse as you attack"},
+            {"Guard (perfect guard on the hit)","Right mouse"},
+            {"Dodge",K(r.dodgeKey)},
+            {"Feint (during a wind-up)",K(r.feintKey)},
+            {"Finishing strike",K(r.executeKey)},
+            {"Draw / sheathe weapon","Q"},
+            {"Abilities",string.Join("  ",Enumerable.Range(0,CharacterSkills.Slots).Select(AbilityBindings.Label))+"     gamepad "+string.Join("  ",AbilityBindings.PadNames)},
+            {"Pick up","F"},
+            {"Use, carve, open (hold for doors)","E"},
+            {"Drop last item","G"},
+            {"Inventory","I"},
+            {"Skills & Magic, character, controls","K"},
+            {"Party","F2"},
+        };
+    }
+    // The words of the spell page and of the ability-key line, in one place: the panel draws them and CastCheck pictures them.
+    // Where the spell page puts its statistics, its key-and-mode lines and its slot buttons. Seven lines of statistics fit
+    // (a spell with an effect line and a note), and the key lines start below them.
+    public static readonly Rect StatsRect=new(404,256,456,124),BoundRect=new(404,380,456,50);
+    public const float EquipY=432;
+    public static string SlotLine()=>string.Join("     ",Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return $"{AbilityBindings.Label(i)}: {(a!=null?a.displayName+" ("+CastRules.Mode(a)+")":"empty")}";}));
+    public static string SpellHead(AbilityDefinition s,bool learned)=>$"{s.School}   {s.targeting}   {CastRules.Mode(s)}   {(learned?"Learned":"Locked")}";
+    public static string SpellStats(AbilityDefinition s)
+    {
+        string effect=s.Summary;
+        return $"Cost   {s.cost:0} {s.resource.ToString().ToLower()}\n"+
+            $"Cooldown   {s.cooldown:0.#} s      Cast   {s.castTime:0.##} s\n"+
+            (effect.Length>0?effect+"\n":"")+
+            $"Requires   {s.Requirement}{(SpellConduits.Need(s)!=ConduitNeed.None?"; "+SpellConduits.NeedText(s):"")}      Scales with   {s.scaling}\n"+
+            $"Learned from   {s.Source}"+
+            (s.unavailable!=null?"\n"+s.unavailable:"");
+    }
+    public static string SpellBound(AbilityDefinition s,bool learned,string now)
+    {
+        int at=System.Array.FindIndex(Enumerable.Range(0,CharacterSkills.Slots).ToArray(),i=>CharacterSkills.Slot(i)==s.id);
+        string bound=at>=0?$"On key {AbilityBindings.Label(at)} (gamepad {AbilityBindings.PadNames[at]})":"Not in a slot";
+        return $"{bound}{(learned?"   Now: "+(now??"ready"):"")}\n{CastRules.Contract(s)}";
+    }
+    int binding=-1;
+    void Controls()
+    {
+        var rows=ControlRows();
+        for(int i=0;i<rows.GetLength(0);i++)
+        {
+            float y=62+i*22;
+            if(i%2==0)Fill(new Rect(24,y,836,22),Slate);
+            GUI.Label(new Rect(36,y+1,330,22),rows[i,0],label);
+            GUI.Label(new Rect(372,y+1,480,22),rows[i,1],small);
+        }
+        // Ability keys can be changed here. Click a slot, then press the new key; Esc cancels.
+        float by=62+rows.GetLength(0)*22+8;
+        GUI.Label(new Rect(36,by+6,150,22),binding>=0?$"Press a key for ability {binding+1}":"Ability keys",binding>=0?small:label);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+            if(Button(new Rect(190+i*120,by,112,32),$"{i+1}:  {(binding==i?"...":AbilityBindings.Label(i))}",binding==i))binding=binding==i?-1:i;
+        if(Button(new Rect(190+CharacterSkills.Slots*120,by,150,32),"Reset to 1 2 3 4")){AbilityBindings.ResetDefaults();binding=-1;notice="Ability keys reset.";}
+        // What each key casts and how it is pressed, read from the live loadout and bindings.
+        GUI.Label(new Rect(36,by+34,824,22),SlotLine(),small);
+        if(binding>=0)
+        {
+            var e=Event.current;
+            KeyCode pressed=e.type==EventType.KeyDown?e.keyCode:e.type==EventType.MouseDown && e.button>=3?KeyCode.Mouse0+e.button:KeyCode.None;
+            if(pressed==KeyCode.Escape){binding=-1;notice="Unchanged.";e.Use();}
+            else if(pressed!=KeyCode.None){bool ok=AbilityBindings.Rebind(binding,pressed,out notice);Say(ok,notice);if(ok)binding=-1;e.Use();}
+        }
+    }
+    public bool Rebinding=>open && tab==2 && binding>=0;
+    // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
+    bool mastery;
+    // Mastery of a learned ability: level, progress, the specialization chosen or on offer, and what the ability does now.
+    void Mastery(AbilityDefinition s,bool guild)
+    {
+        int level=AbilityMastery.Level(s.id);
+        var chosen=AbilityMastery.Chosen(s);
+        string bar=new string('|',Mathf.RoundToInt(AbilityMastery.Progress(s.id)*20)).PadRight(20,'.');
+        GUI.Label(new Rect(404,262,456,40),$"Mastery {level} of 5{(AbilityMastery.Mastered(s.id)?"   (mastered)":"")}\n"+(level<5?$"[{bar}]   {AbilityMastery.Points(s.id):0} / {AbilityMastery.Needs[level-1]}":"")+"   "+HowEarned(s),label);
+        GUI.Label(new Rect(404,304,456,40),$"Now: cost {AbilityMastery.Cost(s):0.#} {s.resource.ToString().ToLower()}, cooldown {AbilityMastery.Cooldown(s):0.#} s"+
+            (AbilityMastery.KindOf(s)==AbilityMastery.Kind.Damage?$", damage x{AbilityMastery.Damage(s):0.##}, posture x{AbilityMastery.Posture(s):0.##}":AbilityMastery.KindOf(s)==AbilityMastery.Kind.Healing?$", healing x{AbilityMastery.Heal(s):0.##}":"")+
+            (chosen!=null?$"\nSpecialized: {chosen.name}. {chosen.text}":level<AbilityMastery.SpecializeAt?$"\nA specialization opens at mastery {AbilityMastery.SpecializeAt}.":"\nChoose one specialization:"),label);
+        if(chosen==null && level>=AbilityMastery.SpecializeAt)
+        {
+            var opts=AbilityMastery.Options(s);
+            float w=(456-(opts.Length-1)*6f)/opts.Length;
+            for(int i=0;i<opts.Length;i++)
+                if(Button(new Rect(404+i*(w+6),348,w,30),opts[i].name))Say(AbilityMastery.Specialize(s,opts[i].id,out notice),notice);
+            GUI.Label(new Rect(404,380,456,22),string.Join("   ",opts.Select(o=>o.name+": "+o.text)),small);
+        }
+        else if(chosen!=null && guild && Button(new Rect(404,348,456,30),$"Change specialization for {AbilityMastery.RespecPrice} gold",false,bag && bag.gold>=AbilityMastery.RespecPrice))
+            Say(AbilityMastery.Respecialize(s,bag,out notice),notice);
+    }
+    static string HowEarned(AbilityDefinition s)=>AbilityMastery.KindOf(s) switch{
+        AbilityMastery.Kind.Damage=>"Grows by hurting creatures in earnest.",
+        AbilityMastery.Kind.Healing=>"Grows by restoring health that was missing.",
+        AbilityMastery.Kind.Defence=>"Grows by damage it keeps off.",
+        _=>"Grows by use in new rooms of the dungeon."};
+    void Shards(bool guild)
+    {
+        if(!bag)return;
+        int index=bag.items.FindIndex(SkillShards.IsShard);
+        if(index<0)return;
+        var item=bag.items[index];
+        var ability=AbilityLibrary.Get(item.definition.teaches);
+        int count=bag.items.Count(SkillShards.IsShard);
+        bool known=CharacterSkills.Knows(ability.id);
+        GUI.Label(new Rect(404,478,456,20),$"SKILL SHARDS IN PACK: {count}     {item.definition.displayName}"+(known?"   (already known)":""),small);
+        if(!guild){GUI.Label(new Rect(404,498,456,22),"Carry it out and redeem it at the Spellwright's Lectern in the guild.",dim);return;}
+        if(!known && Button(new Rect(404,498,224,26),"Redeem",true))Say(SkillShards.Redeem(bag,index,out notice),notice);
+        if(Button(new Rect(known?404:636,498,224,26),$"Sell for {item.definition.value} gold"))Say(SkillShards.SellDuplicate(bag,index,out notice),notice);
+    }
+    void Library()
+    {
+        bool canEquip=CharacterSkills.CanChangeLoadout;
+        bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
+        GUI.Label(new Rect(236,26,212,24),$"{(bag?bag.gold:0)} gold   Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
+        GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+        {
+            var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
+            if(Button(new Rect(24+i*210,84,202,36),$"{i+1}   {a?.displayName??"Empty"}",a!=null,canEquip) && a!=null)
+                Say(CharacterSkills.Equip(i,null,out notice),notice);
+        }
+        var list=AbilityLibrary.All;
+        selected=Mathf.Clamp(selected,0,list.Count-1);
+        scroll=GUI.BeginScrollView(new Rect(24,134,360,384),scroll,new Rect(0,0,340,list.Count*34));
+        for(int i=0;i<list.Count;i++)
+        {
+            var a=list[i];
+            bool known=CharacterSkills.Knows(a.id);
+            string state=known?"Learned":a.unavailable!=null?"Unavailable":!a.lectern?"Shard":$"{a.price} g";
+            var row=new Rect(0,i*34,340,30);
+            bool current=selected==i;
+            Fill(row,current?UiGuild.Lapis:row.Contains(Event.current.mousePosition)?new Color(.18f,.24f,.4f):Slate);
+            if(current)Fill(new Rect(row.x,row.y,4,row.height),UiGuild.Sun);
+            GUI.Label(new Rect(9,row.y+5,157,22),a.displayName,label);
+            GUI.Label(new Rect(170,row.y+5,90,22),a.School,current?label:dim);
+            GUI.Label(new Rect(262,row.y+5,78,22),state,known?small:dim);
+            if(GUI.Button(row,GUIContent.none,GUIStyle.none)){selected=i;AudioCuePlayer.UI("Select",.18f);}
+        }
+        GUI.EndScrollView();
+        var s=list[selected];
+        bool learned=CharacterSkills.Knows(s.id);
+        GUI.Label(new Rect(404,134,456,36),s.displayName,title);
+        GUI.Label(new Rect(404,170,456,22),SpellHead(s,learned),small);
+        GUI.Label(new Rect(404,196,456,64),CastRules.Describe(s),label);
+        if(learned && Button(new Rect(752,134,108,28),mastery?"Statistics":"Mastery",mastery))mastery=!mastery;
+        if(learned && mastery)Mastery(s,guild);
+        else {
+        GUI.Label(StatsRect,SpellStats(s),label);
+        // How the key works, which key it is on now, and (in the dungeon) the reason it cannot be cast at this moment.
+        var caster=GetComponent<AbilityCaster>();
+        string now=learned && caster?caster.Unusable(s):null;
+        GUI.Label(BoundRect,SpellBound(s,learned,now),small);
+        }
+        if(learned)
+        {
+            GUI.Label(new Rect(404,EquipY,456,20),"EQUIP TO SLOT",small);
+            for(int i=0;i<CharacterSkills.Slots;i++)
+                if(Button(new Rect(404+i*114,EquipY+20,108,32),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
+                    Say(CharacterSkills.Equip(i,s.id,out notice),notice==""?s.displayName+" in slot "+(i+1):notice);
+        }
+        else if(s.unavailable==null && !s.lectern)GUI.Label(new Rect(404,432,456,38),"Not taught at the lectern: learn it from a Skill Shard.",label);
+        else if(s.unavailable==null)
+        {
+            bool afford=bag && bag.gold>=s.price;
+            if(Button(new Rect(404,432,456,38),guild?$"Learn for {s.price} gold":"Learn at the Spellwright's Lectern in the guild",afford,guild && afford))
+                Say(CharacterSkills.Purchase(s.id,bag,out notice),notice);
+        }
+        Shards(guild);
+    }
+}

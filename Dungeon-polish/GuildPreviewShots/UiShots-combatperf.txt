@@ -1,0 +1,57 @@
+UiShots script 'combatperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+boss stage 1 actual 1, attack starts 0, frames 3254, median 3.06 ms, p99 15.05 ms, GCs 47
+shot combat_perf_phase1 saved 1280x720
+boss stage 2 actual 1, attack starts 0, frames 3608, median 2.68 ms, p99 14.63 ms, GCs 52
+shot combat_perf_phase2 saved 1280x720
+errors and exceptions logged: 184
+UISHOTS done
+UiShots script 'combatperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+boss stage 1 actual 1, attack starts 2, frames 2860, median 3.93 ms, p99 17.90 ms, GCs 43
+shot combat_perf_phase1 saved 1280x720
+boss stage 2 actual 2, attack starts 0, frames 2289, median 4.42 ms, p99 18.75 ms, GCs 36
+shot combat_perf_phase2 saved 1280x720
+errors and exceptions logged: 182
+UISHOTS done
+UiShots script 'combatperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+boss stage 1 actual 1, attack starts 0, frames 2376, median 4.89 ms, p99 12.59 ms, GCs 37
+shot combat_perf_phase1 saved 1280x720
+boss stage 2 actual 2, attack starts 0, frames 2350, median 5.03 ms, p99 6.43 ms, GCs 37
+shot combat_perf_phase2 saved 1280x720
+errors and exceptions logged: 104
+UISHOTS done
+UiShots script 'combatperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+boss challenge phase Rise, inside True, enabled True, player interact True
+boss stage 1 actual 1, attack starts 1, frames 2530, median 4.05 ms, p99 16.71 ms, GCs 39
+shot combat_perf_phase1 saved 1920x1080
+boss stage 2 actual 2, attack starts 0, frames 2356, median 4.84 ms, p99 9.72 ms, GCs 38
+shot combat_perf_phase2 saved 1920x1080
+errors and exceptions logged: 1
+UISHOTS done
+UiShots script 'combatperf', seed 3, 1280x720, Unity 6000.4.1f1, development True, product DungeonUiShots
+scene DungeonScene ready in 3.7 s
+capture pose: 0 boulder object(s) put aside
+staircase pose: way p1 style Stairs step 4/9 at -29.1,256.2,467.2 yaw 248
+capture pose: 0 boulder object(s) put aside
+boss challenge phase Rise, inside True, enabled True, player interact True
+boss stage 1 actual 1, attack starts 6, frames 3860, median 2.88 ms, p99 12.21 ms, GCs 59
+shot combat_perf_phase1 saved 1280x720
+boss stage 2 actual 2, attack starts 5, frames 3065, median 3.45 ms, p99 17.60 ms, GCs 48
+shot combat_perf_phase2 saved 1280x720
+errors and exceptions logged: 0
+UISHOTS done

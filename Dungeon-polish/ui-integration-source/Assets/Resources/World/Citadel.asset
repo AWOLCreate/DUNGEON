@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8ea017e0ad8d74a205bb185454a58aa, type: 3}
+  m_Name: Citadel
+  m_EditorClassIdentifier: Assembly-CSharp::DestinationDefinition
+  id: citadel
+  title: The Shattered Citadel
+  description: A fortress broken across an abyss and never allowed to fall. Its bridges
+    end in air.
+  danger: Severe. The ground is not always down
+  loot: Arcane machinery, citadel steel and suspended treasuries
+  travelCost: 0
+  days: 3
+  unlocked: 1
+  preview: {fileID: 0}
+  biome: {fileID: 11400000, guid: 6be9a1613f010174494ac66a6fc4843d, type: 2}
+  order: 4
+  playable: 0
+  difficultyMin: 5
+  difficultyMax: 7
+  requiredRank: 4
+  unlockContract: 
+  identity: 'Fractured fortress suspended above an abyss: floating keeps, broken
+    bridges, vertical drops and gravity anomalies.'
+  mechanics:
+  - Dangerous traversal
+  - Gravity anomalies
+  - Ancient magical machinery
+  - Armoured and supernatural defenders
+  modifiers: []
+  contracts: []

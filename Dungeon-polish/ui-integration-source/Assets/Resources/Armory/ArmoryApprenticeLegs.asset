@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ArmoryApprenticeLegs
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.armory.apprentice.legs
+  displayName: Apprentice Skirts
+  description: Light robes. They do not help or hinder casting.
+  rarity: Common
+  icon: {fileID: 2800000, guid: 7c93fbf1be4f42d44b4c53959950d4cb, type: 3}
+  category: 3
+  slot: 5
+  worldPrefab: {fileID: 9196862610172554583, guid: f5ee2205f8d41144d967fa6d7fe4742f, type: 3}
+  equippedModel: {fileID: 5810278019845106441, guid: 29cfe094044176741964efe31d7908b7, type: 3}
+  weight: 0.92
+  value: 3
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.009
+  blockBonus: 0
+  durability: 70
+  clash: 1
+  gripOffset: {x: 0, y: -0.16, z: 0}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: 1
+  outfit: Apprentice

@@ -1,0 +1,4 @@
+UiShots script 'title', seed 3, 2560x1440, Unity 6000.4.1f1, development True, product DungeonUiShots
+shot title_gate MISSING 2560x1440
+errors and exceptions logged: 1
+UISHOTS done
