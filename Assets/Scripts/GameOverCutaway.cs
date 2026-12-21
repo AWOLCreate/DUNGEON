@@ -291,7 +291,7 @@ public static class GameOverCutaway
     // same band position and title size, so the band does not jump when the screen arrives.
     public const float Tilt=-5f;
     public const string Reason="The guild's quota went unpaid.",
-        Note="The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",
+        Note="The campaign is lost, but the company carries on. Starting over returns it to camp for a new attempt at campaign 1; the camp, standing and history are kept.",
         StartLabel="START OVER",QuitLabel="QUIT",Hint="LEFT / RIGHT  choose      ENTER  confirm";
     public sealed class ScreenLayout
     {
