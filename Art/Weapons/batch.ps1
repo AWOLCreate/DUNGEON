@@ -86,7 +86,7 @@ foreach($n in $Names)
         if($Steps -contains 'fit')
         {
             $out="$gen\fit\$n"
-            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) $(if($w[4].Count){'headup,shaft'}elseif($n -match 'Scimitar|Sabre|Katana'){'keepbend'}else{''}) *>> $log
+            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) $(if($n -eq 'IronGlaive'){'a2n0,shaft,flat'}elseif($w[4].Count){'headup,shaft'}elseif($n -match 'Scimitar|Sabre|Katana'){'keepbend'}else{''}) *>> $log
             if(!(Test-Path "$out\$n.fbx")){throw 'fit failed'}
         }
         if($Steps -contains 'stage')

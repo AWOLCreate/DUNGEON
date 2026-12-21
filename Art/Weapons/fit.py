@@ -165,6 +165,7 @@ ext = N.max(0) - N.min(0)
 AXR = {2: np.eye(3), 0: np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]]), 1: np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])}
 S_raw = surface(new) - c
 best = None
+forced = bool(force) and force.split(',')[0] not in ('', 'keepbend', 'headup', 'shaft')
 for ax in (2, 0, 1):
     R = AXR[ax]
     base = (N - c) @ R.T
@@ -200,7 +201,7 @@ for ax in (2, 0, 1):
                 if len(top) and np.ptp(top[:, 0]) < np.ptp(top[:, 1]):
                     continue
             # a flat old model (blade, axe, spear leaf) has its width in X: the new one must lie the same way
-            if np.ptp(P[:, 0]) > 1.3 * np.ptp(P[:, 1]) and np.ptp(T[:, 0]) < np.ptp(T[:, 1]):
+            if not forced and np.ptp(P[:, 0]) > 1.3 * np.ptp(P[:, 1]) and np.ptp(T[:, 0]) < np.ptp(T[:, 1]):
                 continue
             if force and force.split(',')[0] not in (key, key[2:]) and force.split(',')[0] not in ('', 'keepbend', 'headup', 'shaft'):
                 continue
@@ -241,6 +242,22 @@ if not 'keepbend' in force:
     new.data.update()
     Q = world_verts(new)
     print('FIT straightened: y %.3f..%.3f (bend removed %.3f)' % (Q[:, 1].min(), Q[:, 1].max(), np.ptp(mid)))
+if 'flat' in force:
+    # a thin blade that came out puffed through its thickness (a glaive head like a sail): press the head flat in Y
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    wx = np.array([np.ptp(co[zi == k, 0]) if (zi == k).sum() > 3 else 0 for k in range(K)])
+    thin = np.median(wx[wx > 0])
+    head = [k for k in range(K // 2, K) if wx[k] > 2.5 * thin]
+    if head:
+        zh = z0 + min(head) * L / K
+        sel = co[:, 2] > zh - L / K
+        mid = np.median(co[sel, 1])
+        co[sel, 1] = mid + (co[sel, 1] - mid) * .06
+        new.data.vertices.foreach_set('co', co.ravel())
+        new.data.update()
+        print('FIT head pressed flat above z %.3f' % zh)
 if 'shaft' in force:
     # A haft or staff comes out leaning or bowed sideways too: fit a gentle curve through the thin slices (the haft,
     # not the head) and take it out of every vertex, so the head stays where the haft carries it.
