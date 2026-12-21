@@ -58,6 +58,8 @@ public static class BossVariants
         why="";
         string forced=UnityEditor_Force();
         if(forced!=null){why="forced";return forced=="standard"?null:Get(forced);}
+        // Taken up again from a save: the one he was then.
+        if(ExpeditionSave.Boss is BossSave.State met){why="saved";return met.variant==""?null:Get(met.variant);}
         if(Records.Defeats(boss)==0){why="the standard boss comes first";return null;}
         string asked=Requested(boss);
         if(asked!="" && Get(asked) is Variant named){PlayerPrefs.DeleteKey(StorageKey+".Request."+boss);why="contract";return named;}
@@ -157,6 +159,8 @@ public sealed class BossVariant:MonoBehaviour
     public int HazardHits {get;private set;}
     public int Growths=>growths.Count(g=>g.h && !g.h.IsDead);
     public int Shattered {get;private set;}
+    // Fallen before the game was closed: counted already, and paid if it was.
+    internal void Lay(bool paid){recorded=true;Rewarded=paid;deadAt=Time.time;}
     public bool Rewarded {get;private set;}
     public Health Life {get;private set;}
     KistaWorld world;

@@ -12,7 +12,7 @@ using Object=UnityEngine.Object;
 // multiplayer steps). Camp preparation, a Hollowdeep expedition, a night at the caravan, extraction, the guild, and
 // preparing the next expedition, with every store kept under a test key. The fights themselves (Burrower, Crystalback,
 // the Iron Colossus) and mining strokes have their own trials; Art/PhaseX/CAMPAIGN_TEST.md maps every step to its evidence.
-//   -executeMethod CampaignCheck.Run -destination hollowdeep   prints "CAMPAIGN results N checks, M failures"
+//   -executeMethod CampaignCheck.Run   prints "CAMPAIGN results N checks, M failures"
 [InitializeOnLoad]
 public static class CampaignCheck
 {
@@ -63,6 +63,10 @@ public static class CampaignCheck
         foreach(var _ in Wait(1))yield return null;
         Keys(true);Clean();
         var rm=RunManager.Instance;
+        // This campaign goes to the Hollowdeep, whatever the command line says (without -destination it used to walk into Kista
+        // and fail three checks). A new character is far below its guild rank: the trial is let past the gate, as a build
+        // started with -destination is. The gate itself is GuildStanding's trial.
+        typeof(DestinationDefinition).GetProperty("Selected").SetValue(null,DestinationDefinition.All().First(d=>d.id=="hollowdeep"));DestinationDefinition.IgnoreRank=true;
         PlayerAttack me()=>DungeonParty.Local<PlayerAttack>();
         Inventory bag()=>me()?me().GetComponent<Inventory>():null;
         Ok(SceneManager.GetActiveScene().name=="CampScene","the campaign begins at the camp");

@@ -42,6 +42,8 @@ public static partial class EcologyCheck
         // Pass 5: what lay about when the game was closed (put down, carved and left, set out by a chest and left).
         public List<string> lyName=new(),lyKind=new();public List<Vector3> lyAt=new();public List<int> lyQty=new();public List<float> lyWear=new();public List<bool> lyLoose=new();
         public int lootAll,bookLying;public string chest2="";
+        // Save overhaul: the player's own condition, and the night written at once.
+        public float stamina=-1,mana=-1,fortified;
     }
     static void MenuShut()
     {
@@ -125,6 +127,7 @@ public static partial class EcologyCheck
         foreach(var _ in Wait(2))yield return null;
         plan=world.plan;
         Ok(slept && rm.currentDay==dayWas+1 && plan.day==planDayWas+1,$"a night is spent at the caravan: day {dayWas} -> {rm.currentDay}, the ruins have grown to day {plan.day} ({plan.rooms.Count} rooms)");
+        Ok(SaveVault.Committed($"night:{plan.expedition}:{rm.currentDay}") || SaveVault.Committed($"night:{plan.expedition}:{dayWas}"),$"the night is committed and written the moment it is spent ({SaveVault.LastResult})");
         // ---- Day two, at night, inside: the game is closed.
         DayClock.SetHour(23.25f);
         Put(mid+f*4+r*1.5f,Yaw(-f));
@@ -149,6 +152,16 @@ public static partial class EcologyCheck
         seen.lootAll=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Count(x=>x && !x.Claimed && x.gameObject.activeInHierarchy);
         Ok(seen.lyKind.Contains("set out by a chest") && seen.lyKind.Contains("carved and left") && seen.lyKind.Contains("put down by the player") && seen.lyLoose.Count(x=>x)==1,
             $"before closing, {seen.lyName.Count} thing(s) lie about that the dungeon did not lay out: {string.Join(", ",seen.lyName.Select((n,i)=>$"{n} x{seen.lyQty[i]} ({seen.lyKind[i]})"))}; {carveLine}; {dropLine}; {seen.lootAll} things lying in all");
+        // Save overhaul: spent stamina and mana, and a status with time left on it.
+        var me=p.GetComponent<CombatController>();
+        if(me)
+        {
+            typeof(CombatController).GetProperty("Stamina").GetSetMethod(true).Invoke(me,new object[]{me.MaxStamina*.4f});
+            typeof(CombatController).GetProperty("Mana").GetSetMethod(true).Invoke(me,new object[]{me.MaxMana*.3f});
+            var bearer=StatusBearer.Of(me);bearer.Give(StatusKind.Fortified,6);
+            seen.stamina=me.Stamina;seen.mana=me.Mana;seen.fortified=bearer.Left(StatusKind.Fortified);
+        }
+        Ok(me && seen.fortified>5,$"before closing: stamina {seen.stamina:0}, mana {seen.mana:0}, fortified for {seen.fortified:0.0} s");
         // The game's own closing path.
         int saves=SaveVault.Saves;
         SaveVault.Quit();
@@ -193,6 +206,14 @@ public static partial class EcologyCheck
             $"the same dungeon: seed {plan.seed} (the trial asked for {SessionState.GetInt("Kista.Seed",0)}), expedition {plan.expedition==seen.expedition}, grown to day {plan.day}, rooms {ExpeditionSave.Fingerprint(plan)} (saved {seen.rooms})");
         Ok(rm.currentDay==seen.runDay && Mathf.Abs(DayClock.Hour-seen.hour)<.2f && DayClock.Night && Flat(p.transform.position,seen.at)<1.5f,
             $"the same moment: day {rm.currentDay}, {DayClock.Reading(DayClock.Hour)} (saved {DayClock.Reading(seen.hour)}; night {DayClock.Night}), the player {Flat(p.transform.position,seen.at):0.0} m from where he stood");
+        {
+            // Save overhaul: the player comes back as he left, after a pause that waits for a key (let go at once in a batch run).
+            var me=p.GetComponent<CombatController>();var bearer=me?StatusBearer.Of(me,false):null;var kept=ExpeditionPlayerSave.Last;
+            Ok(kept!=null && ExpeditionPlayerSave.Applied==1 && Mathf.Abs(kept.stamina-seen.stamina)<.5f && Mathf.Abs(kept.mana-seen.mana)<.5f && me && me.Mana<me.MaxMana*.5f,
+               $"stamina and mana are as they were left, not refilled (saved {seen.stamina:0}/{seen.mana:0}; restored {kept?.stamina:0}/{kept?.mana:0}; mana now {(me?me.Mana:-1):0} of {(me?me.MaxMana:-1):0})");
+            Ok(bearer && bearer.Has(StatusKind.Fortified) && bearer.Left(StatusKind.Fortified)<=seen.fortified+.1f,$"a status comes back with only the time it had left ({(bearer?bearer.Left(StatusKind.Fortified):0):0.0} s of {seen.fortified:0.0})");
+            Ok(ResumeGate.Gates==1 && !ResumeGate.Holding && !ResumeGate.Shielding && Time.timeScale>0,$"the resume pause was raised once and let go ({ResumeGate.Gates} gate(s), time scale {Time.timeScale})");
+        }
         KinTuning.Live.enabled=false;PopulationLedger.Force=SimTier.Full;
         PopulationLedger.Census(true);
         var rep=ExpeditionSave.Creatures;

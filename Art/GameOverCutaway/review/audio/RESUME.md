@@ -17,3 +17,16 @@ After it: pick the best take per cue with Art/Sound/moss_gameover_check.py (meas
 takes from Resonance/GameOver except the slams (keep 3 as variants), run GameOverCheck.Run in .SPM-f
 (its "MOSS sound cues are in the bank" check fails until every cue exists), commit, report clips for listening.
 GameOver.cs sound hooks are already wired (IntroSound, CutSound, ScreenSound); not yet run in a trial.
+
+## Paused 2026-12-21 ~19:27 UTC (the person is playing a game: GPU freed)
+
+Done and on master (eafdfb81): batch A and batch B. In the bank: GoWalkOut_2, GoPanelSlam_1/_3, GoHeadsmanCreak_2,
+GoStageBed_1, GoBladeRelease_2, GoShatter_2, GoBandSlam_1, GoDrone_1, GoUiSlam_2, GoTick_1 (GameOverCheck.Run 38/0, GO09).
+
+Remaining: the two background rerenders with the new prompts (the person chose MOSS over Sonniss), takes 4-6, take 6 at CFG 5.5.
+Made before the pause: GoWalkOut_4 (fitted, review only, not in the bank) and raw GoWalkOut_5. Skips takes whose raw exists, so
+delete raw/GoWalkOut_5.wav first if it may be cut short, then:
+
+    cd .GOWork; C:\Users\Titan\MOSS-DUNGEON-Test\venv\Scripts\python.exe -u Art\Sound\moss_gameover.py --beds-v2 --takes 3
+
+Pick by energy above 1 kHz and visible crackles/steps, compare with GoWalkOut_2 / GoStageBed_1, swap only if better, trial, merge.

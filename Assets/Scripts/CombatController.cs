@@ -83,13 +83,15 @@ public sealed partial class CombatController : MonoBehaviour
         if(GameKeys.Held(Style.guardDown))return GuardSector.Low;
         return GuardSector.Front;
     }
-    // A sound shield on the off arm.
+    // A shield on the off arm (2026-12-21: any shield, the Wooden Shield and the buckler included; before, only those with a
+    // block bonus of shieldFrom or more counted, which left the starting Wooden Shield guarding with the sword).
+    public static bool IsShield(ItemDefinition d)=>d && d.category==ItemKind.Armor && d.slot==GearSlot.OffHand && d.blockBonus>0 && d.light==LightKind.None && Grips.Conduit(d)==ConduitKind.None;
     public bool Shielded
     {
         get
         {
             var worn=bag?bag.Gear(GearSlot.OffHand):null;
-            return worn!=null && !worn.sheathed && worn.definition && worn.definition.category==ItemKind.Armor && worn.definition.blockBonus>=CombatTuning.Live.shieldFrom && !bag.Broken(GearSlot.OffHand);
+            return worn!=null && !worn.sheathed && worn.definition && worn.definition.category==ItemKind.Armor && (worn.definition.blockBonus>=CombatTuning.Live.shieldFrom || IsShield(worn.definition)) && !bag.Broken(GearSlot.OffHand);
         }
     }
     // Degrees in front that a raised guard covers: the weapon's own arc, wider behind a shield.
@@ -266,7 +268,9 @@ public sealed partial class CombatController : MonoBehaviour
         // Section 26: the stagger is judged from what resolved (taken, guard, health left, hyperarmor, chain, protection).
         var verdict=HitReaction.Of(this).Judge(taken,stagger,blocked,direction);
         if(verdict.stagger && Phase!=CombatPhase.Stagger)Timed(CombatPhase.Stagger,verdict.seconds,"Stagger");
-        if(blocked && Weapon)bag.Wear(GearSlot.MainHand,amount*CombatTuning.Live.wearGuard);
+        // The shield takes the blow when one is worn; otherwise the weapon does.
+        if(blocked && Shielded)bag.Wear(GearSlot.OffHand,amount*CombatTuning.Live.wearGuard);
+        else if(blocked && Weapon)bag.Wear(GearSlot.MainHand,amount*CombatTuning.Live.wearGuard);
         else if(!blocked)bag.WearArmor(taken*CombatTuning.Live.wearArmor);
         return Warded(taken);
     }
@@ -287,6 +291,8 @@ public sealed partial class CombatController : MonoBehaviour
     public bool Guard(bool value,GuardSector sector=GuardSector.Front)
     {
         if(DungeonParty.Guest)return false;
+        // A bow never guards: its guard key aims instead (PlayerAttack, WeaponArts.SetAim).
+        if(value && CannotGuard)return false;
         bool held=Guarding;
         bool withdrawn=Phase==CombatPhase.Feint;
         if(value && !held && !CanInteract && !withdrawn && !Open(Interrupt.Block))return false;
@@ -319,6 +325,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void Press()
     {
         if(MenuOpen || !player.enabled)return;
+        if(PressExecute())return;
         if(WeaponArts.Draw(this,true))return;
         holding=true;
         if(Phase==CombatPhase.Dodge || Phase==CombatPhase.Feint || Phase==CombatPhase.Parry){Queue();return;}
@@ -506,7 +513,7 @@ public sealed partial class CombatController : MonoBehaviour
                 Buffered=false;
                 if(Begin(heavyQueued?-1:ComboIndex+1,false,queuedDirection))return;
             }
-            if(next>=1)
+            if(next>=1 && !Staged)
             {
                 ClearStrike();
                 Phase=CombatPhase.Ready;
@@ -572,6 +579,7 @@ public sealed partial class CombatController : MonoBehaviour
     public void AfterPose()
     {
         PoseCast();
+        ExecutionPose();
         Contact?.Steady(Attack!=null);
         if(DungeonParty.Guest || !isActiveAndEnabled || Attack==null || health.IsDead || !player.enabled)return;
         if(!released && Progress>=Attack.active.x*.74f)

@@ -11,6 +11,11 @@ public sealed partial class CombatController
     // The shield held in both hands right now, or null.
     public ItemDefinition BracedShield {get;private set;}
     public bool Braced=>BracedShield;
+    // Guarding with a shield on the off arm (not braced in both hands): the shield is raised and the weapon kept ready,
+    // so the pose (DungeonGait) raises the shield arm instead of putting the weapon up as a block.
+    public bool ShieldGuarding=>Guarding && Shielded && !Braced;
+    // A bow cannot guard (2026-12-21): with one in hand the guard key aims.
+    public bool CannotGuard=>Weapon && Weapon.weapon==WeaponClass.Bow;
     // The braced profile of the shield (guard and gait), read once per gear change.
     GripProfile braceProfile;
     static ItemDefinition BraceOf(Inventory bag)

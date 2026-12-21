@@ -13,6 +13,8 @@ public sealed partial class CombatController
     // The body being finished (null when none). Compared against creatures directly in the trials.
     public IExecutable Victim {get;private set;}
     public ExecutionVariant Variant {get;private set;}
+    // The execution's identity: the weapon, how the body was broken and what it is (ExecutionStyles).
+    public ExecutionForm Form {get;private set;}
     public ExecutionEnd LastEnd {get;private set;}=ExecutionEnd.Completed;
     // Hits the execution immunity refused, and the last immunity window (for trials and the development console).
     public int ImmuneRefused {get;private set;}
@@ -45,7 +47,27 @@ public sealed partial class CombatController
     // How far the approach (the step in along the line faced) may close beyond the strike's own reach.
     public float ExecuteApproach(IExecutable t)=>t==null?0:Mathf.Min(ExecutionVariants.For(Weapon,HeldTwoHanded,Shielded,t.Physique).lunge,CombatTuning.Live.executeRange);
     public bool CanExecute=>isActiveAndEnabled && player.enabled && !health.IsDead && !MenuOpen && !player.UsingDoor && !Broken &&
-        (CanInteract || Guarding) && Grounded && Clearance && Finisher!=null && Stamina>=Finisher.stamina*Held.stamina;
+        ExecuteWindow && Grounded && Clearance && Finisher!=null && Stamina>=Finisher.stamina*Held.stamina;
+    // When a finishing strike may be started: at rest, guarding, straight out of a parry (the break so often comes from
+    // one), or in the recovery of a blow that has already landed its contact window. The rhythm is never interrupted.
+    public bool ExecuteWindow=>CanInteract || Guarding || Phase==CombatPhase.Parry ||
+        Attack!=null && Attack.context!=AttackContext.Execution && Progress>=Attack.active.y;
+    // The attack button (the person's brief, 2026-12-21): a left click while an opening is offered and can be taken
+    // starts the finishing strike instead of an ordinary blow. Nothing else is needed; the separate Finish key still works.
+    public int ClickExecutions {get;private set;}
+    public bool PressExecute()
+    {
+        // Clicks during a finishing strike are swallowed: they never buffer a combination that would cut it short.
+        if(Victim!=null && Attack!=null && Attack.context==AttackContext.Execution)return true;
+        if(DungeonParty.Guest || !isActiveAndEnabled || MenuOpen || !player || !player.enabled)return false;
+        if(!AnyOpen())return false;
+        if(!CanExecute || Finishable()==null)return false;
+        if(!Execute())return false;
+        ClickExecutions++;
+        return true;
+    }
+    readonly List<IExecutable> openScan=new();
+    bool AnyOpen(){ExecutionLedger.Candidates(openScan);foreach(var t in openScan)if(ExecutionLedger.Exists(t) && t.Open)return true;return false;}
     Vector3 Eye=>player && player.playerCamera?player.playerCamera.transform.position:transform.position+Vector3.up*1.55f;
     Vector3 Look=>player && player.playerCamera?player.playerCamera.transform.forward:transform.forward;
     // Lower is better. Aim counts most, then distance, then the body's facing.
@@ -96,6 +118,8 @@ public sealed partial class CombatController
         var target=Finishable();
         if(target==null)return false;
         var variant=ExecutionVariants.For(Weapon,HeldTwoHanded,Shielded,target.Physique);
+        var form=ExecutionStyles.For(this,target,variant);
+        if(!string.IsNullOrEmpty(form.clip) && ExecutionVariants.Authored(form.clip))variant=variant.With(form.clip,form.name);
         var move=ExecutionVariants.Strike(Finisher,variant);
         // Clearance: the step in must not pass through a wall. Without room, only a strike already in reach is allowed.
         var flat=Vector3.ProjectOnPlane(target.Root.position-transform.position,Vector3.up);
@@ -116,13 +140,16 @@ public sealed partial class CombatController
         }
         // The variant's copy of the finisher: its pose, timing and contact window.
         Attack=move;
-        duration=Attack.duration/Mathf.Clamp(Held.speed*SwingSpeed,.2f,3);
+        // The staged timeline (ExecutionSequence), lightly quickened or slowed by the weapon's own speed.
+        Pace=variant.pace*form.pace/Mathf.Clamp(Held.speed*SwingSpeed,.85f,1.15f);
+        duration=ExecutionSequence.Length(Pace);
         DeepClip="Deep_"+Attack.clip;AimClip=(Pitch>0?"Down_":"High_")+Attack.clip;
-        Victim=target;Variant=variant;landed=false;LastExecutionDamage=0;
+        Victim=target;Variant=variant;Form=form;landed=false;LastExecutionDamage=0;
+        Clock=0;Stage=ExecutionStage.Engage;stageCued=ExecutionStage.None;ReadyAgain=false;
         alignDir=flat.normalized;lungeLeft=Mathf.Min(room,variant.lunge);aligned=0;
         ImmuneFrom=Time.time;ImmuneTo=float.PositiveInfinity;
         // The opening is held until the blow can land, and no longer; once per break.
-        target.Hold(duration*Attack.active.x+.12f);
+        target.Hold(ExecutionSequence.ImpactTime(Pace)+.12f);
         AudioCuePlayer.Play("Gather",transform.position+Vector3.up,Bus.Combat,.4f,false,60);
         ExecutionLedger.RaiseCommitted(this,target,variant);
         return true;
@@ -159,7 +186,8 @@ public sealed partial class CombatController
         float gap=flat.magnitude-Victim.Radius;
         float want=gap-Mathf.Min(Variant.standoff,ExecuteReach*Victim.Gap);
         if(want<=.005f)return Vector3.zero;
-        float left=Mathf.Max(.02f,(Attack.active.x-Progress)*duration);
+        // The step is taken in the engagement and the grab: it is done before the weapon is drawn back.
+        float left=Mathf.Max(.02f,ExecutionSequence.Grab/ExecutionSequence.Total*duration-Clock);
         float step=Mathf.Min(want,lungeLeft,want*Mathf.Clamp01(dt/left*1.6f)+dt*.5f);
         lungeLeft-=step;aligned+=step;
         return flat.normalized*step;
@@ -168,11 +196,39 @@ public sealed partial class CombatController
 
     // --- The blow ------------------------------------------------------------------------
     // Once per frame while a finishing strike runs: the target must still be there, and the blow lands once.
+    // Seconds since the click, the stage that clock is in, and the timeline's pace (ExecutionSequence).
+    public float Clock {get;private set;}
+    public ExecutionStage Stage {get;private set;}
+    public float Pace {get;private set;}=1;
+    public int StageChanges {get;private set;}
+    // The last finishing strike was ended by raising the guard in its return to stance (trials).
+    public bool ReadyAgain {get;private set;}
+    // A finishing strike on its own clock: the controller's linear clock does not end it (CombatController.Update).
+    bool Staged=>Victim!=null && ExecutionLedger.Exists(Victim) && Attack!=null && Attack.context==AttackContext.Execution && Stage!=ExecutionStage.Done;
+    ExecutionStage stageCued;
+
     void ExecutionTick()
     {
         if(Victim==null || Attack==null || Attack.context!=AttackContext.Execution)return;
         var t=Victim;
-        if(!ExecutionLedger.Exists(t)){if(!landed)Abandon(ExecutionEnd.TargetLost);return;}
+        // A body removed at any point (despawned, carried off) ends the strike's hold on this player: the strike plays out
+        // on the ordinary clock and nothing waits for a body that is gone.
+        if(!ExecutionLedger.Exists(t)){Abandon(landed?ExecutionEnd.Completed:ExecutionEnd.TargetLost);return;}
+        // The staged clock drives the pose: fast, deliberate, explosive, heavy, fluid. Before the blow the clock waits at
+        // the impact for the contact test below; after it, it runs on to the end.
+        Clock+=Time.deltaTime;
+        var was=Stage;
+        Stage=ExecutionSequence.StageAt(Clock,Pace);
+        if(Stage!=was)StageChanges++;
+        float pose=ExecutionSequence.Pose(Clock,Pace,Attack.active.x);
+        if(!landed)pose=Mathf.Min(pose,Attack.active.x);
+        Progress=Mathf.Min(pose,.9995f);
+        if(Stage==ExecutionStage.Done)Progress=.9995f;
+        if(Stage!=stageCued){stageCued=Stage;ExecutionPresence.Enter(this,t,Stage);}
+        GuideView(t);
+        // Readiness: in the return to stance a guard or a dodge takes over at once (raise the weapon for the next blow).
+        if(landed && Stage>=ExecutionStage.Recover && guardInput){ReadyAgain=true;ClearStrike();Phase=CombatPhase.Ready;Guard(true,Sector);return;}
+        if(landed && Stage==ExecutionStage.Done){ClearStrike();Phase=CombatPhase.Ready;return;}
         // After the blow a body that falls, is removed or carried off is simply done with: the strike completes.
         if(!landed && (t.Root==null || !t.Root.gameObject.activeInHierarchy || !t.Life || t.Life.IsDead))
         {
@@ -201,13 +257,15 @@ public sealed partial class CombatController
         float power=EquipmentStats.Strike(Held,PhysicalBonus,FinesseBonus,CharacterStats.Points(CharacterStats.Attribute.Intelligence),
             CharacterStats.Points(CharacterStats.Attribute.Faith),player.RunBonus,bag.DamageBonus).Total;
         float critical=ExecutionRules.Live.critical*Mathf.Max(.1f,Held.critical)*Mathf.Max(.1f,Held.execution);
-        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*Variant.weight*critical*Edge));
+        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*Variant.weight*Form.weight*critical*Edge));
         amount=GearEffects.Strike(this,t.Life,amount);
         int cap=Mathf.Max(0,t.Cap(int.MaxValue));
+        // A boss execution takes a whole phase of its health: down to its next phase line, or a third of it where it has none.
+        if(Form.boss){int phase=cap<int.MaxValue?cap:Mathf.CeilToInt(t.Life.maxHealth*ExecutionRules.Live.bossPhase);amount=Mathf.Max(amount,Mathf.Min(phase,t.Life.CurrentHealth));}
         amount=Mathf.Min(amount,cap);
         var point=t.Core;
         int before=t.Life.CurrentHealth;
-        if(amount>0)t.Life.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger,Attack.knockback*Held.knockback*.3f,null,transform.forward,BodyPart.Body,0));
+        if(amount>0)t.Life.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger,Form.push is ExecutionPush.Pin or ExecutionPush.Drop?0:Attack.knockback*Held.knockback*.3f,null,transform.forward,BodyPart.Body,0));
         // A body that weighs blows itself (a broken king) may scale the blow after the cap: the phase line still holds.
         if(!t.Life.IsDead && before-t.Life.CurrentHealth>cap)t.Life.RestoreHealth(before-t.Life.CurrentHealth-cap);
         int dealt=Mathf.Max(0,before-t.Life.CurrentHealth);
@@ -225,8 +283,10 @@ public sealed partial class CombatController
         AudioCuePlayer.Play(wound,point,Bus.Combat,.69f,false,32);
         AudioCuePlayer.Play("Execute",point,Bus.Combat,.7f,false,20);
         if(killed && wound!="Fatal")AudioCuePlayer.Play("Fatal",point,Bus.Combat,.3f,false,32);
-        HuntCue.Burst(point,new Color(1,.9f,.5f),16,Vector3.up*.4f);
-        SpellVisual.Impact(point,-transform.forward,Variant.family==ExecutionFamily.Focus?new Color(.55f,.75f,1):new Color(1,.86f,.4f),1.6f);
+        // The layered impact (ExecutionPresence): material transient, deep thud, the body's reaction, blood and material
+        // flecks from the contact point, the surroundings sinking for a breath.
+        ExecutionPresence.Impact(this,t,point,killed);
+        if(Variant.family is ExecutionFamily.Focus or ExecutionFamily.Wand or ExecutionFamily.Tome)SpellVisual.Impact(point,-transform.forward,new Color(.55f,.75f,1),1.6f);
         if(t is MonsterBrain brain && Hide(brain.data.tribe) is var (hide,gain))AudioCuePlayer.Play(hide,point,Bus.Combat,gain);
         Signal(killed?"Defeated":"Finished");
         if(!GetComponent<NetworkTraveller>())CombatFeedbackUI.ShowHitMarker();
@@ -249,6 +309,7 @@ public sealed partial class CombatController
         if(t==null)return;
         Victim=null;
         ImmuneTo=Time.time;
+        ResetViewDip();GrabShown=0;
         LastEnd=why;
         if(!landed && t.Life)t.Unhold(false);
         ExecutionLedger.Free(t,this);

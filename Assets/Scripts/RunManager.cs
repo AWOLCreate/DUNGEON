@@ -421,6 +421,7 @@ public partial class RunManager : MonoBehaviour
             : $"Stayed overnight in the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}.{lootBonusText}";
         cycleSummary += bedrolls;
         Notify(cycleSummary);
+        CommitNight(); // save overhaul: the night is written at once, before its transition plays (Save/RunManagerCompany.cs)
         GuildTravel.Show(true,currentDay);
         return true;
     }
@@ -444,6 +445,7 @@ public partial class RunManager : MonoBehaviour
         AmplifyLooseDungeonLootValues(out _);
         cycleSummary=$"You collapsed in the dark and woke at the caravan. Day {currentDay}/{maxDays}. Danger level {expeditionDangerLevel}. No rest, no recovery.";
         Notify(cycleSummary);
+        CommitNight(); // save overhaul: written at once
         return cycleSummary;
     }
 
@@ -1263,6 +1265,7 @@ public partial class RunManager : MonoBehaviour
         recentCycleSummary = cycleSummary;
 
         Notify(cycleSummary);
+        OnCycleResolved(); // save overhaul: the result enters the company history once (Save/RunManagerCompany.cs)
     }
 
     private static void EnsureInstance()

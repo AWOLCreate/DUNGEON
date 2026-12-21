@@ -245,13 +245,14 @@ public static class GameOverCheck
         foreach(var _ in TrialWait.RealUntil(()=>GameOver.ScreenShowing,3f))yield return null;
         Ok(GameOver.ScreenShowing && GameOver.ShownAt-GameOver.CutAt<.4f,$"a skip reaches the screen quickly ({GameOver.ShownAt-GameOver.CutAt:F2} s)");
 
-        // ---- Start over: a fresh profile, the old save set aside. ----
+        // ---- Start over: the save overhaul keeps the company; a failed campaign begins a new attempt at campaign 1. ----
         foreach(var _ in Wait(1.4f))yield return null;
+        string companyBefore=SaveVault.ActiveId;int failedBefore=SaveVault.History.campaignsFailed;
         GameOver.StartOver();
         foreach(var _ in TrialWait.RealUntil(()=>In("CampScene") && RunManager.Instance,90f))yield return null;
         foreach(var _ in Wait(2))yield return null;
         var fresh=RunManager.Instance;
         Ok(fresh && !fresh.IsGameOver && fresh.cycleNumber==1 && !GameOver.Running,$"Start over begins a fresh campaign at camp (cycle {(fresh?fresh.cycleNumber:0)})");
-        Ok(TitleScreen.SetAsideTo!="" && File.Exists(TitleScreen.SetAsideTo),"the lost save is set aside, not deleted: "+TitleScreen.SetAsideTo);
+        Ok(SaveVault.ActiveId==companyBefore && SaveVault.History.campaignsFailed==failedBefore && failedBefore>=1,$"the company is kept and the failure is on its record once (company {(companyBefore==""?"legacy":companyBefore[..6])}, failed {SaveVault.History.campaignsFailed})");
     }
 }

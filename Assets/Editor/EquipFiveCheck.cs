@@ -478,21 +478,24 @@ public static class EquipFiveCheck
         }
         {
             // R13.14 per-conduit traits: each conduit's own price, pace, channel, healing and duration, and the mana price paid.
-            var boltA=AbilityLibrary.Get("arcane_bolt");
+            // Priced on Fireball, which needs a conduit: the conduit that does a spell's work sets its price. Arcane Bolt leaves the
+            // free hand unaided when the conduit conducts no better, and then pays no conduit price (casting pass 3).
+            var fireA=AbilityLibrary.Get("fireball");var boltA=AbilityLibrary.Get("arcane_bolt");bool plain=true;
             var prices=new List<string>();var costs=new Dictionary<ItemDefinition,float>();
             foreach(var d in new[]{staff,wand,relic,grimoire})
             {
                 var i=Add(d);bag.Equip(Index(i),d.slot==GearSlot.OffHand?GearSlot.OffHand:GearSlot.MainHand);foreach(var _ in Free())yield return null;
                 var tr=EquipmentCasting.Traits(d,false);
-                costs[d]=caster.Cost(boltA);
-                prices.Add($"{d.displayName} mana x{tr.mana:0.00} cast x{tr.cast:0.00} channel x{tr.channel:0.00} heal x{tr.heal:0.00} duration x{tr.duration:0.00} (Arcane Bolt costs {costs[d]:0.0})");
+                costs[d]=caster.Cost(fireA);
+                plain&=CastingContext.For(c,boltA).conduit||Mathf.Abs(caster.Cost(boltA)-AbilityMastery.Cost(boltA))<.01f;
+                prices.Add($"{d.displayName} mana x{tr.mana:0.00} cast x{tr.cast:0.00} channel x{tr.channel:0.00} heal x{tr.heal:0.00} duration x{tr.duration:0.00} (Fireball costs {costs[d]:0.0}, Arcane Bolt {caster.Cost(boltA):0.0})");
                 foreach(var _ in Clear())yield return null;
             }
-            float bare=caster.Cost(boltA);
+            float bare=caster.Cost(fireA);
             var ts=new[]{staff,wand,relic,grimoire}.Select(d=>EquipmentCasting.Traits(d,false)).ToList();
             bool distinct=ts.Select(x=>x.ToString()).Distinct().Count()==4;
             bool paid=costs[staff]<costs[wand] && Mathf.Abs(costs[staff]/bare-EquipmentCasting.Traits(staff,false).mana)<.02f;
-            Check(distinct && paid && EquipmentCasting.Traits(wand,false).cast>1 && EquipmentCasting.Traits(relic,false).heal>1 && EquipmentCasting.Traits(grimoire,false).duration>1,
+            Check(distinct && paid && plain && EquipmentCasting.Traits(wand,false).cast>1 && EquipmentCasting.Traits(relic,false).heal>1 && EquipmentCasting.Traits(grimoire,false).duration>1,
                 $"R13.14 per-conduit tuning: {string.Join("; ",prices)}; no conduit {bare:0.0}");
         }
         {

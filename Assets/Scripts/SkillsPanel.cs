@@ -203,7 +203,8 @@ public sealed class SkillsPanel : MonoBehaviour
         ("Jump",new[]{ControlAction.Jump}),
         ("Attack (hold to charge)",null),
         ("Attack direction",null),
-        ("Guard (perfect guard on the hit)",new[]{ControlAction.Guard}),
+        ("Guard (with the shield if one is worn)",new[]{ControlAction.Guard}),
+        ("Bow: aim  /  draw (hold, release to loose)",new[]{ControlAction.Aim,ControlAction.DrawBow}),
         ("Dodge",new[]{ControlAction.Dodge}),
         ("Feint (during a wind-up)",new[]{ControlAction.Feint}),
         ("Finishing strike",new[]{ControlAction.Finish}),
@@ -237,6 +238,7 @@ public sealed class SkillsPanel : MonoBehaviour
                 "Attack direction"=>r.modifierKeys?directions:"Move the mouse as you attack",
                 "Abilities"=>string.Join("  ",Enumerable.Range(0,CharacterSkills.Slots).Select(AbilityBindings.Label))+"     gamepad "+string.Join("  ",AbilityBindings.PadNames),
                 "Party"=>"F2",
+                "Bow: aim  /  draw (hold, release to loose)"=>ControlBindings.Label(ControlAction.Aim)+"  /  "+ControlBindings.Label(ControlAction.DrawBow),
                 _=>ControlBindings.Label(keys[0])
             };
         }
@@ -289,8 +291,10 @@ public sealed class SkillsPanel : MonoBehaviour
             else for(int k=0;k<keys.Length;k++)
             {
                 var a=keys[k];
-                if(Button(new Rect(372+k*62,y+1,keys.Length>1?58:150,20),rebinding==a?"...":ControlBindings.Label(a),rebinding==a)){rebinding=rebinding==a?null:a;binding=-1;}
-                if(keys.Length>1 && k==keys.Length-1)GUI.Label(new Rect(372+keys.Length*62+6,y+1,200,22),"look with the mouse",small);
+                // Four movement keys sit close; the bow's two (aim, draw) are wider, for "Right mouse" and "Left mouse".
+                bool four=keys.Length>2;float step=four?62:keys.Length>1?154:0;
+                if(Button(new Rect(372+k*step,y+1,four?58:150,20),rebinding==a?"...":ControlBindings.Label(a),rebinding==a)){rebinding=rebinding==a?null:a;binding=-1;}
+                if(Layout[i].name=="Move / look" && k==keys.Length-1)GUI.Label(new Rect(372+keys.Length*62+6,y+1,200,22),"look with the mouse",small);
             }
         }
         float by=62+rows.GetLength(0)*22+4;
@@ -313,7 +317,7 @@ public sealed class SkillsPanel : MonoBehaviour
         {
             var e=Event.current;
             // The left button clicks the menu; the other buttons can be bound (abilities take only the side buttons).
-            int lowest=rebinding.HasValue?1:3;
+            int lowest=rebinding==ControlAction.DrawBow?0:rebinding.HasValue?1:3;
             KeyCode pressed=e.type==EventType.KeyDown?e.keyCode:e.type==EventType.MouseDown && e.button>=lowest && e.button<=6?KeyCode.Mouse0+e.button:KeyCode.None;
             if(pressed==KeyCode.Escape){binding=-1;rebinding=null;notice="Unchanged.";e.Use();}
             else if(pressed!=KeyCode.None)
