@@ -76,9 +76,34 @@ public static class ControlBindings
     public static bool FeintSharesDraw=>Key(ControlAction.Feint)==Key(ControlAction.Draw);
 
     // Reads. Menu ownership is GameKeys' as for every other key.
-    public static bool Down(ControlAction a)=>GameKeys.Down(Key(a));
-    public static bool Held(ControlAction a)=>GameKeys.Held(Key(a));
-    public static bool Up(ControlAction a)=>GameKeys.Up(Key(a));
+    public static bool Down(ControlAction a)=>GameKeys.Down(Key(a)) || SimDown(a);
+    public static bool Held(ControlAction a)=>GameKeys.Held(Key(a)) || SimHeld(a);
+    public static bool Up(ControlAction a)=>GameKeys.Up(Key(a)) || SimUp(a);
+#if UNITY_EDITOR
+    // Trials (ControlsCheck) press a control here: it goes through the same reads, behind the same menu ownership, as a
+    // real key, which the old input manager gives no way to press. A press or release made between frames counts in the
+    // first frame that reads it, for every reader of that frame. Editor only: none of this is in a build.
+    sealed class Edge{public bool pending;public int frame=-1;}
+    static readonly Dictionary<ControlAction,Edge> simDown=new(),simUp=new();
+    static readonly HashSet<ControlAction> simHeld=new();
+    static Edge E(Dictionary<ControlAction,Edge> d,ControlAction a){if(!d.TryGetValue(a,out var e))d[a]=e=new Edge();return e;}
+    public static void SimPress(ControlAction a){E(simDown,a).pending=true;simHeld.Add(a);}
+    public static void SimRelease(ControlAction a){if(simHeld.Remove(a))E(simUp,a).pending=true;}
+    public static void SimClear(){simDown.Clear();simUp.Clear();simHeld.Clear();}
+    static bool Take(Dictionary<ControlAction,Edge> d,ControlAction a)
+    {
+        if(GameKeys.Blocked || !d.TryGetValue(a,out var e))return false;
+        if(e.pending){e.pending=false;e.frame=Time.frameCount;}
+        return e.frame==Time.frameCount;
+    }
+    static bool SimDown(ControlAction a)=>Take(simDown,a);
+    static bool SimUp(ControlAction a)=>Take(simUp,a);
+    static bool SimHeld(ControlAction a)=>!GameKeys.Blocked && simHeld.Contains(a);
+#else
+    static bool SimDown(ControlAction a)=>false;
+    static bool SimUp(ControlAction a)=>false;
+    static bool SimHeld(ControlAction a)=>false;
+#endif
     // The same press read through the Input System device (the menus read their keys this way, and the UI trials press a
     // made keyboard). Falls back to the old input for a key the Input System has no control for.
     public static bool Pressed(ControlAction a)
