@@ -68,6 +68,7 @@ public sealed class PlayerFoley : MonoBehaviour
                 float gain=((remote?remote.low>.01f:motor.IsLow)?.21f:Mathf.Lerp(.31f,.55f,speed/6))*(1+load*.17f);
                 string material=SurfaceSound.Under(foot);
                 if(material=="Metal" || material=="Gravel")gain*=.78f;
+                if(material=="Stone")gain*=.85f; // the person found stone steps (Kista, the guild) too sharp; Art/Sound/warm.py darkened them too
                 AudioCuePlayer.Play(material,foot,Bus.Movement,gain,false,155);
                 if(speed>4 && (material=="Sand" || material=="Dirt" || material=="Gravel"))
                     HuntCue.Burst(foot,new Color(.71f,.61f,.52f,.55f),3);
