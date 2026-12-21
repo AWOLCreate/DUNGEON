@@ -26,7 +26,21 @@ def world_verts(o):
 
 
 # ---- the old model
-b.ops.import_scene.fbx(filepath=oldfbx)
+if oldfbx.lower().endswith('.obj'):
+    # WeaponRemake.Export: the model's renderers in Unity axes; back to Blender's frame (x, y, z) = (-xu, -zu, yu)
+    vs, fs = [], []
+    for line in open(oldfbx):
+        p = line.split()
+        if p and p[0] == 'v':
+            xu, yu, zu = map(float, p[1:4])
+            vs.append((-xu, -zu, yu))
+        elif p and p[0] == 'f':
+            fs.append(tuple(int(q.split('/')[0]) - 1 for q in p[1:4]))
+    me = b.data.meshes.new(oldname)
+    me.from_pydata(vs, [], fs)
+    sc.collection.objects.link(b.data.objects.new(oldname, me))
+else:
+    b.ops.import_scene.fbx(filepath=oldfbx)
 old = next((o for o in sc.objects if o.type == 'MESH' and (o.name == oldname or o.name.split('.')[0] == oldname)), None)
 if old is None:
     raise SystemExit('FIT no object %s in %s: %s' % (oldname, oldfbx, [o.name for o in sc.objects if o.type == 'MESH'][:80]))
@@ -100,41 +114,40 @@ b.ops.object.transform_apply(location=True, rotation=True, scale=True)
 N = world_verts(new)
 c = (N.min(0) + N.max(0)) / 2
 ext = N.max(0) - N.min(0)
-ax = int(np.argmax(ext))
-# Long axis to Z
-R = np.eye(3)
-if ax == 0:
-    R = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])
-elif ax == 1:
-    R = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
-base = (N - c) @ R.T
-S_new = (surface(new) - c) @ R.T
+# Any of the three axes may be the length (a round shield or a book has no clear long axis): try each, both ends,
+# four turns about the length; keep the one whose silhouettes overlap the old model's best.
+AXR = {2: np.eye(3), 0: np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]]), 1: np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])}
+S_raw = surface(new) - c
 best = None
-for flip in (1, -1):
-    for rot in range(4):
-        ang = rot * math.pi / 2
-        Rz = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
-        F = np.diag([1, flip, flip])  # 180 degrees about X: swaps the ends
-        Q = base @ (Rz @ F).T
-        s = L / (Q[:, 2].max() - Q[:, 2].min())
-        lo = (Q[:, 2] * s).min()
-        T = (S_new @ (Rz @ F).T) * s
-        T[:, 2] += z0 - lo
-        Qs = Q * s
-        Qs[:, 2] += z0 - lo
-        band2 = Qs[np.abs(Qs[:, 2]) < max(.01, L * .02)]
-        if len(band2):
-            T[:, 0] += gx - band2[:, 0].mean()
-            T[:, 1] += gy - band2[:, 1].mean()
-        G = grids(T)
-        score = 2 - iou(G[0], G_old[0]) - iou(G[1], G_old[1])
-        key = '%s%d' % ('f' if flip < 0 else 'n', rot)
-        print('FIT try %s %.3f' % (key, score))
-        if force and key != force:
-            continue
-        if best is None or score < best[0]:
-            best = (score, Rz @ F, s, key)
-score, M3, s, key = best
+for ax in (2, 0, 1):
+    R = AXR[ax]
+    base = (N - c) @ R.T
+    S_new = S_raw @ R.T
+    for flip in (1, -1):
+        for rot in range(4):
+            ang = rot * math.pi / 2
+            Rz = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
+            F = np.diag([1, flip, flip])  # 180 degrees about X: swaps the ends
+            Q = base @ (Rz @ F).T
+            s = L / (Q[:, 2].max() - Q[:, 2].min())
+            lo = (Q[:, 2] * s).min()
+            T = (S_new @ (Rz @ F).T) * s
+            T[:, 2] += z0 - lo
+            Qs = Q * s
+            Qs[:, 2] += z0 - lo
+            band2 = Qs[np.abs(Qs[:, 2]) < max(.01, L * .02)]
+            if len(band2):
+                T[:, 0] += gx - band2[:, 0].mean()
+                T[:, 1] += gy - band2[:, 1].mean()
+            G = grids(T)
+            score = 2 - iou(G[0], G_old[0]) - iou(G[1], G_old[1])
+            key = 'a%d%s%d' % (ax, 'f' if flip < 0 else 'n', rot)
+            print('FIT try %s %.3f' % (key, score))
+            if force and force.split(',')[0] not in (key, key[2:]) and force.split(',')[0] not in ('', 'keepbend'):
+                continue
+            if best is None or score < best[0]:
+                best = (score, Rz @ F, s, key, R)
+score, M3, s, key, R = best
 print('FIT orientation %s score %.4f scale %.4f' % (key, score, s))
 M = np.eye(4)
 M[:3, :3] = M3 @ R * s
@@ -311,6 +324,8 @@ b.ops.export_scene.fbx(filepath=os.path.join(out, name + '.fbx'), use_selection=
                        bake_space_transform=True, add_leaf_bones=False, bake_anim=False,
                        apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='FACE', path_mode='STRIP')
 print('FIT wrote', os.path.join(out, name + '.fbx'))
+
+
 
 
 

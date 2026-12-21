@@ -53,6 +53,35 @@ public static class WeaponRemake
         if(Application.isBatchMode)EditorApplication.Exit(0);
     }
 
+    // For fit.py: each listed model's renderers (all children, primitives included) as one OBJ in the model's own
+    // space, written in Unity axes; fit.py turns it into the Blender frame. -weapons Name1,Name2 -objOut <folder>
+    public static void Export()
+    {
+        var names=(Arg("-weapons")??"").Split(',').Where(s=>s.Length>0).ToArray();
+        string dir=Arg("-objOut")??Path.GetFullPath("Logs/WeaponObj");Directory.CreateDirectory(dir);
+        foreach(var n in names)
+        {
+            var model=Held().Select(x=>x.model).FirstOrDefault(m=>m.name==n+"Model");
+            if(!model){Debug.LogError("EXPORT no "+n);continue;}
+            var sb=new System.Text.StringBuilder();int baseIndex=1;
+            foreach(var mf in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if(!mf.sharedMesh || mf.name=="LOD1")continue;
+                var r=mf.GetComponent<Renderer>();if(r && !r.enabled)continue;
+                var mesh=mf.sharedMesh;
+                var toRoot=model.transform.worldToLocalMatrix*mf.transform.localToWorldMatrix;
+                var vs=mesh.vertices;
+                foreach(var v in vs){var w=toRoot.MultiplyPoint3x4(v);sb.Append($"v {w.x:R} {w.y:R} {w.z:R}\n");}
+                var t=mesh.triangles;
+                for(int i=0;i<t.Length;i+=3)sb.Append($"f {t[i]+baseIndex} {t[i+1]+baseIndex} {t[i+2]+baseIndex}\n");
+                baseIndex+=vs.Length;
+            }
+            File.WriteAllText(Path.Combine(dir,n+".obj"),sb.ToString());
+            Debug.Log($"EXPORT {n} -> {Path.Combine(dir,n+".obj")} {baseIndex-1} verts");
+        }
+        if(Application.isBatchMode)EditorApplication.Exit(0);
+    }
+
     public static void Apply()
     {
         var names=(Arg("-weapons")??"").Split(',').Where(s=>s.Length>0).ToArray();
@@ -121,8 +150,23 @@ public static class WeaponRemake
         var root=PrefabUtility.LoadPrefabContents(prefab);
         try
         {
-            root.GetComponent<MeshFilter>().sharedMesh=m0;
-            var r0=root.GetComponent<MeshRenderer>();r0.sharedMaterials=new[]{mat};
+            GameObject holder=root;
+            if(!root.GetComponent<MeshFilter>())
+            {
+                // A model built from parts (primitives and pieces of other sheets): the remade mesh replaces every
+                // part. Parts that are only a mesh go; anything carrying more (lights, effects) stays, unrendered.
+                var t=root.transform.Find("Remade");
+                if(!t){t=new GameObject("Remade").transform;t.SetParent(root.transform,false);t.gameObject.layer=root.layer;}
+                holder=t.gameObject;
+                foreach(var mr in root.GetComponentsInChildren<MeshRenderer>(true).Where(x=>x.gameObject!=holder && x.name!="LOD1").ToList())
+                {
+                    var g=mr.gameObject;
+                    bool bare=g.transform.childCount==0 && g.GetComponents<Component>().All(k=>k is Transform||k is MeshFilter||k is MeshRenderer);
+                    if(bare)Object.DestroyImmediate(g);else mr.enabled=false;
+                }
+            }
+            Get<MeshFilter>(holder).sharedMesh=m0;
+            var r0=Get<MeshRenderer>(holder);r0.sharedMaterials=new[]{mat};
             var lt=root.transform.Find("LOD1");
             if(!lt){lt=new GameObject("LOD1").transform;lt.SetParent(root.transform,false);}
             var f1=Get<MeshFilter>(lt.gameObject);f1.sharedMesh=m1;
