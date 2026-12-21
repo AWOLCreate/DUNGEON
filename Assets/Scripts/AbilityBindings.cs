@@ -77,46 +77,10 @@ public static class AbilityBindings
         if(k>=KeyCode.Keypad0 && k<=KeyCode.Keypad9)return "Num"+((int)k-(int)KeyCode.Keypad0);
         return k switch {KeyCode.Mouse3=>"M4",KeyCode.Mouse4=>"M5",KeyCode.BackQuote=>"`",KeyCode.Tab=>"Tab",KeyCode.CapsLock=>"Caps",_=>k.ToString()};
     }
-    // What a key is already used for, or null when it is free for an ability.
-    public static string Reserved(KeyCode k)
-    {
-        var r=CombatTuning.Live;
-        if(k==KeyCode.None || k==KeyCode.Escape)return "that key cannot be bound";
-        if(k==KeyCode.W || k==KeyCode.A || k==KeyCode.S || k==KeyCode.D)return "movement";
-        if(k==KeyCode.Space)return "jump";
-        if(k==KeyCode.LeftShift)return "sprint";
-        if(k==KeyCode.LeftControl)return "crouch and the travel shortcuts";
-        if(k==KeyCode.Mouse0)return "attack";
-        if(k==KeyCode.Mouse1)return "guard";
-        if(k==KeyCode.Q)return "draw / sheathe"+(r && r.feintKey==KeyCode.Q?" and feint":"");
-        if(k==KeyCode.F)return "pick up";
-        if(k==KeyCode.E)return "use";
-        if(k==KeyCode.G)return "drop";
-        if(k==KeyCode.I)return "inventory";
-        if(k==KeyCode.K)return "Skills & Magic";
-        if(k==KeyCode.Y)return "spectating";
-        if(k==KeyCode.R || k==KeyCode.N)return "the developer shortcuts (restart, next day)";
-        if(k==KeyCode.V)return "the third-person view";
-        if(k==KeyCode.J)return "the expedition journal";
-        if(k==KeyCode.O)return "the mirror (appearance)";
-        if(k==KeyCode.U)return "talents and skills";
-        if(k==KeyCode.T)return "pickpocket";
-        if(k==KeyCode.B)return "smoke";
-        if(k==KeyCode.Z)return "caltrops";
-        if(k==KeyCode.H)return "remedies";
-        if(k==KeyCode.Tab)return "the old ready-up shortcut";
-        if(k==KeyCode.Return || k==KeyCode.KeypadEnter || k==KeyCode.LeftBracket || k==KeyCode.RightBracket)return "the developer panel";
-        if(k>=KeyCode.F1 && k<=KeyCode.F12)return "the function keys (party, sound, developer tools)";
-        if(k>=KeyCode.JoystickButton0)return "the gamepad buttons, which are fixed";
-        if(r)
-        {
-            if(k==r.dodgeKey)return "dodge";
-            if(k==r.feintKey)return "feint";
-            if(k==r.executeKey)return "finishing strike";
-            if(k==r.left || k==r.right || k==r.high || k==r.low || k==r.thrust)return "attack direction";
-        }
-        return null;
-    }
+    // What a key is already used for, or null when it is free for an ability. Build queue item 3: the other controls are
+    // rebindable now, so this asks their table (ControlBindings) instead of a fixed list; the keys no table can take
+    // (attack, Escape, the developer and menu shortcuts, the attack-direction keys) come from ControlBindings.Fixed.
+    public static string Reserved(KeyCode k)=>ControlBindings.Fixed(k)??ControlBindings.Owner(k);
     public static bool Rebind(int slot,KeyCode key,out string message)
     {
         message="";

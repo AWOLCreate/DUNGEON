@@ -98,7 +98,7 @@ public sealed class MineralDeposit : Interactable
     void Update()
     {
         if(!owner)return;
-        bool held=InteractionHands.Live && InteractionHands.Live.Pressed.HasValue?InteractionHands.Live.Pressed.Value:GameKeys.Held(KeyCode.E);
+        bool held=InteractionHands.Live && InteractionHands.Live.Pressed.HasValue?InteractionHands.Live.Pressed.Value:ControlBindings.Held(ControlAction.Use);
         if(!held || !owner.isActiveAndEnabled || !Usable(owner,out _)){Stop();return;}
         if(Time.time<nextStroke)return;
         nextStroke=Time.time+stroke;

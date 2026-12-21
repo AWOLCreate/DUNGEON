@@ -107,7 +107,7 @@ public sealed class InteractionHands : MonoBehaviour
     {
         Focus=null;why="";
         var who=Interactable.All.Count>0?DungeonParty.Local<PlayerAttack>():null;
-        bool key=Pressed??GameKeys.Held(KeyCode.E);
+        bool key=Pressed??ControlBindings.Held(ControlAction.Use);
         if(!key)spent=false;
         if(!who || who.TryGetComponent<CombatController>(out var combat) && (combat.MenuOpen || !combat.CanInteract)){held=null;Progress=0;return;}
         if(who.TryGetCenterHit(out var hit))Focus=hit.collider.GetComponentInParent<Interactable>();
@@ -127,7 +127,7 @@ public sealed class InteractionHands : MonoBehaviour
         if(!Focus)return;
         var who=DungeonParty.Local<PlayerAttack>();
         string verb=Focus.Verb(who),clue=Focus.Clue;
-        string text=(why!=""?why+":  ":"Hold E  ")+verb+(DungeonParty.Guest?"   (the host works this)":"")+(clue!=""?"\n"+clue:"");
+        string text=(why!=""?why+":  ":"Hold "+ControlBindings.Label(ControlAction.Use)+"  ")+verb+(DungeonParty.Guest?"   (the host works this)":"")+(clue!=""?"\n"+clue:"");
         float w=Mathf.Min(560,Screen.width-40),h=clue!=""?48:28;
         var box=new Rect((Screen.width-w)/2,Screen.height*.62f,w,h);
         GUI.Box(box,text);

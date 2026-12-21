@@ -36,21 +36,20 @@ public sealed partial class DungeonParty
         if(GameKeys.MouseUp(0))Order("up",(int)combat.ReadDirection());
         if(combat.MenuOpen || Menu)return;
         
-        var rules=CombatTuning.Live;
-        if(GameKeys.Down(rules.dodgeKey))
+        if(ControlBindings.Down(ControlAction.Dodge))
         {
             var stick=player.GetComponent<StarterAssets.StarterAssetsInputs>()?.move??Vector2.zero;
             // Heading in whole degrees, clockwise from straight ahead; 360 means no direction was held.
             if(combat.PredictDodge(stick))
                 Order("dodge",stick.sqrMagnitude<.04f?360:Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(stick.x,stick.y)*Mathf.Rad2Deg,360)));
         }
-        if(GameKeys.Down(rules.executeKey))Order("finish");
+        if(ControlBindings.Down(ControlAction.Finish))Order("finish");
         bool winding=combat.Attack!=null && combat.Progress<combat.Attack.Commit;
-        if(GameKeys.Down(rules.feintKey) && winding)Order("feint");
-        else if(GameKeys.Down(KeyCode.Q))Order("draw");
-        if(GameKeys.Down(KeyCode.G))Order("last");
-        if(GameKeys.Down(KeyCode.E))Order("use");
-        if(GameKeys.Down(KeyCode.F) && player.TryGetCenterHit(out var hit))
+        if(ControlBindings.Down(ControlAction.Feint) && winding)Order("feint");
+        else if(ControlBindings.Down(ControlAction.Draw) && !(ControlBindings.FeintSharesDraw && ControlBindings.DrawWaits(combat.Phase,9)))Order("draw");
+        if(ControlBindings.Down(ControlAction.Drop))Order("last");
+        if(ControlBindings.Down(ControlAction.Use))Order("use");
+        if(ControlBindings.Down(ControlAction.PickUp) && player.TryGetCenterHit(out var hit))
         {
             var item=hit.collider.GetComponentInParent<LootItem>();
             if(item)foreach(var pair in live.objects)
@@ -74,9 +73,9 @@ public sealed partial class DungeonParty
             pos=local.transform.position,yaw=local.transform.eulerAngles.y,
             pitch=local.playerCamera?Mathf.DeltaAngle(0,local.playerCamera.transform.eulerAngles.x):0,
             low=motor?motor.Posture:0,slide=motor?motor.SlideBlend:0,
-            guard=active && (GameKeys.Mouse(1) || RehearsingGuard),
+            guard=active && (ControlBindings.Held(ControlAction.Guard) || RehearsingGuard),
             sprinting=active && local.GetComponent<StarterAssets.StarterAssetsInputs>().sprint,
-            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && GameKeys.Held(KeyCode.E),actions=commands.ToArray(),
+            sector=local.GetComponent<CombatController>().ReadGuard(),hold=active && ControlBindings.Held(ControlAction.Use),actions=commands.ToArray(),
             stats=Enumerable.Range(0,CharacterStats.Count).Select(CharacterProgress.Allocated).ToArray(),
             kit=Enumerable.Range(0,CharacterSkills.Slots).Select(i=>{var a=AbilityLibrary.Get(CharacterSkills.Slot(i));return a==null?-1:AbilityCaster.IndexOf(a);}).ToArray()};
     }

@@ -65,10 +65,10 @@ public sealed class SkillsPanel : MonoBehaviour
     {
         if(DungeonParty.Menu || !combat)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(GameKeys.Down(toggleKey) && !(open && typing) && !Rebinding)Toggle();
+        if(GameKeys.Down(ControlBindings.Key(ControlAction.Skills)) && !(open && typing) && !Rebinding)Toggle();
         if(!open)typing=false;
         if(open && GameKeys.Down(KeyCode.Escape) && !Rebinding)Close();
-        if(!open || tab!=2)binding=-1;
+        if(!open || tab!=2){binding=-1;rebinding=null;}
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
     {
@@ -95,7 +95,7 @@ public sealed class SkillsPanel : MonoBehaviour
         GuildSheet.Frame(new Rect(0,0,884,564));
         string heading=CharacterSkills.Preset==StartingPreset.None?"Starting kit":tab==1?"Character":tab==2?"Controls":StartingArmory.Enabled && !StartingArmory.Claimed?"Starting armory":"Skills & magic";
         UiGuild.Heading(25,15,heading,null,25,1);
-        if(Button(new Rect(763,19,96,32),"Close   [K]"))Close();
+        if(Button(new Rect(763,19,96,32),$"Close   [{ControlBindings.Label(ControlAction.Skills)}]"))Close();
         if(CharacterSkills.Preset==StartingPreset.None)Presets();
         else if(StartingArmory.Enabled && !StartingArmory.Claimed && CharacterSkills.CanChangeLoadout)
         {
@@ -194,38 +194,53 @@ public sealed class SkillsPanel : MonoBehaviour
         }
         else if(!guild && spent>0)GUI.Label(new Rect(566,448,294,22),"Redistribute points at the Spellwright's Lectern.",dim);
     }
-    // The control reference, read from the live bindings so it never disagrees with the game.
+    // The control reference, read from the live bindings so it never disagrees with the game. Build queue item 3: each row
+    // names the controls it changes (ControlBindings); a row with none is fixed. Abilities have their own buttons.
+    static readonly (string name,ControlAction[] keys)[] Layout={
+        ("Move / look",new[]{ControlAction.Forward,ControlAction.Left,ControlAction.Back,ControlAction.Right}),
+        ("Sprint",new[]{ControlAction.Sprint}),
+        ("Crouch (slide while sprinting)",new[]{ControlAction.Crouch}),
+        ("Jump",new[]{ControlAction.Jump}),
+        ("Attack (hold to charge)",null),
+        ("Attack direction",null),
+        ("Guard (perfect guard on the hit)",new[]{ControlAction.Guard}),
+        ("Dodge",new[]{ControlAction.Dodge}),
+        ("Feint (during a wind-up)",new[]{ControlAction.Feint}),
+        ("Finishing strike",new[]{ControlAction.Finish}),
+        ("Draw / sheathe weapon",new[]{ControlAction.Draw}),
+        ("Abilities",null),
+        ("Pick up",new[]{ControlAction.PickUp}),
+        ("Use, carve, open (hold for doors)",new[]{ControlAction.Use}),
+        ("Drop last item",new[]{ControlAction.Drop}),
+        ("Inventory",new[]{ControlAction.Inventory}),
+        ("Skills & Magic, character, controls",new[]{ControlAction.Skills}),
+        ("Party",null),
+    };
     public static string[,] ControlRows()
     {
         var r=CombatTuning.Live;
-        string K(KeyCode k)=>k switch {KeyCode.Mouse0=>"Left mouse",KeyCode.Mouse1=>"Right mouse",KeyCode.Mouse2=>"Middle mouse",
-            KeyCode.LeftAlt=>"Left Alt",KeyCode.LeftControl=>"Left Ctrl",KeyCode.LeftShift=>"Left Shift",
-            KeyCode.UpArrow=>"Up arrow",KeyCode.DownArrow=>"Down arrow",KeyCode.LeftArrow=>"Left arrow",KeyCode.RightArrow=>"Right arrow",_=>k.ToString()};
+        string K(KeyCode k)=>ControlBindings.Label(k);
         // Four arrow keys are named once ("Left / Right / Up / Down arrows"), so the row fits its column.
         static bool Arrow(KeyCode k)=>k==KeyCode.UpArrow || k==KeyCode.DownArrow || k==KeyCode.LeftArrow || k==KeyCode.RightArrow;
         bool arrows=Arrow(r.left) && Arrow(r.right) && Arrow(r.high) && Arrow(r.low);
         string D(KeyCode k)=>arrows?K(k).Replace(" arrow",""):K(k);
         string directions=$"{D(r.left)} / {D(r.right)} / {D(r.high)} / {D(r.low)}{(arrows?" arrows":"")}, thrust {K(r.thrust)}, or move the mouse";
-        return new[,]{
-            {"Move / look","W A S D  /  mouse"},
-            {"Sprint","Left Shift"},
-            {"Crouch (slide while sprinting)","Left Ctrl"},
-            {"Jump","Space"},
-            {"Attack (hold to charge)","Left mouse"},
-            {"Attack direction",r.modifierKeys?directions:"Move the mouse as you attack"},
-            {"Guard (perfect guard on the hit)","Right mouse"},
-            {"Dodge",K(r.dodgeKey)},
-            {"Feint (during a wind-up)",K(r.feintKey)},
-            {"Finishing strike",K(r.executeKey)},
-            {"Draw / sheathe weapon","Q"},
-            {"Abilities",string.Join("  ",Enumerable.Range(0,CharacterSkills.Slots).Select(AbilityBindings.Label))+"     gamepad "+string.Join("  ",AbilityBindings.PadNames)},
-            {"Pick up","F"},
-            {"Use, carve, open (hold for doors)","E"},
-            {"Drop last item","G"},
-            {"Inventory","I"},
-            {"Skills & Magic, character, controls","K"},
-            {"Party","F2"},
-        };
+        var rows=new string[Layout.Length,2];
+        for(int i=0;i<Layout.Length;i++)
+        {
+            var (name,keys)=Layout[i];
+            rows[i,0]=name;
+            rows[i,1]=name switch
+            {
+                "Move / look"=>string.Join(" ",keys.Select(ControlBindings.Label))+"  /  mouse",
+                "Attack (hold to charge)"=>"Left mouse",
+                "Attack direction"=>r.modifierKeys?directions:"Move the mouse as you attack",
+                "Abilities"=>string.Join("  ",Enumerable.Range(0,CharacterSkills.Slots).Select(AbilityBindings.Label))+"     gamepad "+string.Join("  ",AbilityBindings.PadNames),
+                "Party"=>"F2",
+                _=>ControlBindings.Label(keys[0])
+            };
+        }
+        return rows;
     }
     // The words of the spell page and of the ability-key line, in one place: the panel draws them and CastCheck pictures them.
     // Where the spell page puts its statistics, its key-and-mode lines and its slot buttons. Seven lines of statistics fit
@@ -251,6 +266,9 @@ public sealed class SkillsPanel : MonoBehaviour
         return $"{bound}{(learned?"   Now: "+(now??"ready"):"")}\n{CastRules.Contract(s)}";
     }
     int binding=-1;
+    ControlAction? rebinding;
+    // Build queue items 3 and 4: every row with a key button can be changed here. Click it, then press the new key (a mouse
+    // button other than the left works too); Esc cancels. A key in use elsewhere swaps or is refused, never doubled.
     void Controls()
     {
         var rows=ControlRows();
@@ -259,25 +277,55 @@ public sealed class SkillsPanel : MonoBehaviour
             float y=62+i*22;
             if(i%2==0)Fill(new Rect(24,y,836,22),Slate);
             GUI.Label(new Rect(36,y+1,330,22),rows[i,0],label);
-            GUI.Label(new Rect(372,y+1,480,22),rows[i,1],small);
+            var keys=Layout[i].keys;
+            if(Layout[i].name=="Abilities")
+            {
+                for(int s=0;s<CharacterSkills.Slots;s++)
+                    if(Button(new Rect(372+s*62,y+1,58,20),binding==s?"...":AbilityBindings.Label(s),binding==s)){binding=binding==s?-1:s;rebinding=null;}
+                if(Button(new Rect(372+CharacterSkills.Slots*62,y+1,120,20),"Reset 1 2 3 4")){AbilityBindings.ResetDefaults();binding=-1;notice="Ability keys reset.";}
+                GUI.Label(new Rect(372+CharacterSkills.Slots*62+128,y+1,112,22),"gamepad "+string.Join("  ",AbilityBindings.PadNames),small);
+            }
+            else if(keys==null)GUI.Label(new Rect(372,y+1,480,22),rows[i,1],small);
+            else for(int k=0;k<keys.Length;k++)
+            {
+                var a=keys[k];
+                if(Button(new Rect(372+k*62,y+1,keys.Length>1?58:150,20),rebinding==a?"...":ControlBindings.Label(a),rebinding==a)){rebinding=rebinding==a?null:a;binding=-1;}
+                if(keys.Length>1 && k==keys.Length-1)GUI.Label(new Rect(372+keys.Length*62+6,y+1,200,22),"look with the mouse",small);
+            }
         }
-        // Ability keys can be changed here. Click a slot, then press the new key; Esc cancels.
-        float by=62+rows.GetLength(0)*22+8;
-        GUI.Label(new Rect(36,by+6,150,22),binding>=0?$"Press a key for ability {binding+1}":"Ability keys",binding>=0?small:label);
-        for(int i=0;i<CharacterSkills.Slots;i++)
-            if(Button(new Rect(190+i*120,by,112,32),$"{i+1}:  {(binding==i?"...":AbilityBindings.Label(i))}",binding==i))binding=binding==i?-1:i;
-        if(Button(new Rect(190+CharacterSkills.Slots*120,by,150,32),"Reset to 1 2 3 4")){AbilityBindings.ResetDefaults();binding=-1;notice="Ability keys reset.";}
-        // What each key casts and how it is pressed, read from the live loadout and bindings.
-        GUI.Label(new Rect(36,by+34,824,22),SlotLine(),small);
-        if(binding>=0)
+        float by=62+rows.GetLength(0)*22+4;
+        // What is being bound, or what each ability key casts and how it is pressed.
+        GUI.Label(new Rect(36,by,824,22),rebinding.HasValue?$"Press a key for {ControlBindings.Name(rebinding.Value).ToLower()} (Esc cancels)":binding>=0?$"Press a key for ability {binding+1} (Esc cancels)":SlotLine(),small);
+        // Item 4: feint shares the draw key by default; it can have its own, which leaves that key to draw and sheathe.
+        bool shared=ControlBindings.FeintSharesDraw;
+        if(Button(new Rect(24,by+26,230,30),shared?"Give feint its own key":$"Feint back on {ControlBindings.Label(ControlAction.Draw)}",shared && rebinding==ControlAction.Feint))
+        {
+            if(shared){rebinding=ControlAction.Feint;binding=-1;}
+            else{bool ok=ControlBindings.Rebind(ControlAction.Feint,ControlBindings.Key(ControlAction.Draw),out notice);Say(ok,notice);}
+        }
+        if(Button(new Rect(262,by+26,170,30),"Reset all controls"))
+        {
+            ControlBindings.ResetDefaults();AbilityBindings.ResetDefaults();binding=-1;rebinding=null;
+            Say(true,"Every control is back on its default key.");
+        }
+        GUI.Label(new Rect(442,by+30,418,24),shared?$"Feint and draw share {ControlBindings.Label(ControlAction.Draw)}; a late feint never sheathes mid-fight.":$"{ControlBindings.Label(ControlAction.Draw)} only draws and sheathes.",small);
+        if(binding>=0 || rebinding.HasValue)
         {
             var e=Event.current;
-            KeyCode pressed=e.type==EventType.KeyDown?e.keyCode:e.type==EventType.MouseDown && e.button>=3?KeyCode.Mouse0+e.button:KeyCode.None;
-            if(pressed==KeyCode.Escape){binding=-1;notice="Unchanged.";e.Use();}
-            else if(pressed!=KeyCode.None){bool ok=AbilityBindings.Rebind(binding,pressed,out notice);Say(ok,notice);if(ok)binding=-1;e.Use();}
+            // The left button clicks the menu; the other buttons can be bound (abilities take only the side buttons).
+            int lowest=rebinding.HasValue?1:3;
+            KeyCode pressed=e.type==EventType.KeyDown?e.keyCode:e.type==EventType.MouseDown && e.button>=lowest && e.button<=6?KeyCode.Mouse0+e.button:KeyCode.None;
+            if(pressed==KeyCode.Escape){binding=-1;rebinding=null;notice="Unchanged.";e.Use();}
+            else if(pressed!=KeyCode.None)
+            {
+                bool ok=rebinding.HasValue?ControlBindings.Rebind(rebinding.Value,pressed,out notice):AbilityBindings.Rebind(binding,pressed,out notice);
+                Say(ok,notice);
+                if(ok){binding=-1;rebinding=null;}
+                e.Use();
+            }
         }
     }
-    public bool Rebinding=>open && tab==2 && binding>=0;
+    public bool Rebinding=>open && tab==2 && (binding>=0 || rebinding.HasValue);
     // Skill Shards in the pack: redeemed or sold at the guild, otherwise only listed.
     bool mastery;
     // Mastery of a learned ability: level, progress, the specialization chosen or on offer, and what the ability does now.

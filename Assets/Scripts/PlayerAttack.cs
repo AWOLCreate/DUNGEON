@@ -11,6 +11,9 @@ public class PlayerAttack : MonoBehaviour
 
     private float nextAttackTime;
     CombatController combat;
+    Health health;
+    float struckAt=-9;int lastHealth=-1;
+    public float SinceStruck=>Time.time-struckAt;
     public int RunBonus=>Mathf.Max(0,damage-baseDamage);
     private DungeonDoorInteractable activeDoor;
     private float activeDoorHoldTime;
@@ -23,6 +26,8 @@ public class PlayerAttack : MonoBehaviour
         if(!GetComponent<PlayerFoley>())gameObject.AddComponent<PlayerFoley>();
         damage = Mathf.Max(damage, baseDamage);
         combat=GetComponent<CombatController>()??gameObject.AddComponent<CombatController>();
+        // Rebound walk, jump and sprint keys reach this player's Starter Assets actions.
+        ControlBindings.Apply(GetComponent<UnityEngine.InputSystem.PlayerInput>());
         if(!GetComponent<InventoryPanel>())gameObject.AddComponent<InventoryPanel>();
         if(!GetComponent<SkillsPanel>())gameObject.AddComponent<SkillsPanel>();
         if(!GetComponent<CharacterStats>())gameObject.AddComponent<CharacterStats>();
@@ -48,6 +53,9 @@ public class PlayerAttack : MonoBehaviour
     void Update()
     {
         if(GetComponent<NetworkTraveller>())return;
+        // When this player was last struck (health fell): the late-feint guard waits half a second after a hit.
+        if(!health)health=GetComponent<Health>();
+        if(health){if(lastHealth>=0 && health.CurrentHealth<lastHealth)struckAt=Time.time;lastHealth=health.CurrentHealth;}
         if(DungeonParty.Menu){combat.SetGuardInput(false);return;}
         if(DungeonParty.Guest){DungeonParty.Controls(this);return;}
         var motor=GetComponent<StarterAssets.FirstPersonController>();
@@ -62,30 +70,32 @@ public class PlayerAttack : MonoBehaviour
             return;
         }
         
-        if(combat.isActiveAndEnabled && GameKeys.MouseDown(1))combat.SetGuardInput(true,combat.ReadGuard());
-        if(GameKeys.MouseUp(1))combat.SetGuardInput(false);
-        var rules=CombatTuning.Live;
-        if(GameKeys.Down(rules.dodgeKey))
+        if(combat.isActiveAndEnabled && ControlBindings.Down(ControlAction.Guard))combat.SetGuardInput(true,combat.ReadGuard());
+        if(ControlBindings.Up(ControlAction.Guard))combat.SetGuardInput(false);
+        if(ControlBindings.Down(ControlAction.Dodge))
             combat.Dodge(GetComponent<StarterAssets.StarterAssetsInputs>()?.move??Vector2.zero);
-        if(GameKeys.Down(rules.executeKey))combat.Execute();
-        // The same key withdraws a strike that has not committed; otherwise it draws or sheathes.
-        bool withdrew=GameKeys.Down(rules.feintKey) && combat.Feint();
-        if(!withdrew && GameKeys.Down(KeyCode.Q) && !GetComponent<Inventory>().ToggleDraw())AudioCuePlayer.UI("Denied");
+        if(ControlBindings.Down(ControlAction.Finish))combat.Execute();
+        // Feint withdraws a strike that has not committed. Draw / sheathe is its own control; by default it shares the feint
+        // key, and then a press that could not feint falls through to it, but not mid-fight (ControlBindings.DrawWaits):
+        // a late feint never leaves the player empty-handed.
+        bool withdrew=ControlBindings.Down(ControlAction.Feint) && combat.Feint();
+        bool late=ControlBindings.FeintSharesDraw && ControlBindings.DrawWaits(combat.Phase,Time.time-struckAt);
+        if(!withdrew && !late && ControlBindings.Down(ControlAction.Draw) && !GetComponent<Inventory>().ToggleDraw())AudioCuePlayer.UI("Denied");
         if(GameKeys.MouseDown(0))Attack();
         if(GameKeys.MouseUp(0))combat.Release();
         if(!combat.CanInteract){ResetDoorInteraction();return;}
         UpdateDoorInteraction();
 
-        if (GameKeys.Down(KeyCode.F))
+        if (ControlBindings.Down(ControlAction.PickUp))
         {
             TryPickup();
         }
 
-        if (GameKeys.Down(KeyCode.E) && activeDoor == null)
+        if (ControlBindings.Down(ControlAction.Use) && activeDoor == null)
         {
             TryCarve();
         }
-        if (GameKeys.Down(KeyCode.G))
+        if (ControlBindings.Down(ControlAction.Drop))
         {
             DropItem();
         }
@@ -262,7 +272,7 @@ public class PlayerAttack : MonoBehaviour
             activeDoor = door;
         }
 
-        if (!GameKeys.Held(KeyCode.E))
+        if (!ControlBindings.Held(ControlAction.Use))
         {
             if(UsingDoor)AudioCuePlayer.UI("Cancel",.14f);
             activeDoorHoldTime = 0f;

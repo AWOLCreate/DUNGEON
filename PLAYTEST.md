@@ -12,30 +12,32 @@ Written 2026-12-15 for the first manual playtest after Phase X. Single player on
 
 ## Controls
 
-The full list is in game under **K**, then the Controls tab. Ability keys can be rebound there.
+The full list is in game under **K**, then the Controls tab. Every key marked *rebindable* can be changed there: click its button, then press the new key (a mouse button other than the left works too; Esc cancels). A key that another control already uses swaps with it, and a key held by attack, Escape, the menus below or the developer shortcuts is refused, so no key ever does two jobs. Changes are kept between sessions, work in camp, the guild and the dungeons, and **Reset all controls** brings back the layout below. The on-screen hints (Hold E, F Pick Up and the first-steps lines) follow your keys.
 
 | Action | Key |
 |---|---|
-| Move / look | W A S D / mouse |
-| Sprint | Left Shift |
-| Crouch (slides if you are sprinting) | Left Ctrl |
-| Jump | Space |
+| Move / look | W A S D (each rebindable) / mouse |
+| Sprint | Left Shift (rebindable) |
+| Crouch (slides if you are sprinting) | Left Ctrl (rebindable) |
+| Jump | Space (rebindable) |
 | Attack (hold to charge) | Left mouse. Move the mouse as you swing to choose the direction |
-| Guard (a guard timed on the hit is a perfect guard) | Right mouse |
-| Dodge | Left Alt |
-| Feint (during a wind-up) | Q |
-| Finishing strike | X |
-| Draw / sheathe weapon | Q |
-| Abilities | 1 2 3 4 |
-| Pick up | F |
-| Use, carve, mine, open (hold for doors) | E |
-| Drop last item | G |
-| Inventory | I |
-| Skills & Magic, character, controls | K |
+| Guard (a guard timed on the hit is a perfect guard) | Right mouse (rebindable) |
+| Dodge | Left Alt (rebindable) |
+| Feint (during a wind-up) | Q (rebindable) |
+| Draw / sheathe weapon | Q (rebindable) |
+| Finishing strike | X (rebindable) |
+| Abilities | 1 2 3 4 (rebindable) |
+| Pick up | F (rebindable) |
+| Use, carve, mine, open (hold for doors) | E (rebindable) |
+| Drop last item | G (rebindable) |
+| Inventory | I (rebindable) |
+| Skills & Magic, character, controls | K (rebindable) |
 | Expedition journal (recap, bestiary, archive, contracts, caravan) | J |
 | Appearance mirror (at the mirror in camp) | O |
 | Settings (graphics, audio, sensitivity, accessibility) | Escape |
 | Third-person camera toggle | V |
+
+**Feint and draw / sheathe.** By default both are on Q: a press during a strike's wind-up feints, any other press draws or sheathes. A late press (the strike has already committed, is recovering, you are reeling, or you were hit in the last half second) does nothing, so a mistimed feint never leaves you empty-handed. To split them, use **Give feint its own key** on the Controls tab (a side mouse button works well; the middle button is the thrust); Q is then draw and sheathe only. **Feint back on Q** joins them again.
 
 **Development keys** (development build only):
 

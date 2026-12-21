@@ -291,7 +291,7 @@ public sealed partial class DungeonParty
             if(screen.z<=0)continue;
             var r=new Rect(screen.x-85,Screen.height-screen.y,170,27);
             if(e.hp>0){if(e.monster!="@king")GUI.Box(r,$"{e.hp}/{e.max}   |   {e.posture:0}/{e.limit:0}");}
-            else if(e.carve>=0)GUI.Box(r,$"Hold E   {e.carve:P0}");
+            else if(e.carve>=0)GUI.Box(r,$"Hold {ControlBindings.Label(ControlAction.Use)}   {e.carve:P0}");
         }
     }
 }

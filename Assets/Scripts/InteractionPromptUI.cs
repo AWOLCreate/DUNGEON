@@ -158,15 +158,15 @@ public class InteractionPromptUI : MonoBehaviour
             Inventory inventory = owner ? owner.GetComponent<Inventory>() : DungeonParty.Local<Inventory>();
             bool tooHeavy = inventory != null && !inventory.CanAddItem(loot.GetData());
             return tooHeavy
-                ? $"F  {loot.itemName} x{loot.quantity}  (No room)"
-                : $"F  Pick Up  {loot.itemName} x{loot.quantity}  {loot.TotalValue}g  {loot.weight*loot.quantity:0.#} wt";
+                ? $"{ControlBindings.Label(ControlAction.PickUp)}  {loot.itemName} x{loot.quantity}  (No room)"
+                : $"{ControlBindings.Label(ControlAction.PickUp)}  Pick Up  {loot.itemName} x{loot.quantity}  {loot.TotalValue}g  {loot.weight*loot.quantity:0.#} wt";
         }
 
         Carvable carvable = targetCollider.GetComponent<Carvable>();
 
         if (carvable != null && carvable.CanCarve)
         {
-            return $"Hold E  Carve Corpse  {carvable.RemainingCarves} carve(s) left";
+            return $"Hold {ControlBindings.Label(ControlAction.Use)}  Carve Corpse  {carvable.RemainingCarves} carve(s) left";
         }
 
         return string.Empty;
