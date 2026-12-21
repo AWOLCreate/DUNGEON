@@ -36,6 +36,14 @@ public static class GameOverCheck
         SessionState.SetBool(Key,true);
         EditorApplication.EnterPlaymode();
     }
+    // -executeMethod GameOverCheck.Layout   the Game Over screen at six resolutions: overlap checks and a picture of each
+    public static void Layout()
+    {
+        SessionState.SetString("GameOverCheck.Shots","layout");
+        EditorSceneManager.OpenScene("Assets/Scenes/GuildScene.unity");
+        SessionState.SetBool(Key,true);
+        EditorApplication.EnterPlaymode();
+    }
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -53,7 +61,7 @@ public static class GameOverCheck
             SaveVault.FolderOverride=folder;wasEnabled=SaveVault.Enabled;SaveVault.Enabled=true;
             seen=PlayerPrefs.GetInt(GameOver.SeenKey,0);PlayerPrefs.DeleteKey(GameOver.SeenKey);
         }
-        try{job??=(SessionState.GetString("GameOverCheck.Shots","")!=""?Pictures(SessionState.GetString("GameOverCheck.Shots","")):Play());if(job.MoveNext())return;}
+        try{var shots=SessionState.GetString("GameOverCheck.Shots","");job??=(shots=="layout"?LayoutPictures():shots!=""?Pictures(shots):Play());if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
         SaveVault.FolderOverride=null;SaveVault.Enabled=wasEnabled;PlayerPrefs.SetInt(GameOver.SeenKey,seen);
         SessionState.SetBool(Key,false);
@@ -63,11 +71,11 @@ public static class GameOverCheck
         EditorApplication.Exit(errors>0?1:0);
     }
     // The scene as the player sees it at time `at` (2D shots, stage, cut-in, screen), painted through UiGuild's offscreen backend.
-    static void Frame(string folder,string name,float at)
+    static void Frame(string folder,string name,float at,int w=1600,int h=900)
     {
-        var rt=new RenderTexture(1600,900,24){antiAliasing=1};
+        var rt=new RenderTexture(w,h,24){antiAliasing=1};
         GameOver.PaintTo(rt,at);
-        var tex=new Texture2D(1600,900,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1600,900),0,0);tex.Apply();RenderTexture.active=null;
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();RenderTexture.active=null;
         rt.Release();
         Directory.CreateDirectory(folder);File.WriteAllBytes(Path.Combine(folder,name+".png"),tex.EncodeToPNG());
         Debug.Log("GAMEOVER shot "+Path.Combine(folder,name+".png"));
@@ -75,6 +83,31 @@ public static class GameOverCheck
     // Batch mode draws no camera by itself: the trial draws the stage camera into the stage texture while it is on, as the
     // player would. (Only while the camera is on: after the cut nothing draws the stage again.)
     static void RenderStage(){var c=GameOver.StageCamera;if(c && c.enabled)c.Render();}
+    static readonly Vector2Int[] Sizes={new(1920,1080),new(2560,1440),new(1280,720),new(3440,1440),new(1280,800),new(1024,768)};
+    const string LongSummary="The guild was owed 1,240 and received 85 after a long campaign of twelve expeditions into the Hollowdeep and the Ruins of Kista. Campaign 7, day 3.";
+    // The Game Over screen's layout at every size: nothing overlaps, nothing leaves the screen.
+    static void LayoutChecks(string summary,string what)
+    {
+        foreach(var z in Sizes)
+        {
+            var bad=GameOverCutaway.Problems(GameOverCutaway.Measure(z.x,z.y,summary));
+            Ok(bad.Count==0,$"Game Over screen at {z.x}x{z.y} ({what}): no text or button overlaps or leaves the screen"+(bad.Count>0?": "+string.Join("; ",bad):""));
+        }
+    }
+    static IEnumerator<object> LayoutPictures()
+    {
+        foreach(var _ in TrialWait.RealUntil(()=>In("GuildScene"),90f))yield return null;
+        foreach(var _ in Wait(1))yield return null;
+        string folder=Path.GetFullPath("Logs/GameOverLayout");
+        GameOver.Screen("The guild was owed 140 and received 0. Campaign 2, day 2.");
+        foreach(var _ in Wait(1.6f))yield return null;
+        LayoutChecks("The guild was owed 140 and received 0. Campaign 2, day 2.","the usual summary");
+        LayoutChecks(LongSummary,"a long summary");
+        float at=GameOver.ShownAt+1.6f;
+        foreach(var z in Sizes)Frame(folder,$"screen-{z.x}x{z.y}",at,z.x,z.y);
+        Frame(folder,"screen-1920x1080-slamming",GameOver.ShownAt+.12f,1920,1080);
+        Ok(GameOver.Focus==0,"Start over has the focus by default");
+    }
     static IEnumerator<object> Pictures(string folder)
     {
         foreach(var _ in TrialWait.RealUntil(()=>In("GuildScene"),90f))yield return null;
@@ -161,6 +194,8 @@ public static class GameOverCheck
         Ok(GameOver.Cut && GameOver.ScreenShowing,"the blades drop and the screen cuts to Game Over");
         Ok(GameOver.LowestShown>GameOver.ContactTop && GameOver.LowestShown<dropFrom-1f,$"the cut comes before a blade reaches any player (lowest blade shown {GameOver.LowestShown:F3} m, highest player point in its path {GameOver.ContactTop:F3} m, raised at {dropFrom:F2} m)");
         Ok(GameOver.SkipAllowed,"once seen, the scene can be skipped");
+        LayoutChecks(rm.GameOverSummary,"this run's summary");
+        LayoutChecks(LongSummary,"a long summary");
 
         // ---- Closed mid-scene: the next start lands on Game Over. ----
         UnityEngine.Object.Destroy(UnityEngine.Object.FindAnyObjectByType<GameOver>().gameObject);
