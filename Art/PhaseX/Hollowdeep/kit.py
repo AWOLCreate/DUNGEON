@@ -1,70 +1,72 @@
-# Hollowdeep shell kit, first draft. Same slot names, footprints and pivots as the Kista kit
-# (sizes in PHASE_X_ASSET_MANIFEST.md) so one builder serves both biomes.
-# Run from the project root:  blender -b -P Art/PhaseX/Hollowdeep/kit.py
+# Hollowdeep shell kit. Same slot names, footprints and pivots as the Kista kit (sizes in PHASE_X_ASSET_MANIFEST.md)
+# so one builder serves both biomes. Finished-art pass (build queue item 5): palette and textures from palette.json /
+# textures.py (run that first), hewn rock courses, UVs in metres, and a _LOD1 distance mesh for every piece (hd.py).
+# Run from the project root:  blender -b -P Art/PhaseX/Hollowdeep/kit.py -- Props
 # Writes Hollowdeep.blend, Hollowdeep.fbx and Kit.png beside this file. Nothing is written into Assets.
 import os,random
 here=os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(here,'../../PhaseIII/forge.py')).read(),'forge','exec'))
+exec(compile(open(os.path.join(here,'hd.py')).read(),'hd','exec'))
 random.seed(4411)
 R=random.uniform
-rock=mat('Shale','4a4640')
-seam=mat('Gritstone','6b6257')
-pale=mat('Rubble','8a8072')
-dark=mat('Soot','26231f')
-timber=mat('Pitprop','6e4a2a')
-old=mat('Greywood','584c3e')
-iron=mat('Wrought','3b3d42')
-ore=mat('Copper','b5673a')
-lamp=mat('LampGlow','ffb04a')
-models=[]
-def box(x,y,z,w,d,h,m,tilt=0,rot=0):
-    q=Q((0,0,1),rot)@Q((0,1,0),tilt)
-    verts=[V((x,y,z))+q@V((a*w*.5,b*d*.5,c*h*.5)) for c in (-1,1) for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]]
-    return geo('Cut',verts,[(3,2,1,0),(4,5,6,7)]+[(i,(i+1)%4,4+(i+1)%4,i+4) for i in range(4)],m)
-def lathe(x,y,path,m,n=10):
-    tube([(x,y,z,r) for z,r in path],m,'',n)
-def done(label,bevel=.023):
-    o=join();parts.clear();o.name=label;o.data.name=label
-    if bevel:
-        mod=o.modifiers.new('Hewn','BEVEL');mod.width=bevel;mod.segments=1;mod.use_clamp_overlap=False
-    b.ops.object.mode_set(mode='EDIT');b.ops.mesh.select_all(action='SELECT')
-    b.ops.mesh.normals_make_consistent(inside=False)
-    b.ops.uv.cube_project(cube_size=2)
-    b.ops.object.mode_set(mode='OBJECT')
-    o.location=(len(models)%6*7,len(models)//6*8,0);models.append(o)
+rock=pmat('Shale')
+seam=pmat('Gritstone')
+pale=pmat('Rubble')
+dark=pmat('Soot')
+timber=pmat('Pitprop')
+old=pmat('Greywood')
+iron=pmat('Wrought')
+ore=pmat('Copper')
+lamp=pmat('LampGlow')
+def bolts(x,y,z,h,m,n=2):
+    """Square bolt heads up a face at depth y (Blender y = Unity z)."""
+    for i in range(n):box(x,y,z+i*h/max(1,n-1),.07,.05,.07,m)
 # Tunnel lining, 4 x 5 x 0.84: a rock face in irregular courses behind a timber frame.
 # Court: shallow works. Vault: deeper, darker rock. Moss: the same face carrying a copper seam.
 for label,m,vein in [('Court',seam,None),('Vault',rock,None),('Moss',rock,ore)]:
-    box(0,0,2.5,4,.44,5,dark)
-    for j in range(7):
-        z0=j*5/7;x=-2.0
+    box(0,.05,2.5,4,.34,5,dark)
+    z0=0
+    while z0<4.98:
+        hh=min(R(.45,.95),5-z0)
+        if 5-(z0+hh)<.3:hh=5-z0
+        x=-2.0
         while x<2-.01:
-            w=min(R(.55,1.25),2-x)
+            w=min(R(.5,1.3),2-x)
             if 2-(x+w)<.3:w=2-x
-            pick=vein if vein and abs(j-3)<=1 and random.random()<.55 else random.choice([m,m,m,pale if m==seam else seam])
-            box(x+w/2,0,z0+5/14,w-.02,R(.5,.74),5/7-.02,pick,0,R(-.03,.03))
+            pick=vein if vein and 1.6<z0<3.6 and random.random()<.55 else random.choice([m,m,m,pale if m==seam else seam])
+            stone(x+w/2,R(-.02,.06),z0+hh/2,w-.03,R(.5,.74),hh-.03,pick,R(-.04,.04))
             x+=w
-    for s in (-1,1):box(s*1.82,-.3,2.5,.26,.24,5,timber)
+        z0+=hh
+    for s in (-1,1):
+        box(s*1.82,-.3,2.5,.26,.24,5,timber)
+        box(s*1.82,-.3,.25,.34,.26,.2,old)
+        bolts(s*1.82,-.43,1.4,2.2,iron)
     box(0,-.3,4.86,4,.24,.28,timber)
+    for s in (-1,1):box(s*1.55,-.3,4.6,.5,.2,.18,timber,s*.6)
     box(0,-.3,.12,4,.2,.24,old)
-    done(label)
+    done(label,.03,clip=(-2,2,-.42,.42,0,5))
 # Floors, 4 x 0.25 x 4, top face at y 0. Flags: packed stone with sleeper timbers. Crypt: iron-shod plank deck.
-for j in range(4):
-    for i in range(4):box(i-1.5,j-1.5,-.125,1,1,.25,random.choice([seam,seam,rock,pale]))
-for i in (-1,1):box(0,i*1,-.12,4,.22,.24,old)
-done('Flags',0)
-for i in range(8):box(0,(i-3.5)*.5,-.125,4,.49,.25,random.choice([old,old,timber]))
+for j in range(8):
+    for i in range(8):
+        top=-R(0,.025)
+        box(i*.5-1.75,j*.5-1.75,(top-.25)/2,.49,.49,.25+top,random.choice([seam,seam,rock,pale]),0,R(-.02,.02))
+for i in (-1,1):box(0,i*1,-.122,4,.22,.24,old)
+done('Flags',.01,clip=(-2,2,-2,2,-.25,0))
+for i in range(8):box(0,(i-3.5)*.5,-.125,4,.47,.25,random.choice([old,old,timber]),0,R(-.004,.004))
 for i in (-1,1):box(i*1.5,0,-.125,.16,4,.25,iron)
-done('Crypt',0)
+done('Crypt',.008,clip=(-2,2,-2,2,-.25,0))
 # Door frames, 5.67 x 6.27 x 1.0 with a 4 m clear opening. Rib: a timber set. Crown: the same in riveted iron.
 for label,post,cap in [('Rib',timber,old),('Crown',iron,ore)]:
     for s in (-1,1):
         box(s*2.4,0,2.75,.62,.84,5.5,post)
         box(s*2.4,0,.16,.86,1,.32,cap)
         box(s*1.72,0,4.75,.3,.6,1.9,post,s*.72)
+        for z in (1.2,3.0,4.6):box(s*2.4,0,z,.66,.88,.1,iron if post==timber else ore)
+        for k in range(5):box(s*2.62,0,.9+k*1.0,.18,.98,.9,old if post==timber else iron,0,R(-.05,.05))
     box(0,0,5.9,5.67,1,.74,post)
+    for k in range(9):box((k-4)*.6,0,6.21,.55,.98,.1,cap,0,R(-.03,.03))
     for s in (-1,0,1):box(s*1.9,0,5.9,.2,1.02,.8,cap)
-    done(label)
+    done(label,.025,clip=(-2.835,2.835,-.5,.5,0,6.27))
 # Props, 1.75 x 6 x 1.75 and its broken stump: a banded timber post on a stone pad.
 for name1,height in [('Pier',6),('Ruin',2.35)]:
     box(0,0,.18,1.75,1.75,.36,seam)
@@ -138,12 +140,5 @@ box(0,0,4.5,2.0,.5,.5,old)
 lathe(0,0,[(.9,.3),(1.5,.3),(1.6,.12),(4.25,.12)],iron,8)
 box(0,-.5,2.9,.5,.2,.5,ore,.7854)
 done('Saint',0)
-b.ops.object.select_all(action='SELECT')
-b.ops.wm.save_as_mainfile(filepath=here+'/Hollowdeep.blend')
-b.ops.export_scene.fbx(filepath=here+'/Hollowdeep.fbx',object_types={'MESH'},bake_space_transform=True,add_leaf_bones=False,bake_anim=False,apply_scale_options='FBX_SCALE_ALL')
-print('X kit pieces',len(models),[(o.name,[round(v,2) for v in o.dimensions],len(o.data.polygons)) for o in models])
-cam=b.data.cameras.new('Review');cam.type='ORTHO';cam.ortho_scale=50
-obj=b.data.objects.new('Review',cam);sc.collection.objects.link(obj);sc.camera=obj
-obj.location=(19,-52,46);obj.rotation_euler=(V((17,11,1))-obj.location).to_track_quat('-Z','Y').to_euler()
-sc.render.resolution_x=1300;sc.render.resolution_y=820;sc.render.filepath=here+'/Kit.png'
-b.ops.render.render(write_still=True)
+export('Hollowdeep')
+review(here+'/Kit.png',(17,11,1),50,(19,-52,46))
