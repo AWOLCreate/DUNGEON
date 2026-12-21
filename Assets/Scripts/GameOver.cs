@@ -348,7 +348,8 @@ public sealed class GameOver : MonoBehaviour
     {
         if(!ScreenShowing)return;
         live.phase=Phase.Screen;live.enabled=false;
-        TitleScreen.NewGame();
+        // Save overhaul: the company is kept; a failed campaign begins a new attempt (CampaignRules, Save/RunManagerCompany.cs).
+        if(RunManager.Instance)RunManager.Instance.BeginNewAttempt();else TitleScreen.NewGame();
     }
 
     // ---- Sound ----------------------------------------------------------------------------------------------------------

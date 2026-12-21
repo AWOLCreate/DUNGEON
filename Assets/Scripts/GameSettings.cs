@@ -197,11 +197,31 @@ public sealed class SettingsMenu:MonoBehaviour
             c.RotationSpeed=b*(pad?GameSettings.PadLook:GameSettings.MouseLook);
         }
     }
+    // Save overhaul (spec 9): leaving saves first and leaves only once the save was written and checked. A failed save
+    // keeps the player here with a plain message; pressing the button again tries again. Nothing resolves the expedition:
+    // it is suspended, and Continue takes it up where it stood.
+    public string LeaveProblem {get;private set;}="";
+    public bool SaveForLeaving(string why)
+    {
+        LeaveProblem="";
+        if(DungeonParty.Guest || !SaveVault.Enabled)return true;
+        SaveVault.Gather();
+        if(SaveVault.Save(why))return true;
+        LeaveProblem=SaveVault.LastFault==CompanyStore.Fault.Storage?"Could not save: the disk is full. Free some space and try again.":"Could not save. Press the button again to retry.";
+        return false;
+    }
     public void QuitToTitle()
     {
+        if(!SaveForLeaving("save and return to title"))return;
         Show(false);
-        SaveVault.Gather();SaveVault.Save("quit to title");
+        SaveVault.Suspend();
         UnityEngine.SceneManagement.SceneManager.LoadScene(TitleScreen.SceneName);
+    }
+    public void QuitToDesktop()
+    {
+        bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
+        if(!atTitle && !SaveForLeaving("save and quit"))return;
+        Application.Quit();
     }
     float nextLook;StarterAssets.FirstPersonController[] controllers=new StarterAssets.FirstPersonController[0];
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
@@ -303,8 +323,9 @@ public sealed class SettingsMenu:MonoBehaviour
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
-        if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Quit to title"))QuitToTitle();
-        if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),"Quit to desktop"))Application.Quit();
+        if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Save & Return to Title"))QuitToTitle();
+        if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),atTitle||DungeonParty.Guest?"Quit to Desktop":"Save & Quit to Desktop"))QuitToDesktop();
+        if(LeaveProblem!="")GUI.Label(new Rect(box.x+404,box.yMax-90,box.width-420,44),LeaveProblem,new GUIStyle(GUI.skin.label){fontSize=13,wordWrap=true,normal={textColor=new Color(1f,.55f,.45f)}});
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
         if(page==1 && GUI.Button(new Rect(box.x+194,box.yMax-44,180,30),"Reset audio levels"))GameSettings.ResetAudioLevels();
         if(GUI.Button(new Rect(box.xMax-174,box.yMax-44,150,30),atTitle?"Back":"Resume"))Show(false);

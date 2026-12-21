@@ -108,8 +108,8 @@ public static class SaveCheck
         File.WriteAllText(SaveVault.MainPath,good.Substring(0,good.Length/2));
         rm.currentDay=1;
         Ok(SaveVault.Load() && SaveVault.LastResult.StartsWith("loaded the backup") && rm.currentDay==2,$"a damaged save falls back to the backup ({SaveVault.LastResult})");
-        Ok(Directory.GetFiles(folder,"dungeon.save.corrupt-*").Length==1,"and the damaged file is set aside, not deleted");
-        Ok(!SaveVault.Valid(good.Replace("\"version\": 2","\"version\": 99"),out _,out var future) && future.Contains("version 99"),$"a save from an unknown version is refused ({future})");
+        Ok(Directory.GetFiles(folder,"company.save.corrupt-*",SearchOption.AllDirectories).Length==1,"and the damaged file is set aside, not deleted");
+        Ok(!SaveVault.Valid(good.Replace("\"version\": 3","\"version\": 99"),out _,out var future) && future.Contains("version 99"),$"a save from an unknown version is refused ({future})");
         Ok(!SaveVault.Valid(good.Replace("\"scene\": \"","\"scene\": \"X"),out _,out var tampered) && tampered.Contains("checksum"),$"a save changed by hand is refused ({tampered})");
         Ok(!SaveVault.Valid("",out _,out _) && !SaveVault.Valid("not json at all",out _,out _),"so is an empty or foreign file");
 

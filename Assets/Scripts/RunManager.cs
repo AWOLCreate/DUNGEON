@@ -1263,6 +1263,7 @@ public partial class RunManager : MonoBehaviour
         recentCycleSummary = cycleSummary;
 
         Notify(cycleSummary);
+        OnCycleResolved(); // save overhaul: the result enters the company history once (Save/RunManagerCompany.cs)
     }
 
     private static void EnsureInstance()
