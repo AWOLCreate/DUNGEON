@@ -230,6 +230,111 @@ public static partial class PhaseIIITest
         Sk(shoved>.25f,$"the body is shoved away ({shoved:F2} m) before it collapses");
         Sk(ExecutionBody.Collapses==collapses0+1,"the collapse is heard");
         Object.Destroy(doomed.gameObject);
+
+        // --- 6. Milestone 2: the weapon's identity and how the body was broken ---------------------------
+        foreach(var _ in Fresh())yield return null;
+        foreach(var _ in Make("Scavenger",.55f,4000))yield return null;
+        var subject=made;
+        ExecutionVariant V(ExecutionFamily f)=>new(f,ExecutionShape.Humanoid,false,"test","FinishThrust",.5f,1,1,.44f,.1f,1,1,.66f);
+        ExecutionForm F(ExecutionFamily f,BreakCause cause){subject.BrokeBy(cause);return ExecutionStyles.For(c,subject,V(f));}
+        var weapons=new (ExecutionFamily f,System.Func<ExecutionForm,bool> ok,string what)[]
+        {
+            (ExecutionFamily.Blade,x=>x.grab && x.push==ExecutionPush.Shove,"a longsword grabs the shoulder, thrusts and pushes"),
+            (ExecutionFamily.Greatblade,x=>!x.grab && x.push==ExecutionPush.Drop,"a greatsword brings down a heavy overhead"),
+            (ExecutionFamily.Curved,x=>x.flourish==ExecutionFlourish.Draw,"a katana draws and slashes"),
+            (ExecutionFamily.Dagger,x=>x.grab,"a dagger grabs and stabs"),
+            (ExecutionFamily.Hammer,x=>x.flourish==ExecutionFlourish.ForceDown && x.push==ExecutionPush.Drop,"a warhammer forces the body down and crushes"),
+            (ExecutionFamily.Greataxe,x=>x.name.Contains("diagonal"),"a battle axe swings a savage diagonal"),
+            (ExecutionFamily.Spear,x=>x.push==ExecutionPush.Kick,"a spear impales and kicks the body off"),
+            (ExecutionFamily.Shield,x=>x.flourish==ExecutionFlourish.ShieldBash && x.push==ExecutionPush.Bash,"a shield bashes, then the weapon finishes"),
+            (ExecutionFamily.Unarmed,x=>x.grab && x.flourish==ExecutionFlourish.Knee,"bare hands grab, knee and punch"),
+            (ExecutionFamily.Focus,x=>x.flourish==ExecutionFlourish.Discharge,"a staff discharges at point-blank range"),
+        };
+        foreach(var w in weapons){var x=F(w.f,BreakCause.Pressure);Sk(w.ok(x),$"weapon: {w.what} ({x})");}
+        var causes=new (BreakCause cause,ExecutionFamily f,System.Func<ExecutionForm,bool> ok,string what)[]
+        {
+            (BreakCause.Parry,ExecutionFamily.Blade,x=>x.name.Contains("chest") && x.pose==BreakPose.Back,"a perfect parry: an exposed-chest thrust"),
+            (BreakCause.Heavy,ExecutionFamily.Blade,x=>x.pose==BreakPose.Knees && x.lookDown>0,"a heavy overhead: on its knees, struck downward"),
+            (BreakCause.Shield,ExecutionFamily.Blade,x=>x.pose==BreakPose.Ground && x.push==ExecutionPush.Pin,"a shield bash: on the ground, a ground execution"),
+            (BreakCause.Clash,ExecutionFamily.Blade,x=>x.pace<1 && x.flourish==ExecutionFlourish.Counter,"a clash: an immediate counterstrike"),
+            (BreakCause.Low,ExecutionFamily.Blade,x=>x.pose==BreakPose.Ground && x.name.Contains("Downward"),"a low sweep: a downward thrust"),
+            (BreakCause.Rear,ExecutionFamily.Blade,x=>x.rear && x.pose==BreakPose.Forward,"from behind: a rear execution"),
+            (BreakCause.Magic,ExecutionFamily.Focus,x=>x.flourish==ExecutionFlourish.Discharge && x.name.Contains("discharge"),"magic: a point-blank discharge"),
+            (BreakCause.WeakPoint,ExecutionFamily.Blade,x=>x.weight>1,"a weak point: a targeted strike"),
+        };
+        foreach(var k in causes){var x=F(k.f,k.cause);Sk(k.ok(x),$"break: {k.what} ({x})");}
+        Object.Destroy(subject.gameObject);
+        // Live: a heavy blow that breaks the posture drops the body to its knees, and the execution follows on from it.
+        foreach(var _ in Fresh())yield return null;
+        foreach(var _ in Make("Scavenger",.55f,4000,false))yield return null;
+        var kneeling=made;
+        kneeling.posture.Add(kneeling.posture.maximum-1,kneeling.transform.position);
+        bool swung=c.Request(true);
+        float until=Time.time+3;
+        while(!kneeling.posture.Broken && Time.time<until)yield return null;
+        foreach(var _ in Wait(.45f))yield return null;
+        var heavyCause=kneeling.Cause;var heavyPose=ExecutionBody.PoseOf(kneeling);float heavySink=ExecutionBody.SinkOf(kneeling);
+        ObserveShot("Sekiro_Break_Knees",kneeling.Core,p.transform.position);
+        Sk(swung && heavyCause==BreakCause.Heavy && heavyPose==BreakPose.Knees && heavySink>.2f,$"a heavy blow that breaks the posture drops the body to its knees ({heavyCause}, {heavyPose}, sunk {heavySink:F2} m)");
+        while(c.Attack!=null && !Running())yield return null;
+        Click();
+        bool heavyGo=Running() && c.Form.cause==BreakCause.Heavy;
+        float lean=0;
+        while(Running()){lean=Mathf.Max(lean,c.ViewLean);yield return null;}
+        Sk(heavyGo,$"the execution continues from it: {c.Form}");
+        Object.Destroy(kneeling.gameObject);
+        // Live: a body put on the ground (a shield bash) is executed there, pinned rather than shoved away.
+        foreach(var _ in Fresh())yield return null;
+        foreach(var _ in Make("Scavenger",.55f,4000))yield return null;
+        var grounded=made;
+        grounded.BrokeBy(BreakCause.Shield);
+        foreach(var _ in Wait(.4f))yield return null;
+        float groundSink=ExecutionBody.SinkOf(grounded),groundPitch=ExecutionBody.PitchOf(grounded);
+        ObserveShot("Sekiro_Break_Ground",grounded.Core,p.transform.position);
+        var restAt=grounded.transform.position;
+        Click();
+        bool pinGo=Running() && c.Form.push==ExecutionPush.Pin;
+        float slid=0;
+        while(Running()){if(c.Stage<=ExecutionStage.Withdraw)slid=Vector3.Distance(restAt,grounded.transform.position);yield return null;}
+        Sk(ExecutionBody.PoseOf(grounded)==BreakPose.Ground && groundSink>.3f,$"knocked down: on the ground (sunk {groundSink:F2} m, pitched {groundPitch:F0} deg)");
+        Sk(pinGo && slid<.15f,$"a ground execution pins the body instead of shoving it ({slid:F2} m through the withdrawal; afterwards it is free to move again)");
+        Object.Destroy(grounded.gameObject);
+        Debug.Log($"SEKIRO note flourishes {ExecutionPresence.Flourishes}");
+
+        // --- 7. Milestone 3: what the body is -------------------------------------------------------------
+        // One live execution per creature: its break pose, the form chosen at the click, the look, the push, the damage.
+        BreakPose brokePose=BreakPose.Stand;float brokeRoll=0,brokeSink=0,maxLean=0,moved=0;int dealtNow=0,maxLife=0;bool went=false;ExecutionForm formNow=default;
+        IEnumerable Live(string tribe,int life,float gap=.55f)
+        {
+            foreach(var _ in Fresh())yield return null;
+            foreach(var _ in Make(tribe,gap,life))yield return null;
+            var m=made;maxLife=m.Life.maxHealth;
+            foreach(var _ in Wait(.4f))yield return null;
+            brokePose=ExecutionBody.PoseOf(m);brokeRoll=ExecutionBody.RollOf(m);brokeSink=ExecutionBody.SinkOf(m);
+            ObserveShot("Sekiro_Break_"+tribe,m.Core,p.transform.position);
+            var from=m.transform.position;
+            Click();
+            went=Running();formNow=c.Form;maxLean=0;
+            moved=0;
+            while(Running()){maxLean=Mathf.Max(maxLean,c.ViewLean);if(c.Stage<=ExecutionStage.Withdraw)moved=Vector3.Distance(Vector3.ProjectOnPlane(from,Vector3.up),Vector3.ProjectOnPlane(m.transform.position,Vector3.up));yield return null;}
+            dealtNow=c.LastExecutionDamage;
+            foreach(var _ in Wait(.3f))yield return null;
+            if(m)Object.Destroy(m.gameObject);
+        }
+        foreach(var _ in Live("Hound",4000))yield return null;
+        Sk(went && brokePose==BreakPose.Side && brokeRoll>30,$"a hound collapses onto its side ({brokePose}, rolled {brokeRoll:F0} deg)");
+        Sk(formNow.push==ExecutionPush.Pin && formNow.lookDown>=8 && moved<.15f,$"it is pinned and finished with a downward strike, the view drawn down ({formNow}; lean {maxLean:F1} deg, moved {moved:F2} m)");
+        int bones0=ExecutionPresence.BonesScattered;
+        foreach(var _ in Live("Skeleton",30))yield return null;
+        Sk(went && formNow.creature==ExecutionFlourish.Scatter && ExecutionPresence.BonesScattered-bones0>=8,$"a skeleton is broken apart: its bones scatter ({ExecutionPresence.BonesScattered-bones0} pieces; {formNow})");
+        int fl0=ExecutionPresence.Flourishes;
+        foreach(var _ in Live("Knight",4000))yield return null;
+        Sk(went && formNow.creature==ExecutionFlourish.Gap && formNow.weight>1 && ExecutionPresence.Flourishes>fl0,$"an armoured knight: its weapon forced aside and the gap in the armour taken ({formNow})");
+        foreach(var _ in Live("Brute",4000,.6f))yield return null;
+        Sk(went && brokePose==BreakPose.Kneel && formNow.weight>=1.25f,$"a giant drops to one knee and its weak point is struck ({brokePose}; {formNow}, {dealtNow} damage)");
+        foreach(var _ in Live("Broodmother",9000,.6f))yield return null;
+        Sk(went && formNow.boss && formNow.push==ExecutionPush.Crash,$"a boss crashes down under its own execution ({formNow})");
+        Sk(dealtNow>=Mathf.CeilToInt(maxLife*ExecutionRules.Live.bossPhase)-1,$"and loses a whole phase of its health ({dealtNow} of {maxLife})");
         Debug.Log($"SEKIRO note presence layers {ExecutionPresence.Layers}, impacts {ExecutionPresence.Impacts}");
     }
     static void PhaseIIITest_SkullShot(string name,IExecutable t)=>SkullShot(name,t);
