@@ -130,7 +130,7 @@ with master is added at the end of this report.)
 - Boss persistence (Test E): not implemented, see 16.
 
 ## 16. Remaining limitations
-- A felled boss is not kept across a mid-expedition resume: the dungeon is rebuilt from its seed and the boss's
+- (Fixed 2026-12-21, BossSave.cs, trial BossResumeCheck.) A felled boss was not kept across a mid-expedition resume: the dungeon is rebuilt from its seed and the boss's
   `plan.defeated` is not in the expedition record, so after Continue the throne's boss can stand again (and a mid-fight
   boss comes back at full health). Fixing it needs boss-side changes (KistaSovereign, IronColossus) to accept a
   "fallen" state after the rooms are rebuilt; setting the flag before the rebuild would change the room layout.
@@ -156,3 +156,14 @@ SV30 CompanyCheck 45/0, SV31 SaveCheck 22/0, SV32 TitleCheck 16/0, SV33 Campaign
 SV35 StakesCheck 22/0, SV36 TrapCheck 50/0 (includes traps kept across a creature-save resume), SV37/SV38
 AmbushCheck.Quit/Resume 2/0 and 9/0, SV39/SV40 EcologyCheck.Quit/Resume 7/0 and 19/0. CampaignCheck: the same three
 Hollowdeep failures as master (SV28 on the branch, SV29 on master).
+
+## Addendum 2: the boss across a resume (test E), 2026-12-21
+`Assets/Scripts/BossSave.cs` keeps, in the expedition's record: whether the boss fell, where the body lies, whether its
+rewards (and a variant's) were laid, the harvest record of the body and which variant it was. It is laid back after every
+day has been grown again, so it cannot change the plan. Rewards not yet laid when the game closed are laid once after the
+resume. A fight that was not finished starts over at full health, as when the hall is left empty.
+BossResumeCheck (Quit and Resume in two Unity processes): the Sovereign fallen (CF01/02), carved (CF03/04), closed while
+falling (CF05/06), closed mid-fight (CF07/08); the Iron Colossus fallen (CF11/12) and carved (CF13/14). Resumes 9/0 each
+(mid-fight 3/0). Regression: EcologyCheck.Quit/Resume 7/0 and 19/0, BossVariantCheck 30/0, PhaseXColossus 29/0, TorchCheck 9/0.
+CampaignCheck's three Hollowdeep failures were the trial's: it only chose the Hollowdeep when started with
+`-destination hollowdeep`. It now chooses it itself: 23/0 (CF15).

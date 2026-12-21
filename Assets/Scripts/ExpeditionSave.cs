@@ -40,6 +40,8 @@ public static class ExpeditionSave
         public System.Collections.Generic.List<string> fixtures=new();public System.Collections.Generic.List<int> fixtureState=new();
         // Pass 7: minecarts, where each stands and what it carries.
         public System.Collections.Generic.List<Cart> carts=new();
+        // The boss: fallen or not, and what was left of him (BossSave).
+        public BossSave.State boss=new();
     }
     [Serializable] public sealed class Cart
     {
@@ -60,6 +62,8 @@ public static class ExpeditionSave
     public static bool Settled {get;private set;}=true;
     public static CreatureSave.Report Creatures {get;private set;}
     static Book pending;
+    // The boss of the dungeon being built again: the variant he was, instead of a new lottery (BossVariants.Pick).
+    public static BossSave.State Boss=>pending!=null && pending.boss!=null && pending.boss.known?pending.boss:null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset(){restored.Clear();gone.Clear();kinds=null;plain=null;pending=null;Settled=true;LastResult="";Resumes=Refused=0;Saving=null;Resumed=null;}
@@ -109,6 +113,7 @@ public static class ExpeditionSave
         if(me){book.placed=true;book.at=me.transform.position;book.yaw=me.transform.eulerAngles.y;}
         Things(world,book);
         try{Saving?.Invoke(world);}catch(Exception e){Debug.LogException(e);}
+        book.boss=BossSave.Take(world);
         CreatureSave.Store(world);
         PlayerPrefs.SetString(StorageKey,JsonUtility.ToJson(book));
     }
@@ -376,10 +381,11 @@ public static class ExpeditionSave
             if(body)body.enabled=true;
             Physics.SyncTransforms();placed=true;
         }
+        bool fallen=BossSave.Lay(world,book.boss);
         string things=book.things?Strip(world,book):"loot as the dungeon laid it";
         try{Resumed?.Invoke(world);}catch(Exception e){Debug.LogException(e);}
         Resumes++;pending=null;Settled=true;
-        LastResult=$"resumed {book.destination} seed {book.seed} day {book.day} at {DayClock.Reading(book.hour)}: creatures {(Creatures.ok?Creatures.ToString():"not restored ("+Creatures.why+")")}; player {(placed?"where he stood":"at the caravan")}; {things}";
+        LastResult=$"resumed {book.destination} seed {book.seed} day {book.day} at {DayClock.Reading(book.hour)}: creatures {(Creatures.ok?Creatures.ToString():"not restored ("+Creatures.why+")")}; player {(placed?"where he stood":"at the caravan")}; {(fallen?"the boss lies where he fell; ":"")}{things}";
         Debug.Log("Expedition resume: "+LastResult);
     }
 }
