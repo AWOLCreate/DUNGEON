@@ -205,8 +205,11 @@ public static class PhaseXWorld
             float worst=Mathf.Max(Mathf.Abs(size.x),Mathf.Abs(size.y),Mathf.Abs(size.z),Mathf.Abs(min.x),Mathf.Abs(min.y),Mathf.Abs(min.z));
             Ok(worst<=.06f,$"{slot} matches the Kista slot within 6 cm (size {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00}, worst difference {worst:0.000})");
         }
-        var paints=biome.kit.SelectMany(k=>k.GetComponent<MeshRenderer>().sharedMaterials).Distinct().ToArray();
-        Ok(paints.Length==9 && paints.All(m=>HollowdeepArt.Known(m.name)),$"the nine kit materials all come from the palette ({paints.Length})");
+        var all_=biome.kit.SelectMany(k=>k.GetComponent<MeshRenderer>().sharedMaterials).Distinct().ToArray();
+        var remade=all_.Where(m=>AssetDatabase.GetAssetPath(m).StartsWith(HollowdeepArt.RemadeDir)).ToArray();
+        var paints=all_.Except(remade).ToArray();
+        Ok(paints.Length<=9 && paints.Length>=5 && paints.All(m=>HollowdeepArt.Known(m.name)),$"the hand-built kit materials all come from the palette ({paints.Length}: {string.Join(",",paints.Select(m=>m.name))})");
+        Ok(remade.All(m=>m.GetTexture("_BaseMap") && m.GetTexture("_BumpMap") && m.GetTexture("_MetallicGlossMap")),$"every Pixal3D remake carries its base, normal and mask maps ({remade.Length} remade)");
         Ok(paints.Where(m=>!string.IsNullOrEmpty(HollowdeepArt.Palette[m.name].texture)).All(m=>m.GetTexture("_BaseMap") && m.GetTexture("_BumpMap")),
             "every textured palette entry carries its albedo and normal map ("+string.Join(",",paints.Where(m=>!m.GetTexture("_BaseMap")).Select(m=>m.name))+" flat)");
         Ok(biome.kit.All(k=>k.GetComponent<LODGroup>() && k.GetComponent<LODGroup>().GetLODs().Length==2),"every Hollowdeep piece has a distance LOD");

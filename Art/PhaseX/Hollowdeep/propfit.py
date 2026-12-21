@@ -150,6 +150,9 @@ sc.collection.objects.link(lod)
 t0 = cut(new, tris); t1 = cut(lod, lodtris)
 for o in (new, lod):
     for p in o.data.polygons: p.use_smooth = True
+    # decimation can push a few vertices out past the slot: keep both meshes inside the hand-built piece's box
+    for v in o.data.vertices:
+        v.co = V(tuple(np.clip(np.array(v.co), olo, ohi)))
 lo, hi = box(new)
 print('FIT tris %d -> LOD0 %d, LOD1 %d; size %s min %s' % (faces0, t0, t1, np.round(hi - lo, 3), np.round(lo, 3)))
 
