@@ -289,7 +289,7 @@ public sealed class SettingsMenu:MonoBehaviour
         {
             Line("Mouse look",$"{GameSettings.MouseLook:0.0}x",()=>GameSettings.MouseLook-=.1f,()=>GameSettings.MouseLook+=.1f);
             Line("Controller look",$"{GameSettings.PadLook:0.0}x",()=>GameSettings.PadLook-=.1f,()=>GameSettings.PadLook+=.1f);
-            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,60),"Ability keys are rebound in the Skills panel (K). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
+            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,60),$"Every control can be rebound on the Controls tab of the Skills panel ({ControlBindings.Label(ControlAction.Skills)}). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
         }
         else
         {

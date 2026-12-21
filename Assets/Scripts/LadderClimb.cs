@@ -35,10 +35,10 @@ public sealed class LadderClimb:MonoBehaviour
         var flat=Vector3.ProjectOnPlane(p-Base,Vector3.up);
         bool atFoot=Mathf.Abs(p.y-Base.y)<.6f && flat.magnitude<.9f;
         bool facing=Vector3.Dot(near.transform.forward,-transform.forward)>.6f;
-        bool pushing=GameKeys.Held(KeyCode.W) && facing && flat.magnitude<.55f;
-        if(atFoot && (pushing || GameKeys.Down(KeyCode.E) && facing)){near.BeginClimb(this,false);return;}
+        bool pushing=ControlBindings.Held(ControlAction.Forward) && facing && flat.magnitude<.55f;
+        if(atFoot && (pushing || ControlBindings.Down(ControlAction.Use) && facing)){near.BeginClimb(this,false);return;}
         // Top: E standing at the landing edge, facing the drop.
-        if((p-TopExit).sqrMagnitude<1.2f*1.2f && Mathf.Abs(p.y-TopExit.y)<.6f && GameKeys.Down(KeyCode.E))near.BeginClimb(this,true);
+        if((p-TopExit).sqrMagnitude<1.2f*1.2f && Mathf.Abs(p.y-TopExit.y)<.6f && ControlBindings.Down(ControlAction.Use))near.BeginClimb(this,true);
     }
     void OnGUI()
     {
@@ -46,6 +46,6 @@ public sealed class LadderClimb:MonoBehaviour
         var p=near.transform.position;
         bool foot=(p-Base).sqrMagnitude<1.4f*1.4f && Mathf.Abs(p.y-Base.y)<.6f;
         bool top=(p-TopExit).sqrMagnitude<1.4f*1.4f && Mathf.Abs(p.y-TopExit.y)<.6f;
-        if(foot || top)GUI.Label(new Rect(Screen.width*.5f-110,Screen.height*.62f,220,24),top?"E  climb down the ladder":"E or walk into it  climb");
+        if(foot || top)GUI.Label(new Rect(Screen.width*.5f-110,Screen.height*.62f,220,24),top?ControlBindings.Label(ControlAction.Use)+"  climb down the ladder":ControlBindings.Label(ControlAction.Use)+" or walk into it  climb");
     }
 }
