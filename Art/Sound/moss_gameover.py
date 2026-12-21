@@ -35,6 +35,11 @@ CUES=[
  ('GoTick',1,3.0,.15,False,'One tiny crisp click: a small brass latch snapping shut on a wooden box, a short dry wooden click with a faint metallic edge, close microphone, dry room. One click only.'),
 ]
 
+BEDS_V2={
+ 'GoWalkOut':'Close-miked crunch of several leather boots on gravel and packed dirt, slow heavy footsteps walking, leather creak and chainmail jingle with each step, wooden torches crackling nearby, one single distant bronze bell toll, light dry evening wind. No low rumble, no drone.',
+ 'GoStageBed':'Close crackling wooden pitch torches with popping embers and fluttering flames, creaking wooden scaffold planks underfoot, a thick rope straining and creaking under tension, a faint crowd murmur far away, light night wind. No low rumble, no drone.',
+}
+
 def window(x,n):
     n=max(1,min(n,len(x)));c=np.r_[0.,np.cumsum(x.astype(np.float64)**2)];return (c[n:]-c[:-n])/n
 def onset(x):
@@ -65,7 +70,7 @@ def fit(x,seconds,loop,cue=''):
     return (y*.89/(np.max(np.abs(y))+1e-9)).astype(np.float32)
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--only');ap.add_argument('--steps',type=int,default=50);ap.add_argument('--takes',type=int,default=3);ap.add_argument('--raw-only',action='store_true');ap.add_argument('--refit',action='store_true');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--only');ap.add_argument('--steps',type=int,default=50);ap.add_argument('--takes',type=int,default=3);ap.add_argument('--raw-only',action='store_true');ap.add_argument('--refit',action='store_true');ap.add_argument('--beds-v2',action='store_true');args=ap.parse_args()
     only=set(args.only.split(',')) if args.only else None
     if args.refit:
         # Fit again from the raw takes already made (no model loaded): after a change to the fitting only.
@@ -88,9 +93,16 @@ def main():
         if device=='cpu':return ''
         f,t=torch.cuda.mem_get_info();return f' vram free {f/2**30:.1f}/{t/2**30:.1f} GB'
     BANK.mkdir(parents=True,exist_ok=True);(REVIEW/'raw').mkdir(parents=True,exist_ok=True)
-    for ci,(cue,takes,gen,keep,loop,prompt) in enumerate(CUES):
+    cues=CUES
+    if args.beds_v2:
+        # The person's call (2026-12-21): the first beds came out as low rumble. Rerendered with prompts that lead with
+        # the mid and high detail, takes 4-6 (take 6 at a higher CFG).
+        cues=[(c,t,g,k,l,BEDS_V2[c]) for c,t,g,k,l,_ in CUES if c in BEDS_V2]
+    for ci,(cue,takes,gen,keep,loop,prompt) in enumerate(cues):
+        if args.beds_v2:ci=20+ci
         if only and cue not in only:continue
-        for k in range(1,args.takes+1):
+        for k in (range(4,4+args.takes) if args.beds_v2 else range(1,args.takes+1)):
+            cfg=5.5 if args.beds_v2 and k==6 else 4.
             t0=time.time();seed=7100+ci*10+k
             # The settings the earlier quality pass settled on (Art/Sound/moss_quality.py): 50 steps, the model's full 30 s
             # internal generation (no max_inference_seconds: cutting it short is what made the first bank thin and tonal),
@@ -101,7 +113,7 @@ def main():
              for attempt in range(6):
                 try:
                     print(f'TAKE {cue}_{k} seed {seed}{vram()}',flush=True)
-                    audio=pipe(prompt=prompt+STYLE,seconds=max(3.,gen),num_inference_steps=args.steps,cfg_scale=4.,sigma_shift=5.,seed=seed)
+                    audio=pipe(prompt=prompt+STYLE,seconds=max(3.,gen),num_inference_steps=args.steps,cfg_scale=cfg,sigma_shift=5.,seed=seed)
                     break
                 except torch.OutOfMemoryError:
                     print(f'OOM {cue}_{k}: waiting 60 s{vram()}',flush=True)

@@ -17,6 +17,9 @@ public class BowTuning
     // Chance that an arrow which missed can be picked up again.
     public float keep=.7f;
     public float wear=1;
+    // Aiming (right mouse by default): the view narrows to this share of its field of view over aimIn seconds, the pace
+    // drops to aimSlow, and the arrow flies true. An arrow loosed without aiming strays up to hipSpread degrees.
+    public float aimZoom=.68f,aimIn=.16f,aimSlow=.7f,hipSpread=3.5f;
 }
 
 public sealed class WeaponArts : MonoBehaviour
@@ -28,6 +31,10 @@ public sealed class WeaponArts : MonoBehaviour
     float since=-1;
     string notice;float noticeUntil;
     public bool Drawing=>since>=0;
+    // Aiming with the bow (ControlAction.Aim held), and how far the view has narrowed for it (0 to 1).
+    public bool Aiming {get;private set;}
+    public float AimShown {get;private set;}
+    float baseFov=-1,paceSet=1;
     public float Charge {get;private set;}
     public int Loosed {get;private set;}
     public int Inflicted {get;private set;}
@@ -39,6 +46,8 @@ public sealed class WeaponArts : MonoBehaviour
     public System.Random dice;
     bool Roll(float chance)=>(dice!=null?(float)dice.NextDouble():Random.value)<chance;
     bool Bow=>weapon && weapon.weapon==WeaponClass.Bow;
+    public bool HoldsBow=>Bow && combat && combat.Weapon==weapon;
+    bool LocalPlayer=>view && DungeonParty.Local<PlayerAttack>()==view;
 
     public static WeaponArts Of(Component who)=>who?who.GetComponent<WeaponArts>():null;
     public static void Gear(CombatController c,ItemDefinition w)
@@ -55,16 +64,31 @@ public sealed class WeaponArts : MonoBehaviour
         }
         a.Equip(w);
     }
-    // The attack button with a bow in hand draws and looses; it never swings the stave.
+    // The attack button with a bow in hand draws and looses; it never swings the stave. When the local player has given the
+    // draw a key of its own (ControlAction.DrawBow), PlayerAttack draws on that key and the attack button does nothing here.
     public static bool Draw(CombatController c,bool down)
     {
         var a=c?c.GetComponent<WeaponArts>():null;
         if(!a || !a.Bow)return false;
+        if(a.LocalPlayer && !ControlBindings.DrawOnAttack)return true;
         if(down)a.Begin();else a.Loose();
         return true;
     }
+    // Aim is held (PlayerAttack, every frame). Only a bow in hand aims; anything else lets go of it.
+    public void SetAim(bool on)
+    {
+        Aiming=on && HoldsBow && !life.IsDead && !combat.MenuOpen && !DungeonParty.Guest;
+    }
+    void OnDisable()=>GiveBackView();
+    void GiveBackView()
+    {
+        Aiming=false;AimShown=0;
+        var cam=view?view.playerCamera:null;
+        if(cam && baseFov>0)cam.fieldOfView=baseFov;
+    }
     void OnDestroy()
     {
+        GiveBackView();
         if(combat)combat.Hit-=Wound;
         if(life)life.DamageTaken-=Hurt;
         if(twin)Destroy(twin.gameObject);
@@ -155,6 +179,7 @@ public sealed class WeaponArts : MonoBehaviour
         Pull(0);
         var pace=StatusBearer.Of(this,false);
         if(pace)pace.SetHinder(1);
+        paceSet=1;
     }
     public bool Loose()
     {
@@ -181,6 +206,14 @@ public sealed class WeaponArts : MonoBehaviour
             }
             along=(mark-from).normalized;
         }
+        // Loosed without aiming, the arrow strays a little from the middle of the screen; an aimed arrow flies true.
+        if(!Aiming && rules.hipSpread>0)
+        {
+            float R()=>dice!=null?(float)dice.NextDouble():Random.value;
+            var side=Vector3.Cross(along,Vector3.up);
+            if(side.sqrMagnitude<1e-4f)side=transform.right;
+            along=Quaternion.AngleAxis(R()*360,along)*Quaternion.AngleAxis(Mathf.Sqrt(R())*rules.hipSpread,side.normalized)*along;
+        }
         Fire(from+along*.4f,along,charge);
         bag.Wear(GearSlot.MainHand,rules.wear);
         return true;
@@ -204,8 +237,20 @@ public sealed class WeaponArts : MonoBehaviour
     }
     void Update()
     {
-        if(!Drawing)return;
         var rules=BowTuning.Live;
+        if(Aiming && (!HoldsBow || life.IsDead || combat.MenuOpen))Aiming=false;
+        if(Drawing)Drawn(rules);
+        // The pace while the bow is up: slower while drawing, a little slower while only aiming, set only when it changes.
+        float want=Drawing?rules.slow:Aiming?rules.aimSlow:1;
+        if(want!=paceSet)
+        {
+            paceSet=want;
+            var p=StatusBearer.Of(this,want<1);
+            if(p)p.SetHinder(want);
+        }
+    }
+    void Drawn(BowTuning rules)
+    {
         if(!Bow || combat.Weapon!=weapon || life.IsDead || combat.MenuOpen || combat.Phase!=CombatPhase.Idle && combat.Phase!=CombatPhase.Ready){Slack();return;}
         float t=Time.time-since;
         // A crossbow (id "crossbow") is spanned at its own pace (its speed: slower for a heavier one) and, once spanned, holds
@@ -213,20 +258,35 @@ public sealed class WeaponArts : MonoBehaviour
         bool crossbow=(weapon.id??"").ToLowerInvariant().Contains("crossbow");float pace=crossbow && weapon.speed>0?weapon.speed:1;
         Charge=Mathf.Clamp01((t-rules.nock/pace)/(rules.draw/pace));
         Pull(Charge);
-        StatusBearer.Of(this).SetHinder(rules.slow);
         if(!crossbow && t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
     }
-    // While it is drawn the bow stands upright with its string toward the archer, whatever the hand is doing: there is
-    // no authored draw for the body yet.
+    // While it is drawn or aimed the bow stands upright with its string toward the archer, whatever the hand is doing:
+    // there is no authored draw for the body yet. Aiming narrows the local player's view.
     void LateUpdate()
     {
-        if(!Drawing || !stave)return;
+        Zoom();
+        if(!(Drawing || Aiming) || !stave)return;
         var eye=view && view.playerCamera?view.playerCamera.transform.forward:transform.forward;
         var aim=Vector3.ProjectOnPlane(eye,Vector3.up).normalized;
         if(aim.sqrMagnitude<.01f)aim=transform.forward;
         // The model's pull axis (its X, one way or the other) is turned to point back at the archer.
         var x=pull.x>=0?-aim:aim;
         stave.rotation=Quaternion.LookRotation(Vector3.Cross(x,Vector3.up),Vector3.up);
+    }
+    bool aimedLast;
+    void Zoom()
+    {
+        var cam=view?view.playerCamera:null;
+        if(!cam || !LocalPlayer){AimShown=0;return;}
+        if(!Aiming && aimedLast && stave)stave.localRotation=rest;
+        aimedLast=Aiming;
+        if(!Aiming && AimShown<=0)return;
+        var rules=BowTuning.Live;
+        // The field of view the game had before aiming is kept and given back exactly when the aim is let go.
+        if(baseFov<=0)baseFov=cam.fieldOfView;
+        AimShown=Mathf.MoveTowards(AimShown,Aiming?1:0,Time.deltaTime/Mathf.Max(.01f,rules.aimIn));
+        cam.fieldOfView=baseFov*Mathf.Lerp(1,rules.aimZoom,Mathf.SmoothStep(0,1,AimShown));
+        if(AimShown<=0){cam.fieldOfView=baseFov;baseFov=-1;}
     }
     void OnGUI()
     {
