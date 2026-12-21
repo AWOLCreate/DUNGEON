@@ -137,8 +137,8 @@ public static partial class PhaseIIITest
         Debug.Log("EXEC note scores at 16 deg: "+Scores(left,right));
         var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
         var eye=p.playerCamera.transform.position;
-        slab.transform.SetPositionAndRotation(Vector3.Lerp(eye,right.Core,.75f),Quaternion.LookRotation(right.Core-eye));
-        slab.transform.localScale=new Vector3(.3f,.6f,.02f);
+        slab.transform.SetPositionAndRotation(Vector3.Lerp(eye,right.Core,.75f),Quaternion.LookRotation(Vector3.ProjectOnPlane(right.Core-eye,Vector3.up)));
+        slab.transform.localScale=new Vector3(.3f,1.4f,.02f);   // an upright wall, tall enough to cover the broken body's slumped core and its eyes
         Physics.SyncTransforms();yield return null;
         var walled=c.Finishable();
         Ex(walled==left,$"with a wall in front of the aimed body the one in sight is chosen ({Name(walled)})");

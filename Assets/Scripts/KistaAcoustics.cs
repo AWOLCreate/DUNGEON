@@ -120,6 +120,6 @@ public sealed partial class KistaWorld
         var source=p+Quaternion.Euler(0,Time.time*37,0)*Vector3.forward*5+Vector3.up*2;
         string key=(region==SpaceTone.Throne || region==SpaceTone.Vigil) && !plan.defeated?"Toll":
             region==SpaceTone.Garden?"Draft":"Dust";
-        AudioCuePlayer.Play(key,source,Bus.Environment,.19f);
+        AudioCuePlayer.Play(key,source,Bus.Environment,.15f);
     }
 }
