@@ -662,9 +662,9 @@ MonoBehaviour:
   currentDay: 1
   maxDays: 3
   cycleNumber: 1
-  startingQuotaTarget: 100
-  quotaTarget: 100
-  quotaGrowthMultiplier: 1.5
+  startingQuotaTarget: 300
+  quotaTarget: 300
+  quotaGrowthMultiplier: 1.4
   guildTurnInGoldReturnRate: 0.45
   enableDebugHotkeys: 1
   enemiesTemporarilyDisabled: 0

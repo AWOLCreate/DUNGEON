@@ -227,7 +227,7 @@ public static class CharacterSkills
 // Attribute points: earned by finishing quota campaigns, allocated in the Character tab, redistributed at the guild.
 public static partial class CharacterProgress
 {
-    public const int CampaignReward=3, StartPoints=3;
+    public const int CampaignReward=2, StartPoints=3;
     public static int RespecPrice=>CombatTuning.Live.respecPrice;
     public static int Allocated(int attribute)=>CharacterSkills.AttributeRecord(attribute);
     public static int Unspent=>CharacterSkills.UnspentPoints;

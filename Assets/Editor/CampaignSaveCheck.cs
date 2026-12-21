@@ -78,6 +78,10 @@ public static class CampaignSaveCheck
             SaveVault.Save("campaign "+(c+1));
         }
         Ok(SaveVault.Meta.highestCampaign==4 && SaveVault.History.bestConsecutiveCampaigns==3,"highest campaign 4, three in a row");
+        // A company from before the quota was raised: its campaign under way keeps its quota, the next one follows the new rule.
+        rm=RunManager.Instance;int under=rm.quotaTarget=137;rm.startingQuotaTarget=100;rm.quotaGrowthMultiplier=1.5f;SaveVault.Save("old rule");
+        SaveVault.Suspend();CompanyStore.ForgetRevisions();SaveVault.Activate(id);RunManager.Instance.LoadInventory(DungeonParty.Local<Inventory>());rm=RunManager.Instance;
+        Ok(rm.quotaTarget==under && rm.startingQuotaTarget==RunManager.FirstQuota && Mathf.Approximately(rm.quotaGrowthMultiplier,RunManager.QuotaGrowth),$"an older company keeps the quota it was given ({rm.quotaTarget}) and follows the new rule afterwards (from {rm.startingQuotaTarget}, x{rm.quotaGrowthMultiplier})");
 
         // ---- Test G: the deadline passes with the quota unmet at campaign 4. ----
         rm=RunManager.Instance;

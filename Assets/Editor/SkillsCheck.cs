@@ -147,9 +147,9 @@ public static partial class SkillsCheck
         Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==CharacterProgress.CampaignReward,$"more points than owned are refused ({w})");
         plan[(int)CharacterStats.Attribute.Vitality]=-1;
         Ok(!CharacterSkills.Allocate(plan,out w),"negative allocation is refused");
-        plan[(int)CharacterStats.Attribute.Vitality]=2;plan[(int)CharacterStats.Attribute.Intelligence]=1;
-        Ok(CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==0 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2,"points allocate once and leave the pool");
-        Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==2,"the same plan cannot be spent twice");
+        int most=CharacterProgress.CampaignReward-1;plan[(int)CharacterStats.Attribute.Vitality]=most;plan[(int)CharacterStats.Attribute.Intelligence]=1;
+        Ok(CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==0 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==most,"points allocate once and leave the pool");
+        Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==most,"the same plan cannot be spent twice");
         purse.gold=100;
         Ok(!CharacterSkills.Respec(purse,out w) && purse.gold==100,$"redistribution costs {CharacterProgress.RespecPrice} gold ({w})");
         purse.gold=400;

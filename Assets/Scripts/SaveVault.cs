@@ -166,6 +166,9 @@ public static class SaveVault
         }
         merged.Append('}');
         JsonUtility.FromJsonOverwrite(merged.ToString(),rm);
+        // The quota rule is the game's, not the save's: a company from before a change meets the new one from its next campaign on.
+        // The campaign under way keeps the quota it was given (quotaTarget).
+        rm.startingQuotaTarget=RunManager.FirstQuota;rm.quotaGrowthMultiplier=RunManager.QuotaGrowth;
         var defs=new Dictionary<string,ItemDefinition>();
         foreach(var d in Resources.LoadAll<ItemDefinition>(""))defs[d.name]=d;
         int n=0;

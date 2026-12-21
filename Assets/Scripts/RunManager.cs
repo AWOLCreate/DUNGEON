@@ -74,9 +74,11 @@ public partial class RunManager : MonoBehaviour
     public int currentDay = 1;
     public int maxDays = 3;
     public int cycleNumber = 1;
-    public int startingQuotaTarget = 100;
-    public int quotaTarget = 100;
-    public float quotaGrowthMultiplier = 1.4f;
+    public const int FirstQuota = 300; // raised from 100 on 2026-12-21: one good day in Kista brings home up to about 1,140
+    public const float QuotaGrowth = 1.4f;
+    public int startingQuotaTarget = FirstQuota;
+    public int quotaTarget = FirstQuota;
+    public float quotaGrowthMultiplier = QuotaGrowth;
     public float guildTurnInGoldReturnRate = 0.45f;
     public bool enableDebugHotkeys = true;
     public bool enemiesTemporarilyDisabled;
@@ -1534,12 +1536,12 @@ public partial class RunManager : MonoBehaviour
 
         if (startingQuotaTarget < 1)
         {
-            startingQuotaTarget = 100;
+            startingQuotaTarget = FirstQuota;
         }
 
         if (quotaGrowthMultiplier < 1f)
         {
-            quotaGrowthMultiplier = 1.5f;
+            quotaGrowthMultiplier = QuotaGrowth;
         }
 
         guildTurnInGoldReturnRate = Mathf.Clamp(guildTurnInGoldReturnRate, 0.4f, 0.5f);

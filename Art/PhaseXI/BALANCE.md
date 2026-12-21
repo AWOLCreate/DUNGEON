@@ -62,3 +62,19 @@ With 20 attempts a case, a difference of two or three survivors is within chance
 Day one (10 attempts): careful 8 of 10, reckless 1 of 10.
 
 Economy (`BeginnerCampaignCheck`, one run; an invulnerable beginner who gathers everything, so an upper bound): the caravan holds 1,142 of value after day one and is full at 1,183, against a first quota of 100. Later quotas: 140, 196, 274. The first campaign pays 266 gold at the half rate.
+
+## Changed the same day, on the person's yes
+
+First quota 100 to 300 (then 420, 588, 823; growth stays x1.4) and attribute points per campaign 3 to 2. A company saved before the change keeps the quota it is on and follows the new rule from its next campaign (`SaveVault.ApplyRun`). Points already earned are kept.
+
+Same trial, 2 points a campaign (before in brackets):
+
+| Campaigns won | Points | Day-two dens | Three fights against pairs |
+|---:|---:|---:|---:|
+| 1 | 5 | 9 (10) of 20 | 12 (14) of 20 |
+| 2 | 7 | 10 (12) of 20 | 18 (16) of 20 |
+| 3 | 9 | 11 (13) of 20 | 16 (17) of 20 |
+
+Together 76 of 120 against 82 of 120: too small a drop to tell from chance. The point cut alone does not make a lone player need a partner after the first win.
+
+Economy, one new run of the same upper-bound trial: 980 in the caravan after day one, full at 1,021, 230 gold at the tray. The quota is met about 3.4 times over (12 times before).
