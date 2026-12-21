@@ -40,8 +40,15 @@ def window(x,n):
 def onset(x):
     v=window(x,int(SR*.005));hits=np.flatnonzero(v>=v.max()*.03)
     return int(hits[0]) if len(hits) and v.max()>1e-10 else 0
-def fit(x,seconds,loop):
+# MOSS puts a lot of energy below 30 Hz (infrasonic wind and drift): normalised to peak, a bed came out as a rumble with
+# its audible content 20 dB down. Each cue is high-passed first (beds harder than hits, which keep their low thump).
+HIGHPASS={'GoWalkOut':100,'GoStageBed':100,'GoDrone':45,'GoHeadsmanCreak':60,'GoBladeRelease':60,'GoTick':120,'GoUiSlam':45}
+def highpass(x,hz):
+    from scipy.signal import butter,sosfiltfilt
+    return sosfiltfilt(butter(4,hz,'highpass',fs=SR,output='sos'),x).astype(np.float32)
+def fit(x,seconds,loop,cue=''):
     if x.ndim>1:x=x.mean(axis=1)
+    x=highpass(x.astype(np.float64),HIGHPASS.get(cue,32))
     if not np.isfinite(x).all() or np.max(np.abs(x))<1e-4:raise ValueError('empty model output')
     if loop:
         n=int(seconds*SR);f=int(SR*.6)
@@ -58,8 +65,16 @@ def fit(x,seconds,loop):
     return (y*.89/(np.max(np.abs(y))+1e-9)).astype(np.float32)
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--only');ap.add_argument('--steps',type=int,default=50);ap.add_argument('--takes',type=int,default=3);ap.add_argument('--raw-only',action='store_true');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--only');ap.add_argument('--steps',type=int,default=50);ap.add_argument('--takes',type=int,default=3);ap.add_argument('--raw-only',action='store_true');ap.add_argument('--refit',action='store_true');args=ap.parse_args()
     only=set(args.only.split(',')) if args.only else None
+    if args.refit:
+        # Fit again from the raw takes already made (no model loaded): after a change to the fitting only.
+        for cue,_,gen,keep,loop,_ in CUES:
+            if only and cue not in only:continue
+            for raw in sorted((REVIEW/'raw').glob(cue+'_*.wav')):
+                x,sr=sf.read(raw,dtype='float32');y=fit(x,keep,loop,cue)
+                sf.write(BANK/raw.name,y,SR,subtype='PCM_16');sf.write(REVIEW/raw.name,y,SR,subtype='PCM_16');print('REFIT',raw.name,flush=True)
+        return
     sys.path.insert(0,str(APP));os.chdir(APP)
     import torch
     torch.backends.cudnn.enabled=False
@@ -95,7 +110,7 @@ def main():
              if device!='cpu':torch.cuda.empty_cache()
              generate.save_wav(audio,str(raw))
             x,sr=sf.read(raw,dtype='float32');assert sr==SR
-            y=fit(x,keep,loop)
+            y=fit(x,keep,loop,cue)
             sf.write(BANK/f'{cue}_{k}.wav',y,SR,subtype='PCM_16');sf.write(REVIEW/f'{cue}_{k}.wav',y,SR,subtype='PCM_16')
             print(f'CUE {cue}_{k} seed {seed} {len(y)/SR:.2f}s in {time.time()-t0:.0f}s',flush=True)
     print('DONE',flush=True)

@@ -254,6 +254,16 @@ if not 'keepbend' in force:
     zc = (co[:, 2] - z0) / L * K - .5
     off = np.interp(zc, np.arange(K), mid) - np.interp(0, np.arange(K) * L / K + z0 + L / K / 2, mid)
     co[:, 1] -= off
+    if 'swapbend' in force:
+        # the curve came out through the thickness: turn it into the blade's own plane, tip sweeping back from the edge
+        # only above the guard (the widest slice in the lower 40%), so the grip stays straight
+        wid = np.array([np.ptp(co[zi == k, 0]) if (zi == k).sum() > 2 else 0 for k in range(K)])
+        kg = int(np.argmax(wid[:int(K * .4)]))
+        zg = z0 + (kg + 1) * L / K
+        og = np.interp((zg - z0) / L * K - .5, np.arange(K), mid)
+        sw = np.where(co[:, 2] > zg, np.interp(zc, np.arange(K), mid) - og, 0.0)
+        tipoff = sw[co[:, 2].argmax()]
+        co[:, 0] += (-1 if tipoff > 0 else 1) * 1.8 * sw
     new.data.vertices.foreach_set('co', co.ravel())
     new.data.update()
     Q = world_verts(new)

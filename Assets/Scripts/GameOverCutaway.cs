@@ -285,69 +285,155 @@ public static class GameOverCutaway
     }
 
     // ---- the band and the screen -----------------------------------------------------------------------------------------
+    // The Game Over screen is laid out from measured text in a safe area, scaled by min(width/1920, height/1080), as one
+    // stack: the GAME OVER band, one line of reason, the info panel (what was owed, the save note), the two choices and a
+    // key hint. Nothing in the stack overlaps at any size (GameOverCheck measures it at six resolutions). The cut-in uses the
+    // same band position and title size, so the band does not jump when the screen arrives.
     public const float Tilt=-5f;
-    public static float BandY(float H)=>H*.41f;
-    // The wall: GAME OVER repeated in faint lapis rows behind the band, each row drifting the other way from the last.
-    public static void DrawWall(float t,float W,float H)
+    public const string Reason="The guild's quota went unpaid.",
+        Note="The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",
+        StartLabel="START OVER",QuitLabel="QUIT",Hint="LEFT / RIGHT  choose      ENTER  confirm";
+    public sealed class ScreenLayout
     {
-        float u=H/1080f,size=Mathf.Round(118*u);
+        public float W,H,s,bandY,bandHalf,titleSize,reasonSize,summarySize,noteSize,buttonSize,hintSize,stripe,pad;
+        public Rect safe,stack,title,reason,panel,summary,note,start,quit,hint;
+        public List<string> summaryLines=new(),noteLines=new();
+        public string text;
+        // The choices lean with the lettering: their drawn extent is wider than their rect by the shear.
+        public Rect Drawn(Rect r){float g=Mathf.Abs(Lean)*r.height*.5f;return new Rect(r.x-g,r.y,r.width+2*g,r.height);}
+        public (string name,Rect rect)[] Items=>new[]{("title",title),("reason",reason),("summary",summary),("note",note),("start",Drawn(start)),("quit",Drawn(quit)),("hint",hint)};
+    }
+    static ScreenLayout cached;
+    public static ScreenLayout Measure(float W,float H,string summary)
+    {
+        summary??="";
+        if(cached!=null && cached.W==W && cached.H==H && cached.text==summary)return cached;
+        var L=new ScreenLayout{W=W,H=H,text=summary};
+        float s=Mathf.Min(W/1920f,H/1080f);
+        float rad=Mathf.Abs(Tilt)*Mathf.Deg2Rad,sin=Mathf.Sin(rad),cos=Mathf.Cos(rad),tan=Mathf.Tan(rad);
+        var safe=new Rect(Mathf.Round(W*.05f),Mathf.Round(H*.06f),Mathf.Round(W*.9f),Mathf.Round(H*.88f));
+        float cx=W*.5f;
+        for(int pass=0;pass<5;pass++)
+        {
+            float colW=Mathf.Min(safe.width,1180*s);
+            float perPx=HeavyWidth("GAME OVER",100)/100f;
+            float titleSize=Mathf.Max(24,Mathf.Round(Mathf.Min(150*s,colW*.84f/Mathf.Max(.01f,perPx))));
+            float tw=HeavyWidth("GAME OVER",titleSize)+titleSize*Mathf.Abs(Lean)*.74f,th=titleSize*.74f;
+            float boxW=tw*cos+th*sin,boxH=tw*sin+th*cos;
+            float bandHalf=Mathf.Round(Mathf.Max(th*.5f+24*s,40*s));
+            float edge=Mathf.Max(2,Mathf.Round(8*s));
+            float bandBlock=Mathf.Ceil(Mathf.Max(boxH,2*(bandHalf+edge)+colW*tan));
+            float reasonSize=Mathf.Max(13,Mathf.Round(36*s)),reasonH=Mathf.Round(reasonSize*1.3f);
+            float pad=Mathf.Round(Mathf.Max(10,26*s)),stripe=Mathf.Max(3,Mathf.Round(8*s));
+            float summarySize=Mathf.Max(14,Mathf.Round(28*s)),noteSize=Mathf.Max(12,Mathf.Round(20*s));
+            float inner=colW-2*pad-stripe;
+            var sl=new List<string>(UiGuild.Lines(summary,summarySize,true,inner,3));
+            var nl=new List<string>(UiGuild.Lines(Note,noteSize,false,inner,3));
+            float sh=sl.Count*UiGuild.LineHeight(summarySize),nh=nl.Count*UiGuild.LineHeight(noteSize),between=Mathf.Round(12*s);
+            float panelH=pad+sh+between+nh+pad;
+            float buttonH=Mathf.Max(34,Mathf.Round(64*s)),buttonSize=Mathf.Round(buttonH*.42f);
+            float startW=Mathf.Max(200*s,HeavyWidth(StartLabel,buttonSize)+70*s),quitW=Mathf.Max(200*s,HeavyWidth(QuitLabel,buttonSize)+70*s);
+            float hintSize=Mathf.Max(11,Mathf.Round(17*s)),hintH=UiGuild.LineHeight(hintSize);
+            float g1=Mathf.Round(16*s),g2=Mathf.Round(22*s),g3=Mathf.Round(30*s),g4=Mathf.Round(14*s);
+            float total=bandBlock+g1+reasonH+g2+panelH+g3+buttonH+g4+hintH;
+            if(total>safe.height && pass<4){s*=safe.height/total*.97f;continue;}
+            float top=Mathf.Round(safe.y+(safe.height-total)*.5f);
+            L.s=s;L.safe=safe;L.titleSize=titleSize;L.bandHalf=bandHalf;L.reasonSize=reasonSize;L.summarySize=summarySize;L.noteSize=noteSize;
+            L.buttonSize=buttonSize;L.hintSize=hintSize;L.stripe=stripe;L.pad=pad;L.summaryLines=sl;L.noteLines=nl;
+            L.bandY=top+bandBlock*.5f;
+            L.title=new Rect(cx-boxW*.5f,L.bandY-boxH*.5f,boxW,boxH);
+            float y=top+bandBlock+g1;
+            float rw=HeavyWidth(Reason,reasonSize)+reasonSize*Mathf.Abs(Lean);
+            L.reason=new Rect(cx-rw*.5f,y,rw,reasonH);
+            y+=reasonH+g2;
+            L.panel=new Rect(cx-colW*.5f,y,colW,panelH);
+            L.summary=new Rect(L.panel.x+stripe+pad,y+pad,inner,sh);
+            L.note=new Rect(L.panel.x+stripe+pad,y+pad+sh+between,inner,nh);
+            y+=panelH+g3;
+            float gap=Mathf.Round(28*s+Mathf.Abs(Lean)*buttonH),bw=startW+gap+quitW;
+            L.start=new Rect(Mathf.Round(cx-bw*.5f),y,Mathf.Round(startW),buttonH);
+            L.quit=new Rect(Mathf.Round(cx-bw*.5f+startW+gap),y,Mathf.Round(quitW),buttonH);
+            y+=buttonH+g4;
+            float hw=UiGuild.Width(Hint,hintSize);
+            L.hint=new Rect(cx-hw*.5f,y,hw,hintH);
+            L.stack=new Rect(cx-colW*.5f,top,colW,total);
+            break;
+        }
+        return cached=L;
+    }
+    // Everything that would collide: any two items overlapping, or an item leaving the screen. Empty when clean.
+    public static List<string> Problems(ScreenLayout L)
+    {
+        var bad=new List<string>();var items=L.Items;var screen=new Rect(0,0,L.W,L.H);
+        for(int i=0;i<items.Length;i++)
+        {
+            var r=items[i].rect;
+            if(r.xMin<0 || r.yMin<0 || r.xMax>screen.width || r.yMax>screen.height)bad.Add(items[i].name+" off screen "+r);
+            for(int j=i+1;j<items.Length;j++)if(r.Overlaps(items[j].rect))bad.Add(items[i].name+" overlaps "+items[j].name);
+        }
+        if(!L.panel.Contains(new Vector2(L.summary.xMax,L.summary.yMax)) || !L.panel.Contains(new Vector2(L.note.xMax,L.note.yMax)))bad.Add("text outside the panel");
+        return bad;
+    }
+    // The wall: GAME OVER repeated in faint lapis rows, drifting, kept to the margins above and below the stack (never
+    // behind the lettering or the choices).
+    public static void DrawWall(float t,ScreenLayout L)
+    {
+        float W=L.W,size=Mathf.Round(110*L.s);
         const string word="GAME OVER    ";
         float step=HeavyWidth(word,size);if(step<=0)return;
+        float reach=W*.5f*Mathf.Tan(Mathf.Abs(Tilt)*Mathf.Deg2Rad)+size*.6f;
         var keep=UiGuild.Matrix;
-        UiGuild.Rotate(Tilt,new Vector2(W*.5f,BandY(H)));
-        for(int row=-3;row<=5;row++)
+        UiGuild.Rotate(Tilt,new Vector2(W*.5f,L.bandY));
+        for(int row=-12;row<=12;row++)
         {
-            float y=BandY(H)+row*size*1.08f-size*.62f;
-            if(row==0)continue; // under the band
-            float drift=(row%2==0?1:-1)*t*42*u;
+            float cy=L.bandY+row*size*1.1f;
+            if(cy+reach>L.stack.yMin-8*L.s && cy-reach<L.stack.yMax+8*L.s)continue;
+            if(cy+reach<0 || cy-reach>L.H)continue;
+            float drift=(row%2==0?1:-1)*t*42*L.s;
             float x0=-W*.3f+Mathf.Repeat(drift+row*step*.37f,step)-step;
-            for(float x=x0;x<W*1.3f;x+=step)HeavyText(x,y,word,size,UiGuild.A(Wall,.1f),-1);
+            for(float x=x0;x<W*1.3f;x+=step)HeavyText(x,cy-size*.62f,word,size,UiGuild.A(Wall,.06f),-1);
         }
         UiGuild.Matrix=keep;
     }
     // t: seconds since the band started. The band slams across from the left; GAME OVER lands a beat later, scaled down
-    // onto it; the line beneath slams in from the right.
-    public static void DrawBand(float t,float W,float H,string line)
+    // onto it; the reason line slams in from the right.
+    public static void DrawBand(float t,ScreenLayout L)
     {
         if(t<0)return;
-        float u=H/1080f,cy=BandY(H),half=Mathf.Round(84*u);
+        float W=L.W,s=L.s,cy=L.bandY,half=L.bandHalf,edge=Mathf.Max(2,Mathf.Round(8*s));
         var keep=UiGuild.Matrix;
         UiGuild.Rotate(Tilt,new Vector2(W*.5f,cy));
         float k=Slam(t,.1f),x0=(1-k)*-W*1.4f;
         var band=new Rect(-W*.4f+x0,cy-half,W*1.8f,half*2);
         UiGuild.Fill(band,Color.black);
-        UiGuild.Fill(new Rect(band.x,band.y-Mathf.Round(8*u),band.width,Mathf.Round(8*u)),Red);
-        UiGuild.Fill(new Rect(band.x,band.yMax,band.width,Mathf.Max(2,Mathf.Round(4*u))),UiGuild.Bone);
+        UiGuild.Fill(new Rect(band.x,band.y-edge,band.width,edge),Red);
+        UiGuild.Fill(new Rect(band.x,band.yMax,band.width,Mathf.Max(2,Mathf.Round(edge*.5f))),UiGuild.Bone);
         float kt=Slam(t-.06f,.1f);
         if(kt>=0)
         {
-            float size=Mathf.Round(156*u);
             var inner=UiGuild.Matrix;
             UiGuild.Scale(1.45f-.45f*kt,new Vector2(W*.5f,cy));
-            HeavyText(W*.5f,cy-size*.66f,"GAME OVER",size,UiGuild.Bone,0);
+            HeavyText(W*.5f,cy-L.titleSize*.66f,"GAME OVER",L.titleSize,UiGuild.Bone,0);
             UiGuild.Matrix=inner;
         }
-        float kl=Slam(t-.14f,.09f);
-        if(kl>=0 && !string.IsNullOrEmpty(line))
-        {
-            float size=Mathf.Round(40*u);
-            HeavyText(W*.5f+170*u+(1-kl)*W*.7f,cy+half+Mathf.Round(16*u),line,size,Cyan,0);
-        }
         UiGuild.Matrix=keep;
+        float kl=Slam(t-.14f,.09f);
+        if(kl>=0)HeavyText(L.reason.center.x+(1-kl)*W*.7f,L.reason.y+Mathf.Round(L.reason.height-L.reasonSize*1.2f)*.5f,Reason,L.reasonSize,Cyan,0);
     }
-    // A slanted plate for a choice (a parallelogram leaning with the lettering).
-    public static void Plate(Rect r,bool hot,bool live,string label)
+    // A slanted plate for a choice (a parallelogram leaning with the lettering). Focused: red with bone edges and a marker.
+    public static void Plate(Rect r,bool focus,bool live,string label,float size)
     {
         var keep=UiGuild.Matrix;
         var shear=Matrix4x4.identity;shear.m01=Lean;
         float mid=r.center.y;
         UiGuild.Matrix=keep*Matrix4x4.Translate(new Vector3(0,mid,0))*shear*Matrix4x4.Translate(new Vector3(0,-mid,0));
+        bool hot=focus && live;
         float e=Mathf.Max(2,Mathf.Round(r.height*.06f));
-        UiGuild.Fill(r,hot && live?Red:Color.black);
-        UiGuild.Fill(new Rect(r.x,r.y,r.width,e),hot && live?UiGuild.Bone:Lapis);
-        UiGuild.Fill(new Rect(r.x,r.yMax-e,r.width,e),hot && live?UiGuild.Bone:Lapis);
+        UiGuild.Fill(r,hot?Red:Color.black);
+        UiGuild.Fill(new Rect(r.x,r.y,r.width,e),hot?UiGuild.Bone:Lapis);
+        UiGuild.Fill(new Rect(r.x,r.yMax-e,r.width,e),hot?UiGuild.Bone:Lapis);
+        if(hot)UiGuild.Fill(new Rect(r.x,r.y,Mathf.Max(3,Mathf.Round(r.height*.12f)),r.height),UiGuild.Bone);
         UiGuild.Matrix=keep;
-        float size=Mathf.Round(r.height*.42f);
         HeavyText(r.center.x,r.center.y-size*.66f,label,size,live?UiGuild.Bone:UiGuild.A(UiGuild.Bone,.45f),0);
     }
 }

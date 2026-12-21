@@ -332,7 +332,8 @@ public sealed class GameOver : MonoBehaviour
                 break;
             case Phase.Screen:
                 Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-                if(now-shownAt>1.2f && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)))StartOver();
+                if(GameKeys.Down(KeyCode.LeftArrow)||GameKeys.Down(KeyCode.RightArrow)||GameKeys.Down(KeyCode.UpArrow)||GameKeys.Down(KeyCode.DownArrow)||GameKeys.Down(KeyCode.Tab)||GameKeys.Down(KeyCode.A)||GameKeys.Down(KeyCode.D)){focus=1-focus;Sound("GoTick",.25f);}
+                if(now-shownAt>1.2f && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)))Choose();
                 break;
         }
         foreach(var l in torches)if(l)l.intensity=2.4f+.35f*Mathf.PerlinNoise(now*3.1f,l.transform.position.x);
@@ -429,50 +430,58 @@ public sealed class GameOver : MonoBehaviour
         const float bandAt=.04f;
         bool landed=tc>=bandAt+.14f;
         shatter?.Draw(tc,W,H,landed?.62f:1);
-        if(landed)GameOverCutaway.DrawWall(tc,W,H);
-        GameOverCutaway.DrawBand(tc-bandAt,W,H,"The guild's quota went unpaid.");
+        var L=GameOverCutaway.Measure(W,H,summary);
+        if(landed)GameOverCutaway.DrawWall(tc,L);
+        GameOverCutaway.DrawBand(tc-bandAt,L);
         // A pale flash on the break, two or three frames.
         if(shatter!=null && tc<.07f)UiGuild.Fill(full,UiGuild.A(UiGuild.Bone,.55f*(1-tc/.07f)));
         if(phase!=Phase.Screen)return;
         float ts=now-shownAt;
-        float x0=W*.5f-560*u,y=BandY(H)+190*u;
-        // A slanted black plate behind the text so it reads over the wall and the shards, a lapis stripe on its leading edge.
+        // The info panel: black, a lapis stripe on its leading edge, what was owed and the save note.
         float k0=GameOverCutaway.Slam(ts,.08f);
         if(k0>=0)
         {
-            var keep=UiGuild.Matrix;
-            var shear=Matrix4x4.identity;shear.m01=GameOverCutaway.Lean;
-            float mid=y+150*u,dx=(1-k0)*W*.7f;
-            UiGuild.Matrix=keep*Matrix4x4.Translate(new Vector3(0,mid,0))*shear*Matrix4x4.Translate(new Vector3(0,-mid,0));
-            UiGuild.Fill(new Rect(x0-70*u+dx,y-34*u,W,330*u),UiGuild.A(Color.black,.86f));
-            UiGuild.Fill(new Rect(x0-70*u+dx,y-34*u,Mathf.Round(10*u),330*u),GameOverCutaway.Lapis);
-            UiGuild.Matrix=keep;
+            float dx=(1-k0)*W*.7f;
+            UiGuild.Fill(new Rect(L.panel.x+dx,L.panel.y,L.panel.width,L.panel.height),UiGuild.A(Color.black,.9f));
+            UiGuild.Fill(new Rect(L.panel.x+dx,L.panel.y,L.stripe,L.panel.height),GameOverCutaway.Lapis);
         }
-        float k1=GameOverCutaway.Slam(ts-.02f);
+        float k1=GameOverCutaway.Slam(ts-.03f);
         if(k1>=0)
         {
-            float size=Mathf.Round(30*u);
-            UiGuild.Block(new Rect(x0+(1-k1)*W*.6f,y,1120*u,size*3),summary,size,UiGuild.Bone,true,2);
+            float lh=UiGuild.LineHeight(L.summarySize),dx=(1-k1)*W*.6f;
+            for(int i=0;i<L.summaryLines.Count;i++)UiGuild.Text(L.summary.x+dx,L.summary.y+i*lh,L.summaryLines[i],L.summarySize,UiGuild.Bone,true);
         }
-        float k2=GameOverCutaway.Slam(ts-.1f);
+        float k2=GameOverCutaway.Slam(ts-.08f);
         if(k2>=0)
         {
-            float size=Mathf.Round(22*u);
-            UiGuild.Block(new Rect(x0+(1-k2)*W*.6f,y+86*u,1300*u,size*3),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",size,UiGuild.Silver,false,2);
+            float lh=UiGuild.LineHeight(L.noteSize),dx=(1-k2)*W*.6f;
+            for(int i=0;i<L.noteLines.Count;i++)UiGuild.Text(L.note.x+dx,L.note.y+i*lh,L.noteLines[i],L.noteSize,UiGuild.Silver);
         }
         bool ready=ts>=1.2f;
-        var start=new Rect(x0+40*u,y+190*u,400*u,66*u);var quit=new Rect(x0+480*u,y+190*u,260*u,66*u);
-        float k3=GameOverCutaway.Slam(ts-.18f),k4=GameOverCutaway.Slam(ts-.24f);
-        Vector2 mouse=UiGuild.Offscreen||Event.current==null?new Vector2(-1,-1):Event.current.mousePosition;
-        if(k3>=0)GameOverCutaway.Plate(new Rect(start.x+(1-k3)*W*.6f,start.y,start.width,start.height),start.Contains(mouse),ready,"START OVER  [ENTER]");
-        if(k4>=0)GameOverCutaway.Plate(new Rect(quit.x+(1-k4)*W*.6f,quit.y,quit.width,quit.height),quit.Contains(mouse),ready,"QUIT");
+        // Mouse: hovering a choice focuses it (only when the pointer moves, so the keys keep their choice).
+        if(!UiGuild.Offscreen && Event.current!=null && Event.current.type==EventType.MouseMove)
+        {
+            var m=Event.current.mousePosition;
+            if(L.Drawn(L.start).Contains(m))focus=0;else if(L.Drawn(L.quit).Contains(m))focus=1;
+        }
+        float k3=GameOverCutaway.Slam(ts-.16f),k4=GameOverCutaway.Slam(ts-.22f);
+        if(k3>=0)GameOverCutaway.Plate(new Rect(L.start.x+(1-k3)*W*.6f,L.start.y,L.start.width,L.start.height),focus==0,ready,GameOverCutaway.StartLabel,L.buttonSize);
+        if(k4>=0)GameOverCutaway.Plate(new Rect(L.quit.x+(1-k4)*W*.6f,L.quit.y,L.quit.width,L.quit.height),focus==1,ready,GameOverCutaway.QuitLabel,L.buttonSize);
+        if(GameOverCutaway.Slam(ts-.3f)>=0)UiGuild.Text(L.hint.x,L.hint.y,GameOverCutaway.Hint,L.hintSize,UiGuild.A(UiGuild.Silver,ready?.75f:.35f));
         if(!UiGuild.Offscreen && ready)
         {
-            if(GUI.Button(start,GUIContent.none,GUIStyle.none)){Sound("GoTick",.4f);StartOver();}
-            if(GUI.Button(quit,GUIContent.none,GUIStyle.none))Application.Quit();
+            if(GUI.Button(L.Drawn(L.start),GUIContent.none,GUIStyle.none)){focus=0;Choose();}
+            if(GUI.Button(L.Drawn(L.quit),GUIContent.none,GUIStyle.none)){focus=1;Choose();}
         }
     }
-    static float BandY(float H)=>GameOverCutaway.BandY(H);
+    // The focused choice: 0 start over (the default), 1 quit. Keys and mouse share it.
+    int focus;
+    public static int Focus=>live?live.focus:-1;
+    void Choose()
+    {
+        Sound("GoTick",.4f);
+        if(focus==0)StartOver();else Application.Quit();
+    }
     void SkipHint(float W,float H,float u)
     {
         if(!SkipAllowed)return;
