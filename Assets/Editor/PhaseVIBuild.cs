@@ -65,21 +65,8 @@ public static partial class PhaseVIBuild
         }
         biome.kit=pieces.ToArray();
         if(biome.responses==null || biome.responses.Length!=8)biome.responses=StoneResponse.Defaults();
-        var source=Dir+"Sovereign.fbx";
-        var model=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(source));
-        foreach(var r in model.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
-        var king=Asset<MonsterDefinition>("Regent");
-        king.title="The Last Sovereign of Kista";king.hp=520;
-        king.prefab=PrefabUtility.SaveAsPrefabAsset(model,Dir+"Armour.prefab");
-        Object.DestroyImmediate(model);
-        king.clips=AssetDatabase.LoadAllAssetsAtPath(source).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
-        Debug.Log("VI animations "+string.Join(",",king.clips.Select(c=>c.name)));
-        if(king.clips.Length<16)throw new System.Exception("Royal motions missing");
-        king.attacks=new[]{Move("Reap",20,1.63f),Move("Judgment",32,2.27f),Move("Return",16,1.3f),Move("Edict",29,2.63f)};
+        // The Sovereign himself comes from Art/Sovereign.
+        SovereignImport.Run();
         AssetDatabase.SaveAssets();
     }
-    static MonsterStrike Move(string id,int damage,float seconds)=>new(){
-        id=id,damage=damage,reach=id=="Edict"?5.6f:4.1f,stagger=1,push=2.4f,
-        startup=seconds*.45f,active=seconds*.24f,recovery=seconds*.31f,
-        blockable=id!="Edict",defense=id=="Edict"?Defense.None:Defense.Either};
 }

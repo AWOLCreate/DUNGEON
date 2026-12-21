@@ -1,215 +1,150 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Phase VIII+ items 90-98: the Unbound Sovereign's second-phase abilities and the director that chooses them.
+// What the Unbound Sovereign calls up: crescents off the blade, the swords and lances of his dead, rings of light, the
+// floor of his own hall, and the shapes he leaves behind him. The marks a hazard shows are the ground it will hurt.
 public sealed partial class KistaSovereign
 {
-    // Configurable without code: how long a planted spectral blade lingers, and how many echoes may stand at once.
-    public float bladeLinger=2.5f;
-    public int maxEchoes=3;
-    // Trials only: when set, he does only what he is told and the director stays quiet.
-    [System.NonSerialized] public bool Puppet;
-    public readonly BossDirector director=Build();
-    public int FallsLeft {get;private set;}
-    public int ChainIndex {get;private set;}
-    public string Ability {get;private set;}="";
-    public int Afterimages {get;private set;}
-    public string Status=>$"next {next-Time.time:F2} target {(target?target.name:"none")} host {DungeonParty.Host}";
-    float ghostAt;
-    static BossDirector Build()
+    readonly List<Vector3> spots=new();
+    RoyalShade[] trail;
+    // One-handed and two-handed callings. 'at' is the authored moment of the clip.
+    void Cast(RoyalBeat beat,float at)
     {
-        var d=new BossDirector();
-        // Melee from the first phase stays in reach, but is no longer the whole fight.
-        d.Add("Reap",2,0,3.4f,4,.8f,.5f);
-        d.Add("Crownfall1",2,0,3.4f,10,.7f,.6f);
-        d.Add("Procession",2,3,12,8,1.1f,.8f);
-        d.Add("WaveHigh",2,4,18,9,1.2f,.9f);
-        d.Add("Fall",2,6,20,16,1,1.1f);
-        d.Add("Blades",2,0,20,14,1,.8f).hazard=true;
-        {var o=d.Add("Echo",2,0,16,16,.9f,.8f);o.hazard=true;o.adds=2;}
-        {var o=d.Add("Shatter",2,2,16,13,.9f,.9f);o.hazard=true;o.adds=3;}
-        var crown=d.Add("Coronation",2,0,20,26,1.3f,1.6f);crown.ultimate=true;
-        return d;
-    }
-    static bool Unbound2(string id)=>id is "Fall" or "WaveHigh" or "WaveLow" or "WaveRise" or "Blades" or "Coronation" or "Echo" or "Shatter";
-    // Starts one Phase II ability with its whole chain, as the director would. Used by the trials.
-    public void Unleash(string id){Ability=id;ChainIndex=0;FallsLeft=id=="Fall"?3:0;Command(id);}
-    // Chooses and starts the next Phase II ability. False when nothing fits; the caller walks or waits.
-    bool Direct(float distance)
-    {
-        var party=RoyalHazard.Party().ToList();
-        var o=director.Choose(2,distance,RoyalHazard.Live.Count(h=>h.Occupies),party.Count);
-        if(o==null)return false;
-        Ability=o.id;
-        var aim=director.Aim(transform.position,party);
-        if(aim){target=aim;actor=aim.GetComponent<PlayerAttack>()??actor;}
-        if(o.id=="Fall")FallsLeft=3;
-        ChainIndex=0;
-        Command(o.id);
-        return true;
-    }
-    // Phase II set-up, after Command has faced the target and made the move current.
-    void Prepare(string id,MonsterStrike move)
-    {
-        switch(id)
+        switch(Attack.id)
         {
-            case "Fall":
+            case "WaveHigh":case "WaveLow":case "WaveRise":Judgment();break;
+            case "Blades":Blades();break;
+            case "Echo":Echoes();break;
+            case "Shatter":Shattered();break;
+        }
+    }
+    // Azure Judgment: the edge draws into the steel as he winds, and leaves it at the release.
+    void Judgment()
+    {
+        light.Blade(Age<Attack.startup?Mathf.Clamp01(Age/Attack.startup):0);
+        if(!Moment(1,Attack.startup+.03f))return;
+        bool low=Attack.id=="WaveLow",rise=Attack.id=="WaveRise";
+        AzureCrescent.Fire(this,Attack,transform.position+transform.forward*1.2f,transform.forward,low?.42f:rise?1.35f:1.35f,rise?-42:0,book.crescentSpeed);
+        AudioCuePlayer.Play("Slash",transform.position,Bus.Attacks,.75f);
+        if(low){Streak(8);}
+    }
+    // Blades of the Fallen: the open hand calls them, the closing fist lets them go one after another.
+    void Blades()
+    {
+        if(!Moment(1,Attack.startup*.45f))return;
+        spots.Clear();
+        var party=RoyalHazard.Party().OrderBy(h=>director.AimedAt(h)).ToList();
+        int want=Mathf.Min(book.bladesMost,book.bladesSolo+(party.Count-1));
+        foreach(var h in party)if(spots.Count<want && Ground(h.transform.position,out var g))spots.Add(g);
+        // The rest go beside and behind where they stood, never touching: there is always a way out between two marks.
+        float turn=Random.Range(0,360f),apart=Attack.reach*2+.9f;
+        for(int i=0;spots.Count<want && i<40;i++)
+        {
+            var from=party.Count>0?party[i%party.Count].transform.position:transform.position;
+            if(Ground(from+Quaternion.Euler(0,turn+i*77,0)*Vector3.forward*Random.Range(apart,apart+1.8f),out var g) && spots.All(s=>(s-g).sqrMagnitude>apart*apart))spots.Add(g);
+        }
+        for(int i=0;i<spots.Count;i++)
+            FallenBlade.Drop(this,Attack,spots[i],Mathf.Max(book.bladeWarning,1.45f*Attack.startup-Age)+book.bladeGap*i,book.bladeLinger);
+        AudioCuePlayer.Play("Toll",transform.position,Bus.Attacks,.6f);
+    }
+    bool Ground(Vector3 at,out Vector3 floor)
+    {
+        floor=at;
+        if(!NavMesh.SamplePosition(at,out var g,1.2f,NavMesh.AllAreas))return false;
+        var pt=hall.InverseTransformPoint(g.position);
+        if(Mathf.Abs(pt.x)>18.5f || Mathf.Abs(pt.z)>28.5f)return false;
+        floor=g.position;return true;
+    }
+    // Echoes of Kista: two of his guard on opposite sides, one crossing charge, and open floor everywhere else.
+    void Echoes()
+    {
+        if(!Moment(1,Attack.startup*.8f))return;
+        var focus=target?target.transform.position:transform.position+transform.forward*6;
+        var across=Vector3.Cross(Vector3.up,Flat(focus-transform.position).normalized);
+        if(across.sqrMagnitude<.1f)across=transform.right;
+        var pair=new HashSet<Health>();
+        // Their lines cross where the target stood, at a slant, so the ground ahead of him and behind stays open.
+        for(int attempt=0,placed=0;attempt<4 && placed==0;attempt++)
+        {
+            float slant=new[]{28f,14f,52f,75f}[attempt];
+            var a=KnightEcho.Lane(focus,Quaternion.Euler(0,slant,0)*across,book.echoLane);
+            var b=KnightEcho.Lane(focus,Quaternion.Euler(0,-slant,0)*-across,book.echoLane);
+            if(attempt<3 && (a.length<7 || b.length<7))continue;
+            foreach(var lane in new[]{a,b})
+                if(lane.length>=4){KnightEcho.Summon(this,Attack,lane.from,lane.heading,lane.length,book.echoWarning,book.echoSpeed,pair);placed++;}
+        }
+        AudioCuePlayer.Play("Arise",focus,Bus.Attacks,.55f);
+    }
+    // Shattered Throne: light runs through the floor, and marked panels of it split in turn. No two marked panels touch,
+    // so the unmarked stone is one connected floor.
+    void Shattered()
+    {
+        if(!Moment(1,Attack.startup))return;
+        var tip=motion.Point("Tip");tip.y=transform.position.y;
+        AudioCuePlayer.Play("Break",tip,Bus.Attacks,.95f);Dust(tip,16,1);
+        SpellVisual.Wave(tip+Vector3.up*.04f,new Color(.35f,.7f,1),13,1.1f);
+        const float grid=3.2f;
+        var cells=new List<Vector2Int>();spots.Clear();
+        var focus=target?hall.InverseTransformPoint(target.transform.position):hall.InverseTransformPoint(transform.position);
+        var here=new Vector2Int(Mathf.RoundToInt(focus.x/grid),Mathf.RoundToInt(focus.z/grid));
+        var order=new List<Vector2Int>();
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)order.Add(here+new Vector2Int(x,z));
+        // Nearest the target first, then outwards, in no fixed pattern.
+        foreach(var c in order.OrderBy(c=>c==here?0:(c-here).magnitude+Random.Range(0,2.2f)))
+        {
+            if(spots.Count>=book.panels)break;
+            if(cells.Any(o=>Mathf.Abs(o.x-c.x)<=1 && Mathf.Abs(o.y-c.y)<=1))continue;
+            if(!Ground(hall.TransformPoint(c.x*grid,focus.y,c.y*grid),out var g) || Flat(g-hall.TransformPoint(c.x*grid,0,c.y*grid)).magnitude>.35f)continue;
+            if(Flat(g-transform.position).magnitude<2.2f)continue;
+            cells.Add(c);spots.Add(g);
+        }
+        for(int i=0;i<spots.Count;i++)ThroneEruption.Mark(this,Attack,spots[i],hall.rotation,book.panelWarning+book.panelGap*i,book.panelStand);
+    }
+    // The Final Coronation: he stands and the light goes out from him, three times, each ring broken somewhere else.
+    void Channel()
+    {
+        float rate=Attack.startup/1.7f;
+        light.Blade(Age<Attack.startup+Attack.active?1:0);
+        // Three rising notes while bands of light narrow around the hilt.
+        for(int i=0;i<3;i++)
+            if(Moment(i+1,(.35f+.42f*i)*rate))
             {
-                // Each leap picks its landing when it leaves the ground and does not follow the player after that.
-                launch=transform.position;
-                var at=target?target.transform.position:transform.position+transform.forward*6;
-                Landing=NavMesh.SamplePosition(at,out var ground,2,NavMesh.AllAreas)?ground.position:at;
-                Telegraph=RoyalMark.Descent(Landing,move.reach,Strike("FallWave").reach,Landing.y);
-                RoyalHazard.Share("descent",id,Landing,move.reach,Strike("FallWave").reach,move.startup);
-                LastLanding="";
-                break;
+                {var tone=AudioCuePlayer.Play("Primed",transform.position,Bus.Voices,.75f);if(tone)tone.pitch=.8f+.18f*i;}
+                SpellVisual.Wave(motion.Point("Guard"),new Color(.45f,.8f,1),2.2f-.55f*i,.5f);
             }
-            case "Coronation":
-                // A charging ring at his feet while the sword is held before the face.
-                Telegraph=RoyalMark.Descent(transform.position,1.4f,2.2f,transform.position.y);
-                RoyalHazard.Share("descent",id,transform.position,1.4f,2.2f,move.startup);
-                AudioCuePlayer.Play("Primed",transform.position,Bus.Voices,.8f);
-                break;
-            case "Shatter":
+        if(Moment(4,Attack.startup))
+        {
+            float reach=target?Mathf.Clamp(Flat(target.transform.position-transform.position).magnitude,2.5f,15):6;
+            var to=target?target.transform.position-transform.position:transform.forward;
+            float facing=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg,sign=Random.value<.5f?1:-1;
+            // The next break is never further round than a walk can cover between two rings, at the distance they stand.
+            float last=OpenAngle(facing+Random.Range(-24f,24f),reach);
+            for(int i=0;i<book.ringOffsets.Length;i++)
             {
-                // Up to three marked patches: one under each player (most-aimed first), the rest spread across the hall.
-                var spots=RoyalHazard.Party().Select(h=>h.transform.position).Take(3).ToList();
-                for(int tries=0;spots.Count<3 && tries<20;tries++)
+                if(i>0)
                 {
-                    var p=hall.TransformPoint(Random.Range(-8f,8f),0,Random.Range(4f,20f));
-                    if(NavMesh.SamplePosition(p,out var g,2,NavMesh.AllAreas) && spots.All(s=>(s-g.position).sqrMagnitude>16))spots.Add(g.position);
+                    float seconds=book.ringOffsets[i]-book.ringOffsets[i-1];
+                    float most=Mathf.Min(120,Mathf.Rad2Deg*seconds*4*.62f/reach+book.ringGap*.3f);
+                    last=OpenAngle(last+sign*Random.Range(most*.7f,most),reach);
+                    if(Random.value<.35f)sign=-sign;
                 }
-                for(int i=0;i<spots.Count;i++)ThroneEruption.Mark(this,move,spots[i],move.startup+.35f*i);
-                break;
+                CoronationRing.Release(this,Attack,transform.position,book.ringOffsets[i],last,Mathf.Max(book.ringGap,Mathf.Rad2Deg*2.6f/reach),book.ringSpeed);
             }
         }
-    }
-    (string,float,float) Span(MonsterStrike m)=>m.id switch
-    {
-        "Crownfall1"=>("Crownfall",0,.38f),
-        "Crownfall2"=>("Crownfall",.38f,.62f),
-        "Crownfall3"=>("Crownfall",.62f,1),
-        "Fall"=>(ChainIndex%2==0?"FallA":"FallB",0,1),
-        "Blades" or "Echo"=>("Summon",0,1),
-        "Coronation"=>("Channel",0,1),
-        "Shatter"=>("Thronebreaker",0,1),
-        _=>(m.id,0,1)
-    };
-    // The Coronation holds its planted pose while the rings go out, longer than the clip itself.
-    float Progress(MonsterStrike m)
-    {
-        if(m.id!="Coronation")return Age/m.Duration;
-        if(Age<m.startup)return Age/m.startup*.7f;
-        if(Age<m.startup+m.active)return .7f+.2f*(Age-m.startup)/m.active;
-        return .9f+.1f*Mathf.Clamp01((Age-m.startup-m.active)/m.recovery);
-    }
-    // True once per move, on the first frame at or after its startup.
-    bool released;
-    bool Released(MonsterStrike m){if(released || Age<m.startup)return false;released=true;return true;}
-    void Drive(MonsterStrike move,Vector3 pt)
-    {
-        switch(move.id)
+        for(int i=0;i<book.ringOffsets.Length;i++)
+            if(Moment(5+i,Attack.startup+book.ringOffsets[i]))
+            {
+                var tip=motion.Point("Tip");tip.y=transform.position.y;
+                AudioCuePlayer.Play("Break",tip,Bus.Attacks,.85f+.05f*i);Dust(transform.position,10,.8f);
+            }
+        // The flames gutter after the last of them and his chest stands open.
+        if(Age>=Attack.startup+Attack.active)
         {
-            case "Fall":
-                if(!hit)Leap(move);
-                if(Active && !hit)Land(move,pt);
-                break;
-            case "WaveHigh":
-            case "WaveLow":
-            case "WaveRise":
-                if(Released(move))
-                {
-                    float height=move.id=="WaveHigh"?1.45f:move.id=="WaveLow"?.35f:1.1f;
-                    float roll=move.id=="WaveRise"?-38:0;
-                    var dir=target?target.transform.position-transform.position:transform.forward;
-                    AzureCrescent.Fire(this,move,transform.position+transform.forward*1.3f,dir,height,roll);
-                    AudioCuePlayer.Play("Slash",transform.position,Bus.Attacks,.7f);
-                }
-                break;
-            case "Blades":
-                if(Released(move))
-                {
-                    // One blade under each player, then a few more around them, never closer than 3 m apart and
-                    // never more than five: the hall always has open floor.
-                    var spots=RoyalHazard.Party().Select(h=>h.transform.position).ToList();
-                    int want=Mathf.Min(5,2+spots.Count*2);
-                    for(int tries=0;spots.Count<want && tries<30;tries++)
-                    {
-                        var around=spots[Random.Range(0,Mathf.Max(1,spots.Count))]+Quaternion.Euler(0,Random.Range(0,360f),0)*Vector3.forward*Random.Range(3.2f,6f);
-                        if(NavMesh.SamplePosition(around,out var g,1.5f,NavMesh.AllAreas) && spots.All(s=>(s-g.position).sqrMagnitude>9))spots.Add(g.position);
-                    }
-                    for(int i=0;i<spots.Count;i++)FallenBlade.Drop(this,move,spots[i],1.3f+.12f*i,bladeLinger);
-                    AudioCuePlayer.Play("Toll",transform.position,Bus.Attacks,.6f);
-                }
-                break;
-            case "Echo":
-                if(Released(move))
-                {
-                    int standing=RoyalHazard.Live.Count(h=>h is KnightEcho);
-                    int count=Mathf.Min(3,maxEchoes-standing);
-                    var focus=target?target.transform.position:transform.position+transform.forward*4;
-                    float start=Random.Range(0,360f);
-                    for(int i=0;i<count;i++)
-                    {
-                        // Spread around the player, each cutting through where they stood, one after another.
-                        var at=focus+Quaternion.Euler(0,start+i*(360f/count),0)*Vector3.forward*4.5f;
-                        if(!NavMesh.SamplePosition(at,out var g,2,NavMesh.AllAreas))continue;
-                        KnightEcho.Summon(this,move,data,g.position,focus,1.3f+.45f*i);
-                    }
-                }
-                break;
-            case "Coronation":
-                if(Released(move))
-                {
-                    if(Telegraph)Destroy(Telegraph);
-                    // Three rings, each with its gap somewhere else. The last one has no gap: jump or dodge through it.
-                    // Gaps always open onto walkable floor at the target's distance: the first near where they stand,
-                    // the second well round the circle, so they have to move.
-                    float reach=target?Vector3.ProjectOnPlane(target.transform.position-transform.position,Vector3.up).magnitude:5;
-                    var to=target?target.transform.position-transform.position:transform.forward;
-                    float facing=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
-                    float a=OpenAngle(facing+Random.Range(-50f,50f),reach);
-                    float b=OpenAngle(a+Random.Range(110f,150f)*(Random.value<.5f?1:-1),reach);
-                    CoronationRing.Release(this,move,transform.position,0,a,70);
-                    CoronationRing.Release(this,move,transform.position,.8f,b,70);
-                    CoronationRing.Release(this,move,transform.position,1.6f,a,0);
-                    AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.95f);
-                }
-                break;
-            case "Shatter":
-                if(Released(move))AudioCuePlayer.Play("Break",motion.Point("Tip"),Bus.Attacks,.95f);
-                break;
+            openUntil=Mathf.Max(openUntil,since+Attack.startup+Attack.active+book.gutter);
+            if(Opening)light.Fade(.3f);
         }
-    }
-    // Phantom Procession: glides in along open floor, leaving pale afterimages; the blade itself is the only thing
-    // that hurts. It never passes through a wall and stops short of the player.
-    void Glide(MonsterStrike move,Vector3 delta)
-    {
-        if(Age<.15f || Age>=move.startup)return;
-        float room=delta.magnitude-1.9f;
-        if(room>.05f)
-        {
-            var goal=transform.position+delta.normalized*Mathf.Min(9*Time.deltaTime,room);
-            if(NavMesh.Raycast(transform.position,goal,out var edge,NavMesh.AllAreas))goal=edge.position;
-            if(NavMesh.SamplePosition(goal,out var g,.75f,NavMesh.AllAreas))transform.position=g.position;
-        }
-        if(Time.time>=ghostAt){ghostAt=Time.time+.09f;Ghost();}
-        if(!glow.enabled){glow.enabled=true;glow.intensity=3;}
-        glow.transform.position=motion.Point("Tip");
-    }
-    void Ghost()
-    {
-        var copy=Instantiate(figure,figure.transform.position,figure.transform.rotation);
-        copy.name="Afterimage";
-        ColliderStrip.StripAll(copy);
-        foreach(var l in copy.GetComponentsInChildren<Light>())Destroy(l);
-        var source=Resources.Load<Material>("ExpeditionUnlit");
-        var ghost=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        ghost.color=new Color(.35f,.6f,1)*.9f;
-        foreach(var r in copy.GetComponentsInChildren<Renderer>()){r.sharedMaterials=Enumerable.Repeat(ghost,Mathf.Max(1,r.sharedMaterials.Length)).ToArray();r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
-        Afterimages++;
-        Destroy(copy,.45f);
     }
     // The nearest angle to 'wanted' (searching outwards) where the floor at this radius is walkable.
     float OpenAngle(float wanted,float radius)
@@ -223,22 +158,19 @@ public sealed partial class KistaSovereign
             }
         return wanted;
     }
-    // Continues a multi-part ability. True when another part was started.
-    bool Chain(MonsterStrike move)
+    // Phantom Procession: he crosses the floor in three steps and leaves himself behind at each. Only the king moves the
+    // dust, only his sabatons ring, and only his blade is lit; the pale ones hold still and can hurt nobody.
+    float shadeAt,stepAt;
+    void Procession(bool empty)
     {
-        string next=move.id switch
+        bool moving=book.Clip(Now.clip).steps.Any(s=>ClipTime(book.Clip(Now.clip),Age)>=s.start && ClipTime(book.Clip(Now.clip),Age)<=s.end);
+        if(moving && Time.time>=shadeAt)
         {
-            "Fall"=>--FallsLeft>0?"Fall":null,
-            "WaveHigh"=>"WaveLow",
-            "WaveLow"=>"WaveRise",
-            "Procession"=>ChainIndex<2?"Procession":null,
-            _=>null
-        };
-        if(next==null)return false;
-        ChainIndex++;
-        // Between leaps he looks for whoever the director would aim at now; once airborne, he no longer adjusts.
-        if(next=="Fall"){var aim=director.Aim(transform.position,RoyalHazard.Party());if(aim)target=aim;}
-        Command(next);
-        return true;
+            shadeAt=Time.time+.1f;
+            var s=RoyalShade.Stand(false,transform.position,transform.rotation,.02f,.4f);
+            if(s){s.Copy(motion);s.LateFade(.35f,.55f);Afterimages++;}
+        }
+        if(moving && Time.time>=stepAt){stepAt=Time.time+.26f;Tread(1,1.4f);}
+        if(empty)light.Blade(.1f);
     }
 }

@@ -103,20 +103,21 @@ public static class BossAudit
         var bones=king.GetComponentsInChildren<Transform>().Select(t=>t.name).ToArray();
         Debug.Log("BOSS bones "+string.Join(",",bones.Take(60)));
         var tip=king.GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name=="Tip");
-        Ok(tip && tip.parent.name=="HandR" && Vector3.Distance(tip.position,tip.parent.position)>=2 && bones.Contains("Mask") && bones.Contains("Mantle"),$"a greatsword {(tip?Vector3.Distance(tip.position,tip.parent.position):0):F1} m from grip to tip in his right hand, a masked helm and a mantle");
+        Ok(tip && tip.parent.name=="Sword" && Vector3.Distance(tip.position,tip.parent.position)>=2 && bones.Contains("Mask") && bones.Contains("Mantle"),$"a greatsword {(tip?Vector3.Distance(tip.position,tip.parent.position):0):F1} m from grip to tip in his right hand, a masked helm and a mantle");
         var ear=DungeonParty.Local<PlayerAttack>().transform.position+Vector3.up;
         var decree=AudioCuePlayer.Play("Decree",ear,Bus.Attacks,.01f);var sweep=AudioCuePlayer.Play("Sweep",ear,Bus.Attacks,.01f);
         var toll=AudioCuePlayer.Play("Toll",ear,Bus.Environment,.01f);
         Ok(decree && sweep && toll && decree.clip && sweep.clip && toll.clip && decree.clip!=sweep.clip && toll.clip!=decree.clip,"his own sounds: one cue for blows that can be guarded, another for those that cannot, and the hall's toll");
         // ---- Items 81 and 88: Phase I reads as swordsmanship and leaves openings. ----
-        string[] first={"Reap","Judgment","Return","Edict","Descent","Advance","Thronebreaker","Counter","Crownfall1","Crownfall2","Crownfall3"};
+        string[] first={"Reap","Return","Descent","Advance","Thronebreaker","Counter","Crownfall1","Crownfall2","Crownfall3"};
         var one=regent.attacks.Where(a=>first.Contains(a.id)).ToArray();
         var guardable=one.Where(a=>a.blockable).ToArray();var not=one.Where(a=>!a.blockable).ToArray();
         Ok(one.Length==first.Length && guardable.Length>=one.Length*.6f,$"{guardable.Length} of {one.Length} Phase I blows can be guarded");
         Ok(guardable.All(a=>a.Eligible(true)) ,"every guardable Phase I blow can also be met with a perfect guard");
         Ok(not.All(a=>a.startup>=1.1f),$"every blow that cannot be guarded is wound up for at least 1.1 s ({string.Join(", ",not.Select(a=>a.id+" "+a.startup.ToString("F2")))})");
-        var openers=one.Where(a=>!a.id.StartsWith("Crownfall") && a.id!="Counter").ToArray();
-        Ok(openers.All(a=>a.startup>=.55f),$"outside his counter and the combination, no blow is faster than 0.55 s ({openers.Min(a=>a.startup):F2} s quickest)");
+        // How long the player has from the first movement of each action to its first blow.
+        var openers=king.Book.actions.Where(a=>a.phase!=2 && a.id!="Reprisal").Select(a=>a.beats.TakeWhile(b=>b.strike=="").Sum(b=>king.Book.Clip(b.clip)?.length??0)+(king.Book.Clip(a.beats.First(b=>b.strike!="").clip)?.startup??0)).ToArray();
+        Ok(openers.All(a=>a>=.7f),$"every action is wound up for at least 0.7 s before its first blow ({openers.Min():F2} s quickest)");
         Ok(one.Average(a=>a.opening)>=1 && one.Count(a=>a.opening>=1.2f)>=4,$"openings after his blows average {one.Average(a=>a.opening):F2} s; {one.Count(a=>a.opening>=1.2f)} moves leave 1.2 s or more");
         Ok(not.Length<=one.Length*.35f,$"area and unguardable attacks are the exception: {not.Length} of {one.Length} (each has a marked safe place, PhaseIIITest.Sovereign)");
         Ok(king.posture!=null && one.All(a=>a.damage<=40),$"no Phase I blow takes more than 40 of 100 health (heaviest {one.Max(a=>a.damage)})");

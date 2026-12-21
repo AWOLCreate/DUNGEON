@@ -72,7 +72,7 @@ public sealed partial class KistaSovereign
         transform.SetPositionAndRotation(s.at,Quaternion.Euler(0,s.yaw,0));
         Life.Invulnerable=false;Life.ConfigureState(data.hp,0,false);
         bound.Clear();invited=false;
-        Enter("Death");since=Time.time-60;LightOut=true;
+        Enter("Death");since=Time.time-60;LightOut=true;light.Out();
         hull.enabled=false;Volumes.enabled=false;
         // Not paid yet: Fall lays the rewards on the next frame, as it would have.
         paid=s.paid;

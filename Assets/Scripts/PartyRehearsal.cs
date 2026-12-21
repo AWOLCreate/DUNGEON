@@ -277,10 +277,11 @@ public sealed partial class DungeonParty
                     if(delta.sqrMagnitude>.01f)local.transform.rotation=Quaternion.LookRotation(delta);
                     if(delta.magnitude>2.42f && delta.magnitude<3.4f)
                         cc.Move(delta.normalized*Mathf.Min(delta.magnitude-2.42f,Time.deltaTime*3));
-                    float length=boss.clip=="Judgment"?2.27f:boss.clip=="Reap"?1.63f:0;
+                    var book=SovereignMoves.Live;
+                    float length=book==null?0:book.Clip(boss.clip)?.length??0;
                     if(boss.clip!=attempted)attempted=null;
                     // React to the received animation, not the server clock or its hit events.
-                    if(length>0 && attempted==null && boss.progress*length>=length*.55f-.11f-rtt*.001f)
+                    if(length>0 && attempted==null && boss.progress*length>=book.Clip(boss.clip).startup-.02f-rtt*.001f)
                     {
                         testGuardUntil=Now+.34f;attempted=boss.clip;
                         Debug.Log($"CREW requested parry {attempted} progress={boss.progress} echo={rtt}");

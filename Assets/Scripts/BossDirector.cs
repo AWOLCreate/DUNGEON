@@ -40,16 +40,21 @@ public sealed class BossDirector
         options.Add(o);return o;
     }
     public bool Ready(string id)=>!ready.TryGetValue(id,out var t) || Time.time>=t;
-    public Option Choose(int phase,float distance,int hazards,int party)
+    // Written down as chosen without being weighed: a scripted first move.
+    public void Note(string id,float cooldown){ready[id]=Time.time+cooldown;Remember(id);}
+    void Remember(string id){recent.Add(id);if(recent.Count>4)recent.RemoveAt(0);run++;}
+    // allow: whether an option can be done at all from here. lean: how much more or less it suits this moment.
+    public Option Choose(int phase,float distance,int hazards,int party,System.Func<Option,bool> allow=null,System.Func<Option,float> lean=null)
     {
         Option best=null;float top=0;
         bool lastUltimate=recent.Count>0 && options.Any(o=>o.id==recent[^1] && o.ultimate);
         foreach(var o in options)
         {
-            if(o.phase!=phase || distance<o.min || distance>o.max || !Ready(o.id))continue;
+            if(o.phase!=phase && o.phase!=0 || distance<o.min || distance>o.max || !Ready(o.id))continue;
             if(o.hazard && hazards+Mathf.Max(1,o.adds)>maxHazards)continue;
             if(o.ultimate && lastUltimate)continue;
             if(o.party && party<2)continue;
+            if(allow!=null && !allow(o))continue;
             float score=o.weight;
             int seen=recent.LastIndexOf(o.id);
             if(seen>=0)score*=seen==recent.Count-1?.15f:.45f;
@@ -57,15 +62,14 @@ public sealed class BossDirector
             // Prefer options whose range this distance sits in the middle of.
             float mid=(o.min+Mathf.Min(o.max,24))*.5f,span=Mathf.Max(1,(Mathf.Min(o.max,24)-o.min)*.5f);
             score*=1.15f-.3f*Mathf.Clamp01(Mathf.Abs(distance-mid)/span);
+            if(lean!=null)score*=lean(o);
             score*=Random.Range(.8f,1.2f);
             if(score>top){top=score;best=o;}
         }
         if(best==null)return null;
         Chosen++;
         ready[best.id]=Time.time+best.cooldown;
-        recent.Add(best.id);
-        if(recent.Count>4)recent.RemoveAt(0);
-        run++;
+        Remember(best.id);
         Recovery=best.recovery;
         if(run>=burst){Recovery=Mathf.Max(Recovery,breath);run=0;}
         return best;

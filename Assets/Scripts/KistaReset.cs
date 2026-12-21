@@ -32,20 +32,18 @@ public sealed partial class KistaSovereign
         RoyalHazard.ClearAll();
         KistaWorld.RoyalSurge=0;AudioCuePlayer.Quiet(0);
         RoyalHazard.Share("surge","",transform.position,0);
-        if(aura){Destroy(aura);aura=null;}
-        seams.Clear();
+        Unshell();light.Restore();
         Volumes.GapsOpen=false;
         Stage=1;
         Life.Invulnerable=false;
         Life.RestoreFullHealth();
         posture.Clear();
         bound.Clear();
-        invited=false;provoked=false;flurry=0;released=false;armorShown=false;
-        Ability="";ChainIndex=0;FallsLeft=0;
+        invited=false;flurry=0;awaiting=false;opened=false;aimed=false;air=0;openUntil=0;shown.Clear();director=Build();
         emptySince=-1;
-        Enter("Throne");Attack=null;
+        Enter("Throne");
         transform.SetPositionAndRotation(seatAt,seatFacing);
-        hull.enabled=false;Volumes.enabled=false;glow.enabled=false;
+        hull.enabled=false;Volumes.enabled=false;
         world.plan.awake=false;
         for(int i=0;i<7;i++)motion.Play("Throne",0);
         AudioCuePlayer.Play("Toll",transform.position,Bus.World,.5f);
@@ -53,6 +51,6 @@ public sealed partial class KistaSovereign
         return true;
     }
     // Developer panel only.
-    public bool DevAwaken(){if(DungeonParty.Guest || Stage!=1 || Phase=="Throne" || Phase=="Rise" || Life.IsDead)return false;Awaken();return true;}
-    public string[] AttackIds=>System.Array.ConvertAll(data.attacks,a=>a.id);
+    public bool DevAwaken(){if(DungeonParty.Guest || Stage!=1 || Phase=="Throne" || Phase=="Rise" || Life.IsDead || Awakening)return false;Awaken();return true;}
+    public string[] AttackIds=>System.Array.ConvertAll(book.actions,a=>a.id);
 }

@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 // Sections 19-20: anything a finishing strike can be aimed at. A creature (MonsterBrain) and the Sovereign implement it.
 public interface IExecutable
 {
+    // The least and most of its full health one finishing strike may take, by the weapon's own power. Nought: no rule of its own
+    // (a boss then loses a whole phase, CombatExecution.Land).
+    Vector2 FinishShare=>Vector2.zero;
     Health Life {get;}
     Transform Root {get;}
     // Vulnerable right now: posture broken, alive, marked executable, not in a scripted invulnerable moment.

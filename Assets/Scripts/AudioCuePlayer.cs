@@ -166,6 +166,8 @@ public sealed class AudioCuePlayer : MonoBehaviour
     float blueMix,blueWant;
     string BedCue(string key)=>key=="Kista"?(bank.ContainsKey("KistaArches")?"KistaArches":"Dungeon"):key=="Title"?"MenuTheme":key;
     float oldFade=.16f;
+    // For a source kept outside the pool (SovereignMusic).
+    public static AudioMixerGroup Route(Bus bus)=>live?live.routes[(int)bus]:null;
     public static float MusicLevel {get=>PlayerPrefs.GetFloat("Mix.Music",1);set{PlayerPrefs.SetFloat("Mix.Music",Mathf.Clamp01(value));PlayerPrefs.Save();}}
     void Blue()
     {

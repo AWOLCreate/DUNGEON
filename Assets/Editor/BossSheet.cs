@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
@@ -27,8 +28,8 @@ public static partial class PhaseIIITest
         var fight=p.GetComponent<CombatController>();
         life.Invulnerable=true;
         var lines=new List<string>();
-        var ids=new List<string>{"Descent","Thronebreaker","Advance","Reap","Crownfall1","Judgment","Reprisal","Awakening",
-            "Reap","Crownfall1","Procession","WaveHigh","Fall","Blades","Echo","Shatter","Coronation"};
+        var ids=new List<string>{"Descent","Decree","Advance","Thronebreaker","Crownfall","Reprisal","Awakening",
+            "Procession","AzureThree","Fall","Blades","Echo","Shatter","Coronation"};
         bossSheet=new Texture2D(SW*SCols,SH*ids.Count*2,TextureFormat.RGB24,false);
         {var px=bossSheet.GetPixels32();for(int i=0;i<px.Length;i++)px[i]=new Color32(30,30,34,255);bossSheet.SetPixels32(px);}
         int row=0;
@@ -78,12 +79,10 @@ public static partial class PhaseIIITest
         for(int i=0;i<9;i++)yield return null;
         king.Challenge();
         for(int i=0;i<600 && king.Phase=="Rise";i++)yield return null;
-        var regent=Resources.Load<MonsterDefinition>("Kista/Regent");
-        MonsterStrike S(string id)=>System.Array.Find(regent.attacks,a=>a.id==id);
         foreach(var id in ids)
         {
             {var s=Settle();while(s.MoveNext())yield return s.Current;}
-            bool unbound=row>=16;
+            bool unbound=king.Stage==2;
             if(id=="Awakening")
             {
                 king.Life.TakeDamage(king.Life.CurrentHealth-Mathf.FloorToInt(king.Life.BaseMaxHealth*.49f));
@@ -97,11 +96,11 @@ public static partial class PhaseIIITest
                 Check(king.Stage==2,"the awakening photographed and the Unbound stands");
                 king.Puppet=true;row+=2;continue;
             }
-            Face(id=="Descent" || id=="Fall" || id=="Procession" || id=="WaveHigh"?9:4.5f);
+            Face(id is "Descent" or "Fall" or "Procession" or "AzureThree" or "Advance"?9:4.5f);
             yield return null;
-            var move=S(id);
-            float length=move==null?2.2f:move.startup+move.active+move.recovery;
-            float contact=move==null?.5f:move.startup/length;
+            // The whole action, to the end of its last clip.
+            var act=king.Book.Action(id);
+            float length=act.beats.Sum(b=>king.Book.Clip(b.clip)?.length??0),contact=(king.Book.Clip(act.beats[0].clip)?.startup??1)/length;
             if(unbound)king.Unleash(id);else king.Command(id);
             float began=Time.time;int mark=0;bool shotContact=false;
             while(Time.time-began<length*1.05f)

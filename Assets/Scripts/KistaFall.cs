@@ -2,9 +2,9 @@ using UnityEngine;
 
 // Phase VIII+ item 100: the Sovereign's death and what he leaves.
 // The fight ends at once: every hazard in the hall is cleared (on guests too), his attacks stop, the bars in
-// the doorways fall and the azure braziers go out (both follow plan.defeated on every machine). The light in
-// his armour gutters as he falls and goes out in one burst when he hits the floor. Then the rewards appear,
-// once, and what is left of him can be carved for the pieces of his armour and blade.
+// the doorways fall and the azure braziers go out (both follow plan.defeated on every machine). The blade falls, he
+// goes down onto his knees and folds, the fire in his armour recedes and dies, and the crown tilts. Then the rewards
+// appear, once, and what is left of him can be carved for the pieces of his armour and blade.
 public sealed partial class KistaSovereign
 {
     [Header("Death and rewards")]
@@ -16,7 +16,7 @@ public sealed partial class KistaSovereign
     public ItemDefinition SetDropped {get;private set;}
     public bool Fallen {get;private set;}
     public bool LightOut {get;private set;}
-    Vector3 Chest=>Vector3.Lerp(motion.Point("Root"),motion.Point("Mask"),.6f);
+    Vector3 Chest=>motion.Point("Core");
     Carvable remains;
     void Remains(MonsterDefinition d)
     {
@@ -25,28 +25,28 @@ public sealed partial class KistaSovereign
     }
     void Fall()
     {
-        float t=Age;
-        motion.Play("Death",t/2.14f);
-        if(aura && !LightOut)
+        float t=Age,length=motion.Length("Death");
+        Settle();
+        motion.Play("Death",t/length,1,fallen);
+        light.Blade(0);
+        if(!LightOut)light.Fade(1-Mathf.Clamp01(t/2.4f));
+        if(t<length+1)
         {
-            // The light fails before he does.
-            float fade=Mathf.Clamp01(t/1.75f);
-            foreach(var s in seams)if(s)s.SetActive(Random.value>fade*.85f);
-            if(heart){heart.transform.position=Chest;heart.intensity=Mathf.Lerp(5,1.5f,fade)*(Random.value>.3f?1:.35f);}
+            if(Mark(.55f)){var tip=motion.Point("Tip");AudioCuePlayer.Play("Break",tip,Bus.Attacks,.6f);HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(1,.62f,.25f),10,Vector3.up);}
+            if(Mark(1.75f))Tread(1,1.8f);
         }
-        if(!LightOut && t>=1.75f)
+        if(!LightOut && t>=2.45f)
         {
             LightOut=true;
-            if(aura)
+            if(light.Unbound)
             {
-                HuntCue.Burst(Chest,new Color(.4f,.78f,1),40,Vector3.up*.5f);SpellVisual.Pillar(transform.position,new Color(.4f,.78f,1),1.4f,7,1.6f);SpellVisual.Wave(transform.position,new Color(.4f,.78f,1),9,1.2f);SpellVisual.Burst(Chest,new Color(.4f,.78f,1),2.6f,.9f);
-                AudioCuePlayer.Play("Fracture",transform.position,Bus.World,.7f);
-                Destroy(aura);
+                HuntCue.Burst(Chest,new Color(.4f,.78f,1),30,Vector3.up*.5f);SpellVisual.Wave(transform.position,new Color(.4f,.78f,1),7,1.4f);
+                AudioCuePlayer.Play("Fracture",transform.position,Bus.World,.6f);
             }
-            seams.Clear();
-            AudioCuePlayer.Play("SovereignStep",transform.position,Bus.Footfalls,.9f);
+            light.Out();
         }
-        if(t>2.12f && !paid){paid=true;Reward();}
+        if(t<length+1 && Mark(3.1f))Tread(.8f,1.4f);
+        if(t>length-.2f && !paid){paid=true;Reward();}
     }
     void Reward()
     {

@@ -8,7 +8,7 @@ using UnityEngine;
 //   Unity -batchmode -executeMethod PhaseIIITest.Sovereign -guards
 public static partial class PhaseIIITest
 {
-    static readonly string[] SwordBlows={"Reap","Judgment","Return","Counter","Crownfall1","Crownfall2","Crownfall3","Procession"};
+    static readonly string[] SwordBlows={"Reap","Return","Advance","Counter","Crownfall1","Crownfall2","Procession","Thrust"};
     static IEnumerator SovereignGuards(KistaWorld w,Transform hall)
     {
         var king=w.King;
@@ -28,9 +28,11 @@ public static partial class PhaseIIITest
         {
             if(fight.Guarding)fight.Guard(false);
             for(int i=0;i<400 && (king.Awakening || fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || king.InStance
-                || king.Phase=="Hit" || king.Phase=="Recoil" || king.Phase=="Break" || king.Phase=="Decree");i++)yield return null;
+                || king.Phase=="Hit" || king.Phase=="Recoil" || king.Phase=="Break" || king.Act!=null);i++)yield return null;
             for(int i=0;i<3;i++)yield return null;
             Fresh();king.posture.Clear();
+            if(king.Phase=="Idle" && UnityEngine.AI.NavMesh.SamplePosition(hall.TransformPoint(0,0,4),out var mid,2,UnityEngine.AI.NavMesh.AllAreas))
+            {king.Puppet=true;king.transform.SetPositionAndRotation(mid.position,Quaternion.LookRotation(-hall.forward));yield return null;}
         }
         Fresh();
         var unheard=new List<string>();
@@ -41,32 +43,33 @@ public static partial class PhaseIIITest
             // Every blow he can be guarded against is drawn back with the Sweep cue (KistaSovereign.Command).
             if(!AudioCuePlayer.Has(id) && !move.cue && !(move.blockable && AudioCuePlayer.Has("Sweep")))unheard.Add(id);
             {var s=Settle();while(s.MoveNext())yield return s.Current;}
-            bool turned=false,broken=false;float landedAfter=-1;
+            bool turned=false,broken=false;int turnedAt=0;float landedAfter=-1;
             for(int attempt=0;attempt<3 && !turned;attempt++)
             {
                 {var s=Settle();while(s.MoveNext())yield return s.Current;}
                 king.SkipOpening();
-                Face(2.2f);
+                Face(id=="Advance"?7:id=="Thrust"?3.2f:2.2f);
                 yield return null;
                 float before=life.CurrentHealth;
-                king.Command(id);
-                float begun=Time.time;
+                turnedAt=king.Checks;king.Command(id);
+                for(int i=0;i<200 && king.Attack!=move;i++)yield return null;
+                float begun=Time.time-king.Age;life.Invulnerable=false;
                 bool raised=false;
                 while(king.Attack==move || king.Phase==id)
                 {
                     p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-p.transform.position,Vector3.up));
-                    if(!raised && Time.time-begun>=move.startup-.072f){fight.Guard(true);raised=true;}
+                    if(!raised && Time.time-begun>=move.startup-.02f){fight.Guard(true);raised=true;}
                     if(life.CurrentHealth<before && landedAfter<0)landedAfter=Time.time-begun-move.startup;
                     yield return null;
                     if(Time.time-begun>move.Duration+1)break;
                 }
                 for(int i=0;i<3;i++)
                 {
-                    if(king.Phase=="Recoil" || king.Phase=="Break"){turned=true;broken=king.Phase=="Break";}
+                    if(king.Checks>turnedAt && life.CurrentHealth>=before){turned=true;broken=king.Phase=="Break";}
                     yield return null;
                 }
                 if(fight.Guarding)fight.Guard(false);
-                Debug.Log($"III sovereign guard {id} attempt {attempt}: phase {king.Phase} turned {turned} lost {before-life.CurrentHealth} landed {(landedAfter<0?"never":$"{landedAfter:+0.00;-0.00} s")}");
+                Debug.Log($"III sovereign guard {id} attempt {attempt}: phase {king.Phase} turned {turned} lost {before-life.CurrentHealth} nearest {king.Nearest:F2} landed {(landedAfter<0?"never":$"{landedAfter:+0.00;-0.00} s")}");
             }
             Check(turned,$"Sovereign: a perfect guard raised as {id}'s wind-up ends turns it{(turned?broken?" and breaks his posture":"":landedAfter<0?" (it never landed)":$" (it landed {landedAfter:+0.00;-0.00} s from the wind-up's end)")}");
         }

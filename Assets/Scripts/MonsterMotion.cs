@@ -54,7 +54,8 @@ public sealed class MonsterMotion
         _=>.1f
     };
     static bool Gait(string id)=>id=="Walk" || id=="Run";
-    public void Play(string id,float progress=-1,float speed=1)
+    // A caller that knows better than the table says how long the change blends (settle, in seconds).
+    public void Play(string id,float progress=-1,float speed=1,float settle=-1)
     {
         var clip=clips[id];
         if(playing!=id)
@@ -66,7 +67,7 @@ public sealed class MonsterMotion
             }
             // Walk and run share the footfall: the new gait picks up where the feet are instead of from its first frame.
             cycle=playing!=null && Gait(playing) && Gait(id) && progress<0?Sample*clip.length:0;
-            fade=0;blend=Blend(id);playing=id;
+            fade=0;blend=settle>0?settle:Blend(id);playing=id;
         }
         cycle+=Time.deltaTime*speed;
         Sample=progress<0?cycle%clip.length/clip.length:Mathf.Clamp01(progress);

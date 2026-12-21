@@ -673,9 +673,8 @@ public static partial class PhaseIIITest
         // --- 9. No combat words left on screen ----------------------------------------------------------------
         Ex(GuardWarning.Text=="","the guard warning carries no words");
         var regent=Resources.Load<MonsterDefinition>("Kista/Regent");
-        var hint=typeof(KistaSovereign).GetMethod("Hint",BindingFlags.NonPublic|BindingFlags.Static);
         var bad=new Regex(@"\b(UNBLOCKABLE|Unblockable|BLOCKABLE|HEAVY ATTACK|PARRY|parry|DODGE|dodge|EXECUTE|Execute|CRITICAL OPPORTUNITY|OPENING|Strike now|RMB|Guard|Roll|Move away|Leave|Jump|Step off)\b");
-        var lines=regent?regent.attacks.Select(a=>(string)hint.Invoke(null,new object[]{a})).ToList():new System.Collections.Generic.List<string>();
+        var lines=SovereignMoves.Live?SovereignMoves.Live.actions.Select(a=>a.title).ToList():new System.Collections.Generic.List<string>();
         var loud=lines.Where(l=>bad.IsMatch(l)).ToList();
         Ex(regent && lines.Count>0 && loud.Count==0,$"the Sovereign's banner names his moves only ({string.Join(", ",lines.Distinct())}){(loud.Count>0?" BAD: "+string.Join(", ",loud):"")}");
         Ex(ScanHud(out var found),"no combat instruction text in the HUD and in-world labels"+(found.Length>0?": "+found:""));

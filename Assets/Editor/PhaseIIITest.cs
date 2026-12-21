@@ -44,7 +44,7 @@ public static partial class PhaseIIITest
         try
         {
             Time.captureFramerate=30;
-            if(Time.time>(mode=="unbound"?260:mode=="novice"?14000:mode=="enemies" || mode=="enemyreach"?600:95))throw new TimeoutException();
+            if(Time.time>(mode=="unbound" || mode=="sovereign" || mode=="kinglook"?420:mode=="novice"?14000:mode=="enemies" || mode=="enemyreach"?600:95))throw new TimeoutException();
             RecordFrame();
             job??=Suite(mode);
             if(job.MoveNext())return;
@@ -106,7 +106,7 @@ public static partial class PhaseIIITest
         }
         if(mode!="proof" && !movie)
         {
-            var other=mode=="strata"?StrataRun():mode=="kista" || mode=="sovereign" || mode=="unbound"?KistaRun():mode=="expedition"?ExpeditionRun():mode=="sound"?SoundRun():mode=="angles"?AngleRun():mode=="elevation"?ElevationRun():mode=="dungeon"?Production():mode=="rules"?Rules():mode=="strikes"?Strikes():Trials();
+            var other=mode=="strata"?StrataRun():mode=="kista" || mode=="kinglook" || mode=="sovereign" || mode=="unbound"?KistaRun():mode=="expedition"?ExpeditionRun():mode=="sound"?SoundRun():mode=="angles"?AngleRun():mode=="elevation"?ElevationRun():mode=="dungeon"?Production():mode=="rules"?Rules():mode=="strikes"?Strikes():Trials();
             while(other.MoveNext())yield return other.Current;
             yield break;
         }

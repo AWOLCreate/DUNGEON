@@ -207,13 +207,18 @@ public sealed class BossVariant:MonoBehaviour
         var block=new MaterialPropertyBlock();
         foreach(var r in GetComponentsInChildren<Renderer>(true))
         {
-            if(r is ParticleSystemRenderer || r.name.StartsWith("Seam") || !r.sharedMaterial)continue;
-            var m=r.sharedMaterial;
-            string prop=m.HasProperty("_BaseColor")?"_BaseColor":m.HasProperty("_Color")?"_Color":null;
-            if(prop==null)continue;
-            r.GetPropertyBlock(block);
-            block.SetColor(prop,m.GetColor(prop)*Variant.tint);
-            r.SetPropertyBlock(block);
+            if(r is ParticleSystemRenderer || r.name is "Gaze" or "Ember" or "Edge" || !r.sharedMaterial)continue;
+            // Each surface of the body keeps its own colour under the tint.
+            var mats=r.sharedMaterials;
+            for(int i=0;i<mats.Length;i++)
+            {
+                var m=mats[i];
+                string prop=!m?null:m.HasProperty("_BaseColor")?"_BaseColor":m.HasProperty("_Color")?"_Color":null;
+                if(prop==null)continue;
+                r.GetPropertyBlock(block,i);
+                block.SetColor(prop,m.GetColor(prop)*Variant.tint);
+                r.SetPropertyBlock(block,i);
+            }
         }
         var l=new GameObject("Variant light").AddComponent<Light>();l.transform.SetParent(transform,false);
         l.transform.localPosition=Vector3.up*2.6f;l.type=LightType.Point;l.color=Variant.light;l.range=6;l.intensity=1.6f;l.shadows=LightShadows.None;

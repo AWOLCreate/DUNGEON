@@ -159,14 +159,13 @@ public sealed class DevConsole : MonoBehaviour
         {
             if(king.Phase=="Throne" || king.Life.IsDead){said="he is not awake";return false;}
             string id=control.Substring(9);
-            if(System.Array.IndexOf(Unbound,id)>=0)king.Unleash(id);else king.Command(id);
+            if(king.Book.Action(id) is {phase:2})king.Unleash(id);else king.Command(id);
             return true;
         }
         said="unknown control";
         return false;
     }
     static int hazard;
-    static readonly string[] Unbound={"Procession","Coronation","Blades","Echo","Shatter","Fall"};
 
     void OnGUI()
     {

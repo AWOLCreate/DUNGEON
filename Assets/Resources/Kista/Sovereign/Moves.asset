@@ -1,0 +1,1058 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f12896c24e2274c950fce96fed3725, type: 3}
+  m_Name: Moves
+  m_EditorClassIdentifier: Assembly-CSharp::SovereignMoves
+  marchSpeed: 3
+  strideSpeed: 4.5
+  sideSpeed: 1.7
+  backSpeed: 1.6
+  standNear: 2.6
+  standFar: 4.2
+  burstOne: 2
+  burstTwo: 4
+  breathOne: 1.7
+  breathTwo: 1.5
+  awakening: 0.5
+  leapHeight: 3.6
+  waveSpeed: 9
+  waveNearPush: 1.25
+  waveFarPush: 0.45
+  seamSpeed: 15
+  seamLead: 0.65
+  finishShare: {x: 0.13, y: 0.24}
+  thrustFrom: 3.9
+  bodyRoom: 1.7
+  rushSpeed: 9
+  rushStop: 3.1
+  rushLane: 15
+  guardFrom: 0.35
+  guardTo: 1.2
+  guardArc: 70
+  guardReach: 5
+  bind: 0.3
+  guardLeak: 0.25
+  crescentSpeed: 13
+  bladesSolo: 3
+  bladesMost: 6
+  bladeWarning: 1.25
+  bladeGap: 0.28
+  bladeLinger: 1.7
+  ringSpeed: 6.5
+  ringGap: 62
+  ringOffsets:
+  - 0
+  - 1.25
+  - 3.15
+  gutter: 2.1
+  echoWarning: 1.3
+  echoSpeed: 11
+  echoLane: 15
+  panels: 7
+  panelWarning: 1.15
+  panelGap: 0.34
+  panelStand: 1.1
+  breakSeconds: 4.6
+  heavyInRecovery: 1.6
+  actions:
+  - id: Decree
+    title: Royal Decree
+    phase: 0
+    near: 0
+    far: 5.6
+    cooldown: 4
+    weight: 1.2
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Reap
+      clip: Reap
+      motion: 0
+      track: 120
+      lockAt: 0.6
+      parried: 1
+      pressure: 1.1
+      stretch: 1.7
+      retarget: 0
+      punish: 0
+    - strike: Return
+      clip: Return
+      motion: 0
+      track: 45
+      lockAt: 0.08
+      parried: 0
+      pressure: 1.1
+      stretch: 1.6
+      retarget: 0
+      punish: 1
+  - id: Advance
+    title: King's Advance
+    phase: 0
+    near: 5
+    far: 15
+    cooldown: 8
+    weight: 1.1
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: 
+      clip: AdvanceDrag
+      motion: 1
+      track: 110
+      lockAt: 0.95
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: 
+      clip: AdvanceRun
+      motion: 2
+      track: 0
+      lockAt: 0
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: Advance
+      clip: AdvanceCut
+      motion: 0
+      track: 0
+      lockAt: 0
+      parried: 0
+      pressure: 1.2
+      stretch: 1
+      retarget: 0
+      punish: 1.2
+  - id: Thronebreaker
+    title: Thronebreaker
+    phase: 0
+    near: 4
+    far: 11
+    cooldown: 10
+    weight: 0.9
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Thronebreaker
+      clip: Thronebreaker
+      motion: 4
+      track: 95
+      lockAt: 0.8
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 1.3
+  - id: Reprisal
+    title: Royal Reprisal
+    phase: 1
+    near: 0
+    far: 4.6
+    cooldown: 11
+    weight: 0.6
+    rest: 0.6
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: 
+      clip: Reprisal
+      motion: 5
+      track: 80
+      lockAt: 0.9
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+  - id: Counter
+    title: Royal Reprisal
+    phase: 0
+    near: 0
+    far: 6
+    cooldown: 0
+    weight: 0
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Counter
+      clip: Counter
+      motion: 0
+      track: 110
+      lockAt: 0.6
+      parried: 0
+      pressure: 1.4
+      stretch: 1.6
+      retarget: 0
+      punish: 1
+  - id: Crownfall
+    title: Crownfall Combination
+    phase: 0
+    near: 0
+    far: 5.4
+    cooldown: 8
+    weight: 1
+    rest: 0.6
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Crownfall1
+      clip: Crownfall1
+      motion: 0
+      track: 115
+      lockAt: 0.56
+      parried: 2
+      pressure: 0.9
+      stretch: 1.5
+      retarget: 0
+      punish: 0
+    - strike: Crownfall2
+      clip: Crownfall2
+      motion: 0
+      track: 110
+      lockAt: 0.32
+      parried: 2
+      pressure: 0.9
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: Crownfall3
+      clip: Crownfall3
+      motion: 0
+      track: 90
+      lockAt: 0.85
+      parried: 0
+      pressure: 1
+      stretch: 1.5
+      retarget: 0
+      punish: 1.6
+  - id: Descent
+    title: Sovereign's Descent
+    phase: 1
+    near: 5.5
+    far: 14
+    cooldown: 13
+    weight: 0.9
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Descent
+      clip: Descent
+      motion: 3
+      track: 150
+      lockAt: 0.6
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 1.9
+  - id: Fall
+    title: Falling Kingdom
+    phase: 2
+    near: 3.5
+    far: 15
+    cooldown: 20
+    weight: 1
+    rest: 0.5
+    angle: 40
+    major: 1
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Fall
+      clip: FallA
+      motion: 3
+      track: 170
+      lockAt: 0.46
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: Fall
+      clip: FallB
+      motion: 3
+      track: 200
+      lockAt: 0.46
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 1
+      punish: 0
+    - strike: FallLast
+      clip: FallC
+      motion: 3
+      track: 200
+      lockAt: 0.62
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 1
+      punish: 2.2
+  - id: Azure
+    title: Azure Judgment
+    phase: 2
+    near: 4
+    far: 18
+    cooldown: 7
+    weight: 1
+    rest: 0.4
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: WaveHigh
+      clip: WaveHigh
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.8
+  - id: AzurePair
+    title: Azure Judgment
+    phase: 2
+    near: 4
+    far: 18
+    cooldown: 10
+    weight: 1.1
+    rest: 0.5
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: Azure
+    beats:
+    - strike: WaveHigh
+      clip: WaveHigh
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: WaveLow
+      clip: WaveLow
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - id: AzureThree
+    title: Azure Judgment
+    phase: 2
+    near: 4
+    far: 18
+    cooldown: 12
+    weight: 1.2
+    rest: 0.6
+    angle: 40
+    major: 0
+    below: 0.35
+    ultimate: 0
+    sight: 1
+    after: AzurePair
+    beats:
+    - strike: WaveHigh
+      clip: WaveHigh
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: WaveLow
+      clip: WaveLow
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: WaveRise
+      clip: WaveRise
+      motion: 7
+      track: 130
+      lockAt: 0.7
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - id: Blades
+    title: Blades of the Fallen
+    phase: 2
+    near: 2.5
+    far: 18
+    cooldown: 20
+    weight: 0.9
+    rest: 0.3
+    angle: 40
+    major: 1
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Blades
+      clip: Summon
+      motion: 7
+      track: 90
+      lockAt: 1
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+  - id: Procession
+    title: Phantom Procession
+    phase: 2
+    near: 2
+    far: 11
+    cooldown: 10
+    weight: 1.1
+    rest: 0.4
+    angle: 40
+    major: 0
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Procession
+      clip: Procession1
+      motion: 0
+      track: 170
+      lockAt: 0.42
+      parried: 2
+      pressure: 0.9
+      stretch: 1.4
+      retarget: 0
+      punish: 0
+    - strike: 
+      clip: Procession2
+      motion: 6
+      track: 260
+      lockAt: 0.3
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0
+    - strike: Thrust
+      clip: Procession3
+      motion: 0
+      track: 200
+      lockAt: 0.66
+      parried: 0
+      pressure: 1.4
+      stretch: 1.4
+      retarget: 0
+      punish: 1.3
+  - id: Echo
+    title: Echoes of Kista
+    phase: 2
+    near: 3
+    far: 18
+    cooldown: 22
+    weight: 0.85
+    rest: 0.4
+    angle: 40
+    major: 1
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Echo
+      clip: Salute
+      motion: 7
+      track: 60
+      lockAt: 0.8
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.8
+  - id: Coronation
+    title: The Final Coronation
+    phase: 2
+    near: 0
+    far: 16
+    cooldown: 30
+    weight: 1.2
+    rest: 0.6
+    angle: 180
+    major: 1
+    below: 0.25
+    ultimate: 1
+    sight: 1
+    after: 
+    beats:
+    - strike: Coronation
+      clip: Channel
+      motion: 8
+      track: 60
+      lockAt: 1.2
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 2
+  - id: Shatter
+    title: Shattered Throne
+    phase: 2
+    near: 0
+    far: 16
+    cooldown: 24
+    weight: 0.85
+    rest: 0.6
+    angle: 70
+    major: 1
+    below: 1
+    ultimate: 0
+    sight: 1
+    after: 
+    beats:
+    - strike: Shatter
+      clip: Shatter
+      motion: 7
+      track: 60
+      lockAt: 0.9
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 1.8
+  clips:
+  - name: Idle
+    length: 4
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: March
+    length: 1.2
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Stride
+    length: 0.9111111
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Sidestep
+    length: 1.1111112
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Backstep
+    length: 1.1111112
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Turn
+    length: 1
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: TurnR
+    length: 1
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Throne
+    length: 5
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Rise
+    length: 4.088889
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps:
+    - start: 2.75
+      end: 3.55
+      forward: 0.6
+      right: 0
+    plant: {x: 0, y: 0, z: 0}
+  - name: Reap
+    length: 1.6444445
+    startup: 0.78
+    active: 0.24
+    recovery: 0.62
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.7
+      end: 1
+      forward: 0.55
+      right: 0
+    plant: {x: 3.3544023, y: 1.2500167, z: -2.5145464}
+  - name: Return
+    length: 1.5111111
+    startup: 0.16
+    active: 0.24
+    recovery: 1.1
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.12
+      end: 0.45
+      forward: 0.42
+      right: 0
+    plant: {x: -3.6466289, y: 1.7331971, z: -0.049170017}
+  - name: Rewind
+    length: 0.7111111
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: AdvanceDrag
+    length: 0.95555556
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: AdvanceRun
+    length: 0.5555556
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: AdvanceCut
+    length: 1.6888889
+    startup: 0.2
+    active: 0.24
+    recovery: 1.25
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0
+      end: 0.46
+      forward: 1.1
+      right: 0
+    plant: {x: 4.146449, y: 0.1452122, z: -0.64452046}
+  - name: Thronebreaker
+    length: 3.911111
+    startup: 1.1
+    active: 1.45
+    recovery: 1.35
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0.111216, y: -0.39184332, z: 2.3287516}
+  - name: Reprisal
+    length: 1.6888889
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Counter
+    length: 2.1111112
+    startup: 0.85
+    active: 0.22
+    recovery: 1.05
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.76
+      end: 1
+      forward: 0.35
+      right: 0
+    plant: {x: 4.1256547, y: 5.183041, z: -0.35840225}
+  - name: Crownfall1
+    length: 1.1777778
+    startup: 0.74
+    active: 0.22
+    recovery: 0.22
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.66
+      end: 0.96
+      forward: 0.77
+      right: 0
+    plant: {x: 3.6222332, y: 6.1289997, z: 0.04576063}
+  - name: Crownfall2
+    length: 0.8888889
+    startup: 0.48
+    active: 0.22
+    recovery: 0.2
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.05
+      end: 0.38
+      forward: 0
+      right: -0.45
+    - start: 0.44
+      end: 0.66
+      forward: 0.2
+      right: 0
+    plant: {x: -3.5002615, y: 1.3294773, z: 0.25259912}
+  - name: Crownfall3
+    length: 3
+    startup: 1.15
+    active: 0.16
+    recovery: 1.7
+    lift: 0
+    loop: 0
+    steps:
+    - start: 1
+      end: 1.27
+      forward: 0.7
+      right: 0
+    plant: {x: 0.203535, y: 8.09589, z: 0.14462233}
+  - name: Descent
+    length: 4.022222
+    startup: 1.55
+    active: 0.12
+    recovery: 2.35
+    lift: 0.6
+    loop: 0
+    steps: []
+    plant: {x: 0.08576192, y: -0.37953162, z: 4.063828}
+  - name: Recoil
+    length: 1
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Hit
+    length: 0.44444445
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Break
+    length: 0.84444445
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Broken
+    length: 1.8
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Pierced
+    length: 1.2888889
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Recover
+    length: 0.95555556
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Kneel
+    length: 1.2888889
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Awaken
+    length: 3.2
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: Unbound
+    length: 2.8
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: FallA
+    length: 1.9777777
+    startup: 1.08
+    active: 0.12
+    recovery: 0.78
+    lift: 0.46
+    loop: 0
+    steps: []
+    plant: {x: 0.11706443, y: -0.41037416, z: 4.033977}
+  - name: FallB
+    length: 1.9777777
+    startup: 1.08
+    active: 0.12
+    recovery: 0.78
+    lift: 0.46
+    loop: 0
+    steps: []
+    plant: {x: 0.11706443, y: -0.41037416, z: 4.033977}
+  - name: FallC
+    length: 4.8444443
+    startup: 1.97
+    active: 0.12
+    recovery: 2.75
+    lift: 0.62
+    loop: 0
+    steps: []
+    plant: {x: 0.11766333, y: -0.4102385, z: 4.0343027}
+  - name: WaveHigh
+    length: 2.1555555
+    startup: 0.95
+    active: 0.2
+    recovery: 1
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: -3.5769038, y: 3.0482855, z: 1.1264633}
+  - name: WaveLow
+    length: 2.1555555
+    startup: 0.95
+    active: 0.2
+    recovery: 1
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 4.2949557, y: 0.043601513, z: -0.52644145}
+  - name: WaveRise
+    length: 2.1555555
+    startup: 0.95
+    active: 0.2
+    recovery: 1
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 3.9180896, y: 5.807516, z: 0.22005701}
+  - name: Summon
+    length: 3.511111
+    startup: 1
+    active: 1.5
+    recovery: 1
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 3.0424476, y: 0.89889383, z: -2.895309}
+  - name: Salute
+    length: 5.0444446
+    startup: 1
+    active: 3.1
+    recovery: 0.95
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0.44137394, y: 6.6240005, z: 1.0220375}
+  - name: Procession1
+    length: 1.3333334
+    startup: 0.78
+    active: 0.16
+    recovery: 0.4
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.42
+      end: 0.86
+      forward: 2.7
+      right: 0
+    plant: {x: 4.067197, y: 0.9409294, z: 2.3138947}
+  - name: Procession2
+    length: 0.7111111
+    startup: 0.3
+    active: 0
+    recovery: 0.42
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0
+      end: 0.5
+      forward: 1.6
+      right: 0
+    plant: {x: -0.6930305, y: 2.638835, z: 4.1609526}
+  - name: Procession3
+    length: 2.3555555
+    startup: 0.8
+    active: 0.16
+    recovery: 1.4
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.7
+      end: 0.92
+      forward: 1.9
+      right: 0
+    plant: {x: 0.42949924, y: 1.6489916, z: 4.1046133}
+  - name: Channel
+    length: 8.2
+    startup: 1.7
+    active: 3.8
+    recovery: 2.7
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0.1814131, y: 8.676733, z: 0.28154945}
+  - name: Shatter
+    length: 6.2
+    startup: 1.2
+    active: 3
+    recovery: 2
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0.14421432, y: -0.74710727, z: 2.488725}
+  - name: Death
+    length: 4
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: LanceReady
+    length: 1.2888889
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 0, y: 0, z: 0}
+  - name: LanceCharge
+    length: 0.6
+    startup: 0
+    active: 0
+    recovery: 0
+    lift: 0
+    loop: 1
+    steps: []
+    plant: {x: 0, y: 0, z: 0}

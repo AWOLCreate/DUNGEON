@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The Last Sovereign's book of moves, as data (Resources/Kista/Sovereign/Moves.asset, editable in the Inspector).
+// An action is what he decides to do: a phase, a range, a weight, a cooldown and a list of beats. A beat is one clip of
+// movement with at most one blow in it. The blow's numbers (damage, wind-up, active time, recovery, armour, push) stay
+// with every other creature's, in Regent.asset; the beat says which blow, how he moves, and when his aim is locked.
+public enum RoyalMotion { Stand, Drag, Rush, Leap, Fracture, Stance, Feint, Cast, Channel }
+public enum RoyalParry { Recoil, Rewind, Continue }
+
+[System.Serializable]
+public sealed class RoyalBeat
+{
+    [Tooltip("Blow in Regent.asset, or empty for a harmless movement.")] public string strike="";
+    [Tooltip("Clip that carries the beat.")] public string clip="";
+    public RoyalMotion motion;
+    [Tooltip("Degrees a second he may turn after his target before the lock.")] [Min(0)] public float track=120;
+    [Tooltip("Seconds into the beat at which his aim is fixed. After it he only follows through.")] [Min(0)] public float lockAt;
+    [Tooltip("What a perfect guard does to him when it does not break his posture.")] public RoyalParry parried;
+    [Tooltip("Posture pressure of a perfect guard on this blow, as a multiple of his usual.")] [Min(0)] public float pressure=1;
+    [Tooltip("How far an authored step may stretch to reach the target.")] [Min(1)] public float stretch=1;
+    [Tooltip("Looks for a new target before this beat (between leaps only).")] public bool retarget;
+    [Tooltip("Seconds left at the end of the beat in which he is open. Zero: no opening.")] [Min(0)] public float punish;
+}
+
+[System.Serializable]
+public sealed class RoyalAction
+{
+    public string id="",title="";
+    [Tooltip("1: only enthroned. 2: only unbound. 0: both.")] [Range(0,2)] public int phase=1;
+    [Min(0)] public float near,far=6,cooldown=6,weight=1;
+    [Tooltip("Seconds he takes to gather himself afterwards, before he may choose again.")] [Min(0)] public float rest=.8f;
+    [Tooltip("Widest angle off his facing at which he may start it.")] [Range(10,180)] public float angle=40;
+    [Tooltip("Asks a question of the whole hall: never while another is still being answered.")] public bool major;
+    [Tooltip("Only at or below this share of health.")] [Range(0,1)] public float below=1;
+    [Tooltip("Never twice in a row.")] public bool ultimate;
+    [Tooltip("Needs a clear line to the target.")] public bool sight=true;
+    [Tooltip("The plain version is shown once before this one may be chosen.")] public string after="";
+    public RoyalBeat[] beats={};
+}
+
+// How a clip was authored (Art/Sovereign/moves.py), copied in by the importer. Not tuning: change the clip instead.
+[System.Serializable]
+public sealed class RoyalClip
+{
+    public string name;
+    public float length,startup,active,recovery,lift;
+    public bool loop;
+    public RoyalStep[] steps={};
+    [Tooltip("Where the point of the sword is as the blow lands, in his own space.")] public Vector3 plant;
+}
+[System.Serializable] public sealed class RoyalStep { public float start,end,forward,right; }
+
+[CreateAssetMenu(menuName="Dungeon/Sovereign moves")]
+public sealed class SovereignMoves : ScriptableObject
+{
+    [Header("Pace")]
+    [Min(0)] public float marchSpeed=3f,strideSpeed=4.5f,sideSpeed=1.7f,backSpeed=1.6f;
+    [Tooltip("Distance he likes to keep while he waits.")] public float standNear=2.6f,standFar=4.2f;
+    [Tooltip("Actions in a row before a longer breath, and how long it is, by phase.")] public int burstOne=2,burstTwo=4;
+    public float breathOne=1.7f,breathTwo=1.5f;
+    [Header("The King's Awakening")]
+    [Range(.1f,.9f)] public float awakening=.5f;
+    [Header("Descent and Falling Kingdom")]
+    public float leapHeight=3.6f,waveSpeed=9f,waveNearPush=1.25f,waveFarPush=.45f;
+    [Header("Thronebreaker")]
+    public float seamSpeed=15f,seamLead=.65f;
+    [Header("King's Advance")]
+    [Tooltip("Least and most of his full health one finishing strike takes, by the weapon's power.")] public Vector2 finishShare=new(.13f,.24f);
+    [Tooltip("How far off he sets himself for the thrust of the Phantom Procession.")] public float thrustFrom=3.9f;
+    [Tooltip("No step of an attack brings him nearer than this to the player before him.")] public float bodyRoom=1.7f;
+    public float rushSpeed=9f,rushStop=3.1f,rushLane=15f;
+    [Header("Royal Reprisal")]
+    public float guardFrom=.35f,guardTo=1.2f,guardArc=70f,guardReach=5f,bind=.3f;
+    [Range(0,1)] public float guardLeak=.25f;
+    [Header("Azure Judgment")]
+    public float crescentSpeed=13f;
+    [Header("Blades of the Fallen")]
+    public int bladesSolo=3,bladesMost=6;
+    public float bladeWarning=1.25f,bladeGap=.28f,bladeLinger=1.7f;
+    [Header("The Final Coronation")]
+    public float ringSpeed=6.5f,ringGap=62f;
+    public float[] ringOffsets={0,1.25f,3.15f};
+    public float gutter=2.1f;
+    [Header("Echoes of Kista")]
+    public float echoWarning=1.3f,echoSpeed=11f,echoLane=15f;
+    [Header("Shattered Throne")]
+    public int panels=7;
+    public float panelWarning=1.15f,panelGap=.34f,panelStand=1.1f;
+    [Header("Posture")]
+    public float breakSeconds=4.6f,heavyInRecovery=1.6f;
+    public RoyalAction[] actions={};
+    [HideInInspector] public RoyalClip[] clips={};
+
+    Dictionary<string,RoyalClip> byName;
+    public RoyalClip Clip(string name)
+    {
+        if(byName==null || byName.Count!=clips.Length){byName=new();foreach(var c in clips)byName[c.name]=c;}
+        return byName.TryGetValue(name,out var found)?found:null;
+    }
+    public RoyalAction Action(string id)=>System.Array.Find(actions,a=>a.id==id);
+    static SovereignMoves live;
+    public static SovereignMoves Live=>live?live:live=Resources.Load<SovereignMoves>("Kista/Sovereign/Moves");
+}

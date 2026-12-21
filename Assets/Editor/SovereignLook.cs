@@ -1,0 +1,152 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using Object=UnityEngine.Object;
+
+// Pictures of the Last Sovereign in his own hall: for each action a strip from beside him and a strip through the player's
+// own eyes, at even steps through the whole of it.
+//   Unity -batchmode -executeMethod PhaseIIITest.SovereignLook [-look Throne,Rise,Decree,...]   ->  Logs/Combat/King/<name>.png
+public static partial class PhaseIIITest
+{
+    public static void SovereignLook()
+    {
+        SessionState.SetInt("Kista.Seed",212);SessionState.SetInt("Kista.Force",2);
+        Begin("kinglook","Assets/Scenes/CampScene.unity");
+    }
+    static string Arg(string name,string other)
+    {
+        var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);
+        return i>=0 && i+1<a.Length?a[i+1]:other;
+    }
+    const int LW=480,LH=360,LCols=6;
+    static IEnumerator SovereignLookRun(KistaWorld w,Transform hall)
+    {
+        var king=w.King;var life=p.GetComponent<Health>();var fight=p.GetComponent<CombatController>();
+        life.Invulnerable=true;
+        var asked=Arg("-look","Throne,Rise,March,Decree,Advance,Thronebreaker,Reprisal,Crownfall,Descent,Break,Awakening,Unbound,Fall,AzureThree,Blades,Procession,Echo,Shatter,Coronation,Death").Split(',').ToList();
+        int steps=int.Parse(Arg("-frames","6"));
+        Directory.CreateDirectory("Logs/Combat/King");
+        float Flat(Vector3 a,Vector3 b)=>Vector3.ProjectOnPlane(a-b,Vector3.up).magnitude;
+        void Face(float distance,float side=0)
+        {
+            var f=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;
+            var at=king.transform.position+f*distance+Vector3.Cross(Vector3.up,f)*side;
+            if(NavMesh.SamplePosition(at,out var g,2,NavMesh.AllAreas))at=g.position;
+            MoveK(at);p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-at,Vector3.up));
+        }
+        Texture2D page=null;
+        void Page(){page=new Texture2D(LW*LCols,LH*2*Mathf.CeilToInt(steps/(float)LCols),TextureFormat.RGB24,false);}
+        void Grab(Camera cam,int x,int y)
+        {
+            var rt=RenderTexture.GetTemporary(LW,LH,24,RenderTextureFormat.ARGB32);var keep=cam.targetTexture;var last=RenderTexture.active;
+            try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;page.ReadPixels(new Rect(0,0,LW,LH),x*LW,page.height-(y+1)*LH);}
+            finally{cam.targetTexture=keep;RenderTexture.active=last;RenderTexture.ReleaseTemporary(rt);}
+        }
+        Vector3 eye=default,look=default;
+        void Stage(Vector3 from,Vector3 to){eye=from;look=to;}
+        void Frame(int k)
+        {
+            var cam=new GameObject("Observer").AddComponent<Camera>();cam.enabled=false;cam.fieldOfView=52;cam.nearClipPlane=.1f;
+            // The player's own camera decides how the picture is finished; the observer copies it.
+            var mine=p.playerCamera;
+            cam.CopyFrom(mine);cam.fieldOfView=52;cam.enabled=false;cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(look-eye));
+            Grab(cam,k%LCols,k/LCols*2);Object.DestroyImmediate(cam.gameObject);
+            Grab(mine,k%LCols,k/LCols*2+1);
+        }
+        void Save(string name){page.Apply();File.WriteAllBytes("Logs/Combat/King/"+name+".png",page.EncodeToPNG());Object.DestroyImmediate(page);Debug.Log("III look "+name);}
+        void Beside(float away=8.5f,float height=2.6f)
+        {
+            var f=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;var r=Vector3.Cross(Vector3.up,f);
+            // -behind: from over his shoulder, where the mantle is.
+            bool behind=System.Environment.GetCommandLineArgs().Contains("-behind");
+            var mid=king.transform.position+f*(behind?-.8f:1.6f);
+            var from=mid+r*away*(behind?.62f:.8f)+f*away*(behind?-.72f:.6f)+Vector3.up*height;
+            var local=hall.InverseTransformPoint(from);local.x=Mathf.Clamp(local.x,-11.5f,11.5f);local.z=Mathf.Clamp(local.z,-26,27);
+            Stage(hall.TransformPoint(local),mid+Vector3.up*2.1f);
+        }
+        void Watch(){var to=king.Motion.Point("Core")-p.playerCamera.transform.position;p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(to,Vector3.up));p.playerCamera.transform.parent.localRotation=Quaternion.Euler(-Mathf.Asin(to.normalized.y)*Mathf.Rad2Deg*.75f,0,0);}
+        IEnumerator Settle()
+        {
+            for(int i=0;i<900 && (king.Phase!="Idle" || RoyalHazard.Count>0 || fight.Phase!=CombatPhase.Ready);i++)yield return null;
+            life.ConfigureState(life.BaseMaxHealth,life.BaseMaxHealth,false);king.posture.Clear();
+            if(king.Puppet && king.Phase=="Idle" && NavMesh.SamplePosition(hall.TransformPoint(0,0,4),out var mid,2,NavMesh.AllAreas))
+            {king.transform.SetPositionAndRotation(mid.position,Quaternion.LookRotation(-hall.forward));yield return null;}
+        }
+        IEnumerator Film(string name,float seconds,Action each=null)
+        {
+            Page();float began=Time.time,trail=0,high=0,under=9,tight=0,stir=0;int k=0;
+            while(k<steps)
+            {
+                each?.Invoke();Watch();
+                {
+                    var f=Vector3.ProjectOnPlane(king.transform.forward,Vector3.up).normalized;var hem=king.Cape.Hem-king.transform.position;
+                    trail=Mathf.Max(trail,-Vector3.Dot(hem,f));high=Mathf.Max(high,hem.y);under=Mathf.Min(under,hem.y);tight=Mathf.Max(tight,king.Cape.Worst);stir+=king.Cape.Travel;
+                }
+                if(Time.time-began>=seconds*k/(steps-1)-.001f){yield return new WaitForEndOfFrame();Frame(k++);}
+                yield return null;
+            }
+            Save(name);
+            // The cloth follows, holds together, and stays off the stone.
+            Check(tight<1.45f && (name=="Fall" || name=="Descent" || under>-.05f),$"the mantle holds together and lies on the floor, not in it ({name})");
+            if(name=="March")Check(trail>1f && trail<4.8f && high<2.2f,"it trails behind him as he walks, low and heavy");
+            if(name=="Descent")Check(high>3.5f,"it opens in the air");
+            Debug.Log($"III cape {name}: trails {trail:F2} m, hem {under:F2} to {high:F2} m, longest link {tight:F2}, mean speed {stir/Mathf.Max(.01f,Time.time-began):F2} m/s");
+        }
+        king.Puppet=true;
+        MoveK(king.Doorway(0,3));for(int i=0;i<6;i++)yield return null;
+        if(asked.Contains("Throne"))
+        {
+            Stage(king.transform.position+king.transform.forward*6.5f+Vector3.Cross(Vector3.up,king.transform.forward)*3f+Vector3.up*1.2f,king.transform.position+Vector3.up*2.1f);
+            var film=Film("Throne",3);while(film.MoveNext())yield return film.Current;
+        }
+        MoveK(king.transform.position+king.transform.forward*9.5f-Vector3.up*2);
+        for(int i=0;i<60 && king.Phase=="Throne";i++)yield return null;
+        Check(king.Phase=="Rise","he rises for whoever stands in the hall");
+        if(asked.Contains("Rise"))
+        {
+            Stage(king.transform.position+king.transform.forward*7f+Vector3.Cross(Vector3.up,king.transform.forward)*3.4f+Vector3.up*.6f,king.transform.position+Vector3.up*2.3f);
+            var film=Film("Rise",king.Motion.Length("Rise"));while(film.MoveNext())yield return film.Current;
+        }
+        for(int i=0;i<600 && king.Phase=="Rise";i++)yield return null;
+        if(asked.Contains("March"))
+        {
+            MoveK(hall.TransformPoint(0,0,2));yield return null;Beside(8);
+            var film=Film("March",3.2f,()=>Beside(8));while(film.MoveNext())yield return film.Current;
+        }
+        MoveK(hall.TransformPoint(0,0,-4));
+        for(int i=0;i<900 && hall.InverseTransformPoint(king.transform.position).z>6;i++)yield return null;
+        foreach(var id in asked)
+        {
+            if(id is "Throne" or "Rise" or "March" or "Death")continue;
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            if(king.Book.Action(id) is RoyalAction a)
+            {
+                if(a.phase==2 && king.Stage==1){king.DevAwaken();for(int i=0;i<900 && king.Awakening;i++)yield return null;{var s=Settle();while(s.MoveNext())yield return s.Current;}}
+                Face(a.id is "Advance"?8:a.id is "Descent" or "Fall" or "Azure" or "AzurePair" or "AzureThree"?8.5f:a.id is "Procession" or "Thronebreaker" or "Echo" or "Blades" or "Shatter" or "Coronation"?6:3);
+                yield return null;Beside(a.far>6?11:7.5f,a.beats[0].motion==RoyalMotion.Leap?3.6f:2.6f);
+                float all=a.beats.Sum(b=>b.motion==RoyalMotion.Rush?.6f:b.strike!=""?Resources.Load<MonsterDefinition>("Kista/Regent").attacks.First(x=>x.id==b.strike).Duration:king.Motion.Length(b.clip));
+                king.Command(id);Check(king.Act==a,id+" begins");
+                var film=Film(id,all,null);while(film.MoveNext())yield return film.Current;
+                continue;
+            }
+            Face(4);yield return null;Beside(7.5f);
+            float length=5;
+            if(id=="Break"){king.posture.Clear();king.posture.Add(9999,king.transform.position);typeof(KistaSovereign).GetMethod("Break",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(king,null);length=6;}
+            if(id=="Awakening"){king.DevAwaken();length=king.Motion.Length("Kneel")+king.Motion.Length("Awaken")+.6f;}
+            {var film=Film(id,length);while(film.MoveNext())yield return film.Current;}
+        }
+        if(asked.Contains("Death"))
+        {
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(4.5f);yield return null;Beside(7.5f);
+            king.Life.Invulnerable=false;king.Life.TakeDamage(99999);
+            var film=Film("Death",king.Motion.Length("Death")+.8f);while(film.MoveNext())yield return film.Current;
+        }
+        life.Invulnerable=false;
+    }
+}

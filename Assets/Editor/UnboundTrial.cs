@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Object=UnityEngine.Object;
 
-// Phase VIII+ items 90-98: the Unbound Sovereign's abilities and the director, in the real throne hall.
+// The Last Sovereign, Phase II: the Unbound King's attacks and the director, in the real throne hall.
 //   Unity -batchmode -executeMethod PhaseIIITest.Unbound
 public static partial class PhaseIIITest
 {
@@ -19,6 +19,7 @@ public static partial class PhaseIIITest
     static IEnumerator UnboundRun(KistaWorld w,Transform hall)
     {
         if(SessionState.GetInt("Kista.Sheet",0)==1){SessionState.EraseInt("Kista.Sheet");var sheet=BossSheetRun(w,hall);while(sheet.MoveNext())yield return sheet.Current;yield break;}
+        if(SessionState.GetInt("Kista.Finish",0)==1){SessionState.EraseInt("Kista.Finish");var fin=SovereignFinishRun(w,hall);while(fin.MoveNext())yield return fin.Current;yield break;}
         var king=w.King;
         var life=p.GetComponent<Health>();
         var fight=p.GetComponent<CombatController>();
@@ -40,17 +41,19 @@ public static partial class PhaseIIITest
             {
                 var at=from+Quaternion.Euler(0,i*15,0)*Vector3.forward*distance;
                 var local=hall.InverseTransformPoint(at);
-                if(Mathf.Abs(local.x)>9 || local.z<3 || local.z>22)continue;
+                if(Mathf.Abs(local.x)>14 || local.z<-24 || local.z>14)continue;
                 if(NavMesh.SamplePosition(at,out var g,1,NavMesh.AllAreas) && Flat(g.position,king.transform.position)>3)return g.position;
             }
             return from;
         }
         IEnumerator Settle()
         {
-            for(int i=0;i<600 && (king.Awakening || fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Attack!=null || RoyalHazard.Count>0 || king.Phase=="Hit" || king.Phase=="Recoil");i++)yield return null;
+            for(int i=0;i<600 && (king.Awakening || fight.Phase==CombatPhase.Stagger || fight.Phase==CombatPhase.Hit || king.Phase!="Idle" || RoyalHazard.Count>0);i++)yield return null;
             for(int i=0;i<3;i++)yield return null;
             if(fight.Guarding)fight.Guard(false);
-            Fresh();
+            king.posture.Clear();Fresh();
+            if(king.Puppet && king.Phase=="Idle" && NavMesh.SamplePosition(hall.TransformPoint(0,0,4),out var mid,2,NavMesh.AllAreas))
+            {king.transform.SetPositionAndRotation(mid.position,Quaternion.LookRotation(-hall.forward));yield return null;}
         }
         var regent=Resources.Load<MonsterDefinition>("Kista/Regent");
         MonsterStrike S(string id)=>regent.attacks.First(a=>a.id==id);
@@ -74,272 +77,252 @@ public static partial class PhaseIIITest
         // Keep the Sovereign alive through all of it.
         king.Life.ConfigureState(king.Life.BaseMaxHealth,king.Life.BaseMaxHealth/2,false);
 
-        // ---- 91 Falling Kingdom: three leaps, each landing marked when it leaves the ground, no tracking after.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(10);
-        yield return null;
-        int hp=life.CurrentHealth;
-        king.Unleash("Fall");
-        var landings=new List<Vector3>();var clips=new List<string>();var results=new List<string>();
-        bool tracked=false;
-        for(int leap=0;leap<3;leap++)
+        void Watch()=>p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(king.transform.position-p.transform.position,Vector3.up));
+        // Runs an action to its end, and whatever it left in the hall.
+        IEnumerator Out(System.Action each=null){for(int i=0;i<1500 && (king.Act!=null || RoyalHazard.Count>0);i++){Watch();each?.Invoke();yield return null;}}
+
+        // ---- 7 Falling Kingdom: two short leaps and a high one, each marked, none following once he has left the floor.
+        foreach(bool answer in new[]{true,false})
         {
-            for(int i=0;i<300 && !(king.Attack!=null && king.Attack.id=="Fall" && king.LastLanding=="");i++)yield return null;
-            var marked=king.Landing;
-            bool shown=king.Telegraph && king.Telegraph.name=="Descent mark";
-            landings.Add(marked);
-            for(int i=0;i<3;i++)yield return null;
-            clips.Add(king.Playing);
-            // Second leap: the player runs well clear after it has committed.
-            if(leap==1)MoveK(Away(marked,8.5f));
-            for(int i=0;i<300 && king.LastLanding=="";i++)
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(9);yield return null;
+            int hp=life.CurrentHealth;king.Command("Fall");
+            var marks=new List<(Vector3 at,float from,float hit,string id)>();LandingMark seen=null;bool followed=false;float high=0,open=0;bool jumpedClear=false;
+            var run=Out(()=>{
+                if(king.Telegraph && king.Telegraph!=seen || king.Telegraph && king.Telegraph.Remaining>0 && marks.Count>0 && marks[^1].hit>0){seen=king.Telegraph;marks.Add((king.Landing,Time.time,0,king.Attack.id));jumpedClear=false;}
+                if(marks.Count>0)
+                {
+                    var m=marks[^1];
+                    if(m.hit==0 && king.Active)marks[^1]=(m.at,m.from,Time.time,m.id);
+                    if(m.hit==0)followed|=(king.Landing-m.at).sqrMagnitude>.001f;
+                    if(answer && m.hit==0 && !jumpedClear && Time.time>m.from+.25f){jumpedClear=true;MoveK(Away(m.at,m.id=="FallLast"?9:6.6f));}
+                }
+                high=Mathf.Max(high,king.transform.position.y-hall.position.y);if(king.Opening)open+=Time.deltaTime;});
+            while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound falls answered {answer}: {string.Join(" ",marks.Select(m=>$"{m.id} warned {m.hit-m.from:F2}s"))} high {high:F1} opening {open:F2}s hp {hp}->{life.CurrentHealth}");
+            Check(marks.Count==3 && marks[2].id=="FallLast" && marks.All(m=>m.hit-m.from>=.55f),"three leaps, each marked at least 0.55 s before it lands");
+            Check(!followed,"a committed leap does not follow the player");
+            Check(open>=2,"the last landing leaves at least 2 s");
+            if(answer)Check(life.CurrentHealth==hp,"running clear of each mark takes no damage");
+            else Check(life.CurrentHealth<hp,"standing under them hurts");
+        }
+
+        // ---- 8 Azure Judgment: one, two or three crescents off the blade; the first and last can be guarded, the low one jumped.
+        foreach(string act in new[]{"Azure","AzureThree"})
+        {
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(8);yield return null;
+            int hp=life.CurrentHealth,last=hp;king.Command(act);
+            var seen=new Dictionary<string,(Vector3 start,float y,bool moved)>();var hurt=new List<int>();
+            var run=Out(()=>{
+                foreach(var c in RoyalHazard.Live.OfType<AzureCrescent>())
+                {
+                    string id=c.GetInstanceID()+(king.Attack!=null?king.Attack.id:"");
+                    if(king.Attack==null || king.Age<king.Attack.startup)continue;id=king.Attack.id;
+                    if(!seen.ContainsKey(id) && Flat(c.transform.position,king.transform.position)<4)seen[id]=(c.transform.position,c.transform.position.y-king.transform.position.y,false);
+                    foreach(var k in seen.Keys.ToList())if(Flat(c.transform.position,seen[k].start)>2)seen[k]=(seen[k].start,seen[k].y,true);
+                }
+                if(life.CurrentHealth<last){hurt.Add(last-life.CurrentHealth);last=life.CurrentHealth;}});
+            while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound {act} {string.Join(", ",seen.Select(k=>$"{k.Key} y={k.Value.y:F2} moved={k.Value.moved}"))} hits {string.Join(",",hurt)}");
+            Check(seen.Count==(act=="Azure"?1:3) && seen.Values.All(v=>v.moved && Flat(v.start,p.transform.position)>4),act+": each crescent leaves him and travels");
+            Check(hurt.Count==seen.Count && hurt.All(h=>h<=20),act+": each strikes once");
+        }
+        {
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(8);yield return null;int hp=life.CurrentHealth,dodges=0;bool ok=true;king.Command("AzureThree");var answered=new HashSet<int>();
+            var run=Out(()=>{foreach(var c in RoyalHazard.Live.OfType<AzureCrescent>().ToList()){int key=king.Beat;if(!answered.Contains(key) && Flat(c.transform.position,p.transform.position)<2.4f){answered.Add(key);ok&=fight.Dodge(new Vector2(dodges%2==0?1:-1,0));dodges++;}}});
+            while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound crescent dodges {dodges} {ok} hp {hp}->{life.CurrentHealth}");
+            Check(dodges==3 && ok && life.CurrentHealth==hp,"dodging carries the player through every crescent");
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(8);yield return null;hp=life.CurrentHealth;king.Command("WaveLow");
+            // Off the floor by the height of the player's own jump as the low one passes.
+            bool up=false;
+            for(int i=0;i<400 && (king.Attack!=null && king.Attack.id=="WaveLow" || RoyalHazard.Live.OfType<AzureCrescent>().Any(c=>c.transform.position.y-king.transform.position.y<.8f));i++)
             {
-                tracked|=(king.Landing-marked).sqrMagnitude>.001f;
+                var c=RoyalHazard.Live.OfType<AzureCrescent>().FirstOrDefault();
+                if(c && Flat(c.transform.position,p.transform.position)<2.6f && Vector3.Dot(p.transform.position-c.transform.position,c.transform.forward)>-1.2f){up=true;var at=p.transform.position;at.y=king.transform.position.y+.95f;MoveK(at-Vector3.up*.18f);}
                 yield return null;
             }
-            results.Add(king.LastLanding+(shown?"":"(unmarked)"));
-            Check(Flat(king.transform.position,marked)<.3f,"leap "+(leap+1)+" lands on its mark");
-            if(leap<2)Face(8);
+            Debug.Log($"III unbound low crescent jumped {up} hp {hp}->{life.CurrentHealth}");
+            Check(up && life.CurrentHealth==hp,"the low crescent passes under a jump");
         }
-        for(int i=0;i<300 && king.Attack!=null;i++)yield return null;
-        Debug.Log($"III unbound falls {string.Join(",",results)} clips {string.Join(",",clips)} hp {hp}->{life.CurrentHealth}");
-        Check(results.Count==3 && results.All(r=>!r.Contains("unmarked")),"each of three landings is marked first");
-        Check(results[1]=="Clear" && !tracked,"a committed leap does not follow the player");
-        Check(clips.Distinct().Count()==2,"two different leap animations");
-        Check(S("FallWave").damage<S("Fall").damage,"shockwave weaker than the blade");
 
-        // ---- 92 Azure Judgment: three real crescents that travel from him, at three heights.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(8);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("WaveHigh");
-        var seen=new Dictionary<string,(Vector3 start,float y,bool moved)>();
-        var dmg=new Dictionary<string,int>();
-        int mark=life.CurrentHealth;
-        for(int i=0;i<900 && (king.Attack!=null || RoyalHazard.Live.Any(h=>h is AzureCrescent));i++)
+        // ---- 9 Blades of the Fallen.
         {
-            foreach(var c in RoyalHazard.Live.OfType<AzureCrescent>())
-            {
-                if(!seen.ContainsKey(c.name))seen[c.name]=(c.transform.position,c.transform.position.y-king.transform.position.y,false);
-                else if(Flat(c.transform.position,seen[c.name].start)>1)seen[c.name]=(seen[c.name].start,seen[c.name].y,true);
-            }
-            if(life.CurrentHealth<mark){var last=RoyalHazard.Live.OfType<AzureCrescent>().OrderBy(c=>Flat(c.transform.position,p.transform.position)).FirstOrDefault();dmg[last?last.name:"?"]=mark-life.CurrentHealth;mark=life.CurrentHealth;}
-            yield return null;
-        }
-        Debug.Log("III unbound crescents "+string.Join(", ",seen.Select(k=>$"{k.Key} y={k.Value.y:F2} from {Flat(k.Value.start,king.transform.position):F1}m moved={k.Value.moved}"))+" hits "+string.Join(",",dmg.Select(k=>k.Key+"="+k.Value)));
-        Check(seen.Count==3 && seen.Values.All(v=>v.moved),"three crescents, each travelling");
-        Check(seen.Values.Select(v=>Mathf.Round(v.y*10)).Distinct().Count()==3,"high, low and rising crescents differ");
-        Check(seen.Values.All(v=>Flat(v.start,p.transform.position)>4),"crescents start at the Sovereign, not at the player");
-        Check(life.CurrentHealth<hp,"a crescent that reaches the player hurts");
-        // Dodging through one: a fresh high crescent, dodged as it arrives.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(8);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("WaveHigh");
-        bool dodged=true;int dodges=0;
-        var answered=new HashSet<AzureCrescent>();
-        for(int i=0;i<900 && (king.Attack!=null || RoyalHazard.Live.Any(h=>h is AzureCrescent));i++)
-        {
-            foreach(var c in RoyalHazard.Live.OfType<AzureCrescent>().ToList())
-                if(!answered.Contains(c) && Flat(c.transform.position,p.transform.position)<2.2f)
-                {answered.Add(c);bool ok=fight.Dodge(new Vector2(dodges%2==0?1:-1,0));dodged&=ok;dodges++;}
-            yield return null;
-        }
-        Debug.Log($"III unbound crescent dodges {dodges} all accepted {dodged} hp {hp}->{life.CurrentHealth}");
-        Check(dodges==3 && dodged && life.CurrentHealth==hp,"dodging carries the player through every crescent");
-
-        // ---- 93 Blades of the Fallen.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(6);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("Blades");
-        for(int i=0;i<300 && !RoyalHazard.Live.Any(h=>h is FallenBlade);i++)yield return null;
-        var blades=RoyalHazard.Live.OfType<FallenBlade>().ToList();
-        {var k=hall.InverseTransformPoint(p.transform.position);Shot("P2Blades",hall,k+new Vector3(5,4,-6),k+Vector3.up);}
-        float gap=float.MaxValue;
-        for(int a=0;a<blades.Count;a++)for(int b=a+1;b<blades.Count;b++)gap=Mathf.Min(gap,Flat(blades[a].transform.position,blades[b].transform.position));
-        bool under=blades.Any(b=>Flat(b.transform.position,p.transform.position)<.6f);
-        Check(blades.Count>=2 && blades.Count<=5 && gap>=3 && under && blades.All(b=>!b.Landed),"marked circles appear before any blade falls, at most five, 3 m apart");
-        // Step to open floor: nearest point at least 2.5 m from every circle.
-        var safe=p.transform.position;
-        for(float r=2.5f;r<9;r+=.5f)
-        {
-            bool found=false;
-            for(int k=0;k<24 && !found;k++)
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(6);yield return null;int hp=life.CurrentHealth;king.Command("Blades");
+            for(int i=0;i<300 && !RoyalHazard.Live.Any(h=>h is FallenBlade);i++)yield return null;
+            float born=Time.time,first=0;
+            var blades=RoyalHazard.Live.OfType<FallenBlade>().ToList();
+            float gap=float.MaxValue;
+            for(int a=0;a<blades.Count;a++)for(int b=a+1;b<blades.Count;b++)gap=Mathf.Min(gap,Flat(blades[a].transform.position,blades[b].transform.position));
+            bool under=blades.Any(b=>Flat(b.transform.position,p.transform.position)<.6f);
+            for(int i=0;i<15;i++)yield return null;
+            {var k=hall.InverseTransformPoint(p.transform.position);Shot("P2Blades",hall,k+new Vector3(5,4,-6),k+Vector3.up);}
+            Check(blades.Count==3 && under && gap>S("Blades").reach*2+.6f,"three marks for a lone player, one of them under him, with a way between ("+gap.ToString("F1")+" m apart)");
+            var safe=p.transform.position;
+            for(float r=2f;r<9 && safe==p.transform.position;r+=.5f)for(int k=0;k<24;k++)
             {
                 var at=p.transform.position+Quaternion.Euler(0,k*15,0)*Vector3.forward*r;
-                if(NavMesh.SamplePosition(at,out var g,.8f,NavMesh.AllAreas) && blades.All(b=>Flat(b.transform.position,g.position)>S("Blades").reach+1) && Flat(g.position,king.transform.position)>3)
-                {safe=g.position;found=true;}
+                if(NavMesh.SamplePosition(at,out var g,.8f,NavMesh.AllAreas) && blades.All(b=>Flat(b.transform.position,g.position)>S("Blades").reach+.7f)){safe=g.position;break;}
             }
-            if(found)break;
+            MoveK(safe);
+            for(int i=0;i<600 && blades.Any(b=>!b.Landed);i++){if(first==0 && blades.Any(b=>b.Landed))first=Time.time;yield return null;}
+            Debug.Log($"III unbound blades warned {first-born:F2}s hp {hp}->{life.CurrentHealth} step {Flat(safe,blades[0].transform.position):F1}");
+            Check(first-born>=1.1f,"at least 1.1 s of warning");
+            Check(life.CurrentHealth==hp,"open floor between the marks is safe");
+            var run=Out();while(run.MoveNext())yield return run.Current;
+            Check(!blades.Any(b=>b.gameObject.activeSelf),"the planted blades go away");
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(6);yield return null;hp=life.CurrentHealth;king.Command("Blades");
+            run=Out();while(run.MoveNext())yield return run.Current;
+            Check(hp-life.CurrentHealth>=S("Blades").damage,"standing on a mark is punished");
         }
-        MoveK(safe);
-        for(int i=0;i<600 && blades.Any(b=>b && !b.Landed);i++)yield return null;
-        for(int i=0;i<20;i++)yield return null;
-        bool lingering=blades.Any(b=>b);
-        Debug.Log($"III unbound blades {blades.Count} gap {gap:F2} hp {hp}->{life.CurrentHealth} lingering {lingering}");
-        Check(life.CurrentHealth==hp,"open floor between the circles is safe");
-        Check(lingering,"planted blades linger");
-        for(int i=0;i<900 && blades.Any(b=>b);i++)yield return null;
-        Check(!blades.Any(b=>b),"planted blades go away");
 
-        // ---- 94 Phantom Procession.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(9);
-        yield return null;
-        float startGap=Flat(king.transform.position,p.transform.position);
-        king.Unleash("Procession");
-        float closest=startGap;int ghostsMax=0;bool overlapped=false;
-        for(int i=0;i<900 && king.Attack!=null && king.Attack.id=="Procession";i++)
+        // ---- 10 Phantom Procession: a cut, an empty pass, and a held thrust.
+        foreach(string how in new[]{"open","parry","aside"})
         {
-            closest=Mathf.Min(closest,Flat(king.transform.position,p.transform.position));
-            var ghosts=Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t=>t.name.StartsWith("Afterimage")).ToList();
-            ghostsMax=Mathf.Max(ghostsMax,ghosts.Count);
-            overlapped|=ghosts.Any(g=>g.GetComponentInChildren<Collider>() || g.GetComponentInChildren<Health>());
-            yield return null;
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(6);yield return null;
+            int hp=life.CurrentHealth,last=hp,made=king.Afterimages,checks=king.Checks;float from=Flat(king.transform.position,p.transform.position),near=from,open=0,cut=0,thrust=0;bool feintHurt=false,touch=false,stepped=false;string raised="";
+            king.Command("Procession");
+            var run=Out(()=>{
+                near=Mathf.Min(near,Flat(king.transform.position,p.transform.position));
+                if(king.Active && king.Attack!=null){if(king.Attack.id=="Procession" && cut==0)cut=Time.time;if(king.Attack.id=="Thrust" && thrust==0)thrust=Time.time;}
+                if(life.CurrentHealth<last){feintHurt|=king.Now!=null && king.Now.motion==RoyalMotion.Feint;last=life.CurrentHealth;}
+                foreach(var g in Object.FindObjectsByType<RoyalShade>(FindObjectsSortMode.None))touch|=g.GetComponentInChildren<Collider>() || g.GetComponentInChildren<Health>();
+                if(how=="parry" && king.Attack!=null && raised!=king.Attack.id && king.Age>=king.Attack.startup-(king.Attack.id=="Thrust"?.05f:0)){if(fight.Guarding)fight.Guard(false);fight.Guard(true);raised=king.Attack.id;}
+                else if(how=="parry" && fight.Guarding && (king.Attack==null || king.Age>king.Attack.startup+king.Attack.active))fight.Guard(false);
+                if(how=="aside" && !stepped && king.Attack!=null && king.Attack.id=="Thrust" && king.Age>king.Attack.startup-.18f){stepped=true;MoveK(p.transform.position+king.transform.right*2.6f);}
+                if(king.Opening)open+=Time.deltaTime;});
+            while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound procession {how} gap {from:F1}->{near:F1} cut to thrust {thrust-cut:F2}s hp {hp}->{life.CurrentHealth} checks {king.Checks-checks} afterimages {king.Afterimages-made} opening {open:F2}s nearest {king.Nearest:F2}");
+            Check(king.Afterimages-made>=4 && !touch && !feintHurt,"he leaves shapes behind that hurt nobody, and the empty pass is harmless ("+how+")");
+            if(how=="open")Check(life.CurrentHealth<hp && near<from-1.5f,"the true blows land");
+            if(how=="parry")Check(king.Checks-checks==2,"cut and thrust can both be parried");
+            if(how=="aside")Check(open>=1.2f,"a missed thrust leaves him open at least 1.2 s");
         }
-        Debug.Log($"III unbound procession gap {startGap:F2}->{closest:F2} chain {king.ChainIndex} afterimages {king.Afterimages} (max {ghostsMax} at once)");
-        Check(king.ChainIndex==2 && king.Afterimages>=6,"three gliding strikes leave afterimages");
-        Check(!overlapped,"afterimages cannot hurt or be hit");
-        Check(closest>=1.5f && startGap-closest>3,"he closes in but never into the player");
 
-        // ---- 95 The Final Coronation: three rings; the gaps and a dodge get the player through untouched.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(5);
-        yield return null;
-        life.Invulnerable=false;
-        hp=life.CurrentHealth;
-        var centre=king.transform.position;
-        king.Unleash("Coronation");
-        for(int i=0;i<600 && !RoyalHazard.Live.Any(h=>h is CoronationRing);i++)yield return null;
-        var rings=RoyalHazard.Live.OfType<CoronationRing>().ToList();
-        for(int i=0;i<16;i++)yield return null;
-        {var k=hall.InverseTransformPoint(king.transform.position);Shot("P2Coronation",hall,k+new Vector3(0,9,-7),k);}
-        Check(rings.Count==3 && rings.Count(r=>r.GapWidth>0)==2,"three rings, two with gaps");
-        bool ringDodge=false;
-        var ringHits=new Dictionary<CoronationRing,int>();
-        for(int i=0;i<1200 && rings.Any(r=>r);i++)
+        // ---- 11 The Final Coronation: three rings, each broken somewhere; walk to each break.
+        foreach(bool answer in new[]{true,false})
         {
-            var next=rings.Where(r=>r && (!r.Released || r.Radius<Flat(p.transform.position,centre)+1f)).OrderBy(r=>r.Released?0:1).ThenBy(r=>-r.Radius).FirstOrDefault();
-            if(next && next.GapWidth>0 && !next.InGap(p.transform.position))
-            {
-                // Walk around to the gap at the same distance.
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(5);yield return null;
+            int hp=life.CurrentHealth;var centre=king.transform.position;king.Command("Coronation");
+            for(int i=0;i<600 && !RoyalHazard.Live.Any(h=>h is CoronationRing);i++)yield return null;
+            var rings=RoyalHazard.Live.OfType<CoronationRing>().ToList();
+            Check(rings.Count==3 && rings.All(r=>r.GapWidth>=20),"three rings, each with a break");
+            float walked=0,most=0,open=0;var gone=new List<float>();
+            var run=Out(()=>{
+                if(king.Opening)open+=Time.deltaTime;
+                while(gone.Count<3 && rings.Count(r=>r.Released)>gone.Count)gone.Add(Time.time);
+                if(!answer)return;
                 float d=Flat(p.transform.position,centre);
-                var at=centre+Quaternion.Euler(0,next.GapAt,0)*Vector3.forward*d;
-                if(NavMesh.SamplePosition(at,out var g,1,NavMesh.AllAreas))MoveK(g.position);
+                var next=rings.FirstOrDefault(r=>r.gameObject.activeSelf && (!r.Released || r.Radius<d+.6f));
+                if(!next)return;
+                var way=Vector3.ProjectOnPlane(p.transform.position-centre,Vector3.up);
+                float off=Mathf.DeltaAngle(Mathf.Atan2(way.x,way.z)*Mathf.Rad2Deg,next.GapAt);
+                if(Mathf.Abs(off)<4){most=Mathf.Max(most,walked);walked=0;return;}
+                // At his own walking pace, along the circle he stands on.
+                float step=Mathf.Min(Mathf.Abs(off),4*Time.deltaTime/d*Mathf.Rad2Deg)*Mathf.Sign(off);walked+=Mathf.Abs(step)*Mathf.Deg2Rad*d;
+                MoveK(centre+Quaternion.Euler(0,step,0)*way-Vector3.up*.18f+Vector3.up*(centre.y-p.transform.position.y>.5f?.2f:0));});
+            while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound coronation answered {answer} rings at {string.Join("/",gone.Select(g=>(g-gone[0]).ToString("F2")))} longest walk {most:F1} m opening {open:F2}s hp {hp}->{life.CurrentHealth}");
+            if(answer){Check(life.CurrentHealth==hp,"walking to each break in turn takes no damage");Check(open>=1.8f,"he gutters for at least 1.8 s after it");}
+            else Check(life.CurrentHealth<hp,"standing still in the rings hurts");
+        }
+
+        // ---- 12 Echoes of Kista.
+        foreach(bool answer in new[]{true,false})
+        {
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(6);yield return null;int hp=life.CurrentHealth;king.Command("Echo");
+            for(int i=0;i<300 && !RoyalHazard.Live.Any(h=>h is KnightEcho);i++)yield return null;
+            float born=Time.time,charge=0;var knights=RoyalHazard.Live.OfType<KnightEcho>().ToList();
+            for(int i=0;i<18;i++)yield return null;
+            if(answer){var k=hall.InverseTransformPoint(p.transform.position);Shot("P2Echoes",hall,k+new Vector3(5,5,-7),k+Vector3.up);}
+            Check(knights.Count==2 && knights.All(e=>!e.GetComponentInChildren<Health>() && !e.GetComponentInChildren<Collider>()),"two knights of light, hazards and not creatures");
+            Check(Vector3.Dot(knights[0].Heading,knights[1].Heading)<-.3f,"from opposite sides");
+            float InLane(KnightEcho e,Vector3 at)=>Mathf.Abs(Vector3.Cross(e.Heading,Vector3.ProjectOnPlane(at-e.transform.position,Vector3.up)).y);
+            if(answer)
+            {
+                var safe=p.transform.position;
+                for(float r=1.5f;r<7 && safe==p.transform.position;r+=.5f)for(int k=0;k<24;k++)
+                {var at=p.transform.position+Quaternion.Euler(0,k*15,0)*Vector3.forward*r;if(NavMesh.SamplePosition(at,out var g,.5f,NavMesh.AllAreas) && knights.All(e=>InLane(e,g.position)>S("Echo").radius+.6f)){safe=g.position;break;}}
+                Debug.Log($"III unbound echoes step aside {Flat(safe,p.transform.position):F1} m");
+                Check(Flat(safe,p.transform.position) is >0 and <4.5f,"open floor is a short walk away");
+                MoveK(safe);
             }
-            foreach(var r in rings)if(r)ringHits[r]=r.Hits;
-            if(next && next.GapWidth==0 && next.Released && !ringDodge && next.Radius>Flat(p.transform.position,centre)-.55f){p.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(centre-p.transform.position,Vector3.up));ringDodge=fight.Dodge(new Vector2(0,1));}
-            yield return null;
+            var run=Out(()=>{if(charge==0 && knights.Any(e=>e.Charging))charge=Time.time;});while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound echoes answered {answer} warned {charge-born:F2}s hp {hp}->{life.CurrentHealth}");
+            Check(charge-born>=1.15f,"the charge is announced for at least 1.15 s");
+            if(answer)Check(life.CurrentHealth==hp,"out of the lanes is safe");else Check(hp-life.CurrentHealth==S("Echo").damage,"standing in them is punished once");
         }
-        Debug.Log($"III unbound coronation rings {rings.Count} hits {string.Join("/",ringHits.Values)} dodge {ringDodge} hp {hp}->{life.CurrentHealth}");
-        Check(ringDodge && life.CurrentHealth==hp,"gaps and a dodge carry the player through all three rings");
-        // Standing still with no answer is punished.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(5);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("Coronation");
-        for(int i=0;i<1200 && (king.Attack!=null || RoyalHazard.Live.Any(h=>h is CoronationRing));i++)yield return null;
-        Debug.Log($"III unbound coronation still hp {hp}->{life.CurrentHealth}");
-        Check(life.CurrentHealth<hp,"standing still in the rings hurts");
 
-        // ---- 96 Echoes of Kista.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(5);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("Echo");
-        for(int i=0;i<300 && !RoyalHazard.Live.Any(h=>h is KnightEcho);i++)yield return null;
-        var echoes=RoyalHazard.Live.OfType<KnightEcho>().ToList();
-        for(int i=0;i<20;i++)yield return null;
-        {var k=hall.InverseTransformPoint(p.transform.position);Shot("P2Echoes",hall,k+new Vector3(5,4,-6),k+Vector3.up);}
-        Check(echoes.Count>=1 && echoes.Count<=king.maxEchoes,"a few knights at most");
-        Check(echoes.All(e=>!e.GetComponentInChildren<Health>() && !e.GetComponentInChildren<Collider>()),"knights are hazards, not creatures");
-        Check(echoes.All(e=>e.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).All(m=>m && m.color.g>m.color.b && m.color.g>m.color.r)),"knights are a different colour from the Sovereign's azure");
-        var cuts=new List<float>();
-        for(int i=0;i<900 && echoes.Any(e=>e);i++)
+        // ---- 13 Shattered Throne.
+        foreach(bool answer in new[]{true,false})
         {
-            foreach(var e in echoes)if(e && e.Struck && cuts.Count<echoes.Count(x=>!x || x.Struck))cuts.Add(Time.time);
-            yield return null;
+            {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            Face(6);yield return null;int hp=life.CurrentHealth;king.Command("Shatter");
+            for(int i=0;i<300 && !RoyalHazard.Live.Any(h=>h is ThroneEruption);i++)yield return null;
+            float born=Time.time;var marks=RoyalHazard.Live.OfType<ThroneEruption>().ToList();
+            float r=S("Shatter").reach;bool on=marks.Any(m=>{var l=m.transform.InverseTransformPoint(p.transform.position);return Mathf.Abs(l.x)<r && Mathf.Abs(l.z)<r;});
+            float apart=99;foreach(var a in marks)foreach(var b in marks)if(a!=b){var l=a.transform.InverseTransformPoint(b.transform.position);apart=Mathf.Min(apart,Mathf.Max(Mathf.Abs(l.x),Mathf.Abs(l.z))-2*r);}
+            for(int i=0;i<20;i++)yield return null;
+            if(answer){var k=hall.InverseTransformPoint(p.transform.position);Shot("P2Shatter",hall,k+new Vector3(5,6,-7),k);}
+            Check(marks.Count>=5 && on && apart>.9f,$"{marks.Count} marked panels, one underfoot, with floor between every two ({apart:F1} m)");
+            if(answer)
+            {
+                var safe=p.transform.position;
+                for(float d=.5f;d<6 && safe==p.transform.position;d+=.25f)for(int k=0;k<24;k++)
+                {var at=p.transform.position+Quaternion.Euler(0,k*15,0)*Vector3.forward*d;if(NavMesh.SamplePosition(at,out var g,.3f,NavMesh.AllAreas) && marks.All(m=>{var l=m.transform.InverseTransformPoint(g.position);return Mathf.Max(Mathf.Abs(l.x),Mathf.Abs(l.z))>r+.35f;})){safe=g.position;break;}}
+                Check(Flat(safe,p.transform.position) is >0 and <3,"safe stone is a step or two away");MoveK(safe);
+            }
+            var times=new List<float>();
+            var run=Out(()=>{while(times.Count<marks.Count(m=>m.Erupted) && times.Count<marks.Count)times.Add(Time.time-born);});while(run.MoveNext())yield return run.Current;
+            Debug.Log($"III unbound shatter answered {answer} marks {marks.Count} at {string.Join("/",times.Select(t=>t.ToString("F2")))} hp {hp}->{life.CurrentHealth}");
+            Check(times.Count==marks.Count && times[0]>=1 && times[^1]-times[0]>.5f,"they break in turn, a second or more after they are marked");
+            if(answer)Check(life.CurrentHealth==hp,"unmarked stone is safe");else Check(life.CurrentHealth<hp,"marked stone is not");
+            Check(!Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Any(o=>KistaWorld.Live.InHall(o.transform.position,-1)) && marks.All(m=>!m.gameObject.activeSelf && m.GetComponentsInChildren<Collider>(true).Length==0),"nothing is left that blocks the floor");
         }
-        Debug.Log($"III unbound echoes {echoes.Count} cuts {string.Join(",",cuts.Select(c=>c.ToString("F2")))} hp {hp}->{life.CurrentHealth}");
-        Check(cuts.Count==echoes.Count && (cuts.Count<2 || cuts.Max()-cuts.Min()>.3f),"each knight cuts in turn, then all are gone");
-        Check(life.CurrentHealth<hp,"standing where they aimed is punished");
+        Debug.Log($"III unbound hazards built {RoyalHazard.Built}");
 
-        // ---- 97 Shattered Throne.
+        // ---- The director, live: he chooses for himself for a while, first above a quarter of his health and then below it.
+        king.Life.ConfigureState(king.Life.BaseMaxHealth,Mathf.FloorToInt(king.Life.BaseMaxHealth*.45f),false);
         {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        Face(6);
-        yield return null;
-        hp=life.CurrentHealth;
-        king.Unleash("Shatter");
-        var eruptions=RoyalHazard.Live.OfType<ThroneEruption>().ToList();
-        Check(eruptions.All(e=>e.GetComponentsInChildren<Collider>().Length==0),"eruption marks have no colliders");
-        bool onMe=eruptions.Any(e=>Flat(e.transform.position,p.transform.position)<.5f);
+        king.Puppet=false;life.Invulnerable=true;Face(7);
+        var picks=new List<(string id,bool low)>();int peakHazards=0;float idleSince=Time.time;var rests=new List<float>();string current=null;
+        float lowKing=99,lowMe=99;bool strayed=false,clashing=false;float until=Time.time+75;bool low=false;
+        while(Time.time<until && picks.Count<26)
         {
-            var clear=p.transform.position;
-            for(float r=3;r<10 && clear==p.transform.position;r+=.5f)
-                for(int k=0;k<24;k++)
-                {
-                    var at=p.transform.position+Quaternion.Euler(0,k*15,0)*Vector3.forward*r;
-                    if(NavMesh.SamplePosition(at,out var g,.8f,NavMesh.AllAreas) && eruptions.All(e=>Flat(e.transform.position,g.position)>S("Shatter").reach+1) && Flat(g.position,king.transform.position)>3){clear=g.position;break;}
-                }
-            MoveK(clear);
-        }
-        var times=new List<float>();
-        for(int i=0;i<900 && eruptions.Any(e=>e);i++)
-        {
-            int done=eruptions.Count(e=>!e || e.Erupted);
-            while(times.Count<done)times.Add(Time.time);
-            yield return null;
-        }
-        var path=new NavMeshPath();
-        NavMesh.SamplePosition(p.transform.position,out var fromHit,2,NavMesh.AllAreas);NavMesh.SamplePosition(king.transform.position,out var toHit,2,NavMesh.AllAreas);
-        bool open=NavMesh.CalculatePath(fromHit.position,toHit.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete;
-        Debug.Log($"III unbound shatter marks {eruptions.Count} on player {onMe} times {string.Join(",",times.Select(t=>t.ToString("F2")))} hp {hp}->{life.CurrentHealth} path {open}");
-        Check(eruptions.Count==3 && onMe,"three marked patches, one under the player");
-        Check(times.Count==3 && times.Max()-times.Min()>.5f,"they erupt one after another");
-        Check(life.CurrentHealth==hp,"stepping off the cracked ground is safe");
-        Check(eruptions.All(e=>!e) && !Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Any(o=>KistaWorld.Live.InHall(o.transform.position,-1)) && !Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="Throne eruption"),"eruptions leave nothing that blocks the floor");
-
-        // ---- 98 The director, live: the Sovereign chooses for himself for a while.
-        {var s=Settle();while(s.MoveNext())yield return s.Current;}
-        king.Puppet=false;
-        life.Invulnerable=true;
-        Face(7);
-        var picks=new List<string>();int peakHazards=0;float idleSince=Time.time;var rests=new List<float>();
-        string current=null;
-        float lowKing=99,lowMe=99;bool strayed=false;
-        float until=Time.time+40;
-        while(Time.time<until && picks.Count<12)
-        {
-            if(king.Attack!=null && current==null){current=king.Ability;picks.Add(king.Ability+"@"+king.Attack.id);rests.Add(Time.time-idleSince);}
-            if(king.Attack==null && current!=null && !king.Awakening){current=null;idleSince=Time.time;}
+            if(!low && picks.Count>=13){low=true;king.Life.ConfigureState(king.Life.BaseMaxHealth,Mathf.FloorToInt(king.Life.BaseMaxHealth*.2f),false);}
+            if(king.Act!=null && current==null)
+            {
+                current=king.Act.id;picks.Add((current,low));rests.Add(Time.time-idleSince);
+                clashing|=king.Act.major && RoyalHazard.Dangerous;
+            }
+            if(king.Act==null && current!=null){current=null;idleSince=Time.time;}
             peakHazards=Mathf.Max(peakHazards,RoyalHazard.Live.Count(h=>h.Occupies));
             lowKing=Mathf.Min(lowKing,hall.InverseTransformPoint(king.transform.position).y);lowMe=Mathf.Min(lowMe,hall.InverseTransformPoint(p.transform.position).y);
             strayed|=!KistaWorld.Live.InHall(king.transform.position,0) || !KistaWorld.Live.InHall(p.transform.position,0);
-            // Wander so range changes.
-            if(Random.value<.004f)MoveK(Away(king.transform.position,Random.Range(3f,12f)));
+            if(Random.value<.006f)MoveK(Away(king.transform.position,Random.Range(3f,12f)));
             yield return null;
         }
         life.Invulnerable=false;
-        var chosen=picks.Select(x=>x.Split('@')[0]).ToList();
+        var chosen=picks.Select(x=>x.id).ToList();
         Debug.Log($"III unbound director {string.Join(" ",chosen)} hazards peak {peakHazards} rests {string.Join(",",rests.Skip(1).Select(r=>r.ToString("F2")))}");
-        Check(chosen.Distinct().Count()>=4,"the director uses several abilities");
-        bool repeats=false;for(int i=1;i<chosen.Count;i++)repeats|=chosen[i]==chosen[i-1] && chosen[i]!="Reap";
-        Check(!repeats,"no ability straight after itself");
-        Check(!Enumerable.Range(1,Mathf.Max(0,chosen.Count-1)).Any(i=>chosen[i]=="Coronation" && chosen[i-1]=="Coronation"),"no ultimate twice in a row");
-        Check(peakHazards<=king.director.maxHazards,"hazards stay under the cap");
-        var second=king.director.options.Where(o=>o.phase==2).Select(o=>o.id).Distinct().ToList();// Phase I's moves are fixed in KistaSovereign; two of them (the Decree and Crownfall) are kept in Phase II on purpose.
-        var first=new List<string>{"Descent","Thronebreaker","Advance","Reap","Return","Crownfall1","Crownfall2","Crownfall3","Edict","Reprisal"};var fresh=second.Except(first).ToList();int freshPicks=chosen.Count(fresh.Contains);
-        Debug.Log($"III unbound library phase I [{string.Join(" ",first)}] phase II [{string.Join(" ",second)}] low king {lowKing:F2} player {lowMe:F2} strayed {strayed}");
-        Check(fresh.Count>=6 && fresh.Count*3>=second.Count*2 && chosen.All(second.Contains) && freshPicks*5>=chosen.Count*2 && chosen.Where(fresh.Contains).Distinct().Count()>=3,$"Phase II fights from a largely new library: {fresh.Count} of its {second.Count} abilities do not exist in Phase I ({string.Join(", ",fresh)}), and {freshPicks} of {chosen.Count} moves he chose were new ones");
-        Check(lowKing>-.3f && lowMe>-.3f,$"nobody sinks through the floor in a free fight (lowest: King {lowKing:F2} m, player {lowMe:F2} m)");
-        Check(!strayed,"neither the King nor the player leaves the hall's walls in a free fight");
-        Check(rests.Skip(1).All(r=>r>=.3f),"he recovers between abilities");
+        var second=king.Book.actions.Where(a=>a.phase==2).Select(a=>a.id).ToList();
+        Check(chosen.Distinct().Count()>=6,"he uses many of his attacks ("+chosen.Distinct().Count()+")");
+        bool repeats=false;for(int i=1;i<chosen.Count;i++)repeats|=chosen[i]==chosen[i-1];
+        Check(!repeats,"no attack straight after itself");
+        Check(!clashing,"he starts nothing that fills the hall while something else still does");
+        Check(picks.Where(x=>x.id=="Coronation").All(x=>x.low),"the Final Coronation waits for his last quarter");
+        Check(!chosen.Contains("Descent") && !chosen.Contains("Reprisal"),"the Descent and the Reprisal belong to Phase I");
+        Check(chosen.Count(second.Contains)*5>=chosen.Count*2,$"{chosen.Count(second.Contains)} of {chosen.Count} chosen attacks are new to Phase II");
+        Check(rests.Skip(1).All(r=>r>=.25f),"he recovers between attacks");
+        Check(lowKing>-.3f && lowMe>-.3f && !strayed,$"nobody sinks or leaves the hall (King {lowKing:F2} m, player {lowMe:F2} m)");
         // Aim spreads across players: two stand-ins at equal distance are each aimed at.
         var a1=new GameObject("Stand-in A").AddComponent<Health>();var a2=new GameObject("Stand-in B").AddComponent<Health>();
         a1.ConfigureState(100,100,false);a2.ConfigureState(100,100,false);
@@ -366,9 +349,9 @@ public static partial class PhaseIIITest
             king.Life.TakeDamage(40);
             Check(DevConsole.Do("Reset boss health",out _) && king.Life.CurrentHealth==full,"reset boss health");
             Check(DevConsole.Do("Reset boss posture",out _) && king.posture.Value==0,"reset boss posture");
-            Check(DevConsole.Do("Ability: Judgment",out _),"an ability is accepted by name");
+            Check(DevConsole.Do("Ability: Azure",out _),"an ability is accepted by name");
             yield return null;
-            Check(king.Attack!=null && king.Attack.id=="Judgment","and he performs it");
+            Check(king.Act!=null && king.Act.id=="Azure","and he performs it");
             {var s=Settle();while(s.MoveNext())yield return s.Current;}
             Face(5);
             for(int i=0;i<5;i++)yield return null;
@@ -378,7 +361,7 @@ public static partial class PhaseIIITest
             for(int i=0;i<25;i++){shoved=Mathf.Max(shoved,Flat(p.transform.position,shovedFrom));yield return null;}
             Check(shoved>.25f,$"it pushes the player ({shoved:F2} m)");
             Check(DevConsole.Do("Test arena hazards (Blades, Coronation, Echoes)",out _),"arena hazard test runs");
-            for(int i=0;i<300 && RoyalHazard.Live.Count==0;i++)yield return null;
+            for(int i=0;i<600 && RoyalHazard.Live.Count==0;i++)yield return null;
             Check(RoyalHazard.Live.Count>0,"and hazards appear");
             bool reset=DevConsole.Do("Reset encounter",out var why);
             Check(reset && king.Phase=="Throne" && king.Stage==1 && !king.Unbound && !w.plan.awake && !king.Sealed && RoyalHazard.Live.Count(h=>h)==0 && king.Life.CurrentHealth==full,
@@ -415,13 +398,13 @@ public static partial class PhaseIIITest
             king.Puppet=true;
             Face(6);
             king.Unleash("Blades");
-            for(int i=0;i<300 && RoyalHazard.Live.Count==0;i++)yield return null;
+            for(int i=0;i<600 && RoyalHazard.Live.Count==0;i++)yield return null;
             int hazardsBefore=RoyalHazard.Live.Count;
             Check(king.Sealed && hazardsBefore>0,"hazards and the seal are up before the last blow");
             {var v=w.Boss;Check(v.shown && v.stage==2,"the banner marks Phase II");}
             LootItem[] Royal()=>Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l.definition && l.definition.id.StartsWith("kista.")).ToArray();
             int lootBefore=Royal().Length;
-            king.Life.TakeDamage(99999);
+            using(KillCredit.By(p.transform))king.Life.TakeDamage(99999);
             yield return null;yield return null;
             Check(king.Life.IsDead && w.plan.defeated && !w.plan.awake && king.Attack==null,"the encounter ends with him");
             Check(!w.Boss.shown,"the banner goes with him");

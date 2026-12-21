@@ -261,7 +261,9 @@ public sealed partial class CombatController
         amount=GearEffects.Strike(this,t.Life,amount);
         int cap=Mathf.Max(0,t.Cap(int.MaxValue));
         // A boss execution takes a whole phase of its health: down to its next phase line, or a third of it where it has none.
-        if(Form.boss){int phase=cap<int.MaxValue?cap:Mathf.CeilToInt(t.Life.maxHealth*ExecutionRules.Live.bossPhase);amount=Mathf.Max(amount,Mathf.Min(phase,t.Life.CurrentHealth));}
+        var share=t.FinishShare;
+        if(share.y>0)amount=Mathf.Clamp(amount,Mathf.CeilToInt(t.Life.maxHealth*share.x),Mathf.CeilToInt(t.Life.maxHealth*share.y));
+        else if(Form.boss){int phase=cap<int.MaxValue?cap:Mathf.CeilToInt(t.Life.maxHealth*ExecutionRules.Live.bossPhase);amount=Mathf.Max(amount,Mathf.Min(phase,t.Life.CurrentHealth));}
         amount=Mathf.Min(amount,cap);
         var point=t.Core;
         int before=t.Life.CurrentHealth;

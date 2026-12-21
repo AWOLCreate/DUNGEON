@@ -326,7 +326,7 @@ public sealed class SettingsMenu:MonoBehaviour
                 var b=bus;float v=AudioCuePlayer.Level(b);
                 Line(label,v<=.001f?"0%  (silent)":$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
-            Line("Music (title screen)",$"{AudioCuePlayer.MusicLevel:P0}",()=>AudioCuePlayer.MusicLevel-=.05f,()=>AudioCuePlayer.MusicLevel+=.05f);
+            Line("Music",$"{AudioCuePlayer.MusicLevel:P0}",()=>AudioCuePlayer.MusicLevel-=.05f,()=>AudioCuePlayer.MusicLevel+=.05f);
             Line("Heartbeat (low health)",$"{GameSettings.HeartbeatVolume:P0}",()=>GameSettings.HeartbeatVolume-=.05f,()=>GameSettings.HeartbeatVolume+=.05f);
             GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice-chat volume.",body);
         }

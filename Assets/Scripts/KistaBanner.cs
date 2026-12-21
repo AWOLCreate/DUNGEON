@@ -17,55 +17,10 @@ public sealed partial class KistaSovereign
 {
     // Section 22: names only, no combat instructions (no "strike now", "unblockable", "guard").
     public string Notice=>Awakening?"THE KING AWAKENS"
-        :Phase=="Decree"?"ROYAL DECREE"
-        :Phase=="Reprisal"?"ROYAL REPRISAL"
-        :Attack!=null && Age<Attack.startup+Attack.active?Hint(Attack):"";
+        :Act!=null && !string.IsNullOrEmpty(Act.title) && (Attack==null || Age<Attack.startup+Attack.active)?Act.title.ToUpperInvariant():"";
     public string Wire=>Phase+";"+Stage+";"+(Armored?1:0)+";"+(posture.Broken?1:0)+";"+Notice;
     public BossView View=>new BossView{shown=target && !target.IsDead && !Life.IsDead && Phase!="Throne",title=data.title,hint=Notice,phase=Phase,
         health=Life.HealthPercent,posture=posture.maximum>0?posture.Value/posture.maximum:0,stage=Stage,armored=Armored,broken=posture.Broken};
-
-    // The same light, on a copy that has no KistaSovereign.
-    public static GameObject KindleCopy(Transform king,MonsterMotion motion,List<GameObject> into)
-    {
-        var aura=new GameObject("Unbound aura");aura.transform.SetParent(king,false);
-        var source=Resources.Load<Material>("ExpeditionUnlit");
-        var azure=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        azure.color=new Color(.35f,.75f,1)*2.4f;
-        foreach(var spot in Seams)
-        {
-            GameObject seam=null;
-            if(spot.Bone(motion))
-            {
-                seam=GameObject.CreatePrimitive(PrimitiveType.Cube);
-                DestroyImmediate(seam.GetComponent<Collider>());
-                seam.name="Seam "+spot.joint;seam.transform.SetParent(aura.transform,false);
-                seam.transform.localScale=spot.size;
-                var r=seam.GetComponent<Renderer>();r.sharedMaterial=azure;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            into.Add(seam);
-        }
-        var heart=new GameObject("Unbound heart").AddComponent<Light>();
-        heart.transform.SetParent(aura.transform,false);
-        heart.type=LightType.Point;heart.color=new(.35f,.7f,1);heart.range=6;heart.intensity=3;heart.shadows=LightShadows.None;
-        return aura;
-    }
-    public static void PlaceCopy(Transform king,MonsterMotion motion,List<GameObject> list,GameObject aura)
-    {
-        for(int i=0;i<list.Count && i<Seams.Length;i++)
-        {
-            var s=Seams[i];var b=s.Bone(motion);
-            if(!b || !list[i])continue;
-            var face=king.TransformDirection(s.outward).normalized;
-            var flat=Vector3.ProjectOnPlane(face,b.up);
-            list[i].transform.SetPositionAndRotation(s.Where(motion,king),Quaternion.LookRotation(flat.sqrMagnitude>.001f?flat:face,b.up));
-        }
-        var heart=aura?aura.GetComponentInChildren<Light>():null;
-        if(heart)
-        {
-            heart.transform.position=Vector3.Lerp(motion.Point("Root"),motion.Point("Mask"),.6f)+king.forward*.2f;
-            heart.intensity=2.6f+Mathf.PingPong(Time.time*1.5f,1.2f);
-        }
-    }
 }
 
 public sealed partial class KistaWorld
@@ -115,10 +70,12 @@ public sealed partial class DungeonParty
     }
     void DressKing(Copy x)
     {
+        if(x.motion==null)return;
         var f=(x.state.state??"").Split(new[]{';'},5);
-        bool lit=f.Length>1 && f[1]=="2" && x.state.hp>0 && x.motion!=null;
-        if(lit && !x.glow)x.glow=KistaSovereign.KindleCopy(x.obj.transform,x.motion,x.seams=new List<GameObject>());
-        if(!lit && x.glow){Destroy(x.glow);x.glow=null;}
-        if(x.glow)KistaSovereign.PlaceCopy(x.obj.transform,x.motion,x.seams,x.glow);
+        var light=SovereignLight.On(x.obj);
+        light.Eyes=x.state.hp>0 && f[0]!="Throne"?1:0;
+        bool lit=f.Length>1 && f[1]=="2" && x.state.hp>0 && f[0]!="Kneel";
+        if(lit && !x.glow)x.glow=light.Ignite(true);
+        if(!lit && x.glow){light.Restore();x.glow=null;}
     }
 }

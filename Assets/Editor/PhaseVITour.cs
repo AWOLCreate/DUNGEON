@@ -268,6 +268,7 @@ public static partial class PhaseIIITest
         yield return null;
         Check(w.plan.boss>=0 && w.Unreachable==0,"day 2 throne");
         var hall=w.Rooms[w.plan.boss];
+        if(SessionState.GetString(Key,"")=="kinglook"){var look=SovereignLookRun(w,hall);while(look.MoveNext())yield return look.Current;yield break;}
         if(SessionState.GetString(Key,"")=="sovereign" || SessionState.GetString(Key,"")=="unbound"){var trial=SessionState.GetString(Key,"")=="unbound"?UnboundRun(w,hall):SovereignRun(w,hall);while(trial.MoveNext())yield return trial.Current;yield break;}
         // The hall seals whoever walks in, so the look before the fight is taken from its doorway.
         MoveK(w.King.Doorway(0,1.5f));
@@ -290,7 +291,7 @@ public static partial class PhaseIIITest
         for(int i=0;i<450;i++)
         {
             p.transform.rotation=Quaternion.LookRotation(hall.forward);
-            if(king.Phase=="Judgment" && king.Age>=king.Attack.startup-.072f && king.Age<king.Attack.startup+.05f)
+            if(king.Phase=="Reap" && king.Age>=king.Attack.startup-.072f && king.Age<king.Attack.startup+.05f)
                 playerCombat.Guard(true);
             if(i%2==0)
             {
@@ -317,7 +318,7 @@ public static partial class PhaseIIITest
         yield return null;
         Check(king.posture.Value==0 && life.CurrentHealth==beforeRecovery,"safe posture recovery");
         king.Life.TakeDamage(2000);
-        for(int j=0;j<71;j++)yield return null;
+        for(int j=0;j<240 && king.RewardsDropped==0;j++)yield return null;for(int j=0;j<9;j++)yield return null;
         Check(w.plan.defeated && Items().Count(x=>x.definition && x.definition.id.StartsWith("kista."))==3,"unique rewards");
         MoveK(GameObject.Find("CaravanFloor").transform.position);
         yield return null;
