@@ -1,44 +1,31 @@
 # Hollowdeep dressing and machinery props (Phase X milestones 3, 5, 7, 8, 9).
+# Finished-art pass (build queue item 5): palette.json materials with textures, UVs in metres, _LOD1 distance meshes (hd.py).
 # Run from the project root:  blender -b -P Art/PhaseX/Hollowdeep/props.py -- Props
 # Writes HollowProps.blend, HollowProps.fbx and Props.png beside this file. Nothing is written into Assets.
 # Every prop's pivot is at its floor centre. Blender X -> Unity X, Blender Y -> Unity Z, Blender Z -> Unity Y.
 import os,random
 here=os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(here,'../../PhaseIII/forge.py')).read(),'forge','exec'))
+exec(compile(open(os.path.join(here,'hd.py')).read(),'hd','exec'))
+_done=done
 random.seed(5120)
 R=random.uniform
-rock=mat('Shale','4a4640')
-seam=mat('Gritstone','6b6257')
-pale=mat('Rubble','8a8072')
-dark=mat('Soot','26231f')
-timber=mat('Pitprop','6e4a2a')
-old=mat('Greywood','584c3e')
-iron=mat('Wrought','3b3d42')
-ore=mat('Copper','b5673a')
-lamp=mat('LampGlow','ffb04a')
-molten=mat('Molten','ff5a12')
-crystal=mat('Crystal','52c8ff')
-ancient=mat('Ancient','c9c4b4')
-rune=mat('Rune','6ff0e0')
-vein=mat('Vein','d08a4a')
-rope=mat('Hemp','a08a5a')
-models=[]
-def box(x,y,z,w,d,h,m,tilt=0,rot=0):
-    q=Q((0,0,1),rot)@Q((0,1,0),tilt)
-    verts=[V((x,y,z))+q@V((a*w*.5,b*d*.5,c*h*.5)) for c in (-1,1) for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]]
-    return geo('Cut',verts,[(3,2,1,0),(4,5,6,7)]+[(i,(i+1)%4,4+(i+1)%4,i+4) for i in range(4)],m)
-def lathe(x,y,path,m,n=10):
-    tube([(x,y,z,r) for z,r in path],m,'',n)
-def done(label,bevel=.012):
-    o=join();parts.clear();o.name=label;o.data.name=label
-    if bevel:
-        mod=o.modifiers.new('Hewn','BEVEL');mod.width=bevel;mod.segments=1;mod.use_clamp_overlap=False
-    b.ops.object.mode_set(mode='EDIT');b.ops.mesh.select_all(action='SELECT')
-    b.ops.mesh.normals_make_consistent(inside=False)
-    b.ops.uv.cube_project(cube_size=2)
-    b.ops.object.mode_set(mode='OBJECT')
-    o.location=(len(models)%6*8,len(models)//6*9,0);models.append(o)
-
+rock=pmat('Shale')
+seam=pmat('Gritstone')
+pale=pmat('Rubble')
+dark=pmat('Soot')
+timber=pmat('Pitprop')
+old=pmat('Greywood')
+iron=pmat('Wrought')
+ore=pmat('Copper')
+lamp=pmat('LampGlow')
+molten=pmat('Molten')
+crystal=pmat('Crystal')
+ancient=pmat('Ancient')
+rune=pmat('Rune')
+vein=pmat('Vein')
+rope=pmat('Hemp')
+def done(label,bevel=.012,lod=True):return _done(label,bevel,spacing=(8,9),lod=lod)
 # Rail: 4 m of cart track along Y, gauge 1.1 m, rail top at 0.2 m.
 for i in range(8):box(0,(i-3.5)*.5,.06,1.7,.22,.12,random.choice([timber,old]))
 for s in (-1,1):
@@ -175,24 +162,17 @@ for i in range(9):
     a=i*2*pi/9+R(-.2,.2);z=R(.08,.24)
     box(.17*cos(a),.14*sin(a),z,R(.09,.14),R(.08,.12),R(.05,.09),vein,R(-.6,.6),a)
 box(0,0,.29,.12,.1,.05,vein,.2,.4)
-done('Nugget',0)
+done('Nugget',lod=False,bevel=0)
 # Gem: a hand-sized crystal growth on a little rock, about 0.4 m tall.
 lathe(0,0,[(0,.12),(.08,.1)],rock,6)
 for i in range(4):
     a=R(0,2*pi);lean=R(.05,.25);h=R(.2,.4);r=R(.035,.06)
     tube([(0,0,.04,r),(lean*cos(a)*h,lean*sin(a)*h,h*.8,r),(lean*cos(a)*h*1.2,lean*sin(a)*h*1.2,h,.004)],crystal,'',6)
-done('Gem',0)
+done('Gem',lod=False,bevel=0)
 # Fragment: a broken plate of the old alloy, rune-lined.
 box(0,0,.04,.42,.3,.08,ancient,.1,.3)
 box(.02,0,.09,.3,.03,.02,rune,.1,.3)
 box(-.12,.08,.07,.14,.12,.06,ancient,-.2,.9)
-done('Fragment',.004)
-b.ops.object.select_all(action='SELECT')
-b.ops.wm.save_as_mainfile(filepath=here+'/HollowProps.blend')
-b.ops.export_scene.fbx(filepath=here+'/HollowProps.fbx',object_types={'MESH'},bake_space_transform=True,add_leaf_bones=False,bake_anim=False,apply_scale_options='FBX_SCALE_ALL')
-print('X props',len(models),[(o.name,[round(v,2) for v in o.dimensions],len(o.data.polygons)) for o in models])
-cam=b.data.cameras.new('Review');cam.type='ORTHO';cam.ortho_scale=56
-obj=b.data.objects.new('Review',cam);sc.collection.objects.link(obj);sc.camera=obj
-obj.location=(20,-55,48);obj.rotation_euler=(V((20,13,1))-obj.location).to_track_quat('-Z','Y').to_euler()
-sc.render.resolution_x=1400;sc.render.resolution_y=900;sc.render.filepath=here+'/Props.png'
-b.ops.render.render(write_still=True)
+done('Fragment',lod=False,bevel=.004)
+export('HollowProps')
+review(here+'/Props.png',(20,13,1),56,(20,-55,48))
