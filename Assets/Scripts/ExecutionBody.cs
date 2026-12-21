@@ -24,6 +24,7 @@ public sealed class ExecutionBody : MonoBehaviour
         public BreakPose pose;          // how this break sags (ExecutionStyles.PoseOf)
         public ExecutionPush push;      // how the finishing strike sends it away
         public float pushSpeed;
+        public ExecutionFloor floor;
     }
     static ExecutionBody on;
     readonly Dictionary<MonsterBrain,Rec> recs=new();
@@ -41,9 +42,9 @@ public sealed class ExecutionBody : MonoBehaviour
     static (float pitch,float sink,float roll) Slump(BreakPose p,float h)=>p switch
     {
         BreakPose.Knees=>(8,Mathf.Min(.42f,h*.24f),0),       // dropped to its knees (a heavy overhead)
-        BreakPose.Ground=>(-38,Mathf.Min(.55f,h*.3f),0),     // knocked down onto its back (a shield bash, a low sweep)
+        BreakPose.Ground=>(-82,0,0),                             // knocked down onto its back (a shield bash, a low sweep)
         BreakPose.Forward=>(24,Mathf.Min(.2f,h*.1f),0),      // stumbling forward (struck from behind)
-        BreakPose.Side=>(0,Mathf.Min(.3f,h*.3f),62),         // a hound off its feet, onto its side
+        BreakPose.Side=>(0,Mathf.Min(.3f,h*.3f),62),        // a hound off its feet, onto its side
         BreakPose.Kneel=>(9,Mathf.Min(.6f,h*.18f),7),        // a giant or a boss on one knee
         BreakPose.Back=>(-12,Mathf.Min(.1f,h*.05f),0),       // recoiling (a parry, a spell): the chest open
         _=>(10,Mathf.Min(.14f,h*.07f),0)                     // shoulders dropped, knees buckled
@@ -107,6 +108,7 @@ public sealed class ExecutionBody : MonoBehaviour
             if(v.localPosition==r.wPos && v.localRotation==r.wRot){v.localPosition=r.basePos;v.localRotation=r.baseRot;}
             r.written=false;
         }
+        r.floor?.Undo();
         r.basePos=v.localPosition;r.baseRot=v.localRotation;
         bool dead=!m.Life || m.Life.IsDead;
         if(r.breaks<0)r.breaks=m.posture.Breaks;
@@ -121,7 +123,7 @@ public sealed class ExecutionBody : MonoBehaviour
             // Short, subtle confirmation that the opening can be taken.
             if(!dead && m.Open){Tones++;ExecutionSequence.Cue("Primed",m.Core,Bus.Combat,.2f,70,.78f);}
         }
-        float pitch=0,sink=0,roll=0,yaw=0;var shift=Vector3.zero;
+        float pitch=0,sink=0,roll=0,yaw=0,sag=0,lying=0;var shift=Vector3.zero;
         var holder=ExecutionLedger.Holder(m) as CombatController;
         bool finishing=holder && holder.Victim==(IExecutable)m;
         // The slump of a broken posture, by how it was broken and what it is, eased in after the jolt and out as it
@@ -135,6 +137,10 @@ public sealed class ExecutionBody : MonoBehaviour
             pitch+=s.pitch*a-15*jolt;
             sink+=s.sink*a;
             roll+=s.roll*a;
+            sag=a;
+            if(r.pose is BreakPose.Ground or BreakPose.Side)lying=a;
+            // On its back: it goes down where it stood, not a body length behind its heels.
+            if(r.pose==BreakPose.Ground)shift+=m.transform.forward*m.data.height*.42f*a;
         }
         if(finishing)
         {
@@ -205,6 +211,9 @@ public sealed class ExecutionBody : MonoBehaviour
         }
         r.pitch=pitch;r.sink=sink;r.roll=roll;
         if(Mathf.Abs(pitch)<.01f && Mathf.Abs(roll)<.01f && Mathf.Abs(yaw)<.01f && sink<.0005f && shift.sqrMagnitude<1e-6f)return;
+        float ground=m.transform.position.y;
+        r.floor??=new ExecutionFloor(v,m.data.height);
+        r.floor.Remember(ground);
         var parent=v.parent;
         var right=parent?parent.InverseTransformDirection(m.transform.right):Vector3.right;
         var fwd=parent?parent.InverseTransformDirection(m.transform.forward):Vector3.forward;
@@ -212,6 +221,12 @@ public sealed class ExecutionBody : MonoBehaviour
         var local=parent?parent.InverseTransformVector(shift):shift;
         v.localRotation=Quaternion.AngleAxis(yaw,up)*Quaternion.AngleAxis(roll,fwd)*Quaternion.AngleAxis(pitch,right)*r.baseRot;
         v.localPosition=r.basePos+local-Vector3.up*sink;
+        // The legs fold, the arms and what they hold stay above the floor (ExecutionFloor).
+        if(r.floor.Legged || lying>0)
+        {
+            float kneel=dead?0:sag;
+            r.floor.Settle(ground,m.transform.forward,shift,!dead && lying<=0,r.pose is BreakPose.Knees or BreakPose.Kneel?kneel:0,r.pose==BreakPose.Knees?kneel:0);
+        }
         r.wPos=v.localPosition;r.wRot=v.localRotation;r.written=true;
     }
 

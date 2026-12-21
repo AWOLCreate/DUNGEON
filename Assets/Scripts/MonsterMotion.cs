@@ -77,6 +77,8 @@ public sealed class MonsterMotion
         for(int i=0;i<joints.Length;i++)
         {
             var j=joints[i];
+            // Never the visual root: no clip moves it, and an overlay on it (ExecutionBody) would be blended in for good.
+            if(j==model.transform)continue;
             j.localRotation=Quaternion.Slerp(from[i],j.localRotation,w);
             j.localPosition=Vector3.Lerp(start[i],j.localPosition,w);
         }

@@ -289,14 +289,14 @@ public static partial class PhaseIIITest
         var grounded=made;
         grounded.BrokeBy(BreakCause.Shield);
         foreach(var _ in Wait(.4f))yield return null;
-        float groundSink=ExecutionBody.SinkOf(grounded),groundPitch=ExecutionBody.PitchOf(grounded);
+        float groundPitch=ExecutionBody.PitchOf(grounded),groundHead=System.Array.Find(grounded.visual.GetComponentsInChildren<Transform>(),t=>t.name=="Head").position.y-grounded.transform.position.y;
         ObserveShot("Sekiro_Break_Ground",grounded.Core,p.transform.position);
         var restAt=grounded.transform.position;
         Click();
         bool pinGo=Running() && c.Form.push==ExecutionPush.Pin;
         float slid=0;
         while(Running()){if(c.Stage<=ExecutionStage.Withdraw)slid=Vector3.Distance(restAt,grounded.transform.position);yield return null;}
-        Sk(ExecutionBody.PoseOf(grounded)==BreakPose.Ground && groundSink>.3f,$"knocked down: on the ground (sunk {groundSink:F2} m, pitched {groundPitch:F0} deg)");
+        Sk(ExecutionBody.PoseOf(grounded)==BreakPose.Ground && groundPitch<-60 && groundHead>0 && groundHead<.5f,$"knocked down: flat on its back on the floor, not through it (head {groundHead:F2} m up, pitched {groundPitch:F0} deg)");
         Sk(pinGo && slid<.15f,$"a ground execution pins the body instead of shoving it ({slid:F2} m through the withdrawal; afterwards it is free to move again)");
         Object.Destroy(grounded.gameObject);
         Debug.Log($"SEKIRO note flourishes {ExecutionPresence.Flourishes}");
