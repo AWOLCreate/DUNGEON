@@ -85,7 +85,7 @@ public static class ControlsCheck
             {ControlAction.Jump,KeyCode.Space},{ControlAction.Sprint,KeyCode.LeftShift},{ControlAction.Crouch,KeyCode.LeftControl},
             {ControlAction.Dodge,rules.dodgeKey},{ControlAction.Guard,KeyCode.Mouse1},{ControlAction.Feint,rules.feintKey},{ControlAction.Draw,KeyCode.Q},
             {ControlAction.Finish,rules.executeKey},{ControlAction.Use,KeyCode.E},{ControlAction.PickUp,KeyCode.F},{ControlAction.Drop,KeyCode.G},
-            {ControlAction.Inventory,KeyCode.I},{ControlAction.Skills,KeyCode.K}};
+            {ControlAction.Inventory,KeyCode.I},{ControlAction.Skills,KeyCode.K},{ControlAction.Aim,KeyCode.Mouse1},{ControlAction.DrawBow,KeyCode.Mouse0}};
         var wrong=ControlBindings.All.Where(a=>ControlBindings.Key(a)!=today[a]).ToArray();
         Ok(wrong.Length==0 && ControlBindings.All.Length==today.Count,$"every control starts on today's key ({(wrong.Length==0?"all "+today.Count:string.Join(", ",wrong))})");
         Ok(rules.feintKey==KeyCode.Q && ControlBindings.FeintSharesDraw,"feint and draw / sheathe share Q by default");
@@ -106,8 +106,8 @@ public static class ControlsCheck
         Ok(ControlBindings.Rebind(ControlAction.PickUp,KeyCode.E,out said) && ControlBindings.Key(ControlAction.PickUp)==KeyCode.E && ControlBindings.Key(ControlAction.Use)==KeyCode.F,
            $"two controls asking for one key swap ({said})");
         var doubled=ControlBindings.All.Where(a=>ControlBindings.All.Any(b=>b<a && ControlBindings.Key(a)==ControlBindings.Key(b) &&
-            !(a==ControlAction.Draw && b==ControlAction.Feint || a==ControlAction.Feint && b==ControlAction.Draw))).ToArray();
-        Ok(doubled.Length==0,"no two controls share a key except feint and draw");
+            !ControlBindings.Shareable(a,b))).ToArray();
+        Ok(doubled.Length==0,"no two controls share a key except feint and draw, and guard and aim");
         Ok(ControlBindings.Rebind(ControlAction.Use,KeyCode.P,out said) && ControlBindings.Key(ControlAction.Use)==KeyCode.P && !AbilityBindings.Rebind(0,KeyCode.P,out ab) && ab.Contains("use"),
            $"a rebound control's key is refused for an ability ({ab})");
         Ok(AbilityBindings.Rebind(0,KeyCode.F,out ab) && AbilityBindings.Key(0)==KeyCode.F,$"the key it gave up is free for an ability ({ab})");

@@ -102,7 +102,10 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         return true;
     }
     const float Scale=.61f;
-    float offFree,mainFree,offEngage,twoHeld;
+    float offFree,mainFree,offEngage,twoHeld,shieldUp;
+    // Where a shield guard holds the shield hand in the view, as fractions of the view (x of its half width, y of its half
+    // height) at a depth in metres: up and in toward the middle, so the raised shield is seen covering the lower left.
+    public static Vector3 ShieldGuardAt=new(-.36f,-.36f,.55f);
     // Reframe only the owner's presentation bones. Use the knuckle plane rather
     // than assuming either mirrored wrist has a particular local roll axis.
     void Frame(Arm arm,Quaternion basis,float ready,float action,float fov,float run)
@@ -159,6 +162,13 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             var grip=new Vector3(-(hangs?.5f:.56f)*reach*edge,(hangs?.12f:-.62f)*reach*fov,reach);
             posed=Vector3.Lerp(posed,grip,carry);
         }
+        // A shield guard (2026-12-21): the shield hand is brought up and in from where a carried shield is held, as the
+        // body raises it.
+        if(s<0 && shieldUp>0)
+        {
+            var guard=new Vector3(ShieldGuardAt.x*ShieldGuardAt.z*edge,ShieldGuardAt.y*ShieldGuardAt.z*fov,ShieldGuardAt.z);
+            posed=Vector3.Lerp(posed,guard,shieldUp);ready=Mathf.Max(ready,shieldUp);
+        }
         arm.palm=Vector3.Lerp(relaxed,posed,ready);
         // A weapon in both hands: its hands are a forearm's length apart along the shaft, so with the weapon hand low in
         // the picture the other was below the bottom edge and the eye saw one hand on a staff. The weapon hand is
@@ -172,7 +182,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             Quaternion.LookRotation(new Vector3(-s*.16f,.32f,1),new Vector3(-s,.22f,-.1f)),run)
             *Quaternion.Inverse(Quaternion.LookRotation(forward,normal));
         float handMix=ready;
-        if(combat.Weapon && s<0)handMix*=Mathf.Lerp(.21f,1,Mathf.Max(action,carry));
+        if(combat.Weapon && s<0)handMix*=Mathf.Lerp(.21f,1,Mathf.Max(Mathf.Max(action,carry),shieldUp));
         arm.palmRotation=Quaternion.Slerp(rest,basis,handMix);
         // Both hands on one weapon, or a pair of blades: the off hand sits where the body has it, relative to the weapon hand.
         if(s<0 && WeaponHold.Joined(combat))
@@ -354,6 +364,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var gesture=combat.CastGesture;
         if(gesture.Weight>0 && (gesture.Style==CastPose.Kind.Hand || gesture.Style==CastPose.Kind.Both))taking=Mathf.Max(taking,gesture.Weight);
         offEngage=Mathf.Lerp(offEngage,taking,1-Mathf.Exp(-14*Time.deltaTime));
+        shieldUp=Mathf.MoveTowards(shieldUp,combat.ShieldGuarding?1:0,Time.deltaTime*9);
         // How much of a school's arm gesture the body is making (CastSchoolArms): the frame opens and closes with the
         // gesture itself, so the hand in the view moves only while the body's does.
         if(!live && actor)live=actor.GetComponentInParent<LiveCharacterAnimation>()??actor.GetComponentInChildren<LiveCharacterAnimation>();
