@@ -44,7 +44,7 @@ public static partial class PhaseIIITest
         try
         {
             Time.captureFramerate=30;
-            if(Time.time>(mode=="unbound"?260:mode=="novice"?4200:mode=="enemies" || mode=="enemyreach"?600:95))throw new TimeoutException();
+            if(Time.time>(mode=="unbound"?260:mode=="novice"?14000:mode=="enemies" || mode=="enemyreach"?600:95))throw new TimeoutException();
             RecordFrame();
             job??=Suite(mode);
             if(job.MoveNext())return;

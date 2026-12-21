@@ -45,3 +45,20 @@ No starter weapon is dominated: each has something it does better than every oth
 Because each attribute bonus grows more slowly the more points it has (CharacterStats), an even 6 and 6 split gives more damage than 12 in the main attribute on 4 weapons with unequal grades: Iron Shortsword, Iron Spear, Iron Sabre, Iron Katana. A specialist still wins with a specialised weapon (a pure Strength or pure Dexterity one), so hybrids do not beat specialists outright, but the softer curve means points spread across Strength and Dexterity are rarely wasted. If focus should pay more, the attribute curve (Agent 1) is the place to change it; the grades here would not need to move.
 
 Not measured here: enemy behaviour, critical hits (Agent 1's talents), mobility while attacking, and the feel of the strikes in play. Those need a playtest.
+
+# The first campaigns, measured (2026-12-21, no formula changed)
+
+`PhaseIIITest.Novice` with `-noviceonly growth -novicecase 0..7`: a scripted, imperfect beginner (guards 4 blows in 10, dodges 3 in 10, three bandages, starting kit, attribute points half Strength and half Vitality), 20 attempts a case, one process a case. Alone, first-day grace off.
+
+| Campaigns won | Points | Day-two dens (6 single fights, then a Brute) | Three fights against pairs |
+|---:|---:|---:|---:|
+| 0 | 3 | 7 of 20 | 8 of 20 |
+| 1 | 6 | 10 of 20 | 14 of 20 |
+| 2 | 9 | 12 of 20 | 16 of 20 |
+| 3 | 12 | 13 of 20 | 17 of 20 |
+
+With 20 attempts a case, a difference of two or three survivors is within chance; the trend is not. The two routes differ in length, so compare down a column, not across. No case has a second player: teamwork itself is not measured.
+
+Day one (10 attempts): careful 8 of 10, reckless 1 of 10.
+
+Economy (`BeginnerCampaignCheck`, one run; an invulnerable beginner who gathers everything, so an upper bound): the caravan holds 1,142 of value after day one and is full at 1,183, against a first quota of 100. Later quotas: 140, 196, 274. The first campaign pays 266 gold at the half rate.

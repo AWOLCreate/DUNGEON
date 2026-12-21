@@ -47,6 +47,8 @@ public sealed partial class IronColossus : MonoBehaviour
     {
         Brain=GetComponent<MonsterBrain>();
         furnace=GetComponentInChildren<Light>();
+        // Its own fire, not one of the hall's torches: the deep's darkness must never choose it to be cold.
+        if(furnace)LightLife.Skip.Add(furnace);
         Live=this;
         PhaseOneAwake();
         PhaseTwoAwake();

@@ -25,9 +25,41 @@ public static partial class PhaseIIITest
         var args=System.Environment.GetCommandLineArgs();string only=args.SkipWhile(a=>a!="-noviceonly").Skip(1).FirstOrDefault();
         // Careful: guards, dodges and bandages. Reckless: swings and nothing else. Careful play should pay off.
         var profiles=new[]{("careful day one",DayOne,true,true),("reckless day one",DayOne,true,false),("careful day two",DayTwo,false,true)};
+        // -noviceonly growth: the first campaigns measured (never checked), the grace over. One adventurer alone against single dens and
+        // against pairs, with the attribute points of 0 to 3 campaigns won (half Strength, half Vitality) and the same starting kit.
+        if(only=="growth")
+        {
+            try
+            {
+                foreach(var (name,route) in new[]{("alone, dens of day two",DayTwo),("alone, pairs",Pairs)})
+                    for(int won=0;won<=3;won++)
+                    {
+                        // One case a process (-novicecase 0..7), so no case inherits another's wear, kit or wounds.
+                        int id=(route==Pairs?4:0)+won;
+                        if(args.Contains("-novicecase") && args.SkipWhile(a=>a!="-novicecase").Skip(1).First()!=id.ToString())continue;
+                        CharacterSkills.ResetCharacter();
+                        int points=CharacterProgress.StartPoints+won*CharacterProgress.CampaignReward; // with the points a new character starts with
+                        if(points>0)
+                        {
+                            if(points>CharacterSkills.UnspentPoints)CharacterSkills.AwardCampaign("novice-growth-"+won,points-CharacterSkills.UnspentPoints,out _);
+                            var add=new int[CharacterStats.Count];add[(int)CharacterStats.Attribute.Strength]=points-points/2;add[(int)CharacterStats.Attribute.Vitality]=points/2;
+                            if(!CharacterSkills.Allocate(add,out var why))Debug.LogError(why);
+                        }
+                        foreach(var _ in Wait(.3f))yield return null;
+                        noviceHealth=100+CharacterStats.HealthBonus(points/2);
+                        var run=NoviceSteps($"growth {name}, {won} campaigns won ({points} points)",route,false,true);
+                        while(run.MoveNext())yield return run.Current;
+                    }
+            }
+            finally{noviceHealth=100;NoviceGrace.Forced=false;CharacterSkills.ResetCharacter();CharacterSkills.UseStore(was);}
+            Check(NoviceSurvived.Count==(args.Contains("-novicecase")?1:8),"every measurement asked for was made");
+            yield break;
+        }
         try{foreach(var pr in profiles){if(only!=null && !pr.Item1.StartsWith(only))continue;var run=NoviceSteps(pr.Item1,pr.Item2,pr.Item3,pr.Item4);while(run.MoveNext())yield return run.Current;CharacterSkills.ResetCharacter();}}
         finally{NoviceGrace.Forced=false;CharacterSkills.ResetCharacter();CharacterSkills.UseStore(was);}
     }
+    static readonly string[][] Pairs={new[]{"Scavenger","Scavenger"},new[]{"Hound","Hound"},new[]{"Scavenger","Hound"}};
+    static int noviceHealth=100;
     static readonly Dictionary<string,int> NoviceSurvived=new();
     static IEnumerator NoviceSteps(string label,string[][] route,bool grace,bool careful)
     {
@@ -54,10 +86,12 @@ public static partial class PhaseIIITest
         };
         hp.Impact+=onImpact;Health.AnyDamage+=onDamage;
         bool trace=System.Environment.GetCommandLineArgs().Contains("-novicetrace");float nextTrace=0;
-        for(int seed=trace?1:0;seed<(trace?2:10);seed++)
+        for(int seed=trace?1:0;seed<(trace?2:label.StartsWith("growth")?20:10);seed++)
         {
+            // Every attempt starts with fresh gear.
+            foreach(var i in bag.items)if(i!=null)i.wear=0;
             Random.InitState(1000+seed);
-            hp.ConfigureState(100,100,false);
+            hp.ConfigureState(noviceHealth,noviceHealth,false);
             // Three bandages, as the Armory sells them; a careful beginner binds wounds between fights below 70 health.
             for(int i=bag.items.Count-1;i>=0;i--)if(bag.items[i].definition && bag.items[i].definition.id==Professions.Bandage)bag.Remove(i,bag.items[i].quantity);
             if(careful){var roll=Resources.LoadAll<ItemDefinition>("Loadout").First(d=>d.id==Professions.Bandage);bag.AddItem(roll.Create(3));}
@@ -131,6 +165,7 @@ public static partial class PhaseIIITest
         Debug.Log($"III novice {label} blows by source: "+string.Join(", ",bySource.OrderByDescending(kv=>kv.Value).Select(kv=>kv.Key+" "+kv.Value)));
         Debug.Log($"III novice {label} totals: {blows} blows for {blowDamage}, {ticks} status ticks for {tickDamage}, {swings} swings, {landed} landed, {dodges} dodges, {bandaged} bandages, {fightTime:F0} s fighting");
         NoviceSurvived[label]=survived;
+        if(label.StartsWith("growth"))Debug.Log($"III GROWTH {label}: survived {survived} of 20; {(blows>0?blowDamage/(float)blows:0):F1} a blow, {(landed>0?swings/(float)landed:0):F2} swings a hit, {bandaged} bandages, {fightTime:F0} s fighting");
         if(label=="careful day one")Check(survived>=7,$"a careful novice survives day one in at least 7 of 10 seeds ({survived} of 10)");
         if(label=="reckless day one")Check(survived<=NoviceSurvived.GetValueOrDefault("careful day one",10)-3,$"careful play pays off: a reckless novice survives day one at least 3 seeds fewer ({survived} of 10)");
         if(label=="careful day two")Debug.Log($"III novice day two without the grace: {survived} of 10 (measured)");
