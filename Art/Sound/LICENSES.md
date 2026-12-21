@@ -132,3 +132,11 @@ machine (C:\Users\Titan\MOSS-DUNGEON-Test, found by QA), so the heartbeat now co
   obligations. To use them instead, set InjuryTuning.asset > Heartbeat Source to Synthesized.
 - Checks: InjuryCheck measures each bracket from the scheduled beat times (80.0, 95.0, 115.0, 130.0 BPM) and confirms that
   the take playing is shorter than the beat. The listening pass is the person's.
+
+## Game over cutaway (2026-12-21): MOSS-SoundEffect takes
+- In the game: Assets/Resources/Resonance/GameOver/Go*.wav (GoWalkOut, GoPanelSlam x3, GoHeadsmanCreak, GoStageBed, GoBladeRelease x2,
+  GoShatter x2, GoBandSlam x2, GoDrone loop, GoUiSlam x2, GoTick x2), played by GameOver.cs on the interface bus.
+- Source: one generation per take by Art/Sound/moss_gameover.py (prompts and seeds in the script), run headless on the CPU with the
+  local MOSS-SoundEffect-v2.0 install (same model and Apache-2.0 licence as the heartbeat above). Raw takes and fitted copies in
+  Art/GameOverCutaway/review/audio. Fitting: onset trim, length cut, 2 ms fade-in, squared fade-out, DC removed, peak -1 dBFS,
+  16-bit PCM 48 kHz mono; the drone loop is crossfaded over 0.6 s.

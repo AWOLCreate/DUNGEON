@@ -556,8 +556,13 @@ public static partial class SuperCheck
         var stand=Vector3.Lerp(first.a,first.b,.5f)-first.Normal*3+Vector3.down*TrapTuning.Live.wireHeight;
         Feet(stand);p.transform.rotation=Quaternion.LookRotation(Flat(first.Mid-stand));
         yield return null;yield return null;
-        var cam=p.playerCamera;var vp=cam?cam.WorldToViewportPoint(first.Mid):Vector3.zero;
-        bool inView=vp.z>0 && vp.x>0 && vp.x<1 && vp.y>0 && vp.y<1 && TrapAnchors.Sight(cam.transform.position,first.Mid);
+        // The player looks down at it as anyone would (the cord lies near the floor; on a slope or stair it can be below a
+        // level view's lower edge): the camera is turned on the cord for the reading only and put back the same frame.
+        var cam=p.playerCamera;bool inView=false;float down=0;
+        if(cam){var keep=cam.transform.rotation;var look=first.Mid-cam.transform.position;down=Vector3.Angle(Flat(look),look);
+            cam.transform.rotation=Quaternion.LookRotation(look);var vp=cam.WorldToViewportPoint(first.Mid);cam.transform.rotation=keep;
+            inView=vp.z>0 && vp.x>0 && vp.x<1 && vp.y>0 && vp.y<1 && down<70 && TrapAnchors.Sight(cam.transform.position,first.Mid);}
+        Data($"WIRE {first.id}: looked {down:F0} degrees down at it from 3 m, line of sight {(cam && TrapAnchors.Sight(cam.transform.position,first.Mid))}, eye {(cam?cam.transform.position:Vector3.zero):F2}, cord {first.Mid:F2}");
         Feet(first.Slack.transform.position-first.Along*(first.Slack==first.anchorA?-1:1)*.9f+Vector3.down*TrapTuning.Live.wireHeight);
         string verb=first.Slack.Verb(p);bool off=first.Slack.Use(p);
         foreach(var x in Across(first,-1.6f,1.6f,.02f))yield return x;

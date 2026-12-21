@@ -10,6 +10,10 @@ using UnityEngine.SceneManagement;
 // is drawn, so no frame rate shows a blade any lower. Nothing past the cut is shown. Then the Game Over screen.
 // Screen goes straight to that screen (a relaunch, or a skip after the scene has been seen once).
 // The stage renders into a texture drawn in front of every other interface, so no HUD shows over it.
+// The 2D cutaway (December 21, 2026; GameOverCutaway.cs draws it): before the stage, two Ember Silhouette shots, the walk
+// out of the guild and the blade/headsman/face panels, then a hard cut into the 3D stage. At the cut, the last frame
+// shown is tinted lapis and shattered, and a slanted GAME OVER band slams across it. The Game Over screen
+// follows in that look. The cut itself is unchanged: decided before the frame is drawn, at CutLine.
 public sealed class GameOver : MonoBehaviour
 {
     static GameOver live;
@@ -19,8 +23,10 @@ public sealed class GameOver : MonoBehaviour
     public const string SeenKey="Dungeon.GameOver.Seen";
     // Skippable once the scene has been watched to the end (kept like a setting: a fresh profile does not forget it).
     public static bool SkipAllowed=>PlayerPrefs.GetInt(SeenKey,0)==1;
-    public const float FadeIn=1.2f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutMargin=.25f,Black=.8f,NeckY=.95f,NeckRadius=.07f,BladeZ=-.05f;
-    public enum Phase{Hold,Drop,Black,Screen}
+    // FadeIn: no fade any more (shot 2 cuts hard into the stage); the caption waits this long. Black: the cut-in's length.
+    public const float FadeIn=.3f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutMargin=.25f,Black=.95f,NeckY=.95f,NeckRadius=.07f,BladeZ=-.05f;
+    public const float Intro=GameOverCutaway.Length;
+    public enum Phase{Intro,Hold,Drop,Black,Screen}
 
     // Read by the trial.
     public static float LowestShown=float.MaxValue;
@@ -34,15 +40,37 @@ public sealed class GameOver : MonoBehaviour
     public static Camera StageCamera=>live?live.cam:null;
     // Trials only: show the stage again after the cut, as it stood, to photograph it.
     public static void Reveal(){if(live && live.stage)live.stage.gameObject.SetActive(true);}
+    // The cut-in: the frame it shattered (null when no 3D frame had been shown, as after a skip in the 2D shots) and where
+    // the blades stood in it. Read by the trial.
+    public static bool Shattered=>live && live.shatter!=null;
+    public static float ShatteredBlade=>live?live.frozenBlade:float.MaxValue;
+    public static int ArtLoaded {get;private set;}
+    public static float StartedAt=>live?live.started:0;
+    public static float StageAt=>live?live.stageAt:0;
+    public static float CutAt=>live?live.cutAt:0;
+    public static float ShownAt=>live?live.shownAt:0;
+    // Trials only: what Enter does, without a keyboard.
+    public static void RequestSkip(){skipRequested=true;}
+    static bool skipRequested;
+    // Trials only: paint the scene as it stands at time `at` into a texture (batch mode draws no IMGUI).
+    public static void PaintTo(RenderTexture target,float at)
+    {
+        if(!live || !target)return;
+        UiGuild.Begin(target);
+        GL.Clear(true,true,Color.black);
+        live.Paint(at,target.width,target.height);
+        UiGuild.End();
+    }
 
-    Phase phase;float started,dropAt,cutAt,shownAt;
+    Phase phase;float started,stageAt,dropAt,cutAt,shownAt;
     string summary="";
     Camera cam;RenderTexture rt;
     Transform stage;
     readonly List<Transform> blades=new();
     readonly List<Light> torches=new();
     bool skipped;
-    GUIStyle body,button;
+    int framesShown;float frozenBlade=float.MaxValue;
+    GameOverCutaway.Shatter shatter;
 
     // Who stands in the party now: this machine's player and every other player's body.
     public static List<GameObject> Party()
@@ -61,14 +89,15 @@ public sealed class GameOver : MonoBehaviour
         if(visuals.Count==0)visuals.Add(null); // nobody found (a test scene): the scene still has its one place
         var g=Open(summary);
         g.Build(visuals);
+        g.IntroSound();
         if(SkipAllowed && Skipping())g.CutNow(true);
     }
     public static void Screen(string summary)
     {
         if(live){live.summary=summary;if(live.phase<Phase.Black)live.CutNow(true);return;}
         var g=Open(summary);
-        g.phase=Phase.Screen;g.shownAt=Time.unscaledTime;
-        AudioCuePlayer.UI("Lost");
+        g.phase=Phase.Screen;g.shownAt=g.cutAt=Time.unscaledTime;
+        g.ScreenSound(true);
     }
     static GameOver Open(string summary)
     {
@@ -78,14 +107,22 @@ public sealed class GameOver : MonoBehaviour
         SceneManager.SetActiveScene(scene);
         var go=new GameObject("Game over");
         live=go.AddComponent<GameOver>();
-        live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Hold;
+        live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Intro;
+        ArtLoaded=GameOverCutaway.Preload();
         foreach(var s in before)if(s.isLoaded)SceneManager.UnloadSceneAsync(s);
         LowestShown=float.MaxValue;Cut=false;Figures=Guillotines=0;ContactTop=NeckY+NeckRadius;
         Time.timeScale=1;
         Cursor.lockState=CursorLockMode.None;Cursor.visible=false;
         return live;
     }
-    void OnDestroy(){if(live==this)live=null;if(rt){rt.Release();Destroy(rt);}}
+    void OnDestroy()
+    {
+        if(live==this)live=null;
+        Hush(ref walkOut);Hush(ref stageBed);Hush(ref bladeRush);Hush(ref drone);
+        if(rt){rt.Release();Destroy(rt);}
+        if(shatter!=null && shatter.frame)Destroy(shatter.frame);
+        GameOverCutaway.Release();
+    }
 
     // ---- The stage ------------------------------------------------------------------------------------------------------
     const float Spacing=1.7f;
@@ -122,6 +159,7 @@ public sealed class GameOver : MonoBehaviour
         cam.fieldOfView=42;cam.nearClipPlane=.05f;cam.farClipPlane=60;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
         rt=new RenderTexture(Mathf.Max(64,UnityEngine.Screen.width),Mathf.Max(64,UnityEngine.Screen.height),24){name="Game over",antiAliasing=4};
         cam.targetTexture=rt;
+        cam.enabled=false; // the 2D shots play first; the stage is drawn from the first frame after them
     }
     void Guillotine(float x,Material wood,Material dark,Material iron,Transform visual)
     {
@@ -241,25 +279,39 @@ public sealed class GameOver : MonoBehaviour
     }
 
     // ---- Time -----------------------------------------------------------------------------------------------------------
-    static bool Skipping()=>GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || GameKeys.Down(KeyCode.Escape);
+    static bool Skipping(){if(skipRequested){skipRequested=false;return true;}return GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || GameKeys.Down(KeyCode.Escape);}
     public float BladeBottom=>blades.Count>0?blades[0].position.y:float.MaxValue;
     void CutNow(bool skip)
     {
         if(phase>=Phase.Black)return;
         skipped|=skip;
+        // The frame to shatter is the one already on the screen: the stage texture still holds it, because this frame's
+        // render never happens (the camera goes off here, in Update, before anything is drawn). Its blades stood above the cut
+        // line, or the cut would have come a frame sooner. No 3D frame shown yet (a skip during the 2D shots): no shatter.
+        if(framesShown>0 && rt && shatter==null)
+        {
+            var frame=GameOverCutaway.Duotone(rt);
+            if(frame){shatter=new GameOverCutaway.Shatter(frame);frozenBlade=LowestShown;}
+        }
         phase=Phase.Black;cutAt=Time.unscaledTime;Cut=true;
         if(cam)cam.enabled=false;
         if(stage)stage.gameObject.SetActive(false);
+        CutSound();
     }
     void Update()
     {
         float now=Time.unscaledTime,t=now-started;
+        FireCues(now);
         if(phase<Phase.Black && SkipAllowed && t>.2f && Skipping()){CutNow(true);return;}
         switch(phase)
         {
+            case Phase.Intro:
+                // Shot 2 cuts hard into the stage: no black between them.
+                if(t>=Intro){phase=Phase.Hold;stageAt=now;if(cam)cam.enabled=true;Hush(ref walkOut);stageBed=Sound("GoStageBed",.45f);}
+                break;
             case Phase.Hold:
                 if(cam)cam.transform.position+=cam.transform.forward*(.08f*Time.unscaledDeltaTime);
-                if(t>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;}
+                if(now-stageAt>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;bladeRush=Sound("GoBladeRelease",.6f);}
                 break;
             case Phase.Drop:
             {
@@ -273,21 +325,24 @@ public sealed class GameOver : MonoBehaviour
             case Phase.Black:
                 if(now-cutAt>=(skipped?.25f:Black))
                 {
-                    phase=Phase.Screen;shownAt=now;
+                    phase=Phase.Screen;shownAt=now;ScreenSound(false);
                     if(!skipped){PlayerPrefs.SetInt(SeenKey,1);PlayerPrefs.Save();}
-                    AudioCuePlayer.UI("Lost");
                     Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
                 }
                 break;
             case Phase.Screen:
                 Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-                if(now-shownAt>1.2f && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)))StartOver();
+                if(GameKeys.Down(KeyCode.LeftArrow)||GameKeys.Down(KeyCode.RightArrow)||GameKeys.Down(KeyCode.UpArrow)||GameKeys.Down(KeyCode.DownArrow)||GameKeys.Down(KeyCode.Tab)||GameKeys.Down(KeyCode.A)||GameKeys.Down(KeyCode.D)){focus=1-focus;Sound("GoTick",.25f);}
+                if(now-shownAt>1.2f && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)))Choose();
                 break;
         }
         foreach(var l in torches)if(l)l.intensity=2.4f+.35f*Mathf.PerlinNoise(now*3.1f,l.transform.position.x);
     }
     // What the camera is about to draw this frame: the trial reads the lowest blade ever shown.
-    void LateUpdate(){if(cam && cam.enabled && stage && stage.gameObject.activeInHierarchy)LowestShown=Mathf.Min(LowestShown,BladeBottom);}
+    void LateUpdate()
+    {
+        if(cam && cam.enabled && stage && stage.gameObject.activeInHierarchy){LowestShown=Mathf.Min(LowestShown,BladeBottom);framesShown++;}
+    }
     // A fresh profile, as New Game makes one: the save is set aside (never deleted) and play begins again at camp.
     public static void StartOver()
     {
@@ -296,46 +351,141 @@ public sealed class GameOver : MonoBehaviour
         TitleScreen.NewGame();
     }
 
+    // ---- Sound ----------------------------------------------------------------------------------------------------------
+    // MOSS-SoundEffect cues (Assets/Resources/Resonance/GameOver, made by Art/Sound/moss_gameover.py), all on the interface
+    // bus. Each bed stops dead on the hard cut that ends its shot; the blade's rush stops dead at the cut line.
+    readonly List<(float at,string key,float gain)> cues=new();
+    AudioSource walkOut,stageBed,bladeRush,drone;
+    void Cue(float at,string key,float gain)=>cues.Add((at,key,gain));
+    static AudioSource Sound(string key,float gain,bool loop=false)=>AudioCuePlayer.Has(key)?AudioCuePlayer.Play(key,default,Bus.UI,gain,loop,40):null;
+    // Only a voice still playing this scene's clip is stopped (the pool may have handed it to another sound since).
+    static void Hush(ref AudioSource s){if(s && s.isPlaying && s.clip && s.clip.name.StartsWith("Go"))s.Stop();s=null;}
+    void FireCues(float now){for(int i=cues.Count-1;i>=0;i--)if(now>=cues[i].at){var c=cues[i];cues.RemoveAt(i);Sound(c.key,c.gain);}}
+    void IntroSound()
+    {
+        walkOut=Sound("GoWalkOut",.5f);
+        float shot2=started+GameOverCutaway.Shot1;
+        foreach(var at in GameOverCutaway.PanelAt)Cue(shot2+at+.05f,"GoPanelSlam",.6f);
+        Cue(shot2+GameOverCutaway.PanelAt[1]+.02f,"GoHeadsmanCreak",.42f);
+    }
+    void CutSound()
+    {
+        cues.Clear();
+        Hush(ref walkOut);Hush(ref stageBed);Hush(ref bladeRush);
+        if(shatter!=null)Sound("GoShatter",.7f);
+        Cue(cutAt+.17f,"GoBandSlam",.75f); // as GAME OVER lands on the band
+    }
+    void ScreenSound(bool direct)
+    {
+        float at=Time.unscaledTime;
+        if(direct)Cue(at+.17f,"GoBandSlam",.75f);
+        Sound("GoUiSlam",.45f);
+        Cue(at+.25f,"GoTick",.35f);Cue(at+.31f,"GoTick",.35f);
+        drone=Sound("GoDrone",.28f,true);
+    }
+
+    // ---- Drawing --------------------------------------------------------------------------------------------------------
     void OnGUI()
     {
         GUI.depth=-1000;
-        float now=Time.unscaledTime;
-        var old=GUI.color;
-        // The stage, in front of every other interface; black over it while it fades in.
-        if(phase<Phase.Black && rt)
+        var old=GUI.color;var matrix=GUI.matrix;
+        GUI.color=Color.white;
+        Paint(Time.unscaledTime,UnityEngine.Screen.width,UnityEngine.Screen.height);
+        GUI.matrix=matrix;GUI.color=old;
+    }
+    // Everything the player sees, in either of UiGuild's backends. Sizes are pixels of a 1080-high reference times u.
+    void Paint(float now,float W,float H)
+    {
+        float u=H/1080f;
+        var full=new Rect(0,0,W,H);
+        if(phase==Phase.Intro)
         {
-            GUI.color=Color.white;
-            GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),rt,ScaleMode.ScaleAndCrop,false);
-            float fade=1-Mathf.Clamp01((now-started)/FadeIn);
-            if(fade>0){GUI.color=new Color(0,0,0,fade);GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);}
-            float s0=UnityEngine.Screen.height/1080f;
-            body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
-            var m0=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s0,s0,1));
-            float w0=UnityEngine.Screen.width/s0;
-            float caption=Mathf.Clamp01((now-started-FadeIn)/1.2f)*(phase==Phase.Hold?1:0);
-            if(caption>0){GUI.color=new Color(1,1,1,caption*.85f);GUI.Label(new Rect(w0*.5f-420,960,840,40),"The guild's quota went unpaid.",body);}
-            if(SkipAllowed){GUI.color=new Color(1,1,1,.5f);GUI.Label(new Rect(w0-360,1030,340,30),"Enter  skip",new GUIStyle(body){alignment=TextAnchor.UpperRight,fontSize=18});}
-            GUI.matrix=m0;GUI.color=old;
+            float t=now-started;
+            if(t<GameOverCutaway.Shot1)GameOverCutaway.DrawShot1(t,W,H);
+            else GameOverCutaway.DrawShot2(t-GameOverCutaway.Shot1,W,H);
+            SkipHint(W,H,u);
             return;
         }
-        GUI.color=Color.black;
-        GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);
-        if(phase!=Phase.Screen){GUI.color=old;return;}
-        float a=Mathf.Clamp01((now-shownAt)/1.2f);
-        float s=UnityEngine.Screen.height/1080f;
-        var matrix=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
-        float w=UnityEngine.Screen.width/s;
-        body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
-        button??=new GUIStyle(GUI.skin.button){fontSize=24};
-        GUI.color=new Color(1,1,1,a);
-        UiGuild.Text(w*.5f,330,"Game over",72,UiGuild.Bone,true,0);
-        UiGuild.Rule(w*.5f-220,430,440,1,UiGuild.Ember);
-        GUI.Label(new Rect(w*.5f-440,460,880,70),summary,body);
-        GUI.Label(new Rect(w*.5f-440,530,880,90),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",body);
-        GUI.enabled=a>=1;
-        if(GUI.Button(new Rect(w*.5f-330,660,320,56),"Start over   [Enter]",button))StartOver();
-        if(GUI.Button(new Rect(w*.5f+10,660,320,56),"Quit",button))Application.Quit();
-        GUI.enabled=true;
-        GUI.matrix=matrix;GUI.color=old;
+        if(phase<Phase.Black)
+        {
+            UiGuild.Fill(full,Color.black);
+            if(rt)
+            {
+                float a=(float)rt.width/rt.height,w=W,h=W/a;if(h<H){h=H;w=H*a;}
+                UiGuild.Draw(new Rect((W-w)*.5f,(H-h)*.5f,w,h),rt,new Rect(0,0,1,1),Color.white);
+            }
+            float k=GameOverCutaway.Slam(now-stageAt-FadeIn,.1f);
+            if(k>=0 && phase==Phase.Hold)
+            {
+                float size=Mathf.Round(30*u);
+                UiGuild.TextOverWorld(W*.5f-(1-k)*W*.5f,H-130*u,"By order of the guild.",size,UiGuild.Bone,false,0);
+            }
+            SkipHint(W,H,u);
+            return;
+        }
+        // The cut-in, then the screen in its look.
+        UiGuild.Fill(full,Color.black);
+        float tc=now-cutAt;
+        // The band lands 0.14 s after the cut: from there the shattered frame sits dimmed under the lettering.
+        const float bandAt=.04f;
+        bool landed=tc>=bandAt+.14f;
+        shatter?.Draw(tc,W,H,landed?.62f:1);
+        var L=GameOverCutaway.Measure(W,H,summary);
+        if(landed)GameOverCutaway.DrawWall(tc,L);
+        GameOverCutaway.DrawBand(tc-bandAt,L);
+        // A pale flash on the break, two or three frames.
+        if(shatter!=null && tc<.07f)UiGuild.Fill(full,UiGuild.A(UiGuild.Bone,.55f*(1-tc/.07f)));
+        if(phase!=Phase.Screen)return;
+        float ts=now-shownAt;
+        // The info panel: black, a lapis stripe on its leading edge, what was owed and the save note.
+        float k0=GameOverCutaway.Slam(ts,.08f);
+        if(k0>=0)
+        {
+            float dx=(1-k0)*W*.7f;
+            UiGuild.Fill(new Rect(L.panel.x+dx,L.panel.y,L.panel.width,L.panel.height),UiGuild.A(Color.black,.9f));
+            UiGuild.Fill(new Rect(L.panel.x+dx,L.panel.y,L.stripe,L.panel.height),GameOverCutaway.Lapis);
+        }
+        float k1=GameOverCutaway.Slam(ts-.03f);
+        if(k1>=0)
+        {
+            float lh=UiGuild.LineHeight(L.summarySize),dx=(1-k1)*W*.6f;
+            for(int i=0;i<L.summaryLines.Count;i++)UiGuild.Text(L.summary.x+dx,L.summary.y+i*lh,L.summaryLines[i],L.summarySize,UiGuild.Bone,true);
+        }
+        float k2=GameOverCutaway.Slam(ts-.08f);
+        if(k2>=0)
+        {
+            float lh=UiGuild.LineHeight(L.noteSize),dx=(1-k2)*W*.6f;
+            for(int i=0;i<L.noteLines.Count;i++)UiGuild.Text(L.note.x+dx,L.note.y+i*lh,L.noteLines[i],L.noteSize,UiGuild.Silver);
+        }
+        bool ready=ts>=1.2f;
+        // Mouse: hovering a choice focuses it (only when the pointer moves, so the keys keep their choice).
+        if(!UiGuild.Offscreen && Event.current!=null && Event.current.type==EventType.MouseMove)
+        {
+            var m=Event.current.mousePosition;
+            if(L.Drawn(L.start).Contains(m))focus=0;else if(L.Drawn(L.quit).Contains(m))focus=1;
+        }
+        float k3=GameOverCutaway.Slam(ts-.16f),k4=GameOverCutaway.Slam(ts-.22f);
+        if(k3>=0)GameOverCutaway.Plate(new Rect(L.start.x+(1-k3)*W*.6f,L.start.y,L.start.width,L.start.height),focus==0,ready,GameOverCutaway.StartLabel,L.buttonSize);
+        if(k4>=0)GameOverCutaway.Plate(new Rect(L.quit.x+(1-k4)*W*.6f,L.quit.y,L.quit.width,L.quit.height),focus==1,ready,GameOverCutaway.QuitLabel,L.buttonSize);
+        if(GameOverCutaway.Slam(ts-.3f)>=0)UiGuild.Text(L.hint.x,L.hint.y,GameOverCutaway.Hint,L.hintSize,UiGuild.A(UiGuild.Silver,ready?.75f:.35f));
+        if(!UiGuild.Offscreen && ready)
+        {
+            if(GUI.Button(L.Drawn(L.start),GUIContent.none,GUIStyle.none)){focus=0;Choose();}
+            if(GUI.Button(L.Drawn(L.quit),GUIContent.none,GUIStyle.none)){focus=1;Choose();}
+        }
+    }
+    // The focused choice: 0 start over (the default), 1 quit. Keys and mouse share it.
+    int focus;
+    public static int Focus=>live?live.focus:-1;
+    void Choose()
+    {
+        Sound("GoTick",.4f);
+        if(focus==0)StartOver();else Application.Quit();
+    }
+    void SkipHint(float W,float H,float u)
+    {
+        if(!SkipAllowed)return;
+        float size=Mathf.Round(18*u);
+        UiGuild.Text(W-28*u,H-44*u,"Enter  skip",size,UiGuild.A(UiGuild.Silver,.7f),false,1);
     }
 }
