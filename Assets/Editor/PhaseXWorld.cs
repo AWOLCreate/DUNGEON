@@ -187,6 +187,7 @@ public static class PhaseXWorld
             o.AddComponent<MeshRenderer>().sharedMaterials=mats;
             var far=all.FirstOrDefault(f=>f.name==mesh.name+"_LOD1");
             if(far)HollowdeepArt.AddLod(o,far.sharedMesh,far.GetComponent<MeshRenderer>().sharedMaterials.Select(Paint).ToArray());
+            HollowdeepArt.Remade(o);
             pieces.Add(PrefabUtility.SaveAsPrefabAsset(o,KitDir+o.name+".prefab"));
             Object.DestroyImmediate(o);
         }

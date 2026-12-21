@@ -88,6 +88,7 @@ public static class PhaseXProps
                 o.AddComponent<MeshFilter>().sharedMesh=f.sharedMesh;
                 o.AddComponent<MeshRenderer>().sharedMaterials=Slots(f).Select(s=>Paint(s)).ToArray();
                 if(meshes.TryGetValue(name+"_LOD1",out var far))HollowdeepArt.AddLod(o,far.sharedMesh,Slots(far).Select(s=>Paint(s)).ToArray());
+                HollowdeepArt.Remade(o);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(o,PropDir+name+".prefab");
                 Object.DestroyImmediate(o);
                 props.Add(prefab);kit[name]=prefab;

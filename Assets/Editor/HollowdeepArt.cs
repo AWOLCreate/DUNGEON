@@ -72,4 +72,53 @@ public static class HollowdeepArt
         group.fadeMode=LODFadeMode.None;
         group.RecalculateBounds();
     }
+
+    // Pixal3D remakes (Art/PhaseX/Hollowdeep/Pixal3D/<Name>.fbx from propfit.py, fitted to the hand-built piece's slot).
+    // When one exists, the piece's prefab takes the remade mesh, its distance mesh and its own PBR material instead of the
+    // hand-built ones; the importers call this for every piece, so a rerun keeps the remakes.
+    public const string RemadeDir="Assets/Resources/World/Hollowdeep/Remade/";
+    static string RemadeSource(string name)=>new[]{"Art/PhaseX/Hollowdeep/Pixal3D/","../Art/PhaseX/Hollowdeep/Pixal3D/"}.Select(d=>d+name+".fbx").FirstOrDefault(File.Exists);
+    public static bool Remade(GameObject o)
+    {
+        var src=RemadeSource(o.name);
+        if(src==null)return false;
+        if(!AssetDatabase.IsValidFolder("Assets/Resources/World/Hollowdeep/Remade"))AssetDatabase.CreateFolder("Assets/Resources/World/Hollowdeep","Remade");
+        var fbx=RemadeDir+o.name+".fbx";
+        File.Copy(src,fbx,true);AssetDatabase.ImportAsset(fbx,ImportAssetOptions.ForceUpdate);
+        var importer=(ModelImporter)AssetImporter.GetAtPath(fbx);
+        if(!importer.isReadable || importer.materialImportMode!=ModelImporterMaterialImportMode.None)
+        {importer.isReadable=true;importer.materialImportMode=ModelImporterMaterialImportMode.None;importer.SaveAndReimport();}
+        var meshes=AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>().ToArray();
+        var near=meshes.FirstOrDefault(m=>m.name==o.name);var far=meshes.FirstOrDefault(m=>m.name==o.name+"_LOD1");
+        if(!near){Debug.LogError("HD remade "+o.name+": no mesh in "+fbx+" ("+string.Join(",",AssetDatabase.LoadAllAssetsAtPath(fbx).Select(x=>x.GetType().Name+":"+x.name))+")");return false;}
+        var path=RemadeDir+o.name+".mat";
+        var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(!m){m=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}
+        string Map(string suffix,bool normal)=>File.Exists(RemadeDir+o.name+suffix+".png")?RemadeDir+o.name+suffix+".png":null;
+        Texture2D Load(string p,bool normal,bool linear)
+        {
+            if(p==null)return null;
+            var ti=(TextureImporter)AssetImporter.GetAtPath(p);
+            if(ti && (ti.textureType!=(normal?TextureImporterType.NormalMap:TextureImporterType.Default) || ti.sRGBTexture==linear || ti.maxTextureSize!=1024))
+            {ti.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;ti.sRGBTexture=!linear;ti.maxTextureSize=1024;
+             ti.wrapMode=TextureWrapMode.Clamp;ti.textureCompression=TextureImporterCompression.Compressed;ti.SaveAndReimport();}
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+        }
+        var albedo=Load(Map("_Base",false),false,false);var mask=Load(Map("_Mask",false),false,true);var bump=Load(Map("_Normal",true),true,true);
+        m.SetTexture("_BaseMap",albedo);m.SetColor("_BaseColor",Color.white);
+        m.SetTexture("_MetallicGlossMap",mask);m.SetFloat("_Metallic",1);m.SetFloat("_Smoothness",1);m.SetFloat("_SmoothnessTextureChannel",0);
+        if(mask){m.EnableKeyword("_METALLICSPECGLOSSMAP");m.SetTexture("_OcclusionMap",mask);m.SetFloat("_OcclusionStrength",1);m.EnableKeyword("_OCCLUSIONMAP");}
+        if(bump){m.SetTexture("_BumpMap",bump);m.SetFloat("_BumpScale",1);m.EnableKeyword("_NORMALMAP");}
+        m.enableInstancing=true;EditorUtility.SetDirty(m);
+        var mats=new[]{m};
+        o.GetComponent<MeshFilter>().sharedMesh=near;o.GetComponent<MeshRenderer>().sharedMaterials=mats;
+        var lod=o.transform.Find("LOD1");
+        if(far)
+        {
+            if(!lod){AddLod(o,far,mats);}
+            else{lod.GetComponent<MeshFilter>().sharedMesh=far;lod.GetComponent<MeshRenderer>().sharedMaterials=mats;o.GetComponent<LODGroup>().RecalculateBounds();}
+        }
+        Debug.Log($"HD remade {o.name}: {near.triangles.Length/3} tris, LOD1 {(far?far.triangles.Length/3:0)}, size {near.bounds.size.x:0.00} x {near.bounds.size.y:0.00} x {near.bounds.size.z:0.00}");
+        return true;
+    }
 }
