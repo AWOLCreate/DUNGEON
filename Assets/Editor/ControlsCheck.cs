@@ -199,7 +199,7 @@ public static class ControlsCheck
         // Feint on its own key: Q is draw and sheathe only, and the feint key never sheathes.
         Ok(ControlBindings.Rebind(ControlAction.Feint,KeyCode.Mouse3,out said) && !ControlBindings.FeintSharesDraw && ControlBindings.Key(ControlAction.Draw)==KeyCode.Q,$"feint moves to a side mouse button ({said})");
         Ok(Row("Feint")=="Mouse 4" && Row("Draw / sheathe")=="Q","the Controls page shows feint and draw / sheathe apart");
-        foreach(var _ in Drawn(false))yield return null;
+        foreach(var _ in Drawn(true))yield return null;
         foreach(var _ in Press(ControlAction.Feint))yield return null;
         foreach(var _ in Settle())yield return null;
         bool feintKept=Hand()!=null && !Hand().sheathed;
@@ -208,7 +208,7 @@ public static class ControlsCheck
         foreach(var _ in Settle())yield return null;
         Ok(feintKept && Hand()!=null && Hand().sheathed,"the feint key alone never sheathes; Q alone does");
         for(float until=Time.time+6;combat.Stamina<99f && Time.time<until;)yield return null;
-        foreach(var _ in Drawn(false))yield return null;
+        foreach(var _ in Drawn(true))yield return null;
         combat.Press();
         for(float until=Time.time+2;combat.Phase!=CombatPhase.Startup && combat.Phase!=CombatPhase.Charging && Time.time<until;)yield return null;
         feints=combat.Feints;
