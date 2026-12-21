@@ -322,6 +322,8 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
             ClimbGesture.After(this);
             // The cast, carry and climb poses are laid over the limited hand: the thumb tips are held to their hinge last.
             gait?.LimitTips();
+            // A shield guard lifts the shield arm over everything above (DungeonGait.ShieldGuardArm).
+            gait?.ShieldGuardArm();
         }
     }
 }

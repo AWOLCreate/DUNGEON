@@ -19,6 +19,8 @@ public readonly struct ExecutionVariant
     public readonly float standoff, lunge, pace, impact, stop, weight, recovery, aim;
     public ExecutionVariant(ExecutionFamily f,ExecutionShape s,bool two,string n,string c,float standoff,float lunge,float pace,float impact,float stop,float weight,float recovery,float aim)
     {family=f;shape=s;twoHanded=two;name=n;clip=c;this.standoff=standoff;this.lunge=lunge;this.pace=pace;this.impact=impact;this.stop=stop;this.weight=weight;this.recovery=recovery;this.aim=aim;}
+    // The same variant with another pose and name (ExecutionStyles: how the body was broken refines the weapon's finish).
+    public ExecutionVariant With(string c,string n)=>new(family,shape,twoHanded,string.IsNullOrEmpty(n)?name:n,string.IsNullOrEmpty(c)?clip:c,standoff,lunge,pace,impact,stop,weight,recovery,aim);
     public override string ToString()=>$"{name} ({family}{(twoHanded?" 2H":"")}, {shape})";
 }
 

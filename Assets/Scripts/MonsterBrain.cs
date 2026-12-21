@@ -47,6 +47,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         poise=0;
         if(posture.Press(pressure,point))
         {
+            BrokeBy(BreakCause.Clash);
             parried=true;resume=posture.Until;immune=resume+.55f;
             Enter(HuntState.Stagger);
             return;
@@ -186,7 +187,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(move!=Strike || State!=HuntState.Active)return;
         parries++;
         parried=true;
-        resume=posture.Press(posture.parry,Eye)?posture.Until:Time.time+move.opening;
+        bool broke=posture.Press(posture.parry,Eye);
+        if(broke)BrokeBy(BreakCause.Parry);
+        resume=broke?posture.Until:Time.time+move.opening;
         immune=resume+.55f;
         Enter(HuntState.Stagger);
     }
@@ -281,6 +284,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         bool cracked=StatusBearer.Struck(this,hit);
         if(posture.Hit(hit) || cracked)
         {
+            if(posture.Broken)BrokeBy(ExecutionStyles.Cause(this,hit));
             parried=true;poise=0;resume=posture.Until;immune=resume+.55f;
             Enter(HuntState.Stagger);entered=Time.time;
             Stun(CombatTuning.Live.stopBreak);

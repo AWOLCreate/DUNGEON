@@ -21,7 +21,9 @@ The full list is in game under **K**, then the Controls tab. Every key marked *r
 | Crouch (slides if you are sprinting) | Left Ctrl (rebindable) |
 | Jump | Space (rebindable) |
 | Attack (hold to charge) | Left mouse. Move the mouse as you swing to choose the direction |
-| Guard (a guard timed on the hit is a perfect guard) | Right mouse (rebindable) |
+| Guard (a guard timed on the hit is a perfect guard; with a shield worn, the shield is raised) | Right mouse (rebindable) |
+| Bow: aim (narrows the view; aimed arrows fly true). A bow cannot guard | Right mouse (rebindable) |
+| Bow: draw arrow (hold to pull, longer for a harder shot; release to loose) | Left mouse (rebindable) |
 | Dodge | Left Alt (rebindable) |
 | Feint (during a wind-up) | Q (rebindable) |
 | Draw / sheathe weapon | Q (rebindable) |

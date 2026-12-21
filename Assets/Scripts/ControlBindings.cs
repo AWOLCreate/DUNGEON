@@ -12,7 +12,10 @@ using UnityEngine.InputSystem.Controls;
 // (ApplyBindingOverride on the player's own action asset); the gamepad bindings stay as they are.
 // Item 4: draw / sheathe is its own control. It shares Q with feint by default (the deliberate overlap); the two are the
 // only pair allowed one key. A player who moves feint elsewhere leaves Q as draw and sheathe only.
-public enum ControlAction { Forward, Back, Left, Right, Jump, Sprint, Crouch, Dodge, Guard, Feint, Draw, Finish, Use, PickUp, Drop, Inventory, Skills }
+// Bow controls (2026-12-21): a bow never guards. Aim (right mouse by default, shared with guard: which one answers depends
+// on what is in hand) zooms the view and steadies the shot. Draw arrow (left mouse by default, the attack button) is held
+// to pull the string, the longer the harder the shot, and released to loose. Both can be rebound like the rest.
+public enum ControlAction { Forward, Back, Left, Right, Jump, Sprint, Crouch, Dodge, Guard, Feint, Draw, Finish, Use, PickUp, Drop, Inventory, Skills, Aim, DrawBow }
 
 public static class ControlBindings
 {
@@ -24,7 +27,7 @@ public static class ControlBindings
         ControlAction.Jump=>"Jump",ControlAction.Sprint=>"Sprint",ControlAction.Crouch=>"Crouch",ControlAction.Dodge=>"Dodge",
         ControlAction.Guard=>"Guard",ControlAction.Feint=>"Feint",ControlAction.Draw=>"Draw / sheathe",ControlAction.Finish=>"Finishing strike",
         ControlAction.Use=>"Use",ControlAction.PickUp=>"Pick up",ControlAction.Drop=>"Drop",ControlAction.Inventory=>"Inventory",
-        ControlAction.Skills=>"Skills & Magic",_=>a.ToString()
+        ControlAction.Skills=>"Skills & Magic",ControlAction.Aim=>"Aim (bow)",ControlAction.DrawBow=>"Draw arrow (bow)",_=>a.ToString()
     };
     // Today's layout. Dodge, feint and the finishing strike come from the combat tuning, as they always have.
     public static KeyCode Default(ControlAction a)
@@ -37,7 +40,8 @@ public static class ControlBindings
             ControlAction.Dodge=>r?r.dodgeKey:KeyCode.LeftAlt,ControlAction.Guard=>KeyCode.Mouse1,
             ControlAction.Feint=>r?r.feintKey:KeyCode.Q,ControlAction.Draw=>KeyCode.Q,ControlAction.Finish=>r?r.executeKey:KeyCode.X,
             ControlAction.Use=>KeyCode.E,ControlAction.PickUp=>KeyCode.F,ControlAction.Drop=>KeyCode.G,
-            ControlAction.Inventory=>KeyCode.I,ControlAction.Skills=>KeyCode.K,_=>KeyCode.None
+            ControlAction.Inventory=>KeyCode.I,ControlAction.Skills=>KeyCode.K,
+            ControlAction.Aim=>KeyCode.Mouse1,ControlAction.DrawBow=>KeyCode.Mouse0,_=>KeyCode.None
         };
     }
     // The Starter Assets actions these controls drive, and the default path of the keyboard binding each one replaces.
@@ -72,8 +76,13 @@ public static class ControlBindings
     }
     public static KeyCode Key(ControlAction a)=>Saved.TryGetValue(a,out var k)?k:Default(a);
     public static bool Changed=>Saved.Count>0;
-    static bool Shareable(ControlAction a,ControlAction b)=>(a==ControlAction.Feint && b==ControlAction.Draw) || (a==ControlAction.Draw && b==ControlAction.Feint);
+    // Feint and draw / sheathe may share a key (item 4); so may guard and aim, since a bow never guards and nothing else aims.
+    public static bool Shareable(ControlAction a,ControlAction b)=>Pair(a,b,ControlAction.Feint,ControlAction.Draw) || Pair(a,b,ControlAction.Guard,ControlAction.Aim);
+    static bool Pair(ControlAction a,ControlAction b,ControlAction x,ControlAction y)=>a==x && b==y || a==y && b==x;
     public static bool FeintSharesDraw=>Key(ControlAction.Feint)==Key(ControlAction.Draw);
+    public static bool AimSharesGuard=>Key(ControlAction.Aim)==Key(ControlAction.Guard);
+    // The bow is drawn with the attack button unless its draw was given a key of its own.
+    public static bool DrawOnAttack=>Key(ControlAction.DrawBow)==KeyCode.Mouse0;
 
     // Reads. Menu ownership is GameKeys' as for every other key.
     public static bool Down(ControlAction a)=>GameKeys.Down(Key(a)) || SimDown(a);
@@ -169,7 +178,8 @@ public static class ControlBindings
     public static bool Rebind(ControlAction a,KeyCode key,out string message)
     {
         message="";
-        string used=Fixed(key);
+        // The left mouse button is the attack. Only the bow's draw, which is the attack while a bow is in hand, may take it.
+        string used=a==ControlAction.DrawBow && key==KeyCode.Mouse0?null:Fixed(key);
         if(used==null)for(int i=0;i<AbilityBindings.Defaults.Length;i++)if(AbilityBindings.Key(i)==key)used=$"ability {i+1}";
         if(used==null && key==GripBindings.Key)used="switching grip";
         if(used!=null){message=$"{Label(key)} is used for {used}.";return false;}
@@ -183,6 +193,7 @@ public static class ControlBindings
         foreach(var x in others)
         {
             if(IsMotion(x) && GameKeys.Path(old)==null){message=$"{Name(x)} cannot take {Label(old)} in a swap.";return false;}
+            if(old==KeyCode.Mouse0){message=$"{Name(x)} cannot take {Label(old)}, the attack button, in a swap.";return false;}
             map[x]=old;
         }
         map[a]=key;

@@ -20,7 +20,10 @@ public sealed class ExecutionBody : MonoBehaviour
         public bool written,killed,released;
         public Vector3 wPos,basePos,dir;
         public Quaternion wRot,baseRot;
-        public float pitch,sink;   // last offsets shown (trials)
+        public float pitch,sink,roll;   // last offsets shown (trials)
+        public BreakPose pose;          // how this break sags (ExecutionStyles.PoseOf)
+        public ExecutionPush push;      // how the finishing strike sends it away
+        public float pushSpeed;
     }
     static ExecutionBody on;
     readonly Dictionary<MonsterBrain,Rec> recs=new();
@@ -31,6 +34,28 @@ public sealed class ExecutionBody : MonoBehaviour
     public static int Collapses {get;private set;}
     public static float PitchOf(MonsterBrain m)=>on && m && on.recs.TryGetValue(m,out var r)?r.pitch:0;
     public static float SinkOf(MonsterBrain m)=>on && m && on.recs.TryGetValue(m,out var r)?r.sink:0;
+    public static float RollOf(MonsterBrain m)=>on && m && on.recs.TryGetValue(m,out var r)?r.roll:0;
+    public static BreakPose PoseOf(MonsterBrain m)=>on && m && on.recs.TryGetValue(m,out var r)?r.pose:BreakPose.Stand;
+    public static ExecutionPush PushOf(MonsterBrain m)=>on && m && on.recs.TryGetValue(m,out var r)?r.push:ExecutionPush.Shove;
+    // The sag of each break pose at full weight: pitch forward (negative: back), sink, roll onto a side.
+    static (float pitch,float sink,float roll) Slump(BreakPose p,float h)=>p switch
+    {
+        BreakPose.Knees=>(8,Mathf.Min(.42f,h*.24f),0),       // dropped to its knees (a heavy overhead)
+        BreakPose.Ground=>(-38,Mathf.Min(.55f,h*.3f),0),     // knocked down onto its back (a shield bash, a low sweep)
+        BreakPose.Forward=>(24,Mathf.Min(.2f,h*.1f),0),      // stumbling forward (struck from behind)
+        BreakPose.Side=>(0,Mathf.Min(.3f,h*.3f),62),         // a hound off its feet, onto its side
+        BreakPose.Kneel=>(9,Mathf.Min(.6f,h*.18f),7),        // a giant or a boss on one knee
+        BreakPose.Back=>(-12,Mathf.Min(.1f,h*.05f),0),       // recoiling (a parry, a spell): the chest open
+        _=>(10,Mathf.Min(.14f,h*.07f),0)                     // shoulders dropped, knees buckled
+    };
+    static (float speed,float time) Push(ExecutionPush p)=>p switch
+    {
+        ExecutionPush.Kick=>(3.4f,.3f),
+        ExecutionPush.Bash=>(3f,.3f),
+        ExecutionPush.Crash=>(4.2f,.45f),
+        ExecutionPush.Pin or ExecutionPush.Drop=>(0,.4f),
+        _=>(2.3f,.32f)
+    };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -49,6 +74,7 @@ public sealed class ExecutionBody : MonoBehaviour
         var r=on.Of(m);
         r.impactAt=Time.time;r.killed=killed;r.released=false;r.collapseAt=-1;
         r.dir=by?Vector3.ProjectOnPlane(by.transform.forward,Vector3.up).normalized:-m.transform.forward;
+        r.push=by?by.Form.push:ExecutionPush.Shove;
         // The body stays on the blade until it is pushed away (the follow-through), then falls.
         if(killed)m.HoldDeath((ExecutionSequence.Follow-ExecutionSequence.Strike)/ExecutionSequence.Total*ExecutionSequence.Length(by?by.Pace:1)+.06f);
     }
@@ -95,31 +121,52 @@ public sealed class ExecutionBody : MonoBehaviour
             // Short, subtle confirmation that the opening can be taken.
             if(!dead && m.Open){Tones++;ExecutionSequence.Cue("Primed",m.Core,Bus.Combat,.2f,70,.78f);}
         }
-        float pitch=0,sink=0;var shift=Vector3.zero;
+        float pitch=0,sink=0,roll=0,yaw=0;var shift=Vector3.zero;
         var holder=ExecutionLedger.Holder(m) as CombatController;
         bool finishing=holder && holder.Victim==(IExecutable)m;
-        // The slump of a broken posture, eased in after the jolt and out as it gathers itself.
+        // The slump of a broken posture, by how it was broken and what it is, eased in after the jolt and out as it
+        // gathers itself.
         if(!dead && m.posture.Broken)
         {
             float age=now-r.brokeAt,left=m.posture.Until-now;
             float a=Mathf.SmoothStep(0,1,(age-.06f)/.22f)*Mathf.Clamp01(left/.3f);
             float jolt=age<.16f?Mathf.Sin(Mathf.Clamp01(age/.16f)*Mathf.PI):0;
-            pitch+=10*a-15*jolt;
-            sink+=Mathf.Min(.14f,m.data.height*.07f)*a;
+            var s=Slump(r.pose,m.data.height);
+            pitch+=s.pitch*a-15*jolt;
+            sink+=s.sink*a;
+            roll+=s.roll*a;
         }
         if(finishing)
         {
             float w=ExecutionSequence.Within(holder.Clock,holder.Pace);
             var toward=Vector3.ProjectOnPlane(holder.transform.position-m.transform.position,Vector3.up).normalized;
+            var form=holder.Form;
+            float drawn=form.grab?.07f:.025f;   // taken hold of and pulled in, or only braced against the coming blow
             switch(holder.Stage)
             {
-                case ExecutionStage.Grab:shift+=toward*.07f*Mathf.SmoothStep(0,1,w);pitch+=3*w;break;
-                case ExecutionStage.Anticipate:shift+=toward*.07f;pitch+=3+Mathf.Sin(now*63)*1.3f;break;   // straining against the hold
-                case ExecutionStage.Strike:shift+=toward*.07f*(1-w);pitch+=3;break;
+                case ExecutionStage.Grab:shift+=toward*drawn*Mathf.SmoothStep(0,1,w);pitch+=3*w;break;
+                case ExecutionStage.Anticipate:shift+=toward*drawn;pitch+=3+Mathf.Sin(now*63)*1.3f;break;   // straining against the hold
+                case ExecutionStage.Strike:shift+=toward*drawn*(1-w);pitch+=3;break;
             }
+            // The weapon's own opening move on the body (section 7).
+            float arc=Mathf.Sin(w*Mathf.PI);
+            switch(form.flourish)
+            {
+                case ExecutionFlourish.ShieldBash:if(holder.Stage==ExecutionStage.Grab){pitch-=14*arc;shift-=toward*.12f*arc;}break;   // the bash rocks it back
+                case ExecutionFlourish.Knee:if(holder.Stage==ExecutionStage.Anticipate)pitch+=16*arc;break;                            // folded over the knee
+                case ExecutionFlourish.ForceDown:
+                    if(holder.Stage==ExecutionStage.Grab)sink+=.12f*Mathf.SmoothStep(0,1,w);
+                    else if(holder.Stage>ExecutionStage.Grab && holder.Stage<=ExecutionStage.Follow)sink+=.12f;                         // forced down to be crushed
+                    break;
+            }
+            // An armoured body: its weapon forced aside, the torso turned to open the gap in the plate.
+            if(form.creature==ExecutionFlourish.Gap)
+                yaw+=16*holder.Stage switch{ExecutionStage.Grab=>Mathf.SmoothStep(0,1,w),ExecutionStage.Anticipate=>1,ExecutionStage.Strike=>1-w,_=>0};
             if(holder.Stage==ExecutionStage.Withdraw && r.pushUntil<0 && r.impactAt>0)
             {
-                r.pushFrom=now;r.pushUntil=now+.32f;
+                var p=Push(r.push);
+                r.pushFrom=now;r.pushUntil=now+p.time;r.pushSpeed=p.speed;
+                if(r.push==ExecutionPush.Crash)HuntCue.Burst(m.transform.position+Vector3.up*.15f,new Color(.42f,.38f,.33f),18,Vector3.up*.35f);
                 if(r.killed){m.ReleaseDeath();r.released=true;r.collapseAt=now+.42f;}
             }
         }
@@ -137,9 +184,14 @@ public sealed class ExecutionBody : MonoBehaviour
             float u=Mathf.InverseLerp(r.pushFrom,r.pushUntil,now);
             if(u<1)
             {
-                // A stumble back under the shove, through the creature's own collision-checked step.
-                m.Drift(r.dir*2.3f*(1-u));
-                pitch-=8*Mathf.Sin(u*Mathf.PI);
+                // A stumble back under the shove (a kick, a bash, a boss's crash), through the creature's own
+                // collision-checked step; a pinned or crushed body stays where it went down and settles into the floor.
+                if(r.pushSpeed>0)
+                {
+                    m.Drift(r.dir*r.pushSpeed*(1-u));
+                    pitch-=(r.push is ExecutionPush.Kick or ExecutionPush.Crash?13:8)*Mathf.Sin(u*Mathf.PI);
+                }
+                else sink+=.1f*Mathf.Sin(u*Mathf.PI*.5f);
             }
             else r.pushUntil=-1;
         }
@@ -151,12 +203,14 @@ public sealed class ExecutionBody : MonoBehaviour
             ExecutionSequence.Cue("Drop",at,Bus.Combat,.3f,50,.75f);
             if(ExecutionPresence.Armoured(m))ExecutionSequence.Cue("Armor",at,Bus.Combat,.36f,45,.8f);
         }
-        r.pitch=pitch;r.sink=sink;
-        if(Mathf.Abs(pitch)<.01f && sink<.0005f && shift.sqrMagnitude<1e-6f)return;
+        r.pitch=pitch;r.sink=sink;r.roll=roll;
+        if(Mathf.Abs(pitch)<.01f && Mathf.Abs(roll)<.01f && Mathf.Abs(yaw)<.01f && sink<.0005f && shift.sqrMagnitude<1e-6f)return;
         var parent=v.parent;
         var right=parent?parent.InverseTransformDirection(m.transform.right):Vector3.right;
+        var fwd=parent?parent.InverseTransformDirection(m.transform.forward):Vector3.forward;
+        var up=parent?parent.InverseTransformDirection(Vector3.up):Vector3.up;
         var local=parent?parent.InverseTransformVector(shift):shift;
-        v.localRotation=Quaternion.AngleAxis(pitch,right)*r.baseRot;
+        v.localRotation=Quaternion.AngleAxis(yaw,up)*Quaternion.AngleAxis(roll,fwd)*Quaternion.AngleAxis(pitch,right)*r.baseRot;
         v.localPosition=r.basePos+local-Vector3.up*sink;
         r.wPos=v.localPosition;r.wRot=v.localRotation;r.written=true;
     }
@@ -166,6 +220,7 @@ public sealed class ExecutionBody : MonoBehaviour
     {
         BreakMoments++;
         r.brokeAt=now;r.toneAt=now+.17f;
+        r.pose=ExecutionStyles.PoseOf(m,m.Cause);
         var at=m.Core;
         // A sharp, unmistakable defensive collapse over a deep, short thud ("Fracture" is played by the posture itself).
         ExecutionSequence.Cue("Break",at,Bus.Combat,.62f,22,.82f);

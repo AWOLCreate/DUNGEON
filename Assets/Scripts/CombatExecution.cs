@@ -13,6 +13,8 @@ public sealed partial class CombatController
     // The body being finished (null when none). Compared against creatures directly in the trials.
     public IExecutable Victim {get;private set;}
     public ExecutionVariant Variant {get;private set;}
+    // The execution's identity: the weapon, how the body was broken and what it is (ExecutionStyles).
+    public ExecutionForm Form {get;private set;}
     public ExecutionEnd LastEnd {get;private set;}=ExecutionEnd.Completed;
     // Hits the execution immunity refused, and the last immunity window (for trials and the development console).
     public int ImmuneRefused {get;private set;}
@@ -116,6 +118,8 @@ public sealed partial class CombatController
         var target=Finishable();
         if(target==null)return false;
         var variant=ExecutionVariants.For(Weapon,HeldTwoHanded,Shielded,target.Physique);
+        var form=ExecutionStyles.For(this,target,variant);
+        if(!string.IsNullOrEmpty(form.clip) && ExecutionVariants.Authored(form.clip))variant=variant.With(form.clip,form.name);
         var move=ExecutionVariants.Strike(Finisher,variant);
         // Clearance: the step in must not pass through a wall. Without room, only a strike already in reach is allowed.
         var flat=Vector3.ProjectOnPlane(target.Root.position-transform.position,Vector3.up);
@@ -137,10 +141,10 @@ public sealed partial class CombatController
         // The variant's copy of the finisher: its pose, timing and contact window.
         Attack=move;
         // The staged timeline (ExecutionSequence), lightly quickened or slowed by the weapon's own speed.
-        Pace=variant.pace/Mathf.Clamp(Held.speed*SwingSpeed,.85f,1.15f);
+        Pace=variant.pace*form.pace/Mathf.Clamp(Held.speed*SwingSpeed,.85f,1.15f);
         duration=ExecutionSequence.Length(Pace);
         DeepClip="Deep_"+Attack.clip;AimClip=(Pitch>0?"Down_":"High_")+Attack.clip;
-        Victim=target;Variant=variant;landed=false;LastExecutionDamage=0;
+        Victim=target;Variant=variant;Form=form;landed=false;LastExecutionDamage=0;
         Clock=0;Stage=ExecutionStage.Engage;stageCued=ExecutionStage.None;ReadyAgain=false;
         alignDir=flat.normalized;lungeLeft=Mathf.Min(room,variant.lunge);aligned=0;
         ImmuneFrom=Time.time;ImmuneTo=float.PositiveInfinity;
@@ -253,13 +257,15 @@ public sealed partial class CombatController
         float power=EquipmentStats.Strike(Held,PhysicalBonus,FinesseBonus,CharacterStats.Points(CharacterStats.Attribute.Intelligence),
             CharacterStats.Points(CharacterStats.Attribute.Faith),player.RunBonus,bag.DamageBonus).Total;
         float critical=ExecutionRules.Live.critical*Mathf.Max(.1f,Held.critical)*Mathf.Max(.1f,Held.execution);
-        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*Variant.weight*critical*Edge));
+        int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*Variant.weight*Form.weight*critical*Edge));
         amount=GearEffects.Strike(this,t.Life,amount);
         int cap=Mathf.Max(0,t.Cap(int.MaxValue));
+        // A boss execution takes a whole phase of its health: down to its next phase line, or a third of it where it has none.
+        if(Form.boss){int phase=cap<int.MaxValue?cap:Mathf.CeilToInt(t.Life.maxHealth*ExecutionRules.Live.bossPhase);amount=Mathf.Max(amount,Mathf.Min(phase,t.Life.CurrentHealth));}
         amount=Mathf.Min(amount,cap);
         var point=t.Core;
         int before=t.Life.CurrentHealth;
-        if(amount>0)t.Life.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger,Attack.knockback*Held.knockback*.3f,null,transform.forward,BodyPart.Body,0));
+        if(amount>0)t.Life.ReceiveHit(new CombatImpact(transform,point,Attack.id,Weapon?"Sword":"Box",amount,Attack.stagger,Form.push is ExecutionPush.Pin or ExecutionPush.Drop?0:Attack.knockback*Held.knockback*.3f,null,transform.forward,BodyPart.Body,0));
         // A body that weighs blows itself (a broken king) may scale the blow after the cap: the phase line still holds.
         if(!t.Life.IsDead && before-t.Life.CurrentHealth>cap)t.Life.RestoreHealth(before-t.Life.CurrentHealth-cap);
         int dealt=Mathf.Max(0,before-t.Life.CurrentHealth);
