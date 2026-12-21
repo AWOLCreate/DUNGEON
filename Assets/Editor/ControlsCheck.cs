@@ -96,7 +96,7 @@ public static class ControlsCheck
            $"walking and jumping are on their own keys untouched (forward {ControlBindings.Effective(Input(),ControlAction.Forward)})");
 
         // --- Rebinding: refused, swapped, never doubled -------------------------------------------------------------------
-        string said;
+        string said,ab="";
         Ok(!ControlBindings.Rebind(ControlAction.Use,KeyCode.Mouse0,out said) && !ControlBindings.Rebind(ControlAction.Use,KeyCode.Escape,out _) &&
            !ControlBindings.Rebind(ControlAction.Use,KeyCode.R,out _) && !ControlBindings.Rebind(ControlAction.Use,KeyCode.J,out _) && ControlBindings.Key(ControlAction.Use)==KeyCode.E,
            $"attack, Escape and the fixed shortcuts cannot be taken ({said})");
@@ -108,9 +108,9 @@ public static class ControlsCheck
         var doubled=ControlBindings.All.Where(a=>ControlBindings.All.Any(b=>b<a && ControlBindings.Key(a)==ControlBindings.Key(b) &&
             !(a==ControlAction.Draw && b==ControlAction.Feint || a==ControlAction.Feint && b==ControlAction.Draw))).ToArray();
         Ok(doubled.Length==0,"no two controls share a key except feint and draw");
-        Ok(ControlBindings.Rebind(ControlAction.Use,KeyCode.P,out said) && ControlBindings.Key(ControlAction.Use)==KeyCode.P && !AbilityBindings.Rebind(0,KeyCode.P,out var ab) && ab.Contains("use"),
+        Ok(ControlBindings.Rebind(ControlAction.Use,KeyCode.P,out said) && ControlBindings.Key(ControlAction.Use)==KeyCode.P && !AbilityBindings.Rebind(0,KeyCode.P,out ab) && ab.Contains("use"),
            $"a rebound control's key is refused for an ability ({ab})");
-        Ok(AbilityBindings.Rebind(0,KeyCode.E,out ab) && AbilityBindings.Key(0)==KeyCode.E,$"the key it gave up is free for an ability ({ab})");
+        Ok(AbilityBindings.Rebind(0,KeyCode.F,out ab) && AbilityBindings.Key(0)==KeyCode.F,$"the key it gave up is free for an ability ({ab})");
         AbilityBindings.ResetDefaults();
         Ok(!AbilityBindings.Rebind(0,KeyCode.W,out ab) && ab.Contains("movement"),$"a walking key is still refused for an ability ({ab})");
         ControlBindings.Reload();
@@ -134,6 +134,16 @@ public static class ControlsCheck
         string path=ControlBindings.Effective(Input(),ControlAction.Forward);
         Ok(path==GameKeys.Path(fwd),$"the walking action answers to the new key ({path})");
         var fk=K.Semicolon;
+        // A batch editor has no keyboard when the player starts, so its PlayerInput pairs none: give it the trial keyboard
+        // (and a trial mouse, which the keyboard-and-mouse scheme asks for), as a player's own devices are paired.
+        var pi=Input();
+        if(pi && pi.devices.Count==0)
+        {
+            var mouse=Mouse.current??InputSystem.AddDevice<Mouse>("Trial mouse");
+            pi.SwitchCurrentControlScheme("KeyboardMouse",keys,mouse);
+            foreach(var _ in Frames(2))yield return null;
+            Note($"paired the trial keyboard: {string.Join(", ",pi.devices.Select(d=>d.name))}");
+        }
         float before=sa?sa.move.y:0;
         InputSystem.QueueStateEvent(keys,new KeyboardState(fk));
         foreach(var _ in Frames(4))yield return null;
@@ -155,6 +165,7 @@ public static class ControlsCheck
         LootItemData Hand()=>bag.Gear(GearSlot.MainHand);
         IEnumerable<object> Settle(){for(float until=Time.time+5;(combat.Attack!=null || !combat.CanInteract || combat.Phase!=CombatPhase.Idle && combat.Phase!=CombatPhase.Ready) && Time.time<until;)yield return null;foreach(var _ in Wait(.7f))yield return null;}
         IEnumerable<object> Drawn(bool want){foreach(var _ in Settle())yield return null;if(Hand()!=null && Hand().sheathed==want)bag.ToggleDraw();foreach(var _ in Settle())yield return null;}
+        string State()=>$"phase {combat.Phase}, interact {combat.CanInteract}, gear {combat.CanChangeGear}, attack {combat.Attack!=null}, since hit {player.SinceStruck:0.0} s, menu {combat.MenuOpen}, sheathed {Hand()?.sheathed}";
         Ok(Hand()?.definition==mace,"a mace is in hand for the feint trials");
         foreach(var _ in Drawn(true))yield return null;
         foreach(var _ in Press(ControlAction.Draw))yield return null;
@@ -177,20 +188,22 @@ public static class ControlsCheck
         foreach(var _ in Press(ControlAction.Draw))yield return null;
         bool keptWhenStruck=Hand()!=null && !Hand().sheathed;
         foreach(var _ in Wait(ControlBindings.StruckGrace+.2f))yield return null;
+        Note("after the hit: "+State());
         foreach(var _ in Settle())yield return null;
         foreach(var _ in Press(ControlAction.Draw))yield return null;
         foreach(var _ in Settle())yield return null;
-        Ok(keptWhenStruck && Hand()!=null && Hand().sheathed,"just after a hit Q does nothing; half a second later it sheathes");
+        Ok(keptWhenStruck && Hand()!=null && Hand().sheathed,$"just after a hit Q does nothing; half a second later it sheathes (kept {keptWhenStruck}, then sheathed {Hand()?.sheathed}, health {hp.CurrentHealth}, phase {combat.Phase})");
         Ok(ControlBindings.DrawWaits(CombatPhase.Startup,9) && ControlBindings.DrawWaits(CombatPhase.Active,9) && ControlBindings.DrawWaits(CombatPhase.Recovery,9) &&
            ControlBindings.DrawWaits(CombatPhase.Stagger,9) && ControlBindings.DrawWaits(CombatPhase.Idle,.2f) && !ControlBindings.DrawWaits(CombatPhase.Idle,9) && !ControlBindings.DrawWaits(CombatPhase.Ready,9),
            "the guard covers a strike, its recovery, reeling and half a second after a hit, and nothing else");
         // Feint on its own key: Q is draw and sheathe only, and the feint key never sheathes.
-        Ok(ControlBindings.Rebind(ControlAction.Feint,KeyCode.Mouse2,out said) && !ControlBindings.FeintSharesDraw && ControlBindings.Key(ControlAction.Draw)==KeyCode.Q,$"feint moves to the middle mouse button ({said})");
-        Ok(Row("Feint")=="Middle mouse" && Row("Draw / sheathe")=="Q","the Controls page shows feint and draw / sheathe apart");
+        Ok(ControlBindings.Rebind(ControlAction.Feint,KeyCode.Mouse3,out said) && !ControlBindings.FeintSharesDraw && ControlBindings.Key(ControlAction.Draw)==KeyCode.Q,$"feint moves to a side mouse button ({said})");
+        Ok(Row("Feint")=="Mouse 4" && Row("Draw / sheathe")=="Q","the Controls page shows feint and draw / sheathe apart");
         foreach(var _ in Drawn(false))yield return null;
         foreach(var _ in Press(ControlAction.Feint))yield return null;
         foreach(var _ in Settle())yield return null;
         bool feintKept=Hand()!=null && !Hand().sheathed;
+        Note("feint on its own key: "+State());
         foreach(var _ in Press(ControlAction.Draw))yield return null;
         foreach(var _ in Settle())yield return null;
         Ok(feintKept && Hand()!=null && Hand().sheathed,"the feint key alone never sheathes; Q alone does");

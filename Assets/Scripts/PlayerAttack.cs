@@ -13,6 +13,7 @@ public class PlayerAttack : MonoBehaviour
     CombatController combat;
     Health health;
     float struckAt=-9;int lastHealth=-1;
+    public float SinceStruck=>Time.time-struckAt;
     public int RunBonus=>Mathf.Max(0,damage-baseDamage);
     private DungeonDoorInteractable activeDoor;
     private float activeDoorHoldTime;

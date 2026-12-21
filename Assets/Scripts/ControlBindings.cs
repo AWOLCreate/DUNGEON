@@ -80,25 +80,26 @@ public static class ControlBindings
     public static bool Held(ControlAction a)=>GameKeys.Held(Key(a)) || SimHeld(a);
     public static bool Up(ControlAction a)=>GameKeys.Up(Key(a)) || SimUp(a);
 #if UNITY_EDITOR
-    // Trials (ControlsCheck) press a control here: it goes through the same reads, behind the same menu ownership, as a
-    // real key, which the old input manager gives no way to press. A press or release made between frames counts in the
-    // first frame that reads it, for every reader of that frame. Editor only: none of this is in a build.
+    // Trials (ControlsCheck) press a control's key here: it goes through the same reads, behind the same menu ownership,
+    // as a real key, which the old input manager gives no way to press. The press is of the key, so every control on that
+    // key sees it (feint and draw on a shared Q, as a real Q). A press or release made between frames counts in the first
+    // frame that reads it, for every reader of that frame. Editor only: none of this is in a build.
     sealed class Edge{public bool pending;public int frame=-1;}
-    static readonly Dictionary<ControlAction,Edge> simDown=new(),simUp=new();
-    static readonly HashSet<ControlAction> simHeld=new();
-    static Edge E(Dictionary<ControlAction,Edge> d,ControlAction a){if(!d.TryGetValue(a,out var e))d[a]=e=new Edge();return e;}
-    public static void SimPress(ControlAction a){E(simDown,a).pending=true;simHeld.Add(a);}
-    public static void SimRelease(ControlAction a){if(simHeld.Remove(a))E(simUp,a).pending=true;}
+    static readonly Dictionary<KeyCode,Edge> simDown=new(),simUp=new();
+    static readonly HashSet<KeyCode> simHeld=new();
+    static Edge E(Dictionary<KeyCode,Edge> d,KeyCode k){if(!d.TryGetValue(k,out var e))d[k]=e=new Edge();return e;}
+    public static void SimPress(ControlAction a){var k=Key(a);E(simDown,k).pending=true;simHeld.Add(k);}
+    public static void SimRelease(ControlAction a){var k=Key(a);if(simHeld.Remove(k))E(simUp,k).pending=true;}
     public static void SimClear(){simDown.Clear();simUp.Clear();simHeld.Clear();}
-    static bool Take(Dictionary<ControlAction,Edge> d,ControlAction a)
+    static bool Take(Dictionary<KeyCode,Edge> d,KeyCode k)
     {
-        if(GameKeys.Blocked || !d.TryGetValue(a,out var e))return false;
+        if(GameKeys.Blocked || !d.TryGetValue(k,out var e))return false;
         if(e.pending){e.pending=false;e.frame=Time.frameCount;}
         return e.frame==Time.frameCount;
     }
-    static bool SimDown(ControlAction a)=>Take(simDown,a);
-    static bool SimUp(ControlAction a)=>Take(simUp,a);
-    static bool SimHeld(ControlAction a)=>!GameKeys.Blocked && simHeld.Contains(a);
+    static bool SimDown(ControlAction a)=>Take(simDown,Key(a));
+    static bool SimUp(ControlAction a)=>Take(simUp,Key(a));
+    static bool SimHeld(ControlAction a)=>!GameKeys.Blocked && simHeld.Contains(Key(a));
 #else
     static bool SimDown(ControlAction a)=>false;
     static bool SimUp(ControlAction a)=>false;

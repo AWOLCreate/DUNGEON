@@ -37,7 +37,7 @@ The full list is in game under **K**, then the Controls tab. Every key marked *r
 | Settings (graphics, audio, sensitivity, accessibility) | Escape |
 | Third-person camera toggle | V |
 
-**Feint and draw / sheathe.** By default both are on Q: a press during a strike's wind-up feints, any other press draws or sheathes. A late press (the strike has already committed, is recovering, you are reeling, or you were hit in the last half second) does nothing, so a mistimed feint never leaves you empty-handed. To split them, use **Give feint its own key** on the Controls tab (Middle mouse works well); Q is then draw and sheathe only. **Feint back on Q** joins them again.
+**Feint and draw / sheathe.** By default both are on Q: a press during a strike's wind-up feints, any other press draws or sheathes. A late press (the strike has already committed, is recovering, you are reeling, or you were hit in the last half second) does nothing, so a mistimed feint never leaves you empty-handed. To split them, use **Give feint its own key** on the Controls tab (a side mouse button works well; the middle button is the thrust); Q is then draw and sheathe only. **Feint back on Q** joins them again.
 
 **Development keys** (development build only):
 
