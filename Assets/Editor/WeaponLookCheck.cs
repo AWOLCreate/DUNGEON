@@ -105,7 +105,7 @@ public static class WeaponLookCheck
                 if(c.Attack!=null && frames<60)return false;
                 var cam=new GameObject("look").AddComponent<Camera>();cam.enabled=false;
                 cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.16f,.17f,.19f);cam.fieldOfView=30;
-                var m=c.Contact.Model;var centre=m.TransformPoint(Vector3.up*(m.GetComponent<MeshFilter>()?.sharedMesh?m.GetComponent<MeshFilter>().sharedMesh.bounds.center.y:0));
+                var m=c.Contact.Model;var mfc=m.GetComponentsInChildren<MeshFilter>().FirstOrDefault(x=>x.sharedMesh && x.name!="LOD1");var centre=mfc?mfc.transform.TransformPoint(mfc.sharedMesh.bounds.center):m.position;
                 foreach(var yaw in new[]{90f,-90f})
                 {
                     var dir=Quaternion.AngleAxis(yaw,m.up)*m.forward;

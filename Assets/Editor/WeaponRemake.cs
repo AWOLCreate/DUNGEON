@@ -103,7 +103,15 @@ public static class WeaponRemake
         var model=Held().Select(x=>x.model).FirstOrDefault(m=>m.name==name+"Model");
         if(!model){Debug.LogError($"REMAKE {name}: no held model {name}Model");return false;}
         string prefab=AssetDatabase.GetAssetPath(model);
-        var oldMesh=model.GetComponent<MeshFilter>()?.sharedMesh;
+        // the old shape's box in model space: its own mesh, or for a model built from parts, every visible part together
+        Bounds? oldB=null;
+        foreach(var pf in model.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if(!pf.sharedMesh||pf.name=="LOD1"||pf.name=="Remade")continue;
+            var pr=pf.GetComponent<MeshRenderer>();if(!pr||!pr.enabled)continue;
+            var mx=model.transform.worldToLocalMatrix*pf.transform.localToWorldMatrix;var bb=pf.sharedMesh.bounds;
+            for(int k=0;k<8;k++){var p=mx.MultiplyPoint3x4(bb.center+Vector3.Scale(bb.extents,new Vector3((k&1)*2-1,(k&2)-1,(k&4)/2-1)));if(oldB==null)oldB=new Bounds(p,Vector3.zero);else{var q=oldB.Value;q.Encapsulate(p);oldB=q;}}
+        }
         AssetDatabase.ImportAsset(fbx,ImportAssetOptions.ForceSynchronousImport);
         var mi=(ModelImporter)AssetImporter.GetAtPath(fbx);
         if(mi==null){Debug.LogError($"REMAKE {name}: no {fbx}");return false;}
@@ -141,14 +149,15 @@ public static class WeaponRemake
         var meshes=AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>().ToList();
         var m0=meshes.FirstOrDefault(m=>m.name==name);var m1=meshes.FirstOrDefault(m=>m.name==name+"_LOD1");
         if(!m0||!m1){Debug.LogError($"REMAKE {name}: meshes {string.Join(",",meshes.Select(m=>m.name))}");return false;}
-        if(oldMesh)
+        if(oldB!=null)
         {
-            float a=oldMesh.bounds.size.y,b=m0.bounds.size.y;
-            Debug.Log($"REMAKE {name}: length old {a:0.000} new {b:0.000} grip-to-tip old {oldMesh.bounds.max.y:0.000} new {m0.bounds.max.y:0.000}");
+            var ob=oldB.Value;
+            float a=ob.size.y,b=m0.bounds.size.y;
+            Debug.Log($"REMAKE {name}: length old {a:0.000} new {b:0.000} grip-to-tip old {ob.max.y:0.000} new {m0.bounds.max.y:0.000}");
             if(Mathf.Abs(a-b)>a*.03f){Debug.LogError($"REMAKE {name}: length differs by more than 3%");return false;}
             // the grip sits on the same line: the ends along the length and the centre across it must match
-            var dc=m0.bounds.center-oldMesh.bounds.center;
-            if(Mathf.Abs(oldMesh.bounds.min.y-m0.bounds.min.y)>.02f||new Vector2(dc.x,dc.z).magnitude>.15f){Debug.LogError($"REMAKE {name}: new mesh is offset from the old one (centre {dc}, butt {m0.bounds.min.y:0.000} vs {oldMesh.bounds.min.y:0.000})");return false;}
+            var dc=m0.bounds.center-ob.center;
+            if(Mathf.Abs(ob.min.y-m0.bounds.min.y)>.02f||new Vector2(dc.x,dc.z).magnitude>.15f){Debug.LogError($"REMAKE {name}: new mesh is offset from the old one (centre {dc}, butt {m0.bounds.min.y:0.000} vs {ob.min.y:0.000})");return false;}
         }
         var root=PrefabUtility.LoadPrefabContents(prefab);
         try
