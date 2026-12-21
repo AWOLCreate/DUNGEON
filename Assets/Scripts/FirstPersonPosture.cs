@@ -95,7 +95,7 @@ namespace StarterAssets
         }
         void UpdatePosture()
         {
-            bool down=held||GameKeys.Held(crouchKey);
+            bool down=held||GameKeys.Held(ControlBindings.Key(ControlAction.Crouch));
             bool tap=down&&!wasDown;
             wasDown=down;
             bool allowed=!combat || combat.CanLower;

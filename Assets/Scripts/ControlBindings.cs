@@ -125,8 +125,20 @@ public static class ControlBindings
     {
         var on=All.Where(a=>Key(a)==k).ToArray();
         if(on.Length==0)return null;
-        return string.Join(" and ",on.Select(a=>Name(a).ToLower()));
+        // The four walking directions answer as "movement" (the ability page and its trial say so).
+        return string.Join(" and ",on.Select(a=>a<=ControlAction.Right?"movement ("+Name(a).ToLower()+")":Name(a).ToLower()));
     }
+
+    // Item 4: while feint and draw share a key, a press that could not feint falls through to draw / sheathe. A late feint
+    // must not put the weapon away mid-fight, so the fall-through waits while a strike is under way or recovering, while the
+    // player is reeling, and for half a second after being struck. Outside a fight the key draws and sheathes as always.
+    public const float StruckGrace=.5f;
+    public static bool DrawWaits(CombatPhase phase,float sinceStruck)=>sinceStruck<StruckGrace || phase switch
+    {
+        CombatPhase.Startup or CombatPhase.Charging or CombatPhase.Active or CombatPhase.Recovery or CombatPhase.Feint or
+        CombatPhase.Recoil or CombatPhase.Hit or CombatPhase.Stagger or CombatPhase.Parry or CombatPhase.Dodge=>true,
+        _=>false
+    };
 
     public static bool Rebind(ControlAction a,KeyCode key,out string message)
     {

@@ -40,8 +40,9 @@ public sealed class FirstSteps : MonoBehaviour
     public static string Objective()
     {
         if(!GameSettings.Objectives || DungeonParty.Guest || SceneManager.GetActiveScene().name==TitleScreen.SceneName)return "";
-        if(CharacterSkills.Preset==StartingPreset.None)return "Choose a starting kit: press K";
-        if(StartingArmory.Enabled && !StartingArmory.Claimed)return "Pick your gear in the Starting Armory: press K";
+        string skills=ControlBindings.Label(ControlAction.Skills);
+        if(CharacterSkills.Preset==StartingPreset.None)return "Choose a starting kit: press "+skills;
+        if(StartingArmory.Enabled && !StartingArmory.Claimed)return "Pick your gear in the Starting Armory: press "+skills;
         if(Reached<Stage.SetOut)
         {
             // A character who already has a campaign behind them (made before this line existed) is not walked through it.
@@ -53,7 +54,7 @@ public sealed class FirstSteps : MonoBehaviour
         return Reached switch
         {
             Stage.SetOut=>"Go to the expedition table and set out for Kista",
-            Stage.Carve=>"Fell a creature, carve it (E) and take what you find",
+            Stage.Carve=>$"Fell a creature, carve it ({ControlBindings.Label(ControlAction.Use)}) and take what you find",
             Stage.Extract=>scene=="DungeonScene"?"Find the way out and extract to camp":"Set out again, or bring your finds to the guild",
             Stage.Guild=>scene=="GuildScene"?"Turn in your finds at the guild counter":RunManager.Instance && RunManager.Instance.currentDay<=1?"Rest, then go to the guild tomorrow to turn in your finds":"Go to the guild and turn in your finds",
             _=>""
@@ -65,14 +66,17 @@ public sealed class FirstSteps : MonoBehaviour
     {
         string text=Objective();
         if(text=="")return "";
-        if(text.EndsWith("press K"))return "K opens Skills & Magic. Its Controls tab lists every key.";
+        // Every key named here is the player's own binding (build queue item 3).
+        static string L(ControlAction a)=>ControlBindings.Label(a);
+        if(text.EndsWith("press "+L(ControlAction.Skills)))return $"{L(ControlAction.Skills)} opens Skills & Magic. Its Controls tab lists every key.";
         string scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        string dodge=CombatTuning.Live?CombatTuning.Live.dodgeKey switch{KeyCode.LeftAlt=>"Left Alt",KeyCode.Space=>"Space",var k=>k.ToString()}:"Left Alt";
+        string guard=L(ControlAction.Guard);
+        guard=guard=="Right mouse"?"right mouse":guard;
         return Reached switch
         {
-            Stage.SetOut=>"W A S D to move, Left Shift to sprint. Look at the expedition table and click Plan expedition.",
-            Stage.Carve=>$"Left mouse attacks, right mouse guards, {dodge} dodges. Press E on a fallen creature to carve it; F picks things up.",
-            Stage.Extract=>scene=="DungeonScene"?"Walk back out the way you came. At the caravan, look at Return to Camp and click.":"I opens your pack.",
+            Stage.SetOut=>$"{L(ControlAction.Forward)} {L(ControlAction.Left)} {L(ControlAction.Back)} {L(ControlAction.Right)} to move, {L(ControlAction.Sprint)} to sprint. Look at the expedition table and click Plan expedition.",
+            Stage.Carve=>$"Left mouse attacks, {guard} guards, {L(ControlAction.Dodge)} dodges. Press {L(ControlAction.Use)} on a fallen creature to carve it; {L(ControlAction.PickUp)} picks things up.",
+            Stage.Extract=>scene=="DungeonScene"?"Walk back out the way you came. At the caravan, look at Return to Camp and click.":$"{L(ControlAction.Inventory)} opens your pack.",
             _=>""
         };
     }

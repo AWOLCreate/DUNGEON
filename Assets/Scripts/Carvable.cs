@@ -77,7 +77,7 @@ public class Carvable : MonoBehaviour
     {
         if(!owner){if(life)Cancel();return;}
         var combat=owner.GetComponent<CombatController>();
-        if((hold && !(owner.TryGetComponent<NetworkTraveller>(out var peer)?peer.holding:GameKeys.Held(KeyCode.E))) || !owner.isActiveAndEnabled || life.IsDead || combat.MenuOpen || !combat.CanInteract ||
+        if((hold && !(owner.TryGetComponent<NetworkTraveller>(out var peer)?peer.holding:ControlBindings.Held(ControlAction.Use))) || !owner.isActiveAndEnabled || life.IsDead || combat.MenuOpen || !combat.CanInteract ||
            (owner.transform.position-origin).magnitude>.38f || !InReach(owner)){Cancel();return;}
         Progress+=Time.deltaTime/Mathf.Max(.1f,def.carveSeconds);
         if(scrape)scrape.pitch=.85f+.27f*Progress;

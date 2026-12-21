@@ -31,10 +31,10 @@ public class DungeonDoorInteractable : MonoBehaviour
 
         if (holdProgress > 0.01f)
         {
-            return $"Hold E  {promptLabel}  {Mathf.RoundToInt(Mathf.Clamp01(holdProgress) * 100f)}%";
+            return $"Hold {ControlBindings.Label(ControlAction.Use)}  {promptLabel}  {Mathf.RoundToInt(Mathf.Clamp01(holdProgress) * 100f)}%";
         }
 
-        return $"Hold E  {promptLabel}";
+        return $"Hold {ControlBindings.Label(ControlAction.Use)}  {promptLabel}";
     }
 
     public void Use(GameObject player)

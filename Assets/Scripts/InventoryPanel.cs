@@ -93,7 +93,7 @@ public sealed partial class InventoryPanel : MonoBehaviour
         if(!skills)skills=GetComponent<SkillsPanel>();
         if(Elsewhere)return;
         if(combat.Phase==CombatPhase.Disabled){Close();return;}
-        if(K(Key.I))Toggle();
+        if(ControlBindings.Pressed(ControlAction.Inventory))Toggle();
         if(open && !combat.MenuOpen)open=false;   // closed by its owner (the table, the party panel)
         if(open && (K(Key.Escape) || Gamepad.current!=null && GameKeys.Pressed(Gamepad.current.buttonEast)))
         {
