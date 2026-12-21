@@ -45,7 +45,7 @@ public partial class RunManager
         highStakesLive=false;
         DeathRules.Reset();
         if(!was)return "";
-        if(died)return " High stakes: the pack was lost with you.";
+        if(died){SyncBag();return " High stakes: the pack was lost with you.";}
         int raised=0,count=0;
         foreach(var it in savedItems)
         {
@@ -54,8 +54,13 @@ public partial class RunManager
             it.value+=add;it.staked=true;
             raised+=add*Mathf.Max(1,it.quantity);count+=Mathf.Max(1,it.quantity);
         }
+        SyncBag();
         return count>0?$" High stakes paid: what you carried out is worth {raised} more.":" High stakes: you came back with an empty pack.";
     }
+
+    // The pack still in the dungeon saves itself again as it is unloaded (Inventory.OnDisable): give it the changed list
+    // first, so what a death took (or the value added) is what it saves.
+    void SyncBag(){var bag=DungeonParty.Local<Inventory>();if(bag && bag.persistRun)LoadInventory(bag);}
 
     // ---- Item 2 ----------------------------------------------------------------------------------------------------
     [SerializeField] private bool gameOver;

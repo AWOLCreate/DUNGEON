@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // Build queue item 2 (December 20, 2026): game over on a missed quota.
 // RunManager writes the loss to the save, then Play stages it in a scene of its own: every player in the party, each on
 // a guillotine of their own, the blades held raised. The blades drop, and a hard cut to black comes while every blade is
-// still CutGap above the necks: the cut is decided in Update from where the blade would be this frame, before that frame
+// still CutMargin above the highest point of any player in its path (measured from the posed bodies): the cut is decided in Update from where the blade would be this frame, before that frame
 // is drawn, so no frame rate shows a blade any lower. Nothing past the cut is shown. Then the Game Over screen.
 // Screen goes straight to that screen (a relaunch, or a skip after the scene has been seen once).
 // The stage renders into a texture drawn in front of every other interface, so no HUD shows over it.
@@ -19,15 +19,21 @@ public sealed class GameOver : MonoBehaviour
     public const string SeenKey="Dungeon.GameOver.Seen";
     // Skippable once the scene has been watched to the end (kept like a setting: a fresh profile does not forget it).
     public static bool SkipAllowed=>PlayerPrefs.GetInt(SeenKey,0)==1;
-    public const float FadeIn=1.2f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutGap=.3f,Black=.8f,NeckY=.95f,NeckRadius=.07f;
+    public const float FadeIn=1.2f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutMargin=.25f,Black=.8f,NeckY=.95f,NeckRadius=.07f,BladeZ=-.05f;
     public enum Phase{Hold,Drop,Black,Screen}
 
     // Read by the trial.
     public static float LowestShown=float.MaxValue;
-    public static float NeckTop=>NeckY+NeckRadius;
+    // The highest point of any player within the blades' path; the cut comes CutMargin above it.
+    public static float ContactTop {get;private set;}=NeckY+NeckRadius;
+    public static float CutLine=>ContactTop+CutMargin;
     public static int Figures,Guillotines;
     public static bool Cut;
     public static Phase Now=>live?live.phase:Phase.Screen;
+    public static RenderTexture StageTexture=>live?live.rt:null;
+    public static Camera StageCamera=>live?live.cam:null;
+    // Trials only: show the stage again after the cut, as it stood, to photograph it.
+    public static void Reveal(){if(live && live.stage)live.stage.gameObject.SetActive(true);}
 
     Phase phase;float started,dropAt,cutAt,shownAt;
     string summary="";
@@ -74,7 +80,7 @@ public sealed class GameOver : MonoBehaviour
         live=go.AddComponent<GameOver>();
         live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Hold;
         foreach(var s in before)if(s.isLoaded)SceneManager.UnloadSceneAsync(s);
-        LowestShown=float.MaxValue;Cut=false;Figures=Guillotines=0;
+        LowestShown=float.MaxValue;Cut=false;Figures=Guillotines=0;ContactTop=NeckY+NeckRadius;
         Time.timeScale=1;
         Cursor.lockState=CursorLockMode.None;Cursor.visible=false;
         return live;
@@ -100,7 +106,7 @@ public sealed class GameOver : MonoBehaviour
         RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.05f,.06f,.08f);
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.06f;RenderSettings.fogColor=new Color(.02f,.025f,.035f);
         var moon=new GameObject("Moon").AddComponent<Light>();moon.transform.SetParent(stage);moon.type=LightType.Directional;
-        moon.transform.rotation=Quaternion.Euler(52,160,0);moon.color=new Color(.55f,.65f,.85f);moon.intensity=.35f;moon.shadows=LightShadows.Soft;
+        moon.transform.rotation=Quaternion.Euler(52,160,0);moon.color=new Color(.55f,.65f,.85f);moon.intensity=.5f;moon.shadows=LightShadows.Soft;
         foreach(var x in new[]{-1.3f,width+1.3f})
         {
             Box("Torch post",new(x,.8f,.6f),new(.08f,1.7f,.08f),dark);
@@ -133,7 +139,7 @@ public sealed class GameOver : MonoBehaviour
         Part(root,"Bench leg",new(0,(NeckY-.27f)*.5f,-1.6f),new(.08f,NeckY-.27f,.08f),dark);
         Part(root,"Basket",new(0,.18f,.5f),new(.5f,.36f,.42f),dark);
         // The blade and its weight, held raised. Its lowest point is the blade's own position.
-        var blade=new GameObject("Blade").transform;blade.SetParent(root,false);blade.localPosition=new(0,NeckY+DropHeight,-.05f);
+        var blade=new GameObject("Blade").transform;blade.SetParent(root,false);blade.localPosition=new(0,NeckY+DropHeight,BladeZ);
         var edge=new GameObject("Edge");edge.transform.SetParent(blade,false);
         edge.AddComponent<MeshFilter>().sharedMesh=BladeMesh();edge.AddComponent<MeshRenderer>().sharedMaterial=iron;
         Part(blade,"Weight",new(0,.47f,0),new(.66f,.24f,.1f),dark);
@@ -170,6 +176,19 @@ public sealed class GameOver : MonoBehaviour
         clone.rotation=Quaternion.Euler(90,0,0);
         Vector3 at=neck?neck.position:clone.TransformPoint(0,1.5f,0);
         clone.position+=neckAt-at;
+        // How high the body reaches inside the blade's path (a slab around its plane, the guillotine's width): the cut line.
+        foreach(var skin in clone.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if(!skin.sharedMesh)continue;
+            var baked=new Mesh();skin.BakeMesh(baked,true);
+            var toWorld=Matrix4x4.TRS(skin.transform.position,skin.transform.rotation,Vector3.one);
+            foreach(var v in baked.vertices)
+            {
+                var w=toWorld.MultiplyPoint3x4(v);
+                if(Mathf.Abs(w.z-BladeZ)<=.05f && Mathf.Abs(w.x-neckAt.x)<=.36f)ContactTop=Mathf.Max(ContactTop,w.y);
+            }
+            Destroy(baked);
+        }
         Destroy(hold);
         Figures++;
     }
@@ -247,7 +266,7 @@ public sealed class GameOver : MonoBehaviour
                 float d=.5f*Gravity*(now-dropAt)*(now-dropAt);
                 float y=NeckY+DropHeight-d;
                 // The cut comes before this frame is drawn whenever the blade would reach the cut line in it.
-                if(y<=NeckY+CutGap){CutNow(false);break;}
+                if(y<=CutLine){CutNow(false);break;}
                 foreach(var b in blades){var p=b.localPosition;p.y=y;b.localPosition=p;}
                 break;
             }

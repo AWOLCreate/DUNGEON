@@ -78,9 +78,6 @@ public static class StakesCheck
         Ok(carried>0 && Bag.items.Any(i=>i!=null && i.itemName=="Stakes gem"),$"carrying loot into the dungeon ({carried} carried, {worn} worn)");
         DeathScreen.Lines("",Bag,out var lost,out var kept);
         Ok(lost.Contains("What you carry") && kept.Contains("What you wear"),$"the death screen lists the carried pack under Lost (lost: {lost} kept: {kept})");
-        var cargo=Get<List<LootItemData>>(rm,"savedCaravanCargo");
-        cargo.Add(new LootItemData("Cargo ingot",30,1));
-        int cargoBefore=cargo.Count;
         var life=DungeonParty.Local<Health>();
         life.Invulnerable=false;life.TakeDamage(99999);
         foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
@@ -95,9 +92,34 @@ public static class StakesCheck
         var items=Get<List<LootItemData>>(rm,"savedItems");
         Ok(!rm.SoloDeathPending && !items.Any(i=>i!=null && !i.equipped),$"the pack is lost even though the game closed on the death screen ({items.Count(i=>i!=null && !i.equipped)} carried left)");
         Ok(items.Count(i=>i!=null && i.equipped)==worn && Bag.items.Count(i=>i!=null && i.equipped)==worn,$"worn gear is kept ({worn})");
-        Ok(Get<List<LootItemData>>(rm,"savedCaravanCargo").Count==cargoBefore,"the caravan's cargo is kept");
         Ok(rm.RecentCampReturnSummary.Contains("carried item") && rm.RecentCampReturnSummary.Contains("High stakes"),"camp says what was lost: "+rm.RecentCampReturnSummary);
         Ok(!rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept,"the expedition's rule ends with it");
+
+        // ---- A high-stakes death confirmed on the death screen, as a player usually leaves it. ----
+        rm.currentDay=1;
+        Bag.items.Add(new LootItemData("Second gem",25,.1f));
+        rm.HighStakesChosen=true;
+        rm.GoToDungeon();
+        foreach(var _ in TrialWait.RealUntil(()=>In("DungeonScene"),120f))yield return null;
+        foreach(var _ in Wait(2))yield return null;
+        life=DungeonParty.Local<Health>();
+        life.Invulnerable=false;life.TakeDamage(99999);
+        foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
+        foreach(var _ in Wait(DeathScreen.Delay+.2f))yield return null;
+        DeathScreen.Confirm();
+        foreach(var _ in TrialWait.RealUntil(()=>In("CampScene"),90f))yield return null;
+        foreach(var _ in Wait(2))yield return null;
+        items=Get<List<LootItemData>>(rm,"savedItems");
+        Ok(!items.Any(i=>i!=null && !i.equipped) && !Bag.items.Any(i=>i!=null && !i.equipped),$"confirmed on the death screen, the pack is lost too ({Bag.items.Count(i=>i!=null && !i.equipped)} carried at camp)");
+        Ok(!rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept,"and the rule ends with that expedition");
+        // The rule reaches only the pack: the caravan's cargo is a list of its own, untouched by a death.
+        var cargo=Get<List<LootItemData>>(rm,"savedCaravanCargo");
+        var ingot=new LootItemData("Cargo ingot",30,1);cargo.Add(ingot);
+        items.Add(new LootItemData("Pack ingot",30,1));
+        Set(rm,"highStakesLive",true);Set(rm,"soloDeathPending",true);
+        typeof(RunManager).GetMethod("ApplyPendingSoloDeath",Any).Invoke(rm,null);
+        Ok(cargo.Contains(ingot) && !items.Any(i=>i!=null && i.itemName=="Pack ingot"),"loot already loaded into the caravan's cargo stays safe");
+        cargo.Remove(ingot);rm.currentDay=1;
 
         // ---- The next expedition without it keeps the pack. ----
         rm.currentDay=1;
