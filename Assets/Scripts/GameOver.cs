@@ -400,6 +400,18 @@ public sealed class GameOver : MonoBehaviour
         if(phase!=Phase.Screen)return;
         float ts=now-shownAt;
         float x0=W*.5f-560*u,y=BandY(H)+190*u;
+        // A slanted black plate behind the text so it reads over the wall and the shards, a lapis stripe on its leading edge.
+        float k0=GameOverCutaway.Slam(ts,.08f);
+        if(k0>=0)
+        {
+            var keep=UiGuild.Matrix;
+            var shear=Matrix4x4.identity;shear.m01=GameOverCutaway.Lean;
+            float mid=y+150*u,dx=(1-k0)*W*.7f;
+            UiGuild.Matrix=keep*Matrix4x4.Translate(new Vector3(0,mid,0))*shear*Matrix4x4.Translate(new Vector3(0,-mid,0));
+            UiGuild.Fill(new Rect(x0-70*u+dx,y-34*u,W,330*u),UiGuild.A(Color.black,.86f));
+            UiGuild.Fill(new Rect(x0-70*u+dx,y-34*u,Mathf.Round(10*u),330*u),GameOverCutaway.Lapis);
+            UiGuild.Matrix=keep;
+        }
         float k1=GameOverCutaway.Slam(ts-.02f);
         if(k1>=0)
         {
@@ -410,7 +422,7 @@ public sealed class GameOver : MonoBehaviour
         if(k2>=0)
         {
             float size=Mathf.Round(22*u);
-            UiGuild.Block(new Rect(x0+(1-k2)*W*.6f,y+86*u,1120*u,size*3),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",size,UiGuild.Silver,false,2);
+            UiGuild.Block(new Rect(x0+(1-k2)*W*.6f,y+86*u,1300*u,size*3),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",size,UiGuild.Silver,false,2);
         }
         bool ready=ts>=1.2f;
         var start=new Rect(x0+40*u,y+190*u,400*u,66*u);var quit=new Rect(x0+480*u,y+190*u,260*u,66*u);

@@ -300,7 +300,7 @@ public static class GameOverCutaway
             if(row==0)continue; // under the band
             float drift=(row%2==0?1:-1)*t*42*u;
             float x0=-W*.3f+Mathf.Repeat(drift+row*step*.37f,step)-step;
-            for(float x=x0;x<W*1.3f;x+=step)HeavyText(x,y,word,size,UiGuild.A(Wall,.2f),-1);
+            for(float x=x0;x<W*1.3f;x+=step)HeavyText(x,y,word,size,UiGuild.A(Wall,.1f),-1);
         }
         UiGuild.Matrix=keep;
     }
