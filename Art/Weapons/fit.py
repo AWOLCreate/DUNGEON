@@ -268,6 +268,29 @@ if not 'keepbend' in force:
     new.data.update()
     Q = world_verts(new)
     print('FIT straightened: y %.3f..%.3f (bend removed %.3f)' % (Q[:, 1].min(), Q[:, 1].max(), np.ptp(mid)))
+if 'onebow' in force or 'onebowneg' in force:
+    # Multi-View mirrors a sabre's knuckle bow onto both sides: keep only the one on the edge side (+X, or -X with
+    # 'onebowneg'), removing everything below the guard that stands out past the grip on the other side
+    import bmesh
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    wid = np.array([np.ptp(co[zi == k, 0]) if (zi == k).sum() > 2 else 0 for k in range(K)])
+    kg = int(np.argmax(wid[:int(K * .4)]))
+    zg = z0 + kg * L / K
+    grip = co[(co[:, 2] > z0 + L * .03) & (co[:, 2] < zg - L * .03)]
+    gx = np.median(grip[:, 0])
+    side = 1 if 'onebow' in force else -1
+    gr = np.percentile(np.abs(grip[:, 1] - np.median(grip[:, 1])), 90) * 1.6
+    bm = bmesh.new()
+    bm.from_mesh(new.data)
+    cut = [v for v in bm.verts if v.co.z < zg - L * .005 and side * (gx - v.co.x) > gr]
+    bmesh.ops.delete(bm, geom=cut, context='VERTS')
+    bm.to_mesh(new.data)
+    bm.free()
+    new.data.update()
+    lowv = co[co[:, 2] < zg]
+    print('FIT onebow: removed %d vertices below z %.3f; gx %.3f gr %.3f; below guard x %.3f..%.3f y %.3f..%.3f' % (len(cut), zg, gx, gr, lowv[:, 0].min(), lowv[:, 0].max(), lowv[:, 1].min(), lowv[:, 1].max()))
 if 'flatall' in force:
     # a pole that came out as a loop or double shell through Y: press each slice onto its own centre, down to the
     # pole's thickness seen from the side (X)

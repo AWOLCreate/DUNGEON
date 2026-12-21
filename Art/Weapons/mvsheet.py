@@ -29,7 +29,39 @@ if name:
             b.data.objects.remove(o)
     meshes = keep
     for o in meshes:
+        o.parent = None
         o.location = (0, 0, 0)
+b.context.view_layer.update()
+# models with no material render white: give them plain iron so the generated texture isn't blank
+iron = b.data.materials.new('iron')
+iron.use_nodes = True
+iron.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.32, .33, .35, 1)
+iron.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .6
+iron.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .45
+for o in meshes:
+    if not o.data.materials:
+        o.data.materials.append(iron)
+if len(a) > 4 and a[4] == 'paint':
+    # an untextured model: iron head above the given share of its length, leather grip at the bottom, wood between
+    def mat(n, col, met, rough):
+        m = b.data.materials.new(n)
+        m.use_nodes = True
+        p = m.node_tree.nodes['Principled BSDF']
+        p.inputs['Base Color'].default_value = col
+        p.inputs['Metallic'].default_value = met
+        p.inputs['Roughness'].default_value = rough
+        return m
+    head = float(a[5]) if len(a) > 5 else .72
+    mats = [iron, mat('wood', (.30, .17, .08, 1), 0, .7), mat('leather', (.12, .07, .05, 1), 0, .8)]
+    for o in meshes:
+        o.data.materials.clear()
+        for m in mats:
+            o.data.materials.append(m)
+        zs = [(o.matrix_world @ v.co).z for v in o.data.vertices]
+        z0, z1 = min(zs), max(zs)
+        for p in o.data.polygons:
+            t = ((o.matrix_world @ p.center).z - z0) / (z1 - z0)
+            p.material_index = 0 if t > head or t < .04 else (2 if t < .3 else 1)
 pts = np.array([(o.matrix_world @ v.co)[:] for o in meshes for v in o.data.vertices])
 lo, hi = pts.min(0), pts.max(0)
 c = (lo + hi) / 2
