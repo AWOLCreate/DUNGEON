@@ -72,7 +72,8 @@ public static class GameOverCutaway
     }
 
     // ---- shot 2: the blade, the headsman, the face ---------------------------------------------------------------------
-    static readonly (string name,float at,Vector2 from)[] Panels={("s2_blade",.04f,new Vector2(-1,0)),("s2_headsman",.29f,new Vector2(0,1)),("s2_face",.54f,new Vector2(1,0))};
+    public static readonly float[] PanelAt={.04f,.29f,.54f};
+    static readonly (string name,float at,Vector2 from)[] Panels={("s2_blade",PanelAt[0],new Vector2(-1,0)),("s2_headsman",PanelAt[1],new Vector2(0,1)),("s2_face",PanelAt[2],new Vector2(1,0))};
     public static void DrawShot2(float t,float W,float H)
     {
         float u=H/1080f;

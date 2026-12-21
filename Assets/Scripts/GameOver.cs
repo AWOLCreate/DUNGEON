@@ -89,6 +89,7 @@ public sealed class GameOver : MonoBehaviour
         if(visuals.Count==0)visuals.Add(null); // nobody found (a test scene): the scene still has its one place
         var g=Open(summary);
         g.Build(visuals);
+        g.IntroSound();
         if(SkipAllowed && Skipping())g.CutNow(true);
     }
     public static void Screen(string summary)
@@ -96,7 +97,7 @@ public sealed class GameOver : MonoBehaviour
         if(live){live.summary=summary;if(live.phase<Phase.Black)live.CutNow(true);return;}
         var g=Open(summary);
         g.phase=Phase.Screen;g.shownAt=g.cutAt=Time.unscaledTime;
-        AudioCuePlayer.UI("Lost");
+        g.ScreenSound(true);
     }
     static GameOver Open(string summary)
     {
@@ -117,6 +118,7 @@ public sealed class GameOver : MonoBehaviour
     void OnDestroy()
     {
         if(live==this)live=null;
+        Hush(ref walkOut);Hush(ref stageBed);Hush(ref bladeRush);Hush(ref drone);
         if(rt){rt.Release();Destroy(rt);}
         if(shatter!=null && shatter.frame)Destroy(shatter.frame);
         GameOverCutaway.Release();
@@ -294,21 +296,22 @@ public sealed class GameOver : MonoBehaviour
         phase=Phase.Black;cutAt=Time.unscaledTime;Cut=true;
         if(cam)cam.enabled=false;
         if(stage)stage.gameObject.SetActive(false);
-        AudioCuePlayer.UI("Lost");
+        CutSound();
     }
     void Update()
     {
         float now=Time.unscaledTime,t=now-started;
+        FireCues(now);
         if(phase<Phase.Black && SkipAllowed && t>.2f && Skipping()){CutNow(true);return;}
         switch(phase)
         {
             case Phase.Intro:
                 // Shot 2 cuts hard into the stage: no black between them.
-                if(t>=Intro){phase=Phase.Hold;stageAt=now;if(cam)cam.enabled=true;}
+                if(t>=Intro){phase=Phase.Hold;stageAt=now;if(cam)cam.enabled=true;Hush(ref walkOut);stageBed=Sound("GoStageBed",.45f);}
                 break;
             case Phase.Hold:
                 if(cam)cam.transform.position+=cam.transform.forward*(.08f*Time.unscaledDeltaTime);
-                if(now-stageAt>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;}
+                if(now-stageAt>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;bladeRush=Sound("GoBladeRelease",.6f);}
                 break;
             case Phase.Drop:
             {
@@ -322,7 +325,7 @@ public sealed class GameOver : MonoBehaviour
             case Phase.Black:
                 if(now-cutAt>=(skipped?.25f:Black))
                 {
-                    phase=Phase.Screen;shownAt=now;
+                    phase=Phase.Screen;shownAt=now;ScreenSound(false);
                     if(!skipped){PlayerPrefs.SetInt(SeenKey,1);PlayerPrefs.Save();}
                     Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
                 }
@@ -345,6 +348,39 @@ public sealed class GameOver : MonoBehaviour
         if(!ScreenShowing)return;
         live.phase=Phase.Screen;live.enabled=false;
         TitleScreen.NewGame();
+    }
+
+    // ---- Sound ----------------------------------------------------------------------------------------------------------
+    // MOSS-SoundEffect cues (Assets/Resources/Resonance/GameOver, made by Art/Sound/moss_gameover.py), all on the interface
+    // bus. Each bed stops dead on the hard cut that ends its shot; the blade's rush stops dead at the cut line.
+    readonly List<(float at,string key,float gain)> cues=new();
+    AudioSource walkOut,stageBed,bladeRush,drone;
+    void Cue(float at,string key,float gain)=>cues.Add((at,key,gain));
+    static AudioSource Sound(string key,float gain,bool loop=false)=>AudioCuePlayer.Has(key)?AudioCuePlayer.Play(key,default,Bus.UI,gain,loop,40):null;
+    // Only a voice still playing this scene's clip is stopped (the pool may have handed it to another sound since).
+    static void Hush(ref AudioSource s){if(s && s.isPlaying && s.clip && s.clip.name.StartsWith("Go"))s.Stop();s=null;}
+    void FireCues(float now){for(int i=cues.Count-1;i>=0;i--)if(now>=cues[i].at){var c=cues[i];cues.RemoveAt(i);Sound(c.key,c.gain);}}
+    void IntroSound()
+    {
+        walkOut=Sound("GoWalkOut",.5f);
+        float shot2=started+GameOverCutaway.Shot1;
+        foreach(var at in GameOverCutaway.PanelAt)Cue(shot2+at+.05f,"GoPanelSlam",.6f);
+        Cue(shot2+GameOverCutaway.PanelAt[1]+.02f,"GoHeadsmanCreak",.42f);
+    }
+    void CutSound()
+    {
+        cues.Clear();
+        Hush(ref walkOut);Hush(ref stageBed);Hush(ref bladeRush);
+        if(shatter!=null)Sound("GoShatter",.7f);
+        Cue(cutAt+.17f,"GoBandSlam",.75f); // as GAME OVER lands on the band
+    }
+    void ScreenSound(bool direct)
+    {
+        float at=Time.unscaledTime;
+        if(direct)Cue(at+.17f,"GoBandSlam",.75f);
+        Sound("GoUiSlam",.45f);
+        Cue(at+.25f,"GoTick",.35f);Cue(at+.31f,"GoTick",.35f);
+        drone=Sound("GoDrone",.28f,true);
     }
 
     // ---- Drawing --------------------------------------------------------------------------------------------------------
@@ -432,7 +468,7 @@ public sealed class GameOver : MonoBehaviour
         if(k4>=0)GameOverCutaway.Plate(new Rect(quit.x+(1-k4)*W*.6f,quit.y,quit.width,quit.height),quit.Contains(mouse),ready,"QUIT");
         if(!UiGuild.Offscreen && ready)
         {
-            if(GUI.Button(start,GUIContent.none,GUIStyle.none))StartOver();
+            if(GUI.Button(start,GUIContent.none,GUIStyle.none)){Sound("GoTick",.4f);StartOver();}
             if(GUI.Button(quit,GUIContent.none,GUIStyle.none))Application.Quit();
         }
     }
