@@ -242,7 +242,27 @@ if not 'keepbend' in force:
     new.data.update()
     Q = world_verts(new)
     print('FIT straightened: y %.3f..%.3f (bend removed %.3f)' % (Q[:, 1].min(), Q[:, 1].max(), np.ptp(mid)))
-if 'flat' in force:
+if 'flatall' in force:
+    # a pole that came out as a loop or double shell through Y: press each slice onto its own centre, down to the
+    # pole's thickness seen from the side (X)
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    wx = np.array([np.ptp(co[zi == k, 0]) if (zi == k).sum() > 3 else 0 for k in range(K)])
+    for k in range(K):
+        sel = zi == k
+        if sel.sum() < 4:
+            continue
+        mid = np.median(co[sel, 1])
+        span = np.ptp(co[sel, 1])
+        if span > wx[k] * 1.2:
+            co[sel, 1] = mid + (co[sel, 1] - mid) * (wx[k] / span)
+    mids = np.array([np.median(co[zi == k, 1]) if (zi == k).sum() > 3 else 0 for k in range(K)])
+    co[:, 1] -= mids[zi] - np.median(mids)
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT pole pressed to its side-view thickness')
+elif 'flat' in force:
     # a thin blade that came out puffed through its thickness (a glaive head like a sail): press the head flat in Y
     co = np.array([v.co[:] for v in new.data.vertices])
     K = 48

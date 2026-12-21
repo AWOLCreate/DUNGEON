@@ -7,6 +7,8 @@ $ErrorActionPreference='Continue'   # native tools write warnings to stderr
 $tree=Split-Path (Split-Path $PSScriptRoot)
 $gen='C:\Users\Titan\Documents\Dungeon-weapons-gen'
 $py='C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
+# fit overrides found by review: a named turn of the head, and how to press a puffed or doubled shell flat
+$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';OakheartStaff='a2n0,shaft,flatall'}
 $blender='C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe'
 $S="$tree\Assets\Resources\Starter\StarterArms.fbx";$A="$tree\Assets\Resources\Loadout\Armory.fbx";$G="$tree\Assets\Resources\Loadout\StartGear.fbx"
 # Long hafts get a finer remesh grid so the head keeps its detail; small pieces keep the template grid.
@@ -75,7 +77,7 @@ foreach($n in $Names)
     $log="$gen\logs\$n.log"
     try
     {
-        if($Steps -contains 'ref'){$long=if($round -contains $n){0}else{3};& $py -I "$PSScriptRoot\comfy_run.py" ref $n $w[2] $Seed $long *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
+        if($Steps -contains 'ref'){$long=if($round -contains $n){0}else{1.8};& $py -I "$PSScriptRoot\comfy_run.py" ref $n $w[2] $Seed $long *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
         if($Steps -contains 'mesh')
         {
             $p=if($Preset){$Preset}else{'hq'}
@@ -86,7 +88,7 @@ foreach($n in $Names)
         if($Steps -contains 'fit')
         {
             $out="$gen\fit\$n"
-            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) $(if($n -eq 'IronGlaive'){'a2n0,shaft,flat'}elseif($w[4].Count){'headup,shaft'}elseif($n -match 'Scimitar|Sabre|Katana'){'keepbend'}else{''}) *>> $log
+            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) $(if($Force[$n]){$Force[$n]}elseif($w[4].Count){'headup,shaft'}elseif($n -match 'Scimitar|Sabre|Katana'){'keepbend'}else{''}) *>> $log
             if(!(Test-Path "$out\$n.fbx")){throw 'fit failed'}
         }
         if($Steps -contains 'stage')
