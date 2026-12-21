@@ -51,9 +51,14 @@ HIGHPASS={'GoWalkOut':100,'GoStageBed':100,'GoDrone':45,'GoHeadsmanCreak':60,'Go
 def highpass(x,hz):
     from scipy.signal import butter,sosfiltfilt
     return sosfiltfilt(butter(4,hz,'highpass',fs=SR,output='sos'),x).astype(np.float32)
+# Beds are softened at the top too (the person dislikes bright ambience): torch pops kept, hiss above the cut tamed.
+LOWPASS={'GoStageBed':5000,'GoWalkOut':7000}
 def fit(x,seconds,loop,cue=''):
     if x.ndim>1:x=x.mean(axis=1)
     x=highpass(x.astype(np.float64),HIGHPASS.get(cue,32))
+    if cue in LOWPASS:
+        from scipy.signal import butter,sosfiltfilt
+        x=sosfiltfilt(butter(2,LOWPASS[cue],'lowpass',fs=SR,output='sos'),x).astype(np.float32)
     if not np.isfinite(x).all() or np.max(np.abs(x))<1e-4:raise ValueError('empty model output')
     if loop:
         n=int(seconds*SR);f=int(SR*.6)
