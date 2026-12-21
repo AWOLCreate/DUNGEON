@@ -326,9 +326,12 @@ if TOUCH and 'nogeo' not in force:
     wy = np.array([np.ptp(co[zi == k, 1]) if has[k] else 0 for k in range(K)])
     core = np.median(np.minimum(wx, wy)[has]) / 2
     one = 'edge1' in force   # single-edged: keep the spine (-X) thick
+    flat = [k for k in range(K) if has[k] and wx[k] >= 2.2 * wy[k] and wx[k] >= 4 * core]
+    # a crossguard is a short run of slices much wider than the blade: it keeps its thickness
+    wide = 1.8 * np.median(wx[flat]) if len(flat) >= 10 else 1e9
     done = 0
-    for k in range(K):
-        if not has[k] or wx[k] < 2.2 * wy[k] or wx[k] < 4 * core:
+    for k in flat:
+        if wx[k] > wide:
             continue
         sel = np.where(zi == k)[0]
         x, y = co[sel, 0], co[sel, 1]
@@ -394,8 +397,8 @@ mask = np.zeros((TEX, TEX, 4), np.float32)
 mask[..., 0] = mr[..., 2] if mr is not None else 0
 mask[..., 1] = oc[..., 0] if oc is not None else 1
 mask[..., 3] = 1 - (mr[..., 1] if mr is not None else .6)
-if TOUCH:
-    # Touch-up: the generated metal/roughness map is speckled, which glitters on wood and leather. Median-filter it,
+if 'matte' in force:
+    # Optional (off by default: the person wants the generated textures kept as they are): the generated metal/roughness map is speckled, which glitters on wood and leather. Median-filter it,
     # snap metal toward metal-or-not, and keep non-metal parts matte.
     def median5(c):
         p = np.pad(c, 2, mode='edge')
