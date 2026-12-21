@@ -313,6 +313,43 @@ if 'shaft' in force:
         print('FIT shaft straightened in %s: lean removed %.3f' % ('xy'[axis], np.ptp(np.polyval(p, zs))))
     new.data.vertices.foreach_set('co', co.ravel())
     new.data.update()
+if 'plate' in force:
+    # a shield that came out buckled or zig-zagged through its thickness (Y): take the middle surface over a grid of
+    # its face (X, Z), smooth it, and lay every vertex back onto a flat plate of the same thickness
+    co = np.array([v.co[:] for v in new.data.vertices])
+    G = 12
+    xs = np.clip(((co[:, 0] - co[:, 0].min()) / max(np.ptp(co[:, 0]), 1e-6) * G).astype(int), 0, G - 1)
+    zs2 = np.clip(((co[:, 2] - co[:, 2].min()) / max(np.ptp(co[:, 2]), 1e-6) * G).astype(int), 0, G - 1)
+    mid = np.full((G, G), np.nan)
+    for i in range(G):
+        for j in range(G):
+            s = (xs == i) & (zs2 == j)
+            if s.sum() > 3:
+                mid[i, j] = np.median(co[s, 1])
+    mid = np.where(np.isnan(mid), np.nanmedian(mid), mid)
+    # smooth the grid, then read it bilinearly so neighbouring vertices move together (no tearing at cell borders)
+    p = np.pad(mid, 1, mode='edge')
+    mid = sum(p[i:i + G, j:j + G] for i in range(3) for j in range(3)) / 9
+    fx = np.clip((co[:, 0] - co[:, 0].min()) / max(np.ptp(co[:, 0]), 1e-6) * G - .5, 0, G - 1.001)
+    fz = np.clip((co[:, 2] - co[:, 2].min()) / max(np.ptp(co[:, 2]), 1e-6) * G - .5, 0, G - 1.001)
+    i0, j0 = fx.astype(int), fz.astype(int)
+    tx, tz = fx - i0, fz - j0
+    i1, j1 = np.minimum(i0 + 1, G - 1), np.minimum(j0 + 1, G - 1)
+    surf = (mid[i0, j0] * (1 - tx) * (1 - tz) + mid[i1, j0] * tx * (1 - tz) + mid[i0, j1] * (1 - tx) * tz + mid[i1, j1] * tx * tz)
+    co[:, 1] -= surf - np.median(mid)
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT plate: buckle removed %.3f' % np.ptp(mid))
+if 'boxfit' in force:
+    # a held thing whose length axis is its short side (a crossbow held by its pistol grip): the length match leaves
+    # the stock and bow off size, so stretch each axis to the old model's box
+    co = np.array([v.co[:] for v in new.data.vertices])
+    lo, hi = co.min(0), co.max(0)
+    olo, ohi = P.min(0), P.max(0)
+    co = olo + (co - lo) * (ohi - olo) / np.maximum(hi - lo, 1e-6)
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT boxfit: stretched to the old box', np.round(ohi - olo, 3))
 TOUCH = 'touch' in force
 if TOUCH and 'nogeo' not in force:
     # Blender touch-up: image-to-3D leaves blades and axe heads soft and puffy. On every flat slice along the length

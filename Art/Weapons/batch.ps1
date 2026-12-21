@@ -8,7 +8,7 @@ $tree=Split-Path (Split-Path $PSScriptRoot)
 $gen='C:\Users\Titan\Documents\Dungeon-weapons-gen'
 $py='C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
 # fit overrides found by review: a named turn of the head, and how to press a puffed or doubled shell flat
-$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';TowerShield='longz';Orb='headup';Relic='headup'}
+$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';TowerShield='longz';Orb='headup';Relic='headup';HeavyCrossbow='boxfit'}
 $blender='C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe'
 $S="$tree\Assets\Resources\Starter\StarterArms.fbx";$A="$tree\Assets\Resources\Loadout\Armory.fbx";$G="$tree\Assets\Resources\Loadout\StartGear.fbx"
 # Long hafts get a finer remesh grid so the head keeps its detail; small pieces keep the template grid.
@@ -45,7 +45,7 @@ $Table=@{
  WoodenShield    =@($S,'WoodenShield','round wooden shield seen from the front, planks of dark oak bound with an iron rim and a domed iron boss in the centre, worn and scratched',4000,$none)
  Ward            =@("$gen\old\Ward.obj",'Ward','!a perfectly circular round oak shield seen straight from the front, a flat disc of oak planks with an iron rim around the circle and a round iron boss in the middle',4000,$none)
  TowerShield     =@("$gen\old\TowerShield.obj",'TowerShield','tall rectangular iron-faced tower shield seen from the front, riveted iron plates over oak, slightly curved, reaching from knee to chin',5000,$none)
- Greatshield     =@("$gen\old\Greatshield.obj",'Greatshield','!a massive rectangular greatshield seen straight from the front, one solid slab of thick oak planks tightly joined with no gaps, bound with broad iron bands and rivets',5000,$none)
+ Greatshield     =@("$gen\old\Greatshield.obj",'Greatshield','!a large flat rectangular wooden pavise shield seen straight from the front, one flat solid board of oak planks with iron bands across it and an iron rim, perfectly flat, no gaps',5000,$none)
  MirroredBuckler =@("$gen\old\MirroredBuckler.obj",'MirroredBuckler','small round iron buckler seen from the front, its face covered with a polished silvery mirror-like crystal plate inside an iron rim',3000,$none)
  BastardSword    =@("$gen\old\BastardSword.obj",'BastardSword','steel bastard sword with a long straight double-edged blade, a straight crossguard, a hand-and-a-half leather grip and a pear-shaped pommel',5000,$none)
  Zweihander      =@("$gen\old\Zweihander.obj",'Zweihander','two-handed zweihander sword with a very long straight blade, a leather-covered ricasso with two small parrying hooks below a wide straight crossguard, a very long grip and a heavy pommel',6000,$none)
@@ -62,10 +62,10 @@ $Table=@{
  Relic           =@("$gen\old\Relic.obj",'Relic','small brass reliquary box with a little crystal window and a short handle, worn gilt-free brass',3000,$none)
  Talisman        =@("$gen\old\Talisman.obj",'Talisman','carved round stone disc talisman with a small glowing ember bead set in it, hanging on a short leather cord',3000,$none)
  Grimoire        =@("$gen\old\Grimoire.obj",'Grimoire','closed thick leather-bound book of spells with iron corner guards and a strap clasp',3000,$none)
- Gauntlet        =@("$gen\old\Gauntlet.obj",'Gauntlet','single iron gauntlet, articulated iron plates over the fingers and back of the hand with faint carved runes across the knuckles',3000,$none)
- Cestus          =@("$gen\old\Cestus.obj",'Cestus','leather hand wraps under a studded iron knuckle band, a boxing cestus for one hand',3000,$none)
+ Gauntlet        =@("$gen\old\Gauntlet.obj",'Gauntlet','!a single medieval plate gauntlet for one hand seen from the back of the hand, the fingers curled into a fist, thick solid overlapping iron plates over the fingers and the back of the hand, a flared cuff, faint carved runes, one solid piece',3000,$none)
+ Cestus          =@("$gen\old\Cestus.obj",'Cestus','!a single ancient boxing cestus for one hand seen from the back of the hand: thick leather straps wound around the hand and wrist with a band of iron studs across the knuckles, compact, one solid piece',3000,$none)
  Claws           =@("$gen\old\Claws.obj",'Claws','iron claw weapon, three long curved iron blades fixed to a band strapped over the knuckles',3000,$none)
- HeavyCrossbow   =@("$gen\old\HeavyCrossbow.obj",'HeavyCrossbow','heavy medieval crossbow seen from the side, a thick wooden stock, a steel bow across the front, an iron winding crank at the back',5000,$none)
+ HeavyCrossbow   =@("$gen\old\HeavyCrossbow.obj",'HeavyCrossbow','!a heavy medieval crossbow seen from the side: a thick straight wooden stock, a short thick steel bow across the front end, a trigger under the stock, an iron winding crank at the back, one solid piece',5000,$none)
  Staff           =@($G,'Staff','!a plain quarterstaff: one perfectly straight long round wooden pole of even thickness, iron caps on both ends, two thin iron bands and a leather grip wrap in the middle, nothing else',4000,$pole)
 }
 # Not long and thin: the reference picture is not held to the single-long-subject check.
