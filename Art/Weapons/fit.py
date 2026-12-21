@@ -125,7 +125,19 @@ b.ops.mesh.separate(type='LOOSE')
 b.ops.object.mode_set(mode='OBJECT')
 parts = [o for o in sc.objects if o.type == 'MESH']
 tot = sum(len(o.data.vertices) for o in parts)
-keep = [o for o in parts if len(o.data.vertices) >= tot * .003]
+main = [o for o in parts if len(o.data.vertices) >= tot * .003]
+bq = np.concatenate([np.array([v.co[:] for v in o.data.vertices]) for o in main])
+blo, bhi = bq.min(0), bq.max(0)
+pad = (bhi - blo).max() * .02
+
+
+def inside(o):
+    # a small part that sits on the body (a grip wrap, a band, a rivet) stays; only floating specks go
+    c = np.array([v.co[:] for v in o.data.vertices]).mean(0)
+    return bool(np.all(c > blo - pad) and np.all(c < bhi + pad))
+
+
+keep = [o for o in parts if len(o.data.vertices) >= tot * .003 or inside(o)]
 for o in parts:
     if o not in keep:
         b.data.objects.remove(o, do_unlink=True)
@@ -301,6 +313,37 @@ if 'shaft' in force:
         print('FIT shaft straightened in %s: lean removed %.3f' % ('xy'[axis], np.ptp(np.polyval(p, zs))))
     new.data.vertices.foreach_set('co', co.ravel())
     new.data.update()
+TOUCH = 'touch' in force
+if TOUCH and 'nogeo' not in force:
+    # Blender touch-up: image-to-3D leaves blades and axe heads soft and puffy. On every flat slice along the length
+    # (much wider in X than thick in Y: a blade, an axe or glaive head), press the cheeks flat and taper the thickness
+    # toward the edge so it ends crisp. Round slices (haft, grip, pommel) are left alone.
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 96
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    has = np.array([(zi == k).sum() > 8 for k in range(K)])
+    wx = np.array([np.ptp(co[zi == k, 0]) if has[k] else 0 for k in range(K)])
+    wy = np.array([np.ptp(co[zi == k, 1]) if has[k] else 0 for k in range(K)])
+    core = np.median(np.minimum(wx, wy)[has]) / 2
+    one = 'edge1' in force   # single-edged: keep the spine (-X) thick
+    done = 0
+    for k in range(K):
+        if not has[k] or wx[k] < 2.2 * wy[k] or wx[k] < 4 * core:
+            continue
+        sel = np.where(zi == k)[0]
+        x, y = co[sel, 0], co[sel, 1]
+        yc = np.median(y)
+        xp, xn = max(x.max() - core, 1e-4), max(-x.min() - core, 1e-4)
+        t = np.clip(np.where(x > 0, (x - core) / xp, (-x - core) / xn), 0, 1)
+        if one:
+            t = np.where(x > 0, t, 0)
+        s = .55 * (1 - .85 * t ** 1.4)   # cheeks pressed to 55%, the edge to under a tenth
+        s = np.where(np.abs(x) <= core, np.maximum(s, .55), s)
+        co[sel, 1] = yc + (y - yc) * s
+        done += 1
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT touch-up: %d flat slices sharpened (core radius %.3f)' % (done, core))
 
 # ---- textures: glTF metallicRoughness (G rough, B metal) -> URP mask (R metal, G occlusion, A smoothness)
 mat = new.data.materials[0] if new.data.materials else None
@@ -351,6 +394,18 @@ mask = np.zeros((TEX, TEX, 4), np.float32)
 mask[..., 0] = mr[..., 2] if mr is not None else 0
 mask[..., 1] = oc[..., 0] if oc is not None else 1
 mask[..., 3] = 1 - (mr[..., 1] if mr is not None else .6)
+if TOUCH:
+    # Touch-up: the generated metal/roughness map is speckled, which glitters on wood and leather. Median-filter it,
+    # snap metal toward metal-or-not, and keep non-metal parts matte.
+    def median5(c):
+        p = np.pad(c, 2, mode='edge')
+        return np.median(np.stack([p[i:i + TEX, j:j + TEX] for i in range(5) for j in range(5)]), axis=0)
+    met = median5(mask[..., 0])
+    met = np.clip((met - .35) / .3, 0, 1)
+    sm = median5(mask[..., 3])
+    mask[..., 0] = met
+    mask[..., 3] = np.minimum(sm, .3 + .4 * met)
+    print('FIT touch-up: mask cleaned')
 save(mask, name + '_Mask', False)
 nm = pixels(imgs.get('normal'))
 if nm is not None:
@@ -389,6 +444,12 @@ t1 = cut(lod, lodtris)
 for o in (new, lod):
     for p in o.data.polygons:
         p.use_smooth = True
+    if TOUCH:
+        # crisp edges where the surface folds (blade edges, bevels), smooth elsewhere
+        b.ops.object.select_all(action='DESELECT')
+        o.select_set(True)
+        b.context.view_layer.objects.active = o
+        b.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 print('FIT tris %d -> LOD0 %d, LOD1 %d' % (faces0, t0, t1))
 
 # ---- review renders: side (edge toward +X), back (the guessed side), edge-on, flat and top views
