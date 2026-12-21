@@ -12,10 +12,7 @@ public static class PhaseXProps
     const string PropDir=Kit+"Props/";
     const string MinDir=Kit+"Minerals/";
     static readonly string[] Pickups={"Nugget","Gem","Fragment"};
-    static readonly Dictionary<string,string> Palette=new(){
-        {"Shale","4a4640"},{"Gritstone","6b6257"},{"Rubble","8a8072"},{"Soot","26231f"},{"Pitprop","6e4a2a"},{"Greywood","584c3e"},
-        {"Wrought","3b3d42"},{"Copper","b5673a"},{"LampGlow","ffb04a"},{"Molten","ff5a12"},{"Crystal","52c8ff"},{"Ancient","c9c4b4"},
-        {"Rune","6ff0e0"},{"Vein","d08a4a"},{"Hemp","a08a5a"}};
+    // Colours: HollowdeepArt.Palette (Art/PhaseX/Hollowdeep/palette.json), the one source with kit.py and props.py.
     static readonly HashSet<string> Glowing=new(){"LampGlow","Molten","Crystal","Rune"};
     static readonly HashSet<string> Metal=new(){"Wrought","Copper","Vein"};
     static Shader Lit=>Shader.Find("Universal Render Pipeline/Lit");
@@ -25,7 +22,9 @@ public static class PhaseXProps
         var path=folder+name+".mat";
         var m=AssetDatabase.LoadAssetAtPath<Material>(path);
         if(!m){m=new Material(Lit);AssetDatabase.CreateAsset(m,path);}
-        var c=tint??(ColorUtility.TryParseHtmlString("#"+(Palette.TryGetValue(name,out var hex)?hex:"ff00ff"),out var p)?p:Color.magenta);
+        // Hollowdeep's own surfaces come from the one palette (Art/PhaseX/Hollowdeep/palette.json) with their textures.
+        if(!tint.HasValue && glow==null && HollowdeepArt.Known(name)){HollowdeepArt.Dress(m,name);return m;}
+        var c=tint??HollowdeepArt.ColorOf(name);
         m.SetColor("_BaseColor",c);m.enableInstancing=true;
         bool metal=Metal.Contains(name) || tint.HasValue && !(glow??false);
         m.SetFloat("_Smoothness",metal?.45f:Glowing.Contains(name)?.6f:.12f);
@@ -84,10 +83,11 @@ public static class PhaseXProps
             var props=new List<GameObject>();
             foreach(var (name,f) in meshes)
             {
-                if(Pickups.Contains(name))continue;
+                if(Pickups.Contains(name) || name.EndsWith("_LOD1"))continue;
                 var o=new GameObject(name);
                 o.AddComponent<MeshFilter>().sharedMesh=f.sharedMesh;
                 o.AddComponent<MeshRenderer>().sharedMaterials=Slots(f).Select(s=>Paint(s)).ToArray();
+                if(meshes.TryGetValue(name+"_LOD1",out var far))HollowdeepArt.AddLod(o,far.sharedMesh,Slots(far).Select(s=>Paint(s)).ToArray());
                 var prefab=PrefabUtility.SaveAsPrefabAsset(o,PropDir+name+".prefab");
                 Object.DestroyImmediate(o);
                 props.Add(prefab);kit[name]=prefab;

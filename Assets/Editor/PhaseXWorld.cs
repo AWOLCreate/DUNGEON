@@ -158,6 +158,7 @@ public static class PhaseXWorld
     {
         int errors=0,count=0;
         void Ok(bool pass,string label){count++;if(!pass)errors++;Debug.Log((pass?"X PASS ":"X FAIL ")+label);}
+        bool wasPlayable=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset") is var before && before && before.playable;
         var source=new[]{"Art/PhaseX/Hollowdeep/Hollowdeep.fbx","../Art/PhaseX/Hollowdeep/Hollowdeep.fbx"}.FirstOrDefault(System.IO.File.Exists);
         if(source==null){Debug.LogError("X FAIL no Hollowdeep.fbx: run Art/PhaseX/Hollowdeep/kit.py");if(Application.isBatchMode)EditorApplication.Exit(1);return;}
         if(!AssetDatabase.IsValidFolder("Assets/Resources/World/Hollowdeep"))AssetDatabase.CreateFolder("Assets/Resources/World","Hollowdeep");
@@ -171,21 +172,21 @@ public static class PhaseXWorld
             var path=KitDir+from.name+".mat";
             var m=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!m){m=new Material(lit);AssetDatabase.CreateAsset(m,path);}
-            // The FBX does not carry Blender's viewport colours: the palette is repeated here, as kit.py has it.
-            var hex=from.name switch{"Shale"=>"4a4640","Gritstone"=>"6b6257","Rubble"=>"8a8072","Soot"=>"26231f","Pitprop"=>"6e4a2a","Greywood"=>"584c3e","Wrought"=>"3b3d42","Copper"=>"b5673a","LampGlow"=>"ffb04a",_=>"ff00ff"};
-            ColorUtility.TryParseHtmlString("#"+hex,out var c);
-            m.SetColor("_BaseColor",c);m.SetFloat("_Smoothness",from.name=="Wrought" || from.name=="Copper"?.45f:.12f);
-            m.SetFloat("_Metallic",from.name=="Wrought" || from.name=="Copper"?.7f:0);
-            if(from.name=="LampGlow"){m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",c*2);m.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;}
-            EditorUtility.SetDirty(m);return m;
+            // Colours, textures, metal and glow come from Art/PhaseX/Hollowdeep/palette.json (the one palette, read by kit.py too).
+            HollowdeepArt.Dress(m,from.name);
+            return m;
         }
         var model=AssetDatabase.LoadAssetAtPath<GameObject>(KitDir+"Kit.fbx");
         var pieces=new List<GameObject>();
-        foreach(var mesh in model.GetComponentsInChildren<MeshFilter>())
+        var all=model.GetComponentsInChildren<MeshFilter>();
+        foreach(var mesh in all.Where(f=>!f.name.EndsWith("_LOD1")))
         {
             var o=new GameObject(mesh.name);
             o.AddComponent<MeshFilter>().sharedMesh=mesh.sharedMesh;
-            o.AddComponent<MeshRenderer>().sharedMaterials=mesh.GetComponent<MeshRenderer>().sharedMaterials.Select(Paint).ToArray();
+            var mats=mesh.GetComponent<MeshRenderer>().sharedMaterials.Select(Paint).ToArray();
+            o.AddComponent<MeshRenderer>().sharedMaterials=mats;
+            var far=all.FirstOrDefault(f=>f.name==mesh.name+"_LOD1");
+            if(far)HollowdeepArt.AddLod(o,far.sharedMesh,far.GetComponent<MeshRenderer>().sharedMaterials.Select(Paint).ToArray());
             pieces.Add(PrefabUtility.SaveAsPrefabAsset(o,KitDir+o.name+".prefab"));
             Object.DestroyImmediate(o);
         }
@@ -204,11 +205,16 @@ public static class PhaseXWorld
             Ok(worst<=.06f,$"{slot} matches the Kista slot within 6 cm (size {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00}, worst difference {worst:0.000})");
         }
         var paints=biome.kit.SelectMany(k=>k.GetComponent<MeshRenderer>().sharedMaterials).Distinct().ToArray();
-        Ok(paints.Length==9 && paints.Select(m=>m.GetColor("_BaseColor")).Distinct().Count()==9 && !paints.Any(m=>m.GetColor("_BaseColor")==Color.magenta),$"the nine kit materials carry nine distinct palette colours ({paints.Length})");
+        Ok(paints.Length==9 && paints.All(m=>HollowdeepArt.Known(m.name)),$"the nine kit materials all come from the palette ({paints.Length})");
+        Ok(paints.Where(m=>!string.IsNullOrEmpty(HollowdeepArt.Palette[m.name].texture)).All(m=>m.GetTexture("_BaseMap") && m.GetTexture("_BumpMap")),
+            "every textured palette entry carries its albedo and normal map ("+string.Join(",",paints.Where(m=>!m.GetTexture("_BaseMap")).Select(m=>m.name))+" flat)");
+        Ok(biome.kit.All(k=>k.GetComponent<LODGroup>() && k.GetComponent<LODGroup>().GetLODs().Length==2),"every Hollowdeep piece has a distance LOD");
+        Ok(biome.kit.All(k=>k.GetComponentsInChildren<MeshFilter>().Where(f=>f.gameObject!=k).All(f=>f.sharedMesh.bounds.size.x<=k.GetComponent<MeshFilter>().sharedMesh.bounds.size.x+.06f)),"distance meshes keep the piece's size");
         Ok(biome.kit.All(k=>k.GetComponent<MeshFilter>().sharedMesh.isReadable && k.GetComponent<MeshRenderer>().sharedMaterials.All(m=>m && m.shader==lit)),
             "every Hollowdeep piece has a readable mesh and URP Lit materials");
         var place=AssetDatabase.LoadAssetAtPath<DestinationDefinition>(Dir+"Hollowdeep.asset");
-        Ok(!place.Built,"importing the kit does not chart Hollowdeep");
+        // Milestone 3 asked that the import not chart Hollowdeep; it has been charted since, so the import must leave that as it was.
+        Ok(place.playable==wasPlayable,"importing the kit leaves Hollowdeep's charting as it was ("+(place.Built?"charted":"uncharted")+")");
         Debug.Log($"X results {count} checks, {errors} failures");
         if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
     }
