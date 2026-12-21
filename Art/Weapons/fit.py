@@ -1,4 +1,4 @@
-﻿# Build queue item 7: fit a Pixal3D weapon to the old model's frame, cut it to budget, make a distance LOD, export.
+# Build queue item 7: fit a Pixal3D weapon to the old model's frame, cut it to budget, make a distance LOD, export.
 #   blender -b --factory-startup -P fit.py -- <glb> <old fbx> <old object name> <out folder> <Name> [tris] [lod tris] [flip]
 # Writes <out>/<Name>.fbx (objects <Name> and <Name>_LOD1), <Name>_Base.png, <Name>_Mask.png (URP: metal in R,
 # occlusion in G, smoothness in A), <Name>_Normal.png and review renders <Name>_views.png (side, back, edge, flat, top).
@@ -44,6 +44,10 @@ else:
 old = next((o for o in sc.objects if o.type == 'MESH' and (o.name == oldname or o.name.split('.')[0] == oldname)), None)
 if old is None:
     raise SystemExit('FIT no object %s in %s: %s' % (oldname, oldfbx, [o.name for o in sc.objects if o.type == 'MESH'][:80]))
+# The armory file lays its weapons out side by side (location x = 0.9 per item); the game uses the mesh in its own
+# frame, so drop the layout offset and keep only the import's axis turn.
+old.location = (0, 0, 0)
+b.context.view_layer.update()
 P = world_verts(old)
 z0, z1 = P[:, 2].min(), P[:, 2].max()
 L = z1 - z0
@@ -111,6 +115,48 @@ for o in [o for o in sc.objects if o is not new]:
     b.data.objects.remove(o, do_unlink=True)
 new.parent = None
 b.ops.object.transform_apply(location=True, rotation=True, scale=True)
+# floating crumbs (a speck above a mace head): split into loose parts, drop those under 0.3% of the vertices, rejoin
+b.ops.object.select_all(action='DESELECT')
+new.select_set(True)
+b.ops.object.mode_set(mode='EDIT')
+b.ops.mesh.select_all(action='SELECT')
+b.ops.mesh.separate(type='LOOSE')
+b.ops.object.mode_set(mode='OBJECT')
+parts = [o for o in sc.objects if o.type == 'MESH']
+tot = sum(len(o.data.vertices) for o in parts)
+keep = [o for o in parts if len(o.data.vertices) >= tot * .003]
+for o in parts:
+    if o not in keep:
+        b.data.objects.remove(o, do_unlink=True)
+print('FIT loose parts %d kept %d' % (len(parts), len(keep)))
+b.ops.object.select_all(action='DESELECT')
+for o in keep:
+    o.select_set(True)
+b.context.view_layer.objects.active = keep[0]
+if len(keep) > 1:
+    b.ops.object.join()
+new = b.context.view_layer.objects.active
+# A reference drawn at a slant gives a slanted mesh, and the turns below are all right angles: first turn the mesh
+# so its long axis (principal axis of the surface) lies on the nearest coordinate axis. Round things are left alone.
+S0 = surface(new)
+S0 = S0 - S0.mean(0)
+ev, EV = np.linalg.eigh(np.cov(S0.T))
+if ev[2] > 4 * ev[1]:
+    a = EV[:, 2]
+    k = int(np.argmax(np.abs(a)))
+    e = np.zeros(3)
+    e[k] = np.sign(a[k])
+    v = np.cross(a, e)
+    sn = np.linalg.norm(v)
+    if sn > 1e-6:
+        Kx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]) / sn
+        ang = math.atan2(sn, float(a @ e))
+        R0 = np.eye(3) + math.sin(ang) * Kx + (1 - math.cos(ang)) * Kx @ Kx
+        M0 = np.eye(4)
+        M0[:3, :3] = R0
+        new.data.transform(Matrix(M0.tolist()))
+        new.data.update()
+        print('FIT slant removed %.1f degrees' % math.degrees(ang))
 N = world_verts(new)
 c = (N.min(0) + N.max(0)) / 2
 ext = N.max(0) - N.min(0)
@@ -143,7 +189,20 @@ for ax in (2, 0, 1):
             score = 2 - iou(G[0], G_old[0]) - iou(G[1], G_old[1])
             key = 'a%d%s%d' % (ax, 'f' if flip < 0 else 'n', rot)
             print('FIT try %s %.3f' % (key, score))
-            if force and force.split(',')[0] not in (key, key[2:]) and force.split(',')[0] not in ('', 'keepbend'):
+            if 'headup' in force:
+                # a haft weapon or staff: its widest part (head, blade, crystal) belongs at the top
+                zb = np.clip(((T[:, 2] - z0) / L * 24).astype(int), 0, 23)
+                wide = [np.ptp(T[zb == k, :2], 0).max() if (zb == k).sum() > 3 else 0 for k in range(24)]
+                if int(np.argmax(wide)) < 12:
+                    continue
+                # and the head's broad side faces X (the old frame: edge or face toward +X), not Y
+                top = T[T[:, 2] > z0 + L * .75]
+                if len(top) and np.ptp(top[:, 0]) < np.ptp(top[:, 1]):
+                    continue
+            # a flat old model (blade, axe, spear leaf) has its width in X: the new one must lie the same way
+            if np.ptp(P[:, 0]) > 1.3 * np.ptp(P[:, 1]) and np.ptp(T[:, 0]) < np.ptp(T[:, 1]):
+                continue
+            if force and force.split(',')[0] not in (key, key[2:]) and force.split(',')[0] not in ('', 'keepbend', 'headup', 'shaft'):
                 continue
             if best is None or score < best[0]:
                 best = (score, Rz @ F, s, key, R)
@@ -182,6 +241,25 @@ if not 'keepbend' in force:
     new.data.update()
     Q = world_verts(new)
     print('FIT straightened: y %.3f..%.3f (bend removed %.3f)' % (Q[:, 1].min(), Q[:, 1].max(), np.ptp(mid)))
+if 'shaft' in force:
+    # A haft or staff comes out leaning or bowed sideways too: fit a gentle curve through the thin slices (the haft,
+    # not the head) and take it out of every vertex, so the head stays where the haft carries it.
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    zs = z0 + (np.arange(K) + .5) * L / K
+    has = np.array([(zi == k).sum() > 3 for k in range(K)])
+    for axis in (0, 1):
+        wid = np.array([np.ptp(co[zi == k, axis]) if has[k] else np.nan for k in range(K)])
+        med = np.array([np.median(co[zi == k, axis]) if has[k] else np.nan for k in range(K)])
+        thin = has & (wid <= 1.6 * np.nanmedian(wid))
+        if thin.sum() < 6:
+            continue
+        p = np.polyfit(zs[thin], med[thin], 2)
+        co[:, axis] -= np.polyval(p, co[:, 2]) - np.polyval(p, 0)
+        print('FIT shaft straightened in %s: lean removed %.3f' % ('xy'[axis], np.ptp(np.polyval(p, zs))))
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
 
 # ---- textures: glTF metallicRoughness (G rough, B metal) -> URP mask (R metal, G occlusion, A smoothness)
 mat = new.data.materials[0] if new.data.materials else None

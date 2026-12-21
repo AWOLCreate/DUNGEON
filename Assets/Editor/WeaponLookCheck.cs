@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,7 +18,7 @@ public static class WeaponLookCheck
     static int count,errors,frames;
     static readonly Queue<(string label,Func<bool> step,int limit)> steps=new();
     static CombatController c;static Inventory bag;static Transform me;
-    static string outDir;
+    static string outDir;static readonly HashSet<ItemDefinition> added=new();
     static WeaponLookCheck(){EditorApplication.update+=Tick;}
     static string Arg(string name){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0&&i+1<a.Length?a[i+1]:null;}
     public static void Run()
@@ -65,12 +65,14 @@ public static class WeaponLookCheck
         steps.Enqueue(("settle",()=>frames>20,25));
         foreach(var path in SessionState.GetString("WeaponLookCheck.items","").Split(',').Where(x=>x.Length>0))
         {
-            var d=Resources.Load<ItemDefinition>(path);
-            if(!d){Ok(false,"no item "+path);continue;}
+            var d0=Resources.Load<ItemDefinition>(path);
+            if(!d0){Ok(false,"no item "+path);continue;}
+            // the lab character has base attributes: a copy without the strength and dexterity asks (as EquipFiveCheck does)
+            var d=Object.Instantiate(d0);d.name=d0.name;d.needStrength=0;d.needDexterity=0;
             var shots=new List<Texture2D>();float nearest=float.MaxValue;string nearAt="";
             steps.Enqueue(("wield "+d.name,()=>{
                 if(c.Weapon==d)return c.CanInteract && frames>15;
-                if(frames==1){if(!bag.items.Any(i=>i.definition==d))bag.AddItem(d.Create());bag.Equip(bag.items.FindIndex(i=>i.definition==d),d.slot);}
+                if(frames==1){for(int k=bag.items.Count-1;k>=0;k--)if(!bag.items[k].equipped && added.Contains(bag.items[k].definition))bag.Remove(k,1);if(!bag.items.Any(i=>i.definition==d)){if(!bag.AddItem(d.Create()))Note("bag refused "+d.name);added.Add(d);}bag.Equip(bag.items.FindIndex(i=>i.definition==d),d.slot);}
                 return false;},120));
             void Look(string at)
             {
@@ -86,7 +88,8 @@ public static class WeaponLookCheck
                         float z=cam.transform.InverseTransformPoint(w).z;
                         var vp=cam.WorldToViewportPoint(w);
                         bool onScreen=vp.x>-.1f&&vp.x<1.1f&&vp.y>-.1f&&vp.y<1.1f;
-                        if(onScreen && z<nearest){nearest=z;nearAt=at;}
+                        // a point behind the eye is not drawn; what can be cut open is what lies in front of it, on screen
+                        if(onScreen && z>0 && z<nearest){nearest=z;nearAt=at;}
                     }
                 }
                 shots.Add(Grab(cam,W,H));

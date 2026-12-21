@@ -1,4 +1,4 @@
-﻿# Build queue item 7: weapon redesign with Pixal3D. Drives a local ComfyUI over its HTTP API.
+# Build queue item 7: weapon redesign with Pixal3D. Drives a local ComfyUI over its HTTP API.
 #   python -I comfy_run.py ref  <Name> "<description>" [seed]   -> <gen>/ref/<Name>.png  (Z-Image Turbo, shared style sheet)
 #   python -I comfy_run.py mesh <Name> [seed]                   -> <gen>/glb/<Name>.glb  (Pixal3D, from ref/<Name>.png)
 # <gen> is C:\Users\Titan\Documents\Dungeon-weapons-gen (outside the repo: generated files are large). The server is
@@ -11,11 +11,16 @@ URL = 'http://127.0.0.1:8199'
 TEMPLATES = r'C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Lib\site-packages\comfyui_workflow_templates_json\templates'
 
 # One style sheet for every weapon so the set matches itself and Kista: worn, practical, dark-fantasy iron and wood.
-STYLE = ('a single {d}, shown alone and complete from pommel to tip, lying flat in exact side view, orthographic product '
+STYLE = ('exactly one single {d}, only one object, standing upright with its tip or head at the top, shown alone and complete from pommel to tip, lying flat in exact side view, orthographic product '
          'photograph, centred, the whole object fully inside the frame with margin on every side, plain flat light grey '
          'background, soft even studio light, no shadow, worn practical medieval dark-fantasy craftsmanship, '
          'hand-forged iron with dulled grey patina and small nicks, dark oiled wood and worn brown leather, '
          'no gold, no gems, no glow, no text, no hands, no stand, realistic materials, sharp focus, high detail')
+
+
+# A shape the long style fights (curved blades): the item's own words first, then only the picture's set-up.
+PLAIN = (', a single object alone, product photograph from the side, whole object in frame with margin, plain flat light grey '
+         'background, soft even studio light, worn dark iron and leather, realistic, sharp focus, no text, no hands')
 
 
 def call(path, body=None):
@@ -42,13 +47,39 @@ def run(prompt, label):
             raise SystemExit(f'{label}: timed out')
 
 
-def ref(name, desc, seed=7):
+def elongation(path):
+    # The subject's shape in the picture: pixels unlike the corner background, then the ratio of its principal axes.
+    # One weapon lying straight is long and thin; two crossed weapons or a fan of them come out near 1.
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(path).convert('RGB')).astype(float)
+    bg = np.median(np.concatenate([a[:8, :8].reshape(-1, 3), a[-8:, -8:].reshape(-1, 3),
+                                   a[:8, -8:].reshape(-1, 3), a[-8:, :8].reshape(-1, 3)]), 0)
+    m = np.linalg.norm(a - bg, axis=2) > 50
+    ys, xs = np.nonzero(m)
+    if len(xs) < 500:
+        return 0.0
+    ev = np.sort(np.linalg.eigvalsh(np.cov(np.stack([xs, ys], 1).astype(float).T)))
+    return float(np.sqrt(ev[1] / max(ev[0], 1e-6)))
+
+
+def ref(name, desc, seed=7, min_long=0.0):
+    for s in range(int(seed), int(seed) + 6):
+        dst = ref_once(name, desc, s)
+        e = elongation(dst)
+        print(f'REF {name} seed {s} elongation {e:.1f} (need {min_long})')
+        if e >= float(min_long):
+            return
+    raise SystemExit(f'ref {name}: no seed gave a single long subject')
+
+
+def ref_once(name, desc, seed):
     p = {
         '28': {'class_type': 'UNETLoader', 'inputs': {'unet_name': 'z_image_turbo_bf16.safetensors', 'weight_dtype': 'default'}},
         '30': {'class_type': 'CLIPLoader', 'inputs': {'clip_name': 'qwen_3_4b.safetensors', 'type': 'lumina2', 'device': 'default'}},
         '29': {'class_type': 'VAELoader', 'inputs': {'vae_name': 'ae.safetensors'}},
         '11': {'class_type': 'ModelSamplingAuraFlow', 'inputs': {'model': ['28', 0], 'shift': 3}},
-        '27': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['30', 0], 'text': STYLE.format(d=desc)}},
+        '27': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['30', 0], 'text': (desc[1:] + PLAIN) if desc.startswith('!') else STYLE.format(d=desc)}},
         '33': {'class_type': 'ConditioningZeroOut', 'inputs': {'conditioning': ['27', 0]}},
         '13': {'class_type': 'EmptySD3LatentImage', 'inputs': {'width': 1024, 'height': 1024, 'batch_size': 1}},
         '3': {'class_type': 'KSampler', 'inputs': {'model': ['11', 0], 'seed': int(seed), 'steps': 8, 'cfg': 1,
@@ -65,6 +96,8 @@ def ref(name, desc, seed=7):
     dst = os.path.join(GEN, 'ref', name + '.png')
     shutil.copy(src, dst)
     print('REF', dst)
+    return dst
+    return dst
 
 
 WIDGET_TYPES = {'INT', 'FLOAT', 'STRING', 'BOOLEAN', 'COLOR', 'COMBO', 'COMFY_DYNAMICCOMBO_V3'}
@@ -149,12 +182,13 @@ def mesh(name, seed=56, preset='hq', **over):
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'ref':
-        ref(sys.argv[2], sys.argv[3], *(sys.argv[4:5]))
+        ref(sys.argv[2], sys.argv[3], *(sys.argv[4:6]))
     elif cmd == 'mesh':
         kw = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a and not a.startswith('preset='))
         pre = next((a.split('=', 1)[1] for a in sys.argv[3:] if a.startswith('preset=')), 'hq')
         pos = [a for a in sys.argv[3:] if '=' not in a]
         mesh(sys.argv[2], *(pos[:1]), preset=pre, **kw)
+
 
 
 

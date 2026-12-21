@@ -3,7 +3,7 @@
 # The table below holds each weapon's prompt, its old model (sheet and object) and its own Pixal3D node settings.
 # Preset hq is the person's High Quality workflow (their first choice); fast is Fast Generation (retries).
 param([string[]]$Names,[string[]]$Steps=@('ref','mesh','fit','stage'),[int]$Seed=7,[string]$Preset='')
-$ErrorActionPreference='Stop'
+$ErrorActionPreference='Continue'   # native tools write warnings to stderr
 $tree=Split-Path (Split-Path $PSScriptRoot)
 $gen='C:\Users\Titan\Documents\Dungeon-weapons-gen'
 $py='C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
@@ -11,42 +11,71 @@ $blender='C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe'
 $S="$tree\Assets\Resources\Starter\StarterArms.fbx";$A="$tree\Assets\Resources\Loadout\Armory.fbx";$G="$tree\Assets\Resources\Loadout\StartGear.fbx"
 # Long hafts get a finer remesh grid so the head keeps its detail; small pieces keep the template grid.
 $pole=@('241.resolution=1024');$none=@()
-$W=@{
+$Table=@{
  IronSword       =@($S,'IronSword','plain iron arming sword with a straight double-edged fullered blade, simple straight iron crossguard, leather-wrapped one-hand grip and a round iron wheel pommel',5000,$none)
  IronBroadsword  =@($S,'IronBroadsword','iron broadsword with a broad straight double-edged blade with a wide fuller and a rounded point, straight crossguard, leather-wrapped one-hand grip and a pear-shaped iron pommel',5000,$none)
  IronLongsword   =@($S,'IronLongsword','iron longsword with a long slender straight double-edged blade, long straight crossguard, long hand-and-a-half leather-wrapped grip and a pear-shaped iron pommel',5000,$none)
  IronShortsword  =@($S,'IronShortsword','short stiff iron sword with a short straight blade tapering to a sharp stabbing point, short crossguard, leather grip and a flat iron cap pommel',4000,$none)
  IronGreatsword  =@($S,'IronGreatsword','two-handed iron greatsword with a very long wide fullered blade, an unsharpened ricasso above a broad straight crossguard with short langets, a very long leather two-hand grip and a heavy iron pommel',6000,$none)
- IronKatana      =@($S,'IronKatana','iron katana-like curved single-edged sword with a gentle curve toward the cutting edge, a small round iron guard, a long cord-wrapped two-hand grip and a plain iron end cap',5000,$none)
- IronScimitar    =@($S,'IronScimitar','iron scimitar with a strongly curved single-edged blade widening toward a clipped point, a short crossguard, a leather grip and a down-turned iron pommel',5000,$none)
- IronSabre       =@($S,'IronSabre','iron sabre with a slightly curved single-edged blade, a curved iron knuckle-bow hand guard joining the pommel, a leather one-hand grip',5000,$none)
+ IronKatana      =@($S,'IronKatana','iron katana with a clearly curved single-edged blade that bends backward in a smooth arc along its whole length like a crescent, a small round iron disc guard, a long black cord-wrapped two-hand grip and a plain iron end cap',5000,$none)
+ IronScimitar    =@($S,'IronScimitar','!a curved scimitar sword, the single-edged blade bends in a strong crescent arc to one side and widens near the clipped point, short crossguard, dark leather grip, small hooked pommel',5000,$none)
+ IronSabre       =@($S,'IronSabre','!a curved cavalry sabre, a long gently curving single-edged blade, a curved iron knuckle bow arching from the crossguard to the pommel to protect the hand, dark leather grip',5000,$none)
  IronRapier      =@($S,'IronRapier','iron rapier with a long thin stiff thrusting blade, a cup hilt of two iron rings, a curved knuckle bow, long straight quillons, wire-wrapped grip and a round pommel',5000,$none)
  IronDagger      =@($S,'IronDagger','plain iron dagger with a short double-edged blade with a raised midrib, a small iron crossguard, a dark wooden grip and an iron cap pommel',3000,$none)
  IronBattleaxe   =@($S,'IronBattleaxe','iron battleaxe with one curved bearded iron axe blade on one side of a long straight dark ash wooden haft, a leather grip wrap near the bottom, an iron butt cap',5000,$pole)
  IronGreataxe    =@($S,'IronGreataxe','two-handed iron greataxe with one huge crescent iron axe blade on one side at the top of a very long straight dark ash wooden haft, two leather grip wraps, an iron butt cap',6000,$pole)
  IronWarhammer   =@($S,'IronWarhammer','two-handed iron war hammer with a square flat striking face on one side and a short curved beak spike on the other side of the head, iron langets down a long straight dark wooden haft, leather grip wrap',5000,$pole)
- IronMace        =@($S,'IronMace','one-handed iron flanged mace with a head of seven upright iron flanges on a short iron-bound wooden shaft, leather grip and an iron knob at the end',4000,$none)
+ IronMace        =@($S,'IronMace','short one-handed iron mace, a round ball-shaped iron head ringed with short blunt vertical ridges on top of a short straight wooden handle, leather grip, small iron knob at the bottom, no blades',4000,$none)
  IronSpear       =@($S,'IronSpear','iron spear with a leaf-shaped iron spearhead on a long socket at the top of a very long straight dark ash wooden shaft, leather grip wrap, an iron butt spike',5000,$pole)
  IronHalberd     =@($S,'IronHalberd','iron halberd with an axe blade on one side, a hook spike on the other side and a long spear point on top, mounted on a very long straight dark wooden pole with iron langets',6000,$pole)
- IronGlaive      =@($S,'IronGlaive','iron glaive with a long single-edged curved knife-like blade mounted on top of a very long straight dark wooden pole, a small back spike, iron collar and butt cap',5000,$pole)
- ApprenticeStaff =@($S,'ApprenticeStaff','plain wooden mage staff, a long straight dark oak staff with a gnarled top holding a dull cloudy grey stone, iron bands and a leather grip wrap',5000,$pole)
+ IronGlaive      =@($S,'IronGlaive','!a glaive polearm standing upright: a long straight wooden pole, and fixed on its top end a big single-edged steel blade shaped like a long machete blade, as long as a forearm, its edge curving gently, iron socket where blade meets pole, iron butt cap at the bottom',5000,$pole)
+ ApprenticeStaff =@($S,'ApprenticeStaff','!a simple wooden mage staff standing upright: one perfectly straight slender dark oak pole, its top end widening into a rounded wooden knot that holds a large smooth round grey stone, a leather grip wrap in the middle, iron cap at the bottom',5000,$pole)
  PilgrimsScepter =@($S,'PilgrimsScepter','short pilgrim scepter, a one-handed dark wooden rod with a small cast bronze head shaped like a simple sun disc, leather grip and an iron end cap',4000,$none)
  Battleaxe       =@($A,'Battleaxe','steel battleaxe with one large curved bearded blade and a small back spur on a long straight dark wooden haft, iron langets, leather grip wrap',5000,$pole)
  Dagger          =@($A,'Dagger','steel dagger with a short leaf-shaped double-edged blade, a small crossguard and a leather-wrapped grip with a round pommel',3000,$none)
  Greatsword      =@($A,'Greatsword','two-handed steel greatsword with a very long broad fullered blade, a wide straight crossguard, a long leather hand-and-a-half grip and a heavy round pommel',6000,$none)
- Spear           =@($A,'Spear','steel spear with a long leaf-shaped spearhead on a long socket atop a very long straight ash shaft, leather grip, iron butt spike',5000,$pole)
- Warhammer       =@($A,'Warhammer','steel war hammer with a square striking face on one side, a long tapering beak spike on the other side and a top spike, iron langets down a long straight wooden haft, leather grip',5000,$pole)
- Mace            =@($G,'Mace','steel flanged mace with a head of sharp upright flanges on an iron-bound wooden shaft, leather grip and a round pommel',4000,$none)
- Staff           =@($G,'Staff','tall straight wooden quarterstaff with iron end caps, iron bands and a leather grip wrap in the middle',4000,$pole)
+ Spear           =@($A,'Spear','steel spear: a very long straight ash shaft with a symmetrical leaf-shaped spearhead at the top, both edges of the head identical, no hooks, no side blades, leather grip, iron butt spike',5000,$pole)
+ Warhammer       =@($A,'Warhammer','!a long two-handed war hammer: a perfectly straight long wooden haft, at its top a small square steel hammer head with a flat striking face on one side and a long tapering spike on the opposite side, iron langets, leather grip near the bottom',5000,$pole)
+ Mace            =@($G,'Mace','steel flanged mace: a straight wooden handle topped by a compact rounded steel head made of six identical narrow vertical flanges set in a ring around the top, seen as a symmetrical head, leather grip and a round pommel, no blades, not an axe',4000,$none)
+ Symbol          =@($G,'Symbol','small brass holy symbol, a flat cast brass sunburst disc with straight rays on a short dark wooden handle, worn and dull',3000,$none)
+ WoodenBow       =@($S,'WoodenBow','simple unstrung wooden hunting bow, a single curved dark wooden stave bending in a smooth arc, a leather-wrapped grip in the middle, small notched tips, no string',4000,$pole)
+ Longbow         =@($A,'Longbow','tall unstrung yew longbow, one long slender curved wooden stave in a gentle arc, horn tips at both ends, a leather-wrapped grip in the middle, no string',4000,$pole)
+ WoodenShield    =@($S,'WoodenShield','round wooden shield seen from the front, planks of dark oak bound with an iron rim and a domed iron boss in the centre, worn and scratched',4000,$none)
+ Ward            =@("$gen\old\Ward.obj",'Ward','round oak shield seen from the front, oak planks with an iron rim and a round iron boss in the middle, worn paint-free wood',4000,$none)
+ TowerShield     =@("$gen\old\TowerShield.obj",'TowerShield','tall rectangular iron-faced tower shield seen from the front, riveted iron plates over oak, slightly curved, reaching from knee to chin',5000,$none)
+ Greatshield     =@("$gen\old\Greatshield.obj",'Greatshield','massive rectangular greatshield seen from the front, thick oak planks bound with heavy iron bands and rivets, a wall-like slab',5000,$none)
+ MirroredBuckler =@("$gen\old\MirroredBuckler.obj",'MirroredBuckler','small round iron buckler seen from the front, its face covered with a polished silvery mirror-like crystal plate inside an iron rim',3000,$none)
+ BastardSword    =@("$gen\old\BastardSword.obj",'BastardSword','steel bastard sword with a long straight double-edged blade, a straight crossguard, a hand-and-a-half leather grip and a pear-shaped pommel',5000,$none)
+ Zweihander      =@("$gen\old\Zweihander.obj",'Zweihander','two-handed zweihander sword with a very long straight blade, a leather-covered ricasso with two small parrying hooks below a wide straight crossguard, a very long grip and a heavy pommel',6000,$none)
+ ColossalBlade   =@("$gen\old\ColossalBlade.obj",'ColossalBlade','colossal crude iron greatsword, a huge thick slab-like blade nearly as tall as a man, a heavy plain crossguard and a long leather two-hand grip',6000,$none)
+ Emberbrand      =@("$gen\old\Emberbrand.obj",'Emberbrand','enchanted steel sword with a straight blade carrying a thin glowing orange ember vein down its centre, a dark iron crossguard and leather grip',5000,$none)
+ StormSpear      =@("$gen\old\StormSpear.obj",'StormSpear','enchanted spear with a long steel leaf spearhead, pale blue crystal bands below the head, a very long straight dark wooden shaft and an iron butt spike',5000,$pole)
+ BoneScythe      =@("$gen\old\BoneScythe.obj",'BoneScythe','reaping scythe with a long curved blade carved from pale bone, mounted crosswise at the top of a very long straight black wooden snath with a short handle',5000,$pole)
+ ArchmageStaff   =@("$gen\old\ArchmageStaff.obj",'ArchmageStaff','tall dark wooden mage staff with brass rings, its top split into curved prongs cradling a clear crystal, a leather grip',5000,$pole)
+ Greatstaff      =@("$gen\old\Greatstaff.obj",'Greatstaff','very tall iron-banded wooden greatstaff crowned with a cluster of pale crystals, heavy iron bands along the shaft',5000,$pole)
+ OakheartStaff   =@("$gen\old\OakheartStaff.obj",'OakheartStaff','seasoned oak staff bound with brass bands, a slightly knotted shaft and a brass-capped head',4000,$pole)
+ Wand            =@("$gen\old\Wand.obj",'Wand','short pale ashwood wand tipped with a small blue glass bead, a carved grip',2500,$none)
+ Orb             =@("$gen\old\Orb.obj",'Orb','clear crystal orb resting in a small brass cup on a short dark wooden handle',3000,$none)
+ Chime           =@("$gen\old\Chime.obj",'Chime','small brass temple hand bell with a short turned wooden handle',3000,$none)
+ Relic           =@("$gen\old\Relic.obj",'Relic','small brass reliquary box with a little crystal window and a short handle, worn gilt-free brass',3000,$none)
+ Talisman        =@("$gen\old\Talisman.obj",'Talisman','carved round stone disc talisman with a small glowing ember bead set in it, hanging on a short leather cord',3000,$none)
+ Grimoire        =@("$gen\old\Grimoire.obj",'Grimoire','closed thick leather-bound book of spells with iron corner guards and a strap clasp',3000,$none)
+ Gauntlet        =@("$gen\old\Gauntlet.obj",'Gauntlet','single iron gauntlet, articulated iron plates over the fingers and back of the hand with faint carved runes across the knuckles',3000,$none)
+ Cestus          =@("$gen\old\Cestus.obj",'Cestus','leather hand wraps under a studded iron knuckle band, a boxing cestus for one hand',3000,$none)
+ Claws           =@("$gen\old\Claws.obj",'Claws','iron claw weapon, three long curved iron blades fixed to a band strapped over the knuckles',3000,$none)
+ HeavyCrossbow   =@("$gen\old\HeavyCrossbow.obj",'HeavyCrossbow','heavy medieval crossbow seen from the side, a thick wooden stock, a steel bow across the front, an iron winding crank at the back',5000,$none)
+ Staff           =@($G,'Staff','!a plain quarterstaff: one perfectly straight long round wooden pole of even thickness, iron caps on both ends, two thin iron bands and a leather grip wrap in the middle, nothing else',4000,$pole)
 }
+# Not long and thin: the reference picture is not held to the single-long-subject check.
+$round=@('WoodenShield','Ward','TowerShield','Greatshield','MirroredBuckler','Orb','Chime','Relic','Talisman','Grimoire','Gauntlet','Cestus','Claws','HeavyCrossbow','Symbol')
 New-Item -ItemType Directory -Force "$gen\logs" | Out-Null
 foreach($n in $Names)
 {
-    $w=$W[$n];if(!$w){"BATCH $n unknown";continue}
+    $w=$Table[$n];if(!$w){"BATCH $n unknown";continue}
     $log="$gen\logs\$n.log"
     try
     {
-        if($Steps -contains 'ref'){& $py -I "$PSScriptRoot\comfy_run.py" ref $n $w[2] $Seed *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
+        if($Steps -contains 'ref'){$long=if($round -contains $n){0}else{3};& $py -I "$PSScriptRoot\comfy_run.py" ref $n $w[2] $Seed $long *>> $log;if($LASTEXITCODE){throw 'ref failed'}}
         if($Steps -contains 'mesh')
         {
             $p=if($Preset){$Preset}else{'hq'}
@@ -57,7 +86,7 @@ foreach($n in $Names)
         if($Steps -contains 'fit')
         {
             $out="$gen\fit\$n"
-            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) *>> $log
+            & $blender -b --factory-startup -P "$PSScriptRoot\fit.py" -- "$gen\glb\$n.glb" $w[0] $w[1] $out $n $w[3] ([int]($w[3]/4)) $(if($w[4].Count){'headup,shaft'}elseif($n -match 'Scimitar|Sabre|Katana'){'keepbend'}else{''}) *>> $log
             if(!(Test-Path "$out\$n.fbx")){throw 'fit failed'}
         }
         if($Steps -contains 'stage')
@@ -70,3 +99,4 @@ foreach($n in $Names)
     }
     catch{"BATCH $n FAILED: $_ (log $log)"}
 }
+

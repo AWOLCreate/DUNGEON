@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -146,6 +146,9 @@ public static class WeaponRemake
             float a=oldMesh.bounds.size.y,b=m0.bounds.size.y;
             Debug.Log($"REMAKE {name}: length old {a:0.000} new {b:0.000} grip-to-tip old {oldMesh.bounds.max.y:0.000} new {m0.bounds.max.y:0.000}");
             if(Mathf.Abs(a-b)>a*.03f){Debug.LogError($"REMAKE {name}: length differs by more than 3%");return false;}
+            // the grip sits on the same line: the ends along the length and the centre across it must match
+            var dc=m0.bounds.center-oldMesh.bounds.center;
+            if(Mathf.Abs(oldMesh.bounds.min.y-m0.bounds.min.y)>.02f||new Vector2(dc.x,dc.z).magnitude>.15f){Debug.LogError($"REMAKE {name}: new mesh is offset from the old one (centre {dc}, butt {m0.bounds.min.y:0.000} vs {oldMesh.bounds.min.y:0.000})");return false;}
         }
         var root=PrefabUtility.LoadPrefabContents(prefab);
         try
