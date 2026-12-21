@@ -181,7 +181,9 @@ def mesh(name, seed=56, preset='hq', **over):
         for node, (cx, cy) in {'338': (0, 0), '341': (1, 0), '342': (0, 1), '345': (1, 1)}.items():
             api[node]['inputs']['crop_region'] = {'x': cx * w // 2, 'y': cy * h // 2, 'width': w // 2, 'height': h // 2}
         for k in [k for k, v in api.items() if v['class_type'] == 'SaveImageAdvanced']:
-            del api[k]
+            # the views pass through these saves; their format's sub-inputs travel as "format.<name>"
+            api[k]['inputs'].update({'format': 'png', 'format.bit_depth': '8-bit', 'format.input_color_space': 'sRGB',
+                                     'format.channels': 'auto', 'filename_prefix': f'mv/{name}_' + api[k]['inputs']['filename_prefix']})
     print(f'mesh {name}: preset {preset} seed {seed} overrides {over}')
     api['900'] = {'class_type': 'SaveGLB', 'inputs': {'mesh': ['260', 0], 'filename_prefix': f'glb/{name}'}}
     json.dump(api, open(os.path.join(GEN, 'last_api.json'), 'w'), indent=1)
