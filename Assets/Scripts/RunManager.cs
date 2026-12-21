@@ -46,7 +46,7 @@ public class GuildStationStockState
     public int rolledCycleNumber;
 }
 
-public class RunManager : MonoBehaviour
+public partial class RunManager : MonoBehaviour
 {
     private const string CampSceneName = "CampScene";
     private const string DungeonSceneName = "DungeonScene";
@@ -199,6 +199,7 @@ public class RunManager : MonoBehaviour
         BankDangerContractBonusFromCurrentExpedition();
         savedTemporaryDungeonDamageBonus = 0;
         // The same rules as the camp-return death branch (DeathRules), so a rule change costs the same either way.
+        ArmStakes(); // build queue item 1: a high-stakes expedition's loot rule survives the restart
         recentDeathPenaltySummary = DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
         string gearLost = DeathRules.Apply(savedItems);
         if (gearLost != "") recentDeathPenaltySummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary) ? gearLost : recentDeathPenaltySummary + ", " + gearLost;
@@ -208,6 +209,7 @@ public class RunManager : MonoBehaviour
         recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
             ? "You died in the dungeon and woke at camp at full health. No stat bonuses were active to lose."
             : $"You died in the dungeon and woke at camp at full health. Lost: {recentDeathPenaltySummary}.";
+        recentCampReturnSummary += EndStakes(true);
         pendingCampReturnRecapNotice = true;
         AdvanceDayFromDungeonReturn();
         ResetExpeditionDanger();
@@ -961,7 +963,7 @@ public class RunManager : MonoBehaviour
             return "Leaving after this turn-in clears quota and advances the cycle.";
         }
 
-        return $"Leaving after this turn-in fails the cycle and resets to cycle 1. Still missing {remainingAfterTurnIn} value.";
+        return $"Leaving the guild without the quota ends the game. Still missing {remainingAfterTurnIn} value."; // build queue item 2
     }
 
     public string GetGuildProcessSummary()
@@ -1291,6 +1293,7 @@ public class RunManager : MonoBehaviour
     {
         if(LoadingVeil.Busy)return;
         if(DungeonParty.Guest)return;
+        if(GameOverOnLeaving(sceneName))return; // build queue item 2 (RunManagerStakes.cs)
         if(SceneManager.GetActiveScene().name==DungeonSceneName)DungeonParty.LeaveBehind();
         DungeonParty.Travel(sceneName);
         LoadLocalScene(sceneName,caravanReturn);
@@ -1308,11 +1311,13 @@ public class RunManager : MonoBehaviour
         }
 
         SaveSceneState();
+        if (SceneManager.GetActiveScene().name == CampSceneName && sceneName == DungeonSceneName) BeginStakes(); // build queue item 1
 
         if (SceneManager.GetActiveScene().name == DungeonSceneName && sceneName == CampSceneName)
         {
             bool raised = fellThisExpedition && savedPlayerCurrentHealth > 0;
             bool playerDiedInDungeon = savedPlayerCurrentHealth <= 0 || fellThisExpedition;
+            ArmStakes();
             showArrival=caravanReturn && !playerDiedInDungeon;
             fellThisExpedition = false;
             BankDangerContractBonusFromCurrentExpedition();
@@ -1350,6 +1355,7 @@ public class RunManager : MonoBehaviour
                 }
             }
 
+            recentCampReturnSummary += EndStakes(playerDiedInDungeon);
             pendingCampReturnRecapNotice = true;
 
             AdvanceDayFromDungeonReturn();
@@ -1735,6 +1741,8 @@ public class RunManager : MonoBehaviour
     {
         bool arriving=showArrival && scene.name==CampSceneName && mode==LoadSceneMode.Single;
         showArrival=false;
+        if (GameOverOnLoad(scene)) return; // build queue item 2: a lost campaign stays lost across restarts
+        ArmStakes();
         if (soloDeathPending && scene.name != DungeonSceneName && !DungeonParty.Guest) ApplyPendingSoloDeath();
         if (scene.name == CampSceneName)
         {

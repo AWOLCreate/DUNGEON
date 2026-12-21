@@ -75,10 +75,10 @@ public sealed class ExpeditionTable : MonoBehaviour
     {
         if(!Reading)return;
         var prev=GUI.matrix;
-        float scale=Mathf.Min(Screen.width/800f,Screen.height/560f,1.3f);
-        GUI.matrix=Matrix4x4.TRS(new(Screen.width*.5f-380*scale,Screen.height*.5f-255*scale,0),Quaternion.identity,Vector3.one*scale);
+        float scale=Mathf.Min(Screen.width/800f,Screen.height/600f,1.3f);
+        GUI.matrix=Matrix4x4.TRS(new(Screen.width*.5f-380*scale,Screen.height*.5f-280*scale,0),Quaternion.identity,Vector3.one*scale);
         var map=maps[page];
-        GuildSheet.Header(new Rect(0,0,760,510),"Expedition table",$"Destination {page+1} of {maps.Length}");
+        GuildSheet.Header(new Rect(0,0,760,560),"Expedition table",$"Destination {page+1} of {maps.Length}");
         if(map.preview)GUI.DrawTexture(new(24,61,310,250),map.preview,ScaleMode.ScaleAndCrop);
         GUI.Label(new(360,54,390,40),map.title,new GUIStyle(GUI.skin.label){fontSize=27,fontStyle=FontStyle.Bold});
         var body=new GUIStyle(GUI.skin.label){fontSize=15,wordWrap=true};
@@ -96,10 +96,17 @@ public sealed class ExpeditionTable : MonoBehaviour
             GUI.Label(new(360,362,380,72),$"[ and ] difficulty   {ExpeditionDifficulty.Describe(tier)}{next}",small);
         }
         if(Debug.isDebugBuild)GUI.Label(new(24,410,320,22),"Developer: F6 "+(DestinationDefinition.IgnoreRank?"rank ignored":"to ignore guild rank"),small);
-        if(GUI.Button(new(24,449,140,39),"Cancel"))inventory.Close();
-        if(maps.Length>1 && GUI.Button(new(178,449,156,39),"Next destination"))page=(page+1)%maps.Length;
+        // Build queue item 1: high stakes, for this expedition only (solo). Off unless chosen here.
+        if(RunManager.Solo && RunManager.Instance)
+        {
+            var rm=RunManager.Instance;bool on=rm.HighStakesChosen;
+            if(GUI.Button(new(24,444,310,40),on?"High stakes: ON (click to cancel)":"High stakes: off (click to wager)"))rm.HighStakesChosen=!on;
+            GUI.Label(new(360,440,380,52),RunManager.HighStakesTerms,on?new GUIStyle(small){fontStyle=FontStyle.Bold}:small);
+        }
+        if(GUI.Button(new(24,499,140,39),"Cancel"))inventory.Close();
+        if(maps.Length>1 && GUI.Button(new(178,499,156,39),"Next destination"))page=(page+1)%maps.Length;
         GUI.enabled=map.Available(out var why);
-        bool depart=GUI.Button(new(360,449,370,39),GUI.enabled?"Confirm expedition":why);
+        bool depart=GUI.Button(new(360,499,370,39),GUI.enabled?"Confirm expedition":why);
         GUI.enabled=true;GUI.matrix=prev;
         if(depart)Confirm();
     }

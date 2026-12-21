@@ -1,0 +1,322 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Build queue item 2 (December 20, 2026): game over on a missed quota.
+// RunManager writes the loss to the save, then Play stages it in a scene of its own: every player in the party, each on
+// a guillotine of their own, the blades held raised. The blades drop, and a hard cut to black comes while every blade is
+// still CutGap above the necks: the cut is decided in Update from where the blade would be this frame, before that frame
+// is drawn, so no frame rate shows a blade any lower. Nothing past the cut is shown. Then the Game Over screen.
+// Screen goes straight to that screen (a relaunch, or a skip after the scene has been seen once).
+// The stage renders into a texture drawn in front of every other interface, so no HUD shows over it.
+public sealed class GameOver : MonoBehaviour
+{
+    static GameOver live;
+    public static bool Running=>live;
+    public static bool Staging=>live && live.phase<Phase.Screen;
+    public static bool ScreenShowing=>live && live.phase==Phase.Screen;
+    public const string SeenKey="Dungeon.GameOver.Seen";
+    // Skippable once the scene has been watched to the end (kept like a setting: a fresh profile does not forget it).
+    public static bool SkipAllowed=>PlayerPrefs.GetInt(SeenKey,0)==1;
+    public const float FadeIn=1.2f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutGap=.3f,Black=.8f,NeckY=.95f,NeckRadius=.07f;
+    public enum Phase{Hold,Drop,Black,Screen}
+
+    // Read by the trial.
+    public static float LowestShown=float.MaxValue;
+    public static float NeckTop=>NeckY+NeckRadius;
+    public static int Figures,Guillotines;
+    public static bool Cut;
+    public static Phase Now=>live?live.phase:Phase.Screen;
+
+    Phase phase;float started,dropAt,cutAt,shownAt;
+    string summary="";
+    Camera cam;RenderTexture rt;
+    Transform stage;
+    readonly List<Transform> blades=new();
+    readonly List<Light> torches=new();
+    bool skipped;
+    GUIStyle body,button;
+
+    // Who stands in the party now: this machine's player and every other player's body.
+    public static List<GameObject> Party()
+    {
+        var list=new List<GameObject>();
+        var me=DungeonParty.Local<PlayerAttack>();
+        if(me)list.Add(me.gameObject);
+        foreach(var n in FindObjectsByType<NetworkTraveller>(FindObjectsInactive.Exclude))if(n && !list.Contains(n.gameObject))list.Add(n.gameObject);
+        return list;
+    }
+
+    public static void Play(IList<GameObject> people,string summary)
+    {
+        if(live)return;
+        var visuals=(people??new List<GameObject>()).Where(p=>p).Select(p=>p.transform.Find("CharacterGroundOffset/AnimatedCharacterVisual")).ToList();
+        if(visuals.Count==0)visuals.Add(null); // nobody found (a test scene): the scene still has its one place
+        var g=Open(summary);
+        g.Build(visuals);
+        if(SkipAllowed && Skipping())g.CutNow(true);
+    }
+    public static void Screen(string summary)
+    {
+        if(live){live.summary=summary;if(live.phase<Phase.Black)live.CutNow(true);return;}
+        var g=Open(summary);
+        g.phase=Phase.Screen;g.shownAt=Time.unscaledTime;
+        AudioCuePlayer.UI("Lost");
+    }
+    static GameOver Open(string summary)
+    {
+        // A scene of its own; every other scene goes (the objects kept across loads stay, under the black).
+        var scene=SceneManager.CreateScene("GameOver "+Time.frameCount);
+        var before=Enumerable.Range(0,SceneManager.sceneCount).Select(SceneManager.GetSceneAt).Where(s=>s!=scene).ToList();
+        SceneManager.SetActiveScene(scene);
+        var go=new GameObject("Game over");
+        live=go.AddComponent<GameOver>();
+        live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Hold;
+        foreach(var s in before)if(s.isLoaded)SceneManager.UnloadSceneAsync(s);
+        LowestShown=float.MaxValue;Cut=false;Figures=Guillotines=0;
+        Time.timeScale=1;
+        Cursor.lockState=CursorLockMode.None;Cursor.visible=false;
+        return live;
+    }
+    void OnDestroy(){if(live==this)live=null;if(rt){rt.Release();Destroy(rt);}}
+
+    // ---- The stage ------------------------------------------------------------------------------------------------------
+    const float Spacing=1.7f;
+    void Build(List<Transform> visuals)
+    {
+        stage=new GameObject("Stage").transform;
+        int n=visuals.Count;
+        float width=(n-1)*Spacing;
+        var wood=Mat(new Color(.23f,.15f,.09f),.18f,0);var dark=Mat(new Color(.12f,.08f,.05f),.12f,0);
+        var iron=Mat(new Color(.42f,.43f,.45f),.62f,.85f);var stone=Mat(new Color(.16f,.16f,.18f),.1f,0);
+        // The scaffold: planks over a raised frame, a stone wall behind, steps down in front.
+        for(float x=-2.2f;x<=width+2.2f;x+=.31f)Box("Plank",new(x,-.04f,-.9f),new(.29f,.08f,4.6f),(Mathf.RoundToInt(x/.31f)%3==0)?dark:wood);
+        Box("Frame",new(width*.5f,-.55f,-.9f),new(width+4.6f,.95f,4.4f),dark);
+        Box("Wall",new(width*.5f,2.5f,-4.2f),new(width+14,6,.6f),stone);
+        Box("Ground",new(width*.5f,-1.05f,0),new(width+30,.1f,30),stone);
+        for(int i=0;i<n;i++)Guillotine(i*Spacing,wood,dark,iron,visuals[i]);
+        // Light: a cold night from above, a torch on each side of the scaffold, a faint fill on the faces.
+        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.05f,.06f,.08f);
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.06f;RenderSettings.fogColor=new Color(.02f,.025f,.035f);
+        var moon=new GameObject("Moon").AddComponent<Light>();moon.transform.SetParent(stage);moon.type=LightType.Directional;
+        moon.transform.rotation=Quaternion.Euler(52,160,0);moon.color=new Color(.55f,.65f,.85f);moon.intensity=.35f;moon.shadows=LightShadows.Soft;
+        foreach(var x in new[]{-1.3f,width+1.3f})
+        {
+            Box("Torch post",new(x,.8f,.6f),new(.08f,1.7f,.08f),dark);
+            var t=new GameObject("Torch").AddComponent<Light>();t.transform.SetParent(stage);t.transform.position=new(x,1.75f,.6f);
+            t.type=LightType.Point;t.color=new Color(1,.55f,.22f);t.range=7;t.intensity=2.6f;t.shadows=LightShadows.Soft;torches.Add(t);
+        }
+        var fill=new GameObject("Fill").AddComponent<Light>();fill.transform.SetParent(stage);fill.transform.position=new(width*.5f,1.4f,2.6f);
+        fill.type=LightType.Point;fill.color=new Color(.7f,.75f,.9f);fill.range=6;fill.intensity=.6f;
+        // The camera, in front and a little below the blades, drawn into a texture shown above every interface.
+        cam=new GameObject("Camera").AddComponent<Camera>();cam.transform.SetParent(stage);
+        float back=3.6f+width*.75f;
+        cam.transform.position=new(width*.5f,1.55f,back);cam.transform.LookAt(new Vector3(width*.5f,1.55f,-.4f));
+        cam.fieldOfView=42;cam.nearClipPlane=.05f;cam.farClipPlane=60;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
+        rt=new RenderTexture(Mathf.Max(64,UnityEngine.Screen.width),Mathf.Max(64,UnityEngine.Screen.height),24){name="Game over",antiAliasing=4};
+        cam.targetTexture=rt;
+    }
+    void Guillotine(float x,Material wood,Material dark,Material iron,Transform visual)
+    {
+        Guillotines++;
+        var root=new GameObject("Guillotine").transform;root.SetParent(stage);root.position=new(x,0,0);
+        Part(root,"Upright",new(-.36f,1.8f,0),new(.13f,3.6f,.16f),wood);
+        Part(root,"Upright",new(.36f,1.8f,0),new(.13f,3.6f,.16f),wood);
+        Part(root,"Crossbeam",new(0,3.66f,0),new(1.02f,.16f,.2f),wood);
+        Part(root,"Brace",new(-.62f,.5f,-.32f),new(.08f,1.2f,.08f),dark).localRotation=Quaternion.Euler(-35,0,-28);
+        Part(root,"Brace",new(.62f,.5f,-.32f),new(.08f,1.2f,.08f),dark).localRotation=Quaternion.Euler(-35,0,28);
+        // The lunette: two boards closed around the neck.
+        Part(root,"Lunette",new(0,NeckY-.34f,.04f),new(.6f,.5f,.07f),wood);
+        Part(root,"Lunette",new(0,NeckY+.17f,.04f),new(.6f,.16f,.07f),wood);
+        Part(root,"Bench",new(0,NeckY-.24f,-.95f),new(.42f,.06f,1.75f),dark);
+        Part(root,"Bench leg",new(0,(NeckY-.27f)*.5f,-1.6f),new(.08f,NeckY-.27f,.08f),dark);
+        Part(root,"Basket",new(0,.18f,.5f),new(.5f,.36f,.42f),dark);
+        // The blade and its weight, held raised. Its lowest point is the blade's own position.
+        var blade=new GameObject("Blade").transform;blade.SetParent(root,false);blade.localPosition=new(0,NeckY+DropHeight,-.05f);
+        var edge=new GameObject("Edge");edge.transform.SetParent(blade,false);
+        edge.AddComponent<MeshFilter>().sharedMesh=BladeMesh();edge.AddComponent<MeshRenderer>().sharedMaterial=iron;
+        Part(blade,"Weight",new(0,.47f,0),new(.66f,.24f,.1f),dark);
+        blades.Add(blade);
+        if(visual)Figure(visual,new Vector3(x,NeckY,-.02f));
+        else Stand(new Vector3(x,NeckY,-.02f),dark);
+    }
+    // The prisoner lies face down on the bench, the neck in the lunette: a copy of the player's own body, held still.
+    void Figure(Transform visual,Vector3 neckAt)
+    {
+        var hold=new GameObject("Holding");hold.SetActive(false);hold.transform.SetParent(stage);
+        var clone=Instantiate(visual.gameObject,hold.transform,false).transform;
+        // Bones are found through the live player's animator and then by path in the copy (the copy never wakes up).
+        var anim=visual.GetComponentInChildren<Animator>();
+        Transform Bone(HumanBodyBones b)
+        {
+            var t=anim && anim.isHuman?anim.GetBoneTransform(b):null;
+            if(!t)return null;
+            string path=Path(t,visual);
+            return path==null?null:clone.Find(path);
+        }
+        var neck=Bone(HumanBodyBones.Neck)??Bone(HumanBodyBones.Head);
+        foreach(var c in clone.GetComponentsInChildren<Component>(true).Reverse())
+            if(c is MonoBehaviour || c is Animator || c is Collider || c is Rigidbody || c is AudioSource || c is Light || c is CharacterJoint)DestroyImmediate(c);
+        foreach(var p in clone.GetComponentsInChildren<ParticleSystem>(true))p.gameObject.SetActive(false);
+        foreach(var t in clone.GetComponentsInChildren<Transform>(true).Where(t=>t && t.name=="Cut trace").ToList())DestroyImmediate(t.gameObject);
+        foreach(var t in clone.GetComponentsInChildren<Transform>(true).Where(t=>t && (t.name=="RightGrip"||t.name=="LeftGrip"||t.name=="HipCarry")).ToList())
+            foreach(Transform c in t.Cast<Transform>().ToList())DestroyImmediate(c.gameObject);
+        foreach(var r in clone.GetComponentsInChildren<Renderer>(true)){r.forceRenderingOff=false;r.enabled=true;r.gameObject.layer=0;}
+        foreach(var t in clone.GetComponentsInChildren<Transform>(true))t.gameObject.layer=0;
+        clone.SetParent(stage,true);
+        clone.position=Vector3.zero;
+        // Standing faces +z; laid forward a quarter turn the head points +z through the lunette and the face down.
+        clone.rotation=Quaternion.Euler(90,0,0);
+        Vector3 at=neck?neck.position:clone.TransformPoint(0,1.5f,0);
+        clone.position+=neckAt-at;
+        Destroy(hold);
+        Figures++;
+    }
+    // Without a body to copy (a trial with no player): a plain stand-in in the same place.
+    void Stand(Vector3 neckAt,Material m)
+    {
+        var body=GameObject.CreatePrimitive(PrimitiveType.Capsule);DestroyImmediate(body.GetComponent<Collider>());
+        body.transform.SetParent(stage);body.transform.position=neckAt+new Vector3(0,-.05f,-.85f);body.transform.rotation=Quaternion.Euler(90,0,0);
+        body.transform.localScale=new(.42f,.75f,.3f);body.GetComponent<Renderer>().sharedMaterial=m;
+        var head=GameObject.CreatePrimitive(PrimitiveType.Sphere);DestroyImmediate(head.GetComponent<Collider>());
+        head.transform.SetParent(stage);head.transform.position=neckAt+new Vector3(0,-.02f,.14f);head.transform.localScale=Vector3.one*.22f;head.GetComponent<Renderer>().sharedMaterial=m;
+        Figures++;
+    }
+    static string Path(Transform t,Transform root)
+    {
+        var names=new List<string>();
+        for(var c=t;c && c!=root;c=c.parent)names.Insert(0,c.name);
+        return t==root?"":(t.IsChildOf(root)?string.Join("/",names):null);
+    }
+    Transform Box(string name,Vector3 at,Vector3 size,Material m)=>Part(stage,name,at,size,m);
+    static Transform Part(Transform parent,string name,Vector3 at,Vector3 size,Material m)
+    {
+        var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name=name;DestroyImmediate(g.GetComponent<Collider>());
+        g.transform.SetParent(parent,false);g.transform.localPosition=at;g.transform.localScale=size;g.GetComponent<Renderer>().sharedMaterial=m;
+        return g.transform;
+    }
+    // A slanted blade, 62 cm wide: its lowest corner is at the origin, the edge rising 18 cm across, the back 42 cm up.
+    static Mesh BladeMesh()
+    {
+        float w=.31f,t=.012f;
+        var front=new[]{new Vector3(-w,0,t),new Vector3(w,.18f,t),new Vector3(w,.42f,t),new Vector3(-w,.42f,t)};
+        var v=new List<Vector3>();var tri=new List<int>();
+        void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d){int i=v.Count;v.AddRange(new[]{a,b,c,d});tri.AddRange(new[]{i,i+2,i+1,i,i+3,i+2});}
+        Vector3 Back(Vector3 p)=>new(p.x,p.y,-t);
+        Quad(front[0],front[1],front[2],front[3]);
+        Quad(Back(front[1]),Back(front[0]),Back(front[3]),Back(front[2]));
+        for(int i=0;i<4;i++){var a=front[i];var b=front[(i+1)%4];Quad(Back(a),Back(b),b,a);}
+        var m=new Mesh{name="Blade"};m.SetVertices(v);m.SetTriangles(tri,0);m.RecalculateNormals();m.RecalculateBounds();
+        return m;
+    }
+    static Material Mat(Color c,float smooth,float metal)
+    {
+        var shader=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");
+        var m=new Material(shader){color=c};
+        if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",c);
+        if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",smooth);
+        if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",smooth);
+        if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",metal);
+        return m;
+    }
+
+    // ---- Time -----------------------------------------------------------------------------------------------------------
+    static bool Skipping()=>GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || GameKeys.Down(KeyCode.Escape);
+    public float BladeBottom=>blades.Count>0?blades[0].position.y:float.MaxValue;
+    void CutNow(bool skip)
+    {
+        if(phase>=Phase.Black)return;
+        skipped|=skip;
+        phase=Phase.Black;cutAt=Time.unscaledTime;Cut=true;
+        if(cam)cam.enabled=false;
+        if(stage)stage.gameObject.SetActive(false);
+    }
+    void Update()
+    {
+        float now=Time.unscaledTime,t=now-started;
+        if(phase<Phase.Black && SkipAllowed && t>.2f && Skipping()){CutNow(true);return;}
+        switch(phase)
+        {
+            case Phase.Hold:
+                if(cam)cam.transform.position+=cam.transform.forward*(.08f*Time.unscaledDeltaTime);
+                if(t>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;}
+                break;
+            case Phase.Drop:
+            {
+                float d=.5f*Gravity*(now-dropAt)*(now-dropAt);
+                float y=NeckY+DropHeight-d;
+                // The cut comes before this frame is drawn whenever the blade would reach the cut line in it.
+                if(y<=NeckY+CutGap){CutNow(false);break;}
+                foreach(var b in blades){var p=b.localPosition;p.y=y;b.localPosition=p;}
+                break;
+            }
+            case Phase.Black:
+                if(now-cutAt>=(skipped?.25f:Black))
+                {
+                    phase=Phase.Screen;shownAt=now;
+                    if(!skipped){PlayerPrefs.SetInt(SeenKey,1);PlayerPrefs.Save();}
+                    AudioCuePlayer.UI("Lost");
+                    Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+                }
+                break;
+            case Phase.Screen:
+                Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+                if(now-shownAt>1.2f && (GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)))StartOver();
+                break;
+        }
+        foreach(var l in torches)if(l)l.intensity=2.4f+.35f*Mathf.PerlinNoise(now*3.1f,l.transform.position.x);
+    }
+    // What the camera is about to draw this frame: the trial reads the lowest blade ever shown.
+    void LateUpdate(){if(cam && cam.enabled && stage && stage.gameObject.activeInHierarchy)LowestShown=Mathf.Min(LowestShown,BladeBottom);}
+    // A fresh profile, as New Game makes one: the save is set aside (never deleted) and play begins again at camp.
+    public static void StartOver()
+    {
+        if(!ScreenShowing)return;
+        live.phase=Phase.Screen;live.enabled=false;
+        TitleScreen.NewGame();
+    }
+
+    void OnGUI()
+    {
+        GUI.depth=-1000;
+        float now=Time.unscaledTime;
+        var old=GUI.color;
+        // The stage, in front of every other interface; black over it while it fades in.
+        if(phase<Phase.Black && rt)
+        {
+            GUI.color=Color.white;
+            GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),rt,ScaleMode.ScaleAndCrop,false);
+            float fade=1-Mathf.Clamp01((now-started)/FadeIn);
+            if(fade>0){GUI.color=new Color(0,0,0,fade);GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);}
+            float s0=UnityEngine.Screen.height/1080f;
+            body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
+            var m0=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s0,s0,1));
+            float w0=UnityEngine.Screen.width/s0;
+            float caption=Mathf.Clamp01((now-started-FadeIn)/1.2f)*(phase==Phase.Hold?1:0);
+            if(caption>0){GUI.color=new Color(1,1,1,caption*.85f);GUI.Label(new Rect(w0*.5f-420,960,840,40),"The guild's quota went unpaid.",body);}
+            if(SkipAllowed){GUI.color=new Color(1,1,1,.5f);GUI.Label(new Rect(w0-360,1030,340,30),"Enter  skip",new GUIStyle(body){alignment=TextAnchor.UpperRight,fontSize=18});}
+            GUI.matrix=m0;GUI.color=old;
+            return;
+        }
+        GUI.color=Color.black;
+        GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);
+        if(phase!=Phase.Screen){GUI.color=old;return;}
+        float a=Mathf.Clamp01((now-shownAt)/1.2f);
+        float s=UnityEngine.Screen.height/1080f;
+        var matrix=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
+        float w=UnityEngine.Screen.width/s;
+        body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
+        button??=new GUIStyle(GUI.skin.button){fontSize=24};
+        GUI.color=new Color(1,1,1,a);
+        UiGuild.Text(w*.5f,330,"Game over",72,UiGuild.Bone,true,0);
+        UiGuild.Rule(w*.5f-220,430,440,1,UiGuild.Ember);
+        GUI.Label(new Rect(w*.5f-440,460,880,70),summary,body);
+        GUI.Label(new Rect(w*.5f-440,530,880,90),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",body);
+        GUI.enabled=a>=1;
+        if(GUI.Button(new Rect(w*.5f-330,660,320,56),"Start over   [Enter]",button))StartOver();
+        if(GUI.Button(new Rect(w*.5f+10,660,320,56),"Quit",button))Application.Quit();
+        GUI.enabled=true;
+        GUI.matrix=matrix;GUI.color=old;
+    }
+}

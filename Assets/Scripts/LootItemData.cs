@@ -22,6 +22,8 @@ public class LootItemData
     // A curse (ItemLore): "dull", "frail" or "leaden"; curseKnown once someone has seen it.
     public string curse="";public bool curseKnown;
     public int grade;
+    // Build queue item 1: carried out alive from a high-stakes expedition, and already valued up for it (once per item).
+    public bool staked;
     public int Limit => definition ? (definition.slot==GearSlot.None?Mathf.Max(1,definition.stackLimit):1) : 20;
     public int TotalValue => value*quantity;
     public float TotalWeight => weight*quantity;
@@ -53,7 +55,7 @@ public class LootItemData
         clone.sheathed=sheathed;
         clone.offHand=offHand;clone.twoHands=twoHands;clone.gripSet=gripSet;
         clone.wear=wear;
-        clone.enchant=enchant;clone.grade=grade;
+        clone.enchant=enchant;clone.grade=grade;clone.staked=staked;
         clone.unknown=unknown;clone.hiddenEnchant=hiddenEnchant;clone.hiddenName=hiddenName;clone.curse=curse;clone.curseKnown=curseKnown;
         clone.hasLocalTransform = hasLocalTransform;
         clone.localPosition = localPosition;
