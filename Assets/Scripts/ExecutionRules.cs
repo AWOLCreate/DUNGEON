@@ -14,13 +14,24 @@ public sealed class ExecutionRules : ScriptableObject
     [Min(1)] public float critical=2.2f;
     [Tooltip("Seconds a body that survived a finishing strike stays down before it gathers itself.")]
     [Min(0)] public float composure=.55f;
-    [Header("Skull marker")]
+    [Tooltip("Scale on the staged timeline (ExecutionSequence: 1.3 s for a standard enemy at 1).")]
+    [Range(.6f,1.6f)] public float sequence=1;
+    [Tooltip("Strength of the view's guidance toward the execution point during the engagement (0 = never turned).")]
+    [Range(0,1)] public float viewGuide=.55f;
+    [Tooltip("Camera dip as the body's weight is committed, degrees of pitch.")]
+    [Range(0,6)] public float viewDip=2.2f;
+    [Tooltip("Seconds the surrounding sound sinks at the impact (enemy attack cues are kept).")]
+    [Range(0,.4f)] public float impactDuck=.16f;
+    [Header("Execution indicator")]
+    [Tooltip("The mark's colour: a dark crimson, with a soft glow behind it.")]
+    public Color markColor=new(.62f,.04f,.06f,1);
+    public Color markGlow=new(.85f,.05f,.04f,.55f);
     [Tooltip("Seconds the skull takes to dissolve after use, timeout or loss of sight.")]
     [Min(.05f)] public float dissolve=.35f;
     [Tooltip("Furthest an opening is marked from, metres.")]
     [Min(1)] public float markRange=14;
     [Tooltip("Smallest and largest skull on a 1080p screen, pixels (scaled by screen height and HUD scale).")]
-    public Vector2 markSize=new(32,96);
+    public Vector2 markSize=new(26,64);
     [Header("Crimson telegraph (true unblockables only)")]
     public Color glowColor=new(1,.06f,.04f,1);
     [Tooltip("Rim strength at full danger.")]
