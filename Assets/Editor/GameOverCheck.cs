@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 // leaving it unpaid writes the loss to the save first, then plays the scene with every player of the party on a
 // guillotine; the cut to black comes before any blade reaches a neck (also across a long frame); a relaunch lands on
 // Game Over; the scene can be skipped once seen; Start over gives a fresh profile and sets the old save aside.
+// The 2D cutaway (Dec 21): the shots play before the stage, the cut-in shatters only a frame already shown, Enter skips the shots too.
 // Saves go to a scratch folder.
 //   -executeMethod GameOverCheck.Run   prints "GAMEOVER results N checks, M failures"
 [InitializeOnLoad]
@@ -61,16 +62,19 @@ public static class GameOverCheck
         EditorApplication.ExitPlaymode();
         EditorApplication.Exit(errors>0?1:0);
     }
-    static void Picture(string folder,string name)
+    // The scene as the player sees it at time `at` (2D shots, stage, cut-in, screen), painted through UiGuild's offscreen backend.
+    static void Frame(string folder,string name,float at)
     {
-        var cam=GameOver.StageCamera;if(!cam)return;
-        var keep=cam.targetTexture;var rt=new RenderTexture(1600,900,24){antiAliasing=4};
-        bool was=cam.enabled;cam.enabled=true;cam.targetTexture=rt;cam.Render();cam.Render();
+        var rt=new RenderTexture(1600,900,24){antiAliasing=1};
+        GameOver.PaintTo(rt,at);
         var tex=new Texture2D(1600,900,TextureFormat.RGB24,false);RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1600,900),0,0);tex.Apply();RenderTexture.active=null;
-        cam.targetTexture=keep;cam.enabled=was;rt.Release();
+        rt.Release();
         Directory.CreateDirectory(folder);File.WriteAllBytes(Path.Combine(folder,name+".png"),tex.EncodeToPNG());
         Debug.Log("GAMEOVER shot "+Path.Combine(folder,name+".png"));
     }
+    // Batch mode draws no camera by itself: the trial draws the stage camera into the stage texture while it is on, as the
+    // player would. (Only while the camera is on: after the cut nothing draws the stage again.)
+    static void RenderStage(){var c=GameOver.StageCamera;if(c && c.enabled)c.Render();}
     static IEnumerator<object> Pictures(string folder)
     {
         foreach(var _ in TrialWait.RealUntil(()=>In("GuildScene"),90f))yield return null;
@@ -84,20 +88,27 @@ public static class GameOverCheck
             var visual=UnityEngine.Object.Instantiate(me.transform.Find("CharacterGroundOffset/AnimatedCharacterVisual").gameObject,offset.transform,false);
             visual.name="AnimatedCharacterVisual";people.Add(stand);
         }
-        GameOver.Play(people,"Pictures");
-        foreach(var _ in Wait(GameOver.FadeIn+1.5f))yield return null;
-        Picture(folder,"1-raised");
-        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now==GameOver.Phase.Drop,15f))yield return null;
-        foreach(var _ in Wait(.25f))yield return null;
-        Picture(folder,"2-falling");
-        // The last frame before the cut: step the drop by hand to just above the cut line.
-        Ok(GameOver.Now==GameOver.Phase.Drop,"still falling when the second picture was taken");
-        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now>=GameOver.Phase.Black,5f))yield return null;
-        Ok(GameOver.Figures==3 && GameOver.LowestShown>GameOver.ContactTop,$"three figures, lowest blade shown {GameOver.LowestShown:F3} m");
-        var c=GameOver.StageCamera;
-        if(c){c.transform.position=new Vector3(1.7f+2.2f,1.3f,1.6f);c.transform.LookAt(new Vector3(1.7f,1.0f,-.5f));}
-        GameOver.Reveal(); // the stage as it stood at the cut, for the picture only
-        Picture(folder,"3-side");
+        GameOver.Play(people,"You owed the guild 400g and paid 120g.");
+        foreach(var _ in Wait(.3f))yield return null;
+        float s=GameOver.StartedAt;
+        Frame(folder,"1-shot1",s+1.25f);
+        Frame(folder,"1b-shot1-start",s+.3f);
+        Frame(folder,"2a-shot2-slamming",s+GameOverCutaway.Shot1+.33f);
+        Frame(folder,"2-shot2",s+GameOverCutaway.Shot1+1.2f);
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now==GameOver.Phase.Hold,15f))yield return null;
+        for(float end=Time.realtimeSinceStartup+1.6f;Time.realtimeSinceStartup<end;){RenderStage();yield return null;}
+        RenderStage();
+        Frame(folder,"3-stage",Time.unscaledTime);
+        while(GameOver.Now<GameOver.Phase.Black){RenderStage();yield return null;}
+        float c=GameOver.CutAt;
+        Ok(GameOver.Shattered,"the cut shattered the last frame shown");
+        Frame(folder,"4a-cut-break",c+.02f);
+        Frame(folder,"4-shatter-midway",c+.13f);
+        Frame(folder,"4b-band-landed",c+.45f);
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.ScreenShowing,5f))yield return null;
+        Frame(folder,"5a-screen-slamming",GameOver.ShownAt+.12f);
+        Frame(folder,"5-game-over-screen",GameOver.ShownAt+1.5f);
+        Ok(GameOver.LowestShown>GameOver.ContactTop,$"lowest blade shown {GameOver.LowestShown:F3} m");
     }
     static IEnumerable<object> Wait(float s){for(float end=Time.realtimeSinceStartup+s;Time.realtimeSinceStartup<end;)yield return null;}
     static bool In(string scene)=>SceneManager.GetActiveScene().name==scene && DungeonParty.Local<Health>() && !LoadingVeil.Busy;
@@ -128,12 +139,21 @@ public static class GameOverCheck
         rm.GoToCamp();
         var saved=File.Exists(SaveVault.MainPath)?File.ReadAllText(SaveVault.MainPath):"";
         Ok(saved.Contains("gameOver\\\":true") || saved.Contains("\"gameOver\":true"),"the loss is in the save before the scene starts");
-        Ok(rm.IsGameOver && GameOver.Staging && GameOver.Now==GameOver.Phase.Hold,"leaving the guild unpaid plays the scene");
+        Ok(rm.IsGameOver && GameOver.Staging && GameOver.Now==GameOver.Phase.Intro,"leaving the guild unpaid plays the scene");
         Ok(party>=1 && GameOver.Figures==party && GameOver.Guillotines==party,$"every player in the party is on a guillotine of their own ({party} in the party, {GameOver.Figures} figures, {GameOver.Guillotines} guillotines)");
         foreach(var _ in Wait(.5f))yield return null;
         Ok(!SceneManager.GetActiveScene().name.EndsWith("Scene") && SceneManager.sceneCount==1,$"the scene stands alone ({SceneManager.GetActiveScene().name}, {SceneManager.sceneCount} loaded)");
+        Ok(GameOver.ArtLoaded==GameOverCutaway.Layers.Length,$"the cutaway's 2D layers load ({GameOver.ArtLoaded} of {GameOverCutaway.Layers.Length})");
+        Ok(GameOver.Now==GameOver.Phase.Intro && GameOver.StageCamera && !GameOver.StageCamera.enabled,"the 2D shots play first; the stage camera waits");
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now!=GameOver.Phase.Intro,15f))yield return null;
+        float introFor=GameOver.StageAt-GameOver.StartedAt;
+        Ok(GameOver.Now==GameOver.Phase.Hold && Mathf.Abs(introFor-GameOver.Intro)<.15f,$"shots 1 and 2 last {introFor:F2} s (planned {GameOver.Intro:F2} s), then the stage");
+        Ok(GameOver.StageCamera && GameOver.StageCamera.enabled,"shot 2 cuts hard into the 3D stage: its camera draws from the first frame after the shots");
         foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now==GameOver.Phase.Drop,15f))yield return null;
         float dropFrom=GameOver.LowestShown;
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now>=GameOver.Phase.Black,15f))yield return null;
+        Ok(GameOver.Shattered && GameOver.ShatteredBlade>GameOver.CutLine,$"the cut-in shatters the last frame shown, whose blades stood above the cut line ({GameOver.ShatteredBlade:F3} m, cut line {GameOver.CutLine:F3} m)");
+        Ok(GameOver.StageCamera && !GameOver.StageCamera.enabled && !GameObject.Find("Stage"),"after the cut the stage is never drawn again: camera off, stage hidden");
         foreach(var _ in TrialWait.RealUntil(()=>GameOver.ScreenShowing,15f))yield return null;
         Ok(GameOver.Cut && GameOver.ScreenShowing,"the blades drop and the screen cuts to Game Over");
         Ok(GameOver.LowestShown>GameOver.ContactTop && GameOver.LowestShown<dropFrom-1f,$"the cut comes before a blade reaches any player (lowest blade shown {GameOver.LowestShown:F3} m, highest player point in its path {GameOver.ContactTop:F3} m, raised at {dropFrom:F2} m)");
@@ -174,6 +194,18 @@ public static class GameOverCheck
         foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now>=GameOver.Phase.Black,5f))yield return null;
         Ok(GameOver.Cut && GameOver.LowestShown>GameOver.ContactTop,$"a long frame never shows a blade lower (lowest {GameOver.LowestShown:F3} m)");
         foreach(var _ in TrialWait.RealUntil(()=>GameOver.ScreenShowing,5f))yield return null;
+
+        // ---- Seen once: Enter during the 2D shots skips them too, straight to the cut-in (nothing 3D to shatter). ----
+        UnityEngine.Object.Destroy(UnityEngine.Object.FindAnyObjectByType<GameOver>().gameObject);
+        foreach(var _ in Wait(.2f))yield return null;
+        GameOver.Play(new List<GameObject>(),"Skip trial");
+        foreach(var _ in Wait(.6f))yield return null;
+        Ok(GameOver.Now==GameOver.Phase.Intro,"the 2D shots play again");
+        GameOver.RequestSkip();
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.Now>=GameOver.Phase.Black,3f))yield return null;
+        Ok(GameOver.Now>=GameOver.Phase.Black && GameOver.Cut && !GameOver.Shattered && GameOver.LowestShown==float.MaxValue,"Enter skips the 2D shots to the cut-in; no stage frame was ever shown");
+        foreach(var _ in TrialWait.RealUntil(()=>GameOver.ScreenShowing,3f))yield return null;
+        Ok(GameOver.ScreenShowing && GameOver.ShownAt-GameOver.CutAt<.4f,$"a skip reaches the screen quickly ({GameOver.ShownAt-GameOver.CutAt:F2} s)");
 
         // ---- Start over: a fresh profile, the old save set aside. ----
         foreach(var _ in Wait(1.4f))yield return null;

@@ -10,6 +10,10 @@ using UnityEngine.SceneManagement;
 // is drawn, so no frame rate shows a blade any lower. Nothing past the cut is shown. Then the Game Over screen.
 // Screen goes straight to that screen (a relaunch, or a skip after the scene has been seen once).
 // The stage renders into a texture drawn in front of every other interface, so no HUD shows over it.
+// The 2D cutaway (December 21, 2026; GameOverCutaway.cs draws it): before the stage, two Ember Silhouette shots, the walk
+// out of the guild and the blade/headsman/face panels, then a hard cut into the 3D stage. At the cut, the last frame
+// shown is tinted lapis and shattered, and a slanted GAME OVER band slams across it. The Game Over screen
+// follows in that look. The cut itself is unchanged: decided before the frame is drawn, at CutLine.
 public sealed class GameOver : MonoBehaviour
 {
     static GameOver live;
@@ -19,8 +23,10 @@ public sealed class GameOver : MonoBehaviour
     public const string SeenKey="Dungeon.GameOver.Seen";
     // Skippable once the scene has been watched to the end (kept like a setting: a fresh profile does not forget it).
     public static bool SkipAllowed=>PlayerPrefs.GetInt(SeenKey,0)==1;
-    public const float FadeIn=1.2f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutMargin=.25f,Black=.8f,NeckY=.95f,NeckRadius=.07f,BladeZ=-.05f;
-    public enum Phase{Hold,Drop,Black,Screen}
+    // FadeIn: no fade any more (shot 2 cuts hard into the stage); the caption waits this long. Black: the cut-in's length.
+    public const float FadeIn=.3f,Hold=3.6f,DropHeight=1.9f,Gravity=9.81f,CutMargin=.25f,Black=.95f,NeckY=.95f,NeckRadius=.07f,BladeZ=-.05f;
+    public const float Intro=GameOverCutaway.Length;
+    public enum Phase{Intro,Hold,Drop,Black,Screen}
 
     // Read by the trial.
     public static float LowestShown=float.MaxValue;
@@ -34,15 +40,37 @@ public sealed class GameOver : MonoBehaviour
     public static Camera StageCamera=>live?live.cam:null;
     // Trials only: show the stage again after the cut, as it stood, to photograph it.
     public static void Reveal(){if(live && live.stage)live.stage.gameObject.SetActive(true);}
+    // The cut-in: the frame it shattered (null when no 3D frame had been shown, as after a skip in the 2D shots) and where
+    // the blades stood in it. Read by the trial.
+    public static bool Shattered=>live && live.shatter!=null;
+    public static float ShatteredBlade=>live?live.frozenBlade:float.MaxValue;
+    public static int ArtLoaded {get;private set;}
+    public static float StartedAt=>live?live.started:0;
+    public static float StageAt=>live?live.stageAt:0;
+    public static float CutAt=>live?live.cutAt:0;
+    public static float ShownAt=>live?live.shownAt:0;
+    // Trials only: what Enter does, without a keyboard.
+    public static void RequestSkip(){skipRequested=true;}
+    static bool skipRequested;
+    // Trials only: paint the scene as it stands at time `at` into a texture (batch mode draws no IMGUI).
+    public static void PaintTo(RenderTexture target,float at)
+    {
+        if(!live || !target)return;
+        UiGuild.Begin(target);
+        GL.Clear(true,true,Color.black);
+        live.Paint(at,target.width,target.height);
+        UiGuild.End();
+    }
 
-    Phase phase;float started,dropAt,cutAt,shownAt;
+    Phase phase;float started,stageAt,dropAt,cutAt,shownAt;
     string summary="";
     Camera cam;RenderTexture rt;
     Transform stage;
     readonly List<Transform> blades=new();
     readonly List<Light> torches=new();
     bool skipped;
-    GUIStyle body,button;
+    int framesShown;float frozenBlade=float.MaxValue;
+    GameOverCutaway.Shatter shatter;
 
     // Who stands in the party now: this machine's player and every other player's body.
     public static List<GameObject> Party()
@@ -67,7 +95,7 @@ public sealed class GameOver : MonoBehaviour
     {
         if(live){live.summary=summary;if(live.phase<Phase.Black)live.CutNow(true);return;}
         var g=Open(summary);
-        g.phase=Phase.Screen;g.shownAt=Time.unscaledTime;
+        g.phase=Phase.Screen;g.shownAt=g.cutAt=Time.unscaledTime;
         AudioCuePlayer.UI("Lost");
     }
     static GameOver Open(string summary)
@@ -78,14 +106,21 @@ public sealed class GameOver : MonoBehaviour
         SceneManager.SetActiveScene(scene);
         var go=new GameObject("Game over");
         live=go.AddComponent<GameOver>();
-        live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Hold;
+        live.summary=summary??"";live.started=Time.unscaledTime;live.phase=Phase.Intro;
+        ArtLoaded=GameOverCutaway.Preload();
         foreach(var s in before)if(s.isLoaded)SceneManager.UnloadSceneAsync(s);
         LowestShown=float.MaxValue;Cut=false;Figures=Guillotines=0;ContactTop=NeckY+NeckRadius;
         Time.timeScale=1;
         Cursor.lockState=CursorLockMode.None;Cursor.visible=false;
         return live;
     }
-    void OnDestroy(){if(live==this)live=null;if(rt){rt.Release();Destroy(rt);}}
+    void OnDestroy()
+    {
+        if(live==this)live=null;
+        if(rt){rt.Release();Destroy(rt);}
+        if(shatter!=null && shatter.frame)Destroy(shatter.frame);
+        GameOverCutaway.Release();
+    }
 
     // ---- The stage ------------------------------------------------------------------------------------------------------
     const float Spacing=1.7f;
@@ -122,6 +157,7 @@ public sealed class GameOver : MonoBehaviour
         cam.fieldOfView=42;cam.nearClipPlane=.05f;cam.farClipPlane=60;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
         rt=new RenderTexture(Mathf.Max(64,UnityEngine.Screen.width),Mathf.Max(64,UnityEngine.Screen.height),24){name="Game over",antiAliasing=4};
         cam.targetTexture=rt;
+        cam.enabled=false; // the 2D shots play first; the stage is drawn from the first frame after them
     }
     void Guillotine(float x,Material wood,Material dark,Material iron,Transform visual)
     {
@@ -241,15 +277,24 @@ public sealed class GameOver : MonoBehaviour
     }
 
     // ---- Time -----------------------------------------------------------------------------------------------------------
-    static bool Skipping()=>GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || GameKeys.Down(KeyCode.Escape);
+    static bool Skipping(){if(skipRequested){skipRequested=false;return true;}return GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space) || GameKeys.Down(KeyCode.Escape);}
     public float BladeBottom=>blades.Count>0?blades[0].position.y:float.MaxValue;
     void CutNow(bool skip)
     {
         if(phase>=Phase.Black)return;
         skipped|=skip;
+        // The frame to shatter is the one already on the screen: the stage texture still holds it, because this frame's
+        // render never happens (the camera goes off here, in Update, before anything is drawn). Its blades stood above the cut
+        // line, or the cut would have come a frame sooner. No 3D frame shown yet (a skip during the 2D shots): no shatter.
+        if(framesShown>0 && rt && shatter==null)
+        {
+            var frame=GameOverCutaway.Duotone(rt);
+            if(frame){shatter=new GameOverCutaway.Shatter(frame);frozenBlade=LowestShown;}
+        }
         phase=Phase.Black;cutAt=Time.unscaledTime;Cut=true;
         if(cam)cam.enabled=false;
         if(stage)stage.gameObject.SetActive(false);
+        AudioCuePlayer.UI("Lost");
     }
     void Update()
     {
@@ -257,9 +302,13 @@ public sealed class GameOver : MonoBehaviour
         if(phase<Phase.Black && SkipAllowed && t>.2f && Skipping()){CutNow(true);return;}
         switch(phase)
         {
+            case Phase.Intro:
+                // Shot 2 cuts hard into the stage: no black between them.
+                if(t>=Intro){phase=Phase.Hold;stageAt=now;if(cam)cam.enabled=true;}
+                break;
             case Phase.Hold:
                 if(cam)cam.transform.position+=cam.transform.forward*(.08f*Time.unscaledDeltaTime);
-                if(t>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;}
+                if(now-stageAt>=FadeIn+Hold){phase=Phase.Drop;dropAt=now;}
                 break;
             case Phase.Drop:
             {
@@ -275,7 +324,6 @@ public sealed class GameOver : MonoBehaviour
                 {
                     phase=Phase.Screen;shownAt=now;
                     if(!skipped){PlayerPrefs.SetInt(SeenKey,1);PlayerPrefs.Save();}
-                    AudioCuePlayer.UI("Lost");
                     Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
                 }
                 break;
@@ -287,7 +335,10 @@ public sealed class GameOver : MonoBehaviour
         foreach(var l in torches)if(l)l.intensity=2.4f+.35f*Mathf.PerlinNoise(now*3.1f,l.transform.position.x);
     }
     // What the camera is about to draw this frame: the trial reads the lowest blade ever shown.
-    void LateUpdate(){if(cam && cam.enabled && stage && stage.gameObject.activeInHierarchy)LowestShown=Mathf.Min(LowestShown,BladeBottom);}
+    void LateUpdate()
+    {
+        if(cam && cam.enabled && stage && stage.gameObject.activeInHierarchy){LowestShown=Mathf.Min(LowestShown,BladeBottom);framesShown++;}
+    }
     // A fresh profile, as New Game makes one: the save is set aside (never deleted) and play begins again at camp.
     public static void StartOver()
     {
@@ -296,46 +347,88 @@ public sealed class GameOver : MonoBehaviour
         TitleScreen.NewGame();
     }
 
+    // ---- Drawing --------------------------------------------------------------------------------------------------------
     void OnGUI()
     {
         GUI.depth=-1000;
-        float now=Time.unscaledTime;
-        var old=GUI.color;
-        // The stage, in front of every other interface; black over it while it fades in.
-        if(phase<Phase.Black && rt)
+        var old=GUI.color;var matrix=GUI.matrix;
+        GUI.color=Color.white;
+        Paint(Time.unscaledTime,UnityEngine.Screen.width,UnityEngine.Screen.height);
+        GUI.matrix=matrix;GUI.color=old;
+    }
+    // Everything the player sees, in either of UiGuild's backends. Sizes are pixels of a 1080-high reference times u.
+    void Paint(float now,float W,float H)
+    {
+        float u=H/1080f;
+        var full=new Rect(0,0,W,H);
+        if(phase==Phase.Intro)
         {
-            GUI.color=Color.white;
-            GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),rt,ScaleMode.ScaleAndCrop,false);
-            float fade=1-Mathf.Clamp01((now-started)/FadeIn);
-            if(fade>0){GUI.color=new Color(0,0,0,fade);GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);}
-            float s0=UnityEngine.Screen.height/1080f;
-            body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
-            var m0=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s0,s0,1));
-            float w0=UnityEngine.Screen.width/s0;
-            float caption=Mathf.Clamp01((now-started-FadeIn)/1.2f)*(phase==Phase.Hold?1:0);
-            if(caption>0){GUI.color=new Color(1,1,1,caption*.85f);GUI.Label(new Rect(w0*.5f-420,960,840,40),"The guild's quota went unpaid.",body);}
-            if(SkipAllowed){GUI.color=new Color(1,1,1,.5f);GUI.Label(new Rect(w0-360,1030,340,30),"Enter  skip",new GUIStyle(body){alignment=TextAnchor.UpperRight,fontSize=18});}
-            GUI.matrix=m0;GUI.color=old;
+            float t=now-started;
+            if(t<GameOverCutaway.Shot1)GameOverCutaway.DrawShot1(t,W,H);
+            else GameOverCutaway.DrawShot2(t-GameOverCutaway.Shot1,W,H);
+            SkipHint(W,H,u);
             return;
         }
-        GUI.color=Color.black;
-        GUI.DrawTexture(new Rect(0,0,UnityEngine.Screen.width,UnityEngine.Screen.height),Texture2D.whiteTexture);
-        if(phase!=Phase.Screen){GUI.color=old;return;}
-        float a=Mathf.Clamp01((now-shownAt)/1.2f);
-        float s=UnityEngine.Screen.height/1080f;
-        var matrix=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
-        float w=UnityEngine.Screen.width/s;
-        body??=new GUIStyle(GUI.skin.label){fontSize=22,wordWrap=true,alignment=TextAnchor.UpperCenter,normal={textColor=new Color(.9f,.88f,.84f)}};
-        button??=new GUIStyle(GUI.skin.button){fontSize=24};
-        GUI.color=new Color(1,1,1,a);
-        UiGuild.Text(w*.5f,330,"Game over",72,UiGuild.Bone,true,0);
-        UiGuild.Rule(w*.5f-220,430,440,1,UiGuild.Ember);
-        GUI.Label(new Rect(w*.5f-440,460,880,70),summary,body);
-        GUI.Label(new Rect(w*.5f-440,530,880,90),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",body);
-        GUI.enabled=a>=1;
-        if(GUI.Button(new Rect(w*.5f-330,660,320,56),"Start over   [Enter]",button))StartOver();
-        if(GUI.Button(new Rect(w*.5f+10,660,320,56),"Quit",button))Application.Quit();
-        GUI.enabled=true;
-        GUI.matrix=matrix;GUI.color=old;
+        if(phase<Phase.Black)
+        {
+            UiGuild.Fill(full,Color.black);
+            if(rt)
+            {
+                float a=(float)rt.width/rt.height,w=W,h=W/a;if(h<H){h=H;w=H*a;}
+                UiGuild.Draw(new Rect((W-w)*.5f,(H-h)*.5f,w,h),rt,new Rect(0,0,1,1),Color.white);
+            }
+            float k=GameOverCutaway.Slam(now-stageAt-FadeIn,.1f);
+            if(k>=0 && phase==Phase.Hold)
+            {
+                float size=Mathf.Round(30*u);
+                UiGuild.TextOverWorld(W*.5f-(1-k)*W*.5f,H-130*u,"By order of the guild.",size,UiGuild.Bone,false,0);
+            }
+            SkipHint(W,H,u);
+            return;
+        }
+        // The cut-in, then the screen in its look.
+        UiGuild.Fill(full,Color.black);
+        float tc=now-cutAt;
+        // The band lands 0.14 s after the cut: from there the shattered frame sits dimmed under the lettering.
+        const float bandAt=.04f;
+        bool landed=tc>=bandAt+.14f;
+        shatter?.Draw(tc,W,H,landed?.62f:1);
+        if(landed)GameOverCutaway.DrawWall(tc,W,H);
+        GameOverCutaway.DrawBand(tc-bandAt,W,H,"The guild's quota went unpaid.");
+        // A pale flash on the break, two or three frames.
+        if(shatter!=null && tc<.07f)UiGuild.Fill(full,UiGuild.A(UiGuild.Bone,.55f*(1-tc/.07f)));
+        if(phase!=Phase.Screen)return;
+        float ts=now-shownAt;
+        float x0=W*.5f-560*u,y=BandY(H)+190*u;
+        float k1=GameOverCutaway.Slam(ts-.02f);
+        if(k1>=0)
+        {
+            float size=Mathf.Round(30*u);
+            UiGuild.Block(new Rect(x0+(1-k1)*W*.6f,y,1120*u,size*3),summary,size,UiGuild.Bone,true,2);
+        }
+        float k2=GameOverCutaway.Slam(ts-.1f);
+        if(k2>=0)
+        {
+            float size=Mathf.Round(22*u);
+            UiGuild.Block(new Rect(x0+(1-k2)*W*.6f,y+86*u,1120*u,size*3),"The campaign is over. Starting over begins a new character from the first campaign. This save is set aside, not deleted.",size,UiGuild.Silver,false,2);
+        }
+        bool ready=ts>=1.2f;
+        var start=new Rect(x0+40*u,y+190*u,400*u,66*u);var quit=new Rect(x0+480*u,y+190*u,260*u,66*u);
+        float k3=GameOverCutaway.Slam(ts-.18f),k4=GameOverCutaway.Slam(ts-.24f);
+        Vector2 mouse=UiGuild.Offscreen||Event.current==null?new Vector2(-1,-1):Event.current.mousePosition;
+        if(k3>=0)GameOverCutaway.Plate(new Rect(start.x+(1-k3)*W*.6f,start.y,start.width,start.height),start.Contains(mouse),ready,"START OVER  [ENTER]");
+        if(k4>=0)GameOverCutaway.Plate(new Rect(quit.x+(1-k4)*W*.6f,quit.y,quit.width,quit.height),quit.Contains(mouse),ready,"QUIT");
+        if(!UiGuild.Offscreen && ready)
+        {
+            if(GUI.Button(start,GUIContent.none,GUIStyle.none))StartOver();
+            if(GUI.Button(quit,GUIContent.none,GUIStyle.none))Application.Quit();
+        }
+    }
+    static float BandY(float H)=>GameOverCutaway.BandY(H);
+    void SkipHint(float W,float H,float u)
+    {
+        if(!SkipAllowed)return;
+        float size=Mathf.Round(18*u);
+        UiGuild.Text(W-28*u,H-44*u,"Enter  skip",size,UiGuild.A(UiGuild.Silver,.7f),false,1);
     }
 }
