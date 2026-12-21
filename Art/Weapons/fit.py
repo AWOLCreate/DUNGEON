@@ -1,0 +1,316 @@
+﻿# Build queue item 7: fit a Pixal3D weapon to the old model's frame, cut it to budget, make a distance LOD, export.
+#   blender -b --factory-startup -P fit.py -- <glb> <old fbx> <old object name> <out folder> <Name> [tris] [lod tris] [flip]
+# Writes <out>/<Name>.fbx (objects <Name> and <Name>_LOD1), <Name>_Base.png, <Name>_Mask.png (URP: metal in R,
+# occlusion in G, smoothness in A), <Name>_Normal.png and review renders <Name>_views.png (side, back, edge, flat, top).
+# Frame (shared with every held item, see Art/PhaseXII/starter_arms.py): the weapon stands along +Z, the middle of the
+# main grip at the origin, edge or face toward +X. The new mesh takes the old one's length, its grip centre and its
+# facing, chosen by comparing width profiles along the length for all eight ways the generated mesh can lie.
+import bpy as b, bmesh, os, sys, math
+import numpy as np
+from mathutils import Vector as V, Matrix
+
+a = sys.argv[sys.argv.index('--') + 1:]
+glb, oldfbx, oldname, out, name = a[:5]
+tris = int(a[5]) if len(a) > 5 else 5000
+lodtris = int(a[6]) if len(a) > 6 else 1200
+force = a[7] if len(a) > 7 else ''
+TEX = 1024
+os.makedirs(out, exist_ok=True)
+b.ops.wm.read_factory_settings(use_empty=True)
+sc = b.context.scene
+
+
+def world_verts(o):
+    m = o.matrix_world
+    return np.array([tuple(m @ v.co) for v in o.data.vertices])
+
+
+# ---- the old model
+b.ops.import_scene.fbx(filepath=oldfbx)
+old = next((o for o in sc.objects if o.type == 'MESH' and (o.name == oldname or o.name.split('.')[0] == oldname)), None)
+if old is None:
+    raise SystemExit('FIT no object %s in %s: %s' % (oldname, oldfbx, [o.name for o in sc.objects if o.type == 'MESH'][:80]))
+P = world_verts(old)
+z0, z1 = P[:, 2].min(), P[:, 2].max()
+L = z1 - z0
+print('FIT old %s length %.3f z %.3f..%.3f x %.3f..%.3f y %.3f..%.3f verts %d' % (oldname, L, z0, z1, P[:, 0].min(), P[:, 0].max(), P[:, 1].min(), P[:, 1].max(), len(P)))
+
+def surface(o, n=30000):
+    # area-weighted points on the surface: a low-poly old model and a dense generated one compare fairly
+    me = o.data
+    me.calc_loop_triangles()
+    m = o.matrix_world
+    co = np.array([tuple(m @ v.co) for v in me.vertices])
+    tri = np.array([t.vertices[:] for t in me.loop_triangles])
+    A, B, C = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
+    area = np.linalg.norm(np.cross(B - A, C - A), axis=1) / 2
+    rng = np.random.default_rng(1)
+    k = rng.choice(len(tri), n, p=area / area.sum())
+    u, v = rng.random(n), rng.random(n)
+    sw = u + v > 1
+    u[sw], v[sw] = 1 - u[sw], 1 - v[sw]
+    return A[k] + (B[k] - A[k]) * u[:, None] + (C[k] - A[k]) * v[:, None]
+
+
+S_old = surface(old)
+W = max(np.abs(P[:, :2]).max() * 1.3, .03)
+ZB, XB = 64, 32
+
+
+def grids(Q):
+    zi = np.clip(((Q[:, 2] - z0) / L * ZB).astype(int), 0, ZB - 1)
+    g = []
+    for ax in (0, 1):
+        xi = np.clip(((Q[:, ax] + W) / (2 * W) * XB).astype(int), 0, XB - 1)
+        h = np.zeros((ZB, XB), bool)
+        h[zi, xi] = True
+        g.append(h)
+    return g
+
+
+def iou(a, b2):
+    return (a & b2).sum() / max(1, (a | b2).sum())
+
+
+G_old = grids(S_old)
+for o in list(sc.objects):
+    b.data.objects.remove(o, do_unlink=True)
+
+# grip centre of the old model (x, y at z = 0): the hand closes here
+band = P[np.abs(P[:, 2]) < max(.01, L * .02)]
+gx, gy = (band[:, 0].mean(), band[:, 1].mean()) if len(band) else (0, 0)
+
+# grip centre of the old model (x, y at z = 0): the hand closes here
+band = P[np.abs(P[:, 2]) < max(.01, L * .02)]
+gx, gy = (band[:, 0].mean(), band[:, 1].mean()) if len(band) else (0, 0)
+
+# ---- the generated mesh
+b.ops.import_scene.gltf(filepath=glb)
+ms = [o for o in sc.objects if o.type == 'MESH']
+for o in sc.objects:
+    o.select_set(o in ms)
+b.context.view_layer.objects.active = ms[0]
+if len(ms) > 1:
+    b.ops.object.join()
+new = b.context.view_layer.objects.active
+for o in [o for o in sc.objects if o is not new]:
+    b.data.objects.remove(o, do_unlink=True)
+new.parent = None
+b.ops.object.transform_apply(location=True, rotation=True, scale=True)
+N = world_verts(new)
+c = (N.min(0) + N.max(0)) / 2
+ext = N.max(0) - N.min(0)
+ax = int(np.argmax(ext))
+# Long axis to Z
+R = np.eye(3)
+if ax == 0:
+    R = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])
+elif ax == 1:
+    R = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
+base = (N - c) @ R.T
+S_new = (surface(new) - c) @ R.T
+best = None
+for flip in (1, -1):
+    for rot in range(4):
+        ang = rot * math.pi / 2
+        Rz = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), math.cos(ang), 0], [0, 0, 1]])
+        F = np.diag([1, flip, flip])  # 180 degrees about X: swaps the ends
+        Q = base @ (Rz @ F).T
+        s = L / (Q[:, 2].max() - Q[:, 2].min())
+        lo = (Q[:, 2] * s).min()
+        T = (S_new @ (Rz @ F).T) * s
+        T[:, 2] += z0 - lo
+        Qs = Q * s
+        Qs[:, 2] += z0 - lo
+        band2 = Qs[np.abs(Qs[:, 2]) < max(.01, L * .02)]
+        if len(band2):
+            T[:, 0] += gx - band2[:, 0].mean()
+            T[:, 1] += gy - band2[:, 1].mean()
+        G = grids(T)
+        score = 2 - iou(G[0], G_old[0]) - iou(G[1], G_old[1])
+        key = '%s%d' % ('f' if flip < 0 else 'n', rot)
+        print('FIT try %s %.3f' % (key, score))
+        if force and key != force:
+            continue
+        if best is None or score < best[0]:
+            best = (score, Rz @ F, s, key)
+score, M3, s, key = best
+print('FIT orientation %s score %.4f scale %.4f' % (key, score, s))
+M = np.eye(4)
+M[:3, :3] = M3 @ R * s
+M[:3, 3] = -(M3 @ R @ c) * s
+new.matrix_world = Matrix(M.tolist())
+b.ops.object.select_all(action='DESELECT')
+new.select_set(True)
+b.ops.object.transform_apply(location=True, rotation=True, scale=True)
+Q = world_verts(new)
+dz = z0 - Q[:, 2].min()
+bandn = Q[np.abs(Q[:, 2] + dz) < max(.01, L * .02)]
+dx, dy = (gx - bandn[:, 0].mean(), gy - bandn[:, 1].mean()) if len(bandn) else (0, 0)
+new.data.transform(Matrix.Translation((dx, dy, dz)))
+new.data.update()
+Q = world_verts(new)
+print('FIT new length %.3f z %.3f..%.3f x %.3f..%.3f y %.3f..%.3f' % (Q[:, 2].max() - Q[:, 2].min(), Q[:, 2].min(), Q[:, 2].max(), Q[:, 0].min(), Q[:, 0].max(), Q[:, 1].min(), Q[:, 1].max()))
+
+# ---- straighten: image-to-3D bends a flat-lying weapon through its thickness (Y). Take the centre line of each slice
+# along the length, smooth it, and move every vertex back onto a straight one. Curves toward the edge (X) are kept.
+if not 'keepbend' in force:
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    mid = np.array([np.median(co[zi == k, 1]) if (zi == k).any() else np.nan for k in range(K)])
+    ok = ~np.isnan(mid)
+    mid = np.interp(np.arange(K), np.arange(K)[ok], mid[ok])
+    mid = np.convolve(np.pad(mid, 3, mode='edge'), np.ones(7) / 7, mode='valid')
+    zc = (co[:, 2] - z0) / L * K - .5
+    off = np.interp(zc, np.arange(K), mid) - np.interp(0, np.arange(K) * L / K + z0 + L / K / 2, mid)
+    co[:, 1] -= off
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    Q = world_verts(new)
+    print('FIT straightened: y %.3f..%.3f (bend removed %.3f)' % (Q[:, 1].min(), Q[:, 1].max(), np.ptp(mid)))
+
+# ---- textures: glTF metallicRoughness (G rough, B metal) -> URP mask (R metal, G occlusion, A smoothness)
+mat = new.data.materials[0] if new.data.materials else None
+imgs = {}
+if mat and mat.use_nodes:
+    bsdf = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+
+    def src(sock):
+        if not sock.is_linked:
+            return None
+        n = sock.links[0].from_node
+        while n.type != 'TEX_IMAGE' and n.inputs and any(i.is_linked for i in n.inputs):
+            n = next(i for i in n.inputs if i.is_linked).links[0].from_node
+        return n.image if n.type == 'TEX_IMAGE' else None
+    if bsdf:
+        imgs['base'] = src(bsdf.inputs['Base Color'])
+        imgs['mr'] = src(bsdf.inputs['Metallic']) or src(bsdf.inputs['Roughness'])
+        imgs['normal'] = src(bsdf.inputs['Normal'])
+    occ = next((n for n in mat.node_tree.nodes if n.type == 'GROUP' and 'glTF' in (n.node_tree.name if n.node_tree else '')), None)
+    if occ and occ.inputs and occ.inputs[0].is_linked:
+        imgs['occ'] = src(occ.inputs[0])
+print('FIT textures', {k: (v.name if v else None) for k, v in imgs.items()})
+
+
+def pixels(img):
+    if img is None:
+        return None
+    img = img.copy()
+    img.scale(TEX, TEX)
+    return np.array(img.pixels[:], dtype=np.float32).reshape(TEX, TEX, 4)
+
+
+def save(arr, fn, colour):
+    im = b.data.images.new(fn, TEX, TEX, alpha=True)
+    im.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
+    im.pixels[:] = arr.ravel()
+    im.filepath_raw = os.path.join(out, fn + '.png')
+    im.file_format = 'PNG'
+    im.save()
+
+
+base_px = pixels(imgs.get('base'))
+if base_px is not None:
+    save(base_px, name + '_Base', True)
+mr = pixels(imgs.get('mr'))
+oc = pixels(imgs.get('occ'))
+mask = np.zeros((TEX, TEX, 4), np.float32)
+mask[..., 0] = mr[..., 2] if mr is not None else 0
+mask[..., 1] = oc[..., 0] if oc is not None else 1
+mask[..., 3] = 1 - (mr[..., 1] if mr is not None else .6)
+save(mask, name + '_Mask', False)
+nm = pixels(imgs.get('normal'))
+if nm is not None:
+    save(nm, name + '_Normal', False)
+
+# ---- budget and distance LOD
+faces0 = len(new.data.polygons)
+
+
+def cut(o, target):
+    b.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    b.context.view_layer.objects.active = o
+    b.ops.object.mode_set(mode='EDIT')
+    b.ops.mesh.select_all(action='SELECT')
+    b.ops.mesh.quads_convert_to_tris()
+    b.ops.object.mode_set(mode='OBJECT')
+    n = len(o.data.polygons)
+    if n > target:
+        d = o.modifiers.new('cut', 'DECIMATE')
+        d.ratio = target / n
+        d.use_collapse_triangulate = True
+        b.ops.object.modifier_apply(modifier='cut')
+    return len(o.data.polygons)
+
+
+new.name = name
+new.data.name = name
+lod = new.copy()
+lod.data = new.data.copy()
+lod.name = name + '_LOD1'
+lod.data.name = name + '_LOD1'
+sc.collection.objects.link(lod)
+t0 = cut(new, tris)
+t1 = cut(lod, lodtris)
+for o in (new, lod):
+    for p in o.data.polygons:
+        p.use_smooth = True
+print('FIT tris %d -> LOD0 %d, LOD1 %d' % (faces0, t0, t1))
+
+# ---- review renders: side (edge toward +X), back (the guessed side), edge-on, flat and top views
+lod.hide_render = True
+w = b.data.worlds.new('w')
+sc.world = w
+w.color = (.18, .18, .19)
+sc.render.engine = 'BLENDER_WORKBENCH'
+sc.display.shading.light = 'STUDIO'
+sc.display.shading.color_type = 'TEXTURE'
+sc.render.resolution_x, sc.render.resolution_y = 480, 1080
+cam = b.data.objects.new('cam', b.data.cameras.new('cam'))
+sc.collection.objects.link(cam)
+cam.data.type = 'ORTHO'
+cam.data.ortho_scale = L * 1.1
+sc.camera = cam
+mid = (z0 + z1) / 2
+shots = []
+views = [('side', (0, -1, 0)), ('back', (0, 1, 0)), ('edge', (1, 0, 0)), ('spine', (-1, 0, 0))]
+for tag, d in views:
+    d = V(d)
+    cam.location = V((0, 0, mid)) + d * 3
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    fn = os.path.join(out, '_%s_%s.png' % (name, tag))
+    sc.render.filepath = fn
+    b.ops.render.render(write_still=True)
+    shots.append(fn)
+# one strip
+strip = []
+for fn in shots:
+    im = b.data.images.load(fn)
+    strip.append(np.array(im.pixels[:], dtype=np.float32).reshape(1080, 480, 4))
+    b.data.images.remove(im)
+    os.remove(fn)
+sheet = np.concatenate(strip, axis=1)
+im = b.data.images.new(name + '_views', sheet.shape[1], sheet.shape[0], alpha=True)
+im.pixels[:] = sheet.ravel()
+im.filepath_raw = os.path.join(out, name + '_views.png')
+im.file_format = 'PNG'
+im.save()
+lod.hide_render = False
+
+# ---- export like the old sheets (axis baked so Unity's +Y is the weapon's length)
+for o in sc.objects:
+    o.select_set(o in (new, lod))
+new.data.materials.clear()
+lod.data.materials.clear()
+m = b.data.materials.new(name)
+new.data.materials.append(m)
+lod.data.materials.append(m)
+b.ops.export_scene.fbx(filepath=os.path.join(out, name + '.fbx'), use_selection=True, object_types={'MESH'},
+                       bake_space_transform=True, add_leaf_bones=False, bake_anim=False,
+                       apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='FACE', path_mode='STRIP')
+print('FIT wrote', os.path.join(out, name + '.fbx'))
+
+
+
