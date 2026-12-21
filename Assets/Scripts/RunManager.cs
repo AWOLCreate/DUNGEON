@@ -1339,7 +1339,8 @@ public partial class RunManager : MonoBehaviour
                 recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
                     ? "Returned to camp revived at full health. No stat bonuses were active to lose."
                     : $"Returned to camp revived at full health. Lost: {recentDeathPenaltySummary}.";
-                if (raised) recentCampReturnSummary = "You fell in the dungeon and were raised. " + recentCampReturnSummary;
+                if (abandoning) recentCampReturnSummary = "You abandoned the expedition. " + recentCampReturnSummary.Replace("Returned to camp revived at full health", "You are back at camp at full health");
+                else if (raised) recentCampReturnSummary = "You fell in the dungeon and were raised. " + recentCampReturnSummary;
             }
             else
             {

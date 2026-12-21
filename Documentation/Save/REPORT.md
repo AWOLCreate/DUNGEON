@@ -138,7 +138,7 @@ with master is added at the end of this report.)
   records "Standard" and the new-company page says so.
 - The company page shows the leader's name, not a live character preview.
 - Abandon Expedition is in the pause menu (solo, in the dungeon, two presses) and ends the expedition as a fall by the
-  same DeathRules; it has not had a trial of its own yet.
+  same DeathRules (trial: AbandonCheck, 22/0, 2026-12-21).
 - Cloud saves are not implemented; the folder layout (one folder per company, a revision and a hash per file) is meant
   to make it possible later.
 - The release exe has not been rebuilt, so none of this is in the playable build yet.
@@ -167,3 +167,9 @@ falling (CF05/06), closed mid-fight (CF07/08); the Iron Colossus fallen (CF11/12
 (mid-fight 3/0). Regression: EcologyCheck.Quit/Resume 7/0 and 19/0, BossVariantCheck 30/0, PhaseXColossus 29/0, TorchCheck 9/0.
 CampaignCheck's three Hollowdeep failures were the trial's: it only chose the Hollowdeep when started with
 `-destination hollowdeep`. It now chooses it itself: 23/0 (CF15).
+
+## Addendum 3: Abandon Expedition and a fall left on the screen, 2026-12-21
+AbandonCheck (22/0) covers the two presses, the cost by DeathRules, high stakes, and a game closed half way. It found two
+faults, both fixed: (1) Continue took up the stored expedition even when a fall was pending, so closing the game on the
+death screen and pressing Continue undid the death (`ExpeditionSave.Scene` now ends that expedition and the camp applies the
+fall); (2) abandoning again while the camp was loading spent a second day. The warning now names the pack at high stakes.

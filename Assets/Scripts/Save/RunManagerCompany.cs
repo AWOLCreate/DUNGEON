@@ -42,12 +42,17 @@ public partial class RunManager
 
     // ---- Abandon Expedition (pause menu, solo, confirmed): ends as a fall in the dungeon, by the same DeathRules and the
     // same once-only path (soloDeathPending is written before the scene changes, so quitting now cannot dodge it).
+    bool abandoning;           // read by the camp return for its wording only
+    int abandonedScene=-1;     // the dungeon already given up, until it is unloaded
     public bool AbandonExpedition()
     {
-        if(!Solo || soloDeathPending || SceneManager.GetActiveScene().name!=DungeonSceneName)return false;
+        // Once: while the camp is already loading (pressed again, or after a death), there is nothing left to abandon.
+        if(!Solo || soloDeathPending || LoadingVeil.Busy || SceneManager.GetActiveScene().handle==abandonedScene || SceneManager.GetActiveScene().name!=DungeonSceneName)return false;
+        abandonedScene=SceneManager.GetActiveScene().handle;
         SaveVault.History.abandoned++;
         BeginSoloDeath();
-        ConfirmSoloDeath();
+        abandoning=true;
+        try{ConfirmSoloDeath();}finally{abandoning=false;}
         return true;
     }
 

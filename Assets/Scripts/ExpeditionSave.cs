@@ -125,6 +125,14 @@ public static class ExpeditionSave
         if(!Persist || DungeonParty.Guest)return usual;
         var book=Read();
         if(book==null)return usual;
+        // Fallen (or abandoned) before the game closed: that expedition is over. Taking it up again would undo the fall; the
+        // camp applies it instead (RunManager.ApplyPendingSoloDeath).
+        if(RunManager.Instance && RunManager.Instance.SoloDeathPending)
+        {
+            Clear();CreatureSave.Clear();
+            LastResult="not resumed: the expedition ended in a fall";
+            return usual;
+        }
         // The place it was in: after a restart nothing is selected, and the camp's table would send him to the ruins.
         var place=DestinationDefinition.All().FirstOrDefault(d=>d.id==book.destination);
         if(book.destination!="" && (!place || !place.Built)){Give($"the save is of {book.destination}, which this game does not have");return usual;}

@@ -206,7 +206,24 @@ public sealed class SettingsMenu:MonoBehaviour
     static string AbandonNotice()
     {
         var rm=RunManager.Instance;string lost=rm?rm.DeathLossPreview():"";
+        // By the same rules the return to camp applies: a high-stakes expedition also takes the pack.
+        var bag=DungeonParty.Local<Inventory>();int carried=0;
+        if(bag && DeathRules.carriedLoot==OnDeath.Lost)foreach(var i in bag.items)if(i!=null && !i.equipped)carried+=Mathf.Max(1,i.quantity);
+        if(carried>0)lost+=(lost!=""?", ":"")+"your whole pack ("+carried+(carried==1?" item)":" items)");
         return "Abandoning ends this expedition as a fall in the dungeon: you wake at camp and the day is spent"+(lost!=""?". Lost: "+lost:"")+". Press again to confirm.";
+    }
+    // The Abandon Expedition button: the first press asks (AbandonWarning says what it costs), the second does it.
+    public string AbandonWarning=>abandonAsked?AbandonNotice():"";
+    public static bool CanAbandon
+    {
+        get{var run=RunManager.Instance;return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="DungeonScene" && RunManager.Solo && run && !run.SoloDeathPending && !LoadingVeil.Busy;}
+    }
+    public bool PressAbandon()
+    {
+        if(!CanAbandon){abandonAsked=false;return false;}
+        if(!abandonAsked){abandonAsked=true;LeaveProblem="";return false;}
+        abandonAsked=false;Show(false);
+        return RunManager.Instance.AbandonExpedition();
     }
     public bool SaveForLeaving(string why)
     {
@@ -335,18 +352,12 @@ public sealed class SettingsMenu:MonoBehaviour
         if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),atTitle||DungeonParty.Guest?"Quit to Desktop":"Save & Quit to Desktop"))QuitToDesktop();
         // Save overhaul: abandon the expedition (solo, in the dungeon). It ends as a fall in the dungeon does, by the same
         // DeathRules, and is written at once; a second press confirms.
-        bool inDungeon=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="DungeonScene";
-        var run=RunManager.Instance;
-        if(inDungeon && RunManager.Solo && run && !run.SoloDeathPending)
+        if(CanAbandon)
         {
-            if(GUI.Button(new Rect(box.x+404,box.yMax-84,192,30),abandonAsked?"Confirm: Abandon":"Abandon Expedition"))
-            {
-                if(!abandonAsked){abandonAsked=true;LeaveProblem="";}
-                else{abandonAsked=false;Show(false);run.AbandonExpedition();}
-            }
+            if(GUI.Button(new Rect(box.x+404,box.yMax-84,192,30),abandonAsked?"Confirm: Abandon":"Abandon Expedition"))PressAbandon();
         }
         else abandonAsked=false;
-        string notice=abandonAsked?AbandonNotice():LeaveProblem;
+        string notice=abandonAsked?AbandonWarning:LeaveProblem;
         if(notice!="")GUI.Label(new Rect(box.x+24,box.yMax-122,box.width-48,36),notice,new GUIStyle(GUI.skin.label){fontSize=13,wordWrap=true,normal={textColor=new Color(1f,.55f,.45f)}});
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
         if(page==1 && GUI.Button(new Rect(box.x+194,box.yMax-44,180,30),"Reset audio levels"))GameSettings.ResetAudioLevels();
