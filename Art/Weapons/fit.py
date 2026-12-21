@@ -137,7 +137,7 @@ def inside(o):
     return bool(np.all(c > blo - pad) and np.all(c < bhi + pad))
 
 
-keep = [o for o in parts if len(o.data.vertices) >= tot * .003 or inside(o)]
+keep = [o for o in parts if len(o.data.vertices) >= tot * .003 or (inside(o) and 'strict' not in force)]
 for o in parts:
     if o not in keep:
         b.data.objects.remove(o, do_unlink=True)
@@ -340,6 +340,25 @@ if 'plate' in force:
     new.data.vertices.foreach_set('co', co.ravel())
     new.data.update()
     print('FIT plate: buckle removed %.3f' % np.ptp(mid))
+if 'trimpole' in force:
+    # a strap or thong hanging off a plain pole: along the middle of the length, cut away anything that stands out
+    # from the pole by more than three times its own radius
+    co = np.array([v.co[:] for v in new.data.vertices])
+    K = 48
+    zi = np.clip(((co[:, 2] - z0) / L * K).astype(int), 0, K - 1)
+    cx = np.array([np.median(co[zi == k, 0]) if (zi == k).any() else 0 for k in range(K)])
+    cy = np.array([np.median(co[zi == k, 1]) if (zi == k).any() else 0 for k in range(K)])
+    r = np.hypot(co[:, 0] - cx[zi], co[:, 1] - cy[zi])
+    rad = np.median(r)
+    cut_ = (zi > K * .1) & (zi < K * .9) & (r > 1.7 * rad)
+    bm = bmesh.new()
+    bm.from_mesh(new.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(cut_)[0]], context='VERTS')
+    bm.to_mesh(new.data)
+    bm.free()
+    new.data.update()
+    print('FIT trimpole: %d vertices cut off the pole' % cut_.sum())
 if 'boxfit' in force:
     # a held thing whose length axis is its short side (a crossbow held by its pistol grip): the length match leaves
     # the stock and bow off size, so stretch each axis to the old model's box
