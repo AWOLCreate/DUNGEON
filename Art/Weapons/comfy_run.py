@@ -139,6 +139,7 @@ def to_api(ui, info):
 PRESETS = {  # the person's own saved workflows, in their order of preference
     'hq': 'Pixal3D - High Quality.json',     # upsample 1536, texture 4096, decimate 700k: the default
     'fast': 'Pixal3D - Fast Generation.json', # upsample 1024, texture 2048, decimate 180k: retries, small items
+    'mv': 'Pixal3D - Multi-View.json',        # four views from mvsheet.py: when one picture can't carry the shape
 }
 USER_WF = r'C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\user\default\workflows\Pixal3D'
 
@@ -149,10 +150,12 @@ def mesh(name, seed=56, preset='hq', **over):
     ui = json.load(open(os.path.join(USER_WF, PRESETS[preset]), encoding='utf-8'))
     api = to_api(ui, info)
     # Pixal3D branch (the template's switch False); feed our reference image; save the final textured mesh as GLB.
-    api['316']['inputs']['value'] = False
+    if preset != 'mv':
+        api['316']['inputs']['value'] = False
     os.makedirs(os.path.join(GEN, 'in'), exist_ok=True)
-    shutil.copy(os.path.join(GEN, 'ref', name + '.png'), os.path.join(GEN, 'in', name + '.png'))
-    api['122']['inputs']['image'] = name + '.png'
+    if preset != 'mv':
+        shutil.copy(os.path.join(GEN, 'ref', name + '.png'), os.path.join(GEN, 'in', name + '.png'))
+        api['122']['inputs']['image'] = name + '.png'
     api['3']['inputs']['seed'] = int(seed)
     # RemeshMesh's sign_mode is a dynamic combo: its sub-inputs travel as "sign_mode.<name>" (template values).
     # Template values (QEF on fails on this ROCm build with an invalid kernel configuration).
@@ -168,6 +171,17 @@ def mesh(name, seed=56, preset='hq', **over):
             api[node]['inputs'][inp] = json.loads(v)
         except ValueError:
             api[node]['inputs'][inp] = v
+    if preset == 'mv':
+        # Multi-View: a 2x2 turnaround sheet from mvsheet.py (front | left / back | right), square cells
+        from PIL import Image
+        sheet = os.path.join(GEN, 'mv', name + '.png')
+        w, h = Image.open(sheet).size
+        shutil.copy(sheet, os.path.join(GEN, 'in', 'mv_' + name + '.png'))
+        api['364']['inputs']['image'] = 'mv_' + name + '.png'
+        for node, (cx, cy) in {'338': (0, 0), '341': (1, 0), '342': (0, 1), '345': (1, 1)}.items():
+            api[node]['inputs']['crop_region'] = {'x': cx * w // 2, 'y': cy * h // 2, 'width': w // 2, 'height': h // 2}
+        for k in [k for k, v in api.items() if v['class_type'] == 'SaveImageAdvanced']:
+            del api[k]
     print(f'mesh {name}: preset {preset} seed {seed} overrides {over}')
     api['900'] = {'class_type': 'SaveGLB', 'inputs': {'mesh': ['260', 0], 'filename_prefix': f'glb/{name}'}}
     json.dump(api, open(os.path.join(GEN, 'last_api.json'), 'w'), indent=1)
