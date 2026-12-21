@@ -31,7 +31,8 @@ public sealed partial class CombatController
             // The lean: toward the core from the player's own pitch (without what this adds), never more than 8 degrees.
             float own=motor.ViewPitch-aimShown-dipShown;
             float coreDown=-Mathf.Atan2(to.y,Vector3.ProjectOnPlane(to,Vector3.up).magnitude)*Mathf.Rad2Deg;
-            float wantAim=Mathf.Clamp(Mathf.DeltaAngle(own,coreDown)*.5f,-8,8)*Mathf.Clamp01(rules.viewGuide/.55f);
+            // A body on the ground (pinned, knocked down) draws the eye further down: the form's own look-down.
+            float wantAim=Mathf.Clamp(Mathf.DeltaAngle(own,coreDown)*.5f+Form.lookDown,-8,8+Form.lookDown)*Mathf.Clamp01(rules.viewGuide/.55f);
             aim=Mathf.Lerp(aimShown,wantAim,k);
         }
         else if(Stage>=ExecutionStage.Withdraw)aim=Mathf.MoveTowards(aimShown,0,Mathf.Max(Mathf.Abs(aimShown),1)*dt/.25f);

@@ -22,6 +22,8 @@ public sealed class ExecutionRules : ScriptableObject
     [Range(0,6)] public float viewDip=2.2f;
     [Tooltip("Seconds the surrounding sound sinks at the impact (enemy attack cues are kept).")]
     [Range(0,.4f)] public float impactDuck=.16f;
+    // Share of a boss's health one execution takes where it has no phase line of its own (one phase of three).
+    [Range(.1f,.6f)] public float bossPhase=.34f;
     [Header("Execution indicator")]
     [Tooltip("The mark's colour: a dark crimson, with a soft glow behind it.")]
     public Color markColor=new(.62f,.04f,.06f,1);
