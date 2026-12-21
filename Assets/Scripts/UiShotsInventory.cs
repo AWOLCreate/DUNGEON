@@ -16,6 +16,7 @@ public sealed partial class UiShots
         if(script=="netHost" || script=="netGuest"){yield return NetworkRoute();yield break;}
         if(script=="hudperf"){yield return HudPerformance();yield break;}
         if(script=="combatperf"){yield return CombatPerformance();yield break;}
+        if(script=="advanced"){yield return AdvancedStates();yield break;}
         if(script=="hud"){yield return HudStates();yield break;}
         if(script=="title"){yield return TitleStates();yield break;}
         if(script!="inventory"){Line("no script named "+script);yield break;}

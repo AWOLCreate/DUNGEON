@@ -44,6 +44,12 @@ Inventory layout trials include 1280×720, 1920×1080, 2560×1440, 1920×1200, 3
 
 SaveCheck passed 22 checks. BeginnerCampaignCheck passed 28. CampaignCheck.Run requires -destination hollowdeep. Omitting it loaded Kista, failing three assertions. With the intended argument all 23 passed. The development flag bypasses rank eligibility for this route. It does not validate a natural unlock. Several editor runs logged a UnityEditor.Search.SearchDatabase exception separately from their assertions.
 
+## Final populated-state review · 2026-12-20
+
+These findings supersede the earlier open visual-review entries for title save notices, Camp subpages and later talent states. Renderedtitle1280x720 contains the live gate, replace confirmation, recovered-save notice and unreadable-save notice, all reviewed with zero player errors. Renderedadvanced1280x720 and Renderedadvanced1600x1000 each contain 28 valid captures covering five locked and five built Camp pages, all 15 talent branches, and locked, eligible and learned Lore states. The review found and fixed Lore cards overlapping the mentor footer by adding a bounded scroll region. FinalTalentRegression passed 47 checks.
+
+The phase, multiplayer, audio, performance and resolution evidence is consolidated in VERIFICATION.md. Two/four-player loopback routes passed, as did the active boss and injury/audio-device checks. Physical controller testing is unavailable by owner confirmation. Remote network conditions, subjective audio listening, native live 1440p captures and an uninterrupted human campaign remain unverified. Earlier transparent or world-only captures are rejected, with valid replacement runs identified there.
+
 ## Earlier register
 
 | ID | Screen and state | Entry and owner | 3D content to preserve | Status | Changed paths | Evidence and actual result | Remaining work / next action |
@@ -116,6 +122,3 @@ SaveCheck passed 22 checks. BeginnerCampaignCheck passed 28. CampaignCheck.Run r
 Boss regression follow-up
 
 PhaseIIITest.Sovereign failed one of 82 checks on three runs. The real unarmed swing reported no overlap. Adjusting the test distance and waiting for grounded state did not resolve it, so that experiment was reverted. No boss collision or damage rules were changed for this failure. Logs GuildRegressionPhaseIIITestSovereign, GuildBossRetry and GuildBossReach remain in Dungeon-logs. This historical failure was addressed in the later full-verification fixture. FullVerificationBossTorso and FullVerificationBossTorsoRepeat2 each passed 85 checks. See VERIFICATION.md for the setup correction and the original failed attempts.
-
-
-

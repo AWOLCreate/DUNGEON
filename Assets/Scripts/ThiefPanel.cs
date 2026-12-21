@@ -9,6 +9,7 @@ public sealed class ThiefPanel : MonoBehaviour
     public static ThiefPanel Live {get;private set;}
     public bool Open {get;private set;}
     string notice="";int tab;
+    Vector2 talentScroll;
     CursorLockMode savedLock;bool savedVisible;
     GUIStyle label,small,smallText,title,button;
     static readonly Color Ink=new(.06f,.052f,.045f,.92f), Slate=new(.12f,.105f,.09f,.95f), Brass=new(.86f,.72f,.42f), Pale=new(.85f,.85f,.82f);
@@ -80,11 +81,11 @@ public sealed class ThiefPanel : MonoBehaviour
         if(!me)return;
         Styles();
         var matrix=GUI.matrix;
-        float s=Open?Mathf.Min(Screen.width/1160f,Screen.height/870f,GameSettings.Scale):Screen.height/1080f;
+        float s=Open?Mathf.Min(Screen.width/1160f,Screen.height/760f,GameSettings.Scale):Screen.height/1080f;
         GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         float w=Screen.width/s;
-        if(Sneaky(me) && !(me.TryGetComponent<InventoryPanel>(out var pack) && pack.IsOpen))Hud(me,w);
-        if(Open)Ledger(w);
+        if(!Open && Sneaky(me) && !(me.TryGetComponent<InventoryPanel>(out var pack) && pack.IsOpen))Hud(me,w);
+        if(Open)Ledger(w,Screen.height/s);
         GUI.matrix=matrix;
     }
     void Hud(PlayerAttack me,float w)
@@ -106,9 +107,9 @@ public sealed class ThiefPanel : MonoBehaviour
     // Talents and skills (spec section 44): attributes at the top, then a tab per branch. Each discovered card says
     // whether it is Locked (and what is missing), Eligible (learnable now) or Learned; undiscovered ones are only
     // counted, never shown. Below: the guild's mentors this campaign, Identify and the appraiser.
-    void Ledger(float w)
+    void Ledger(float w,float height)
     {
-        var r=new Rect(w*.5f-560,110,1120,720);
+        var r=new Rect(w*.5f-560,(height-720)*.5f,1120,720);
         GuildSheet.Frame(r);
         UiGuild.Heading(r.x+24,r.y+10,"Talents and skills",null,25,1);
         var attrs=string.Join("   ",System.Enum.GetValues(typeof(CharacterStats.Attribute)).Cast<CharacterStats.Attribute>().Select(a=>CharacterStats.Short[(int)a]+" "+ThiefLedger.Attribute(a)));
@@ -120,13 +121,21 @@ public sealed class ThiefPanel : MonoBehaviour
         for(int b=0;b<branches.Length;b++)
         {
             int ranks=ThiefLedger.Talents.Where(x=>x.branch==branches[b]).Sum(x=>ThiefLedger.Talent(x.id));
-            if(GuildSheet.Tab(new Rect(r.x+24+b*tw,r.y+100,tw-4,34),branches[b]+(ranks>0?$" ({ranks})":""),tab==b))tab=b;
+            if(GuildSheet.Tab(new Rect(r.x+24+b*tw,r.y+100,tw-4,34),branches[b]+(ranks>0?$" ({ranks})":""),tab==b))
+            {
+                if(tab!=b)talentScroll=Vector2.zero;
+                tab=b;
+            }
         }
         int n=0;
         var inTab=ThiefLedger.Talents.Where(x=>x.branch==branches[tab]).ToArray();
-        foreach(var t in inTab.Where(x=>ThiefLedger.Discovered(x.id)))
+        var discovered=inTab.Where(x=>ThiefLedger.Discovered(x.id)).ToArray();
+        int hidden=inTab.Length-discovered.Length;
+        float contentHeight=Mathf.Max(272,Mathf.CeilToInt(discovered.Length/3f)*136+(hidden>0?34:0));
+        talentScroll=GUI.BeginScrollView(new Rect(r.x+24,r.y+144,1072,272),talentScroll,new Rect(0,0,1052,contentHeight));
+        foreach(var t in discovered)
         {
-            var cell=new Rect(r.x+24+(n%3)*358,r.y+144+(n/3)*136,350,128);
+            var cell=new Rect((n%3)*352,(n/3)*136,344,128);
             UiGuild.Field(cell,.65f,.88f);
             UiGuild.Rule(cell.x+12,cell.y,110,.6f,UiGuild.Lapis);
             int rank=ThiefLedger.Talent(t.id);
@@ -142,8 +151,8 @@ public sealed class ThiefPanel : MonoBehaviour
             GUI.enabled=true;
             n++;
         }
-        int hidden=inTab.Count(x=>!ThiefLedger.Discovered(x.id));
-        if(hidden>0)GUI.Label(new Rect(r.x+24,r.y+144+((n+2)/3)*136,1072,22),$"{hidden} more in {branches[tab]} not yet discovered. Guild mentors teach a few each campaign; manuals turn up in dungeon chests.",small);
+        if(hidden>0)GUI.Label(new Rect(0,((n+2)/3)*136,1052,30),$"{hidden} more in {branches[tab]} not yet discovered. Guild mentors teach a few each campaign; manuals turn up in dungeon chests.",small);
+        GUI.EndScrollView();
         var me=Me;var bag=me?me.GetComponent<Inventory>():null;
         // The guild's mentors this campaign.
         int cycle=RunManager.Instance?RunManager.Instance.cycleNumber:1;

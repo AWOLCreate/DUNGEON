@@ -69,9 +69,16 @@ public sealed partial class UiShots : MonoBehaviour
         var frame=ScreenCapture.CaptureScreenshotAsTexture();
         if(frame)
         {
+            var first=frame.GetPixel(0,0);
+            bool varied=false;
+            for(int y=0;y<frame.height && !varied;y+=Mathf.Max(1,frame.height/16))
+                for(int x=0;x<frame.width && !varied;x+=Mathf.Max(1,frame.width/16))
+                    varied=frame.GetPixel(x,y)!=first;
+            if(!varied)Debug.LogError("Blank capture rejected: "+name);
             File.WriteAllBytes(path,frame.EncodeToPNG());
             Destroy(frame);
         }
+        else Debug.LogError("Capture did not return a framebuffer: "+name);
         yield return null;
         Line($"shot {name} {(File.Exists(path)?"saved":"MISSING")} {Screen.width}x{Screen.height}");
     }
@@ -194,6 +201,20 @@ public sealed partial class UiShots : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         Application.runInBackground=true;
+        var captureArgs=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(captureArgs,"-uiWaitForWindow")>=0)yield return new WaitForSecondsRealtime(3);
+        int widthArg=Array.IndexOf(captureArgs,"-screen-width"),heightArg=Array.IndexOf(captureArgs,"-screen-height");
+        if(widthArg>=0 && heightArg>=0 && widthArg+1<captureArgs.Length && heightArg+1<captureArgs.Length &&
+           int.TryParse(captureArgs[widthArg+1],out int captureWidth) && int.TryParse(captureArgs[heightArg+1],out int captureHeight))
+        {
+            if(GameSettings.DisplayMode!=2)GameSettings.DisplayMode=2;
+            if(GameSettings.Resolution!=-1)GameSettings.Resolution=-1;
+            if(Screen.width!=captureWidth || Screen.height!=captureHeight)
+                Screen.SetResolution(captureWidth,captureHeight,FullScreenMode.Windowed);
+            yield return new WaitForSecondsRealtime(.5f);
+            if(Screen.width!=captureWidth || Screen.height!=captureHeight)
+                Debug.LogError($"Capture resolution refused: requested {captureWidth}x{captureHeight}, actual {Screen.width}x{Screen.height}");
+        }
         // Unity's own development console (it opens on any logged error) is not the game's interface.
         Debug.developerConsoleEnabled=false;Debug.developerConsoleVisible=false;
         SaveVault.Enabled=false;NoviceGrace.Enabled=false;
@@ -204,6 +225,6 @@ public sealed partial class UiShots : MonoBehaviour
         Line($"errors and exceptions logged: {errors}");
         Line("UISHOTS done");
         yield return new WaitForSecondsRealtime(.5f);
-        Application.Quit(0);
+        Application.Quit(errors>0?1:0);
     }
 }

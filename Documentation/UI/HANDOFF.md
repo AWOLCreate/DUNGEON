@@ -1,5 +1,7 @@
 # DUNGEON UI | Resume here
 
+Final verification is recorded in VERIFICATION.md. The populated progression review fixed Lore card overflow and captured all Camp subpages, all 15 talent branches and learned/eligible/locked states at 720p and 1600×1000. Title replacement and damaged-save notices were also visually reviewed. Use Art/UI/verify-rendered-player.ps1 for reproducible muted captures with actual-size and framebuffer validation, and Art/UI/verify-sound-bank.ps1 for the offline WAV audit. Later evidence in VERIFICATION.md supersedes the older limitations and next actions below. Hardware and subjective-review limits remain explicit.
+
 ## Main checkout update · 2026-12-20
 
 Latest clarification from the owner defines phase transitions as camp, dungeon and guild travel. LoadingVeil now covers the validated RunManager travel commands and the guest scene-load path. It names the destination while loading, fades onto the live scene and shows a skippable arrival caption. GuildTravel remains the priority for successful overnight and return outcomes. -uiScript phases captures camp → dungeon → camp → guild → camp and checks that a direct dungeon → guild request is refused.
