@@ -573,6 +573,7 @@ public sealed partial class AmbushDirector : MonoBehaviour
                 var at=pit.transform.position+side*s*(half+.75f+k*1.05f);
                 if(!w.RoomHolds(r,at) || !TrapAnchors.Support(at+Vector3.up*.5f,out float y,1,1.5f) || !TrapAnchors.Headroom(new Vector3(at.x,y,at.z),.45f,1.2f))break;
                 if(doors.Any(d=>Flat(d-at).magnitude<1.6f))break;
+                // A Gallery's spiral stair is a way in as well (down to the lower level): no crate stands on its treads or closes its head.
                 if(TrapDirector.StairKeep(w,r,at))break;
                 crates.Add(new Vector3(at.x,y,at.z));
             }
