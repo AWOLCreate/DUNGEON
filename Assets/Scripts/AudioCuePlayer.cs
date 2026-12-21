@@ -269,7 +269,7 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(Time.frameCount%15==0){FollowPlace();Limit();}
         if(bed && !bed.isPlaying && !AudioListener.pause)bed.Play();
         // The place's bed steps back about 5 dB while a fight is sounding, so blows and warnings are never under it.
-        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,Time.unscaledTime<duckUntil?.064f:.116f,Time.unscaledDeltaTime*.126f);
+        if(bed)bed.volume=Mathf.MoveTowards(bed.volume,Time.unscaledTime<duckUntil?.052f:.095f,Time.unscaledDeltaTime*.126f);
         if(old && (old.volume=Mathf.MoveTowards(old.volume,0,Time.unscaledDeltaTime*.16f))<=0){old.Stop();old=null;}
         if(Debug.isDebugBuild && GameKeys.Down(KeyCode.F9))panel=!panel; // the cue board is a developer tool (RR-003)
         if(!panel)return;
