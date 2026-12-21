@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,6 +27,28 @@ public partial class RunManager
         // Written with the next save (the game-over save follows at once; a success saves on the way to camp). A crash
         // before that leaves the campaign unresolved in the file, so it is resolved, and recorded, exactly once later.
         SaveVault.Remember(id);
+    }
+
+    // ---- Overnight (spec 12): the committed night is written before its transition plays, under its own id. --------------
+    // The dungeon has already grown, the day is spent and the rest applied when this runs; a crash before it leaves the
+    // night undone (the dungeon is rebuilt at the earlier day), a crash after it resumes the next morning. Either way it
+    // happens once: the transition shown afterwards is only presentation.
+    void CommitNight()
+    {
+        if(DungeonParty.Guest)return;
+        string expedition=KistaWorld.Live && KistaWorld.Live.plan!=null?KistaWorld.Live.plan.expedition:"";
+        if(!SaveVault.Commit($"night:{expedition}:{currentDay}",null,"overnight"))SaveVault.Soon("overnight");
+    }
+
+    // ---- Abandon Expedition (pause menu, solo, confirmed): ends as a fall in the dungeon, by the same DeathRules and the
+    // same once-only path (soloDeathPending is written before the scene changes, so quitting now cannot dodge it).
+    public bool AbandonExpedition()
+    {
+        if(!Solo || soloDeathPending || SceneManager.GetActiveScene().name!=DungeonSceneName)return false;
+        SaveVault.History.abandoned++;
+        BeginSoloDeath();
+        ConfirmSoloDeath();
+        return true;
     }
 
     // ---- Campaign failure: a new attempt for the same company -----------------------------------------------------------
@@ -77,6 +100,9 @@ public partial class RunManager
         LastFailureSummary=recentCampReturnSummary=
             $"Campaign {failedCampaign} failed. The company begins attempt {h.attempt}: Campaign 1, Day 1. Lost: {CampaignRules.Describe(true)}. Kept: {CampaignRules.Describe(false)}. Highest campaign: {Mathf.Max(h.highestCampaign,failedCampaign)}.";
         pendingCampReturnRecapNotice=true;
+        // The live pack follows the file, or leaving this scene would write the old gold and gear back (Inventory.OnDisable).
+        var bag=DungeonParty.Local<Inventory>();
+        if(bag && bag.persistRun)bag.LoadSnapshot(savedItems??new List<LootItemData>(),savedGold,savedBonusMaxWeight);
         PlayerPrefs.Save();
     }
 

@@ -84,14 +84,14 @@ public static class CampaignSaveCheck
         PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",250);
         PlayerPrefs.SetInt(CampWorks.StorageKey+".Level."+CampWorks.Facilities[0].id,1);
         CharacterSkills.Rename("Maren",out _);
-        S("savedGold",640);S("savedCarryUpgradePurchases",2);S("savedTemporaryDungeonDamageBonus",3);
+        S("savedGold",640);if(DungeonParty.Local<Inventory>())DungeonParty.Local<Inventory>().gold=640;S("savedCarryUpgradePurchases",2);S("savedTemporaryDungeonDamageBonus",3);
         Items.Clear();Items.Add(new LootItemData("Old Sword",20,1f){equipped=true});Items.Add(new LootItemData("Silver Cup",55,1f){quantity=2});
         Cargo.Clear();Cargo.Add(new LootItemData("Hide",12,1f));
         PlayerPrefs.SetString(CharacterSkills.StorageKey+".Armory","{\"claimed\":true}");
         S("currentQuotaValue",1);rm.currentDay=3;
         M("RecordCycleResolution");
         S("gameOver",true);S("gameOverSummary","trial");
-        SaveVault.Gather();SaveVault.Save("game over");
+        SaveVault.Save("game over"); // not Gather: the trial set the file's pack directly
         // Quitting at the Game Over screen does not undo it.
         SaveVault.Suspend();CompanyStore.ForgetRevisions();SaveVault.Activate(id);RunManager.Instance.LoadInventory(DungeonParty.Local<Inventory>());
         rm=RunManager.Instance;

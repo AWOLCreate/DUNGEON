@@ -253,12 +253,23 @@ public static class SaveVault
         f.meta=Meta;f.history=History;f.transactions=new List<string>(committed);
         return f;
     }
-    static string Checksum(SaveFile f)
+    // Version 3 seals the text itself: the hash of the file exactly as written with its check left empty. (Hashing a
+    // second serialisation of the parsed object failed whenever a double such as playtime did not print back the same.)
+    static string Hash(string body){uint h=2166136261;foreach(char ch in body){h^=ch;h*=16777619;}return h.ToString("x8");}
+    public static string Seal(SaveFile f)
     {
-        string was=f.check;f.check="";
-        string body=JsonUtility.ToJson(f);f.check=was;
-        uint h=2166136261;foreach(char ch in body){h^=ch;h*=16777619;}
-        return h.ToString("x8");
+        f.check="";
+        string json=JsonUtility.ToJson(f,true);
+        const string empty="\"check\": \"\"";
+        int at=json.LastIndexOf(empty,StringComparison.Ordinal);
+        f.check=Hash(json);
+        return at<0?json:json.Substring(0,at)+"\"check\": \""+f.check+"\""+json.Substring(at+empty.Length);
+    }
+    static string Unsealed(string json,string check)
+    {
+        string sealedAs="\"check\": \""+check+"\"";
+        int at=json.LastIndexOf(sealedAs,StringComparison.Ordinal);
+        return at<0?null:json.Substring(0,at)+"\"check\": \"\""+json.Substring(at+sealedAs.Length);
     }
     static bool OnTitle=>SceneManager.GetActiveScene().name==TitleScreen.SceneName;
     // A company created on the fly when play begins without one (a test harness, the editor straight into camp).
@@ -271,7 +282,14 @@ public static class SaveVault
     }
     public static CompanyStore.Fault LastFault=>CompanyStore.LastFault;
     public static bool Save(string why="")=>Save(why,false);
-    static bool Save(string why,bool creating)
+    // Timings of the last write, in milliseconds (main-thread capture and serialisation; disk and check), and its size.
+    public static double LastCaptureMs {get;private set;}
+    public static double LastWriteMs {get;private set;}
+    public static int LastBytes {get;private set;}
+    public static int AsyncWrites {get;private set;}
+    public static int StaleDropped {get;private set;}
+    static long assigned;
+    static bool Ready(bool creating)
     {
         if(!Enabled || DungeonParty.Guest || !RunManager.Instance)return false;
         if(OnTitle && !creating && ActiveId=="")return false;
@@ -281,28 +299,90 @@ public static class SaveVault
             ActiveId=CompanyStore.NewId();Meta=new CompanyStore.CompanyMeta{id=ActiveId,name=NextDefaultName()};
             CompanyRuntime.Owner=ActiveId;
         }
-        try
+        return true;
+    }
+    // The snapshot, taken whole on the main thread: a revision above every one handed out before, and its text.
+    static (string id,long revision,string json) Prepare()
+    {
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        var f=Capture();
+        f.revision=Math.Max(Math.Max(CompanyStore.WrittenRevision(ActiveId),Meta.revision),assigned)+1;assigned=f.revision;f.meta.revision=f.revision;
+        string json=Seal(f);
+        LastCaptureMs=clock.Elapsed.TotalMilliseconds;LastBytes=json.Length;
+        return (ActiveId,f.revision,json);
+    }
+    static (bool,string) Check(string t)=>Valid(t,out _,out var fault)?(true,""):(false,fault);
+    static void Finished(string id,long revision,bool ok,string why,CompanyStore.Fault fault,string faultText)
+    {
+        if(!ok)
         {
-            Writing?.Invoke();
-            var f=Capture();
-            f.revision=Math.Max(CompanyStore.WrittenRevision(ActiveId),Meta.revision)+1;f.meta.revision=f.revision;
-            f.check=Checksum(f);
-            string json=JsonUtility.ToJson(f,true);
-            if(!CompanyStore.Write(ActiveId,f.revision,json,t=>Valid(t,out _,out var fault)?(true,""):(false,fault)))
-            {
-                Failures++;LastResult="save failed: "+CompanyStore.LastFaultText;Debug.LogWarning("Save: "+LastResult);
-                Written?.Invoke(false);return false;
-            }
-            Meta.revision=f.revision;
+            if(fault==CompanyStore.Fault.Stale){StaleDropped++;Written?.Invoke(true);return;} // a newer save already stands
+            Failures++;LastResult="save failed: "+faultText;Debug.LogWarning("Save: "+LastResult);Written?.Invoke(false);return;
+        }
+        if(id==ActiveId)
+        {
+            Meta.revision=Math.Max(Meta.revision,revision);
             CompanyStore.WriteMeta(ActiveId,Meta);
             if(CompanyStore.Account.lastCompany!=ActiveId){CompanyStore.Account.lastCompany=ActiveId;CompanyStore.SaveProfile();}
             if(CompanyRuntime.Owner!=ActiveId)CompanyRuntime.Owner=ActiveId;
-            Keeper.Done();Saves++;LastResult="saved"+(why!=""?" ("+why+")":"");
-            Written?.Invoke(true);
-            return true;
+        }
+        Saves++;LastResult="saved"+(why!=""?" ("+why+")":"");
+        Written?.Invoke(true);
+    }
+    static bool Save(string why,bool creating)
+    {
+        Flush(); // a background write still running lands first; this one is newer
+        if(!Ready(creating))return false;
+        try
+        {
+            Writing?.Invoke();
+            Keeper.Done();
+            var (id,revision,json)=Prepare();
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            bool ok=CompanyStore.Write(id,revision,json,Check);
+            LastWriteMs=clock.Elapsed.TotalMilliseconds;
+            Finished(id,revision,ok,why,CompanyStore.LastFault,CompanyStore.LastFaultText);
+            return ok;
         }
         catch(Exception e){Failures++;LastResult="save failed: "+e.Message;Debug.LogWarning("Save: "+LastResult);Written?.Invoke(false);return false;}
     }
+    // Ordinary and periodic saves (spec 8): the snapshot is taken now, on the main thread; the disk write and its check run
+    // on a worker thread. One write at a time; a request made while one is running is folded into a single follow-up, and
+    // an older snapshot can never land after a newer one (CompanyStore refuses a revision that is not newer).
+    static System.Threading.Tasks.Task<(bool ok,CompanyStore.Fault fault,string text,double ms)> inFlight;
+    static (string id,long revision,string why) flying;
+    static string queued;
+    public static bool InFlight=>inFlight!=null;
+    public static void SaveAsync(string why)
+    {
+        if(inFlight!=null){queued=why;return;}
+        if(!Ready(false))return;
+        try
+        {
+            Writing?.Invoke();
+            Keeper.Done();
+            var (id,revision,json)=Prepare();
+            flying=(id,revision,why);AsyncWrites++;
+            inFlight=System.Threading.Tasks.Task.Run(()=>
+            {
+                var clock=System.Diagnostics.Stopwatch.StartNew();
+                bool ok=CompanyStore.Write(id,revision,json,Check);
+                return (ok,CompanyStore.LastFault,CompanyStore.LastFaultText,clock.Elapsed.TotalMilliseconds);
+            });
+        }
+        catch(Exception e){Failures++;LastResult="save failed: "+e.Message;Debug.LogWarning("Save: "+LastResult);Written?.Invoke(false);}
+    }
+    // Main thread, every frame: hands a finished background write its result, then starts the folded follow-up.
+    static void Pump()
+    {
+        if(inFlight==null || !inFlight.IsCompleted)return;
+        var t=inFlight;inFlight=null;
+        if(t.IsFaulted){Failures++;LastResult="save failed: "+t.Exception?.GetBaseException().Message;Written?.Invoke(false);}
+        else{var r=t.Result;LastWriteMs=r.ms;Finished(flying.id,flying.revision,r.ok,flying.why,r.fault,r.text);}
+        if(queued!=null){var w=queued;queued=null;SaveAsync(w);}
+    }
+    // Waits for a background write still running (before leaving, closing, or switching company).
+    public static void Flush(){if(inFlight!=null){try{inFlight.Wait(10000);}catch{}Pump();}queued=null;}
 
     // ---- Reading ----------------------------------------------------------------------------------------------------
     public static bool Valid(string json,out SaveFile f,out string fault)
@@ -323,7 +403,7 @@ public static class SaveVault
     // A version 2 file was checksummed without the version 3 fields: check it as it was written.
     static string ChecksumAs(string json,SaveFile f)
     {
-        if(f.version>=3)return Checksum(f);
+        if(f.version>=3){var text=Unsealed(json,f.check??"");return text==null?"":Hash(text);}
         var v2=JsonUtility.FromJson<V2>(json);
         string was=v2.check;v2.check="";string body=JsonUtility.ToJson(v2);v2.check=was;
         uint h=2166136261;foreach(char ch in body){h^=ch;h*=16777619;}
@@ -348,6 +428,7 @@ public static class SaveVault
     // Makes a company the one in play: its file applied, its stores the working copy. Only from the title (or a trial).
     public static bool Activate(string id)
     {
+        Flush();
         RecoveryNote="";
         if(!CompanyStore.ValidId(id)){LastResult="no such company";return false;}
         var f=CompanyStore.Read(id,out var from,out var lost);
@@ -451,8 +532,8 @@ public static class SaveVault
         // Not in play: rewrite its newest file with the new name, through the same checked path.
         var f=CompanyStore.Read(id,out _,out _);
         if(f==null){problem="That company's save could not be read.";return false;}
-        f.meta.name=clean;f.revision=Math.Max(f.revision,CompanyStore.WrittenRevision(id))+1;f.meta.revision=f.revision;f.check=Checksum(f);
-        if(!CompanyStore.Write(id,f.revision,JsonUtility.ToJson(f,true),t=>Valid(t,out _,out var fault)?(true,""):(false,fault)))return Fail(out problem);
+        f.meta.name=clean;f.revision=Math.Max(f.revision,CompanyStore.WrittenRevision(id))+1;f.meta.revision=f.revision;
+        if(!CompanyStore.Write(id,f.revision,Seal(f),t=>Valid(t,out _,out var fault)?(true,""):(false,fault)))return Fail(out problem);
         CompanyStore.WriteMeta(id,f.meta);
         return true;
     }
@@ -463,7 +544,7 @@ public static class SaveVault
         return CompanyStore.Delete(id);
     }
     // Back to the title with no company in play (the stores stay, owned, until another company is activated).
-    public static void Suspend(){Keeper.Done();ActiveId="";}
+    public static void Suspend(){Flush();Keeper.Done();ActiveId="";}
 
     // ---- Legacy -----------------------------------------------------------------------------------------------------
     // Version 2 to 3: the single save becomes a company. A verified copy of every legacy file is made first; the
@@ -529,7 +610,7 @@ public static class SaveVault
             if(!Readable(kind,value)){damaged++;Debug.LogWarning("Save: legacy store "+key+" is damaged; kept as it was and in the backup");}
         }
         if(backup.prefs.Count==0){LastResult="new game: nothing to migrate";if(!OnTitle)Save("first save");return;}
-        try{Directory.CreateDirectory(Folder);backup.check=Checksum(backup);File.WriteAllText(LegacyBackupPath,JsonUtility.ToJson(backup,true));}
+        try{Directory.CreateDirectory(Folder);File.WriteAllText(LegacyBackupPath,Seal(backup));}
         catch(Exception e){LastResult="legacy backup failed, nothing migrated: "+e.Message;Debug.LogWarning("Save: "+LastResult);return;}
         Migrations++;
         LastResult=MigrationReport=$"migrated from version 1: {backup.prefs.Count} stores kept, {damaged} damaged left untouched, backup written";
@@ -569,8 +650,11 @@ public static class SaveVault
         {
             // The title menu is not play: nothing is written there by itself.
             if(OnTitle || ActiveId=="" && !Application.isEditor && !TitleScreen.Harness()){due=-1;next=Time.unscaledTime+AutosaveInterval;return;}
-            if(due>0 && Time.unscaledTime>=due){due=-1;Save(why);next=Time.unscaledTime+AutosaveInterval;}
-            if(Time.unscaledTime>=next){next=Time.unscaledTime+AutosaveInterval;Gather();Save("autosave");}
+            Pump();
+            // Batched and periodic saves write on a worker thread; critical ones (overnight, death, campaign, leaving) are
+            // written at once through Save.
+            if(due>0 && Time.unscaledTime>=due){due=-1;SaveAsync(why);next=Time.unscaledTime+AutosaveInterval;}
+            if(Time.unscaledTime>=next){next=Time.unscaledTime+AutosaveInterval;Gather();SaveAsync("autosave");}
         }
     }
 }

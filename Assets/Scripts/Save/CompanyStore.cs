@@ -52,7 +52,7 @@ public static class CompanyStore
     public static string CleanName(string raw)
     {
         if(raw==null)return "";
-        var chars=raw.Where(c=>!char.IsControl(c) && c!='<' && c!='>').ToArray();
+        var chars=raw.Select(c=>char.IsControl(c)?' ':c).Where(c=>c!='<' && c!='>').ToArray();
         string s=string.Join(" ",new string(chars).Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries));
         return s.Length>NameMax?s.Substring(0,NameMax).TrimEnd():s;
     }

@@ -93,12 +93,13 @@ public static class TitleCheck
         Ok(PlayerPrefs.GetInt(GameSettings.StorageKey+".TitleProbe",0)==5,"settings are kept");
         PlayerPrefs.DeleteKey(GameSettings.StorageKey+".TitleProbe");
         // Quit to title from the Escape menu saves first.
-        if(File.Exists(SaveVault.MainPath))File.Delete(SaveVault.MainPath);
+        string quitPath=SaveVault.MainPath;
+        if(File.Exists(quitPath))File.Delete(quitPath);
         Ok(SettingsMenu.Live,"the Escape menu is there");
         SettingsMenu.Live.QuitToTitle();
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name==TitleScreen.SceneName))yield return null;
         foreach(var _ in Wait(.5f))yield return null;
-        Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && File.Exists(SaveVault.MainPath) && Time.timeScale==1,"Quit to title saves and returns to the title");
+        Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && File.Exists(quitPath) && Time.timeScale==1,"Quit to title saves and returns to the title");
         var huds=UnityEngine.Object.FindObjectsByType<RunStatusUI>(FindObjectsSortMode.None);
         Ok(FirstSteps.Objective()=="" && huds.All(h=>!h.GetComponent<Canvas>() || !h.GetComponent<Canvas>().enabled),$"no contract line or first-steps hint over the title menu ({huds.Length} run HUDs, all hidden)");
         TitleScreen.Continue();

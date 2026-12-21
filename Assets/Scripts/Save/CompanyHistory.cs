@@ -12,7 +12,7 @@ using UnityEngine;
     public int campaignsCompleted,campaignsFailed,expeditions,extractions,overnights,daysSurvived,highestCampaign=1;
     public int consecutiveCampaigns,bestConsecutiveCampaigns,attempt=1;
     // Combat
-    public int kills,bossesDefeated,deaths,parries,perfectDodges,executions,revivals;
+    public int kills,bossesDefeated,deaths,parries,perfectDodges,executions,revivals,abandoned;
     public long damageDealt,damageTaken;
     public List<Count> killsBy=new();
     // Economy

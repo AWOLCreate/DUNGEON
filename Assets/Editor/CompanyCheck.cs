@@ -48,7 +48,7 @@ public static class CompanyCheck
     // Sets a whole company's worth of distinct progress (spec test A list).
     static void Shape(int cycle,int gold,int rep,int camp,string name,string look,string dest,string exp,int tier)
     {
-        var rm=RunManager.Instance;rm.cycleNumber=cycle;rm.currentDay=2;SetField(rm,"savedGold",gold);SetField(rm,"currentQuotaValue",cycle*10);
+        var rm=RunManager.Instance;rm.cycleNumber=cycle;rm.currentDay=2;SetField(rm,"savedGold",gold);var bag=DungeonParty.Local<Inventory>();if(bag)bag.gold=gold; // the live pack is what a save gathersSetField(rm,"currentQuotaValue",cycle*10);
         PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",rep);GuildStanding.ResetStanding();PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",rep);
         PlayerPrefs.SetInt(CampKey,camp);CampWorks.Reload();
         CharacterSkills.Rename(name,out _);
@@ -167,6 +167,7 @@ public static class CompanyCheck
             bool okB=RunManager.Instance.cycleNumber==2 && Gold==90 && Rep==15 && PlayerPrefs.GetInt(CampKey,0)==0 && CharacterSkills.Name=="Bryn" && Look=="{\"lookB\":1}"
                 && PlayerPrefs.GetInt($"{ExpeditionDifficulty.StorageKey}.kista.expB",-1)==0 && !PlayerPrefs.HasKey($"{ExpeditionDifficulty.StorageKey}.kista.expA");
             if(!okA || !okB){clean=false;trace+=$" round {round}: A {okA}, B {okB};";}
+            if(!okA && round==0){SaveVault.Suspend();SaveVault.Activate(a);trace+=$" [A: campaign {RunManager.Instance.cycleNumber}, gold {Gold}, rep {Rep}, camp {PlayerPrefs.GetInt(CampKey,0)}, name {CharacterSkills.Name}, look {Look}, expA {PlayerPrefs.GetInt($"{ExpeditionDifficulty.StorageKey}.kista.expA",-1)}, expB {PlayerPrefs.HasKey($"{ExpeditionDifficulty.StorageKey}.kista.expB")}]";SaveVault.Suspend();SaveVault.Activate(b);}
         }
         Ok(clean,"three round trips: campaign, gold, reputation, camp, character, appearance and expedition records never cross"+trace);
         Ok(CompanyRuntime.UnloadMisses.Count==0,"every unload step was found ("+string.Join(", ",CompanyRuntime.UnloadMisses)+")");
@@ -188,6 +189,33 @@ public static class CompanyCheck
         // ---- Account data stays out of companies. ----
         Ok(!SaveVault.Stores().Any(s=>s.key.StartsWith(GameSettings.StorageKey) || s.key.StartsWith("Dungeon.Controls") || s.key.StartsWith("Mix.")),"settings, controls and audio are account-wide, never in a company");
         Ok(CompanyStore.Account.lastCompany==b,"the profile remembers the last company played");
+
+        // ---- Test J: background writes. Snapshots are taken in order; an older one never lands after a newer one. ----
+        long startRev=SaveVault.Meta.revision;int writes=SaveVault.AsyncWrites;
+        for(int i=1;i<=5;i++){RunManager.Instance.currentDay=i%3+1;SaveVault.SaveAsync("burst "+i);}
+        int dayAsked=RunManager.Instance.currentDay;
+        SaveVault.Flush();          // the first write lands; the four asked for meanwhile fold into one follow-up
+        SaveVault.Flush();          // which lands too
+        var landed=CompanyStore.Read(b,out _,out _);
+        Ok(!SaveVault.InFlight && SaveVault.AsyncWrites-writes<=2 && landed!=null && landed.revision>startRev && SaveVault.Meta.revision==landed.revision && landed.run.Contains($"\"currentDay\":{dayAsked}"),
+           $"five quick saves become {SaveVault.AsyncWrites-writes} background write(s); the newest (day {dayAsked}, revision {landed?.revision}) is what stands");
+
+        // ---- Test K: a large company. Timings are measured, not assumed. ----
+        var h=SaveVault.History;
+        for(int i=0;i<200;i++)h.Campaign(new CompanyHistory.CampaignEntry{attempt=1,campaign=i+1,won=i%5!=0,quota=100+i*40,turnedIn=90+i*41,day=3});
+        for(int i=0;i<400;i++)h.Kill("Species "+i);
+        var bag=(List<LootItemData>)typeof(RunManager).GetField("savedItems",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(RunManager.Instance);
+        for(int i=0;i<300;i++)bag.Add(new LootItemData("Trial Relic "+i,10+i,1f));
+        for(int i=0;i<500;i++)SaveVault.Remember("trial:big:"+i);
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        bool bigSaved=SaveVault.Save("large company");
+        double whole=clock.Elapsed.TotalMilliseconds;
+        double capture=SaveVault.LastCaptureMs,disk=SaveVault.LastWriteMs;int bytes=SaveVault.LastBytes;
+        SaveVault.Suspend();CompanyStore.ForgetRevisions();
+        clock.Restart();bool bigLoaded=SaveVault.Activate(b);double load=clock.Elapsed.TotalMilliseconds;
+        Ok(bigSaved && bigLoaded && SaveVault.History.campaigns.Count==200 && SaveVault.History.killsBy.Count>=400,
+           $"a large company (200 campaigns, 400 species, 300 items, 500 transactions; {bytes/1024} KB) saves and loads: capture {capture:0.0} ms on the main thread, disk and check {disk:0.0} ms, whole save {whole:0.0} ms, load {load:0.0} ms");
+        Debug.Log($"COMPANY perf large company: {bytes} bytes; capture {capture:0.00} ms; write+verify {disk:0.00} ms; sync save {whole:0.00} ms; load {load:0.00} ms");
         SaveVault.Suspend();
     }
     // A version 2 save as the game wrote it before the overhaul (fields and checksum of that version).
