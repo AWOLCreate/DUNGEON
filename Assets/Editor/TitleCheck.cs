@@ -74,28 +74,32 @@ public static class TitleCheck
         Ok(!TitleScreen.HasSave,"no save: Continue is hidden");
         Ok(TitleScreen.Harness(),"test runs (batch mode, -smoke, -perf, -hudshot, -destination) skip the title in a build");
         // A campaign in progress.
-        var rm=RunManager.Instance;rm.currentDay=3;
+        var rm=RunManager.Instance;
+        Ok(SaveVault.CreateCompany("Title Check",null,out var made) && SaveVault.ActiveId!="",$"a company is created from the title ({made})");
+        rm=RunManager.Instance;rm.currentDay=3;
         PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",777);
         PlayerPrefs.SetInt(CampWorks.StorageKey+".Level."+CampWorks.Facilities[0].id,2);
         PlayerPrefs.SetInt(GameSettings.StorageKey+".TitleProbe",5);
         SaveVault.Save("title check");
+        string first=SaveVault.ActiveId;
         Ok(TitleScreen.HasSave,"with a save: Continue is offered");
         TitleScreen.NewGame();
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name=="CampScene" && DungeonParty.Local<Health>()))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;
         Ok(SceneManager.GetActiveScene().name=="CampScene","New Game goes to camp");
-        Ok(TitleScreen.SetAsideTo!="" && File.Exists(TitleScreen.SetAsideTo) && Directory.GetFiles(folder,"dungeon.save.replaced-*").Length>0,"the old save is set aside, not deleted: "+Path.GetFileName(TitleScreen.SetAsideTo));
+        Ok(SaveVault.ActiveId!=first && CompanyStore.Exists(first) && CompanyStore.List().Count==2,"New Game makes a second company; the first is kept as it was ("+CompanyStore.List().Count+" companies)");
         Ok(RunManager.Instance!=rm && RunManager.Instance.currentDay==1,$"a fresh campaign (day {RunManager.Instance.currentDay})");
         Ok(PlayerPrefs.GetInt(GuildStanding.StorageKey+".Reputation",0)==0 && CampWorks.Level(CampWorks.Facilities[0].id)==0,"progress starts over");
         Ok(PlayerPrefs.GetInt(GameSettings.StorageKey+".TitleProbe",0)==5,"settings are kept");
         PlayerPrefs.DeleteKey(GameSettings.StorageKey+".TitleProbe");
         // Quit to title from the Escape menu saves first.
-        if(File.Exists(SaveVault.MainPath))File.Delete(SaveVault.MainPath);
+        string quitPath=SaveVault.MainPath;
+        if(File.Exists(quitPath))File.Delete(quitPath);
         Ok(SettingsMenu.Live,"the Escape menu is there");
         SettingsMenu.Live.QuitToTitle();
         foreach(var _ in Until(()=>SceneManager.GetActiveScene().name==TitleScreen.SceneName))yield return null;
         foreach(var _ in Wait(.5f))yield return null;
-        Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && File.Exists(SaveVault.MainPath) && Time.timeScale==1,"Quit to title saves and returns to the title");
+        Ok(SceneManager.GetActiveScene().name==TitleScreen.SceneName && File.Exists(quitPath) && Time.timeScale==1,"Quit to title saves and returns to the title");
         var huds=UnityEngine.Object.FindObjectsByType<RunStatusUI>(FindObjectsSortMode.None);
         Ok(FirstSteps.Objective()=="" && huds.All(h=>!h.GetComponent<Canvas>() || !h.GetComponent<Canvas>().enabled),$"no contract line or first-steps hint over the title menu ({huds.Length} run HUDs, all hidden)");
         TitleScreen.Continue();
@@ -103,8 +107,8 @@ public static class TitleCheck
         Ok(SceneManager.GetActiveScene().name=="CampScene","Continue goes to camp");
         // A damaged save is set aside and reported.
         File.WriteAllText(SaveVault.MainPath,"{ not a save");
-        if(File.Exists(SaveVault.BackupPath))File.Delete(SaveVault.BackupPath);
+        for(int n=1;n<=CompanyStore.Backups;n++)if(File.Exists(CompanyStore.Backup(SaveVault.ActiveId,n)))File.Delete(CompanyStore.Backup(SaveVault.ActiveId,n));
         SaveVault.Load();
-        Ok(TitleScreen.SaveProblem!="" && Directory.GetFiles(folder,"dungeon.save.corrupt-*").Length>0,"a damaged save is set aside and the title says so: "+TitleScreen.SaveProblem);
+        Ok(TitleScreen.SaveProblem!="" && Directory.GetFiles(folder,"company.save.corrupt-*",SearchOption.AllDirectories).Length>0,"a damaged save is set aside and the title says so: "+TitleScreen.SaveProblem);
     }
 }

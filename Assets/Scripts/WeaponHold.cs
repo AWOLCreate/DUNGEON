@@ -40,7 +40,7 @@ public sealed class WeaponHold : MonoBehaviour
         var g=For(c);if(g==null)return false;
         var h=c.GetComponent<WeaponHold>();
         if(!h || h.Path==null)return false;
-        return g.kind!=Kind.Bow || h.drawMix>.01f;
+        return g.kind!=Kind.Bow || h.pullMix>.01f;
     }
 
     // What tests read.
@@ -53,7 +53,7 @@ public sealed class WeaponHold : MonoBehaviour
 
     Animator body;Transform hips,upR,loR,handR,upL,loL,handL,probe;
     CombatController combat;WeaponArts arts;
-    float guardMix,weight,drawMix;
+    float guardMix,weight,drawMix,pullMix;
 
     public static void After(CombatController c)
     {
@@ -109,7 +109,7 @@ public sealed class WeaponHold : MonoBehaviour
         return new Key(0,m.x,m.y,m.z,d.x,d.y,d.z);
     }
     // Two bones from a to the wrist, bent toward the pole.
-    static float Reach(Transform a,Transform b,Transform c,Vector3 target,Vector3 pole)
+    internal static float Reach(Transform a,Transform b,Transform c,Vector3 target,Vector3 pole)
     {
         float la=(b.position-a.position).magnitude,lb=(c.position-b.position).magnitude;
         var to=target-a.position;
@@ -163,7 +163,9 @@ public sealed class WeaponHold : MonoBehaviour
         else if(a!=null || c.ExtraPose!=null){path="clip";target=0;}
         if(g.kind==Kind.Bow && arts)
         {
-            drawMix=Mathf.MoveTowards(drawMix,arts.Drawing?1:0,dt*6);
+            drawMix=Mathf.MoveTowards(drawMix,arts.Drawing || arts.Aiming?1:0,dt*6);
+            // The string hand goes to the string only while drawing; aiming alone raises the bow and leaves that hand be.
+            pullMix=Mathf.MoveTowards(pullMix,arts.Drawing?1:0,dt*6);
             if(drawMix>0){want=Mix(want,new Key(0,.1f,.38f,.5f,.04f,1,-.06f),Mathf.SmoothStep(0,1,drawMix));path=arts.Drawing?"draw":path;}
         }
         bool bell=path=="clip" && a!=null && !a.fullBody;
@@ -218,7 +220,7 @@ public sealed class WeaponHold : MonoBehaviour
             Hold(upL,loL,handL,arts.Twin,og,od,pL);
             OffGap=0;
         }
-        else if(g.kind==Kind.Bow && drawMix>0)
+        else if(g.kind==Kind.Bow && pullMix>0)
         {
             // The string hand comes back from the grip toward the face as the draw gathers.
             var aim=Vector3.ProjectOnPlane(model.position-upR.position,Vector3.up).normalized;
@@ -226,8 +228,8 @@ public sealed class WeaponHold : MonoBehaviour
             var at=model.position-aim*(.08f+.24f*(arts?arts.Charge:0))+Vector3.up*.03f;
             var keep=handL.rotation;
             var before=handL.position;
-            Reach(upL,loL,handL,Vector3.Lerp(before,at,drawMix),pL);
-            handL.rotation=Quaternion.Slerp(keep,Quaternion.LookRotation(-aim,Vector3.up)*Quaternion.Euler(0,90,90),drawMix*.5f);
+            Reach(upL,loL,handL,Vector3.Lerp(before,at,pullMix),pL);
+            handL.rotation=Quaternion.Slerp(keep,Quaternion.LookRotation(-aim,Vector3.up)*Quaternion.Euler(0,90,90),pullMix*.5f);
         }
         Reached=miss;
     }

@@ -80,7 +80,7 @@ public static class GameSettings
         (Bus.World,"World"),(Bus.Ambience,"Ambience"),(Bus.Movement,"Movement (your gear)"),(Bus.Footfalls,"Footfalls"),(Bus.UI,"Interface")};
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
-    public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));}
+    public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));AudioCuePlayer.MusicLevel=1;}
     public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
@@ -166,6 +166,7 @@ public sealed class SettingsMenu:MonoBehaviour
     public void Show(bool open)
     {
         if(open==Open)return;
+        abandonAsked=false;
         if(open)
         {
             owner=DungeonParty.Local<CombatController>();
@@ -197,11 +198,37 @@ public sealed class SettingsMenu:MonoBehaviour
             c.RotationSpeed=b*(pad?GameSettings.PadLook:GameSettings.MouseLook);
         }
     }
+    // Save overhaul (spec 9): leaving saves first and leaves only once the save was written and checked. A failed save
+    // keeps the player here with a plain message; pressing the button again tries again. Nothing resolves the expedition:
+    // it is suspended, and Continue takes it up where it stood.
+    public string LeaveProblem {get;private set;}="";
+    bool abandonAsked;
+    static string AbandonNotice()
+    {
+        var rm=RunManager.Instance;string lost=rm?rm.DeathLossPreview():"";
+        return "Abandoning ends this expedition as a fall in the dungeon: you wake at camp and the day is spent"+(lost!=""?". Lost: "+lost:"")+". Press again to confirm.";
+    }
+    public bool SaveForLeaving(string why)
+    {
+        LeaveProblem="";
+        if(DungeonParty.Guest || !SaveVault.Enabled)return true;
+        SaveVault.Gather();
+        if(SaveVault.Save(why))return true;
+        LeaveProblem=SaveVault.LastFault==CompanyStore.Fault.Storage?"Could not save: the disk is full. Free some space and try again.":"Could not save. Press the button again to retry.";
+        return false;
+    }
     public void QuitToTitle()
     {
+        if(!SaveForLeaving("save and return to title"))return;
         Show(false);
-        SaveVault.Gather();SaveVault.Save("quit to title");
+        SaveVault.Suspend();
         UnityEngine.SceneManagement.SceneManager.LoadScene(TitleScreen.SceneName);
+    }
+    public void QuitToDesktop()
+    {
+        bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
+        if(!atTitle && !SaveForLeaving("save and quit"))return;
+        Application.Quit();
     }
     float nextLook;StarterAssets.FirstPersonController[] controllers=new StarterAssets.FirstPersonController[0];
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
@@ -282,6 +309,7 @@ public sealed class SettingsMenu:MonoBehaviour
                 var b=bus;float v=AudioCuePlayer.Level(b);
                 Line(label,v<=.001f?"0%  (silent)":$"{v:P0}",()=>AudioCuePlayer.Level(b,v-.05f),()=>AudioCuePlayer.Level(b,v+.05f));
             }
+            Line("Music (title screen)",$"{AudioCuePlayer.MusicLevel:P0}",()=>AudioCuePlayer.MusicLevel-=.05f,()=>AudioCuePlayer.MusicLevel+=.05f);
             Line("Heartbeat (low health)",$"{GameSettings.HeartbeatVolume:P0}",()=>GameSettings.HeartbeatVolume-=.05f,()=>GameSettings.HeartbeatVolume+=.05f);
             GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,40),"There is no voice chat, so there is no voice-chat volume.",body);
         }
@@ -303,8 +331,23 @@ public sealed class SettingsMenu:MonoBehaviour
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;
-        if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Quit to title"))QuitToTitle();
-        if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),"Quit to desktop"))Application.Quit();
+        if(!atTitle && !DungeonParty.Guest && !DungeonParty.Host && GUI.Button(new Rect(box.x+24,box.yMax-84,180,30),"Save & Return to Title"))QuitToTitle();
+        if(GUI.Button(new Rect(box.x+214,box.yMax-84,180,30),atTitle||DungeonParty.Guest?"Quit to Desktop":"Save & Quit to Desktop"))QuitToDesktop();
+        // Save overhaul: abandon the expedition (solo, in the dungeon). It ends as a fall in the dungeon does, by the same
+        // DeathRules, and is written at once; a second press confirms.
+        bool inDungeon=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="DungeonScene";
+        var run=RunManager.Instance;
+        if(inDungeon && RunManager.Solo && run && !run.SoloDeathPending)
+        {
+            if(GUI.Button(new Rect(box.x+404,box.yMax-84,192,30),abandonAsked?"Confirm: Abandon":"Abandon Expedition"))
+            {
+                if(!abandonAsked){abandonAsked=true;LeaveProblem="";}
+                else{abandonAsked=false;Show(false);run.AbandonExpedition();}
+            }
+        }
+        else abandonAsked=false;
+        string notice=abandonAsked?AbandonNotice():LeaveProblem;
+        if(notice!="")GUI.Label(new Rect(box.x+24,box.yMax-122,box.width-48,36),notice,new GUIStyle(GUI.skin.label){fontSize=13,wordWrap=true,normal={textColor=new Color(1f,.55f,.45f)}});
         if(GUI.Button(new Rect(box.x+24,box.yMax-44,160,30),"Restore defaults"))GameSettings.ResetAll();
         if(page==1 && GUI.Button(new Rect(box.x+194,box.yMax-44,180,30),"Reset audio levels"))GameSettings.ResetAudioLevels();
         if(GUI.Button(new Rect(box.xMax-174,box.yMax-44,150,30),atTitle?"Back":"Resume"))Show(false);

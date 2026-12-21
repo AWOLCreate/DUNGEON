@@ -56,10 +56,14 @@ public class PlayerAttack : MonoBehaviour
         // When this player was last struck (health fell): the late-feint guard waits half a second after a hit.
         if(!health)health=GetComponent<Health>();
         if(health){if(lastHealth>=0 && health.CurrentHealth<lastHealth)struckAt=Time.time;lastHealth=health.CurrentHealth;}
-        if(DungeonParty.Menu){combat.SetGuardInput(false);return;}
+        var arts=WeaponArts.Of(combat);
+        if(DungeonParty.Menu){combat.SetGuardInput(false);if(arts)arts.SetAim(false);return;}
         if(DungeonParty.Guest){DungeonParty.Controls(this);return;}
         var motor=GetComponent<StarterAssets.FirstPersonController>();
         combat.Gesture(new Vector2(Input.GetAxisRaw("Mouse X"),Input.GetAxisRaw("Mouse Y")));
+        // A bow in hand never guards: its aim key (by default the guard key, right mouse) is held to aim instead.
+        bool bow=combat.CannotGuard;
+        if(arts)arts.SetAim(bow && ControlBindings.Held(ControlAction.Aim));
         if(combat.MenuOpen){ResetDoorInteraction();return;}
         if(motor && (motor.Sliding || motor.SlideBlend>.01f))
         {
@@ -70,7 +74,13 @@ public class PlayerAttack : MonoBehaviour
             return;
         }
         
-        if(combat.isActiveAndEnabled && ControlBindings.Down(ControlAction.Guard))combat.SetGuardInput(true,combat.ReadGuard());
+        if(!bow && combat.isActiveAndEnabled && ControlBindings.Down(ControlAction.Guard))combat.SetGuardInput(true,combat.ReadGuard());
+        // The bow's draw on a key of its own: held to pull, released to loose (on the attack button it goes through Press).
+        if(bow && arts && !ControlBindings.DrawOnAttack)
+        {
+            if(ControlBindings.Down(ControlAction.DrawBow))arts.Begin();
+            if(ControlBindings.Up(ControlAction.DrawBow))arts.Loose();
+        }
         if(ControlBindings.Up(ControlAction.Guard))combat.SetGuardInput(false);
         if(ControlBindings.Down(ControlAction.Dodge))
             combat.Dodge(GetComponent<StarterAssets.StarterAssetsInputs>()?.move??Vector2.zero);

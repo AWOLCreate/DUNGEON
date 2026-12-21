@@ -278,7 +278,11 @@ public sealed class DungeonGait
     readonly ThirdPersonAnimationTest third;
     readonly GroundedFeet feet;
     Vector3 previous,lean;
-    float lastYaw,guardMix,turnSpeed;
+    float lastYaw,guardMix,shieldGuardMix,turnSpeed;
+    // Metres the shield hand moves in a shield guard, in the body frame: across toward the middle, up, forward. The hand keeps
+    // its turn, so the shield is carried up and across still upright.
+    public static Vector3 ShieldGuardRaise=new(.13f,.15f,.07f);
+    public float ShieldGuardShown=>shieldGuardMix;
     readonly Transform[] joints;
     readonly bool[] fingers;
     readonly Quaternion[] pose;
@@ -433,6 +437,19 @@ public sealed class DungeonGait
     // Both arms and hands as the two-handed hold left them, before any cast gesture is laid over (called between
     // WeaponHold.After and CombatController.AfterPose).
     Transform[] heldBones;Quaternion[] heldPose;int heldFrame=-1;float heldBack;
+    // 2026-12-21: a guard behind a shield on the off arm is the shield's. The weapon stays in its ready stance (the weapon's
+    // own block is not layered, in Evaluate) and the shield arm is lifted and brought in across the body, so the shield
+    // covers the chest and face instead of the sword going up. Laid last, over every other arm layer (LiveCharacterAnimation).
+    public void ShieldGuardArm()
+    {
+        if(!combat || shieldGuardMix<=0 || !combat.Shielded || combat.Braced)return;
+        var visual=animator.transform;
+        var a=joints[arms[0][1]];var b=joints[arms[0][2]];var c=joints[arms[0][3]];
+        float w=Mathf.SmoothStep(0,1,shieldGuardMix)*combat.Blend;
+        var keep=c.rotation;
+        WeaponHold.Reach(a,b,c,c.position+visual.rotation*ShieldGuardRaise*w,b.position-(a.position+c.position)*.5f);
+        c.rotation=keep;
+    }
     public void HoldSnapshot()
     {
         if(!combat || !animator || !(combat.HeldTwoHanded && combat.Weapon))return;
@@ -745,7 +762,10 @@ public sealed class DungeonGait
             }
             Layer(combat.Style.stance,idle,1);
             guardMix=Mathf.MoveTowards(guardMix,combat.Guarding?1:0,dt*9);
-            if(guardMix>0)Layer(combat.Style.guard,idle,guardMix);
+            // A shield on the off arm guards instead of the weapon (the arm is lifted below, after the pose is set).
+            bool shieldGuard=combat.Shielded && !combat.Braced;
+            shieldGuardMix=Mathf.MoveTowards(shieldGuardMix,combat.Guarding && shieldGuard?1:0,dt*9);
+            if(guardMix>0 && !shieldGuard)Layer(combat.Style.guard,idle,guardMix);
             if(combat.Attack!=null && !combat.Attack.fullBody)
             {
                 // PoseProgress holds for a few hundredths of a second on impact; the strike itself never waits.
