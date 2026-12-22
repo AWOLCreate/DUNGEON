@@ -84,7 +84,7 @@ Shader "Dungeon/HallBeam"
                     sum+=lit*exp(-t*.012);
                 }
                 float cosine=dot(d,-RAY),k=_Ahead;float phase=(1-k*k)/pow(abs(1+k*k-2*k*cosine),1.5);
-                return half4(_HallMoon.rgb*(sum*each*_Air*(.22+.5*phase)),0);
+                return half4(_HallMoon.rgb*(sum*each*_Air*.5*(.22+.5*phase)),0);
             }
             ENDHLSL
         }

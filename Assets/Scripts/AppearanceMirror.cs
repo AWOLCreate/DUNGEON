@@ -59,7 +59,7 @@ public sealed class AppearanceMirror : MonoBehaviour
         view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.12f,.11f,.13f);
         // A soft lamp beside the mirror so the face is lit whatever the room's light does.
         lamp=new GameObject("Mirror Lamp").AddComponent<Light>();
-        lamp.type=LightType.Point;lamp.range=7;lamp.intensity=2.2f;lamp.color=new Color(1f,.95f,.88f);lamp.shadows=LightShadows.None;
+        lamp.type=LightType.Point;lamp.range=7;lamp.intensity=2.2f;lamp.color=new Color(1f,.95f,.88f);lamp.shadows=LightShadows.None;ShadowBudget.Fill.Add(lamp);
         Aim();
         AudioCuePlayer.UI("PackOpen");
         return true;

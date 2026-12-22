@@ -104,8 +104,20 @@ Shader "Dungeon/Royal"
             {
                 half d=dot(flat_,way);return smoothstep(1-wide*(1+blur*7)-blur*.22,1-wide*.35*(1-blur),d);
             }
+            // Where there is a real hall round him (ThroneHall sets these) he mirrors that one: the picture its own stones mirror, read
+            // from where he stands. The drawn one below is for pictures of him alone.
+            TEXTURECUBE(_HallRound);SAMPLER(sampler_HallRound);
+            float4 _HallX,_HallY,_HallZ,_HallFire;half4 _HallFlame,_HallMoon;half _HallMirrored;
+            static float3 stood;
             half3 Hall(half3 r,half rough)
             {
+                [branch] if(_HallMirrored>.5)
+                {
+                    float4 at=float4(stood,1);float3 room=float3(dot(_HallX,at),dot(_HallY,at),dot(_HallZ,at)),way=float3(dot(_HallX.xyz,r),dot(_HallY.xyz,r),dot(_HallZ.xyz,r));
+                    way=way+(abs(way)<1e-4)*1e-4;float3 t=max((float3(-19.6,0,-29.6)-room)/way,(float3(19.6,24,29.6)-room)/way);float3 hit=room+way*min(t.x,min(t.y,t.z))-float3(0,2.4,-2);
+                    half2 m=SAMPLE_TEXTURECUBE_LOD(_HallRound,sampler_HallRound,hit,rough*5).rg;
+                    return m.r*_HallFire.x*_HallFire.w*_HallFire.z*_HallFlame.rgb+m.g*_HallFire.z*1.2*_HallMoon.rgb;
+                }
                 half blur=rough*rough;half2 f=r.xz/max(1e-3,length(r.xz));half up=r.y;
                 half tall=smoothstep(-.10-blur*.5,.10+blur*.6,up)*(1-smoothstep(.62-blur*.3,.90+blur*.1,up));
                 // One great window, and three narrow ones: a round plate shows two at a time, never a row of stripes.
@@ -142,7 +154,7 @@ Shader "Dungeon/Royal"
                 half3 bump=UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap,sampler_BumpMap,uv),_BumpScale*lerp(1,saturate(.03+i.tone.x*1.15),_Calm));
                 half3 plain=normalize(i.normal);if(!front)plain=-plain;
                 half3 tangent=i.tangent.xyz;half3 side=i.tangent.w*cross(plain,tangent);
-                half3 v=GetWorldSpaceNormalizeViewDir(i.at);
+                half3 v=GetWorldSpaceNormalizeViewDir(i.at);stood=i.at;
                 half worn=i.paint.r,open=i.paint.g,dust=i.paint.b,near=i.paint.a,handled=i.tone.x,own=i.tone.y-.5;
 
                 SurfaceData s=(SurfaceData)0;s.alpha=1;s.normalTS=half3(0,0,1);
@@ -234,6 +246,12 @@ Shader "Dungeon/Royal"
                 half hide=saturate(pow(nv+shade,exp2(-16*rough-1))-1+shade);
                 half3 seen=Hall(r,rough);seen=lerp(seen,dot(seen,half3(.32,.42,.26)).xxx,_Warm);
                 s.emission+=seen*Mirror(f0,rough,nv)*hide*_Hall;
+                // Between the eye and the great windows he stands dark, with the moon along his edges.
+                [branch] if(_HallMirrored>.5)
+                {
+                    float3 over=normalize(_HallZ.xyz*2+_HallY.xyz);half edge=1-saturate(dot(plain,v));edge=edge*edge*edge*saturate(1.35-1.2*length(fwidth(plain)));   // not on the hair-thin bevels, where it would flicker
+                    s.emission+=_HallMoon.rgb*(_HallFire.z*3.2*edge*saturate(dot(n,over)*1.2+.35)*saturate(-dot(v,over)*1.3)*shade)*lerp(half3(.6,.7,.9),f0,.5);
+                }
                 #if defined(_ROYAL_METAL)
                     s.emission+=Hall(reflect(-v,plain),.13)*Mirror(.04,.13,saturate(dot(plain,v)))*s.clearCoatMask*shade*_Hall;
                 #endif

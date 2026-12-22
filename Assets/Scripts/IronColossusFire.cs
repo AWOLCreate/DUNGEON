@@ -127,7 +127,7 @@ public sealed partial class IronColossus
         var er=embers.GetComponent<ParticleSystemRenderer>();er.renderMode=ParticleSystemRenderMode.Stretch;er.lengthScale=1;er.velocityScale=.022f;var em=embers.main;em.gravityModifier=.12f;
         ash=Puffs("Ash",emberInk,120,1.8f,new(1,1),Fade((0,0),(.1f,1),(.8f,1),(1,0)),.35f);var am=ash.main;am.gravityModifier=.16f;
         Light L(string name,Color c,float range,Transform under=null){var o=new GameObject(name);o.transform.SetParent(under?under:transform,false);var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=c;l.range=range;l.intensity=0;l.shadows=LightShadows.None;LightLife.Skip.Add(l);return l;}
-        jetLight=L("Hammer jet light",new Color(1,.52f,.19f),11);
+        jetLight=L("Hammer jet light",new Color(1,.52f,.19f),11);jetLight.shadows=LightShadows.Soft;
         floorLight=L("Light off the floor",new Color(1,.42f,.13f),8);
         // The deep is not quite black: a cold breath of light behind him from wherever he is looked at, and a little on the
         // side that faces you. It draws his edge against the hall; the floor hardly sees it.
@@ -212,7 +212,7 @@ public sealed partial class IronColossus
                 to.Normalize();var side=Vector3.Cross(Vector3.up,to);
                 coolRim.transform.position=mid+to*3.7f+Vector3.up*3.1f+side*1.7f;coolFill.transform.position=mid-to*5.2f+Vector3.up*2.4f-side*3.2f;
             }
-            coolRim.intensity=34;coolFill.intensity=9;
+            coolRim.intensity=40;coolFill.intensity=4;   // his edge is drawn; the side of him that faces you is left to the hall's own fires
         }
         for(int i=0;i<2;i++)
         {

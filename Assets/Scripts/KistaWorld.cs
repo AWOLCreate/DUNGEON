@@ -258,7 +258,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         var source=new GameObject("Embers");source.transform.SetParent(cup.transform,false);
         source.transform.localPosition=Vector3.up*1.58f;
         var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;
-        lamp.color=biome.flames[hue];lamp.range=10;lamp.shadows=LightShadows.None;
+        lamp.color=biome.flames[hue];lamp.range=10;lamp.shadowNearPlane=.55f;   // ShadowBudget gives it shadows; its own cup is nearer than that
         LightLife.Skip.Add(lamp);   // these fires flicker here, below, because the royal flames' brightness is read by play
         var ps=source.AddComponent<ParticleSystem>();ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=ps.main;main.startLifetime=.66f;main.startSpeed=1.43f;main.startSize=.44f;main.maxParticles=40;

@@ -38,7 +38,7 @@ public static class ThroneHallLook
         Color Dim(Color c)=>new(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
         RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=Dim(m.sky);RenderSettings.ambientEquatorColor=Dim(m.equator);RenderSettings.ambientGroundColor=Dim(m.ground);RenderSettings.reflectionIntensity=dark*.5f;
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=m.fog*dark*.8f;RenderSettings.fogDensity=m.fogDensity*1.8f;
-        var key=new GameObject("Key").AddComponent<Light>();key.type=LightType.Directional;key.color=m.sun;key.intensity=m.sunPower*dark*.5f;key.shadows=LightShadows.Soft;key.transform.rotation=Quaternion.Euler(48,-32,0);RenderSettings.sun=key;
+        var key=new GameObject("Key").AddComponent<Light>();key.type=LightType.Directional;key.color=m.sun;key.intensity=0;key.shadows=LightShadows.Soft;key.transform.rotation=Quaternion.Euler(48,-32,0);RenderSettings.sun=key;
         var volume=new GameObject("Finish").AddComponent<Volume>();volume.isGlobal=true;var look=ScriptableObject.CreateInstance<VolumeProfile>();volume.sharedProfile=look;
         look.Add<Tonemapping>(true).mode.Override(TonemappingMode.Neutral);var b=look.Add<Bloom>(true);b.intensity.Override(m.bloom);b.threshold.Override(1.05f);b.scatter.Override(.68f);
         var c=look.Add<ColorAdjustments>(true);c.contrast.Override(m.contrast);c.saturation.Override(m.saturation);c.colorFilter.Override(m.filter);c.postExposure.Override(m.exposure+(bright-.5f)*1.2f+float.Parse(Arg("-exposure","0")));var v=look.Add<Vignette>(true);v.intensity.Override(m.vignette);v.color.Override(m.vignetteTint);v.smoothness.Override(.42f);
@@ -53,16 +53,18 @@ public static class ThroneHallLook
             var king=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Kista/Armour.prefab"));king.transform.position=To(Arg("-king",""));king.transform.rotation=Quaternion.Euler(0,float.Parse(Arg("-turn","180")),0);
             var pose=Arg("-pose","Idle@0").Split('@');AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/Kista/Sovereign.fbx").OfType<AnimationClip>().First(x=>x.name.Split('|')[^1]==pose[0]).SampleAnimation(king,float.Parse(pose[1]));
             foreach(var r in king.GetComponentsInChildren<Renderer>(true))if(r.name is "Socket" or "Ember" or "Edge")r.enabled=false;
-            var glow=SovereignLight.On(king);glow.Eyes=1;var tick=typeof(SovereignLight).GetMethod("LateUpdate",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);for(int i=0;i<3;i++)tick.Invoke(glow,null);
+            var glow=SovereignLight.On(king);glow.Eyes=1;var tick=typeof(SovereignLight).GetMethod("LateUpdate",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);for(int i=0;i<3;i++)tick.Invoke(glow,null);typeof(ThroneHall).GetMethod("LateUpdate",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(hall,null);
         }
         var cam=new GameObject("Camera").AddComponent<Camera>();cam.nearClipPlane=.1f;cam.farClipPlane=200;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Has("-holes")?Color.magenta:Color.black;cam.GetUniversalAdditionalCameraData().renderPostProcessing=!Has("-plain");
         // The faint sight at the player's own eyes (WorldMood.Near).
-        var near=new GameObject("NearSight").AddComponent<Light>();near.transform.SetParent(cam.transform,false);near.transform.localPosition=new Vector3(0,.2f,.1f);near.type=LightType.Point;near.color=new Color(.62f,.66f,.78f);near.range=5.5f;near.intensity=Mathf.Lerp(.18f,.45f,bright);
+        var near=new GameObject("NearSight").AddComponent<Light>();near.transform.SetParent(cam.transform,false);near.transform.localPosition=new Vector3(0,.2f,.1f);near.type=LightType.Spot;near.spotAngle=140;near.innerSpotAngle=70;near.color=new Color(.62f,.66f,.78f);near.range=5.5f;near.intensity=1.3f*Mathf.Lerp(.18f,.45f,bright);ShadowBudget.Fill.Add(near);
+        // As in play: the light from all round with its direction (WorldMood.Apply), and the nearest lamps throwing shadows.
+        if(!Has("-unlent")){RenderSettings.ambientMode=AmbientMode.Custom;RenderSettings.ambientProbe=hall.Around();}
         int wide=int.Parse(Arg("-wide","1600")),tall=int.Parse(Arg("-tall","900"));
         foreach(var name in Arg("-shots","enter,throne,floor,left,up,brazier").Split(','))
         {
             var own=name.Split(':');var w=own.Length==4?(name:own[0],from:To(own[1]),at:To(own[2]),fov:float.Parse(own[3])):Views.First(x=>x.name==name);
-            cam.transform.SetPositionAndRotation(w.from,Quaternion.LookRotation(w.at-w.from));cam.fieldOfView=w.fov;
+            cam.transform.SetPositionAndRotation(w.from,Quaternion.LookRotation(w.at-w.from));cam.fieldOfView=w.fov;cam.aspect=(float)wide/tall;near.transform.rotation=Quaternion.LookRotation(Vector3.down,cam.transform.forward+cam.transform.up*.01f);ShadowBudget.Settle(cam);
             var rt=new RenderTexture(wide*2,tall*2,32,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);cam.targetTexture=rt;cam.Render();cam.Render();
             var small=RenderTexture.GetTemporary(wide,tall,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);Graphics.Blit(rt,small);
             var last=RenderTexture.active;RenderTexture.active=small;var pic=new Texture2D(wide,tall,TextureFormat.RGB24,false);pic.ReadPixels(new Rect(0,0,wide,tall),0,0);pic.Apply();RenderTexture.active=last;

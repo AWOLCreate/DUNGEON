@@ -248,7 +248,7 @@ public sealed class CampHub : MonoBehaviour
             ember.GetComponent<Renderer>().sharedMaterial=glow;
         }
         flame=ember.gameObject.AddComponent<Light>();
-        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadows=LightShadows.None;
+        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadowNearPlane=.35f;
         for(int i=0;i<3;i++)
         {
             var seat=Quaternion.Euler(0,-60+i*120,0);

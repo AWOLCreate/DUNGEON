@@ -150,7 +150,7 @@ public sealed class ClueLights : MonoBehaviour
             {
                 var l=new GameObject("Clue light").AddComponent<Light>();l.transform.SetParent(transform,false);
                 l.type=LightType.Point;l.shadows=LightShadows.None;l.color=new Color(.9f,.84f,.72f);
-                LightLife.Skip.Add(l);pool.Add(l);
+                LightLife.Skip.Add(l);ShadowBudget.Fill.Add(l);pool.Add(l);
             }
             var light=pool[n++];
             // Just above the clue so its top faces catch it, reaching only a hand past the clue's own size.
@@ -160,7 +160,7 @@ public sealed class ClueLights : MonoBehaviour
             light.transform.position=at;
             light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
             // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
-            light.intensity=t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
+            light.intensity=1.12f*t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
             light.enabled=true;
         }
         for(int i=n;i<pool.Count;i++)if(pool[i].enabled)pool[i].enabled=false;

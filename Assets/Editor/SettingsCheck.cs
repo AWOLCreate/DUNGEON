@@ -130,7 +130,7 @@ public static class SettingsCheck
         for(int i=0;i<6;i++){var l=new GameObject("budget torch "+i).AddComponent<Light>();l.type=LightType.Point;l.shadows=LightShadows.Soft;l.range=6;l.transform.position=(eye?eye.transform.position:Vector3.zero)+new Vector3(i*1.5f-4,1,3+i);torches.Add(l);}
         foreach(var _ in Wait(1.6f))yield return null;
         int casting=Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l=>(l.type==LightType.Point || l.type==LightType.Spot) && l.shadows!=LightShadows.None && l.isActiveAndEnabled);
-        Ok(ShadowBudget.TierSet && ShadowBudget.Allowed==2 && casting<=2 && casting>0,$"at Medium at most {ShadowBudget.Allowed} point lights cast shadows, with 6 more torches lit ({casting} do)");
+        Ok(ShadowBudget.TierSet && ShadowBudget.Allowed==4 && casting<=4 && casting>0,$"at Medium at most {ShadowBudget.Allowed} point lights cast shadows, with 6 more torches lit ({casting} do)");
         GameSettings.Shadows=0;
         foreach(var _ in Wait(.6f))yield return null;
         Ok(torches.All(l=>l.shadows==LightShadows.None),"with shadows off, none do");

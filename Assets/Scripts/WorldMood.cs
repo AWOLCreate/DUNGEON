@@ -253,12 +253,17 @@ public sealed class WorldMood : MonoBehaviour
         {
             if(near)Destroy(near.gameObject);
             var go=new GameObject("NearSight");go.transform.SetParent(cam.transform,false);go.transform.localPosition=new Vector3(0,.2f,.1f);
-            near=go.AddComponent<Light>();near.type=LightType.Point;near.shadows=LightShadows.None;near.color=new Color(.62f,.66f,.78f);
-            LightLife.Skip.Add(near);
+            near=go.AddComponent<Light>();near.type=LightType.Spot;near.spotAngle=140;near.innerSpotAngle=70;near.shadows=LightShadows.None;near.color=new Color(.62f,.66f,.78f);
+            LightLife.Skip.Add(near);ShadowBudget.Fill.Add(near);
         }
+        // It shows the floor at your feet and the shins of who stands on it. As a lamp at the eyes it lit the front of whatever
+        // was looked at, and nothing had a dark side.
+        near.transform.rotation=Quaternion.LookRotation(Vector3.down,cam.transform.forward+cam.transform.up*.01f);
         // It fades in with the dark instead of switching on at a doorway.
-        near.enabled=shade>.01f;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=(Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f)*shade;
+        near.enabled=shade>.01f;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=1.3f*(Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f)*shade;
     }
+    // How far the light from all round leans to the sun's side, and how much of the old fill is left on the other.
+    const float Lean=.7f,Bounce=.3f;
     static Color Floor(Color c,float dark)=>new(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
     // shade: 0 open air, 1 the full underground dark (ambient, fog colour, reflections and the cast through the stone fall,
     // the fog thickens). Everything between blends, so nothing steps when the shade moves. skyShare turns the key light
@@ -266,7 +271,6 @@ public sealed class WorldMood : MonoBehaviour
     void Apply(in Mood m,float skyShare,float shade)
     {
         SenseSky=m.sky;
-        RenderSettings.ambientMode=AmbientMode.Trilight;
         float dark=Mathf.Lerp(1,Darkness,shade);
         Color A(Color c)=>Color.Lerp(c,Floor(c,dark),shade);
         // In the throne hall the light among its stones is measured, and falls on whoever stands there too.
@@ -277,13 +281,19 @@ public sealed class WorldMood : MonoBehaviour
         Near(shade);
         if(key)
         {
-            key.color=m.sun;key.intensity=m.sunPower*Mathf.Lerp(1,dark*.5f,shade);
+            key.color=m.sun;key.intensity=ThroneHall.Lends?0:m.sunPower*Mathf.Lerp(1,dark*.5f,shade);   // the hall has its own moon, from the other side
             // Under the sky the sun moves with the hour; underground the key keeps its old fixed angle, a dim cast through the stone.
             var cast=Quaternion.Euler(48,-32,0);
             key.transform.rotation=skyShare<=0?cast:Quaternion.Slerp(cast,SunAt(Hour,out _),Mathf.SmoothStep(0,1,skyShare/.3f));
             RenderSettings.sun=key;
         }
-        if(fill){fill.intensity=m.fill*Mathf.Lerp(1,dark,shade);fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
+        // The three colours above stay for whoever reads them; bodies and stones are lit by the same light with a direction in it.
+        RenderSettings.ambientMode=AmbientMode.Custom;
+        RenderSettings.ambientProbe=ThroneHall.Lends?ThroneHall.Live.Around():LightAround.Three(RenderSettings.ambientSkyColor.linear,RenderSettings.ambientEquatorColor.linear,RenderSettings.ambientGroundColor.linear,key?-key.transform.forward:Vector3.up,Lean*Mathf.Lerp(1,.5f,shade));
+        // The guild has a roof: less comes in from all round, and its fires do the work.
+        if(SceneName=="GuildScene")RenderSettings.ambientProbe=RenderSettings.ambientProbe*.42f;
+        // The little that comes back off the ground on the far side from the sun.
+        if(fill){if(key)fill.transform.rotation=Quaternion.Euler(12,key.transform.eulerAngles.y+180,0);fill.intensity=ThroneHall.Lends?0:Bounce*m.fill*Mathf.Lerp(1,dark,shade);fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
         if(sky)
         {
             if(sky.HasProperty("_SkyTint"))sky.SetColor("_SkyTint",m.skyTint);
