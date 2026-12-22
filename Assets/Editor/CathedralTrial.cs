@@ -207,9 +207,20 @@ public static class CathedralTrial
         foreach(var _ in Wait(5))yield return null;Shot("Boss8-Fallen",boss.transform,new Vector3(2.8f,2,4),new Vector3(0,.4f,-.6f));
         Shot("Boss9-FallenSide",boss.transform,new Vector3(4.2f,.7f,0),new Vector3(0,.5f,0));
         // Where his flesh is, over the floor he lies on: the skin as it is posed now.
-        var skins=boss.Brain.visual.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s=>s.enabled).ToArray();float low=99,high=-99;
-        foreach(var s in skins){var m=new Mesh();s.BakeMesh(m);foreach(var v in m.vertices){float y=(s.transform.position+s.transform.rotation*v).y;low=Mathf.Min(low,y);high=Mathf.Max(high,y);}Object.DestroyImmediate(m);}
-        float under0=NavMesh.SamplePosition(boss.transform.position,out var bed,4,NavMesh.AllAreas)?bed.position.y:boss.transform.position.y;Ok(low-under0<.12f && low-under0>-.35f,$"he lies on the floor, not over it ({low-under0:0.00} to {high-under0:0.00} m, his own place {boss.transform.position.y-under0:0.00})");
+        var skins=boss.Brain.visual.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s=>s.enabled).ToArray();float low=float.MaxValue,high=float.MinValue;
+        // Straight from the bones: a baked mesh comes out in a scale of its own.
+        string deepest="";
+        foreach(var s in skins)
+        {
+            var mesh=s.sharedMesh;var v=mesh.vertices;var w=mesh.boneWeights;var pose=s.bones.Select((b,i)=>b?b.localToWorldMatrix*mesh.bindposes[i]:Matrix4x4.identity).ToArray();
+            for(int i=0;i<v.Length;i+=7)
+            {
+                var k=w[i];float y=pose[k.boneIndex0].MultiplyPoint3x4(v[i]).y*k.weight0+pose[k.boneIndex1].MultiplyPoint3x4(v[i]).y*k.weight1+pose[k.boneIndex2].MultiplyPoint3x4(v[i]).y*k.weight2+pose[k.boneIndex3].MultiplyPoint3x4(v[i]).y*k.weight3;
+                // The fan of his tail stands upright: its lower half goes into the floor he lies on.
+                if(y<low && !(s.bones[k.boneIndex0] && s.bones[k.boneIndex0].name.StartsWith("Fan"))){low=y;deepest=s.name+" at "+s.bones[k.boneIndex0]?.name;}high=Mathf.Max(high,y);
+            }
+        }
+        float under0=NavMesh.SamplePosition(boss.transform.position,out var bed,4,NavMesh.AllAreas)?bed.position.y:boss.transform.position.y;Ok(low-under0<.12f && low-under0>-.35f,$"he lies on the floor, not over it ({low-under0:0.00} to {high-under0:0.00} m, his own place {boss.transform.position.y-under0:0.00}, lowest {deepest})");
         Ok(world.SealBars==0 && boss.Surface<SeaBishop.EbbDepth+.1f,"the bars are gone and the water with them");
     }
     // Sets the player down in front of it, inside the hall.

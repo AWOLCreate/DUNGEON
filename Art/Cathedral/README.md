@@ -3,10 +3,9 @@
 Order 2, guild rank C, difficulty 3 to 5 (PHASE_X_SPECIFICATION.md, sections 9 and 10). It goes on the expedition table by
 itself once its kit and its creatures have been imported (`PhaseXWorld.CathedralCharted` keeps it off if set to false).
 
-**None of this has been run in Unity yet.** It was made without the editor: the game code compiles against the player's own
-Unity libraries, the editor code against stand-ins for the editor's; the plans, the dens and the traps were tried on 200 to 300
-generated dungeons outside the engine; the models, clips and cloth were looked at in a renderer of its own. The first thing to
-do is the list below.
+It was made without the editor and then brought into Unity on 2026-12-22 against current master: import, plans, growth over 40
+dungeons, tide, creatures, traps, the whole boss fight, boss bar, way home, save and resume and shadows all have a trial that
+passes in batch mode (see "What running it changed"). Nobody has played it by hand yet: pace, damage and sound are for ears and hands.
 
 ## First run
 
@@ -126,15 +125,23 @@ the sluice that fails, and the procession that goes from hall to hall (`DungeonE
 - `SeaBishop*.cs` the boss (the frame, the hall, the Chapel, the Molt, the Rite, the music); `TideSway.cs` everything that hangs and swings; `SeaFoam.cs` water in the air.
 - `CathedralSnares.cs`, `TrapDirectorCathedral.cs`, `Floodgate.cs`, `TollWire.cs`, `Undertow.cs`, `SwingingCenser.cs`, `Shatterglass.cs` the traps.
 - `WorldMood.cs` holds its four moods (narthex, nave, crypt, altar); `KistaAcoustics.cs` its reverberation.
-- `BuildPerf` (`Dungeon.exe -perf <folder>`, a development build) tours it at the ebb and at the flood once it is on the table; `DestinationShot -destination cathedral` takes pictures of its halls, one of which should replace `CathedralPreview.png`, which is a render from outside Unity.
+- `BuildPerf` (`Dungeon.exe -perf <folder>`, a development build) tours it at the ebb and at the flood once it is on the table; `DestinationShot -destination cathedral` takes pictures of its halls; `CathedralPreview.png` is one of them.
 - `Assets/Editor/CathedralBuild.cs` kit import; `CathedralBestiary.cs` creatures, spoils and charting; `CathedralSaints.cs` the saint, the Immured and the statues; `CathedralCheck.cs` and `CathedralTrial.cs` the trials.
 - Here: `palette.json`, `textures.py`, `kit.py` make the kit; `preview.py` its pictures; `rooms.json` the plans it draws.
 - `Creatures/`: `maker.py`, `anatomy.py`, `robed.py` and one folder to each creature (`build.py` the body, `acts.py` the clips); `toengine.py` writes the FBX and reads it back; `see.py` shows any clip; `spoils.py` the spoils; `views.py` the inspection every model has to pass (clay, wire, outline, plain light, torchlight). `DELIVERY.md` reports on the saint, the Immured and the statues. The bodies of the Sea Bishop, the Penitent, the saint and the Immured start from MakeHuman's base mesh, which is CC0.
-- `Sound/`: `cues.py` every effect, `music.py` the two pieces of music and the air of the place. All of it is worked out from arithmetic; there are no recordings. Nobody has listened to it yet: it was checked by measurement and by its spectrograms.
+- `Sound/`: `cues.py` every effect, `music.py` the two pieces of music and the air of the place. All of it is worked out from arithmetic; There are no recordings. `soften.py` takes the edge off the sharpest of them (run it once after `cues.py`). Nobody has listened to it yet: it was checked by measurement and by its spectrograms.
 
 ## Known limits
 
-1. Nothing has been run in Unity (see above). Numbers for damage, health and pace are a first guess from the other two destinations.
+1. Nobody has played it by hand. Numbers for damage, health and pace are a first guess from the other two destinations.
 2. The tide, sluices, traps and events are not shared across a co-op party.
 3. Only the saint, the Immured and the statues have levels of detail (three each). The Sea Bishop has 96,000 triangles, the crab 58,000, the others 9,000 to 32,000.
 4. The saint's files are large: 47 MB of figures and pieces, 19 MB of prop pieces, 48 MB for the Immured. A hall with several statues broken at once is the first thing to profile.
+
+## What running it changed
+
+- Growth: the inner stair of the Spiral Vault was so narrow that the walkable floor broke at some angles, and Unity gave up on very long ways through a third-day dungeon. Both took the night's rooms back. The stair is 2 m wide now, and each room is tried from the room it joins (`KistaWorld.cs`, for every destination).
+- The Immured had lost its fire: a component that is saved into a prefab needs a file of its own name (`LavaGlow.cs`). It breaks out with whole health.
+- The Relicback hides at 13 m, further than it can see; at 9 it had always noticed you first.
+- Spray, mist and drips take their light from what is near (`Shaders/SeaMist`); the trapped window glows less and has splinters under it; the back of the Penitent's hood is closed.
+- New trials: `CathedralTrial.Growth -seeds N`, `BossBarCheck.Run -boss bishop`, `FiveFixesCheck.Run -fix way -boss bishop`, `ShadowCheck.Run -place cathedral`, `BossResumeCheck.Quit -destination cathedral`.

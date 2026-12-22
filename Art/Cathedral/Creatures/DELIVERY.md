@@ -11,8 +11,8 @@ above, below, close, and by torchlight at 2.5, 6 and 12 m) and `Art/Cathedral/Cr
 | Looked at, outside Unity | all 10 poses, the shell, the pieces | all 22 clips, at three distances | all 10 kinds |
 | Code compiles | game and editor code, no errors | same | same |
 | Tried on 300 generated dungeons, outside Unity | yes, all pass | comes with the saint | yes, all pass |
-| **Seen in Unity** | **no** | **no** | **no** |
-| **Approved** | **not before a run in Unity** | **not before a run in Unity** | **not before a run in Unity** |
+| Seen in Unity (batch trials and pictures, 2026-12-22) | yes | yes | yes |
+| **Approved** | waits for the person | waits for the person | waits for the person |
 
 ## 1. Vigil Saint
 
@@ -70,7 +70,7 @@ For the props anatomy counts 10, geometry and construction 20 each, materials 15
 
 ## What is left
 
-1. **Run it in Unity:** Dungeon > Drowned Cathedral > Import everything, then Try the creatures and traps. That run decides about all three.
+1. Play it by hand: the trials pass in Unity (CathedralTrial.Beasts), but nobody has met them in a real expedition yet.
 2. Folds of the gown pass through each other where they are pressed together at the floor and under the mantle. Nothing of it shows in the pictures.
 3. Weight: 47 MB, 19 MB and 48 MB of FBX. Several statues broken in one hall is the first thing to profile.
 4. The hair, linen and chains were tried in a copy of `TideSway` written in Python, not in the game.

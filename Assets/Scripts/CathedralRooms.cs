@@ -294,7 +294,7 @@ public static class CathedralRooms
         {
             var p=new Vector3(a*(module=="High Altar" && b>0?6.4f:3.6f),0,b*(hz-1.1f));p.y=s.At(p.x,p.z);
             // The boss's hall has two wheels of its own (SeaBishopHall).
-            if(b<0 && a==hand && s.cut>.4f && module!="High Altar"){s.wheel=p;continue;}
+            if(b<0 && a==hand && s.cut>.4f && module!="High Altar"){p.z-=.35f;s.wheel=p;continue;}   // back against the wall: the landing is only two metres deep
             s.fires.Add(p);
         }
         return s;

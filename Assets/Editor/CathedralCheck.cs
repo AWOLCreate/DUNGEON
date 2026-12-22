@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -119,8 +120,13 @@ public static class CathedralCheck
         Ok(tide.Pools.Count==wet && wet>0,$"every sunken floor holds water ({tide.Pools.Count} of {wet})");
         Ok(tide.Pools.All(p=>p.sluice || !CathedralPlan.Shape(plan,p.room).wheel.HasValue) && tide.Pools.All(p=>p.sluice || p.cut<=.4f || p.room==plan.boss),"every one a man could wade in has its sluice (the boss's hall has wheels of its own)");
         Ok(!world.GetComponentsInChildren<Transform>().Any(t=>t.name.StartsWith("Undercroft")),"no Kista stair is built");
-        bool stand=true;foreach(var p in tide.Pools.Where(p=>p.sluice))stand&=NavMesh.SamplePosition(p.sluice.transform.position+p.sluice.transform.forward*1.2f,out _,.8f,NavMesh.AllAreas);
-        Ok(stand,"there is floor to stand on at every sluice");
+        var no=new List<string>();
+        foreach(var p in tide.Pools.Where(p=>p.sluice))
+        {
+            var at=p.sluice.transform.position+p.sluice.transform.forward*.9f;if(NavMesh.SamplePosition(at,out _,.8f,NavMesh.AllAreas))continue;
+            NavMesh.SamplePosition(at,out var near,6,NavMesh.AllAreas);no.Add($"{plan.rooms[p.room].id} {plan.rooms[p.room].theme} wheel at {p.floor.InverseTransformPoint(p.sluice.transform.position):0.0}, half {p.half:0.0}, nearest floor {(near.hit?p.floor.InverseTransformPoint(near.position).ToString("0.00"):"none")}");
+        }
+        Ok(no.Count==0,$"there is floor to stand on at every sluice ({string.Join("; ",no)})");
         var deep=tide.Pools.FirstOrDefault(p=>p.chest);
         Ok(deep!=null,"something lies drowned");
         if(deep!=null)

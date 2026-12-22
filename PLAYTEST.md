@@ -147,7 +147,7 @@ Mark each line **fine**, **too loud**, **too quiet**, **wrong** (it does not fit
 
 ### Part 4: the Drowned Cathedral
 
-Its models, clips and sounds have to be imported once before it can be played: in the Unity editor, **Dungeon > Drowned Cathedral > Import everything**, then make the test build. Start the build with `-destination cathedral`, or choose it at the expedition table (guild rank C; F6 ignores the rank in a development build). `Art/Cathedral/README.md` says how each thing is meant to work: read it after your first visit, so that the first questions below stay honest.
+Everything of it is imported; it needs a new test build. Start the build with `-destination cathedral`, or choose it at the expedition table (guild rank C; F6 ignores the rank in a development build). `Art/Cathedral/README.md` says how each thing is meant to work: read it after your first visit, so that the first questions below stay honest.
 
 - [ ] **The tide:** do the bells under the water tell you in time that it is coming in? Is wading slow enough to matter without being a chore? ______
 - [ ] **The saint that walks:** did you work out by yourself that it moves when nobody looks? Did you ever see it move, or hear it? ______

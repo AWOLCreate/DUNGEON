@@ -73,7 +73,7 @@ public sealed class TideSway : MonoBehaviour
     Transform[] ga={},gb={};Vector3[] a0={},b0={},a1={},b1={};Vector3[] root0={},root1={};Quaternion[] aim0={},aim1={};
     float left,clock,wetness=1;Vector3 stood;bool laid;ParticleSystem drip;float dripAt;
     // For the trials: how far the deepest place lies inside him, and how fast the tips are going.
-    public float Worst {get;private set;}
+    public float Worst=>Inside();
     public float Pace {get;private set;}
     public int Count=>lines.Count;
     public float Wet=>wetness;
@@ -180,7 +180,7 @@ public sealed class TideSway : MonoBehaviour
     {
         clock+=Tick;Span<Vector3> a=stackalloc Vector3[ga.Length],d=stackalloc Vector3[ga.Length];Span<float> inv=stackalloc float[ga.Length];
         for(int g=0;g<ga.Length;g++){a[g]=Vector3.Lerp(a0[g],a1[g],part);d[g]=Vector3.Lerp(b0[g],b1[g],part)-a[g];inv[g]=1/Mathf.Max(1e-8f,d[g].sqrMagnitude);}
-        int soaked=0,places=0;float deepest=0;
+        int soaked=0,places=0;
         for(int n=0;n<lines.Count;n++)
         {
             var l=lines[n];var f=l.feel;int m=l.at.Length;var root=Vector3.Lerp(root0[n],root1[n],part);var aim=Quaternion.Slerp(aim0[n],aim1[n],part);
@@ -210,7 +210,7 @@ public sealed class TideSway : MonoBehaviour
                 for(int j=1;j<m;j++)for(int g=0;g<a.Length;g++)
                 {
                     float r=l.room[j,g];if(r<=0)continue;var o=l.at[j]-a[g];float t=Mathf.Clamp01(Vector3.Dot(o,d[g])*inv[g]);o-=d[g]*t;float q=o.sqrMagnitude;if(q>=r*r || q<1e-10f)continue;
-                    q=Mathf.Sqrt(q);l.at[j]+=o*((r-q)/q);l.was[j]+=(l.at[j]-l.was[j])*.06f;if(pass==Passes-1)deepest=Mathf.Max(deepest,r-q);
+                    q=Mathf.Sqrt(q);l.at[j]+=o*((r-q)/q);l.was[j]+=(l.at[j]-l.was[j])*.06f;
                 }
                 // What is long enough to lie on the floor lies on it, and drags.
                 if(floors)for(int j=1;j<m;j++)if(l.at[j].y<ground){l.at[j].y=ground;l.was[j]+=(l.at[j]-l.was[j])*.10f;}
@@ -222,7 +222,13 @@ public sealed class TideSway : MonoBehaviour
             var o=t.b.at[j]-t.a.at[j];float len=o.magnitude+1e-6f,k=len>t.most[j]?1-t.most[j]/len:len<t.least[j]?1-t.least[j]/len:0;
             if(k!=0){o*=k*.5f;t.a.at[j]+=o;t.b.at[j]-=o;}
         }
-        Worst=deepest;return places>0?soaked/(float)places:0;
+        return places>0?soaked/(float)places:0;
+    }
+    // As it is drawn now, once everything has been pushed where it belongs.
+    float Inside()
+    {
+        float deepest=0;foreach(var l in lines)for(int j=1;j<l.at.Length;j++)for(int g=0;g<ga.Length;g++)if(l.room[j,g]>0)deepest=Mathf.Max(deepest,l.room[j,g]-Far(l.at[j],a1[g],b1[g]));
+        return deepest;
     }
     // Slow turning water: enough to keep it from ever hanging quite still.
     Vector3 Flow(Vector3 p)
