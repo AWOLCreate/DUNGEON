@@ -109,10 +109,11 @@ public sealed class ThroneHall : MonoBehaviour
             // A box round it, sheared along the ray: eight corners.
             foreach(float s in new[]{-1f,1f})foreach(float y in new[]{sill,apex})
             {
-                var a=new Vector3(x+s*(half+.25f),y+(y>sill?.25f:-.25f),29.2f);at.Add(a);which.Add(w);
+                var a=new Vector3(x+s*(half+.45f),y+(y>sill?.45f:-.45f),29.2f);at.Add(a);which.Add(w);
                 float t=(a.y+.05f)/-ray.y;at.Add(a+ray*t);which.Add(w);
             }
-            void Quad(int a,int b,int c,int d)=>tris.AddRange(new[]{k+a,k+b,k+c,k+a,k+c,k+d});
+            // Looking outwards: the far side is the one that is drawn, so that it is there for an eye within the beam as well.
+            void Quad(int a,int b,int c,int d)=>tris.AddRange(new[]{k+a,k+c,k+b,k+a,k+d,k+c});
             Quad(0,1,3,2);Quad(4,6,7,5);Quad(0,4,5,1);Quad(2,3,7,6);Quad(0,2,6,4);Quad(1,5,7,3);
         }
         var m=new Mesh{name="Moonbeam"};m.SetVertices(at);m.SetUVs(0,which);m.SetTriangles(tris,0);m.RecalculateBounds();return m;

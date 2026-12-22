@@ -66,7 +66,7 @@ Shader "Dungeon/HallBeam"
                 // Followed back along the moon's rays, every point of the beam lies on the window: there it is a plain upright shape.
                 float lean=RAY.y/RAY.z;float mid=i.window.x,half_=i.window.y,sill=i.window.z,top=i.window.w;
                 float3 e=float3(eye.x-mid,eye.y-lean*(eye.z-FROM),eye.z),g=float3(d.x,d.y-lean*d.z,d.z);g=abs(g)<1e-5?1e-5:g;
-                float3 lo=float3(-half_-.35,sill-.35,-30),hi=float3(half_+.35,top+.35,FROM);float3 a=(lo-e)/g,b=(hi-e)/g,n=min(a,b),f=max(a,b);
+                float3 lo=float3(-half_-.45,sill-.45,-30),hi=float3(half_+.45,top+.45,FROM);float3 a=(lo-e)/g,b=(hi-e)/g,n=min(a,b),f=max(a,b);
                 float t0=max(0,max(n.x,max(n.y,n.z))),t1=min(min(f.x,min(f.y,f.z)),stop);if(t1<=t0+.001)return 0;
                 const int STEPS=14;float each=(t1-t0)/STEPS,j=InterleavedGradientNoise(i.clip.xy,0);float sum=0,spring=top-(top-sill)*.33;
                 [loop] for(int s=0;s<STEPS;s++)
