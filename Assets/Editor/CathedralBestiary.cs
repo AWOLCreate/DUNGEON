@@ -281,10 +281,25 @@ public static partial class CathedralBestiary
             // In the flame itself, a little up the staff from the wick; it throws its bearer's shadow, past the pan it stands on.
             var wick=bone("Flame").position;var up=(wick-bone("Staff").position).normalized;
             Lamp(body.transform,bone("Flame"),body.transform.InverseTransformPoint(wick+up*.035f),new Color(1,.72f,.36f),6,1.35f);
+            Nape(body,bone);
             var candle=bone("Flame").GetComponentInChildren<Light>();candle.shadows=LightShadows.Soft;candle.shadowNearPlane=.22f;
             Ok(up.y>.5f && wick.y>1.2f && wick.y<2.4f,$"its candle is on its staff ({bone("Flame").position.y:0.00} m up, {bone("Flame").position.z:0.00} m ahead)");
         });
         return d;
+    }
+    // The hood was cut open at the back of the neck. A roll of the same cloth is let into the opening from the inside.
+    static void Nape(GameObject body,System.Func<string,Transform> bone)
+    {
+        var up=body.transform.up;var back=-body.transform.forward;var at=bone("Head").position+up*.062f+back*.088f;
+        var skin=body.GetComponentsInChildren<SkinnedMeshRenderer>().First(s=>s.sharedMaterials.Any(m=>m && m.name=="Penitent_Robe"));var worn=skin.sharedMesh;
+        // The cloth it is cut from: the robe's own, where it lies nearest on the back.
+        var v=worn.vertices;var uv=worn.uv;int near=0;float least=float.MaxValue;var below=at-up*.20f+back*.30f;
+        for(int i=0;i<v.Length;i++){float d=(skin.transform.TransformPoint(v[i])-below).sqrMagnitude;if(d<least){least=d;near=i;}}
+        var ball=GameObject.CreatePrimitive(PrimitiveType.Sphere);Object.DestroyImmediate(ball.GetComponent<Collider>());ball.name="Nape";
+        var m=Object.Instantiate(ball.GetComponent<MeshFilter>().sharedMesh);m.name="PenitentNape";m.uv=m.vertices.Select(p=>uv[near]+new Vector2(p.x,p.y+p.z*.5f)*.012f).ToArray();m.RecalculateTangents();
+        string to="Assets/Resources/World/Cathedral/Creatures/PenitentNape.asset";var old=AssetDatabase.LoadAssetAtPath<Mesh>(to);if(old){EditorUtility.CopySerialized(m,old);Object.DestroyImmediate(m);m=old;}else AssetDatabase.CreateAsset(m,to);
+        ball.GetComponent<MeshFilter>().sharedMesh=m;ball.GetComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterials.First(x=>x && x.name=="Penitent_Robe");
+        ball.transform.SetPositionAndRotation(at,Quaternion.LookRotation(back,up)*Quaternion.Euler(-24,0,0));ball.transform.localScale=new Vector3(.120f,.120f,.075f);ball.transform.SetParent(bone("Head"),true);
     }
     static MonsterDefinition SluiceEel(Dictionary<string,ItemDefinition> spoils)
     {

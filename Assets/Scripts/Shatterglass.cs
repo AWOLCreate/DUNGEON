@@ -23,14 +23,37 @@ public sealed class Shatterglass : TrapVariant
         whole=w?w.Part("Screen",pane):null;if(!whole)whole=Part(pane,PrimitiveType.Cube,new Vector3(0,1.3f,0),new Vector3(1.6f,2.6f,.05f),"Jade");
         foreach(var r in whole.GetComponentsInChildren<Renderer>(true))r.name="Clue pane";
         broken=w?w.Part("ScreenBroken",pane):null;
-        var l=new GameObject("Clue stain");l.transform.SetParent(transform,false);l.transform.localPosition=new Vector3(0,1.7f,.9f);stain=l.AddComponent<Light>();stain.type=LightType.Point;stain.range=4.6f;stain.intensity=1.7f;stain.shadows=LightShadows.None;
+        var l=new GameObject("Clue stain");l.transform.SetParent(transform,false);l.transform.localPosition=new Vector3(0,1.7f,.9f);stain=l.AddComponent<Light>();stain.type=LightType.Point;stain.range=4.6f;stain.intensity=1.1f;stain.shadows=LightShadows.None;ShadowBudget.Fill.Add(stain);
         stain.color=new[]{new Color(.35f,.75f,1),new Color(.95f,.45f,.35f),new Color(.45f,.95f,.7f),new Color(.95f,.8f,.4f)}[rng.Next(4)];l.AddComponent<NearLight>();
-        // Its colours on the floor, where its pieces will be.
-        for(int k=0;k<7;k++){float a=((float)rng.NextDouble()-.5f)*Fan*1.6f*Mathf.Deg2Rad,d=.9f+(float)rng.NextDouble()*2.6f;var p=Part(transform,PrimitiveType.Cylinder,new Vector3(Mathf.Sin(a)*d,.004f,Mathf.Cos(a)*d),new Vector3(.3f+(float)rng.NextDouble()*.4f,.002f,.2f+(float)rng.NextDouble()*.3f),"Jade",false,new Vector3(0,rng.Next(360),0));p.name="Clue colour";var m=Resources.Load<Material>("World/Cathedral/"+Glass[rng.Next(4)]);if(m)p.GetComponent<Renderer>().sharedMaterial=m;}
+        // What has fallen out of it already lies on the floor, where the rest of it will.
+        Chips(rng);foreach(var r in pane.GetComponentsInChildren<Renderer>(true))Dim(r,.22f);
         var box=pane.gameObject.AddComponent<BoxCollider>();box.center=new Vector3(0,1.3f,-.05f);box.size=new Vector3(1.6f,2.6f,.22f);
         leading=Handle(transform,new Vector3(.95f,1.05f,.25f),"leading","Ease the pane down",2.2f);
         Pose(State);
     }
+    // No daylight behind this one: it glows only a little of itself.
+    static readonly int glow=Shader.PropertyToID("_EmissionColor");static MaterialPropertyBlock block;
+    static void Dim(Renderer r,float share)
+    {
+        block??=new MaterialPropertyBlock();var own=r.sharedMaterials;
+        for(int i=0;i<own.Length;i++)if(own[i] && own[i].HasProperty(glow)){r.GetPropertyBlock(block,i);block.SetColor(glow,own[i].GetColor(glow)*share);r.SetPropertyBlock(block,i);}
+    }
+    // Splinters lying flat in the fan before it, thickest at its foot.
+    void Chips(System.Random rng)
+    {
+        const int count=40;var v=new Vector3[count*3];var n=new Vector3[count*3];var tris=new List<int>[4];for(int k=0;k<4;k++)tris[k]=new List<int>();
+        float R(float a,float b)=>a+(float)rng.NextDouble()*(b-a);
+        for(int i=0;i<count;i++)
+        {
+            float a=R(-.8f,.8f)*Fan*Mathf.Deg2Rad,d=.35f+3.1f*Mathf.Pow(R(0,1),1.5f),size=R(.03f,.10f),turn=R(0,Mathf.PI*2);var at=new Vector3(Mathf.Sin(a)*d+R(-.5f,.5f)*(d<1?1:0),.006f+i*.0002f,Mathf.Cos(a)*d);
+            for(int c=0;c<3;c++){float t=turn-c*Mathf.PI*2/3+R(-.5f,.5f),s=size*R(.6f,1.5f);v[i*3+c]=at+new Vector3(Mathf.Cos(t)*s,0,Mathf.Sin(t)*s);n[i*3+c]=(Vector3.up+new Vector3(R(-.2f,.2f),0,R(-.2f,.2f))).normalized;tris[i%4].Add(i*3+c);}
+        }
+        var mesh=new Mesh{name="Splinters",vertices=v,normals=n,subMeshCount=4};for(int k=0;k<4;k++)mesh.SetTriangles(tris[k],k);mesh.RecalculateBounds();
+        var o=new GameObject("Clue colour");o.transform.SetParent(transform,false);o.AddComponent<MeshFilter>().sharedMesh=mesh;var r=o.AddComponent<MeshRenderer>();r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        var m=new Material[4];for(int k=0;k<4;k++){m[k]=Resources.Load<Material>("World/Cathedral/"+Glass[k]);if(!m[k])m[k]=Resources.Load<Material>("Hunt/Jade");}
+        r.sharedMaterials=m;Dim(r,.12f);chips=mesh;
+    }
+    Mesh chips;void OnDestroy(){if(chips)Destroy(chips);}
     public static readonly string[] Glass={"GlassBlue","GlassRed","GlassGreen","GlassGold"};
     protected override void OnEnable(){base.OnEnable();Stimulus.Raised+=Heard;}
     protected override void OnDisable(){base.OnDisable();Stimulus.Raised-=Heard;}
@@ -49,7 +72,7 @@ public sealed class Shatterglass : TrapVariant
         {
             Strain=Mathf.Max(0,Strain-Time.deltaTime*.22f);
             float s=Mathf.Clamp01(Strain);pane.localRotation=Quaternion.Euler(-7+Mathf.Sin(Time.time*61)*.7f*s,Mathf.Sin(Time.time*47)*.35f*s,0);
-            stain.intensity=1.7f*(1+s*(.5f+.8f*Mathf.PerlinNoise(Time.time*18,0)));
+            stain.intensity=1.1f*(1+s*(.5f+.8f*Mathf.PerlinNoise(Time.time*18,0)));
             if(s>.3f && Time.time>=nextHum){nextHum=Time.time+Mathf.Lerp(1.1f,.35f,s);AudioCuePlayer.Play("GlassHum",pane.position+Vector3.up*1.3f,Bus.Environment,.25f+.5f*s);}
             if(!Host)return;
             if(Strain>=1)Fire(roused==""?"noise":roused);

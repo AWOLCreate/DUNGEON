@@ -41,7 +41,7 @@ public sealed partial class SeaBishop
         risen=Instantiate(risen);risen.name="SeaBishop";
         manBody=Instantiate(model.visual,transform.position,transform.rotation,transform);manBody.name="Body";
         manMotion=new MonsterMotion(manBody,risen);manSkin=manBody.GetComponentsInChildren<Renderer>(true);foreach(var r in manSkin)r.enabled=false;
-        manLight=new GameObject("His light").AddComponent<Light>();manLight.transform.SetParent(manMotion.Joint("Head")??manBody.transform,false);manLight.type=LightType.Point;manLight.color=new Color(.35f,1,.85f);manLight.range=7;manLight.intensity=0;manLight.shadows=LightShadows.None;LightLife.Skip.Add(manLight);
+        manLight=new GameObject("His light").AddComponent<Light>();manLight.transform.SetParent(manMotion.Joint("Head")??manBody.transform,false);manLight.type=LightType.Point;manLight.color=new Color(.35f,1,.85f);manLight.range=7;manLight.intensity=0;manLight.shadows=LightShadows.None;ShadowBudget.Fill.Add(manLight);LightLife.Skip.Add(manLight);
         if(manBody.TryGetComponent<TideSway>(out var sway))sway.Bind(manBody);
     }
     // In the dark: the middle of the basin, everybody before it at a distance, nobody in the way of the light.

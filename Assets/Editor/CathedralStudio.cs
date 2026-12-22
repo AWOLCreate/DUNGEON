@@ -34,6 +34,7 @@ public static class CathedralStudio
         var asked=Arg("-close","");if(asked!=""){var p=asked.Split(':');return (p[0],float.Parse(p[1]));}
         return who switch{"Crab"=>("Horn",3.4f),"SeaBishop"=>("Head",1.5f),"Relicback"=>("Vessel",.95f),"Penitent"=>("Head",.75f),"SluiceEel"=>("Snout",.8f),"Immured"=>("Head",.8f),"VigilSaint"=>("Head",.9f),_=>("Bell",.7f)};
     }
+    static Vector3 Way(string s){var p=s.Split(',').Select(float.Parse).ToArray();return new(p[0],p[1],p[2]);}
     static void One(string who)
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -66,12 +67,12 @@ public static class CathedralStudio
         var floor=GameObject.CreatePrimitive(PrimitiveType.Plane);floor.transform.localScale=Vector3.one*size*2;floor.transform.position=Vector3.up*Mathf.Min(0,box.min.y);
         var slate=new Material(Shader.Find("Universal Render Pipeline/Lit"));slate.SetColor("_BaseColor",new Color(.14f,.15f,.16f));slate.SetFloat("_Smoothness",.1f);floor.GetComponent<Renderer>().sharedMaterial=slate;
         var volume=new GameObject("Finish").AddComponent<Volume>();volume.isGlobal=true;var look=ScriptableObject.CreateInstance<VolumeProfile>();volume.sharedProfile=look;look.Add<Tonemapping>(true).mode.Override(TonemappingMode.Neutral);var glare=look.Add<Bloom>(true);glare.intensity.Override(.35f);glare.threshold.Override(1.1f);
-        var cam=new GameObject("Camera").AddComponent<Camera>();cam.nearClipPlane=.03f;cam.farClipPlane=size*20+10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.17f,.18f,.19f);cam.fieldOfView=26;
+        var cam=new GameObject("Camera").AddComponent<Camera>();cam.nearClipPlane=.03f;cam.farClipPlane=size*20+10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.012f,.013f,.016f);cam.fieldOfView=26;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;cam.GetUniversalAdditionalCameraData().antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         var clay=new Material(Shader.Find("Universal Render Pipeline/Lit"));clay.SetColor("_BaseColor",new Color(.5f,.5f,.5f));clay.SetFloat("_Smoothness",.3f);clay.SetFloat("_Cull",0);
         var (bone,near)=Close(who);var joint=stone && stone.head?stone.head:body.GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name==bone);
         var views=new List<(Vector3 way,Vector3 at,float reach)>{(new(.55f,.22f,1),at,size),(new(-1,.12f,.15f),at,size),(new(-.5f,.4f,-1),at,size)};
-        if(joint)views.Add((new(.42f,.10f,1),joint.position+Vector3.up*(who=="VigilSaint"?.12f:0),near*.5f));
+        if(joint)views.Add((Way(Arg("-closeway",".42,.10,1")),joint.position+Vector3.up*(who=="VigilSaint"?.12f:0),near*.5f));
         var sheet=new Texture2D(W*views.Count,H*2,TextureFormat.RGB24,false);var own=skins.Select(r=>r.sharedMaterials).ToArray();
         for(int row=0;row<2;row++)
         {

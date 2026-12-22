@@ -13,7 +13,7 @@ public sealed class Relicback : MonoBehaviour
     public static readonly List<Relicback> All=new();
     [Tooltip("What its vessel takes before it breaks.")] public float vesselHealth=55;
     [Tooltip("Share of a blow that gets into the vessel while it is shut.")] [Range(0,1)] public float shutKeeps=.1f;
-    [Tooltip("It draws itself in when somebody comes this near and it has not been noticed; it comes out at the second distance.")] public float wary=9,spring=1.9f;
+    [Tooltip("It draws itself in when somebody comes this near: further than it can see (its sight is 10), or it would be up and after them first; it comes out at the second distance.")] public float wary=13,spring=1.9f;
     public bool Hiding=>hideUntil>Time.time;
     public bool Bare {get;private set;}
     public int Hides {get;private set;}

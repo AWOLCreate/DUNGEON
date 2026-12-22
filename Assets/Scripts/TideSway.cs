@@ -262,12 +262,10 @@ public sealed class TideSway : MonoBehaviour
         var l=lines[UnityEngine.Random.Range(0,lines.Count)];if(l.feel.heavy>1.3f)return;var p=l.at[^1]+UnityEngine.Random.insideUnitSphere*.05f;
         drip.Emit(new ParticleSystem.EmitParams{position=p,velocity=(l.at[^1]-l.was[^1])/Tick*.6f+Vector3.down*.2f,startSize=UnityEngine.Random.Range(.012f,.026f),startLifetime=1.1f,startColor=new Color(.62f,.78f,.78f,.55f)},1);
     }
-    static Material drops;
     ParticleSystem Drops()
     {
         var o=new GameObject("Drips");o.transform.SetParent(transform,false);var p=o.AddComponent<ParticleSystem>();var main=p.main;main.playOnAwake=false;main.simulationSpace=ParticleSystemSimulationSpace.World;main.gravityModifier=1;main.maxParticles=120;
         var emission=p.emission;emission.enabled=false;var shape=p.shape;shape.enabled=false;var r=o.GetComponent<ParticleSystemRenderer>();r.renderMode=ParticleSystemRenderMode.Stretch;r.velocityScale=.035f;r.lengthScale=1;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        if(!drops){var s=Shader.Find("Universal Render Pipeline/Particles/Unlit");if(s){drops=new Material(s){name="Drip"};drops.SetFloat("_Surface",1);drops.SetFloat("_ZWrite",0);drops.SetInt("_SrcBlend",(int)UnityEngine.Rendering.BlendMode.SrcAlpha);drops.SetInt("_DstBlend",(int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);drops.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");drops.renderQueue=3000;}}
-        if(drops)r.sharedMaterial=drops;return p;
+        r.sharedMaterial=SeaFoam.Soft;return p;
     }
 }

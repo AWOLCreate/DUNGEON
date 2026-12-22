@@ -244,7 +244,7 @@ public static class CathedralRooms
                 Floor((x,z)=>{float X=x*hand,u=Mathf.Abs(x),v=Mathf.Abs(z);
                     if(u>=5 || v>=5)return 0;
                     if(u>=3 || v>=3)return z<-3?Down(X+3,.7f):-.7f;
-                    return -.7f+(z>1.5f?Down(X+3,.7f):-.7f);});
+                    return -.7f+(z>1?Down(X+3,.7f):-.7f);});    // two metres wide: any narrower and a room set askew loses its way down
                 if(hx>=10 && hz>=10)foreach(int a in new[]{-1,1})Try("Saint",a*(hx-1.5f),a*(hz-3.4f),-a*90);
                 Saint("Pointing Hushing",Corner(-hand,1));Saint("Opened",Corner(hand,-1));
                 break;

@@ -18,11 +18,12 @@ public sealed partial class KistaWorld
         var prefab=Resources.Load<GameObject>(MarbleStatue.Folder+key);if(!prefab)return false;
         var o=Instantiate(prefab,group,false);o.name=key;o.transform.localPosition=at;o.transform.localRotation=Quaternion.Euler(0,yaw,0);o.transform.localScale*=scale;return true;
     }
-    Light Glimmer(Vector3 at,Color c,float range,float power)
+    // fill: it stands for no flame, lamp or window, only for how light the place is.
+    Light Glimmer(Vector3 at,Color c,float range,float power,bool fill=false)
     {
         var o=new GameObject("Glow");o.transform.SetParent(group,false);o.transform.localPosition=at;
         var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=c;l.range=range;l.intensity=power;l.shadows=LightShadows.None;
-        o.AddComponent<NearLight>();return l;
+        o.AddComponent<NearLight>();if(fill)ShadowBudget.Fill.Add(l);return l;
     }
     // The light behind a stained window. It looks the way its colour falls into the hall, and VolumetricShafts draws the fall.
     void Stained(Vector3 at,Vector3 way,Color c,float range,float power,float within=30){var l=Glimmer(at,c,range,power);l.name="Stained light";l.transform.localRotation=Quaternion.LookRotation(way);l.GetComponent<NearLight>().within=within;}
@@ -57,7 +58,7 @@ public sealed partial class KistaWorld
             float tall=b.key=="Pier"?r.height-b.at.y:b.height;
             Box(b.at+Vector3.up*tall*.5f,new(b.width,tall,b.depth),b.yaw);
             // A leaded screen is seen from both sides.
-            if(b.key=="Glass"){Piece(b.key,b.at,b.yaw+180);Glimmer(b.at+Quaternion.Euler(0,b.yaw,0)*Vector3.forward+Vector3.up*2.2f,Stain[dice.Next(Stain.Length)],6,1.6f);}
+            if(b.key=="Glass"){Piece(b.key,b.at,b.yaw+180);Glimmer(b.at+Quaternion.Euler(0,b.yaw,0)*Vector3.forward+Vector3.up*2.2f,Stain[dice.Next(Stain.Length)],6,1.6f,true);}
             if(b.key=="Candles")
             {
                 var stand=new GameObject("Candle stand");stand.transform.SetParent(group,false);stand.transform.localPosition=b.at;stand.transform.localRotation=Quaternion.Euler(0,b.yaw,0);
@@ -78,7 +79,7 @@ public sealed partial class KistaWorld
         }
         var tone=System.Array.Find(biome.regions,g=>g.id==r.region);
         if(tone!=null)for(int k=-1;k<=1;k+=2)
-            Glimmer(new Vector3(k*s.hx*.45f,Mathf.Clamp(r.height-1.2f,2.4f,5),-k*s.hz*.3f),tone.light,Mathf.Max(s.hx,s.hz)*1.4f,r.region=="crypt"?7:8.5f);
+            Glimmer(new Vector3(k*s.hx*.45f,Mathf.Clamp(r.height-1.2f,2.4f,5),-k*s.hz*.3f),tone.light,Mathf.Max(s.hx,s.hz)*1.4f,r.region=="crypt"?7:8.5f,true);
     }
     // Past the first few rooms no passage of the cathedral is dry: a skin of water lies over its floor and runs the way the
     // floor falls. It slows nobody; feet sound in it, and it keeps no blood.

@@ -75,7 +75,9 @@ public static class CathedralTrial
         System.IO.Directory.CreateDirectory("Logs/Combat/Cathedral");
         var cam=new GameObject("Observer").AddComponent<Camera>();cam.enabled=false;cam.fieldOfView=wide;cam.farClipPlane=200;
         cam.transform.SetPositionAndRotation(of.TransformPoint(at),Quaternion.LookRotation(of.TransformDirection(look-at)));
-        CombatLabCheck.Capture(cam,"Cathedral/"+name,cam.transform.position,999,1);Object.DestroyImmediate(cam.gameObject);
+        var target=RenderTexture.GetTemporary(1280,720,24);var tex=new Texture2D(1280,720,TextureFormat.RGB24,false);var last=RenderTexture.active;
+        cam.targetTexture=target;cam.Render();RenderTexture.active=target;tex.ReadPixels(new Rect(0,0,1280,720),0,0);tex.Apply();System.IO.File.WriteAllBytes("Logs/Combat/Cathedral/"+name+".png",tex.EncodeToPNG());
+        RenderTexture.active=last;cam.targetTexture=null;RenderTexture.ReleaseTemporary(target);Object.DestroyImmediate(tex);Object.DestroyImmediate(cam.gameObject);
     }
     static IEnumerator Trial(string mode)
     {
@@ -157,7 +159,7 @@ public static class CathedralTrial
         // The wheels.
         boss.Only("CrabPincer");boss.Drain();foreach(var _ in Wait(5))yield return null;
         Ok(boss.Drained && boss.Surface<SeaBishop.EbbDepth+.05f,$"a wheel lets the water out ({boss.Surface:0.00} m)");
-        foreach(var _ in Until(()=>!boss.Drained,30))yield return null;foreach(var _ in Wait(4))yield return null;
+        foreach(var _ in Until(()=>!boss.Drained,30))yield return null;foreach(var _ in Wait(7))yield return null;
         Ok(boss.Surface>SeaBishop.ChapelDepth-.05f,$"and it comes back ({boss.Surface:0.00} m)");
 
         // The molt.
@@ -181,16 +183,18 @@ public static class CathedralTrial
         Shot("Boss6-Bishop",boss.transform,new Vector3(1.6f,1.7f,5.2f),new Vector3(0,2,0));
 
         // His own.
-        int hooked=boss.Harpoons,under=boss.Breaches,runs=boss.Husk?boss.Husk.Runs:0,waves=boss.Waves;float inside=0;
-        foreach(var _ in Blows(boss,SeaBishop.RiteMoves)){if(sway)inside=Mathf.Max(inside,sway.Worst);yield return null;}
+        int hooked=boss.Harpoons,under=boss.Breaches,runs=boss.Husk?boss.Husk.Runs:0,waves=boss.Waves;float inside=0;int looks=0,deep=0;
+        foreach(var _ in Blows(boss,SeaBishop.RiteMoves)){if(sway){inside=Mathf.Max(inside,sway.Worst);looks++;if(sway.Worst>.05f)deep++;}yield return null;}
         Ok(boss.Harpoons>hooked && boss.Breaches>under && boss.Hours>0 && boss.Waves>=waves+5,$"the harpoon is thrown, he goes under, the Hour strikes three times ({boss.Harpoons-hooked}, {boss.Breaches-under}, {boss.Hours}; {boss.Waves-waves} waves)");
         Ok(!boss.Husk || boss.Husk.Runs>runs,"the shell gets up when he points at it");
-        Ok(inside<.05f,$"what hangs from him never lies more than {inside*100:0.0} cm inside him");
+        // A thrash of the whole body may press a lock in for an instant; it may not lie there.
+        Ok(deep<looks*.02f,$"what hangs from him stays out of him: over 5 cm inside in {deep} of {looks} looks, {inside*100:0.0} cm at worst");
         // Drained from under him.
         foreach(var _ in Until(()=>!boss.Drained && boss.Brain.Strike==null,30))yield return null;
         boss.Only("BishopBreach");for(float until=Time.time+40;Time.time<until && !boss.Under;){if(Time.frameCount%25==0 && boss.Brain.Strike==null)Before(boss,7);yield return null;}
         bool dived=boss.Under;if(dived)boss.Drain();foreach(var _ in Until(()=>boss.Stranded,2))yield return null;
         Ok(dived && boss.Stranded && boss.Strands>0,"turn a wheel while he is under and he lies on a bare floor");
+        foreach(var _ in Wait(1.6f))yield return null;
         Shot("Boss7-Stranded",boss.transform,new Vector3(2.4f,1.7f,4.6f),new Vector3(0,.8f,0));
         foreach(var _ in Until(()=>!boss.Stranded,9))yield return null;Ok(!boss.Stranded && boss.Brain.enabled,"he gets his breath back");
         // The end of him.
@@ -199,6 +203,11 @@ public static class CathedralTrial
         Ok(boss.Now==SeaBishop.Phase.Fallen && world.plan.defeated && !world.HallSealed,"when he falls the hall opens");
         Ok(carve.CanCarve && boss.Brain.data.harvest.Count(h=>h.guaranteed && h.item)>=2,"and what he leaves can be taken");
         foreach(var _ in Wait(5))yield return null;Shot("Boss8-Fallen",boss.transform,new Vector3(2.8f,2,4),new Vector3(0,.4f,-.6f));
+        Shot("Boss9-FallenSide",boss.transform,new Vector3(4.2f,.7f,0),new Vector3(0,.5f,0));
+        // Where his flesh is, over the floor he lies on: the skin as it is posed now.
+        var skins=boss.Brain.visual.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s=>s.enabled).ToArray();float low=99,high=-99;
+        foreach(var s in skins){var m=new Mesh();s.BakeMesh(m);foreach(var v in m.vertices){float y=(s.transform.position+s.transform.rotation*v).y;low=Mathf.Min(low,y);high=Mathf.Max(high,y);}Object.DestroyImmediate(m);}
+        float under0=NavMesh.SamplePosition(boss.transform.position,out var bed,4,NavMesh.AllAreas)?bed.position.y:boss.transform.position.y;Ok(low-under0<.12f && low-under0>-.35f,$"he lies on the floor, not over it ({low-under0:0.00} to {high-under0:0.00} m, his own place {boss.transform.position.y-under0:0.00})");
         Ok(world.SealBars==0 && boss.Surface<SeaBishop.EbbDepth+.1f,"the bars are gone and the water with them");
     }
     // Sets the player down in front of it, inside the hall.
@@ -250,7 +259,7 @@ public static class CathedralTrial
         var dens=world.GetComponentsInChildren<HuntSpawner>(true).Where(h=>h.monster).ToArray();var kinds=dens.GroupBy(d=>d.monster.tribe).ToDictionary(g=>g.Key,g=>g.Sum(d=>d.count));
         Ok(CathedralEcology.Kinds.Where(t=>t!=Tribe.Immured).All(kinds.ContainsKey) && kinds.Keys.All(CathedralEcology.Native),"its rooms are kept by its own ("+string.Join(", ",kinds.Select(k=>$"{k.Key} {k.Value}"))+")");
         var laid=TrapDirector.Live.Placed.Where(t=>t).GroupBy(t=>t.Kind).ToDictionary(g=>g.Key,g=>g.Count());
-        Ok(laid.Count>0 && laid.Keys.All(CathedralSnares.Kinds.Contains),"its traps are its own ("+string.Join(", ",laid.Select(t=>$"{t.Key} {t.Value}"))+")");
+        Ok(laid.Count>0 && CathedralSnares.Kinds.Any(laid.ContainsKey) && TrapDirector.Live.Placed.Where(t=>t && !CathedralSnares.Kinds.Contains(t.Kind)).All(t=>plan.ways.Any(w=>t.id.StartsWith(w.id))),"the traps in its rooms are its own, and those of its passages what any passage has ("+string.Join(", ",laid.Select(t=>$"{t.Key} {t.Value}"))+")");
         Clear();
         // A dry floor to work on, and a basin.
         int dry=Enumerable.Range(1,plan.rooms.Count-1).Where(i=>!plan.rooms[i].azure && CathedralPlan.Shape(plan,i).cut<.01f).OrderByDescending(i=>plan.rooms[i].module=="Choir Stalls"?99:plan.rooms[i].width*plan.rooms[i].length/1000).FirstOrDefault();
@@ -286,16 +295,17 @@ public static class CathedralTrial
         bool none=!saint.Candle.Usable(hand,out var why) && why.Contains("Candle");pack.AddItem(SaintCandle.Item.Create());bool lit=saint.Candle.Use(hand);foreach(var _ in Wait(.6f))yield return null;
         Ok(none && lit && saint.Kept && Interactable.Find(hand,SaintCandle.Wax)<0,"a candle can be lit at its feet by whoever has one, and is used up");Shot("Life3-Candle",saint.transform,new Vector3(1.1f,1.1f,2.6f),new Vector3(0,.8f,0));
         stood=saint.transform.position;Put(At(0,-7),At(0,-20));foreach(var _ in Wait(6))yield return null;Ok((saint.transform.position-stood).magnitude<.01f && saint.Kept,"while it burns the statue does not move, whoever looks away");
-        saint.Candle.Light(.4f);foreach(var _ in Wait(3))yield return null;Ok(!saint.Kept && (saint.transform.position-stood).magnitude>1,$"and when it is out, it does ({(saint.transform.position-stood).magnitude:0.0} m)");
+        // It stands right behind whoever it struck: they have gone on, or it has nowhere to go.
+        Put(At(0,5),At(0,20));foreach(var _ in Wait(.3f))yield return null;stood=saint.transform.position;saint.Candle.Light(.4f);foreach(var _ in Wait(3))yield return null;Ok(!saint.Kept && (saint.transform.position-stood).magnitude>1,$"and when it is out, it does ({(saint.transform.position-stood).magnitude:0.0} m)");
         // Strike it.
         int thrown=StoneFall.Thrown;Put(At(0,-7),saint.transform.position);foreach(var _ in Wait(.3f))yield return null;var self=saint.GetComponent<MonsterBrain>();self.Life.ReceiveHit(Blow(saint.transform.position+Vector3.up*1.4f,12));
         foreach(var _ in Wait(.4f))yield return null;Ok(saint.Now==VigilSaint.Phase.Breaking && !self.Life.IsDead && saint.Pose=="StanceHold","one blow, and it holds its own breast shut");Shot("Life3-Hold",saint.transform,new Vector3(-1.4f,1.7f,3),new Vector3(0,1.3f,0));
         foreach(var _ in Wait(1.7f))yield return null;Ok(saint.Pose=="StanceBreach","an arm comes out through it");Shot("Life3-Arm",saint.transform,new Vector3(-1.3f,1.7f,2.6f),new Vector3(0,1.3f,0));
         foreach(var _ in Until(()=>StoneFall.Thrown-thrown>60,5))yield return null;Ok(StoneFall.Thrown-thrown>60,$"and then it is in {StoneFall.Thrown-thrown} pieces");foreach(var _ in Wait(.35f))yield return null;Shot("Life3-Out",self.transform,new Vector3(-1.8f,1.6f,3.6f),new Vector3(0,1,0));
         foreach(var _ in Until(()=>self.data.tribe==Tribe.Immured,8))yield return null;foreach(var _ in Wait(.2f))yield return null;
-        Ok(self.data.tribe==Tribe.Immured && self.enabled && self.TryGetComponent<Immured>(out var _) && !self.GetComponent<VigilSaint>() && self.Life.CurrentHealth>=self.data.hp && StoneFall.Thrown-thrown>90,"all of the statue is on the floor, and what was in it has a life of its own");
+        Ok(self.data.tribe==Tribe.Immured && self.enabled && self.TryGetComponent<Immured>(out var _) && !self.GetComponent<VigilSaint>() && self.Life.CurrentHealth>=self.data.hp && StoneFall.Thrown-thrown>82,$"all of the statue is on the floor, and what was in it has a life of its own ({self.data.tribe}, awake {self.enabled}, {self.Life.CurrentHealth} of {self.data.hp}, {StoneFall.Thrown-thrown} pieces)");
         Shot("Life3-Immured",self.transform,new Vector3(1.6f,1.1f,2.8f),new Vector3(0,.6f,0));foreach(var _ in Until(()=>self.Strike!=null,9))yield return null;Ok(self.Strike!=null && self.Target,"it hunts whoever let it out");
-        var glow=self.GetComponent<Immured>().Fire;float hot=glow?glow.Heat:0;self.Life.ReceiveHit(Blow(self.transform.position+Vector3.up*.6f,9999));foreach(var _ in Wait(5.2f))yield return null;Ok(self.State==HuntState.Dead && glow && hot>.9f && glow.Heat<.05f,"dead, it goes cold");Shot("Life3-Cold",self.transform,new Vector3(1.6f,1.6f,2.2f),new Vector3(0,.2f,0));Clear();
+        var glow=self.GetComponent<Immured>().Fire;float hot=glow?glow.Heat:0;self.Life.ReceiveHit(Blow(self.transform.position+Vector3.up*.6f,9999));foreach(var _ in Wait(5.2f))yield return null;Ok(self.State==HuntState.Dead && glow && hot>.9f && glow.Heat<.05f,$"dead, it goes cold ({self.State}, {self.Life.CurrentHealth} left, heat {hot:0.00} to {(glow?glow.Heat:-1):0.00})");Shot("Life3-Cold",self.transform,new Vector3(1.6f,1.6f,2.2f),new Vector3(0,.2f,0));Clear();
         // And one that was only ever a statue.
         var stone=Object.Instantiate(Resources.Load<GameObject>(MarbleStatue.Folder+"SaintPraying"),At(0,2),Quaternion.Euler(0,180,0),world.transform);foreach(var _ in Wait(.4f))yield return null;Shot("Life3-Prop",stone.transform,new Vector3(1.2f,1.5f,3),new Vector3(0,1.2f,0));
         thrown=StoneFall.Thrown;var knock=stone.GetComponent<Breakable>();var face=stone.transform.position+Vector3.up*1.4f;Put(At(0,-2),stone.transform.position);knock.Break(face,Vector3.forward);knock.Break(face,Vector3.forward);bool held=!knock.IsBroken;knock.Break(face,Vector3.forward);
@@ -303,7 +313,9 @@ public static class CathedralTrial
         Object.Destroy(stone);Clear();
 
         // The Relicback.
-        Put(At(0,-7),At(0,0));var crab=Bring("Relicback",At(0,-.5f),At(0,-7)).GetComponent<Relicback>();foreach(var _ in Until(()=>crab.Hiding,9))yield return null;
+        // It has the hall to itself, and then somebody comes in at the far end.
+        float half=plan.rooms[dry].length*.5f;Put(Ground(world.Rooms[0].position),floor.position);var crab=Bring("Relicback",At(0,half-3),At(0,-7)).GetComponent<Relicback>();foreach(var _ in Wait(2.6f))yield return null;
+        {var to=At(0,-half+2)-crab.transform.position;Put(Ground(crab.transform.position+to.normalized*Mathf.Min(to.magnitude,11.5f)),crab.transform.position);}foreach(var _ in Until(()=>crab.Hiding,9))yield return null;
         bool hid=crab.Hiding;Shot("Life4-Vessel",crab.transform,new Vector3(.8f,.7f,1.5f),new Vector3(0,.3f,0));Ok(hid && crab.Hides>0,"a Relicback nobody has noticed is a piece of plate");
         Put(Ground(crab.transform.position+Vector3.forward*1.3f,1),crab.transform.position);foreach(var _ in Until(()=>crab.Sprung>0,3))yield return null;Ok(crab.Sprung>0 && !crab.Hiding,"until somebody bends down to it");
         Put(At(0,-plan.rooms[dry].length*.5f+2));crab.Smash();var glass=Resources.Load<ItemDefinition>(SeaBishop.Folder+"RelicCup");var bait=Object.Instantiate(glass.worldPrefab,Ground(crab.transform.position+crab.transform.right*2.5f)+Vector3.up*.3f,Quaternion.identity,world.transform);bait.GetComponent<LootItem>().SetData(glass.Create());

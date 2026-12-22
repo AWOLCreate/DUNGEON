@@ -59,7 +59,8 @@ public sealed class MonsterMotion
     // A caller that knows better than the table says how long the change blends (settle, in seconds).
     public void Play(string id,float progress=-1,float speed=1,float settle=-1)
     {
-        var clip=clips[id];
+        // One that only ever stands (a Vigil Saint) has no motion for this.
+        if(!clips.TryGetValue(id,out var clip))return;
         if(playing!=id)
         {
             for(int i=0;i<joints.Length;i++)

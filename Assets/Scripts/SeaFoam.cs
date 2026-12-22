@@ -16,14 +16,18 @@ public static class SeaFoam
         for(int y=0;y<n;y++)for(int x=0;x<n;x++){float d=new Vector2((x+.5f)/n*2-1,(y+.5f)/n*2-1).magnitude;float a=Mathf.Clamp01(1-d);px[x+y*n]=new Color32(255,255,255,(byte)(a*a*(3-2*a)*255));}
         t.SetPixels32(px);t.Apply(false,true);return t;
     }
+    // What every drop and wisp is drawn with: it takes its light from what is near.
+    public static Material Soft
+    {
+        get{if(!soft){var s=Resources.Load<Shader>("Shaders/SeaMist");soft=new Material(s?s:HuntCue.Ink.shader){name="Sea spray",hideFlags=HideFlags.DontSave,mainTexture=Blot()};}return soft;}
+    }
     static ParticleSystem Emitter(string name,int most,float gravity,ParticleSystemRenderMode mode)
     {
-        if(!soft)soft=new Material(HuntCue.Ink){name="Sea spray",hideFlags=HideFlags.DontSave,mainTexture=Blot()};
         var p=new GameObject(name).AddComponent<ParticleSystem>();p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=p.main;main.maxParticles=most;main.simulationSpace=ParticleSystemSimulationSpace.World;main.gravityModifier=gravity;main.playOnAwake=false;
         var emission=p.emission;emission.enabled=false;var shape=p.shape;shape.enabled=false;
         var fade=p.colorOverLifetime;fade.enabled=true;var g=new Gradient();g.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(.8f,.4f),new GradientAlphaKey(0,1)});fade.color=g;
-        var r=p.GetComponent<ParticleSystemRenderer>();r.sharedMaterial=soft;r.renderMode=mode;r.lengthScale=1.2f;r.velocityScale=.035f;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.maxParticleSize=3;
+        var r=p.GetComponent<ParticleSystemRenderer>();r.sharedMaterial=Soft;r.renderMode=mode;r.lengthScale=1.2f;r.velocityScale=.035f;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.maxParticleSize=3;
         p.Play();return p;
     }
     // Water thrown up from a place: how wide, how high, how much of it.
@@ -47,8 +51,9 @@ public static class SeaFoam
         var c=tint??new Color(.62f,.76f,.76f,.14f);
         for(int i=0;i<count;i++)
         {
-            var o=UnityEngine.Random.insideUnitSphere*radius;o.y=Mathf.Abs(o.y)*.5f;
-            mist.Emit(new ParticleSystem.EmitParams{position=at+o,velocity=new Vector3(o.x*.3f,UnityEngine.Random.Range(.15f,.6f),o.z*.3f),startLifetime=UnityEngine.Random.Range(1.2f,2.6f),startSize=radius*UnityEngine.Random.Range(.6f,1.3f),startColor=c},1);
+            // It stands on the water, not half in it: the surface would cut it off in a line.
+            float size=radius*UnityEngine.Random.Range(.6f,1.3f);var o=UnityEngine.Random.insideUnitSphere*radius;o.y=Mathf.Abs(o.y)*.5f;
+            mist.Emit(new ParticleSystem.EmitParams{position=at+o+Vector3.up*(size*.42f),velocity=new Vector3(o.x*.3f,UnityEngine.Random.Range(.15f,.6f),o.z*.3f),startLifetime=UnityEngine.Random.Range(1.2f,2.6f),startSize=size,startColor=c},1);
         }
     }
     // The transparent water the pools use, one copy for everything that moves (its own colour through a property block).

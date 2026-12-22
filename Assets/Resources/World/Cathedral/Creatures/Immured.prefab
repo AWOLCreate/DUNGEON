@@ -138,7 +138,7 @@ GameObject:
   - component: {fileID: 1162173225171003964}
   - component: {fileID: 4154875391200946673}
   - component: {fileID: 3769038152297518277}
-  - component: {fileID: 1215506094438125762}
+  - component: {fileID: 2053152338487135487}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -469,7 +469,7 @@ MonoBehaviour:
   draught: 0.44
   loosened: 0.85
   reach: 48
---- !u!114 &1215506094438125762
+--- !u!114 &2053152338487135487
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
