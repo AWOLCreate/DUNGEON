@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(-190)]
 public sealed partial class DungeonParty : MonoBehaviour
 {
-    const int Port=27841, Protocol=809;
+    const int Port=27841, Protocol=810;
     const string Camp="CampScene",Dungeon="DungeonScene",Guild="GuildScene";
     static DungeonParty live;
     public static bool Guest=>live && live.server!=null;

@@ -378,7 +378,10 @@ public sealed class ContractTracker : MonoBehaviour
         }
         if(w.plan.defeated)
         {
-            var boss=DestinationDefinition.All().FirstOrDefault(d=>d.id==dest)?.biome?.boss;
+            // The place one is in. Looking for it among all of them reads every place and every creature there is, which held the game
+            // still for a second or more just as the boss fell.
+            var here=DestinationDefinition.Active;if(!here || here.id!=dest)here=DestinationDefinition.All().FirstOrDefault(d=>d.id==dest);
+            var boss=here?here.biome?.boss:null;
             GuildContracts.Record(ContractKind.BossContract,dest,boss?boss.tribe.ToString():"","boss:"+exp);
         }
         foreach(var s in Interactable.All.OfType<SecretCache>())

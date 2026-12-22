@@ -29,12 +29,6 @@ public static class SovereignImport
         var sheet=JsonUtility.FromJson<Sheet>(File.ReadAllText(Deep+"Authored.json"));
         Model(Fbx,true);Model(ShadeFbx,false);
         var paint=Looks();
-        foreach(string tune in new[]{"Regent_0.wav","Unbound_0.wav"})
-        {
-            AssetDatabase.ImportAsset(Deep+tune);
-            var a=(AudioImporter)AssetImporter.GetAtPath(Deep+tune);var how=a.defaultSampleSettings;
-            how.loadType=AudioClipLoadType.CompressedInMemory;how.compressionFormat=AudioCompressionFormat.Vorbis;how.quality=.7f;a.defaultSampleSettings=how;a.SaveAndReimport();
-        }
         Light();
         var body=Body(paint);
         Shade(body);

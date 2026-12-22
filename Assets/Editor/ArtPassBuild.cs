@@ -10,7 +10,7 @@ using UnityEngine;
 public static class ArtPassBuild
 {
     const string Tex="Assets/Resources/Art/Textures/",Mats="Assets/Resources/Art/Materials/";
-    static readonly string[] Sets={"Camp"};
+    static readonly string[] Sets={"Camp","Core"};
 
     // name, texture (null for a flat colour), tint, smoothness, emission (black for none), double sided
     static readonly (string name,string tex,Color tint,float gloss,Color glow,bool both)[] Surfaces=
@@ -108,8 +108,23 @@ public static class ArtPassBuild
             mi.SaveAndReimport();
             models++;
         }
+        Guide();
         AssetDatabase.SaveAssets();
         Debug.Log($"ART materials {made}, models {models}");
         if(Application.isBatchMode)EditorApplication.Exit(made>0?0:1);
+    }
+
+    // The guide marker and the stop icons: white on clear, tinted in code, seen from far away, so with mipmaps.
+    static void Guide()
+    {
+        foreach(var path in Directory.GetFiles("Assets/Resources/UI/Guide","*.png"))
+        {
+            var ti=(TextureImporter)AssetImporter.GetAtPath(path.Replace('\\','/'));
+            ti.textureType=TextureImporterType.Default;ti.sRGBTexture=true;
+            ti.alphaIsTransparency=true;ti.npotScale=TextureImporterNPOTScale.None;
+            ti.mipmapEnabled=true;ti.filterMode=FilterMode.Trilinear;ti.wrapMode=TextureWrapMode.Clamp;
+            ti.textureCompression=TextureImporterCompression.Uncompressed;
+            ti.SaveAndReimport();
+        }
     }
 }

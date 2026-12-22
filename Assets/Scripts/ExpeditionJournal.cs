@@ -165,6 +165,12 @@ public sealed class ExpeditionJournal:MonoBehaviour
     static ExpeditionJournal live;
     void Awake()=>live=this;
     public static void Show(int page){if(live)live.OpenAt(page);}
+    // The camp's pages, and the stop menus' way in and out (HubStop, HubMenu).
+    public const int Build=0,Warehouse=1,Trophies=2,Maps=3,Workshop=4,CampTab=5;
+    public static int Page=>live?live.tab:0;
+    public static int CampPage=>live?live.campPage:0;
+    public static void ShowCamp(int page){if(!live)return;live.campPage=page;live.OpenAt(CampTab);}
+    public static void Shut(){if(live)live.Close();}
     CursorLockMode savedLock;bool savedVisible;CombatController menuOwner;
     // Opening frees the cursor and holds the fight like any other menu; with no player (between scenes) it only shows.
     void OpenAt(int page)

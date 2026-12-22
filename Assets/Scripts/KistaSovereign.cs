@@ -8,6 +8,7 @@ using UnityEngine.AI;
 //   SovereignActs       what each kind of beat does while it plays (cuts, leaps, rushes, fractures, castings)
 //   SovereignAwakening  the turn of the fight at half his health
 //   SovereignLight      what glows: visor, sapphire, socket, flames, the spectral edge
+//   SovereignSound      what is heard of him, and SovereignMusic what is played under it
 //   KistaArmor          where he can be struck and what a blow is worth
 //   KistaSovereignFinish, KistaFall, KistaReset, KistaSeal, KistaBanner
 public sealed partial class KistaSovereign:MonoBehaviour
@@ -72,12 +73,12 @@ public sealed partial class KistaSovereign:MonoBehaviour
         // Polished steel is not painted red where it is struck: it flashes there (SovereignLight.Struck). And there is no man in it to cry out.
         Life.Flashes=false;Life.Cry=null;
         Life.Died+=Die;Life.Impact+=React;
-        light=SovereignLight.On(figure);Life.Impact+=i=>light.Struck(i.point,i.damage);
+        light=SovereignLight.On(figure);Life.Impact+=i=>light.Struck(i.point,i.damage);Life.Impact+=Wounded;
         Remains(d);
         Shape();
         cloth=figure.GetComponentsInChildren<SovereignCape>();Cape=System.Array.Find(cloth,c=>!c.fore);
         // The hull only keeps bodies apart: narrower than his legs, so blows reach the real regions (Shape).
-        Music=SovereignMusic.Under(this);
+        Music=SovereignMusic.Under(this);SoundReady();
         hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.9f;hull.radius=.38f;hull.center=Vector3.up*2.45f;
         hull.enabled=false;
         Enter("Throne");
@@ -91,13 +92,15 @@ public sealed partial class KistaSovereign:MonoBehaviour
     }
     void Enter(string name)
     {
+        LeaveOff();
         Phase=name;since=Time.time;Attack=null;Act=null;Beat=0;
         marked?.Retire();marked=null;
         struck.Clear();released=0;armorShown=false;rewinding=false;light?.Blade(0);light?.Glint(0);
+        Manner(name);
     }
     void OnDestroy()
     {
-        KistaWorld.RoyalSurge=0;
+        KistaWorld.RoyalSurge=0;RoyalVoice.Floor=float.NegativeInfinity;
         if(Awakening)AudioCuePlayer.Quiet(0);
     }
 
@@ -122,17 +125,14 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(Age<Time.deltaTime*1.5f)cue=0;
         motion.Play("Rise",Age/length);
         light.Eyes=Mathf.SmoothStep(0,1,(Age-.12f)/.7f);
-        if(Mark(.1f))AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.93f);
-        if(Mark(.78f))AudioCuePlayer.Play("SovereignPlate",motion.Point("HandR"),Bus.Footfalls,.6f);
-        if(Mark(1.3f)){AudioCuePlayer.Play("SovereignPlate",transform.position,Bus.Footfalls,.8f);Dust(transform.position-transform.forward*.6f+Vector3.up*2.2f,10,.7f);}
+        if(Mark(1.3f))Dust(transform.position-transform.forward*.6f+Vector3.up*2.2f,10,.7f);
         if(Mark(1.95f))Dust(transform.position+Vector3.up*2.6f,14,.9f);
         if(Mark(2.6f))
         {
             var tip=motion.Point("Tip");
-            AudioCuePlayer.Play("Scrape",tip,Bus.Attacks,.75f);
             HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(1,.62f,.25f),12,Vector3.up);
         }
-        if(Mark(3.32f))Tread(1,1.3f);
+        if(Mark(3.28f))Dust(transform.position,10,.65f);
         float was=Age-Time.deltaTime;
         Step("Rise",was,Age,1);
         if(Age>=length)
@@ -142,7 +142,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     }
     void Tread(float gain,float dust)
     {
-        AudioCuePlayer.Play("SovereignStep",transform.position,Bus.Footfalls,gain);
+        RoyalVoice.Say("KingStep",transform.position,gain*Weight,Bus.Footfalls,80);
         Dust(transform.position,Mathf.RoundToInt(8*dust),.5f*dust);
     }
     static readonly Color Grit=new(.5f,.46f,.41f);
@@ -175,6 +175,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     public int AttackCount {get;private set;}
     void StartBeat(int index)
     {
+        LeaveOff();
         Beat=index;var beat=Now;
         since=Time.time;Attack=Strike(beat.strike);struck.Clear();Outcome=RoyalOutcome.Missed;if(Attack!=null)blows++;released=0;armorShown=false;rewinding=false;
         Phase=Attack!=null?Attack.id:beat.clip;
@@ -182,7 +183,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         stepped=false;priorHand=motion.Point("HandR");priorTip=motion.Point("Tip");
         if(beat.retarget && DungeonParty.Host){var aim=director.Aim(transform.position,RoyalHazard.Party());if(aim){target=aim;actor=aim.GetComponent<PlayerAttack>()??actor;}}
         Prepare(beat);
-        if(Attack!=null)AudioCuePlayer.Play(Attack.blockable?"Sweep":"Decree",transform.position,Bus.Attacks,.74f);
+        Sounding(beat);
     }
     // Where his authored clip is after this long: each part of the blow stretches with the numbers in Regent.asset.
     float ClipTime(RoyalClip c,float age)
@@ -253,7 +254,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         switch(answer)
         {
             case RoyalParry.Recoil:Enter("Recoil");break;
-            case RoyalParry.Rewind:Still(.05f);rewinding=true;Attack=null;since=Time.time;break;
+            case RoyalParry.Rewind:Still(.05f);LeaveOff();rewinding=true;Attack=null;since=Time.time;Strays(book.Clip("Rewind"),-9,false);break;
             default:Still(.12f);break;
         }
     }
@@ -265,7 +266,6 @@ public sealed partial class KistaSovereign:MonoBehaviour
         RoyalHazard.ClearAll();
         Enter("Break");pierced=-1;
         flurry=0;openUntil=posture.Until;
-        AudioCuePlayer.Play("SovereignPlate",transform.position,Bus.Footfalls,.9f);
     }
     void React(CombatImpact impact)
     {
@@ -410,8 +410,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
         if(cycle<before || before<.5f && cycle>=.5f)
         {
             bool step=clip=="March" || clip=="Stride";
-            if(step)Tread(.8f,Stage==2?.8f:.6f);
-            else AudioCuePlayer.Play("SovereignPlate",transform.position,Bus.Footfalls,.5f);
+            if(step)Tread(.7f,Stage==2?.8f:.6f);
+            else RoyalVoice.Say("KingStep",transform.position,.4f*Weight,Bus.Footfalls,90);
         }
     }
     static readonly (string clip,float speed,float length)[] gaits={("March",2.6f,1.2f),("Stride",4.3f,.911f),("Sidestep",1.2f,1.111f),("Backstep",1.9f,1.111f)};

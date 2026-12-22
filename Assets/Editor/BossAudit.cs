@@ -105,9 +105,10 @@ public static class BossAudit
         var tip=king.GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name=="Tip");
         Ok(tip && tip.parent.name=="Sword" && Vector3.Distance(tip.position,tip.parent.position)>=2 && bones.Contains("Mask") && bones.Contains("Mantle"),$"a greatsword {(tip?Vector3.Distance(tip.position,tip.parent.position):0):F1} m from grip to tip in his right hand, a masked helm and a mantle");
         var ear=DungeonParty.Local<PlayerAttack>().transform.position+Vector3.up;
-        var decree=AudioCuePlayer.Play("Decree",ear,Bus.Attacks,.01f);var sweep=AudioCuePlayer.Play("Sweep",ear,Bus.Attacks,.01f);
-        var toll=AudioCuePlayer.Play("Toll",ear,Bus.Environment,.01f);
-        Ok(decree && sweep && toll && decree.clip && sweep.clip && toll.clip && decree.clip!=sweep.clip && toll.clip!=decree.clip,"his own sounds: one cue for blows that can be guarded, another for those that cannot, and the hall's toll");
+        // Needs the sound on (-AudioMuted). What is played when, and what of it can be heard: SovereignTrials.
+        var cut=AudioCuePlayer.Play("KingSwing",ear,Bus.Attacks,.01f);var horn=AudioCuePlayer.Play("KingWarnLong",ear,Bus.Voices,.01f);
+        var bell=AudioCuePlayer.Play("KingBell",ear,Bus.Attacks,.01f);
+        Ok(cut && horn && bell && cut.clip && horn.clip && bell.clip && cut.clip!=horn.clip && bell.clip!=horn.clip,"his own sounds: the cut of his sword, a horn before a blow that cannot be guarded, and his bell");
         // ---- Items 81 and 88: Phase I reads as swordsmanship and leaves openings. ----
         string[] first={"Reap","Return","Descent","Advance","Thronebreaker","Counter","Crownfall1","Crownfall2","Crownfall3"};
         var one=regent.attacks.Where(a=>first.Contains(a.id)).ToArray();

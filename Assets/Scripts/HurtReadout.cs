@@ -129,7 +129,7 @@ public sealed class HurtReadout : MonoBehaviour
             var t=ticks[i];
             float age=Time.time-t.born;
             if(age>1.2f){ticks.RemoveAt(i);continue;}
-            var r=new Rect(centre.x-90,y-30-age*40,180,24);
+            var r=new Rect(centre.x-90,y-30-age*(BossBar.Showing?14:40),180,24);
             GUI.color=new Color(0,0,0,.8f*(1-age/1.2f));GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),t.text,style);
             GUI.color=new Color(Mathf.Max(t.colour.r,.6f),t.colour.g,t.colour.b,1-age/1.2f);GUI.Label(r,t.text,style);
         }

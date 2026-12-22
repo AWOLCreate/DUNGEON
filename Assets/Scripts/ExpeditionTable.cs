@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public sealed class ExpeditionTable : MonoBehaviour
 {
     public static ExpeditionTable Current {get;private set;}
-    public static bool Reading => Current && Current.panel && Current.combat && Current.combat.MenuOpen;
+    public static bool Reading => Current && Current.panel && Current.combat && Current.combat.MenuOpen && Current.inventory && Current.inventory.IsOpen;
     CombatController combat;
     InventoryPanel inventory;
     bool panel;
@@ -22,7 +22,9 @@ public sealed class ExpeditionTable : MonoBehaviour
         if(!map || !player)return;
         var pos=player.transform.TransformPoint(1.65f,0,2.6f);
         if(Physics.Raycast(pos+Vector3.up*2,Vector3.down,out var ground,12,~0,QueryTriggerInteraction.Ignore))pos=ground.point;
-        var obj=Instantiate(map,pos,player.transform.rotation*Quaternion.Euler(0,24,0));
+        var turned=player.transform.rotation*Quaternion.Euler(0,24,0);
+        if(CampHub.Small){pos=CampHub.TableSpot;turned=Quaternion.Euler(0,90,0);}
+        var obj=Instantiate(map,pos,turned);
         var box=obj.AddComponent<BoxCollider>();box.center=Vector3.up*.49f;box.size=new(2,.99f,1.16f);
         Current=obj.AddComponent<ExpeditionTable>();
         Current.maps=DestinationDefinition.Charted();
@@ -41,7 +43,7 @@ public sealed class ExpeditionTable : MonoBehaviour
     }
     void Update()
     {
-        if(panel && (!combat || !combat.MenuOpen))panel=false;
+        if(panel && (!combat || !combat.MenuOpen || !inventory.IsOpen))panel=false; // closing it may hand the menu straight back to the stop (HubMenu)
         // Developer builds: F6 at the open table ignores guild rank until ranks and contracts exist.
         if(Reading && Debug.isDebugBuild && GameKeys.Down(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
         // Phase X 30: [ and ] choose the difficulty for the expedition.

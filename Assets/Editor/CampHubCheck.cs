@@ -44,13 +44,21 @@ public static partial class SkillsCheck
         HubShot("Yard",new Vector3(-3.5f,3.2f,5),new Vector3(-10,1,11));
         Ok(hub.Stations.Count==5 && System.Enum.GetValues(typeof(CampPost)).Cast<CampPost>().All(k=>hub.Stations.Count(s=>s.kind==k)==1),"five stations, one of each kind");
         Ok(ExpeditionTable.Current,"the Expedition Table still stands");
-        var spots=hub.Stations.Select(s=>s.transform.position).Append(ExpeditionTable.Current.transform.position).ToList();
+        // In the small camp the stations are services of three stops: it is the stops that stand apart and are clicked.
+        var stops=Object.FindObjectsByType<HubStop>(FindObjectsSortMode.None);bool small=CampHub.Small;
+        var spots=small?stops.Select(s=>s.Centre).ToList():hub.Stations.Select(s=>s.transform.position).Append(ExpeditionTable.Current.transform.position).ToList();
         float nearest=99;
         for(int i=0;i<spots.Count;i++)for(int j=i+1;j<spots.Count;j++)nearest=Mathf.Min(nearest,Vector3.Distance(spots[i],spots[j]));
         Ok(nearest>2,$"stations stand apart ({nearest:F1} m at the closest)");
         Ok(hub.Stations.All(s=>!string.IsNullOrEmpty(s.GetPromptText()) && s.GetPromptText().StartsWith("Click")),"every station explains itself when looked at");
         // Reaching each station on foot: a clear line from the spawn side at chest height hits the station itself.
-        foreach(var s in hub.Stations)
+        if(small)foreach(var s in stops)
+        {
+            var target=s.Centre;var from=s.kind switch{StopKind.Fire=>new Vector3(-.4f,1.5f,-.6f),StopKind.Table=>new Vector3(-3.6f,1.5f,-2),_=>new Vector3(-.2f,1.5f,-2.3f)};
+            bool seen=Physics.Raycast(from,(target-from).normalized,out var hit,3.2f,~0,QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<HubStop>()==s;
+            Ok(seen,$"{s.Title} can be clicked from {Vector3.Distance(from,target):F1} m");
+        }
+        else foreach(var s in hub.Stations)
         {
             var box=s.GetComponent<BoxCollider>();
             var target=s.transform.TransformPoint(box.center);
