@@ -57,4 +57,5 @@ On this tree: 597 checks, 0 failures; PhaseXColossus 30, executions 69, boss var
 - Turning is the brief's 40 and 75 degrees a second, so someone circling close can keep him turning for some seconds (longest seen 6.5 s).
 - Two players were tried with a second body on one machine; network play is unverified.
 - What still touches (clearance.py, in game metres): the hammer grazes his right pauldron up to 0.45 in Piston, Vault, Backdraft and the restart, and passes through the edge of his right boot for a fifth of a second as Dead Weight begins. Clearing that one broke the order of force the brief asks for.
+- During a burn a patch of the coal bed shows as pale speckle from low at his side. Dimming the coal and furnace glow does not change it; most likely the jet light at close range, not proven.
 - No playable build has been made with this fight.
