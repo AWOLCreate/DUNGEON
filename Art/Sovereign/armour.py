@@ -243,7 +243,7 @@ def arm(m):
     def w(L):
         c=1-smooth((L-L0+.16)/.26);f=smooth((L-L1+.11)/.22);u=smooth((L-L2+.10)/.12)
         return dict(Chest=c,ArmL=(1-c)*(1-f),ForeL=(1-c)*f*(1-u),CuffL=(1-c)*f*u)
-    limb(m,[inside,sh,ELBOW,WRIST],curve([0,L0,L0+.3,L1-.1,L1,L1+.12,L1+.4,L2],[.20,.208,.202,.176,.164,.174,.146,.108]),w,seg=16)
+    limb(m,[inside,sh,ELBOW,WRIST],curve([0,L0,L0+.3,L1-.1,L1,L1+.12,L1+.4,L2-.09,L2],[.20,.208,.202,.176,.164,.174,.146,.112,.066]),w,seg=16)
     # Rerebrace, cut back in front so the arm can close.
     u=lambda s:-PI+2*PI*s;front=lambda s:np.exp(-(u(s)/.75)**2)
     p=plate(m,AU,lambda s,t:np.stack([u(s),mix(.24,.590-.075*front(s),t)],-1),ns=36,nt=7,thick=.018,bone='ArmL',close=True,ends=('t',),edge=plain(.018))
@@ -283,7 +283,7 @@ def finger(m,y,k,g):
     for i in range(3):
         a,b=P[i],P[i+1];d=unit(b-a);back=np.cross(HY,d);back=back if np.dot(back,(a+b)/2-GRASP)>0 else -back
         ax=np.linalg.norm(b-a)
-        lathe(m,a,d,[(0,-r[i]*.98),(r[i]*.7,-r[i]*.7),(r[i],0),(r[i+1],ax),(r[i+1]*.72,ax+r[i+1]*.7),(0,ax+r[i+1])],seg=8,bone=bone[i],mat='Leather',wear=0)
+        lathe(m,a,d,[(0,-r[i]*.98),(r[i]*.7,-r[i]*.7),(r[i],0),(r[i+1],ax)]+([(r[i+1]*.72,ax+r[i+1]*.7),(0,ax+r[i+1])] if i<2 else [(r[i+1]*.80,ax+r[i+1]*.34),(r[i+1]*.42,ax+r[i+1]*.56),(0,ax+r[i+1]*.62)]),seg=8,bone=bone[i],mat='Leather',wear=0)
         S=Tube(a,b,back,const(r[i]+.0075) if i<2 else curve([0,ax,ax+.03],[r[i]+.0075,r[i+1]+.007,.010]),const(r[i]+.0045) if i<2 else curve([0,ax,ax+.03],[r[i]+.0045,r[i+1]+.0060,.008]),pw=2.3)
         e=[(.003,-.0015),(.004,-.008)]
         def shell(v0,v1,l,tip=0):
@@ -299,19 +299,21 @@ def finger(m,y,k,g):
 def handL(m):
     g='HandL'
     # The glove: palm, the two pads that close on the handle, and the thumb's root.
-    a=h1(*WR);b=h1(.034,0,.094);P=Tube(a,b,-HZ,curve([0,.07,.15,.23],[.098,.126,.146,.150]),curve([0,.08,.16,.23],[.075,.060,.042,.040]),curve([0,.1,.23],[.052,.046,.038]),pw=2.6)
-    n=np.linalg.norm(b-a);plate(m,P,lambda s,t:np.stack([-PI+2*PI*s,mix(-.03,n,t)],-1),ns=20,nt=7,thick=.01,bone=lambda Q:(lambda k:dict(HandL=k,CuffL=1-k))(smooth((np.sum((Q-a)*P.ax,-1)+.03)/.07)),close=True,mat='Leather',inner=False,edge=[(.0,-.01),(-.04,-.02)],under='Leather')
-    ball(m,h1(-.092,-.078,.020),1,g,'Leather',14,9,(.050,.074,.058));ball(m,h1(-.098,.0,.014),1,g,'Leather',12,8,(.040,.088,.052))
+    # It turns with the plates that lie over it, a third and then two thirds of the way, so that it stays under them.
+    turn=curve([-.055,-.02,.02,.06,.10,.15],[.12,.36,.64,.72,.90,1]);a=h1(*WR);b=h1(.034,0,.094);P=Tube(a,b,-HZ,curve([0,.07,.15,.23],[.082,.088,.128,.150]),curve([0,.08,.16,.23],[.075,.060,.042,.040]),curve([0,.09,.23],[.046,.038,.038]),pw=2.6)
+    n=np.linalg.norm(b-a);plate(m,P,lambda s,t:np.stack([-PI+2*PI*s,mix(-.03,n,t)],-1),ns=20,nt=10,thick=.01,bone=lambda Q:(lambda k:dict(HandL=k,CuffL=1-k))(turn(np.sum((Q-a)*P.ax,-1))),close=True,mat='Leather',inner=False,edge=[(.0,-.01),(-.04,-.02)],under='Leather')
+    # The heel of the hand is one pad across the palm; it runs into the ball of the thumb.
+    limb(m,[h1(-.080,-.118,.070),h1(-.092,-.100,.040),h1(-.100,-.055,.020),h1(-.104,.005,.020),h1(-.112,.056,.024),h1(-.114,.088,.020)],curve([0,.035,.08,.15,.21,.26],[.018,.042,.053,.052,.046,.020]),lambda L:{g:np.ones(len(L))},mat='Leather',seg=24,step=.012)
     for y,k,s in FINGERS:finger(m,y,k,s)
     T_=[h1(*p) for p in THUMB];r=[.050,.043,.034,.026];bone=['HandL','Thumb1L','Thumb2L'];e=[(.003,-.0015),(.004,-.008)]
     for i in range(3):
         a_,b_=T_[i],T_[i+1];d=unit(b_-a_);ax=np.linalg.norm(b_-a_);mid=(a_+b_)/2-GRASP;out=unit(mid-HY*np.dot(mid,HY)*.35)
-        if i:lathe(m,a_,d,[(0,-r[i]*.95),(r[i]*.7,-r[i]*.7),(r[i],0),(r[i+1],ax),(r[i+1]*.72,ax+r[i+1]*.7),(0,ax+r[i+1])],seg=9,bone=bone[i],mat='Leather',wear=0)
+        if i:lathe(m,a_,d,[(0,-r[i]*.95),(r[i]*.7,-r[i]*.7),(r[i],0),(r[i+1],ax)]+([(r[i+1]*.72,ax+r[i+1]*.7),(0,ax+r[i+1])] if i<2 else [(r[i+1]*.80,ax+r[i+1]*.34),(r[i+1]*.42,ax+r[i+1]*.56),(0,ax+r[i+1]*.62)]),seg=9,bone=bone[i],mat='Leather',wear=0)
         else:
             # The ball of the thumb grows out of the palm.
-            limb(m,[h1(-.128,.010,.070),h1(-.126,.066,.044),h1(-.108,.118,.006),b_,b_+d*.030],curve([0,.05,.10,.16,ax+.06,ax+.095],[.034,.054,.054,.047,.036,.012]),lambda L:{g:np.ones(len(L))},mat='Leather',seg=12,step=.022)
-        S=Tube(a_,b_,out,curve([0,ax*.45,ax],[.069,.073,.053]),curve([0,ax*.45,ax],[.072,.076,.055]),pw=2.2) if i==0 else Tube(a_,b_,out,curve([0,ax,ax+.03],[r[i]+.008,r[i+1]+.008,.010 if i==2 else r[i+1]+.008]),curve([0,ax,ax+.03],[r[i]+.010,r[i+1]+.010,.008 if i==2 else r[i+1]+.010]),pw=2.2)
-        plate(m,S,(lambda s,t,ax=ax:np.stack([mix(R(-104),R(104),s)*(.30+.70*np.sin(PI/2*np.clip(t*1.25+.04,0,1))),mix(.006+.030*np.abs(2*s-1)**2,ax*.95,t)],-1)) if i==0 else (lambda s,t,i=i,ax=ax:np.stack([mix(R(-100),R(100),s)*(1-.35*(i==2)*t**3),mix(ax*.10,ax*.92 if i<2 else ax+.024,t)],-1)),ns=13 if i==0 else 9,nt=9 if i==0 else 5,thick=.008,bone=bone[i],edge=e+([(-.002,-.020)] if i==0 else []),inner=False,edges=.08)
+            limb(m,[h1(-.122,.016,.040),h1(-.124,.066,.014),h1(-.106,.118,-.008),b_,b_+d*.030],curve([0,.05,.10,.16,ax+.06,ax+.095],[.030,.048,.050,.046,.036,.012]),lambda L:{g:np.ones(len(L))},mat='Leather',seg=22,step=.012)
+        S=Tube(a_,b_,out,curve([0,ax*.45,ax],[.073,.074,.053]),curve([0,ax*.45,ax],[.076,.077,.055]),pw=2.2) if i==0 else Tube(a_,b_,out,curve([0,ax,ax+.03],[r[i]+.008,r[i+1]+.008,.010 if i==2 else r[i+1]+.008]),curve([0,ax,ax+.03],[r[i]+.010,r[i+1]+.010,.008 if i==2 else r[i+1]+.010]),pw=2.2)
+        plate(m,S,rect(R(-102),R(102),.004,ax*.95,round_=.62) if i==0 else (lambda s,t,i=i,ax=ax:np.stack([mix(R(-100),R(100),s)*(1-.35*(i==2)*t**3),mix(ax*.10,ax*.92 if i<2 else ax+.024,t)],-1)),ns=13 if i==0 else 9,nt=9 if i==0 else 5,thick=.008,bone=bone[i],edge=e+([(-.004,-.034)] if i==0 else []),inner=False,edges=.08)
         if i<2:
             K=Cop(b_,unit(out+unit(T_[i+1]-T_[i]-(T_[i+2]-T_[i+1]))*.8),d,unit(np.cross(out,d)),r[i+1]+.012,r[i+1]+.012,r[i+1]+.008,crest=.14,wide=(.7,.7));plate(m,K,rect(R(-66),R(66),R(-50),R(50),round_=.6),ns=9,nt=7,thick=.007,bone=bone[i+1],edge=e,inner=False,edges=.08)
     # The back of the hand: one plate, a knuckle plate with four crests, two hoops at the wrist.
@@ -440,17 +442,24 @@ def foot(m):
     def lm(v0,v1,l,bone,point=.03,ns=21,nt=4,**k):
         return plate(m,Shift(B,l),lambda s,t:np.stack([mix(-W,W,s),mix(v0(s) if callable(v0) else v0,v1+point*np.exp(-np.abs((2*s-1)/.45)**1.6),t)],-1),ns=ns,nt=nt,thick=.014,bone=bone,edge=k.pop('edge',e),**k)
     # Heel, then hoops from the ankle to the ball of the foot, then the toe.
-    kz=curve([.04,.09,.16,.24,.33],[1.045,1.075,1.03,.955,.945]);Hc=Func(lambda a,z:FBASE+FDIR*(-.09-np.where(np.cos(a)>0,.243,.30)*np.cos(a)*kz(z))[...,None]+FSIDE*(.180*np.sin(a)*kz(z))[...,None]+v3(0,0,1)*np.asarray(z,float)[...,None],(0.,.15),-FDIR)
-    h=plate(m,Hc,lambda s,t:np.stack([mix(R(-112),R(112),s),mix(.052,.320-.075*np.abs(2*s-1)**2.2,t)],-1),ns=31,nt=8,thick=.014,bone='FootL',edge=plain(.014));border(m,h.loops[0],w=.022,h=.006,r=.008,bone='FootL',groove=False,mat='Steel')
+    kz=curve([.04,.09,.16,.24,.35],[1.045,1.075,1.02,.91,.80]);Hc=Func(lambda a,z:FBASE+FDIR*(-.09-np.where(np.cos(a)>0,.243,.30)*np.cos(a)*kz(z))[...,None]+FSIDE*(.180*np.sin(a)*kz(z))[...,None]+v3(0,0,1)*np.asarray(z,float)[...,None],(0.,.15),-FDIR)
+    h=plate(m,Hc,lambda s,t:np.stack([mix(R(-112),R(112),s),mix(.052,.345-.095*np.abs(2*s-1)**2.2,t)],-1),ns=31,nt=8,thick=.014,bone='FootL',edge=plain(.014));border(m,h.loops[0],w=.022,h=.006,r=.008,bone='FootL',groove=False,mat='Steel')
     for s in(1,-1):rib(m,Hc,np.stack([np.linspace(s*R(18),s*R(46),14),np.linspace(.075,.225,14)],1),.016,.007,bone='FootL',taper=.4)
-    lm(lambda s:-.075+.075*np.exp(-np.abs((2*s-1)/.50)**2.2),.150,.040,instep);lm(.075,.245,.030,instep);lm(.180,.335,.020,'FootL');lm(.275,.425,.010,'FootL')
+    # The shoe opens over the ankle and is closed down its sides: the leg goes in at the opening, not through a plate. A rolled rim runs round it.
+    op=curve([0,20,33,46,55,60,64,89],[.142,.132,.110,.080,.040,-.010,-.075,-.075]);n1=45
+    h=lm(lambda s:op(np.abs(2*s-1)*89),.165,.040,instep,ns=n1)
+    L=h.loops[0];per=np.cumsum(np.linalg.norm(np.diff(np.concatenate([L.P,L.P[:1]]),axis=0),axis=1));border(m,part_of(L,.002,per[n1]/per[-1]-.002,60),w=.022,h=.006,r=.008,bone=instep,groove=False,mat='Steel')
+    lm(lambda s:np.maximum(op(np.abs(2*s-1)*89)+.012,.075),.245,.030,instep,ns=31);lm(.180,.335,.020,'FootL');lm(.275,.425,.010,'FootL')
     lm(.365,.505,-.002,{'FootL':.5,'ToeL':.5},point=.02)
     t=plate(m,Shift(B,.010),lambda s,t:np.stack([mix(-W,W,s),mix(.470-.045*np.exp(-np.abs((2*s-1)/.40)**1.6),.8055,1-(1-t)**1.35)],-1),ns=25,nt=14,thick=.010,bone='ToeL',edge=turned(.010,.004),lip=.02)
     L=t.loops[0];k=len(L.u);per=np.cumsum(np.linalg.norm(np.diff(np.concatenate([L.P,L.P[:1]]),axis=0),axis=1));q=per[26-1]/per[-1];border(m,part_of(L,.002,q-.002,34),w=.028,h=.007,r=.009,bone='ToeL',groove=False)
     for a in(-1,1):rib(m,Shift(B,.010),np.stack([a*np.linspace(R(30),R(16),14),np.linspace(.50,.70,14)],1),.016,.007,bone='ToeL',taper=.4)
-    # Mail closes the shoe behind the shin: seen when he kneels and the greave leaves the heel.
-    q0=lambda a:Hc.pt(a,np.full(np.shape(a),.232));mid=FBASE+v3(0,0,.262)
-    plate(m,Func(lambda a,t:mix(q0(a),mid+(q0(a)-FBASE-v3(0,0,.232))*.36,np.asarray(t,float)[...,None]),(0.,.5),v3(0,0,1)),lambda s,t:np.stack([-PI+2*PI*s,t],-1),ns=26,nt=3,thick=.004,bone='FootL',close=True,mat='Mail',inner=False,edge=[(0,-.004)],under='Mail')
+    # Mail from under the greave down into the shoe, all the way round: it closes the heel when he leans on the foot, and when he kneels.
+    a=-PI+2*PI*np.arange(28)/28;c=np.cos(a);n_=np.sin(a)      # 0 at the heel
+    low=FBASE+FDIR*(-.09-np.where(c>0,.180,.190)*c)[:,None]+FSIDE*(.136*n_)[:,None]+v3(0,0,1)*(.305-.095*np.clip(np.abs(a)/R(112),0,1)**2.2)[:,None]
+    d=FSIDE*n_[:,None]-FDIR*c[:,None];d=unit(d-SHD*(d@SHD)[:,None]);top=ANKLE-SHD*.205+d*.135
+    q=np.linspace(0,1,8);Q=np.stack([mix(low,top,k)+d*.014*np.sin(PI*k) for k in q]);g=np.repeat(smooth((q-.1)/.8),28)
+    m.new();I=m.verts(Q.reshape(-1,3),lambda _:dict(FootL=1-g,ShinL=g)).reshape(Q.shape[:2]);f=np.cross(Q[0,1]-Q[0,0],Q[1,0]-Q[0,0]);m.sheet(I,metric(Q),'Mail',True,np.dot(f,d[0])<0)
     # The sole.
     v=np.concatenate([np.linspace(-.322,-.10,9),np.linspace(-.04,.42,8),np.append(.48+.3295*np.sin(np.linspace(0,.985,15)*PI/2),.8099)]);w=np.maximum(FW(v),.0)+.022*np.where(v>.7,np.sqrt(np.clip(1-((v-.7)/.1125)**2,0,1)),1);m.new()
     P=FBASE+FDIR*(v*1.012+.012*smooth((v-.6)/.2))[:,None];off=.018*smooth((v-.2)/.3);R_=[]
