@@ -23,7 +23,7 @@ public static class CompanyRuntime
     public static IEnumerable<(string key,string kind)> ExtraStores()
     {
         string s=CharacterSkills.StorageKey;
-        yield return (s+".Thief","j");yield return (s+".Armory","j");yield return (s+".ArmoryLegacy","i");yield return (s+".FirstSteps","i");
+        yield return (s+".Thief","j");yield return (s+".Armory","j");yield return (s+".ArmoryLegacy","i");yield return (s+".FirstSteps","i");yield return (s+".FirstSteps.Keys","i");
         yield return (ExpeditionPlayerSave.StorageKey,"j");
     }
     // The per-expedition keys of the expedition in progress (tier, modifier set and discoveries, objective).

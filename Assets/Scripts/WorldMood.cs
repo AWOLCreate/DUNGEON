@@ -159,10 +159,11 @@ public sealed class WorldMood : MonoBehaviour
         var m=Along(w,s.from,s.to,s.blend);
         return s.sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*s.sky):m;
     }
+    static Vector3 Viewer{get{var who=DungeonParty.Local<PlayerAttack>();return who?who.transform.position:Camera.main?Camera.main.transform.position:Vector3.zero;}}
     Mood Region(string place,float sky)
     {
         if(place=="day")return OutdoorAt(Hour);
-        if(place=="guild")return Mood.Lerp(Guild,OutdoorAt(Hour),.7f);   // the guild yard: a warmer town light, still under the sky
+        if(place=="guild")return Mood.Lerp(Guild,OutdoorAt(Hour),GuildHall.Indoors(Viewer)?.3f:.7f);   // the guild yard: a warmer town light, still under the sky; in the shop its own lamps lead
         var m=RegionMood(place);
         return sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*sky):m;
     }

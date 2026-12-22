@@ -92,6 +92,8 @@ public sealed partial class DungeonParty
         p.Stance(f.low,f.slide);
         p.skidTime=p.slide>0?p.skidTime+dt:0;
         p.transform.rotation=Quaternion.Euler(0,p.yaw,0);
+        // A guest sitting at the camp fire is kept on the seat the host gave them.
+        if(p.TryGetComponent<CampfireSeat>(out var sitting) && sitting.Index>=0){p.velocity=Vector3.zero;p.grounded=true;p.holding=false;return;}
         var before=p.transform.position;
         var move=Vector3.ClampMagnitude(delta,p.credit);
         float load=p.bag.currentWeight/Mathf.Max(1,p.bag.MaxWeight);
@@ -158,6 +160,19 @@ public sealed partial class DungeonParty
         return null;
     }
     float eyeHeight=1.5f;
+    // A guest chose a service in a guild stop's menu (HubMenu). The host owns the money, the loot and the stock, so it is done
+    // here, by the calls a click on the old desks made. The guest's pawn must stand at the stop.
+    public static readonly string[] Desks={"turnin","broker","quartermaster","provisioner","surgeon",RunManager.Smith};
+    void Desk(NetworkTraveller p,Inventory bag,int which)
+    {
+        if(live.scene!=Guild || (uint)which>=(uint)Desks.Length || !p.TryGetComponent<Health>(out var life) || life.IsDead)return;
+        var kind=Desks[which]==RunManager.Smith?StopKind.Smith:Desks[which]=="surgeon"?StopKind.Mystic:StopKind.Counter;
+        var at=p.transform.position+Vector3.up;
+        if(!HubStop.All.Any(s=>s && s.kind==kind && s.Away(at)<=HubMenu.Reach)){p.Say("Too far away.");return;}
+        if(which==0){var desk=FindAnyObjectByType<SellButton>();p.Say(desk && desk.Press(bag)?"Turned in.":"Nothing was turned in.");return;}
+        RunManager.Instance.TryPurchaseGuildStation(Desks[which],bag,out var said);
+        p.Say(said);
+    }
     void Execute(NetworkTraveller p,Command op)
     {
         var c=p.fight;var bag=p.bag;
@@ -181,6 +196,9 @@ public sealed partial class DungeonParty
             p.Say(sold);
             return;
         }
+        if(op.action=="desk"){Desk(p,bag,op.a);return;}
+        if(op.action=="seat"){CampfireSeat.Ordered(p.GetComponent<PlayerAttack>(),op.a);return;}
+        if(op.action=="wrote"){CampfireSeat.WroteFor(p.GetComponent<PlayerAttack>());return;}
         if(op.action=="train"){if(live.scene==Camp && CampHub.Current)CampHub.Current.Ring();return;}
         if(op.action=="finish"){c.Execute();return;}
         if(op.action=="cast")

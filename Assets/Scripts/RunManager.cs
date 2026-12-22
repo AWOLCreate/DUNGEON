@@ -2924,7 +2924,7 @@ public class WorldProcessStationDirector : MonoBehaviour
             "Field Clinic",
             "Emergency patching at the caravan. Once per day.",
             WorldProcessType.DungeonFieldClinic,
-            anchor + new Vector3(2.3f, 0f, 1f),
+            anchor + new Vector3(CoreSet.Has("CaravanWagon") ? 3.2f : 2.3f, 0f, 1f),
             new Color(0.27f, 0.47f, 0.44f, 1f));
 
         CreateProcessStation(
@@ -2932,7 +2932,7 @@ public class WorldProcessStationDirector : MonoBehaviour
             "Sharpening Stone",
             "Bring your edge back. Once per expedition.",
             WorldProcessType.DungeonSharpeningStone,
-            anchor + new Vector3(-2.3f, 0f, 1f),
+            anchor + new Vector3(CoreSet.Has("CaravanWagon") ? -3.2f : -2.3f, 0f, 1f),
             new Color(0.42f, 0.39f, 0.22f, 1f));
     }
 

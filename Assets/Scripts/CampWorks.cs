@@ -138,12 +138,55 @@ public static class CampWorks
     static void Raise(bool rebuild){Changed?.Invoke();if(rebuild)Show();}
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Hook(){UnityEngine.SceneManagement.SceneManager.sceneLoaded+=(s,m)=>{if(s.name=="CampScene")Show();};if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="CampScene")Show();}
+    // Art/CorePass/LAYOUT.json, "facilities": one piece for each level, the second of the pot and the rack a small pennant.
+    static readonly (string id,int level,string model,Vector3 at,float yaw,Vector3 centre,Vector3 box)[] Standing=
+    {
+        ("training",1,"UpTraining",new(-3.6f,0,.35f),0,new(0,.75f,0),new(1.15f,1.5f,.3f)),
+        ("medical",1,"UpMedical",new(-3.95f,0,-3.6f),0,new(.15f,.45f,0),new(1,.9f,.6f)),
+        ("warehouse",1,"UpWarehouse",new(5.2f,0,-4.55f),0,new(0,.6f,0),new(.64f,1.2f,.64f)),
+        ("warehouse",2,"UpWarehouse",new(5.95f,0,-4.55f),0,new(0,.6f,0),new(.64f,1.2f,.64f)),
+        ("warehouse",3,"UpWarehouse",new(6.65f,0,-4.55f),0,new(0,.6f,0),new(.64f,1.2f,.64f)),
+        // The layout has it at (-4, -.75), where it closes the way to the map table once everything is bought.
+        ("laboratory",1,"UpLaboratory",new(-5.1f,0,.3f),0,new(0,.3f,0),new(.6f,.6f,.6f)),
+        ("trophies",1,"UpTrophies",new(1.6f,1.35f,.46f),0,default,default),
+        ("maps",1,"UpMaps",new(-6.2f,0,-.05f),-90,new(0,.72f,0),new(.96f,1.44f,.28f)),
+        ("workshop",1,"UpWorkshop",new(-3.6f,0,-4.65f),180,new(0,.4f,0),new(.96f,.8f,.52f)),
+    };
+    static void Stand(Transform root)
+    {
+        foreach(var s in Standing)
+        {
+            if(Level(s.id)<s.level)continue;
+            var site=new GameObject(Get(s.id).name+" "+s.level).transform;site.SetParent(root,false);
+            site.SetPositionAndRotation(s.at,Quaternion.Euler(0,s.yaw,0));
+            CoreSet.Place(s.model,site);
+            if(s.box!=default)CoreSet.Box(site,"Solid",s.centre,s.box);
+            Pieces++;
+        }
+        if(Level("training")>1)Pennant(root,new(-3.04f,1.36f,.4f));
+        if(Level("medical")>1)Pennant(root,new(-3.95f,1f,-3.6f));
+    }
+    static void Pennant(Transform root,Vector3 at)
+    {
+        var cloth=Resources.Load<Material>("Art/Materials/RedCloth");
+        var o=new GameObject("Pennant",typeof(MeshFilter),typeof(MeshRenderer));o.transform.SetParent(root,false);o.transform.position=at;
+        var m=new Mesh{name="Pennant"};
+        Vector3 a=new(0,.3f,0),b=new(0,.06f,0),c=new(.36f,.18f,.02f);
+        Vector3 l=new(-.012f,-.05f,0),r=new(.012f,-.05f,0),tl=new(-.012f,.34f,0),tr=new(.012f,.34f,0);
+        m.vertices=new[]{a,c,b,a,b,c,tl,tr,l,r,tl,l,tr,r};
+        m.uv=new Vector2[]{new(0,1),new(1,.5f),new(0,0),new(0,1),new(0,0),new(1,.5f),new(0,1),new(.05f,1),new(0,0),new(.05f,0),new(0,1),new(0,0),new(.05f,1),new(.05f,0)};
+        m.triangles=new[]{0,1,2,3,4,5,6,7,8,8,7,9,10,11,12,12,11,13};
+        m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();
+        o.GetComponent<MeshFilter>().sharedMesh=m;o.GetComponent<MeshRenderer>().sharedMaterial=cloth;
+        Pieces++;
+    }
     // One marked structure for each facility level, in a ring around the camp's heart.
     public static void Show()
     {
         var old=GameObject.Find("Camp facilities");if(old)Object.Destroy(old);
         var hub=CampHub.Current?CampHub.Current.transform.position:Vector3.zero;
         var root=new GameObject("Camp facilities");Pieces=0;
+        if(CampHub.Small){Stand(root.transform);return;}
         var src=Resources.Load<Material>("ExpeditionUnlit");
         for(int i=0;i<Facilities.Length;i++)
         {
