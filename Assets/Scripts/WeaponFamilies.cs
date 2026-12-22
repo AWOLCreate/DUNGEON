@@ -140,6 +140,7 @@ public sealed class WeaponArts : MonoBehaviour
         cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         // A crossbow carries its own string across a flat prod (its model): the bow's cord along the stave is not drawn.
         if(Crossbow)cord.enabled=false;
+        combat.Contact?.Draws(cord);
         Pull(0);
     }
     void Pull(float drawn)

@@ -16,6 +16,8 @@ public sealed class MeleeContact
     bool tracking,stowed;
     ItemDefinition equipped;
     Renderer[] renderers;
+    // Something drawn on the held model after it was taken up (a bow's string), hidden from its bearer's own view with the rest of it.
+    public void Draws(Renderer added){if(added && renderers!=null && System.Array.IndexOf(renderers,added)<0){System.Array.Resize(ref renderers,renderers.Length+1);renderers[^1]=added;}}
     public void HideForCamera(bool hidden)
     {
         if(renderers!=null)foreach(var r in renderers)if(r)r.forceRenderingOff=hidden;

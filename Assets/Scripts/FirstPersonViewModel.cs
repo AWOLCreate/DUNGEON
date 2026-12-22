@@ -119,6 +119,20 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             if(side[w.boneIndex3]==null)w.boneIndex3=home;
             weights[v]=w;
         }
+        // The rim of the cut goes behind the view altogether. A share of it left on the upper arm, which starts at the elbow now, kept
+        // the opening in the picture whenever the elbow was up in front (a staff at rest, a greatsword's swing).
+        if(trails)
+        {
+            var at=crop.vertices;var cut=new HashSet<Vector3>();
+            for(int i=0;i<tris.Length;i+=3)
+                if(!kept[tris[i]] || !kept[tris[i+1]] || !kept[tris[i+2]])for(int j=0;j<3;j++)cut.Add(at[tris[i+j]]);
+            for(int v=0;v<weights.Length;v++)
+            {
+                if(!kept[v] || !cut.Contains(at[v]))continue;
+                var w=weights[v];var on=side[w.boneIndex0]??side[w.boneIndex1]??side[w.boneIndex2]??side[w.boneIndex3];
+                weights[v]=new BoneWeight{boneIndex0=on==sides[0]?homeL:homeR,weight0=1};
+            }
+        }
         crop.boneWeights=weights;
         var indices=new List<int>();
         for(int i=0;i<tris.Length;i+=3)

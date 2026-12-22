@@ -169,7 +169,7 @@ public sealed class CastSchoolArms
     // WeaponHold made). Hold: the second hand put back there, so a cast gesture never takes it off the shaft.
     // The place is kept against the conduit itself (its mount in the hand is turned by a cast, so a place kept against
     // the hand left the shaft).
-    Vector3 restAt;Quaternion restTurn;bool hasRest;int restSide=-1;Transform restOn;
+    Vector3 restAt;Quaternion restTurn;Vector3 restIn;Quaternion restInTurn;bool hasRest;int restSide=-1;Transform restOn;
     // Both hands on one conduit, the gesture itself. The two hands and what they hold are carried as one piece: each
     // hand keeps the place and the turn it had against the chest in the hold, and the pair is moved together along
     // the school's path, as far as both arms reach (never past JoinedTravel). Nothing is turned, so the second hand
@@ -212,6 +212,9 @@ public sealed class CastSchoolArms
         restLead=chest.InverseTransformPoint(arms[leadSide].hand.position);restOther=chest.InverseTransformPoint(other.hand.position);
         restLeadTurn=Quaternion.Inverse(chest.rotation)*arms[leadSide].hand.rotation;restOtherTurn=Quaternion.Inverse(chest.rotation)*other.hand.rotation;
         restAt=conduit.InverseTransformPoint(other.hand.position);restTurn=Quaternion.Inverse(conduit.rotation)*other.hand.rotation;
+        // How the conduit lies in the leading hand: WeaponHold sets that afresh every frame, for the pose of that frame.
+        var hand=arms[leadSide].hand;
+        restIn=Quaternion.Inverse(hand.rotation)*(conduit.position-hand.position);restInTurn=Quaternion.Inverse(hand.rotation)*conduit.rotation;
         hasRest=true;restSide=leadSide;restOn=conduit;
     }
     public void Forget(){hasRest=false;restSide=-1;restOn=null;}
@@ -226,6 +229,9 @@ public sealed class CastSchoolArms
         var lead=arms[leadSide];var other=arms[1-leadSide];
         float k=Ease(Mathf.Clamp01(amount));
         var turnWas=other.hand.rotation;
+        // The conduit goes with the leading hand as it lay there in the hold; left where the cast's own pose had put it, it stood
+        // up to 6 cm and some degrees off, and the second hand could not reach its place on it.
+        restOn.SetPositionAndRotation(Vector3.Lerp(restOn.position,lead.hand.position+lead.hand.rotation*restIn,k),Quaternion.Slerp(restOn.rotation,lead.hand.rotation*restInTurn,k));
         var to=restOn.TransformPoint(restAt);
         HoldAsked=Vector3.Distance(other.upper.position,to)/other.Length;
         Reach(other,1-leadSide,to,k);

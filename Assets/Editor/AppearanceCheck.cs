@@ -95,7 +95,9 @@ public static class AppearanceCheck
         var look=new Appearance.Look{hair="Hair_Topknot",face="Face_Brows",cloak="Cloak_Short",extra="Acc_Pouch",skin=2,hairColour=3,dye=2,trim=1};
         Appearance.Preview(look);
         yield return null;yield return null;
-        Ok(w.Worn.Count==4,$"four pieces worn ({w.Worn.Count})");
+        // A piece can come in several cuts, one of them shown (LookLayers): the pieces are counted, not their cuts.
+        string[] four={look.hair,look.face,look.cloak,look.extra};
+        Ok(four.All(id=>w.Worn.Any(g=>g.name.Contains(id))) && w.Worn.All(g=>four.Any(id=>g.name.Contains(id))),$"four pieces worn, and no other ({string.Join(", ",w.Worn.Select(g=>g.name))})");
         var hair=Piece(w,"Hair_Topknot");var cloak=Piece(w,"Cloak_Short");var pouch=Piece(w,"Acc_Pouch");
         Ok(On(hair,head) && On(cloak,chest) && On(pouch,hips),"each piece is on its own bone");
         if(!hair || !cloak || !pouch)yield break;
