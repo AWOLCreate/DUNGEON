@@ -23,10 +23,8 @@ public sealed class SovereignLight : MonoBehaviour
     public float Eyes{get=>eye;set=>eye=Mathf.Clamp01(value);}
     public GameObject Aura=>aura;
     public int Vents=>vents.Count;
-    static Material flame,veil,shard;
+    static Material flame;
     public static Material Flame=>flame?flame:flame=Resources.Load<Material>("Kista/Sovereign/Flame");
-    public static Material Veil=>veil?veil:veil=Resources.Load<Material>("Kista/Sovereign/Veil");
-    public static Material Shard=>shard?shard:shard=Resources.Load<Material>("Kista/Sovereign/Shard");
 
     public static SovereignLight On(GameObject figure)
     {
@@ -79,11 +77,12 @@ public sealed class SovereignLight : MonoBehaviour
             if(!bands[i])
             {
                 var l=bands[i]=new GameObject("Azure band").AddComponent<LineRenderer>();l.transform.SetParent(aura.transform,false);
-                l.useWorldSpace=true;l.numCapVertices=2;l.sharedMaterial=Bright;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.positionCount=26;
+                l.useWorldSpace=true;l.sharedMaterial=RoyalFire.Thread;l.textureMode=LineTextureMode.Tile;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.positionCount=26;
                 l.widthCurve=new AnimationCurve(new Keyframe(0,.2f),new Keyframe(.5f,1),new Keyframe(1,.2f));
             }
         if(!lick){Vent("Tip",0,.24f,false);lick=vents[^1];}
-        SpellVisual.Wave(bones["Tip"].position,Azure,1.1f,.35f);
+        // It springs from the point.
+        lick.Emit(16);RoyalHoop.Run(()=>bones["Tip"]?bones["Tip"].position:transform.position,.1f,.85f,.4f);
     }
     void Bands(Vector3 hilt,Vector3 point,Vector3 side,Vector3 lift)
     {
@@ -93,7 +92,7 @@ public sealed class SovereignLight : MonoBehaviour
         for(int i=0;i<2;i++)
         {
             var l=bands[i];if(!l)continue;
-            l.enabled=caught>0;l.widthMultiplier=.12f*fade;
+            l.enabled=caught>0;l.widthMultiplier=.30f*fade;
             for(int k=0;k<26;k++)
             {
                 float u=k/25f,at=Mathf.Lerp(1.02f,.06f,u*Mathf.Max(.05f,Mathf.Clamp01(shut*1.6f)));
@@ -104,6 +103,15 @@ public sealed class SovereignLight : MonoBehaviour
         if(lick)for(int i=0;i<2;i++)lick.Emit(new ParticleSystem.EmitParams{position=Vector3.Lerp(hilt,point,Random.value),applyShapeToPosition=true},1);
     }
     public void Glint(float level)=>glint=Mathf.Clamp01(level);
+    // Steel meeting steel: for a tenth of a second the sparks light the plates around the place.
+    Light spark;float flash;
+    public void Struck(Vector3 at,float weight)
+    {
+        if(parts.Count==0)return;
+        if(!spark){spark=Lamp("Struck light","Root",3.4f);spark.transform.SetParent(transform,true);spark.color=new Color(1,.86f,.66f);}
+        var core=bones["Spine"].position;core.y=at.y;
+        spark.transform.position=at+(at-core).normalized*.34f+Vector3.up*.06f;flash=Mathf.Lerp(.7f,1.25f,Mathf.InverseLerp(12,60,weight));
+    }
     public void Tick(KistaSovereign king){if(king.Phase!="Throne" && king.Phase!="Rise")Eyes=1;}
 
     // Before the shattering the stone lights up from within, and a line of it runs out along each gilded blade of the breast,
@@ -124,7 +132,7 @@ public sealed class SovereignLight : MonoBehaviour
             {
                 // The stone's own frame is the breastplate's: across him, up, and out of his breast.
                 var o=new GameObject("Vein").AddComponent<LineRenderer>();o.transform.SetParent(parts["Sapphire"].transform,false);
-                o.useWorldSpace=false;o.widthMultiplier=.019f;o.widthCurve=new AnimationCurve(new Keyframe(0,1),new Keyframe(.7f,.7f),new Keyframe(1,.12f));o.numCapVertices=2;o.sharedMaterial=Vein;o.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                o.useWorldSpace=false;o.widthMultiplier=.060f;o.textureMode=LineTextureMode.Tile;o.widthCurve=new AnimationCurve(new Keyframe(0,1),new Keyframe(.7f,.7f),new Keyframe(1,.12f));o.sharedMaterial=RoyalFire.Thread;o.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 veins.Add(o);
             }
         for(int i=0;i<veins.Count;i++)
@@ -142,20 +150,6 @@ public sealed class SovereignLight : MonoBehaviour
         }
         heart.enabled=true;heart.intensity=2.4f*share;
     }
-    static Material vein;
-    static Material Vein=>vein?vein:vein=new Material(Bright){name="Royal vein",color=new Color(.16f,.62f,1.9f)*1.5f,hideFlags=HideFlags.DontSave};
-    static Material bright;
-    public static Material Bright
-    {
-        get
-        {
-            if(bright)return bright;
-            var source=Resources.Load<Material>("ExpeditionUnlit");
-            bright=source?new Material(source):new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            bright.color=new Color(.35f,.75f,1)*2.4f;
-            return bright;
-        }
-    }
     // The stone goes; what was behind it stays open for the rest of the fight.
     public GameObject Ignite(bool burst)
     {
@@ -169,7 +163,7 @@ public sealed class SovereignLight : MonoBehaviour
         {
             var o=new GameObject("Sapphire piece "+i);o.transform.SetParent(aura.transform,false);
             o.AddComponent<MeshFilter>().sharedMesh=RoyalShapes.Splinter(i%4);
-            var r=o.AddComponent<MeshRenderer>();r.sharedMaterial=Shard;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            var r=o.AddComponent<MeshRenderer>();r.sharedMaterial=RoyalFire.Splinter;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             o.transform.position=bones["Core"].position;o.transform.localScale=Vector3.one*(.09f+.015f*(i%5));
             pieces.Add(o.transform);
         }
@@ -190,7 +184,15 @@ public sealed class SovereignLight : MonoBehaviour
         var tint=ps.colorOverLifetime;tint.enabled=true;var g=new Gradient();
         g.SetKeys(new[]{new GradientColorKey(new Color(.85f,.97f,1),0),new GradientColorKey(new Color(.3f,.62f,1),.35f),new GradientColorKey(new Color(.08f,.2f,.8f),1)},
             new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.9f,.15f),new GradientAlphaKey(0,1)});tint.color=g;
-        var r=ps.GetComponent<ParticleSystemRenderer>();r.sharedMaterial=Flame;r.renderMode=ParticleSystemRenderMode.Billboard;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        var r=ps.GetComponent<ParticleSystemRenderer>();r.sharedMaterial=Flame;r.renderMode=ParticleSystemRenderMode.Billboard;
+        // Licks of the braziers' own fire (RoyalLick.shader), standing upright on the joint; their picture leaves much of its frame empty.
+        if(RoyalFire.Lick)
+        {
+            r.sharedMaterial=RoyalFire.Lick;r.renderMode=ParticleSystemRenderMode.VerticalBillboard;r.pivot=new Vector3(0,.32f,0);main.startRotation=0;main.startSize=new ParticleSystem.MinMaxCurve(size*1.5f,size*2.9f);main.startLifetime=new ParticleSystem.MinMaxCurve(.35f,.8f);main.startColor=Color.white;tint.enabled=false;
+            over.size=new ParticleSystem.MinMaxCurve(1,new AnimationCurve(new Keyframe(0,.45f),new Keyframe(.3f,1),new Keyframe(1,.75f)));
+            r.SetActiveVertexStreams(new List<ParticleSystemVertexStream>{ParticleSystemVertexStream.Position,ParticleSystemVertexStream.Color,ParticleSystemVertexStream.UV,ParticleSystemVertexStream.StableRandomX,ParticleSystemVertexStream.AgePercent});
+        }
+        r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         o.name="Vent "+bone;vents.Add(ps);
         ps.Play();if(burst)ps.Emit(20);
     }
@@ -237,6 +239,7 @@ public sealed class SovereignLight : MonoBehaviour
         steel.intensity=eye*(.5f+1.6f*bladeShown+3f*caught);steel.color=Color.Lerp(new Color(.86f,.92f,1),Azure,caught);
         steel.transform.position=Vector3.Lerp(bones["Guard"].position,bones["Tip"].position,.55f)+Vector3.up*.7f+transform.forward*.3f;
         if(glint>0){eyes.intensity+=glint;}
+        if(spark){flash=Mathf.MoveTowards(flash,0,Time.deltaTime*8.5f);spark.intensity=15*flash*flash;spark.enabled=flash>0;}
         if(!lit)return;
         // Dead, it is only a broken stone again.
         ember.SetFloat(Awake,dead?0:1);ember.SetColor(Emission,emberLit*flicker);

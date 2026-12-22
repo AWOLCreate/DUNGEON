@@ -102,7 +102,7 @@ public abstract class RoyalHazard : MonoBehaviour
             case "landing":LandingMark.Show(null,strike,p,G(5),G(6),G(7),(HazardTone)(int)G(8));break;
             case "shock":if(strike!=null)ShockRing.Spread(null,strike,p,G(5),G(6),null,G(7)>.5f);break;
             case "fracture":if(strike!=null)ThroneFracture.Run(null,strike,p,new Vector3(G(5),0,G(6)),G(7),G(8),(HazardTone)(int)G(9));break;
-            case "shell":{var z=SpellVisual.Zone(p+Vector3.up*.03f,new Color(.09f,.22f,.42f),2.1f);if(z)Destroy(z.gameObject,G(5));break;}
+            case "shell":RoyalShell.Round(null,p,G(5));break;
             case "surge":KistaWorld.RoyalSurge=G(5);break;
             case "clear":foreach(var h in Live.ToArray())if(h)h.Retire();break;
         }
@@ -143,14 +143,12 @@ public abstract class RoyalHazard : MonoBehaviour
         else if(e>1e-6f)t=Mathf.Clamp01(f/e);
         return Vector3.Distance(p1+d1*s,p2+d2*t);
     }
-    // ---- Shared looks. Bright: hot azure light. Veil: soft light that can be seen through. Stone: the hall's own floor.
+    // ---- Shared looks: RoyalFire.cs.
     static Material stone;
-    protected static Material Bright=>SovereignLight.Bright;
-    protected static Material Veil=>SovereignLight.Veil;
-    protected static Material Stone=>stone?stone:stone=Resources.Load<Material>("Kista/Basalt")??Bright;
-    static readonly int Base=Shader.PropertyToID("_BaseColor");
+    protected static Material Stone=>stone?stone:stone=Resources.Load<Material>("Kista/Basalt");
+    static readonly int Seed=Shader.PropertyToID("_Seed"),Base=Shader.PropertyToID("_BaseColor");
     static MaterialPropertyBlock block;
-    protected static void Tint(Renderer r,Color c){block??=new();block.Clear();block.SetColor(Base,c);r.SetPropertyBlock(block);}
+    protected static void Strength(Renderer r,float power,int part=0,float seed=.5f){block??=new();block.Clear();block.SetColor(Base,new Color(power,power,power,1));block.SetFloat(Seed,seed);r.SetPropertyBlock(block,part);}
     protected static MeshRenderer Piece(Transform parent,Mesh mesh,Material m,Vector3 at=default,Vector3? scale=null)
     {
         var o=new GameObject(mesh.name,typeof(MeshFilter),typeof(MeshRenderer));o.transform.SetParent(parent,false);
@@ -159,24 +157,11 @@ public abstract class RoyalHazard : MonoBehaviour
         var r=o.GetComponent<MeshRenderer>();r.sharedMaterial=m;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         return r;
     }
-    protected static LineRenderer Line(Transform parent,float width,Material m)
+    protected static LineRenderer Thread(Transform parent,float width)
     {
-        var o=new GameObject("Line");o.transform.SetParent(parent,false);
-        var l=o.AddComponent<LineRenderer>();l.useWorldSpace=false;l.widthMultiplier=width;l.sharedMaterial=m;l.alignment=LineAlignment.TransformZ;
-        o.transform.localRotation=Quaternion.Euler(90,0,0);
-        l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.receiveShadows=false;
-        return l;
-    }
-    // A flat ring or part of one, lying on the floor. Angles in degrees from forward.
-    protected static void Arc(LineRenderer l,float radius,float from=0,float sweep=360)
-    {
-        int n=Mathf.Clamp(Mathf.CeilToInt(sweep/6),6,64);
-        l.loop=sweep>=360;l.positionCount=n;
-        for(int i=0;i<n;i++)
-        {
-            float a=(from+sweep*i/(l.loop?n:n-1))*Mathf.Deg2Rad;
-            l.SetPosition(i,new(Mathf.Sin(a)*radius,Mathf.Cos(a)*radius,0));
-        }
+        var o=new GameObject("Thread");o.transform.SetParent(parent,false);
+        var l=o.AddComponent<LineRenderer>();l.useWorldSpace=false;l.widthMultiplier=width;l.sharedMaterial=RoyalFire.Thread;l.alignment=LineAlignment.View;l.textureMode=LineTextureMode.Tile;
+        l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.receiveShadows=false;return l;
     }
 }
 
@@ -189,7 +174,7 @@ public static class RoyalShapes
         if(made.TryGetValue(name,out var m) && m)return m;
         var v=new List<Vector3>();var t=new List<int>();build(v,t);
         if(facets){var fv=t.Select(i=>v[i]).ToList();t=Enumerable.Range(0,fv.Count).ToList();v=fv;}
-        m=new Mesh{name=name,hideFlags=HideFlags.DontSave};m.SetVertices(v);m.SetTriangles(t,0);
+        m=new Mesh{name=name,hideFlags=HideFlags.DontSave};m.SetVertices(v);m.SetTriangles(t,0);m.SetColors(Enumerable.Repeat(Color.black,v.Count).ToList());
         m.SetUVs(0,v.Select(p=>new Vector2(p.x+p.z,p.y+p.z)).ToList());m.RecalculateNormals();m.RecalculateBounds();
         return made[name]=m;
     }
@@ -213,19 +198,44 @@ public static class RoyalShapes
         Prism(v,t,diamond,new[]{(2.27f,.06f,.06f,default(Vector2)),(2.95f,.05f,.05f,default)});
         Prism(v,t,diamond,new[]{(2.93f,.05f,.05f,default(Vector2)),(3.04f,.12f,.10f,default),(3.16f,.03f,.03f,default)});
     });
-    // An upright crescent of light in the XY plane, travelling along +Z, 2 m across and thin at the horns.
+    // The line a crescent cuts along, from horn to horn: u from -1 to 1. It lies in XZ and travels along +Z, two metres across.
+    public static Vector3 Sweep(float u){float a=u*70*Mathf.Deg2Rad;return new Vector3(Mathf.Sin(a)/Mathf.Sin(70*Mathf.Deg2Rad),0,(Mathf.Cos(a)-1)*.75f);}
+    // The blade of it: thin at the horns, sharp in front, drawn out behind.
     public static Mesh Crescent=>Get("Crescent",(v,t)=>
     {
         const int n=20;
         for(int i=0;i<=n;i++)
         {
-            float u=i/(float)n*2-1,a=u*70*Mathf.Deg2Rad,thick=.20f*(1-u*u)+.004f;
+            float u=i/(float)n*2-1,a=u*70*Mathf.Deg2Rad,thick=.060f*(1-u*u)+.003f;
             // Swept back at the ends, like a cut seen from above; the blade of it is upright and thin.
             var c=new Vector3(Mathf.Sin(a)/Mathf.Sin(70*Mathf.Deg2Rad),0,(Mathf.Cos(a)-1)*.75f);
-            v.Add(c+Vector3.up*thick);v.Add(c+Vector3.forward*thick*.9f);v.Add(c-Vector3.up*thick);v.Add(c-Vector3.forward*thick*1.6f);
+            v.Add(c+Vector3.up*thick);v.Add(c+Vector3.forward*thick*1.3f);v.Add(c-Vector3.up*thick);v.Add(c-Vector3.forward*thick*3.2f);
         }
         for(int i=0;i<n;i++)for(int k=0;k<4;k++){int a=i*4+k,b=i*4+(k+1)%4;t.AddRange(new[]{a,b,a+4,b,b+4,a+4});}
     },false);
+    // What it trails: three sheets of fire from its edge backwards, one in its own plane and one leaning to either side, shorter
+    // towards the horns. Two metres across; the fire is one metre long.
+    static Mesh trail;
+    public static Mesh Trail
+    {
+        get
+        {
+            if(trail)return trail;
+            var v=new List<Vector3>();var uv=new List<Vector2>();var ink=new List<Color>();var t=new List<int>();const int n=40;
+            foreach(var (tilt,weight,share) in new[]{(0f,1f,1f),(26f,.70f,.80f),(-26f,.70f,.80f),(11f,.55f,1.15f),(-11f,.55f,1.15f)})
+            {
+                int k=v.Count;float q=tilt*Mathf.Deg2Rad;
+                for(int i=0;i<=n;i++)
+                {
+                    float u=i/(float)n*2-1,a=u*70*Mathf.Deg2Rad,length=(1-.62f*u*u)*share,left=weight*(1-Mathf.Pow(Mathf.Abs(u),7));
+                    var c=new Vector3(Mathf.Sin(a)/Mathf.Sin(70*Mathf.Deg2Rad),0,(Mathf.Cos(a)-1)*.75f);
+                    for(int r=0;r<4;r++){float b=r/3f;v.Add(c+new Vector3(u*.10f*b,Mathf.Sin(q)*b,-Mathf.Cos(q)*b)*length);uv.Add(new Vector2(u*1.3f+tilt,b));ink.Add(new Color(left,0,0));}
+                }
+                for(int i=0;i<n;i++)for(int r=0;r<3;r++){int a=k+i*4+r;t.AddRange(new[]{a,a+1,a+4,a+4,a+1,a+5});}
+            }
+            trail=new Mesh{name="Crescent trail",hideFlags=HideFlags.DontSave};trail.SetVertices(v);trail.SetUVs(0,uv);trail.SetColors(ink);trail.SetTriangles(t,0);trail.RecalculateBounds();return trail;
+        }
+    }
     // A broken spike of floor, its foot at the origin.
     public static Mesh Spike(int kind)=>Get("Stone spike "+kind%4,(v,t)=>
     {
@@ -233,22 +243,57 @@ public static class RoyalShapes
         var five=Enumerable.Range(0,5).Select(i=>new Vector2(Mathf.Cos(i*1.2566f)*(1+J(.25f)),Mathf.Sin(i*1.2566f)*(1+J(.25f)))).ToArray();
         Prism(v,t,five,new[]{(-.4f,.36f,.34f,default(Vector2)),(.35f+J(.1f),.31f,.29f,new(J(.05f),J(.05f))),(.95f+J(.15f),.19f,.17f,new(J(.12f),J(.12f))),(1.5f+J(.2f),.03f,.03f,new(J(.22f),J(.22f)))});
     });
+    // Paving broken out of the floor and the litter round its foot (Art/ThroneHall/rubble.py): upright, the worn face forward,
+    // the floor at y 0.
+    public static Mesh Slab(int kind)=>Broken("Slab "+kind%8);
+    public static Mesh Litter(int kind)=>Broken("Litter "+kind%4);
+    static Mesh Broken(string name)
+    {
+        if(made.TryGetValue(name,out var m) && m)return m;
+        var file=Resources.Load<TextAsset>("Kista/Sovereign/Slabs");if(!file)return Spike(0);
+        var b=file.bytes;int at=0;int Whole(){int v=BitConverter.ToInt32(b,at);at+=4;return v;}
+        for(int n=Whole();n>0;n--)
+        {
+            string own=System.Text.Encoding.ASCII.GetString(b,at,16).TrimEnd('\0');at+=16;int points=Whole(),corners=Whole();var one=new Mesh{name=own,hideFlags=HideFlags.DontSave};
+            one.SetVertexBufferParams(points,new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position),new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal),new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color,UnityEngine.Rendering.VertexAttributeFormat.UNorm8,4));
+            one.SetVertexBufferData(b,at,0,points*28);at+=points*28;
+            one.SetIndexBufferParams(corners,UnityEngine.Rendering.IndexFormat.UInt16);one.SetIndexBufferData(b,at,0,corners*2);at+=corners*2;
+            one.subMeshCount=1;one.SetSubMesh(0,new UnityEngine.Rendering.SubMeshDescriptor(0,corners));one.RecalculateBounds();made[own]=one;
+        }
+        return made.TryGetValue(name,out m)?m:Spike(0);
+    }
     public static Mesh Splinter(int kind)=>Get("Splinter "+kind%4,(v,t)=>
     {
         var r=new System.Random(17+kind%4);float J(float a)=>(float)(r.NextDouble()*2-1)*a;
         Prism(v,t,diamond,new[]{(-1f-J(.3f),.04f,.04f,default(Vector2)),(-.2f+J(.2f),.42f+J(.1f),.26f,new(J(.1f),0)),(1.1f+J(.4f),.03f,.03f,new(J(.2f),J(.1f)))});
     });
-    // Lying flat, facing up, one unit in radius. Sides 4: a diamond.
-    public static Mesh Disc(int sides)=>Get("Disc "+sides,(v,t)=>
+}
+
+// A stone of the floor that a blow from below lifts by one edge: it lies in its bed with its worn face up, swings up about the
+// far edge, stands, and falls back into its bed.
+public struct PavingStone
+{
+    public Transform t;public Vector3 foot;public Quaternion away;public float lean,size,half,born;
+    public static PavingStone Lay(MeshRenderer stone,Vector3 foot,Vector3 outward,float turn,float roll,float lean,float size)
     {
-        v.Add(Vector3.zero);
-        for(int i=0;i<sides;i++){float a=i*Mathf.PI*2/sides;v.Add(new(Mathf.Sin(a),0,Mathf.Cos(a)));}
-        for(int i=0;i<sides;i++)t.AddRange(new[]{0,1+i,1+(i+1)%sides});
-    },false);
-    // A flat strip one metre wide and one long, from the origin forward.
-    public static Mesh Strip=>Get("Strip",(v,t)=>{v.AddRange(new Vector3[]{new(-.5f,0,0),new(-.5f,0,1),new(.5f,0,1),new(.5f,0,0)});t.AddRange(new[]{0,1,2,0,2,3});},false);
-    // A square slab of floor, cracked across, one unit from centre to edge.
-    public static Mesh Panel=>Get("Panel",(v,t)=>{v.AddRange(new Vector3[]{new(-1,0,-1),new(-1,0,1),new(1,0,1),new(1,0,-1)});t.AddRange(new[]{0,1,2,0,2,3});},false);
+        stone.transform.localScale=Vector3.one*size;
+        var p=new PavingStone{t=stone.transform,foot=foot,away=Quaternion.LookRotation(outward)*Quaternion.Euler(0,turn,0)*Quaternion.identity,lean=lean,size=size,half=stone.GetComponent<MeshFilter>().sharedMesh.bounds.max.z,born=Time.time};
+        p.roll=roll;p.Swing(0);stone.enabled=true;return p;
+    }
+    float roll;
+    // 0 in the floor, 1 as far up as it goes.
+    public void Swing(float up)
+    {
+        var turn=away*Quaternion.Euler(-Mathf.LerpUnclamped(90,lean,up),0,0)*Quaternion.Euler(0,0,roll);
+        t.SetPositionAndRotation(foot-turn*new Vector3(0,0,half*size)-Vector3.up*(.02f*(1-up)),turn);
+    }
+    // How far up it is so long after the blow, when it stands for so long.
+    public static float Up(float after,float stands)
+    {
+        if(after<.11f){float k=1-after/.11f;return 1-k*k;}
+        if(after<stands)return 1+.05f*Mathf.Sin((after-.11f)*38)*Mathf.Exp(-(after-.11f)*11);
+        float u=(after-stands)/.42f;return Mathf.Max(0,1-u*u);
+    }
 }
 
 // Where a leap will come down. Fixed from the moment he leaves the floor; it closes as he falls.
@@ -256,7 +301,7 @@ public sealed class LandingMark:RoyalHazard
 {
     public override bool Armed=>true;
     public override bool Occupies=>false;
-    MeshRenderer disc,cross;LineRenderer rim,closing,outer;float reach,wave,wait;
+    FloorLight mark;FireWall flames;float reach,wave,wait;
     public float Remaining=>wait-Age;
     public static LandingMark Show(IHazardOwner by,MonsterStrike s,Vector3 at,float reach,float wave,float wait,HazardTone tone=HazardTone.Azure)
     {
@@ -264,29 +309,19 @@ public sealed class LandingMark:RoyalHazard
         m.reach=reach;m.wave=wave;m.wait=Mathf.Max(.05f,wait);m.tone=tone;
         if(tone==HazardTone.Azure)Share("landing",s!=null?s.id:"",at,reach,wave,wait);
         else Share("landing",s!=null?s.id:"",at,reach,wave,wait,(int)tone);
-        m.disc.transform.localScale=Vector3.one*reach;m.cross.transform.localScale=Vector3.one*reach*.45f;
-        Arc(m.rim,reach);m.outer.enabled=wave>reach;if(wave>reach)Arc(m.outer,wave);
+        m.mark.Ink(tone).Size(reach).Heart(reach*.40f).Second(wave>reach?wave:0,.45f);m.flames.Shown=tone==HazardTone.Azure;
         m.Update();
         return m;
     }
     protected override void Make()
     {
-        disc=Piece(transform,RoyalShapes.Disc(40),Veil);cross=Piece(transform,RoyalShapes.Disc(4),Veil,Vector3.up*.01f);
-        rim=Line(transform,.11f,Bright);closing=Line(transform,.07f,Bright);outer=Line(transform,.05f,Bright);
+        mark=new FloorLight(transform,FloorLight.Form.Round);flames=new FireWall(transform);
     }
     void Update()
     {
         float u=Mathf.Clamp01(Age/wait);
-        Tint(disc,new Color(.16f,.4f,.9f)*(.25f+.55f*u*u));Tint(cross,new Color(.4f,.75f,1)*(.35f+.65f*u));
-        Arc(closing,Mathf.Lerp(reach*1.9f,reach*.1f,u));
-        Color dim=new Color(.35f,.75f,1)*(.35f+.3f*u);
-        if(tone!=HazardTone.Azure)
-        {
-            var hot=tone==HazardTone.Crimson?new Color(1,.1f,.08f):new Color(.7f,.64f,.55f);
-            Tint(disc,hot*(.2f+.5f*u*u));Tint(cross,hot*(.35f+.65f*u));Tint(rim,hot*1.6f);Tint(closing,hot*1.6f);dim=hot*(.35f+.3f*u);
-        }
-        else{rim.SetPropertyBlock(null);closing.SetPropertyBlock(null);}
-        Tint(outer,dim);
+        mark.Burn(.65f+.65f*u,.20f+.70f*u*u).Closing(Mathf.Lerp(1.9f,.1f,u),.9f).Show();
+        if(tone==HazardTone.Azure)flames.Ring(reach,0,360,.20f+.20f*u,.45f+.75f*u);
         // A guest's copy ends by itself.
         if(Age>wait+.05f && !Owned)Retire();
     }
@@ -298,7 +333,7 @@ public sealed class ShockRing:RoyalHazard
 {
     public override bool Armed=>true;
     public override bool Occupies=>false;
-    float radius,start,speed,dust;bool azure;LineRenderer ring,crest;
+    float radius,start,speed,dust;bool azure;FloorLight ring;FireWall crest;
     public float Radius=>radius;
     public static ShockRing Spread(IHazardOwner by,MonsterStrike s,Vector3 centre,float from,float speed,HashSet<Health> spared,bool azure)
     {
@@ -307,16 +342,20 @@ public sealed class ShockRing:RoyalHazard
         if(spared!=null)foreach(var h in spared)r.struck.Add(h);
         Share("shock",s.id,centre,from,speed,azure?1:0);
         // In his first life it is only dust and shaken stone (SovereignDust); unbound, the azure runs in it.
-        if(azure)SpellVisual.Wave(centre+Vector3.up*.04f,new Color(.35f,.7f,1),s.reach,s.reach/speed*1.15f);
+        r.ring.Ink(azure?HazardTone.Azure:HazardTone.Stone);r.crest.Shown=azure;r.Draw(1);
         return r;
     }
-    protected override void Make(){ring=Line(transform,.42f,Veil);ring.transform.localPosition=Vector3.up*.06f;crest=Line(transform,.09f,Bright);crest.transform.localPosition=Vector3.up*.16f;}
+    protected override void Make(){ring=new FloorLight(transform,FloorLight.Form.Ring);crest=new FireWall(transform);}
+    void Draw(float left)
+    {
+        ring.Size(radius).Burn((azure?1.1f:.40f)*(.35f+.65f*left),(azure?.75f:.34f)*left).Show();
+        if(azure)crest.Ring(radius,0,360,.32f+.42f*left,.55f+.85f*left,3.5f);
+    }
     void Update()
     {
         float before=radius;radius+=speed*Time.deltaTime;
         float left=1-Mathf.InverseLerp(start,strike.reach,radius);
-        Arc(ring,radius);Arc(crest,radius);
-        Tint(ring,(azure?new Color(.25f,.6f,1):new Color(.16f,.17f,.19f))*(.25f+.6f*left));Tint(crest,(azure?new Color(.4f,.8f,1):new Color(.44f,.45f,.47f))*(.3f+left));
+        Draw(left);
         if(Age>=dust)
         {
             dust=Age+.045f;
@@ -344,8 +383,8 @@ public sealed class ThroneFracture:RoyalHazard
     const float Pace=.75f;
     readonly List<Vector3> path=new();
     readonly List<(Transform t,float at)> spikes=new();
-    LineRenderer line;readonly List<MeshRenderer> stones=new();
-    float seam,front,length,speed,lead,gone;int broken,lit;Vector3 heading;
+    FloorLight line;readonly List<MeshRenderer> stones=new(),litter=new();readonly List<PavingStone> beds=new();readonly List<(Transform t,float at,float y)> strewn=new();FireWall flames;Light lamp;
+    float seam,front,length,speed,lead,gone;int broken,lit;bool paved,flat;float middle;Vector3 heading;
     public float Length=>length;
     public float Seam=>seam;
     public float Front=>front;
@@ -356,10 +395,15 @@ public sealed class ThroneFracture:RoyalHazard
         heading=Flat(heading).normalized;
         var f=Rent<ThroneFracture>(by,s,origin,Quaternion.LookRotation(heading));
         f.speed=speed;f.lead=lead;f.heading=heading;f.seam=f.front=0;f.broken=f.lit=0;f.gone=0;f.tone=tone;
-        if(tone==HazardTone.Azure)f.line.SetPropertyBlock(null);else Tint(f.line,new Color(.62f,.56f,.48f)*.8f);
+        f.line.Ink(tone).Runs(speed*.5f);
+        // What breaks is the floor they stand on: the paving of the hall for the king, rough rock for the Colossus.
+        bool paved=tone==HazardTone.Azure;
+        if(f.paved!=paved){f.paved=paved;for(int i=0;i<f.stones.Count;i++){f.stones[i].GetComponent<MeshFilter>().sharedMesh=paved?RoyalShapes.Slab(i):RoyalShapes.Spike(i);f.stones[i].sharedMaterial=paved?RoyalFire.Rubble:Stone;}}
+        if(paved && f.litter.Count==0)f.Furnish();
         if(tone==HazardTone.Azure)Share("fracture",s.id,origin,heading.x,heading.z,speed,lead);
         else Share("fracture",s.id,origin,heading.x,heading.z,speed,lead,(int)tone);
         f.Survey();
+        if(f.flames!=null){f.flames.Shown=false;f.lamp.enabled=false;}
         return f;
     }
     // Follows the floor out from the sword until there is none to follow.
@@ -375,13 +419,24 @@ public sealed class ThroneFracture:RoyalHazard
             path.Add(g.position);
         }
         length=(path.Count-1)*Pace;
+        float low=path.Min(p=>p.y),high=path.Max(p=>p.y);middle=(low+high)*.5f-transform.position.y;flat=high-low<.12f;line.Level(flat).Tall(flat?1.2f:(high-low)*.5f+.42f);
     }
     protected override void Make()
     {
-        line=Line(transform,.1f,Bright);line.useWorldSpace=true;line.alignment=LineAlignment.View;line.numCapVertices=2;
+        line=new FloorLight(transform,FloorLight.Form.Seam);line.Thick(1.25f);
         for(int i=0;i<40;i++){var r=Piece(transform,RoyalShapes.Spike(i),Stone);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;r.enabled=false;stones.Add(r);}
     }
-    protected override void Rest(){foreach(var s in stones)s.enabled=false;spikes.Clear();line.positionCount=0;}
+    // What only the hall's floor has: litter, and the fire that runs along the break with the front of the blow.
+    void Furnish()
+    {
+        for(int i=0;i<16;i++){var r=Piece(transform,RoyalShapes.Litter(i),RoyalFire.Rubble);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;r.enabled=false;litter.Add(r);}
+        flames=new FireWall(transform);lamp=new GameObject("Break light").AddComponent<Light>();lamp.transform.SetParent(transform,false);lamp.type=LightType.Point;lamp.color=RoyalFire.Azure;lamp.range=5.5f;lamp.shadows=LightShadows.None;
+    }
+    protected override void Rest()
+    {
+        foreach(var s in stones)s.enabled=false;foreach(var s in litter)s.enabled=false;spikes.Clear();beds.Clear();strewn.Clear();
+        if(flames!=null){flames.Shown=false;lamp.enabled=false;}
+    }
     Vector3 At(float d)
     {
         if(path.Count<2)return transform.position;
@@ -391,10 +446,9 @@ public sealed class ThroneFracture:RoyalHazard
     void Update()
     {
         seam=Mathf.Min(length,Age*speed);
-        int n=Mathf.Max(2,Mathf.CeilToInt(seam/.4f)+1);line.positionCount=n;
         var side=Vector3.Cross(Vector3.up,heading);
-        for(int i=0;i<n;i++){float d=Mathf.Min(seam,i*.4f);line.SetPosition(i,At(d)+Vector3.up*.05f+side*(Mathf.Sin(i*2.7f)*.09f));}
-        line.widthMultiplier=.1f*(front>=length?Mathf.Clamp01(1-gone/.8f):1);
+        // A break in the stone with light in it, that runs out ahead of him; what it splits off on either side glows for a moment.
+        float glow=front>=length?Mathf.Clamp01(1-gone/.8f):1;line.Size(.014f,Mathf.Max(.05f,seam*.5f)).At(new Vector3(0,middle,seam*.5f)).Burn(1.5f*glow,0).Cracked(1,.55f*glow).Show();
         while(lit*Pace<seam){HuntCue.Burst(At(lit*Pace)+Vector3.up*.05f,new(.6f,.62f,.62f),3,Vector3.up*.6f);lit++;}
         float before=front;front=Mathf.Clamp((Age-lead)*speed,0,length);
         while(broken<length/Pace*1.6f && broken*Pace/1.6f<front)
@@ -405,9 +459,23 @@ public sealed class ThroneFracture:RoyalHazard
             {
                 var s=stones[broken];s.enabled=true;
                 float lean=(broken%2==0?1:-1);
+                if(paved)
+                {
+                    // The paving on either side is lifted at the break and stands against its neighbour across it.
+                    float N(float at,float row)=>Mathf.Clamp01(Mathf.PerlinNoise(at,row)*1.5f-.25f);
+                    beds.Add(PavingStone.Lay(s,at+side*(lean*(.40f+.24f*N(broken*.7f,2)))+heading*(.22f*(N(broken*1.9f,8)-.5f)),side*lean,(N(broken*1.3f,5)-.5f)*62,(N(broken*1.7f,3)-.5f)*26,Mathf.Lerp(12,40,N(broken*2.3f,9)),.70f+.40f*N(broken*.9f,7)));
+                    if(broken%2==0 && broken/2<litter.Count)
+                    {
+                        var l=litter[broken/2];l.enabled=true;l.transform.SetPositionAndRotation(at+side*(.5f*(N(broken*.37f,4)-.5f)),Quaternion.Euler(0,broken*97,0));l.transform.localScale=Vector3.one*(.85f+.35f*N(broken*.61f,6));
+                        strewn.Add((l.transform,Time.time,at.y));
+                    }
+                }
+                else
+                {
                 s.transform.SetPositionAndRotation(at+side*(lean*(.18f+.4f*Mathf.PerlinNoise(broken*.7f,2)))-Vector3.up*1.2f,Quaternion.LookRotation(heading)*Quaternion.Euler(12,broken*67,-lean*24));
                 s.transform.localScale=Vector3.one*(.72f+.35f*Mathf.PerlinNoise(broken*.9f,7));
                 spikes.Add((s.transform,Time.time));
+                }
             }
             HuntCue.Burst(at+Vector3.up*.2f,new(.52f,.48f,.43f),4,Vector3.up*1.4f);
             broken++;
@@ -417,6 +485,17 @@ public sealed class ThroneFracture:RoyalHazard
             float t=Time.time-spikes[i].at;
             float up=t<.09f?t/.09f:t<.75f?1:Mathf.Max(0,1-(t-.75f)/.5f);
             var p=spikes[i].t.position;p.y=At(i*Pace/1.6f).y-1.2f+1.2f*up;spikes[i].t.position=p;
+        }
+        foreach(var b in beds)b.Swing(PavingStone.Up(Time.time-b.born,.80f));
+        foreach(var (t,at,y) in strewn)
+        {
+            // Thrown up a hand's breadth, down again, and in the end taken in by the dust.
+            float since=Time.time-at,hop=since<.30f?.62f*(since/.30f)*(1-since/.30f):0,sink=Mathf.Clamp01((since-.95f)/.5f);var p=t.position;p.y=y-.12f*Mathf.Clamp01(1-since/.05f)+hop-.32f*sink*sink;t.position=p;
+        }
+        if(paved && flames!=null)
+        {
+            bool runs=flat && front>.2f && glow>0;flames.Shown=lamp.enabled=runs;
+            if(runs){float lift=At(front).y-transform.position.y;flames.Along(new Vector3(0,lift,Mathf.Max(0,front-3.4f)),new Vector3(0,lift,front),.62f*(.4f+.6f*glow),1.1f*glow);lamp.transform.localPosition=new Vector3(0,lift+.4f,front-.5f);lamp.intensity=5*glow*glow;}
         }
         if(front>before)
             foreach(var h in Party())
@@ -435,21 +514,21 @@ public sealed class AzureCrescent:RoyalHazard
 {
     public override bool Armed=>true;
     public override bool Occupies=>false;
-    Vector3 heading;float speed,travelled;MeshRenderer core,wake,trail;Light glow;
+    Vector3 heading;float speed,travelled;MeshRenderer core,wake;LineRenderer edge;Light glow;
     public static AzureCrescent Fire(KistaSovereign by,MonsterStrike s,Vector3 origin,Vector3 dir,float height,float roll,float speed)
     {
         dir=Flat(dir).normalized;
         var c=Rent<AzureCrescent>(by,s,origin+Vector3.up*height,Quaternion.LookRotation(dir)*Quaternion.Euler(0,0,roll));
         c.heading=dir;c.speed=speed;c.travelled=0;
-        c.core.transform.localScale=new(s.radius,s.id=="WaveLow"?1.5f:1,1.1f);c.wake.transform.localScale=new(s.radius*1.05f,s.id=="WaveLow"?2.6f:1.9f,2.1f);
-        c.trail.transform.localScale=new(s.radius*.92f,1.2f,3.4f);
+        bool low=s.id=="WaveLow";c.core.transform.localScale=new(s.radius,low?1.5f:1,1.1f);c.wake.transform.localScale=new(s.radius*1.03f,low?1.5f:1.15f,1.6f);c.edge.transform.localScale=new(s.radius,1,1.1f);
         Share("crescent",s.id,origin,dir.x,dir.z,height,roll,speed);
         return c;
     }
     protected override void Make()
     {
-        core=Piece(transform,RoyalShapes.Crescent,Bright);wake=Piece(transform,RoyalShapes.Crescent,Veil,Vector3.back*.15f);trail=Piece(transform,RoyalShapes.Crescent,Veil,Vector3.back*.55f);
-        Tint(wake,new Color(.2f,.5f,1)*.55f);Tint(trail,new Color(.12f,.34f,.95f)*.3f);
+        core=Piece(transform,RoyalShapes.Crescent,RoyalFire.Sickle);
+        edge=Thread(transform,.17f);edge.positionCount=33;edge.widthCurve=new AnimationCurve(new Keyframe(0,.05f),new Keyframe(.5f,1),new Keyframe(1,.05f));for(int i=0;i<33;i++){float u=i/16f-1;edge.SetPosition(i,RoyalShapes.Sweep(u)+Vector3.forward*(.06f*(1-u*u)));}
+        wake=Piece(transform,RoyalShapes.Trail,RoyalFire.Wall,Vector3.back*.015f);Strength(wake,1.35f,0,UnityEngine.Random.value);
         glow=new GameObject("Glow").AddComponent<Light>();glow.transform.SetParent(transform,false);glow.type=LightType.Point;glow.color=new(.35f,.7f,1);glow.range=5;glow.intensity=2.6f;glow.shadows=LightShadows.None;
     }
     void Update()
@@ -460,7 +539,7 @@ public sealed class AzureCrescent:RoyalHazard
         {
             if(wall.collider.GetComponentInParent<Health>() || wall.collider.GetComponentInParent<CharacterController>())continue;
             var at=wall.distance>0?wall.point:from;
-            HuntCue.Burst(at,new(.4f,.75f,1),12,wall.normal);SpellVisual.Burst(at+wall.normal*.05f,new Color(.4f,.75f,1),1.3f,.4f,wall.normal);
+            HuntCue.Burst(at,new(.4f,.75f,1),12,wall.normal);RoyalPyre.Rise(at+wall.normal*.25f-Vector3.up*.35f,1.7f,1.7f,.55f);
             AudioCuePlayer.Play("Fracture",at,Bus.Attacks,.4f);
             Retire();return;
         }
@@ -480,7 +559,7 @@ public sealed class AzureCrescent:RoyalHazard
             }
             if(met)Hurt(h,h.transform.position+Vector3.up,Quaternion.Euler(0,90,0)*heading+Vector3.up*(strike.id=="WaveRise"?.9f:0));
         }
-        if(travelled>=strike.reach){SpellVisual.Burst(transform.position,new Color(.3f,.6f,1),.9f,.3f);Retire();}
+        if(travelled>=strike.reach){RoyalPyre.Rise(transform.position-Vector3.up*.3f,1.5f,1.1f,.45f);Retire();}
     }
 }
 
@@ -488,8 +567,16 @@ public sealed class AzureCrescent:RoyalHazard
 public sealed class FallenBlade:RoyalHazard
 {
     public override bool Armed=>Age<delay+linger;
-    const float High=3.4f,Dissolve=.55f;
-    float delay,linger,tick;bool landed;Transform sword;MeshRenderer steel,halo,fill;LineRenderer rim,closing;Light glow;
+    const float High=3.4f,Dissolve=.7f;
+    static readonly int Shown=Shader.PropertyToID("_Shown");static MaterialPropertyBlock look;
+    float fallen,seed;bool burns;
+    // It forms from the hilt to the point, and burns away in flakes.
+    void Show(float formed,float gone,float level)
+    {
+        look??=new();look.Clear();look.SetVector(Shown,new Vector4(formed,gone,3.3f,1));steel.SetPropertyBlock(look,0);
+        if(burns)Strength(steel,level*level*(landed?.75f:.95f),1,seed);
+    }
+    float delay,linger,tick;bool landed;Transform sword;MeshRenderer steel;LineRenderer streak;FloorLight mark;FireWall flames;Light glow;readonly Vector3[] corners=new Vector3[4];
     public bool Landed=>landed;
     public float Delay=>delay;
     public static FallenBlade Drop(KistaSovereign by,MonsterStrike s,Vector3 at,float delay,float linger)
@@ -497,43 +584,48 @@ public sealed class FallenBlade:RoyalHazard
         var b=Rent<FallenBlade>(by,s,at,Quaternion.identity);
         b.delay=delay;b.linger=linger;b.landed=false;b.tick=0;
         Share("blade",s.id,at,delay,linger);
-        b.fill.transform.localScale=Vector3.one*s.reach*1.18f;Diamond(b.rim,s.reach*1.18f);
-        b.rim.enabled=b.closing.enabled=b.fill.enabled=true;b.sword.gameObject.SetActive(true);
+        float r=s.reach*1.18f;b.corners[0]=Vector3.forward*r;b.corners[1]=Vector3.right*r;b.corners[2]=Vector3.back*r;b.corners[3]=Vector3.left*r;
+        b.mark.Size(r).Closing(2,.9f).Cracked(0,0);b.flames.Shown=true;b.streak.enabled=false;b.sword.gameObject.SetActive(true);
         b.Update();
         return b;
     }
-    static void Diamond(LineRenderer l,float r){l.loop=true;l.positionCount=4;l.SetPosition(0,new(0,r));l.SetPosition(1,new(r,0));l.SetPosition(2,new(0,-r));l.SetPosition(3,new(-r,0));}
     protected override void Make()
     {
-        fill=Piece(transform,RoyalShapes.Disc(4),Veil,Vector3.up*.04f);
-        rim=Line(transform,.08f,Bright);rim.transform.localPosition=Vector3.up*.06f;closing=Line(transform,.05f,Bright);closing.transform.localPosition=Vector3.up*.06f;
+        mark=new FloorLight(transform,FloorLight.Form.Lozenge);mark.Ink(HazardTone.Azure);flames=new FireWall(transform);
         sword=new GameObject("Spectral sword").transform;sword.SetParent(transform,false);
-        steel=Piece(sword,RoyalShapes.Sword,Veil);halo=Piece(sword,RoyalShapes.Sword,Veil,Vector3.down*.06f,new Vector3(1.35f,1.04f,2.2f));
+        // His own sword, or, where that is missing, a plain one.
+        burns=RoyalFire.Phantom;seed=UnityEngine.Random.value;
+        steel=Piece(sword,burns?RoyalFire.Phantom:RoyalShapes.Sword,RoyalFire.Spectre);if(burns)steel.sharedMaterials=new[]{RoyalFire.Spectre,RoyalFire.Blade};
+        streak=Thread(sword,1);streak.widthCurve=new AnimationCurve(new Keyframe(0,.30f),new Keyframe(.35f,.75f),new Keyframe(1,0));streak.positionCount=6;for(int i=0;i<6;i++)streak.SetPosition(i,Vector3.up*(.4f+i*1.15f));
         glow=new GameObject("Blade light").AddComponent<Light>();glow.transform.SetParent(sword,false);glow.transform.localPosition=Vector3.up*1.2f;
         glow.type=LightType.Point;glow.color=new Color(.4f,.75f,1);glow.range=4;glow.shadows=LightShadows.None;
     }
     void Update()
     {
         float show=Mathf.Clamp01(Age/.3f),gone=Mathf.Clamp01((Age-delay-linger)/Dissolve),level=show*(1-gone);
-        Tint(steel,new Color(.45f,.8f,1)*(1.1f*level));Tint(halo,new Color(.15f,.4f,1)*(.55f*level));glow.intensity=2.4f*level;
+        Show(show,gone,level);glow.intensity=2.6f*level;
         if(!landed)
         {
             float u=Mathf.Clamp01(Age/delay),fall=Mathf.Clamp01((Age-delay+.16f)/.16f);
-            Tint(fill,new Color(.16f,.42f,.95f)*(.3f+.6f*u*u));Diamond(closing,strike.reach*Mathf.Lerp(2f,.12f,u));
+            mark.Burn(.7f+.6f*u,.22f+.85f*u*u).Closing(Mathf.Lerp(1.7f,.1f,u),.9f).Show();flames.Round(corners,.16f+.16f*u,.45f+.7f*u);
+            if(fall>0 && !streak.enabled){streak.enabled=true;Strength(streak,.9f);}
             // Its turn is coming: it lifts a little, then falls.
             float lift=High+.5f*Mathf.SmoothStep(0,1,(Age-delay+.6f)/.4f);
             sword.localPosition=Vector3.up*(lift*(1-fall*fall)-.25f*fall);
             sword.localRotation=Quaternion.Euler(0,45+Age*22*(1-fall),0);
             if(Age<delay)return;
             landed=true;tick=Age+.55f;
-            closing.enabled=rim.enabled=fill.enabled=false;
+            flames.Shown=false;fallen=Time.time;
             AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.75f);
-            HuntCue.Burst(transform.position+Vector3.up*.2f,new(.4f,.75f,1),12,Vector3.up);SpellVisual.Burst(transform.position+Vector3.up*.05f,new Color(.4f,.75f,1),strike.reach,.45f,Vector3.up);
+            HuntCue.Burst(transform.position+Vector3.up*.2f,new(.4f,.75f,1),12,Vector3.up);RoyalBloom.Run(transform.position+Vector3.up*.03f,.2f,strike.reach*1.2f,.5f,.85f,1.1f);SovereignDust.Stir(transform.position,7,1.1f);
             foreach(var h in Party())
                 if(Flat(h.transform.position-transform.position).magnitude<strike.reach && Mathf.Abs(h.transform.position.y-transform.position.y)<1.6f)
                     Hurt(h,h.transform.position+Vector3.up,Vector3.down);
             return;
         }
+        // The floor is cracked where it stands, and lit from below as long as it does.
+        float since=Time.time-fallen;mark.Burn(0,0).Closing(1,0).Cracked(Mathf.Clamp01(.35f+since*4),(1-gone)*(.45f+1.1f*Mathf.Exp(-since*3.5f))).Show();
+        if(streak.enabled){float trace=1-since/.28f;if(trace<=0)streak.enabled=false;else Strength(streak,.9f*trace*trace);}
         // Standing: whoever walks into the blade itself is stung, only while it is still whole.
         if(gone<=0 && Age>=tick && Host && Owned)
         {
@@ -552,7 +644,7 @@ public sealed class CoronationRing:RoyalHazard
 {
     public override bool Armed=>true;
     public override bool Occupies=>false;
-    float delay,radius,speed,gapAt,gapWidth;LineRenderer ring,veil,left,right;
+    float delay,radius,speed,gapAt,gapWidth;FloorLight ring,way;FireWall wall;
     public float Radius=>radius;
     public float GapAt=>gapAt;
     public float GapWidth=>gapWidth;
@@ -563,18 +655,12 @@ public sealed class CoronationRing:RoyalHazard
         var r=Rent<CoronationRing>(by,s,centre+Vector3.up*.3f,Quaternion.identity);
         r.delay=delay;r.gapAt=gapAt;r.gapWidth=gapWidth;r.speed=speed;r.radius=.8f;
         Share("ring",s.id,centre,delay,gapAt,gapWidth,speed);
-        r.ring.enabled=r.veil.enabled=false;
-        foreach(var (l,side) in new[]{(r.left,-1),(r.right,1)})
-        {
-            float a=(gapAt+side*gapWidth*.5f)*Mathf.Deg2Rad;var d=new Vector3(Mathf.Sin(a),Mathf.Cos(a),0);
-            l.positionCount=2;l.SetPosition(0,d*1.4f);l.SetPosition(1,d*Mathf.Min(s.reach,15));l.enabled=false;
-        }
+        r.ring.Shown=r.wall.Shown=r.way.Shown=false;r.ring.Gap(gapAt,gapWidth);r.way.Size(1.4f,Mathf.Min(s.reach,15)).Gap(gapAt,gapWidth);
         return r;
     }
     protected override void Make()
     {
-        ring=Line(transform,.32f,Bright);veil=Line(transform,1f,Veil);veil.transform.localPosition=Vector3.up*.02f;Tint(veil,new Color(.2f,.5f,1)*.5f);
-        left=Line(transform,.16f,Veil);right=Line(transform,.16f,Veil);left.transform.localPosition=right.transform.localPosition=Vector3.down*.24f;
+        ring=new FloorLight(transform,FloorLight.Form.Ring,-.3f);way=new FloorLight(transform,FloorLight.Form.WayOut,-.3f);ring.Ink(HazardTone.Azure);way.Ink(HazardTone.Azure);wall=new FireWall(transform);wall.Place.localPosition=Vector3.down*.3f;
     }
     public bool InGap(Vector3 point)
     {
@@ -585,11 +671,11 @@ public sealed class CoronationRing:RoyalHazard
     {
         // Its open way lights up on the floor a second before the ring goes out, and stays until it has passed.
         float show=Mathf.Clamp01((Age-delay+1.1f)/.35f)*Mathf.Clamp01((strike.reach-radius)/3);
-        left.enabled=right.enabled=show>0;Tint(left,new Color(.55f,.9f,1)*show);Tint(right,new Color(.55f,.9f,1)*show);
+        way.Shown=show>0;if(show>0)way.Burn(show*.9f,.26f*show).Show();
         if(Age<delay)return;
-        ring.enabled=veil.enabled=true;
+        ring.Shown=wall.Shown=true;
         float before=radius;radius+=speed*Time.deltaTime;
-        Arc(ring,radius,gapAt+gapWidth*.5f,360-gapWidth);Arc(veil,Mathf.Max(.2f,radius-.45f),gapAt+gapWidth*.5f,360-gapWidth);
+        ring.Size(radius).Burn(1.3f,.85f).Show();wall.Ring(radius,gapAt+gapWidth*.5f,360-gapWidth,.78f,1.45f,6);
         foreach(var h in Party())
         {
             float d=Flat(h.transform.position-transform.position).magnitude;
@@ -607,7 +693,7 @@ public sealed class CoronationRing:RoyalHazard
 public sealed class KnightEcho:RoyalHazard
 {
     public override bool Armed=>Age<wait+length/speed;
-    float wait,speed,length,run;Vector3 heading;RoyalShade knight;LineRenderer left,right;MeshRenderer lane;float hoof;
+    float wait,speed,length,run;Vector3 heading;RoyalShade knight;FloorLight lane;FireWall flames;readonly Vector3[] corners=new Vector3[4];float hoof;
     public Vector3 Heading=>heading;
     public float Length=>length;
     public bool Charging=>Age>=wait;
@@ -629,21 +715,20 @@ public sealed class KnightEcho:RoyalHazard
         if(shared!=null)e.struck=shared;
         Share("echo",s.id,from,heading.x,heading.z,length,wait,speed);
         e.knight=RoyalShade.Stand(true,from,Quaternion.LookRotation(heading),.35f,2.2f);
-        e.lane.transform.localScale=new(s.radius*2,1,length);
-        foreach(var (l,side) in new[]{(e.left,-1),(e.right,1)}){l.positionCount=2;l.SetPosition(0,new(side*s.radius,0,0));l.SetPosition(1,new(side*s.radius,length,0));}
-        SpellVisual.Pillar(from,new Color(.4f,.8f,1),.55f,3,.8f);
+        e.lane.Size(s.radius,length*.5f).At(Vector3.forward*length*.5f);
+        float r=s.radius;e.corners[0]=new(-r,0,0);e.corners[1]=new(-r,0,length);e.corners[2]=new(r,0,length);e.corners[3]=new(r,0,0);
+        RoyalPyre.Rise(from,1.7f,3.3f,.95f);
         return e;
     }
     protected override void Make()
     {
-        lane=Piece(transform,RoyalShapes.Strip,Veil,Vector3.up*.04f);
-        left=Line(transform,.07f,Bright);right=Line(transform,.07f,Bright);left.transform.localPosition=right.transform.localPosition=Vector3.up*.06f;
+        lane=new FloorLight(transform,FloorLight.Form.Straight);lane.Ink(HazardTone.Azure);flames=new FireWall(transform);
     }
     protected override void Rest(){if(knight)knight.Fade(.4f);knight=null;}
     void Update()
     {
         float u=Mathf.Clamp01(Age/wait),over=Mathf.Clamp01((Age-wait)*speed/length);
-        Tint(lane,new Color(.16f,.42f,.9f)*((.12f+.5f*u*u)*(1-over)));
+        lane.Runs(1.5f+5*u*u).Burn((.6f+.4f*u)*(1-over*.7f),(.22f+.85f*u*u)*(1-over)).Show();flames.Round(corners,.14f+.16f*u,(.4f+.7f*u)*(1-over));
         if(Age<wait){if(knight)knight.Pose("LanceReady",u);return;}
         if(run==0)AudioCuePlayer.Play("Arise",transform.position,Bus.Attacks,.45f);
         float before=run;run=Mathf.Min(length,(Age-wait)*speed);
@@ -667,7 +752,7 @@ public sealed class KnightEcho:RoyalHazard
 public sealed class ThroneEruption:RoyalHazard
 {
     public override bool Armed=>Age<delay+.2f;
-    float delay,stand;bool burst;MeshRenderer panel;LineRenderer rim,inner;readonly List<MeshRenderer> stones=new();readonly List<LineRenderer> cracks=new();
+    float delay,stand;bool burst;FloorLight panel;FireWall flames;readonly List<MeshRenderer> stones=new(),litter=new();readonly List<PavingStone> beds=new();readonly Vector3[] corners=new Vector3[4];
     public bool Erupted=>burst;
     public float Delay=>delay;
     public static ThroneEruption Mark(KistaSovereign by,MonsterStrike s,Vector3 at,Quaternion turn,float delay,float stand)
@@ -675,45 +760,40 @@ public sealed class ThroneEruption:RoyalHazard
         var e=Rent<ThroneEruption>(by,s,at,turn);
         e.delay=delay;e.stand=stand;e.burst=false;
         Share("erupt",s.id,at,turn.eulerAngles.y,delay,stand);
-        e.panel.transform.localScale=new(s.reach,1,s.reach);Square(e.rim,s.reach);
-        foreach(var x in e.stones)x.enabled=false;
+        float r=s.reach;e.corners[0]=new(-r,0,-r);e.corners[1]=new(-r,0,r);e.corners[2]=new(r,0,r);e.corners[3]=new(r,0,-r);e.panel.Size(r);e.flames.Shown=true;
+        foreach(var x in e.stones)x.enabled=false;foreach(var x in e.litter)x.enabled=false;e.beds.Clear();
         e.Update();
         return e;
     }
-    static void Square(LineRenderer l,float r){l.loop=true;l.positionCount=4;l.SetPosition(0,new(-r,-r));l.SetPosition(1,new(-r,r));l.SetPosition(2,new(r,r));l.SetPosition(3,new(r,-r));}
     protected override void Make()
     {
-        panel=Piece(transform,RoyalShapes.Panel,Veil,Vector3.up*.04f);
-        rim=Line(transform,.08f,Bright);inner=Line(transform,.05f,Bright);rim.transform.localPosition=inner.transform.localPosition=Vector3.up*.06f;
-        for(int i=0;i<4;i++)
-        {
-            var c=Line(transform,.05f,Bright);c.transform.localPosition=Vector3.up*.07f;c.positionCount=4;
-            float a=i*90+37;for(int k=0;k<4;k++){float r=k*.4f,b=(a+(k%2==0?-14:14))*Mathf.Deg2Rad;c.SetPosition(k,new(Mathf.Sin(b)*r,Mathf.Cos(b)*r,0));}
-            cracks.Add(c);
-        }
-        for(int i=0;i<9;i++){var s=Piece(transform,RoyalShapes.Spike(i),Stone);s.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;stones.Add(s);}
+        panel=new FloorLight(transform,FloorLight.Form.Straight);panel.Ink(HazardTone.Azure);flames=new FireWall(transform);
+        for(int i=0;i<9;i++){var s=Piece(transform,RoyalShapes.Slab(i),RoyalFire.Rubble);s.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;stones.Add(s);}
+        for(int i=0;i<4;i++){var s=Piece(transform,RoyalShapes.Litter(i),RoyalFire.Rubble);s.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;litter.Add(s);}
     }
     void Update()
     {
         float u=Mathf.Clamp01(Age/delay),after=Age-delay;
         float glow=burst?Mathf.Clamp01(1-after/stand):.3f+.7f*u*u;
-        Tint(panel,new Color(.15f,.4f,.95f)*(burst?.5f*glow:.18f+.7f*u*u));
-        Square(inner,strike.reach*(burst?.96f:Mathf.Lerp(.05f,1,u)));
-        rim.enabled=inner.enabled=!burst;
-        foreach(var c in cracks)c.widthMultiplier=.05f*(u>.35f?1:0)*(burst?glow*2:1);
+        // Before: the light gathers in the panel and works its way out through the stone. After: it dies in the breaks.
+        if(burst)panel.Burn(.55f*glow,.40f*glow).Closing(1,0).Cracked(1,1.1f*glow).Show();
+        else{panel.Burn(.7f+.6f*u,.16f+.75f*u*u).Closing(Mathf.Lerp(.05f,1,u),.8f).Cracked(Mathf.InverseLerp(.25f,1,u),.30f+.9f*u).Show();flames.Round(corners,.15f+.15f*u,.4f+.7f*u);}
         if(!burst && Age>=delay)
         {
-            burst=true;
+            burst=true;flames.Shown=false;
             AudioCuePlayer.Play("Break",transform.position,Bus.Attacks,.8f);
             HuntCue.Burst(transform.position+Vector3.up*.3f,new(.55f,.52f,.48f),18,Vector3.up*1.5f);
-            SpellVisual.Pillar(transform.position,new Color(.4f,.75f,1),strike.reach*.55f,3.2f,.7f);
+            RoyalPyre.Rise(transform.position,strike.reach*2.1f,3.6f,.85f);SovereignDust.Stir(transform.position,12,1.8f);
             for(int i=0;i<stones.Count;i++)
             {
-                float a=i*40+UnityEngine.Random.Range(-14f,14f),r=i==0?0:strike.reach*UnityEngine.Random.Range(.35f,.85f);
-                var d=Quaternion.Euler(0,a,0)*Vector3.forward;
-                stones[i].enabled=true;stones[i].transform.localPosition=d*r-Vector3.up*1.7f;
-                stones[i].transform.localRotation=Quaternion.LookRotation(i==0?Vector3.forward:d)*Quaternion.Euler(i==0?0:26,i*50,0);
-                stones[i].transform.localScale=Vector3.one*UnityEngine.Random.Range(.75f,1.15f);
+                // Lifted at the middle, where the light breaks through: they stand round it like a broken crown.
+                float a=i*45+UnityEngine.Random.Range(-14f,14f),r=i==0?.25f:strike.reach*UnityEngine.Random.Range(.52f,.90f);
+                var d=transform.rotation*Quaternion.Euler(0,a,0)*Vector3.forward;
+                beds.Add(PavingStone.Lay(stones[i],transform.position+d*r,d,UnityEngine.Random.Range(-24f,24f),UnityEngine.Random.Range(-14f,14f),UnityEngine.Random.Range(8f,38f),UnityEngine.Random.Range(.78f,1.15f)));
+            }
+            for(int i=0;i<litter.Count;i++)
+            {
+                litter[i].enabled=true;litter[i].transform.localRotation=Quaternion.Euler(0,i*90+UnityEngine.Random.Range(-30f,30f),0);litter[i].transform.localPosition=Quaternion.Euler(0,i*90,0)*Vector3.forward*(strike.reach*.52f);litter[i].transform.localScale=Vector3.one*UnityEngine.Random.Range(.9f,1.25f);
             }
             foreach(var h in Party())
             {
@@ -722,8 +802,9 @@ public sealed class ThroneEruption:RoyalHazard
             }
         }
         if(!burst)return;
-        float rise=after<.1f?after/.1f:after<stand?1:Mathf.Max(0,1-(after-stand)/.45f);
-        foreach(var s in stones){var p=s.transform.localPosition;p.y=-1.7f+1.6f*rise;s.transform.localPosition=p;}
+        foreach(var b in beds)b.Swing(PavingStone.Up(after,stand));
+        float hop=after<.34f?.8f*(after/.34f)*(1-after/.34f):0,sink=Mathf.Clamp01((after-stand)/.45f);
+        foreach(var s in litter){var p=s.transform.localPosition;p.y=-.12f*Mathf.Clamp01(1-after/.05f)+hop-.32f*sink*sink;s.transform.localPosition=p;}
         if(after>stand+.5f)Retire();
     }
 }

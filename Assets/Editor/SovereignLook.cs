@@ -99,12 +99,20 @@ public static partial class PhaseIIITest
                     foreach(var c in king.GetComponentsInChildren<SovereignCape>())
                     {
                         var skin=c.GetComponent<SkinnedMeshRenderer>();var baked=new Mesh();skin.BakeMesh(baked,true);var to=skin.transform.localToWorldMatrix;
+                        var worn=skin.sharedMesh.vertices;int nth=-1;float most=0;string into="";Vector3 lies=default;
                         foreach(var v in baked.vertices)
                         {
-                            float d=c.Buried(to.MultiplyPoint3x4(v),out var plate);seen++;if(d<.02f)continue;
+                            nth++;
+                            float d=c.Buried(to.MultiplyPoint3x4(v),out var plate);seen++;if(d>most){most=d;into=plate;lies=worn[nth];}if(d<.02f)continue;
                             string key=c.name+" in "+plate;buried.TryGetValue(key,out var b);buried[key]=(b.n+1,Mathf.Max(b.deep,d),d>b.deep?k:b.at);
                         }
                         Object.DestroyImmediate(baked);
+                        // Where on the cloth that was, and how its own points lie.
+                        if(most>.06f)
+                        {
+                            var deep=new List<string>();for(int r=0;r<c.down;r++)for(int q=0;q<c.across;q++){float d=c.Buried(c.Point(q,r),out var plate);if(d>0)deep.Add($"{q},{r} {plate} {d:F2}");}
+                            Debug.Log($"III clip at {name} {k}: {c.name} {most:F2} m in {into} at {lies.x:F2} {lies.y:F2}; points within: {string.Join("; ",deep.Take(14))}");
+                        }
                     }
                 }
                 yield return null;

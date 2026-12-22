@@ -17,8 +17,9 @@ public sealed class UnblockableGlow : MonoBehaviour
         public MonsterStrike strike;
         public float level,began;
         public bool live;
-        // The Colossus is all flat plates seen from below, and the usual glow turned him into one red shape.
-        public bool vast;
+        // The Colossus is all flat plates seen from below, and the usual glow turned him into one red shape. The King of Kista is
+        // all polished ones: on him it burns along the edge of every plate.
+        public bool vast,royal;
     }
     static UnblockableGlow on;
     static Material rim;
@@ -152,7 +153,7 @@ public sealed class UnblockableGlow : MonoBehaviour
         var list=new List<Renderer>();
         foreach(var r in body.GetComponentsInChildren<Renderer>(true))
             if(r is SkinnedMeshRenderer s && s.sharedMesh || r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh && !Fire(r))list.Add(r);
-        var g=new Glow{vast=body.TryGetComponent<IronColossus>(out _),renderers=list.ToArray(),shells=new Renderer[list.Count]};
+        var g=new Glow{vast=body.TryGetComponent<IronColossus>(out _),royal=body is KistaSovereign,renderers=list.ToArray(),shells=new Renderer[list.Count]};
         glows[body]=g;
         return g;
     }
@@ -215,6 +216,7 @@ public sealed class UnblockableGlow : MonoBehaviour
         var rules=ExecutionRules.Live;
         block.SetFloat(intensityId,g.level*rules.glowStrength*(g.vast?.6f:1));block.SetColor(colorId,rules.glowColor);
         if(g.vast){block.SetFloat(powerId,5);block.SetFloat(fillId,0);}
+        if(g.royal){block.SetFloat(powerId,4.2f);block.SetFloat(fillId,.012f);}
         foreach(var s in g.shells)if(s && s.enabled)s.SetPropertyBlock(block);
         if(g.accent && g.accent.gameObject.activeSelf)
         {

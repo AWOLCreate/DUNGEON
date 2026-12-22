@@ -2120,6 +2120,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: March
     length: 1.2
     startup: 0
@@ -2129,6 +2130,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Stride
     length: 0.9111111
     startup: 0
@@ -2138,6 +2140,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Sidestep
     length: 1.1111112
     startup: 0
@@ -2147,6 +2150,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Backstep
     length: 1.1111112
     startup: 0
@@ -2156,6 +2160,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Turn
     length: 1
     startup: 0
@@ -2165,6 +2170,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: TurnR
     length: 1
     startup: 0
@@ -2174,6 +2180,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Throne
     length: 5
     startup: 0
@@ -2183,6 +2190,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Rise
     length: 4.088889
     startup: 0
@@ -2196,6 +2204,15 @@ MonoBehaviour:
       forward: 0.6
       right: 0
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 2.5916667
+      force: 15.445255
+      thrust: 0.07967713
+      floor: 0
+    - at: 3.0416667
+      force: 15.499306
+      thrust: 0.0032688645
+      floor: 0
   - name: Reap
     length: 1.5333333
     startup: 0.7
@@ -2209,6 +2226,19 @@ MonoBehaviour:
       forward: 0.55
       right: -0.1
     plant: {x: 3.4749103, y: 1.2033787, z: -2.3528028}
+    heard:
+    - at: 0.125
+      force: 24.475834
+      thrust: 0.022351546
+      floor: 0
+    - at: 0.7083334
+      force: 70.77384
+      thrust: 0.050224595
+      floor: 0
+    - at: 1.2
+      force: 8.485878
+      thrust: 0.12166706
+      floor: 0
   - name: Return
     length: 1.5111111
     startup: 0.16
@@ -2222,6 +2252,11 @@ MonoBehaviour:
       forward: 0.42
       right: 0
     plant: {x: -3.6608484, y: 1.7432928, z: -0.032286525}
+    heard:
+    - at: 0.23333335
+      force: 55.56428
+      thrust: 0.115096435
+      floor: 0
   - name: Rewind
     length: 0.7111111
     startup: 0
@@ -2231,6 +2266,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.041666668
+      force: 44.270588
+      thrust: 0.13426726
+      floor: 0
+    - at: 0.28333336
+      force: 25.195107
+      thrust: 0.059713893
+      floor: 0
+    - at: 0.57500005
+      force: 44.081806
+      thrust: 0.11025663
+      floor: 0
   - name: AdvanceDrag
     length: 1.7111111
     startup: 0
@@ -2244,6 +2292,11 @@ MonoBehaviour:
       forward: 1.7
       right: 0
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.18333334
+      force: 25.809727
+      thrust: 0.0831504
+      floor: 0
   - name: AdvanceRun
     length: 0.5555556
     startup: 0
@@ -2253,6 +2306,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: AdvanceCut
     length: 1.6888889
     startup: 0.2
@@ -2266,6 +2320,27 @@ MonoBehaviour:
       forward: 1.1
       right: 0
     plant: {x: 4.22079, y: 0.029114842, z: -0.6807763}
+    heard:
+    - at: 0.25
+      force: 68.16989
+      thrust: 0.05687047
+      floor: 0
+    - at: 0.425
+      force: 55.579517
+      thrust: 0.018080663
+      floor: 0
+    - at: 1.2666668
+      force: 28.706041
+      thrust: 0.18147095
+      floor: 0
+    - at: 1.575
+      force: 29.738895
+      thrust: 0.09618012
+      floor: 0
+    - at: 1.6666667
+      force: 7.1377296
+      thrust: 0
+      floor: 1
   - name: Thronebreaker
     length: 3.911111
     startup: 1.1
@@ -2275,6 +2350,39 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.019036645, y: -0.76752555, z: 1.9693639}
+    heard:
+    - at: 0.10000001
+      force: 79.53128
+      thrust: 0.087976776
+      floor: 0
+    - at: 0.30833334
+      force: 21.712294
+      thrust: 0.023294277
+      floor: 0
+    - at: 0.33333334
+      force: 7.152004
+      thrust: 0
+      floor: 1
+    - at: 1.0416667
+      force: 22.539192
+      thrust: 0.9198572
+      floor: 0
+    - at: 1.0583334
+      force: 20.136803
+      thrust: 0
+      floor: 1
+    - at: 3.4166667
+      force: 34.258175
+      thrust: 0.008888684
+      floor: 0
+    - at: 3.7916667
+      force: 16.717407
+      thrust: 0.061378255
+      floor: 0
+    - at: 3.8750002
+      force: 5.054726
+      thrust: 0
+      floor: 1
   - name: Reprisal
     length: 1.6888889
     startup: 0
@@ -2284,6 +2392,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.050000004
+      force: 96.7412
+      thrust: 0.03374107
+      floor: 0
+    - at: 1.6166668
+      force: 76.89374
+      thrust: 0.0033820625
+      floor: 0
+    - at: 1.6583334
+      force: 29.047373
+      thrust: 0
+      floor: 1
   - name: Counter
     length: 2.1111112
     startup: 0.85
@@ -2297,6 +2418,27 @@ MonoBehaviour:
       forward: 0.35
       right: 0
     plant: {x: 3.9805696, y: 5.8140626, z: 0.16555738}
+    heard:
+    - at: 0.37500003
+      force: 30.99756
+      thrust: 0.11110995
+      floor: 0
+    - at: 0.6666667
+      force: 12.344227
+      thrust: 0.06737398
+      floor: 0
+    - at: 0.85
+      force: 100.32361
+      thrust: 0.14152232
+      floor: 0
+    - at: 1.7833334
+      force: 4.485845
+      thrust: 0
+      floor: 1
+    - at: 1.9250001
+      force: 25.815474
+      thrust: 0.22503562
+      floor: 0
   - name: Crownfall1
     length: 1.1111112
     startup: 0.7
@@ -2310,6 +2452,19 @@ MonoBehaviour:
       forward: 0.77
       right: 0
     plant: {x: 3.761252, y: 6.4705434, z: -0.39139748}
+    heard:
+    - at: 0.18333334
+      force: 39.321423
+      thrust: 0.053693373
+      floor: 0
+    - at: 0.7166667
+      force: 86.01949
+      thrust: 0.21595679
+      floor: 0
+    - at: 1.0500001
+      force: 12.119525
+      thrust: 0.1382431
+      floor: 0
   - name: Crownfall2
     length: 0.7777778
     startup: 0.36
@@ -2327,6 +2482,15 @@ MonoBehaviour:
       forward: 0.2
       right: 0
     plant: {x: -3.3964434, y: 1.3390939, z: -0.30126202}
+    heard:
+    - at: 0.09166667
+      force: 19.17604
+      thrust: 0.1261306
+      floor: 0
+    - at: 0.55
+      force: 80.33178
+      thrust: 0.07558571
+      floor: 0
   - name: Crownfall3
     length: 3.3111112
     startup: 1.45
@@ -2340,6 +2504,27 @@ MonoBehaviour:
       forward: 0.7
       right: 0
     plant: {x: 0.18882693, y: 8.043903, z: 0.44929504}
+    heard:
+    - at: 0.20000002
+      force: 34.308266
+      thrust: 0.063219674
+      floor: 0
+    - at: 0.5083334
+      force: 10.236555
+      thrust: 0.47560576
+      floor: 0
+    - at: 1.5583334
+      force: 69.36704
+      thrust: 0.036566965
+      floor: 0
+    - at: 1.6166668
+      force: 32.406975
+      thrust: 0
+      floor: 1
+    - at: 3.1250002
+      force: 15.041627
+      thrust: 0.27895087
+      floor: 0
   - name: Descent
     length: 4.288889
     startup: 1.81
@@ -2349,6 +2534,35 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.09897242, y: -0.3714857, z: 4.4175644}
+    heard:
+    - at: 0.26666668
+      force: 9.708448
+      thrust: 0.15961483
+      floor: 0
+    - at: 0.6416667
+      force: 102.05079
+      thrust: 0.00015446066
+      floor: 0
+    - at: 1.7833334
+      force: 103.10015
+      thrust: 0.15517385
+      floor: 0
+    - at: 1.8333334
+      force: 68.79179
+      thrust: 0
+      floor: 1
+    - at: 3.916667
+      force: 20.231194
+      thrust: 0.44360667
+      floor: 0
+    - at: 4.175
+      force: 23.419165
+      thrust: 0.14483315
+      floor: 0
+    - at: 4.2583337
+      force: 5.144524
+      thrust: 0
+      floor: 1
   - name: Reverse
     length: 1.6888889
     startup: 0.56
@@ -2362,6 +2576,27 @@ MonoBehaviour:
       forward: 0.92
       right: 0.16
     plant: {x: -3.383637, y: 0.36548066, z: 1.6116254}
+    heard:
+    - at: 0.116666675
+      force: 8.305001
+      thrust: 0.2571014
+      floor: 0
+    - at: 0.73333335
+      force: 71.09597
+      thrust: 0.026689978
+      floor: 0
+    - at: 1.2916667
+      force: 28.18635
+      thrust: 0.036373943
+      floor: 0
+    - at: 1.5583334
+      force: 26.876837
+      thrust: 0.10637371
+      floor: 0
+    - at: 1.6416668
+      force: 8.469751
+      thrust: 0
+      floor: 1
   - name: Execute
     length: 3.6222222
     startup: 1.12
@@ -2375,6 +2610,35 @@ MonoBehaviour:
       forward: 0.7
       right: 0
     plant: {x: 0.20956066, y: 8.021621, z: 0.4966221}
+    heard:
+    - at: 0.16666667
+      force: 15.520107
+      thrust: 0.12592752
+      floor: 0
+    - at: 1.2166667
+      force: 85.15175
+      thrust: 0.006420911
+      floor: 0
+    - at: 1.2583334
+      force: 59.98245
+      thrust: 0
+      floor: 1
+    - at: 3.0000002
+      force: 10.147598
+      thrust: 0.4913115
+      floor: 0
+    - at: 3.2000003
+      force: 28.461973
+      thrust: 0.045989968
+      floor: 0
+    - at: 3.466667
+      force: 41.504734
+      thrust: 0.025287464
+      floor: 0
+    - at: 3.5833335
+      force: 9.972269
+      thrust: 0
+      floor: 1
   - name: Backhand
     length: 2.2
     startup: 0.92
@@ -2392,6 +2656,23 @@ MonoBehaviour:
       forward: -0.48783907
       right: -0.54797286
     plant: {x: 3.5266466, y: 0.41282225, z: 3.281539}
+    heard:
+    - at: 1.0416667
+      force: 46.820545
+      thrust: 0.104153834
+      floor: 0
+    - at: 1.6833334
+      force: 4.5034738
+      thrust: 0
+      floor: 1
+    - at: 1.9833335
+      force: 26.923988
+      thrust: 0.16608775
+      floor: 0
+    - at: 2.0083334
+      force: 10.124148
+      thrust: 0
+      floor: 1
   - name: Shove
     length: 1.6666666
     startup: 0.72
@@ -2405,6 +2686,27 @@ MonoBehaviour:
       forward: 1.1
       right: 0
     plant: {x: 3.1110044, y: 1.8089199, z: -2.9837918}
+    heard:
+    - at: 0.33333334
+      force: 20.651789
+      thrust: 0.041694395
+      floor: 0
+    - at: 0.5083334
+      force: 71.97724
+      thrust: 0.112051606
+      floor: 0
+    - at: 0.7166667
+      force: 41.71643
+      thrust: 0.09023982
+      floor: 0
+    - at: 1.4000001
+      force: 13.442055
+      thrust: 0.011850391
+      floor: 0
+    - at: 1.4083334
+      force: 5.601501
+      thrust: 0
+      floor: 1
   - name: Riposte
     length: 2.4444444
     startup: 1.08
@@ -2418,6 +2720,35 @@ MonoBehaviour:
       forward: 1.15
       right: 0
     plant: {x: 2.7343044, y: 1.462104, z: -3.0312364}
+    heard:
+    - at: 0.15
+      force: 44.783318
+      thrust: 0.07266023
+      floor: 0
+    - at: 0.40000004
+      force: 16.84968
+      thrust: 0.015364809
+      floor: 0
+    - at: 0.75000006
+      force: 32.58526
+      thrust: 0.15502661
+      floor: 0
+    - at: 0.78333336
+      force: 23.766716
+      thrust: 0
+      floor: 1
+    - at: 1.0916667
+      force: 95.742004
+      thrust: 0.08081636
+      floor: 0
+    - at: 2.2416668
+      force: 27.013771
+      thrust: 0.15160353
+      floor: 0
+    - at: 2.2583334
+      force: 10.393247
+      thrust: 0
+      floor: 1
   - name: RiposteL
     length: 2.4444444
     startup: 1.08
@@ -2431,6 +2762,27 @@ MonoBehaviour:
       forward: 1.05
       right: 0
     plant: {x: -3.1935492, y: 1.6242337, z: -0.7115693}
+    heard:
+    - at: 0.14166668
+      force: 39.047962
+      thrust: 0.05509271
+      floor: 0
+    - at: 0.4166667
+      force: 14.311627
+      thrust: 0.068990834
+      floor: 0
+    - at: 0.5833334
+      force: 16.52685
+      thrust: 0.017901562
+      floor: 0
+    - at: 0.9166667
+      force: 22.875084
+      thrust: 0.0671601
+      floor: 0
+    - at: 1.0916667
+      force: 97.02792
+      thrust: 0.12479469
+      floor: 0
   - name: Recoil
     length: 1
     startup: 0
@@ -2440,6 +2792,27 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.041666668
+      force: 99.645355
+      thrust: 0.06261016
+      floor: 0
+    - at: 0.35833335
+      force: 9.843185
+      thrust: 0.064140305
+      floor: 0
+    - at: 0.7083334
+      force: 39.98676
+      thrust: 0.07261473
+      floor: 0
+    - at: 0.8916667
+      force: 21.62682
+      thrust: 0.02677288
+      floor: 0
+    - at: 0.975
+      force: 4.941017
+      thrust: 0
+      floor: 1
   - name: Hit
     length: 0.44444445
     startup: 0
@@ -2449,6 +2822,11 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.041666668
+      force: 12.990798
+      thrust: 0.0049187574
+      floor: 0
   - name: Break
     length: 0.84444445
     startup: 0
@@ -2458,6 +2836,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.041666668
+      force: 61.402138
+      thrust: 0.055107918
+      floor: 0
+    - at: 0.25
+      force: 30.05626
+      thrust: 0.08313044
+      floor: 0
+    - at: 0.4916667
+      force: 16.077047
+      thrust: 0.16964035
+      floor: 0
   - name: Broken
     length: 1.8
     startup: 0
@@ -2467,6 +2858,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Pierced
     length: 1.2888889
     startup: 0
@@ -2476,6 +2868,7 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Recover
     length: 0.95555556
     startup: 0
@@ -2485,6 +2878,7 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: Kneel
     length: 1.2888889
     startup: 0
@@ -2494,6 +2888,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.16666667
+      force: 32.3489
+      thrust: 0.15643981
+      floor: 0
+    - at: 0.4416667
+      force: 167.60243
+      thrust: 0.7276247
+      floor: 0
+    - at: 0.45833334
+      force: 134.6174
+      thrust: 0
+      floor: 1
   - name: Awaken
     length: 3.2
     startup: 0
@@ -2503,6 +2910,15 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 2.275
+      force: 30.434925
+      thrust: 0.0035227528
+      floor: 0
+    - at: 2.5833335
+      force: 11.166848
+      thrust: 0.48184174
+      floor: 0
   - name: Unbound
     length: 2.8
     startup: 0
@@ -2512,6 +2928,7 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: DragCut
     length: 2.3555555
     startup: 1.06
@@ -2529,6 +2946,35 @@ MonoBehaviour:
       forward: 1.5
       right: 0
     plant: {x: 4.0863276, y: 0.090117335, z: -1.064829}
+    heard:
+    - at: 0.52500004
+      force: 55.766838
+      thrust: 0.032867342
+      floor: 0
+    - at: 0.5666667
+      force: 18.25193
+      thrust: 0
+      floor: 1
+    - at: 1.0833334
+      force: 69.942604
+      thrust: 0.08369544
+      floor: 0
+    - at: 1.2500001
+      force: 63.633217
+      thrust: 0.109534025
+      floor: 0
+    - at: 1.9333334
+      force: 35.378387
+      thrust: 0.15286079
+      floor: 0
+    - at: 2.2250001
+      force: 26.423054
+      thrust: 0.055774968
+      floor: 0
+    - at: 2.3416667
+      force: 7.5433965
+      thrust: 0
+      floor: 1
   - name: Judge
     length: 3.8444445
     startup: 1.34
@@ -2542,6 +2988,35 @@ MonoBehaviour:
       forward: 0.7
       right: 0
     plant: {x: 0.2052837, y: 8.030077, z: 0.44161797}
+    heard:
+    - at: 0.18333334
+      force: 13.74018
+      thrust: 0.12180298
+      floor: 0
+    - at: 1.4416667
+      force: 84.99647
+      thrust: 0.010739387
+      floor: 0
+    - at: 1.475
+      force: 68.32046
+      thrust: 0
+      floor: 1
+    - at: 3.2083335
+      force: 10.14904
+      thrust: 0.48874453
+      floor: 0
+    - at: 3.4250002
+      force: 28.500774
+      thrust: 0.04779961
+      floor: 0
+    - at: 3.6916668
+      force: 41.593754
+      thrust: 0.024032505
+      floor: 0
+    - at: 3.8000002
+      force: 12.143716
+      thrust: 0
+      floor: 1
   - name: Tear
     length: 2.088889
     startup: 0.78
@@ -2559,6 +3034,35 @@ MonoBehaviour:
       forward: 1.5
       right: 0
     plant: {x: 3.948835, y: 0.06107819, z: -1.3951921}
+    heard:
+    - at: 0.37500003
+      force: 12.69185
+      thrust: 0
+      floor: 1
+    - at: 0.40000004
+      force: 30.01083
+      thrust: 0.013225914
+      floor: 0
+    - at: 0.8000001
+      force: 69.32159
+      thrust: 0.09800881
+      floor: 0
+    - at: 0.975
+      force: 64.79497
+      thrust: 0.0747924
+      floor: 0
+    - at: 1.6666667
+      force: 35.192097
+      thrust: 0.14890766
+      floor: 0
+    - at: 1.95
+      force: 21.48986
+      thrust: 0
+      floor: 1
+    - at: 1.9833335
+      force: 68.58325
+      thrust: 0.014066211
+      floor: 0
   - name: TearUp
     length: 2.088889
     startup: 0.78
@@ -2576,6 +3080,27 @@ MonoBehaviour:
       forward: 1.5
       right: 0
     plant: {x: 3.9488575, y: 0.061069727, z: -1.3952615}
+    heard:
+    - at: 0.36666667
+      force: 28.346561
+      thrust: 0.097958975
+      floor: 0
+    - at: 0.675
+      force: 71.28269
+      thrust: 0.026686793
+      floor: 0
+    - at: 0.8416667
+      force: 67.42949
+      thrust: 0.04796261
+      floor: 0
+    - at: 1.6666667
+      force: 35.191994
+      thrust: 0.14890851
+      floor: 0
+    - at: 1.9583335
+      force: 39.04646
+      thrust: 0.026360583
+      floor: 0
   - name: FloatCut
     length: 1.8
     startup: 0.74
@@ -2589,6 +3114,27 @@ MonoBehaviour:
       forward: 0.82
       right: -0.14
     plant: {x: -3.6622636, y: 1.8519945, z: 0.9894128}
+    heard:
+    - at: 0.083333336
+      force: 15.719174
+      thrust: 0.037243567
+      floor: 0
+    - at: 0.2916667
+      force: 22.275406
+      thrust: 0.019650122
+      floor: 0
+    - at: 0.3166667
+      force: 11.25074
+      thrust: 0
+      floor: 1
+    - at: 0.5833334
+      force: 30.966913
+      thrust: 0.006679571
+      floor: 0
+    - at: 0.7583334
+      force: 103.10988
+      thrust: 0.14183456
+      floor: 0
   - name: FloatFall
     length: 1.8888888
     startup: 0.78
@@ -2602,6 +3148,35 @@ MonoBehaviour:
       forward: 1.05
       right: 0.12
     plant: {x: 4.109804, y: 5.948434, z: -0.13977146}
+    heard:
+    - at: 0.041666668
+      force: 25.781816
+      thrust: 0.1137556
+      floor: 0
+    - at: 0.33333334
+      force: 23.265379
+      thrust: 0.0635629
+      floor: 0
+    - at: 0.55833334
+      force: 8.141373
+      thrust: 0.26756293
+      floor: 0
+    - at: 0.8000001
+      force: 96.857796
+      thrust: 0.06417156
+      floor: 0
+    - at: 1.3166667
+      force: 5.7668777
+      thrust: 0
+      floor: 1
+    - at: 1.3583333
+      force: 20.245619
+      thrust: 0.06393349
+      floor: 0
+    - at: 1.5666667
+      force: 72.03395
+      thrust: 0.0030182097
+      floor: 0
   - name: FalseCrown
     length: 2.3111112
     startup: 1.12
@@ -2615,6 +3190,35 @@ MonoBehaviour:
       forward: 0.8
       right: 0
     plant: {x: 3.881722, y: 0.79462934, z: -1.8260446}
+    heard:
+    - at: 0.15833335
+      force: 15.593374
+      thrust: 0.116478205
+      floor: 0
+    - at: 0.5416667
+      force: 11.337037
+      thrust: 0.018970719
+      floor: 0
+    - at: 0.73333335
+      force: 40.36338
+      thrust: 0.0877638
+      floor: 0
+    - at: 1.1333334
+      force: 67.16823
+      thrust: 0.056347847
+      floor: 0
+    - at: 1.7666668
+      force: 18.005453
+      thrust: 0.09213831
+      floor: 0
+    - at: 2.0083334
+      force: 23.035023
+      thrust: 0
+      floor: 1
+    - at: 2.125
+      force: 114.18078
+      thrust: 0.017500117
+      floor: 0
   - name: Beckon
     length: 1.9555556
     startup: 0.7
@@ -2624,6 +3228,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 4.053397, y: 0.017412752, z: -0.17448768}
+    heard:
+    - at: 0.24166667
+      force: 13.683081
+      thrust: 0.26960364
+      floor: 0
+    - at: 0.48333335
+      force: 56.3121
+      thrust: 0.0700539
+      floor: 0
+    - at: 0.5083334
+      force: 29.032877
+      thrust: 0
+      floor: 1
   - name: BeckonR
     length: 1.9555556
     startup: 0.7
@@ -2633,6 +3250,11 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 3.9465244, y: 0.08060557, z: -0.7925149}
+    heard:
+    - at: 0.6916667
+      force: 9.9537735
+      thrust: 0.022706969
+      floor: 0
   - name: FallA
     length: 1.9777777
     startup: 1.08
@@ -2642,6 +3264,27 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.09942254, y: -0.37256098, z: 4.416722}
+    heard:
+    - at: 0.45833334
+      force: 112.081276
+      thrust: 0.02924729
+      floor: 0
+    - at: 0.85833335
+      force: 13.092067
+      thrust: 0.26513517
+      floor: 0
+    - at: 1.0500001
+      force: 105.61843
+      thrust: 0.12534523
+      floor: 0
+    - at: 1.1
+      force: 64.10043
+      thrust: 0
+      floor: 1
+    - at: 1.7583334
+      force: 35.06956
+      thrust: 0.016766507
+      floor: 0
   - name: FallB
     length: 1.9777777
     startup: 1.08
@@ -2651,6 +3294,27 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.09942254, y: -0.37256098, z: 4.416722}
+    heard:
+    - at: 0.45833334
+      force: 112.081276
+      thrust: 0.02924729
+      floor: 0
+    - at: 0.85833335
+      force: 13.092067
+      thrust: 0.26513517
+      floor: 0
+    - at: 1.0500001
+      force: 105.61843
+      thrust: 0.12534523
+      floor: 0
+    - at: 1.1
+      force: 64.10043
+      thrust: 0
+      floor: 1
+    - at: 1.7583334
+      force: 35.06956
+      thrust: 0.016766507
+      floor: 0
   - name: FallC
     length: 4.8444443
     startup: 1.97
@@ -2660,6 +3324,27 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.09922383, y: -0.37230968, z: 4.417015}
+    heard:
+    - at: 0.60833335
+      force: 98.637436
+      thrust: 0.14935894
+      floor: 0
+    - at: 1.9333334
+      force: 103.20107
+      thrust: 0.22529078
+      floor: 0
+    - at: 1.9916668
+      force: 68.18525
+      thrust: 0
+      floor: 1
+    - at: 4.425
+      force: 19.652058
+      thrust: 0.3615621
+      floor: 0
+    - at: 4.691667
+      force: 38.941677
+      thrust: 0.033600815
+      floor: 0
   - name: WaveHigh
     length: 2.1555555
     startup: 0.95
@@ -2669,6 +3354,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: -3.5807827, y: 3.0308743, z: 1.1318225}
+    heard:
+    - at: 0.10833334
+      force: 69.190605
+      thrust: 0.12985784
+      floor: 0
+    - at: 0.39166668
+      force: 52.540154
+      thrust: 0.08248715
+      floor: 0
+    - at: 0.9583334
+      force: 106.98663
+      thrust: 0.18182138
+      floor: 0
   - name: WaveLow
     length: 2.1555555
     startup: 0.95
@@ -2678,6 +3376,19 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 4.312368, y: 0.004651785, z: -0.5653286}
+    heard:
+    - at: 0.9583334
+      force: 82.18078
+      thrust: 0.08905912
+      floor: 0
+    - at: 1.5666667
+      force: 12.451657
+      thrust: 0
+      floor: 1
+    - at: 1.6916667
+      force: 110.07593
+      thrust: 0.03005048
+      floor: 0
   - name: WaveRise
     length: 2.1555555
     startup: 0.95
@@ -2687,6 +3398,27 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 4.253518, y: 5.958741, z: 0.39461803}
+    heard:
+    - at: 0.13333334
+      force: 28.586252
+      thrust: 0.12733929
+      floor: 0
+    - at: 0.35000002
+      force: 21.897043
+      thrust: 0.16794355
+      floor: 0
+    - at: 0.9583334
+      force: 86.488464
+      thrust: 0.10718484
+      floor: 0
+    - at: 1.4833335
+      force: 5.996656
+      thrust: 0
+      floor: 1
+    - at: 1.6416668
+      force: 56.054268
+      thrust: 0.013591457
+      floor: 0
   - name: Summon
     length: 3.511111
     startup: 1
@@ -2696,6 +3428,7 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 3.098641, y: 0.7555032, z: -2.9349644}
+    heard: []
   - name: Salute
     length: 5.0444446
     startup: 1
@@ -2705,6 +3438,23 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.2980316, y: 7.393486, z: 1.1417856}
+    heard:
+    - at: 0.15833335
+      force: 32.16575
+      thrust: 0.10469654
+      floor: 0
+    - at: 0.425
+      force: 28.426403
+      thrust: 0.06729318
+      floor: 0
+    - at: 4.3500004
+      force: 16.695251
+      thrust: 0.07575922
+      floor: 0
+    - at: 4.8250003
+      force: 18.826153
+      thrust: 0.09859639
+      floor: 0
   - name: Procession1
     length: 1.3333334
     startup: 0.78
@@ -2718,6 +3468,11 @@ MonoBehaviour:
       forward: 2.7
       right: 0
     plant: {x: 4.079815, y: 0.9603143, z: 2.3004193}
+    heard:
+    - at: 0.78333336
+      force: 61.78076
+      thrust: 0.019926902
+      floor: 0
   - name: Procession2
     length: 0.7111111
     startup: 0.3
@@ -2731,6 +3486,19 @@ MonoBehaviour:
       forward: 1.6
       right: 0
     plant: {x: -0.67389494, y: 2.6305442, z: 4.1794796}
+    heard:
+    - at: 0.10833334
+      force: 35.750084
+      thrust: 0.25735778
+      floor: 0
+    - at: 0.2916667
+      force: 33.40734
+      thrust: 0.22906475
+      floor: 0
+    - at: 0.5916667
+      force: 8.755229
+      thrust: 0.80185896
+      floor: 0
   - name: Procession3
     length: 2.3555555
     startup: 0.8
@@ -2744,6 +3512,19 @@ MonoBehaviour:
       forward: 1.9
       right: 0
     plant: {x: 0.36589232, y: 1.6987929, z: 4.1032577}
+    heard:
+    - at: 0.78333336
+      force: 31.662851
+      thrust: 0.9196421
+      floor: 0
+    - at: 2.075
+      force: 5.476045
+      thrust: 0
+      floor: 1
+    - at: 2.1333334
+      force: 34.380512
+      thrust: 0.031100657
+      floor: 0
   - name: StumbleCut
     length: 2.288889
     startup: 0.98
@@ -2761,6 +3542,35 @@ MonoBehaviour:
       forward: -1.6962107
       right: 0.5282449
     plant: {x: 4.884949, y: 0.44167003, z: -0.1250692}
+    heard:
+    - at: 0.17500001
+      force: 20.596378
+      thrust: 0.065674335
+      floor: 0
+    - at: 0.4666667
+      force: 53.405857
+      thrust: 0.0944412
+      floor: 0
+    - at: 0.9333334
+      force: 83.39102
+      thrust: 0.09628615
+      floor: 0
+    - at: 1.0250001
+      force: 8.002299
+      thrust: 0
+      floor: 1
+    - at: 1.6583334
+      force: 13.225873
+      thrust: 0.13258325
+      floor: 0
+    - at: 1.9083334
+      force: 25.719702
+      thrust: 0
+      floor: 1
+    - at: 2.0416667
+      force: 72.786804
+      thrust: 0.04191097
+      floor: 0
   - name: Channel
     length: 8.2
     startup: 1.7
@@ -2770,6 +3580,31 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.09922844, y: 8.798441, z: 0.62025356}
+    heard:
+    - at: 0.18333334
+      force: 26.663395
+      thrust: 0.10300659
+      floor: 0
+    - at: 0.53333336
+      force: 21.160206
+      thrust: 0.08217555
+      floor: 0
+    - at: 5.7583337
+      force: 52.73297
+      thrust: 0.064479336
+      floor: 0
+    - at: 6.066667
+      force: 31.808966
+      thrust: 0.022795811
+      floor: 0
+    - at: 8.075001
+      force: 34.886024
+      thrust: 0
+      floor: 1
+    - at: 8.116667
+      force: 154.5003
+      thrust: 0.2947955
+      floor: 0
   - name: Shatter
     length: 6.2
     startup: 1.2
@@ -2779,6 +3614,39 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0.03859552, y: -1.1506723, z: 2.029422}
+    heard:
+    - at: 0.21666668
+      force: 33.398277
+      thrust: 0.24342161
+      floor: 0
+    - at: 0.23333335
+      force: 15.40151
+      thrust: 0
+      floor: 1
+    - at: 0.57500005
+      force: 177.42474
+      thrust: 0.7557095
+      floor: 0
+    - at: 1.125
+      force: 21.102892
+      thrust: 0.90005714
+      floor: 0
+    - at: 1.1333334
+      force: 17.839487
+      thrust: 0
+      floor: 1
+    - at: 5.3833337
+      force: 22.170673
+      thrust: 0.014953482
+      floor: 0
+    - at: 6.016667
+      force: 31.479683
+      thrust: 0.033418145
+      floor: 0
+    - at: 6.033334
+      force: 4.9512753
+      thrust: 0
+      floor: 1
   - name: Death
     length: 4
     startup: 0
@@ -2788,6 +3656,7 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
   - name: LanceReady
     length: 1.2888889
     startup: 0
@@ -2797,6 +3666,11 @@ MonoBehaviour:
     loop: 0
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard:
+    - at: 0.6
+      force: 15.208006
+      thrust: 0.06039404
+      floor: 0
   - name: LanceCharge
     length: 0.6
     startup: 0
@@ -2806,3 +3680,4 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+    heard: []
