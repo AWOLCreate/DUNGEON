@@ -64,8 +64,25 @@ public sealed class HudShotRuntime:MonoBehaviour
             for(float end=Time.realtimeSinceStartup+40;Time.realtimeSinceStartup<end && (!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>());)yield return null;
             yield return new WaitForSecondsRealtime(5);
         }
-        yield return Shot("HudDay");
         var who=DungeonParty.Local<PlayerAttack>();
+        // "-deathshot": only the death screen, in the window as a player sees it (the lettering is drawn otherwise in a trial).
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-deathshot")>=0 && who)
+        {
+            CharacterSkills.UseStore(CharacterSkills.SandboxKey);CharacterSkills.ResetCharacter();StartingArmory.Enabled=false;
+            var pack=who.GetComponent<Inventory>();
+            CharacterSkills.ChoosePreset(StartingPreset.Knight,pack,out _);
+            pack.items.Add(new LootItemData("Gold idol",310,1));pack.items.Add(new LootItemData("Hound pelt",22,1){quantity=5});pack.gold=42;pack.Refresh();
+            yield return new WaitForSecondsRealtime(1);
+            who.GetComponent<Health>().Invulnerable=false;who.GetComponent<Health>().TakeDamage(99999);
+            yield return new WaitForSecondsRealtime(3);
+            yield return Shot("Death");
+            DeathScreen.Confirm();
+            yield return new WaitForSecondsRealtime(12);
+            yield return Shot("DeathCamp");
+            CharacterSkills.ResetCharacter();
+            Debug.Log("HUD shot done");Application.Quit();yield break;
+        }
+        yield return Shot("HudDay");
         DayClock.SetHour(21.4f);DayClock.Rate=40;
         if(who)who.GetComponent<Health>().TakeDamage(35);
         yield return new WaitForSecondsRealtime(1.5f);

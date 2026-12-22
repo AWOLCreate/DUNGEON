@@ -228,7 +228,42 @@ public static class GameOverCutaway
     static readonly string[] HeavyFaces={"Segoe UI Black","Arial Black","Franklin Gothic Heavy","Impact","Arial"};
     static Font heavy;
     static Font Heavy{get{if(!heavy){heavy=Font.CreateDynamicFontFromOSFont(HeavyFaces,64);heavy.hideFlags=HideFlags.HideAndDontSave;}return heavy;}}
-    static readonly Dictionary<int,GUIStyle> styles=new();
+    // Each line is laid once by hand from the font's own glyphs into a white picture of itself, and that is what both backends
+    // draw. A GUI label cannot carry this face: Unity's label text looks a system font up by family and style, does not find
+    // "Segoe UI Black", and quietly draws the last text any other label drew instead (seen as doubled words on the death screen).
+    static readonly Dictionary<(string,int),Texture2D> lines=new();
+    static Texture2D Line(string text,int px)
+    {
+        if(lines.TryGetValue((text,px),out var t) && t)return t;
+        if(lines.Count>=120){foreach(var old in lines.Values)if(old)Object.Destroy(old);lines.Clear();}
+        int pad=Mathf.CeilToInt(px*.25f),w=Mathf.Max(1,Mathf.CeilToInt(HeavyWidth(text,px))+2*pad),h=Mathf.CeilToInt(px*1.5f);
+        var was=RenderTexture.active;
+        var rt=RenderTexture.GetTemporary(w,h,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+        Heavy.RequestCharactersInTexture(text,px);
+        RenderTexture.active=rt;
+        GL.PushMatrix();GL.LoadPixelMatrix(0,w,h,0);GL.Clear(true,true,Color.black);
+        Heavy.material.SetPass(0);
+        GL.Begin(GL.QUADS);GL.Color(Color.white);
+        float at=pad,baseline=Mathf.Round(px*.98f);
+        foreach(char ch in text)
+        {
+            if(!Heavy.GetCharacterInfo(ch,out var ci,px))continue;
+            float x0=at+ci.minX,x1=at+ci.maxX,y0=baseline-ci.maxY,y1=baseline-ci.minY;
+            GL.TexCoord(ci.uvTopLeft);GL.Vertex3(x0,y0,0);
+            GL.TexCoord(ci.uvTopRight);GL.Vertex3(x1,y0,0);
+            GL.TexCoord(ci.uvBottomRight);GL.Vertex3(x1,y1,0);
+            GL.TexCoord(ci.uvBottomLeft);GL.Vertex3(x0,y1,0);
+            at+=ci.advance;
+        }
+        GL.End();GL.PopMatrix();
+        t=new Texture2D(w,h,TextureFormat.RGBA32,false){name="Line "+text,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+        t.ReadPixels(new Rect(0,0,w,h),0,0,false);
+        RenderTexture.active=was;RenderTexture.ReleaseTemporary(rt);
+        var pixels=t.GetPixels32();
+        for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(255,255,255,pixels[i].r);
+        t.SetPixels32(pixels);t.Apply(false,true);
+        return lines[(text,px)]=t;
+    }
     public const float Lean=-.2f;
     public static float HeavyWidth(string text,float size)
     {
@@ -241,7 +276,6 @@ public static class GameOverCutaway
     public static void HeavyText(float x,float y,string text,float size,Color c,int anchor=0,float lean=Lean)
     {
         if(string.IsNullOrEmpty(text) || c.a*UiGuild.Alpha<=0)return;
-        c.a*=UiGuild.Alpha;
         int px=Mathf.Max(6,Mathf.RoundToInt(size));
         float w=HeavyWidth(text,px);
         x=Mathf.Round(anchor<0?x:anchor==0?x-w*.5f:x-w);y=Mathf.Round(y);
@@ -249,37 +283,10 @@ public static class GameOverCutaway
         var keep=UiGuild.Matrix;
         var shear=Matrix4x4.identity;shear.m01=lean;
         UiGuild.Matrix=keep*Matrix4x4.Translate(new Vector3(0,baseline,0))*shear*Matrix4x4.Translate(new Vector3(0,-baseline,0));
-        if(!UiGuild.Offscreen)
+        if(UiGuild.Offscreen || Event.current!=null && Event.current.type==EventType.Repaint)
         {
-            if(Event.current!=null && Event.current.type==EventType.Repaint)
-            {
-                if(!styles.TryGetValue(px,out var s) || s.font!=Heavy)
-                    styles[px]=s=new GUIStyle{font=Heavy,fontSize=px,alignment=TextAnchor.UpperLeft,wordWrap=false,clipping=TextClipping.Overflow,richText=false};
-                s.normal.textColor=QualitySettings.activeColorSpace==ColorSpace.Linear?new Color(Mathf.LinearToGammaSpace(c.r),Mathf.LinearToGammaSpace(c.g),Mathf.LinearToGammaSpace(c.b),c.a):c;
-                var old=GUI.color;GUI.color=Color.white;
-                GUI.Label(new Rect(x,y+Mathf.Round(px*.15f),w+px,px*1.5f),text,s);
-                GUI.color=old;
-            }
-        }
-        else
-        {
-            Heavy.RequestCharactersInTexture(text,px);
-            Heavy.material.SetPass(0);
-            var m=UiGuild.Matrix;
-            GL.Begin(GL.QUADS);
-            GL.Color(QualitySettings.activeColorSpace==ColorSpace.Linear?new Color(Mathf.GammaToLinearSpace(c.r),Mathf.GammaToLinearSpace(c.g),Mathf.GammaToLinearSpace(c.b),c.a):c);
-            void V(float vx,float vy){var p=m.MultiplyPoint3x4(new Vector3(vx,vy,0));GL.Vertex3(p.x,p.y,0);}
-            foreach(char ch in text)
-            {
-                if(!Heavy.GetCharacterInfo(ch,out var ci,px))continue;
-                float x0=x+ci.minX,x1=x+ci.maxX,y0=baseline-ci.maxY,y1=baseline-ci.minY;
-                GL.TexCoord(ci.uvTopLeft);V(x0,y0);
-                GL.TexCoord(ci.uvTopRight);V(x1,y0);
-                GL.TexCoord(ci.uvBottomRight);V(x1,y1);
-                GL.TexCoord(ci.uvBottomLeft);V(x0,y1);
-                x+=ci.advance;
-            }
-            GL.End();
+            var line=Line(text,px);
+            UiGuild.Draw(new Rect(x-Mathf.CeilToInt(px*.25f),y,line.width,line.height),line,new Rect(0,0,1,1),c);
         }
         UiGuild.Matrix=keep;
     }

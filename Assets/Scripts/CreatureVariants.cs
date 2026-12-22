@@ -127,6 +127,9 @@ public static class CreatureVariants
         if(made.TryGetValue((origin,id),out var d) && d)return d;
         d=Object.Instantiate(origin);
         d.name=origin.name+" "+v.id;d.title=v.title;
+        // It moves by its origin's poses. (Looked for under the new name there are none: in a build every variant stood in one
+        // pose for good, and died standing.)
+        d.motion=origin.motion.Length>0?origin.motion:origin.borrowed?origin.frame.ToString():origin.name;
         d.hp=Mathf.Max(1,Mathf.RoundToInt(origin.hp*v.hp));d.poise=origin.poise*v.poise;d.speed=origin.speed*v.speed;
         d.resist=Mathf.Clamp(origin.resist+v.resist,0,.95f);d.radius=origin.radius*v.scale;d.height=origin.height*v.scale;
         if(v.parts.Length>0)d.parts=v.parts;

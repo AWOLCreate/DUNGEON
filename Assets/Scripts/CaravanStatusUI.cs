@@ -47,7 +47,7 @@ public class CaravanStatusUI : MonoBehaviour
             $"Choice: {selectedChoice}  {(insideCaravan ? "Inside" : "Outside")} caravan\n" +
             (caravanClearsQuota
                 ? $"This haul is enough to clear quota. {choiceSummary}"
-                : $"Returning to camp recovers some health. Dead players return at full health but lose stat bonuses. {choiceSummary}");
+                : $"Returning to camp recovers some health. {(DeathRules.everything?"The fallen lose everything but their gold.":"Dead players return at full health but lose stat bonuses.")} {choiceSummary}");
 
         statusText.color=caravanClearsQuota?UiGuild.Malachite:remainingValue<=Mathf.Max(10,runManager.quotaTarget/5)?UiGuild.Sun:UiGuild.Bone;
     }

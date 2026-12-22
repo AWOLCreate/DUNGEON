@@ -47,6 +47,8 @@ public sealed class MonsterDefinition : ScriptableObject
     public Tribe Body=>borrowed?frame:tribe;
     // Carried this far above the floor on wings: its body is really up there, so plates, cords and covers never feel it.
     [Min(0)] public float aloft;
+    // Whose baked poses it moves by, when not its own name's: a variant is a copy with a name of its own and its origin's body.
+    [HideInInspector] public string motion="";
     // Its voice, as a multiple of the pitch of the body it wears.
     [Min(.1f)] public float pitch=1;
     // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").

@@ -1,21 +1,30 @@
 using System.Collections.Generic;
-using System.Linq;
 
 // What a death in the dungeon costs (progression spec section 55), one rule for each kind of thing a character has.
-// The defaults are the game's rules as they stand: falling costs the stat bonuses bought at the guild, and nothing else.
-// Change a rule here and the camp return applies it. Equipment and carried loot are applied by RunManager on the way
-// back to camp; the other kinds are kept and listed so their own systems can read the rule when one is decided.
+// The rule since December 22, 2026: a death in the dungeon always costs everything worn and carried, and the caravan's cargo
+// when no one else makes it back; the character wakes at camp in the gear chosen on the first day (StartingArmory.DayOneGear).
+// Gold is kept, and so is everything learned. As before, the stat bonuses bought at the guild go too.
+// `everything` is the one switch back to the older rule (only the bought bonuses go; the pack is a high-stakes wager). Each
+// kind can also be set by itself. RunManager applies them on the way back to camp (DeathReturn.cs).
 public enum OnDeath { Kept, Lost }
 public static class DeathRules
 {
+    public static bool everything=true;
     public static OnDeath purchasedBonuses=OnDeath.Lost;
-    public static OnDeath equipment=OnDeath.Kept;
-    public static OnDeath carriedLoot=OnDeath.Kept;
+    public static OnDeath equipment=OnDeath.Lost;
+    public static OnDeath carriedLoot=OnDeath.Lost;
+    // Only when no one of the party makes it back alive; alone, that is every death.
+    public static OnDeath caravanCargo=OnDeath.Lost;
+    public static OnDeath gold=OnDeath.Kept;
+    // The first day's gear is handed out again after a death that took the worn gear.
+    public static bool startingGear=true;
     public static OnDeath attributes=OnDeath.Kept, skills=OnDeath.Kept, talents=OnDeath.Kept, masteries=OnDeath.Kept,
         crafting=OnDeath.Kept, identified=OnDeath.Kept, professions=OnDeath.Kept;
     public static void Reset()
     {
-        purchasedBonuses=OnDeath.Lost;equipment=carriedLoot=OnDeath.Kept;
+        purchasedBonuses=OnDeath.Lost;
+        equipment=carriedLoot=caravanCargo=everything?OnDeath.Lost:OnDeath.Kept;
+        gold=OnDeath.Kept;startingGear=true;
         attributes=skills=talents=masteries=crafting=identified=professions=OnDeath.Kept;
     }
     // Takes what a death costs from the carried items; returns a line for the camp summary, or empty.

@@ -203,14 +203,15 @@ public partial class RunManager : MonoBehaviour
         // The same rules as the camp-return death branch (DeathRules), so a rule change costs the same either way.
         ArmStakes(); // build queue item 1: a high-stakes expedition's loot rule survives the restart
         recentDeathPenaltySummary = DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
-        string gearLost = DeathRules.Apply(savedItems);
+        string gearLost = TakeDeathCosts(false); // DeathReturn.cs
         if (gearLost != "") recentDeathPenaltySummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary) ? gearLost : recentDeathPenaltySummary + ", " + gearLost;
         if (DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses();
         pendingCampReturnTargetHealth = savedPlayerBaseMaxHealth;
         pendingCampReturnHealthEnforcementFrames = 45;
         recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
-            ? "You died in the dungeon and woke at camp at full health. No stat bonuses were active to lose."
+            ? "You died in the dungeon and woke at camp at full health. There was nothing to lose."
             : $"You died in the dungeon and woke at camp at full health. Lost: {recentDeathPenaltySummary}.";
+        recentCampReturnSummary += refitted;
         recentCampReturnSummary += EndStakes(true);
         pendingCampReturnRecapNotice = true;
         AdvanceDayFromDungeonReturn();
@@ -1330,17 +1331,18 @@ public partial class RunManager : MonoBehaviour
 
             if (playerDiedInDungeon)
             {
-                // What a death costs is set in DeathRules; by default the purchased bonuses go and the gear stays.
+                // What a death costs is set in DeathRules, and taken in DeathReturn.cs. The cargo stays when someone of the party stands.
                 recentDeathPenaltySummary = DeathRules.purchasedBonuses == OnDeath.Lost ? BuildPersistentBonusLossSummary() : string.Empty;
-                string gearLost = DeathRules.Apply(savedItems);
+                string gearLost = TakeDeathCosts(savedPlayerCurrentHealth > 0 && !abandoning || DungeonParty.PeerStanding);
                 if (gearLost != "") recentDeathPenaltySummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary) ? gearLost : recentDeathPenaltySummary + ", " + gearLost;
                 AudioCuePlayer.UI(string.IsNullOrWhiteSpace(recentDeathPenaltySummary)?"Revive":"Lost");
                 if (DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses();
                 pendingCampReturnTargetHealth = savedPlayerBaseMaxHealth;
                 pendingCampReturnHealthEnforcementFrames = 45;
                 recentCampReturnSummary = string.IsNullOrWhiteSpace(recentDeathPenaltySummary)
-                    ? "Returned to camp revived at full health. No stat bonuses were active to lose."
+                    ? "Returned to camp revived at full health. There was nothing to lose."
                     : $"Returned to camp revived at full health. Lost: {recentDeathPenaltySummary}.";
+                recentCampReturnSummary += refitted;
                 if (abandoning) recentCampReturnSummary = "You abandoned the expedition. " + recentCampReturnSummary.Replace("Returned to camp revived at full health", "You are back at camp at full health");
                 else if (raised) recentCampReturnSummary = "You fell in the dungeon and were raised. " + recentCampReturnSummary;
             }
