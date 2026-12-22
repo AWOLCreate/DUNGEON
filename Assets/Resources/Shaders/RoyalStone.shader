@@ -71,6 +71,24 @@ Shader "Dungeon/RoyalStone"
             float4 _HallX,_HallY,_HallZ;
             float4 _HallFire;
             half4 _HallFlame,_HallMoon,_HallCandle;
+            // Who stands in the hall: the middle of each, in the hall's own axes, and half their height.
+            float4 _HallBodies[6];float _HallBodyCount;
+            // How much of the light that comes from there (a cone, wide as the tangent of its half angle) they keep off. Each is taken
+            // as an egg, .4 as wide as it is tall; drawn out to a ball, the ray's nearest pass by it says how much of the cone is covered.
+            half Bodies(float3 room,float3 way,half wide)
+            {
+                half left=1;
+                [loop] for(int k=0;k<(int)_HallBodyCount;k++)
+                {
+                    float big=_HallBodies[k].w*.46;float3 to=_HallBodies[k].xyz-room;
+                    [branch] if(dot(to,to)<200)
+                    {
+                        to.y*=.4;float3 w=normalize(way*float3(1,.4,1));float t=dot(to,w);float past=sqrt(max(0,dot(to,to)-t*t)),cone=max(.04,t*wide);
+                        left*=1-(t>0?saturate((big+cone-past)/(2*min(big,cone)))*min(1,big*big/(cone*cone)):0)*smoothstep(0,big,t);
+                    }
+                }
+                return 1-left;
+            }
 
             struct Input{float4 position:POSITION;float4 normal:NORMAL;float2 uv:TEXCOORD0;half4 paint:COLOR;uint id:SV_VertexID;};
             struct Vary
@@ -91,7 +109,7 @@ Shader "Dungeon/RoyalStone"
 
             // Colour and smoothness; metal, tiles per metre, which picture, relief.
             static const half4 BASE[12]={
-                half4(.330,.326,.316,.17),half4(.235,.236,.242,.36),half4(.040,.044,.054,.80),half4(.265,.180,.092,.62),half4(.018,.030,.095,.10),
+                half4(.330,.326,.316,.17),half4(.235,.236,.242,.36),half4(.112,.120,.138,.70),half4(.265,.180,.092,.62),half4(.018,.030,.095,.10),
                 half4(.02,.02,.03,.6),half4(.095,.095,.10,.46),half4(.018,.018,.020,.2),half4(.50,.37,.17,.45),half4(.055,.095,.270,.10),half4(.345,.338,.322,.20),half4(.335,.328,.312,.14)};
             static const half4 MAKE[12]={
                 half4(0,.769,0,1),half4(0,.625,1,1),half4(0,.625,2,1),half4(1,1.25,3,1),half4(0,1,0,0),
@@ -101,6 +119,7 @@ Shader "Dungeon/RoyalStone"
             half Settle(half smooth,half3 n){half3 a=ddx(n),b=ddy(n);half v=min(.22,.32*(dot(a,a)+dot(b,b)));half r=1-smooth;r*=r;return 1-sqrt(sqrt(saturate(r*r+v)));}
             half3 Lamp(Light l,BRDFData b,BRDFData broad,half3 n,half3 v,half seen,half near)
             {
+                if((l.layerMask&0x40)!=0)return 0;   // the sheen on the king, for him alone
                 bool own=(l.layerMask&0x20)!=0;half a=(own?min(l.distanceAttenuation,near)*seen:l.distanceAttenuation)*l.shadowAttenuation;half nl=saturate(dot(n,l.direction));
                 half3 f=own?broad.diffuse+broad.specular*DirectBRDFSpecular(broad,n,l.direction,v):b.diffuse+b.specular*DirectBRDFSpecular(b,n,l.direction,v);
                 return f*l.color*(a*nl);
@@ -262,6 +281,8 @@ Shader "Dungeon/RoyalStone"
                     for(int s=0;s<2;s++){float3 d=TransformObjectToWorld(float3(s?.58:-.62,1.42,-.73))-i.at;float r2=max(.12,dot(d,d));d*=rsqrt(r2);with[s]+=saturate(dot(n,d))/r2;was[s]+=saturate(dot(even,d))/r2;}
                     wax=min(2.4,(with.x+with.y)/(was.x+was.y));
                 }
+                // Whoever stands in the hall keeps the windows' light from the stones behind him.
+                got.y*=1-.92*Bodies(room,normalize(float3(0,14.5,29.5)-room),.12);
                 half fires=_HallFire.x*_HallFire.w*_HallFire.z;half3 round_=(got.x*fires*warm*_HallFlame.rgb+got.y*_HallFire.z*1.7*cool*_HallMoon.rgb+got.z*wax*_HallCandle.rgb)*lerp(.12,1,fold);
                 // Outside the doors nothing was measured: there it is as dark as the rest of the ruins.
                 half away=step(room.z,-29.45)*saturate(.5-2*dot(n,_HallZ.xyz));round_+=away*lerp(unity_AmbientEquator.rgb,n.y>0?unity_AmbientSky.rgb:unity_AmbientGround.rgb,abs(n.y));
@@ -269,8 +290,8 @@ Shader "Dungeon/RoyalStone"
                 // What polished things mirror.
                 half nv=saturate(dot(n,v));half3 r=reflect(-v,n);float3 way=float3(dot(_HallX.xyz,r),dot(_HallY.xyz,r),dot(_HallZ.xyz,r));
                 float3 t=max((float3(-19.6,0,-29.6)-room)/way,(float3(19.6,24,29.6)-room)/way);float3 hit=room+way*min(t.x,min(t.y,t.z))-float3(0,2.4,-2);
-                half rough=b.perceptualRoughness;half2 m=SAMPLE_TEXTURECUBE_LOD(_Round,sampler_Round,hit,rough*5).rg;
-                half hide=saturate(pow(nv+open,exp2(-16*b.roughness-1))-1+open);half fresnel=Pow4(1-nv);
+                half rough=b.perceptualRoughness;half hide_=1-.92*Bodies(room,normalize(way),.03+rough*.6);half2 m=SAMPLE_TEXTURECUBE_LOD(_Round,sampler_Round,hit,rough*5).rg;
+                half hide=saturate(pow(nv+open,exp2(-16*b.roughness-1))-1+open)*hide_;half fresnel=Pow4(1-nv);
                 c+=(m.r*fires*_HallFlame.rgb+m.g*_HallFire.z*1.2*_HallMoon.rgb)*EnvironmentBRDFSpecular(b,fresnel)*hide*ao.indirectAmbientOcclusion*_Shine;
 
                 half3 sum=0;

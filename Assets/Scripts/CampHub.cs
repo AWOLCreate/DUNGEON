@@ -346,7 +346,7 @@ public sealed partial class CampHub : MonoBehaviour
             ember.GetComponent<Renderer>().sharedMaterial=glow;
         }
         flame=ember.gameObject.AddComponent<Light>();
-        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadows=LightShadows.None;
+        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadowNearPlane=.35f;
     }
     void PutDummy(Transform yard,Vector3 at)
     {

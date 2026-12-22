@@ -22,7 +22,7 @@ public static class RoomClutterCheck
             }
         Ok(true,"every theme and room type names only pieces that exist");
         Ok(pieces.Values.All(p=>p.GetComponentsInChildren<Collider>(true).Length==0 && !p.GetComponentInChildren<Rigidbody>(true)),"no piece has a collider or a body: nothing blocks a way");
-        Ok(pieces.Values.All(p=>p.GetComponentsInChildren<Renderer>().All(r=>r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off)),"no piece casts a shadow (they are small and many)");
+        Ok(pieces.All(p=>p.Value.GetComponentsInChildren<Renderer>().All(r=>r.shadowCastingMode==(RoomClutter.Marks.Contains(p.Key)?UnityEngine.Rendering.ShadowCastingMode.Off:UnityEngine.Rendering.ShadowCastingMode.On))),"every piece that stands up throws a shadow, and no mark on the floor does");
         Ok(pieces.Values.All(p=>p.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).All(m=>m && m.enableInstancing)),"every material is instanced");
         // A floor to dress: a 20 x 24 m hall with one block standing in it.
         var room=new GameObject("TestRoom").transform;

@@ -49,6 +49,8 @@ public sealed class ThroneHall : MonoBehaviour
             if(piece=="Brazier")hall.Kindle(o.transform);
             if(piece=="Pier")Shade(o.transform,kit.stone);
         }
+        // Polished armour mirrors the hall that is there (Royal.shader).
+        Shader.SetGlobalTexture(RoundInk,kit.stone.GetTexture("_Round"));Shader.SetGlobalFloat(Mirrored,1);
         hall.Cards(kit);hall.Moonrise(kit);hall.LateUpdate();
         return hall;
     }
@@ -62,7 +64,7 @@ public sealed class ThroneHall : MonoBehaviour
     void Kindle(Transform cup)
     {
         var source=new GameObject("Embers");source.transform.SetParent(cup,false);source.transform.localPosition=Vector3.up*FlameHeight;
-        var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;lamp.color=Azure;lamp.range=Reach;lamp.intensity=5*Power;lamp.shadows=LightShadows.None;
+        var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;lamp.color=Azure;lamp.range=Reach;lamp.intensity=5*Power;lamp.shadows=LightShadows.None;lamp.shadowNearPlane=1.15f;   // ShadowBudget lets the nearest throw the shadows of who walks here; its own bowl is nearer than that
         source.AddComponent<UniversalAdditionalLightData>().renderingLayers=1u|Brazier;LightLife.Skip.Add(lamp);lamps.Add(lamp);
     }
     // One card for every fire and every candle that burns, all in one mesh.
@@ -124,8 +126,25 @@ public sealed class ThroneHall : MonoBehaviour
     public static readonly Color[] Lent=new Color[3];
     public static bool Lends=>Live && Live.here;
     bool here;
-    public static Color Lend(Color own,int side)=>Lends?new(Mathf.Max(own.r,Lent[side].r),Mathf.Max(own.g,Lent[side].g),Mathf.Max(own.b,Lent[side].b)):own;
+    // How much of the light here is the hall's own: none at the far end of the way to its doors, all of it past them.
+    public static float Share {get;private set;}
+    public static Color Lend(Color own,int side)=>Lends?Color.Lerp(own,new(Mathf.Max(own.r,Lent[side].r),Mathf.Max(own.g,Lent[side].g),Mathf.Max(own.b,Lent[side].b)),Share):own;
     void OnEnable(){Live=this;}
+    // The same with its direction: how bright the fires and the windows look from the middle of the hall, four ways to each side
+    // of a cube, in the hall's own axes (ShadowCheck.Around reads them from the measured picture). The windows are at +z.
+    static readonly Vector3[] Ways={new(.869f,.35f,.35f),new(.869f,.35f,-.35f),new(.869f,-.35f,.35f),new(.869f,-.35f,-.35f),new(-.869f,.35f,-.35f),new(-.869f,.35f,.35f),new(-.869f,-.35f,-.35f),new(-.869f,-.35f,.35f),
+        new(-.35f,.869f,-.35f),new(.35f,.869f,-.35f),new(-.35f,.869f,.35f),new(.35f,.869f,.35f),new(-.35f,-.869f,.35f),new(.35f,-.869f,.35f),new(-.35f,-.869f,-.35f),new(.35f,-.869f,-.35f),
+        new(-.35f,.35f,.869f),new(.35f,.35f,.869f),new(-.35f,-.35f,.869f),new(.35f,-.35f,.869f),new(.35f,.35f,-.869f),new(-.35f,.35f,-.869f),new(.35f,-.35f,-.869f),new(-.35f,-.35f,-.869f)};
+    static readonly float[] FiresFrom={.00714f,.0064f,.00938f,.00817f,.00645f,.00782f,.00816f,.00946f,.00546f,.00546f,.00546f,.00546f,.00219f,.00223f,.00245f,.00232f,.00607f,.00609f,.00487f,.00492f,.00725f,.00717f,.00596f,.00596f},
+        WindowsFrom={.00742f,.00641f,.02523f,.0121f,.00642f,.00753f,.01179f,.02567f,.00802f,.00802f,.00904f,.00911f,.06721f,.06676f,.07826f,.07614f,.04734f,.04737f,.0418f,.04364f,.00604f,.00604f,.02089f,.02101f};
+    SphericalHarmonicsL2 byFire,byWindow;bool rounded;
+    public SphericalHarmonicsL2 Around()
+    {
+        // Whoever has his back to the windows stands before his own shadow: little comes back to him from the paving there.
+        if(!rounded){rounded=true;var windows=(float[])WindowsFrom.Clone();for(int i=0;i<Ways.Length;i++)windows[i]*=Ways[i].y<-.8f?.5f:Ways[i].z<-.8f?.45f:1;var turned=System.Array.ConvertAll(Ways,w=>transform.TransformDirection(w));byFire=LightAround.Of(turned,FiresFrom);byWindow=LightAround.Of(turned,windows);}
+        return LightAround.Tint(byFire,Azure.linear*(fire*Power*Pale*.8f))+LightAround.Tint(byWindow,Moonlight.linear*(Pale*.85f));
+    }
+    static readonly int RoundInk=Shader.PropertyToID("_HallRound"),Mirrored=Shader.PropertyToID("_HallMirrored");
     void LateUpdate()
     {
         var m=transform.worldToLocalMatrix;Shader.SetGlobalVector(X,m.GetRow(0));Shader.SetGlobalVector(Y,m.GetRow(1));Shader.SetGlobalVector(Z,m.GetRow(2));
@@ -139,9 +158,41 @@ public sealed class ThroneHall : MonoBehaviour
         // The moon shines for the hall alone, not into the rooms that lie under it or beyond.
         for(int i=0;i<3;i++){var c=Azure.linear*(Round[i].x*fire*Power*Pale)+Moonlight.linear*(Round[i].y*Pale*1.45f);c.a=1;Lent[i]=c.gamma;}
         var cam=Camera.main;here=!cam || Within(m.MultiplyPoint3x4(cam.transform.position));
+        Share=!here?0:!cam?1:Mathf.SmoothStep(0,1,Mathf.InverseLerp(-52,-29,m.MultiplyPoint3x4(cam.transform.position).z));
         if(moon && moon.enabled!=here)moon.enabled=here;
+        if(here)Stand(m);else Shader.SetGlobalFloat(BodyCount,0);
         if(beam){bool show=here && VolumetricTuning.Live.Tier>=2;if(beam.activeSelf!=show)beam.SetActive(show);}
     }
+    // Who stands here, for the stones: the measured light of the windows cannot know of them (RoyalStone.shader, Bodies).
+    static readonly int BodyInk=Shader.PropertyToID("_HallBodies"),BodyCount=Shader.PropertyToID("_HallBodyCount");
+    readonly List<(Transform at,Health life,float tall,float there)> bodies=new();readonly Vector4[] stand=new Vector4[6];float look;
+    void Stand(Matrix4x4 m)
+    {
+        float now=Application.isPlaying?Time.time:look;
+        if(now>=look)
+        {
+            look=now+.5f;var had=bodies.ToArray();bodies.Clear();
+            void Add(Component c,Health life)
+            {
+                if(bodies.Count>=stand.Length || !Within(m.MultiplyPoint3x4(c.transform.position)))return;
+                foreach(var b in bodies)if(b.at==c.transform || c.transform.IsChildOf(b.at) || b.at.IsChildOf(c.transform))return;
+                float tall=1.8f;if(c.TryGetComponent<CharacterController>(out var cc))tall=cc.height*c.transform.lossyScale.y;
+                foreach(var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())tall=Mathf.Max(tall,Mathf.Min(r.bounds.size.y,4));
+                float there=0;foreach(var b in had)if(b.at==c.transform)there=b.there;
+                bodies.Add((c.transform,life,tall,Application.isPlaying?there:1));
+            }
+            foreach(var s in FindObjectsByType<SovereignLight>(FindObjectsSortMode.None))Add(s,s.GetComponentInParent<Health>());
+            foreach(var h in FindObjectsByType<Health>(FindObjectsSortMode.None))if(!h.IsDead)Add(h,h);
+        }
+        int n=0;
+        for(int i=0;i<bodies.Count;i++)
+        {
+            var b=bodies[i];if(!b.at)continue;
+            b.there=Application.isPlaying?Mathf.MoveTowards(b.there,b.life && b.life.IsDead?0:1,Time.deltaTime*2):1;bodies[i]=b;
+            var p=m.MultiplyPoint3x4(b.at.position);float half=b.tall*.5f*b.there;stand[n++]=new Vector4(p.x,p.y+half,p.z,Mathf.Max(.01f,half));
+        }
+        Shader.SetGlobalVectorArray(BodyInk,stand);Shader.SetGlobalFloat(BodyCount,n);
+    }
     static bool Within(Vector3 p)=>Mathf.Abs(p.x)<24 && p.z>-52 && p.z<34 && p.y>-2.5f && p.y<30;
-    void OnDestroy(){if(cards)DestroyImmediate(cards);if(shaft)DestroyImmediate(shaft);if(Live==this)Live=null;}
+    void OnDestroy(){if(cards)DestroyImmediate(cards);if(shaft)DestroyImmediate(shaft);if(Live==this){Live=null;Shader.SetGlobalFloat(Mirrored,0);Shader.SetGlobalFloat(BodyCount,0);}}
 }

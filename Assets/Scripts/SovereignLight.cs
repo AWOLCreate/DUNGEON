@@ -50,6 +50,8 @@ public sealed class SovereignLight : MonoBehaviour
         // little of it on the blade itself, more as it is drawn back.
         presence=Lamp("Royal sheen","Root",9.5f);presence.transform.SetParent(transform,true);presence.color=new Color(.74f,.82f,1);
         steel=Lamp("Blade sheen","Tip",3.4f);steel.color=new Color(.86f,.92f,1);
+        // For him and his blade alone: the paving takes its light from the hall (RoyalStone.shader, Lamp).
+        foreach(var l in new[]{presence,steel}){if(!l.TryGetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>(out var more))more=l.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();more.renderingLayers=1u|0x40u;}
         LateUpdate();
     }
     Light Lamp(string name,string bone,float range)
@@ -235,7 +237,9 @@ public sealed class SovereignLight : MonoBehaviour
         eyes.intensity=eye*.9f*flicker;eyes.enabled=eye>.02f;
         bladeShown=Mathf.MoveTowards(bladeShown,blade,Time.deltaTime*6);
         presence.enabled=steel.enabled=eye>.02f;
-        presence.intensity=eye*7;presence.transform.position=transform.position+transform.forward*3.1f+transform.right*1.4f+Vector3.up*5.4f;
+        // The moon on the edges of him, from where the windows are. From in front it lit the side of him that has its back to them.
+        var windows=ThroneHall.Live?ThroneHall.Live.transform.forward:-transform.forward;
+        presence.intensity=eye*12;presence.transform.position=transform.position+windows*3.1f+Vector3.up*5.2f;
         steel.intensity=eye*(.5f+1.6f*bladeShown+3f*caught);steel.color=Color.Lerp(new Color(.86f,.92f,1),Azure,caught);
         steel.transform.position=Vector3.Lerp(bones["Guard"].position,bones["Tip"].position,.55f)+Vector3.up*.7f+transform.forward*.3f;
         if(glint>0){eyes.intensity+=glint;}

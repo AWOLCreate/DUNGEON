@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Room dressing: paints Resources/Kista/Clutter/Clutter.fbx (Art/PhaseX/Clutter/clutter.py) and saves one prefab per piece
-// beside it: mesh and materials only, no collider, no shadows (they are small and many).   -executeMethod ClutterBuild.Run
+// beside it: mesh and materials only, no collider; what stands up throws a shadow, a mark on the floor does not.   -executeMethod ClutterBuild.Run
 public static class ClutterBuild
 {
     const string Dir="Assets/Resources/Kista/Clutter/";
@@ -44,7 +44,7 @@ public static class ClutterBuild
             o.AddComponent<MeshFilter>().sharedMesh=src.sharedMesh;
             var r=o.AddComponent<MeshRenderer>();
             r.sharedMaterials=src.GetComponent<MeshRenderer>().sharedMaterials.Select(m=>Paint(m.name.Split(' ')[0])).ToArray();
-            r.shadowCastingMode=ShadowCastingMode.Off;r.lightProbeUsage=LightProbeUsage.Off;
+            r.shadowCastingMode=RoomClutter.Marks.Contains(src.name)?ShadowCastingMode.Off:ShadowCastingMode.On;r.lightProbeUsage=LightProbeUsage.Off;
             PrefabUtility.SaveAsPrefabAsset(o,Dir+src.name+".prefab");
             Debug.Log($"CLUTTERBUILD {src.name} {r.bounds.size}");
             Object.DestroyImmediate(o);n++;

@@ -275,7 +275,7 @@ public static partial class LightCheck
                 var now=new[]{Lum(RenderSettings.ambientSkyColor),RenderSettings.sun?RenderSettings.sun.intensity:0,RenderSettings.fogDensity,RenderSettings.reflectionIntensity};
                 if(prev!=null && counted)for(int k=0;k<4;k++)
                 {
-                    float share=Mathf.Abs(now[k]-prev[k])/Mathf.Max(1e-4f,Mathf.Max(now[k],prev[k]));
+                    float share=Mathf.Abs(now[k]-prev[k])/Mathf.Max(k==1?.01f:1e-4f,Mathf.Max(now[k],prev[k]));   // the end of a key light's fade, under a hundredth, is not seen
                     if(share>worst[k]){worst[k]=share;where[k]=$"{d:F1} m ({mood.Place}, {prev[k]:F4} -> {now[k]:F4})";}
                 }
                 if(counted)prev=now;
@@ -422,7 +422,8 @@ public static partial class LightCheck
             if(orb)orb.End();
             foreach(var _ in Wait(.6f))yield return null;
             float gain=(withOrb-lum)/Mathf.Max(lum,.004f);
-            if(mood.Shade>deepShade){deepShade=mood.Shade;deepGain=gain;}
+            // The throne hall is a lit place at the bottom of the dark: a carried light is not what one sees by there.
+            if(mood.Shade>deepShade && !ThroneHall.Lends){deepShade=mood.Shade;deepGain=gain;}
             if(z=="outer-shallow")openGain=gain;
             zoneLine+=$" {z}: 10/50/95% {p10:F3}/{p50:F3}/{p95:F3} (spread {spread:F1}), carried light +{gain*100:F0}%;";
             Seen(false,$"seed{seed}-{i:00}-{z}-novolume");Seen(true);
