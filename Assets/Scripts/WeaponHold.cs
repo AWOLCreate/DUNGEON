@@ -373,12 +373,13 @@ public sealed class WeaponHold : MonoBehaviour
         // The handle runs across the back; the thumb is on the outer side.
         var across=Vector3.ProjectOnPlane(upR.position-upL.position,chest.position-hips.position);
         var bar=turn*Vector3.right;if(Vector3.Dot(bar,across)>=0)bar=-bar;
-        if(GripSeat.Of(item).upright)bar=turn*Vector3.up;
+        var seat=GripSeat.Of(item);var line=Haft;var fist=FistL;
+        if(seat.upright){bar=turn*Vector3.up;line=GripSeat.Lean(true)*Haft;fist+=GripSeat.Push(seat.left,true);}
         float bent=Bent;Bent=0;
-        Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);Open(true,0,item);
+        Meet(false,at,bar,Seat(bar,easy,line),fist,Set);Open(true,seat.left,item);
         ShieldBent=Bent;Bent=bent;
-        // A little clear of the fist, so no knuckle comes through its face; round an upright handle the thumb lies ahead and wants more.
-        GripSeat.Set(shield,item,handL.position+handL.rotation*FistL+turn*Vector3.forward*(GripSeat.Of(item).upright?.036f:.012f),turn);
+        // With its bar in the closed fist; one with no bar is held a little clear, so no knuckle comes through its face.
+        GripSeat.Set(shield,item,handL.position+handL.rotation*fist+turn*Vector3.forward*(seat.upright?0:.012f),turn);
     }
     // What the off hand holds by its stem (a symbol, a chime, a relic): the fingers open round it. Called once that hand has its pose.
     public static void OpenLeft(CombatController c,ItemDefinition held)
@@ -897,8 +898,9 @@ public static class GripSeat
     // The items' own angles lay a haft slanted across this hand: at the index inside the fingers, at the little finger out of its reach.
     // Laid nearer the knuckle row, all four close on it about alike (FingerFit -line). In the hand: rolled about its length, then leaned
     // across the palm.
-    public static float Roll=10,Lean=-12;
-    static Quaternion Row(ItemDefinition w,bool left)=>Of(w).right<=0?Quaternion.identity:Quaternion.AngleAxis(left?-Roll:Roll,Vector3.up)*Quaternion.AngleAxis(Lean,Vector3.right);
+    public static float Roll=10,Slant=-12;
+    public static Quaternion Lean(bool left)=>Quaternion.AngleAxis(left?-Roll:Roll,Vector3.up)*Quaternion.AngleAxis(Slant,Vector3.right);
+    static Quaternion Row(ItemDefinition w,bool left)=>Of(w).right<=0?Quaternion.identity:Lean(left);
     public static Quaternion Right(ItemDefinition w)=>Row(w,false)*Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
     // Mirrored across the body, for what the off hand holds.
     public static Quaternion Left(ItemDefinition w)=>Row(w,true)*Quaternion.Euler(w.gripEuler.x,-w.gripEuler.y,-w.gripEuler.z)*Quaternion.Euler(0,w.gripRoll,0);
@@ -962,11 +964,12 @@ public static class GripSeat
         ["Wayfarer"]=new(0,0,0, 0,0,0, .027f,.038f, 0),
         ["ZweihanderModel"]=new(-.001f,0,.001f, 0,0,0, .036f,.043f, .11f),
         ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .03f,.03f, 0),
-        ["GreatshieldModel"]=new(.0884f,0,.0214f, 0,5.4f,0, 0,0, 0),
+        // Every shield has an upright bar on its back (2026-12-22): its middle, and half its thickness.
+        ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
         ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
-        ["WoodenShieldModel"]=new(-.018f,0,.138f, 0,180,0, 0,0, 0),
-        ["TowerShieldModel"]=new(0,0,.022f, 0,0,0, 0,0, 0,upright:true),
-        ["MirroredBucklerModel"]=new(-.0423f,.0658f,.129f, 5.9f,-141.4f,4.7f, 0,0, 0),
-        ["WardModel"]=new(0,0,.146f, 0,180,0, 0,0, 0),
+        ["WoodenShieldModel"]=new(.0015f,0,.016f, 0,0,0, 0,.010f, 0,upright:true),
+        ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.015f, 0,upright:true),
+        ["MirroredBucklerModel"]=new(-.001f,0,.017f, 0,0,0, 0,.012f, 0,upright:true),
+        ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
     };
 }

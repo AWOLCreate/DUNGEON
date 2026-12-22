@@ -292,7 +292,7 @@ public static class FingerFit
                         yield return new WaitForEndOfFrame();
                         var hand=p.GetComponentsInChildren<Transform>().First(t=>t==hands[left][0].joint[0].parent);
                         var s=GripSeat.Of(d);
-                        var line=shield||d.conduit==ConduitKind.Grimoire||s.right<=0&&off?hand.rotation*WeaponHold.HaftLine:model.rotation*Quaternion.Inverse(s.turn)*Vector3.up;
+                        var line=shield && s.upright?model.up:shield||d.conduit==ConduitKind.Grimoire||s.right<=0&&off?hand.rotation*WeaponHold.HaftLine:model.rotation*Quaternion.Inverse(s.turn)*Vector3.up;
                         var at=model.TransformPoint(shield||off?s.core:s.core);
                         // Along the haft to where this hand is; a model with no measures of its own is held at the fist's middle.
                         var fist=hand.TransformPoint(Vector3.zero)+hand.rotation*(left?WeaponHold.FistLeft:WeaponHold.FistRight);
