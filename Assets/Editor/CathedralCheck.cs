@@ -117,9 +117,9 @@ public static class CathedralCheck
         var tide=CathedralTide.Live;var plan=world.plan;
         int wet=Enumerable.Range(0,plan.rooms.Count).Count(i=>CathedralPlan.Shape(plan,i).cut>0);
         Ok(tide.Pools.Count==wet && wet>0,$"every sunken floor holds water ({tide.Pools.Count} of {wet})");
-        Ok(tide.Pools.All(p=>p.sluice),"every one has its sluice");
+        Ok(tide.Pools.All(p=>p.sluice || !CathedralPlan.Shape(plan,p.room).wheel.HasValue) && tide.Pools.All(p=>p.sluice || p.cut<=.4f || p.room==plan.boss),"every one a man could wade in has its sluice (the boss's hall has wheels of its own)");
         Ok(!world.GetComponentsInChildren<Transform>().Any(t=>t.name.StartsWith("Undercroft")),"no Kista stair is built");
-        bool stand=true;foreach(var p in tide.Pools)stand&=NavMesh.SamplePosition(p.sluice.transform.position+p.sluice.transform.forward*1.2f,out _,.8f,NavMesh.AllAreas);
+        bool stand=true;foreach(var p in tide.Pools.Where(p=>p.sluice))stand&=NavMesh.SamplePosition(p.sluice.transform.position+p.sluice.transform.forward*1.2f,out _,.8f,NavMesh.AllAreas);
         Ok(stand,"there is floor to stand on at every sluice");
         var deep=tide.Pools.FirstOrDefault(p=>p.chest);
         Ok(deep!=null,"something lies drowned");

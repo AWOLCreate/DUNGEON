@@ -57,6 +57,8 @@ public static class CathedralTrial
         if(look is Vector3 l){var way=l-p;way.y=0;if(way.sqrMagnitude>.01f)me.transform.rotation=Quaternion.LookRotation(way);}
         body.enabled=true;Physics.SyncTransforms();
     }
+    // Whoever takes a picture has to be there: rooms and lamps far from the player are switched off.
+    static IEnumerable Near(Transform of,Vector3 at){Put(Ground(of.TransformPoint(at),4),of.position);foreach(var _ in Wait(1))yield return null;}
     static CombatImpact Blow(Vector3 at,int damage,BodyPart part=BodyPart.Body,float stun=0)=>new(me.transform,at,"Test","Blunt",damage,stun,0,null,Vector3.forward,part,1);
     static KistaWorld Raise()
     {
@@ -376,7 +378,7 @@ public static class CathedralTrial
         var gate=Lay<Floodgate>("floodgate",(t,s)=>{t.reach=s.reach;t.half=s.half;},out int _);
         if(gate)
         {
-            yield return null;Shot("Trap1-Floodgate",gate.transform,new Vector3(1.6f,1.7f,6),new Vector3(0,.8f,0));Put(Ground(gate.plate.position,1),gate.transform.position);foreach(var _ in Until(()=>gate.Swept>0,5)){Whole();yield return null;}
+            foreach(var _ in Near(gate.transform,new Vector3(1.6f,0,7.5f)))yield return null;Shot("Trap1-Floodgate",gate.transform,new Vector3(1.6f,1.7f,6),new Vector3(0,.8f,0));Put(Ground(gate.plate.position,1),gate.transform.position);foreach(var _ in Until(()=>gate.Swept>0,5)){Whole();yield return null;}
             Ok(gate.Events>0 && gate.Swept>0,"a floodgate lets go when its stone is stepped on, and takes whoever stepped on it");foreach(var _ in Wait(2)){Whole();yield return null;}
             Ok(gate.State==TrapState.Triggered,"and is spent until the tide has stood behind it");gate.gameObject.SetActive(false);
         }
@@ -384,14 +386,14 @@ public static class CathedralTrial
         var toll=Lay<TollWire>("tollwire",(t,s)=>t.half=s.half,out int _);
         if(toll)
         {
-            yield return null;var pool=CathedralEcology.PoolOf(toll.transform.position);Shot("Trap2-TollWire",toll.transform,new Vector3(.8f,1.4f,-2.4f),new Vector3(0,.7f,0));Put(toll.transform.position-toll.transform.forward*.1f);foreach(var _ in Until(()=>toll.Tolls>=3,7))yield return null;
+            foreach(var _ in Near(toll.transform,new Vector3(.8f,0,-4.5f)))yield return null;var pool=CathedralEcology.PoolOf(toll.transform.position);Shot("Trap2-TollWire",toll.transform,new Vector3(.8f,1.4f,-2.4f),new Vector3(0,.7f,0));Put(toll.transform.position-toll.transform.forward*.1f);foreach(var _ in Until(()=>toll.Tolls>=3,7))yield return null;
             Ok(toll.Tolls>=3 && toll.Flooding && pool!=null && pool.hold.HasValue,$"a toll wire rings three times and calls the water ({toll.Tolls})");toll.gameObject.SetActive(false);Ok(pool==null || !pool.hold.HasValue,"which goes back to its own hours");
         }
         else Ok(false,"nowhere for a toll wire");
         var drain=Lay<Undertow>("undertow",null,out int _);
         if(drain)
         {
-            Tide(1);yield return null;Shot("Trap3-Undertow",drain.transform,new Vector3(1.6f,2.6f,-2.6f),new Vector3(0,1,0));
+            Tide(1);foreach(var _ in Near(drain.transform,new Vector3(3.5f,0,-7)))yield return null;Shot("Trap3-Undertow",drain.transform,new Vector3(1.6f,2.6f,-2.6f),new Vector3(0,1,0));
             for(float until=Time.time+9;Time.time<until && drain.Bites==0;){Whole();if(!drain.Pulling)Put(Ground(drain.transform.position+Vector3.right*1.1f,1));yield return null;}
             Ok(drain.Events>0 && drain.Bites>0,$"an undertow draws a wader down and holds him ({drain.Bites})");drain.gameObject.SetActive(false);Tide(0);
         }
@@ -399,7 +401,7 @@ public static class CathedralTrial
         int where=-1;var censer=Lay<SwingingCenser>("censer",(t,s)=>{t.height=5.4f;t.halfSpan=s.half;},out where);
         if(censer)
         {
-            foreach(var _ in Wait(1))yield return null;Shot("Trap4-Censer",censer.transform,new Vector3(.6f,1.7f,-4.6f),new Vector3(0,1.9f,0));bool quiet=false;
+            foreach(var _ in Near(censer.transform,new Vector3(1,0,-7)))yield return null;Shot("Trap4-Censer",censer.transform,new Vector3(.6f,1.7f,-4.6f),new Vector3(0,1.9f,0));bool quiet=false;
             for(float until=Time.time+9;Time.time<until && !(censer.Fired>0 && quiet);){Whole();if(Time.frameCount%30==0)Put(Ground(censer.transform.position,1));quiet|=SwingingCenser.Soothes(censer.transform.position);yield return null;}
             Ok(censer.Fired>0 && quiet,"a censer strikes whoever stands in its swing and trails its smoke");Put(Ground(censer.stand.transform.position+Vector3.back,2));censer.Work(censer.stand,me);foreach(var _ in Wait(1.6f)){Whole();yield return null;}
             Ok(censer.State==TrapState.Destroyed && censer.bowl.position.y<censer.transform.position.y+.7f,"let its chain go and it comes down");censer.gameObject.SetActive(false);
@@ -408,7 +410,7 @@ public static class CathedralTrial
         var pane=Lay<Shatterglass>("shatterglass",null,out int _);
         if(pane)
         {
-            yield return null;Shot("Trap5-Shatterglass",pane.transform,new Vector3(1.4f,1.6f,4.2f),new Vector3(0,1.3f,0));Put(Ground(pane.transform.position+pane.transform.forward*2.6f,1));
+            foreach(var _ in Near(pane.transform,new Vector3(2.4f,0,7)))yield return null;Shot("Trap5-Shatterglass",pane.transform,new Vector3(1.4f,1.6f,4.2f),new Vector3(0,1.3f,0));Put(Ground(pane.transform.position+pane.transform.forward*2.6f,1));
             Stimulus.Emit(pane.transform.position+pane.transform.forward,me.transform,NoiseKind.Drop,20);foreach(var _ in Wait(1))yield return null;bool whole=pane.Live;
             for(int n=0;n<6 && pane.Live;n++){Stimulus.Emit(pane.transform.position+pane.transform.forward*1.5f+Vector3.up,me.transform,NoiseKind.Mechanism,95);foreach(var _ in Wait(.2f)){Whole();yield return null;}}
             foreach(var _ in Wait(1.5f)){Whole();yield return null;}

@@ -160,10 +160,12 @@ public sealed partial class KistaWorld : MonoBehaviour
         {
             // From the floor nearest each room's centre: something standing there that carves the mesh (a den site,
             // DenSite's obstacle) does not cut the room off.
-            Vector3 home=Nearest(rooms[0].position),there=Nearest(rooms[i].position);
+            // From the room it was joined to, not from the entrance: Unity's search gives up on a very long way (a third-day
+            // dungeon), and a night was taken back for rooms that could be walked to. Every room before it has been tried the same way.
+            int joined=plan.ways.First(w=>w.b==i).a;Vector3 home=Nearest(rooms[joined].position),there=Nearest(rooms[i].position);
             if(!Route(home,there) || !Route(there,home))
             {
-                Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");
+                Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[joined].theme}");
 #if UNITY_EDITOR
                 CutOff?.Invoke(this,i,home);
 #endif

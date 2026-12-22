@@ -41,7 +41,7 @@ public static class ShadowCheck
     static readonly (string part,string why)[] ExcusedInk=
     {
         ("Hall stone","the throne hall's own stones: their shadows are in its measured light"),("ClutterFlame","a candle's flame"),("Royal Heart","a stone lit from inside"),
-        ("Slag","glowing slag"),("Furnace","the fire inside the Colossus"),("Molten","glowing metal"),
+        ("Slag","glowing slag"),("Furnace","the fire inside the Colossus"),("Molten","glowing metal"),("Immured_Lava","the fire in the Immured, laid over its own solid body"),
     };
     static bool Lit(Material m)=>m && m.renderQueue<=2500 && !ExcusedInk.Any(x=>m.name.Contains(x.part)) && !m.shader.name.Contains("ForgeSlag") && m.shader && !m.shader.name.Contains("Unlit") && !m.shader.name.StartsWith("Sprites/") && !m.shader.name.StartsWith("Hidden/") && !m.shader.name.StartsWith("Skybox") && !m.shader.name.Contains("TextMeshPro");
     // By the pass's own tag: a material's FindPass answers no for a shader that has not been drawn yet.

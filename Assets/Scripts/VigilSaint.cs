@@ -279,7 +279,7 @@ public sealed class VigilSaint : MonoBehaviour
         var at=set+transform.forward*Travel;if(UnityEngine.AI.NavMesh.SamplePosition(at,out var floor,1.5f,UnityEngine.AI.NavMesh.AllAreas))at=floor.position;
         transform.position=at;prisoner.transform.localPosition=Vector3.zero;prisoner.transform.localRotation=Quaternion.identity;
         var old=brain.visual;brain.Become(immured,prisoner);brain.Motion.Play("Guard",0,1,.001f);if(old && old!=prisoner)Destroy(old);if(figure)Destroy(figure.gameObject);
-        if(candle)Destroy(candle);brain.Life.Invulnerable=false;gameObject.AddComponent<Immured>().Bind(brain,prisoner);if(sway)sway.Lay();
+        if(candle)Destroy(candle);brain.Life.ConfigureState(immured.hp,int.MaxValue,true);brain.Life.Invulnerable=false;gameObject.AddComponent<Immured>().Bind(brain,prisoner);if(sway)sway.Lay();
         brain.enabled=true;var who=breaker && !breaker.IsDead && breaker.TryGetComponent<PlayerAttack>(out _)?breaker:RoyalHazard.Party().OrderBy(h=>(h.transform.position-at).sqrMagnitude).FirstOrDefault();
         if(who)brain.Quarry(who,who.transform.position);
         // Those who walk in file will not have it: whoever let it out has them against him too.
