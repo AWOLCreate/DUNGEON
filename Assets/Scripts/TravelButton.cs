@@ -368,6 +368,7 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
         CaravanZone caravanZone = FindAnyObjectByType<CaravanZone>();
         Vector3 anchor = caravanZone != null ? caravanZone.transform.position : new Vector3(0f, 0f, 2f);
         anchor.y = 0f;
+        if (OneStand(anchor + new Vector3(0f, 0f, -2.4f))) return;
 
         CreateCaravanButton(
             "caravan_select_camp",
@@ -388,6 +389,23 @@ public class CaravanDecisionButtonDirector : MonoBehaviour
             "Commit Choice",
             anchor + new Vector3(2.25f, 0f, -2.4f),
             new Color(0.36f, 0.16f, 0.16f, 1f));
+    }
+
+    // Three stops: one stand with both choices (HubStop "Leave"), facing the wagon it is worked from. Without its model
+    // the three old stands are built.
+    private bool OneStand(Vector3 position)
+    {
+        CaravanDressing.Dress();
+        if (!CoreSet.Has("LeaveStand")) return false;
+        HubStop stop = HubStop.Put(StopKind.Leave, transform, new Vector3(0f, 0.95f, 0f), new Vector3(1.2f, 1.9f, 0.7f));
+        stop.name = "Leave stand";
+        stop.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 180f, 0f));
+        CoreSet.Place("LeaveStand", stop.transform);
+        // The scene's own two posts on the deck say the same things: the stand replaces them too.
+        foreach (TravelButton old in FindObjectsByType<TravelButton>(FindObjectsSortMode.None)) old.gameObject.SetActive(false);
+        CoreSet.Write(stop.transform, "Leave", new Vector3(0f, 1.62f, -0.22f), 0.035f);
+        CoreSet.Write(stop.transform, "Camp or overnight", new Vector3(0f, 0.64f, -0.435f), 0.017f);
+        return true;
     }
 
     private void CreateCaravanButton(string objectName, string labelText, Vector3 position, Color accentColor, CaravanDecisionAction decision)
