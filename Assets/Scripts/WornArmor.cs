@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 // the body's own bones with the body's own bind poses, so it moves exactly as the skin beneath it does through every
 // animation and the ragdoll; plate pieces are weighted to one bone per plate and stay rigid. Pieces can be mixed
 // freely and swapped without touching the body or its rig. The wearer's own camera does not draw the head piece
-// (it would fill a first-person view). While a head piece is worn, hair and hoods from the chosen look are hidden.
+// (it would fill a first-person view). What of the chosen look still shows beside the armour is settled by LookLayers.
 [DefaultExecutionOrder(10960)]
 public sealed class WornArmor : MonoBehaviour
 {
@@ -56,32 +56,35 @@ public sealed class WornArmor : MonoBehaviour
     {
         if(manual)return;
         if(!Skin && !Bind())return;
-        // RR-010: gear changes are looked for every few frames, and the hair/helm check runs only when a helm comes or goes.
-        if(((Time.frameCount+GetInstanceID())&3)!=0)return;
-        foreach(var slot in Slots)
+        // RR-010: gear changes are looked for every few frames.
+        if(((Time.frameCount+GetInstanceID())&3)==0)
         {
-            var def=bag?bag.Gear(slot)?.definition:null;
-            if(!Piece(def))def=null;
-            wearing.TryGetValue(slot,out var now);
-            if(def==now)continue;
-            Wear(slot,def);
+            foreach(var slot in Slots)
+            {
+                var def=bag?bag.Gear(slot)?.definition:null;
+                if(!Piece(def))def=null;
+                wearing.TryGetValue(slot,out var now);
+                if(def==now)continue;
+                Wear(slot,def);
+            }
+            if(!look)look=GetComponent<WornLook>();     // the mirror's scan may add it after this
         }
-        // Hair and hoods stay under a helm.
-        if(look)
-        {
-            bool helm=Worn.ContainsKey(GearSlot.Head);
-            if(helm==lastHelm && look.Worn.Count==lastWorn && (Time.frameCount&31)>3)return;
-            lastHelm=helm;lastWorn=look.Worn.Count;
-            foreach(var w in look.Worn)if(w && (w.name.StartsWith("Look Hair")||w.name.StartsWith("Look Hood")||w.name.StartsWith("Look Helm")))w.SetActive(!helm);
-        }
+        // Hair stays under a helm, a beard inside a coif, clothes under armour: settled in the same frame that either changes.
+        if(!look || changes==settled && look.Dressed==dressed)return;
+        settled=changes;dressed=look.Dressed;
+        LookLayers.Settle(Skin.transform.parent,Model);
     }
-    bool lastHelm;int lastWorn=-1;
+    int changes,settled=-1,dressed=-1;
+    // The item whose fitted armour is on the body in a slot, or null.
+    public ItemDefinition Wearing(GearSlot slot)=>wearing.TryGetValue(slot,out var d) && Worn.TryGetValue(slot,out var on) && on?d:null;
+    // The model of the armour worn in a slot, by name, or null.
+    string Model(GearSlot slot)=>wearing.TryGetValue(slot,out var d) && Piece(d)?d.equippedModel.name:null;
     public void Wear(GearSlot slot,ItemDefinition def)
     {
         if(Worn.TryGetValue(slot,out var old) && old)Destroy(old.gameObject);
-        Worn.Remove(slot);wearing[slot]=def;
+        Worn.Remove(slot);wearing[slot]=def;changes++;
         var piece=Piece(def);
-        if(manual)HideHair(Skin.transform.parent);
+        if(manual)LookLayers.Settle(Skin.transform.parent,Model);
         if(!piece)return;
         var go=Instantiate(def.equippedModel,Skin.transform.parent,false);
         go.name="Armour "+def.displayName;
@@ -95,13 +98,6 @@ public sealed class WornArmor : MonoBehaviour
         smr.localBounds=Skin.localBounds;smr.updateWhenOffscreen=Skin.updateWhenOffscreen;
         smr.shadowCastingMode=Skin.shadowCastingMode;
         Worn[slot]=smr;
-    }
-    // Hair and hoods of the chosen look stay under a helm (on a figure dressed by hand).
-    void HideHair(Transform root)
-    {
-        bool helm=Worn.ContainsKey(GearSlot.Head) || wearing.TryGetValue(GearSlot.Head,out var d) && Piece(d);
-        foreach(var t in root.GetComponentsInChildren<Transform>(true))
-            if(t.name.StartsWith("Look Hair")||t.name.StartsWith("Look Hood")||t.name.StartsWith("Look Helm"))t.gameObject.SetActive(!helm);
     }
     // The piece's mesh with the body's own bind poses for its bones (shared by every wearer).
     Mesh Fit(Mesh mesh,string[] names)

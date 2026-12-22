@@ -201,8 +201,8 @@ public static partial class SkillsCheck
         Ok(defs.Values.All(d=>GearShop.Stock.Contains(d)),"the Armourer's Rack sells all of them");
         Ok(defs.Values.All(d=>d.worldPrefab.GetComponent<LootItem>() && d.worldPrefab.GetComponent<Collider>() && d.worldPrefab.GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount>40),"each pickup is a real model with a collider");
         var hub=CampHub.Current;
-        var worn=p.GetComponent<WornGear>();
-        Ok(worn,"bodies show worn gear");
+        var worn=p.GetComponent<WornArmor>();
+        Ok(worn && p.GetComponent<WornGear>(),"bodies show worn gear");
         var a=p.GetComponentInChildren<Animator>();
         // power: what WORN gear adds (robe, vestment). Held conduits count once, as conductivity (EquipmentStats.SpellPower).
         var expected=new (StartingPreset preset,string[] gear,AbilityCategory school,float power,string chest)[]{
@@ -222,13 +222,14 @@ public static partial class SkillsCheck
             float power=AbilityCaster.GearPower(bag,e.school);
             Ok(Mathf.Abs(power-e.power)<.001f,$"{e.preset} worn gear gives x{power:F2} to {e.school} abilities (held conduits count as conductivity)");
             Ok(AbilityCaster.GearPower(bag,AbilityCategory.Martial)==1,"gear never changes martial power");
-            Ok(worn.Worn==defs[e.chest] && worn.Piece,$"{e.preset} wears the {defs[e.chest].displayName}");
-            if(worn.Piece)
+            Ok(worn.Wearing(GearSlot.Chest)==defs[e.chest],$"{e.preset} wears the {defs[e.chest].displayName}");
+            if(worn.Worn.TryGetValue(GearSlot.Chest,out var piece) && piece)
             {
+                // The garment is skinned to the body's own bones, so it turns as the body does.
                 var chest=a.GetBoneTransform(HumanBodyBones.Chest)??a.GetBoneTransform(HumanBodyBones.Spine);
-                var centre=worn.Piece.GetComponentsInChildren<Renderer>().Select(r=>r.bounds).Aggregate((x,y)=>{x.Encapsulate(y);return x;});
+                var centre=SpecialArmourBuild.Extent(piece);
                 float off=Vector3.Distance(centre.center,chest.position);
-                Ok(off<.3f && Vector3.Angle(worn.Piece.forward,p.transform.forward)<25 && Vector3.Angle(worn.Piece.up,Vector3.up)<25,$"it sits on the torso, upright and facing forward ({off:F2} m from the chest bone, size {centre.size})");
+                Ok(off<.35f && centre.size.y>.5f && centre.size.y<1.3f,$"it sits on the torso ({off:F2} m from the chest bone, size {centre.size})");
             }
             // The weapon works: draw it and strike the dummy.
             if(!fight.Weapon)bag.ToggleDraw();
@@ -251,7 +252,7 @@ public static partial class SkillsCheck
         int robe=bag.items.FindIndex(i=>i.equipped && i.definition && i.definition.slot==GearSlot.Chest);
         bag.Unequip(robe);
         for(int i=0;i<4;i++)yield return null;
-        Ok(!worn.Piece && !worn.Worn,"unequipping the garment takes it off the body");
+        Ok(!worn.Wearing(GearSlot.Chest) && !worn.Worn.ContainsKey(GearSlot.Chest),"unequipping the garment takes it off the body");
         CharacterSkills.ResetCharacter();
     }
 }

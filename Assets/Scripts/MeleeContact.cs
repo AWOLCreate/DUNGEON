@@ -92,6 +92,8 @@ public sealed class MeleeContact
     List<(string bone,Quaternion local)> hold;
     public float Held { get; private set; }
     public LightKind Carried=>off?off.light:LightKind.None;
+    // A shield is in the off hand: not a light, nor a symbol or another small conduit, which are held by their stems.
+    public bool Shielding=>OffModel && off && off.light==LightKind.None && off.category==ItemKind.Armor && off.conduit==ConduitKind.None;
     static void Holds()
     {
         holds=new();
@@ -150,14 +152,15 @@ public sealed class MeleeContact
     {
         Carry(striking);
         PlaceStowed();
-        if(OffModel && off && off.light==LightKind.None && off.category==ItemKind.Armor)
+        if(Shielding)
         {
             var target=Strapped(left,off,owner,out float hung);
             float k=1-Mathf.Exp(-14*Time.deltaTime);
             strap=strapSet?Quaternion.Slerp(strap,target,k):target;strapHung=strapSet?Mathf.Lerp(strapHung,hung,k):hung;strapSet=true;
             OffModel.rotation=strap;
-            // Hung on the arm, the shield stands off the back of the hand, so the fist never shows through its face.
-            OffModel.position=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z))+strap*Vector3.forward*(.08f*strapHung);
+            // Held out from the body, further when it hangs on the arm; the hand takes it there by its handle.
+            OffModel.position=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z))+strap*Vector3.forward*(.05f+.03f*strapHung);
+            WeaponHold.Bear(owner,OffModel);
         }
         // Only a flame is kept upright; a symbol turns with the hand that holds it.
         if(!OffModel || !off || off.light==LightKind.None)return;
@@ -195,16 +198,13 @@ public sealed class MeleeContact
         if(!item || !item.equippedModel)return;
         StowedModel=UnityEngine.Object.Instantiate(item.equippedModel,hip,false).transform;
         StowedModel.name=item.equippedModel.name+" (stowed)";
-        StowedModel.localPosition=new Vector3(-.243f,.055f,-.07f);
-        StowedModel.localRotation=Quaternion.Euler(153,0,0);
         Place(StowedModel,item,false);
         foreach(var l in StowedModel.GetComponentsInChildren<Light>(true))l.enabled=false;
         foreach(var s in StowedModel.GetComponentsInChildren<LightSource>(true))s.enabled=false;
         foreach(var c in StowedModel.GetComponentsInChildren<Collider>(true))c.enabled=false;
         foreach(var p in StowedModel.GetComponentsInChildren<ParticleSystem>(true))p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
     }
-    // Each frame after the pose: put-away gear follows the body at its stow point. The hip keeps its old fixed place;
-    // the back and the belt are set from the body's own facing, so a twist of the hips never swings a slung staff through it.
+    // Each frame after the pose: put-away gear follows the body at its stow point (StowSeat).
     void PlaceStowed()
     {
         if(StowedModel && stowedItem)Place(StowedModel,stowedItem,false);
@@ -213,37 +213,7 @@ public sealed class MeleeContact
     public static string StowName(ItemDefinition item)=>Stows.Point(item) switch{StowPoint.Back=>"back",StowPoint.Belt=>"belt",_=>"hip"};
     void Place(Transform m,ItemDefinition item,bool mainSide)
     {
-        if(!m || !item)return;
-        var p=Stows.Point(item);
-        float side=mainSide?1:-1;
-        if(p==StowPoint.Hip || !back)
-        {
-            if(m.parent!=hip)m.SetParent(hip,false);
-            m.localPosition=new Vector3(.243f*side,.055f,-.07f);
-            m.localRotation=Quaternion.Euler(153,0,0);
-            return;
-        }
-        var socket=p==StowPoint.Back?back:hip;
-        if(m.parent!=socket)m.SetParent(socket,true);
-        Vector3 r=owner.right,u=owner.up,f=owner.forward,dir,face,at;
-        if(p==StowPoint.Back)
-        {
-            face=-f;
-            if(item.category==ItemKind.Armor){dir=u;at=socket.position-f*.2f;}
-            else
-            {
-                dir=((r*(-.5f*side)+u*.86f)*(Stows.HeadUp(item)?1:-1)).normalized;
-                // The middle of the length sits across the shoulder blades.
-                at=socket.position-f*.17f-dir*(item.sweepEnd*.5f);
-            }
-        }
-        else
-        {
-            dir=(-u*.95f+f*.3f).normalized;face=r*side;
-            at=socket.position+r*(.17f*side)+f*.08f-u*.02f;
-        }
-        m.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(face,dir).normalized,dir);
-        m.position=at;
+        if(m && item)StowSeat.Put(m,item,mainSide?1:-1,owner,hip,back);
     }
     public void Attach(ItemDefinition item,bool sheathed)
     {
@@ -258,10 +228,10 @@ public sealed class MeleeContact
             renderers=Model?Model.GetComponentsInChildren<Renderer>():null;
         }
         if(!Model)return;
-        Model.SetParent(sheathed?hip:right,false);
-        Model.localPosition=sheathed?new Vector3(.243f,.055f,-.07f):item.gripOffset;
-        Model.localRotation=Quaternion.Euler(sheathed?new Vector3(153,0,0):item.gripEuler)
-            *Quaternion.AngleAxis(item.gripRoll,Vector3.up);
+        if(sheathed){Place(Model,item,true);return;}
+        Model.SetParent(right,false);
+        Model.localPosition=item.gripOffset;
+        Model.localRotation=Quaternion.Euler(item.gripEuler)*Quaternion.AngleAxis(item.gripRoll,Vector3.up);
     }
     public void Reset(){EndTrail();surface=false;Reason="No overlap";victims.Clear();tracking=false;samples=pathCount=0;}
     public void Sample(AttackDefinition move,ItemDefinition weapon,bool active,Action<Health,Vector3> hit)

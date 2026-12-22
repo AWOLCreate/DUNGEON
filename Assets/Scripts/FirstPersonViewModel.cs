@@ -13,6 +13,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     CharacterController body;
     float moving;
     Transform[] source,proxy;
+    // Bones that are neither the arm's own nor the hand's: the helpers that keep its joints full (JointFollow), and how each rides.
+    int[] ride;JointFollow joints;
     Transform held,replica;
     // The second blade of a pair, in the off hand.
     Transform pair,pairCopy;Renderer[] pairParts;
@@ -28,7 +30,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     {
         public Transform shoulder,elbow,wrist,index,middle,little;
         public Quaternion palmRotation,foreRotation,upperRotation;
-        public Vector3 palm,fore,upper;
+        // top: where the upper arm starts when it keeps its own length from the elbow; upper: where the cut end of the skin goes.
+        public Vector3 palm,fore,upper,top;
         public float sign;
         // What keeps this arm off the thing aimed at (KeepAim), in the view's own space.
         public Vector3 nudge;
@@ -76,20 +79,51 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             wrist=a.GetBoneTransform(HumanBodyBones.RightHand),index=a.GetBoneTransform(HumanBodyBones.RightIndexProximal),
             middle=a.GetBoneTransform(HumanBodyBones.RightMiddleProximal),little=a.GetBoneTransform(HumanBodyBones.RightLittleProximal)};
         side=new Arm[source.Length];
+        ride=new int[source.Length];joints=actor.GetComponent<JointFollow>();
         for(int i=0;i<source.Length;i++)
         {
             proxy[i]=new GameObject(source[i].name).transform;
             proxy[i].SetParent(transform,false);
             side[i]=source[i].IsChildOf(l)?sides[0]:source[i].IsChildOf(r)?sides[1]:null;
             selected[i]=side[i]!=null;
+            // The shoulder's helper hangs from the collarbone but goes with the arm here; the view still ends below it.
+            ride[i]=JointFollow.Rides(source[i].name);
+            if(ride[i]==1 && source[i].name.EndsWith("ShoulderHelp"))ride[i]=Trail;
+            if(ride[i]>0 && side[i]==null)side[i]=source[i].name.StartsWith("Left")?sides[0]:sides[1];
         }
         crop=Instantiate(skin.sharedMesh);
         var tris=crop.triangles;
         var weights=crop.boneWeights;
+        // The view keeps every point with three tenths of its skin on the arm (the shoulder's helper counts half: it is half the
+        // body's). What share such a point has on the torso's bones has nothing to follow here, since those copies stay at the
+        // eye, so it goes with the shoulder's helper: the cut end trails off behind the view whole.
+        int homeL=System.Array.FindIndex(source,b=>b.name=="LeftShoulderHelp"),homeR=System.Array.FindIndex(source,b=>b.name=="RightShoulderHelp");
+        trails=homeL>=0 && homeR>=0;
+        if(!trails){homeL=System.Array.IndexOf(source,l);homeR=System.Array.IndexOf(source,r);}
+        var kept=new bool[weights.Length];
+        for(int v=0;v<weights.Length;v++)
+        {
+            var w=weights[v];Arm on=null;float share=0;
+            void Count(int b,float k)
+            {
+                if(k<=0 || side[b]==null)return;
+                on??=side[b];share+=selected[b]?k:k*.5f;
+            }
+            Count(w.boneIndex0,w.weight0);Count(w.boneIndex1,w.weight1);Count(w.boneIndex2,w.weight2);Count(w.boneIndex3,w.weight3);
+            kept[v]=share>=.3f;
+            if(on==null)continue;
+            int home=on==sides[0]?homeL:homeR;
+            if(side[w.boneIndex0]==null)w.boneIndex0=home;
+            if(side[w.boneIndex1]==null)w.boneIndex1=home;
+            if(side[w.boneIndex2]==null)w.boneIndex2=home;
+            if(side[w.boneIndex3]==null)w.boneIndex3=home;
+            weights[v]=w;
+        }
+        crop.boneWeights=weights;
         var indices=new List<int>();
         for(int i=0;i<tris.Length;i+=3)
         {
-            if(!selected[weights[tris[i]].boneIndex0] || !selected[weights[tris[i+1]].boneIndex0] || !selected[weights[tris[i+2]].boneIndex0])continue;
+            if(!kept[tris[i]] || !kept[tris[i+1]] || !kept[tris[i+2]])continue;
             indices.Add(tris[i]);indices.Add(tris[i+1]);indices.Add(tris[i+2]);
         }
         crop.SetTriangles(indices,0);
@@ -102,6 +136,9 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         return true;
     }
     const float Scale=.61f;
+    // The way the shoulder's helper rides: with the upper arm, but from behind the view.
+    const int Trail=3;
+    bool trails;
     float offFree,mainFree,offEngage,twoHeld,shieldUp;
     // Where a shield guard holds the shield hand in the view, as fractions of the view (x of its half width, y of its half
     // height) at a depth in metres: up and in toward the middle, so the raised shield is seen covering the lower left.
@@ -238,7 +275,13 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         // In a two-handed hold the weapon arm comes in from the side, not up from below: its forearm would otherwise lie
         // across the shaft under the hand and cover the second hand.
         if(s>0 && twoHeld>0)lift=Vector3.Slerp(lift,new Vector3(-s*.86f,.3f,.72f).normalized,twoHeld*ready);
-        lift=Vector3.Slerp(lift,(basis*limb).normalized,.28f*action);
+        // A hand with a weapon in it is met by its forearm the way the body's is (WeaponHold.Meet keeps that wrist straight):
+        // laid along the fixed line above, the hand was turned 20 to 60 degrees off its own forearm. The same for the off hand and
+        // what it carries. The forearm still never comes down into the picture from high above, nor points out of the lens.
+        float own=.28f*action;
+        if(s>0?combat.Weapon:combat.Contact!=null && combat.Contact.OffModel || WeaponHold.Joined(combat))own=Mathf.Max(own,.85f*ready);
+        lift=Vector3.Slerp(lift,(basis*limb).normalized,own);
+        lift=new Vector3(lift.x,Mathf.Max(lift.y,Mathf.Lerp(-1.1f,-.3f,ready)),Mathf.Max(lift.z,Mathf.Lerp(-1,.1f,ready))).normalized;
         arm.fore=arm.palm-lift*limb.magnitude*Scale;
         arm.foreRotation=Quaternion.FromToRotation(arm.palmRotation*limb,lift)*arm.palmRotation;
         var upper=arm.elbow.position-arm.shoulder.position;
@@ -250,6 +293,10 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var socket=toView*new Vector3(s*.21f,-.2f,-.16f);
         arm.upper=Vector3.Lerp(arm.upper,socket,idle);
         arm.upperRotation=Quaternion.FromToRotation(arm.foreRotation*upper,Vector3.Slerp(-back,(arm.fore-socket).normalized,idle))*arm.foreRotation;
+        // The upper arm keeps its own length from the elbow, so the elbow is whole however far it bends. Drawn out all the way to
+        // the shoulder behind the view, its skin tore into points at the crook as soon as the forearm followed the hand. A hanging arm
+        // is straight and seen down its whole length: that one is drawn out as before.
+        arm.top=trails?Vector3.Lerp(arm.fore-arm.upperRotation*upper*Scale,arm.upper,idle):arm.upper;
     }
     // How far an arm must move, across the view, for its forearm, hand and fingers to leave the aim clear: a cone
     // about the view's axis, aim wide at a metre. Things in the middle are sent down and to their own side of it (the
@@ -271,7 +318,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         Try(arm.palm,.04f*Scale);
         // Every bone of the hand, where Follow will put it.
         for(int i=0;i<source.Length;i++)
-            if(side[i]==arm && source[i] && source[i]!=arm.shoulder && source[i]!=arm.elbow && source[i]!=arm.wrist)
+            if(side[i]==arm && ride[i]==0 && source[i] && source[i]!=arm.shoulder && source[i]!=arm.elbow && source[i]!=arm.wrist)
                 Try(arm.palm+arm.palmRotation*(source[i].position-arm.wrist.position)*Scale,.02f*Scale);
         return worst<=0?Vector3.zero:(Vector3)(way*worst*1.08f);
     }
@@ -282,12 +329,24 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var b=parts[0].bounds;foreach(var r in parts)b.Encapsulate(r.bounds);
         return b;
     }
-    void Follow(Transform src,Transform dst,Arm arm)
+    void Follow(Transform src,Transform dst,Arm arm,int rides=0)
     {
         if(arm==null)return;
-        if(src==arm.shoulder)
+        if(rides==1 || rides==Trail)
         {
-            dst.localPosition=arm.upper;
+            dst.localPosition=(rides==Trail?arm.upper:arm.top)+arm.upperRotation*(src.position-arm.shoulder.position)*Scale;
+            dst.localRotation=arm.upperRotation*src.rotation;
+        }
+        else if(rides==2)
+        {
+            // Half way between the two bones as they stand here, which is not how they stand on the body.
+            Quaternion near=arm.upperRotation*arm.shoulder.rotation,far=arm.foreRotation*arm.elbow.rotation;
+            dst.localPosition=arm.fore;
+            dst.localRotation=joints?joints.Between(src,near,far):Quaternion.Slerp(near,far,.5f);
+        }
+        else if(src==arm.shoulder)
+        {
+            dst.localPosition=arm.top;
             dst.localRotation=arm.upperRotation*src.rotation;
         }
         else if(src==arm.elbow)
@@ -397,8 +456,14 @@ public sealed class FirstPersonViewModel : MonoBehaviour
                 Frame(sides[first],basis,combat.Blend,action,fov,moving);Frame(sides[1-first],basis,combat.Blend,action,fov,moving);
             }
         }
-        for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i]);
-        if(replica)Follow(held,replica,sides[1]);
+        for(int i=0;i<proxy.Length;i++)Follow(source[i],proxy[i],side[i],ride[i]);
+        if(replica)
+        {
+            Follow(held,replica,sides[1]);
+            // A bow's string is drawn here as it is on the body.
+            if(replica.TryGetComponent<LineRenderer>(out var shown) && held.TryGetComponent<LineRenderer>(out var cord))
+                for(int i=0;i<shown.positionCount && i<cord.positionCount;i++)shown.SetPosition(i,cord.GetPosition(i));
+        }
         if(pairCopy)Follow(pair,pairCopy,sides[0]);
         if(lamp)
         {

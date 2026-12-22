@@ -122,6 +122,7 @@ public static class StartGearBuild
             made.Add(d.displayName);
         }
         AssetDatabase.SaveAssets();
+        SpecialArmourBuild.Fit();      // the chest pieces modelled on the body go over these
         Debug.Log("VIII gear built "+made.Count+": "+string.Join(", ",made));
         if(made.Count!=6)throw new System.Exception("Starting gear pieces missing");
         if(Application.isBatchMode)EditorApplication.Exit(0);

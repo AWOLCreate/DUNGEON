@@ -46,9 +46,9 @@ MonoBehaviour:
   blockBonus: 0
   durability: 140
   clash: 0.4
-  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripOffset: {x: -0.029, y: 0.0235, z: -0.0105}
   gripEuler: {x: 77, y: 180, z: 0}
-  gripRoll: 90
+  gripRoll: 270
   sweepStart: 0.1
   sweepEnd: 0.8
   light: 0

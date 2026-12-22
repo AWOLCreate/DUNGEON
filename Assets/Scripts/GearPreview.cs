@@ -52,9 +52,15 @@ public sealed class GearPreview : MonoBehaviour
             DestroyImmediate(smr);
             model.AddComponent<MeshFilter>().sharedMesh=mesh;model.AddComponent<MeshRenderer>().sharedMaterials=mats;
             // Placed as the armour file itself places it (the body's import turn and scale), seen from the front.
-            var kit=Resources.Load<GameObject>("Starter/StarterArmour");
-            var src=kit?kit.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh==mesh):null;
-            if(src){var rel=kit.transform.worldToLocalMatrix*src.transform.localToWorldMatrix;model.transform.localRotation=Quaternion.Euler(0,180,0)*rel.rotation;model.transform.localScale=rel.lossyScale;}
+            foreach(var file in new[]{"Starter/StarterArmour","Loadout/SpecialArmour"})
+            {
+                var kit=Resources.Load<GameObject>(file);
+                var src=kit?kit.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh==mesh):null;
+                if(!src)continue;
+                var rel=kit.transform.worldToLocalMatrix*src.transform.localToWorldMatrix;
+                model.transform.localRotation=Quaternion.Euler(0,180,0)*rel.rotation;model.transform.localScale=rel.lossyScale;
+                break;
+            }
         }
         // A held item lies across the frame, so a long blade or haft fills it.
         else model.transform.localRotation=Quaternion.Euler(0,0,-38);
@@ -94,11 +100,12 @@ public sealed class GearPreview : MonoBehaviour
     {
         var root=new GameObject("Preview body");root.transform.SetParent(transform,false);root.transform.position=Stage;
         var clone=Instantiate(visual.gameObject,root.transform,false);
+        LookLayers.Copied(visual,clone.transform);
         clone.transform.localPosition=Vector3.zero;clone.transform.localRotation=Quaternion.identity;
         var f=new Figure{clone=clone,source=visual};
         // Every bone of the clone follows the same bone of the player, so the figure stands as the player does.
-        var srcSkin=visual.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh && r.sharedMesh.vertexCount>20000);
-        var cloneSkin=clone.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh && r.sharedMesh.vertexCount>20000);
+        var srcSkin=visual.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh && !r.name.StartsWith("Armour ") && !r.name.StartsWith("Look "));
+        var cloneSkin=clone.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r=>r.sharedMesh && !r.name.StartsWith("Armour ") && !r.name.StartsWith("Look "));
         f.from=srcSkin?srcSkin.bones:new Transform[0];f.to=cloneSkin?cloneSkin.bones:new Transform[0];
         var all=clone.GetComponentsInChildren<Transform>(true);
         foreach(var b in clone.GetComponentsInChildren<Behaviour>(true))
@@ -108,7 +115,7 @@ public sealed class GearPreview : MonoBehaviour
         foreach(var t in all.Where(t=>t && (t.name.StartsWith("Armour ")||t.name=="Cut trace")).ToList())Destroy(t.gameObject);
         f.right=all.FirstOrDefault(t=>t && t.name=="RightGrip");f.left=all.FirstOrDefault(t=>t && t.name=="LeftGrip");
         foreach(var g in new[]{f.right,f.left})if(g)foreach(Transform c in g)Destroy(c.gameObject);
-        var hip=all.FirstOrDefault(t=>t && t.name=="HipCarry");if(hip)foreach(Transform c in hip)Destroy(c.gameObject);
+        foreach(var t in all)if(t && (t.name=="HipCarry" || t.name=="BackCarry"))foreach(Transform c in t)Destroy(c.gameObject);
         Strip(clone);
         var skin=cloneSkin;
         // The figure is drawn in full, never with its head hidden as the wearer's own camera has it.
@@ -203,8 +210,15 @@ public sealed class GearPreview : MonoBehaviour
                 f.to[i].localScale=f.from[i].localScale;
             }
             var root=f.clone.transform.parent;
-            // A shield hangs on the arm as the player's own does (MeleeContact.Strapped).
-            if(f.shield && f.left && f.left.childCount>0)f.left.GetChild(0).rotation=MeleeContact.Strapped(f.left,f.shield,root);
+            // A shield is on the arm as the player's own is: the figure copies the player's hands, and a hand with a shield in it is
+            // already closed on the handle (WeaponHold.Bear). Without one it hangs on the arm (MeleeContact.Strapped).
+            if(f.shield && f.left && f.left.childCount>0)
+            {
+                var mine=f.source?f.source.GetComponentInParent<CombatController>():null;
+                var worn=mine && mine.Contact!=null && mine.Contact.Shielding?mine.Contact.OffModel:null;
+                if(worn)f.left.GetChild(0).SetLocalPositionAndRotation(worn.localPosition,worn.localRotation);
+                else f.left.GetChild(0).rotation=MeleeContact.Strapped(f.left,f.shield,root);
+            }
             var skin=f.worn.Skin;
             var b=skin?skin.bounds:new Bounds(root.position+Vector3.up,Vector3.one*2);
             float height=Mathf.Max(1,b.size.y);

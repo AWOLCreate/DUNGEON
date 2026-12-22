@@ -175,7 +175,7 @@ public static class StarterArmoryBuild
         ["IronGreatsword"]=(90,.19f,1.39f),["IronKatana"]=(90,.15f,.85f),["IronScimitar"]=(90,.08f,.77f),["IronSabre"]=(90,.08f,.83f),
         ["IronRapier"]=(90,.07f,1.04f),["IronDagger"]=(90,.06f,.29f),["IronBattleaxe"]=(270,.76f,1f),["IronGreataxe"]=(270,.88f,1.17f),
         ["IronWarhammer"]=(270,.9f,1.05f),["IronMace"]=(90,.38f,.57f),["IronSpear"]=(90,1.3f,1.58f),["IronHalberd"]=(90,1.3f,1.7f),
-        ["IronGlaive"]=(90,1.24f,1.78f),["WoodenBow"]=(90,.1f,.8f),["ApprenticeStaff"]=(90,.45f,1.08f),["PilgrimsScepter"]=(90,.3f,.49f)};
+        ["IronGlaive"]=(90,1.24f,1.78f),["WoodenBow"]=(270,.1f,.8f),["ApprenticeStaff"]=(90,.45f,1.08f),["PilgrimsScepter"]=(90,.3f,.49f)};
     // The starter model, icon and pickup (Agent 3's Assets/Resources/Starter); the borrowed ones stay until it exists.
     static void Dress(ItemDefinition d,string model)
     {

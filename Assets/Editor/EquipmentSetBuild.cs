@@ -216,6 +216,7 @@ public static class EquipmentSetBuild
             made++;
         }
         AssetDatabase.SaveAssets();
+        SpecialArmourBuild.Fit();      // the pieces modelled on the body go over these blocks
         Debug.Log("SET built "+made+" pieces");
         if(made!=12)throw new System.Exception("set pieces missing");
     }

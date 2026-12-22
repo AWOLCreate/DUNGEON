@@ -134,6 +134,9 @@ MonoBehaviour:
   - LeftThumb1
   - LeftThumb2
   - LeftThumb3
+  - LeftArmTwist
+  - LeftElbowHelp
+  - LeftShoulderHelp
   - RightShoulder
   - RightUpperArm
   - RightLowerArm
@@ -153,11 +156,18 @@ MonoBehaviour:
   - RightThumb1
   - RightThumb2
   - RightThumb3
+  - RightArmTwist
+  - RightElbowHelp
+  - RightShoulderHelp
   - LeftUpperLeg
   - LeftLowerLeg
   - LeftFoot
   - LeftToes
+  - LeftKneeHelp
   - RightUpperLeg
   - RightLowerLeg
   - RightFoot
   - RightToes
+  - RightKneeHelp
+  - LeftHipHelp
+  - RightHipHelp

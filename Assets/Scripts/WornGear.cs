@@ -1,8 +1,9 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 
-// Shows the chest piece and the helm a body has equipped. Each piece is rigid and rides the torso: its place and
-// facing are worked out from the shoulders, neck and chest each frame, so it needs no rest pose and no skinning.
+// Shows a chest piece or a helm that is not fitted to the body; every one the game has now is, and WornArmor wears those (this
+// starts it). A piece here is rigid and rides the torso: its place and facing are worked out from the shoulders, neck and
+// chest each frame, so it needs no rest pose and no skinning.
 // A helm sits on the head bone with the same facing. The wearer's own camera does not draw them (they would fill a
 // first-person view). Gloves and boots are not drawn on the body.
 [DefaultExecutionOrder(10900)]

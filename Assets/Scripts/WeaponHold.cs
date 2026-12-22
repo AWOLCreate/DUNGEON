@@ -4,8 +4,10 @@ using UnityEngine;
 // Phase VIII help (phase-x): the later weapon families held as themselves. After the body pose is sampled and before a
 // blow is traced, the arms are set from where the weapon should be: two hands on one haft for the greatsword, spear,
 // maul and axe, a pair of blades held apart for the daggers, the bow raised and its string drawn to the face.
-// Each family's stance, guard and main blows are authored as a path of the weapon in the torso's frame; any other move
-// keeps the borrowed body clip and only the off hand is set on the haft.
+// Each family's stance, guard and main blows are authored as a path of the weapon in the torso's frame, with the way each fist
+// sits round the haft; any other move keeps the borrowed body clip and only the off hand is set on the haft.
+// In every one of these, for a weapon in one hand, for bare or armed fists and for a shield, the hands run straight on from the
+// forearms (Meet): the weapon stays where the move has it and the elbow, then the fist round the grip, give way.
 public sealed class WeaponHold : MonoBehaviour
 {
     // Grip midpoint in metres from the hips (x right, y up, z forward, turning with the shoulders) and the haft's
@@ -13,7 +15,9 @@ public sealed class WeaponHold : MonoBehaviour
     public readonly struct Key
     {
         public readonly float t;public readonly Vector3 mid,dir;
-        public Key(float t,float x,float y,float z,float dx,float dy,float dz){this.t=t;mid=new(x,y,z);dir=new Vector3(dx,dy,dz).normalized;}
+        // Which way round the haft the right and the left hand point, in degrees from straight ahead (Around).
+        public readonly float r,l;
+        public Key(float t,float x,float y,float z,float dx,float dy,float dz,float r=0,float l=0){this.t=t;mid=new(x,y,z);dir=new Vector3(dx,dy,dz).normalized;this.r=r;this.l=l;}
     }
     public enum Kind{TwoHands,Pair,Bow}
     public sealed class Grip
@@ -25,9 +29,17 @@ public sealed class WeaponHold : MonoBehaviour
         public float slide;
         // A spear's lead hand stays where it is and the haft slides through it; zero for weapons held at one place.
         public Vector3 lead;
+        // A staff's lower hand does the same behind the right one: it slides between these two distances (metres; x 0 = it does
+        // not slide) to stay near this place.
+        public Vector2 apart;public Vector3 near;
         public Key[] stance,guard;
         // Daggers: the left blade's own stance and guard.
         public Key[] offStance,offGuard;
+        // Which way the model's own front (+Z) is turned about the haft, in the torso's frame: a bow's string is kept toward the
+        // archer (the clips' hand carried it string foremost), a crossbow's top up. Zero: the turn the clip gives the hand.
+        public Vector3 front;
+        // Where it is held while it is drawn (a bow) or spanned and aimed (a crossbow).
+        public Key[] raised;
         public readonly Dictionary<string,Key[]> moves=new();
         public float clipWeight=.0f;
     }
@@ -51,7 +63,9 @@ public sealed class WeaponHold : MonoBehaviour
     public float OffGap {get;private set;}
     public float Reached {get;private set;}
 
-    Animator body;Transform hips,upR,loR,handR,upL,loL,handL,probe;
+    Animator body;Transform hips,chest,upR,loR,handR,upL,loL,handL,probe;
+    // The hand's turn on its forearm as the body was modelled.
+    Quaternion restR=Quaternion.identity,restL=Quaternion.identity;
     CombatController combat;WeaponArts arts;
     float guardMix,weight,drawMix,pullMix;
 
@@ -60,9 +74,10 @@ public sealed class WeaponHold : MonoBehaviour
         if(!c)return;
         var g=For(c);
         var hold=c.GetComponent<WeaponHold>();
-        if(g==null){if(hold)hold.Path=null;return;}
+        bool fists=g==null && Fighting(c);
+        if(g==null && !fists && !c.Weapon){if(hold)hold.Path=null;return;}
         if(!hold)hold=c.gameObject.AddComponent<WeaponHold>();
-        hold.Apply(c,g);
+        if(g!=null)hold.Apply(c,g);else if(fists)hold.Fists(c);else hold.OneHand(c);
     }
     bool Bind(CombatController c)
     {
@@ -71,21 +86,43 @@ public sealed class WeaponHold : MonoBehaviour
         if(!body || !body.isHuman)return false;
         if(!hips)
         {
-            hips=body.GetBoneTransform(HumanBodyBones.Hips);
+            hips=body.GetBoneTransform(HumanBodyBones.Hips);chest=body.GetBoneTransform(HumanBodyBones.Chest);
             upR=body.GetBoneTransform(HumanBodyBones.RightUpperArm);loR=body.GetBoneTransform(HumanBodyBones.RightLowerArm);handR=body.GetBoneTransform(HumanBodyBones.RightHand);
             upL=body.GetBoneTransform(HumanBodyBones.LeftUpperArm);loL=body.GetBoneTransform(HumanBodyBones.LeftLowerArm);handL=body.GetBoneTransform(HumanBodyBones.LeftHand);
+            restR=Rest(loR,handR);restL=Rest(loL,handL);
         }
-        return hips && handR && handL;
+        return hips && chest && handR && handL;
     }
+    Quaternion Rest(Transform fore,Transform hand)
+    {
+        foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if(!skin.sharedMesh)continue;
+            int a=System.Array.IndexOf(skin.bones,fore),b=System.Array.IndexOf(skin.bones,hand);
+            var bind=skin.sharedMesh.bindposes;
+            if(a>=0 && b>=0 && a<bind.Length && b<bind.Length)return bind[a].rotation*Quaternion.Inverse(bind[b].rotation);
+        }
+        return hand.localRotation;
+    }
+    // Where a haft lies in the closed right hand (every weapon's own grip is set to it); in the left hand it is mirrored.
+    static readonly Vector3 Fist=new Vector3(-.029f,.082f,.003f),FistL=new Vector3(.029f,.082f,.003f),Haft=new Vector3(0,.22495f,-.97437f);
+    // Fighting with the fists themselves: bare, or with a gauntlet, a cestus or claws worn on them (there is no haft for the fist to
+    // turn on). Not while a load, a book or a shield is held in both arms: those have sets of their own.
+    static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
+    // The point of a model that the fist closes on, in the model's own frame: its origin, unless the item's grip says otherwise (the
+    // longbow's stave stands off its model's own line).
+    public static Vector3 Heart(ItemDefinition w)=>w?Quaternion.Inverse(Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up))*(Fist-w.gripOffset):Vector3.zero;
     // A point held in the left hand the way the off hand holds a torch or the second dagger.
     Transform Probe(ItemDefinition w)
     {
-        if(probe && probe.parent && probe.parent.parent==handL)return probe;
-        var socket=handL.Find("LeftGrip");
-        if(!socket)return null;
-        probe=new GameObject("Off-hand haft").transform;
-        probe.SetParent(socket,false);
-        probe.localPosition=new Vector3(-w.gripOffset.x,w.gripOffset.y,w.gripOffset.z);
+        if(!probe || !probe.parent || probe.parent.parent!=handL)
+        {
+            var socket=handL.Find("LeftGrip");
+            if(!socket)return null;
+            if(!probe)probe=new GameObject("Off-hand haft").transform;
+            probe.SetParent(socket,false);
+        }
+        probe.localPosition=FistL;
         probe.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
         return probe;
     }
@@ -98,7 +135,7 @@ public sealed class WeaponHold : MonoBehaviour
             if(t>b.t)continue;
             float s=Mathf.SmoothStep(0,1,(t-a.t)/Mathf.Max(.0001f,b.t-a.t));
             var d=Vector3.Slerp(a.dir,b.dir,s);
-            return new Key(t,Mathf.Lerp(a.mid.x,b.mid.x,s),Mathf.Lerp(a.mid.y,b.mid.y,s),Mathf.Lerp(a.mid.z,b.mid.z,s),d.x,d.y,d.z);
+            return new Key(t,Mathf.Lerp(a.mid.x,b.mid.x,s),Mathf.Lerp(a.mid.y,b.mid.y,s),Mathf.Lerp(a.mid.z,b.mid.z,s),d.x,d.y,d.z,Mathf.Lerp(a.r,b.r,s),Mathf.Lerp(a.l,b.l,s));
         }
         return path[^1];
     }
@@ -106,9 +143,9 @@ public sealed class WeaponHold : MonoBehaviour
     {
         if(s<=0)return a;if(s>=1)return b;
         var d=Vector3.Slerp(a.dir,b.dir,s);var m=Vector3.Lerp(a.mid,b.mid,s);
-        return new Key(0,m.x,m.y,m.z,d.x,d.y,d.z);
+        return new Key(0,m.x,m.y,m.z,d.x,d.y,d.z,Mathf.Lerp(a.r,b.r,s),Mathf.Lerp(a.l,b.l,s));
     }
-    // Two bones from a to the wrist, bent toward the pole.
+    // Two bones from a to the wrist, bent toward the pole (DungeonGait raises the shield arm with it).
     internal static float Reach(Transform a,Transform b,Transform c,Vector3 target,Vector3 pole)
     {
         float la=(b.position-a.position).magnitude,lb=(c.position-b.position).magnitude;
@@ -124,16 +161,234 @@ public sealed class WeaponHold : MonoBehaviour
         b.rotation=Quaternion.FromToRotation(c.position-b.position,a.position+dir*d-b.position)*b.rotation;
         return want-d;
     }
-    // Sets an arm so that the held point lands at the grip with its up along dir; roll is kept from the pose.
-    float Hold(Transform up,Transform lo,Transform hand,Transform held,Vector3 grip,Vector3 dir,Vector3 pole)
+    // Which way a hand points on a haft, in degrees round it. 0 is straight ahead for a haft leaning forward at 45 degrees; the
+    // frame is carried from there to any other line without a turn of its own, so an angle means the same all through a swing.
+    static readonly Vector3 Leaning=new Vector3(0,1,1).normalized,Ahead=new Vector3(0,-1,1).normalized;
+    public static Vector3 Around(Vector3 dir,float angle)=>Quaternion.AngleAxis(angle,dir)*(Quaternion.FromToRotation(Leaning,dir)*Ahead);
+    // The turn of a hand that has the haft (its line in the hand is axis) along dir and the hand itself pointing toward along.
+    static Quaternion Seat(Vector3 dir,Vector3 along,Vector3 axis)
+        =>Quaternion.LookRotation(Vector3.ProjectOnPlane(along,dir).normalized,dir)*Quaternion.Inverse(Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up,axis).normalized,axis));
+
+    // How far (degrees) a fist may turn round the haft from the way it is asked to sit: freely when that comes from a clip made
+    // for another weapon, a little when it is written in the key. And how far the haft may slant across the palm, either way.
+    const float Free=60,Set=25,Slant=14;
+    // The share of what is left that is taken at each step, and the steps.
+    const float Give=.55f;const int Steps=6;
+    // What lets an elbow down: always a little; more when it is inside the trunk, above the shoulder, or across the body.
+    const float Down=.12f,In=5,High=9,Cross=7;
+    // The largest bend left in either wrist this frame, degrees (tests).
+    public float Bent {get;private set;}
+
+    // Sets an arm so that the held point (off, in the hand) lands at the grip with the haft along dir, and the hand running
+    // straight on from the forearm. There is one elbow that would make the wrist straight for each way the hand can sit on the
+    // haft: the elbow goes to the nearest place to it the arm can reach, and what is left of the bend is taken by the fist
+    // turning round the haft and, a little, slanting on it. There is no search and no memory of the frame before: the same
+    // pose always gives the same arm, and a smooth move a smooth one.
+    float Meet(bool right,Vector3 grip,Vector3 dir,Quaternion seat,Vector3 off,float round)
     {
-        var rel=Quaternion.Inverse(hand.rotation)*held.rotation;
-        var off=Quaternion.Inverse(hand.rotation)*(held.position-hand.position);
-        var turn=Quaternion.FromToRotation(held.up,dir)*held.rotation;
-        var wrist=turn*Quaternion.Inverse(rel);
-        float miss=Reach(up,lo,hand,grip-wrist*off,pole);
-        hand.rotation=wrist;
+        Transform up=right?upR:upL,lo=right?loR:loL,hand=right?handR:handL;
+        float s=right?1:-1;
+        var from=up.position;
+        float la=Vector3.Distance(lo.position,from),lb=Vector3.Distance(hand.position,lo.position);
+        // The trunk's own frame, so it holds in a roll as it does upright.
+        var y=(chest.position-hips.position).normalized;
+        var x=Vector3.ProjectOnPlane(upR.position-upL.position,y).normalized;var z=Vector3.Cross(x,y);
+        var middle=(chest.position+hips.position)*.5f;var easy=x*(.35f*s)-y-z*.25f;
+        var along=seat*Vector3.up;var reach=seat*off;var across=Vector3.Cross(along,dir).normalized;
+        float roll=0,slant=0,miss=0;var turn=Quaternion.identity;
+        Vector3 elbow=lo.position,wrist=hand.position;
+        for(int i=0;;i++)
+        {
+            turn=Quaternion.AngleAxis(roll,dir)*Quaternion.AngleAxis(slant,across);
+            var line=turn*along;
+            var to=grip-turn*reach-from;
+            float want=to.magnitude,d=Mathf.Clamp(want,.02f,(la+lb)*.999f);
+            miss=want-d;
+            var u=to/Mathf.Max(want,1e-5f);
+            float cos=Mathf.Clamp((la*la+d*d-lb*lb)/(2*la*d),-1,1),ring=la*Mathf.Sqrt(1-cos*cos);
+            var centre=from+u*(la*cos);
+            wrist=from+u*d;
+            var straight=Vector3.ProjectOnPlane(wrist-line*lb-centre,u)/Mathf.Max(ring,.02f);
+            if(straight.sqrMagnitude>1)straight.Normalize();
+            var low=Vector3.ProjectOnPlane(easy,u).normalized;
+            elbow=centre+(straight+low*Down).normalized*ring;
+            Vector3 e=elbow-middle,f=(elbow+wrist)*.5f-middle,o=elbow-from;
+            float let=Down+In*(Within(e,x,z,.235f,.175f)+Within(f,x,z,.2f,.15f))+High*Mathf.Max(0,Vector3.Dot(o,y)+.05f)+Cross*Mathf.Max(0,-Vector3.Dot(o,x)*s-.06f);
+            elbow=centre+(straight+low*let).normalized*ring;
+            var fore=(wrist-elbow)/lb;
+            if(i==Steps){Bent=Mathf.Max(Bent,Vector3.Angle(fore,line));break;}
+            var turned=Vector3.Cross(line,fore);
+            turned*=Mathf.Acos(Mathf.Clamp(Vector3.Dot(fore,line),-1,1))/Mathf.Max(turned.magnitude,1e-6f);
+            var side=Vector3.Cross(dir,line);float arm=side.magnitude;
+            float slanting=Vector3.Dot(turned,Quaternion.AngleAxis(roll,dir)*across);
+            roll=Mathf.Clamp(roll+Vector3.Dot(Vector3.Cross(turned,line),side/Mathf.Max(arm,1e-6f))/Mathf.Max(arm,.3f)*Give*Mathf.Rad2Deg,-round,round);
+            slant=Mathf.Clamp(slant+slanting*Give*Mathf.Rad2Deg,-Slant,Slant);
+        }
+        // The elbow is a hinge: both bones are laid so that it folds about its own axis, whatever way the clip had them turned.
+        var span=wrist-from;var hinge=right?HingeR:HingeL;
+        var fold=Vector3.Cross(Vector3.ProjectOnPlane(elbow-from,span).normalized,span.normalized);
+        Vector3 upper=Quaternion.Inverse(up.rotation)*(lo.position-from),lower=Quaternion.Inverse(lo.rotation)*(hand.position-lo.position);
+        up.rotation=Laid(hinge,upper,fold,elbow-from);
+        lo.rotation=Laid(hinge,lower,fold,wrist-elbow);
+        var set=turn*seat;
+        // Half of what the hand is turned about the forearm's own length is taken by the forearm.
+        var bent=Quaternion.Inverse(lo.rotation*(right?restR:restL))*set;
+        bent=Quaternion.FromToRotation(bent*Vector3.up,Vector3.up)*bent;
+        var ahead=bent*Vector3.right;
+        lo.rotation=Quaternion.AngleAxis(Mathf.Atan2((bent*Vector3.forward).x,ahead.x)*Mathf.Rad2Deg*.5f,wrist-elbow)*lo.rotation;
+        hand.rotation=set;
         return miss;
+    }
+    // The elbow's axis in the upper arm and in the forearm, measured from the body's own clips; it is square to both bones.
+    static readonly Vector3 HingeR=new Vector3(-.7f,0,.55f).normalized,HingeL=new Vector3(-.77f,0,-.5f).normalized;
+    // A bone's turn that has its own line (bone, in its frame) along a direction and its hinge along the fold.
+    static Quaternion Laid(Vector3 hinge,Vector3 bone,Vector3 fold,Vector3 along)
+        =>Quaternion.LookRotation(Vector3.Cross(fold,along),along)*Quaternion.Inverse(Quaternion.LookRotation(Vector3.Cross(hinge,bone),bone));
+    // How far inside an upright oval about the trunk a point is: 1 at its middle, 0 at its edge and outside.
+    static float Within(Vector3 p,Vector3 x,Vector3 z,float wide,float deep)
+    {
+        float a=Vector3.Dot(p,x)/wide,b=Vector3.Dot(p,z)/deep;
+        return Mathf.Max(0,1-Mathf.Sqrt(a*a+b*b));
+    }
+    // The way a hand points when nothing says otherwise: from where its elbow hangs easily to what it holds.
+    Vector3 Easily(bool right,Vector3 grip)
+    {
+        var y=(chest.position-hips.position).normalized;var x=Vector3.ProjectOnPlane(upR.position-upL.position,y).normalized;
+        return grip-((right?upR:upL).position+x*(right?.1f:-.1f)-y*.24f-Vector3.Cross(x,y)*.02f);
+    }
+    // The weapon as the item says it sits in the hand, before anything below turns the hand on it.
+    static void Settle(Transform model,ItemDefinition w)
+    {
+        model.localPosition=w.gripOffset;
+        model.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
+    }
+    // A weapon in the right hand alone. The clip (or its own carried pose) says where the weapon is; only the arm is set.
+    void OneHand(CombatController c)
+    {
+        Path=null;weight=0;
+        if(!Bind(c))return;
+        var w=c.Weapon;var model=c.Contact!=null?c.Contact.Model:null;
+        if(!model || !model.parent || model.parent.parent!=handR)return;
+        Settle(model,w);
+        Vector3 dir=model.up,grip=model.position;var keep=model.rotation;var seat=handR.rotation;
+        Vector3 off=Quaternion.Inverse(handR.rotation)*(grip-handR.position),axis=Quaternion.Inverse(handR.rotation)*dir;
+        float round=Free,ask=0;Key want=default;
+        bool busy=c.Attack!=null || c.ExtraPose!=null || c.CastGesture.Weight>0;
+        guardMix=Mathf.MoveTowards(guardMix,c.Guarding?1:0,Time.deltaTime*9);
+        // The small conduits are held out from the body while nothing else is asked of the arm (the bare-handed guard put them
+        // against the face), a staff in one hand upright at the side (its foot went through the leg), and on guard a weapon is drawn
+        // back to the side of a shield (its hilt was in the board with the fist) and clear of anything else in the other hand.
+        // A book or an orb held in both hands is where its own clip has it.
+        bool small=Carried.TryGetValue(w.conduit,out var hold) && !c.HeldTwoHanded;
+        if(!small && c.Style && c.Style.name=="MovesStaff"){hold=Staved;small=true;}
+        if(small){want=Mix(hold.stance,hold.guard,guardMix);ask=busy?0:c.Blend;}
+        else if(c.Contact.OffModel && !c.Braced){want=c.Contact.Shielding?Beside:Apart;ask=c.Guarding && !busy?1:0;}
+        else carry=0;
+        carry=Mathf.MoveTowards(carry,ask,Time.deltaTime*6);
+        if(carry>0)
+        {
+            float k=Mathf.SmoothStep(0,1,carry);
+            var frame=Frame();
+            var line=Vector3.Slerp(dir,frame*want.dir,k).normalized;
+            keep=Quaternion.FromToRotation(dir,line)*keep;
+            seat=Quaternion.Slerp(Quaternion.FromToRotation(dir,line)*seat,Seat(line,frame*Around(want.dir,want.r),axis),k);
+            grip=Vector3.Lerp(grip,hips.position+frame*want.mid,k);dir=line;round=Mathf.Lerp(Free,Set,k);
+        }
+        Bent=0;
+        Reached=Meet(true,grip,dir,seat,off,round);
+        if(small && hold.open)
+        {
+            // A book lies on the open palm, not in the fist.
+            foreach(var (t,rest) in Fingers())t.localRotation=rest;
+            model.rotation=handR.rotation*Quaternion.AngleAxis(180,Vector3.up);model.position=handR.position+handR.rotation*OnPalm;
+        }
+        else{model.rotation=keep;model.position=handR.position+handR.rotation*off;}
+        // The free hand of a small conduit guards the face as a bare one does.
+        if(small && guardMix>0 && carry>0 && c.Style && c.Style.name=="Boxing" && !c.Contact.OffModel)Bring(false,Boxed.leftGuard,Mathf.SmoothStep(0,1,carry*guardMix),Frame());
+    }
+    float carry;
+    // Bare fists, and what is worn on them. The clips' guard was made for a smaller head and put the right hand in this one's cheek
+    // and a claw across its eye: between blows both fists are carried out in front of the face.
+    void Fists(CombatController c)
+    {
+        Path=null;weight=0;
+        if(!Bind(c))return;
+        bool busy=c.Attack!=null || c.ExtraPose!=null || c.CastGesture.Weight>0;
+        guardMix=Mathf.MoveTowards(guardMix,c.Guarding?1:0,Time.deltaTime*9);
+        carry=Mathf.MoveTowards(carry,busy?0:c.Blend,Time.deltaTime*6);
+        if(carry<=0)return;
+        float k=Mathf.SmoothStep(0,1,carry);
+        var pose=c.Weapon && c.Style && c.Style.name=="MovesClaws"?Clawed:Boxed;
+        var frame=Frame();Bent=0;
+        Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
+        // A hand that carries something of its own is posed with it (MeleeContact).
+        if(c.Contact==null || !c.Contact.OffModel)Reached=Mathf.Max(Reached,Bring(false,Mix(pose.left,pose.leftGuard,guardMix),k,frame));
+    }
+    // Takes an empty or gloved fist a share k of the way to a key.
+    float Bring(bool right,Key want,float k,Quaternion frame)
+    {
+        var hand=right?handR:handL;var off=right?Fist:FistL;
+        Vector3 dir=hand.rotation*Haft,at=hand.position+hand.rotation*off;
+        var line=Vector3.Slerp(dir,frame*want.dir,k).normalized;
+        var seat=Quaternion.Slerp(Quaternion.FromToRotation(dir,line)*hand.rotation,Seat(line,frame*Around(want.dir,right?want.r:want.l),Haft),k);
+        return Meet(right,Vector3.Lerp(at,hips.position+frame*want.mid,k),line,seat,off,Mathf.Lerp(Free,Set,k));
+    }
+    // A shield in the left hand: the fist closes on the handle at the middle of its back, palm up, and the forearm comes up to it
+    // from behind (it used to stand beside the handle, flat against the board). The shield stays where the pose has it, turned
+    // square to that forearm. Called when the shield has been placed for the frame (MeleeContact.Steady).
+    public static void Bear(Transform owner,Transform shield)
+    {
+        var c=owner && shield?owner.GetComponent<CombatController>():null;
+        if(!c)return;
+        var hold=c.GetComponent<WeaponHold>();
+        if(!hold)hold=c.gameObject.AddComponent<WeaponHold>();
+        if(hold.Bind(c))hold.Shield(shield);
+    }
+    // The bend left in the shield hand's wrist, degrees (tests).
+    public float ShieldBent {get;private set;}
+    void Shield(Transform shield)
+    {
+        var turn=shield.rotation;var at=shield.position;
+        var easy=Easily(false,at).normalized;
+        float aside=Mathf.Asin(Mathf.Clamp(Vector3.Dot(easy,turn*Vector3.right),-1,1))*Mathf.Rad2Deg;
+        turn=Quaternion.AngleAxis(Mathf.Clamp(aside,-25,25),turn*Vector3.up)*turn;
+        // The handle runs across the back; the thumb is on the outer side.
+        var across=Vector3.ProjectOnPlane(upR.position-upL.position,chest.position-hips.position);
+        var bar=turn*Vector3.right;if(Vector3.Dot(bar,across)>=0)bar=-bar;
+        float bent=Bent;Bent=0;
+        Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);
+        ShieldBent=Bent;Bent=bent;
+        // A little clear of the fist, so no knuckle comes through its face.
+        shield.rotation=turn;shield.position=handL.position+handL.rotation*FistL+turn*Vector3.forward*.012f;
+    }
+    // The right hand's finger joints and their turns as the body was modelled: an open hand.
+    List<(Transform joint,Quaternion rest)> fingers;
+    List<(Transform joint,Quaternion rest)> Fingers()
+    {
+        if(fingers!=null)return fingers;
+        fingers=new();
+        foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            if(!skin.sharedMesh || System.Array.IndexOf(skin.bones,handR)<0)continue;
+            var bones=skin.bones;var bind=skin.sharedMesh.bindposes;
+            for(int i=0;i<bones.Length && i<bind.Length;i++)
+            {
+                if(!bones[i] || bones[i]==handR || !bones[i].IsChildOf(handR))continue;
+                int up=System.Array.IndexOf(bones,bones[i].parent);
+                if(up>=0)fingers.Add((bones[i],bind[up].rotation*Quaternion.Inverse(bind[i].rotation)));
+            }
+            break;
+        }
+        return fingers;
+    }
+    // The frame the paths are written in: at the hips, facing where the body faces, turned a little with the shoulders
+    // (the borrowed body clips twist far more than a two-handed blow wants).
+    Quaternion Frame()
+    {
+        var across=Vector3.ProjectOnPlane(upR.position-upL.position,Vector3.up);
+        var facing=Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized,Vector3.up);
+        float twist=across.sqrMagnitude<1e-4f?0:Vector3.SignedAngle(transform.right,across,Vector3.up);
+        return Quaternion.AngleAxis(twist*.25f,Vector3.up)*facing;
     }
     void Apply(CombatController c,Grip g)
     {
@@ -141,14 +396,9 @@ public sealed class WeaponHold : MonoBehaviour
         var model=c.Contact!=null?c.Contact.Model:null;
         if(!model || !model.parent || model.parent.parent!=handR){Path=null;return;}
         arts=WeaponArts.Of(c);
-        if(g.slide!=0)model.localPosition=c.Weapon.gripOffset+model.localRotation*Vector3.up*g.slide;
+        Settle(model,c.Weapon);
         float dt=Time.deltaTime;
-        // The frame the paths are written in: at the hips, facing where the body faces, turned a little with the shoulders
-        // (the borrowed body clips twist far more than a two-handed blow wants).
-        var across=Vector3.ProjectOnPlane(upR.position-upL.position,Vector3.up);
-        var facing=Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized,Vector3.up);
-        float twist=across.sqrMagnitude<1e-4f?0:Vector3.SignedAngle(transform.right,across,Vector3.up);
-        var frame=Quaternion.AngleAxis(twist*.25f,Vector3.up)*facing;
+        var frame=Frame();
         var origin=hips.position;
         guardMix=Mathf.MoveTowards(guardMix,c.Guarding?1:0,dt*9);
         var rest=Mix(Sample(g.stance,Mathf.PingPong(Time.time*.25f,1)),Sample(g.guard,0),guardMix);
@@ -161,25 +411,32 @@ public sealed class WeaponHold : MonoBehaviour
             else{path="clip";target=1-Mathf.Clamp01(Mathf.Min(t,1-t)*9);}
         }
         else if(a!=null || c.ExtraPose!=null){path="clip";target=0;}
-        if(g.kind==Kind.Bow && arts)
+        var front=g.front;
+        if(g.raised!=null && arts)
         {
             drawMix=Mathf.MoveTowards(drawMix,arts.Drawing || arts.Aiming?1:0,dt*6);
             // The string hand goes to the string only while drawing; aiming alone raises the bow and leaves that hand be.
             pullMix=Mathf.MoveTowards(pullMix,arts.Drawing?1:0,dt*6);
-            if(drawMix>0){want=Mix(want,new Key(0,.1f,.38f,.5f,.04f,1,-.06f),Mathf.SmoothStep(0,1,drawMix));path=arts.Drawing?"draw":path;}
+            if(drawMix>0)
+            {
+                float s=Mathf.SmoothStep(0,1,drawMix);
+                want=Mix(want,g.raised[0],s);path=arts.Drawing?"draw":path;
+                // A drawn bow's string runs straight back from the aim.
+                if(g.kind==Kind.Bow)front=Vector3.Slerp(front,Vector3.right*front.magnitude,s);
+            }
         }
         bool bell=path=="clip" && a!=null && !a.fullBody;
         weight=bell?target:Mathf.MoveTowards(weight,target,dt*8);
-        Path=path;Authored=weight;
-        var pR=frame*new Vector3(1.1f,-1,-.5f);var pL=frame*new Vector3(-1.1f,-1,-.5f);
-        // The weapon as the pose has it, and as it is wanted.
-        var poseDir=model.up;var poseGrip=model.position-model.up*g.slide;
+        Path=path;Authored=weight;Bent=0;
+        // The weapon as the pose has it, and as it is wanted. The fist closes at the grip; the weapon's own origin is slide
+        // further along the haft (and off it by the model's own heart).
+        Vector3 poseDir=model.up,poseGrip=handR.position+handR.rotation*Fist,offR=Fist,axisR=Quaternion.Inverse(handR.rotation)*poseDir,heart=Heart(c.Weapon);
         var wantDir=frame*want.dir;
         var wantGrip=origin+frame*want.mid+wantDir*g.right;
-        var dir=Vector3.Slerp(poseDir,wantDir,weight);
+        var dir=Vector3.Slerp(poseDir,wantDir,weight).normalized;
         var grip=Vector3.Lerp(poseGrip,wantGrip,weight);
         WantedDir=wantDir;WantedGrip=wantGrip;
-        float miss=0;
+        float round=Mathf.Lerp(Free,Set,weight);
         if(weight>.001f)
         {
             // Bring the grip within both arms' reach before setting them.
@@ -191,127 +448,212 @@ public sealed class WeaponHold : MonoBehaviour
                     float over=Mathf.Max(0,r.magnitude-reach*1.08f),overL=Mathf.Max(0,l.magnitude-reach*1.08f);
                     grip-=r.normalized*over*.6f+l.normalized*overL*.6f;
                 }
-            miss=Hold(upR,loR,handR,model,grip+dir*g.slide,dir,pR);
         }
+        // The edge keeps the turn the clip gives it, so a blow lands on the same side of the blade however the fist sits.
+        var lay=Quaternion.FromToRotation(poseDir,dir);var keep=lay*model.rotation;
+        if(front!=Vector3.zero)keep=Quaternion.Slerp(keep,Quaternion.LookRotation(Vector3.ProjectOnPlane(frame*front,dir).normalized,dir),weight);
+        var seat=lay*handR.rotation;
+        if(weight>0)seat=Quaternion.Slerp(seat,Seat(dir,frame*Around(want.dir,want.r),axisR),weight);
+        float miss=Meet(true,grip,dir,seat,offR,round);
+        var fist=handR.position+handR.rotation*offR;
+        model.rotation=keep;model.position=fist+dir*g.slide-keep*heart;
         if(g.kind==Kind.TwoHands)
         {
             var off=Probe(c.Weapon);
             if(off)
             {
-                var hand=model.position-model.up*g.slide;
-                var at=hand-model.up*(2*g.right);
+                var at=fist-dir*(2*g.right);
                 if(g.lead!=Vector3.zero)
                 {
                     var anchor=origin+frame*g.lead;
-                    at=hand+model.up*Mathf.Clamp(Vector3.Dot(anchor-hand,model.up),.07f,.6f);
+                    at=fist+dir*Mathf.Clamp(Vector3.Dot(anchor-fist,dir),.07f,.6f);
                     // Out of the lead arm's reach, it takes the haft where the haft passes nearest its shoulder.
                     float reachL=Vector3.Distance(upL.position,loL.position)+Vector3.Distance(loL.position,handL.position);
-                    if(Vector3.Distance(at,upL.position)>reachL*1.05f)at=hand+model.up*Mathf.Clamp(Vector3.Dot(upL.position-hand,model.up),.07f,.6f);
+                    if(Vector3.Distance(at,upL.position)>reachL*1.05f)at=fist+dir*Mathf.Clamp(Vector3.Dot(upL.position-fist,dir),.07f,.6f);
                 }
-                miss=Mathf.Max(miss,Hold(upL,loL,handL,off,at,model.up,pL));
+                else if(g.apart.x>0)at=fist-dir*Mathf.Clamp(Vector3.Dot(fist-origin-frame*g.near,dir),g.apart.x,g.apart.y);
+                miss=Mathf.Max(miss,Off(off,at,dir,Seat(dir,Easily(false,at),Quaternion.Inverse(handL.rotation)*off.up),frame,want,round));
                 OffGap=Vector3.Distance(off.position,at);
             }
         }
-        else if(g.kind==Kind.Pair && arts && arts.Twin && weight>.001f)
+        else if(g.kind==Kind.Pair && arts && arts.Twin)
         {
+            var twin=arts.Twin;
+            twin.localPosition=new Vector3(-c.Weapon.gripOffset.x,c.Weapon.gripOffset.y,c.Weapon.gripOffset.z);
+            twin.localRotation=Quaternion.Euler(c.Weapon.gripEuler)*Quaternion.AngleAxis(-c.Weapon.gripRoll,Vector3.up);
             var o=Mix(Sample(g.offStance,Mathf.PingPong(Time.time*.25f,1)),Sample(g.offGuard,0),guardMix);
-            var od=Vector3.Slerp(arts.Twin.up,frame*o.dir,weight);
-            var og=Vector3.Lerp(arts.Twin.position,origin+frame*o.mid,weight);
-            Hold(upL,loL,handL,arts.Twin,og,od,pL);
+            var od=Vector3.Slerp(twin.up,frame*o.dir,weight).normalized;
+            var og=Vector3.Lerp(twin.position,origin+frame*o.mid,weight);
+            var edge=Quaternion.FromToRotation(twin.up,od)*twin.rotation;
+            var offL=Quaternion.Inverse(handL.rotation)*(twin.position-handL.position);
+            Off(twin,og,od,Quaternion.FromToRotation(twin.up,od)*handL.rotation,frame,o,round);
+            twin.rotation=edge;twin.position=handL.position+handL.rotation*offL;
             OffGap=0;
         }
         else if(g.kind==Kind.Bow && pullMix>0)
         {
-            // The string hand comes back from the grip toward the face as the draw gathers.
-            var aim=Vector3.ProjectOnPlane(model.position-upR.position,Vector3.up).normalized;
-            if(aim.sqrMagnitude<.01f)aim=frame*Vector3.forward;
-            var at=model.position-aim*(.08f+.24f*(arts?arts.Charge:0))+Vector3.up*.03f;
-            var keep=handL.rotation;
-            var before=handL.position;
-            Reach(upL,loL,handL,Vector3.Lerp(before,at,pullMix),pL);
-            handL.rotation=Quaternion.Slerp(keep,Quaternion.LookRotation(-aim,Vector3.up)*Quaternion.Euler(0,90,90),pullMix*.5f);
+            // The string hand comes back from the grip toward the face as the draw gathers, closed round the string.
+            var off=Probe(c.Weapon);
+            if(off)
+            {
+                var aim=Vector3.ProjectOnPlane(fist-upR.position,Vector3.up).normalized;
+                if(aim.sqrMagnitude<.01f)aim=frame*Vector3.forward;
+                // On the string itself: where it rests behind the grip, and back with it as it is drawn.
+                var at=Vector3.Lerp(off.position,fist-aim*(arts?arts.Brace+arts.StringDraw:.08f)+Vector3.up*.03f,pullMix);
+                var line=Vector3.Slerp(off.up,Vector3.up,pullMix).normalized;
+                var seatL=Quaternion.Slerp(Quaternion.FromToRotation(off.up,line)*handL.rotation,Seat(line,aim,Quaternion.Inverse(handL.rotation)*off.up),pullMix);
+                Meet(false,at,line,seatL,Quaternion.Inverse(handL.rotation)*(off.position-handL.position),Free);
+            }
         }
         Reached=miss;
     }
+    // The off hand on a haft or a second blade: sitting the way it does with a borrowed clip (seat), or the way the key says.
+    float Off(Transform held,Vector3 at,Vector3 dir,Quaternion seat,Quaternion frame,Key want,float round)
+    {
+        Vector3 off=Quaternion.Inverse(handL.rotation)*(held.position-handL.position),axis=Quaternion.Inverse(handL.rotation)*held.up;
+        if(weight>0)seat=Quaternion.Slerp(seat,Seat(dir,frame*Around(want.dir,want.l),axis),weight);
+        return Meet(false,at,dir,seat,off,round);
+    }
 
-    static Key K(float t,float x,float y,float z,float dx,float dy,float dz)=>new(t,x,y,z,dx,dy,dz);
+    static Key K(float t,float x,float y,float z,float dx,float dy,float dz,float r=0,float l=0)=>new(t,x,y,z,dx,dy,dz,r,l);
+    static Key At(float t,Key k)=>new(t,k.mid.x,k.mid.y,k.mid.z,k.dir.x,k.dir.y,k.dir.z,k.r,k.l);
     static Key[] Path_(Key[] stance,params Key[] keys)
     {
-        var all=new List<Key>{new(0,stance[0].mid.x,stance[0].mid.y,stance[0].mid.z,stance[0].dir.x,stance[0].dir.y,stance[0].dir.z)};
+        var all=new List<Key>{At(0,stance[0])};
         all.AddRange(keys);
-        all.Add(new(1,stance[0].mid.x,stance[0].mid.y,stance[0].mid.z,stance[0].dir.x,stance[0].dir.y,stance[0].dir.z));
+        all.Add(At(1,stance[0]));
         return all.ToArray();
     }
-    static Key[] Mirror(Key[] p){var m=new Key[p.Length];for(int i=0;i<p.Length;i++)m[i]=new(p[i].t,-p[i].mid.x,p[i].mid.y,p[i].mid.z,-p[i].dir.x,p[i].dir.y,p[i].dir.z);return m;}
+    // The small conduits in the right hand, which have no moveset of their own: held out ahead, and up across the chest on guard.
+    // A book is carried on the open palm.
+    static readonly Dictionary<ConduitKind,(Key stance,Key guard,bool open)> Carried=new()
+    {
+        [ConduitKind.Wand]=(K(0,.203f,.175f,.343f,-.076f,.625f,.777f,-17),K(0,.105f,.248f,.329f,-.426f,.892f,.148f,-1),false),
+        [ConduitKind.Orb]=(K(0,.2f,.17f,.32f,-.051f,.952f,.301f,-1),K(0,.132f,.257f,.322f,-.205f,.961f,.186f,-5),false),
+        [ConduitKind.Grimoire]=(K(0,.135f,.315f,.354f,.961f,.062f,.27f,-60),K(0,.05f,.373f,.331f,.71f,.581f,.399f,-63),true),
+    };
+    // Where the book's own origin (the foot of its spine edge) lies in the hand.
+    static readonly Vector3 OnPalm=new Vector3(-.076f,-.012f,.032f);
+    static readonly (Key stance,Key guard,bool open) Staved=(K(0,.287f,.16f,.256f,-.095f,.946f,.31f,14),K(0,.162f,.24f,.322f,-.363f,.922f,.134f,-1),false);
+    // Bare or gloved fists, and claws, between blows: both hands out ahead of the face, the claws low and pointing at the foe.
+    static readonly (Key right,Key rightGuard,Key left,Key leftGuard) Boxed=(K(0,.132f,.484f,.375f,.382f,.8f,-.463f,-27),K(0,.129f,.578f,.4f,.3f,.682f,-.667f,-23),
+        K(0,-.148f,.468f,.42f,-.197f,.782f,-.591f,0,21),K(0,-.124f,.563f,.418f,-.171f,.627f,-.76f,0,19));
+    static readonly (Key right,Key rightGuard,Key left,Key leftGuard) Clawed=(K(0,.16f,.347f,.384f,.227f,.965f,-.128f,-22),K(0,.145f,.507f,.395f,.648f,.625f,-.436f,-39),
+        K(0,-.165f,.335f,.416f,-.217f,.959f,-.184f,0,25),K(0,-.138f,.503f,.405f,-.522f,.619f,-.587f,0,33));
+    // A weapon in the right hand while the left holds a shield up.
+    static readonly Key Beside=K(0,.252f,.175f,.137f,.106f,.887f,.449f,-10);
+    // ...and on guard while it holds up a light, a symbol or another small conduit.
+    static readonly Key Apart=K(0,.045f,.371f,.374f,-.187f,.972f,.141f,-34);
+    // Every key: time, the grip's middle, the haft's line, and how the right and the left fist sit round it. The wind-ups and
+    // recoveries were found by search, both wrists against the whole move; while a blow can land the grip stays within 7 cm
+    // and the line within 16 degrees of the paths first authored.
     static Dictionary<string,Grip> Author()
     {
         var all=new Dictionary<string,Grip>();
         // Ashen Greatsword: both hands on a long grip, the right at the guard; wide flat sweeps and a falling cleave.
         {
             var g=new Grip{kind=Kind.TwoHands,span=.16f,right=.08f};
-            g.stance=new[]{K(0,.06f,.04f,.30f,-.18f,.8f,.56f),K(1,.06f,.06f,.29f,-.2f,.82f,.53f)};
-            g.guard=new[]{K(0,.02f,.2f,.28f,-.62f,.74f,.24f)};
-            var sweep=Path_(g.stance,
-                K(.26f,.30f,.22f,.02f,.55f,.45f,-.7f),K(.38f,.24f,.16f,.25f,.95f,.05f,.3f),K(.47f,.02f,.12f,.36f,.05f,0,1),
-                K(.58f,-.24f,.12f,.26f,-.9f,-.05f,.4f),K(.74f,-.30f,.08f,.06f,-.65f,-.25f,-.7f),K(.9f,-.06f,.04f,.24f,-.3f,.7f,.6f));
-            g.moves["greatsword.Sweep"]=sweep;g.moves["greatsword.Sweep2"]=sweep;
-            var ret=Mirror(sweep);ret[0]=sweep[0];ret[^1]=sweep[^1];
-            g.moves["greatsword.ReturnCut"]=ret;
+            g.stance=new[]{K(0,.013f,.125f,.374f,.059f,.655f,.753f,-40,60),K(1,.013f,.135f,.37f,.055f,.678f,.733f,-40,60)};
+            g.guard=new[]{K(0,-.011f,.268f,.321f,.441f,.869f,.226f,-49,56)};
+            g.moves["greatsword.Sweep"]=g.moves["greatsword.Sweep2"]=Path_(g.stance,
+                K(.26f,.309f,.174f,.076f,.647f,.59f,-.482f,-1,120),K(.38f,.192f,.124f,.253f,.91f,.267f,.315f,-42,73),
+                K(.47f,.018f,.115f,.373f,.036f,.109f,.993f,-68,56),K(.58f,-.245f,.159f,.23f,-.866f,-.023f,.499f,-91,8),
+                K(.74f,-.495f,.246f,.104f,-.663f,.744f,-.087f,-118,-8),K(.9f,-.079f,.08f,.345f,.009f,.701f,.713f,-66,40));
+            g.moves["greatsword.ReturnCut"]=Path_(g.stance,
+                K(.26f,-.422f,.207f,.156f,-.787f,.606f,.117f,-116,36),K(.38f,-.192f,.203f,.285f,-.877f,.42f,.235f,-83,36),
+                K(.47f,.003f,.169f,.409f,.329f,.04f,.944f,-50,110),K(.58f,.206f,.147f,.292f,.959f,.042f,.281f,-36,66),
+                K(.74f,.314f,.066f,.097f,.811f,.291f,-.507f,42,81),K(.9f,.11f,.041f,.291f,.535f,.608f,.586f,-54,52));
             g.moves["greatsword.Cleave"]=Path_(g.stance,
-                K(.3f,.06f,.62f,.04f,0,.2f,-1),K(.4f,.04f,.55f,.25f,0,.95f,.3f),K(.48f,.02f,.22f,.4f,0,.1f,1),
-                K(.58f,0,-.04f,.35f,0,-.75f,.65f),K(.78f,.04f,-.04f,.3f,0,-.6f,.8f));
+                K(.3f,.144f,.526f,.071f,-.026f,.016f,-1,-80,92),K(.4f,.008f,.529f,.306f,.093f,.86f,.501f,-113,71),
+                K(.48f,.02f,.21f,.398f,.003f,.159f,.987f,-82,75),K(.58f,.054f,-.048f,.342f,-.151f,-.639f,.754f,-103,88),
+                K(.78f,.071f,.035f,.37f,.003f,-.141f,.99f,-57,77));
             all["MovesGreatsword"]=g;
         }
         // Warden's Spear: the right hand behind, the left ahead; thrusts along the line of the haft.
         {
-            var g=new Grip{kind=Kind.TwoHands,span=.3f,right=0,slide=.45f,lead=new Vector3(-.04f,.14f,.26f)};
-            g.stance=new[]{K(0,.12f,.05f,.08f,-.12f,.18f,.98f),K(1,.12f,.06f,.07f,-.12f,.2f,.98f)};
-            g.guard=new[]{K(0,.22f,.22f,.2f,-.95f,.25f,.12f)};
-            var stab=Path_(g.stance,K(.28f,.14f,.06f,-.08f,-.06f,.12f,1),K(.44f,.04f,.12f,.25f,-.02f,.06f,1),K(.58f,.04f,.12f,.24f,-.02f,.06f,1),K(.8f,.1f,.07f,.12f,-.1f,.15f,1));
-            g.moves["spear.Stab"]=stab;g.moves["spear.Stab2"]=stab;
-            g.moves["spear.LungeThrust"]=Path_(g.stance,K(.3f,.14f,.12f,-.1f,-.05f,.22f,1),K(.45f,.02f,.2f,.26f,0,.1f,1),K(.62f,.02f,.19f,.25f,0,.1f,1),K(.85f,.1f,.08f,.12f,-.1f,.16f,1));
-            g.moves["spear.Lunge"]=Path_(g.stance,K(.3f,.15f,.04f,-.12f,-.05f,0,1),K(.48f,.04f,.1f,.19f,0,-.05f,1),K(.66f,.04f,.1f,.18f,0,-.05f,1),K(.86f,.1f,.06f,.12f,-.1f,.15f,1));
+            var g=new Grip{kind=Kind.TwoHands,span=.3f,right=0,slide=.45f,lead=new Vector3(-.02f,.155f,.27f)};
+            g.stance=new[]{K(0,.19f,.049f,.058f,-.396f,.457f,.796f,-1,65),K(1,.195f,.054f,.058f,-.384f,.471f,.794f,0,67)};
+            g.guard=new[]{K(0,.243f,.168f,.322f,-.865f,.322f,.385f,-7,57)};
+            g.moves["spear.Stab"]=g.moves["spear.Stab2"]=Path_(g.stance,
+                K(.28f,.138f,.162f,.002f,-.253f,.253f,.934f,-70,74),K(.44f,.032f,.15f,.191f,-.234f,.041f,.971f,-75,22),
+                K(.58f,.025f,.145f,.18f,-.229f,.013f,.973f,-75,22),K(.8f,-.014f,.122f,.161f,-.474f,.086f,.876f,-77,49));
+            g.moves["spear.LungeThrust"]=Path_(g.stance,
+                K(.3f,.145f,.134f,-.098f,-.203f,.256f,.945f,-76,73),K(.45f,.055f,.212f,.208f,-.201f,.026f,.979f,-99,44),
+                K(.62f,.046f,.203f,.193f,-.179f,-.018f,.984f,-57,36),K(.85f,.003f,.115f,.154f,-.476f,.091f,.875f,-96,46));
+            g.moves["spear.Lunge"]=Path_(g.stance,
+                K(.3f,.131f,.114f,-.14f,-.16f,.235f,.959f,-39,108),K(.48f,.008f,.17f,.172f,-.14f,.17f,.975f,-110,33),
+                K(.66f,.042f,.169f,.175f,-.223f,-.016f,.975f,-89,31),K(.86f,-.007f,.109f,.165f,-.365f,.119f,.923f,-81,47));
             all["MovesSpear"]=g;
         }
         // Gravel Maul: a heavy head carried high; it comes down rather than across.
         {
             var g=new Grip{kind=Kind.TwoHands,span=.2f,right=.1f,slide=.2f};
-            g.stance=new[]{K(0,.1f,.0f,.22f,-.45f,.85f,.25f),K(1,.1f,.01f,.21f,-.47f,.84f,.25f)};
-            g.guard=new[]{K(0,.02f,.22f,.26f,-.9f,.4f,.15f)};
-            g.moves["warhammer.Chop"]=Path_(g.stance,K(.3f,.1f,.5f,.02f,.1f,.3f,-.95f),K(.42f,.05f,.46f,.25f,0,.95f,.3f),K(.5f,.02f,.15f,.4f,0,.05f,1),K(.6f,0,-.08f,.35f,0,-.8f,.6f),K(.8f,.02f,-.08f,.32f,0,-.75f,.66f));
-            var sw=Path_(g.stance,K(.28f,.3f,.15f,-.02f,.6f,.3f,-.72f),K(.4f,.24f,.08f,.25f,.95f,-.05f,.3f),K(.49f,.02f,.04f,.38f,.05f,-.1f,1),K(.6f,-.24f,.04f,.25f,-.9f,-.15f,.4f),K(.78f,-.3f,0,.05f,-.65f,-.35f,-.66f));
-            g.moves["warhammer.Sweep"]=sw;
-            g.moves["warhammer.Cleave"]=Path_(g.stance,K(.32f,.12f,.52f,-.02f,.2f,0,-1),K(.43f,.06f,.5f,.24f,0,.95f,.3f),K(.5f,.02f,.18f,.42f,0,.05f,1),K(.6f,0,-.1f,.36f,0,-.85f,.52f),K(.82f,.02f,-.1f,.34f,0,-.8f,.6f));
+            g.stance=new[]{K(0,-.027f,.279f,.347f,-.118f,.933f,.34f,-44,47),K(1,-.024f,.285f,.343f,-.118f,.94f,.321f,-44,46)};
+            g.guard=new[]{K(0,-.014f,.26f,.327f,.546f,.821f,.169f,-51,49)};
+            g.moves["warhammer.Chop"]=Path_(g.stance,
+                K(.3f,.161f,.515f,.092f,.343f,.295f,-.892f,-108,58),K(.42f,.083f,.413f,.234f,-.029f,.873f,.487f,-131,106),
+                K(.5f,.014f,.15f,.4f,-.001f,.118f,.993f,-83,67),K(.6f,-.047f,-.104f,.304f,-.004f,-.625f,.781f,-88,88),
+                K(.8f,-.026f,-.053f,.342f,.293f,-.19f,.937f,-81,81));
+            g.moves["warhammer.Sweep"]=Path_(g.stance,
+                K(.28f,.341f,.124f,.067f,.694f,.486f,-.531f,4,115),K(.4f,.189f,.06f,.258f,.962f,.155f,.223f,-27,62),
+                K(.49f,.01f,.032f,.39f,.153f,.019f,.988f,-61,50),K(.6f,-.277f,.083f,.233f,-.813f,-.059f,.58f,-103,5),
+                K(.78f,-.468f,.144f,.032f,-.516f,-.701f,.491f,-65,54));
+            g.moves["warhammer.Cleave"]=Path_(g.stance,
+                K(.32f,.177f,.551f,.077f,.393f,.02f,-.919f,-97,28),K(.43f,.083f,.424f,.226f,-.029f,.901f,.433f,-84,116),
+                K(.5f,.017f,.179f,.41f,.003f,.134f,.991f,-91,65),K(.6f,-.019f,-.154f,.307f,-.066f,-.718f,.693f,-92,83),
+                K(.82f,-.006f,-.093f,.372f,.249f,-.071f,.966f,-46,70));
             all["MovesWarhammer"]=g;
         }
         // Bearded Axe: both hands low on the haft; diagonal cuts down from either shoulder and a chop.
         {
             var g=new Grip{kind=Kind.TwoHands,span=.18f,right=.09f};
-            g.stance=new[]{K(0,.08f,.02f,.24f,-.3f,.85f,.42f),K(1,.08f,.03f,.23f,-.32f,.84f,.42f)};
-            g.guard=new[]{K(0,.02f,.22f,.26f,-.85f,.5f,.15f)};
-            var slashR=Path_(g.stance,K(.26f,.28f,.45f,.05f,.5f,.7f,-.5f),K(.4f,.18f,.35f,.3f,.5f,.65f,.55f),K(.48f,0,.18f,.38f,-.3f,-.1f,.95f),K(.6f,-.22f,-.02f,.25f,-.7f,-.55f,.45f),K(.78f,-.25f,-.05f,.1f,-.6f,-.6f,-.5f));
-            g.moves["battleaxe.SlashR"]=slashR;
-            var slashL=Mirror(slashR);slashL[0]=slashR[0];slashL[^1]=slashR[^1];
-            g.moves["battleaxe.SlashL"]=slashL;
-            g.moves["battleaxe.Chop"]=Path_(g.stance,K(.3f,.08f,.58f,0,.05f,.3f,-.95f),K(.42f,.04f,.48f,.25f,0,.95f,.3f),K(.5f,.02f,.15f,.4f,0,.05f,1),K(.6f,0,-.06f,.34f,0,-.8f,.6f),K(.8f,.02f,-.06f,.3f,0,-.7f,.7f));
-            g.moves["battleaxe.Cleave"]=Path_(g.stance,K(.32f,.12f,.6f,-.06f,.2f,0,-1),K(.43f,.05f,.52f,.24f,0,.95f,.3f),K(.5f,.02f,.16f,.42f,0,.05f,1),K(.6f,0,-.1f,.36f,0,-.85f,.52f),K(.82f,.02f,-.1f,.34f,0,-.8f,.6f));
+            g.stance=new[]{K(0,.006f,.245f,.332f,-.1f,.846f,.524f,-42,58),K(1,.007f,.252f,.327f,-.109f,.862f,.495f,-42,57)};
+            g.guard=new[]{K(0,-.012f,.261f,.319f,.517f,.837f,.179f,-54,53)};
+            g.moves["battleaxe.SlashR"]=Path_(g.stance,
+                K(.26f,.246f,.427f,.159f,.409f,.847f,-.339f,-9,113),K(.4f,.148f,.372f,.314f,.549f,.654f,.52f,-55,61),
+                K(.48f,.005f,.229f,.426f,-.291f,.114f,.95f,-63,52),K(.6f,-.255f,.021f,.285f,-.538f,-.597f,.595f,-86,67),
+                K(.78f,-.27f,.166f,.317f,.164f,-.948f,.271f,-115,185));
+            g.moves["battleaxe.SlashL"]=Path_(g.stance,
+                K(.26f,-.293f,.316f,.109f,-.382f,.922f,-.065f,-131,8),K(.4f,-.151f,.367f,.329f,-.37f,.831f,.416f,-78,40),
+                K(.48f,-.034f,.239f,.398f,.516f,-.195f,.834f,-74,150),K(.6f,.187f,.002f,.307f,.835f,-.499f,.232f,-51,85),
+                K(.78f,.279f,-.023f,.163f,.93f,.172f,-.326f,30,84));
+            g.moves["battleaxe.Chop"]=Path_(g.stance,
+                K(.3f,.11f,.532f,.061f,.131f,.076f,-.988f,-80,66),K(.42f,.115f,.472f,.258f,.157f,.884f,.441f,-85,81),
+                K(.5f,.015f,.205f,.452f,.071f,.214f,.974f,-87,52),K(.6f,-.038f,-.022f,.391f,-.11f,-.668f,.736f,-92,80),
+                K(.8f,-.174f,.1f,.396f,.671f,.06f,.739f,-37,41));
+            g.moves["battleaxe.Cleave"]=Path_(g.stance,
+                K(.32f,.169f,.55f,.011f,.081f,.124f,-.989f,-93,74),K(.43f,.118f,.512f,.231f,.216f,.91f,.354f,-111,110),
+                K(.5f,.048f,.198f,.451f,-.132f,.169f,.977f,-95,84),K(.6f,.062f,-.075f,.402f,-.153f,-.753f,.64f,-86,74),
+                K(.82f,.209f,.112f,.546f,.084f,.021f,.996f,-70,92));
             all["MovesBattleaxe"]=g;
         }
-        // Twin Fangs: a blade in each hand held forward and apart; the strikes keep their quick, alternating clips.
+        // Twin Fangs: a blade in each hand held forward and apart, crossed before the chest on guard with the hands well clear of either
+        // edge; the strikes keep their quick, alternating clips.
         {
             var g=new Grip{kind=Kind.Pair,span=0,right=0};
-            g.stance=new[]{K(0,.2f,.12f,.34f,.05f,.45f,1),K(1,.2f,.13f,.33f,.05f,.47f,1)};
-            g.guard=new[]{K(0,.06f,.26f,.3f,-.7f,.7f,.2f)};
-            g.offStance=new[]{K(0,-.18f,.16f,.3f,-.05f,.55f,1),K(1,-.18f,.17f,.29f,-.05f,.57f,1)};
-            g.offGuard=new[]{K(0,-.06f,.28f,.3f,.7f,.7f,.2f)};
+            g.stance=new[]{K(0,.201f,.144f,.312f,-.161f,.755f,.635f,1),K(1,.201f,.153f,.305f,-.161f,.77f,.617f,1)};
+            g.guard=new[]{K(0,.124f,.241f,.339f,-.633f,.761f,.139f,-17)};
+            g.offStance=new[]{K(0,-.146f,.174f,.309f,.12f,.774f,.622f,0,34),K(1,-.146f,.183f,.302f,.12f,.788f,.604f,0,34)};
+            g.offGuard=new[]{K(0,-.143f,.22f,.287f,.592f,.806f,.007f,0,28)};
             all["MovesDagger"]=g;
         }
-        // Yew Longbow: carried low in the bow hand; raised upright and drawn to the face while the button is held.
+        // Yew Longbow: carried at the side in the bow hand, clear of the legs, its string on the inner side of the forearm; raised
+        // upright and drawn to the chest while the button is held.
         {
-            var g=new Grip{kind=Kind.Bow,span=0,right=0};
-            g.stance=new[]{K(0,.22f,-.04f,.16f,.1f,.92f,.38f),K(1,.22f,-.03f,.15f,.1f,.93f,.36f)};
-            g.guard=new[]{K(0,.06f,.24f,.28f,-.6f,.78f,.18f)};
+            var g=new Grip{kind=Kind.Bow,span=0,right=0,front=new Vector3(.82f,0,-.57f)};
+            g.stance=new[]{K(0,.288f,.168f,.27f,-.12f,.949f,.291f,13),K(1,.288f,.175f,.265f,-.12f,.953f,.278f,13)};
+            g.guard=new[]{K(0,.151f,.259f,.318f,-.455f,.876f,.156f,-1)};
+            g.raised=new[]{K(0,.1f,.37f,.475f,0,1,.01f,-10)};
             all["MovesLongbow"]=g;
+        }
+        // Heavy Crossbow: the right hand on the stock before the butt, the left under it behind the bow, its top up; levelled from
+        // the shoulder while it is spanned and aimed.
+        {
+            var g=new Grip{kind=Kind.TwoHands,span=.18f,right=-.09f,front=new Vector3(0,1,0)};
+            g.stance=new[]{K(0,.041f,.128f,.294f,-.589f,.069f,.805f,-24,49),K(1,.041f,.134f,.292f,-.589f,.08f,.804f,-24,49)};
+            g.guard=new[]{K(0,-.006f,.261f,.379f,-.584f,.606f,.54f,-30,64)};
+            g.raised=new[]{K(0,.133f,.318f,.258f,-.095f,-.011f,.995f,-42,87)};
+            all["MovesCrossbow"]=g;
         }
         // Section 10 (sp-equipment): the two-handed grips of the versatile families, each with its own blows.
         // A one-handed sword taken in both hands: the left hand closes under the right on the short grip. The arming sword,
@@ -320,64 +662,74 @@ public sealed class WeaponHold : MonoBehaviour
         foreach(var (set,prefix) in new[]{("MovesSwordTwo","swordtwo."),("MovesLongswordTwo","longswordtwo."),("MovesKatanaTwo","katanatwo.")})
         {
             var g=new Grip{kind=Kind.TwoHands,span=.11f,right=.055f};
-            g.stance=new[]{K(0,.08f,.06f,.3f,-.2f,.82f,.52f),K(1,.08f,.07f,.29f,-.22f,.83f,.5f)};
-            g.guard=new[]{K(0,.02f,.22f,.28f,-.62f,.74f,.24f)};
+            g.stance=new[]{K(0,.054f,.148f,.376f,.012f,.706f,.708f,-37,61),K(1,.054f,.158f,.371f,.005f,.731f,.682f,-36,60)};
+            g.guard=new[]{K(0,0,.278f,.327f,.417f,.884f,.211f,-49,64)};
             g.moves[prefix+"Diagonal"]=Path_(g.stance,
-                K(.27f,.26f,.48f,.06f,.35f,.55f,-.75f),K(.38f,.2f,.38f,.28f,.4f,.6f,.7f),K(.47f,.02f,.16f,.4f,-.35f,-.25f,.9f),
-                K(.6f,-.2f,0,.28f,-.75f,-.4f,.5f),K(.8f,-.22f,0,.14f,-.7f,-.42f,-.45f));
+                K(.27f,.264f,.45f,.138f,.109f,.652f,-.75f,-28,105),K(.38f,.169f,.378f,.277f,.441f,.587f,.679f,-76,72),
+                K(.47f,.023f,.152f,.384f,-.271f,-.146f,.951f,-92,56),K(.6f,-.196f,-.013f,.22f,-.686f,-.283f,.67f,-107,22),
+                K(.8f,-.335f,.198f,.109f,-.597f,-.498f,.628f,-72,53));
             g.moves[prefix+"Rising"]=Path_(g.stance,
-                K(.26f,-.24f,0,.12f,-.7f,-.42f,-.45f),K(.38f,-.16f,.02f,.3f,-.55f,-.35f,.75f),K(.47f,.02f,.18f,.4f,.3f,.35f,.9f),
-                K(.6f,.2f,.42f,.26f,.6f,.65f,.4f),K(.8f,.22f,.45f,.08f,.45f,.8f,-.3f));
-            var over=Path_(g.stance,
-                K(.3f,.06f,.62f,.04f,0,.2f,-1),K(.4f,.04f,.55f,.25f,0,.95f,.3f),K(.48f,.02f,.22f,.4f,0,.1f,1),
-                K(.58f,0,-.02f,.35f,0,-.55f,.75f),K(.78f,.04f,-.02f,.3f,0,-.45f,.85f));
-            g.moves[prefix+"Overhead"]=over;g.moves[prefix+"Crown"]=over;
+                K(.26f,-.348f,.195f,.081f,-.687f,-.463f,.56f,-80,35),K(.38f,-.191f,.052f,.278f,-.434f,-.297f,.851f,-37,33),
+                K(.47f,.012f,.194f,.413f,.494f,.265f,.828f,-79,70),K(.6f,.199f,.418f,.26f,.616f,.666f,.421f,-66,94),
+                K(.8f,.208f,.443f,.154f,.373f,.906f,-.202f,-53,111));
+            g.moves[prefix+"Overhead"]=g.moves[prefix+"Crown"]=Path_(g.stance,
+                K(.3f,.141f,.529f,.126f,-.033f,.079f,-.996f,-62,92),K(.4f,.041f,.498f,.282f,.01f,.864f,.504f,-97,84),
+                K(.48f,.021f,.219f,.401f,-.009f,.104f,.995f,-80,63),K(.58f,.006f,-.029f,.335f,-.129f,-.446f,.886f,-100,82),
+                K(.78f,.029f,-.019f,.297f,.018f,-.33f,.944f,-75,78));
             g.moves[prefix+"Plunge"]=Path_(g.stance,
-                K(.3f,.14f,.1f,-.06f,-.05f,.1f,1),K(.46f,.03f,.16f,.42f,0,.05f,1),K(.62f,.03f,.16f,.41f,0,.05f,1),K(.82f,.08f,.1f,.22f,-.1f,.3f,.95f));
-            var flow=Path_(g.stance,
-                K(.24f,.28f,.2f,.04f,.6f,.4f,-.65f),K(.36f,.22f,.16f,.26f,.95f,.05f,.3f),K(.46f,.02f,.14f,.38f,.05f,0,1),
-                K(.58f,-.22f,.14f,.26f,-.9f,-.05f,.4f),K(.76f,-.26f,.1f,.08f,-.65f,-.2f,-.7f));
-            g.moves[prefix+"Flow"]=flow;g.moves[prefix+"Flow2"]=flow;
+                K(.3f,.106f,.183f,.124f,.354f,.546f,.759f,-65,126),K(.46f,.03f,.123f,.392f,-.03f,-.063f,.998f,-86,56),
+                K(.62f,.028f,.155f,.407f,-.033f,.103f,.994f,-82,62),K(.82f,.06f,.111f,.259f,.122f,.196f,.973f,-58,50));
+            g.moves[prefix+"Flow"]=g.moves[prefix+"Flow2"]=Path_(g.stance,
+                K(.24f,.272f,.182f,.087f,.69f,.615f,-.381f,-10,87),K(.36f,.176f,.125f,.271f,.924f,.259f,.281f,-8,64),
+                K(.46f,.016f,.128f,.379f,-.058f,.042f,.997f,-82,44),K(.58f,-.235f,.16f,.197f,-.794f,.041f,.607f,-107,57),
+                K(.76f,-.34f,.23f,.161f,-.719f,.694f,-.04f,-107,43));
             all[set]=g;
         }
         // A mace or scepter in both hands: planted rotational cleaves, the weight swung through the hips, and a crushing blow.
         {
             var g=new Grip{kind=Kind.TwoHands,span=.13f,right=.065f,slide=.06f};
-            g.stance=new[]{K(0,.1f,.02f,.22f,-.45f,.85f,.25f),K(1,.1f,.03f,.21f,-.47f,.84f,.25f)};
-            g.guard=new[]{K(0,.02f,.22f,.26f,-.9f,.4f,.15f)};
-            var wheel=Path_(g.stance,
-                K(.28f,.34f,.18f,-.06f,.55f,.25f,-.8f),K(.4f,.26f,.12f,.26f,.95f,0,.3f),K(.5f,.02f,.1f,.42f,.05f,-.05f,1),
-                K(.62f,-.28f,.1f,.24f,-.95f,-.05f,.3f),K(.8f,-.34f,.08f,0,-.6f,-.2f,-.75f));
-            g.moves["macetwo.Wheel"]=wheel;
-            var back=Mirror(wheel);back[0]=wheel[0];back[^1]=wheel[^1];
-            g.moves["macetwo.WheelBack"]=back;
+            g.stance=new[]{K(0,-.033f,.237f,.286f,-.28f,.794f,.54f,-46,51),K(1,-.028f,.244f,.283f,-.279f,.808f,.519f,-46,51)};
+            g.guard=new[]{K(0,.001f,.262f,.32f,.467f,.86f,.205f,-52,61)};
+            g.moves["macetwo.Wheel"]=Path_(g.stance,
+                K(.28f,.325f,.184f,.029f,.682f,.484f,-.548f,1,126),K(.4f,.212f,.081f,.26f,.923f,.216f,.32f,-18,63),
+                K(.5f,.008f,.086f,.41f,-.167f,.001f,.986f,-82,18),K(.62f,-.326f,.129f,.195f,-.807f,.038f,.59f,-104,48),
+                K(.8f,-.418f,.241f,.163f,-.645f,.758f,-.095f,-111,38));
+            g.moves["macetwo.WheelBack"]=Path_(g.stance,
+                K(.28f,-.4f,.255f,.092f,-.568f,.821f,-.058f,-126,25),K(.4f,-.212f,.125f,.307f,-.853f,.181f,.489f,-75,60),
+                K(.5f,.025f,.13f,.461f,.046f,.219f,.975f,-42,122),K(.62f,.3f,.134f,.272f,.961f,.136f,.24f,-42,79),
+                K(.8f,.292f,.089f,.106f,.867f,.326f,-.378f,-10,101));
             g.moves["macetwo.Crush"]=Path_(g.stance,
-                K(.32f,.1f,.55f,-.04f,.15f,.1f,-1),K(.43f,.05f,.52f,.24f,0,.95f,.3f),K(.5f,.02f,.16f,.42f,0,.05f,1),
-                K(.6f,0,-.12f,.36f,0,-.85f,.52f),K(.82f,.02f,-.12f,.34f,0,-.8f,.6f));
+                K(.32f,.019f,.484f,.044f,.028f,-.253f,-.967f,-92,76),K(.43f,.102f,.485f,.273f,.21f,.894f,.397f,-129,87),
+                K(.5f,.026f,.155f,.421f,.016f,.078f,.997f,-53,55),K(.6f,.036f,-.145f,.307f,-.044f,-.712f,.701f,-91,92),
+                K(.82f,.023f,-.068f,.403f,.166f,-.149f,.975f,-79,84));
             all["MovesMaceTwo"]=g;
         }
-        // A staff braced in both hands, held wide like a quarterstaff: a jab, swings from either side and a low sweep.
+        // A staff braced in both hands, held wide like a quarterstaff: a jab, swings from either side and a low sweep. The lower
+        // hand slides up the staff when the arms would cross.
         {
-            var g=new Grip{kind=Kind.TwoHands,span=.46f,right=.23f,slide=-.42f};
-            g.stance=new[]{K(0,.04f,.12f,.26f,-.35f,.75f,.55f),K(1,.04f,.13f,.25f,-.36f,.76f,.54f)};
-            g.guard=new[]{K(0,0,.26f,.28f,-.95f,.25f,.1f)};
+            var g=new Grip{kind=Kind.TwoHands,span=.46f,right=.23f,slide=-.42f,apart=new Vector2(.14f,.46f),near=new Vector3(-.16f,.06f,.22f)};
+            g.stance=new[]{K(0,.012f,.301f,.384f,.465f,.859f,.216f,-44,22),K(1,.012f,.308f,.379f,.465f,.866f,.187f,-44,22)};
+            g.guard=new[]{K(0,-.004f,.293f,.327f,.761f,.625f,.173f,-55,16)};
             g.moves["stafftwo.Jab"]=Path_(g.stance,
-                K(.22f,.12f,.1f,.02f,-.2f,.3f,.93f),K(.4f,.02f,.14f,.34f,-.05f,.15f,1),K(.56f,.02f,.14f,.33f,-.05f,.15f,1),K(.8f,.06f,.12f,.24f,-.25f,.55f,.8f));
-            var swing=Path_(g.stance,
-                K(.26f,.26f,.2f,0,.7f,.45f,-.55f),K(.38f,.2f,.2f,.24f,.9f,.3f,.3f),K(.47f,0,.2f,.36f,.1f,.2f,1),
-                K(.6f,-.22f,.18f,.24f,-.9f,.2f,.4f),K(.8f,-.26f,.14f,.06f,-.7f,.1f,-.7f));
-            g.moves["stafftwo.SwingR"]=swing;
-            var other=Mirror(swing);other[0]=swing[0];other[^1]=swing[^1];
-            g.moves["stafftwo.SwingL"]=other;
+                K(.22f,-.128f,.321f,.044f,.453f,-.374f,.809f,-68,79),K(.4f,.087f,.127f,.351f,-.234f,.172f,.957f,-45,100),
+                K(.56f,.086f,.138f,.31f,-.015f,.068f,.998f,-45,105),K(.8f,-.157f,.32f,.192f,.52f,-.139f,.843f,-73,94));
+            g.moves["stafftwo.SwingR"]=Path_(g.stance,
+                K(.26f,.251f,.221f,.085f,.714f,.564f,-.416f,1,75),K(.38f,.19f,.209f,.26f,.964f,.258f,.067f,-54,56),
+                K(.47f,-.043f,.251f,.37f,.293f,.036f,.956f,-75,36),K(.6f,-.162f,.143f,.265f,-.839f,.053f,.542f,-37,17),
+                K(.8f,-.061f,.054f,.287f,-.58f,.753f,.31f,-100,77));
+            g.moves["stafftwo.SwingL"]=Path_(g.stance,
+                K(.26f,-.25f,.25f,.209f,-.13f,.93f,.345f,-120,2),K(.38f,-.178f,.167f,.293f,-.792f,.459f,.402f,-79,61),
+                K(.47f,-.057f,.245f,.364f,.146f,.041f,.988f,-72,77),K(.6f,.158f,.212f,.261f,.978f,.172f,.12f,-53,98),
+                K(.8f,.296f,.186f,.117f,.786f,.398f,-.473f,4,67));
             g.moves["stafftwo.Sweep"]=Path_(g.stance,
-                K(.28f,.26f,-.1f,-.02f,.6f,-.3f,-.75f),K(.4f,.22f,-.18f,.22f,.85f,-.45f,.25f),K(.48f,0,-.22f,.36f,.05f,-.55f,.85f),
-                K(.6f,-.24f,-.2f,.22f,-.85f,-.45f,.3f),K(.8f,-.26f,-.12f,.02f,-.6f,-.3f,-.75f));
+                K(.28f,.356f,-.136f,.141f,.849f,.169f,-.501f,16,78),K(.4f,.107f,-.15f,.266f,.969f,-.247f,.025f,-16,68),
+                K(.48f,-.052f,-.19f,.47f,-.238f,-.383f,.892f,-51,34),K(.6f,-.172f,-.246f,.318f,-.864f,-.173f,.473f,-78,13),
+                K(.8f,-.7f,-.512f,-.281f,-.556f,-.728f,.401f,-41,21));
             all["MovesStaffTwo"]=g;
         }
         // Pass 5: the colossal sword, the zweihander and the bone scythe take the greatsword's two-handed hold (their own strikes
-        // play from their clips); the heavy crossbow is held and drawn as the bow is.
+        // play from their clips).
         foreach(var n in new[]{"MovesColossal","MovesZweihander","MovesScythe"})all[n]=all["MovesGreatsword"];
-        all["MovesCrossbow"]=all["MovesLongbow"];
         return all;
     }
 }

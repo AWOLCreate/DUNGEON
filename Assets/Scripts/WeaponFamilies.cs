@@ -48,6 +48,11 @@ public sealed class WeaponArts : MonoBehaviour
     bool Bow=>weapon && weapon.weapon==WeaponClass.Bow;
     public bool HoldsBow=>Bow && combat && combat.Weapon==weapon;
     bool LocalPlayer=>view && DungeonParty.Local<PlayerAttack>()==view;
+    bool Crossbow=>weapon && (weapon.id??"").ToLowerInvariant().Contains("crossbow");
+    // How far behind the grip a bow's string rests, and how far a full draw takes it from there: to the archer's chest (metres).
+    // The string hand goes with it (WeaponHold).
+    public float Brace {get;private set;}
+    const float Drawn=.22f;
 
     public static WeaponArts Of(Component who)=>who?who.GetComponent<WeaponArts>():null;
     public static void Gear(CombatController c,ItemDefinition w)
@@ -127,20 +132,21 @@ public sealed class WeaponArts : MonoBehaviour
         var belly=v.Where(p=>Mathf.Abs(p.y)<.05f).Aggregate(Vector3.zero,(s,p)=>s+p)/Mathf.Max(1,v.Count(p=>Mathf.Abs(p.y)<.05f));
         nockA=a;nockB=b;
         var mid=(a+b)*.5f;
-        pull=(mid-new Vector3(belly.x,mid.y,belly.z)).normalized;
+        pull=mid-new Vector3(belly.x,mid.y,belly.z);
+        Brace=pull.magnitude;pull=pull.normalized;
         stave=bow;rest=bow.localRotation;
         cord=bow.gameObject.AddComponent<LineRenderer>();
         cord.useWorldSpace=false;cord.positionCount=3;cord.widthMultiplier=.006f;
         cord.material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){color=new Color(.85f,.8f,.68f)};
         cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         // A crossbow carries its own string across a flat prod (its model): the bow's cord along the stave is not drawn.
-        if(weapon && (weapon.id??"").ToLowerInvariant().Contains("crossbow"))cord.enabled=false;
+        if(Crossbow)cord.enabled=false;
         Pull(0);
     }
     void Pull(float drawn)
     {
         if(!cord)return;
-        cord.SetPosition(0,nockA);cord.SetPosition(1,(nockA+nockB)*.5f+pull*(.55f*drawn));cord.SetPosition(2,nockB);
+        cord.SetPosition(0,nockA);cord.SetPosition(1,(nockA+nockB)*.5f+pull*(Drawn*drawn));cord.SetPosition(2,nockB);
     }
     public float StringDraw=>cord?Vector3.Distance(cord.GetPosition(1),(nockA+nockB)*.5f):0;
     void Say(string text,bool denied=true)
@@ -239,7 +245,7 @@ public sealed class WeaponArts : MonoBehaviour
     {
         var rules=BowTuning.Live;
         if(Aiming && (!HoldsBow || life.IsDead || combat.MenuOpen))Aiming=false;
-        if(Drawing)Drawn(rules);
+        if(Drawing)WhileDrawn(rules);
         // The pace while the bow is up: slower while drawing, a little slower while only aiming, set only when it changes.
         float want=Drawing?rules.slow:Aiming?rules.aimSlow:1;
         if(want!=paceSet)
@@ -249,29 +255,32 @@ public sealed class WeaponArts : MonoBehaviour
             if(p)p.SetHinder(want);
         }
     }
-    void Drawn(BowTuning rules)
+    void WhileDrawn(BowTuning rules)
     {
         if(!Bow || combat.Weapon!=weapon || life.IsDead || combat.MenuOpen || combat.Phase!=CombatPhase.Idle && combat.Phase!=CombatPhase.Ready){Slack();return;}
         float t=Time.time-since;
         // A crossbow (id "crossbow") is spanned at its own pace (its speed: slower for a heavier one) and, once spanned, holds
         // the bolt without the archer's strength: no stamina while it is held.
-        bool crossbow=(weapon.id??"").ToLowerInvariant().Contains("crossbow");float pace=crossbow && weapon.speed>0?weapon.speed:1;
+        bool crossbow=Crossbow;float pace=crossbow && weapon.speed>0?weapon.speed:1;
         Charge=Mathf.Clamp01((t-rules.nock/pace)/(rules.draw/pace));
         Pull(Charge);
         if(!crossbow && t>rules.nock+rules.draw+rules.holdFree && !combat.SpendStamina(rules.holdDrain*Time.deltaTime)){Slack();Say("Arms give out");}
     }
     // While it is drawn or aimed the bow stands upright with its string toward the archer, whatever the hand is doing:
-    // there is no authored draw for the body yet. Aiming narrows the local player's view.
+    // there is no authored draw for the body yet. It turns about the place the hand has it by. A crossbow is levelled by
+    // its own hold. Aiming narrows the local player's view.
     void LateUpdate()
     {
         Zoom();
-        if(!(Drawing || Aiming) || !stave)return;
+        if(!(Drawing || Aiming) || !stave || Crossbow)return;
         var eye=view && view.playerCamera?view.playerCamera.transform.forward:transform.forward;
         var aim=Vector3.ProjectOnPlane(eye,Vector3.up).normalized;
         if(aim.sqrMagnitude<.01f)aim=transform.forward;
         // The model's pull axis (its X, one way or the other) is turned to point back at the archer.
         var x=pull.x>=0?-aim:aim;
+        var heart=WeaponHold.Heart(weapon);var held=stave.position+stave.rotation*heart;
         stave.rotation=Quaternion.LookRotation(Vector3.Cross(x,Vector3.up),Vector3.up);
+        stave.position=held-stave.rotation*heart;
     }
     bool aimedLast;
     void Zoom()
