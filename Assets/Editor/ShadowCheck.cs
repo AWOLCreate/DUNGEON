@@ -295,8 +295,9 @@ public static class ShadowCheck
                 foreach(var b in body.GetComponentsInChildren<UnityEngine.AI.NavMeshAgent>())b.enabled=false;
             }
             // The lights that cast are chosen by the player's own view, from a list read again once a second of real time.
+            float lift=0;if(!body){cc.enabled=false;yield return null;yield return null;lift=Lift(me);}
             int read=LightRoster.Stamp;double by=EditorApplication.timeSinceStartup+4;
-            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){if(!body)me.transform.position=stand+Vector3.up*(.1f+cc.height*.5f-cc.center.y);/* nothing carries them off */Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
+            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){if(!body)me.transform.position=stand+Vector3.up*lift;/* nothing carries them off */Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
             skin=(body?body:me.gameObject).GetComponentsInChildren<Renderer>().Where(r=>(r is SkinnedMeshRenderer || r is MeshRenderer) && r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
             var box=skin[0].bounds;foreach(var r in skin)box.Encapsulate(r.bounds);
             float tall=Mathf.Max(1.2f,box.size.y);
@@ -339,6 +340,12 @@ public static class ShadowCheck
         // The place as it is seen on the way in.
         WorldMood.ForceHour=-1;Time.captureFramerate=0;
     }
+    // How far the soles are below the player's own origin.
+    static float Lift(PlayerAttack me)
+    {
+        var skin=me.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r=>r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
+        return skin.Length==0?0:Mathf.Clamp(me.transform.position.y-skin.Min(r=>r.bounds.min.y),0,1.5f);
+    }
     // The camp and the guild are small and full: the player is looked at from fixed places in them, day and night.
     static IEnumerable<object> Yard(string place,PlayerAttack me,CharacterController cc)
     {
@@ -347,9 +354,9 @@ public static class ShadowCheck
         {
             Vector3 fire;
             fire=CampHub.Fire;
-            views.Add(("fire-north",fire+new Vector3(.5f,0,1.7f),fire+new Vector3(1.6f,1.9f,3.7f)));
+            views.Add(("fire-north",fire+new Vector3(.5f,0,1.7f),fire+new Vector3(-1.4f,1.9f,3.4f)));
             views.Add(("fire-west",fire+new Vector3(-1.2f,0,1.2f),fire+new Vector3(1.6f,2,2.6f)));
-            views.Add(("over",fire+new Vector3(.5f,0,1.7f),fire+new Vector3(3.5f,4.2f,-4)));
+
         }
         else
         {
@@ -366,9 +373,10 @@ public static class ShadowCheck
             {
                 var at=stand;if(Physics.Raycast(stand+Vector3.up*2,Vector3.down,out var g,4,~0,QueryTriggerInteraction.Ignore) && g.collider.transform.root!=me.transform.root)at.y=g.point.y;
                 var facing=Vector3.ProjectOnPlane(from-at,Vector3.up);
+                cc.enabled=false;me.transform.position=at;yield return null;yield return null;float lift=Lift(me);
                 int read=LightRoster.Stamp;double by=EditorApplication.timeSinceStartup+4;
                 for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++)
-                {cc.enabled=false;me.transform.SetPositionAndRotation(at+Vector3.up*.05f,Quaternion.LookRotation(facing));me.transform.position+=Vector3.up*(cc.height*.5f-cc.center.y);Camera.main.transform.position=from;Camera.main.transform.LookAt(at+Vector3.up);yield return null;}
+                {cc.enabled=false;me.transform.SetPositionAndRotation(at+Vector3.up*.05f,Quaternion.LookRotation(facing));me.transform.position+=Vector3.up*lift;Camera.main.transform.position=from;Camera.main.transform.LookAt(at+Vector3.up);yield return null;}
                 var skin=me.GetComponentsInChildren<Renderer>().Where(r=>(r is SkinnedMeshRenderer || r is MeshRenderer) && r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
                 Look(from,at+Vector3.up*.8f);var with=Take($"{place}-{name}-{hour}");float lum=Of(skin,out int px);
                 foreach(var r in skin)r.forceRenderingOff=true;
