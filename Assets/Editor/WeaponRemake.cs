@@ -216,9 +216,10 @@ public static class WeaponRemake
                 try
                 {
                     var old=root.transform.Find("Model");
-                    if(!old){Ok(false,$"{d.displayName}: {path} has no Model to replace");continue;}
-                    var turn=old.localRotation;int layer=old.gameObject.layer;
-                    Object.DestroyImmediate(old.gameObject);
+                    // A plain parcel (the ward) has no model of its own: its boxes make way for one.
+                    var turn=old?old.localRotation:Quaternion.Euler(0,0,-90);int layer=root.layer;
+                    var gone=old?new List<GameObject>{old.gameObject}:root.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.gameObject!=root).Select(r=>r.gameObject).ToList();
+                    foreach(var g in gone)Object.DestroyImmediate(g);
                     var show=(GameObject)PrefabUtility.InstantiatePrefab(d.equippedModel,root.transform);
                     show.name="Model";show.layer=layer;
                     show.transform.localPosition=Vector3.zero;show.transform.localRotation=turn;
