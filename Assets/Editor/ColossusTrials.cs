@@ -13,7 +13,7 @@ public static partial class ColossusTrial
     static readonly Dictionary<string,Func<IEnumerator>> book=new()
     {
         ["moves"]=EveryMove,["dodges"]=Dodges,["locks"]=Locks,["leads"]=Leads,["order"]=Order,["feet"]=Feet,["rate"]=Rate,["walls"]=Walls,
-        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["cost"]=Cost
+        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["sound"]=Sounds,["cost"]=Cost
     };
     static readonly string[] Cold={"Hammer","Sweep","Rake","Stomp","Fault","Haul"},Warm={"Rush","Hook","Piston","Crosscut","Vault","Backdraft"};
     static readonly (bool heavy,string[] half)[] Halves={(false,Cold),(true,Cold),(false,Warm),(true,Warm)};
@@ -671,6 +671,38 @@ public static partial class ColossusTrial
             Note($"a 1080p frame with him filling it: {all:0.00} ms; without flames and smoke {unlit:0.00}; without his lights either {bare:0.00}; without him {empty:0.00}");
             Ok(all-bare<4,$"his fire and lights cost {all-bare:0.00} ms of a 1080p frame on this machine");
         }
+    }
+    // What is heard, and when: the loudness of each running part and of the music, read off the sources.
+    static IEnumerator Sounds()
+    {
+        string[] parts={"slow engine","fast engine","fire","jet","weights"};string Say(float[] v)=>string.Join(", ",parts.Select((n,i)=>$"{n} {v[i]:0.00}"));
+        yield return Raise();yield return For(1);
+        Ok(boss.Music && boss.Music.Whole && boss.GetComponentsInChildren<AudioSource>().Count(a=>a.name.StartsWith("Sound of") && a.clip && a.clip.frequency==48000)==5,"five running sounds and three pieces of music are there");
+        Ok(boss.Running.Sum()==0 && boss.Music.Loudness==0,"asleep he makes no sound, and there is no music");
+        yield return Awake(1);boss.Puppet=true;Put(At(0,7));life.Invulnerable=true;yield return For(4);
+        var r=boss.Running;Ok(r[0]>.3f && r[1]==0 && r[2]==0 && r[3]==0 && r[4]>0,"first half: "+Say(r));
+        Ok(boss.Music.Playing=="Shift" && boss.Music.Loudness>.9f*boss.Music.level*AudioCuePlayer.MusicLevel,"first half: the march");
+        Health(.52f);yield return null;Hurt(Mathf.CeilToInt(2600*.03f));yield return Until(()=>boss.Now==IronColossus.Phase.Breaching,8,"the restart begins");
+        float quiet=1,early=0;bool struck=false;
+        while(boss.Now==IronColossus.Phase.Breaching)
+        {
+            float t=boss.BreachTime;if(t>1.4f && t<3.5f)quiet=Mathf.Min(quiet,1-boss.Running.Sum()-boss.Music.Loudness);
+            if(t<6.7f && t>1.4f)early=Mathf.Max(early,boss.Music.Loudness);else if(t>7.1f)struck|=boss.Music.Playing=="Overdrive";
+            yield return null;
+        }
+        Ok(quiet==1 && early==0,$"on his knees everything stops, and no music plays until he is up ({1-quiet:0.00}, {early:0.00})");
+        Ok(struck,"the second tune starts as his boots come down");
+        boss.Puppet=true;yield return For(2);r=boss.Running;Ok(r[0]==0 && r[1]>.05f && r[2]>.2f && r[3]<.05f && r[4]>0,"second half: "+Say(r));
+        foreach(var id in new[]{"Rush"})
+        {
+            yield return Rest();var c=Centre(id);Put(At(c.x+6,c.y));boss.Command(id);float with=0,without=0,from=Time.time;
+            while(Time.time-from<8 && (boss.Act!=null || Time.time-from<.3f)){if(boss.Burning)with=Mathf.Max(with,boss.Running[3]);else if(boss.FireOut || boss.JetReach<.01f)without=Mathf.Max(without,boss.Running[3]);yield return null;}
+            Ok(with>.6f,$"the jet is heard while it burns ({with:0.00}, {without:0.00} with no flame)");
+        }
+        int missed=boss.Misses;yield return For(14);Ok(boss.Misses>missed,$"the engine misses now and then ({boss.Misses-missed} in 14 s)");
+        Ok(boss.Music.Playing=="Overdrive","the last layer waits");
+        Health(.15f);yield return For(6);Ok(boss.Music.Playing=="Overdrive+Last","near his end the choir comes in");
+        Hurt(99999);yield return For(5.5f);Ok(boss.Running.Sum()==0 && boss.Music.Loudness==0,$"dead, he is silent ({Say(boss.Running)}, music {boss.Music.Loudness:0.00})");
     }
     static IEnumerator Cost()
     {

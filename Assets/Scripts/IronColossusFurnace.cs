@@ -45,7 +45,7 @@ public sealed partial class IronColossus
         void Axis(Leaf[] leaves){for(int i=0;i<leaves.Length;i++)if(leaves[i].t)(Quaternion.Inverse(leaves[i].shut)*leaves[i].t.localRotation).ToAngleAxis(out _,out leaves[i].axis);}
         Axis(petals);Axis(gates);
         Brain.Motion.Play("Dormant",0,1,.0001f);Brain.Motion.Play("Dormant",0);
-        FireReady();WorksReady();WorksRest();
+        FireReady();WorksReady();WorksRest();SoundReady();
         for(int i=0;i<2;i++)
         {
             var g=new GameObject("Boot groove").AddComponent<TrailRenderer>();g.transform.SetParent(transform,false);g.transform.rotation=Quaternion.Euler(90,0,0);

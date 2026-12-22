@@ -77,6 +77,7 @@ public sealed partial class IronColossus
                 leg.v+=Mathf.Clamp(-leg.fell,0,9)*.42f;Jolt(Mathf.Clamp(-leg.fell,0,9)*.05f);
                 for(int i=0;i<7;i++){var d=Quaternion.Euler(0,i*51+R(0,40),0)*Vector3.forward;Puff(ash,Floored(leg.foot.position)+d*1.45f+Vector3.up*.08f,d*R(.6f,2.4f)+Vector3.up*R(.5f,1.8f),R(.02f,.05f),R(.5f,1.1f),new Color(.10f,.09f,.08f,1));}
                 Hiss(leg.collar.position,-transform.forward,2,1.6f);
+                AudioCuePlayer.Play("ColossusSpring",leg.collar.position,Bus.Monsters,Mathf.Clamp(-leg.fell*.07f,.12f,.4f),false,90);
             }
             leg.fell=v;
             leg.v+=(-leg.x*210-leg.v*9)*dt;leg.x=Mathf.Clamp(leg.x+leg.v*dt,-.10f,.17f);
@@ -96,6 +97,8 @@ public sealed partial class IronColossus
         }
         // ---- Things that turn. Cold, the wheel goes over a tooth at a time.
         float tick=Mathf.Repeat(Time.time*.8f,1);
+        if(!hot && awake && Now!=Phase.Breaching && tick<ticked)AudioCuePlayer.Play("ColossusRatchet",m.Point("Core"),Bus.Monsters,.2f,false,120);
+        ticked=tick;
         wheelTurn+=dt*(hot?150+420*Mathf.Max(kick,release):awake?(tick<.22f?95:0):0);
         if(wheel)wheel.localRotation=wheelRest*Quaternion.AngleAxis(wheelTurn,wheelAxis);
         float spin=hot?Mathf.Lerp(300,620,pressure)+300*kick:awake?70:0;governorSpeed=Mathf.MoveTowards(governorSpeed,spin,dt*260);governorTurn+=dt*governorSpeed;
@@ -120,7 +123,7 @@ public sealed partial class IronColossus
         {
             nextHiss=Time.time+(hot?R(.7f,1.8f):R(1.6f,3.8f));
             var at=m.Joint(Seams[Random.Range(0,Seams.Length)]);
-            if(at){var side=Flat(at.position-transform.position);Hiss(at.position,(side.normalized+Vector3.up*.5f).normalized,hot?4:3,hot?3.2f:2.1f);}
+            if(at){var side=Flat(at.position-transform.position);Hiss(at.position,(side.normalized+Vector3.up*.5f).normalized,hot?4:3,hot?3.2f:2.1f);AudioCuePlayer.Play("ColossusLeak",at.position,Bus.Monsters,hot?.26f:.18f,false,120);}
         }
         ashOwed+=dt*(awake?hot?9:3.5f:0)+Mathf.Abs(jarSpeed)*dt*4;
         for(;ashOwed>=1;ashOwed--)
@@ -130,6 +133,6 @@ public sealed partial class IronColossus
         }
     }
     const float CollarLoose=.8f;
-    float ashOwed,governorSpeed;Quaternion wheelRest=Quaternion.identity,governorRest=Quaternion.identity;readonly Quaternion[] weightRest=new Quaternion[2];
+    float ashOwed,governorSpeed,ticked;Quaternion wheelRest=Quaternion.identity,governorRest=Quaternion.identity;readonly Quaternion[] weightRest=new Quaternion[2];
     void WorksRest(){if(wheel)wheelRest=wheel.localRotation;if(governor)governorRest=governor.localRotation;for(int i=0;i<2;i++)if(weights[i])weightRest[i]=weights[i].localRotation;}
 }

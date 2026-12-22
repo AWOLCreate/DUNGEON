@@ -46,16 +46,25 @@ How to rebuild it, from this folder:
 2. Only if a clip or the body changed: `blender -b ColossusForged.blend --python fix.py -- <part> <of>`, then `-- join`. `clearance.py` measures what is left.
 3. `blender -b -Y ColossusForged.blend --python build.py -- export`, then `PhaseXCreatures.BuildColossus` in Unity.
 
+## Grip, sound and music (2026-12-22)
+
+- **Grip.** He holds the hammer like a hammer: the shaft runs forward out of the fist, never down out of it. `grip.py` turns the shaft round the drum, slides the fist along it and bends the arm to follow, frame by frame, in 42 clips. The path of the drum in every live blow is untouched; only where the hammer rests between blows has moved (`REST`, `W`).
+- **Running sounds** (`IronColossusSound.cs`, made by `Art/Sound/colossus_machine.py`, no recordings). A slow engine in the first half that dies as he goes to his knees; a fast one that misses more often the nearer he is to his end; furnace, hammer jet and governor, heard for as long as they are seen; vents, springs, leaks, ratchet; and new steps, impacts, ignitions, hits, plates and death.
+- **Music** (`IronColossusMusic.cs`, made by `Art/Sound/colossus_music.py`). A march at 60 beats a minute, the same tune at 120, and a choir over it below 22% of his life. Engine and music keep one count. Silent while he sleeps, rises and restarts.
+- Everything is dark: under 1% of the energy of any file is above 4 kHz.
+
+To rebuild the grip after a change to a clip: `grip.py -- solve <clips> <part>` for a few at a time (it takes about 20 minutes of processor time for all), join the parts into `grip.npz`, then `build.py`.
+
 ## Tests
 
 `ColossusTrial.Run [-only moves,feet,...]`, `ColossusTrial.Look [-look Rush,...] [-frames 24]`.
-On this tree: 597 checks, 0 failures; PhaseXColossus 30, executions 69, boss variants 30, boss resume 13, all passing. Ten-minute fights: first half 129 strings, second half 125 and 128, all passing.
+On this tree: 609 checks, 0 failures; PhaseXColossus 30, executions 69, boss variants 30, boss resume 13, all passing. Ten-minute fights: first half 129 strings, second half 125 and 128, all passing.
 
 ## Known and unverified
 
-- Nobody has played it or listened to it. Difficulty is measured only against a scripted runner.
+- Nobody has played it, and nobody has listened to its sounds or music: they were checked only by measurement. Difficulty is measured only against a scripted runner.
 - Turning is the brief's 40 and 75 degrees a second, so someone circling close can keep him turning for some seconds (longest seen 6.5 s).
 - Two players were tried with a second body on one machine; network play is unverified.
-- What still touches (clearance.py, in game metres): the hammer grazes his right pauldron up to 0.45 in Piston, Vault, Backdraft and the restart, and passes through the edge of his right boot for a fifth of a second as Dead Weight begins. Clearing that one broke the order of force the brief asks for.
+- What still touches (clearance.py, in game metres; hands on a boot are measured from the floor up, which overstates a fist resting on top of one): his right fist brushes the top of his right boot at the end of the spinning hook (up to 0.9) and as the wide sweep returns (0.6); the hammer grazes his right pauldron up to 0.7 as it comes back to rest after Vault and 0.6 in Piston; his forearm meets his boot (0.6) as Piston lands. All of it is between blows or in the follow-through.
 - During a burn a patch of the coal bed shows as pale speckle from low at his side. Dimming the coal and furnace glow does not change it; most likely the jet light at close range, not proven.
 - No playable build has been made with this fight.

@@ -15,6 +15,7 @@ This folder rebuilds cues as shaped noise and resonances (no samples, no downloa
 - recorded.py: cues built from real recordings (LICENSES.md). Run it after swords.py.
 - world.py: footsteps on grass, gravel, sand, water, metal, bone, glass and hide; the camp, guild and dungeon beds (quiet floors, sparse real-world events, seamless loops).
 - matter.py + hollowdeep.py: stone, iron, wood creaks (stick-slip friction), chain, ratchet, crystal, a cast bronze bell, furnace and steam; the Hollowdeep creatures (voices for living ones, materials for constructs), the mine and Kista. Cue lengths and 48 kHz rates are kept.
+- colossus_machine.py, colossus_music.py: the Iron Colossus's engine, furnace and jet loops, his struck and blown sounds, and the music of his fight (its three loops go to Creatures/Colossus/Music).
 - body.py: hurt grunts, jump, land, fall, dodge, guard (Kenney boots, cloth and leather), wood and clay breaking, scrapes, and the interface as wood taps, a plucked string and small bells (D minor, low and warm).
 - warm.py: rolls the harsh top end off the beds, stone/gravel/sand/water steps, the step cloth and Kista dust (run after the generators; originals kept in Originals/).
 - analyse.py: waveform + spectrogram sheets and measures (centroid, flatness, partial count).

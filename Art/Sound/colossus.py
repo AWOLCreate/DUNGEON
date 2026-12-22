@@ -2,6 +2,7 @@
 
 Struck metal is a handful of low inharmonic modes under a thud; steam, fire and scraping are filtered noise. Every take
 is rolled off at LP (the person finds bright sounds hurtful), so the clicks read as dull ratchets, not as ticks.
+Impact and Ignite, and all of his running parts, are made by colossus_machine.py.
 Writes three takes of each cue to Assets/Resources/Resonance/Colossus.  Run: python -I Art/Sound/colossus.py
 """
 import wave
@@ -85,14 +86,6 @@ def whine():
     return y * swell(d, [(0, 0), (.3, 1), (.36, .8), (d, 0)])
 
 
-def ignite():
-    d = 1.1; t = clock(d)
-    boom = np.sin(2 * np.pi * (44 * t + 1.6 * (1 - np.exp(-t * 18)))) * np.exp(-t * 6) * 1.7
-    roar = noise(d, 60, 900) * swell(d, [(0, 0), (.03, 2.2), (.35, 1.4), (.65, .5), (d, 0)])
-    hiss = noise(d, 500, 2600) * swell(d, [(0, 0), (.02, .7), (.3, .3), (d, 0)])
-    return boom + roar + hiss
-
-
 def steam():
     # A great kettle giving way: breath first, then two low whistles sliding up and settling. Not a voice.
     d = 2.2; t = clock(d)
@@ -111,11 +104,10 @@ def spark():
 
 
 CUES = {
-    'Gather': gather, 'Scrape': scrape, 'Chain': chain, 'Whine': whine, 'Ignite': ignite, 'Steam': steam, 'Spark': spark,
+    'Gather': gather, 'Scrape': scrape, 'Chain': chain, 'Whine': whine, 'Steam': steam, 'Spark': spark,
     'Clunk': lambda: hit(.8, rng.uniform(95, 115), .16),
     'Click': lambda: hit(.25, rng.uniform(330, 380), .035, body=.35),
     'Slap': lambda: hit(.6, rng.uniform(140, 165), .09, body=1.2) + .5 * chain()[:int(SR * .6)],
-    'Impact': lambda: hit(1.6, rng.uniform(58, 68), .38, modes=12, body=1.6) + noise(1.6, 40, 700) * np.exp(-clock(1.6) * 4) * 1.2,
     'Snap': lambda: sum(hit(.5, f, .06, a, 7, .5) for f, a in ((240, 0), (300, .018), (270, .04))),
     'Shutter': lambda: hit(.3, rng.uniform(250, 290), .05, body=.4),
     'Slam': lambda: sum(hit(.7, f, .1, a, 8, .9) for f, a in ((150, 0), (170, .03), (140, .055), (160, .085))),

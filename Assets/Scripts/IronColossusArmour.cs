@@ -125,6 +125,6 @@ public sealed partial class IronColossus
             if(broken[i])plates[i].localScale=Vector3.zero;
             else if(cracked[i])plates[i].localScale=Vector3.one*.94f;
         }
-        WorksLate(!Brain.Life.IsDead);
+        WorksLate(!Brain.Life.IsDead);SoundLate(!Brain.Life.IsDead);
     }
 }

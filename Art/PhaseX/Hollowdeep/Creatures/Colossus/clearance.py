@@ -21,7 +21,8 @@ for b in set(bone):
 def show(b):return rest.get(b)
 M=lambda m:np.array(m)
 print('AXES hammer r1.05 len3.4');worst={}
-import fix;fix.apply(cl,make)
+import fix,grip;fix.apply(cl,make)
+if "old" not in sys.argv:grip.apply(cl,make)
 for n,(poses,_) in cl.items():
     for f,p in enumerate(poses[::2]):
         w=rig.world(p);D={}
