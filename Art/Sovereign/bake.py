@@ -12,9 +12,10 @@ def points(o,distance,samples):
     o.select_set(True);bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type='AO',target='VERTEX_COLORS')
     v=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['Open'].data.foreach_get('color',v);me.color_attributes.remove(me.color_attributes['Open']);return v.reshape(-1,4)[:,0]
 def dust(o,P,name):
-    """Mud on the soles and a little up the greaves; dust in the hem that drags."""
+    """Mud on the soles, a trace of it up the greaves; dust in the hem that drags."""
     z=P[:,2]
-    if name=='Harness':return .95*np.clip(1-z/.30,0,1)**1.3+.42*np.clip(1-(z-.18)/1.0,0,1)**2
+    # Mud on the soles only, and a trace on the steel that shows in its joints: half-dusty steel turns to clouds.
+    if name=='Harness':k=np.clip((z-.030)/.022,0,1);return .95*(1-k*k*(3-2*k))+.24*np.clip(1-(z-.10)/.9,0,1)**2
     if name=='Cape':return .95*np.clip(1-(z-.40)/.55,0,1)**1.2+.35*np.clip(1-(z-.4)/1.7,0,1)**2
     if name=='Cloth':return .8*np.clip(1-(z-1.30)/.40,0,1)**1.4
     return np.zeros(len(z))
