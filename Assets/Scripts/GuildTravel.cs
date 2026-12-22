@@ -74,15 +74,25 @@ public sealed class GuildTravel : MonoBehaviour
     void DropShot()
     {
         UnityEngine.Rendering.RenderPipelineManager.endCameraRendering-=AfterCamera;
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=BeforeCamera;
+        Cover(true);
         if(lens){lens.enabled=false;lens.targetTexture=null;Destroy(lens.gameObject);}
         if(film){film.Release();Destroy(film);}
         lens=null;
         film=null;
         rendered=false;
     }
+    // The wagon's cover is out of the way for this lens alone.
+    Transform cover;
+    void Cover(bool shown){if(cover)foreach(var r in cover.GetComponentsInChildren<Renderer>())r.forceRenderingOff=!shown;}
+    void BeforeCamera(UnityEngine.Rendering.ScriptableRenderContext context,Camera cam)
+    {
+        if(night)Cover(cam!=lens);
+    }
     void AfterCamera(UnityEngine.Rendering.ScriptableRenderContext context,Camera cam)
     {
-        if(cam==lens)rendered=true;
+        if(cam!=lens)return;
+        rendered=true;Cover(true);
     }
 
     float ResolveAt=>night?2.6f:2.7f;
@@ -133,6 +143,8 @@ public sealed class GuildTravel : MonoBehaviour
             +Vector3.up*.16f;
         var across=Vector3.ProjectOnPlane(deck.transform.position-subject,Vector3.up);
         if(across.sqrMagnitude>(night?12:64))return;
+        bool small=!night && CampHub.Small;
+        cover=CaravanDressing.Live?CaravanDressing.Live.Canopy:null;
         // Look down across the real cargo deck, or approach from the caravan toward the fire.
         var forward=night?deck.transform.forward:(CampHub.Fire-subject);
         forward=Vector3.ProjectOnPlane(forward,Vector3.up).normalized;
@@ -143,6 +155,8 @@ public sealed class GuildTravel : MonoBehaviour
         {
             start=chest-forward*(night?2.35f:4.2f)+side*((i==0?1:-1)*(night?1.65f:1.25f))
                 +Vector3.up*(night?1.35f:.37f);
+            // The small camp: from the map table, over the party and the fire to the wagon.
+            if(small){start=CampHub.Lens;aim=new Vector3(.2f,.95f,-1.65f);}
             var ray=start-chest;
             if(Physics.CheckSphere(start,.18f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                 || Physics.SphereCast(chest,.12f,ray.normalized,out _,ray.magnitude,
@@ -157,10 +171,11 @@ public sealed class GuildTravel : MonoBehaviour
             lens.clearFlags=CameraClearFlags.Skybox;
             lens.backgroundColor=UiGuild.Ink;
             // Clip the near face of the signs behind the party without changing their gameplay visibility.
-            lens.nearClipPlane=night?.45f:2.35f;
+            lens.nearClipPlane=night?.45f:small?.2f:2.35f;
             lens.farClipPlane=42;
-            lens.fieldOfView=night?46:39;
+            lens.fieldOfView=night?46:small?31:39;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering+=AfterCamera;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering+=BeforeCamera;
             return;
         }
     }

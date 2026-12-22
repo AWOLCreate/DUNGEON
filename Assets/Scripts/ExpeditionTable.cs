@@ -22,7 +22,9 @@ public sealed class ExpeditionTable : MonoBehaviour
         if(!map || !player)return;
         var pos=player.transform.TransformPoint(1.65f,0,2.6f);
         if(Physics.Raycast(pos+Vector3.up*2,Vector3.down,out var ground,12,~0,QueryTriggerInteraction.Ignore))pos=ground.point;
-        var obj=Instantiate(map,pos,player.transform.rotation*Quaternion.Euler(0,24,0));
+        var turned=player.transform.rotation*Quaternion.Euler(0,24,0);
+        if(CampHub.Small){pos=CampHub.TableSpot;turned=Quaternion.Euler(0,90,0);}
+        var obj=Instantiate(map,pos,turned);
         var box=obj.AddComponent<BoxCollider>();box.center=Vector3.up*.49f;box.size=new(2,.99f,1.16f);
         Current=obj.AddComponent<ExpeditionTable>();
         Current.maps=DestinationDefinition.Charted();

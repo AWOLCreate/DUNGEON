@@ -85,15 +85,19 @@ public sealed class CampDummy : MonoBehaviour
     }
 }
 
-public sealed class CampHub : MonoBehaviour
+public sealed partial class CampHub : MonoBehaviour
 {
     public static CampHub Current {get;private set;}
     // Abilities are for the dungeon, and for a live bout in the training yard.
     public static bool Sparring=>Current && (Current.BoutActive || MonsterBrain.Living.Count>0);
     public static readonly Tribe[] Partners={Tribe.Scavenger,Tribe.Hound,Tribe.Brute};
     // World layout. The caravan and the spawn are at the origin; the old 10 m plane sits inside this.
-    public static readonly Vector3 Centre=new(0,0,3),Extent=new(14,0,12);
-    public static readonly Vector3 YardCentre=new(-9.4f,0,9.8f),Fire=new(-1.6f,0,7.2f);
+    // The small camp (CampHubSmall.cs), or the wide one as it was when its models are missing.
+    public static bool Small=>CoreSet.Has("CampGate");
+    public static Vector3 Centre=>Small?new(.4f,0,1.5f):new(0,0,3);
+    public static Vector3 Extent=>Small?new(7.6f,0,7.2f):new(14,0,12);
+    public static Vector3 YardCentre=>Small?new(-2.6f,0,4.9f):new(-9.4f,0,9.8f);
+    public static Vector3 Fire=>Small?new(-2,0,-2.2f):new(-1.6f,0,7.2f);
     public const float YieldAt=.45f,SparAbove=.5f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -102,7 +106,7 @@ public sealed class CampHub : MonoBehaviour
     {
         if(scene.name!="CampScene" || Current)return;
         Current=new GameObject("Camp Hub").AddComponent<CampHub>();
-        Current.Build();
+        if(Small)Current.BuildSmall();else Current.Build();
     }
 
     public readonly List<CampStation> Stations=new();
@@ -228,27 +232,7 @@ public sealed class CampHub : MonoBehaviour
 
         // Campfire with seats.
         var fire=new GameObject("Campfire").transform;fire.SetParent(transform,false);fire.position=Fire;
-        Transform ember;
-        if(Prop(fire,"Campfire") && (flameModel=Prop(fire,"Flame")))
-        {
-            ember=new GameObject("Flame").transform;ember.SetParent(fire,false);ember.localPosition=Vector3.up*.42f;
-            foreach(var r in flameModel.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
-        else
-        {
-            for(int i=0;i<9;i++)
-            {
-                var a=Quaternion.Euler(0,i*40,0)*Vector3.forward*.85f;
-                Part(fire,"Stone",PrimitiveType.Sphere,a+Vector3.up*.1f,new(.42f,.3f,.36f),Stone,new(0,i*53,0));
-            }
-            for(int i=0;i<3;i++)Part(fire,"Brand",PrimitiveType.Cylinder,Vector3.up*.2f,new(.14f,.55f,.14f),Dark,new(74,i*60,0));
-            ember=Part(fire,"Flame",PrimitiveType.Sphere,Vector3.up*.42f,new(.42f,.6f,.42f),new(1,.55f,.16f));
-            var glow=new Material(ember.GetComponent<Renderer>().sharedMaterial);
-            glow.EnableKeyword("_EMISSION");glow.SetColor("_EmissionColor",new Color(1,.45f,.1f)*3);
-            ember.GetComponent<Renderer>().sharedMaterial=glow;
-        }
-        flame=ember.gameObject.AddComponent<Light>();
-        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadows=LightShadows.None;
+        Kindle(fire);
         for(int i=0;i<3;i++)
         {
             var seat=Quaternion.Euler(0,-60+i*120,0);
@@ -333,8 +317,39 @@ public sealed class CampHub : MonoBehaviour
         }
         Label(yard,"Training Yard",0).transform.position=new Vector3(fx,2.9f,(gate0+gate1)*.5f);
 
+        PutDummy(yard,new(-11.6f,0,12.4f));
+
+        // Walkable ground for sparring partners.
+        Walkable();
+    }
+    void Kindle(Transform fire)
+    {
+        Transform ember;
+        if(Prop(fire,"Campfire") && (flameModel=Prop(fire,"Flame")))
+        {
+            ember=new GameObject("Flame").transform;ember.SetParent(fire,false);ember.localPosition=Vector3.up*.42f;
+            foreach(var r in flameModel.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        else
+        {
+            for(int i=0;i<9;i++)
+            {
+                var a=Quaternion.Euler(0,i*40,0)*Vector3.forward*.85f;
+                Part(fire,"Stone",PrimitiveType.Sphere,a+Vector3.up*.1f,new(.42f,.3f,.36f),Stone,new(0,i*53,0));
+            }
+            for(int i=0;i<3;i++)Part(fire,"Brand",PrimitiveType.Cylinder,Vector3.up*.2f,new(.14f,.55f,.14f),Dark,new(74,i*60,0));
+            ember=Part(fire,"Flame",PrimitiveType.Sphere,Vector3.up*.42f,new(.42f,.6f,.42f),new(1,.55f,.16f));
+            var glow=new Material(ember.GetComponent<Renderer>().sharedMaterial);
+            glow.EnableKeyword("_EMISSION");glow.SetColor("_EmissionColor",new Color(1,.45f,.1f)*3);
+            ember.GetComponent<Renderer>().sharedMaterial=glow;
+        }
+        flame=ember.gameObject.AddComponent<Light>();
+        flame.type=LightType.Point;flame.color=new Color(1,.62f,.3f);flame.range=13;flame.intensity=2.4f;flame.shadows=LightShadows.None;
+    }
+    void PutDummy(Transform yard,Vector3 at)
+    {
         var post=new GameObject("Striking Dummy",typeof(CapsuleCollider),typeof(Health));
-        post.transform.SetParent(yard,false);post.transform.position=new(-11.6f,0,12.4f);
+        post.transform.SetParent(yard,false);post.transform.position=at;
         var cap=post.GetComponent<CapsuleCollider>();cap.height=1.9f;cap.radius=.34f;cap.center=Vector3.up*.95f;
         var hp=post.GetComponent<Health>();hp.maxHealth=100000;
         var sway=new GameObject("Sway").transform;sway.SetParent(post.transform,false);
@@ -349,8 +364,9 @@ public sealed class CampHub : MonoBehaviour
         }
         var tally=Label(post.transform,"Striking Dummy\nstrike it to see the damage",2.35f,.035f);
         Dummy=post.AddComponent<CampDummy>();Dummy.Bind(tally,sway);
-
-        // Walkable ground for sparring partners.
+    }
+    void Walkable()
+    {
         var surface=gameObject.AddComponent<NavMeshSurface>();
         surface.collectObjects=CollectObjects.All;
         surface.useGeometry=NavMeshCollectGeometry.PhysicsColliders;
@@ -396,7 +412,7 @@ public sealed class CampHub : MonoBehaviour
         if(!DungeonParty.InParty){if(!ExpeditionTable.Current)return false;ExpeditionTable.Current.Open();return ExpeditionTable.Reading;}
         bool ready=DungeonParty.ToggleReady();
         RunManager.Instance?.PostNotice(ready?"Ready. The host departs from the map table or the caravan.":"Readiness withdrawn.");
-        AudioCuePlayer.Play("Toll",transform.position+new Vector3(-1.1f,2.2f,-2.7f),Bus.World,.5f);
+        AudioCuePlayer.Play("Toll",(Small?new Vector3(-6.2f,1.8f,-.9f):transform.position+new Vector3(-1.1f,2.2f,-2.7f)),Bus.World,.5f);
         return true;
     }
 
@@ -449,7 +465,7 @@ public sealed class CampHub : MonoBehaviour
     {
         var cam=Camera.main;
         if(cam)foreach(var l in labels)if(l)l.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(l.position-cam.transform.position,Vector3.up).normalized+Vector3.forward*.0001f);
-        if(cam && roll)
+        if(cam && roll && rollBoard)
         {
             // The roll is written on whichever face of its board the viewer stands at.
             bool front=rollBoard.InverseTransformPoint(cam.transform.position).z<0;
@@ -473,6 +489,7 @@ public sealed class CampHub : MonoBehaviour
             rollAt=Time.time+.5f;
             roll.text="EXPEDITION ROLL\n\n"+DungeonParty.RosterText+"\n\n"+DestinationDefinition.Active?.title;
         }
+        Watch();
         if(DungeonParty.Guest || !BoutActive)return;
         if(stake.Any(s=>s.Key && (s.Key.IsDead || s.Key.HealthPercent<=YieldAt))){EndBout("You yield. The bout is over and your wounds are tended.");return;}
         if(pack.All(m=>!m || m.Life.IsDead))

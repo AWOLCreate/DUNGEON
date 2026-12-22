@@ -38,6 +38,7 @@ public static class CoreShot
         catch(Exception e){Debug.LogException(e);}
         SessionState.SetString(Key,"");
         EditorApplication.update-=Tick;
+        if(CampWorks.StorageKey=="Dungeon.Camp.Test")CampWorks.ResetCamp();
         Debug.Log("CORESHOT done");
         EditorApplication.Exit(0);
     }
@@ -47,6 +48,7 @@ public static class CoreShot
         foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<PlayerAttack>(),90f))yield return null;
         if(Arg("-hour")!="")WorldMood.ForceHour=float.Parse(Arg("-hour"),CultureInfo.InvariantCulture);
         foreach(var _ in TrialWait.Seconds(Arg("-hour")!=""?6f:3f))yield return null;
+        if(Environment.GetCommandLineArgs().Contains("-built")){CampWorks.StorageKey="Dungeon.Camp.Test";CampPlaceCheck.BuyAll();}
         Prepare?.Invoke();yield return null;yield return null;
         var me=DungeonParty.Local<PlayerAttack>();
         Debug.Log($"CORESHOT player at {me.transform.position} facing {me.transform.forward}");

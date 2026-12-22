@@ -19,10 +19,29 @@ public static class CoreSet
         var o=Object.Instantiate(src,parent,false);
         ColliderStrip.StripAll(o,true);
         o.name=model.Substring(model.LastIndexOf('/')+1);
+        Cool(model,o);
         o.transform.localPosition=at;
         o.transform.localRotation=Quaternion.Euler(0,yaw,0)*src.transform.localRotation;
         o.transform.localScale=Vector3.Scale(scale??Vector3.one,src.transform.localScale);
         return o.transform;
+    }
+    // Ash is the bed of a burning fire: its material glows. Slate, shadowed boxes and lettering use the same surface cold,
+    // as a copy of its own; the shared material stays as it is.
+    static Material cold;
+    static void Cool(string model,GameObject o)
+    {
+        if(model.StartsWith("Smith"))return;
+        foreach(var r in o.GetComponentsInChildren<Renderer>())
+        {
+            var mats=r.sharedMaterials;bool any=false;
+            for(int i=0;i<mats.Length;i++)
+            {
+                if(!mats[i] || mats[i].name!="Ash")continue;
+                if(!cold){cold=new Material(mats[i]){name="Cold ash"};cold.DisableKeyword("_EMISSION");cold.SetColor("_EmissionColor",Color.black);}
+                mats[i]=cold;any=true;
+            }
+            if(any)r.sharedMaterials=mats;
+        }
     }
     public static BoxCollider Box(Transform parent,string name,Vector3 centre,Vector3 size,float yaw=0)
     {
@@ -37,6 +56,14 @@ public static class CoreSet
         var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=color;l.range=range;l.intensity=intensity;l.shadows=LightShadows.None;
         if(flicker>0){var f=o.AddComponent<FireFlicker>();f.steady=intensity;f.depth=flicker;}
         return l;
+    }
+    // Lettering on a sign's face, read from -z.
+    public static TextMesh Write(Transform parent,string text,Vector3 at,float size)
+    {
+        var label=new GameObject("Writing").AddComponent<TextMesh>();label.transform.SetParent(parent,false);label.transform.localPosition=at;
+        label.text=text;label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;
+        label.fontSize=40;label.characterSize=size;label.fontStyle=FontStyle.Bold;label.color=new Color(.9f,.84f,.68f);
+        return label;
     }
     // Shown only: a renderer switched off, its collider and scripts left as they are.
     public static void Unseen(Component c){if(c && c.TryGetComponent<Renderer>(out var r))r.enabled=false;}
