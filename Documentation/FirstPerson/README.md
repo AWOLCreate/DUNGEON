@@ -36,6 +36,7 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 - **New gloves or sleeves**: a model on the arms' bones in `Resources/FirstPerson/Gear`, named for the worn model without "Model".
 - **Settings**: field of view and arms view (Controls), weapon sway and arm bob (Accessibility). The camera itself never moves for effect.
 - **What is worn on the fist** (cestus, gauntlet, claws) is a piece on the arms, `Gear/Fist_<Name>_Right`, not a copy of the weapon.
+- **The hands** are the same as the body's: same proportions, same plain skin, at three quarters of the size. Measured, they lie 1.3 mm apart on average. How they are made is in `Art/FirstPerson/STATUS.md`. `FirstPersonArms.FistHalf` and `Broad` are what the code knows of their size. A little finger that a slanted handle runs out from under closes beside the ring finger.
 - **The wrist** has a bone of its own between forearm and hand (`WristHelp`) that takes half the bend, so the skin goes round it in a curve.
 - **A cut runs out** with the edge turning down again (`ease` in `FirstPersonMove`). Held sideways to the end, the hand folds double.
 - **A full glove hides the hand under it.** The glove's own mesh must be readable, or it is taken for a fingerless one.
@@ -43,7 +44,7 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 ## Looking at it and checking it
 
 `FirstPersonSheet.Run` takes pictures of any weapon in any state (`-only`, `-group key|all`, `-states idle walk sprint crouch guard light
-light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts dodge suits special hurt`, `-armour`, `-fov`, `-size`,
+light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts dodge suits special hurt`, `-armour`, `-outside` (with `-close`: at every moment, close about both hands), `-fov`, `-size`,
 `-outside`, `-measure`, `-singles`). `FirstPersonCheck` measures: `Combat` (the fight is the same with the view on, off and absent),
 `Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`.
 

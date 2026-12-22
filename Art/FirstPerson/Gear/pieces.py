@@ -440,8 +440,8 @@ def go(ALL, sides=False):
         if 'wire' in ARGS: p.pack()
         if 'grey' in ARGS: print(n, p.tris * 2, 'tris', count(p)); review(p, grey=True, full=False)
         else:
-            print(n, count(p)); p.pack().paint(); tint = TINT.get(n)
+            print(n, count(p)); p.pack(); 'nomaps' in ARGS or p.paint(); tint = TINT.get(n)
             if 'noexport' not in ARGS: p.export(tint); [p.export(tint, side=q) for q in ('Right', 'Left') if sides]
-            if 'nopic' not in ARGS: review(p, tint)
+            if 'nopic' not in ARGS and 'nomaps' not in ARGS: review(p, tint)
         print(n, 'done in %.0f s' % (time.time() - t0))
 if __name__ == '__main__': go(ALL)

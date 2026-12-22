@@ -361,7 +361,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 if(bent>limit){var give=Quaternion.AngleAxis(bent-limit,Vector3.Cross(line,fore).normalized);hand=give*hand;wrist=p.grip+give*(wrist-p.grip);up=give*up;front=give*front;}
             }
             // Fingers laid along a handle need more of it below the guard.
-            float lower=Mathf.Min(.022f*Mathf.InverseLerp(h.slant,h.slant+30,slant),Mathf.Max(0,y-main.grip.lo-.043f));y-=lower;yOff=Mathf.Max(main.grip.lo+.02f,yOff-lower);
+            float lower=Mathf.Min(.022f*Mathf.InverseLerp(h.slant,h.slant+30,slant),Mathf.Max(0,y-main.grip.lo-FirstPersonArms.FistHalf));y-=lower;yOff=Mathf.Max(main.grip.lo+.02f,yOff-lower);
             float seat=yOff;
             if(h.joined)
             {
@@ -426,7 +426,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             {
                 bool board=c==off && combat.Contact.Shielding;bool brand=c==off && combat.Contact.Carried==LightKind.Torch;
                 // A torch is held low, well clear of its head.
-                float cy=board?0:brand?Mathf.Clamp(c.grip.bottom+.20f,c.grip.lo+.043f,Mathf.Max(c.grip.lo+.043f,c.grip.hi-.043f)):Place(c.grip,h,out _);
+                float cy=board?0:brand?Mathf.Clamp(c.grip.bottom+.20f,c.grip.lo+FirstPersonArms.FistHalf,Mathf.Max(c.grip.lo+FirstPersonArms.FistHalf,c.grip.hi-FirstPersonArms.FistHalf)):Place(c.grip,h,out _);
                 float slant=board?4:h.offSlant;
                 lh=Fit(L,board?.0125f:c.grip.radius,ref slant,p.off,up,front,0,ref offRollShown,board?10:20,dt,out lw);
                 if(board)PinShield(c,p.off,up,front);else Pin(c,p.off,up,front,cy);
@@ -490,8 +490,8 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     // Where on the weapon each hand sits, along its own length.
     float Place(FirstPersonGrip g,ViewHandling h,out float offAt)
     {
-        const float Half=.043f;float len=g.hi-g.lo,y;
-        if(!float.IsNaN(h.seat))y=h.seat>=0?g.hi-h.seat:g.lo-h.seat;
+        const float Half=FirstPersonArms.FistHalf;float len=g.hi-g.lo,y;
+        if(!float.IsNaN(h.seat))y=h.seat>=0?g.hi-Mathf.Max(h.seat,Half):g.lo-h.seat;
         else y=Mathf.Clamp(bodyAt,g.lo+Half,g.hi-Half);
         if(len<Half*2)y=(g.lo+g.hi)*.5f;
         offAt=y;
@@ -499,7 +499,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         if(h.gap>0)
         {
             // Both fists on the handle where it is long enough; on a short one the lower hand closes over the pommel.
-            float room=len-2*Half,gap=Mathf.Clamp(Mathf.Min(h.gap,room),.082f,h.gap);
+            float room=len-2*Half,gap=Mathf.Clamp(Mathf.Min(h.gap,room),.108f,h.gap);
             if(room>h.gap+.02f && h.gap>.15f)y=Mathf.Min(g.hi-Half,g.lo+Half+h.gap+Mathf.Min(.10f,(room-h.gap)*.35f));
             offAt=y-gap;
         }
