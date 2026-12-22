@@ -17,7 +17,7 @@ def steps(y):
     for s in(-1,1):
         F=Plane((s*HALF,0,0),(0,s,0),(0,0,1))
         for i in range(12):
-            a,b=FOOT+i*GO+.012,20.02;m=max(1,int(round((b-a)/1.15)));e=np.linspace(a,b,m+1);e[1:-1]+=r.uniform(-.1,.1,m-1)
+            a,b=FOOT+i*GO+.012,20.02;plain(y,rect(*sorted((s*a,s*b)),i*RISE-.004,(i+1)*RISE-.002),F,-.016,'Stone',.12);m=max(1,int(round((b-a)/1.15)));e=np.linspace(a,b,m+1);e[1:-1]+=r.uniform(-.1,.1,m-1)
             for p,q in zip(e[:-1],e[1:]):
                 u=sorted((s*p,s*q));stone(y,rect(u[0]+.004,u[1]-.004,i*RISE+.003,(i+1)*RISE-.004),F,bevel=.010,seg=.6,sink=0)
 def front(y):
@@ -30,7 +30,7 @@ def front(y):
             m=int(round((b-a)/.86));w=(b-a)/m
             for i in range(m):
                 c=(a+(i+.5)*w)*(s if True else 1);G=Plane(F.at(A([c,0.])),F.x,F.y);h=w*.36
-                frame(y,G,h,.50,1.02,1.44,[(-.09,0),(-.05,.0),(-.015,.035),(.018,.045),(.018,.075),(0,.095)],1.2,n=4,wear=1.);plain(y,opening(h,.50,1.02,1.44,4),G,-.085,'Basalt',.5)
+                frame(y,G,h,.50,1.02,1.44,[(-.11,0),(-.05,.0),(-.015,.035),(.018,.045),(.018,.075),(0,.095)],1.2,n=4,wear=1.);plain(y,opening(h+.01,.49,1.02,1.452,4),G,-.085,'Basalt',.5)
 def runner(y):
     """The cloth on the steps: thick, tacked with rods of bronze, worn through where it lies on the edges, torn at its foot."""
     r=y.r;w=1.62;n=17;u=np.linspace(-1,1,n);path=[]

@@ -144,7 +144,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         Dust(transform.position,Mathf.RoundToInt(8*dust),.5f*dust);
     }
     static readonly Color Grit=new(.5f,.46f,.41f);
-    static void Dust(Vector3 at,int count,float lift)=>HuntCue.Burst(at+Vector3.up*.08f,Grit,count,Vector3.up*lift);
+    static void Dust(Vector3 at,int count,float lift){HuntCue.Burst(at+Vector3.up*.08f,Grit,count,Vector3.up*lift);SovereignDust.Stir(at,Mathf.CeilToInt(count*.4f),lift);}
 
     // ---- Starting and running an action.
     // Starts one named action (or the action that opens with a named blow) now, as if it were his choice, facing his target.

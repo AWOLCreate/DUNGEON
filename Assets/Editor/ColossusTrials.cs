@@ -13,7 +13,7 @@ public static partial class ColossusTrial
     static readonly Dictionary<string,Func<IEnumerator>> book=new()
     {
         ["moves"]=EveryMove,["dodges"]=Dodges,["locks"]=Locks,["leads"]=Leads,["order"]=Order,["feet"]=Feet,["rate"]=Rate,["walls"]=Walls,
-        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["sound"]=Sounds,["cost"]=Cost
+        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["cost"]=Cost,["mix"]=Mix,["sound"]=Sounds
     };
     static readonly string[] Cold={"Hammer","Sweep","Rake","Stomp","Fault","Haul"},Warm={"Rush","Hook","Piston","Crosscut","Vault","Backdraft"};
     static readonly (bool heavy,string[] half)[] Halves={(false,Cold),(true,Cold),(false,Warm),(true,Warm)};
@@ -22,7 +22,7 @@ public static partial class ColossusTrial
     static IEnumerator Trials()
     {
         StatusTuning.Live.enabled=false;
-        foreach(var id in Arg("-only",string.Join(",",book.Keys)).Split(','))
+        foreach(var id in Arg("-only",string.Join(",",book.Keys.Where(k=>k!="mix"))).Split(','))
         {
             Note("trial "+id);int had=errors;
             if(!counting){counting=true;life.Impact+=h=>marks.Add(h.id);}
@@ -672,38 +672,142 @@ public static partial class ColossusTrial
             Ok(all-bare<4,$"his fire and lights cost {all-bare:0.00} ms of a 1080p frame on this machine");
         }
     }
-    // What is heard, and when: the loudness of each running part and of the music, read off the sources.
+    // What is heard, and when: the loudness of each running part and of the music, read off the sources. In real time, for
+    // the music keeps to the sound card's clock and not to frames.
+    static IEnumerator Real(double seconds){double until=AudioSettings.dspTime+seconds;while(AudioSettings.dspTime<until)yield return null;}
+    static IEnumerator Stage(int n,double most)
+    {
+        var m=boss.Music;double until=AudioSettings.dspTime+most;while(m.Stage!=n && AudioSettings.dspTime<until)yield return null;
+        yield return Real(.5);
+        var s=m.Sources.FirstOrDefault(a=>a.isPlaying && a.loop && a.volume>0);
+        Ok(m.Stage==n && s && s.clip.name.StartsWith("Stage"+n) && m.Sources.Count(a=>a.isPlaying && a.loop)==1,$"stage {n} plays, alone ({m.Playing}, {m.Loudness:0.00})");
+    }
     static IEnumerator Sounds()
     {
         string[] parts={"slow engine","fast engine","fire","jet","weights"};string Say(float[] v)=>string.Join(", ",parts.Select((n,i)=>$"{n} {v[i]:0.00}"));
-        yield return Raise();yield return For(1);
-        Ok(boss.Music && boss.Music.Whole && boss.GetComponentsInChildren<AudioSource>().Count(a=>a.name.StartsWith("Sound of") && a.clip && a.clip.frequency==48000)==5,"five running sounds and three pieces of music are there");
-        Ok(boss.Running.Sum()==0 && boss.Music.Loudness==0,"asleep he makes no sound, and there is no music");
+        yield return Raise();yield return For(1);Time.captureFramerate=0;Application.targetFrameRate=60;
+        double clock0=AudioSettings.dspTime;yield return new WaitForSecondsRealtime(1);yield return null;Ok(AudioSettings.dspTime>clock0+.5,"the sound card's clock runs in this trial");
+        var tune=boss.Music;
+        Ok(tune && tune.Whole && boss.GetComponentsInChildren<AudioSource>().Count(a=>a.name.StartsWith("Sound of") && a.clip && a.clip.frequency==48000)==5,"five running sounds and ten pieces of music are there");
+        Ok(boss.Running.Sum()==0 && tune.Loudness==0 && tune.Playing=="","asleep he makes no sound, and there is no music");
+        Ok(IronColossusMusic.StageOf(1,.5f,false)==1 && IronColossusMusic.StageOf(.83f,.5f,false)==2 && IronColossusMusic.StageOf(.66f,.5f,false)==3 && IronColossusMusic.StageOf(.5f,.5f,true)==4 && IronColossusMusic.StageOf(.35f,.5f,true)==5 && IronColossusMusic.StageOf(.21f,.5f,true)==6
+            && IronColossusMusic.StageOf(.89f,.65f,false)==1 && IronColossusMusic.StageOf(.88f,.65f,false)==2 && IronColossusMusic.StageOf(.76f,.65f,false)==3,"his life picks the stage, for the overheated one too");
+        Put(hall.TransformPoint(0,0,-8));boss.Wake(life);yield return For(3);Ok(tune.Loudness==0,"none while he gets up");
         yield return Awake(1);boss.Puppet=true;Put(At(0,7));life.Invulnerable=true;yield return For(4);
         var r=boss.Running;Ok(r[0]>.3f && r[1]==0 && r[2]==0 && r[3]==0 && r[4]>0,"first half: "+Say(r));
-        Ok(boss.Music.Playing=="Shift" && boss.Music.Loudness>.9f*boss.Music.level*AudioCuePlayer.MusicLevel,"first half: the march");
+        yield return Stage(1,1);
+        float full=tune.level*AudioCuePlayer.MusicLevel;Ok(Mathf.Abs(tune.Loudness-full*tune.stageLevel[0])<.01f,$"at its own loudness ({tune.Loudness:0.000})");
+        // Each change on a bar line, with the engine undisturbed.
+        int jumps=boss.Jumps;
+        foreach(var (share,to) in new[]{(.8f,2),(.6f,3)})
+        {
+            Health(share);yield return null;yield return null;Ok(tune.Waiting==to && tune.Stage==to-1,$"at {share:P0} stage {to} waits for the bar");
+            yield return Stage(to,6);Ok(tune.OffBar<.0005,$"it came in on a bar line ({tune.OffBar*1000:0.000} ms off)");
+            var s=tune.Sources.First(a=>a.isPlaying && a.loop);double slip=(tune.Clock%4-s.timeSamples/(double)s.clip.frequency%4+6)%4-2;Ok(Math.Abs(slip)<.06,$"and the loop is where the count is ({slip*1000:0} ms)");
+        }
+        Health(.95f);yield return Real(1);Ok(tune.Waiting==0 && tune.Stage==3,"it never goes back");
+        yield return Real(4);Ok(boss.Jumps==jumps,$"the engine was not moved by any of it ({boss.Jumps-jumps})");
+        // Outside, and back.
+        yield return Away(full*tune.stageLevel[2],3);
+        // Down, held for a moment, and up.
         Health(.52f);yield return null;Hurt(Mathf.CeilToInt(2600*.03f));yield return Until(()=>boss.Now==IronColossus.Phase.Breaching,8,"the restart begins");
-        float quiet=1,early=0;bool struck=false;
+        float loud=0;bool held=false,early=false;double landed=-1,came=-1;float quiet=1,dip=0;
         while(boss.Now==IronColossus.Phase.Breaching)
         {
-            float t=boss.BreachTime;if(t>1.4f && t<3.5f)quiet=Mathf.Min(quiet,1-boss.Running.Sum()-boss.Music.Loudness);
-            if(t<6.7f && t>1.4f)early=Mathf.Max(early,boss.Music.Loudness);else if(t>7.1f)struck|=boss.Music.Playing=="Overdrive";
+            float t=boss.BreachTime;if(t>1.4f && t<3.5f)quiet=Mathf.Min(quiet,1-boss.Running.Sum());
+            if(t<6.75f){early|=tune.Stage>0;dip=Mathf.Max(dip,tune.Dipped);if(t>.7f)Ok2(ref held,t);}
+            if(t>.8f && t<6.7f)loud=Mathf.Max(loud,tune.Loudness);
+            if(t>=6.8f && landed<0)landed=AudioSettings.dspTime;if(tune.Stage>=4 && came<0)came=AudioSettings.dspTime;
+            if(t>2 && !paused)
+            {
+                paused=true;var piece=tune.Sources[3];yield return Real(.1);int at=piece.timeSamples;Time.timeScale=0;yield return Real(.3);int a=piece.timeSamples;yield return Real(1);int b=piece.timeSamples;Time.timeScale=1;yield return Real(.3);
+                Ok(tune.Playing=="Restart" && a==b && piece.isPlaying && piece.timeSamples>b,$"with the game held, the restart's piece waits too ({at}, {a}, {b}, {piece.timeSamples})");
+            }
             yield return null;
         }
-        Ok(quiet==1 && early==0,$"on his knees everything stops, and no music plays until he is up ({1-quiet:0.00}, {early:0.00})");
-        Ok(struck,"the second tune starts as his boots come down");
+        Ok(quiet==1 && loud>.5f*full*tune.restartLevel && !early && dip<.01f,$"on his knees his engine is dead, and only the restart's piece plays ({loud:0.00}, dip {dip:0.0})");
+        Ok(came>=0 && Math.Abs(came-landed)<.05,$"stage 4 begins as his boots come down ({(came-landed)*1000:0} ms)");
+        yield return Stage(4,2);
         boss.Puppet=true;yield return For(2);r=boss.Running;Ok(r[0]==0 && r[1]>.05f && r[2]>.2f && r[3]<.05f && r[4]>0,"second half: "+Say(r));
         foreach(var id in new[]{"Rush"})
         {
-            yield return Rest();var c=Centre(id);Put(At(c.x+6,c.y));boss.Command(id);float with=0,without=0,from=Time.time;
-            while(Time.time-from<8 && (boss.Act!=null || Time.time-from<.3f)){if(boss.Burning)with=Mathf.Max(with,boss.Running[3]);else if(boss.FireOut || boss.JetReach<.01f)without=Mathf.Max(without,boss.Running[3]);yield return null;}
+            yield return Rest();var c=Centre(id);Put(At(c.x+6,c.y));boss.Command(id);float with=0,without=0,from=Time.time,deep=0,low=1;
+            while(Time.time-from<8 && (boss.Act!=null || Time.time-from<.3f)){if(boss.Burning)with=Mathf.Max(with,boss.Running[3]);else if(boss.FireOut || boss.JetReach<.01f)without=Mathf.Max(without,boss.Running[3]);deep=Mathf.Max(deep,tune.Dipped);low=Mathf.Min(low,tune.Loudness);yield return null;}
             Ok(with>.6f,$"the jet is heard while it burns ({with:0.00}, {without:0.00} with no flame)");
+            Ok(deep>.95f*tune.warning.depth && low<full*tune.stageLevel[3]*Mathf.Pow(10,-.9f*tune.warning.depth/20),$"the music steps back for his warning and his blow ({deep:0.0} dB, down to {low:0.00})");
+            yield return Rest();yield return Real(2);Ok(tune.Dipped<.01f || boss.Releases>0 && tune.Dipped<=tune.open.depth+.01f,$"and comes back ({tune.Dipped:0.0} dB)");
         }
         int missed=boss.Misses;yield return For(14);Ok(boss.Misses>missed,$"the engine misses now and then ({boss.Misses-missed} in 14 s)");
-        Ok(boss.Music.Playing=="Overdrive","the last layer waits");
-        Health(.15f);yield return For(6);Ok(boss.Music.Playing=="Overdrive+Last","near his end the choir comes in");
-        Hurt(99999);yield return For(5.5f);Ok(boss.Running.Sum()==0 && boss.Music.Loudness==0,$"dead, he is silent ({Say(boss.Running)}, music {boss.Music.Loudness:0.00})");
+        jumps=boss.Jumps;Ok(tune.Stage==4,"stage 4 stays while his life does");
+        Health(.3f);yield return Stage(5,4);Ok(tune.OffBar<.0005,$"on a bar line ({tune.OffBar*1000:0.000} ms off)");
+        Health(.15f);yield return Stage(6,4);Ok(tune.OffBar<.0005,$"on a bar line ({tune.OffBar*1000:0.000} ms off)");
+        yield return Real(6.5);Ok(boss.Jumps==jumps,$"the engine was not moved by any of it ({boss.Jumps-jumps})");
+        yield return Away(full,6);
+        // Settings: the music slider.
+        float slider=AudioCuePlayer.MusicLevel;AudioCuePlayer.MusicLevel=.5f;yield return null;yield return null;float half=tune.Loudness*Mathf.Pow(10,tune.Dipped/20);AudioCuePlayer.MusicLevel=slider;Ok(Mathf.Abs(half-.5f*tune.level)<.02f,$"the music slider is followed ({half:0.00})");
+        Hurt(99999);yield return Real(1);Ok(tune.Playing=="Death" && tune.Sources.Count(a=>a.isPlaying)==1,$"dead: his last piece, and nothing else ({tune.Playing}; {string.Join(", ",tune.Sources.Where(a=>a.isPlaying).Select(a=>$"{a.clip.name} {a.volume:0.00} at {a.time:0.0}"))}; {boss.Now})");
+        yield return Real(4.5);Ok(boss.Running.Sum()==0,$"his engine is silent ({Say(boss.Running)})");
+        yield return Real(10);Ok(tune.Loudness==0 && tune.Playing=="" && !tune.Sources.Any(a=>a.isPlaying),"and then no music at all");
+        // Again: a change that was waiting when he fell to his knees never comes; and a great loss of life skips a stage.
+        yield return Raise();Time.captureFramerate=0;yield return null;Ok(!tune && Object.FindObjectsByType<IronColossusMusic>(FindObjectsSortMode.None).Length==1 && boss.Music.Loudness==0,"a new hall is silent, and nothing is left of the last one");
+        tune=boss.Music;yield return Awake(1);life.Invulnerable=true;Put(At(0,7));yield return Stage(1,1);
+        Health(.8f);yield return null;yield return null;bool waited=tune.Waiting==2;Health(.505f);yield return null;yield return null;int then=tune.Waiting;Hurt(60);
+        yield return Until(()=>boss.Now==IronColossus.Phase.Breaching,8,"the restart begins");yield return null;yield return null;
+        Ok(waited && then==3 && tune.Waiting==0 && tune.Stage==0,$"what comes in at the bar is where he is by then ({then}), and the restart cancels it");
+        yield return Real(1.2);Ok(tune.Playing=="Restart" && !tune.Sources.Any(a=>a.loop && a.isPlaying),"only the restart's piece is left");
+        yield return Until(()=>boss.Now==IronColossus.Phase.Uncontained,10,"up again");yield return Stage(4,2);
+        Health(.15f);yield return Stage(6,4);Ok(tune.Changes==1,"a great loss of life goes straight to the last stage");
+        // The player falls: no music under the end of the expedition.
+        life.Invulnerable=false;life.ConfigureState(100000,0,false);yield return Real(1.5);Ok(life.IsDead && tune.Loudness==0,$"the player is dead: no music ({tune.Loudness:0.00})");
+        Application.targetFrameRate=-1;
     }
+    static bool paused;
+    static void Ok2(ref bool seen,float t){if(seen)return;seen=true;Ok(boss.Music.Playing=="Restart" && boss.Music.Sources.Count(a=>a.isPlaying)==1,$"the stage is gone {t:0.0} s after he falls");}
+    static IEnumerator Away(float full,int stage)
+    {
+        var tune=boss.Music;var bag=me.GetComponent<Inventory>();
+        var stone=Resources.Load<ItemDefinition>("Loadout/PassageStone");
+        bag.items.Add(stone.Create());int spent=boss.WritsSpent;var from=me.transform.position;
+        Put(hall.TransformPoint(0,0,-world.plan.rooms[world.plan.boss].length/2-6));yield return Real(2);
+        Ok(boss.WritsSpent==spent+1 && !world.InHall(me.transform.position,-2),"out of the hall by a Passage Stone");
+        Ok(tune.Loudness==0 && tune.Stage>=stage,$"outside there is no music ({tune.Loudness:0.00})");
+        Put(from);yield return Real(1.5);Ok(tune.Stage==stage && tune.Loudness*Mathf.Pow(10,tune.Dipped/20)>.95f*full,$"back inside, the stage he is in ({tune.Playing}, {tune.Loudness:0.00})");
+    }
+    // Everything that is heard in a real fight, written down so that it can be put together again and measured
+    // (Art/Sound/ColossusMusic/fightmix.py): each cue as it was played, and every frame how loud the running parts were.
+    static IEnumerator Mix()
+    {
+        var w=new System.Text.StringBuilder();var inv=System.Globalization.CultureInfo.InvariantCulture;double t0=0;
+        void Heard(string key,Bus bus,AudioSource s)=>w.AppendLine(string.Format(inv,"E {0:0.0000} {1} {2} {3:0.0000} {4:0.0000} {5:0.00} {6} {7} {8}",AudioSettings.dspTime-t0,key,s.clip.name,s.volume,s.pitch,Vector3.Distance(s.transform.position,me.playerCamera.transform.position),s.spatialBlend>0?1:0,bus,boss.Act?.id??"-"));
+        foreach(var cue in new[]{"ColossusWhine","ColossusImpact","ColossusSteam","ColossusStep","Warning"})foreach(var c in Resources.LoadAll<AudioClip>("Resonance").Where(c=>c.name.StartsWith(cue+"_"))){var d=new float[c.samples*c.channels];c.GetData(d,0);w.AppendLine(string.Format(inv,"P {0} {1:0.0000}",c.name,d.Max(Mathf.Abs)));}
+        yield return Raise();Application.targetFrameRate=60;
+        foreach(var (half,share) in new[]{(1,.95f),(1,.75f),(1,.58f),(2,.45f),(2,.3f),(2,.15f)})
+        {
+            yield return Awake(half);Time.captureFramerate=0;life.Invulnerable=true;Health(share);boss.Brain.Life.Invulnerable=true;Put(At(0,5));
+            int want=IronColossusMusic.StageOf(share,boss.breachAt,half==2);yield return Stage(want,8);
+            t0=AudioSettings.dspTime;w.AppendLine("S "+want);boss.Puppet=false;AudioCuePlayer.Played+=Heard;
+            var loops=boss.GetComponentsInChildren<AudioSource>().Where(a=>a.name.StartsWith("Sound of")).Concat(boss.Music.Sources).ToArray();float turn=0;var goal=me.transform.position;boss.Restarted();
+            while(AudioSettings.dspTime-t0<double.Parse(Arg("-mix","40"),inv))
+            {
+                // Someone fighting him: close, at his side, or away down the hall, always facing him.
+                boss.Brain.posture.Clear();
+                if(Time.time>turn)
+                {
+                    turn=Time.time+R(1.2f,3.5f);goal=Ground(boss.transform.position+Quaternion.Euler(0,R(-120,120),0)*boss.transform.forward*(R(0,1)<.6f?R(3,6):R(6,12)));
+                    var l=hall.InverseTransformPoint(goal);l.x=Mathf.Clamp(l.x,-9,9);l.z=Mathf.Clamp(l.z,-24,20);goal=hall.TransformPoint(l);
+                }
+                var to=Flat(goal-me.transform.position);if(to.magnitude>.3f)me.GetComponent<CharacterController>().Move(to.normalized*Mathf.Min(to.magnitude,4.2f*Time.deltaTime)+Vector3.down*2*Time.deltaTime);
+                Face();
+                w.Append(string.Format(inv,"F {0:0.0000}",AudioSettings.dspTime-t0));
+                foreach(var s in loops)w.Append(string.Format(inv," {0}|{1:0.0000}|{2}|{3:0.00}|{4:0.000}",s.clip?s.clip.name:"-",s.isPlaying?s.volume:0,s.timeSamples,s.spatialBlend>0?Vector3.Distance(s.transform.position,me.playerCamera.transform.position):0,s.pitch));
+                w.AppendLine();yield return null;
+            }
+            AudioCuePlayer.Played-=Heard;boss.Puppet=true;boss.Brain.Life.Invulnerable=false;
+        }
+        System.IO.Directory.CreateDirectory("Logs/Combat/Colossus");System.IO.File.WriteAllText("Logs/Combat/Colossus/mix.txt",w.ToString());Application.targetFrameRate=-1;
+        Ok(w.Length>1000,"the fight is written down");
+    }
+    static float R(float a,float b)=>UnityEngine.Random.Range(a,b);
     static IEnumerator Cost()
     {
         life.Invulnerable=true;

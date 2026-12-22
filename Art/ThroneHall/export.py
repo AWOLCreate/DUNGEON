@@ -27,15 +27,14 @@ def spread(v,good,F,n,turns=12):
 def pairs(F,n):
     """Every edge of a piece, both ways round."""
     e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]]);k=np.unique(e[:,0].astype(np.int64)*n+e[:,1]);return k//n,k%n
-def heal(V,buried,E,turns=5):
+def heal(V,buried,E,wide,turns=8):
     """Points that lie under another piece (the end of a stone behind a moulding) see no light at all, and would draw a black
-    smear over the part of their stone that is seen: they take what their neighbours have."""
-    a,b=E;V=V.copy();n=len(V);good=~buried
+    smear over the part of their stone that is seen: they take what the most open of their neighbours has."""
+    a,b=E;V=V.copy();n=len(V);good=~buried;score=wide.copy()
     for _ in range(turns):
-        k=good[b];m=np.bincount(a[k],minlength=n);new=(~good)&(m>0)
-        if not new.any():break
-        for i in range(V.shape[1]):s=np.bincount(a[k],V[b[k],i],n);V[new,i]=s[new]/m[new]
-        good=good|new
+        k=good[b]&~good[a]
+        if not k.any():break
+        p,q=a[k],b[k];o=np.argsort(score[q],kind='stable');best=np.full(n,-1);best[p[o]]=q[o];new=best>=0;V[new]=V[best[new]];score[new]=score[best[new]]*.98;good=good|new
     return V
 def cube(folder,size=128):
     """The hall all round as six pictures with ever softer copies: red the fires' light, green the windows' and the beam's."""
@@ -78,9 +77,9 @@ def main():
     for n,y in made.items():
         F=np.concatenate(y.F);q=np.concatenate(y.P);k=np.linalg.norm(np.cross(q[F[:,1]]-q[F[:,0]],q[F[:,2]]-q[F[:,0]]),axis=1)>1e-9;parts[n]=(q,np.concatenate(y.N),np.concatenate(y.U),np.concatenate(y.C).copy(),F[k],np.concatenate(y.M)[k])
     # What lies buried is seen nowhere, but its neighbours are.
-    E={n:pairs(q[4],len(q[0])) for n,q in parts.items()};wide,near=(Z[k]*(PI if Z[k].max()<.4 else 1.) for k in('wide','near'));under=(near<.045)|(wide<.012);print('BURIED',int(under.sum()))
+    E={n:pairs(q[4],len(q[0])) for n,q in parts.items()};wide,near=(Z[k]*(PI if Z[k].max()<.4 else 1.) for k in('wide','near'));under=(near<.12)|(wide<.03);print('BURIED',int(under.sum()))
     for n,(i,j) in zip(names,S):
-        q=heal(np.stack([wide[i:j],near[i:j]],1),under[i:j],E[n]);k=under[i:j];wide[i:j]=np.where(k,q[:,0]*.85,wide[i:j]);near[i:j]=np.where(k,q[:,1]*.75,near[i:j])
+        q=heal(np.stack([wide[i:j],near[i:j]],1),under[i:j],E[n],wide[i:j]);k=under[i:j];wide[i:j]=np.where(k,q[:,0]*.92,wide[i:j]);near[i:j]=np.where(k,q[:,1]*.85,near[i:j])
     Z['wide'],Z['near']=wide,near
     # Openness belongs to the piece: the mean over all the places it stands in.
     for n in made:
@@ -89,7 +88,7 @@ def main():
     for n,(i,j) in zip(names,S):
         s=slice(i,j);good=e[s]>.004;R[s]=np.clip(spread(np.where(good,F[s]/np.maximum(e[s],1e-6),1.),good,parts[n][4],j-i),0,1);G[s]=Z['fired'][s]*K['fire']+F[s]*(1-w[s]/np.maximum(e[s],1e-6))
     B=Z['sky']+Z['beamed']*K['beam']*BEAM;D=Z['candle']*K['fire']
-    for n,(i,j) in zip(names,S):q=heal(np.stack([R[i:j],G[i:j],B[i:j],D[i:j]],1),under[i:j],E[n]);R[i:j],G[i:j],B[i:j],D[i:j]=q.T
+    for n,(i,j) in zip(names,S):q=heal(np.stack([R[i:j],G[i:j],B[i:j],D[i:j]],1),under[i:j],E[n],wide[i:j]);R[i:j],G[i:j],B[i:j],D[i:j]=q.T
     top=[1.]+[float(np.percentile(x,99.95))*1.05 for x in(G,B)]+[2.];code=np.stack([R]+[np.sqrt(np.clip(x/t,0,1)) for x,t in zip((G,B,D),top[1:])],-1);code=(code*255+.5).astype(np.uint8)
     print('LIGHT',len(P),'points; tops',[round(t,4) for t in top],'means',[round(float(x.mean()),4) for x in(R,G,B,D)])
     b=open(out,'wb');b.write(b'HALL3');b.write(struct.pack('<4f',*top));b.write(struct.pack('<i',len(made)))
@@ -106,7 +105,7 @@ def main():
     fires=[(s*x,z,y) for x,y,z in hall.FIRES for s in(-1,1)];b.write(struct.pack('<i',len(fires)));[b.write(struct.pack('<3f',*x)) for x in fires]
     tips=[]
     for n,p,t,f in places:
-        for i,q in enumerate(statues.TIPS.get(n,[]) if n in('Ward','Judge','Broken') else dressing.LIGHTS[:12] if n=='Chandelier' else []):
+        for i,q in enumerate(statues.TIPS.get(n,[]) if n in('Ward','Judge','Broken','Throne') else dressing.LIGHTS[:12] if n=='Chandelier' else []):
             if n=='Chandelier' and i%3:continue
             q=A(q,float)*(A([-1.,1,1]) if f else 1);c,s=math.cos(t),math.sin(t);tips.append((q[0]*c-q[1]*s+p[0],q[2]+p[2],q[0]*s+q[1]*c+p[1]))
     b.write(struct.pack('<i',len(tips)));[b.write(struct.pack('<3f',*x)) for x in tips]

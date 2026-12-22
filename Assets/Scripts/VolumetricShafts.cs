@@ -179,7 +179,8 @@ public sealed class VolumetricShafts : MonoBehaviour
             // The entrance: daylight in through the arch the party came in by.
             if(i==0)Add(t,i,1,t.TransformPoint(new Vector3(0,.2f,-r.length*.5f+5)),1.6f,null);
             // The throne hall's high window.
-            if(i==plan.boss)foreach(var l in t.GetComponentsInChildren<Light>(true))if(l.name=="High window")Add(t,i,2,t.TransformPoint(new Vector3(0,0,8)),2.6f,l);
+            // (The Last Sovereign's hall draws its own: ThroneHall.)
+            if(i==plan.boss && !t.GetComponent<ThroneHall>())foreach(var l in t.GetComponentsInChildren<Light>(true))if(l.name=="High window")Add(t,i,2,t.TransformPoint(new Vector3(0,0,8)),2.6f,l);
         }
         builtRooms=plan.rooms.Count;
     }

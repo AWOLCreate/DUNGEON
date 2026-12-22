@@ -1,7 +1,7 @@
 # What hangs in the hall and what has fallen: banners on the piers, crowns of iron that carried the lights, broken stone.
 import numpy as np,math
 from masonry import *
-from statues import candles
+from statues import candles,nets
 from throne import sword
 def banner(seed,torn):
     """Heavy cloth on a bronze rod, facing -y, its top at 0; 1.5 m wide. The emblem is drawn by the material: the cloth's own
@@ -41,6 +41,25 @@ def make_chandelier():
         for i in range(n):
             o=p+D*(i+.5);u,v=(x,z) if i%2 else (z,x);th=np.linspace(0,2*PI,9);P=o+ax*(np.sin(th)*l*.62)[:,None]+u*(np.cos(th)*.038)[:,None];mould(y,P,v,unit(P-o+ax*0),[(-.010,-.010),(.010,-.010),(.010,.010),(-.010,.010),(-.010,-.010)],length=9,bevel=.0005,mat='Iron',wear=1)
     turned(y,(0,0,2.45),[(0,0),(.05,.02),(.13,.10),(.15,.16),(.10,.21),(.035,.25),(.022,.30),(.022,6.2)],10,'Bronze',wear=1);return y
+def boulder(y,o,size,seed,cells=9,tone=None):
+    """A dressed block that fell from the vault: it still has some of its faces, the rest is broken. Grown from the planes that
+    bound it, so it is closed all round; its lowest point rests at o."""
+    r=np.random.default_rng(seed);h=A(size,float)/2;s=float(h.min())*2;Q=np.linalg.qr(np.eye(3)+r.normal(size=(3,3))*.42)[0];Q=Q*np.sign(np.diag(Q))[None];Q=Q if np.linalg.det(Q)>0 else -Q
+    n=[];d=[];k=[]
+    for a in range(3):
+        for e in(-1,1):q=np.eye(3)[a]*e+r.normal(0,.05,3);n.append(unit(q));d.append(h[a]);k.append(.0)
+    # Corners and an edge or two are gone; there it is rough.
+    for i in range(int(r.integers(4,8))):
+        c=r.choice([-1,1],3)*h;c[int(r.integers(3))]*=r.uniform(.1,1);q=unit(c/h+r.normal(0,.35,3));n.append(q);d.append(float(np.abs(q)@h)*r.uniform(.62,.86));k.append(1.)
+    n,d,k=A(n),A(d),A(k);waves=[(unit(r.normal(size=3))*(2.2*1.75**i)/s,r.uniform(0,6),.055/1.6**i) for i in range(5)]
+    def solid(p):
+        w=sum(np.sin(p@a+b)*c for a,b,c in waves)*s;g=p@n.T-d+(w[...,None]*(.12+k));m=g.max(-1);t=.022*s+.004;return m+t*np.log(np.exp((g-m[...,None])/t).sum(-1))
+    cell=float(h.max())*2.2/cells;lo=-h*1.12-cell;N=np.ceil(h*2.24/cell).astype(int)+3;G=np.stack(np.meshgrid(*[np.arange(x)*cell+l for x,l in zip(N,lo)],indexing='ij'),-1);V,F=nets(solid(G),lo,cell);e=np.eye(3)*s*.012
+    way=lambda p:unit(np.stack([solid(p+x)-solid(p-x) for x in e],-1))
+    for _ in range(3):V=V-way(V)*np.clip(solid(V),-cell*.4,cell*.4)[:,None]*.9
+    W=way(V);a=np.abs(W);j=np.argmax(a,1);U=np.where((j==0)[:,None],V[:,[1,2]],np.where((j==1)[:,None],V[:,[0,2]],V[:,[0,1]]));g=V@n.T-d;rough_=k[np.argmax(g,1)];tone=y.tone() if tone is None else tone
+    T=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]);P=V@Q.T;M=W@Q.T;c=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]);T=np.where((np.sum(c*M[T].mean(1),1)<0)[:,None],T[:,::-1],T);edge=np.clip(1.25-np.sort(g,1)[:,-1:]/(.05*s)+np.sort(g,1)[:,-2:-1]/(.05*s),0,1)[:,0]
+    P[:,2]-=P[:,2].min();y.add(P+A(o,float),M,U+y.home()[0],np.stack([np.clip(.15+.75*edge+.25*rough_,0,1),np.full(len(P),tone+.0)],1),T,'Stone')
 def rock(y,o,size,seed,mat='Stone',tone=None,bevel=.03):
     """A block that has fallen: turned every way, its corners knocked off."""
     r=np.random.default_rng(seed);Q=np.linalg.qr(r.normal(size=(3,3)))[0];Q=Q if np.linalg.det(Q)>0 else -Q;Q=np.linalg.qr(np.eye(3)+(Q-np.eye(3))*.55)[0];w,d,h=size;tone=y.tone() if tone is None else tone;o=A(o,float);jig=r.uniform(-.12,.12,(8,3))*min(size)
@@ -50,13 +69,22 @@ def rock(y,o,size,seed,mat='Stone',tone=None,bevel=.03):
     return C[:,2].min()
 def rubble(name,seed,n,spread,swords=0):
     """Broken stone heaped towards +y (the wall): what is large lies at the back and under."""
-    y=Yard(name,seed);r=y.r
+    y=Yard(name,seed);r=y.r;laid=[]
     for i in range(n):
-        s=(.62 if i<2 else .40 if i<6 else .17)*r.uniform(.75,1.25);a=r.normal(0,.5)*spread[0];b=min(.10,-abs(r.normal(0,.55))*spread[1]*(1.6 if s<.3 else .7)+.2);t=(s,s*r.uniform(.6,.95),s*r.uniform(.45,.75));z=t[2]*.42+(.26*max(0,1-abs(b)/.6)*max(0,1-abs(a)/spread[0]) if i>5 else 0);rock(y,(a,b,z),t,seed*100+i,bevel=.05*s+.006)
+        # Large ones first, against the wall; what comes later finds its place on or beside them.
+        s=(.66 if i<2 else .42 if i<6 else .19)*r.uniform(.75,1.2)
+        for _ in range(30):
+            a=r.normal(0,.5)*spread[0];b=min(.12,-abs(r.normal(0,.6))*spread[1]*(1.7 if s<.3 else .75)+.2)
+            if all(math.hypot(a-p,b-q)>(s+w)*.44 for p,q,w,_ in laid if w>.3 or s>.3):break
+        up=max([0.]+[h*.72*(1-math.hypot(a-p,b-q)/(w*.62)) for p,q,w,h in laid if math.hypot(a-p,b-q)<w*.62]);t=(s,s*r.uniform(.62,.95),s*r.uniform(.45,.75));boulder(y,(a,b,up-.02*s-.004),t,seed*100+i,cells=11 if i<2 else 9 if i<6 else 6);laid.append((a,b,s,t[2]))
     # Dust and chips.
     for i in range(n*3):
-        a,b=r.normal(0,.62)*spread[0],-abs(r.normal(0,.8))*spread[1]+.2;s=r.uniform(.03,.085);D=A([(1,0,-.2),(-.5,.87,-.2),(-.5,-.87,-.2),(0,0,.8)])*s*r.uniform(.6,1.3,(4,1));c,k=math.cos(i),math.sin(i);D=D@A([[c,k,0],[-k,c,0],[0,0,1]])+A([a,b,.2*s])
-        for f in((0,1,3),(1,2,3),(2,0,3)):q=D[list(f)];nn=unit(np.cross(q[1]-q[0],q[2]-q[0]));y.add(q,nn,q[:,:2]*3+i,(.5,.6),[(0,1,2)],'Stone')
+        a,b=r.normal(0,.62)*spread[0],-abs(r.normal(0,.8))*spread[1]+.2;s=r.uniform(.022,.07);Q=np.linalg.qr(np.eye(3)+r.normal(size=(3,3))*.35)[0];Q=Q*np.sign(np.diag(Q))[None];c,k=math.cos(i*2.4),math.sin(i*2.4)
+        # A flake: a flat lump with six uneven sides.
+        D=A([(x,yy,z) for x in(-1,1) for yy in(-1,1) for z in(-1,1)])*A([1,r.uniform(.5,.9),r.uniform(.22,.5)])*s*r.uniform(.45,1.1,(8,3));D=D@Q.T@A([[c,k,0],[-k,c,0],[0,0,1]]);D[:,2]-=D[:,2].min()+.12*s;D+=A([a,b,0]);t=r.uniform(.4,.6)
+        for f in((0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6),(0,1,3,2),(4,6,7,5)):
+            q=D[list(f)];nn=unit(np.cross(q[2]-q[0],q[3]-q[1]));m=q.mean(0)-D.mean(0);q,nn=(q,nn) if nn@m>0 else (q[::-1],-nn)
+            if nn[2]>-.6:y.add(q,np.broadcast_to(nn,(4,3)),q[:,:2]*2+i,(.35,t),[(0,1,2),(0,2,3)],'Stone')
     for i in range(swords):
         a=r.uniform(-.7,.7)*spread[0];d=unit(v3(r.uniform(-.5,.5),r.uniform(-.3,.5),1));sword(y,v3(a,-.35-.3*i,-.55),d*-1 if False else d,1.3,.06)
     return y

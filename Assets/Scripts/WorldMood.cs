@@ -59,7 +59,8 @@ public sealed class WorldMood : MonoBehaviour
         ["buried"]  =M("2e2a24","2a2218","120e0a","ffd6a0",.5f,"231a10",.026f,"ffeedb",2,16,1.0f,.33f,0,"0a0602"),
         ["crimson"] =M("3a2020","2c1414","120707","ff8a70",.5f,"2a0b08",.028f,"ffd8d2",10,20,1.2f,.4f,.2f,"1a0202"),
         ["abyss"]   =M("1c2238","121628","06070c","a8b8ff",.45f,"070a16",.032f,"d8e2ff",-12,22,1.1f,.45f,0,"02030c"),
-        ["throne"]  =M("1e2a42","151c2e","07080e","c8d8ff",.5f,"0a1222",.022f,"dce6ff",-4,24,1.6f,.42f,0,"02040e"),
+        // The throne hall is sixty metres long and its end is to be seen from its door: clear air (its haze is the moonbeam).
+        ["throne"]  =M("1e2a42","151c2e","07080e","c8d8ff",.5f,"0a1222",.0085f,"dce6ff",-4,20,1.6f,.38f,0,"02040e"),
         // Hollowdeep
         // Hollowdeep, from the region table in Art/PhaseX/Lighting/HollowdeepMood.md (the lighting review, spec 167).
         ["works"]   =M("29211a","1a140f","0a0805","ffb04a",.5f,"382b1f",.020f,"ffecd6",6,14,1.0f,.3f,0,"0a0602"),

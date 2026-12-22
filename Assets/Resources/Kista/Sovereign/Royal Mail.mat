@@ -37,7 +37,7 @@ Material:
     - _BumpScale: 1
     - _Calm: 0
     - _Coat: 0
-    - _Cull: 2
+    - _Cull: 0
     - _Dust: 1
     - _Hall: 1.2
     - _Inner: 0
