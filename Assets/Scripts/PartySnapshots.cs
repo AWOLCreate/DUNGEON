@@ -190,7 +190,7 @@ public sealed partial class DungeonParty
             if(a.id==own)
             {
                 float slack=local.GetComponent<CombatController>().Slack;
-                if(teleport!=a.warp || !(local.TryGetComponent<CampfireSeat>(out var sat) && sat.Index>=0) && (a.pos-local.transform.position).sqrMagnitude>slack*slack)
+                if(teleport!=a.warp || !(local.TryGetComponent<CampfireSeat>(out var sat) && sat.Busy) && (a.pos-local.transform.position).sqrMagnitude>slack*slack)
                 {
                     var cc=local.GetComponent<CharacterController>();
                     bool active=cc.enabled;cc.enabled=false;local.transform.position=a.pos;
