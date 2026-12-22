@@ -767,7 +767,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
             GUI.DrawTexture(new Rect(x+4,y+21,148*Life.HealthPercent,3),Texture2D.whiteTexture);
         }
         GUI.color=saved;
-        posture.Meter(x+4,y+26,148,debug);
+        // A boss with a hall has his on the boss bar.
+        if(data.tribe!=Tribe.Colossus || debug)posture.Meter(x+4,y+26,148,debug);
         // Health and posture bars only (section 22): no words over a creature. Armour is heard and seen as it sets in
         // (Attack), an unblockable wind-up glows crimson (UnblockableGlow) and an opening carries the skull (ExecutionMark).
         GUI.color=saved;

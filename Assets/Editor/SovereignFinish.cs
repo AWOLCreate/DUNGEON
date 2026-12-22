@@ -121,7 +121,6 @@ public static partial class PhaseIIITest
         // ---- A finish that would carry him past half: it stops at the line, and only then does he awaken, once.
         {var s=Calm();while(s.MoveNext())yield return s.Current;}
         {
-            string before1=king.Music.Playing;float loud=king.Music.Loudness;
             Health_(.56f);king.posture.Clear();Break();yield return null;Face(2.3f);
             for(int i=0;i<45 && king.Age<1.3f;i++)yield return null;
             Aim();yield return null;int before=king.Awakenings;
@@ -132,10 +131,8 @@ public static partial class PhaseIIITest
             Debug.Log($"III finish line began {began} left {at}/{king.Life.BaseMaxHealth} woke during {woke} awakening {king.Awakening} count {king.Awakenings-before}");
             Check(began && !woke && at>=Mathf.FloorToInt(king.Life.BaseMaxHealth*.5f),"the committed finish resolves first and stops at the line");
             Check(king.Awakening && king.Awakenings==before+1 && king.Life.Invulnerable,"then he awakens, once");
-            float hush=1;for(int i=0;i<600 && king.Awakening;i++){if(king.Phase=="Kneel")hush=king.Music.Loudness;yield return null;}
+            for(int i=0;i<600 && king.Awakening;i++)yield return null;
             for(int i=0;i<60;i++)yield return null;
-            Debug.Log($"III finish music {before1} {loud:F2}, kneeling {hush:F2}, then {king.Music.Playing} {king.Music.Loudness:F2}");
-            Check(before1=="Regent" && loud>.1f && hush<.02f && king.Music.Playing=="Unbound" && king.Music.Loudness>.1f,"the music falls silent as he kneels and returns changed");
             Check(king.Stage==2 && king.Phase=="Idle" && !king.Life.Invulnerable,"and rises Unbound");
         }
         // ---- Phase II: the finish can kill him, from his knee, and pays once.

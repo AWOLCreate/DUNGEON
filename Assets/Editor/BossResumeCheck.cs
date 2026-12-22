@@ -162,7 +162,8 @@ public static class BossResumeCheck
         if(!seen.fallen)
         {
             Ok(!w.plan.defeated && life && !life.IsDead && life.CurrentHealth==life.maxHealth,$"a fight not finished starts over: {Phase(w)}, {life?.CurrentHealth} of {life?.maxHealth}");
-            Ok(Tune(w)=="",$"and no music plays before it does ({Tune(w)})");
+            // He who is continued inside the throne hall finds the king getting up, and that has a piece of its own.
+            Ok(Tune(w)=="" || Phase(w)=="Rise" && Tune(w)=="Rise",$"and no music of a fight plays before it does ({Tune(w)})");
             yield break;
         }
         bool gone=Case=="carved" && seen.which=="hollowdeep";

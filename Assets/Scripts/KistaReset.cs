@@ -46,7 +46,7 @@ public sealed partial class KistaSovereign
         hull.enabled=false;Volumes.enabled=false;
         world.plan.awake=false;
         for(int i=0;i<7;i++)motion.Play("Throne",0);
-        AudioCuePlayer.Play("Toll",transform.position,Bus.World,.5f);
+        RoyalVoice.Say("KingBell",transform.position+Vector3.up*3,.4f,Bus.World);
         Resets++;
         return true;
     }

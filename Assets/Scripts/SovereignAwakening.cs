@@ -24,7 +24,7 @@ public sealed partial class KistaSovereign
         Life.Invulnerable=true;
         shell=RoyalShell.Round(transform,transform.position);
         RoyalHazard.Share("shell","",transform.position,4.5f);
-        AudioCuePlayer.Play("Toll",transform.position,Bus.Voices,.9f);
+        RoyalVoice.Say("KingBell",RoyalVoice.Near(transform.position+Vector3.up*3,5),1,Bus.Voices,8,0,true);
     }
     void Unshell()
     {
@@ -42,12 +42,8 @@ public sealed partial class KistaSovereign
             motion.Play("Kneel",Age/length,1,.25f);
             float hush=Mathf.Clamp01((Age-.3f)/.7f);
             AudioCuePlayer.Quiet(hush);KistaWorld.RoyalSurge=-.62f*hush;
-            if(Mark(1.02f))
-            {
-                var tip=motion.Point("Tip");tip.y=transform.position.y;
-                AudioCuePlayer.Play("Break",tip,Bus.Attacks,.9f);
-                Dust(tip,14,.8f);Dust(transform.position,10,.5f);
-            }
+            if(Mark(.89f)){var tip=motion.Point("Tip");tip.y=transform.position.y;Dust(tip,14,.8f);}
+            if(Mark(.99f))Dust(transform.position,10,.5f);
             if(Age>=length){Enter("Awaken");cue=0;}
             return;
         }
@@ -63,8 +59,6 @@ public sealed partial class KistaSovereign
         {
             light.Ignite(true);Volumes.GapsOpen=true;
             RoyalHazard.Share("surge","",transform.position,1);
-            AudioCuePlayer.Play("Fracture",motion.Point("Core"),Bus.Attacks,.9f);
-            AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.96f);
             for(int i=0;i<5;i++)HuntCue.Burst(motion.Point("Core"),new(.4f,.75f,1),8,Quaternion.Euler(-20,i*40-80,0)*transform.forward*2.4f);
             RoyalBloom.Run(transform.position+Vector3.up*.03f,.6f,11,1.25f,1.15f,1.25f);
         }
@@ -74,7 +68,6 @@ public sealed partial class KistaSovereign
         if(Mark(2.2f))
         {
             var tip=motion.Point("Tip");
-            AudioCuePlayer.Play("Scrape",tip,Bus.Attacks,.8f);
             HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(.4f,.75f,1),16,Vector3.up);
             Dust(new Vector3(tip.x,transform.position.y,tip.z),10,1);
         }
@@ -107,7 +100,6 @@ public sealed partial class KistaSovereign
         // He falls from wherever the last blow found him: from his knee if he was already down.
         fallen=Phase=="Break"?.05f:.35f;
         Enter("Death");cue=0;world.plan.defeated=true;world.plan.awake=false;hull.enabled=false;Volumes.enabled=false;
-        AudioCuePlayer.Play("Funeral",transform.position,Bus.Voices,.94f);
     }
     float fallen;
 }

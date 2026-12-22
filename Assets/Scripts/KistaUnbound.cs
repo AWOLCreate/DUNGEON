@@ -28,8 +28,7 @@ public sealed partial class KistaSovereign
         if(!Moment(1,Attack.startup+.03f))return;
         bool low=Attack.id=="WaveLow",rise=Attack.id=="WaveRise";
         AzureCrescent.Fire(this,Attack,transform.position+transform.forward*1.2f,transform.forward,low?.42f:rise?1.35f:1.35f,rise?-42:0,book.crescentSpeed);
-        AudioCuePlayer.Play("Slash",transform.position,Bus.Attacks,.75f);
-        if(low){Streak(8);}
+        if(low){Sparks=0;Streak(8);}
     }
     // Blades of the Fallen: the open hand calls them, the closing fist lets them go one after another.
     void Blades()
@@ -48,7 +47,7 @@ public sealed partial class KistaSovereign
         }
         for(int i=0;i<spots.Count;i++)
             FallenBlade.Drop(this,Attack,spots[i],Mathf.Max(book.bladeWarning,1.45f*Attack.startup-Age)+book.bladeGap*i,book.bladeLinger);
-        AudioCuePlayer.Play("Toll",transform.position,Bus.Attacks,.6f);
+        RoyalVoice.Say("KingBell",RoyalVoice.Near(motion.Point("Core"),8),.8f,Bus.Attacks,50);
     }
     bool Ground(Vector3 at,out Vector3 floor)
     {
@@ -76,7 +75,6 @@ public sealed partial class KistaSovereign
             foreach(var lane in new[]{a,b})
                 if(lane.length>=4){KnightEcho.Summon(this,Attack,lane.from,lane.heading,lane.length,book.echoWarning,book.echoSpeed,pair);placed++;}
         }
-        AudioCuePlayer.Play("Arise",focus,Bus.Attacks,.55f);
     }
     // One of his guard, sent by the empty hand while the sword is still coming back: a single charge across the target.
     void Beckon()
@@ -91,7 +89,6 @@ public sealed partial class KistaSovereign
             if(lane.length<7)continue;
             KnightEcho.Summon(this,Attack,lane.from,lane.heading,lane.length,book.echoWarning,book.echoSpeed,null);break;
         }
-        AudioCuePlayer.Play("Arise",focus,Bus.Attacks,.45f);
     }
     // Shattered Throne: light runs through the floor, and marked panels of it split in turn. No two marked panels touch,
     // so the unmarked stone is one connected floor.
@@ -99,7 +96,7 @@ public sealed partial class KistaSovereign
     {
         if(!Moment(1,Attack.startup))return;
         var tip=motion.Point("Tip");tip.y=transform.position.y;
-        AudioCuePlayer.Play("Break",tip,Bus.Attacks,.95f);Dust(tip,16,1);
+        RoyalVoice.Say("KingPlant",tip,1,Bus.Attacks,12);Dust(tip,16,1);
         RoyalBloom.Run(tip+Vector3.up*.03f,.4f,13,1.15f,.5f,.8f);
         const float grid=3.2f;
         var cells=new List<Vector2Int>();spots.Clear();
@@ -123,11 +120,11 @@ public sealed partial class KistaSovereign
     {
         float rate=Attack.startup/1.7f;
         light.Blade(Age<Attack.startup+Attack.active?1:0);
-        // Three rising notes while bands of light narrow around the hilt.
+        // Bands of light narrow around the hilt, each heard as it takes, over the crown of voices that gathers (Sounding).
         for(int i=0;i<3;i++)
             if(Moment(i+1,(.35f+.42f*i)*rate))
             {
-                {var tone=AudioCuePlayer.Play("Primed",transform.position,Bus.Voices,.75f);if(tone)tone.pitch=.8f+.18f*i;}
+                RoyalVoice.Say("KingMark",motion.Point("Guard"),.35f+.1f*i,Bus.Voices,45);
                 RoyalHoop.Run(()=>motion.Point("Guard"),2.3f-.5f*i,.22f,.55f);
             }
         if(Moment(4,Attack.startup))
@@ -152,8 +149,9 @@ public sealed partial class KistaSovereign
         for(int i=0;i<book.ringOffsets.Length;i++)
             if(Moment(5+i,Attack.startup+book.ringOffsets[i]))
             {
+                // What is heard of a ring goes out with it (CoronationRing); under it the stone gives, a little more each time.
                 var tip=motion.Point("Tip");tip.y=transform.position.y;
-                AudioCuePlayer.Play("Break",tip,Bus.Attacks,.85f+.05f*i);Dust(transform.position,10,.8f);
+                RoyalVoice.Say("KingStone",tip,.6f+.1f*i,Bus.Attacks,24);Dust(transform.position,10,.8f);
             }
         // The flames gutter after the last of them and his chest stands open.
         if(Age>=Attack.startup+Attack.active)
@@ -186,7 +184,7 @@ public sealed partial class KistaSovereign
             var s=RoyalShade.Stand(false,transform.position,transform.rotation,.02f,.4f);
             if(s){s.Copy(motion);s.LateFade(.35f,.55f);Afterimages++;}
         }
-        if(moving && Time.time>=stepAt){stepAt=Time.time+.26f;Tread(1,1.4f);}
+        if(moving && Time.time>=stepAt){stepAt=Time.time+.26f;RoyalVoice.Say("KingShade",transform.position,.5f,Bus.Attacks,60);Dust(transform.position,11,.7f);}
         if(empty)light.Blade(.1f);
     }
 }

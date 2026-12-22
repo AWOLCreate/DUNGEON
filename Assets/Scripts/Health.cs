@@ -229,7 +229,7 @@ public class Health : MonoBehaviour
             carvable.EnableCarving();
         }
 
-        if(!TryGetComponent<MonsterBrain>(out _))AudioCuePlayer.Play("Fall",transform.position,Bus.Combat);
+        if(!string.IsNullOrEmpty(Cry) && !TryGetComponent<MonsterBrain>(out _))AudioCuePlayer.Play("Fall",transform.position,Bus.Combat);
         Died?.Invoke();
     }
 

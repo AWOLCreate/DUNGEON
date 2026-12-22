@@ -24,7 +24,7 @@ public sealed partial class CombatController
             float mine=c.ClashStrength,theirs=blow.clash;
             var result=Mathf.Abs(mine-theirs)<rules.clashMargin?ClashResult.Equal:mine>theirs?ClashResult.Won:ClashResult.Lost;
             c.Clashes++;c.LastClash=result;
-            AudioCuePlayer.Play(c.Weapon?"ClashSteel":"ClashFist",point,Bus.Combat,.75f,false,18);
+            AudioCuePlayer.Play(c.Weapon?"ClashSteel":"ClashFist",point,Bus.Combat,.75f,false,18);RoyalVoice.Say("KingArmor",point,.5f*king.Weight,Bus.Combat,60);
             HuntCue.Burst(point,new Color(.75f,.92f,1),result==ClashResult.Lost?12:22,Vector3.up*.3f);
             c.WearWeapon(rules.wearClash);c.Stop(rules.stopClash);
             c.Signal(result==ClashResult.Equal?"Clash":result==ClashResult.Won?"Clash won":"Overpowered");
