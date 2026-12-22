@@ -27,7 +27,7 @@ public static class CoreSet
     }
     // Ash is the bed of a burning fire: its material glows. Slate, shadowed boxes and lettering use the same surface cold,
     // as a copy of its own; the shared material stays as it is.
-    static Material cold;
+    static Material cold,glass;
     static void Cool(string model,GameObject o)
     {
         if(model.StartsWith("Smith"))return;
@@ -36,6 +36,12 @@ public static class CoreSet
             var mats=r.sharedMaterials;bool any=false;
             for(int i=0;i<mats.Length;i++)
             {
+                if(mats[i] && mats[i].name=="Crystal" && model=="InkPot")
+                {
+                    // The pot is dark glass, not a lit crystal.
+                    if(!glass){glass=new Material(mats[i]){name="Ink glass"};glass.DisableKeyword("_EMISSION");glass.SetColor("_EmissionColor",Color.black);glass.SetColor("_BaseColor",new Color(.07f,.09f,.13f));}
+                    mats[i]=glass;any=true;continue;
+                }
                 if(!mats[i] || mats[i].name!="Ash")continue;
                 if(!cold){cold=new Material(mats[i]){name="Cold ash"};cold.DisableKeyword("_EMISSION");cold.SetColor("_EmissionColor",Color.black);}
                 mats[i]=cold;any=true;

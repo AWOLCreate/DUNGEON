@@ -88,7 +88,8 @@ public static class WagonCheck
         Put(stop.transform.position+stop.transform.forward*-1.3f);yield return null;
         var eye=me.transform.position+Vector3.up*.6f;
         Ok(Physics.Raycast(eye,(stop.Centre-eye).normalized,out var h,3) && h.collider.GetComponentInParent<HubStop>()==stop,"looking at the stand finds it");
-        Picture("LeaveStand",w+new Vector3(-.4f,1.95f,-.4f),stop.Centre);Picture("Wagon",w+new Vector3(-6,2.4f,-5),w+Vector3.up);Picture("Stations",w+new Vector3(0,3.2f,-8),w+Vector3.up*.6f);
+        var shown=me.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).ToArray();foreach(var r in shown)r.enabled=false;
+        Picture("LeaveStand",w+new Vector3(-.4f,1.95f,-.4f),stop.Centre);Picture("Wagon",w+new Vector3(-6,2.4f,-5),w+Vector3.up);Picture("Stations",w+new Vector3(0,3.2f,-8),w+Vector3.up*.6f);foreach(var r in shown)if(r)r.enabled=true;
         int day=run.currentDay;
         // On foot, down the back: the zone only knows a body that has walked out of it.
         Put(w+new Vector3(-1.4f,.4f,-.5f));foreach(var _ in TrialWait.Seconds(.3f))yield return null;
