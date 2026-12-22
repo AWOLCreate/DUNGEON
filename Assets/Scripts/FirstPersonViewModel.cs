@@ -204,11 +204,11 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         // A staff in one hand stands close to the body's side; shown that close, its hand rested where a cast gathers it, and the
         // gathering and the release could not be seen.
         bool staff=s>0 && twoHeld<=0 && combat.Weapon && combat.Style && combat.Style.name=="MovesStaff";
-        if(staff)posed.x*=Mathf.Lerp(1.2f,1,schoolShown);
+        if(staff)posed.x*=Mathf.Lerp(1.3f,1,schoolShown);
         // A blow has more room than a guard (below), and is shown a little wider.
         float blow=s>0?action*(1-schoolShown):0;
         posed.x*=1+.24f*blow;
-        float depth=Mathf.Clamp(posed.z,Mathf.Lerp(staff?.44f:Mathf.Lerp(.36f,.3f,blow),.3f,schoolShown),.74f);
+        float depth=Mathf.Clamp(posed.z,Mathf.Lerp(staff?.46f:Mathf.Lerp(.36f,.3f,blow),.3f,schoolShown),.74f);
         // A school's gesture is wider than a guard: held to a guard's frame, the hand sat still in the lower corner
         // while the body's swept, drew back or rose (a fifth of the body's path was seen, RigCheck.Nine). While a
         // school's arms are at work the frame opens: the hand may go out to nine tenths of the way to the side edge,
@@ -489,7 +489,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         // gesture itself, so the hand in the view moves only while the body's does.
         if(!live && actor)live=actor.GetComponentInParent<LiveCharacterAnimation>()??actor.GetComponentInChildren<LiveCharacterAnimation>();
         var school=live && live.Gait!=null?live.Gait.SchoolArms:null;
-        schoolShown=school!=null?Mathf.SmoothStep(0,1,Mathf.Clamp01(school.Weight)):0;
+        // Eased, but less than fully: fully eased, the hand hurried halfway home while the body's was going slowly.
+        {float w=school!=null?Mathf.Clamp01(school.Weight):0;schoolShown=Mathf.Lerp(w,Mathf.SmoothStep(0,1,w),.7f);}
         // The weapon hand first: an off hand on the same weapon is placed from it.
         // A braced shield is led by the shield hand instead.
         bool braced=combat.Braced && carried;
