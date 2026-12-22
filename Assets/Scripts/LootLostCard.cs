@@ -2,43 +2,69 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The death screen of an expedition that wagered its pack (high stakes, RunManagerStakes.cs): what went down with you,
+// The death screen, for every death: what went down with you by DeathRules (worn, carried, and the caravan's cargo),
 // thing by thing, and what it was worth. Drawn in the game over screen's look (GameOverCutaway.cs): the slanted black band
-// with its red edge, lapis and bone, and the Ember Silhouette face beside it. DeathScreen.cs opens it and owns the button.
+// with its red edge, lapis and bone, and the character's own face before the ember sky (DeathPortrait.cs) beside it.
+// DeathScreen.cs opens it and owns the button.
 // Everything is a pure function of time and size through UiGuild's two backends, so a trial photographs what is played.
 public static class LootLostCard
 {
-    public const string Title="LOOT LOST",Reason="High stakes. The pack went down with you.",ButtonLabel="RETURN TO CAMP",Hint="ENTER  return to camp";
+    public const string Title="YOU DIED";
     public const int Rows=6;
+    // Alone: the expedition is over. Party: the others go on, the things lie on the body. Fallen: a whole party down, the host
+    // brings it home.
+    public enum Mode{Alone,Party,Fallen}
     public sealed class Data
     {
+        public Mode mode;
+        public string Reason=>mode==Mode.Party?"Your party fights on.":mode==Mode.Fallen?"No one is left standing.":"The dungeon keeps everything you brought.";
+        public string ButtonLabel=>mode==Mode.Party?"KEEP WATCHING":"RETURN TO CAMP";
+        public string Hint=>mode==Mode.Party?"ENTER  keep watching":"ENTER  return to camp";
+        public string TotalLabel=>mode==Mode.Party?"AT RISK":"WORTH";
         public List<(string name,int count,int worth)> rows=new();
         public int moreThings,moreWorth,things,worth;
         public string also="",kept="";
     }
-    // What the pack held when its owner fell, dearest first. Null when nothing was at risk or nothing was carried.
-    public static Data From(Inventory bag,string bonuses)
+    // What its owner lost in falling, dearest first. In the dungeon only; elsewhere a fall costs nothing.
+    public static Data From(Inventory bag,IEnumerable<LootItemData> cargo,string bonuses,Mode mode=Mode.Alone)
     {
-        if(!bag || DeathRules.carriedLoot!=OnDeath.Lost)return null;
-        var pack=bag.items.Where(i=>i!=null && !i.equipped).ToList();
-        if(pack.Count==0)return null;
-        var d=new Data();
+        var d=new Data{mode=mode};
+        var pack=new List<LootItemData>();
+        if(bag)pack.AddRange(bag.items.Where(i=>i!=null && (i.equipped?DeathRules.equipment:DeathRules.carriedLoot)==OnDeath.Lost));
+        // The others may still bring the cargo home.
+        bool cargoGone=mode!=Mode.Party && DeathRules.caravanCargo==OnDeath.Lost;
+        int loaded=0;
+        if(cargoGone && cargo!=null)foreach(var i in cargo)if(i!=null){pack.Add(i);loaded+=Mathf.Max(1,i.quantity);}
         // The same thing carried in several stacks is one line.
         var all=pack.GroupBy(i=>i.itemName).Select(g=>(name:g.Key,count:g.Sum(i=>Mathf.Max(1,i.quantity)),worth:g.Sum(i=>Mathf.Max(0,i.value)*Mathf.Max(1,i.quantity)))).OrderByDescending(r=>r.worth).ThenBy(r=>r.name).ToList();
         d.things=all.Sum(r=>r.count);d.worth=all.Sum(r=>r.worth);
         int shown=all.Count<=Rows?all.Count:Rows-1;
         d.rows=all.Take(shown).ToList();
         d.moreThings=all.Skip(shown).Sum(r=>r.count);d.moreWorth=all.Skip(shown).Sum(r=>r.worth);
-        int worn=bag.items.Count(i=>i!=null && i.equipped);
+        if(d.things==0)d.rows.Add(("Nothing carried",0,0));
+        int worn=bag?bag.items.Count(i=>i!=null && i.equipped):0,carried=bag?bag.items.Count(i=>i!=null && !i.equipped):0,gold=bag?bag.gold:0;
+        string Pieces(int n)=>$"{n} piece{(n==1?"":"s")}";
+        var kit=DeathRules.equipment==OnDeath.Lost && DeathRules.startingGear?StartingArmory.DayOneGear():new List<LootItemData>();
+        string wake=kit.Count>0?"your starting gear: "+string.Join(", ",kit.Select(i=>i.itemName)):"";
+        if(mode==Mode.Party)
+        {
+            d.also="Your things lie on your body. The party can take them, and keeps what it takes.";
+            d.kept="Back at camp you wake at full health"+(gold>0?$" with your {gold:N0} gold":"")+(wake!=""?(gold>0?" and ":" with ")+wake:"")+"."+(DeathRules.caravanCargo==OnDeath.Lost?" If no one makes it back, the caravan's cargo is lost too.":"");
+            return d;
+        }
         var also=new List<string>();
+        if(loaded>0)also.Add($"the caravan's cargo ({loaded} thing{(loaded==1?"":"s")}, counted above)");
         if(DeathRules.purchasedBonuses==OnDeath.Lost && !string.IsNullOrWhiteSpace(bonuses))also.Add("bought bonuses ("+bonuses.Trim().TrimEnd('.')+")");
-        if(DeathRules.equipment==OnDeath.Lost)also.Add("what you wore");
+        if(DeathRules.gold==OnDeath.Lost && gold>0)also.Add($"{gold:N0} gold");
         also.Add("the day");
         d.also="Also lost: "+string.Join(", ",also)+".";
         var kept=new List<string>();
-        if(DeathRules.equipment!=OnDeath.Lost && worn>0)kept.Add($"what you wear ({worn} piece{(worn==1?"":"s")})");
-        if(bag.gold>0)kept.Add($"{bag.gold:N0} gold");kept.Add("the caravan's cargo");
-        d.kept="Kept: "+string.Join(", ",kept)+". You wake at camp at full health.";
+        if(DeathRules.equipment!=OnDeath.Lost && worn>0)kept.Add($"what you wear ({Pieces(worn)})");
+        if(DeathRules.carriedLoot!=OnDeath.Lost && carried>0)kept.Add($"what you carry ({Pieces(carried)})");
+        if(DeathRules.gold!=OnDeath.Lost && gold>0)kept.Add($"{gold:N0} gold");
+        if(!cargoGone)kept.Add("the caravan's cargo");
+        kept.Add("everything you have learned");
+        d.kept="Kept: "+string.Join(", ",kept)+". You wake at camp at full health"+(wake!=""?" in "+wake:"")+".";
         return d;
     }
 
@@ -57,6 +83,7 @@ public static class LootLostCard
     {
         if(cached!=null && cached.W==W && cached.H==H && cached.data==d)return cached;
         var L=new Layout{W=W,H=H,data=d};
+        string Reason=d.Reason,ButtonLabel=d.ButtonLabel,Hint=d.Hint;
         float s=Mathf.Min(W/1920f,H/1080f);
         float rad=Mathf.Abs(GameOverCutaway.Tilt)*Mathf.Deg2Rad,sin=Mathf.Sin(rad),cos=Mathf.Cos(rad),tan=Mathf.Tan(rad);
         float left=Mathf.Round(W*.06f),safeH=H*.9f;
@@ -80,7 +107,7 @@ public static class LootLostCard
             float noteSize=Mathf.Max(12,Mathf.Round(20*s));
             float inner=colW-2*pad-stripe;
             var nl=new List<string>(UiGuild.Lines(d.also,noteSize,false,inner,2));
-            nl.AddRange(UiGuild.Lines(d.kept,noteSize,false,inner,2));
+            nl.AddRange(UiGuild.Lines(d.kept,noteSize,false,inner,3));
             float noteH=nl.Count*UiGuild.LineHeight(noteSize),between=Mathf.Round(12*s);
             float rowsH=lines*rowH,panelH=pad+rowsH+between+totalH+between+noteH+pad;
             float buttonH=Mathf.Max(34,Mathf.Round(62*s)),buttonSize=Mathf.Round(buttonH*.42f),buttonW=GameOverCutaway.HeavyWidth(ButtonLabel,buttonSize)+80*s;
@@ -125,24 +152,29 @@ public static class LootLostCard
     }
 
     // ---- drawing. t: seconds since the card opened; ready: the button can be pressed. ----------------------------------------
-    public const float RowsAt=.42f,RowEvery=.06f;
+    public const float FaceAt=.18f,RowsAt=.42f,RowEvery=.06f;
     public static float TotalAt(Data d)=>RowsAt+RowEvery*(d.rows.Count+1)+.05f;
     public static void Draw(float t,float W,float H,Data d,bool ready)
     {
         var L=Measure(W,H,d);
         float s=L.s;
         UiGuild.Fill(new Rect(0,0,W,H),UiGuild.A(Color.Lerp(Color.black,GameOverCutaway.Deep,.55f),Mathf.Clamp01(t/.12f)));
-        // The ember face slams in from the right, cut off by a slanted black bar with a red edge.
+        // The character's face slams in from the right before the ember sky, cut off by a slanted black bar with a red edge.
         float ka=GameOverCutaway.Slam(t-.05f,.1f);
-        var face=GameOverCutaway.Tex("s2_face");
-        if(ka>=0 && face)
+        if(ka>=0)
         {
             float dx=(1-ka)*W*.5f,x=L.artX-H*.17f,w=W-x;
-            // The picture's right part (the face), cropped to the panel without stretching.
-            float aspect=(float)face.width/face.height,show=Mathf.Min(1,w/(H*aspect)),h=H;
-            if(w>H*aspect)h=w/aspect;
-            UiGuild.Draw(new Rect(x+dx,(H-h)*.5f,w,h),face,new Rect(1-show,0,show,1),Color.white);
+            UiGuild.Draw(new Rect(x+dx,0,w,H),DeathPortrait.Sky,new Rect(0,0,1,1),Color.white);
             UiGuild.Fill(new Rect(x+dx,0,w,H),UiGuild.A(Color.black,.18f));
+            // The picture is as high as the screen, its middle over the middle of what the bar leaves open, cut at the screen's edge.
+            float kf=GameOverCutaway.Slam(t-FaceAt,.12f);
+            if(kf>=0 && DeathPortrait.Face is Texture face && face)
+            {
+                dx=(1-kf)*W*.5f;
+                float fw=H*face.width/face.height,fx=(L.artX+W)*.5f+H*.02f-fw*.5f,shown=Mathf.Clamp01((W-fx-Mathf.Min(dx,0))/fw);
+                UiGuild.Draw(new Rect(fx+dx,0,fw*shown,H),face,new Rect(0,0,shown,1),Color.white);
+                dx=(1-ka)*W*.5f;
+            }
             var keep=UiGuild.Matrix;var shear=Matrix4x4.identity;shear.m01=GameOverCutaway.Lean;
             UiGuild.Matrix=keep*Matrix4x4.Translate(new Vector3(0,H*.5f,0))*shear*Matrix4x4.Translate(new Vector3(0,-H*.5f,0));
             var back=Color.Lerp(Color.black,GameOverCutaway.Deep,.55f);
@@ -173,7 +205,7 @@ public static class LootLostCard
             UiGuild.Matrix=keep;
         }
         float kr=GameOverCutaway.Slam(t-.26f);
-        if(kr>=0)GameOverCutaway.HeavyText(L.reason.center.x-(1-kr)*W*.7f,L.reason.y,Reason,L.reasonSize,GameOverCutaway.Cyan,0);
+        if(kr>=0)GameOverCutaway.HeavyText(L.reason.center.x-(1-kr)*W*.7f,L.reason.y,d.Reason,L.reasonSize,GameOverCutaway.Cyan,0);
         float kp=GameOverCutaway.Slam(t-.32f);
         if(kp>=0)
         {
@@ -201,7 +233,7 @@ public static class LootLostCard
         if(kw>=0)
         {
             UiGuild.Fill(new Rect(L.total.x,L.total.y-Mathf.Round(6*s),L.total.width*Mathf.Clamp01(kw),Mathf.Max(2,Mathf.Round(3*s))),GameOverCutaway.Red);
-            GameOverCutaway.HeavyText(L.total.x+L.totalSize*.12f,L.total.y+Mathf.Round(L.totalSize*.294f),"WORTH",L.totalSize*.7f,GameOverCutaway.Cyan,-1);
+            GameOverCutaway.HeavyText(L.total.x+L.totalSize*.12f,L.total.y+Mathf.Round(L.totalSize*.294f),d.TotalLabel,L.totalSize*.7f,GameOverCutaway.Cyan,-1);
             // Counted up in a third of a second.
             int worth=Mathf.RoundToInt(d.worth*Mathf.Clamp01((t-at)/.35f));
             GameOverCutaway.HeavyText(L.total.xMax-L.totalSize*.15f,L.total.y,$"{worth:N0}g",L.totalSize,UiGuild.Sun,1);
@@ -215,8 +247,8 @@ public static class LootLostCard
         float kc=GameOverCutaway.Slam(t-at-.2f);
         if(kc>=0)
         {
-            GameOverCutaway.Plate(new Rect(L.button.x-(1-kc)*W*.6f,L.button.y,L.button.width,L.button.height),true,ready,ButtonLabel,L.buttonSize);
-            UiGuild.Text(L.hint.x,L.hint.y,Hint,L.hintSize,UiGuild.A(UiGuild.Silver,ready?.9f:.4f));
+            GameOverCutaway.Plate(new Rect(L.button.x-(1-kc)*W*.6f,L.button.y,L.button.width,L.button.height),true,ready,d.ButtonLabel,L.buttonSize);
+            UiGuild.Text(L.hint.x,L.hint.y,d.Hint,L.hintSize,UiGuild.A(UiGuild.Silver,ready?.9f:.4f));
         }
     }
 }

@@ -324,6 +324,13 @@ public class Health : MonoBehaviour
         damageFlashRoutine = StartCoroutine(DamageFlashRoutine());
     }
 
+    // For a picture of this body (DeathPortrait): the flush of the last blow is over at once.
+    public void EndDamageFlash()
+    {
+        if(damageFlashRoutine==null)return;
+        StopCoroutine(damageFlashRoutine);damageFlashRoutine=null;RestoreRendererColors();
+    }
+
     private IEnumerator DamageFlashRoutine()
     {
         // The hit shows as a flush that dies away in three steps over the same time. A body painted one flat red for the whole

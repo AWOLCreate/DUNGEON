@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// The older death rule (DeathRules.everything off), which the high-stakes wager belongs to; DeathCheck covers the rule in force.
 // Build queue item 1, loot risk on death, in play: the toggle is at the expedition table and off by default; an
 // expedition set out with it loses the carried pack on a solo death (listed under Lost on the death screen), also when
 // the game is closed on the death screen; worn gear and caravan cargo stay; the next expedition without it keeps the
@@ -47,7 +48,7 @@ public static class StakesCheck
         }
         try{job??=Play();if(job.MoveNext())return;}
         catch(Exception ex){Debug.LogException(ex);errors++;}
-        SaveVault.FolderOverride=null;SaveVault.Enabled=wasEnabled;DeathRules.Reset();
+        SaveVault.FolderOverride=null;SaveVault.Enabled=wasEnabled;DeathRules.everything=true;DeathRules.Reset();
         SessionState.SetBool(Key,false);
         EditorApplication.update-=Tick;
         Debug.Log($"STAKES results {count} checks, {errors} failures");
@@ -63,6 +64,9 @@ public static class StakesCheck
         foreach(var _ in Wait(2))yield return null;
         var rm=RunManager.Instance;
         Ok(rm && RunManager.Solo && Bag,"a solo player at camp");
+        rm.HighStakesChosen=true;
+        Ok(!rm.HighStakesChosen && !RunManager.HighStakesOffered,"with everything lost on every death, the wager is not offered");
+        DeathRules.everything=false;DeathRules.Reset();
         Ok(!rm.HighStakesChosen && !rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept,"high stakes is off unless chosen, and the pack is kept by default");
 
         // ---- An expedition with high stakes, lost on a death the game is closed on. ----
@@ -76,8 +80,8 @@ public static class StakesCheck
         Ok(rm.HighStakesLive && !rm.HighStakesChosen && DeathRules.carriedLoot==OnDeath.Lost,"the expedition set out with high stakes (the choice goes back to off for the next)");
         var carried=Bag.items.Count(i=>i!=null && !i.equipped);var worn=Bag.items.Count(i=>i!=null && i.equipped);
         Ok(carried>0 && Bag.items.Any(i=>i!=null && i.itemName=="Stakes gem"),$"carrying loot into the dungeon ({carried} carried, {worn} worn)");
-        DeathScreen.Lines("",Bag,out var lost,out var kept);
-        Ok(lost.Contains("What you carry") && kept.Contains("What you wear"),$"the death screen lists the carried pack under Lost (lost: {lost} kept: {kept})");
+        var card=LootLostCard.From(Bag,null,"");
+        Ok(card.things==Bag.items.Where(i=>i!=null && !i.equipped).Sum(i=>i.quantity) && (worn==0 || card.kept.Contains("what you wear")),$"the death screen lists the carried pack ({card.things} things; {card.kept})");
         var life=DungeonParty.Local<Health>();
         life.Invulnerable=false;life.TakeDamage(99999);
         foreach(var _ in TrialWait.Until(()=>DeathScreen.Showing,4f,scaled:false))yield return null;
@@ -133,9 +137,8 @@ public static class StakesCheck
         rm.GoToDungeon();
         foreach(var _ in TrialWait.RealUntil(()=>In("DungeonScene"),120f))yield return null;
         foreach(var _ in Wait(2))yield return null;
-        DeathScreen.Lines("",Bag,out lost,out kept);
-        Ok(LootLostCard.From(Bag,"")==null,"without the wager there is no loot-lost card");
-        Ok(!rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept && kept.Contains("What you carry"),$"an expedition without it keeps loot again (kept: {kept})");
+        card=LootLostCard.From(Bag,null,"");
+        Ok(!rm.HighStakesLive && DeathRules.carriedLoot==OnDeath.Kept && card.things==0 && card.kept.Contains("what you carry"),$"an expedition without it keeps loot again ({card.kept})");
         rm.GoToCamp();
         foreach(var _ in TrialWait.RealUntil(()=>In("CampScene"),90f))yield return null;
         foreach(var _ in Wait(1.5f))yield return null;

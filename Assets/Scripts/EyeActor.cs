@@ -108,6 +108,8 @@ public sealed class EyeActor : MonoBehaviour
         if(!body.isVisible)return;
         Draw(pose);
     }
+    // For a picture of this face taken while no camera sees the wearer (DeathPortrait): the eyes as they are this moment.
+    public void Redraw(){if(mesh)Draw(Mind.Now);}
     void Read(float turn)
     {
         var s=EyeSense.Calm;s.headTurn=turn;

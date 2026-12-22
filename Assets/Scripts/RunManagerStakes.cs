@@ -5,6 +5,9 @@ using UnityEngine.SceneManagement;
 
 // RunManager's share of build queue items 1 and 2 (December 20, 2026).
 //
+// Since December 22, 2026 every death in the dungeon costs the pack (DeathRules.everything), so there is nothing left to
+// wager: the toggle is not offered. Everything below stands for the older rule and comes back with it.
+//
 // Item 1, loot risk on death. A high-stakes toggle at the expedition table, beside the difficulty tier. Off by default,
 // solo only, and it lasts one expedition: on it, a death loses everything carried in the pack (DeathRules.carriedLoot),
 // not only the bonuses bought at the guild. What is worn, and what was already loaded into the caravan's cargo, is never
@@ -24,7 +27,8 @@ public partial class RunManager
     [SerializeField] private bool highStakesChosen;
     [SerializeField] private bool highStakesLive;
     // Chosen at the table for the next expedition. Solo only: in a party a death is shared (see DungeonParty).
-    public bool HighStakesChosen{get=>highStakesChosen && Solo;set=>highStakesChosen=value && Solo;}
+    public bool HighStakesChosen{get=>highStakesChosen && Solo && HighStakesOffered;set=>highStakesChosen=value && Solo && HighStakesOffered;}
+    public static bool HighStakesOffered=>!DeathRules.everything;
     public bool HighStakesLive=>highStakesLive;
     public static string HighStakesTerms=>
         $"Die and you lose your whole pack, not only the guild's bonuses. Carry it out alive and it is worth {Mathf.RoundToInt(HighStakesBonus*100)}% more. Worn gear and caravan cargo stay safe.";
@@ -32,7 +36,7 @@ public partial class RunManager
     // Camp to dungeon: the expedition takes the table's choice, and the choice goes back to off for the next one.
     void BeginStakes()
     {
-        highStakesLive=highStakesChosen && Solo;
+        highStakesLive=HighStakesChosen;
         highStakesChosen=false;
         ArmStakes();
     }

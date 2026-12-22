@@ -69,6 +69,8 @@ public static class AbandonCheck
     }
     static IEnumerator<object> Play()
     {
+        // The older death rule, which this trial was written for; DeathCheck abandons an expedition by the rule in force.
+        DeathRules.everything=false;DeathRules.Reset();
         foreach(var _ in Home())yield return null;
         var rm=RunManager.Instance;var menu=SettingsMenu.Live;
         Ok(rm && RunManager.Solo && Bag && menu,"a solo player at camp, with the pause menu");
