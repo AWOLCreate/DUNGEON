@@ -29,6 +29,13 @@ public class StoneResponse
         new(2.3f,-1700,-1650,.92f,.038f),new(2.6f,-2600,-1750,.6f,.075f),
         new(1.55f,-1450,-1850,.7f,.03f),new(.85f,-1250,-2150,.66f,.016f),
         new(2.9f,-2100,-1700,.48f,.06f),new(3.4f,-1550,-1600,.74f,.07f)};
+    // The Drowned Cathedral, in the order of the first eight: high stone vaults over standing water. Longer than anything above
+    // ground, and brighter than the mines; the corridors ring, the High Altar goes on for the better part of four seconds.
+    public static StoneResponse[] Cathedral()=>new StoneResponse[]{
+        new(.12f,-4800,-5600,.5f,.009f),new(1.1f,-1750,-2300,.64f,.012f),
+        new(2.4f,-1850,-1980,.66f,.032f),new(2.0f,-1750,-2020,.58f,.04f),
+        new(2.9f,-1750,-1880,.60f,.04f),new(1.8f,-1850,-2060,.55f,.026f),
+        new(3.1f,-1700,-1820,.62f,.045f),new(3.7f,-1600,-1720,.66f,.065f)};
     public static StoneResponse For(StoneResponse[] saved,SpaceTone tone)
     {
         int i=(int)tone;
@@ -138,6 +145,8 @@ public sealed partial class KistaWorld
         var source=p+Quaternion.Euler(0,Time.time*37,0)*Vector3.forward*5+Vector3.up*2;
         string key=(region==SpaceTone.Throne || region==SpaceTone.Vigil) && !plan.defeated?"Toll":
             region==SpaceTone.Garden?"Draft":"Dust";
+        // Under the sea it is water finding its way in, the roof taking the weight, and a bell nobody rings.
+        if(CathedralPlan.Here(plan) && AudioCuePlayer.Has("CathedralDrip"))key=(region==SpaceTone.Throne || region==SpaceTone.Vigil) && !plan.defeated?"CathedralBell":Mathf.Repeat(Time.time*.37f,1)<.7f?"CathedralDrip":"CathedralGroan";
         AudioCuePlayer.Play(key,source,Bus.Environment,.15f);
     }
 }

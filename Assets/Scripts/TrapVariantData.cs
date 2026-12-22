@@ -64,6 +64,13 @@ public sealed class TrapVariantData : ScriptableObject
             case "bridge":  Set(d,.35f,0,false,StatusKind.Bleeding,1,1,-1,0,.5f,1,110,CharacterStats.Attribute.Strength,2,0);break;
             // Exotic (51D.4): grows back on its own (no charges spent), hushes rather than wounds.
             case "hushcap": Set(d,.35f,3,true,StatusKind.Silenced,1,0,30,0,.5f,1f,4,A,2.4f,0);break;
+            // The Drowned Cathedral's own. floodgate: set again by the tide, not by a clock. tollwire: held is how long its room stays
+            // under water. undertow: held is how long it pulls, threshold what must lie on it to stop it. censer: never runs down.
+            case "floodgate":Set(d,.3f,14,true,StatusKind.Wet,1,0,-1,0,.9f,1.3f,15,CharacterStats.Attribute.Strength,2.2f,0);break;
+            case "tollwire":Set(d,.3f,0,false,StatusKind.Wet,1,1,-1,0,0,1.6f,0,A,1.7f,26);break;
+            case "undertow":Set(d,.3f,5,true,StatusKind.Wet,1,0,9,0,.45f,2.6f,12,CharacterStats.Attribute.Strength,2.6f,3.4f);break;
+            case "censer":  Set(d,.25f,16,false,StatusKind.Silenced,.6f,0,-1,0,0,1.2f,0,CharacterStats.Attribute.Strength,1.8f,0);break;
+            case "shatterglass":Set(d,.3f,22,true,StatusKind.Bleeding,1,1,-1,0,.25f,4.2f,0,A,2,0);break;
             default:        Set(d,.25f,12,false,StatusKind.Bleeding,1,1,-1,0,.3f,1.2f,20,A,1.5f,0);break;
         }
     }

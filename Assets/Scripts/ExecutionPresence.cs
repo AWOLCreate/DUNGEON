@@ -184,6 +184,10 @@ public static class ExecutionPresence
         Tribe.Skeleton or Tribe.Deepcrawler=>new Color(.9f,.86f,.74f),
         Tribe.Sentinel or Tribe.Knight=>new Color(.7f,.72f,.76f),
         Tribe.Mimic=>new Color(.45f,.3f,.16f),
+        Tribe.Relicback=>new Color(.85f,.55f,.35f),
+        Tribe.VigilSaint=>new Color(.86f,.85f,.8f),
+        Tribe.Immured=>new Color(1,.45f,.12f),
+        Tribe.Votive=>new Color(.6f,.95f,.9f),
         _=>new Color(0,0,0,0)
     };
 }

@@ -65,6 +65,8 @@ public static class ExpeditionModifiers
     // Ordinary expeditions: zero to two major modifiers.
     public static int MaxMajor=2;
 
+    // Whether there is ore in the ground there. (It went by "has rooms of its own", which was the mines alone until the cathedral.)
+    public static bool Ore(string destination)=>destination=="hollowdeep";
     static bool Fits(Modifier m,string destination,bool hasMinerals,int difficulty,int rank)=>
         (m.destinations.Length==0 || m.destinations.Contains(destination)) && (!m.needsMinerals || hasMinerals) && difficulty>=m.difficulty && rank>=m.rank;
 

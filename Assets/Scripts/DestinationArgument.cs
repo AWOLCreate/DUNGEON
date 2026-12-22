@@ -12,7 +12,7 @@ public static class DestinationArgument
         int i=Array.IndexOf(args,"-destination");
         if(i<0 || i+1>=args.Length)return;
         foreach(var d in DestinationDefinition.All())
-            if(d.id==args[i+1] && d.Built)
+            if(d.id==args[i+1] && (d.Built || Debug.isDebugBuild && d.Raisable))
             {
                 DestinationDefinition.Selected=d;
                 if(Debug.isDebugBuild)DestinationDefinition.IgnoreRank=true;

@@ -14,7 +14,8 @@ public static class MonsterPoseBake
     }
     // Every creature a player build can meet (MonsterPoseBank looks for the bank beside its definition).
     public static readonly string[] Paths={"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent","Mimic/Mimic",
-        "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus"};
+        "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus",
+        "World/Cathedral/Creatures/Crab","World/Cathedral/Creatures/SeaBishop","World/Cathedral/Creatures/Relicback","World/Cathedral/Creatures/Penitent","World/Cathedral/Creatures/SluiceEel","World/Cathedral/Creatures/VigilSaint","World/Cathedral/Creatures/Immured","World/Cathedral/Creatures/Votive"};
     public static void Bake(string path)
     {
         {
@@ -24,7 +25,8 @@ public static class MonsterPoseBake
             {
                 var brain=root.GetComponent<MonsterBrain>();
                 var model=brain?brain.visual:root;
-                var joints=model.GetComponentsInChildren<Transform>();
+                // What hangs and swings, and the marks it is kept off by, are moved by TideSway and never by a clip.
+                var joints=System.Array.FindAll(model.GetComponentsInChildren<Transform>(),t=>!t.name.StartsWith("Sway") && !t.name.StartsWith("Guard_"));
                 using var buffer=new MemoryStream();
                 using var writer=new BinaryWriter(buffer);
                 writer.Write(joints.Length);

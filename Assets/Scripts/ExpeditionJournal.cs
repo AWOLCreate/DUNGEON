@@ -89,7 +89,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
             if(watched.Add(b))
             {
                 e.seen++;
-                string place=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":"The Ruins of Kista";
+                string place=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":CathedralPlan.Here(w.plan)?"The Drowned Cathedral":"The Ruins of Kista";
                 if(!e.places.Contains(place))e.places.Add(place);
                 e.habitat=string.Join(", ",e.places);
                 var life=b.Life;var def=b.data;
@@ -108,7 +108,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
             string entry=Category(item)+": "+item.definition.displayName;
             if(!Data.archive.Contains(entry)){Data.archive.Add(entry);Current.found.Add(item.definition.displayName);}
         }
-        if(w.plan.defeated && Current.bosses==0){Current.bosses=1;Current.notable.Add(w.plan.destination=="hollowdeep"?"The Iron Colossus felled":"The Sovereign felled");}
+        if(w.plan.defeated && Current.bosses==0){Current.bosses=1;Current.notable.Add(w.plan.destination switch{"hollowdeep"=>"The Iron Colossus felled",CathedralPlan.Id=>"The Sea Bishop felled",_=>"The Sovereign felled"});}
         foreach(var m in ExpeditionModifiers.Active.Where(m=>!m.known && ExpeditionModifiers.Discovered(m.id)))
         {
             string entry="Discovery: "+m.name;
@@ -140,7 +140,7 @@ public sealed class ExpeditionJournal:MonoBehaviour
         watched.Clear();rooms.Clear();held.Clear();
         var me=DungeonParty.Local<PlayerAttack>();
         if(me && me.GetComponent<Inventory>() is Inventory bag)foreach(var i in bag.items)held.Add(i);
-        Current=new Recap{destination=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":"The Ruins of Kista",expedition=expedition,outcome="In the dungeon"};
+        Current=new Recap{destination=w.plan.destination=="hollowdeep"?"The Hollowdeep Mines":CathedralPlan.Here(w.plan)?"The Drowned Cathedral":"The Ruins of Kista",expedition=expedition,outcome="In the dungeon"};
         foreach(var m in ExpeditionModifiers.Active)Current.notable.Add("Expedition: "+m.name);
     }
     void Finish()

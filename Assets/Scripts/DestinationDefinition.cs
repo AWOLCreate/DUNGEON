@@ -54,7 +54,10 @@ public sealed class DestinationDefinition:ScriptableObject
     // Developer builds only: lets the expedition table ignore guild rank until ranks and contracts exist (F6 at the table).
     public static bool IgnoreRank;
 
-    public bool Built => playable && biome && biome.kit!=null && biome.kit.Length>0 && biome.generation;
+    public bool Built => playable && Raisable;
+    // Has everything the generator needs. A destination still in development is raisable before it is charted, and only
+    // developer builds and the editor may enter it (DestinationArgument).
+    public bool Raisable => biome && biome.kit!=null && biome.kit.Length>0 && biome.generation;
     public bool Available(out string why)
     {
         why=null;

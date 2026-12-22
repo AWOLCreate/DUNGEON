@@ -88,6 +88,7 @@ public sealed partial class MonsterBrain : IExecutable
             if(Life.CurrentHealth<=floor)floor=Mathf.Max(1,Mathf.FloorToInt(Life.maxHealth*.15f));
             return Mathf.Clamp(Life.CurrentHealth-floor,0,amount);
         }
+        if(TryGetComponent<SeaBishop>(out var bishop) && bishop.Now==SeaBishop.Phase.Chapel)return Mathf.Clamp(Life.CurrentHealth-Mathf.FloorToInt(Life.maxHealth*bishop.moltAt),0,amount);
         return amount;
     }
 }

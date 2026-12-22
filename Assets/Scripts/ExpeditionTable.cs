@@ -70,7 +70,7 @@ public sealed class ExpeditionTable : MonoBehaviour
     public static string Access(DestinationDefinition map)=>map.Available(out var why)?"Open to you"+(map.requiredRank>GuildRank.F?$" (guild rank {map.requiredRank})":""):"Closed: "+why;
     public static string Word(DestinationDefinition map)
     {
-        var word=ExpeditionModifiers.Offered(map.id,map.biome && !string.IsNullOrEmpty(map.biome.architecture)).Where(m=>m.known).ToList();
+        var word=ExpeditionModifiers.Offered(map.id,ExpeditionModifiers.Ore(map.id)).Where(m=>m.known).ToList();
         return word.Count==0?"No word of anything unusual":"Word: "+string.Join(", ",word.Select(m=>m.name));
     }
     void OnGUI()

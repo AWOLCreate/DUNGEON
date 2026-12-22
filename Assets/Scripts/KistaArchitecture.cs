@@ -64,7 +64,9 @@ public sealed partial class KistaWorld
         bool cavern=lay=="Rock";
         var wall=own?(seam?"Moss":r.band>=2?"Vault":"Court"):cavern?"Moss":deep?"Vault":court?"Moss":"Court";
         bool descent=r.theme=="Gallery" && r.ports.Length>1 && r.ports[1].kind==KistaPlan.StairPort && !string.IsNullOrEmpty(r.ports[1].link);
-        if(r.theme=="Gallery")Undercroft(x,z,deep,descent,hue);
+        bool cathedral=own && CathedralPlan.Here(plan);   // its rooms lay their own floors and furniture (CathedralBuilder)
+        if(cathedral){}
+        else if(r.theme=="Gallery")Undercroft(x,z,deep,descent,hue);
         else if(lay=="Pit" || lay=="Garden")Pit(x,z,deep,wall,kind.pit,kind.minWidth>0);
         else if(lay=="Basin")Basin(x,z,deep,kind.pit);
         else Floor(r.width,r.length,0,0,0,deep);
@@ -128,6 +130,7 @@ public sealed partial class KistaWorld
                 leaves.Add(leaf.transform);
             }
         }
+        if(cathedral){RaiseCathedral(r,index,hue);return;}
         foreach(int s in new[]{-1,1})
         {
             Fire(new(3.6f*s,0,-z+1.68f),hue);
@@ -340,7 +343,8 @@ public sealed partial class KistaWorld
         var a=plan.rooms[w.a];var b=plan.rooms[w.b];
         var port=System.Array.Find(a.ports,p=>p.link==w.id);
         Begin(w.id+" "+w.style,port.floor,port.yaw);
-        bool deep=b.depth>.45f,bridge=w.style=="Bridge";
+        bool deep=b.depth>.45f,bridge=w.style=="Bridge",soaked=Soaked(w);
+        if(soaked)group.gameObject.AddComponent<SurfaceSound>().material=SurfaceSound.Surface.Water;
         var inv=Quaternion.Inverse(group.localRotation);
         int n=w.steps.Length;
         var pts=new Vector3[n];
@@ -375,6 +379,7 @@ public sealed partial class KistaWorld
             int cuts=w.style=="Stairs"?Mathf.Max(1,Mathf.CeilToInt(Mathf.Abs(v.y)/.17f)):1;
             for(int j=0;j<cuts;j++)
                 Lay(deep?"Crypt":"Flags",start,end,s0,s1,(float)j/cuts,(j+1.02f)/cuts,0,cuts>1);
+            if(soaked)Weep(start,end,s0,s1,cuts);
             foreach(int s in new[]{-1,1})
             {
                 // Outside a turn the wall runs on to the corner; inside, it stops short of it.

@@ -22,7 +22,7 @@ public sealed class VolumetricShafts : MonoBehaviour
     sealed class Shaft
     {
         public Transform root;public MeshRenderer[] shells;public ParticleSystem dust;
-        public int room;public Vector3 aim;public float radius;public int kind;   // 0 court sun, 1 entrance, 2 high window
+        public int room;public Vector3 aim;public float radius;public int kind;   // 0 court sun, 1 entrance, 2 high window, 3 fallen roof, 4 stained window
         public Light source;public float length,density=-1;
         // What was last set on it, so a frame in which nothing changed touches no renderer.
         public bool shown=true,cones=true,dustOn,hasDir;public Vector3 dir;public Color lit=new(-1,-1,-1),dustLit=new(-1,-1,-1);public ParticleSystemRenderer dustRender;
@@ -178,6 +178,9 @@ public sealed class VolumetricShafts : MonoBehaviour
             if(KistaWorld.RoofBreach(plan,i,own,out var hole,out var gap))Add(t,i,3,t.TransformPoint(hole+Vector3.up*.3f),Mathf.Min(gap.x,gap.y)*.7f,null);
             // The entrance: daylight in through the arch the party came in by.
             if(i==0)Add(t,i,1,t.TransformPoint(new Vector3(0,.2f,-r.length*.5f+5)),1.6f,null);
+            // The Drowned Cathedral: every stained window throws its colour down across the hall. The lamp behind the glass looks
+            // the way it falls (KistaWorld.Stained).
+            if(own)foreach(var l in t.GetComponentsInChildren<Light>(true))if(l.name=="Stained light")Add(t,i,4,l.transform.position-l.transform.forward*1.3f,l.range>12?2.3f:1.15f,l);
             // The throne hall's high window.
             // (The Last Sovereign's hall draws its own: ThroneHall.)
             if(i==plan.boss && !t.GetComponent<ThroneHall>())foreach(var l in t.GetComponentsInChildren<Light>(true))if(l.name=="High window")Add(t,i,2,t.TransformPoint(new Vector3(0,0,8)),2.6f,l);
@@ -229,6 +232,7 @@ public sealed class VolumetricShafts : MonoBehaviour
                 s.dir=s.kind==2?s.root.parent.TransformDirection(new Vector3(0,-1,-.55f)).normalized:(s.root.parent.forward*.8f+Vector3.down*.55f).normalized;
             }
             if(s.kind==2){dir=s.dir;colour=s.source?s.source.color:new Color(.8f,.88f,1);power=s.source && s.source.isActiveAndEnabled?.9f:0;}
+            else if(s.kind==4){dir=s.source?s.source.transform.forward:Vector3.down;colour=s.source?s.source.color:Color.white;power=s.source && s.source.isActiveAndEnabled?.9f:0;}
             else
             {
                 dir=s.kind==1?s.dir:sunDir;
@@ -236,7 +240,7 @@ public sealed class VolumetricShafts : MonoBehaviour
                 power=sunPower*(dir.y<-.25f?1:0);
             }
             if(s.density<0)s.density=Density(s.aim);float density=s.density;
-            power*=t.scattering*density*(s.kind==2?2.2f:s.kind==3?.5f:.6f);
+            power*=t.scattering*density*(s.kind==2?2.2f:s.kind==3?.5f:s.kind==4?(s.radius>2?1.8f:1.1f):.6f);
             show&=power>.002f && (s.aim-eye).sqrMagnitude<reach;
             if(s.shown!=show){s.shown=show;s.root.gameObject.SetActive(show);}
             if(!show)continue;
@@ -249,9 +253,9 @@ public sealed class VolumetricShafts : MonoBehaviour
             {
                 // From high above the spot back along the light, down to the first stone the light meets.
                 float up=s.kind==0?10:s.kind==1?4.5f:12;
-                // A roof breach is where its light comes in: the shaft starts there and follows the sun down.
-                var origin=s.kind==3?s.aim:s.aim-dir*(up/Mathf.Max(.2f,-dir.y));
-                float len=s.kind==3?14:Vector3.Distance(origin,s.aim)+1;
+                // A roof breach is where its light comes in, as a window is: the shaft starts there and follows it down.
+                bool here=s.kind is 3 or 4;var origin=here?s.aim:s.aim-dir*(up/Mathf.Max(.2f,-dir.y));
+                float len=here?(s.kind==4?26:14):Vector3.Distance(origin,s.aim)+1;
                 if(t.shadowQuality>0 && Physics.Raycast(origin+dir*.3f,dir,out var hit,len+6,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))len=hit.distance+.3f;
                 s.length=len;
                 s.root.SetPositionAndRotation(origin,Quaternion.LookRotation(dir));

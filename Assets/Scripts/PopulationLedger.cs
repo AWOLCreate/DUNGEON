@@ -186,7 +186,7 @@ public sealed class PopulationLedger : MonoBehaviour
         var den=brain.transform.parent?brain.transform.parent.GetComponent<HuntSpawner>():null;
         rec=new ActorRecord{id=nextId++,name=brain.name,tribe=brain.data.tribe,actor=brain,group=den?den.GetInstanceID():0,groupName=den?den.name:"",
             addition=den?den.addition:true,bornAt=Clock(),den=brain.transform.position,
-            unique=brain.data.tribe==Tribe.Colossus || brain.data.tribe==Tribe.Mimic || !brain.data.executable && brain.data.hp>=500};
+            unique=brain.data.tribe is Tribe.Colossus or Tribe.SeaBishop || brain.data.tribe==Tribe.Mimic || !brain.data.executable && brain.data.hp>=500};
         rec.homeRoom=rec.room=RoomGraph.RoomOf(brain.transform.position);rec.band=RoomGraph.Band(rec.homeRoom);
         actors.Add(rec);byBrain[brain]=rec;
         Note(rec);

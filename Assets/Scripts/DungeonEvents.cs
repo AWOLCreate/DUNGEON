@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
-public enum DungeonEventKind { Blackout, Passage, Hunt, Collapse, Awakening }
+public enum DungeonEventKind { Blackout, Passage, Hunt, Collapse, Awakening, Sluice, Procession }
 
 // One kind of thing that can happen to an expedition while it is under way. All of it is data.
 [System.Serializable]
@@ -43,6 +43,9 @@ public sealed class EventTuning
         new(){kind=DungeonEventKind.Hunt,title="The Hunt",weight=2,cooldown=300,most=2,duration=120,threat=35},
         new(){kind=DungeonEventKind.Collapse,title="The Collapse",weight=1,cooldown=400,most=1,threat=30,depth=.2f},
         new(){kind=DungeonEventKind.Awakening,title="The Awakening",weight=2,cooldown=300,most=2},
+        // The Drowned Cathedral's own (DungeonEventsCathedral.cs).
+        new(){kind=DungeonEventKind.Sluice,title="The Sluice Fails",weight=3,cooldown=260,most=2,duration=75,threat=15,biome="CathedralBiome"},
+        new(){kind=DungeonEventKind.Procession,title="The Procession",weight=3,cooldown=260,most=2,duration=240,biome="CathedralBiome"},
     };
     public DungeonEventDefinition For(DungeonEventKind kind){foreach(var e in events)if(e.kind==kind)return e;return null;}
 }
@@ -55,6 +58,8 @@ public sealed class DungeonEventInstance
     public float began,ends;
     public string subject="";
     public MonsterBrain hunter;
+    public CathedralTide.Pool basin;
+    public Penitent leader;
     public float nextStep;
     public bool Over;
 }
@@ -62,7 +67,7 @@ public sealed class DungeonEventInstance
 // Phase IX: the dungeon's event director. It asks the threat director whether the moment is right, picks among the events that are
 // possible just then, checks the consequences before committing to them, and remembers what happened for the rest of the expedition.
 // It warns through the world (a sound, a light, a voice), never through a notice.
-public sealed class DungeonEvents : MonoBehaviour
+public sealed partial class DungeonEvents : MonoBehaviour
 {
     public static DungeonEvents Live {get;private set;}
     public readonly List<DungeonEventInstance> Active=new();
@@ -149,6 +154,8 @@ public sealed class DungeonEvents : MonoBehaviour
             DungeonEventKind.Passage=>Passage(e,rng),
             DungeonEventKind.Hunt=>Hunt(e,rng),
             DungeonEventKind.Collapse=>Collapse(e,rng),
+            DungeonEventKind.Sluice=>Sluice(e,rng),
+            DungeonEventKind.Procession=>Procession(e,rng),
             _=>Awakening(e,rng)
         };
         if(!ok)return null;
@@ -263,6 +270,7 @@ public sealed class DungeonEvents : MonoBehaviour
     void Tend(DungeonEventInstance e)
     {
         if(e.Over)return;
+        if(e.basin!=null || e.leader){Drowned(e);return;}
         if(Time.time>=e.ends){e.Over=true;return;}
         if(e.rule.kind!=DungeonEventKind.Hunt)return;
         var b=e.hunter;

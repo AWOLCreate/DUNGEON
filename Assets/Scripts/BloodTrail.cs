@@ -159,6 +159,6 @@ public sealed class BloodTrail : MonoBehaviour
             var d=p-z.transform.position;
             if(new Vector2(d.x,d.z).sqrMagnitude<=z.radius*z.radius && Mathf.Abs(d.y)<2){zone=z;return true;}
         }
-        return ground && SurfaceSound.Of(ground)=="Water";
+        return CathedralTide.DepthAt(p)>.02f || ground && SurfaceSound.Of(ground)=="Water";
     }
 }

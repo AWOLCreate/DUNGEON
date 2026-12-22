@@ -116,7 +116,7 @@ public sealed partial class KistaWorld : MonoBehaviour
     }
     void Stage(KistaPlan prior)
     {
-        ExpeditionModifiers.Begin(plan.destination,plan.expedition,plan.seed,!string.IsNullOrEmpty(biome.architecture));
+        ExpeditionModifiers.Begin(plan.destination,plan.expedition,plan.seed,ExpeditionModifiers.Ore(plan.destination));
         ModifierSigns.Attach(this);
         ExpeditionObjectives.Attach(this);
         int rc=plan.rooms.Count,wc=plan.ways.Count,force=-1;
@@ -331,7 +331,7 @@ public sealed partial class KistaWorld : MonoBehaviour
                 }
             return;
         }
-        if(r.azure){if(i==plan.boss){if(biome.boss && biome.boss.tribe==Tribe.Colossus)CreateColossus(rooms[i]);else CreateKing(rooms[i]);}return;}
+        if(r.azure){if(i==plan.boss){if(biome.boss && biome.boss.tribe==Tribe.Colossus)CreateColossus(rooms[i]);else if(biome.boss && biome.boss.tribe==Tribe.SeaBishop)CreateBishop(rooms[i]);else CreateKing(rooms[i]);}return;}
         var rng=plan.Stream(i+888);
         // The kind by depth, with RR-008 (a new character's first day meets no Brute and every other den past the first rooms is
         // empty) and the early-campaign ramp: DenRules.BaseRank, so the forecast in the trials reads the same rule.
@@ -341,12 +341,13 @@ public sealed partial class KistaWorld : MonoBehaviour
         // A sunken room keeps its den and its spoils down in the pit; a mezzanine keeps one more piece up on the balcony.
         bool plainBiome=string.IsNullOrEmpty(biome.architecture);
         var kind=plainBiome?KistaRooms.Of(r.form):null;
-        float sink=kind==null?0:kind.rise-kind.pit;
+        float sink=kind!=null?kind.rise-kind.pit:CathedralPlan.Here(plan)?CathedralPlan.Shape(plan,i).middle:0;
         HuntSpawner keep=null;
         if(!quiet){var spawner=keep=HuntSpawner.Place(biome.residents[rank].tribe,pos+Vector3.up*sink,transform);
         spawner.monster=CreatureVariants.Pick(biome.residents[rank],r.depth,plan.day,CreatureVariants.Stream(plan.seed,plan.day,i),DungeonDarkness.IsDark(plan,i),false,out spawner.leader);spawner.name=r.id+" Watch";spawner.triggerDistance=32;spawner.count=Mathf.Max(1,denPlan.count);spawner.maximum=Mathf.Max(spawner.maximum,spawner.count);}
         // Habitat (sections 34, 49.1): what the room is decides who keeps it. Section 51D: and its den stands there to be destroyed.
-        if(keep)DenRules.Habitat(transform,keep,plan,i,rank,rooms[i],plainBiome,sink!=0);
+        if(keep && CathedralPlan.Here(plan))CathedralDens.Settle(this,keep,plan,i,rank,rooms[i]);
+        else if(keep)DenRules.Habitat(transform,keep,plan,i,rank,rooms[i],plainBiome,sink!=0);
         int count=r.theme=="Treasury"?3:2,usual=count;
         // Expedition modifiers: more or fewer spoils, and more dens. Their own stream, so the ordinary rolls are unchanged.
         var extra=plan.Stream(i+5150);
@@ -443,6 +444,8 @@ public sealed partial class KistaWorld : MonoBehaviour
     partial void CreateKing(Transform hall);
     // Phase X: a biome whose boss is the Iron Colossus raises it instead (IronColossus.cs).
     partial void CreateColossus(Transform hall);
+    // And the Drowned Cathedral's: what sleeps in the High Altar (SeaBishop.cs).
+    partial void CreateBishop(Transform hall);
     // Who holds the sealed hall, for its notices, and the colour of its bars.
     public string HallFoe="the King",FallLine="THE LAST SOVEREIGN HAS FALLEN";
     public Color HallTint=new Color(.3f,.7f,1);

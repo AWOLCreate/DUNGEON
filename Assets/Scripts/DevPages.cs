@@ -72,6 +72,8 @@ public static class DevPages
             s.AppendLine($"  {m.data.tribe,-12} {m.State,-12} {m.Life.CurrentHealth,4}/{m.Life.maxHealth,-4}  {m.posture.Value,5:F0}  {Vector3.Distance(m.transform.position,Here),5:F1}   {m.GroundFelt,4}        {(m.GetComponent<BossVariant>()?m.GetComponent<BossVariant>().Variant?.name:"")}");
         var col=IronColossus.Live;
         if(col)s.AppendLine($"Iron Colossus  {col.Now}   stirs {col.Stirs}   furnace {col.FurnaceGlow:F1}   hp {(col.Brain&&col.Brain.Life?col.Brain.Life.CurrentHealth+"/"+col.Brain.Life.maxHealth:"-")}");
+        var sea=SeaBishop.Live;
+        if(sea)s.AppendLine($"Sea Bishop     {sea.Now}   fells {sea.Fells}   tolls {sea.Tolls}   waves {sea.Waves}   water {sea.Surface:F2}   hp {(sea.Life?sea.Life.CurrentHealth+"/"+sea.Life.maxHealth:"-")}");
         var king=KistaWorld.Live?KistaWorld.Live.King:null;
         if(king)s.AppendLine($"Sovereign      {king.Phase} stage {king.Stage}   hp {king.Life.CurrentHealth}/{king.Life.maxHealth}");
         s.AppendLine("Boss abilities and hazards: the BOSS page.");
@@ -84,6 +86,9 @@ public static class DevPages
         ("Nearest: feel a tremor here",()=>{var m=Nearest();if(!m)return "none near";m.FeelGround(Here,Me?Me.transform:null,2);return "felt";}),
         ("Nearest: take 25 damage",()=>{var m=Nearest();if(!m)return "none near";m.Life.TakeDamage(25);return $"{m.Life.CurrentHealth} left";}),
         ("Nearest: fell it",()=>{var m=Nearest();if(!m)return "none near";m.Life.Invulnerable=false;m.Life.TakeDamage(m.Life.CurrentHealth+1);return "felled";}),
+        ("Sea Bishop: wake",()=>{var c=SeaBishop.Live;if(!c || !Me)return "no Sea Bishop";c.Wake(Me.GetComponent<Health>());return "waking";}),
+        ("Sea Bishop: to the molt",()=>{var c=SeaBishop.Live;if(!c || !c.Life)return "no Sea Bishop";if(c.Now!=SeaBishop.Phase.Chapel)return "not in its first phase";c.Life.TakeDamage(Mathf.Max(0,c.Life.CurrentHealth-Mathf.FloorToInt(c.Life.maxHealth*c.moltAt)+1));return "molting";}),
+        ("Sea Bishop: turn a wheel",()=>{var c=SeaBishop.Live;if(!c)return "no Sea Bishop";if(!c.CanDrain)return "not now";c.Drain();return "draining";}),
         ("Iron Colossus: wake",()=>{var c=IronColossus.Live;if(!c || !Me)return "no Colossus";c.Wake(Me.GetComponent<Health>());return "waking";}),
         ("Iron Colossus: clear its hazards",()=>{var c=IronColossus.Live;if(!c)return "no Colossus";int before=c.ActiveHazards;typeof(IronColossus).GetMethod("ClearHazards",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)?.Invoke(c,null);return $"{before} hazards cleared";}),
     };

@@ -150,7 +150,8 @@ public static class TrapWeight
         {
             Tribe.Scavenger=>32,Tribe.Hound=>48,Tribe.Brute=>190,Tribe.Crystalback=>140,Tribe.Burrower=>70,
             Tribe.Sentinel=>160,Tribe.Deepcrawler=>45,Tribe.Mimic=>90,Tribe.Colossus=>900,
-            Tribe.Skeleton=>28,Tribe.Spider=>40,Tribe.Knight=>150,Tribe.Bat=>2,Tribe.Broodmother=>110,_=>60
+            Tribe.Skeleton=>28,Tribe.Spider=>40,Tribe.Knight=>150,Tribe.Bat=>2,Tribe.Broodmother=>110,
+            Tribe.SeaBishop=>1400,Tribe.Relicback=>38,Tribe.Penitent=>62,Tribe.SluiceEel=>85,Tribe.VigilSaint=>420,Tribe.Immured=>70,Tribe.Votive=>1,_=>60
         };
         return 60;
     }

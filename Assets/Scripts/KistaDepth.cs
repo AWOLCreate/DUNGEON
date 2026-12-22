@@ -83,7 +83,7 @@ public sealed partial class KistaWorld
     public string RoomMood(int i)
     {
         if(plan==null || i<0 || i>=plan.rooms.Count)return "";
-        if(i==plan.boss && biome)return biome.name=="Fortress"?"throne":biome.name=="HollowdeepBiome"?"eternal":plan.rooms[i].region??"";
+        if(i==plan.boss && biome)return biome.name=="Fortress"?"throne":biome.name=="HollowdeepBiome"?"eternal":biome.name=="CathedralBiome"?"altar":plan.rooms[i].region??"";
         var room=plan.rooms[i];
         if(!string.IsNullOrEmpty(room.region))return room.region;
         return biome?biome.Region(room.band)?.id??"":"";

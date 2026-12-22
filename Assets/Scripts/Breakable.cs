@@ -9,7 +9,7 @@ public sealed class Breakable:MonoBehaviour
 {
     public static readonly List<Breakable> All=new();
     public static int Broken {get;private set;}
-    // "Wood" or "Clay": the sound, the dust and how hard the pieces fly.
+    // "Wood" or "Clay": the sound, the dust and how hard the pieces fly. (A saint of marble has a way of its own: MarbleStatue.)
     public string material="Wood";
     public Mesh[] pieces;
     public Vector3[] at;
@@ -99,6 +99,12 @@ public sealed class Breakable:MonoBehaviour
     public void Break(Vector3 point,Vector3 push,float force=1)
     {
         if(IsBroken)return;
+        // Marble takes more than one blow, and comes down in its own way.
+        if(TryGetComponent<MarbleStatue>(out var saint))
+        {
+            if(!saint.Give(point,push,force))return;
+            IsBroken=true;Broken++;Spawned=saint.bits.Count;saint.Fall(point,push,force);return;
+        }
         IsBroken=true;Broken++;
         foreach(var r in GetComponents<Renderer>())r.enabled=false;
         foreach(var c in GetComponentsInChildren<Collider>())c.enabled=false;

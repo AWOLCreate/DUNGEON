@@ -48,8 +48,8 @@ public static partial class PhaseIXField
 
         // --- The framework ------------------------------------------------------------------------------------
         var kinds=(DungeonEventKind[])System.Enum.GetValues(typeof(DungeonEventKind));
-        Ok(kinds.Length==5 && kinds.All(k=>tune.For(k)!=null && tune.For(k).title!="" && tune.For(k).weight>0 && tune.For(k).most>0 && tune.For(k).cooldown>0) && ev && ev.Active.Count==0 && ev.History.Count==0,
-            $"seed {plan.seed}, {rooms.Length} rooms: five events are defined as data (weight, cooldown, most per expedition, duration, threat, depth, biome), and none has happened with the director switched off");
+        Ok(kinds.Length==7 && kinds.All(k=>tune.For(k)!=null && tune.For(k).title!="" && tune.For(k).weight>0 && tune.For(k).most>0 && tune.For(k).cooldown>0) && ev && ev.Active.Count==0 && ev.History.Count==0,
+            $"seed {plan.seed}, {rooms.Length} rooms: seven events, two of them the Drowned Cathedral's, are defined as data (weight, cooldown, most per expedition, duration, threat, depth, biome), and none has happened with the director switched off");
         var hunt=tune.For(DungeonEventKind.Hunt);
         Ok(!ev.Eligible(hunt,hunt.threat-1) && ev.Eligible(hunt,hunt.threat) && !ev.Eligible(new DungeonEventDefinition{kind=DungeonEventKind.Hunt,biome="nowhere"},99),
             $"an event needs its threat ({hunt.threat}) and its biome before it is considered");

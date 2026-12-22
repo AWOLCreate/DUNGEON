@@ -1,0 +1,21 @@
+{
+  "_about": "Drowned Cathedral palette: the one source for textures.py, kit.py and CathedralBuild (Unity). hex is the surface colour; metres is what one texture repeat covers; texture names a recipe in textures.py, empty for flat; glow is an emission multiplier.",
+  "Portland":  {"hex": "a9aea2", "texture": "ashlar",  "metres": 2.0, "metallic": 0.0,  "smoothness": 0.22, "glow": 0},
+  "Tidestone": {"hex": "5d6f6c", "texture": "ashlar",  "metres": 2.0, "metallic": 0.0,  "smoothness": 0.38, "glow": 0},
+  "Marble":    {"hex": "c9cdc4", "texture": "marble",  "metres": 2.0, "metallic": 0.0,  "smoothness": 0.55, "glow": 0},
+  "Seaslate":  {"hex": "33474b", "texture": "marble",  "metres": 2.0, "metallic": 0.0,  "smoothness": 0.55, "glow": 0},
+  "Algae":     {"hex": "4d6b45", "texture": "algae",   "metres": 1.5, "metallic": 0.0,  "smoothness": 0.45, "glow": 0},
+  "Barnacle":  {"hex": "b3a893", "texture": "barnacle","metres": 0.8, "metallic": 0.0,  "smoothness": 0.12, "glow": 0},
+  "Verdigris": {"hex": "4f8f7c", "texture": "verdigris","metres": 1.0,"metallic": 0.55, "smoothness": 0.40, "glow": 0},
+  "Silver":    {"hex": "a8b0b4", "texture": "verdigris","metres": 1.0,"metallic": 0.85, "smoothness": 0.62, "glow": 0},
+  "Bogoak":    {"hex": "44372c", "texture": "timber",  "metres": 1.5, "metallic": 0.0,  "smoothness": 0.30, "glow": 0},
+  "Kelp":      {"hex": "3f5a2e", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.60, "glow": 0},
+  "Coralred":  {"hex": "a8503f", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.20, "glow": 0},
+  "Vellum":    {"hex": "9a8a68", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.10, "glow": 0},
+  "Tallow":    {"hex": "e6dcc0", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.40, "glow": 0},
+  "Flame":     {"hex": "ffb964", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.50, "glow": 3},
+  "GlassBlue": {"hex": "2f8fd6", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.9},
+  "GlassRed":  {"hex": "c9382f", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8},
+  "GlassGreen":{"hex": "37b487", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8},
+  "GlassGold": {"hex": "e8b440", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8}
+}

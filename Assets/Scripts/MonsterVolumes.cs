@@ -21,7 +21,8 @@ public sealed class MonsterVolumes : MonoBehaviour
     // For a body without a brain (the Sovereign): what each region is worth, and whether its armour gaps are open.
     public System.Func<BodyPart,PartRule> Rules;
     public bool GapsOpen;
-    // How far from its root a blow may end and still be looked at: a body with a long arm lies further out.
+    // How far from its root a blow may end and still be looked at: a body with a long arm, or as wide as the crab of the
+    // High Altar, lies further out.
     public float reach=5;
     public void Bind(Health life,MonsterMotion motion,System.Func<BodyPart,PartRule> rules)
     {
@@ -32,6 +33,8 @@ public sealed class MonsterVolumes : MonoBehaviour
     public void Track(string name,System.Func<Vector3> where,float radius,BodyPart part)=>regions.Add(new Region{from=name,to=name,at=where,r=radius,part=part});
     void OnEnable()=>Active.Add(this);
     void OnDisable()=>Active.Remove(this);
+    // The body it was made for has been shed for another (MonsterBrain.Become).
+    public void Rebind(MonsterBrain brain,MonsterMotion motion){regions.Clear();GapsOpen=false;sampled=-1;Bind(brain,motion);}
     public void Bind(MonsterBrain brain,MonsterMotion motion)
     {
         Life=brain.Life;pose=motion;Brain=brain;

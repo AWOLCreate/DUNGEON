@@ -105,6 +105,8 @@ public abstract class RoyalHazard : MonoBehaviour
             case "shell":RoyalShell.Round(null,p,G(5));break;
             case "surge":KistaWorld.RoyalSurge=G(5);break;
             case "clear":foreach(var h in Live.ToArray())if(h)h.Retire();break;
+            case "sea":SeaBishop.Replay(s[1],p,G);break;
+            case "saint":SaintCandle.Replay(s[1],p,G);break;
         }
     }
     // One hit per player per hazard. Evasion, guards and armour are the target's own business.
