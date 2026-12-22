@@ -8,7 +8,7 @@ using UnityEngine;
 //   Unity -batchmode -executeMethod PhaseIIITest.Sovereign -guards
 public static partial class PhaseIIITest
 {
-    static readonly string[] SwordBlows={"Reap","Return","Advance","Counter","Crownfall1","Crownfall2","Procession","Thrust"};
+    static readonly string[] SwordBlows={"Reap","Return","Advance","Counter","Crownfall1","Crownfall2","Procession","Thrust","Reverse","Backhand","Riposte","DragCut","Tear","StumbleCut","FloatCut","FloatFall","FalseCrown"};
     static IEnumerator SovereignGuards(KistaWorld w,Transform hall)
     {
         var king=w.King;

@@ -5,8 +5,10 @@ using UnityEngine;
 // An action is what he decides to do: a phase, a range, a weight, a cooldown and a list of beats. A beat is one clip of
 // movement with at most one blow in it. The blow's numbers (damage, wind-up, active time, recovery, armour, push) stay
 // with every other creature's, in Regent.asset; the beat says which blow, how he moves, and when his aim is locked.
-public enum RoyalMotion { Stand, Drag, Rush, Leap, Fracture, Stance, Feint, Cast, Channel }
+public enum RoyalMotion { Stand, Drag, Rush, Leap, Fracture, Stance, Feint, Cast, Channel, Shove }
 public enum RoyalParry { Recoil, Rewind, Continue }
+// What became of a blow: nobody was touched by it, it landed, a raised guard took it, or it was turned aside.
+public enum RoyalOutcome { Any, Missed, Struck, Blocked, Parried }
 
 [System.Serializable]
 public sealed class RoyalBeat
@@ -15,6 +17,7 @@ public sealed class RoyalBeat
     [Tooltip("Clip that carries the beat.")] public string clip="";
     public RoyalMotion motion;
     [Tooltip("Degrees a second he may turn after his target before the lock.")] [Min(0)] public float track=120;
+    [Tooltip("Seconds into the beat before he starts to turn after his target.")] [Min(0)] public float trackFrom;
     [Tooltip("Seconds into the beat at which his aim is fixed. After it he only follows through.")] [Min(0)] public float lockAt;
     [Tooltip("What a perfect guard does to him when it does not break his posture.")] public RoyalParry parried;
     [Tooltip("Posture pressure of a perfect guard on this blow, as a multiple of his usual.")] [Min(0)] public float pressure=1;
@@ -36,6 +39,22 @@ public sealed class RoyalAction
     [Tooltip("Never twice in a row.")] public bool ultimate;
     [Tooltip("Needs a clear line to the target.")] public bool sight=true;
     [Tooltip("The plain version is shown once before this one may be chosen.")] public string after="";
+    public RoyalBeat[] beats={};
+}
+
+// How one movement becomes the next. While a clip runs, a link may take over from the place its blow has left the sword:
+// what follows depends on what became of the blow, on where the target stands, and on the phase. A link replaces whatever
+// was still to come of the action. Those for a guard or a parry answer at once, the others at their moment in the clip.
+[System.Serializable]
+public sealed class RoyalLink
+{
+    [Tooltip("The clip it grows out of.")] public string after="";
+    public RoyalOutcome on;
+    [Tooltip("1: only enthroned. 2: only unbound. 0: both.")] [Range(0,2)] public int phase;
+    [Tooltip("Authored second of that clip at which it may take over. Zero: the instant the blow is guarded or parried.")] [Min(0)] public float at;
+    [Min(0)] public float near,far=5,weight=1;
+    [Tooltip("Seconds the sword takes from where it is to the first pose of what follows.")] [Min(0)] public float blend=.12f;
+    [Tooltip("The azure light catches the blade and turns it.")] public bool caught;
     public RoyalBeat[] beats={};
 }
 
@@ -89,6 +108,12 @@ public sealed class SovereignMoves : ScriptableObject
     public float panelWarning=1.15f,panelGap=.34f,panelStand=1.1f;
     [Header("Posture")]
     public float breakSeconds=4.6f,heavyInRecovery=1.6f;
+    [Header("From one movement to the next")]
+    [Tooltip("Most blows in one unbroken string, by phase. The last always plays out its recovery.")] public int stringOne=3,stringTwo=5;
+    [Tooltip("Weight of not going on, against the weights of the links, by phase.")] public float restraintOne=1,restraintTwo=.6f;
+    [Tooltip("How near a man must be for the shoulder to reach him.")] public float shoveReach=2.35f;
+    public RoyalLink[] links={};
+    [HideInInspector] public int laid;
     public RoyalAction[] actions={};
     [HideInInspector] public RoyalClip[] clips={};
 

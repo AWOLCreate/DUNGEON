@@ -17,6 +17,8 @@ public sealed partial class CombatController : MonoBehaviour
     public bool DebugView { get; private set; }
     public float Blend { get; private set; }
     public bool Guarding => Phase==CombatPhase.Blocking;
+    // When a raised guard last took a blow (the Sovereign answers a guard differently from a miss).
+    public float BlockedAt {get;private set;}=-1;
     public bool Ready => Phase!=CombatPhase.Idle && Phase!=CombatPhase.Disabled;
     public bool CanChangeGear => !InSlide && (CanInteract || Attack!=null && Allows(Interrupt.Equipment));
     StarterAssets.FirstPersonController motor;
@@ -252,7 +254,7 @@ public sealed partial class CombatController : MonoBehaviour
         edgeUntil=Time.time+.29f;
         if(blocked)
         {
-            Signal("Blocked");
+            Signal("Blocked");BlockedAt=Time.time;
             AudioCuePlayer.Play("Block",transform.position,Bus.Combat,.59f,false,22);
             HuntCue.Burst(transform.position+Vector3.up+dir*.44f,Color.white,6);
         }

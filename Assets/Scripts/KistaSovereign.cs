@@ -22,7 +22,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     // The action and beat in progress.
     public RoyalAction Act {get;private set;}
     public int Beat {get;private set;}
-    public RoyalBeat Now=>Act!=null && Beat<Act.beats.Length?Act.beats[Beat]:null;
+    public RoyalBeat Now=>Act!=null && Beat<line.Count?line[Beat]:null;
     public bool Busy=>Act!=null;
     public string Playing=>motion?.Clip;
     // Open to be punished: the end of a committed action, or a break.
@@ -151,6 +151,9 @@ public sealed partial class KistaSovereign:MonoBehaviour
         var a=book.Action(id);int beat=0;
         // A blow by its own name: the action that carries it, from that beat on.
         if(a==null){a=System.Array.Find(book.actions,x=>x.beats.Any(b=>b.strike==id));if(a!=null)beat=System.Array.FindIndex(a.beats,b=>b.strike==id);}
+        // One that only ever follows another: on its own, for the trials and the developer panel.
+        var alone=a==null?System.Array.Find(book.links,x=>x.beats.Any(b=>b.clip==id))??System.Array.Find(book.links,x=>x.beats.Any(b=>b.strike==id)):null;
+        if(alone!=null)a=new RoyalAction{id=id,title="",phase=0,rest=.5f,beats=alone.beats};
         if(a==null)return;
         var to=target?Flat(target.transform.position-transform.position):transform.forward;
         if(to.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(to);
@@ -161,6 +164,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     void Begin(RoyalAction a,int beat=0)
     {
         Enter(a.id);
+        line.Clear();line.AddRange(a.beats);used.Clear();blows=0;settle=0;
         Act=a;shown.Add(a.id);openUntil=0;AttackCount++;
         StartBeat(beat);
     }
@@ -168,7 +172,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
     void StartBeat(int index)
     {
         Beat=index;var beat=Now;
-        since=Time.time;Attack=Strike(beat.strike);struck.Clear();released=0;armorShown=false;rewinding=false;
+        since=Time.time;Attack=Strike(beat.strike);struck.Clear();Outcome=RoyalOutcome.Missed;if(Attack!=null)blows++;released=0;armorShown=false;rewinding=false;
         Phase=Attack!=null?Attack.id:beat.clip;
         if(beat.motion==RoyalMotion.Stance)Phase="Reprisal";
         stepped=false;priorHand=motion.Point("HandR");priorTip=motion.Point("Tip");
@@ -198,17 +202,17 @@ public sealed partial class KistaSovereign:MonoBehaviour
         }
         // Held for a blink where blades met.
         if(Time.time<stillUntil){since+=Time.deltaTime;return;}
-        if(Age<beat.lockAt)Track(beat.track);
+        if(Age<beat.lockAt && Age>=beat.trackFrom)Track(beat.track);
         if(!Drive(beat))return;
-        if(Act==null || Now!=beat)return;
-        if(Age>=BeatLength(beat))Advance();
+        if(Act==null || Now!=beat || Follow(beat))return;
+        if(Age>=BeatLength(beat)){settle=0;Advance();}
     }
     // The next beat of the action, or the end of it.
     void Advance()
     {
         var a=Act;
         if(a==null)return;
-        if(Beat+1<a.beats.Length && !awaiting && !Halted(a.beats[Beat+1])){StartBeat(Beat+1);return;}
+        if(Beat+1<line.Count && !awaiting && !Halted(line[Beat+1])){StartBeat(Beat+1);return;}
         Finish(a.rest);
     }
     void Finish(float rest)
@@ -237,6 +241,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
     {
         Checks++;
         if(posture.Add(posture.parry*pressure,motion.Point("Core"))){Break();return;}
+        Outcome=RoyalOutcome.Parried;
+        if(answer!=RoyalParry.Rewind && Now!=null && Link(Now,0,0))return;
         switch(answer)
         {
             case RoyalParry.Recoil:Enter("Recoil");break;
@@ -365,8 +371,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
         bool sees=Clear(target.transform.position+Vector3.up);
         if(distance>(Stage==2?book.standNear+.7f:book.standFar) || !sees){Approach(distance,sees);return;}
         if(distance<book.standNear*.62f){Walk(-transform.forward,book.backSpeed);return;}
-        if(Time.time>=strafeUntil){strafeUntil=Time.time+Random.Range(1.1f,2.2f);strafe=Random.value<.38f?0:Random.value<.6f?1:-1;}
-        if(strafe==0 || Time.time<next-1.2f){motion.Play(Rest,-1,1,.3f);return;}
+        if(Time.time>=strafeUntil){strafeUntil=Time.time+Random.Range(1.1f,2.2f);strafe=Random.value<.15f?0:Random.value<.6f?1:-1;}
+        if(strafe==0){motion.Play(Rest,-1,1,.3f);return;}
         Walk((transform.right*.55f+transform.forward*.45f*(distance>book.standNear?1:0))*strafe,book.sideSpeed*.71f);
     }
     Vector3 goal;float pathAt;NavMeshPath route;

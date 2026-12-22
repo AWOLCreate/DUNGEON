@@ -62,6 +62,7 @@ public static partial class PhaseIIITest
         }
         for(int i=0;i<600 && king.Phase=="Rise";i++)yield return null;
         Check(king.Phase!="Throne" && king.Phase!="Rise","Sovereign awake for the trials");
+        if(System.Environment.GetCommandLineArgs().Contains("-flow")){var g=SovereignFlow(w,hall);while(g.MoveNext())yield return g.Current;yield break;}
         if(System.Environment.GetCommandLineArgs().Contains("-guards")){var g=SovereignGuards(w,hall);while(g.MoveNext())yield return g.Current;yield break;}
         if(System.Environment.GetCommandLineArgs().Contains("-places")){var g=SovereignPlaces(w,hall);while(g.MoveNext())yield return g.Current;yield break;}
         {
@@ -295,7 +296,7 @@ public static partial class PhaseIIITest
         }
 
         // ---- Reach: what each cut covers in front of him, measured from the blade itself.
-        foreach(var id in new[]{"Reap","Return","Crownfall1","Crownfall2","Crownfall3","Counter","Advance"})
+        foreach(var id in new[]{"Reap","Return","Crownfall1","Crownfall2","Crownfall3","Counter","Advance","Reverse","Execute","Backhand","Shove","Riposte","DragCut","Tear","StumbleCut","FloatCut","FloatFall","FalseCrown","Judge"})
         {
             var got=new System.Collections.Generic.List<float>();
             foreach(float d in new[]{1.3f,2.2f,3.2f,4.2f})

@@ -43,6 +43,86 @@ public sealed partial class KistaSovereign
     }
     bool Halted(RoyalBeat coming)=>coming.motion==RoyalMotion.Leap && !Landable(coming,out _,out _);
 
+    // ---- From one movement to the next.
+    readonly List<RoyalBeat> line=new();
+    readonly HashSet<RoyalLink> used=new();
+    int blows;float settle;
+    // What became of the blow he is making, how many he has made without a pause, and what last carried him on.
+    public RoyalOutcome Outcome {get;private set;}
+    public int Blows=>blows;
+    public int Linked {get;private set;}
+    public int Catches {get;private set;}
+    public RoyalLink Last {get;private set;}
+    // Trials only: whether he flows while he is a puppet, and the clip he must go on to if he can.
+    [System.NonSerialized] public bool Flow;
+    [System.NonSerialized] public string Onward="";
+    bool Follow(RoyalBeat beat)
+    {
+        if(Attack==null)return false;
+        var clip=book.Clip(beat.clip);
+        return Link(beat,ClipTime(clip,Mathf.Max(0,Age-Time.deltaTime)),ClipTime(clip,Age));
+    }
+    // Weighs what could grow out of this moment against letting the blow end as it was begun.
+    bool Link(RoyalBeat beat,float from,float to)
+    {
+        if(Puppet && !Flow || awaiting || !target || target.IsDead || DungeonParty.Guest)return false;
+        bool now=to<=0;
+        int most=Stage==2?book.stringTwo:book.stringOne;
+        var way=Flat(target.transform.position-transform.position);float distance=way.magnitude,sum=0;
+        bool Open(RoyalLink l)=>l.after==beat.clip && (l.phase==0 || l.phase==Stage) && (now?l.at<=0:l.at>from && l.at<=to)
+            && (l.on==Outcome || !now && l.on==RoyalOutcome.Any) && distance>=l.near && distance<=l.far && !used.Contains(l)
+            && blows+l.beats.Count(b=>b.strike!="")<=most && (Onward=="" || l.beats[0].clip==Onward)
+            // One answer to steel, and one order to the dead, in a string.
+            && !line.Take(Beat+1).Any(b=>b.clip==l.beats[0].clip) && (l.beats[0].motion!=RoyalMotion.Cast || RoyalHazard.Count==0)
+            && Mathf.Abs(target.transform.position.y-transform.position.y)<1.6f;
+        foreach(var l in book.links)if(Open(l))sum+=l.weight;
+        if(sum<=0)return false;
+        float roll=Random.value*(sum+(Onward!=""?0:Stage==2?book.restraintTwo:book.restraintOne));
+        foreach(var l in book.links)
+        {
+            if(!Open(l) || (roll-=l.weight)>0)continue;
+            Go(l);return true;
+        }
+        return false;
+    }
+    void Go(RoyalLink l)
+    {
+        used.Add(l);Last=l;Linked++;
+        line.RemoveRange(Beat+1,line.Count-Beat-1);line.AddRange(l.beats);
+        openUntil=0;settle=l.blend;
+        if(l.caught){Catches++;light.Catch();var tone=AudioCuePlayer.Play("Primed",motion.Point("Guard"),Bus.Attacks,.55f);if(tone)tone.pitch=.62f;}
+        StartBeat(Beat+1);
+    }
+    // The shoulder behind the locked blades: whoever is still standing against it is driven back.
+    bool Shove()
+    {
+        light.Blade(0);
+        if(Moment(1,.02f)){AudioCuePlayer.Play("Steel",motion.Point("Guard"),Bus.Combat,.6f);HuntCue.Burst(motion.Point("Guard"),new(1,.75f,.4f),8);}
+        if(Moment(2,Attack.startup*.45f))HuntCue.Burst(motion.Point("Guard"),new(1,.75f,.4f),5);
+        if(!Active)return true;
+        var beat=Now;
+        foreach(var body in RoyalHazard.Party().ToList())
+        {
+            var to=Flat(body.transform.position-transform.position);
+            if(struck.Contains(body) || to.magnitude>book.shoveReach || Vector3.Angle(transform.forward,to)>58 || !Clear(body.transform.position+Vector3.up,body))continue;
+            struck.Add(body);Tread(.8f,.8f);
+            Deal(body,body.transform.position+Vector3.up,transform.forward);
+            if(Act==null || Now!=beat || Attack==null)return false;
+        }
+        return true;
+    }
+    // One blow delivered, and what became of it.
+    void Deal(Health body,Vector3 at,Vector3 travel)
+    {
+        int before=body.CurrentHealth;var beat=Now;
+        var fighter=body.GetComponent<CombatController>();
+        body.ReceiveHit(new CombatImpact(transform,at,Attack.id,"Sovereign",Attack.damage,Attack.stagger,Attack.push,Attack,travel));
+        if(Act==null || Now!=beat || rewinding || Attack==null || Outcome==RoyalOutcome.Parried)return;
+        if(fighter && fighter.BlockedAt==Time.time){if(body==target || Outcome==RoyalOutcome.Missed)Outcome=RoyalOutcome.Blocked;}
+        else if(body.CurrentHealth<before && (body==target || Outcome==RoyalOutcome.Missed))Outcome=RoyalOutcome.Struck;
+        if(body.CurrentHealth<before)Still(.05f);
+    }
+
     // One frame of the beat. False when it started something else (a check, a break, the next beat).
     bool Drive(RoyalBeat beat)
     {
@@ -50,7 +130,7 @@ public sealed partial class KistaSovereign
         var clip=book.Clip(beat.clip);
         float at=ClipTime(clip,Age),from=ClipTime(clip,was);
         if(beat.motion==RoyalMotion.Rush)return Rush();
-        motion.Play(beat.clip,at/clip.length,1,Beat==0?.16f:.09f);
+        motion.Play(beat.clip,at/clip.length,1,settle>0?settle:Beat==0?.16f:.09f);
         if(beat.motion==RoyalMotion.Leap)return Leap(beat,clip,at);
         Step(beat.clip,from,at,beat.stretch);
         if(Now==null || Now!=beat)return false;
@@ -60,12 +140,13 @@ public sealed partial class KistaSovereign
         {
             case RoyalMotion.Drag:Drag();return true;
             case RoyalMotion.Stance:return Stance();
+            case RoyalMotion.Shove:return Shove();
             case RoyalMotion.Fracture:Plant();return true;
             case RoyalMotion.Feint:Procession(true);return true;
             case RoyalMotion.Cast:Cast(beat,at);return Act!=null && Now==beat;
             case RoyalMotion.Channel:Channel();return true;
         }
-        if(Act.id=="Procession")Procession(false);
+        if(beat.clip.StartsWith("Procession"))Procession(false);
         return Cut();
     }
 
@@ -101,12 +182,12 @@ public sealed partial class KistaSovereign
                 var centre=feet+Vector3.up;
                 var travel=tip-priorTip;
                 cutting=true;
-                int before=body.CurrentHealth;
-                body.ReceiveHit(new CombatImpact(transform,centre,Attack.id,"Sovereign",Attack.damage,Attack.stagger,Attack.push,Attack,travel));
+                Deal(body,centre,travel);
                 cutting=false;
                 // A parry may have checked him, wound him back or broken him.
                 if(Act==null || Now!=beat || rewinding || Attack==null){priorHand=hand;priorTip=tip;return false;}
-                if(body.CurrentHealth<before)Still(.05f);
+                // The guard held: he may lean on it instead of drawing back.
+                if(Outcome==RoyalOutcome.Blocked && body==target && Link(beat,0,0))return false;
             }
             if(Attack.clash>0 && !struck.Contains(target) && CombatController.Meet(this,priorHand,priorTip,hand,tip,out float weight))
             {
@@ -154,7 +235,7 @@ public sealed partial class KistaSovereign
     {
         // The point goes down and begins to crawl along the stone.
         if(Age<.35f || Time.time<spark)return;
-        spark=Time.time+Mathf.Lerp(.16f,.05f,Age/.95f);
+        spark=Time.time+Mathf.Lerp(.16f,.05f,Age/1.7f);
         Streak(3);
     }
     void Streak(int count)
@@ -166,8 +247,10 @@ public sealed partial class KistaSovereign
     }
     bool Rush()
     {
-        Gait("AdvanceRun",Time.deltaTime/.556f);
-        float by=Mathf.Min(book.rushSpeed*Mathf.Clamp01(.45f+Age*2.4f)*Time.deltaTime,runLeft);
+        // Slow until this moment, and then all of it: he is at full pace within two strides.
+        float pace=Mathf.Lerp(.4f,1.45f,Ease(Age/.4f));
+        Gait("AdvanceRun",Time.deltaTime/.556f*pace);
+        float by=Mathf.Min(book.rushSpeed*pace*Time.deltaTime,runLeft);
         var before=transform.position;
         Move(transform.forward*by);
         runLeft-=by;
@@ -244,6 +327,8 @@ public sealed partial class KistaSovereign
     static readonly Collider[] near=new Collider[16];
     // Off the floor quickly, a breath at the top, and down all at once.
     static float Arc(float u)=>u<.42f?1-Mathf.Pow(1-u/.42f,2.2f):u<.66f?1:1-Mathf.Pow((u-.66f)/.34f,1.7f);
+    // The Descent: launched, held up there while he gathers the blow, and dropped.
+    static float Hang(float u)=>u<.34f?1-Mathf.Pow(1-u/.34f,2.2f):u<.76f?1+.05f*Mathf.Sin((u-.34f)/.42f*Mathf.PI):1-Mathf.Pow((u-.76f)/.24f,1.6f);
     static float Reach(float u)=>u<.62f?.8f*Ease(u/.62f):.8f+.2f*Mathf.InverseLerp(.62f,1,u);
     bool Leap(RoyalBeat beat,RoyalClip clip,float at)
     {
@@ -266,7 +351,7 @@ public sealed partial class KistaSovereign
         if(released==1)
         {
             float u=Mathf.InverseLerp(lift,Attack.startup,Age);
-            air=book.leapHeight*(beat.clip=="FallC"?1.55f:beat.clip=="Descent"?1:.62f)*Arc(u);
+            air=book.leapHeight*(beat.clip=="FallC"?1.55f:beat.clip=="Descent"?1:.62f)*(beat.clip=="Descent"?Hang(u):Arc(u));
             transform.position=Vector3.Lerp(launch,stand,Reach(u))+Vector3.up*air;
         }
         light.Blade(Age<Attack.startup+Attack.active?1:0);

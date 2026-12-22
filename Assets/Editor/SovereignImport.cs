@@ -282,6 +282,20 @@ public static class SovereignImport
             B("Coronation","Channel",20,18,0,.6f,4,0,90,0,false),
             B("Echo","Salute",18,15,.9f,.6f,3,0,0,.35f,true),
             B("Shatter","Shatter",24,1.5f,0,.8f,3,0,50,.3f,false),
+            // What grows out of the others.
+            B("Reverse","Reverse",18,4.1f,0,.8f,2,2,20,.3f,true),
+            B("Execute","Execute",32,4.1f,0,1,3,0,50,.2f,false),
+            B("Judge","Judge",32,4.1f,0,1,3,0,50,.2f,false),
+            B("Backhand","Backhand",22,4.1f,0,.9f,2.6f,2.4f,25,.35f,true),
+            B("Shove","Shove",8,2.35f,0,.8f,6,0,40,0,true),
+            B("Riposte","Riposte",26,4.1f,0,1,3.2f,2.6f,30,.45f,true),
+            B("DragCut","DragCut",22,4.1f,0,.8f,3,2.4f,25,.35f,true),
+            B("Tear","Tear",24,4.1f,0,.8f,3,2.4f,35,.2f,true),
+            B("StumbleCut","StumbleCut",24,4.1f,0,.9f,3,2.4f,20,.4f,true),
+            B("FloatCut","FloatCut",18,4.1f,0,.7f,2,2,25,.3f,true),
+            B("FloatFall","FloatFall",20,4.1f,0,.8f,2.4f,2.2f,25,.3f,true),
+            B("FalseCrown","FalseCrown",24,4.1f,0,.9f,2.6f,2.4f,30,.3f,true),
+            B("Beckon","Beckon",16,15,.9f,.6f,3,0,0,.4f,true),
         };
     }
     static bool Tuned(MonsterDefinition def)=>def.attacks.Any(a=>a.id=="Thrust");
@@ -292,7 +306,8 @@ public static class SovereignImport
         string path=Deep+"Moves.asset";
         var book=AssetDatabase.LoadAssetAtPath<SovereignMoves>(path);
         if(!book){book=ScriptableObject.CreateInstance<SovereignMoves>();AssetDatabase.CreateAsset(book,path);}
-        if(book.actions.Length==0)book.actions=Actions();
+        // Laid out again only when the layout itself is a newer one; after that the Inspector owns the numbers.
+        if(book.actions.Length==0 || book.laid<Layout){book.actions=Actions();book.links=Links();book.laid=Layout;}
         var o=Object.Instantiate(def.prefab);
         try
         {
@@ -309,15 +324,69 @@ public static class SovereignImport
         book.clips=clips;
         EditorUtility.SetDirty(book);
     }
+    const int Layout=6;
+    static RoyalBeat S(string strike,string clip,RoyalMotion motion=RoyalMotion.Stand,float track=120,float lockAt=0,RoyalParry parried=RoyalParry.Recoil,float pressure=1,float stretch=1,float punish=0,bool retarget=false,float trackFrom=0)
+        =>new(){strike=strike,clip=clip,motion=motion,track=track,lockAt=lockAt,parried=parried,pressure=pressure,stretch=stretch,punish=punish,retarget=retarget,trackFrom=trackFrom};
+    // How the movements run into one another. 'at' is the second of the clip where its blow has spent itself: the pose the
+    // next clip was authored from (Art/Sovereign/moves.py).
+    static RoyalLink[] Links()
+    {
+        const RoyalOutcome miss=RoyalOutcome.Missed,hit=RoyalOutcome.Struck,held=RoyalOutcome.Blocked,turned=RoyalOutcome.Parried,any=RoyalOutcome.Any;
+        static RoyalBeat Reverse()=>S("Reverse","Reverse",RoyalMotion.Stand,150,.42f,RoyalParry.Recoil,1.1f,1.5f,1);
+        static RoyalBeat Execute()=>S("Execute","Execute",RoyalMotion.Stand,95,.86f,stretch:1.6f,punish:2);
+        static RoyalBeat Judge()=>S("Judge","Judge",RoyalMotion.Stand,120,1.08f,stretch:1.8f,punish:2);
+        static RoyalBeat Backhand()=>S("Backhand","Backhand",RoyalMotion.Stand,150,.62f,RoyalParry.Recoil,1.2f,1.5f,1);
+        static RoyalBeat Shove()=>S("Shove","Shove",RoyalMotion.Shove,120,.55f,RoyalParry.Continue,1,1.6f,.7f);
+        static RoyalBeat Riposte()=>S("Riposte","Riposte",RoyalMotion.Stand,130,.95f,RoyalParry.Recoil,1.4f,1.7f,1.1f);
+        // The same answer when the blow that was turned was going the other way.
+        static RoyalBeat Backward()=>S("Riposte","RiposteL",RoyalMotion.Stand,130,.95f,RoyalParry.Recoil,1.4f,1.7f,1.1f);
+        static RoyalBeat Drag()=>S("DragCut","DragCut",RoyalMotion.Stand,140,.90f,RoyalParry.Recoil,1.2f,1.9f,1);
+        static RoyalBeat Tear()=>S("Tear","Tear",RoyalMotion.Stand,190,.62f,RoyalParry.Recoil,1.2f,1.9f,1);
+        static RoyalBeat Stumble()=>S("StumbleCut","StumbleCut",RoyalMotion.Stand,420,.82f,RoyalParry.Recoil,1.3f,1.2f,1.1f,trackFrom:.42f);
+        static RoyalBeat FloatCut()=>S("FloatCut","FloatCut",RoyalMotion.Stand,190,.58f,RoyalParry.Recoil,1.1f,1.8f,.9f);
+        static RoyalBeat FloatFall()=>S("FloatFall","FloatFall",RoyalMotion.Stand,190,.62f,RoyalParry.Recoil,1.1f,1.7f,.9f);
+        static RoyalBeat False()=>S("FalseCrown","FalseCrown",RoyalMotion.Stand,170,.96f,RoyalParry.Recoil,1.2f,1.8f,1);
+        static RoyalBeat Beckon()=>S("Beckon","Beckon",RoyalMotion.Cast,110,.5f,punish:.9f);
+        static RoyalLink L(string after,RoyalOutcome on,int phase,float at,float near,float far,float weight,RoyalBeat beat,float blend=.12f,bool caught=false)
+            =>new(){after=after,on=on,phase=phase,at=at,near=near,far=far,weight=weight,blend=blend,caught=caught,beats=new[]{beat}};
+        var all=new List<RoyalLink>
+        {
+            // A level cut that ends on his left: the wrists roll and it comes back up, or the weight of it takes him round.
+            L("Reap",miss,0,1.12f,0,5,1.3f,Reverse()),L("Reap",miss,0,1.12f,0,4.4f,.9f,Backhand()),L("Reap",hit,0,1.12f,0,4.6f,.5f,Reverse()),L("Reap",hit,2,1.12f,0,4.4f,.5f,Backhand()),L("Reap",held,2,1.12f,0,5,.7f,Reverse()),L("Crownfall1",hit,2,.96f,0,5,.6f,Reverse(),.24f),
+            L("Crownfall1",miss,0,.96f,0,5,.8f,Reverse(),.24f),L("Crownfall1",miss,0,.96f,0,4.2f,.5f,Backhand(),.24f),
+            L("Counter",miss,0,1.22f,0,4.6f,.7f,Backhand(),.24f),L("Counter",miss,0,1.22f,0,5,.7f,Reverse(),.24f),
+            L("Riposte",miss,0,1.52f,0,5,.7f,Reverse()),
+            // What rises ends over his shoulder, and the other hand is already on its way to the hilt.
+            L("Reverse",any,0,.95f,0,5.2f,2.2f,Execute(),.12f),L("AdvanceCut",any,0,.66f,0,5,1.1f,Execute(),.38f),
+            L("DragCut",miss,2,1.48f,0,5,.9f,Execute(),.38f),L("Tear",miss,2,1.20f,0,5,.9f,Judge(),.38f),
+            // The overhead found stone. Enthroned he pays for it, and only then drags it on after whoever walked away.
+            L("Execute",miss,1,2.72f,3.3f,8,2,Drag(),.2f),L("Crownfall3",miss,1,2.75f,3.3f,8,2,Drag(),.2f),
+            // Steel on a raised guard: he leans on it.
+            L("Shove",any,1,.98f,0,5,.8f,S("Reap","Reap",RoyalMotion.Stand,140,.54f,RoyalParry.Rewind,1.1f,1.9f,.6f),.22f),
+            // The thrust found nobody.
+            L("Procession3",miss,0,1.0f,0,9,2.2f,Stumble(),.1f),
+            // Unbound: the light catches what his arm would have had to stop.
+            L("Reap",any,2,1.12f,0,6,1.1f,FloatCut(),.12f,true),L("Crownfall1",any,2,.96f,0,6,.8f,FloatCut(),.28f,true),L("Riposte",any,2,1.52f,0,6,1.2f,FloatCut(),.12f,true),
+            L("Backhand",any,2,1.30f,0,6,1.6f,FloatCut(),.12f,true),L("StumbleCut",any,2,1.36f,0,6,1.1f,FloatCut(),.12f,true),L("FalseCrown",any,2,1.52f,0,6,1,FloatCut(),.12f,true),
+            L("FloatFall",any,2,1.12f,0,6,1,FloatCut(),.28f,true),L("Counter",any,2,1.22f,0,6,1.2f,FloatCut(),.28f,true),
+            L("Return",any,2,.60f,0,6,1.7f,FloatFall(),.12f,true),L("Crownfall2",any,2,.62f,0,6,1,FloatFall(),.14f,true),L("FloatCut",any,2,1.08f,0,6,1.3f,FloatFall(),.12f,true),
+            L("Shove",any,2,.98f,0,6,1.4f,FloatFall(),.2f,true),
+            L("Reverse",any,2,.95f,0,5.5f,1.3f,False()),L("Reverse",any,2,.95f,0,5.5f,1.2f,Judge()),
+            L("Execute",miss,2,1.86f,0,8,1.6f,Tear(),.14f,true),L("Judge",miss,2,2.08f,0,8,1.6f,Tear(),.14f,true),L("Crownfall3",miss,2,2.25f,0,8,1.6f,Tear(),.14f,true),L("Thronebreaker",any,2,2.4f,0,9,1.6f,Tear(),.2f,true),
+            // The arm comes back slowly; the other hand has work to do.
+            L("Reap",any,2,1.12f,2.6f,9,.35f,Beckon(),.32f),L("Backhand",any,2,1.32f,2.6f,9,.6f,Beckon(),.32f),L("FloatCut",any,2,1.08f,2.6f,9,.5f,S("Beckon","BeckonR",RoyalMotion.Cast,110,.5f,punish:.9f),.2f),L("FloatFall",any,2,1.14f,2.6f,9,.7f,Beckon(),.32f),L("StumbleCut",any,2,1.38f,2.6f,9,.6f,Beckon(),.32f),
+        };
+        foreach(var clip in new[]{"Reap","Return","Crownfall1","Crownfall2","AdvanceCut","Counter","Backhand","Reverse","FloatCut","FloatFall","FalseCrown","Tear"})all.Add(L(clip,held,0,0,0,3.6f,.65f,Shove(),clip=="FloatCut"?.32f:.26f));
+        foreach(var clip in new[]{"Return","AdvanceCut","Counter","Crownfall1","Crownfall2","Reverse","Backhand","DragCut","Tear","StumbleCut","FloatCut","FloatFall","FalseCrown","Procession3"})all.Add(L(clip,turned,0,0,0,5,.8f,clip is "Return" or "Crownfall2" or "FloatCut" or "Reverse"?Backward():Riposte(),.28f));
+        return all.ToArray();
+    }
     static RoyalAction[] Actions()
     {
-        static RoyalBeat S(string strike,string clip,RoyalMotion motion=RoyalMotion.Stand,float track=120,float lockAt=0,RoyalParry parried=RoyalParry.Recoil,float pressure=1,float stretch=1,float punish=0,bool retarget=false)
-            =>new(){strike=strike,clip=clip,motion=motion,track=track,lockAt=lockAt,parried=parried,pressure=pressure,stretch=stretch,punish=punish,retarget=retarget};
         static RoyalAction A(string id,string title,int phase,float near,float far,float cooldown,float weight,float rest,params RoyalBeat[] beats)
             =>new(){id=id,title=title,phase=phase,near=near,far=far,cooldown=cooldown,weight=weight,rest=rest,beats=beats};
         var reprisal=A("Reprisal","Royal Reprisal",1,0,4.6f,11,.6f,.6f,S("","Reprisal",RoyalMotion.Stance,80,.9f));
         var counter=A("Counter","Royal Reprisal",0,0,6,0,0,.5f,S("Counter","Counter",RoyalMotion.Stand,110,.6f,RoyalParry.Recoil,1.4f,1.6f,1));
-        var descent=A("Descent","Sovereign's Descent",1,5.5f,14,13,.9f,.5f,S("Descent","Descent",RoyalMotion.Leap,150,.6f,punish:1.9f));
+        var descent=A("Descent","Sovereign's Descent",1,5.5f,14,13,.9f,.5f,S("Descent","Descent",RoyalMotion.Leap,150,.66f,punish:1.9f));
         var fall=A("Fall","Falling Kingdom",2,3.5f,15,20,1,.5f,
             S("Fall","FallA",RoyalMotion.Leap,170,.46f),S("Fall","FallB",RoyalMotion.Leap,200,.46f,retarget:true),S("FallLast","FallC",RoyalMotion.Leap,200,.62f,punish:2.2f,retarget:true));
         fall.major=true;
@@ -330,12 +399,12 @@ public static class SovereignImport
         var shatter=A("Shatter","Shattered Throne",2,0,16,24,.85f,.6f,S("Shatter","Shatter",RoyalMotion.Cast,60,.9f,punish:1.8f));shatter.major=true;shatter.angle=70;
         return new[]
         {
-            A("Decree","Royal Decree",0,0,5.6f,4,1.2f,.5f,S("Reap","Reap",RoyalMotion.Stand,120,.6f,RoyalParry.Rewind,1.1f,1.7f),S("Return","Return",RoyalMotion.Stand,45,.08f,RoyalParry.Recoil,1.1f,1.6f,1)),
-            A("Advance","King's Advance",0,5,15,8,1.1f,.5f,S("","AdvanceDrag",RoyalMotion.Drag,110,.95f),S("","AdvanceRun",RoyalMotion.Rush,0),S("Advance","AdvanceCut",RoyalMotion.Stand,0,0,RoyalParry.Recoil,1.2f,1,1.2f)),
+            A("Decree","Royal Decree",0,0,5.6f,4,1.2f,.5f,S("Reap","Reap",RoyalMotion.Stand,120,.54f,RoyalParry.Rewind,1.1f,1.7f),S("Return","Return",RoyalMotion.Stand,45,.08f,RoyalParry.Recoil,1.1f,1.6f,1)),
+            A("Advance","King's Advance",0,5,15,8,1.1f,.5f,S("","AdvanceDrag",RoyalMotion.Drag,110,1.6f),S("","AdvanceRun",RoyalMotion.Rush,0),S("Advance","AdvanceCut",RoyalMotion.Stand,0,0,RoyalParry.Recoil,1.2f,1,1.2f)),
             A("Thronebreaker","Thronebreaker",0,4,11,10,.9f,.5f,S("Thronebreaker","Thronebreaker",RoyalMotion.Fracture,95,.8f,punish:1.3f)),
             reprisal,counter,
             A("Crownfall","Crownfall Combination",0,0,5.4f,8,1,.6f,
-                S("Crownfall1","Crownfall1",RoyalMotion.Stand,115,.56f,RoyalParry.Continue,.9f,1.5f),S("Crownfall2","Crownfall2",RoyalMotion.Stand,110,.32f,RoyalParry.Continue,.9f),S("Crownfall3","Crownfall3",RoyalMotion.Stand,90,.85f,punish:1.6f,stretch:1.5f)),
+                S("Crownfall1","Crownfall1",RoyalMotion.Stand,115,.54f,RoyalParry.Continue,.9f,1.5f),S("Crownfall2","Crownfall2",RoyalMotion.Stand,110,.24f,RoyalParry.Continue,.9f),S("Crownfall3","Crownfall3",RoyalMotion.Stand,90,1.14f,punish:1.6f,stretch:1.5f)),
             descent,fall,azure,pair,three,blades,
             A("Procession","Phantom Procession",2,2,11,10,1.1f,.4f,
                 S("Procession","Procession1",RoyalMotion.Stand,170,.42f,RoyalParry.Continue,.9f,1.4f),S("","Procession2",RoyalMotion.Feint,260,.3f),S("Thrust","Procession3",RoyalMotion.Stand,200,.66f,RoyalParry.Recoil,1.4f,1.4f,1.3f)),

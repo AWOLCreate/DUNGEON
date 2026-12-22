@@ -65,6 +65,42 @@ public sealed class SovereignLight : MonoBehaviour
         parts["Sapphire"].enabled=!open;parts["Socket"].enabled=parts["Ember"].enabled=open;parts["Edge"].enabled=open && !dead;
     }
     public void Blade(float level)=>blade=Mathf.Clamp01(level);
+    // The azure light takes hold of the steel at the end of a swing: two bands of it close round the blade from the point to
+    // the hilt, the edge burns, and the flame it throws off goes with the blade while it hangs there and is turned.
+    float caught;readonly LineRenderer[] bands=new LineRenderer[2];ParticleSystem lick;
+    public bool Caught=>caught>0;
+    public void Catch()
+    {
+        if(!lit || dead)return;
+        caught=1;
+        for(int i=0;i<2;i++)
+            if(!bands[i])
+            {
+                var l=bands[i]=new GameObject("Azure band").AddComponent<LineRenderer>();l.transform.SetParent(aura.transform,false);
+                l.useWorldSpace=true;l.numCapVertices=2;l.sharedMaterial=Bright;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.positionCount=26;
+                l.widthCurve=new AnimationCurve(new Keyframe(0,.2f),new Keyframe(.5f,1),new Keyframe(1,.2f));
+            }
+        if(!lick){Vent("Tip",0,.24f,false);lick=vents[^1];}
+        SpellVisual.Wave(bones["Tip"].position,Azure,1.1f,.35f);
+    }
+    void Bands(Vector3 hilt,Vector3 point,Vector3 side,Vector3 lift)
+    {
+        if(caught<=0)return;
+        caught=Mathf.MoveTowards(caught,0,Time.deltaTime/1.05f);
+        float shut=Mathf.SmoothStep(0,1,(1-caught)*1.7f),fade=Mathf.Clamp01(caught*3);
+        for(int i=0;i<2;i++)
+        {
+            var l=bands[i];if(!l)continue;
+            l.enabled=caught>0;l.widthMultiplier=.12f*fade;
+            for(int k=0;k<26;k++)
+            {
+                float u=k/25f,at=Mathf.Lerp(1.02f,.06f,u*Mathf.Max(.05f,Mathf.Clamp01(shut*1.6f)));
+                float turn=u*13+i*Mathf.PI+Time.time*9,r=Mathf.Lerp(.42f,.12f,shut)*(1-.5f*u);
+                l.SetPosition(k,Vector3.Lerp(hilt,point,at)+(side*Mathf.Cos(turn)+lift*Mathf.Sin(turn))*r);
+            }
+        }
+        if(lick)for(int i=0;i<2;i++)lick.Emit(new ParticleSystem.EmitParams{position=Vector3.Lerp(hilt,point,Random.value),applyShapeToPosition=true},1);
+    }
     public void Glint(float level)=>glint=Mathf.Clamp01(level);
     public void Tick(KistaSovereign king){if(king.Phase!="Throne" && king.Phase!="Rise")Eyes=1;}
 
@@ -179,7 +215,7 @@ public sealed class SovereignLight : MonoBehaviour
     public void Restore()
     {
         if(aura)Destroy(aura);
-        aura=null;vents.Clear();pieces.Clear();lit=dead=false;eye=0;blade=glint=0;
+        aura=null;vents.Clear();pieces.Clear();lit=dead=false;eye=0;blade=glint=caught=0;lick=null;
         foreach(var v in veins)if(v)Destroy(v.gameObject);
         veins.Clear();
         if(heart)heart.enabled=false;
@@ -196,18 +232,19 @@ public sealed class SovereignLight : MonoBehaviour
         bladeShown=Mathf.MoveTowards(bladeShown,blade,Time.deltaTime*6);
         presence.enabled=steel.enabled=eye>.02f;
         presence.intensity=eye*7;presence.transform.position=transform.position+transform.forward*3.1f+transform.right*1.4f+Vector3.up*5.4f;
-        steel.intensity=eye*(.5f+1.6f*bladeShown);
+        steel.intensity=eye*(.5f+1.6f*bladeShown+3f*caught);steel.color=Color.Lerp(new Color(.86f,.92f,1),Azure,caught);
         steel.transform.position=Vector3.Lerp(bones["Guard"].position,bones["Tip"].position,.55f)+Vector3.up*.7f+transform.forward*.3f;
         if(glint>0){eyes.intensity+=glint;}
         if(!lit)return;
         ember.SetColor(Emission,gazeLit*(dead?.04f:.8f*flicker));
         if(dead)return;
-        edge.SetColor(Base,new Color(.2f,.5f,1,1)*(.42f+.75f*bladeShown)*flicker);
+        edge.SetColor(Base,new Color(.2f,.5f,1,1)*(.42f+.75f*bladeShown+1.6f*caught)*flicker);
         if(heart.enabled)heart.intensity=(2.5f+Mathf.PingPong(Time.time*1.5f,1.1f));
         foreach(var v in vents)if(v && bones.TryGetValue(v.name.Substring(5),out var b))v.transform.position=b.position+(v.name=="Vent Core"?transform.forward*.12f:v.name=="Vent Visor"?transform.forward*.18f:Vector3.zero);
         scatter=Mathf.MoveTowards(scatter,0,Time.deltaTime*.95f);
         Vector3 hilt=bones["Guard"].position,point=bones["Tip"].position,line=(point-hilt).normalized;
         var side=Vector3.Cross(line,Vector3.up);if(side.sqrMagnitude<.01f)side=Vector3.right;side.Normalize();var lift=Vector3.Cross(side,line);
+        Bands(hilt,point,side,lift);
         for(int i=0;i<pieces.Count;i++)
         {
             var p=pieces[i];if(!p)continue;

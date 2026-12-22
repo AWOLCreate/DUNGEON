@@ -389,18 +389,18 @@
   },
   {
    "name": "Reap",
-   "length": 1.6444444444444444,
+   "length": 1.5333333333333334,
    "loop": false,
-   "startup": 0.78,
+   "startup": 0.7,
    "active": 0.24,
-   "recovery": 0.62,
+   "recovery": 0.6,
    "lift": 0,
    "steps": [
     {
-     "start": 0.7,
-     "end": 1.0,
+     "start": 0.62,
+     "end": 0.92,
      "forward": 0.55,
-     "right": 0
+     "right": -0.1
     }
    ]
   },
@@ -433,13 +433,20 @@
   },
   {
    "name": "AdvanceDrag",
-   "length": 0.9555555555555556,
+   "length": 1.711111111111111,
    "loop": false,
    "startup": 0,
    "active": 0,
    "recovery": 0,
    "lift": 0,
-   "steps": []
+   "steps": [
+    {
+     "start": 0.55,
+     "end": 1.45,
+     "forward": 1.7,
+     "right": 0
+    }
+   ]
   },
   {
    "name": "AdvanceRun",
@@ -507,16 +514,16 @@
   },
   {
    "name": "Crownfall1",
-   "length": 1.1777777777777778,
+   "length": 1.1111111111111112,
    "loop": false,
-   "startup": 0.74,
+   "startup": 0.7,
    "active": 0.22,
-   "recovery": 0.22,
+   "recovery": 0.18,
    "lift": 0,
    "steps": [
     {
-     "start": 0.66,
-     "end": 0.96,
+     "start": 0.62,
+     "end": 0.92,
      "forward": 0.77,
      "right": 0
     }
@@ -524,22 +531,22 @@
   },
   {
    "name": "Crownfall2",
-   "length": 0.8888888888888888,
+   "length": 0.7777777777777778,
    "loop": false,
-   "startup": 0.48,
+   "startup": 0.36,
    "active": 0.22,
    "recovery": 0.2,
    "lift": 0,
    "steps": [
     {
-     "start": 0.05,
-     "end": 0.38,
+     "start": 0.03,
+     "end": 0.28,
      "forward": 0,
      "right": -0.45
     },
     {
-     "start": 0.44,
-     "end": 0.66,
+     "start": 0.32,
+     "end": 0.54,
      "forward": 0.2,
      "right": 0
     }
@@ -547,16 +554,16 @@
   },
   {
    "name": "Crownfall3",
-   "length": 3.0,
+   "length": 3.311111111111111,
    "loop": false,
-   "startup": 1.15,
-   "active": 0.16,
-   "recovery": 1.7,
+   "startup": 1.45,
+   "active": 0.2,
+   "recovery": 1.66,
    "lift": 0,
    "steps": [
     {
-     "start": 1.0,
-     "end": 1.27,
+     "start": 1.28,
+     "end": 1.57,
      "forward": 0.7,
      "right": 0
     }
@@ -564,13 +571,121 @@
   },
   {
    "name": "Descent",
-   "length": 4.022222222222222,
+   "length": 4.288888888888889,
    "loop": false,
-   "startup": 1.5499999999999998,
+   "startup": 1.81,
    "active": 0.12,
    "recovery": 2.35,
-   "lift": 0.6,
+   "lift": 0.66,
    "steps": []
+  },
+  {
+   "name": "Reverse",
+   "length": 1.6888888888888889,
+   "loop": false,
+   "startup": 0.56,
+   "active": 0.2,
+   "recovery": 0.94,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.24,
+     "end": 0.66,
+     "forward": 0.92,
+     "right": 0.16
+    }
+   ]
+  },
+  {
+   "name": "Execute",
+   "length": 3.6222222222222222,
+   "loop": false,
+   "startup": 1.12,
+   "active": 0.2,
+   "recovery": 2.3,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.9500000000000001,
+     "end": 1.2400000000000002,
+     "forward": 0.7,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "Backhand",
+   "length": 2.2,
+   "loop": false,
+   "startup": 0.92,
+   "active": 0.2,
+   "recovery": 1.08,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.02,
+     "end": 0.27999999999999997,
+     "forward": 1.05,
+     "right": 0
+    },
+    {
+     "start": 0.3,
+     "end": 1.12,
+     "forward": -0.4878390667794249,
+     "right": -0.5479728789719863
+    }
+   ]
+  },
+  {
+   "name": "Shove",
+   "length": 1.6666666666666667,
+   "loop": false,
+   "startup": 0.72,
+   "active": 0.14,
+   "recovery": 0.8,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.56,
+     "end": 0.88,
+     "forward": 1.1,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "Riposte",
+   "length": 2.4444444444444446,
+   "loop": false,
+   "startup": 1.08,
+   "active": 0.24,
+   "recovery": 1.12,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.96,
+     "end": 1.26,
+     "forward": 1.15,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "RiposteL",
+   "length": 2.4444444444444446,
+   "loop": false,
+   "startup": 1.08,
+   "active": 0.24,
+   "recovery": 1.12,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.96,
+     "end": 1.26,
+     "forward": 1.05,
+     "right": 0
+    }
+   ]
   },
   {
    "name": "Recoil",
@@ -659,6 +774,140 @@
    "startup": 0,
    "active": 0,
    "recovery": 0,
+   "lift": 0,
+   "steps": []
+  },
+  {
+   "name": "DragCut",
+   "length": 2.3555555555555556,
+   "loop": false,
+   "startup": 1.06,
+   "active": 0.22,
+   "recovery": 1.08,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.371,
+     "end": 0.6572,
+     "forward": 0.4,
+     "right": 0
+    },
+    {
+     "start": 0.6572,
+     "end": 1.1600000000000001,
+     "forward": 1.5,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "Judge",
+   "length": 3.8444444444444446,
+   "loop": false,
+   "startup": 1.34,
+   "active": 0.2,
+   "recovery": 2.3,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 1.1700000000000002,
+     "end": 1.46,
+     "forward": 0.7,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "Tear",
+   "length": 2.088888888888889,
+   "loop": false,
+   "startup": 0.78,
+   "active": 0.22,
+   "recovery": 1.08,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.27299999999999996,
+     "end": 0.48360000000000003,
+     "forward": 0.4,
+     "right": 0
+    },
+    {
+     "start": 0.48360000000000003,
+     "end": 0.88,
+     "forward": 1.5,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "FloatCut",
+   "length": 1.8,
+   "loop": false,
+   "startup": 0.74,
+   "active": 0.16,
+   "recovery": 0.9,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.52,
+     "end": 0.86,
+     "forward": 0.82,
+     "right": -0.14
+    }
+   ]
+  },
+  {
+   "name": "FloatFall",
+   "length": 1.8888888888888888,
+   "loop": false,
+   "startup": 0.78,
+   "active": 0.18,
+   "recovery": 0.92,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.6,
+     "end": 0.92,
+     "forward": 1.05,
+     "right": 0.12
+    }
+   ]
+  },
+  {
+   "name": "FalseCrown",
+   "length": 2.311111111111111,
+   "loop": false,
+   "startup": 1.12,
+   "active": 0.2,
+   "recovery": 1.0,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 1.0,
+     "end": 1.3,
+     "forward": 0.8,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "Beckon",
+   "length": 1.9555555555555555,
+   "loop": false,
+   "startup": 0.7,
+   "active": 0.1,
+   "recovery": 1.15,
+   "lift": 0,
+   "steps": []
+  },
+  {
+   "name": "BeckonR",
+   "length": 1.9555555555555555,
+   "loop": false,
+   "startup": 0.7,
+   "active": 0.1,
+   "recovery": 1.15,
    "lift": 0,
    "steps": []
   },
@@ -790,6 +1039,29 @@
      "end": 0.92,
      "forward": 1.9,
      "right": 0
+    }
+   ]
+  },
+  {
+   "name": "StumbleCut",
+   "length": 2.2888888888888888,
+   "loop": false,
+   "startup": 0.98,
+   "active": 0.2,
+   "recovery": 1.1,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.06,
+     "end": 0.42,
+     "forward": 1.15,
+     "right": 0
+    },
+    {
+     "start": 0.5,
+     "end": 1.16,
+     "forward": -1.6962107525202665,
+     "right": 0.5282449036771206
     }
    ]
   },

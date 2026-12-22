@@ -18,6 +18,7 @@ public sealed partial class KistaSovereign
             case "Blades":Blades();break;
             case "Echo":Echoes();break;
             case "Shatter":Shattered();break;
+            case "Beckon":Beckon();break;
         }
     }
     // Azure Judgment: the edge draws into the steel as he winds, and leaves it at the release.
@@ -76,6 +77,21 @@ public sealed partial class KistaSovereign
                 if(lane.length>=4){KnightEcho.Summon(this,Attack,lane.from,lane.heading,lane.length,book.echoWarning,book.echoSpeed,pair);placed++;}
         }
         AudioCuePlayer.Play("Arise",focus,Bus.Attacks,.55f);
+    }
+    // One of his guard, sent by the empty hand while the sword is still coming back: a single charge across the target.
+    void Beckon()
+    {
+        light.Blade(.2f);
+        if(!Moment(1,Attack.startup))return;
+        var focus=target?target.transform.position:transform.position+transform.forward*5;
+        var across=Vector3.Cross(Vector3.up,Flat(focus-transform.position).normalized)*(Random.value<.5f?1:-1);
+        foreach(float slant in new[]{20f,-20f,48f,-48f})
+        {
+            var lane=KnightEcho.Lane(focus,Quaternion.Euler(0,slant,0)*across,book.echoLane);
+            if(lane.length<7)continue;
+            KnightEcho.Summon(this,Attack,lane.from,lane.heading,lane.length,book.echoWarning,book.echoSpeed,null);break;
+        }
+        AudioCuePlayer.Play("Arise",focus,Bus.Attacks,.45f);
     }
     // Shattered Throne: light runs through the floor, and marked panels of it split in turn. No two marked panels touch,
     // so the unmarked stone is one connected floor.

@@ -63,6 +63,1441 @@ MonoBehaviour:
   panelStand: 1.1
   breakSeconds: 4.6
   heavyInRecovery: 1.6
+  stringOne: 3
+  stringTwo: 5
+  restraintOne: 1
+  restraintTwo: 0.6
+  shoveReach: 2.35
+  links:
+  - after: Reap
+    on: 1
+    phase: 0
+    at: 1.12
+    near: 0
+    far: 5
+    weight: 1.3
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Reap
+    on: 1
+    phase: 0
+    at: 1.12
+    near: 0
+    far: 4.4
+    weight: 0.9
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Backhand
+      clip: Backhand
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Reap
+    on: 2
+    phase: 0
+    at: 1.12
+    near: 0
+    far: 4.6
+    weight: 0.5
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Reap
+    on: 2
+    phase: 2
+    at: 1.12
+    near: 0
+    far: 4.4
+    weight: 0.5
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Backhand
+      clip: Backhand
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Reap
+    on: 3
+    phase: 2
+    at: 1.12
+    near: 0
+    far: 5
+    weight: 0.7
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Crownfall1
+    on: 2
+    phase: 2
+    at: 0.96
+    near: 0
+    far: 5
+    weight: 0.6
+    blend: 0.24
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Crownfall1
+    on: 1
+    phase: 0
+    at: 0.96
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.24
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Crownfall1
+    on: 1
+    phase: 0
+    at: 0.96
+    near: 0
+    far: 4.2
+    weight: 0.5
+    blend: 0.24
+    caught: 0
+    beats:
+    - strike: Backhand
+      clip: Backhand
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Counter
+    on: 1
+    phase: 0
+    at: 1.22
+    near: 0
+    far: 4.6
+    weight: 0.7
+    blend: 0.24
+    caught: 0
+    beats:
+    - strike: Backhand
+      clip: Backhand
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Counter
+    on: 1
+    phase: 0
+    at: 1.22
+    near: 0
+    far: 5
+    weight: 0.7
+    blend: 0.24
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Riposte
+    on: 1
+    phase: 0
+    at: 1.52
+    near: 0
+    far: 5
+    weight: 0.7
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Reverse
+      clip: Reverse
+      motion: 0
+      track: 150
+      trackFrom: 0
+      lockAt: 0.42
+      parried: 0
+      pressure: 1.1
+      stretch: 1.5
+      retarget: 0
+      punish: 1
+  - after: Reverse
+    on: 0
+    phase: 0
+    at: 0.95
+    near: 0
+    far: 5.2
+    weight: 2.2
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Execute
+      clip: Execute
+      motion: 0
+      track: 95
+      trackFrom: 0
+      lockAt: 0.86
+      parried: 0
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 2
+  - after: AdvanceCut
+    on: 0
+    phase: 0
+    at: 0.66
+    near: 0
+    far: 5
+    weight: 1.1
+    blend: 0.38
+    caught: 0
+    beats:
+    - strike: Execute
+      clip: Execute
+      motion: 0
+      track: 95
+      trackFrom: 0
+      lockAt: 0.86
+      parried: 0
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 2
+  - after: DragCut
+    on: 1
+    phase: 2
+    at: 1.48
+    near: 0
+    far: 5
+    weight: 0.9
+    blend: 0.38
+    caught: 0
+    beats:
+    - strike: Execute
+      clip: Execute
+      motion: 0
+      track: 95
+      trackFrom: 0
+      lockAt: 0.86
+      parried: 0
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 2
+  - after: Tear
+    on: 1
+    phase: 2
+    at: 1.2
+    near: 0
+    far: 5
+    weight: 0.9
+    blend: 0.38
+    caught: 0
+    beats:
+    - strike: Judge
+      clip: Judge
+      motion: 0
+      track: 120
+      trackFrom: 0
+      lockAt: 1.08
+      parried: 0
+      pressure: 1
+      stretch: 1.8
+      retarget: 0
+      punish: 2
+  - after: Execute
+    on: 1
+    phase: 1
+    at: 2.72
+    near: 3.3
+    far: 8
+    weight: 2
+    blend: 0.2
+    caught: 0
+    beats:
+    - strike: DragCut
+      clip: DragCut
+      motion: 0
+      track: 140
+      trackFrom: 0
+      lockAt: 0.9
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Crownfall3
+    on: 1
+    phase: 1
+    at: 2.75
+    near: 3.3
+    far: 8
+    weight: 2
+    blend: 0.2
+    caught: 0
+    beats:
+    - strike: DragCut
+      clip: DragCut
+      motion: 0
+      track: 140
+      trackFrom: 0
+      lockAt: 0.9
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Shove
+    on: 0
+    phase: 1
+    at: 0.98
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.22
+    caught: 0
+    beats:
+    - strike: Reap
+      clip: Reap
+      motion: 0
+      track: 140
+      trackFrom: 0
+      lockAt: 0.54
+      parried: 1
+      pressure: 1.1
+      stretch: 1.9
+      retarget: 0
+      punish: 0.6
+  - after: Procession3
+    on: 1
+    phase: 0
+    at: 1
+    near: 0
+    far: 9
+    weight: 2.2
+    blend: 0.1
+    caught: 0
+    beats:
+    - strike: StumbleCut
+      clip: StumbleCut
+      motion: 0
+      track: 420
+      trackFrom: 0.42
+      lockAt: 0.82
+      parried: 0
+      pressure: 1.3
+      stretch: 1.2
+      retarget: 0
+      punish: 1.1
+  - after: Reap
+    on: 0
+    phase: 2
+    at: 1.12
+    near: 0
+    far: 6
+    weight: 1.1
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: Crownfall1
+    on: 0
+    phase: 2
+    at: 0.96
+    near: 0
+    far: 6
+    weight: 0.8
+    blend: 0.28
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: Riposte
+    on: 0
+    phase: 2
+    at: 1.52
+    near: 0
+    far: 6
+    weight: 1.2
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: Backhand
+    on: 0
+    phase: 2
+    at: 1.3
+    near: 0
+    far: 6
+    weight: 1.6
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: StumbleCut
+    on: 0
+    phase: 2
+    at: 1.36
+    near: 0
+    far: 6
+    weight: 1.1
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: FalseCrown
+    on: 0
+    phase: 2
+    at: 1.52
+    near: 0
+    far: 6
+    weight: 1
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: FloatFall
+    on: 0
+    phase: 2
+    at: 1.12
+    near: 0
+    far: 6
+    weight: 1
+    blend: 0.28
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: Counter
+    on: 0
+    phase: 2
+    at: 1.22
+    near: 0
+    far: 6
+    weight: 1.2
+    blend: 0.28
+    caught: 1
+    beats:
+    - strike: FloatCut
+      clip: FloatCut
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.58
+      parried: 0
+      pressure: 1.1
+      stretch: 1.8
+      retarget: 0
+      punish: 0.9
+  - after: Return
+    on: 0
+    phase: 2
+    at: 0.6
+    near: 0
+    far: 6
+    weight: 1.7
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatFall
+      clip: FloatFall
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.1
+      stretch: 1.7
+      retarget: 0
+      punish: 0.9
+  - after: Crownfall2
+    on: 0
+    phase: 2
+    at: 0.62
+    near: 0
+    far: 6
+    weight: 1
+    blend: 0.14
+    caught: 1
+    beats:
+    - strike: FloatFall
+      clip: FloatFall
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.1
+      stretch: 1.7
+      retarget: 0
+      punish: 0.9
+  - after: FloatCut
+    on: 0
+    phase: 2
+    at: 1.08
+    near: 0
+    far: 6
+    weight: 1.3
+    blend: 0.12
+    caught: 1
+    beats:
+    - strike: FloatFall
+      clip: FloatFall
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.1
+      stretch: 1.7
+      retarget: 0
+      punish: 0.9
+  - after: Shove
+    on: 0
+    phase: 2
+    at: 0.98
+    near: 0
+    far: 6
+    weight: 1.4
+    blend: 0.2
+    caught: 1
+    beats:
+    - strike: FloatFall
+      clip: FloatFall
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.1
+      stretch: 1.7
+      retarget: 0
+      punish: 0.9
+  - after: Reverse
+    on: 0
+    phase: 2
+    at: 0.95
+    near: 0
+    far: 5.5
+    weight: 1.3
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: FalseCrown
+      clip: FalseCrown
+      motion: 0
+      track: 170
+      trackFrom: 0
+      lockAt: 0.96
+      parried: 0
+      pressure: 1.2
+      stretch: 1.8
+      retarget: 0
+      punish: 1
+  - after: Reverse
+    on: 0
+    phase: 2
+    at: 0.95
+    near: 0
+    far: 5.5
+    weight: 1.2
+    blend: 0.12
+    caught: 0
+    beats:
+    - strike: Judge
+      clip: Judge
+      motion: 0
+      track: 120
+      trackFrom: 0
+      lockAt: 1.08
+      parried: 0
+      pressure: 1
+      stretch: 1.8
+      retarget: 0
+      punish: 2
+  - after: Execute
+    on: 1
+    phase: 2
+    at: 1.86
+    near: 0
+    far: 8
+    weight: 1.6
+    blend: 0.14
+    caught: 1
+    beats:
+    - strike: Tear
+      clip: Tear
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Judge
+    on: 1
+    phase: 2
+    at: 2.08
+    near: 0
+    far: 8
+    weight: 1.6
+    blend: 0.14
+    caught: 1
+    beats:
+    - strike: Tear
+      clip: Tear
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Crownfall3
+    on: 1
+    phase: 2
+    at: 2.25
+    near: 0
+    far: 8
+    weight: 1.6
+    blend: 0.14
+    caught: 1
+    beats:
+    - strike: Tear
+      clip: Tear
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Thronebreaker
+    on: 0
+    phase: 2
+    at: 2.4
+    near: 0
+    far: 9
+    weight: 1.6
+    blend: 0.2
+    caught: 1
+    beats:
+    - strike: Tear
+      clip: Tear
+      motion: 0
+      track: 190
+      trackFrom: 0
+      lockAt: 0.62
+      parried: 0
+      pressure: 1.2
+      stretch: 1.9
+      retarget: 0
+      punish: 1
+  - after: Reap
+    on: 0
+    phase: 2
+    at: 1.12
+    near: 2.6
+    far: 9
+    weight: 0.35
+    blend: 0.32
+    caught: 0
+    beats:
+    - strike: Beckon
+      clip: Beckon
+      motion: 7
+      track: 110
+      trackFrom: 0
+      lockAt: 0.5
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - after: Backhand
+    on: 0
+    phase: 2
+    at: 1.32
+    near: 2.6
+    far: 9
+    weight: 0.6
+    blend: 0.32
+    caught: 0
+    beats:
+    - strike: Beckon
+      clip: Beckon
+      motion: 7
+      track: 110
+      trackFrom: 0
+      lockAt: 0.5
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - after: FloatCut
+    on: 0
+    phase: 2
+    at: 1.08
+    near: 2.6
+    far: 9
+    weight: 0.5
+    blend: 0.2
+    caught: 0
+    beats:
+    - strike: Beckon
+      clip: BeckonR
+      motion: 7
+      track: 110
+      trackFrom: 0
+      lockAt: 0.5
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - after: FloatFall
+    on: 0
+    phase: 2
+    at: 1.14
+    near: 2.6
+    far: 9
+    weight: 0.7
+    blend: 0.32
+    caught: 0
+    beats:
+    - strike: Beckon
+      clip: Beckon
+      motion: 7
+      track: 110
+      trackFrom: 0
+      lockAt: 0.5
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - after: StumbleCut
+    on: 0
+    phase: 2
+    at: 1.38
+    near: 2.6
+    far: 9
+    weight: 0.6
+    blend: 0.32
+    caught: 0
+    beats:
+    - strike: Beckon
+      clip: Beckon
+      motion: 7
+      track: 110
+      trackFrom: 0
+      lockAt: 0.5
+      parried: 0
+      pressure: 1
+      stretch: 1
+      retarget: 0
+      punish: 0.9
+  - after: Reap
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Return
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Crownfall1
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Crownfall2
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: AdvanceCut
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Counter
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Backhand
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Reverse
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: FloatCut
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.32
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: FloatFall
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: FalseCrown
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Tear
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
+  - after: Return
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: RiposteL
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: AdvanceCut
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Counter
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Crownfall1
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Crownfall2
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: RiposteL
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Reverse
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: RiposteL
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Backhand
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: DragCut
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Tear
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: StumbleCut
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: FloatCut
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: RiposteL
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: FloatFall
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: FalseCrown
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  - after: Procession3
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
+  laid: 6
   actions:
   - id: Decree
     title: Royal Decree
@@ -83,7 +1518,8 @@ MonoBehaviour:
       clip: Reap
       motion: 0
       track: 120
-      lockAt: 0.6
+      trackFrom: 0
+      lockAt: 0.54
       parried: 1
       pressure: 1.1
       stretch: 1.7
@@ -93,6 +1529,7 @@ MonoBehaviour:
       clip: Return
       motion: 0
       track: 45
+      trackFrom: 0
       lockAt: 0.08
       parried: 0
       pressure: 1.1
@@ -118,7 +1555,8 @@ MonoBehaviour:
       clip: AdvanceDrag
       motion: 1
       track: 110
-      lockAt: 0.95
+      trackFrom: 0
+      lockAt: 1.6
       parried: 0
       pressure: 1
       stretch: 1
@@ -128,6 +1566,7 @@ MonoBehaviour:
       clip: AdvanceRun
       motion: 2
       track: 0
+      trackFrom: 0
       lockAt: 0
       parried: 0
       pressure: 1
@@ -138,6 +1577,7 @@ MonoBehaviour:
       clip: AdvanceCut
       motion: 0
       track: 0
+      trackFrom: 0
       lockAt: 0
       parried: 0
       pressure: 1.2
@@ -163,6 +1603,7 @@ MonoBehaviour:
       clip: Thronebreaker
       motion: 4
       track: 95
+      trackFrom: 0
       lockAt: 0.8
       parried: 0
       pressure: 1
@@ -188,6 +1629,7 @@ MonoBehaviour:
       clip: Reprisal
       motion: 5
       track: 80
+      trackFrom: 0
       lockAt: 0.9
       parried: 0
       pressure: 1
@@ -213,6 +1655,7 @@ MonoBehaviour:
       clip: Counter
       motion: 0
       track: 110
+      trackFrom: 0
       lockAt: 0.6
       parried: 0
       pressure: 1.4
@@ -238,7 +1681,8 @@ MonoBehaviour:
       clip: Crownfall1
       motion: 0
       track: 115
-      lockAt: 0.56
+      trackFrom: 0
+      lockAt: 0.54
       parried: 2
       pressure: 0.9
       stretch: 1.5
@@ -248,7 +1692,8 @@ MonoBehaviour:
       clip: Crownfall2
       motion: 0
       track: 110
-      lockAt: 0.32
+      trackFrom: 0
+      lockAt: 0.24
       parried: 2
       pressure: 0.9
       stretch: 1
@@ -258,7 +1703,8 @@ MonoBehaviour:
       clip: Crownfall3
       motion: 0
       track: 90
-      lockAt: 0.85
+      trackFrom: 0
+      lockAt: 1.14
       parried: 0
       pressure: 1
       stretch: 1.5
@@ -283,7 +1729,8 @@ MonoBehaviour:
       clip: Descent
       motion: 3
       track: 150
-      lockAt: 0.6
+      trackFrom: 0
+      lockAt: 0.66
       parried: 0
       pressure: 1
       stretch: 1
@@ -308,6 +1755,7 @@ MonoBehaviour:
       clip: FallA
       motion: 3
       track: 170
+      trackFrom: 0
       lockAt: 0.46
       parried: 0
       pressure: 1
@@ -318,6 +1766,7 @@ MonoBehaviour:
       clip: FallB
       motion: 3
       track: 200
+      trackFrom: 0
       lockAt: 0.46
       parried: 0
       pressure: 1
@@ -328,6 +1777,7 @@ MonoBehaviour:
       clip: FallC
       motion: 3
       track: 200
+      trackFrom: 0
       lockAt: 0.62
       parried: 0
       pressure: 1
@@ -353,6 +1803,7 @@ MonoBehaviour:
       clip: WaveHigh
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -378,6 +1829,7 @@ MonoBehaviour:
       clip: WaveHigh
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -388,6 +1840,7 @@ MonoBehaviour:
       clip: WaveLow
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -413,6 +1866,7 @@ MonoBehaviour:
       clip: WaveHigh
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -423,6 +1877,7 @@ MonoBehaviour:
       clip: WaveLow
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -433,6 +1888,7 @@ MonoBehaviour:
       clip: WaveRise
       motion: 7
       track: 130
+      trackFrom: 0
       lockAt: 0.7
       parried: 0
       pressure: 1
@@ -458,6 +1914,7 @@ MonoBehaviour:
       clip: Summon
       motion: 7
       track: 90
+      trackFrom: 0
       lockAt: 1
       parried: 0
       pressure: 1
@@ -483,6 +1940,7 @@ MonoBehaviour:
       clip: Procession1
       motion: 0
       track: 170
+      trackFrom: 0
       lockAt: 0.42
       parried: 2
       pressure: 0.9
@@ -493,6 +1951,7 @@ MonoBehaviour:
       clip: Procession2
       motion: 6
       track: 260
+      trackFrom: 0
       lockAt: 0.3
       parried: 0
       pressure: 1
@@ -503,6 +1962,7 @@ MonoBehaviour:
       clip: Procession3
       motion: 0
       track: 200
+      trackFrom: 0
       lockAt: 0.66
       parried: 0
       pressure: 1.4
@@ -528,6 +1988,7 @@ MonoBehaviour:
       clip: Salute
       motion: 7
       track: 60
+      trackFrom: 0
       lockAt: 0.8
       parried: 0
       pressure: 1
@@ -553,6 +2014,7 @@ MonoBehaviour:
       clip: Channel
       motion: 8
       track: 60
+      trackFrom: 0
       lockAt: 1.2
       parried: 0
       pressure: 1
@@ -578,6 +2040,7 @@ MonoBehaviour:
       clip: Shatter
       motion: 7
       track: 60
+      trackFrom: 0
       lockAt: 0.9
       parried: 0
       pressure: 1
@@ -671,18 +2134,18 @@ MonoBehaviour:
       right: 0
     plant: {x: 0, y: 0, z: 0}
   - name: Reap
-    length: 1.6444445
-    startup: 0.78
+    length: 1.5333333
+    startup: 0.7
     active: 0.24
-    recovery: 0.62
+    recovery: 0.6
     lift: 0
     loop: 0
     steps:
-    - start: 0.7
-      end: 1
+    - start: 0.62
+      end: 0.92
       forward: 0.55
-      right: 0
-    plant: {x: 3.3544023, y: 1.2500167, z: -2.5145464}
+      right: -0.1
+    plant: {x: 3.4572878, y: 1.221159, z: -2.371409}
   - name: Return
     length: 1.5111111
     startup: 0.16
@@ -706,13 +2169,17 @@ MonoBehaviour:
     steps: []
     plant: {x: 0, y: 0, z: 0}
   - name: AdvanceDrag
-    length: 0.95555556
+    length: 1.7111111
     startup: 0
     active: 0
     recovery: 0
     lift: 0
     loop: 0
-    steps: []
+    steps:
+    - start: 0.55
+      end: 1.45
+      forward: 1.7
+      right: 0
     plant: {x: 0, y: 0, z: 0}
   - name: AdvanceRun
     length: 0.5555556
@@ -768,57 +2235,139 @@ MonoBehaviour:
       right: 0
     plant: {x: 4.1256547, y: 5.183041, z: -0.35840225}
   - name: Crownfall1
-    length: 1.1777778
-    startup: 0.74
+    length: 1.1111112
+    startup: 0.7
     active: 0.22
-    recovery: 0.22
+    recovery: 0.18
     lift: 0
     loop: 0
     steps:
-    - start: 0.66
-      end: 0.96
+    - start: 0.62
+      end: 0.92
       forward: 0.77
       right: 0
-    plant: {x: 3.6222332, y: 6.1289997, z: 0.04576063}
+    plant: {x: 3.3918197, y: 6.291845, z: -0.5771737}
   - name: Crownfall2
-    length: 0.8888889
-    startup: 0.48
+    length: 0.7777778
+    startup: 0.36
     active: 0.22
     recovery: 0.2
     lift: 0
     loop: 0
     steps:
-    - start: 0.05
-      end: 0.38
+    - start: 0.03
+      end: 0.28
       forward: 0
       right: -0.45
-    - start: 0.44
-      end: 0.66
+    - start: 0.32
+      end: 0.54
       forward: 0.2
       right: 0
-    plant: {x: -3.5002615, y: 1.3294773, z: 0.25259912}
+    plant: {x: -3.332183, y: 1.367415, z: -0.32508397}
   - name: Crownfall3
-    length: 3
-    startup: 1.15
-    active: 0.16
-    recovery: 1.7
+    length: 3.3111112
+    startup: 1.45
+    active: 0.2
+    recovery: 1.66
     lift: 0
     loop: 0
     steps:
-    - start: 1
-      end: 1.27
+    - start: 1.28
+      end: 1.57
       forward: 0.7
       right: 0
-    plant: {x: 0.203535, y: 8.09589, z: 0.14462233}
+    plant: {x: 0.22507004, y: 8.150424, z: -0.04424858}
   - name: Descent
-    length: 4.022222
-    startup: 1.55
+    length: 4.288889
+    startup: 1.81
     active: 0.12
     recovery: 2.35
-    lift: 0.6
+    lift: 0.66
     loop: 0
     steps: []
-    plant: {x: 0.08576192, y: -0.37953162, z: 4.063828}
+    plant: {x: 0.085261635, y: -0.37995934, z: 4.0632424}
+  - name: Reverse
+    length: 1.6888889
+    startup: 0.56
+    active: 0.2
+    recovery: 0.94
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.24
+      end: 0.66
+      forward: 0.92
+      right: 0.16
+    plant: {x: -2.8693516, y: 0.7386787, z: 2.0553637}
+  - name: Execute
+    length: 3.6222222
+    startup: 1.12
+    active: 0.2
+    recovery: 2.3
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.95
+      end: 1.24
+      forward: 0.7
+      right: 0
+    plant: {x: 0.1829981, y: 8.100577, z: -0.086548805}
+  - name: Backhand
+    length: 2.2
+    startup: 0.92
+    active: 0.2
+    recovery: 1.08
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.02
+      end: 0.28
+      forward: 1.05
+      right: 0
+    - start: 0.3
+      end: 1.12
+      forward: -0.48783907
+      right: -0.54797286
+    plant: {x: 3.5021548, y: 0.40094638, z: 3.2894475}
+  - name: Shove
+    length: 1.6666666
+    startup: 0.72
+    active: 0.14
+    recovery: 0.8
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.56
+      end: 0.88
+      forward: 1.1
+      right: 0
+    plant: {x: 3.4729342, y: 2.4309144, z: -2.0220056}
+  - name: Riposte
+    length: 2.4444444
+    startup: 1.08
+    active: 0.24
+    recovery: 1.12
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.96
+      end: 1.26
+      forward: 1.15
+      right: 0
+    plant: {x: 2.7429726, y: 1.4466863, z: -3.0202036}
+  - name: RiposteL
+    length: 2.4444444
+    startup: 1.08
+    active: 0.24
+    recovery: 1.12
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.96
+      end: 1.26
+      forward: 1.05
+      right: 0
+    plant: {x: -3.021226, y: 1.717293, z: -0.7846463}
   - name: Recoil
     length: 1
     startup: 0
@@ -900,6 +2449,110 @@ MonoBehaviour:
     loop: 1
     steps: []
     plant: {x: 0, y: 0, z: 0}
+  - name: DragCut
+    length: 2.3555555
+    startup: 1.06
+    active: 0.22
+    recovery: 1.08
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.371
+      end: 0.6572
+      forward: 0.4
+      right: 0
+    - start: 0.6572
+      end: 1.16
+      forward: 1.5
+      right: 0
+    plant: {x: 4.040733, y: 0.2418834, z: -1.0286279}
+  - name: Judge
+    length: 3.8444445
+    startup: 1.34
+    active: 0.2
+    recovery: 2.3
+    lift: 0
+    loop: 0
+    steps:
+    - start: 1.17
+      end: 1.46
+      forward: 0.7
+      right: 0
+    plant: {x: 0.18296726, y: 8.109485, z: -0.14533901}
+  - name: Tear
+    length: 2.088889
+    startup: 0.78
+    active: 0.22
+    recovery: 1.08
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.273
+      end: 0.4836
+      forward: 0.4
+      right: 0
+    - start: 0.4836
+      end: 0.88
+      forward: 1.5
+      right: 0
+    plant: {x: 3.8981535, y: 0.22877288, z: -1.3465755}
+  - name: FloatCut
+    length: 1.8
+    startup: 0.74
+    active: 0.16
+    recovery: 0.9
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.52
+      end: 0.86
+      forward: 0.82
+      right: -0.14
+    plant: {x: -3.3633795, y: 2.0956726, z: 0.7948873}
+  - name: FloatFall
+    length: 1.8888888
+    startup: 0.78
+    active: 0.18
+    recovery: 0.92
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.6
+      end: 0.92
+      forward: 1.05
+      right: 0.12
+    plant: {x: 3.8535345, y: 5.7762833, z: -0.1343193}
+  - name: FalseCrown
+    length: 2.3111112
+    startup: 1.12
+    active: 0.2
+    recovery: 1
+    lift: 0
+    loop: 0
+    steps:
+    - start: 1
+      end: 1.3
+      forward: 0.8
+      right: 0
+    plant: {x: 3.8532145, y: 0.8430044, z: -1.7730536}
+  - name: Beckon
+    length: 1.9555556
+    startup: 0.7
+    active: 0.1
+    recovery: 1.15
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 4.059934, y: 0.06070341, z: -0.1988772}
+  - name: BeckonR
+    length: 1.9555556
+    startup: 0.7
+    active: 0.1
+    recovery: 1.15
+    lift: 0
+    loop: 0
+    steps: []
+    plant: {x: 3.9423726, y: 0.07927376, z: -0.77017313}
   - name: FallA
     length: 1.9777777
     startup: 1.08
@@ -908,7 +2561,7 @@ MonoBehaviour:
     lift: 0.46
     loop: 0
     steps: []
-    plant: {x: 0.11706443, y: -0.41037416, z: 4.033977}
+    plant: {x: 0.11706442, y: -0.41037416, z: 4.033977}
   - name: FallB
     length: 1.9777777
     startup: 1.08
@@ -917,7 +2570,7 @@ MonoBehaviour:
     lift: 0.46
     loop: 0
     steps: []
-    plant: {x: 0.11706443, y: -0.41037416, z: 4.033977}
+    plant: {x: 0.11706442, y: -0.41037416, z: 4.033977}
   - name: FallC
     length: 4.8444443
     startup: 1.97
@@ -1011,6 +2664,23 @@ MonoBehaviour:
       forward: 1.9
       right: 0
     plant: {x: 0.42949924, y: 1.6489916, z: 4.1046133}
+  - name: StumbleCut
+    length: 2.288889
+    startup: 0.98
+    active: 0.2
+    recovery: 1.1
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.06
+      end: 0.42
+      forward: 1.15
+      right: 0
+    - start: 0.5
+      end: 1.16
+      forward: -1.6962107
+      right: 0.5282449
+    plant: {x: 4.8771877, y: 0.43854314, z: -0.10442659}
   - name: Channel
     length: 8.2
     startup: 1.7

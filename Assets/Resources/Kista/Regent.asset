@@ -43,6 +43,12 @@ MonoBehaviour:
   - {fileID: 146313631954948, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 7374359965107811865, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 8713900336767480668, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 3937517950675773107, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 4652420121110186264, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -3580676347737627704, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -1260052514230267272, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -409789198211825361, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 5964169938650431089, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 8356866357079667732, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -5848144792725525610, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -7823358280021276030, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
@@ -52,6 +58,14 @@ MonoBehaviour:
   - {fileID: 5493066697073260303, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -6828508823501386697, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -2135440549353244961, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -2726170803356480201, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -5886109315440828552, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 1882851143553293381, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 872579349310964824, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 7834722400115312659, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: -4409803504242931323, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 6644939977726150293, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 2971105090559203019, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -7723572777018398635, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 2500493770557506244, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 5090167639403180799, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
@@ -63,6 +77,7 @@ MonoBehaviour:
   - {fileID: 9072882087856781494, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 2841918372749549086, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: 8728669801654944158, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
+  - {fileID: 6631143371307728103, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -2447727629225875183, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -5950660493781380505, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
   - {fileID: -7865892449984706723, guid: a9d88cd640eef694e8fd4fea2de70553, type: 3}
@@ -118,9 +133,9 @@ MonoBehaviour:
     damage: 20
     minimum: 0
     reach: 4.1
-    startup: 0.78
+    startup: 0.7
     active: 0.24
-    recovery: 0.62
+    recovery: 0.6
     cooldown: 0
     advance: 0
     turn: 35
@@ -253,9 +268,9 @@ MonoBehaviour:
     damage: 22
     minimum: 0
     reach: 4.1
-    startup: 0.74
+    startup: 0.7
     active: 0.22
-    recovery: 0.22
+    recovery: 0.18
     cooldown: 0
     advance: 0
     turn: 35
@@ -280,7 +295,7 @@ MonoBehaviour:
     damage: 16
     minimum: 0
     reach: 4.1
-    startup: 0.48
+    startup: 0.36
     active: 0.22
     recovery: 0.2
     cooldown: 0
@@ -307,9 +322,9 @@ MonoBehaviour:
     damage: 34
     minimum: 0
     reach: 4.1
-    startup: 1.15
-    active: 0.16
-    recovery: 1.7
+    startup: 1.45
+    active: 0.2
+    recovery: 1.66
     cooldown: 0
     advance: 0
     turn: 35
@@ -334,7 +349,7 @@ MonoBehaviour:
     damage: 36
     minimum: 0
     reach: 2.2
-    startup: 1.55
+    startup: 1.81
     active: 0.12
     recovery: 2.35
     cooldown: 0
@@ -731,6 +746,357 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 3
     blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Reverse
+    socket: 
+    damage: 18
+    minimum: 0
+    reach: 4.1
+    startup: 0.56
+    active: 0.2
+    recovery: 0.94
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.8
+    push: 2
+    opening: 1.2
+    weight: 1
+    clash: 2
+    armor: 20
+    armorFrom: 0.3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Execute
+    socket: 
+    damage: 32
+    minimum: 0
+    reach: 4.1
+    startup: 1.12
+    active: 0.2
+    recovery: 2.3
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 50
+    armorFrom: 0.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Judge
+    socket: 
+    damage: 32
+    minimum: 0
+    reach: 4.1
+    startup: 1.34
+    active: 0.2
+    recovery: 2.3
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 50
+    armorFrom: 0.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Backhand
+    socket: 
+    damage: 22
+    minimum: 0
+    reach: 4.1
+    startup: 0.92
+    active: 0.2
+    recovery: 1.08
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.9
+    push: 2.6
+    opening: 1.2
+    weight: 1
+    clash: 2.4
+    armor: 25
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Shove
+    socket: 
+    damage: 8
+    minimum: 0
+    reach: 2.35
+    startup: 0.72
+    active: 0.14
+    recovery: 0.8
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.8
+    push: 6
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 40
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Riposte
+    socket: 
+    damage: 26
+    minimum: 0
+    reach: 4.1
+    startup: 1.08
+    active: 0.24
+    recovery: 1.12
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 1
+    push: 3.2
+    opening: 1.2
+    weight: 1
+    clash: 2.6
+    armor: 30
+    armorFrom: 0.45
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: DragCut
+    socket: 
+    damage: 22
+    minimum: 0
+    reach: 4.1
+    startup: 1.06
+    active: 0.22
+    recovery: 1.08
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.8
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 2.4
+    armor: 25
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Tear
+    socket: 
+    damage: 24
+    minimum: 0
+    reach: 4.1
+    startup: 0.78
+    active: 0.22
+    recovery: 1.08
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.8
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 2.4
+    armor: 35
+    armorFrom: 0.2
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: StumbleCut
+    socket: 
+    damage: 24
+    minimum: 0
+    reach: 4.1
+    startup: 0.98
+    active: 0.2
+    recovery: 1.1
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.9
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 2.4
+    armor: 20
+    armorFrom: 0.4
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: FloatCut
+    socket: 
+    damage: 18
+    minimum: 0
+    reach: 4.1
+    startup: 0.74
+    active: 0.16
+    recovery: 0.9
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.7
+    push: 2
+    opening: 1.2
+    weight: 1
+    clash: 2
+    armor: 25
+    armorFrom: 0.3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: FloatFall
+    socket: 
+    damage: 20
+    minimum: 0
+    reach: 4.1
+    startup: 0.78
+    active: 0.18
+    recovery: 0.92
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.8
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    clash: 2.2
+    armor: 25
+    armorFrom: 0.3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: FalseCrown
+    socket: 
+    damage: 24
+    minimum: 0
+    reach: 4.1
+    startup: 1.12
+    active: 0.2
+    recovery: 1
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0
+    stagger: 0.9
+    push: 2.6
+    opening: 1.2
+    weight: 1
+    clash: 2.4
+    armor: 30
+    armorFrom: 0.3
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Beckon
+    socket: 
+    damage: 16
+    minimum: 0
+    reach: 15
+    startup: 0.7
+    active: 0.1
+    recovery: 1.15
+    cooldown: 0
+    advance: 0
+    turn: 35
+    radius: 0.9
+    stagger: 0.6
+    push: 3
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.4
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
     flank: 0
     cue: {fileID: 0}
     effect: {fileID: 0}

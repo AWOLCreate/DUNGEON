@@ -124,6 +124,16 @@ public static partial class PhaseIIITest
         {
             if(id is "Throne" or "Rise" or "March" or "Death")continue;
             {var s=Settle();while(s.MoveNext())yield return s.Current;}
+            // Several blows as one movement: Decree>Reverse>Execute, one page to a string.
+            if(id.Contains('>'))
+            {
+                var parts=id.Split('>');int stage=parts.Any(c=>king.Book.links.Any(l=>l.beats[0].clip==c && l.phase==2)) && !king.Book.links.Any(l=>l.beats[0].clip==parts[1] && l.phase!=2)?2:1;
+                if(stage==2 && king.Stage==1){king.DevAwaken();for(int i=0;i<900 && king.Awakening;i++)yield return null;{var s=Settle();while(s.MoveNext())yield return s.Current;}}
+                Face(3);yield return null;Beside(7.5f);int at=1,had=king.Linked;king.Flow=true;king.Onward=parts[1];king.Command(parts[0]);
+                var film=Film(id.Replace('>','-'),float.Parse(Arg("-seconds","6")),()=>{Beside(7.5f);if(king.Linked>had){had=king.Linked;at++;king.Onward=at<parts.Length?parts[at]:"none";}});
+                while(film.MoveNext())yield return film.Current;
+                king.Flow=false;king.Onward="";continue;
+            }
             if(king.Book.Action(id) is RoyalAction a)
             {
                 if(a.phase==2 && king.Stage==1){king.DevAwaken();for(int i=0;i<900 && king.Awakening;i++)yield return null;{var s=Settle();while(s.MoveNext())yield return s.Current;}}
