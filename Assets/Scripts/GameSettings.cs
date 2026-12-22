@@ -10,13 +10,13 @@ using System.Linq;
 //                 scale, lighting quality (lights per object), anti-aliasing.
 //   Audio         master, combat, creatures, world and ambience, interface (the existing mixer buses).
 //   Controls      mouse and controller look sensitivity (ability keys are rebound in the Skills panel).
-//   Accessibility hit-stop on or off, captions for warning sounds (what and from which side), larger interface text
+//   Accessibility hit-stop on or off, larger interface text
 //                 on the panels that draw through GameSettings.Scale.
 // The camera stays stable whatever is chosen (no shake or bob is added anywhere).
 public static class GameSettings
 {
     public static string StorageKey="Dungeon.Settings";
-    // RR-010: settings are read every frame (look speed, brightness, captions): values are cached so reading them makes
+    // RR-010: settings are read every frame (look speed, brightness): values are cached so reading them makes
     // no garbage. Writing goes through SetI/SetF; ResetAll and a change of StorageKey drop the cache.
     static readonly System.Collections.Generic.Dictionary<string,int> ints=new();
     static readonly System.Collections.Generic.Dictionary<string,float> floats=new();
@@ -51,7 +51,6 @@ public static class GameSettings
     public static bool Atmosphere {get=>I("Atmosphere",1)==1;set=>SetI("Atmosphere",value?1:0);}
     // Brightness: 0 to 1, how dark the deep is (WorldMood.Darkness). Half by default; never bright underground.
     public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
-    public static bool Captions {get=>I("Captions",0)==1;set=>SetI("Captions",value?1:0);}
     public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
     // Sections 28-29: the low-health crimson edge (0 off .. 1 full), how much of its heartbeat pulse is removed (0 none ..
     // 1 steady), and the heartbeat's own volume (0 silent .. 1). All saved per machine.
@@ -71,7 +70,7 @@ public static class GameSettings
             foreach(var k in new[]{"Shadows","Textures","Lighting","AA"})PlayerPrefs.SetInt(StorageKey+"."+k,ints[k]);PlayerPrefs.SetFloat(StorageKey+".RenderScale",floats["RenderScale"]);PlayerPrefs.Save();Apply();}
     }
     public static float Scale {get=>F("TextScale",1);set=>SetF("TextScale",Mathf.Clamp(value,1,1.6f));}
-    // Text drawn straight to the screen (warnings, captions, nameplates) grows with the screen above 1080 lines and with
+    // Text drawn straight to the screen (warnings, nameplates) grows with the screen above 1080 lines and with
     // the text size setting, as the canvas HUD already grows with the screen.
     public static float HudScale=>Mathf.Max(1,Screen.height/1080f)*Scale;
     // The Audio page: every bus a player hears on its own, so a level left at zero (by the F9 mix board, an old build or
@@ -81,7 +80,7 @@ public static class GameSettings
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
     public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));AudioCuePlayer.MusicLevel=1;}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","Captions","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -147,9 +146,7 @@ public sealed class SettingsMenu:MonoBehaviour
     bool paused;float pausedFrom=1;
     int page;bool menuLastFrame;CombatController owner;CursorLockMode savedLock;bool savedVisible;
     readonly Dictionary<StarterAssets.FirstPersonController,float> baseSpeed=new();
-    readonly List<(string text,float until)> captions=new();
-    void Awake(){Live=this;AudioCuePlayer.Played+=Heard;}
-    void OnDestroy(){AudioCuePlayer.Played-=Heard;}
+    void Awake(){Live=this;}
     void Update()
     {
         var me=DungeonParty.Local<CombatController>();
@@ -249,33 +246,9 @@ public sealed class SettingsMenu:MonoBehaviour
     }
     float nextLook;StarterAssets.FirstPersonController[] controllers=new StarterAssets.FirstPersonController[0];
     public float Speed(StarterAssets.FirstPersonController c)=>c.RotationSpeed;
-    // Captions: warnings and creature sounds near the party, with the side they come from.
-    public IReadOnlyList<(string text,float until)> Captions=>captions;
-    void Heard(string key,Bus bus,AudioSource source)
-    {
-        if(!GameSettings.Captions || !source)return;
-        string word=SoundCaptions.Describe(key,bus);if(word==null)return;
-        var cam=Camera.main;if(!cam)return;
-        Vector3 to=source.transform.position-cam.transform.position;
-        if(to.sqrMagnitude>30*30)return;
-        float side=Vector3.Dot(cam.transform.right,to.normalized),ahead=Vector3.Dot(cam.transform.forward,to.normalized);
-        string where=to.sqrMagnitude<9?"close":ahead>.7f?"ahead":ahead<-.7f?"behind":side>0?"right":"left";
-        string text=$"[{word}, {where}]";
-        captions.RemoveAll(c=>c.until<Time.unscaledTime || c.text==text);
-        captions.Add((text,Time.unscaledTime+2.5f));
-        if(captions.Count>4)captions.RemoveAt(0);
-    }
     void OnGUI()
     {
         float s=GameSettings.Scale;
-        if(GameSettings.Captions && captions.Count>0)
-        {
-            s=GameSettings.HudScale;
-            var st=new GUIStyle(GUI.skin.box){fontSize=Mathf.RoundToInt(16*s),alignment=TextAnchor.MiddleCenter};
-            float y=Screen.height-160*s;
-            foreach(var c in captions.Where(c=>c.until>Time.unscaledTime)){GUI.Box(new Rect(Screen.width*.5f-180*s,y,360*s,28*s),c.text,st);y-=32*s;}
-            s=GameSettings.Scale;
-        }
         if(!Open)return;
         DrawMenu(s);
     }
@@ -339,7 +312,6 @@ public sealed class SettingsMenu:MonoBehaviour
         else
         {
             Line("Hit-stop",GameSettings.HitStop?"On":"Off",()=>GameSettings.HitStop=!GameSettings.HitStop,()=>GameSettings.HitStop=!GameSettings.HitStop);
-            Line("Captions for sounds",GameSettings.Captions?"On":"Off",()=>GameSettings.Captions=!GameSettings.Captions,()=>GameSettings.Captions=!GameSettings.Captions);
             Line("First-expedition objective line",GameSettings.Objectives?"On":"Off",()=>GameSettings.Objectives=!GameSettings.Objectives,()=>GameSettings.Objectives=!GameSettings.Objectives);
             Line("Text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
             Line("Low-health red edge",$"{GameSettings.InjuryRed:P0}",()=>GameSettings.InjuryRed-=.1f,()=>GameSettings.InjuryRed+=.1f);
