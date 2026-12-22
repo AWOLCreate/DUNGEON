@@ -18,13 +18,14 @@ public sealed class WornArmor : MonoBehaviour
     Dictionary<string,Transform> boneByName;Dictionary<string,Matrix4x4> bindByName;
     static readonly Dictionary<Mesh,Mesh> fitted=new();
 
-    void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Hide;
-    void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Hide;
+    void OnEnable(){RenderPipelineManager.beginCameraRendering+=Hide;RenderPipelineManager.endCameraRendering+=Show;}
+    void OnDisable(){RenderPipelineManager.beginCameraRendering-=Hide;RenderPipelineManager.endCameraRendering-=Show;Unseen(false);}
     void Hide(ScriptableRenderContext context,Camera camera)
     {
-        if(!own)return;
-        if(Worn.TryGetValue(GearSlot.Head,out var h) && h)h.forceRenderingOff=camera==own;
+        if(own)Unseen(camera==own);
     }
+    void Show(ScriptableRenderContext context,Camera camera)=>Unseen(false);
+    void Unseen(bool hidden){if(Worn.TryGetValue(GearSlot.Head,out var h))OwnView.Hide(h,hidden);}
     // A piece's model, if the item has one made for the body.
     public static ArmorPiece Piece(ItemDefinition def)=>def && def.equippedModel?def.equippedModel.GetComponent<ArmorPiece>():null;
 

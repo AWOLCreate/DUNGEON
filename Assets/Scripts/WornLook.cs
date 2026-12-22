@@ -17,13 +17,14 @@ public sealed class WornLook : MonoBehaviour
     int shown=-1;
     // Counts the times the body was dressed, so WornArmor knows when to settle again what shows (LookLayers).
     public int Dressed {get;private set;}
-    void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Hide;
-    void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Hide;
+    void OnEnable(){RenderPipelineManager.beginCameraRendering+=Hide;RenderPipelineManager.endCameraRendering+=Show;}
+    void OnDisable(){RenderPipelineManager.beginCameraRendering-=Hide;RenderPipelineManager.endCameraRendering-=Show;Unseen(false);}
     void Hide(ScriptableRenderContext context,Camera camera)
     {
-        if(!own)return;
-        foreach(var r in parts)if(r)r.forceRenderingOff=camera==own;
+        if(own)Unseen(camera==own);
     }
+    void Show(ScriptableRenderContext context,Camera camera)=>Unseen(false);
+    void Unseen(bool hidden){foreach(var r in parts)OwnView.Hide(r,hidden);}
     bool Bind()
     {
         var visual=transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");

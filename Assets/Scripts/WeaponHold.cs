@@ -82,7 +82,7 @@ public sealed class WeaponHold : MonoBehaviour
     bool Bind(CombatController c)
     {
         combat=c;
-        if(!body)body=c.GetComponentInChildren<Animator>();
+        if(!body)body=LiveCharacterAnimation.Seen(c);
         if(!body || !body.isHuman)return false;
         if(!hips)
         {
@@ -377,8 +377,8 @@ public sealed class WeaponHold : MonoBehaviour
         float bent=Bent;Bent=0;
         Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);
         ShieldBent=Bent;Bent=bent;
-        // A little clear of the fist, so no knuckle comes through its face.
-        GripSeat.Set(shield,item,handL.position+handL.rotation*FistL+turn*Vector3.forward*.012f,turn);
+        // A little clear of the fist, so no knuckle comes through its face; round an upright handle the thumb lies ahead and wants more.
+        GripSeat.Set(shield,item,handL.position+handL.rotation*FistL+turn*Vector3.forward*(GripSeat.Of(item).upright?.036f:.012f),turn);
     }
     // What the off hand holds by its stem (a symbol, a chime, a relic): the fingers open round it. Called once that hand has its pose.
     public static void OpenLeft(CombatController c,ItemDefinition held)

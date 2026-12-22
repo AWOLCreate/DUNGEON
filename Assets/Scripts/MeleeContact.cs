@@ -20,9 +20,9 @@ public sealed class MeleeContact
     public void Draws(Renderer added){if(added && renderers!=null && System.Array.IndexOf(renderers,added)<0){System.Array.Resize(ref renderers,renderers.Length+1);renderers[^1]=added;}}
     public void HideForCamera(bool hidden)
     {
-        if(renderers!=null)foreach(var r in renderers)if(r)r.forceRenderingOff=hidden;
+        if(renderers!=null)foreach(var r in renderers)OwnView.Hide(r,hidden);
         // The bearer sees their own copy of a carried light in their first-person hand, not the body's.
-        if(offRenderers!=null)foreach(var r in offRenderers)if(r)r.forceRenderingOff=hidden;
+        if(offRenderers!=null)foreach(var r in offRenderers)OwnView.Hide(r,hidden,!lights);
     }
     float radius;
     int samples;
@@ -85,6 +85,8 @@ public sealed class MeleeContact
     ItemDefinition off;
     LightSource offLight;
     Renderer[] offRenderers;
+    // A carried light's own frame would throw its shadow over the whole room from beside the flame.
+    bool lights;
     // What the other hand carries: a light. It is a model in the hand and nothing more; it never strikes.
     // Carrying poses for the off arm, authored in Blender (Art/PhaseIX/Hands/DungeonHands.blend, actions AN_HoldTorch and
     // AN_HoldLantern) and exported as local rotations. The arm rises into the pose when a light is equipped and sinks out of
@@ -143,7 +145,7 @@ public sealed class MeleeContact
         OffModel=UnityEngine.Object.Instantiate(item.equippedModel,left,false).transform;
         offLight=OffModel.GetComponent<LightSource>();
         if(offLight)offLight.carried=true;
-        offRenderers=OffModel.GetComponentsInChildren<Renderer>(true);
+        offRenderers=OffModel.GetComponentsInChildren<Renderer>(true);lights=OffModel.GetComponentInChildren<LightSource>(true);
         // Mirrored across the body from the weapon hand.
         GripSeat.Sit(OffModel,item,true,GripSeat.Left(item));
     }

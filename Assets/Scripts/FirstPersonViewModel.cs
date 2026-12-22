@@ -47,6 +47,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         if(pairParts!=null)foreach(var r in pairParts)if(r)r.forceRenderingOff=camera!=view;
         if(lampParts!=null)foreach(var r in lampParts)if(r)r.forceRenderingOff=camera!=view;
     }
+    // The body's own weapon casts the shadow (OwnView); this copy beside the eye would cast a second one.
+    static void Unshadowed(Renderer[] parts){if(parts!=null)foreach(var r in parts)r.shadowCastingMode=ShadowCastingMode.Off;}
     public static void Ensure(Camera camera)
     {
         if(!camera || camera.transform.Find("FirstPersonViewModel"))return;
@@ -150,6 +152,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         return true;
     }
     const float Scale=.61f;
+    // Room for half the arm's thickness beside a line that must stay clear.
+    const float Clear=.055f;
     // The way the shoulder's helper rides: with the upper arm, but from behind the view.
     const int Trail=3;
     bool trails;
@@ -297,13 +301,27 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         if(s>0?combat.Weapon:combat.Contact!=null && combat.Contact.OffModel || WeaponHold.Joined(combat))own=Mathf.Max(own,.85f*ready);
         lift=Vector3.Slerp(lift,(basis*limb).normalized,own);
         lift=new Vector3(lift.x,Mathf.Max(lift.y,Mathf.Lerp(-1.1f,-.3f,ready)),Mathf.Max(lift.z,Mathf.Lerp(-1,.1f,ready))).normalized;
-        arm.fore=arm.palm-lift*limb.magnitude*Scale;
+        // The lens cuts off whatever comes nearer than its near plane (0.2 m), and a forearm laid as the body's is could bring the
+        // elbow there in the middle of the picture: a hollow arm. The elbow is kept beyond it.
+        float near=view.nearClipPlane,len=limb.magnitude*Scale,deep=(arm.palm.z-near-Clear)/len;
+        if(lift.z>deep && ready>0)
+        {
+            var flat=new Vector2(lift.x,lift.y);if(flat.sqrMagnitude<1e-4f)flat=new Vector2(-s*.47f,.72f);
+            float z=Mathf.Clamp(deep,-.6f,1);flat=flat.normalized*Mathf.Sqrt(1-z*z);
+            lift=Vector3.Slerp(lift,new Vector3(flat.x,flat.y,z),ready).normalized;
+        }
+        arm.fore=arm.palm-lift*len;
         arm.foreRotation=Quaternion.FromToRotation(arm.palmRotation*limb,lift)*arm.palmRotation;
         var upper=arm.elbow.position-arm.shoulder.position;
         var back=new Vector3(s*.43f,-.32f,-1).normalized;
+        // ...and an upper arm that starts inside the picture leaves it by the bottom before it reaches the near plane.
+        float down=arm.fore.y+near*fov+Clear,aside=near*edge+Clear-s*arm.fore.x;
+        float seen=trails?Mathf.SmoothStep(0,1,Mathf.Min(down,aside)/.06f)*(1-idle):0;
+        if(seen>0)back=Vector3.Slerp(back,new Vector3(s*.2f,-Mathf.Max(.32f,down/Mathf.Max(.02f,arm.fore.z-near-Clear*.8f)),-1).normalized,seen);
         // The mesh ends at the shoulder. Keep that opening behind the near plane
         // even at maximum extension, without displacing the grip or finger bones.
         arm.upper=new Vector3(arm.fore.x+s*.135f,Mathf.Min(-.38f,arm.fore.y-.155f),-.135f);
+        arm.upper=Vector3.Lerp(arm.upper,new Vector3(arm.fore.x+s*.08f,-.6f,near+Clear),seen);
         // Hanging, the upper arm runs from a shoulder beside the neck down to the elbow.
         var socket=toView*new Vector3(s*.21f,-.2f,-.16f);
         arm.upper=Vector3.Lerp(arm.upper,socket,idle);
@@ -387,7 +405,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             if(replica)Destroy(replica.gameObject);
             held=blade;
             replica=blade?Instantiate(blade,transform,false):null;
-            replicaParts=replica?replica.GetComponentsInChildren<Renderer>():null;
+            replicaParts=replica?replica.GetComponentsInChildren<Renderer>():null;Unshadowed(replicaParts);
         }
         var light=combat && combat.Contact!=null?combat.Contact.OffModel:null;
         if(carried!=light || (!light && lamp))
@@ -399,7 +417,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
                 LightSource.Display=true;
                 try{lamp=Instantiate(light,transform,false);}
                 finally{LightSource.Display=false;}
-                lampParts=lamp.GetComponentsInChildren<Renderer>(true);
+                lampParts=lamp.GetComponentsInChildren<Renderer>(true);Unshadowed(lampParts);
                 // This copy hangs a hand's breadth from its own flame, far closer than the body's does to the lamp that
                 // lights the room, so its surfaces are darkened to read as wood and iron instead of white.
                 foreach(var part in lampParts)
@@ -421,7 +439,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             if(pairCopy)Destroy(pairCopy.gameObject);
             pair=twin;
             pairCopy=twin?Instantiate(twin,transform,false):null;
-            pairParts=pairCopy?pairCopy.GetComponentsInChildren<Renderer>():null;
+            pairParts=pairCopy?pairCopy.GetComponentsInChildren<Renderer>():null;Unshadowed(pairParts);
         }
         if(pairCopy)pairCopy.gameObject.SetActive(show);
         if(!show)return;
