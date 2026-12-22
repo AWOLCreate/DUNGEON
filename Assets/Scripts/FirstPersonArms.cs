@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The player's own arms as the player sees them: a model of their own (Resources/FirstPerson/Arms), at a grown fighter's size, with
+// The player's own arms as the player sees them: a model of their own (Resources/FirstPerson/Arms), the same hands as the body's, with
 // real joints. Nothing is copied from the body's arms. Each frame the view says where a hand is and how it is turned; the arm is
 // solved back from there to a shoulder beside and below the eye: the elbow swings about the line from shoulder to wrist to the place
 // that keeps the wrist straightest, the forearm takes the hand's roll along its length, and the fingers bend at their own joints.
@@ -11,6 +11,9 @@ using UnityEngine;
 public sealed class FirstPersonArms
 {
     public const string Path="FirstPerson/Arms";
+    // The hands are the body's own, broad and short in the finger (Art/FirstPerson/body.py): half of what a fist covers of a handle, and
+    // how much thicker a handle may be shown in them than in a grown man's hand.
+    public const float FistHalf=.056f,Broad=1.2f;
     public static readonly string[] Digits={"Thumb","Index","Middle","Ring","Little"};
     static readonly string[] Parts={"Proximal","Intermediate","Distal"};
 
@@ -23,7 +26,7 @@ public sealed class FirstPersonArms
         // The hand at rest: along the fingers, toward the thumb, out of the back of the hand; the middle of the knuckle row.
         public Vector3 fingers,thumb,back,knuckles;
         public Vector3 shoulder,elbow,wrist;
-        public float upperLength,foreLength,palm=.0135f;
+        public float upperLength,foreLength,palm=.0140f;
         public readonly Vector3[,] axis=new Vector3[5,3];  // the way each joint bends (degrees positive: into the palm)
         // Bends asked for and shown, degrees.
         public readonly float[,] want=new float[5,3],bend=new float[5,3];
@@ -98,11 +101,12 @@ public sealed class FirstPersonArms
     }
     // ---- What a hand holds ------------------------------------------------------------------------------------------------
     // A round handle of this half-thickness in the closed hand, in the model's rest space: a point of its middle line and its way
-    // toward the thumb. It lies across the palm just short of the knuckles, slanting from under the index finger to the heel.
+    // toward the thumb. It lies across the palm just short of the knuckles, slanting from under the index finger to the heel. The steeper it
+    // slants the further out it lies: the index finger takes it further along, and the short little finger still gets round it.
     public static void Handle(Side a,float r,float slant,out Vector3 at,out Vector3 line)
     {
         line=(a.thumb*Mathf.Cos(slant*Mathf.Deg2Rad)+a.fingers*Mathf.Sin(slant*Mathf.Deg2Rad)).normalized;
-        at=a.knuckles-a.fingers*Mathf.Lerp(.004f,.014f,Mathf.InverseLerp(.008f,.03f,r))-a.back*(a.palm+r);
+        at=a.knuckles-a.fingers*Mathf.Lerp(.004f,.014f,Mathf.InverseLerp(.008f,.03f,r))+a.fingers*Mathf.Clamp((slant-30)*.0006f,0,.010f)-a.back*(a.palm+r);
     }
     // The turn of a hand that has the handle's line along up and its knuckles toward edge (rolled round the handle by roll degrees),
     // and where its wrist then is when the handle's point is at grip.
@@ -221,7 +225,7 @@ public sealed class FirstPersonArms
     public float[] Close(Side a,List<Vector3> points,float r)
     {
         var shape=new float[16];
-        float[] half={.0098f,.0083f,.0083f,.0080f,.0070f},limitK={48,92,94,96,98},limitM={58,108,110,110,108},limitE={70,66,66,66,64};
+        float[] half={.0118f,.0127f,.0137f,.0132f,.0114f},limitK={48,92,94,96,98},limitM={58,108,110,110,108},limitE={70,66,66,66,64};
         // A finger closes in one plane: only the points beside that plane can stop it. (The thumb comes round, and is tried on all.)
         var beside=new List<Vector3>();
         Thumb(a,points,half[0]*.92f,limitK[0],limitM[0],limitE[0],shape);
@@ -235,6 +239,12 @@ public sealed class FirstPersonArms
             shape[d*3+1]=Touch(a,near,d,1,p,turn,t*.96f,limitM[d],d==0?6:24);
             turn*=Quaternion.AngleAxis(shape[d*3+1],a.axis[d,1]);p+=turn*(restAt[a.joint[d,2]]-restAt[a.joint[d,1]]);
             shape[d*3+2]=Mathf.Min(Touch(a,near,d,2,p,turn,t*.88f,limitE[d],d==0?4:12),shape[d*3+1]*.85f+12);
+            // A finger the handle runs out from under closes beside its neighbour; alone it would stand in the air.
+            if(d<3)continue;
+            turn*=Quaternion.AngleAxis(shape[d*3+2],a.axis[d,2]);var end=p+turn*(a.tip[d]-restAt[a.joint[d,2]]);float off=1;
+            foreach(var x in points){var way=end-p;float k=Mathf.Clamp01(Vector3.Dot(x-p,way)/way.sqrMagnitude);off=Mathf.Min(off,(x-p-way*k).sqrMagnitude);}
+            float lost=Mathf.InverseLerp(.003f,.010f,Mathf.Sqrt(off)-half[d]);
+            for(int j=0;j<3;j++)shape[d*3+j]=Mathf.Lerp(shape[d*3+j],shape[d*3-3+j]+(j==0?8:0),lost);
         }
         return shape;
     }

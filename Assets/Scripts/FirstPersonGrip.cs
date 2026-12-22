@@ -117,7 +117,7 @@ public sealed class FirstPersonGrip
             }
         }
         radius=mean;
-        float shown=Mathf.Min(mean,most);
+        float shown=Mathf.Min(mean,most*FirstPersonArms.Broad);
         if(handle && shown<mean*.96f)
         {
             float f=shown/mean;

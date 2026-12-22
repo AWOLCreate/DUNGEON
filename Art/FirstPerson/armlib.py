@@ -375,6 +375,12 @@ class Arm:
     # limb (broad muscle forms stay, the long grooves between them go) and along it. Tendons survive only in the last 5 cm.
     TZ0, TDZ, TN = -696.0, 2.0, 128
     CALM = 1                       # raise when the shape below changes
+    # What another hand (body.py) sets for itself: spacing of the rings about a joint, the thumb's first rings, where the fingers part.
+    JK = 1.0; ROOT = (18, 22.5, 27, 31, 35)
+    def base_z(self, f): return BASE_Z[f]
+    def finger_joints(self, f): return finger_joints(f)
+    def thumb_joints(self): return thumb_joints()
+    def size(self, f): return FINGER[f][4]
     def calm_table(self):
         import hashlib, inspect
         key = hashlib.md5((inspect.getsource(Arm.__init__) + inspect.getsource(Arm.calm_table) + inspect.getsource(Tube)).encode()).hexdigest()[:10]
@@ -550,14 +556,14 @@ def build_mesh(arm, level=1):
     # ---- finger tubes
     FR = {}
     for fi, f in enumerate(FN):
-        T = arm.fingers[f]; a, b, c = T.joints[1:]; k = FINGER[f][4]
-        t0 = base_t(T, BASE_Z[f])
+        T = arm.fingers[f]; a, b, c = T.joints[1:]; k = arm.size(f); J = arm.JK
+        t0 = base_t(T, arm.base_z(f))
         s = a - t0
-        s = s - 6.2; ts = [t0, t0 + s * .2, t0 + s * .4, t0 + s * .6, t0 + s * .8, a - 6.2, a - 4.0, a - 2.2, a - .8, a + .6, a + 2.0, a + 3.8, a + 6.0]
+        s = s - 6.2 * J; ts = [t0, t0 + s * .2, t0 + s * .4, t0 + s * .6, t0 + s * .8] + [a + q * J for q in (-6.2, -4.0, -2.2, -.8, .6, 2.0, 3.8, 6.0)]
         m = b - a
-        ts += [a + 6 + (m - 11) * .33, a + 6 + (m - 11) * .67, b - 5, b - 3, b - 1.4, b, b + 1.4, b + 3.2]
+        ts += [a + 6 * J + (m - 11 * J) * .33, a + 6 * J + (m - 11 * J) * .67] + [b + q * J for q in (-5, -3, -1.4, 0, 1.4, 3.2)]
         n0, n1, _ = T.nail
-        ts += [n0 - 1.5 * k, n0 + .3, n0 + 2.4 * k, n0 + 4.8 * k, n0 + 7.0 * k, c - 4.4 * k, c - 2.6 * k, c - 1.1 * k]
+        ts += [n0 - 1.5 * k, n0 + .3 * J, n0 + 2.4 * k, n0 + 4.8 * k, n0 + 7.0 * k, c - 4.4 * k, c - 2.6 * k, c - 1.1 * k]
         ang = np.radians(-45 + 22.5 * np.arange(16))
         loops = []
         for i, t in enumerate(ts):
@@ -612,9 +618,9 @@ def build_mesh(arm, level=1):
     HS = [49, 48, 47]; ht_, hb_ = 50, 46
     hole = [PR[k][ht_] for k in range(ka, kb + 1)] + [PR[kb][c] for c in HS] + [PR[k][hb_] for k in range(kb, ka - 1, -1)] + [PR[ka][c] for c in HS[::-1]]
     TT = arm.thumb; a, b, c = TT.joints[1:]
-    tts = [18, 22.5, 27, 31, 35, a - 6.8, a - 4.2, a - 1.6, a + .8, a + 3.2, a + 6, a + 11, a + 17, b - 9, b - 5.6, b - 3.2, b - 1.2, b + .6, b + 2.6, b + 5.2]
+    J = arm.JK; tts = list(arm.ROOT) + [a + q * J for q in (-6.8, -4.2, -1.6, .8, 3.2, 6, 11, 17)] + [b + q * J for q in (-9, -5.6, -3.2, -1.2, .6, 2.6, 5.2)]
     n0, n1, _ = TT.nail
-    tts += [n0 - 1.4, n0 + .4, n0 + 3, n0 + 6, n0 + 9, c - 4.6, c - 2.6, c - 1.1]
+    tts += [n0 + q * J for q in (-1.4, .4, 3, 6, 9)] + [c + q * J for q in (-4.6, -2.6, -1.1)]
     # corners at 0, 6, 10, 16: long edges lie on the thumb's back and pad. The long top edge runs wrist -> index, and the thumb's
     # +u side is the one towards the index.
     ta = np.concatenate([np.linspace(-52, 52, 7), np.linspace(52, 128, 5)[1:], np.linspace(128, 232, 7)[1:], np.linspace(232, 308, 5)[1:-1]])
@@ -744,7 +750,7 @@ def bones(arm):
     B['Hand'] = ((0, 0, 0), (0, 0, 80), (0, 1, 0), 'LowerArm')
     P3 = ['Proximal', 'Intermediate', 'Distal']
     for f in ['Thumb'] + FN:
-        pts, up = thumb_joints() if f == 'Thumb' else finger_joints(f)
+        pts, up = arm.thumb_joints() if f == 'Thumb' else arm.finger_joints(f)
         par = 'Hand'
         for i in range(3):
             d = nrm(pts[i + 1] - pts[i]); u = nrm(up - (up @ d) * d)

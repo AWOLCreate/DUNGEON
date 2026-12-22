@@ -1,3 +1,5 @@
+**2026-12-22:** the hand under these is now the player body's (`../body.py`). Pieces are still made on `armlib`'s hand; `piece.py: carry()` takes them over at export. `run.sh <name> nomaps` re-exports without repainting.
+
 # What the player wears on the first-person arms
 
 Built by script, right arm in armlib's axes (mm, wrist at 0, +z fingers, +y back of the hand, -x thumb), mirrored on export.
