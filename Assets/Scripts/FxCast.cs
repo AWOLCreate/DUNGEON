@@ -38,6 +38,7 @@ public sealed class FxCast : MonoBehaviour
     // A point along the drawn weapon, or before the hand that would hold it.
     public static Vector3 Edge(Component who,float along)
     {
+        if(who.TryGetComponent<CombatController>(out var o) && o.Weapon && o.Contact!=null && FirstPersonViewModel.OnBlade(o.Contact.Model,Mathf.Lerp(o.Weapon.sweepStart,o.Weapon.sweepEnd,along),out var seen))return seen;
         if(who.TryGetComponent<CombatController>(out var c) && c.Contact!=null && c.Contact.Model && c.Weapon)return c.Contact.Model.TransformPoint(Vector3.up*Mathf.Lerp(c.Weapon.sweepStart,c.Weapon.sweepEnd,along));
         return At("front",who);
     }

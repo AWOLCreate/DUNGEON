@@ -235,29 +235,6 @@ public static class FingerFit
             string s=left?"Left":"Right";Vector3 M(string n)=>bind[Array.FindIndex(bones,b=>b.name==n)].inverse.GetColumn(3);var turn=bind[Array.FindIndex(bones,b=>b.name==s+"Hand")].rotation;
             Debug.Log($"GRIPFINGERS note {s} knuckle row in the hand's frame {turn*(M(s+"Index1")-M(s+"Little1")).normalized}, haft line {WeaponHold.HaftLine}; knuckles {string.Join(" ",Digits.Select(d=>V3(turn*(M(s+d+"1")-M(s+"Hand")))))}");
         }
-        // -shieldarm: the player's own view of the shield arm, carried and on guard, for a few settings of it.
-        if(Array.IndexOf(args,"-shieldarm")>=0)
-        {
-            var own=p.playerCamera?p.playerCamera:Camera.main;var big=new RenderTexture(640,360,24){antiAliasing=4};var fields=new[]{(FirstPersonViewModel.ShieldElbow,FirstPersonViewModel.ShieldBend),(new Vector3(-.9f,.15f,-.3f),1f),(new Vector3(-.8f,-.15f,-.5f),1f),(new Vector3(-.95f,0,-.2f),.75f)};
-            Directory.CreateDirectory("Logs/FingerFit");
-            foreach(var name in new[]{"ArmoryWoodenShield","TowerShield","Greatshield"})
-            {
-                bag.ClearItems();foreach(var _ in Wait(.3f))yield return null;
-                foreach(var _ in Hold(sword,GearSlot.MainHand))yield return null;foreach(var _ in Hold(all.First(d=>d.name==name),GearSlot.OffHand))yield return null;
-                var page=new Texture2D(640*4,720,TextureFormat.RGB24,false);
-                for(int k=0;k<4;k++)
-                {
-                    (FirstPersonViewModel.ShieldElbow,FirstPersonViewModel.ShieldBend)=fields[k];
-                    for(int up=0;up<2;up++)
-                    {
-                        c.SetGuardInput(up==1);foreach(var _ in Wait(.9f))yield return null;yield return new WaitForEndOfFrame();
-                        var keep=own.targetTexture;own.targetTexture=big;own.Render();own.targetTexture=keep;RenderTexture.active=big;page.ReadPixels(new Rect(0,0,640,360),640*k,360*(1-up));RenderTexture.active=null;
-                    }
-                }
-                c.SetGuardInput(false);page.Apply();File.WriteAllBytes($"Logs/FingerFit/Arm_{name}.png",page.EncodeToPNG());
-            }
-            yield break;
-        }
         foreach(var d in all.Where(d=>d.equippedModel && (d.category==ItemKind.Weapon || d.slot==GearSlot.OffHand)))
         {
             bool off=d.slot==GearSlot.OffHand,shield=CombatController.IsShield(d);

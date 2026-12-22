@@ -139,6 +139,8 @@ public static class Professions
         if(!(medicine && T("efficienttreat")>0 && Roll()<T("efficienttreat")*.2f))bag.Remove(index,1);
         else message+=" (nothing used)";
         AudioCuePlayer.UI("Fitting",.2f);
+        // Seen through the player's own eyes: a remedy that is drunk is brought to the mouth.
+        if(id is Draught or Tonic or Philter or Antidote)FirstPersonViewModel.Of(me)?.Act("Drink");
         return true;
     }
     // Blade venom: called for each of the local player's weapon blows.

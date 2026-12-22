@@ -320,7 +320,7 @@ public sealed partial class AbilityCaster
         t.target=target;t.windup=windup;t.windupEnds=Time.time+windup;t.charge=0;
         Mark(t,CastStage.Windup);
         Cue(a.castCue,Chest,Bus.Combat,.4f);
-        if(a.category!=AbilityCategory.Martial)SpellEffect.Flash(a,HandPoint,2.5f,windup+.1f);
+        if(a.category!=AbilityCategory.Martial){if(windup>0)SpellEffect.Gather(a,HandPoint,windup+.1f);else SpellEffect.Flash(a,HandPoint,2.5f,.1f);}
         return null;
     }
 

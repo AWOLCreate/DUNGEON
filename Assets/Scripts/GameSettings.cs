@@ -63,6 +63,11 @@ public static class GameSettings
     public static float PulseReduction {get=>F("PulseReduction",0);set=>SetF("PulseReduction",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     // UI overhaul: menus and marks arrive without travelling (a short fade keeps the same information). Presentation only.
     public static bool ReducedMotion {get=>I("ReducedMotion",0)==1;set=>SetI("ReducedMotion",value?1:0);}
+    // The first-person view: how wide the world is seen, the lens the arms are seen through, and how much they sway and bob.
+    public static float WorldView {get=>F("WorldView",50);set=>SetF("WorldView",Mathf.Clamp(Mathf.Round(value),40,80));}
+    public static float ViewLens {get=>F("ViewLens",54);set=>SetF("ViewLens",Mathf.Clamp(Mathf.Round(value),44,70));}
+    public static float ViewSway {get=>F("ViewSway",1);set=>SetF("ViewSway",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
+    public static float ViewBob {get=>F("ViewBob",1);set=>SetF("ViewBob",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
     public static float HeartbeatVolume {get=>F("Heartbeat",.8f);set=>SetF("Heartbeat",Mathf.Clamp01(Mathf.Round(value*20)/20f));}
     // RR-010: Low, Medium and High set shadows, render scale, light count, anti-aliasing and textures together; any other
     // combination shows as Custom. Low is the setting for the proposed minimum machine.
@@ -85,7 +90,7 @@ public static class GameSettings
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
     public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));AudioCuePlayer.MusicLevel=1;}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");PlayerPrefs.DeleteKey(StorageKey+".Guidance");Forget();Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion","WorldView","ViewLens","ViewSway","ViewBob"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");PlayerPrefs.DeleteKey(StorageKey+".Guidance");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -314,7 +319,9 @@ public sealed class SettingsMenu:MonoBehaviour
         {
             Line("Mouse look",$"{GameSettings.MouseLook:0.0}x",()=>GameSettings.MouseLook-=.1f,()=>GameSettings.MouseLook+=.1f);
             Line("Controller look",$"{GameSettings.PadLook:0.0}x",()=>GameSettings.PadLook-=.1f,()=>GameSettings.PadLook+=.1f);
-            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,60),$"Every control can be rebound on the Controls tab of the Skills panel ({ControlBindings.Label(ControlAction.Skills)}). The camera stays steady: nothing here adds shake or sway.",new GUIStyle(body){wordWrap=true});
+            Line("Field of view",$"{GameSettings.WorldView:0}°",()=>GameSettings.WorldView-=2,()=>GameSettings.WorldView+=2);
+            Line("Arms and weapon view",$"{GameSettings.ViewLens:0}°",()=>GameSettings.ViewLens-=2,()=>GameSettings.ViewLens+=2);
+            GUI.Label(new Rect(r.x,r.y+row*31+6,r.width,60),$"Every control can be rebound on the Controls tab of the Skills panel ({ControlBindings.Label(ControlAction.Skills)}). The camera itself never shakes or bobs. How much the arms sway is set under Accessibility.",new GUIStyle(body){wordWrap=true});
         }
         else
         {
@@ -324,6 +331,8 @@ public sealed class SettingsMenu:MonoBehaviour
             Line("Low-health red edge",$"{GameSettings.InjuryRed:P0}",()=>GameSettings.InjuryRed-=.1f,()=>GameSettings.InjuryRed+=.1f);
             Line("Heartbeat pulse reduction",$"{GameSettings.PulseReduction:P0}",()=>GameSettings.PulseReduction-=.1f,()=>GameSettings.PulseReduction+=.1f);
             Line("Reduced interface motion",GameSettings.ReducedMotion?"On":"Off",()=>GameSettings.ReducedMotion=!GameSettings.ReducedMotion,()=>GameSettings.ReducedMotion=!GameSettings.ReducedMotion);
+            Line("Weapon sway",GameSettings.ViewSway<=0?"Off":$"{GameSettings.ViewSway:P0}",()=>GameSettings.ViewSway-=.1f,()=>GameSettings.ViewSway+=.1f);
+            Line("Arm bob while moving",GameSettings.ViewBob<=0?"Off":$"{GameSettings.ViewBob:P0}",()=>GameSettings.ViewBob-=.1f,()=>GameSettings.ViewBob+=.1f);
         }
         // RR-002: leave the game from here. To the title only when playing alone (a party session has its own way out).
         bool atTitle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==TitleScreen.SceneName;

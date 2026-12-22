@@ -23,7 +23,11 @@ public sealed class MeleeContact
         if(renderers!=null)foreach(var r in renderers)OwnView.Hide(r,hidden);
         // The bearer sees their own copy of a carried light in their first-person hand, not the body's.
         if(offRenderers!=null)foreach(var r in offRenderers)OwnView.Hide(r,hidden,!lights);
+        // The second blade of a pair, like the first.
+        if(OffBlade!=twinOf){twinOf=OffBlade;twinRenderers=OffBlade?OffBlade.GetComponentsInChildren<Renderer>(true):null;}
+        if(twinRenderers!=null)foreach(var r in twinRenderers)OwnView.Hide(r,hidden);
     }
+    Transform twinOf;Renderer[] twinRenderers;
     float radius;
     int samples;
     public Transform Model { get; private set; }
@@ -82,6 +86,7 @@ public sealed class MeleeContact
     // Set by whatever puts a second weapon in the other hand (WeaponArts).
     public Transform OffBlade;
     public Transform OffModel {get;private set;}
+    public ItemDefinition OffItem=>off;
     ItemDefinition off;
     LightSource offLight;
     Renderer[] offRenderers;

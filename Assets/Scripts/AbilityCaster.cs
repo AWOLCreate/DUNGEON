@@ -93,6 +93,8 @@ public sealed partial class AbilityCaster : MonoBehaviour
         get
         {
             var eye=Eye;
+            // Through the player's own eyes it leaves the hand they see.
+            if(FirstPersonViewModel.Of(this) is FirstPersonViewModel own && own.Casting(out var seen))return seen;
             if(hand && eye && (hand.position-eye.transform.position).sqrMagnitude<1.44f)return hand.position+Look*.15f;
             // Seen through the caster's own eyes, the bolt leaves from just below the view.
             if(eye && (eye.transform.position-Chest).sqrMagnitude<1.44f)return eye.transform.position+eye.transform.forward*.5f+eye.transform.right*.18f-eye.transform.up*.16f;

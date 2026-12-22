@@ -42,7 +42,10 @@ public sealed class SpellEffect : MonoBehaviour
         e.power=by?by.LivePower:CastPower.One;
         if(glowRange>0)
         {
-            e.glow=go.AddComponent<Light>();
+            // In one's own eyes the hand it leaves is a palm's breadth from it and would burn white: its light stands a little further on.
+            var lit=go;var ahead=FirstPersonViewModel.Beyond(at);
+            if(ahead!=Vector3.zero){lit=new GameObject("Glow");lit.transform.SetParent(go.transform,false);lit.transform.position=at+ahead;}
+            e.glow=lit.AddComponent<Light>();
             e.glow.type=LightType.Point;e.glow.color=a.tint;e.glow.range=glowRange;e.glow.intensity=2.2f;e.glow.shadows=LightShadows.None;
         }
         return e;
@@ -135,11 +138,17 @@ public sealed class SpellEffect : MonoBehaviour
         Show(a,at,range,seconds);
     }
 
-    // The look that goes with a flash of light. The caller says only where, how far and how long, so the kind of
-    // moment is read from that: a cast gathering in the hand lasts the cast time, everything else is a release.
+    // A cast gathering in the hand, for as long as its wind-up lasts. (It used to be told from a release by its length alone, and a wand or
+    // staff that casts faster or slower then set off the whole burst in the caster's face.)
+    public static void Gather(AbilityDefinition a,Vector3 at,float seconds)
+    {
+        var e=Make(a.displayName+" flash",null,a,at,Mode.Arc,2.5f);
+        e.ends=Time.time+seconds;
+        SpellVisual.Gather(null,at,a.tint,seconds);
+    }
+    // The look that goes with a flash of light: a release.
     static void Show(AbilityDefinition a,Vector3 at,float range,float seconds)
     {
-        if(a.castTime>0 && Mathf.Abs(seconds-(a.castTime+.1f))<.001f && Mathf.Abs(range-2.5f)<.001f){SpellVisual.Gather(null,at,a.tint,seconds);return;}
         bool grounded=Physics.Raycast(at,Vector3.down,out var floor,2.2f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         var feet=grounded?floor.point:at+Vector3.down*1.3f;
         switch(a.id)

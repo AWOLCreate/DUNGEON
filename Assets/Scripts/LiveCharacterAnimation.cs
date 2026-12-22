@@ -264,9 +264,12 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
             }
         }
     }
+    // Every deed of the hands passes here, by its own name; the player's own view shows it too.
+    public event System.Action<string> Acted;
     public void PlayAction(string action)
     {
         if(dead||!animator||!animator.enabled)return;
+        Acted?.Invoke(action);
         // Interactions named for what they do share the two authored hand clips; the animator has no trigger of their own,
         // so before this they played nothing.
         action=action switch{"CaravanConfirm" or "GuildPurchase" or "OpenDoor"=>"Grab","DepositLoot" or "Drop"=>"Pickup",_=>action};

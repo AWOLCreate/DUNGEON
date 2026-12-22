@@ -116,6 +116,31 @@ public static class SettingsCheck
         Ok(!CombatTuning.Live.HitStopOn && CombatTuning.Live.hitStop,"hit-stop can be turned off without changing the combat tuning asset");
         GameSettings.HitStop=true;
         Ok(GameSettings.HudScale>=GameSettings.Scale,"on-screen warnings grow with the text size setting");
+        // ---- The first-person view: field of view, the arms' lens, sway and bob ----
+        {
+            var kept=new (string key,Func<float> get,Action<float> set,float usual,float least,float most,float inside)[]{
+                ("WorldView",()=>GameSettings.WorldView,v=>GameSettings.WorldView=v,50,40,80,62),("ViewLens",()=>GameSettings.ViewLens,v=>GameSettings.ViewLens=v,54,44,70,60),
+                ("ViewSway",()=>GameSettings.ViewSway,v=>GameSettings.ViewSway=v,1,0,1,.4f),("ViewBob",()=>GameSettings.ViewBob,v=>GameSettings.ViewBob=v,1,0,1,.3f)};
+            foreach(var (key,get,set,usual,least,most,inside) in kept)
+            {
+                float first=get();set(-1000);float lo=get();set(1000);float hi=get();set(inside);
+                float stored=PlayerPrefs.GetFloat(GameSettings.StorageKey+"."+key,-1);
+                Ok(Mathf.Approximately(first,usual) && Mathf.Approximately(lo,least) && Mathf.Approximately(hi,most) && Mathf.Approximately(get(),inside) && Mathf.Approximately(stored,inside),
+                    $"{key} starts at {first:0.##}, stays within {lo:0.##} to {hi:0.##} and is saved ({stored:0.##})");
+            }
+            var cam=Camera.main;var arms=Object.FindAnyObjectByType<FirstPersonViewModel>();
+            foreach(var _ in Wait(.3f))yield return null;
+            if(cam && arms && arms.isActiveAndEnabled)
+            {
+                Ok(Mathf.Abs(cam.fieldOfView-62)<.01f,$"the field of view reaches the player's camera ({cam.fieldOfView:0.0})");
+                // The arms are drawn as their own lens would draw them: the squash across the view is the ratio of the two lenses.
+                float want=Mathf.Tan(31*Mathf.Deg2Rad)/Mathf.Tan(30*Mathf.Deg2Rad),had=arms.transform.localScale.x/arms.transform.localScale.z;
+                Ok(Mathf.Abs(want-had)<.001f,$"and the arms keep a lens of their own under it (squash {had:0.000}, asked {want:0.000})");
+            }
+            else Ok(false,"no first-person view in the scene to set");
+            GameSettings.ResetAll();foreach(var _ in Wait(.3f))yield return null;
+            Ok(kept.All(k=>Mathf.Approximately(k.get(),k.usual)) && (!cam || Mathf.Abs(cam.fieldOfView-50)<.01f),$"restore defaults puts all four back, and the camera with them ({(cam?cam.fieldOfView:0):0.0})");
+        }
         // ---- RR-010: presets and the shadow budget ----
         GameSettings.ResetAll();
         Ok(GameSettings.Preset==1,"the default settings are the Medium preset");

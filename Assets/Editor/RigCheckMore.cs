@@ -748,13 +748,11 @@ public static partial class RigCheck
             Ok(w.midOff<=Mathf.Max(30,older+1) && w.midBack<=Mathf.Max(5,o.midBack+1),$"{group}: the thumb's middle joint stays as near its hinge as in the older clips ({w.midOff:F1} off against {older:F1}; bent back {w.midBack:F1} against {o.midBack:F1})");
         }
     }
-    // Both hands on a two-handed staff from the first-person eye (the proxy arms of FirstPersonViewModel).
+    // Both hands on a two-handed staff from the first-person eye (the arms of FirstPersonViewModel).
     static IEnumerator TwoRun()
     {
         HandSetup();
         var cam=p.playerCamera;
-        var proxy=cam.GetComponentsInChildren<Transform>(true);
-        Transform P(string n)=>Array.Find(proxy,t=>t.name==n);
         foreach(var (label,path) in new[]{("Staff","Loadout/Staff"),("Greatstaff","Loadout/Conduits/ConduitGreatstaff"),("Greatsword","Loadout/Greatsword")})
         {
             Place();
@@ -764,23 +762,25 @@ public static partial class RigCheck
             if(!c.HeldTwoHanded && grip){grip.Request(HandGrip.Hand.Main);for(float end=Time.time+3;Time.time<end && (grip.Busy || !c.HeldTwoHanded);)yield return null;}
             foreach(var _ in Seconds(1.5f))yield return null;
             var haft=c.Contact!=null?c.Contact.Model:null;
-            Transform pl=P("LeftHand"),pr=P("RightHand");
-            if(!haft || !pl || !pr){Note($"two {label}: weapon model {(bool)haft}, proxy hands {(bool)pl} {(bool)pr}, two-handed {c.HeldTwoHanded}");Ok(false,label+": nothing to measure");continue;}
-            // Distance of each first-person wrist from the shaft's line, and whether it is inside the picture.
-            // The shaft as the eye sees it runs through the first-person weapon hand as the body's runs through the body's.
-            var shaftSeen=(pr.rotation*Quaternion.Inverse(B("RightHand").rotation)*haft.up).normalized;
-            float bodyR=Vector3.Cross(haft.up,B("RightHand").position-haft.position).magnitude;
-            float Off(Transform h)=>Vector3.Cross(shaftSeen,h.position-pr.position).magnitude/.61f;
-            Vector3 Seen(Transform h)=>cam.WorldToViewportPoint(h.position);
-            float bodyL=Vector3.Cross(haft.up,B("LeftHand").position-haft.position).magnitude;
-            var vl=Seen(pl);var vr=Seen(pr);
-            bool inside=vl.z>0 && vl.x>0 && vl.x<1 && vl.y>0 && vl.y<1 && vr.y>0 && vr.y<1;
-            Note($"two {label} (style {(c.Style?c.Style.name:"-")}, two-handed {c.HeldTwoHanded}, joined {WeaponHold.Joined(c)}): body's wrists {bodyL*100:F1} and {bodyR*100:F1} cm from the shaft; from the eye the off wrist is {Off(pl)*100:F1} cm (body scale) from the shaft through the weapon hand; left wrist seen at ({vl.x:F2},{vl.y:F2}), right at ({vr.x:F2},{vr.y:F2}); proxies apart {Vector3.Distance(pl.position,pr.position)*100:F0} cm, body's hands {Apart("LeftHand","RightHand")*100:F0} cm");
-            Ok(c.HeldTwoHanded && Off(pl)<bodyL+bodyR+.03f && inside,$"{label} in both hands: from the eye both hands are in the picture (wrists at height {vl.y:F2} and {vr.y:F2} of it) and the off hand is on the shaft ({Off(pl)*100:F1} cm from its line; the body's is {(bodyL+bodyR)*100:F1} at most)");
+            var vm=cam.GetComponentInChildren<FirstPersonViewModel>();var arms=vm?vm.Arms:null;var shown=FirstPersonCheck.Copy(vm,haft);
+            if(!haft || arms==null || !shown){Note($"two {label}: weapon model {(bool)haft}, arms {arms!=null}, shown {(bool)shown}, two-handed {c.HeldTwoHanded}");Ok(false,label+": nothing to measure");continue;}
+            // How far each palm is from the handle the eye sees, past the handle's own thickness, and whether both wrists are inside the picture.
+            var held=FirstPersonCheck.Grip(c.Weapon,haft);
+            float Off(int side){float gap=FirstPersonCheck.Gap(arms,side,shown,held,out float past);return Mathf.Max(gap,past);}
+            Vector3 Seen(int side)=>cam.WorldToViewportPoint(arms.Bones[arms.Of(side).hand].position);
+            var vl=Seen(0);var vr=Seen(1);
+            // The lower hand on a long weapon at rest is below the picture by design; on guard with a greatsword it is raised into it.
+            bool In(Vector3 v)=>v.z>0 && v.x>0 && v.x<1 && v.y>0 && v.y<1;
+            Note($"two {label} (style {(c.Style?c.Style.name:"-")}, shown as {vm.Held.name}, two-handed {c.HeldTwoHanded}, joined {WeaponHold.Joined(c)}): palms {Off(0)*100:F1} and {Off(1)*100:F1} cm off the handle (left, right; {held.radius*200:F1} cm thick); left wrist seen at ({vl.x:F2},{vl.y:F2}), right at ({vr.x:F2},{vr.y:F2}); wrists {(arms.Left.wristAt-arms.Right.wristAt).magnitude*100:F0} cm apart, the body's {Apart("LeftHand","RightHand")*100:F0} cm");
+            Ok(c.HeldTwoHanded && !vm.OffHandFree && Off(0)<FirstPersonCheck.HoldGap && Off(1)<FirstPersonCheck.HoldGap && In(vr),$"{label} in both hands: from the eye both hands are on the handle and the upper one is in the picture (wrists at ({vl.x:F2},{vl.y:F2}) and ({vr.x:F2},{vr.y:F2}) of it; palms {Off(0)*100:F1} and {Off(1)*100:F1} cm off it, under {FirstPersonCheck.HoldGap*100:F1})");
             Shots("Two_"+label,false);
+            c.SetGuardInput(true);foreach(var _ in Seconds(.7f))yield return null;
+            {float worst=Mathf.Max(Off(0),Off(1));vl=Seen(0);vr=Seen(1);bool sword=label=="Greatsword";
+            Ok(c.Guarding && worst<FirstPersonCheck.HoldGap && In(vr) && (!sword || In(vl)),$"{label}: and on guard ({worst*100:F1} cm off it at most){(sword?", both in the picture":"")} (wrists at ({vl.x:F2},{vl.y:F2}) and ({vr.x:F2},{vr.y:F2}), guarding {c.Guarding})");}
+            c.SetGuardInput(false);foreach(var _ in Rest())yield return null;foreach(var _ in Seconds(.5f))yield return null;
             pad.MoveInput(Vector2.up);
-            foreach(var _ in Seconds(1.2f))yield return null;
-            Ok(Off(pl)<bodyL+bodyR+.05f,$"{label}: and stays on it at a run ({Off(pl)*100:F1} cm)");
+            float run=0;for(float end=Time.time+1.2f;Time.time<end;){run=Mathf.Max(run,Mathf.Max(Off(0),Off(1)));yield return null;}
+            Ok(run<FirstPersonCheck.HoldGap && !vm.OffHandFree,$"{label}: and they stay on it at a run ({run*100:F1} cm at most)");
             Shots("Two_"+label+"_Run",false);
             foreach(var _ in Rest())yield return null;
         }
