@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public sealed class ExpeditionTable : MonoBehaviour
 {
     public static ExpeditionTable Current {get;private set;}
-    public static bool Reading => Current && Current.panel && Current.combat && Current.combat.MenuOpen;
+    public static bool Reading => Current && Current.panel && Current.combat && Current.combat.MenuOpen && Current.inventory && Current.inventory.IsOpen;
     CombatController combat;
     InventoryPanel inventory;
     bool panel;
@@ -41,7 +41,7 @@ public sealed class ExpeditionTable : MonoBehaviour
     }
     void Update()
     {
-        if(panel && (!combat || !combat.MenuOpen))panel=false;
+        if(panel && (!combat || !combat.MenuOpen || !inventory.IsOpen))panel=false; // closing it may hand the menu straight back to the stop (HubMenu)
         // Developer builds: F6 at the open table ignores guild rank until ranks and contracts exist.
         if(Reading && Debug.isDebugBuild && GameKeys.Down(KeyCode.F6))DestinationDefinition.IgnoreRank=!DestinationDefinition.IgnoreRank;
         // Phase X 30: [ and ] choose the difficulty for the expedition.

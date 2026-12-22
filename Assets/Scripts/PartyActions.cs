@@ -158,6 +158,19 @@ public sealed partial class DungeonParty
         return null;
     }
     float eyeHeight=1.5f;
+    // A guest chose a service in a guild stop's menu (HubMenu). The host owns the money, the loot and the stock, so it is done
+    // here, by the calls a click on the old desks made. The guest's pawn must stand at the stop.
+    public static readonly string[] Desks={"turnin","broker","quartermaster","provisioner","surgeon",RunManager.Smith};
+    void Desk(NetworkTraveller p,Inventory bag,int which)
+    {
+        if(live.scene!=Guild || (uint)which>=(uint)Desks.Length || !p.TryGetComponent<Health>(out var life) || life.IsDead)return;
+        var kind=Desks[which]==RunManager.Smith?StopKind.Smith:Desks[which]=="surgeon"?StopKind.Mystic:StopKind.Counter;
+        var at=p.transform.position+Vector3.up;
+        if(!HubStop.All.Any(s=>s && s.kind==kind && s.Away(at)<=HubMenu.Reach)){p.Say("Too far away.");return;}
+        if(which==0){var desk=FindAnyObjectByType<SellButton>();p.Say(desk && desk.Press(bag)?"Turned in.":"Nothing was turned in.");return;}
+        RunManager.Instance.TryPurchaseGuildStation(Desks[which],bag,out var said);
+        p.Say(said);
+    }
     void Execute(NetworkTraveller p,Command op)
     {
         var c=p.fight;var bag=p.bag;
@@ -181,6 +194,7 @@ public sealed partial class DungeonParty
             p.Say(sold);
             return;
         }
+        if(op.action=="desk"){Desk(p,bag,op.a);return;}
         if(op.action=="train"){if(live.scene==Camp && CampHub.Current)CampHub.Current.Ring();return;}
         if(op.action=="finish"){c.Execute();return;}
         if(op.action=="cast")

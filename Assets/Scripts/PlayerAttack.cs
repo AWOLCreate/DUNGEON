@@ -3,6 +3,8 @@ using UnityEngine;
 public class PlayerAttack : MonoBehaviour
 {
     public event System.Action<string> AnimationAction;
+    // A stop's menu (HubMenu) did what a click on the old station did: play the same gesture.
+    internal void Perform(string action)=>AnimationAction?.Invoke(action);
     public float attackRange = 3f;
     public int damage = 25;
     public Camera playerCamera;
@@ -121,6 +123,7 @@ public class PlayerAttack : MonoBehaviour
 
         if (TryGetCenterHit(out var hit))
         {
+            if(hit.collider.GetComponentInParent<HubStop>() is {} stop){nextAttackTime=Time.time+attackCooldown;stop.Press(this);return;}
             if(hit.collider.TryGetComponent<CampStation>(out var camp)){nextAttackTime=Time.time+attackCooldown;camp.Press(this);return;}
             if(hit.collider.TryGetComponent<ExpeditionTable>(out var table)){table.Open();return;}
             if(hit.collider.GetComponent<TravelButton>() || hit.collider.GetComponent<SellButton>() ||
