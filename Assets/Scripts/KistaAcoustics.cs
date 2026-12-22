@@ -133,7 +133,8 @@ public sealed partial class KistaWorld
         if(Time.time<ambience)return;
         ambience=Time.time+8+Mathf.Repeat(Time.time*1.24f,8);
         var region=Region(p);
-        if(region==SpaceTone.Outside)return;
+        // While the Sovereign is on his feet there is no bell in his hall but his own.
+        if(region==SpaceTone.Outside || region==SpaceTone.Throne && plan.awake && !plan.defeated)return;
         var source=p+Quaternion.Euler(0,Time.time*37,0)*Vector3.forward*5+Vector3.up*2;
         string key=(region==SpaceTone.Throne || region==SpaceTone.Vigil) && !plan.defeated?"Toll":
             region==SpaceTone.Garden?"Draft":"Dust";
