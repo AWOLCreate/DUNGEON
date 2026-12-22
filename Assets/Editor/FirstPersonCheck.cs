@@ -735,7 +735,8 @@ public static class FirstPersonCheck
         // Put away.
         bag.ToggleDraw();foreach(var _ in Wait(1))yield return null;for(float until=Time.time+8;c.Phase!=CombatPhase.Idle && Time.time<until;)yield return null;foreach(var _ in Wait(1.2f))yield return null;
         var put=Cover();
-        Ok(!c.Weapon && put.arms<.5f && put.held<=0,$"with the weapon put away and nothing to fight the hands are down, out of the picture (in hand {(c.Weapon?c.Weapon.name:"nothing")}, phase {c.Phase}; arms {put.arms:0.00}% of the picture, things held {put.held:0.00}%)");
+        // Empty hands rest with the knuckles at the lower edge, so that the view is not dead: low, small and never in the middle.
+        Ok(!c.Weapon && put.arms>0 && put.arms<6 && put.armsMid<=0 && put.held<=0,$"with the weapon put away and nothing to fight the hands are low and out of the way, under 6% of the picture and none of its middle (in hand {(c.Weapon?c.Weapon.name:"nothing")}, phase {c.Phase}; arms {put.arms:0.00}% of the picture and {put.armsMid:0.00}% of its middle, things held {put.held:0.00}%)");
         bag.ToggleDraw();foreach(var _ in Wait(1))yield return null;foreach(var _ in Free())yield return null;
         Ok(c.Weapon && Copy(view,c.Contact.Model),"taken out again the weapon is in the hand");
         // The weapon gone in the middle of a blow.

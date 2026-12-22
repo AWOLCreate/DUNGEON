@@ -43,7 +43,8 @@ public static class FxArms
     public static bool Block(CombatController c,Vector3 dir)=>Fx.Play(c.Shielded || !c.Weapon?"block_shield":"block_blade",Guard(c,dir),new Color(1,.9f,.7f),dir*.8f+Vector3.up*.2f);
     public static void Broken(CombatController c,Vector3 dir)=>Fx.Play("guard_broken",Guard(c,dir),new Color(1,.35f,.2f),dir);
     // Between the eyes and what came at them, a little low, so that what comes next can still be seen.
-    static Vector3 Guard(CombatController c,Vector3 dir)=>FxCast.Own(c,out var eye)?eye.position+dir*.85f+Vector3.down*.3f:c.transform.position+Vector3.up*1.15f+dir*.5f;
+    // On the guarding blade, where the player sees it: the sparks fly from the steel and not from the air below it.
+    static Vector3 Guard(CombatController c,Vector3 dir)=>FxCast.Own(c,out var eye)?!c.Shielded && c.Weapon && c.Contact!=null && FirstPersonViewModel.OnBlade(c.Contact.Model,Mathf.Lerp(c.Weapon.sweepStart,c.Weapon.sweepEnd,.28f),out var steel)?eye.position+(steel-eye.position).normalized*.85f:eye.position+dir*.85f+Vector3.down*.3f:c.transform.position+Vector3.up*1.15f+dir*.5f;
     public static void Gather(CombatController c)
     {
         var e=Fx.On?Fx.Get("charge_gather"):null;if(e==null)return;

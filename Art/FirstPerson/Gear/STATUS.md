@@ -30,7 +30,12 @@ Exports go to Assets/Resources/FirstPerson/Gear (fbx) and Gear/Maps (textures, m
 - A rigid plate has one bone. Cloth and leather take the arm's weights.
 - Materials are drawn from both sides, so a plate that can be seen from behind needs `lining`.
 - Export material names must be exactly the slot's name, or Unity shows white.
+- A glove under a plate needs `stiff=`: it then goes with the hand as the plate does. Otherwise it swells through the plate when the wrist bends (WristHelp).
+- The game draws no hand skin under a full glove (FirstPersonWorn.Cover), and reads the gloves for that: `*Arms` and `*Hands` are written with isReadable 1. A full glove is told by its little-finger tip weights.
+- Change armlib.py and every piece has to be exported again, to take the new shape and weights.
 
 ## Next
 - Over the budget of 25k triangles: IronPlate, Sovereign, Hollowdeep, Hunter, Chainmail, Gauntlet. The mail and quilted sleeves above the elbow are the first place to save.
-- In a fully clenched fist a speck of skin shows at one fingertip inside the palm on full gloves.
+- The Gauntlet runes glow yellow in Unity, not ember orange: lower `_EmissionColor` for Ember in piece.py (`material`) and in Maps/Ember_Fist_Gauntlet.mat.
+- The edge of the leather palm on Padded and Chainmail is ragged at the thumb web.
+- Hollowdeep crystals may stand 2 to 3 mm out of the Gauntlet cuff; that pair was measured, not looked at.

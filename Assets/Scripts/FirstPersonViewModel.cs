@@ -259,7 +259,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         rest=FirstPersonPose.Mix(rest,h.guard,Mathf.SmoothStep(0,1,guard));
         rest=FirstPersonPose.Mix(rest,h.sprint,Mathf.SmoothStep(0,1,sprint));
         OffHand(ref rest,up);
-        if(sprint>0 && !h.joined){float beat=motion.Pump*sprint*(h.fists?.030f:.008f);rest.grip+=new Vector3(-beat*.35f,beat*.55f,beat);rest.off+=new Vector3(-beat*.35f,-beat*.55f,-beat);}
+        // The arms swing against each other; two hands on one weapon swing it together, across and back.
+        if(sprint>0)
+        {
+            float beat=motion.Pump*sprint*(h.fists?.040f:h.joined?.020f:.026f);rest.grip+=new Vector3(-beat*(h.joined?.9f:.35f),beat*.55f,beat);
+            rest.turn=Quaternion.Euler(-beat*190,h.joined?-beat*120:0,beat*150)*rest.turn;
+            if(!h.joined)rest.off+=new Vector3(-beat*.35f,-beat*.55f,-beat);
+        }
         Actions(ref rest,dt);
         // The hold drifts to where it is wanted as a weight does; a strike is played as it is written.
         if(!calmSet){calm=rest;calmSet=true;}
@@ -282,7 +288,11 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         else
         {
             float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,-.09f,p.grip.x));bool big=off.shown && combat.Contact.Shielding;
-            p.off+=(big?new Vector3(-.075f,-.115f,.02f):new Vector3(-.065f,-.135f,-.05f))*k;
+            // The blade too, where it lies over on that side.
+            if(!Held.fists)k=Mathf.Min(1.75f,k+(off.shown || twin.shown?1.5f:.3f)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,-.22f,p.grip.x+(p.turn*Vector3.up).x*.42f)));
+            // What stands tall in the hand is leaned out of the way as well.
+            if(off.shown && !big)p.offTurn=Quaternion.AngleAxis(20*k,Vector3.forward)*p.offTurn;
+            p.off+=(big?new Vector3(-.080f,-.140f,.01f):new Vector3(-.065f,-.135f,-.05f))*k;
         }
     }
     // The other hand's load stays its own through a strike of the weapon hand.

@@ -173,11 +173,11 @@ def texture_meta(f, kind):
 def material(slot, piece, tint):
     n = slot if slot == piece else slot + '_' + piece.replace('Outfit_', ''); f = os.path.join(MAPS, n + '.mat'); src = open(os.path.join(HERE, 'material.txt')).read(); c = PT.rgb(tint) if tint else (1, 1, 1)
     src = src.replace('%NAME%', n).replace('%COLOR%', GUID(piece + '_Color')).replace('%NORMAL%', GUID(piece + '_Normal')).replace('%MASK%', GUID(piece + '_Mask')).replace('%RGB%', 'r: %.4f, g: %.4f, b: %.4f' % tuple(c))
-    if slot.startswith('Ember'): src = src.replace('  - _METALLICSPECGLOSSMAP', '  - _EMISSION\n  - _METALLICSPECGLOSSMAP').replace('_EmissionColor: {r: 0, g: 0, b: 0, a: 1}', '_EmissionColor: {r: 3.2, g: 1.2, b: 0.26, a: 1}').replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
+    if slot.startswith('Ember'): src = src.replace('  - _METALLICSPECGLOSSMAP', '  - _EMISSION\n  - _METALLICSPECGLOSSMAP').replace('_EmissionColor: {r: 0, g: 0, b: 0, a: 1}', '_EmissionColor: {r: 1.7, g: 0.42, b: 0.06, a: 1}').replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
     open(f, 'w', newline='\n').write(src)
     open(f + '.meta', 'w', newline='\n').write('fileFormatVersion: 2\nguid: %s\nNativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % GUID('mat.' + n)); return GUID('mat.' + n)
 def model_meta(f, mats):
-    src = open(os.path.join(HERE, 'model.meta.txt')).read(); ext = ''.join('\n  - first:\n      type: UnityEngine:Material\n      assembly: UnityEngine.CoreModule\n      name: %s\n    second: {fileID: 2100000, guid: %s, type: 2}' % (k, g) for k, g in mats.items())
+    src = open(os.path.join(HERE, 'model.meta.txt')).read(); src = src.replace('isReadable: 0', 'isReadable: 1') if os.path.basename(f)[:-4].endswith(('Arms', 'Hands')) else src; ext = ''.join('\n  - first:\n      type: UnityEngine:Material\n      assembly: UnityEngine.CoreModule\n      name: %s\n    second: {fileID: 2100000, guid: %s, type: 2}' % (k, g) for k, g in mats.items())
     open(f + '.meta', 'w', newline='\n').write(src.replace('%GUID%', GUID('model.' + os.path.basename(f)[:-4])).replace('%EXT%', ext))
 
 # ------------------------------------------------------------------ pictures

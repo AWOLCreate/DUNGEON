@@ -97,7 +97,7 @@ public static class ViewHandlings
         ready=P(.145f,-.115f,.50f, -.22f,.68f,.70f, -.66f,-.34f,.68f),
         guard=P(.205f,-.105f,.50f, -.80f,.40f,.44f, .40f,-.02f,.92f),
         sprint=P(.20f,-.205f,.44f, .08f,.66f,.75f, -.7f,-.05f,.7f)},
-    Spear=new(){name="spear",joined=true,weight=.5f,gap=-.25f,seat=-.20f,arc=.16f,reach=.15f,slant=26,offSlant=20,roll=-42,offRoll=-128,most=.0160f,rise=4,
+    Spear=new(){name="spear",joined=true,weight=.5f,gap=-.25f,seat=-.20f,arc=.16f,reach=.15f,slant=8,offSlant=20,roll=-42,offRoll=-128,most=.0160f,rise=4,
         low=P(.225f,-.225f,.33f, -.38f,.16f,.91f, -.1f,-.98f,.15f),
         ready=P(.215f,-.180f,.33f, -.36f,.17f,.92f, -.1f,-.98f,.15f),
         guard=P(.190f,-.155f,.36f, -.76f,.42f,.48f, .1f,-.7f,.7f),
@@ -119,7 +119,7 @@ public static class ViewHandlings
         sprint=P(.20f,-.17f,.44f, .08f,.64f,.76f, -.6f,-.3f,.65f)},
     Bow=new(){name="bow",bow=true,weight=.25f,slant=6,most=.0165f,arc=.18f,
         low=P(.215f,-.225f,.50f, -.28f,.90f,.34f, .52f,-.15f,.84f),
-        ready=P(.185f,-.165f,.52f, -.20f,.95f,.22f, .50f,-.10f,.86f),
+        ready=P(.185f,-.177f,.52f, -.20f,.95f,.22f, .50f,-.10f,.86f),
         guard=P(.12f,-.10f,.50f, -.35f,.93f,.10f, 0,-.1f,.99f),
         sprint=P(.24f,-.205f,.47f, -.45f,.70f,.55f, .45f,-.35f,.8f)},
     Crossbow=new(){name="crossbow",joined=true,bow=true,weight=.55f,gap=-.22f,seat=float.NaN,slant=30,offSlant=14,roll=-48,offRoll=-138,most=.018f,arc=.14f,
@@ -299,6 +299,13 @@ public readonly struct FirstPersonMove
                 if(!h.joined && hand<0)pose.grip.x=Mathf.Max(pose.grip.x,.06f-.1f*hand*(1-Mathf.Abs(travel.x)));
                 // Two hands bring an overhead blow right down before them: the arms go out at the foot of the picture and the weapon is seen over them.
                 if(h.joined && travel.y<-.5f && hand>.12f)pose.grip+=new Vector3(0,-.040f,.02f)*(-travel.y*Mathf.Clamp01((hand-.12f)/.7f));
+                // As the blow runs out the forearm turns the edge down again: held sideways to the end, the hand is folded double on it.
+                float ease=Run(t,0,0,0,.08f,.32f,.88f,1);
+                if(ease>0)
+                {
+                    var rest=h.ready.turn*Vector3.forward;float over=Vector3.SignedAngle(Vector3.ProjectOnPlane(edge,up),Vector3.ProjectOnPlane(rest,up),up);
+                    edge=Quaternion.AngleAxis(Mathf.Clamp(over,-85,85)*Mathf.InverseLerp(178,140,Mathf.Abs(over))*ease,up)*edge;
+                }
                 pose.turn=FirstPersonPose.Turn(up,edge);
                 if(!h.joined && !h.pair)pose=Balance(pose,hand);
                 break;

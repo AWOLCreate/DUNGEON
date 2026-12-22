@@ -25,13 +25,13 @@ public sealed partial class FirstPersonViewModel
         // The weapon meets something: it is stopped by it, and the hands feel that before they follow through.
         bool heavy=combat.ComboIndex<0 || combat.Attack!=null && combat.Attack.heavy;float f=(heavy?1.35f:.8f)*(combat.LastSignal=="Glanced"?1.5f:1);
         var way=move.kind==FirstPersonMove.Kind.Cut?new Vector3(Mathf.Cos(move.way*Mathf.Deg2Rad),Mathf.Sin(move.way*Mathf.Deg2Rad),0):Vector3.forward;
-        motion.Jar(-way*.42f*f+Vector3.back*.10f*f,new Vector3(way.y*70,-way.x*60,Mathf.Sin(Time.time*37)*14)*f);
+        motion.Jar(-way*.62f*f+Vector3.back*.16f*f,new Vector3(way.y*130,-way.x*115,Mathf.Sin(Time.time*37)*24)*f);
     }
     void Struck(Collider what,Vector3 at)
     {
         if(what && what.GetComponentInParent<Health>())return;
         var way=move.kind==FirstPersonMove.Kind.Cut?new Vector3(Mathf.Cos(move.way*Mathf.Deg2Rad),Mathf.Sin(move.way*Mathf.Deg2Rad),0):Vector3.forward;
-        motion.Jar(-way*.62f+Vector3.back*.16f,new Vector3(way.y*110,-way.x*100,Mathf.Sin(Time.time*37)*30));
+        motion.Jar(-way*1.1f+Vector3.back*.35f,new Vector3(way.y*260,-way.x*230,Mathf.Sin(Time.time*37)*60));
     }
     MeleeContact heard;
     void Feel()
@@ -39,11 +39,11 @@ public sealed partial class FirstPersonViewModel
         if(heard!=combat.Contact){if(heard!=null)heard.Ground-=Struck;heard=combat.Contact;if(heard!=null)heard.Ground+=Struck;}
         if(combat.Phase!=was){was=combat.Phase;phaseAt=Time.time;}
         if(deflected<0)deflected=combat.Deflections;
-        if(combat.Deflections!=deflected){deflected=combat.Deflections;motion.Jar(new Vector3(-.10f,.12f,-.30f),new Vector3(-80,30,65));}
+        if(combat.Deflections!=deflected){deflected=combat.Deflections;motion.Jar(new Vector3(-.35f,.40f,-1.1f),new Vector3(-300,120,270));}
         else if(combat.BlockedAt!=blockedAt && blockedAt>-2)
         {
             // A blow on the guard drives it back at the face, more on a light one.
-            if(combat.BlockedAt>0)motion.Jar(new Vector3(.10f,-.22f,-1.7f),new Vector3(-105,40,60));
+            if(combat.BlockedAt>0)motion.Jar(new Vector3(.30f,-.55f,-2.6f),new Vector3(-340,130,210));
         }
         blockedAt=combat.BlockedAt;
         var react=HitReaction.Of(combat);
@@ -53,7 +53,7 @@ public sealed partial class FirstPersonViewModel
             {
                 float f=react.Last switch{HitOutcome.Absorbed=>.6f,HitOutcome.Glancing=>.9f,HitOutcome.Moderate=>1.9f,HitOutcome.Heavy=>2.4f,HitOutcome.Devastating=>2.8f,_=>0};
                 var from=react.LastLocal;
-                if(f>0)motion.Jar(new Vector3(-from.x*.45f,-.28f,-from.z*.35f)*f,new Vector3(70,from.x*70,-from.x*90)*f);
+                if(f>0)motion.Jar(new Vector3(-from.x*.75f,-.55f,-from.z*.60f)*f,new Vector3(150,from.x*150,-from.x*190)*f);
             }
             hurtAt=react.LastAt;
         }
@@ -132,7 +132,7 @@ public sealed partial class FirstPersonViewModel
         if(Hauling.Busy(combat)){p=FromBody(p);mainShape=offShape=FirstPersonArms.Hook;}
     }
     // A bow is pushed out toward the mark while the other hand brings the string back; a crossbow comes up to the eye.
-    float stringed,putOff;
+    float stringed,putOff;Vector3 letGo;
     void Shoot(ref FirstPersonPose p,float dt)
     {
         var arts=Held.bow?Arts:null;
@@ -162,14 +162,17 @@ public sealed partial class FirstPersonViewModel
     Vector3 Pulled(LineRenderer cord)
     {
         var at=cord.GetPosition(1);var back=at-(cord.GetPosition(0)+cord.GetPosition(cord.positionCount-1))*.5f;back.y=0;
-        return at+back*(stringed*.62f)+Vector3.up*(stringed*.050f/Mathf.Max(.01f,main.shown.localScale.y));
+        return at+back*(stringed*.28f)+Vector3.up*(stringed*.050f/Mathf.Max(.01f,main.shown.localScale.y));
     }
     // The string hand's place on the bow as it is drawn now.
     bool OnString(out Vector3 at)
     {
         at=default;
         if(stringed<=0 || !main.shown || !main.source || !main.source.TryGetComponent<LineRenderer>(out var cord) || cord.positionCount<3)return false;
-        at=main.shown.localPosition+main.shown.localRotation*Vector3.Scale(Pulled(cord),main.shown.localScale);return true;
+        at=main.shown.localPosition+main.shown.localRotation*Vector3.Scale(Pulled(cord),main.shown.localScale);
+        // The string leaves the fingers; the hand stays back where it let go, and comes down from there.
+        if(Arts is WeaponArts w && w.Drawing)letGo=at;else at=letGo+new Vector3(.02f,-.03f,-.02f)*(1-stringed);
+        return true;
     }
 
     // The arrow on the string: its nock where the fingers are, its shaft across the bow hand. It is gone the frame it is loosed, when the
@@ -414,6 +417,8 @@ public sealed partial class FirstPersonViewModel
     {
         at=default;var v=current;if(!v || !v.isActiveAndEnabled || !model)return false;
         var c=v.main.source==model?v.main:v.twin.source==model?v.twin:null;
+        // What is worn on the fist goes on from the knuckles.
+        if(c!=null && c==v.main && !c.shown && v.Held.fists && v.arms.Right.settled){var a=v.arms.Right;at=v.InWorld(a.wristAt+a.handTurn*(a.fingers*(.085f+Mathf.Clamp(along,0,.34f))));return true;}
         if(c==null || !c.shown || !c.shown.gameObject.activeInHierarchy)return false;
         at=v.InWorld(c.shown.localPosition+c.shown.localRotation*(Vector3.up*along));return true;
     }
