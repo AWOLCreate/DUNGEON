@@ -167,6 +167,8 @@ public static class HubMenuCheck
         // The attack ray finds the stop, as it finds the old stations.
         var attack=typeof(PlayerAttack).GetMethod("Attack",BindingFlags.NonPublic|BindingFlags.Instance);
         var c=s.GetComponent<Collider>().bounds.center;
+        // The middle of the counter is the turn-in desk itself; beside it is the stop.
+        if(s.kind==StopKind.Counter && GuildHall.Small)c=new Vector3(-2.4f,.8f,6.95f);
         me.playerCamera.transform.rotation=Quaternion.LookRotation(c-me.playerCamera.transform.position);
         Physics.SyncTransforms();
         foreach(var _ in TrialWait.Until(()=>fight.CanInteract,4f))yield return null;

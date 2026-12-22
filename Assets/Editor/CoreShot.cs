@@ -45,7 +45,8 @@ public static class CoreShot
     static IEnumerator<object> Play()
     {
         foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<PlayerAttack>(),90f))yield return null;
-        foreach(var _ in TrialWait.Seconds(3f))yield return null;
+        if(Arg("-hour")!="")WorldMood.ForceHour=float.Parse(Arg("-hour"),CultureInfo.InvariantCulture);
+        foreach(var _ in TrialWait.Seconds(Arg("-hour")!=""?6f:3f))yield return null;
         Prepare?.Invoke();yield return null;yield return null;
         var me=DungeonParty.Local<PlayerAttack>();
         Debug.Log($"CORESHOT player at {me.transform.position} facing {me.transform.forward}");

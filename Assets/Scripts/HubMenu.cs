@@ -265,6 +265,7 @@ public sealed class HubMenu : MonoBehaviour
             if(moved && asking==null && UiGuild.Over(r) && focus!=i)Step(i);
             bool on=focus==i,off=row.why!="";
             if(on)UiGuild.Pennant(new Rect(r.x-46*u,r.y-3*u,r.width+30*u,r.height+6*u),u,UiGuild.Squeeze(7700+i),off?UiGuild.A(UiGuild.Silver,.55f):UiGuild.Sun);
+            if(on)UiGuild.Fill(new Rect(r.x+8*u,r.y+7*u,r.width*.62f,r.height-14*u),off?UiGuild.A(UiGuild.Silver,.3f):UiGuild.Sun);
             var word=on?UiGuild.Ink:off?UiGuild.A(UiGuild.Silver,.7f):UiGuild.Bone;
             string icon=row.option.icon;
             Icon(new Rect(r.x+12*u,r.y+12*u,32*u,32*u),off?"icon_locked":icon,word);
