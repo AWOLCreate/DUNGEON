@@ -233,6 +233,8 @@ public sealed class CampHub : MonoBehaviour
         {
             ember=new GameObject("Flame").transform;ember.SetParent(fire,false);ember.localPosition=Vector3.up*.42f;
             foreach(var r in flameModel.GetComponentsInChildren<Renderer>())r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            // A burning fire in place of the still cone, which stays as the fallback.
+            if(FxFire.Kindle(fire,Vector3.up*.16f,new Color(1,.46f,.13f),1.5f))foreach(var r in flameModel.GetComponentsInChildren<Renderer>())r.enabled=false;
         }
         else
         {

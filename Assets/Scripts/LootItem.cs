@@ -33,13 +33,14 @@ public class LootItem : MonoBehaviour
     {
         AudioCuePlayer.Play(MaterialCue,transform.position,Bus.World,pickup?.38f:.22f);
         if(pickup)AudioCuePlayer.UI(value>=35?"Rare":"Pickup",.26f);
-        if(value>=35)HuntCue.Burst(transform.position,Color.yellow,5);
+        if(!pickup || !FxBody.Took(GetData(),transform.position,MaterialCue=="Coin")){if(value>=35)HuntCue.Burst(transform.position,Color.yellow,5);}
     }
     void OnCollisionEnter(Collision hit)
     {
         if(Claimed || Time.time<nextSound || hit.relativeVelocity.sqrMagnitude<.85f)return;
         nextSound=Time.time+.23f;
         AudioCuePlayer.Play(MaterialCue,transform.position,Bus.World,Mathf.Clamp(hit.relativeVelocity.magnitude*.082f,.09f,.39f),false,158);
+        FxBody.Settled(hit.contactCount>0?hit.GetContact(0).point:transform.position,hit.relativeVelocity.magnitude);
     }
 
     private void Awake()

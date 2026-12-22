@@ -41,7 +41,7 @@ public sealed class ColdBrazier : Interactable
         embers.SetActive(on);
         LightProbe.Refresh();
         if(!on || !Application.isPlaying)return;
-        AudioCuePlayer.Play("Primed",Point,Bus.Environment,.5f);
+        AudioCuePlayer.Play("Primed",Point,Bus.Environment,.5f);FxWorks.Lit(embers.transform.position,embers.TryGetComponent<Light>(out var l)?l.color:StatusZone.Flame);
         Stimulus.Emit(Point,transform,NoiseKind.Mechanism);
     }
     public override int State=>Kindled?1:0;
@@ -146,7 +146,7 @@ public sealed class DungeonDarkness : MonoBehaviour
         foreach(var f in Flames(world.Rooms))
         {
             if(f.room!=room || !f.embers.activeSelf)continue;
-            f.embers.SetActive(false);doused.Add((f.embers,Time.time+seconds));n++;
+            f.embers.SetActive(false);doused.Add((f.embers,Time.time+seconds));n++;FxWorks.Dies(f.embers.transform.position);
         }
         LightProbe.Refresh();
         return n;

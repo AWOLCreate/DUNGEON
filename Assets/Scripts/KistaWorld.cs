@@ -226,6 +226,8 @@ public sealed partial class KistaWorld : MonoBehaviour
     }
     public static Material Heat(ParticleSystem ps,Color color,Material reuse=null)
     {
+        // Tongues of baked flame with embers and smoke (FxFire); the spheres below only when the effect kit is missing.
+        if(FxFire.Dress(ps,color) is Material dressed)return dressed;
         var burn=ps.colorOverLifetime;burn.enabled=true;
         color=Deeper(color);
         var heat=new Gradient();

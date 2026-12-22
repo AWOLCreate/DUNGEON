@@ -80,6 +80,7 @@ public class Carvable : MonoBehaviour
         if((hold && !(owner.TryGetComponent<NetworkTraveller>(out var peer)?peer.holding:ControlBindings.Held(ControlAction.Use))) || !owner.isActiveAndEnabled || life.IsDead || combat.MenuOpen || !combat.CanInteract ||
            (owner.transform.position-origin).magnitude>.38f || !InReach(owner)){Cancel();return;}
         Progress+=Time.deltaTime/Mathf.Max(.1f,def.carveSeconds);
+        FxBeast.Carving(this,def);
         if(scrape)scrape.pitch=.85f+.27f*Progress;
         if(Progress<1)return;
         Cancel();
@@ -89,7 +90,7 @@ public class Carvable : MonoBehaviour
         if(!CanCarve || !HarvestItems()){AudioCuePlayer.UI("Denied");return;}
         if(right)right.granted=true;
         remainingCarves=0;canCarve=false;
-        AudioCuePlayer.PlayCarve(transform.position);
+        AudioCuePlayer.PlayCarve(transform.position);FxBeast.Carved(transform.position);
         if(!keep)Destroy(gameObject);
     }
     public static int ShardsCarved;

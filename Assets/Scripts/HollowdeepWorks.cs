@@ -48,7 +48,7 @@ public sealed class MineEngine : Interactable
     void Power(bool on){Powered=on;if(glow)glow.enabled=on;}
     public override int State=>Powered?1:0;
     public override void Restore(int state)=>Power(state!=0);
-    void Update(){if(Powered && wheel)wheel.Rotate(0,0,Time.deltaTime*90,Space.Self);}
+    void Update(){if(Powered && wheel){wheel.Rotate(0,0,Time.deltaTime*90,Space.Self);FxWorks.Engine(this,wheel.position);}}
 }
 
 public sealed class MineLever : Interactable
@@ -478,7 +478,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
         for(int k=0;k<(s>80?4:s>60?2:1);k++)
         {
             var p=room.TransformPoint(new Vector3(((float)rng.NextDouble()-.5f)*r.width*.8f,r.height-.4f,((float)rng.NextDouble()-.5f)*r.length*.8f));
-            HuntCue.Burst(p,new Color(.55f,.5f,.44f),6,Vector3.down);
+            if(!FxWorks.Strains(p))HuntCue.Burst(p,new Color(.55f,.5f,.44f),6,Vector3.down);
             if(s>60)Grit(p);
         }
         if(s>60)AudioCuePlayer.Play("Groan",room.position+Vector3.up*(r.height-1),Bus.Environment,.25f+.2f*(s-60)/40,false,90);
@@ -549,7 +549,7 @@ public sealed class HollowdeepWorks : MonoBehaviour
             rubble.gameObject.AddComponent<SoundBarrier>();
             Collapsed.Add((w.id,rubble.gameObject));
             AudioCuePlayer.Play("Collapse",mid,Bus.Environment,.95f,false,10);
-            HuntCue.Burst(mid+Vector3.up*2,new Color(.55f,.5f,.44f),24,Vector3.down);
+            if(!FxWorks.Falls(mid+Vector3.up*.6f))HuntCue.Burst(mid+Vector3.up*2,new Color(.55f,.5f,.44f),24,Vector3.down);
             Stimulus.Emit(mid,rubble,NoiseKind.Shout,85,1);
             return true;
         }

@@ -22,6 +22,7 @@ public sealed class MoltenChannel : MonoBehaviour
     }
     void Update()
     {
+        FxWorks.Lava(this,area);
         foreach(var p in FindObjectsByType<PlayerAttack>(FindObjectsSortMode.None))
         {
             if(!p.TryGetComponent<Health>(out var h) || h.IsDead || !Inside(p.transform.position))continue;

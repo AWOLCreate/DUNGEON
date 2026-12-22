@@ -22,6 +22,7 @@ public static class DevPages
         new Page{title="CREATURES",text=Creatures,controls=CreatureControls},
         new Page{title="PROGRESSION",text=Progression,controls=ProgressionControls},
         new Page{title="SAVE",text=Save,controls=SaveControls},
+        new Page{title="EFFECTS",text=FxGallery.Text,controls=FxGallery.Controls},
     };
     static PlayerAttack Me=>DungeonParty.Local<PlayerAttack>();
     static Vector3 Here=>Me?Me.transform.position:Vector3.zero;

@@ -208,6 +208,7 @@ public class Inventory : MonoBehaviour
         item.offHand=offWeapon;
         item.twoHands=false;
         Regrip();
+        if(def.category==ItemKind.Armor)FxBody.Wore(this);
         return Commit("Equip");
     }
     // Starting gear is put on as it is handed over: no draw or change-of-gear wait, the slot must be free.
@@ -265,7 +266,8 @@ public class Inventory : MonoBehaviour
         var off=Gear(GearSlot.OffHand);
         if(off!=null && off.twoHands){Regrip();return Commit("Draw");}
         hand.sheathed=!hand.sheathed;
-        return Commit(hand.sheathed?"Sheathe":"Draw");
+        bool drawn=Commit(hand.sheathed?"Sheathe":"Draw");if(drawn)FxArms.Drawn(GetComponent<CombatController>(),hand.sheathed);
+        return drawn;
     }
     public bool Remove(int index,int count)
     {
@@ -426,6 +428,7 @@ public class Inventory : MonoBehaviour
             // Never removed, never dropped: it stays equipped at reduced strength until a smith sees it.
             Refresh();
             SaveToRunManager();
+            if(item.definition.category==ItemKind.Weapon)FxArms.Snapped(this);
             if(mine){PostInventoryNotice(item.itemName+" is broken. It still works at half strength. The guild smith can mend it.");AudioCuePlayer.UI("Denied");}
         }
         else if(mine && before>rules.failingAt && after<=rules.failingAt)

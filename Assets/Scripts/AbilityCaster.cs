@@ -88,7 +88,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
     }
 
 
-    Vector3 HandPoint
+    internal Vector3 HandPoint
     {
         get
         {
@@ -276,7 +276,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         m.Life.ReceiveHit(new CombatImpact(transform,point,a.id,"Magic",amount,a.stagger,a.stagger*2.5f,null,dir,BodyPart.Body,pressure));
         if(AbilityMastery.Mine(this))AbilityMastery.Struck(a,m,amount);
         if(!m.Life.IsDead)StatusBearer.FromAbility(m,a.id);
-        HuntCue.Burst(point,a.tint,8,-dir);
+        if(!FxCast.Hit(a,point,dir,m))HuntCue.Burst(point,a.tint,8,-dir);
         // Inside a burst the burst itself is the sound: one cue, not one more for every creature caught in it.
         if(!inBurst)Cue(a.impactCue,point,Bus.Attacks,.5f);
     }
@@ -290,9 +290,9 @@ public sealed partial class AbilityCaster : MonoBehaviour
         amount=Mathf.RoundToInt(amount*Power(a.category)*GearEffects.School(this,a.discipline)*AbilityMastery.Heal(a)*ThiefArts.Physician(h)*live.Heal);
         amount=Mended(amount,h==health);
         int given=Mathf.Min(amount,Mathf.CeilToInt(h.maxHealth-h.CurrentHealth));
-        h.RestoreHealth(given);
+        FxCast.Quiet();h.RestoreHealth(given);
         if(AbilityMastery.Mine(this))AbilityMastery.Restored(a,given);
-        HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
+        if(!FxCast.Mend(h,a,given))HuntCue.Burst(h.transform.position+Vector3.up*1.1f,a.tint,10,Vector3.up);
         SpellVisual.Pillar(h.transform.position,a.tint,.55f,2.4f,.8f);
     }
     bool Room(AbilityDefinition a,out Vector3 destination)
@@ -523,7 +523,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
             {
                 SpellEffect.Flash(a,point+normal*.2f,2.5f,.3f);
                 if(direct)Hurt(direct,a,a.amount,point,dir);
-                else{HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
+                else{if(!FxCast.Hit(a,point,-normal))HuntCue.Burst(point,a.tint,6,normal);Cue(a.impactCue,point,Bus.Attacks,.35f);}
             }
             else Blast(a,point,normal,a.radius*live.Radius);
         }
@@ -539,7 +539,7 @@ public sealed partial class AbilityCaster : MonoBehaviour
         inBurst=true;
         try{foreach(var m in Foes(origin,radius,radius))Hurt(m,a,a.amount,m.Center,Flat(m.transform.position-origin));}
         finally{inBurst=false;}
-        HuntCue.Burst(point,a.tint,16,normal);
+        if(!FxCast.Land(a,point+normal*.2f))HuntCue.Burst(point,a.tint,16,normal);
         Cue(a.impactCue,point,Bus.Attacks,.6f);
         if(live.linger>0)StartCoroutine(Linger(a,live,origin,radius,live.linger));
     }

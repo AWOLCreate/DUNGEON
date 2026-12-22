@@ -129,7 +129,7 @@ public sealed partial class CombatController
         c.LastClash=result;
         bool steel=c.Weapon;
         AudioCuePlayer.Play(!steel?"ClashFist":m.data.tribe==Tribe.Scavenger?"ClashWood":"ClashSteel",point,Bus.Combat,.72f,false,18);
-        HuntCue.Burst(point,steel?new Color(.75f,.92f,1):new Color(1,.8f,.45f),result==ClashResult.Equal?14:18,Vector3.up*.3f);
+        if(!steel || !FxArms.Clash(point,result,c.transform.forward))HuntCue.Burst(point,steel?new Color(.75f,.92f,1):new Color(1,.8f,.45f),result==ClashResult.Equal?14:18,Vector3.up*.3f);
         Stimulus.Emit(point,c.transform,NoiseKind.Combat);
         c.WearWeapon(rules.wearClash);
         c.Stop(rules.stopClash);

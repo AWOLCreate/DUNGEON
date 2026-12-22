@@ -31,6 +31,8 @@ Shader "Dungeon/StylizedVfx"
         _Opacity("Opacity",Range(0,1))=1
         _Additive("Additive",Range(0,1))=.6
         _Flip("Outside is the front face",Float)=0
+        _Close("Gone when nearer the eye than this (m)",Float)=.35
+        _Graze("Thins where it is seen edge-on",Range(0,1))=0
     }
     SubShader
     {
@@ -49,14 +51,20 @@ Shader "Dungeon/StylizedVfx"
             CBUFFER_START(UnityPerMaterial)
             half4 _Color,_CoreColor,_BackColor;
             float4 _Scale,_Scroll,_Ring,_Vertical;
-            float _Age,_Clock,_Wrapped,_Flip,_Swirl,_Spin,_Rough,_RoughScale,_Cells,_CutStart,_CutEnd,_Soft,_Band,_Radial,_Opacity,_Additive;
+            float _Age,_Clock,_Wrapped,_Flip,_Swirl,_Spin,_Rough,_RoughScale,_Cells,_CutStart,_CutEnd,_Soft,_Band,_Radial,_Opacity,_Additive,_Graze,_Close;
             CBUFFER_END
             TEXTURE2D(_Masks);SAMPLER(sampler_Masks);
             struct Attributes{float4 positionOS:POSITION;float2 uv:TEXCOORD0;};
-            struct Varyings{float4 positionCS:SV_POSITION;float2 uv:TEXCOORD0;};
+            struct Varyings{float4 positionCS:SV_POSITION;float2 uv:TEXCOORD0;float3 at:TEXCOORD1;float3 nor:TEXCOORD2;};
             Varyings vert(Attributes v)
             {
                 Varyings o;
+                float3 w=TransformObjectToWorld(v.positionOS.xyz);
+                o.at=TransformWorldToView(w);
+                // The kit's shells are round about their own middle and its walls about their own axis: that is the normal, smooth
+                // whatever the mesh's facets are.
+                float3 mid=TransformObjectToWorld(_Wrapped>0?float3(0,v.positionOS.y,0):float3(0,0,0));
+                o.nor=TransformWorldToView(w)-TransformWorldToView(mid);
                 o.positionCS=TransformObjectToHClip(v.positionOS.xyz);
                 o.uv=v.uv;
                 return o;
@@ -91,6 +99,11 @@ Shader "Dungeon/StylizedVfx"
                 bool outside=IS_FRONT_VFACE(face,_Flip>0,_Flip<=0);
                 col=outside?col:_BackColor.rgb;
                 float a=mask*_Color.a*_Opacity;
+                // Nothing hangs a hand's breadth before the eye: a crown or a wall of wisps round the caster drew as one white
+                // sheet over the view. And a standing sheet thins at its edges, as smoke does.
+                a*=smoothstep(_Close*.3,_Close,-i.at.z);
+                float face3=abs(dot(normalize(i.nor+1e-5),normalize(i.at)));
+                a*=lerp(1,smoothstep(.08,.72,face3),_Graze);
                 return half4(col*a,a*(1-_Additive*.55));
             }
             ENDHLSL
