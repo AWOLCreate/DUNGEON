@@ -89,7 +89,7 @@ public sealed partial class IronColossus
         // 3.7-4.1 The grates.
         if(Past(3.7f))
         {
-            Lit=true;hushed=false;AudioCuePlayer.Quiet(0);
+            Lit=true;hushed=false;Flash(1);AudioCuePlayer.Quiet(0);
             AudioCuePlayer.Play("ColossusIgnite",m.Point("Core"),Bus.Combat,1,false,5);Click("ColossusSlam",m.Point("GateL"),.9f);
             HuntCue.Burst(m.Point("Core")+transform.forward*.8f,new Color(1,.55f,.2f),24,transform.forward*4);
             foreach(var s in seams)foreach(var g in s)LightSeam(g);
@@ -113,7 +113,7 @@ public sealed partial class IronColossus
         if(t>=ShutterAt(7))lit[4]=Mathf.Clamp01((t-ShutterAt(7))/.2f);
         // 5.9-6.8 The hammer stands him up.
         if(Past(5.55f))Click("ColossusWhine",m.Point("HammerJet"),.7f);
-        if(Past(5.87f)){kick=1;AudioCuePlayer.Play("ColossusIgnite",m.Point("HammerJet"),Bus.Combat,1,false,5);}
+        if(Past(5.87f)){kick=1;Flash(.6f);AudioCuePlayer.Play("ColossusIgnite",m.Point("HammerJet"),Bus.Combat,1,false,5);}
         Burning=t>=5.87f && t<6.55f;
         if(Burning && Mathf.FloorToInt(t*15)!=Mathf.FloorToInt(was*15))
             for(int i=0;i<4;i++){var d=Quaternion.Euler(0,i*90+t*200,0)*Vector3.forward;HuntCue.Burst(Floored(m.Point("HammerJet"))+d*1.2f+Vector3.up*.1f,new Color(.55f,.5f,.44f),1,d*5+Vector3.up*.4f);}

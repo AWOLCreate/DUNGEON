@@ -29,7 +29,7 @@ public static partial class PhaseXCreatures
         var path=Skins+file;var at=(TextureImporter)AssetImporter.GetAtPath(path);
         if(!at)throw new FileNotFoundException(path);
         at.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;
-        at.sRGBTexture=!normal && !linear;at.mipmapEnabled=true;at.maxTextureSize=2048;at.anisoLevel=4;
+        at.sRGBTexture=!normal && !linear;at.mipmapEnabled=true;at.maxTextureSize=4096;at.anisoLevel=4;
         at.textureCompression=TextureImporterCompression.CompressedHQ;at.alphaSource=TextureImporterAlphaSource.FromInput;at.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
@@ -39,10 +39,12 @@ public static partial class PhaseXCreatures
     {
         string name=source?source.name.Split('.')[0]:"ColossusBody";
         if(skins.TryGetValue(name,out var had) && had)return had;
-        string sheet=name=="ColossusLimbs"?"ColossusLimbs":"ColossusBody";
+        string sheet=name=="ColossusLimbs"?"ColossusLimbs":name is "ColossusForge" or "ColossusCoals"?"ColossusForge":"ColossusBody";
         var path=Skins+name+".mat";
         var m=AssetDatabase.LoadAssetAtPath<Material>(path);
         if(!m){m=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}
+        // The slag is a surface of its own: crust moving on something bright.
+        if(name=="ColossusSlag"){m.shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/Shaders/ForgeSlag.shader");m.SetColor("_EmissionColor",Color.black);EditorUtility.SetDirty(m);return skins[name]=m;}
         m.shader=Shader.Find("Universal Render Pipeline/Lit");
         string Ext(string kind)=>File.Exists(Skins+sheet+"_"+kind+".png")?".png":".jpg";
         Texture2D T(string kind,bool normal=false,bool linear=false)=>Skin(sheet+"_"+kind+Ext(kind),normal,linear);

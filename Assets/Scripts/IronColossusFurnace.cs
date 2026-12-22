@@ -10,16 +10,15 @@ public sealed partial class IronColossus
 {
     public const int Shutters=8;
     const float ShutterRest=100,ShutterWide=136,GateWide=118;
-    static readonly string[] Lamps={"ColossusVisor","ColossusFurnace","ColossusStackL","ColossusStackR","ColossusLimbs"};
+    static readonly string[] Lamps={"ColossusVisor","ColossusFurnace","ColossusStackL","ColossusStackR","ColossusLimbs","ColossusCoals","ColossusSlag"};
     static readonly int Emission=Shader.PropertyToID("_EmissionColor");
-    readonly float[] lit=new float[5];
+    readonly float[] lit=new float[5],ember=new float[5];
     readonly Color[] litAs={Color.white,Color.white,Color.white,Color.white,Color.white};
     (Renderer r,int slot,int lamp)[] surfaces=System.Array.Empty<(Renderer,int,int)>();
     MaterialPropertyBlock paint;
     struct Leaf{public Transform t;public Quaternion shut;public Vector3 axis;public float angle;}
     Leaf[] petals,gates;
-    ParticleSystem jet;readonly ParticleSystem[] stacks=new ParticleSystem[2];
-    Light jetLight;readonly TrailRenderer[] grooves=new TrailRenderer[2];
+    readonly TrailRenderer[] grooves=new TrailRenderer[2];
     int fuel=8;float refillFrom,refillUntil;int refillWith;
     float kick,sputterUntil;bool snapped;
     // Whether the hammer is burning, how many shutters are open, and whether his fire is lit at all.
@@ -30,7 +29,7 @@ public sealed partial class IronColossus
     public float Glow(int lamp)=>lit[lamp];
     public Vector3 StrikeAxis=>(Brain.Motion.Point("HammerTip")-Brain.Motion.Point("HammerJet")).normalized;
     // The flame's own direction, for the trials.
-    public Vector3 Exhaust=>jet?jet.transform.forward:Vector3.zero;
+    public Vector3 Exhaust=>jetPlume!=null?jetPlume.t.forward:Vector3.zero;
     void FurnaceReady()
     {
         paint=new MaterialPropertyBlock();
@@ -46,9 +45,7 @@ public sealed partial class IronColossus
         void Axis(Leaf[] leaves){for(int i=0;i<leaves.Length;i++)if(leaves[i].t)(Quaternion.Inverse(leaves[i].shut)*leaves[i].t.localRotation).ToAngleAxis(out _,out leaves[i].axis);}
         Axis(petals);Axis(gates);
         Brain.Motion.Play("Dormant",0,1,.0001f);Brain.Motion.Play("Dormant",0);
-        jet=Flame("Hammer jet",9,17,.08f,.17f,.75f,260,true);
-        jetLight=jet.gameObject.AddComponent<Light>();jetLight.type=LightType.Point;jetLight.color=new Color(1,.55f,.2f);jetLight.range=9;jetLight.intensity=0;jetLight.shadows=LightShadows.None;LightLife.Skip.Add(jetLight);
-        stacks[0]=Flame("Stack flame L",2.6f,4.4f,.3f,.6f,.75f,60,false);stacks[1]=Flame("Stack flame R",2.6f,4.4f,.3f,.6f,.75f,60,false);
+        FireReady();WorksReady();WorksRest();
         for(int i=0;i<2;i++)
         {
             var g=new GameObject("Boot groove").AddComponent<TrailRenderer>();g.transform.SetParent(transform,false);g.transform.rotation=Quaternion.Euler(90,0,0);
@@ -56,25 +53,6 @@ public sealed partial class IronColossus
             g.sharedMaterial=Resources.Load<Material>("World/Hollowdeep/Soot");grooves[i]=g;
         }
         Paint();
-    }
-    ParticleSystem Flame(string name,float slow,float fast,float brief,float life,float size,int rate,bool world)
-    {
-        var o=new GameObject(name);o.transform.SetParent(transform,false);
-        var p=o.AddComponent<ParticleSystem>();p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main=p.main;main.startSpeed=new ParticleSystem.MinMaxCurve(slow,fast);main.startLifetime=new ParticleSystem.MinMaxCurve(brief,life);
-        main.startSize=new ParticleSystem.MinMaxCurve(size*.6f,size*1.2f);main.maxParticles=140;main.simulationSpace=ParticleSystemSimulationSpace.World;main.playOnAwake=false;
-        var shape=p.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.angle=world?7:9;shape.radius=world?.42f:.3f;
-        var e=p.emission;e.rateOverTime=rate;
-        // Soft tongues drawn out along the way they fly: white at the mouth, orange, and out in a dull red.
-        var over=p.sizeOverLifetime;over.enabled=true;over.size=new ParticleSystem.MinMaxCurve(1,new AnimationCurve(new Keyframe(0,.55f),new Keyframe(.3f,1),new Keyframe(1,.2f)));
-        var tint=p.colorOverLifetime;tint.enabled=true;var g=new Gradient();
-        g.SetKeys(new[]{new GradientColorKey(new Color(1,.86f,.58f),0),new GradientColorKey(new Color(1,.5f,.14f),.3f),new GradientColorKey(new Color(.6f,.12f,.03f),1)},
-            new[]{new GradientAlphaKey(.2f,0),new GradientAlphaKey(.9f,.12f),new GradientAlphaKey(.6f,.5f),new GradientAlphaKey(0,1)});tint.color=g;
-        var drawn=p.GetComponent<ParticleSystemRenderer>();drawn.renderMode=ParticleSystemRenderMode.Stretch;drawn.lengthScale=world?2.6f:2;drawn.velocityScale=world?.03f:.05f;
-        drawn.sharedMaterial=SovereignLight.Flame;drawn.shadowCastingMode=ShadowCastingMode.Off;
-        main.prewarm=false;
-        p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        return p;
     }
     // ---- Fuel ----
     void Snap()
@@ -85,7 +63,7 @@ public sealed partial class IronColossus
     }
     void Fire(ColossusBurn b)
     {
-        Burns++;burnsSpent++;kick=1;
+        Burns++;burnsSpent++;kick=1;Flash(.5f);Jolt(.3f);
         AudioCuePlayer.Play("ColossusIgnite",Brain.Motion.Point("HammerJet"),Bus.Combat,.85f,false,10);
         Say("burn");
     }
@@ -144,16 +122,9 @@ public sealed partial class IronColossus
             for(int i=0;i<gates.Length;i++){gates[i].angle=0;Set(gates[i]);}
         }
         bool burn=alive && (Burning || Time.time<sputterUntil);
-        var away=-StrikeAxis;
-        jet.transform.SetPositionAndRotation(Brain.Motion.Point("HammerJet")+away*.25f,Quaternion.LookRotation(away));
-        if(burn && !jet.isPlaying)jet.Play();else if(!burn && jet.isPlaying)jet.Stop();
-        jetLight.intensity=Mathf.MoveTowards(jetLight.intensity,burn?Burning?6:2.5f:0,Time.deltaTime*40);
+        FireLate(burn,alive);
         for(int i=0;i<2;i++)
         {
-            var at=Brain.Motion.Joint(i==0?"StackL":"StackR");if(!at)continue;
-            stacks[i].transform.SetPositionAndRotation(at.position+at.up*.5f,Quaternion.LookRotation(Vector3.up));
-            bool on=lit[2+i]>.4f;
-            if(on && !stacks[i].isPlaying)stacks[i].Play();else if(!on && stacks[i].isPlaying)stacks[i].Stop();
             // Outside a burst no boot slides: only then does it cut the floor.
             var foot=Floored(Brain.Motion.Point(i==0?"FootL":"FootR"));
             grooves[i].transform.position=foot+Vector3.up*.03f;
@@ -169,11 +140,18 @@ public sealed partial class IronColossus
     static void Set(Leaf l){if(l.t)l.t.localRotation=l.shut*Quaternion.AngleAxis(l.angle,l.axis);}
     void Paint()
     {
+        // Iron takes its time: what was lit goes dull red before it goes dark.
+        for(int i=0;i<5;i++)ember[i]=lit[i]>ember[i]?lit[i]:Mathf.MoveTowards(ember[i],lit[i],Time.deltaTime*(i==0?6:.45f));
         foreach(var (r,slot,lamp) in surfaces)
         {
             if(!r)continue;
+            int k=lamp<5?lamp:1;float left=ember[k]-lit[k];
+            var glow=litAs[k]*(2.2f*lit[k])+new Color(1,.28f,.10f)*(1.5f*left);
+            // The bed breathes with the draught, and flares when he works.
+            if(lamp==5)glow*=.75f+.35f*Mathf.PerlinNoise(Time.time*1.9f,.6f)+.6f*Mathf.Max(kick,release)+flash;
+            if(lamp==6)glow*=.8f+.5f*release+flash;
             r.GetPropertyBlock(paint,slot);
-            paint.SetColor(Emission,litAs[lamp]*(2.2f*lit[lamp]));
+            paint.SetColor(Emission,glow);
             r.SetPropertyBlock(paint,slot);
         }
     }

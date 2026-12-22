@@ -126,7 +126,7 @@ public static partial class ColossusTrial
     }
 
     // ---- Pictures ----
-    const int LW=480,LH=360,Cols=6;
+    static int LW=480,LH=360,Cols=6;
     static Texture2D page;static int shots;
     static void Grab(Camera cam,int x,int y)
     {
@@ -165,6 +165,7 @@ public static partial class ColossusTrial
     {
         life.Invulnerable=true;
         int n=int.Parse(Arg("-frames","12"));
+        if(Arg("-wide","")!=""){LW=int.Parse(Arg("-wide",""));LH=LW*3/4;Cols=int.Parse(Arg("-cols","3"));}
         var exact=Arg("-at","");
         float[] Times(float s)=>exact!=""?exact.Split(',').Select(x=>float.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray():Spread(s,n);
         // Fixed where he stood when the picture began, off his hammer side and a little ahead.

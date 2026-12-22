@@ -54,6 +54,8 @@ public sealed class UnblockableGlow : MonoBehaviour
         DontDestroyOnLoad(o);
         on=o.AddComponent<UnblockableGlow>();
     }
+    // The Colossus's flames and the shade under his boots are drawn on boxes and sheets; an outline would show them.
+    static bool Fire(Renderer r)=>r.sharedMaterial && r.sharedMaterial.shader.name.StartsWith("Dungeon/Forge");
     static Material Rim()
     {
         if(rim)return rim;
@@ -149,7 +151,7 @@ public sealed class UnblockableGlow : MonoBehaviour
         if(!Rim())return null;
         var list=new List<Renderer>();
         foreach(var r in body.GetComponentsInChildren<Renderer>(true))
-            if(r is SkinnedMeshRenderer s && s.sharedMesh || r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh)list.Add(r);
+            if(r is SkinnedMeshRenderer s && s.sharedMesh || r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh && !Fire(r))list.Add(r);
         var g=new Glow{vast=body.TryGetComponent<IronColossus>(out _),renderers=list.ToArray(),shells=new Renderer[list.Count]};
         glows[body]=g;
         return g;

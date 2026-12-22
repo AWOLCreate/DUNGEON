@@ -27,15 +27,34 @@ Damage, guard rules, ranges, weights and cooldowns are the brief's own numbers. 
 - Someone who has walked in under his arms does not turn the Fault Line round on themselves: the seam stays within 35 degrees of his front.
 - Six caged work lamps hang on the pillars: without a fire in him the first half was too dark to read.
 
+## The body, second pass (2026-12-22)
+
+The model is kept; what was wrong with it is rebuilt by script.
+
+- **Hammer face.** It was 144 triangles meeting at one point. Now a thick machined plate with a retaining ring, sunk bolts and clamps, a worn middle, dents and chipped edges, heat colours toward the nozzle.
+- **Furnace.** Fire brick, separate coals with glowing cracks, slag moving under a grate, a sill, a wheel at the back.
+- **Legs.** Segmented soles, toe and heel armour, and on each ankle a sliding collar on two springs, two side rams and a heel ram. The two boots differ.
+- **Materials.** One for each kind of part (cast iron, forged and polished steel, brass, copper, oiled rod, brick, heat-stained and dusty iron), with wear where it belongs instead of rust everywhere. Three atlases: Body, Limbs, Forge.
+- **Fire.** No particle cards. Flames are marched volumes (`ForgePlume.shader`) standing in the nozzle, both stacks and the furnace; soot, steam and heat haze (`ForgeSmoke`), embers that cool to ash (`ForgeEmber`), slag (`ForgeSlag`). A flash before it lights, smoke and slowly darkening iron after it goes out.
+- **Machinery** (`IronColossusWorks.cs`). Struts aim and slide by themselves, collars sink on landings, wheel and governor turn, stacks shake, chains answer blows, steam escapes; in the second half the pressure builds and is let go in bursts, sooner the more he is hurt. Only for the eye.
+- **Light.** A cold edge behind him and a weak fill, a furnace light that casts shadows, a glow off the floor, shade under the boots.
+- **Clearance.** In the key poses his hands and hammer went up to 1.2 m into his own boots. `fix.py` turns the arms by the least that clears them and leaves the path of a live blow alone.
+
+How to rebuild it, from this folder:
+
+1. `blender -b IronColossus.blend --python forge.py -- <out> 4096` makes the new body and bakes its textures (originals in `source/`); copy `ColossusForged.blend` here and the textures to `Assets/Resources/World/Hollowdeep/Creatures/Colossus`.
+2. Only if a clip or the body changed: `blender -b ColossusForged.blend --python fix.py -- <part> <of>`, then `-- join`. `clearance.py` measures what is left.
+3. `blender -b -Y ColossusForged.blend --python build.py -- export`, then `PhaseXCreatures.BuildColossus` in Unity.
+
 ## Tests
 
 `ColossusTrial.Run [-only moves,feet,...]`, `ColossusTrial.Look [-look Rush,...] [-frames 24]`.
-On merged master: 578 checks, 0 failures. Ten-minute fights: first half 129 strings, second half 125 and 128, all passing.
+On this tree: 597 checks, 0 failures; PhaseXColossus 30, executions 69, boss variants 30, boss resume 13, all passing. Ten-minute fights: first half 129 strings, second half 125 and 128, all passing.
 
 ## Known and unverified
 
 - Nobody has played it or listened to it. Difficulty is measured only against a scripted runner.
 - Turning is the brief's 40 and 75 degrees a second, so someone circling close can keep him turning for some seconds (longest seen 6.5 s).
 - Two players were tried with a second body on one machine; network play is unverified.
-- Small overshoots remain in a few claw poses: Piston at frame 34, the jam at frame 2, and the claw dips just under the floor in the Rake and Vault.
+- What still touches (clearance.py, in game metres): the hammer grazes his right pauldron up to 0.45 in Piston, Vault, Backdraft and the restart, and passes through the edge of his right boot for a fifth of a second as Dead Weight begins. Clearing that one broke the order of force the brief asks for.
 - No playable build has been made with this fight.

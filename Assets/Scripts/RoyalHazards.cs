@@ -306,7 +306,7 @@ public sealed class ShockRing:RoyalHazard
         r.radius=r.start=from*.55f;r.speed=speed;r.azure=azure;r.dust=0;
         if(spared!=null)foreach(var h in spared)r.struck.Add(h);
         Share("shock",s.id,centre,from,speed,azure?1:0);
-        SpellVisual.Wave(centre+Vector3.up*.04f,azure?new Color(.35f,.7f,1):new Color(.62f,.58f,.52f),s.reach,s.reach/speed*1.15f);
+        SpellVisual.Wave(centre+Vector3.up*.04f,azure?new Color(.35f,.7f,1):new Color(.20f,.165f,.13f),s.reach,s.reach/speed*1.15f);
         return r;
     }
     protected override void Make(){ring=Line(transform,.42f,Veil);ring.transform.localPosition=Vector3.up*.06f;crest=Line(transform,.09f,Bright);crest.transform.localPosition=Vector3.up*.16f;}

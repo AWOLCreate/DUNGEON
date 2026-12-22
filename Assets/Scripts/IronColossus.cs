@@ -35,7 +35,7 @@ public sealed partial class IronColossus : MonoBehaviour
     public float rise=5;
     readonly HashSet<Health> bound=new();
     Light furnace;
-    float nextStir,stirUntil=-1,nextSmoke;
+    float nextStir,stirUntil=-1;
     Quaternion facing;
     bool ready;
     public bool Bound(Health who)=>bound.Contains(who);
@@ -58,7 +58,7 @@ public sealed partial class IronColossus : MonoBehaviour
         ArmourAwake();
         if(furnace)furnace.intensity=0;
     }
-    void OnDestroy(){RoyalHazard.ClearAll();Restore();if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
+    void OnDestroy(){FireGone();RoyalHazard.ClearAll();Restore();if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
     public void Bind(KistaWorld world,Transform hall)
     {
         World=world;Hall=hall;facing=transform.rotation;
@@ -181,7 +181,6 @@ public sealed partial class IronColossus : MonoBehaviour
     {
         flare=Mathf.MoveTowards(flare,0,Time.deltaTime*6);
         if(furnace)furnace.intensity=7.5f+1.2f*Mathf.Sin(Time.time*9)+flare+(Burning?1.5f:0);
-        Smoke(1.2f);
         Fight();
     }
     void Fall()
@@ -199,13 +198,6 @@ public sealed partial class IronColossus : MonoBehaviour
         float t=Time.time-FellAt;
         Gutter(t);
         if(t>2.4f && t<2.4f+Time.deltaTime*1.5f)HuntCue.Burst(transform.position+Vector3.up*1.5f,new Color(.5f,.48f,.45f),40,Vector3.up*1.5f);
-    }
-    void Smoke(float rate)
-    {
-        if(Time.time<nextSmoke || Brain.Motion==null)return;
-        nextSmoke=Time.time+1.6f/Mathf.Max(.1f,rate);
-        foreach(var k in new[]{"StackL","StackR"})
-            if(Brain.Motion.Joint(k) is Transform stack)HuntCue.Burst(stack.position+stack.up*2.2f,new Color(.3f,.29f,.28f),3,Vector3.up*1.5f);
     }
     // ---- The sealed hall: whoever has stood inside stays until it falls, unless they spend a Passage Stone ----
     void Seal()

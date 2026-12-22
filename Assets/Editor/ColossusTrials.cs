@@ -13,7 +13,7 @@ public static partial class ColossusTrial
     static readonly Dictionary<string,Func<IEnumerator>> book=new()
     {
         ["moves"]=EveryMove,["dodges"]=Dodges,["locks"]=Locks,["leads"]=Leads,["order"]=Order,["feet"]=Feet,["rate"]=Rate,["walls"]=Walls,
-        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["cost"]=Cost
+        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["cost"]=Cost
     };
     static readonly string[] Cold={"Hammer","Sweep","Rake","Stomp","Fault","Haul"},Warm={"Rush","Hook","Piston","Crosscut","Vault","Backdraft"};
     static readonly (bool heavy,string[] half)[] Halves={(false,Cold),(true,Cold),(false,Warm),(true,Warm)};
@@ -522,7 +522,7 @@ public static partial class ColossusTrial
             Ok(boss.Now==IronColossus.Phase.Fallen && !boss.Burning && RoyalHazard.Count==0 && said.Count==0,$"he falls in a {id}: on the next frame no burn, no mark and no blow is left ({RoyalHazard.Count}, {string.Join(" / ",said)})");
             if(id!="Vault")continue;
             yield return For(6);
-            Ok(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Where(p=>p.transform.IsChildOf(boss.transform) && p.name.Contains("lame") || p.name=="Hammer jet").All(p=>!p.isEmitting) && boss.FurnaceGlow<.5f,$"his fire is out ({boss.FurnaceGlow:0.0})");
+            Ok(boss.FireOut && boss.FurnaceGlow<.5f,$"his fire is out ({boss.FurnaceGlow:0.0})");
             var carve=boss.GetComponent<Carvable>();Note($"carve {carve.CanCarve} left {carve.RemainingCarves} dead {boss.Brain.Life.IsDead}");yield return Until(()=>carve.CanCarve,8,"he can be carved");
             Ok(carve.RemainingCarves==1 && boss.Brain.data.harvest.Where(h=>h.guaranteed).Select(h=>h.item.id).OrderBy(x=>x).SequenceEqual(new[]{"hollowdeep.colossus.core","hollowdeep.colossus.heart"}),"he is carved once, and the core and the heart are certain");
             string[] want={"hollowdeep.colossus.core","hollowdeep.colossus.heart","hollowdeep.colossus.plate","hollowdeep.colossus.joint","hollowdeep.colossus.emberstone","hollowdeep.colossus.alloy"};
@@ -636,6 +636,42 @@ public static partial class ColossusTrial
         yield return Play();
     }
     // What a frame of him costs, and what he leaves the collector.
+    // His machinery and his fire: what moves by itself holds together, flames stand where they come from and go out, and
+    // what the whole of it costs to draw.
+    static IEnumerator Works()
+    {
+        for(int half=1;half<=2;half++)
+        {
+            yield return Awake(half);life.Invulnerable=true;float gap=0,sunk=0;string worst="";int let=boss.Releases;
+            foreach(var id in half==1?new[]{"Hammer","Sweep","Stomp","Haul"}:new[]{"Rush","Piston","Vault","Backdraft"})
+            {
+                yield return Rest();var c=Centre(id);Put(At(c.x+6,c.y+4));boss.Command(id);float from=Time.time;bool out_=false,stray=false;float reach=0;
+                while(Time.time-from<9 && (boss.Act!=null || Time.time-from<.3f))
+                {
+                    if(boss.StrutGap>gap){gap=boss.StrutGap;worst=$"{id} {Time.time-from:0.00}";}
+                    sunk=Mathf.Max(sunk,boss.CollarSunk);if(boss.Burning)reach=Mathf.Max(reach,boss.JetReach);else if(half==1 && !boss.FireOut)stray=true;
+                    out_|=boss.transform.Find("Hammer jet").GetComponentsInChildren<Renderer>(true).Any(UnblockableGlow.HasSlot);yield return null;
+                }
+                Ok(!out_ && !stray,$"{id}: no outline is drawn round a flame, and none burns in the cold half");
+                if(half==2)Ok(reach>.8f || boss.Burns==0,$"{id}: the jet comes out at full length ({reach:0.00})");
+            }
+            Ok(gap<.46f,$"half {half}: every strut stays in its barrel (longest change {gap*100:0}% at {worst})");
+            Ok(sunk>.02f && sunk<=.171f,$"half {half}: the collars sink on their springs when a boot lands ({sunk*100:0} cm)");
+            if(half==1)continue;
+            yield return Rest();yield return For(6);Ok(boss.Releases>let,$"the pressure is let go now and then ({boss.Releases-let})");
+            Ok(boss.JetReach<.05f && !boss.FireOut,"between burns the hammer is out and the furnace is not");
+            // Full screen, five metres from the furnace, with all of it and without.
+            Put(At(0,7));Watch();var rt=new RenderTexture(1920,1080,24,RenderTextureFormat.DefaultHDR);var px=new Texture2D(1,1,TextureFormat.RGBAHalf,false);var cam=me.playerCamera;var keep=cam.targetTexture;
+            double Draw(){double best=1e9;for(int r=0;r<3;r++){var w=System.Diagnostics.Stopwatch.StartNew();for(int i=0;i<20;i++){cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;px.ReadPixels(new Rect(0,0,1,1),0,0);}best=Math.Min(best,w.Elapsed.TotalMilliseconds/20);}return best;}
+            var body=boss.GetComponentsInChildren<Transform>().First(t=>t.name=="Body");
+            var fire=boss.GetComponentsInChildren<Renderer>().Where(r=>r.enabled && !r.transform.IsChildOf(body)).ToArray();var lights=boss.GetComponentsInChildren<Light>().Where(l=>l.enabled).ToArray();
+            Draw();double all=Draw();foreach(var r in fire)r.enabled=false;double unlit=Draw();foreach(var l in lights)l.enabled=false;double bare=Draw();
+            var skin=body.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).ToArray();foreach(var r in skin)r.enabled=false;double empty=Draw();
+            foreach(var r in fire.Concat(skin))r.enabled=true;foreach(var l in lights)l.enabled=true;cam.targetTexture=keep;RenderTexture.active=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(px);
+            Note($"a 1080p frame with him filling it: {all:0.00} ms; without flames and smoke {unlit:0.00}; without his lights either {bare:0.00}; without him {empty:0.00}");
+            Ok(all-bare<4,$"his fire and lights cost {all-bare:0.00} ms of a 1080p frame on this machine");
+        }
+    }
     static IEnumerator Cost()
     {
         life.Invulnerable=true;

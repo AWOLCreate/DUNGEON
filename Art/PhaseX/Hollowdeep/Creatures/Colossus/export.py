@@ -24,8 +24,8 @@ def slots(body,textures):
         p.material_index=slot[where];count[where]=count.get(where,0)+1;lost[bone]=lost.get(bone,0)+1
     print('SLOTS',count,'by bone',lost)
 def run(arm,body,clips,write,here):
-    tex=os.path.normpath(os.path.join(here,'../../../../../Assets/Resources/World/Hollowdeep/Creatures/Colossus'))
-    slots(body,tex)
+    tex=os.environ.get('COLOSSUS_TEX') or os.path.join(here,'source')
+    slag(body);slots(body,tex)
     for n,(poses,_) in clips.items():write(n,poses)
     s=bpy.context.scene;s.render.fps=30;s.render.fps_base=1
     for p in arm.pose.bones:p.matrix_basis.identity()
@@ -36,3 +36,9 @@ def run(arm,body,clips,write,here):
     bpy.ops.export_scene.fbx(filepath=out,use_selection=True,add_leaf_bones=False,bake_anim=True,bake_anim_use_nla_strips=False,bake_anim_use_all_actions=True,
         bake_anim_step=1,bake_anim_simplify_factor=.05,use_mesh_modifiers=False,axis_forward='-Z',axis_up='Y',mesh_smooth_type='FACE')
     print('EXPORTED',os.path.getsize(out),len(bpy.data.actions))
+def slag(body):
+    # The slag is drawn by its own shader and needs only a flat map of itself, seen from above.
+    me=body.data;k=next(i for i,m in enumerate(me.materials) if m.name.startswith('ColossusSlag'));uv=me.uv_layers.active.data
+    for p in me.polygons:
+        if p.material_index==k:
+            for l in p.loop_indices:c=me.vertices[me.loops[l].vertex_index].co;uv[l].uv=(c.x*.18+.5,(c.y+c.z)*.18+.5)

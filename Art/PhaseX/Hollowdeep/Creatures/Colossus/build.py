@@ -10,7 +10,7 @@ from mathutils import Vector,Matrix
 args=sys.argv[sys.argv.index('--')+1:]
 arm=next(o for o in bpy.data.objects if o.type=='ARMATURE');body=next(o for o in bpy.data.objects if o.type=='MESH')
 book=R.load(os.path.join(HERE,'key_poses.json'));make=C.Maker(arm,book);clips=make.everything();rig=make.rig
-print('MADE',len(clips))
+import fix;fix.apply(clips,make);print('MADE',len(clips))
 for pb in arm.pose.bones:pb.rotation_mode='QUATERNION'
 
 def write(name,poses):

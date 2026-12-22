@@ -217,6 +217,7 @@ public sealed partial class IronColossus : IHazardOwner
         heading=transform.eulerAngles.y;priorTip=priorLead=Vector3.zero;mark=dash=Vector3.zero;
         if(strike!=null && !Brain.Throw(strike)){strike=null;beat=null;Cut("no quarry");return;}
         if(b.work is ColossusWork.Vent or ColossusWork.Jam || b.opening>0 && b.work is ColossusWork.Piston or ColossusWork.Vault)Refuel(b);
+        if(b.work==ColossusWork.Vent){release=1;pressure=0;}
         if(b.work==ColossusWork.Vent)AudioCuePlayer.Play("ColossusSteam",Brain.Motion.Point("Core"),Bus.Combat,.5f,false,40);
         Say("beat "+b.clip);
         Drive();
@@ -440,7 +441,7 @@ public sealed partial class IronColossus : IHazardOwner
     }
     void Impact(Vector3 at,float tremor,float gain)
     {
-        at=Floored(at);Tremor.Emit(at,tremor,transform);
+        at=Floored(at);Tremor.Emit(at,tremor,transform);Jolt(tremor*.035f);
         AudioCuePlayer.Play("ColossusImpact",at,Bus.Combat,.85f*gain,false,15);
         for(int i=0;i<8;i++){var d=Quaternion.Euler(0,i*45,0)*Vector3.forward;HuntCue.Burst(at+d*.8f+Vector3.up*.1f,new Color(.55f,.5f,.44f),2,d*1.5f+Vector3.up*.7f);}
     }
