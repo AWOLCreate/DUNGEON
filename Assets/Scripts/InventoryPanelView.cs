@@ -216,7 +216,7 @@ public sealed partial class InventoryPanel
     static readonly float[] NearLimit={.9f};
     // What stands in a slot when an item has no picture of its own (or an empty one): what kind of thing it is, by where it
     // is worn or held; the guild's blank lozenge only for a thing the catalogue does not know at all.
-    static string Stand(LootItemData item)=>item==null || !item.definition?"icon_unknown":item.definition.slot switch
+    internal static string Stand(LootItemData item)=>item==null || !item.definition?"icon_unknown":item.definition.slot switch
     {
         GearSlot.MainHand=>"icon_main",GearSlot.OffHand=>"icon_off",GearSlot.Head=>"gear_head",GearSlot.Chest=>"gear_chest",
         GearSlot.Legs=>"gear_legs",GearSlot.Hands=>"gear_hands",GearSlot.Feet=>"gear_feet",

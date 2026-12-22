@@ -13,7 +13,7 @@ public sealed partial class KistaSovereign
     public int Awakenings {get;private set;}
     public bool Awakening=>Phase=="Kneel" || Phase=="Awaken";
     public bool Unbound=>light && light.Unbound;
-    SpellVisual shell;
+    RoyalShell shell;
     readonly List<RoyalShade> court=new();
     void Awaken()
     {
@@ -22,8 +22,7 @@ public sealed partial class KistaSovereign
         Enter("Kneel");cue=0;openUntil=0;
         posture.Clear();flurry=0;
         Life.Invulnerable=true;
-        shell=SpellVisual.Zone(transform.position+Vector3.up*.03f,new Color(.09f,.22f,.42f),2.1f);
-        if(shell)shell.Follow(transform,Vector3.up*.03f);
+        shell=RoyalShell.Round(transform,transform.position);
         RoyalHazard.Share("shell","",transform.position,4.5f);
         AudioCuePlayer.Play("Toll",transform.position,Bus.Voices,.9f);
     }
@@ -67,7 +66,7 @@ public sealed partial class KistaSovereign
             AudioCuePlayer.Play("Fracture",motion.Point("Core"),Bus.Attacks,.9f);
             AudioCuePlayer.Play("Arise",transform.position,Bus.Voices,.96f);
             for(int i=0;i<5;i++)HuntCue.Burst(motion.Point("Core"),new(.4f,.75f,1),8,Quaternion.Euler(-20,i*40-80,0)*transform.forward*2.4f);
-            SpellVisual.Wave(transform.position+Vector3.up*.05f,new Color(.16f,.36f,.7f),11,1.2f);
+            RoyalBloom.Run(transform.position+Vector3.up*.03f,.6f,11,1.25f,1.15f,1.25f);
         }
         AudioCuePlayer.Quiet(1-Mathf.Clamp01((Age-1.3f)/1.1f));
         KistaWorld.RoyalSurge=Mathf.Lerp(-.8f,1,Mathf.Clamp01((Age-1.05f)/.25f));

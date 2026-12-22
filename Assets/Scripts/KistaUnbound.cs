@@ -100,7 +100,7 @@ public sealed partial class KistaSovereign
         if(!Moment(1,Attack.startup))return;
         var tip=motion.Point("Tip");tip.y=transform.position.y;
         AudioCuePlayer.Play("Break",tip,Bus.Attacks,.95f);Dust(tip,16,1);
-        SpellVisual.Wave(tip+Vector3.up*.04f,new Color(.35f,.7f,1),13,1.1f);
+        RoyalBloom.Run(tip+Vector3.up*.03f,.4f,13,1.15f,.5f,.8f);
         const float grid=3.2f;
         var cells=new List<Vector2Int>();spots.Clear();
         var focus=target?hall.InverseTransformPoint(target.transform.position):hall.InverseTransformPoint(transform.position);
@@ -128,7 +128,7 @@ public sealed partial class KistaSovereign
             if(Moment(i+1,(.35f+.42f*i)*rate))
             {
                 {var tone=AudioCuePlayer.Play("Primed",transform.position,Bus.Voices,.75f);if(tone)tone.pitch=.8f+.18f*i;}
-                SpellVisual.Wave(motion.Point("Guard"),new Color(.45f,.8f,1),2.2f-.55f*i,.5f);
+                RoyalHoop.Run(()=>motion.Point("Guard"),2.3f-.5f*i,.22f,.55f);
             }
         if(Moment(4,Attack.startup))
         {

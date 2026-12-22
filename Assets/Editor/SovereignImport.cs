@@ -38,6 +38,7 @@ public static class SovereignImport
         Light();
         var body=Body(paint);
         Shade(body);
+        Phantom();
         var def=AssetDatabase.LoadAssetAtPath<MonsterDefinition>(Home+"Regent.asset");
         def.prefab=body;
         var clips=AssetDatabase.LoadAllAssetsAtPath(Fbx).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")).ToList();
@@ -174,7 +175,7 @@ public static class SovereignImport
         Rigid(o,"Sapphire","Core");Rigid(o,"Ember","Core");
         string[] Both(params string[] n)=>n.SelectMany(k=>new[]{k+"L",k+"R"}).ToArray();
         Weave(o,"Cape","Chest",17,23,.095f,false,new[]{"Chest","Spine","Root","Mask","Sword"}.Concat(Both("Pauld","Arm","Elbow","Fore","Cuff","Hand","Tasset","Thigh","Knee","Shin","Foot")).ToArray(),c=>{});
-        Weave(o,"Cloth","Root",5,13,.05f,true,new[]{"Root"}.Concat(Both("Fore","Cuff","Hand","Tasset","Thigh","Knee","Shin","Foot")).ToArray(),c=>{c.train=1;c.sail=1.3f;c.drag=.55f;c.draught=.7f;c.storm=1.3f;});
+        Weave(o,"Cloth","Root",5,13,.05f,true,new[]{"Root"}.Concat(Both("Fore","Cuff","Hand","Tasset","Thigh","Knee","Shin","Foot")).ToArray(),c=>{c.train=1;c.sail=1.3f;c.drag=.55f;c.draught=.7f;c.storm=1.3f;c.carried=.85f;});
         var made=PrefabUtility.SaveAsPrefabAsset(o,Home+"Armour.prefab");
         Object.DestroyImmediate(o);
         return made;
@@ -311,6 +312,56 @@ public static class SovereignImport
         Object.DestroyImmediate(root);
     }
 
+    // His greatsword as his dead guard carries it (FallenBlade): the point at the origin, the hilt up, 3.3 m high. First the steel
+    // with the signs in it, painted for RoyalSpectre.shader, then the fire along its edges for RoyalFlame.shader.
+    public static void Ghost()
+    {
+        bool ok=false;
+        try{Phantom();AssetDatabase.SaveAssets();ok=true;}
+        catch(Exception e){Debug.LogException(e);}
+        if(Application.isBatchMode)EditorApplication.Exit(ok?0:1);
+    }
+    static void Phantom()
+    {
+        const float High=3.3f;
+        var o=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Fbx));
+        var tip=o.GetComponentsInChildren<Transform>(true).First(t=>t.name=="Tip");var skins=o.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        var at=new List<Vector3>();var up=new List<Vector3>();var uv=new List<Vector2>();var ink=new List<Color>();var parts=new[]{new List<int>(),new List<int>()};
+        var frame=Matrix4x4.identity;float grow=1;
+        foreach(string name in new[]{"Greatsword","Edge"})
+        {
+            var skin=skins.First(r=>r.name==name);var m=skin.sharedMesh;int b=Array.FindIndex(skin.bones,t=>t.name=="Sword");var v=m.vertices.Select(p=>m.bindposes[b].MultiplyPoint3x4(p)).ToArray();var n=m.normals.Select(p=>m.bindposes[b].MultiplyVector(p).normalized).ToArray();
+            if(name=="Greatsword")
+            {
+                // Along the blade to its point; across it, the way the guard reaches furthest.
+                Vector3 along=skin.bones[b].InverseTransformPoint(tip.position).normalized;float far=v.Max(p=>Vector3.Dot(p,along)),near=v.Min(p=>Vector3.Dot(p,along));
+                var axis=v.Select(p=>p-along*Vector3.Dot(p,along)).OrderByDescending(p=>p.sqrMagnitude).First();axis=(axis-along*Vector3.Dot(axis,along)).normalized;
+                var through=Vector3.Cross(axis,-along);grow=High/(far-near);
+                frame=new Matrix4x4(axis,-along,through,new Vector4(0,0,0,1)).transpose;frame=Matrix4x4.Scale(Vector3.one*grow)*Matrix4x4.Translate(Vector3.up*far)*frame;
+                Debug.Log($"SOVEREIGN phantom {far-near:0.00} m long, drawn at {grow:0.00}");
+            }
+            for(int s=0;s<m.subMeshCount;s++)
+            {
+                string what=skin.sharedMaterials[s].name;bool fire=what.Contains("Fire"),sign=name=="Edge" && !fire;var map=new Dictionary<int,int>();
+                foreach(int i in m.GetTriangles(s))
+                {
+                    if(!map.TryGetValue(i,out int k))
+                    {
+                        map[i]=k=at.Count;at.Add(frame.MultiplyPoint3x4(v[i]));up.Add(frame.MultiplyVector(n[i]).normalized);uv.Add(m.uv.Length>0?m.uv[i]:Vector2.zero);
+                        var c=m.colors.Length>0?m.colors[i]:Color.black;ink.Add(fire?c:sign?new Color(0,1,0,1):new Color(c.r,0,0,1));
+                    }
+                    parts[fire?1:0].Add(k);
+                }
+            }
+        }
+        Object.DestroyImmediate(o);
+        var mesh=new Mesh{name="Phantom",indexFormat=at.Count>65000?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16};
+        mesh.SetVertices(at);mesh.SetNormals(up);mesh.SetUVs(0,uv);mesh.SetColors(ink);mesh.subMeshCount=2;mesh.SetTriangles(parts[0],0);mesh.SetTriangles(parts[1],1);mesh.RecalculateBounds();MeshUtility.SetMeshCompression(mesh,ModelImporterMeshCompression.Off);
+        string path=Deep+"Phantom.asset";var kept=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(kept){EditorUtility.CopySerialized(mesh,kept);mesh=kept;}else AssetDatabase.CreateAsset(mesh,path);
+        Debug.Log($"SOVEREIGN phantom {parts[0].Count/3} + {parts[1].Count/3} tris, {at.Count} points, {mesh.bounds}");
+    }
+
     // ---- His blows: how long each part lasts comes from the clip that carries it.
     static void Blows(MonsterDefinition def,RoyalClip[] clips)
     {
@@ -392,8 +443,69 @@ public static class SovereignImport
             }
         }
         finally{Object.DestroyImmediate(o);}
+        Listen(clips,def);
         book.clips=clips;
         EditorUtility.SetDirty(book);
+    }
+    // When the blade is at its fastest in each clip, and when its point meets the floor: his sounds are laid on these moments.
+    static void Listen(RoyalClip[] clips,MonsterDefinition def)
+    {
+        const float dt=1/120f;var o=Object.Instantiate(def.prefab);
+        try
+        {
+            var all=o.GetComponentsInChildren<Transform>();Transform J(string n)=>all.First(t=>t.name==n);
+            Transform tip=J("Tip"),hand=J("HandR");
+            foreach(var c in clips)
+            {
+                var clip=def.clips.First(k=>k.name.Split('|')[^1]==c.name);int n=Mathf.CeilToInt(c.length/dt)+1;
+                var at=new Vector3[n];var axis=new Vector3[n];
+                for(int i=0;i<n;i++){clip.SampleAnimation(o,Mathf.Min(c.length,i*dt));at[i]=o.transform.InverseTransformPoint(tip.position);axis[i]=(at[i]-o.transform.InverseTransformPoint(hand.position)).normalized;}
+                var v=new float[n];var along=new float[n];
+                for(int i=2;i<n-2;i++){var d=(at[i+2]-at[i-2])/(4*dt);v[i]=d.magnitude;along[i]=v[i]>.1f?Mathf.Abs(Vector3.Dot(d.normalized,axis[i])):0;}
+                var found=new List<RoyalHeard>();
+                if(!c.loop)
+                {
+                    for(int i=3;i<n-3;i++)
+                    {
+                        if(v[i]<8 || v[i]<v[i-1] || v[i]<=v[i+1])continue;
+                        // One cut is one sound: a second peak counts only when the blade has slowed by a third between them.
+                        var last=found.Count>0?found[^1]:null;float least=99;
+                        if(last!=null)for(int k=Mathf.RoundToInt(last.at/dt);k<i;k++)least=Mathf.Min(least,v[k]);
+                        if(last==null || least<.67f*Mathf.Min(last.force,v[i]) && i*dt-last.at>.16f)found.Add(new RoyalHeard{at=i*dt,force=v[i],thrust=along[i]});
+                        else if(v[i]>last.force){last.at=i*dt;last.force=v[i];last.thrust=along[i];}
+                    }
+                    for(int i=3;i<n-1;i++)
+                    {
+                        float fell=(at[i].y-at[i-3].y)/(3*dt);
+                        if(at[i].y<.14f && at[i-1].y>=.14f && fell<-3)found.Add(new RoyalHeard{at=i*dt,force=-fell,floor=true});
+                    }
+                }
+                c.heard=found.OrderBy(h=>h.at).ToArray();
+                Debug.Log($"SOVEREIGN heard {c.name} ({c.startup:0.00} {c.active:0.00} {c.length:0.00}): "+string.Join(", ",c.heard.Select(h=>h.floor?$"floor {h.at:0.00} at {h.force:0}":$"{(h.thrust>.75f?"thrust":"cut")} {h.at:0.00} at {h.force:0}")));
+            }
+        }
+        finally{Object.DestroyImmediate(o);}
+    }
+    // Only this, when nothing else of him has changed.
+    public static void Hear()
+    {
+        bool ok=false;
+        try
+        {
+            var book=AssetDatabase.LoadAssetAtPath<SovereignMoves>(Deep+"Moves.asset");var def=AssetDatabase.LoadAssetAtPath<MonsterDefinition>(Home+"Regent.asset");
+            Listen(book.clips,def);EditorUtility.SetDirty(book);AssetDatabase.SaveAssets();
+            // Where his body meets the floor in the clips that let him fall or rise.
+            var o=Object.Instantiate(def.prefab);
+            foreach(string name in new[]{"Rise","Kneel","Awaken","Break","Recover","Death","Recoil","Execute","Judge","Echo","Shatter","Coronation"})
+            {
+                var clip=def.clips.FirstOrDefault(k=>k.name.Split('|')[^1]==name);if(!clip)continue;var s=new System.Text.StringBuilder("SOVEREIGN low "+name+" (Root, ShinL, ShinR, HandL, HandR, FootL, FootR, Mask, Tip): ");
+                for(float t=0;t<=clip.length;t+=.1f){clip.SampleAnimation(o,t);s.Append($"{t:0.0}:"+string.Join(" ",new[]{"Root","ShinL","ShinR","HandL","HandR","FootL","FootR","Mask","Tip"}.Select(b=>o.GetComponentsInChildren<Transform>().First(x=>x.name==b).position.y.ToString("0.00")))+" | ");}
+                Debug.Log(s.ToString());
+            }
+            Object.DestroyImmediate(o);ok=true;
+        }
+        catch(Exception e){Debug.LogException(e);}
+        if(Application.isBatchMode)EditorApplication.Exit(ok?0:1);
     }
     const int Layout=7;
     static RoyalBeat S(string strike,string clip,RoyalMotion motion=RoyalMotion.Stand,float track=120,float lockAt=0,RoyalParry parried=RoyalParry.Recoil,float pressure=1,float stretch=1,float punish=0,bool retarget=false,float trackFrom=0)

@@ -9,6 +9,9 @@ public class Health : MonoBehaviour
     [SerializeField] private bool enableDamageFlash = true;
     [SerializeField] private Color damageFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
     [SerializeField] private float damageFlashDuration = 0.12f;
+    // A body that shows and sounds its hurts in its own way (the King of Kista) is neither painted over nor given a man's cry.
+    public bool Flashes {get=>enableDamageFlash;set=>enableDamageFlash=value;}
+    public string Cry {get;set;}="Hurt";
 
     private int baseMaxHealth;
     // From Vitality. Kept apart from the base so guild upgrades and run saves never absorb it.
@@ -106,7 +109,7 @@ public class Health : MonoBehaviour
         DamageTaken?.Invoke(amount);
         AnyDamage?.Invoke(this,amount);
         TriggerDamageFlash();
-        if(currentHealth>0 && !TryGetComponent<MonsterBrain>(out _))AudioCuePlayer.PlayHurt(transform.position);
+        if(currentHealth>0 && !string.IsNullOrEmpty(Cry) && !TryGetComponent<MonsterBrain>(out _))AudioCuePlayer.Play(Cry,transform.position,Bus.Combat);
 
         if (currentHealth <= 0)
         {
