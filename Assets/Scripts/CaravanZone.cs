@@ -95,12 +95,15 @@ public class CaravanZone : MonoBehaviour
     void Racks()
     {
         int level=CaravanWorks.Level("cargo");
+        var wagon=CaravanDressing.Dress();
         var wood=new Material(Resources.Load<Material>("ExpeditionUnlit")){color=new Color(.42f,.29f,.17f)};
         var b=zoneCollider?zoneCollider.bounds:new Bounds(transform.position,Vector3.one*4);
         for(int i=0;i<level;i++)
         {
             var rack=new GameObject("Cargo Rack "+(i+1));rack.transform.SetParent(transform,true);
             rack.transform.position=new Vector3(b.min.x-.7f,b.min.y,b.center.z+(i-1)*1.3f);
+            // On the foredeck, before the headboard.
+            if(wagon)rack.transform.position=wagon.transform.TransformPoint(new Vector3(2.35f,CaravanDressing.Deck,-1.18f+i*.58f));
             // Real crates, lit by the camp's light, each set a little askew (zone review: flat unlit cubes read as grey blocks).
             var model=Resources.Load<GameObject>("World/Hollowdeep/Props/Crate");
             float y=0;

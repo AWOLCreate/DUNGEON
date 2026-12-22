@@ -176,7 +176,12 @@ public class CampGuildSummaryUI : MonoBehaviour
                 $"{healthSummary}    {currentGold} gold    Carrying {currentWeight} of {maxWeight}" +
                 riskBonusLine;
 
-            if (run.currentDay <= 1)
+            // Three stops 6: what to do next is the guide marker's to say, unless the player asked for words.
+            if (!Words)
+            {
+                footerText.text = string.Empty;
+            }
+            else if (run.currentDay <= 1)
             {
                 footerText.text = "Set out from the expedition table. The guild opens tomorrow."; // RR-004: short; the objective line leads
             }
@@ -231,16 +236,20 @@ public class CampGuildSummaryUI : MonoBehaviour
 
         if (trayCount <= 0)
         {
+            string flow = Words ? run.GetGuildProcessSummary() : string.Empty;
             footerText.text = run.HasRecentDeathPenaltySummary
-                ? $"{run.GetGuildProcessSummary()} Recent loss: {run.RecentDeathPenaltySummary}."
-                : run.GetGuildProcessSummary();
+                ? $"{flow} Recent loss: {run.RecentDeathPenaltySummary}.".TrimStart()
+                : flow;
             return;
         }
 
         footerText.text = run.HasRecentDeathPenaltySummary
-            ? $"{run.GetGuildResolutionSummary(trayValue)} {run.GetGuildStationStatusSummary()}. Recent loss: {run.RecentDeathPenaltySummary}. Buy what you want before leaving."
-            : $"{run.GetGuildResolutionSummary(trayValue)} {run.GetGuildStationStatusSummary()}. Buy what you want before leaving.";
+            ? $"{run.GetGuildResolutionSummary(trayValue)} {run.GetGuildStationStatusSummary()}. Recent loss: {run.RecentDeathPenaltySummary}.{Closing}"
+            : $"{run.GetGuildResolutionSummary(trayValue)} {run.GetGuildStationStatusSummary()}.{Closing}";
     }
+
+    private static bool Words => GameSettings.Guidance == GameSettings.Guide.Words;
+    private static string Closing => Words ? " Buy what you want before leaving." : string.Empty;
 
     private Health FindPlayerHealth()
     {

@@ -265,7 +265,8 @@ public static class ShadowCheck
             }
         }
         Note($"{tried} fires tried: {asleep} out, {walled} without room, {outshone} spots with as much other light");
-        Ok(stands.Count>0,$"{stands.Count} fires with room to stand by");
+        if(dungeon)Ok(stands.Count>0,$"{stands.Count} fires with room to stand by");
+        else foreach(var _ in Yard(place,me,cc))yield return null;
         var kinds=place=="hollow"?new[]{"World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Crystalback"}:new[]{"Hunt/Brute","Hunt/Hound","Hunt/Scavenger"};
         for(int n=0;n<stands.Count;n++)
         {
@@ -295,7 +296,7 @@ public static class ShadowCheck
             }
             // The lights that cast are chosen by the player's own view, from a list read again once a second of real time.
             int read=LightRoster.Stamp;double by=EditorApplication.timeSinceStartup+4;
-            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){if(!body)me.transform.position=stand+Vector3.up*.1f;/* nothing carries them off */Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
+            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){if(!body)me.transform.position=stand+Vector3.up*(.1f+cc.height*.5f-cc.center.y);/* nothing carries them off */Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
             skin=(body?body:me.gameObject).GetComponentsInChildren<Renderer>().Where(r=>(r is SkinnedMeshRenderer || r is MeshRenderer) && r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
             var box=skin[0].bounds;foreach(var r in skin)box.Encapsulate(r.bounds);
             float tall=Mathf.Max(1.2f,box.size.y);
@@ -337,6 +338,48 @@ public static class ShadowCheck
         if(Has("-shadowCost") && stands.Count>0)foreach(var _ in Cost(stands))yield return null;
         // The place as it is seen on the way in.
         WorldMood.ForceHour=-1;Time.captureFramerate=0;
+    }
+    // The camp and the guild are small and full: the player is looked at from fixed places in them, day and night.
+    static IEnumerable<object> Yard(string place,PlayerAttack me,CharacterController cc)
+    {
+        var views=new List<(string name,Vector3 stand,Vector3 eye)>();
+        if(place=="camp")
+        {
+            Vector3 fire;
+            fire=CampHub.Fire;
+            views.Add(("fire-north",fire+new Vector3(.5f,0,1.7f),fire+new Vector3(1.6f,1.9f,3.7f)));
+            views.Add(("fire-west",fire+new Vector3(-1.2f,0,1.2f),fire+new Vector3(1.6f,2,2.6f)));
+            views.Add(("over",fire+new Vector3(.5f,0,1.7f),fire+new Vector3(3.5f,4.2f,-4)));
+        }
+        else
+        {
+            views.Add(("shop",new Vector3(-.5f,0,3.4f),new Vector3(.8f,1.9f,6.2f)));
+            views.Add(("smith",new Vector3(-3.4f,0,4),new Vector3(-.6f,1.8f,5)));
+            views.Add(("door",new Vector3(-.5f,0,1),new Vector3(-1.4f,1.9f,-3.4f)));
+            views.Add(("yard",new Vector3(-1.5f,0,-4),new Vector3(1.6f,2.1f,-2.2f)));
+        }
+        me.GetComponent<ThirdPersonAnimationTest>()?.SetThirdPerson(true);
+        foreach(int hour in new[]{13,23})
+        {
+            WorldMood.ForceHour=hour;
+            foreach(var (name,stand,from) in views)
+            {
+                var at=stand;if(Physics.Raycast(stand+Vector3.up*2,Vector3.down,out var g,4,~0,QueryTriggerInteraction.Ignore) && g.collider.transform.root!=me.transform.root)at.y=g.point.y;
+                var facing=Vector3.ProjectOnPlane(from-at,Vector3.up);
+                int read=LightRoster.Stamp;double by=EditorApplication.timeSinceStartup+4;
+                for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++)
+                {cc.enabled=false;me.transform.SetPositionAndRotation(at+Vector3.up*.05f,Quaternion.LookRotation(facing));me.transform.position+=Vector3.up*(cc.height*.5f-cc.center.y);Camera.main.transform.position=from;Camera.main.transform.LookAt(at+Vector3.up);yield return null;}
+                var skin=me.GetComponentsInChildren<Renderer>().Where(r=>(r is SkinnedMeshRenderer || r is MeshRenderer) && r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
+                Look(from,at+Vector3.up*.8f);var with=Take($"{place}-{name}-{hour}");float lum=Of(skin,out int px);
+                foreach(var r in skin)r.forceRenderingOff=true;
+                var none=Take();foreach(var r in skin)r.forceRenderingOff=false;
+                int fell=0;for(int i=0;i<with.Length;i++)if(!covered[i] && Lum(none[i])>.03f && Lum(with[i])<Lum(none[i])*.88f)fell++;
+                float whole=0;foreach(var c in none)whole+=Lum(c);
+                Note($"{place} {name} at {hour}: the place {whole/none.Length:0.000}, the player {lum:0.000} ({px} px), floor in the player's shadow {100f*fell/with.Length:0.00}%, {ShadowBudget.Casting} lights cast");
+                if(px>1500)Ok(fell>with.Length*.001f,$"{place} {name} at {hour}: the player throws a shadow");
+            }
+        }
+        me.GetComponent<ThirdPersonAnimationTest>()?.SetThirdPerson(false);cc.enabled=true;WorldMood.ForceHour=23;
     }
     static IEnumerable<object> Cost(List<(Light fire,Vector3 stand,Vector3 away)> stands)
     {

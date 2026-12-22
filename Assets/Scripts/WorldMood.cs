@@ -159,10 +159,11 @@ public sealed class WorldMood : MonoBehaviour
         var m=Along(w,s.from,s.to,s.blend);
         return s.sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*s.sky):m;
     }
+    static Vector3 Viewer{get{var who=DungeonParty.Local<PlayerAttack>();return who?who.transform.position:Camera.main?Camera.main.transform.position:Vector3.zero;}}
     Mood Region(string place,float sky)
     {
         if(place=="day")return OutdoorAt(Hour);
-        if(place=="guild")return Mood.Lerp(Guild,OutdoorAt(Hour),.7f);   // the guild yard: a warmer town light, still under the sky
+        if(place=="guild")return Mood.Lerp(Guild,OutdoorAt(Hour),GuildHall.Indoors(Viewer)?.3f:.7f);   // the guild yard: a warmer town light, still under the sky; in the shop its own lamps lead
         var m=RegionMood(place);
         return sky>0?Mood.Lerp(m,OutdoorAt(Hour),.45f*sky):m;
     }
@@ -262,6 +263,7 @@ public sealed class WorldMood : MonoBehaviour
         // It fades in with the dark instead of switching on at a doorway.
         near.enabled=shade>.01f;near.range=5.5f+ThiefArts.NightEyes*1.5f;near.intensity=1.3f*(Mathf.Lerp(.18f,.45f,GameSettings.Brightness)+ThiefArts.NightEyes*.08f)*shade;
     }
+    float roof=-1;
     // How far the light from all round leans to the sun's side, and how much of the old fill is left on the other.
     const float Lean=.7f,Bounce=.3f;
     static Color Floor(Color c,float dark)=>new(Mathf.Max(c.r*dark,.008f),Mathf.Max(c.g*dark,.008f),Mathf.Max(c.b*dark,.01f));
@@ -293,7 +295,13 @@ public sealed class WorldMood : MonoBehaviour
         var around=LightAround.Three(RenderSettings.ambientSkyColor.linear,RenderSettings.ambientEquatorColor.linear,RenderSettings.ambientGroundColor.linear,key?-key.transform.forward:Vector3.up,Lean*Mathf.Lerp(1,.5f,shade));
         RenderSettings.ambientProbe=own<1?around*own+ThroneHall.Live.Around()*(1-own):around;
         // The guild has a roof: less comes in from all round, and its fires do the work.
-        if(SceneName=="GuildScene")RenderSettings.ambientProbe=RenderSettings.ambientProbe*.42f;
+        // In the small guild that is the shop alone; the yard lies under the sky, and the step through the door is a slow one.
+        if(SceneName=="GuildScene")
+        {
+            float under=!GuildHall.Small || GuildHall.Indoors(Viewer)?1:0;
+            roof=roof<0?under:Mathf.MoveTowards(roof,under,Time.deltaTime/1.2f);
+            RenderSettings.ambientProbe=RenderSettings.ambientProbe*Mathf.Lerp(1,.42f,Mathf.SmoothStep(0,1,roof));
+        }
         // The little that comes back off the ground on the far side from the sun.
         if(fill){if(key)fill.transform.rotation=Quaternion.Euler(12,key.transform.eulerAngles.y+180,0);fill.intensity=own*Bounce*m.fill*Mathf.Lerp(1,dark,shade);fill.color=Color.Lerp(new Color(.53f,.70f,1f),m.sky*2.2f,.35f);}
         if(sky)

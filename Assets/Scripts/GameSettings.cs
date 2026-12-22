@@ -51,7 +51,12 @@ public static class GameSettings
     public static bool Atmosphere {get=>I("Atmosphere",1)==1;set=>SetI("Atmosphere",value?1:0);}
     // Brightness: 0 to 1, how dark the deep is (WorldMood.Darkness). Half by default; never bright underground.
     public static float Brightness {get=>F("Brightness",.5f);set=>SetF("Brightness",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
-    public static bool Objectives {get=>I("Objectives",1)==1;set=>SetI("Objectives",value?1:0);}
+    // Guidance for a new character: marks in the world, marks and the line of words, or neither. Whoever had the old
+    // objective line off keeps it off.
+    public enum Guide{Markers,Words,Off}
+    public static readonly string[] GuideNames={"Markers","Markers and words","Off"};
+    public static Guide Guidance {get=>(Guide)Mathf.Clamp(I("Guidance",I("Objectives",1)==1?0:2),0,2);set=>SetI("Guidance",Mathf.Clamp((int)value,0,2));}
+    public static bool Objectives {get=>Guidance!=Guide.Off;set{if(value!=Objectives)Guidance=value?Guide.Markers:Guide.Off;}}
     // Sections 28-29: the low-health crimson edge (0 off .. 1 full), how much of its heartbeat pulse is removed (0 none ..
     // 1 steady), and the heartbeat's own volume (0 silent .. 1). All saved per machine.
     public static float InjuryRed {get=>F("InjuryRed",.8f);set=>SetF("InjuryRed",Mathf.Clamp01(Mathf.Round(value*10)/10f));}
@@ -80,7 +85,7 @@ public static class GameSettings
     public static float DefaultLevel(Bus b)=>b==Bus.Master?.8f:1;
     // Every bus back to its default (Master 80%, the rest 100%), through the cue player so the mixer follows at once.
     public static void ResetAudioLevels(){foreach(Bus b in System.Enum.GetValues(typeof(Bus)))AudioCuePlayer.Level(b,DefaultLevel(b));AudioCuePlayer.MusicLevel=1;}
-    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");Forget();Apply();}
+    public static void ResetAll(){foreach(var k in new[]{"Resolution","Display","FrameLimit","VSync","Textures","Shadows","RenderScale","Lighting","AA","Mouse","Pad","HitStop","Atmosphere","Brightness","TextScale","InjuryRed","PulseReduction","Heartbeat","ReducedMotion"})PlayerPrefs.DeleteKey(StorageKey+"."+k);PlayerPrefs.DeleteKey(StorageKey+".Objectives");PlayerPrefs.DeleteKey(StorageKey+".Guidance");Forget();Apply();}
 
     // ---- Applying ---------------------------------------------------------------------------------------------------------
     static UniversalRenderPipelineAsset own;
@@ -312,7 +317,7 @@ public sealed class SettingsMenu:MonoBehaviour
         else
         {
             Line("Hit-stop",GameSettings.HitStop?"On":"Off",()=>GameSettings.HitStop=!GameSettings.HitStop,()=>GameSettings.HitStop=!GameSettings.HitStop);
-            Line("First-expedition objective line",GameSettings.Objectives?"On":"Off",()=>GameSettings.Objectives=!GameSettings.Objectives,()=>GameSettings.Objectives=!GameSettings.Objectives);
+            Line("Guidance",GameSettings.GuideNames[(int)GameSettings.Guidance],()=>GameSettings.Guidance--,()=>GameSettings.Guidance++);
             Line("Text size",$"{GameSettings.Scale:P0}",()=>GameSettings.Scale-=.1f,()=>GameSettings.Scale+=.1f);
             Line("Low-health red edge",$"{GameSettings.InjuryRed:P0}",()=>GameSettings.InjuryRed-=.1f,()=>GameSettings.InjuryRed+=.1f);
             Line("Heartbeat pulse reduction",$"{GameSettings.PulseReduction:P0}",()=>GameSettings.PulseReduction-=.1f,()=>GameSettings.PulseReduction+=.1f);

@@ -54,7 +54,7 @@ public sealed class GameplaySceneLighting : MonoBehaviour
         int count=0;
         foreach(var station in FindObjectsByType<GuildUpgradeStation>(FindObjectsSortMode.None))
         {
-            if(station.gameObject.scene!=gameObject.scene || count++>=8)continue;
+            if(station.gameObject.scene!=gameObject.scene || station.GetComponentInParent<HubStop>() || count++>=8)continue;
             var accent=CreateLight("Station Accent",LightType.Point);
             accent.transform.position=station.transform.position+Vector3.up*2;
             accent.color=new Color(1f,.66f,.32f);accent.intensity=2;
