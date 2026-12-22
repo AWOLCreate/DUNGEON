@@ -17,7 +17,7 @@ public sealed class FirstPersonArms
     public sealed class Side
     {
         public float s;                                    // -1 left, 1 right
-        public int upper=-1,help=-1,lower=-1,twist=-1,hand=-1;
+        public int upper=-1,help=-1,lower=-1,twist=-1,cuff=-1,hand=-1;
         public readonly int[,] joint=new int[5,3];
         public readonly Vector3[] tip=new Vector3[5];
         // The hand at rest: along the fingers, toward the thumb, out of the back of the hand; the middle of the knuckle row.
@@ -27,7 +27,7 @@ public sealed class FirstPersonArms
         public readonly Vector3[,] axis=new Vector3[5,3];  // the way each joint bends (degrees positive: into the palm)
         // Bends asked for and shown, degrees.
         public readonly float[,] want=new float[5,3],bend=new float[5,3];
-        public readonly float[] spread=new float[5];
+        public readonly float[] spread=new float[5];public float wantSpread;
         public float swivel;public bool settled;
         // Results, for whoever hangs something on the arm and for trials.
         public Vector3 elbowAt,wristAt,shoulderAt;public Quaternion handTurn=Quaternion.identity,foreTurn=Quaternion.identity,upperTurn=Quaternion.identity;
@@ -67,7 +67,7 @@ public sealed class FirstPersonArms
     }
     bool Measure(Side a,string s)
     {
-        a.upper=Index(s+"UpperArm");a.lower=Index(s+"LowerArm");a.hand=Index(s+"Hand");a.help=Index(s+"ElbowHelp");a.twist=Index(s+"ForearmTwist");
+        a.upper=Index(s+"UpperArm");a.lower=Index(s+"LowerArm");a.hand=Index(s+"Hand");a.help=Index(s+"ElbowHelp");a.twist=Index(s+"ForearmTwist");a.cuff=Index(s+"WristHelp");
         if(a.upper<0 || a.lower<0 || a.hand<0)return false;
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)
         {
@@ -162,14 +162,16 @@ public sealed class FirstPersonArms
         Put(a.lower,a.foreTurn,at);
         if(a.help>=0)Put(a.help,Quaternion.Slerp(a.upperTurn,a.foreTurn,.5f),at);
         if(a.twist>=0)Put(a.twist,plain*Quaternion.AngleAxis(turn*.6f,Vector3.forward),at+lower*(restAt[a.twist]-a.elbow).magnitude);
+        // Half of the hand's bend: the skin across the wrist goes round it in a curve.
+        if(a.cuff>=0)Put(a.cuff,Quaternion.Slerp(plain*Quaternion.AngleAxis(turn*.6f,Vector3.forward),hand,.5f),wrist);
         Put(a.hand,hand,wrist);
         for(int d=0;d<5;d++)
         {
             var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]-a.wrist);
             for(int j=0;j<3;j++)
             {
+                if(j==0 && a.spread[d]!=0)r*=Quaternion.AngleAxis(a.spread[d]*a.s,a.back);
                 r*=Quaternion.AngleAxis(a.bend[d,j],a.axis[d,j]);
-                if(j==0 && a.spread[d]!=0)r=r*Quaternion.AngleAxis(a.spread[d]*a.s,a.back);
                 Put(a.joint[d,j],r,p);
                 if(j<2)p+=r*(restAt[a.joint[d,j+1]]-restAt[a.joint[d,j]]);
             }
@@ -206,37 +208,77 @@ public sealed class FirstPersonArms
     public static void Shape(Side a,float[] shape,float share=1)
     {
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.want[d,j]=Mathf.Lerp(a.want[d,j],shape[d*3+j],share);
+        a.wantSpread=Mathf.Lerp(a.wantSpread,shape.Length>15?shape[15]:0,share);
     }
     public static void Ease(Side a,float rate,float dt)
     {
         float k=1-Mathf.Exp(-rate*dt);
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
+        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);
     }
     // Closes a hand on a real handle: each joint in turn bends until the finger it moves lies on the surface. points: the handle's surface
     // about the held place, in this hand's rest space. The answer is a shape like those above.
     public float[] Close(Side a,List<Vector3> points,float r)
     {
-        var shape=new float[15];
+        var shape=new float[16];
         float[] half={.0098f,.0083f,.0083f,.0080f,.0070f},limitK={48,92,94,96,98},limitM={58,108,110,110,108},limitE={70,66,66,66,64};
         // A finger closes in one plane: only the points beside that plane can stop it. (The thumb comes round, and is tried on all.)
         var beside=new List<Vector3>();
-        for(int d=0;d<5;d++)
+        Thumb(a,points,half[0]*.92f,limitK[0],limitM[0],limitE[0],shape);
+        for(int d=1;d<5;d++)
         {
             float t=half[d]*.92f;var turn=Quaternion.identity;var p=restAt[a.joint[d,0]];
             if(d>0){beside.Clear();var out_=a.axis[d,0].normalized;foreach(var x in points)if(Mathf.Abs(Vector3.Dot(x-p,out_))<half[d]+.009f)beside.Add(x);}
             var near=d>0 && beside.Count>8?beside:points;
-            if(d==0)
-            {
-                // The thumb first comes round to the far side of the handle, then folds onto it.
-                shape[0]=Touch(a,near,d,0,p,turn,t,limitK[0],0);
-            }
-            else shape[d*3]=Touch(a,near,d,0,p,turn,t,limitK[d],10);
+            shape[d*3]=Touch(a,near,d,0,p,turn,t,limitK[d],10);
             turn=Quaternion.AngleAxis(shape[d*3],a.axis[d,0]);p+=turn*(restAt[a.joint[d,1]]-restAt[a.joint[d,0]]);
             shape[d*3+1]=Touch(a,near,d,1,p,turn,t*.96f,limitM[d],d==0?6:24);
             turn*=Quaternion.AngleAxis(shape[d*3+1],a.axis[d,1]);p+=turn*(restAt[a.joint[d,2]]-restAt[a.joint[d,1]]);
             shape[d*3+2]=Mathf.Min(Touch(a,near,d,2,p,turn,t*.88f,limitE[d],d==0?4:12),shape[d*3+1]*.85f+12);
         }
         return shape;
+    }
+    // The thumb closes over the handle from the other side. How far it comes round and which way it leans is tried, and the way that leaves its
+    // end lying on the handle, up beside the first fingers, is taken: a thumb that misses the handle only curls into the air.
+    readonly List<Vector3> reach=new(),few=new();
+    void Thumb(Side a,List<Vector3> all,float t,float limitK,float limitM,float limitE,float[] shape)
+    {
+        // The ways are tried on a thinned surface, and only the one taken is laid on the whole of it.
+        reach.Clear();few.Clear();float far=((a.tip[0]-restAt[a.joint[0,0]]).magnitude+.02f);far*=far;
+        foreach(var x in all)if((x-restAt[a.joint[0,0]]).sqrMagnitude<far)reach.Add(x);
+        if(reach.Count==0)reach.AddRange(all);
+        int skip=Mathf.Max(1,reach.Count/70);for(int i=0;i<reach.Count;i+=skip)few.Add(reach[i]);
+        var points=few;int way_=0;
+        float Gap(Vector3 from,Vector3 to)
+        {
+            var way=to-from;float len=way.sqrMagnitude,close=1;
+            foreach(var x in points){float k=Mathf.Clamp01(Vector3.Dot(x-from,way)/len);close=Mathf.Min(close,(x-from-way*k).sqrMagnitude);}
+            return Mathf.Sqrt(close);
+        }
+        float best=float.MaxValue;var root=restAt[a.joint[0,0]];
+        for(int i=-3;i<=3;i++)
+        {
+            float w=i*11;var lean=Quaternion.AngleAxis(w*a.s,a.back);float most=Touch(a,points,0,0,root,lean,t,limitK,0);
+            for(int n=0;n<4;n++)
+            {
+                float b0=most*(1-n*.3f);if(n>0 && most<8)break;
+                var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
+                float b1=Touch(a,points,0,1,p,turn,t*.96f,limitM,4);
+                turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);var q=p+turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
+                float b2=Mathf.Min(Touch(a,points,0,2,q,turn,t*.88f,limitE,2),b1*.85f+14);
+                var end=q+turn*Quaternion.AngleAxis(b2,a.axis[0,2])*(a.tip[0]-restAt[a.joint[0,2]]);
+                float cost=Mathf.Max(0,Gap(q,end)-t)*1.6f+Mathf.Max(0,Gap(Vector3.Lerp(q,end,.6f),end)-t)+Mathf.Max(0,Gap(p,q)-t)*.4f
+                    -Vector3.Dot(end-root,a.thumb)*.16f-Vector3.Dot(end-root,a.fingers)*.05f+Mathf.Abs(w)*.00006f+(b1+b2)*.00003f;
+                if(cost<best){best=cost;shape[15]=w;way_=n;}
+            }
+        }
+        {
+            var lean=Quaternion.AngleAxis(shape[15]*a.s,a.back);float b0=Touch(a,reach,0,0,root,lean,t,limitK,0)*(1-way_*.3f);
+            var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
+            float b1=Touch(a,reach,0,1,p,turn,t*.96f,limitM,4);
+            turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);p+=turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
+            shape[0]=b0;shape[1]=b1;shape[2]=Mathf.Min(Touch(a,reach,0,2,p,turn,t*.88f,limitE,2),b1*.85f+14);
+        }
     }
     // The furthest a joint bends before the part beyond it (and what hangs on from it, held as it is) comes onto the points.
     float Touch(Side a,List<Vector3> points,int d,int j,Vector3 pivot,Quaternion turn,float thick,float limit,float least)

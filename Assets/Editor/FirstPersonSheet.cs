@@ -256,7 +256,7 @@ public static class FirstPersonSheet
             }
             // Everything that has a model for the arms, one after another on the same weapon: a hold, a guard, an open hand.
             case "suits":
-                foreach(var made in Resources.LoadAll<GameObject>("FirstPerson/Gear").Select(x=>x.name).OrderBy(x=>x))
+                foreach(var made in Resources.LoadAll<GameObject>("FirstPerson/Gear").Select(x=>x.name).Where(x=>!x.StartsWith("Fist_")).OrderBy(x=>x))
                 {
                     if(made.StartsWith("Outfit_")){armour=null;Appearance.Preview(new Appearance.Look{face="Face_Drawn",outfit=made,dye=2,dye2=4});}
                     else{armour=made.Replace("Arms","").Replace("Hands","").Replace("Chest","");Appearance.EndPreview();}
@@ -267,6 +267,32 @@ public static class FirstPersonSheet
                     foreach(var _ in Wait(.5f))yield return null;
                 }
                 Appearance.EndPreview();break;
+            // The blows a string does not hold: out of a run, a dodge, a crouch, and the finishing one. Started as the trials start them.
+            case "special":
+            {
+                var m=c.Style;m.Normalize();var seen=new HashSet<string>();
+                var some=new List<AttackDefinition>{m.rushLight,m.rushHeavy};if(m.moves!=null)some.AddRange(m.moves);
+                foreach(var a in some)
+                {
+                    if(a==null || string.IsNullOrEmpty(a.clip) || !seen.Add(a.clip))continue;
+                    foreach(var _ in Free())yield return null;c.RestoreStamina(1000);foreach(var _ in Wait(.3f))yield return null;if(!c.Request(false))continue;
+                    Put("Attack",a);Put("Context",a.context==AttackContext.Execution?AttackContext.Execution:AttackContext.Standing);Put("Direction",a.direction);Put("ComboIndex",a.heavy?-1:0);Put("DeepClip","Deep_"+a.clip);Put("AimClip","High_"+a.clip);
+                    Put("duration",a.duration/Mathf.Clamp(c.Held.speed,.2f,3));Put("momentumLive",false);Put("owed",false);
+                    foreach(var _ in Strip(name,a.context.ToString()))yield return null;
+                }
+                break;
+            }
+            // Taking a blow: in the open, on the guard, and one that breaks it.
+            case "hurt":
+                foreach(var (what,guard,hard) in new[]{("hit",false,18f),("held",true,12f),("knocked",false,40f),("broken",true,60f)})
+                {
+                    c.RestoreStamina(1000);if(guard){c.SetGuardInput(true);foreach(var _ in Wait(.5f))yield return null;}
+                    var life=p.GetComponent<Health>();var foe=new GameObject("foe").transform;foe.position=p.transform.position+p.transform.forward*1.4f;
+                    life.ReceiveHit(new CombatImpact(foe,p.transform.position+Vector3.up,"fpsheet","trial",(int)hard,hard>30?3:.2f,.6f,null,-p.transform.forward));Debug.Log($"FPSHEET {what}: {c.Phase} after, {HitReaction.Of(c).Last}");
+                    for(int i=0;i<4;i++){foreach(var _ in Wait(.055f))yield return null;Take(name,$"{what} {i+1}",true,i==1);}
+                    c.SetGuardInput(false);foreach(var _ in Wait(1.2f))yield return null;life.HealToAtLeastPercent(1);UnityEngine.Object.Destroy(foe.gameObject);
+                }
+                break;
             case "dodge":
                 c.Dodge(new Vector2(1,0));for(int i=0;i<4;i++){foreach(var _ in Wait(.07f))yield return null;Take(name,$"dodge {i+1}",true,false);}
                 foreach(var _ in Wait(.6f))yield return null;Home();break;

@@ -4,6 +4,7 @@ Everything here is authored for the RIGHT arm, in millimetres, with the wrist jo
   +z = towards the fingertips, +y = back of the hand (up, palm down), -x = thumb side.
 build.py turns this into both arms in Unity space.
 """
+import os
 import numpy as np
 
 # ------------------------------------------------------------------ small maths
@@ -273,7 +274,8 @@ def on(deg, r, z):
     p = arm_dir(deg) * r; p[2] = z; return p
 
 class Arm:
-    def __init__(self):
+    def __init__(self, calm=True):
+        self.calm = None
         # --- the core: one long tube from the shoulder into the hand
         z  = [-690, -600, -540, -470, -400, -330, -285, -255, -225, -185, -140, -100, -60, -30, -10, 6, 22, 45, 68, 97]
         cx = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .3, 1.0, .5, -.5, -1.5]
@@ -362,14 +364,59 @@ class Arm:
             (catmull([(-20, 5), (-6, 3.5), (8, 3.5), (21, 6)]), .34, 1.0),
             (catmull([(-21, -4), (-6, -6), (8, -6), (22, -3)]), .22, .9)]
         self.dorsal = [(catmull([(-22, 0), (-6, 4), (8, 4), (20, 0)]), .07, 1.3), (catmull([(-21, -7), (-6, -4), (8, -4), (18, -8)]), .05, 1.2)]
+        if calm: self.calm = self.calm_table()
 
     @staticmethod
     def _atz(T, z):
         i = np.interp(z, T.C[:, 2], np.arange(len(T.t)))
         return np.array([np.interp(i, np.arange(len(T.t)), T.C[:, q]) for q in range(3)])
 
+    # The limb from the shoulder to the root of the hand is a calmed copy of the muscles: radius round the axis, low-passed round the
+    # limb (broad muscle forms stay, the long grooves between them go) and along it. Tendons survive only in the last 5 cm.
+    TZ0, TDZ, TN = -696.0, 2.0, 128
+    CALM = 1                       # raise when the shape below changes
+    def calm_table(self):
+        import hashlib, inspect
+        key = hashlib.md5((inspect.getsource(Arm.__init__) + inspect.getsource(Arm.calm_table) + inspect.getsource(Tube)).encode()).hexdigest()[:10]
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'forearm_table.npz')
+        if os.path.exists(path):
+            q = np.load(path)
+            if str(q['key']) == key: return q['R'], q['S']
+        z = np.arange(self.TZ0, 42, self.TDZ); a = np.arange(self.TN) / self.TN * 2 * np.pi
+        Z, A_ = np.meshgrid(z, a, indexing='ij'); O = np.stack([0 * Z, 0 * Z, Z], -1).reshape(-1, 3); D = np.stack([np.sin(A_), np.cos(A_), 0 * Z], -1).reshape(-1, 3)
+        R = np.concatenate([np.linalg.norm(cast(lambda p: self.body(p, 2), o, d, 4.0, 72.0, 30) - o, axis=1) for o, d in zip(np.array_split(O, 24), np.array_split(D, 24))]).reshape(Z.shape)
+        m = np.arange(self.TN // 2 + 1)
+        s = np.interp(z, [-690, -320, -285, -245, -215, -75, -45, -15, 8, 30], [2.2, 2.2, 3.0, 2.6, 1.05, 1.05, 2.4, 4.5, 8, 14])
+        F = np.fft.rfft(R, axis=1) * np.exp(-np.maximum(m[None] - 2, 0) ** 2 / (2 * s[:, None] ** 2)); R = np.fft.irfft(F, self.TN, axis=1)
+        sg = np.interp(z, [-690, -240, -200, -60, -35, 6, 26], [7, 7, 12, 12, 9, 8, 3]); K = np.exp(-(z[None] - z[:, None]) ** 2 / (2 * sg[:, None] ** 2)); K /= K.sum(1, keepdims=True)
+        E = 2 * R[:1] - R[1:2]; R = K @ R
+        R = R - (.9 * smoothstep(-235, -205, z) * smoothstep(-22, -50, z))[:, None]           # filled grooves must not push through the gloves and sleeves
+        S = np.sqrt(1 + np.gradient(R, self.TDZ, axis=0) ** 2 + ((np.roll(R, -1, 1) - np.roll(R, 1, 1)) / (4 * np.pi / self.TN) / R) ** 2)
+        np.savez(path, R=R, S=S, key=key); return R, S
+
+    def calm_field(self, P):
+        R, S = self.calm; r = np.linalg.norm(P[:, :2], axis=1); a = np.arctan2(P[:, 0], P[:, 1]) / (2 * np.pi) * self.TN; z = (P[:, 2] - self.TZ0) / self.TDZ
+        ia, iz = np.floor(a).astype(int), np.floor(z).astype(int); fa, fz = a - ia, z - iz
+        b = lambda t: ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6)
+        wa, wz = b(fa), b(fz); o = 0; n = len(R)
+        for i in range(4):
+            zi = np.clip(iz + i - 1, 0, n - 1)
+            for j in range(4): o = o + wz[i] * wa[j] * R[zi, (ia + j - 1) % self.TN]
+        sl = S[np.clip(iz, 0, n - 1), ia % self.TN]
+        d = np.where(r < 6, 6 - o, r - o) / np.minimum(sl, 1.6)
+        return np.maximum(d, self.TZ0 + 6 - P[:, 2])
+
     def body(self, P, level=2):
-        """Everything but the digits."""
+        if self.calm is None: return self.body_full(P, level)
+        P = np.asarray(P, float); t = smoothstep(10, 30, P[:, 2]); d = np.empty(len(P)); a = t < 1; b = t > 0
+        if a.any(): c = self.calm_field(P[a])
+        if b.any(): f = self.body_full(P[b], level)
+        if a.any(): d[a] = c * (1 - t[a])
+        if b.any(): e = np.where(a, d, 0); e[b] += f * t[b]; d = e
+        return d
+
+    def body_full(self, P, level=2):
+        """Everything but the digits, every muscle and tendon by itself."""
         d = self.core(P, level, 60)
         for _, m, k in self.muscles: d = smin(d, m(P, level), k)
         th = self.thumb
@@ -426,7 +473,7 @@ class Arm:
                 c = catmull(pl); a0 = np.interp(P[m, 2], c[::-1, 1], c[::-1, 0]); da = np.radians((a - a0 + 180) % 360 - 180) * r_ + wob[m]
                 sl = np.interp(P[m, 2], c[::-1, 1], np.abs(np.gradient(np.radians(c[::-1, 0]) * 30, c[::-1, 1]))); da = da / np.sqrt(1 + np.minimum(sl, 3) ** 2)
                 z0, z1 = c[:, 1].min(), c[:, 1].max()
-                d = np.maximum(d, .30 * r * gauss(da, 1.65 * r) * smoothstep(z0 - 1, z0 + 22, P[m, 2]) * smoothstep(z1 + 3, z1 - 3, P[m, 2]))
+                d = np.maximum(d, .12 * r * gauss(da, 2.1 * r) * smoothstep(z0 - 1, z0 + 22, P[m, 2]) * smoothstep(z1 + 3, z1 - 3, P[m, 2]))
             h[m] = np.maximum(h[m], d * smoothstep(4, -6, P[m, 2]))
         return h
 
@@ -657,6 +704,12 @@ def build_mesh(arm, level=1):
     build_mesh.labels = M.fl; assert len(M.fl) == len(F)
     return V, F, tags
 
+def build_calm(arm):
+    """The mesh as first laid out (its UVs, its hand), with the limb moved onto the calmed surface. -> V, F, tags, V before"""
+    V0, F, tags = build_mesh(Arm(calm=False)); V = V0.copy(); m = (V[:, 2] < 36) & (V[:, 2] > -684)
+    m &= np.array([t[0] not in ('finger',) for t in tags]); V[m] = arm.project(V[m], 1, 5)
+    return V, F, tags, V0
+
 def cap_grid(M, arm, loop, nx, ny, tip, T, level, tag):
     """Close a fingertip with an nx x ny patch of quads. loop: corner 0, nx along the back, ny down, nx back along the pad, ny up."""
     p = [M.v[i] for i in loop]
@@ -687,6 +740,7 @@ def bones(arm):
     B['LowerArm'] = ((0, 0, zE), (0, 0, 0), (0, 1, 0), 'UpperArm')
     B['ElbowHelp'] = ((0, 0, zE), (0, 0, zE + 40), (0, 1, 0), 'UpperArm')
     B['ForearmTwist'] = ((0, 0, zE + .6 * FOREARM), (0, 0, 0), (0, 1, 0), 'LowerArm')
+    B['WristHelp'] = ((0, 0, 0), (0, 0, 30), (0, 1, 0), 'LowerArm')
     B['Hand'] = ((0, 0, 0), (0, 0, 80), (0, 1, 0), 'LowerArm')
     P3 = ['Proximal', 'Intermediate', 'Distal']
     for f in ['Thumb'] + FN:
@@ -707,19 +761,22 @@ def weights(arm, V, tags):
     zE = -FOREARM
     isarm = np.ones(len(V), bool)
     rel = z - zE
-    up = smoothstep(16, -30, rel)                              # upper arm
-    lo = smoothstep(-22, 26, rel)
+    r_ = np.maximum(np.linalg.norm(V[:, :2], axis=1), 1e-6); pit = smoothstep(.1, .85, (V[:, :2] @ arm_dir(0)[:2]) / r_)   # inside the elbow the skin folds short, so flesh meets flesh
+    up = smoothstep(16 - 8 * pit, -30 + 18 * pit, rel)         # upper arm
+    lo = smoothstep(-22 + 12 * pit, 26 - 16 * pit, rel)
     helpw = np.maximum(1 - up - lo, 0) + .0
     # the ring round the joint belongs mostly to the helper
-    h = gauss(rel, 30) * .78
+    h = gauss(rel, 30 - 18 * pit) * (.78 - .30 * pit)
     up = up * (1 - h); lo = lo * (1 - h); hp = h + helpw * (1 - h)
     s = up + lo + hp; up, lo, hp = up / s, lo / s, hp / s
     tw = smoothstep(zE + .22 * FOREARM, zE + .80 * FOREARM, z)  # roll is shared out along the forearm
-    hand = smoothstep(-25, 17, z)
+    q = np.clip((z + 23) / 57, 0, 1); bend = .55 * q + .45 * q * q * (3 - 2 * q)      # share of the hand's bend, over 6 cm: 0 forearm, 1/2 helper, 1 hand
+    bend = np.where(z > -24, bend, 0); hand = np.clip(2 * bend - 1, 0, 1); wh = np.where(bend < .5, 2 * bend, 2 - 2 * bend)
     W[:, ix['UpperArm']] = up; W[:, ix['ElbowHelp']] = hp
     W[:, ix['LowerArm']] = lo * (1 - tw)
-    W[:, ix['ForearmTwist']] = lo * tw * (1 - hand)
-    W[:, ix['Hand']] = hand * (z > -40)
+    W[:, ix['ForearmTwist']] = lo * tw * (1 - hand - wh)
+    W[:, ix['WristHelp']] = wh
+    W[:, ix['Hand']] = hand
     P3 = ['Proximal', 'Intermediate', 'Distal']
     # --- fingers
     hs = W[:, ix['Hand']].copy()

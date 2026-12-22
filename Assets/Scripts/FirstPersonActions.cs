@@ -43,7 +43,7 @@ public sealed partial class FirstPersonViewModel
         else if(combat.BlockedAt!=blockedAt && blockedAt>-2)
         {
             // A blow on the guard drives it back at the face, more on a light one.
-            if(combat.BlockedAt>0)motion.Jar(new Vector3(.04f,-.10f,-1.0f),new Vector3(-60,20,30));
+            if(combat.BlockedAt>0)motion.Jar(new Vector3(.10f,-.22f,-1.7f),new Vector3(-105,40,60));
         }
         blockedAt=combat.BlockedAt;
         var react=HitReaction.Of(combat);
@@ -51,13 +51,13 @@ public sealed partial class FirstPersonViewModel
         {
             if(hurtAt>0 || react.LastAt>0)
             {
-                float f=react.Last switch{HitOutcome.Absorbed=>.35f,HitOutcome.Glancing=>.4f,HitOutcome.Moderate=>.8f,HitOutcome.Heavy=>1.3f,HitOutcome.Devastating=>1.8f,_=>0};
+                float f=react.Last switch{HitOutcome.Absorbed=>.6f,HitOutcome.Glancing=>.9f,HitOutcome.Moderate=>1.9f,HitOutcome.Heavy=>2.4f,HitOutcome.Devastating=>2.8f,_=>0};
                 var from=react.LastLocal;
                 if(f>0)motion.Jar(new Vector3(-from.x*.45f,-.28f,-from.z*.35f)*f,new Vector3(70,from.x*70,-from.x*90)*f);
             }
             hurtAt=react.LastAt;
         }
-        var arts=WeaponArts.Of(combat);
+        var arts=Arts;
         if(arts)
         {
             if(loosed<0)loosed=arts.Loosed;
@@ -72,7 +72,7 @@ public sealed partial class FirstPersonViewModel
         Feel();
         OffFree=false;var h=Held;
         bool fight=combat.Ready && h.fists && combat.Blend>.35f;
-        mainShape=offShape=fight?FirstPersonArms.Fist:FirstPersonArms.Loose;if(h==ViewHandlings.Claw && combat.Ready)offShape=FirstPersonArms.Fist;
+        mainShape=offShape=fight?FirstPersonArms.Fist:FirstPersonArms.Loose;
         float t=combat.ExtraPose!=null?combat.ExtraTime:1;
         switch(combat.Phase)
         {
@@ -135,34 +135,41 @@ public sealed partial class FirstPersonViewModel
     float stringed,putOff;
     void Shoot(ref FirstPersonPose p,float dt)
     {
-        var arts=Held.bow?WeaponArts.Of(combat):null;
+        var arts=Held.bow?Arts:null;
         aimed=arts?arts.AimShown:0;
         float want=arts && arts.Drawing?1:0;
         drawn=Mathf.MoveTowards(drawn,want,dt*(want>0?6:4.5f));
-        stringed=Mathf.MoveTowards(stringed,want,dt*(want>0?9:16));
+        stringed=Mathf.MoveTowards(stringed,want,dt*(want>0?9:10));
         if(!arts)return;
         float k=Mathf.SmoothStep(0,1,Mathf.Max(drawn,aimed));
         if(Held.joined)
         {
-            p.grip=Vector3.Lerp(p.grip,new Vector3(.055f,-.145f,.33f),k);
-            p.turn=Quaternion.Slerp(p.turn,FirstPersonPose.Turn(new Vector3(-.035f,.045f,1),Vector3.down),k);
+            p.grip=Vector3.Lerp(p.grip,new Vector3(.012f,-.118f,.35f),k);
+            p.turn=Quaternion.Slerp(p.turn,FirstPersonPose.Turn(new Vector3(-.008f,.050f,1),Vector3.down),k);
             return;
         }
         float pull=arts.Charge*drawn;
-        p.grip=Vector3.Lerp(p.grip,new Vector3(.040f,-.105f,.57f+.02f*pull),k);
-        p.turn=Quaternion.Slerp(p.turn,FirstPersonPose.Turn(new Vector3(.30f,.94f,-.10f),new Vector3(.09f,.10f,.99f)),k);
+        p.grip=Vector3.Lerp(p.grip,new Vector3(-.066f,-.215f,.58f+.02f*pull),k);
+        p.turn=Quaternion.Slerp(p.turn,FirstPersonPose.Turn(new Vector3(-.26f,.96f,0),new Vector3(.036f,.030f,1)),k);
         // On the way to and from the string the free hand waits below it.
-        p.off=Vector3.Lerp(p.off,new Vector3(-.03f,-.24f,.38f),k);p.offTurn=Quaternion.Slerp(p.offTurn,FirstPersonPose.Turn(new Vector3(.05f,.95f,.2f),new Vector3(.45f,0,.9f)),k);
+        p.off=Vector3.Lerp(p.off,new Vector3(-.15f,-.27f,.30f),k);p.offTurn=Quaternion.Slerp(p.offTurn,FirstPersonPose.Turn(new Vector3(.05f,.95f,.2f),new Vector3(.45f,0,.9f)),k);
         offShape=FirstPersonArms.Hook;
         // A tremble at full draw: it is a heavy thing to hold.
         if(arts.Charge>.9f){float s=Time.time*31;p.grip+=new Vector3(Mathf.Sin(s),Mathf.Sin(s*1.3f+1),0)*.0009f;}
+    }
+    // An arrow is nocked level with the top of the bow hand, where it rests, not at the middle of the string.
+    // It is also drawn further here than the body's short arm draws it: back past the edge of the picture, clear of the mark.
+    Vector3 Pulled(LineRenderer cord)
+    {
+        var at=cord.GetPosition(1);var back=at-(cord.GetPosition(0)+cord.GetPosition(cord.positionCount-1))*.5f;back.y=0;
+        return at+back*(stringed*.62f)+Vector3.up*(stringed*.050f/Mathf.Max(.01f,main.shown.localScale.y));
     }
     // The string hand's place on the bow as it is drawn now.
     bool OnString(out Vector3 at)
     {
         at=default;
         if(stringed<=0 || !main.shown || !main.source || !main.source.TryGetComponent<LineRenderer>(out var cord) || cord.positionCount<3)return false;
-        at=main.shown.localPosition+main.shown.localRotation*Vector3.Scale(cord.GetPosition(1),main.shown.localScale);return true;
+        at=main.shown.localPosition+main.shown.localRotation*Vector3.Scale(Pulled(cord),main.shown.localScale);return true;
     }
 
     // The arrow on the string: its nock where the fingers are, its shaft across the bow hand. It is gone the frame it is loosed, when the
@@ -170,7 +177,7 @@ public sealed partial class FirstPersonViewModel
     Transform nocked;string nockedFor;float nockEnd,nockTip;
     void Nock()
     {
-        var arts=Held.bow && main.shown?WeaponArts.Of(combat):null;var item=combat.Weapon;
+        var arts=Held.bow && main.shown?Arts:null;var item=combat.Weapon;
         bool on=arts && item && !string.IsNullOrEmpty(item.ammo) && (Held.joined?arts.Arrows>0:arts.Drawing && stringed>.55f);
         if(!on){if(nocked)nocked.gameObject.SetActive(false);return;}
         if(nockedFor!=item.ammo)
@@ -244,6 +251,8 @@ public sealed partial class FirstPersonViewModel
             {
                 bool shaft=main.grip!=null && main.grip.top-main.grip.hi>.45f || Held.joined;
                 var at=shaft?Vector3.Lerp(Held.ready.grip,leadAt,.45f)+new Vector3(0,.03f,0):leadAt;
+                // A book is short and broad: it is brought in and up, or its hand would hide it at the edge of the picture.
+                if(combat.Weapon && combat.Weapon.conduit==ConduitKind.Grimoire){at.x=Mathf.Min(at.x,.165f);at.y=Mathf.Max(at.y,-.150f);at.z=Mathf.Max(at.z,.46f);}
                 p.grip=Vector3.Lerp(p.grip,at,k);p.turn=Quaternion.Slerp(p.turn,FirstPersonPose.Turn(up,Held.ready.Front),k);
             }
             else{p.off=Vector3.Lerp(p.off,leadAt,k);p.offTurn=Quaternion.Slerp(p.offTurn,FirstPersonPose.Turn(up,new Vector3(.4f,-.2f,.85f)),k);}

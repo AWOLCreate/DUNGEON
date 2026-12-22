@@ -75,6 +75,13 @@ public sealed class FirstPersonGrip
         if(all.Count==0){lo=-.08f;hi=.08f;bottom=-.12f;top=.8f;radius=Mathf.Max(.012f,seat.right);handle=seat.right>0;Bounds(model);return;}
         bottom=float.MaxValue;top=float.MinValue;
         foreach(var p in all){bottom=Mathf.Min(bottom,p.y);top=Mathf.Max(top,p.y);}
+        // The body may hold a thing beside its middle, where its short fingers need it. A hand that closes round it needs the middle.
+        if(item.weapon==WeaponClass.Bow && !item.name.Contains("rossbow"))
+        {
+            float x0=1,x1=-1,z0=1,z1=-1;
+            foreach(var p in all)if(Mathf.Abs(p.y-core.y)<.03f && new Vector2(p.x-core.x,p.z-core.z).sqrMagnitude<.0064f){x0=Mathf.Min(x0,p.x);x1=Mathf.Max(x1,p.x);z0=Mathf.Min(z0,p.z);z1=Mathf.Max(z1,p.z);}
+            if(x1>x0){core.x=(x0+x1)*.5f;core.z=(z0+z1)*.5f;}
+        }
         const float Bin=.01f;int n=Mathf.CeilToInt((top-bottom)/Bin)+1;var r=new float[n];
         foreach(var p in all)
         {

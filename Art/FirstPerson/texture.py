@@ -35,6 +35,11 @@ def run():
     ys, xs, D = gather(); print('texels', len(ys))
     # file axes (metres) -> the author's millimetres
     P = np.stack([(-D[:, 0] - .18) * 1000, D[:, 1] * 1000, (D[:, 2] - .54) * 1000], 1); N = nrm(D[:, 3:6]) * (-1, 1, 1)
+    old = None; redo = np.ones(len(P), bool)
+    if 'limb' in a_ and os.path.exists(CACHE):          # only the limb changed: keep the hand from the last bake
+        q = np.load(CACHE); k0 = q['ys'].astype(np.int64) * S + q['xs']; k1 = ys.astype(np.int64) * S + xs; j = np.minimum(np.searchsorted(k0, k1), len(k0) - 1)
+        redo = ~((k0[j] == k1) & (P[:, 2] > 44) & (np.abs(q['D'][j] - D).max(1) < .02) & (np.abs(q['P'][j] - P).max(1) < .02)); old = q['r'][j]; print('texels to bake', redo.sum())
+    full = P; P, N = P[redo], N[redo]
     order = np.argsort(P[:, 2]); I = np.c_[P, N][order]; n = 9; ps = []
     py = os.path.join(sys.prefix, 'bin', 'python.exe'); 
     for i, idx in enumerate(np.array_split(np.arange(len(I)), n * 3)): np.save(os.path.join(tempfile.gettempdir(), 'fpb_in%d.npy' % i), I[idx])
@@ -45,7 +50,8 @@ def run():
             i = todo.pop(); act.append(subprocess.Popen([py, os.path.join(HERE, 'bakework.py')] + [os.path.join(tempfile.gettempdir(), 'fpb_%s%d.npy' % (k, i)) for k in ('in', 'out')], env=dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1'), creationflags=0x4000))
         try: act[0].wait(1)
         except Exception: pass
-    R = np.vstack([np.load(os.path.join(tempfile.gettempdir(), 'fpb_out%d.npy' % i)) for i in range(n * 3)]); r = np.empty_like(R); r[order] = R
+    R = np.vstack([np.load(os.path.join(tempfile.gettempdir(), 'fpb_out%d.npy' % i)) for i in range(n * 3)]); r = np.empty_like(R); r[order] = R; P = full
+    if old is not None: old[redo] = r; r = old
     np.savez(CACHE, ys=ys, xs=xs, D=D, P=P, r=r); return ys, xs, D, P, r
 
 def grow(img, mask, k=10):
@@ -77,7 +83,7 @@ def paint(ys, xs, D, P, r):
     C = C + pal * np.array([.030, .012, .006])
     red = np.clip(.95 * kn + .55 * tip * (1 - .3 * pal) + .75 * elb + .30 * pal * (.6 + .6 * mid) + .35 * jp + .12 * np.clip(big + mid, 0, 1), 0, 1.15) * (.88 + .25 * mid)
     C = C * (1 - red * np.array([.005, .115, .130]))
-    C = C * (1 - vein * (1 - .6 * kn) * np.array([.060, .026, .012]))
+    C = C * (1 - vein * (1 - .6 * kn) * (1 - .5 * smoothstep(10, -20, P[:, 2:3])) * np.array([.060, .026, .012]))
     C = C * (1 - .55 * np.clip(-mic / .08, 0, 1) * np.array([.05, .08, .09]))
     C = C * (1 - crease * np.array([.17, .27, .30]))
     C = C * (1 - spot * (1 - pal) * np.array([.10, .16, .19]))

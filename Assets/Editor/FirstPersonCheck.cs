@@ -157,7 +157,7 @@ public static class FirstPersonCheck
     {
         ("ArmoryIronSword",1,"sword"),("ArmoryIronRapier",1,"rapier"),("Dirk",1,"dagger"),("Dagger",0,"pair"),("ArmoryIronMace",1,"blunt"),
         ("ArmoryIronLongsword",2,"twosword"),("ArmoryIronGreatsword",2,"great"),("ArmoryIronBattleaxe",2,"haft"),("ArmoryIronSpear",2,"spear"),("ArmoryIronSpear",1,"spearone"),
-        ("ArmoryApprenticeStaff",1,"staff"),("ArmoryApprenticeStaff",2,"stafftwo"),("Longbow",0,"bow"),("HeavyCrossbow",0,"crossbow"),("ConduitWand",1,"charm"),("",0,"fists"),("Claws",0,"claw"),
+        ("ArmoryApprenticeStaff",1,"staff"),("ArmoryApprenticeStaff",2,"stafftwo"),("Longbow",0,"bow"),("HeavyCrossbow",0,"crossbow"),("ConduitWand",1,"charm"),("",0,"fists"),("Claws",0,"fists"),
         ("ArmoryIronSword+ArmoryWoodenShield",1,"sword"),("ArmoryIronSword+Torch",1,"sword"),
     };
     static IEnumerable<(string kit,int hands,string handling)> Chosen(string[] few=null)
@@ -638,7 +638,7 @@ public static class FirstPersonCheck
             double closed=0;if(g.handle){watch.Restart();g.Fingers(view.Arms,view.Arms.Right,(g.lo+g.hi)*.5f,view.Held.slant,view.Held.roll);watch.Stop();closed=watch.Elapsed.TotalMilliseconds;}
             return $" (measuring it {measured:0.0}, of which gathering {points} points of its surface {gathered:0.0}; closing one hand on it {closed:0.0}, copying its model {copied:0.0})";
         }
-        var typical=new List<double>();var litter=new List<double>();double first=0;string firstAt="";double worstLater=0;string worstLaterAt="";
+        var swaps=new List<(double ms,string n)>();var typical=new List<double>();var litter=new List<double>();double first=0;string firstAt="";double worstLater=0;string worstLaterAt="";
         try
         {
             foreach(var k in Chosen())
@@ -673,11 +673,20 @@ public static class FirstPersonCheck
                 double early=Math.Max(take,twice[0,1]);if(early>first){first=early;firstAt=n;}double later=Math.Max(calmMost,twice[1,1]);if(later>worstLater){worstLater=later;worstLaterAt=n;}
                 Note($"{n}: taken up for the first time {take:0.00} ms ({takeB} pieces of garbage) in its longest frame{split}; held {calm:0.000} ms (longest {calmMost:0.00}), {calmB:0.0} pieces of garbage a frame; all its blows the first time {twice[0,0]:0.000} (longest {twice[0,1]:0.00}), {twice[0,2]:0.0} pieces; again {twice[1,0]:0.000} (longest {twice[1,1]:0.00}), {twice[1,2]:0.0} pieces");
             }
+            // Changed straight from another weapon, as a player does it: the old one is lowered first, and the new one measured meanwhile.
+            foreach(var k in Chosen().Where(k=>k.kit!="" && k.hands!=1 && !k.kit.Contains("+")))
+            {
+                string from=k.kit=="ArmoryIronMace"?"ArmoryIronSword":"ArmoryIronMace";
+                foreach(var _ in Kit((from,1,from=="ArmoryIronMace"?"blunt":"sword")))yield return null;
+                FirstPersonGrip.Forget();ms.Clear();foreach(var _ in Hold(k.kit))yield return null;foreach(var _ in Wait(1.2f))yield return null;
+                swaps.Add((ms.Max(),Named(k)));Note($"{Named(k)}: changed to from another weapon, longest frames {string.Join(", ",ms.OrderByDescending(x=>x).Take(3).Select(x=>x.ToString("0.0")))} ms");
+            }
         }
         finally{everyFrame=null;if(view)view.enabled=true;}
         // Half a millisecond is 3% of a frame at 60 a second; a first use may take one frame's worth and not two. Measured in the editor, which is slower than the game.
         Ok(typical.Count>0 && typical.Max()<.5,$"the view takes under half a millisecond a frame (median by weapon {typical.DefaultIfEmpty().Min():0.000} to {typical.DefaultIfEmpty().Max():0.000} ms)");
         Ok(first<16.7,$"the first use of a weapon never costs a whole frame ({first:0.0} ms at most: {firstAt}); later frames at most {worstLater:0.0} ms ({worstLaterAt})");
+        if(swaps.Count>0){var most=swaps.OrderByDescending(x=>x.ms).First();Ok(most.ms<16.7,$"nor does changing from one weapon to another never held before ({most.ms:0.0} ms at most: {most.n})");}
         Ok(litter.Count>0 && litter.Max()<=0,$"and it leaves no garbage from frame to frame once a weapon is known (at most {litter.DefaultIfEmpty().Max():0.00} pieces a frame on average)");
     }
 

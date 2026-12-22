@@ -32,7 +32,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     public FirstPersonPose Shown {get;private set;}
 
     // ---- Copies of what the body holds -------------------------------------------------------------------------------------
-    sealed class Copy{public Transform source,shown;public Renderer[] parts;public ItemDefinition item;public FirstPersonGrip grip;public LightSource flame;}
+    sealed class Copy{public Transform source,shown;public Renderer[] parts;public ItemDefinition item;public FirstPersonGrip grip;public LightSource flame;public GripSeat.Seat seat;}
     readonly Copy main=new(),twin=new(),off=new();
     static void Drop(Copy c){if(c.shown)Destroy(c.shown.gameObject);c.source=c.shown=null;c.parts=null;c.item=null;c.grip=null;c.flame=null;}
 
@@ -210,8 +210,9 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         }
         else{p.grip=InView(bodyHands.Fist(1));var t=q*bodyHands.Turn(1);p.turn=FirstPersonPose.Turn(t*Vector3.left,t*Vector3.forward);}
         {p.off=InView(bodyHands.Fist(0));var t=q*bodyHands.Turn(0);p.offTurn=FirstPersonPose.Turn(t*Vector3.right,t*Vector3.forward);}
-        // Kept before the lens and inside the arms' reach.
+        // Kept before the lens, above the picture's lower edge, and inside the arms' reach.
         p.grip.z=Mathf.Max(p.grip.z,.27f);p.off.z=Mathf.Max(p.off.z,.27f);
+        p.grip.y=Mathf.Max(p.grip.y,-.40f*p.grip.z);p.grip.x=Mathf.Clamp(p.grip.x,-.62f*p.grip.z,.66f*p.grip.z);
         p.grip=Vector3.ClampMagnitude(p.grip,.68f);p.off=Vector3.ClampMagnitude(p.off,.68f);
         return p;
     }
@@ -237,7 +238,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     float viewed=-1;
     void Lens()
     {
-        if(viewed!=GameSettings.WorldView && !(WeaponArts.Of(combat) is WeaponArts w && w.AimShown>0)){viewed=GameSettings.WorldView;view.fieldOfView=viewed;}
+        if(viewed!=GameSettings.WorldView && !(Arts is WeaponArts w && w.AimShown>0)){viewed=GameSettings.WorldView;view.fieldOfView=viewed;}
         float world=Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f),own=Mathf.Tan(GameSettings.ViewLens*Mathf.Deg2Rad*.5f);
         float k=world/own;
         transform.localScale=new Vector3(k,k,1)*Near;
@@ -258,15 +259,31 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         rest=FirstPersonPose.Mix(rest,h.guard,Mathf.SmoothStep(0,1,guard));
         rest=FirstPersonPose.Mix(rest,h.sprint,Mathf.SmoothStep(0,1,sprint));
         OffHand(ref rest,up);
+        if(sprint>0 && !h.joined){float beat=motion.Pump*sprint*(h.fists?.030f:.008f);rest.grip+=new Vector3(-beat*.35f,beat*.55f,beat);rest.off+=new Vector3(-beat*.35f,-beat*.55f,-beat);}
         Actions(ref rest,dt);
         // The hold drifts to where it is wanted as a weight does; a strike is played as it is written.
         if(!calmSet){calm=rest;calmSet=true;}
         float k=1-Mathf.Exp(-quick*(combat.Guarding?1.7f:1)*dt);calm=FirstPersonPose.Mix(calm,rest,k);
         if(a!=strike || a!=null && combat.Progress<entered-.02f)Follow(a);
         var pose=calm;
-        if(a!=null){pose=Strike(a,rest);pose=Offhanded(pose,rest);calm=pose;}
+        if(a!=null){pose=Strike(a,rest);pose=Offhanded(pose,rest);Clear(ref pose);calm=pose;}
         else if(combat.Victim!=null)pose=calm=FromBody(rest);
         return pose;
+    }
+    // One hand makes room for the other: what crosses the view passes over it, not through it.
+    void Clear(ref FirstPersonPose p)
+    {
+        if(Held.joined || move.kind==FirstPersonMove.Kind.Body || move.kind==FirstPersonMove.Kind.Bash)return;
+        bool leftBlow=move.left || strike.source==StrikeSource.LeftHand;
+        if(leftBlow)
+        {
+            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.10f,p.off.x));p.grip+=new Vector3(.055f,-.11f,-.05f)*k;
+        }
+        else
+        {
+            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,-.09f,p.grip.x));bool big=off.shown && combat.Contact.Shielding;
+            p.off+=(big?new Vector3(-.075f,-.115f,.02f):new Vector3(-.065f,-.135f,-.05f))*k;
+        }
     }
     // The other hand's load stays its own through a strike of the weapon hand.
     FirstPersonPose Offhanded(FirstPersonPose pose,in FirstPersonPose rest)
@@ -361,7 +378,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 }
                 else FirstPersonArms.Shape(L,shape);
                 // The hand under a crossbow lies along its side: it holds it up, it does not grip it.
-                if(h.bow)for(int d=1;d<5;d++){L.want[d,1]*=.7f;L.want[d,2]*=.35f;}
+                if(h.bow)for(int d=1;d<5;d++){L.want[d,1]*=.42f;L.want[d,2]*=.2f;}
                 Settle(ref lw,ref lh,dt);Arm(L,lw,lh,half,dt);
             }
             else yielded=Quaternion.identity;
@@ -429,7 +446,9 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             if(over>0)
             {
                 var axis=Vector3.Cross(lh*L.fingers,lw-L.elbowAt).normalized;float best=float.MaxValue;
-                float t=combat.PoseProgress;float most=strike!=null && t>strike.active.x && t<strike.active.y?14:62;
+                float t=combat.PoseProgress;float most=62;
+                // Given back before the blow lands and taken again after it, never during it: the edge would run backwards.
+                if(strike!=null)most=Mathf.Lerp(62,22,Mathf.Min(Mathf.SmoothStep(0,1,Mathf.InverseLerp(strike.active.x-.24f,strike.active.x-.06f,t)),1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(strike.active.y+.02f,strike.active.y+.2f,t))));
                 for(int i=0;i<=8;i++)
                 {
                     float w=Mathf.Min(over,most)*i/8;var q=Quaternion.AngleAxis(w,axis);
@@ -438,7 +457,9 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 }
             }
         }
-        yielded=Quaternion.Slerp(yielded,want,1-Mathf.Exp(-18*dt));
+        // While the blow can land it stays as it is: giving way then would run the edge backwards.
+        bool lands=strike!=null && combat.PoseProgress>strike.active.x-.03f && combat.PoseProgress<strike.active.y+.02f;
+        if(!lands)yielded=Quaternion.Slerp(yielded,want,1-Mathf.Exp(-27*dt));
         up=yielded*up;front=yielded*front;hand=yielded*hand;wrist=grip+yielded*(wrist-grip);
     }
     // The free hand goes from what it held to what it holds next; it is never there at once.
@@ -510,7 +531,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     // A shield stands in front of the fist that holds the bar on its back.
     static void PinShield(Copy c,Vector3 grip,Vector3 up,Vector3 front)
     {
-        var seat=GripSeat.Of(c.item);var hold=Quaternion.LookRotation(Vector3.ProjectOnPlane(front,up).normalized,up);
+        var seat=c.seat;var hold=Quaternion.LookRotation(Vector3.ProjectOnPlane(front,up).normalized,up);
         var q=hold*seat.turn;c.shown.localRotation=q;c.shown.localScale=Vector3.one;c.shown.localPosition=grip-q*seat.core+(seat.upright?Vector3.zero:hold*Vector3.forward*.05f);
     }
     float[] bar;
@@ -543,6 +564,8 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     }
 
     // ---- What is in the hands ---------------------------------------------------------------------------------------------------------
+    // Asked for every frame, and most weapons have none: in the editor GetComponent leaves garbage each time it finds nothing.
+    WeaponArts Arts=>combat && combat.TryGetComponent<WeaponArts>(out var a)?a:null;
     static void Unshadowed(Renderer[] parts){if(parts!=null)foreach(var r in parts)r.shadowCastingMode=ShadowCastingMode.Off;}
     void Equip(bool show)
     {
@@ -550,7 +573,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         var blade=combat && combat.Weapon && contact!=null?contact.Model:null;
         // What was in the hand goes down out of the picture before the next thing comes up. A blow does not wait for it.
         bool other_=main.source!=blade || !blade && main.shown;
-        if(other_ && main.shown && show && combat.Attack==null && stow<1)stow=Mathf.MoveTowards(stow,1,Time.deltaTime/.12f);
+        bool lowering=other_ && main.shown && show && combat.Attack==null && stow<1;
+        if(lowering)
+        {
+            // The next weapon is measured while the last one goes down, so that the frame that takes it up has less to do.
+            if(stow==0 && blade && FistPiece(combat.Weapon)=="")FirstPersonGrip.Of(combat.Weapon,blade,blade.InverseTransformDirection(bodyHands.Fingers(1)),ViewHandlings.Of(combat).most);
+            stow=Mathf.MoveTowards(stow,1,Time.deltaTime/.12f);
+        }
         else if(other_)
         {
             stow=0;joinShown=0;Drop(main);main.source=blade;
@@ -559,12 +588,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         }
         else if(stow>0){stow=0;put=Mathf.Max(put,.5f);}
         if(!other_ && combat && show){var now=ViewHandlings.Of(combat);if(now!=Held)Held=now;}
-        var arts=combat?WeaponArts.Of(combat):null;
+        var arts=Arts;
         var second=combat && combat.Weapon && combat.Weapon.paired && arts?arts.Twin:null;
         if(second && !second.gameObject.activeInHierarchy)second=null;
-        if(twin.source!=second || !second && twin.shown){Drop(twin);twin.source=second;if(second){Take(twin,combat.Weapon,0);putOff=1;}}
+        // The other hand takes nothing new while it still helps the old weapon down.
+        if(!lowering && (twin.source!=second || !second && twin.shown)){Drop(twin);twin.source=second;if(second){Take(twin,combat.Weapon,0);putOff=1;}}
         var other=contact!=null?contact.OffModel:null;
-        if(off.source!=other || !other && off.shown){Drop(off);off.source=other;if(other){Take(off,contact.OffItem,0);putOff=1;}}
+        if(!lowering && (off.source!=other || !other && off.shown)){Drop(off);off.source=other;if(other){Take(off,contact.OffItem,0);putOff=1;}}
         if(main.shown)main.shown.gameObject.SetActive(show);
         if(twin.shown)twin.shown.gameObject.SetActive(show && !OffAway);
         if(off.shown)off.shown.gameObject.SetActive(show && !OffAway);
@@ -573,7 +603,8 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     }
     void Take(Copy c,ItemDefinition item,int hand)
     {
-        c.item=item;
+        c.item=item;c.seat=GripSeat.Of(item);
+        if(c==main && FistPiece(item)!="")return;
         bool light=c.source.GetComponent<LightSource>();
         if(light)LightSource.Display=true;
         try{c.shown=Instantiate(c.source,transform,false);}
@@ -595,19 +626,22 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         c.flame=c.shown.GetComponent<LightSource>();
         if(c.flame)c.flame.carried=true;
     }
+    Vector3 flameFrom;
     // A bow's string is drawn here as it is on the body, and a carried flame burns as it does there.
     void Cord()
     {
         if(main.shown && main.source && main.shown.TryGetComponent<LineRenderer>(out var shown) && main.source.TryGetComponent<LineRenderer>(out var cord))
         {
-            shown.widthMultiplier=cord.widthMultiplier*Near*.45f;
-            for(int i=0;i<shown.positionCount && i<cord.positionCount;i++)shown.SetPosition(i,cord.GetPosition(i));
+            shown.widthMultiplier=cord.widthMultiplier*Near*.30f;
+            for(int i=0;i<shown.positionCount && i<cord.positionCount;i++)shown.SetPosition(i,i==1 && !Held.joined?Pulled(cord):cord.GetPosition(i));
         }
         Nock();
         if(off.flame)
         {
-            var real=off.source.GetComponent<LightSource>();
-            off.flame.Set(real && real.Lit);off.flame.Feed();
+            bool lit=off.source && off.source.TryGetComponent<LightSource>(out var real) && real.Lit;
+            off.flame.Set(lit);
+            var here=view.transform.position;var went=here-flameFrom;flameFrom=here;
+            off.flame.Feed(went.sqrMagnitude<1?went*.88f:default);
         }
     }
 }

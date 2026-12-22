@@ -18,7 +18,7 @@ def skin_mat():
     iv = nt.nodes.new('ShaderNodeInvert'); nt.links.new(k.outputs[1], iv.inputs[1]); nt.links.new(iv.outputs[0], b.inputs['Roughness']); return m
 
 def main():
-    s = setup(samples=64); arm = Arm(); V, F, tags = build_mesh(arm); names, W = weights(arm, V, tags)
+    s = setup(samples=64); arm = Arm(); V, F, tags, V0 = build_calm(arm); names, W = weights(arm, V, tags)
     with bpy.data.libraries.load(os.path.join(HERE, 'Arms.blend')) as (src, dst): dst.meshes = ['Arms']
     me0 = dst.meshes[0]; nv = len(me0.vertices) // 2; assert nv == len(V)
     import bmesh
@@ -40,6 +40,12 @@ def main():
     if 'arm' in a:
         s.render.resolution_x, s.render.resolution_y = 1600, 520
         sheet(shoot(V, [((0, 0, -80), d, (0, 1, 0) if abs(d[1]) < .5 else (-1, 0, 0), 560) for d in ((0, 1, 0), (0, -1, 0), (-1, .1, 0))], 'b'), 1, os.path.join(HERE, 'Review', 'lit_arm.png'))
+    if 'bend' in a:         # hand 75 degrees back and 75 to the palm, helper at half, hard light from the side
+        s.render.resolution_x, s.render.resolution_y = 1000, 700; p = []
+        for fx in (-75, 75):
+            H = rot((1, 0, 0), fx); r = curl(arm, 56, 72, 36); r.update(thumb(arm, r, (10, -22, 40), (20, 34))); r.update({'Hand': H, 'WristHelp': half(np.eye(3), H)})
+            p += shoot(pose(arm, V, names, W, r), [((0, 0, -40), (-1, .35, 0), (0, 1, 0), 300), ((0, 0, -40), (-.3, 1, -.5), (0, 0, 1), 300)], 'n%d' % (fx > 0))
+        sheet(p, 2, os.path.join(HERE, 'Review', 'lit_bend.png'))
     if 'grip' in a:
         s.render.resolution_x, s.render.resolution_y = 1000, 1000
         Q = pose(arm, V, names, W, thumb(arm, curl(arm, 56, 72, 36), (10, -22, 40), (20, 34)))

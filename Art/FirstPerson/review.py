@@ -128,7 +128,9 @@ def main():
     args = sys.argv[sys.argv.index('--') + 1:]; what = args[0]; high = 'high' in args
     R = os.path.join(HERE, 'Review'); os.makedirs(R, exist_ok=True)
     s = setup(); arm = Arm()
-    V, F, tags = build_mesh(arm); names, W = weights(arm, V, tags)
+    V, F, tags, V0 = build_calm(arm); mv = ((V - V0) * nrm(np.c_[V0[:, :2], 0 * V0[:, 2]])).sum(1)
+    for a_, b_ in ((-300, -200), (-200, -120), (-120, -50), (-50, 0), (0, 36)): q_ = mv[(V0[:, 2] > a_) & (V0[:, 2] < b_)]; print('moved outwards mm at z', a_, b_, np.percentile(q_, [0, 10, 50, 90, 100]).round(1))
+    names, W = weights(arm, V, tags)
     print('quads', len(F), 'tris', len(F) * 2, 'verts', len(V))
     # honesty checks
     a_, b_, c_ = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
@@ -192,12 +194,17 @@ def main():
         sheet(ps, 3, os.path.join(R, 'elbow.png'))
     if what in ('wrist', 'all'):
         s.render.resolution_x, s.render.resolution_y = 760, 560; ps = []
-        for k, (fx, rl) in enumerate(((50, 0), (-50, 0), (0, 80), (0, -80))):
-            r = {'Hand': rot((0, 0, 1), rl) @ rot((1, 0, 0), fx), 'ForearmTwist': rot((0, 0, 1), rl * .55)}
+        for k, (fx, rl) in enumerate(((75, 0), (-75, 0), (0, 80), (-60, 50))):
+            H = rot((0, 0, 1), rl) @ rot((1, 0, 0), fx); T_ = rot((0, 0, 1), rl * .55)
+            r = {'Hand': H, 'ForearmTwist': T_, 'WristHelp': half(T_, H)}
             Q = pose(arm, V, names, W, r)
             vs = [((0, 0, -15), (-1, .2, 0), (0, 1, 0), 330), ((0, 0, -15), (.2, 1, 0), (-1, 0, 0), 330), ((0, 0, -15), (1, .2, 0), (0, 1, 0), 330)]
             ps += shoot(what, Q, F, vs, 3, 'w%d' % k)
         sheet(ps, 3, os.path.join(R, 'wrist.png'))
+
+def half(A, B):
+    """slerp(A, B, 1/2)"""
+    return np.array((Matrix(A).to_quaternion().slerp(Matrix(B).to_quaternion(), .5)).to_matrix())
 
 def cylinder(c, axis, r, L):
     n = nrm(np.array(axis, float)); a = nrm(np.cross(n, (0, 0, 1))); b = np.cross(n, a); V = []; F = []

@@ -95,8 +95,8 @@ public static class ViewHandlings
     Haft=new(){name="haft",joined=true,weight=.8f,gap=.17f,arc=.22f,slant=14,offRoll=20,most=.0175f,rise=22,
         low=P(.155f,-.185f,.49f, -.20f,.54f,.82f, -.60f,-.52f,.55f),
         ready=P(.145f,-.115f,.50f, -.22f,.68f,.70f, -.66f,-.34f,.68f),
-        guard=P(.18f,-.060f,.42f, -.82f,.54f,.18f, .24f,.02f,.96f),
-        sprint=P(.20f,-.205f,.42f, .26f,.80f,.54f, -.7f,-.05f,.7f)},
+        guard=P(.205f,-.105f,.50f, -.80f,.40f,.44f, .40f,-.02f,.92f),
+        sprint=P(.20f,-.205f,.44f, .08f,.66f,.75f, -.7f,-.05f,.7f)},
     Spear=new(){name="spear",joined=true,weight=.5f,gap=-.25f,seat=-.20f,arc=.16f,reach=.15f,slant=26,offSlant=20,roll=-42,offRoll=-128,most=.0160f,rise=4,
         low=P(.225f,-.225f,.33f, -.38f,.16f,.91f, -.1f,-.98f,.15f),
         ready=P(.215f,-.180f,.33f, -.36f,.17f,.92f, -.1f,-.98f,.15f),
@@ -108,36 +108,36 @@ public static class ViewHandlings
         guard=P(.21f,-.12f,.42f, -.62f,.60f,.50f, .1f,-.6f,.8f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.25f,-.23f,.42f, -.18f,.60f,.78f, -.2f,-.8f,.5f)},
     Staff=new(){name="staff",weight=.4f,arc=.20f,slant=10,most=.0165f,rise=20,
-        low=P(.255f,-.215f,.50f, -.05f,.95f,.30f, -.55f,-.2f,.8f),
-        ready=P(.235f,-.165f,.50f, -.10f,.95f,.30f, -.55f,-.2f,.8f),
-        guard=P(.17f,-.10f,.43f, -.55f,.82f,.14f, .2f,.0f,.97f).L(-.20f,-.22f,.38f, .35f,.85f,.1f, .25f,.35f,.9f),
-        sprint=P(.26f,-.22f,.42f, .06f,.86f,.50f, -.5f,-.2f,.8f)},
+        low=P(.255f,-.225f,.50f, -.14f,.60f,.79f, -.55f,-.6f,.5f),
+        ready=P(.235f,-.175f,.50f, -.20f,.62f,.76f, -.55f,-.55f,.6f),
+        guard=P(.19f,-.12f,.47f, -.66f,.55f,.51f, .3f,-.3f,.9f).L(-.20f,-.22f,.38f, .35f,.85f,.1f, .25f,.35f,.9f),
+        sprint=P(.26f,-.22f,.44f, .02f,.62f,.78f, -.5f,-.5f,.6f)},
     StaffTwo=new(){name="stafftwo",joined=true,weight=.5f,gap=.34f,arc=.20f,slant=14,offRoll=20,most=.0165f,rise=20,
-        low=P(.17f,-.165f,.49f, -.12f,.88f,.45f, -.6f,-.3f,.7f),
-        ready=P(.155f,-.105f,.49f, -.26f,.91f,.32f, -.6f,-.25f,.75f),
-        guard=P(.19f,-.055f,.42f, -.80f,.58f,.16f, .22f,.02f,.97f),
-        sprint=P(.20f,-.16f,.42f, .16f,.86f,.48f, -.6f,-.1f,.75f)},
+        low=P(.17f,-.175f,.49f, -.18f,.60f,.78f, -.6f,-.5f,.5f),
+        ready=P(.155f,-.125f,.50f, -.27f,.62f,.74f, -.6f,-.45f,.6f),
+        guard=P(.205f,-.105f,.50f, -.78f,.44f,.45f, .36f,-.1f,.92f),
+        sprint=P(.20f,-.17f,.44f, .08f,.64f,.76f, -.6f,-.3f,.65f)},
     Bow=new(){name="bow",bow=true,weight=.25f,slant=6,most=.0165f,arc=.18f,
-        low=P(.235f,-.225f,.50f, -.28f,.90f,.34f, -.2f,-.3f,.93f),
-        ready=P(.20f,-.165f,.52f, -.20f,.95f,.22f, -.15f,-.22f,.96f),
+        low=P(.215f,-.225f,.50f, -.28f,.90f,.34f, .52f,-.15f,.84f),
+        ready=P(.185f,-.165f,.52f, -.20f,.95f,.22f, .50f,-.10f,.86f),
         guard=P(.12f,-.10f,.50f, -.35f,.93f,.10f, 0,-.1f,.99f),
-        sprint=P(.24f,-.205f,.47f, -.45f,.70f,.55f, -.3f,-.5f,.8f)},
+        sprint=P(.24f,-.205f,.47f, -.45f,.70f,.55f, .45f,-.35f,.8f)},
     Crossbow=new(){name="crossbow",joined=true,bow=true,weight=.55f,gap=-.22f,seat=float.NaN,slant=30,offSlant=14,roll=-48,offRoll=-138,most=.018f,arc=.14f,
         low=P(.150f,-.215f,.32f, -.22f,.12f,.96f, 0,-1,.1f),
         ready=P(.135f,-.170f,.33f, -.16f,.10f,.98f, 0,-1,.1f),
         guard=P(.12f,-.17f,.34f, -.45f,.45f,.77f, 0,-1,.4f),
         sprint=P(.19f,-.23f,.34f, -.55f,.35f,.76f, -.1f,-.9f,.4f)},
     Fists=new(){name="fists",fists=true,weight=.05f,arc=.2f,reach=.2f,most=.016f,
-        low=P(.24f,-.44f,.30f, -.15f,.75f,.6f, -.1f,-.55f,.8f).L(-.24f,-.45f,.30f, .15f,.75f,.6f, .1f,-.55f,.8f),
+        low=P(.225f,-.232f,.45f, -.55f,.62f,.45f, -.25f,-.35f,.9f).L(-.230f,-.242f,.45f, .55f,.62f,.45f, .25f,-.35f,.9f),
         ready=P(.150f,-.165f,.38f, -.88f,.44f,-.16f, -.14f,.56f,.80f).L(-.140f,-.150f,.43f, .88f,.44f,-.16f, .14f,.56f,.80f),
         guard=P(.105f,-.115f,.34f, -.84f,.50f,-.22f, -.12f,.66f,.72f).L(-.105f,-.108f,.38f, .84f,.50f,-.22f, .12f,.66f,.72f),
-        sprint=P(.20f,-.24f,.36f, -.35f,.90f,.1f, -.2f,.1f,.95f).L(-.20f,-.25f,.36f, .35f,.90f,.1f, .2f,.1f,.95f)},
-    // Claws on a grip in one hand, the other a fist.
-    Claw=new(){name="claw",weight=.12f,arc=.22f,reach=.14f,seat=.046f,slant=18,most=.0155f,
-        low=P(.225f,-.245f,.44f, -.30f,.55f,.78f, -.6f,-.6f,.3f).L(-.24f,-.45f,.30f, .15f,.75f,.6f, .1f,-.55f,.8f),
-        ready=P(.185f,-.185f,.43f, -.30f,.62f,.72f, -.68f,-.45f,.45f).L(-.140f,-.150f,.43f, .88f,.44f,-.16f, .14f,.56f,.80f),
-        guard=P(.12f,-.13f,.38f, -.70f,.70f,.14f, .3f,.15f,.94f).L(-.105f,-.108f,.38f, .84f,.50f,-.22f, .12f,.66f,.72f),
-        sprint=P(.225f,-.205f,.41f, -.30f,.42f,.86f, -.5f,-.8f,.2f).L(-.20f,-.25f,.36f, .35f,.90f,.1f, .2f,.1f,.95f)},
+        sprint=P(.19f,-.205f,.41f, -.35f,.90f,.1f, -.2f,.1f,.95f).L(-.19f,-.21f,.41f, .35f,.90f,.1f, .2f,.1f,.95f)},
+    // A pickaxe: held low on its haft like a mace, however the body holds it.
+    Pick=new(){name="pick",weight=.45f,arc=.2f,reach=.12f,seat=-.12f,slant=16,most=.0165f,
+        low=P(.225f,-.265f,.44f, -.42f,.72f,.55f, -.35f,-.35f,.85f),
+        ready=P(.205f,-.225f,.46f, -.36f,.80f,.48f, -.40f,-.30f,.86f),
+        guard=P(.17f,-.20f,.44f, -.72f,.62f,.30f, .1f,.0f,.98f),
+        sprint=P(.23f,-.25f,.43f, -.45f,.68f,.58f, -.35f,-.35f,.85f)},
     // Things carried in the hand that are not swung as a rule: a wand, a chime, a symbol, an orb, a book.
     Charm=new(){name="charm",weight=.1f,slant=24,most=.014f,arc=.18f,reach=.14f,
         low=P(.225f,-.245f,.46f, -.16f,.60f,.78f, -.55f,-.6f,.4f),
@@ -145,11 +145,12 @@ public static class ViewHandlings
         guard=P(.13f,-.10f,.42f, -.52f,.82f,.2f, .1f,.1f,.98f).L(-.18f,-.20f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.23f,-.21f,.44f, -.2f,.50f,.85f, -.45f,-.7f,.4f)};
 
+
     // What the other hand carries.
     public static readonly FirstPersonPose
         ShieldLow=default(FirstPersonPose).Left(new Vector3(-.285f,-.270f,.47f),new Vector3(.10f,.97f,-.1f),new Vector3(-.42f,.0f,.90f)),
         ShieldReady=default(FirstPersonPose).Left(new Vector3(-.275f,-.235f,.47f),new Vector3(.12f,.98f,-.06f),new Vector3(-.30f,.05f,.95f)),
-        ShieldGuard=default(FirstPersonPose).Left(new Vector3(-.125f,-.155f,.46f),new Vector3(.08f,.99f,-.10f),new Vector3(-.04f,.08f,.99f)),
+        ShieldGuard=default(FirstPersonPose).Left(new Vector3(-.165f,-.215f,.49f),new Vector3(.10f,.92f,.37f),new Vector3(-.06f,-.36f,.93f)),
         ShieldBash=default(FirstPersonPose).Left(new Vector3(-.03f,-.095f,.66f),new Vector3(.05f,.97f,.20f),new Vector3(.05f,-.12f,.99f)),
         Torch=default(FirstPersonPose).Left(new Vector3(-.255f,-.190f,.50f),new Vector3(-.06f,.97f,.22f),new Vector3(.45f,-.1f,.88f)),
         Lantern=default(FirstPersonPose).Left(new Vector3(-.255f,-.045f,.50f),new Vector3(.95f,.10f,.10f),new Vector3(.05f,.12f,.98f)),
@@ -163,7 +164,7 @@ public static class ViewHandlings
         ["MovesGreatsword"]=Great,["MovesZweihander"]=Great,["MovesColossal"]=Great,
         ["MovesBattleaxe"]=Haft,["MovesWarhammer"]=Haft,["MovesMaceTwo"]=Haft,["MovesScythe"]=Haft,
         ["MovesSpear"]=Spear,["MovesSpearOne"]=SpearOne,["MovesStaff"]=Staff,["MovesStaffTwo"]=StaffTwo,
-        ["MovesLongbow"]=Bow,["MovesCrossbow"]=Crossbow,["MovesFist"]=Fists,["MovesClaws"]=Claw,["Boxing"]=Fists,
+        ["MovesLongbow"]=Bow,["MovesCrossbow"]=Crossbow,["MovesFist"]=Fists,["MovesClaws"]=Fists,["Boxing"]=Fists,
     };
     // Asked every frame: the answer is kept until the style, the weapon or the grip changes (a name is a new string each time it is read).
     static (Object style,ItemDefinition weapon,bool two) askedOf;static ViewHandling answer;
@@ -181,6 +182,7 @@ public static class ViewHandlings
         // The brace sets keep the weapon hand beside a shield held in both arms.
         if(style.EndsWith("Brace"))return Sword;
         if(w.equippedModel && w.equippedModel.name.Contains("Rapier") && !c.HeldTwoHanded)return Rapier;
+        if(w.name.StartsWith("Pick"))return c.HeldTwoHanded?Haft:Pick;
         if(byStyle.TryGetValue(style,out var h))return h;
         return w.weapon switch
         {
@@ -215,7 +217,7 @@ public readonly struct FirstPersonMove
         ["SlideCut"]=C(181,95,90,0,-.07f),["SideCutR"]=C(182),["SideCutL"]=C(9),["RunCut"]=C(217,110,85),["RiposteCut"]=C(229,85,85),
         ["RetreatCut"]=C(217,85,80),["PunishCut"]=C(235,110,75),["DownStrike"]=C(280,100,56),["BackSlash"]=C(128,100,92),["AirCleave"]=C(278,108,60),
         ["TwoOverhead"]=C(257,125,60),["TwoDiagonal"]=C(222,115,82),["TwoRising"]=C(38,100,82,0,-.03f),["TwoPlunge"]=T(0,-.02f),["TwoWheel"]=C(186,115,95),["TwoWheelBack"]=C(-10,105,95),["TwoCrush"]=C(260,130,62),["StaffJab"]=T(),["StaffSwingR"]=C(187,100,88),["StaffSwingL"]=C(-14,95,88),["StaffSweep"]=C(182,100,90,0,-.07f),["StaffDrive"]=T(0,.02f),["TwoFlow"]=C(188,105,95),
-        ["Stab"]=T(),["Lunge"]=T(0,.01f),["LungeThrust"]=T(0,.01f),
+        ["Stab"]=T(),["Lunge"]=T(0,.01f,.6f),["LungeThrust"]=T(0,.01f,1),
         ["Jab"]=F(true,0,0),["Cross"]=F(false,0,0),["Hook"]=F(true,0,.26f),["RightHook"]=F(false,180,.26f),["Uppercut"]=F(false,90,.24f),["Haymaker"]=F(false,200,.32f),
         ["Overhand"]=F(false,270,.24f),["StepInUppercut"]=F(false,90,.24f),["StepHookR"]=F(false,180,.26f),["StepHookL"]=F(true,0,.26f),["SlipHookR"]=F(false,180,.24f),
         ["SlipHookL"]=F(true,0,.24f),["RisingUppercut"]=F(false,90,.28f),["RisingPower"]=F(false,90,.30f),["RiposteCross"]=F(false,0,0),["RetreatJab"]=F(true,0,0),
@@ -263,12 +265,15 @@ public readonly struct FirstPersonMove
                 float turn=Run(t,-back*.45f,-back,-back*.60f,0,through*.62f,through,through*.9f);
                 // A backhand is led by the hand: the arm opens from the elbow and the blade trails it, coming level with it only as it ends.
                 float open=travel.x>0?travel.x*(h.joined?.55f:1):0;
-                turn=Mathf.Lerp(turn,Run(t,-back*.45f,-back,-back*.72f,-30,through*.12f,through*.45f,through*.4f),open);
+                turn=Mathf.Lerp(turn,Run(t,-back*.45f,-back,-back*.72f,-30,through*.18f,through*.62f,through*.58f),open);
                 // The hand goes ahead of the point on the way in and is overtaken by it: weight at the end of an arm.
                 float hand=Mathf.Lerp(Run(t,-.35f,-1,-.42f,.12f,.62f,.86f,.72f),Run(t,-.35f,-1,-.30f,.40f,.95f,1.15f,.95f),open);
                 float ahead=Run(t,0,-.55f,.45f,1,.75f,.30f,.15f);
                 var fwd=(Quaternion.AngleAxis(-h.rise*Mathf.Abs(travel.x),Vector3.right)*Vector3.forward);
                 fwd=Vector3.ProjectOnPlane(fwd,travel).normalized;
+                // A blow from above comes down across the view, not straight away behind the hands: it is seen as it lands.
+                float steep=Mathf.Clamp01((-travel.y-.5f)*2.2f);
+                if(steep>0){turn-=Run(t,0,0,8,17,17,10,0)*steep;fwd=Vector3.ProjectOnPlane(Quaternion.AngleAxis(-24*steep,Vector3.up)*fwd,travel).normalized;}
                 float r=turn*Mathf.Deg2Rad;
                 // Wound up it stands clear of the picture's lower edge; carried through it comes round level, so the blade and not its pommel
                 // is what is seen. The edge is the way the arc itself goes, wherever it has been bent.
@@ -284,7 +289,7 @@ public readonly struct FirstPersonMove
                 }
                 var up=Way(r);var edge=Way(r+.03f)-Way(r-.03f);
                 float middle=h.joined?.03f:.055f;
-                var centre=new Vector3(middle+x,-.155f+y,.45f);
+                var centre=new Vector3(middle+x+.055f*steep,-.155f+y+.035f*steep,.45f+.03f*steep);
                 pose.grip=centre+new Vector3(travel.x*h.arc*hand,travel.y*h.arc*(hand<0?travel.y>0?.38f:.95f:.46f)*hand,h.reach*ahead);
                 if(hand<0)pose.grip.y-=.055f*side*hand;
                 // A backhand opens the whole arm to its own side: the wrist cannot follow the blade round by itself.
@@ -293,7 +298,7 @@ public readonly struct FirstPersonMove
                 // A hand wound up beside the head is kept out to its own side, clear of the face.
                 if(!h.joined && hand<0)pose.grip.x=Mathf.Max(pose.grip.x,.06f-.1f*hand*(1-Mathf.Abs(travel.x)));
                 // Two hands bring an overhead blow right down before them: the arms go out at the foot of the picture and the weapon is seen over them.
-                if(h.joined && travel.y<-.5f && hand>.12f)pose.grip+=new Vector3(0,-.095f,.02f)*(-travel.y*Mathf.Clamp01((hand-.12f)/.7f));
+                if(h.joined && travel.y<-.5f && hand>.12f)pose.grip+=new Vector3(0,-.040f,.02f)*(-travel.y*Mathf.Clamp01((hand-.12f)/.7f));
                 pose.turn=FirstPersonPose.Turn(up,edge);
                 if(!h.joined && !h.pair)pose=Balance(pose,hand);
                 break;
@@ -306,6 +311,8 @@ public readonly struct FirstPersonMove
                 var aim=(new Vector3(x*.4f,y+.01f,1.55f)-Vector3.Lerp(from,to,.6f)).normalized;
                 pose.grip=push>=0?Vector3.Lerp(from,to,push):from+new Vector3(.03f,.03f,-.13f)*-push*deep;
                 float line=Run(t,.25f,.85f,1,1,1,.7f,.1f);
+                // A lunge starts from the hip and goes further than a stab.
+                if(curl>0)pose.grip+=push>=0?new Vector3(.02f,-.050f,-.03f)*(curl*(1-push))+new Vector3(-.01f,.012f,.055f)*(curl*push):new Vector3(.02f,-.050f,-.03f)*curl*(1+push*.2f);
                 var held=h.ready;
                 pose.turn=Quaternion.Slerp(held.turn,FirstPersonPose.Turn(aim,Vector3.down+new Vector3(-.5f,0,0)),line);
                 if(!h.joined && !h.pair)pose=Balance(pose,-push*.6f);

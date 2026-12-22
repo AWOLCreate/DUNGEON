@@ -115,10 +115,18 @@ public sealed class LightSource : MonoBehaviour
     // A light that is being fed (a toggled Mage's Light) does not run down: called each frame by whoever feeds it.
     public void Sustain(){if(rule!=null && rule.seconds>0 && Lit)Left=rule.seconds;}
     void LateUpdate(){if(!carried)Feed();}
-    // Adds this frame's share of flame where the head is now.
-    public void Feed()
+    static readonly ParticleSystem.Particle[] burning=new ParticleSystem.Particle[64];
+    // Adds this frame's share of flame where the head is now. carry: how far what is burning is taken along: seen from behind the hand that
+    // carries it, a flame left where it was lit is behind the eye before it is seen.
+    public void Feed(Vector3 carry=default)
     {
         if(!flame || !Lit)return;
+        if(carry!=default)
+        {
+            int n=flame.GetParticles(burning);
+            for(int i=0;i<n;i++)burning[i].position+=carry;
+            flame.SetParticles(burning,n);
+        }
         owed+=Time.deltaTime*32;
         var at=Point;
         while(owed>=1)

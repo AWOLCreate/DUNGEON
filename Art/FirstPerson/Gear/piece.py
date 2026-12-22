@@ -124,13 +124,15 @@ class Piece:
         if s.res != R: a = np.repeat(np.repeat(a, s.res // R, 0), s.res // R, 1)
         print('ao %.0f s' % (time.time() - t0)); return .30 + .70 * np.clip(a * 1.08, 0, 1)          # never quite black: what is covered at rest comes into view when a joint bends
     # ---- Blender objects. With right=True the right arm alone, in armlib's axes, for baking and pictures.
-    def object(s, name, right=False, V=None, N=None):
+    def object(s, name, right=False, V=None, N=None, side=None):
         V = s.V if V is None else V; N = s.N if N is None else N; slots = sorted({s.slots.get(p.mat, s.name) for p in s.parts}); mi = [slots.index(s.slots.get(s.parts[k].mat, s.name)) for k in s.own]
         if right: P = V / 1000; F = s.F; U = s.U; Q = N
         else:
             import build as AB
             a, b = AB.fbx(AB.unity(V, 1)), AB.fbx(AB.unity(V, -1)); n = len(V); d = N * np.array([-1, 1, 1]); P = np.vstack([a, b]); Q = np.vstack([d, d * np.array([-1, 1, 1])])
-            F = [f[::-1] for f in s.F] + [tuple(x + n for x in f) for f in s.F]; U = [u[::-1] for u in s.U] + list(s.U); mi = mi + mi
+            F = [f[::-1] for f in s.F] + [tuple(x + n for x in f) for f in s.F]; U = [u[::-1] for u in s.U] + list(s.U); mi = mi + mi; m_ = len(s.F)
+            if side == 'Right': P, Q, F, U, mi = P[:n], Q[:n], F[:m_], U[:m_], mi[:m_]
+            if side == 'Left': P, Q, F, U, mi = P[n:], Q[n:], [tuple(x - n for x in f) for f in F[m_:]], U[m_:], mi[m_:]
         me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F); me.uv_layers.new(name='UVMap'); me.uv_layers[0].data.foreach_set('uv', np.concatenate(U).astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.polygons.foreach_set('material_index', mi)
         for q in slots:          # the name must be exactly the slot's: Unity finds the material by it
             old = bpy.data.materials.get(q)
@@ -138,14 +140,15 @@ class Piece:
             m = bpy.data.materials.new(q); assert m.name == q; me.materials.append(m)
         me.update(); me.normals_split_custom_set_from_vertices([tuple(x) for x in Q]); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); s.slotnames = slots; return o
     # ---- files
-    def export(s, tint=None, scale=None):
+    def export(s, tint=None, scale=None, side=None):
         """tint: slot -> (hex colour) for materials whose map is neutral and takes the outfit's dye"""
         import build as AB
         os.makedirs(MAPS, exist_ok=True); sc = bpy.context.scene; tint = tint or {}
         half = lambda a: a if a.shape[0] <= 1024 else (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
         for k, a in s.maps.items():
+            if side: break
             a = half(a) if k != 'Normal' else a; f = os.path.join(MAPS, '%s_%s.png' % (s.name, k)); image(s.name + k, a, f, k != 'Color'); texture_meta(f, k)
-        o = s.object(s.name); G = axis_conversion(to_forward='-Z', to_up='Y').to_4x4(); ad = bpy.data.armatures.new('Rig'); ao = bpy.data.objects.new('Rig', ad); sc.collection.objects.link(ao); ao.matrix_world = G.inverted()
+        o = s.object(s.name, side=side); G = axis_conversion(to_forward='-Z', to_up='Y').to_4x4(); ad = bpy.data.armatures.new('Rig'); ao = bpy.data.objects.new('Rig', ad); sc.collection.objects.link(ao); ao.matrix_world = G.inverted()
         for q in bpy.context.selected_objects: q.select_set(False)
         bpy.context.view_layer.objects.active = ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
         for pre, sd in (('Right', 1), ('Left', -1)):
@@ -153,13 +156,14 @@ class Piece:
                 e = ad.edit_bones.new(pre + nme); e.head = Vector(AB.fbx(AB.unity(h, sd))); e.tail = Vector(AB.fbx(AB.unity(t, sd))); e.align_roll(Vector(AB.fbx(np.array(up, float) * np.array([sd, 1, 1]))).cross(e.tail - e.head))
                 if par: e.parent = ad.edit_bones[pre + par]
         bpy.ops.object.mode_set(mode='OBJECT'); n = len(s.V)
-        for off, pre in ((0, 'Right'), (n, 'Left')):
+        for off, pre in ((0, 'Right'), (0 if side else n, 'Left')):
             for i, nme in enumerate(s.base.names):
                 w = s.W[:, i]; nz = np.nonzero(w)[0]
                 if nme.endswith('Tip'): continue
                 vg = o.vertex_groups.new(name=pre + nme)
+                if side and pre != side: continue
                 for k in nz: vg.add([int(k) + off], float(w[k]), 'REPLACE')
-        o.parent = ao; md = o.modifiers.new('Rig', 'ARMATURE'); md.object = ao; o.matrix_world = G.inverted(); f = os.path.join(OUT, s.name + '.fbx'); AB.export(o, ao, f)
+        o.parent = ao; md = o.modifiers.new('Rig', 'ARMATURE'); md.object = ao; o.matrix_world = G.inverted(); f = os.path.join(OUT, s.name + ('_' + side if side else '') + '.fbx'); AB.export(o, ao, f)
         mats = {q: material(q, s.name, tint.get(q)) for q in s.slotnames}; model_meta(f, mats); bpy.data.objects.remove(o); bpy.data.objects.remove(ao); print('wrote', f, os.path.getsize(f) // 1024, 'KB'); return s
 
 GUID = lambda t: hashlib.md5(('Dungeon.FirstPersonGear.' + t).encode()).hexdigest()
@@ -168,7 +172,9 @@ def texture_meta(f, kind):
     src = src.replace('%GUID%', GUID(n)).replace('%SRGB%', '1' if kind == 'Color' else '0').replace('%TYPE%', '1' if nm else '0').replace('%SIZE%', '2048'); open(f + '.meta', 'w', newline='\n').write(src)
 def material(slot, piece, tint):
     n = slot if slot == piece else slot + '_' + piece.replace('Outfit_', ''); f = os.path.join(MAPS, n + '.mat'); src = open(os.path.join(HERE, 'material.txt')).read(); c = PT.rgb(tint) if tint else (1, 1, 1)
-    src = src.replace('%NAME%', n).replace('%COLOR%', GUID(piece + '_Color')).replace('%NORMAL%', GUID(piece + '_Normal')).replace('%MASK%', GUID(piece + '_Mask')).replace('%RGB%', 'r: %.4f, g: %.4f, b: %.4f' % tuple(c)); open(f, 'w', newline='\n').write(src)
+    src = src.replace('%NAME%', n).replace('%COLOR%', GUID(piece + '_Color')).replace('%NORMAL%', GUID(piece + '_Normal')).replace('%MASK%', GUID(piece + '_Mask')).replace('%RGB%', 'r: %.4f, g: %.4f, b: %.4f' % tuple(c))
+    if slot.startswith('Ember'): src = src.replace('  - _METALLICSPECGLOSSMAP', '  - _EMISSION\n  - _METALLICSPECGLOSSMAP').replace('_EmissionColor: {r: 0, g: 0, b: 0, a: 1}', '_EmissionColor: {r: 3.2, g: 1.2, b: 0.26, a: 1}').replace('m_LightmapFlags: 4', 'm_LightmapFlags: 2')
+    open(f, 'w', newline='\n').write(src)
     open(f + '.meta', 'w', newline='\n').write('fileFormatVersion: 2\nguid: %s\nNativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n' % GUID('mat.' + n)); return GUID('mat.' + n)
 def model_meta(f, mats):
     src = open(os.path.join(HERE, 'model.meta.txt')).read(); ext = ''.join('\n  - first:\n      type: UnityEngine:Material\n      assembly: UnityEngine.CoreModule\n      name: %s\n    second: {fileID: 2100000, guid: %s, type: 2}' % (k, g) for k, g in mats.items())
@@ -206,11 +212,21 @@ def curl(base, a, b, c, th=None):
         for p, q in zip(('Proximal', 'Intermediate', 'Distal'), (a, b, c)): r[f + p] = rot(hinge(base, f + p), q)
     if th: (x, y, z), ip = th; ax = nrm(np.array(THUMB_DIR[0])); u = base.B['ThumbProximal'][2]; h = np.cross(u, ax); r['ThumbProximal'] = rot(ax, z) @ rot(u, y) @ rot(h, x); r['ThumbIntermediate'] = rot(hinge(base, 'ThumbIntermediate'), ip[0]); r['ThumbDistal'] = rot(hinge(base, 'ThumbDistal'), ip[1])
     return r
+def half(a, b):
+    """half way from one turn to another, as the wrist's helper bone goes"""
+    q = Matrix(a.tolist()).to_quaternion().slerp(Matrix(b.tolist()).to_quaternion(), .5); return np.array(q.to_matrix())
 def bent(r, fx=0, roll=0, dev=0, elbow=0):
     r = dict(r)
     if fx or roll or dev: r['Hand'] = rot((0, 0, 1), roll * .5) @ rot((0, 1, 0), dev) @ rot((1, 0, 0), fx); r['ForearmTwist'] = rot((0, 0, 1), roll * .5)
+    if fx or roll or dev: r['WristHelp'] = half(r['ForearmTwist'], r['Hand'])
     if elbow: ax = -np.cross(arm_dir(0), (0, 0, 1)); r['LowerArm'] = rot(ax, elbow); r['ElbowHelp'] = rot(ax, elbow / 2)
     return r
+def tucked(p):
+    """how far the game pulls the skin in under this piece: the rule of FirstPersonWorn.Cover, read from the file so that the pictures show what the game does"""
+    B = p.base; little = np.array([n.startswith('Little') and 'Proximal' not in n for n in B.names])
+    if not (p.W[:, little] > .5).any(): return np.zeros(len(B.V))          # no fingers in it: the skin stays
+    helps = 'WristHelp' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../Assets/Scripts/FirstPersonWorn.cs'), encoding='utf8').read()
+    return 3.2 * B.W[:, [n == 'Hand' or n.startswith(('Thumb', 'Index', 'Middle', 'Ring', 'Little')) or (helps and n == 'WristHelp') for n in B.names]].sum(1)
 def light(loc, tgt, size, power):
     l = bpy.data.lights.new('l', 'AREA'); l.size = size; l.energy = power; o = bpy.data.objects.new('l', l); o.location = loc; bpy.context.scene.collection.objects.link(o); o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
 def to_bl(V): return np.stack([V[:, 0], V[:, 2], V[:, 1]], 1) / 1000.
@@ -238,7 +254,7 @@ class Studio:
         me.update(); me.normals_split_custom_set_from_vertices([tuple(x) for x in N[:, [0, 2, 1]]])
         if wire: q = o.copy(); q.data = me.copy(); bpy.context.scene.collection.objects.link(q); q.data.materials.clear(); k = bpy.data.materials.new('k'); k.use_nodes = True; k.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.01, .01, .01, 1); q.data.materials.append(k); md = q.modifiers.new('w', 'WIREFRAME'); md.thickness = .0004; md.use_even_offset = False
         if skin:
-            Q = pose(B, B.V, B.W, rots); sm = bpy.data.meshes.new('s'); sm.from_pydata(to_bl(Q).tolist(), [], (B.F[:, ::-1] if not B.flip else B.F).tolist()); sm.polygons.foreach_set('use_smooth', [True] * len(B.F)); m = bpy.data.materials.new('skin'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.75, .22, .16, 1) if grey else (.62, .38, .27, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .5; sm.materials.append(m); so = bpy.data.objects.new('s', sm); bpy.context.scene.collection.objects.link(so)
+            Q = pose(B, B.V - B.N * tucked(p)[:, None], B.W, rots); sm = bpy.data.meshes.new('s'); sm.from_pydata(to_bl(Q).tolist(), [], (B.F[:, ::-1] if not B.flip else B.F).tolist()); sm.polygons.foreach_set('use_smooth', [True] * len(B.F)); m = bpy.data.materials.new('skin'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.75, .22, .16, 1) if grey else (.62, .38, .27, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .5; sm.materials.append(m); so = bpy.data.objects.new('s', sm); bpy.context.scene.collection.objects.link(so)
         if cyl:
             c, ax, r, L = cyl; n = nrm(ax); a = nrm(np.cross(n, (0, 0, 1))); b = np.cross(n, a); q = np.arange(40) * 2 * np.pi / 40; ring = (a * np.cos(q)[:, None] + b * np.sin(q)[:, None]) * r; P = np.vstack([np.array(c) - n * L * .4 + ring, np.array(c) + n * L * .6 + ring]); cm = bpy.data.meshes.new('c'); cm.from_pydata(to_bl(P).tolist(), [], [(i, (i + 1) % 40, 40 + (i + 1) % 40, 40 + i) for i in range(40)]); m = bpy.data.materials.new('c'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.10, .13, .22, 1); cm.materials.append(m); co = bpy.data.objects.new('c', cm); bpy.context.scene.collection.objects.link(co)
     def shoot(s, tgt, frm, upv, size, persp=None):

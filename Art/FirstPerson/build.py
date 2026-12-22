@@ -25,7 +25,7 @@ def build(uv=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene; sc.unit_settings.scale_length = 1.0
     G = axis_conversion(to_forward='-Z', to_up='Y').to_4x4()
-    arm = Arm(); V, F, tags = build_mesh(arm); names, W = weights(arm, V, tags)
+    arm = Arm(); V, F, tags, V0 = build_calm(arm); names, W = weights(arm, V, tags)
     n = len(V)
     # Unity right arm is wound one way, the FBX mirror and the left arm's mirror each turn it over
     R = fbx(unity(V, 1)); L = fbx(unity(V, -1))
@@ -59,7 +59,7 @@ def build(uv=True):
             for k in nz: vg.add([int(k) + off], float(w[k]), 'REPLACE')
     ob.parent = ao; md = ob.modifiers.new('Rig', 'ARMATURE'); md.object = ao
     ob.matrix_world = G.inverted()
-    if uv: unwrap(ob, F, FR, FL, V, tags, arm, n)
+    if uv: unwrap(ob, F, FR, FL, V0, tags, arm, n)
     import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='SHORT_EDGE'); bm.to_mesh(me); bm.free()   # baked and exported with the same diagonals
     return arm, V, F, tags, ob, ao

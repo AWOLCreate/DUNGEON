@@ -33,13 +33,13 @@ def blur(R, kz, kt):
 
 class Base:
     def __init__(s):
-        key = hashlib.md5(open(armlib.__file__, 'rb').read()).hexdigest()[:10]
+        key = hashlib.md5(open(armlib.__file__, 'rb').read()).hexdigest()[:10] + 'c'
         cache = os.path.join(HERE, '_cache'); os.makedirs(cache, exist_ok=True); f = os.path.join(cache, key + '.npz')
         s.arm = armlib.Arm()
         if os.path.exists(f):
             z = np.load(f, allow_pickle=True); s.V, s.F, s.W, s.names, s.R = z['V'], z['F'], z['W'], list(z['names']), z['R']; s.lab = [tuple(x) for x in z['lab']]; s.tags = [tuple(x) for x in z['tags']]
         else:
-            t0 = time.time(); s.V, s.F, s.tags = armlib.build_mesh(s.arm); s.lab = armlib.build_mesh.labels; s.names, s.W = armlib.weights(s.arm, s.V, s.tags)
+            t0 = time.time(); s.V, s.F, s.tags, _ = armlib.build_calm(s.arm); s.lab = armlib.build_mesh.labels; s.names, s.W = armlib.weights(s.arm, s.V, s.tags)
             s.zz = np.arange(-540, 101, 4.); th = np.arange(96) * 2 * np.pi / 96; Z, T = np.meshgrid(s.zz, th, indexing='ij')
             o = np.stack([Z * 0, Z * 0, Z], -1).reshape(-1, 3); d = np.stack([np.sin(T), np.cos(T), Z * 0], -1).reshape(-1, 3)
             q = cast(lambda p: s.arm(p, 0), o, d, 0, 90, 46); s.R = np.linalg.norm(q - o, axis=1).reshape(Z.shape)
@@ -238,7 +238,7 @@ def buckle(at, n, along, w, l, mat, W, r=1.15, stack='buckle'):
     return [cord(np.array(P), r, mat, W, n, 6, True, stack=k), cord(np.array([np.asarray(at) - y * l * .5 + n * r * .9, np.asarray(at) + n * r * 1.5, np.asarray(at) + y * l * .56 + n * r * .9]), r * .72, mat, W, n, 6, stack=k + 't')]
 
 # ------------------------------------------------------------------ the glove
-def glove(base, mat, hem=-45, lift=None, lo=.7, hi=None, relax=14, th=1.3, keep=None, paint=None, name='glove', rim=None, inner=7., cut=None, coarse=True, hemmed=True):
+def glove(base, mat, hem=-45, lift=None, lo=.7, hi=None, relax=14, th=1.3, keep=None, paint=None, name='glove', rim=None, inner=7., cut=None, coarse=True, hemmed=True, stiff=None):
     """The skin's own faces from the fingertips back to the ring at z = hem, lifted and drawn smooth between lo and hi off the skin."""
     B = base; V0 = B.V; lab = B.lab
     if keep is None: keep = lambda l: (l[0] != 'arm' or l[1] > hem + .1) and not (l[0] == 'cap' and l[1] == 'arm')
@@ -267,6 +267,8 @@ def glove(base, mat, hem=-45, lift=None, lo=.7, hi=None, relax=14, th=1.3, keep=
         d = lap(X); X = X + np.where(edge, .0, .55)[:, None] * d
         if it % 3 == 2 or it >= relax - 2:
             f, g = B.arm.grad(X, 0); gn = nrm(g); X = X + gn * np.clip(np.maximum(lo - f, 0) - np.maximum(f - hi_, 0), -3, 3)[:, None]
+    if stiff is not None:       # under a plate the glove goes with the hand as the plate does, not with the wrist's helper. The skin still bends with the helper: it stays under only because FirstPersonWorn.Cover pulls it in (3.2 mm)
+        h, o = B.names.index('Hand'), [B.names.index(q) for q in ('WristHelp', 'ForearmTwist', 'LowerArm')]; t = smoothstep(stiff - 7, stiff + 4, V[:, 2]) * smoothstep(-.45, .05, N[:, 1]); W = W.copy(); mv = W[:, o] * t[:, None]; W[:, o] -= mv; W[:, h] += mv.sum(1)
     # islands: like the bare arm's
     import uvcut
     isl = [uvcut.island(l) if l[0] != 'arm' else ('back' if (l[2] <= 23 or l[2] >= 50) else 'palm') for l in L]

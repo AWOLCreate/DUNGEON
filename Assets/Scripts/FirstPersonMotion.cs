@@ -22,6 +22,7 @@ public sealed class FirstPersonMotion
     Spring place,lean,jarAt,jarTurn;
     Quaternion looked=Quaternion.identity;bool seen;Vector3 paced;float stride,bobbing,breath,air,rush;
     float fall;bool stood=true;
+    public float Pump;
     public Vector3 Move {get;private set;}
     public Vector3 Turn {get;private set;}        // degrees: pitch, yaw, roll
     // A jolt: metres a second and degrees a second given to the hands at once.
@@ -60,9 +61,11 @@ public sealed class FirstPersonMotion
         bobbing=Mathf.Lerp(bobbing,grounded?Mathf.Clamp01(pace/4)*(1-slide):0,1-Mathf.Exp(-7*dt));
         rush=Mathf.Lerp(rush,Mathf.InverseLerp(4.2f,6.2f,pace),1-Mathf.Exp(-6*dt));
         stride+=dt*Mathf.Lerp(5.6f,8.8f,Mathf.InverseLerp(1.5f,6.2f,pace))*(pace>.2f?1:0);
-        float b=bobbing*bob*(1-.7f*steady)*Mathf.Lerp(1,1.7f,rush);
+        float b=bobbing*bob*(1-.7f*steady)*Mathf.Lerp(1,3.1f,rush);
         var step=new Vector3(Mathf.Sin(stride)*.0062f,-Mathf.Abs(Mathf.Cos(stride))*.0074f+.0037f,Mathf.Sin(stride*2+.6f)*.0024f)*b;
         var rock=new Vector3(Mathf.Sin(stride*2-.5f)*.55f,Mathf.Sin(stride-.4f)*.75f,-Mathf.Sin(stride-.2f)*.9f)*b;
+        // Arms pump against each other in a run.
+        Pump=Mathf.Sin(stride)*b*Mathf.Clamp01(rush);
         breath+=dt*Mathf.Lerp(1.45f,2.5f,bobbing);
         float still=(1-.6f*bobbing)*(1-.5f*steady);
         step+=new Vector3(0,Mathf.Sin(breath)*.0021f,Mathf.Sin(breath*.5f+1)*.0010f)*still;
