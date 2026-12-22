@@ -35,3 +35,28 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 - **A new weapon** needs nothing here if its moveset is in `ViewHandlings.byStyle`. A new blow needs its clip's name in `FirstPersonMove.Table`.
 - **New gloves or sleeves**: a model on the arms' bones in `Resources/FirstPerson/Gear`, named for the worn model without "Model".
 - **Settings**: field of view and arms view (Controls), weapon sway and arm bob (Accessibility). The camera itself never moves for effect.
+- **What is worn on the fist** (cestus, gauntlet, claws) is a piece on the arms, `Gear/Fist_<Name>_Right`, not a copy of the weapon.
+- **The wrist** has a bone of its own between forearm and hand (`WristHelp`) that takes half the bend, so the skin goes round it in a curve.
+- **A cut runs out** with the edge turning down again (`ease` in `FirstPersonMove`). Held sideways to the end, the hand folds double.
+- **A full glove hides the hand under it.** The glove's own mesh must be readable, or it is taken for a fingerless one.
+
+## Looking at it and checking it
+
+`FirstPersonSheet.Run` takes pictures of any weapon in any state (`-only`, `-group key|all`, `-states idle walk sprint crouch guard light
+light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts dodge suits special hurt`, `-armour`, `-fov`, `-size`,
+`-outside`, `-measure`, `-singles`). `FirstPersonCheck` measures: `Combat` (the fight is the same with the view on, off and absent),
+`Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`.
+
+## Known limits
+
+- The left wrist of a two-handed weapon bends further than a real one for a moment during low sweeps and returning cuts.
+- At 30 frames a second a hand may be a few centimetres from where it is at 60: the arm follows its elbow of the frame before.
+- Taking up a weapon for the first time from empty hands closes the hand on it in one frame, about 20 ms on a busy machine.
+- Fist weapons are shown on the right hand only, as the body wears them.
+- The halberd only thrusts: that is its moveset, not the view's choice.
+- The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
+- Not tried in a built game, and not with two players.
+- Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 122 of 136 (the
+  two-handed left wrists, an arm's reach 1 to 5 cm past its limit with the spear, staff and fists, one or two frames at the end of a few
+  cuts), `Cost` 4 of 6 (first use of a weapon, and up to two small pieces of garbage a frame during blows), `Rates` 5 of 10 (run
+  before the last tuning).

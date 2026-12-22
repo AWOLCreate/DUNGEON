@@ -158,7 +158,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     void Follow(AttackDefinition a)
     {
         strike=a;if(a==null)return;
-        move=FirstPersonMove.Of(a);from=Shown;
+        move=FirstPersonMove.Of(a);from=last;
         // A blow is first seen a frame into itself: it is wound up from its very start all the same, so every frame rate shows the same swing.
         entered=combat.Progress<.15f?0:combat.Progress;turned=Quaternion.identity;
     }
@@ -269,31 +269,36 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         Actions(ref rest,dt);
         // The hold drifts to where it is wanted as a weight does; a strike is played as it is written.
         if(!calmSet){calm=rest;calmSet=true;}
-        float k=1-Mathf.Exp(-quick*(combat.Guarding?1.7f:1)*dt);calm=FirstPersonPose.Mix(calm,rest,k);
+        last=calm;float k=1-Mathf.Exp(-quick*(combat.Guarding?1.7f:1)*dt);calm=FirstPersonPose.Mix(calm,rest,k);
         if(a!=strike || a!=null && combat.Progress<entered-.02f)Follow(a);
         var pose=calm;
-        if(a!=null){pose=Strike(a,rest);pose=Offhanded(pose,rest);Clear(ref pose);calm=pose;}
-        else if(combat.Victim!=null)pose=calm=FromBody(rest);
+        if(a!=null)pose=calm=Offhanded(Strike(a,rest),rest);
+        else if(combat.Victim!=null)return calm=FromBody(rest);
+        Clear(ref pose,a!=null,dt);
         return pose;
     }
     // One hand makes room for the other: what crosses the view passes over it, not through it.
-    void Clear(ref FirstPersonPose p)
+    // It is laid over the hold and not part of it: it moves aside as the blow comes and back after it, never at once.
+    float cleared,clearedArm;FirstPersonPose last;
+    void Clear(ref FirstPersonPose p,bool blow,float dt)
     {
-        if(Held.joined || move.kind==FirstPersonMove.Kind.Body || move.kind==FirstPersonMove.Kind.Bash)return;
-        bool leftBlow=move.left || strike.source==StrikeSource.LeftHand;
-        if(leftBlow)
+        float hand=0,arm=0;bool big=off.shown && combat.Contact.Shielding;
+        if(blow && !Held.joined && move.kind!=FirstPersonMove.Kind.Body && move.kind!=FirstPersonMove.Kind.Bash)
         {
-            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.10f,p.off.x));p.grip+=new Vector3(.055f,-.11f,-.05f)*k;
+            if(move.left || strike.source==StrikeSource.LeftHand)arm=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.12f,.10f,p.off.x));
+            else
+            {
+                hand=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,-.09f,p.grip.x));
+                // The blade too, where it lies over on that side.
+                if(!Held.fists)hand=Mathf.Min(1.75f,hand+(off.shown || twin.shown?1.5f:.3f)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,-.22f,p.grip.x+(p.turn*Vector3.up).x*.42f)));
+            }
         }
-        else
-        {
-            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,-.09f,p.grip.x));bool big=off.shown && combat.Contact.Shielding;
-            // The blade too, where it lies over on that side.
-            if(!Held.fists)k=Mathf.Min(1.75f,k+(off.shown || twin.shown?1.5f:.3f)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,-.22f,p.grip.x+(p.turn*Vector3.up).x*.42f)));
-            // What stands tall in the hand is leaned out of the way as well.
-            if(off.shown && !big)p.offTurn=Quaternion.AngleAxis(20*k,Vector3.forward)*p.offTurn;
-            p.off+=(big?new Vector3(-.080f,-.140f,.01f):new Vector3(-.065f,-.135f,-.05f))*k;
-        }
+        cleared=Mathf.Lerp(cleared,hand,1-Mathf.Exp(-(hand>cleared?17:9)*dt));clearedArm=Mathf.Lerp(clearedArm,arm,1-Mathf.Exp(-(arm>clearedArm?22:9)*dt));
+        if(Held.joined)return;
+        p.grip+=new Vector3(.055f,-.11f,-.05f)*clearedArm;
+        // What stands tall in the hand is leaned out of the way as well.
+        if(off.shown && !big)p.offTurn=Quaternion.AngleAxis(20*cleared,Vector3.forward)*p.offTurn;
+        p.off+=(big?new Vector3(-.080f,-.140f,.01f):new Vector3(-.065f,-.135f,-.05f))*cleared;
     }
     // The other hand's load stays its own through a strike of the weapon hand.
     FirstPersonPose Offhanded(FirstPersonPose pose,in FirstPersonPose rest)
