@@ -90,6 +90,7 @@ public static class BossResumeCheck
     static GameObject Body(KistaWorld w)=>w.Colossus?w.Colossus.gameObject:w.King?w.King.gameObject:null;
     static Health Life(KistaWorld w)=>w.Colossus?w.Colossus.Brain.Life:w.King?w.King.Life:null;
     static string Phase(KistaWorld w)=>w.Colossus?w.Colossus.Now.ToString():w.King?w.King.Phase:"none";
+    static string Tune(KistaWorld w)=>Object.FindObjectsByType<IronColossusMusic>(FindObjectsSortMode.None).Where(m=>m.Loudness>0 || m.Playing!="").Select(m=>m.Playing).FirstOrDefault()??(w.King && w.King.Music && w.King.Music.Loudness>0?w.King.Music.Playing:"");
     static Vector3 Hall(KistaWorld w)=>w.Rooms[w.plan.boss].position;
     // Everything lying in and around the hall.
     static List<string> Spoils(KistaWorld w)=>Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(x=>x && !x.Claimed && x.gameObject.activeInHierarchy && w.InHall(x.transform.position,-1)).Select(x=>x.itemName).OrderBy(x=>x).ToList();
@@ -161,6 +162,7 @@ public static class BossResumeCheck
         if(!seen.fallen)
         {
             Ok(!w.plan.defeated && life && !life.IsDead && life.CurrentHealth==life.maxHealth,$"a fight not finished starts over: {Phase(w)}, {life?.CurrentHealth} of {life?.maxHealth}");
+            Ok(Tune(w)=="",$"and no music plays before it does ({Tune(w)})");
             yield break;
         }
         bool gone=Case=="carved" && seen.which=="hollowdeep";
@@ -169,6 +171,7 @@ public static class BossResumeCheck
         // Into the hall, right up to him, for a while.
         Put(Hall(w));foreach(var _ in Wait(6))yield return null;
         Ok(w.plan.defeated && !w.plan.awake && !w.HallSealed && (gone || life.IsDead && (Phase(w)=="Death" || Phase(w)=="Fallen")),$"walking into the hall wakes nothing ({Phase(w)})");
+        Ok(Tune(w)=="",$"no music for a boss already dead ({Tune(w)})");
         var now=Spoils(w);
         if(Case=="falling")Ok(now.Count>seen.loot || seen.which=="hollowdeep",$"rewards not yet laid when the game closed are laid now ({seen.loot} to {now.Count}: {string.Join(", ",now)})");
         else Ok(now.SequenceEqual(seen.names),$"his rewards lie there once, as they did ({now.Count} of {seen.loot}: {string.Join(", ",now)})");

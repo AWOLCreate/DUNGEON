@@ -306,7 +306,8 @@ public sealed class ShockRing:RoyalHazard
         r.radius=r.start=from*.55f;r.speed=speed;r.azure=azure;r.dust=0;
         if(spared!=null)foreach(var h in spared)r.struck.Add(h);
         Share("shock",s.id,centre,from,speed,azure?1:0);
-        SpellVisual.Wave(centre+Vector3.up*.04f,azure?new Color(.35f,.7f,1):new Color(.20f,.165f,.13f),s.reach,s.reach/speed*1.15f);
+        // In his first life it is only dust and shaken stone (SovereignDust); unbound, the azure runs in it.
+        if(azure)SpellVisual.Wave(centre+Vector3.up*.04f,new Color(.35f,.7f,1),s.reach,s.reach/speed*1.15f);
         return r;
     }
     protected override void Make(){ring=Line(transform,.42f,Veil);ring.transform.localPosition=Vector3.up*.06f;crest=Line(transform,.09f,Bright);crest.transform.localPosition=Vector3.up*.16f;}
@@ -315,11 +316,12 @@ public sealed class ShockRing:RoyalHazard
         float before=radius;radius+=speed*Time.deltaTime;
         float left=1-Mathf.InverseLerp(start,strike.reach,radius);
         Arc(ring,radius);Arc(crest,radius);
-        Tint(ring,(azure?new Color(.25f,.6f,1):new Color(.6f,.55f,.48f))*(.25f+.6f*left));Tint(crest,(azure?new Color(.4f,.8f,1):new Color(.8f,.74f,.62f))*(.3f+left));
+        Tint(ring,(azure?new Color(.25f,.6f,1):new Color(.16f,.17f,.19f))*(.25f+.6f*left));Tint(crest,(azure?new Color(.4f,.8f,1):new Color(.44f,.45f,.47f))*(.3f+left));
         if(Age>=dust)
         {
             dust=Age+.045f;
             for(int i=0;i<4;i++){var d=Quaternion.Euler(0,UnityEngine.Random.Range(0,360f),0)*Vector3.forward;HuntCue.Burst(transform.position+d*radius+Vector3.up*.08f,new(.52f,.48f,.43f),2,d*1.4f+Vector3.up*.5f);}
+            SovereignDust.Wake(transform.position,radius,speed,azure?4:7,azure?new Color(.10f,.36f,.95f):default);
         }
         foreach(var h in Party())
         {

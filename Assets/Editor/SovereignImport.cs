@@ -102,12 +102,13 @@ public static class SovereignImport
         var d=new Dictionary<string,Material>();
         void Add(Material m)=>d[m.name]=m;
         Vector2 T(float x,float y=0)=>new(x,y>0?y:x);
+        // Plate and mail are drawn from inside as well (_Cull 0): whoever stands under his raised arm looks up into the shoulder.
         // Blued steel: dark, clean and deep, with bare metal only where an edge has been rubbed.
-        Add(Royal("Steel",Kind.Metal,(.040f,.066f,.150f),1,.78f,"Royal_Forge",T(.9f),.40f,("_Calm",1),("_Coat",.5f),("_Worn",.85f),("_WornSmooth",.66f),("_Tarnish",.55f),("_Scratch",.8f),("_Vary",.10f)).With("_WornColor",.42f,.45f,.50f).With("_TarnishColor",.016f,.018f,.026f).With("_DustColor",.060f,.054f,.048f));
-        Add(Royal("Dark",Kind.Metal,(.045f,.052f,.072f),1,.52f,"Royal_Forge",T(.8f),.5f,("_Calm",1),("_Worn",.6f),("_WornSmooth",.55f),("_Tarnish",.6f),("_Scratch",.5f),("_Vary",.12f)).With("_WornColor",.26f,.28f,.31f).With("_TarnishColor",.012f,.012f,.014f).With("_DustColor",.055f,.050f,.045f));
+        Add(Royal("Steel",Kind.Metal,(.040f,.066f,.150f),1,.78f,"Royal_Forge",T(.9f),.40f,("_Cull",0),("_Calm",1),("_Coat",.5f),("_Worn",.85f),("_WornSmooth",.66f),("_Tarnish",.55f),("_Scratch",.8f),("_Vary",.10f)).With("_WornColor",.42f,.45f,.50f).With("_TarnishColor",.016f,.018f,.026f).With("_DustColor",.060f,.054f,.048f));
+        Add(Royal("Dark",Kind.Metal,(.045f,.052f,.072f),1,.52f,"Royal_Forge",T(.8f),.5f,("_Cull",0),("_Calm",1),("_Worn",.6f),("_WornSmooth",.55f),("_Tarnish",.6f),("_Scratch",.5f),("_Vary",.12f)).With("_WornColor",.26f,.28f,.31f).With("_TarnishColor",.012f,.012f,.014f).With("_DustColor",.055f,.050f,.045f));
         // Old gold, still polished on everything that stands proud; brown only down in the grooves.
-        Add(Royal("Gold",Kind.Metal,(.78f,.420f,.112f),1,.74f,"Royal_Forge",T(.7f),.30f,("_Calm",1),("_Warm",.8f),("_Worn",.5f),("_WornSmooth",.84f),("_Tarnish",.92f),("_Scratch",.35f),("_Vary",.08f)).With("_WornColor",.98f,.64f,.24f).With("_TarnishColor",.075f,.040f,.014f).With("_DustColor",.070f,.058f,.045f));
-        Add(Royal("Mail",Kind.Mail,(.150f,.158f,.178f),1,.62f,"Royal_Mail",T(.27f),1,("_Hall",1.2f)).With("_DustColor",.050f,.046f,.040f));
+        Add(Royal("Gold",Kind.Metal,(.78f,.420f,.112f),1,.74f,"Royal_Forge",T(.7f),.30f,("_Cull",0),("_Calm",1),("_Warm",.8f),("_Worn",.5f),("_WornSmooth",.84f),("_Tarnish",.92f),("_Scratch",.35f),("_Vary",.08f)).With("_WornColor",.98f,.64f,.24f).With("_TarnishColor",.075f,.040f,.014f).With("_DustColor",.070f,.058f,.045f));
+        Add(Royal("Mail",Kind.Mail,(.150f,.158f,.178f),1,.62f,"Royal_Mail",T(.27f),1,("_Cull",0),("_Hall",1.2f)).With("_DustColor",.050f,.046f,.040f));
         Add(Royal("Leather",Kind.Metal,(.030f,.017f,.011f),0,.46f,"Royal_Leather",T(.15f),.55f,("_Worn",.55f),("_WornSmooth",.5f),("_Tarnish",.5f),("_Scratch",0),("_Vary",.2f)).With("_WornColor",.11f,.062f,.036f).With("_TarnishColor",.006f,.004f,.003f).With("_DustColor",.075f,.065f,.052f));
         Add(Royal("Cloth",Kind.Cloth,(.150f,.0055f,.0060f),0,.22f,"Royal_Weave",T(.30f),.9f,("_Worn",.45f)).With("_WornColor",.19f,.055f,.040f).With("_SheenColor",.60f,.050f,.045f).With("_DustColor",.105f,.088f,.070f));
         Add(Royal("Lining",Kind.Cloth,(.030f,.0060f,.0085f),0,.40f,"Royal_Weave",T(.22f),.6f,("_Worn",1)).With("_WornColor",.085f,.032f,.026f).With("_SheenColor",.12f,.020f,.028f).With("_DustColor",.095f,.080f,.064f));

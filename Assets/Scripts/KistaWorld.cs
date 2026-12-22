@@ -284,6 +284,7 @@ public sealed partial class KistaWorld : MonoBehaviour
             float roll=Mathf.Abs(Mathf.Sin(p.x*12.9898f+p.z*78.233f+p.y*37.719f)*43758.5453f)%1;
             if(roll>=burning){Destroy(source);cup.name="Cold FireCup";Cold++;return;}
         }
+        if(string.IsNullOrEmpty(biome.architecture))Kindle(lamp,ps);
         ps.Play();fires.Add((lamp,ps,hue));
     }
     // Caches left by a lost party (Lost Expedition modifier).
@@ -474,17 +475,20 @@ public sealed partial class KistaWorld : MonoBehaviour
             float d=(f.lamp.transform.position-p).sqrMagnitude;
             bool lit=f.hue!=2 || !plan.defeated;
             // Section 24: a fire's light fades in over its last 6 m of reach (27..33 m) instead of popping on at 33 m.
-            f.lamp.enabled=d<33*33;
-            float reach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(33,27,Mathf.Sqrt(d)));
+            // The throne hall is seen from one end to the other, so its braziers burn at any distance within it.
+            bool great=hallLamps.Contains(f.lamp);float last=great?92:33;
+            f.lamp.enabled=d<last*last;
+            float reach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(last,last-6,Mathf.Sqrt(d)));
             float surge=f.hue==2?RoyalSurge:0;
             float z=f.lamp.transform.position.z;
             // An uneven flame: two speeds of noise instead of one even wave, with the same average and reach as before.
             // A dying fire gutters out for a few seconds now and then.
             float gutter=f.hue!=2 && WorldMood.Dying(z)?WorldMood.Outage(Time.time,z):1;
             lit&=gutter>.05f;
-            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f);
+            f.lamp.intensity=(lit?(5+1.5f*(Mathf.PerlinNoise(Time.time*6.5f,z)-.5f)+.6f*(Mathf.PerlinNoise(Time.time*17,z+3.1f)-.5f))*(1+1.4f*surge)*gutter:.45f)*(great?ThroneHall.Power:1);
             // The fade is on the light's reach, not its intensity: intensity stays the flame's own state (TorchCheck reads it).
-            f.lamp.range=(10+5*surge)*Mathf.Max(.02f,reach);
+            f.lamp.range=((great?ThroneHall.Reach:10)+5*surge)*Mathf.Max(.02f,reach);
+            if(blazes.TryGetValue(f.lamp,out var b) && b.fire){float high=(lit?gutter:.1f)+.5f*surge;b.fire.enabled=d<75*75;Burn(b.fire,f.lamp.color,high);if(b.coals)Burn(b.coals,f.lamp.color,high);}
             if(d<60*60 && lit){if(!f.plume.isPlaying){f.plume.Play();f.plume.Emit(9);}}
             else if(f.plume.isPlaying)f.plume.Stop();
         }

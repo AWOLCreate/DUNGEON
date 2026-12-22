@@ -31,7 +31,7 @@ def webs(y,ax,by,rise,at=(0,0),n=15,m=9,tone=.42,skip=()):
             L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P[:,-1],axis=0),axis=1))]);uv=np.stack([P[...,0] if k%2==0 else P[...,1],np.broadcast_to(L[:,None],P.shape[:2])],-1)
             if f:N=-N
             F=np.cross(P[0,1]-P[0,0],P[1,0]-P[0,0])@N[0,0]
-            grid(y,P,'Stone',tone,.05,uv,flip=F<0,N=N)
+            grid(y,P,'Web',tone,.05,uv,flip=F<0,N=N)
 RIB=[(-.26,.34),(-.26,.10),(-.17,.05),(-.15,-.06)]+arc((0,-.15),.135,195,345,6)+[(.15,-.06),(.17,.05),(.26,.10),(.26,.34)]
 def rib(y,P,side,scale=1.,length=1.25,drop=.0,mat='Stone',section=RIB):
     """A rib under a groin. side: the level direction across it. Its section hangs below the line it follows."""
@@ -76,8 +76,8 @@ def window(y,F,half,sill,spring,apex,depth=.50,lights=2,at=0.,tracery=True):
     G=Plane(F.at(A([at,0.])),F.x,F.y);frame(y,G,half,sill-.36,spring,apex,S,.95,n=8)
     # Sill: a weathered slope that throws the light into the hall.
     a=half+.34;P=[(-a,sill-.36),(a,sill-.36),(a,sill),(-a,sill)];V=A([G.at(A(P[0]),0.),G.at(A(P[1]),0.),G.at(A(P[2]),-depth),G.at(A(P[3]),-depth)]);n=unit(np.cross(V[1]-V[0],V[3]-V[0]));y.add(V,n,A(P)+y.home()[0],(.4,y.tone()),[(0,1,2),(0,2,3)],'Stone')
-    mould(y,G.at(A([(-a-.22,sill-.36),(a+.22,sill-.36)])),G.n,G.y,[(-.1,-.20),(0,-.20)]+arc((.03,-.11),.05,-90,40,4)+[(.13,-.05),(.13,.0),(-.02,.03)],length=.9,step=.4)
-    plain(y,opening(half,sill,spring,apex,8),G,-depth*.90,'Glass',y.tone())
+    mould(y,G.at(A([(-a-.22,sill-.36),(a+.22,sill-.36)])),G.n,G.y,[(-.1,-.20),(0,-.20)]+arc((.03,-.11),.05,-90,40,4)+[(.13,-.05),(.13,.0),(-.02,.03)],length=.9,step=.4,caps=(1,1))
+    plain(y,opening(half+.01,sill-.05,spring,apex+.012,8),G,-depth*.90,'Glass',y.tone())   # its foot goes down behind the slope of the sill
     B=Plane(G.at(A([0.,0.]),-depth*.80),G.x,G.y);w=2*half/lights
     if lights>1:
         s=spring-half*.15;top=apex-half*.62 if tracery else apex
@@ -114,7 +114,7 @@ def wall(y,F,x0,x1,z0,z1,holes,under=None,rise=.56,long=1.15,**k):
             for h in holes:
                 h=A(h,float)
                 if h[:,0].max()<p or h[:,0].min()>q or h[:,1].max()<a or h[:,1].min()>b:continue
-                left=[c for u in left for c in outside(u,h)];met.append(h)
+                left=[c for u in left for c in around(u,h)];met.append(h)
             t=y.tone();up=r.uniform(-.010,.010)
             for u in left:
                 if area(u)>.012:stone(y,u,F,bevel=.016,lift=up,tone=t,seg=.62,sink=0,flat=cuts_of(u,met) if met else None,tilt=0 if met else .003,**k)
@@ -133,9 +133,9 @@ def make_aisle():
         P=np.stack([u*AISLE,s*u*BAY,SPRING+swell(u)*LOW],1);d=unit(A([AISLE,s*BAY,0]));rib(y,P,(-d[1],d[0],0),.72,drop=.10,length=1.1)
     P=np.stack([u*AISLE,np.full(17,-BAY),SPRING+swell(u)*LOW],1);rib(y,P,(0,1,0),.95,drop=.12,length=1.);boss(y,(0,0,SPRING+LOW-.40),.36)
     for s in(-1,1):
-        P=np.stack([np.full(17,s*(AISLE-.06)),u*BAY,SPRING+swell(u)*LOW],1);rib(y,P,(1,0,0),.55,drop=.03,length=1.4)
+        P=np.stack([np.full(17,s*(AISLE-.03)),u*BAY,SPRING+swell(u)*LOW],1);rib(y,P,(1,0,0),.60,drop=.03,length=1.4)   # its shoulder goes into the wall
     return y
-FOOT=[(.25,0),(.25,.05)]+arc((.205,.115),.085,-20,130,4)+[(.12,.20),(.11,.30)]+arc((.075,.378),.045,-55,100,4)+[(.03,.46),(0,.475)]
+FOOT=[(.25,0),(.25,.05)]+arc((.205,.115),.085,-20,130,4)+[(.12,.20),(.11,.30)]+arc((.075,.378),.045,-55,100,4)+[(.03,.46),(0,.475),(-.08,.478)]
 RESPOND=[(.0,90,.26),(.27,90+62,.17),(.27,90-62,.17)]
 def respond(y,o,turn,z0,z1):
     """A bundle of three shafts against a wall, base to capital. turn: which way it faces (degrees)."""
@@ -143,7 +143,7 @@ def respond(y,o,turn,z0,z1):
     a=.66;f=[o-s*a-d*.25,o+s*a-d*.25,o+s*a+d*.10,o+s*(a-.28)+d*.50,o-s*(a-.28)+d*.50,o-s*a+d*.10];f=A(f)[:,:2]
     if np.sum(f[:,0]*np.roll(f[:,1],-1)-np.roll(f[:,0],-1)*f[:,1])<0:f=f[::-1]
     skirt(y,f,[(0,0),(0,.62),(-.03,.66),(-.06,.70),(-.06,.76),(-.09,.79),(-.4,.79)],z0,blocks=1.2,wear=.8);ringed(y,o,arcs,A(FOOT)*A([.62,.70]),z0+.79,wear=.8)
-    n=int(round((z1-z0-1.6)/1.0));drums(y,o,arcs,np.linspace(z0+1.12,z1-.86,n+1));ringed(y,o,arcs,[(0,0),(.02,.01)]+arc((.03,.05),.04,-80,80,5)+[(.02,.09),(0,.10)],z1-.86,wear=.8)
+    n=int(round((z1-z0-1.6)/1.0));drums(y,o,arcs,np.linspace(z0+1.12,z1-.86,n+1));ringed(y,o,arcs,[(-.05,-.001),(0,0),(.02,.01)]+arc((.03,.05),.04,-80,80,5)+[(.02,.09),(0,.10)],z1-.86,wear=.8)
     # A small capital: the bell swells to a slab.
     t=np.linspace(0,1,6)
     for p,m in arcs:
@@ -161,13 +161,16 @@ def make_wall():
     holes=[coarse(N['half']+.42,-1,N['spring'],N['apex']+.40,0)]+[shift(coarse(b['half']+.10,b['sill']-.05,b['spring'],b['apex']+.10,0),b['at']) for b in side]
     # Foot: a bench course that runs round the shafts.
     wall(y,F,-5,5,.98,7.55,holes,rise=.60,long=1.2)
-    for a,b in((-4.5,-1.95),(1.95,4.5)):mould(y,F.at(A([(a,0.),(b,0.)])),F.n,F.y,[(.30,0),(.30,.50)]+arc((.26,.50),.04,0,90,3)+[(.16,.56),(.13,.62),(.13,.86)]+[(.10,.90),(.05,.95),(-.05,.98)],length=1.25,step=.5,wear=.9)
+    for a,b in((-4.64,-1.90),(1.90,4.64)):mould(y,F.at(A([(a,0.),(b,0.)])),F.n,F.y,[(.30,0),(.30,.50)]+arc((.26,.50),.04,0,90,3)+[(.16,.56),(.13,.62),(.13,.86)]+[(.10,.90),(.05,.95),(-.07,1.02)],length=1.25,step=.5,wear=.9,caps=(a>0,a<0))
     # The niche: a shallow half-octagon with a moulded head.
-    S=[(-1.25,0),(-.30,0)]+arc((-.22,.06),.09,-140,80,5)+[(-.15,.16),(-.08,.20)]+arc((.0,.27),.085,-120,100,5)+[(.0,.36),(.0,.42)]+arc((.05,.47),.05,-60,60,3)+[(.016,.52),(.016,.595),(-.03,.60)]
+    S=[(-1.33,0),(-.30,0)]+arc((-.22,.06),.09,-140,80,5)+[(-.15,.16),(-.08,.20)]+arc((.0,.27),.085,-120,100,5)+[(.0,.36),(.0,.42)]+arc((.05,.47),.05,-60,60,3)+[(.016,.52),(.016,.595),(-.03,.60)]
     frame(y,F,N['half'],.0,N['spring'],N['apex'],S,.80,n=9);B=Plane((WALL+1.25,0,0),(0,-1,0),(0,0,1))
-    wall(y,B,-1.42,1.42,0,7.1,[],lambda q:N['spring']+max(0,1-abs(q)/1.42)**.6*2.1,rise=.6,long=.95)
+    
+    for i in range(3):stone(y,rect(WALL+.01,WALL+1.27,-1.45+i*.967+.006,-1.45+(i+1)*.967-.006),ground(.0),mat='Slab',bevel=.014,seg=.5,chip=.1)
+    plain(y,rect(WALL-.1,WALL+1.3,-1.5,1.5),ground(-.019),0,'Slab',.12)
+    wall(y,B,-1.42,1.42,-.05,7.24,[],lambda q:N['spring']+.14+max(0,1-abs(q)/1.42)**.6*2.1,rise=.6,long=.95)
     for b in side:
-        S2=[(-.20,0),(-.14,0)]+arc((-.08,.05),.06,-130,90,6)+[(-.05,.12),(.015,.135),(.015,.215),(-.03,.22)];G=Plane(F.at(A([b['at'],0.])),F.x,F.y);frame(y,G,b['half'],b['sill'],b['spring'],b['apex'],S2,.62)
-        plain(y,opening(b['half'],b['sill'],b['spring'],b['apex'],6),G,-.18,'Stone',.45);mould(y,G.at(A([(-.80,b['sill']),(.80,b['sill'])])),G.n,G.y,[(-.2,-.14),(0,-.14)]+arc((.03,-.07),.045,-90,40,4)+[(.10,-.02),(.10,.02),(-.2,.05)],length=1.7,step=.5)
+        S2=[(-.22,0),(-.14,0)]+arc((-.08,.05),.06,-130,90,6)+[(-.05,.12),(.015,.135),(.015,.215),(-.03,.22)];G=Plane(F.at(A([b['at'],0.])),F.x,F.y);frame(y,G,b['half'],b['sill'],b['spring'],b['apex'],S2,.62)
+        plain(y,opening(b['half']+.015,b['sill']-.02,b['spring'],b['apex']+.02,11),G,-.18,'Stone',.45,rim=.06);mould(y,G.at(A([(-.80,b['sill']),(.80,b['sill'])])),G.n,G.y,[(-.2,-.14),(0,-.14)]+arc((.03,-.07),.045,-90,40,4)+[(.10,-.02),(.10,.02),(-.2,.05)],length=1.7,step=.5,caps=(1,1))
     string(y,F,-5,5,7.70,1.1);W=dict(half=1.12,sill=8.75,spring=12.55,apex=14.75);wall(y,F,-5,5,7.80,SPRING+LOW,[coarse(W['half']+.32,W['sill']-.30,W['spring'],W['apex']+.34,.05)],low,rise=.58,long=1.15);window(y,F,**W,lights=2)
     respond(y,(WALL-.02,-5,0),180,0,SPRING);return y

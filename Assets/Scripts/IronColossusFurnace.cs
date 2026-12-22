@@ -58,7 +58,7 @@ public sealed partial class IronColossus
     void Snap()
     {
         snapped=true;
-        AudioCuePlayer.Play("ColossusSnap",Brain.Motion.Point("HammerJet"),Bus.Attacks,.8f,false,15);
+        AudioCuePlayer.Play("ColossusSnap",Brain.Motion.Point("HammerJet"),Bus.Attacks,1,false,15);
         Say("snap");
     }
     void Fire(ColossusBurn b)

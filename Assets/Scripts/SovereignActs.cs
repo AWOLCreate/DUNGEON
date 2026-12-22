@@ -374,7 +374,7 @@ public sealed partial class KistaSovereign
         AudioCuePlayer.Play("Break",Landing,Bus.Attacks,.95f);
         AudioCuePlayer.Play("SovereignStep",Landing,Bus.Footfalls,1);
         for(int i=0;i<6;i++)HuntCue.Burst(Landing+Quaternion.Euler(0,i*60,0)*Vector3.forward*.7f+Vector3.up*.1f,Grit,5,Quaternion.Euler(0,i*60,0)*Vector3.forward*1.6f+Vector3.up*.2f);
-        SpellVisual.Nova(Landing+Vector3.up*.02f,new Color(.2f,.19f,.18f),Mathf.Max(2.4f,blow.reach*1.3f),.9f);
+        SovereignDust.Land(Landing,Mathf.Max(2.4f,blow.reach*1.3f));
         // The point and the ground it breaks first; the wave after it, and never both on one body.
         foreach(var body in RoyalHazard.Party().ToList())
         {

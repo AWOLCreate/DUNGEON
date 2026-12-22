@@ -56,6 +56,8 @@ public sealed partial class KistaWorld
         float x=r.width/2,z=r.length/2,h=r.height;
         int hue=royal?2:own?(r.band>=4?1:0):deep?1:0;
         bool seam=own && (r.module=="Seam" || r.module=="CrystalSeam"),damp=own && (r.module=="Grotto" || r.module=="Cavern");
+        // The Last Sovereign's hall is a work of its own (ThroneHall).
+        if(throne && !own && ThroneHallKit.Live){GrandHall(r);return;}
         // The room's type (KistaRooms) decides its floor plan and its furniture. A room without one is a plain hall.
         var kind=own || throne?null:KistaRooms.Of(r.form);
         string lay=kind?.plan??"Hall",dress=kind?.dress??(!own && r.theme=="Gate"?"Lair":"None");
