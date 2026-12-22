@@ -162,6 +162,8 @@ public sealed class BuildPerf : MonoBehaviour
         if(soakMinutes>0){yield return Soak();yield break;}
         yield return Load("CampScene","Camp");
         yield return Sample("Camp, standing",8);
+        yield return Load("GuildScene","Guild");
+        yield return Sample("Guild, standing",8);
         DestinationDefinition.Selected=DestinationDefinition.All().FirstOrDefault(d=>d.id=="kista");
         yield return Load("DungeonScene","Kista dungeon generated");
         yield return Sample("Kista, standing at the entrance",6);
