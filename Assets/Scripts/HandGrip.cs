@@ -188,7 +188,7 @@ public sealed class HandGrip : MonoBehaviour
     {
         if(!Local || Time.time>=noticeUntil || combat && combat.MenuOpen)return;
         var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(Screen.height*.018f*GameSettings.HudScale)};
-        GUI.Label(new Rect(Screen.width*.5f-200,Screen.height*.8f,400,24),notice,style);
+        GUI.Label(new Rect(Screen.width*.5f-200,BossBar.Above(Screen.height*.8f,24),400,24),notice,style);
     }
 }
 

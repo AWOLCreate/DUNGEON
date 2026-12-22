@@ -26,31 +26,8 @@ public sealed partial class KistaSovereign
 public sealed partial class KistaWorld
 {
     public BossView Boss=>DungeonParty.Guest?DungeonParty.GuestBoss():King?King.View:default;
-    public bool BannerShown {get;private set;}
-    void Banner()
-    {
-        var v=Boss;
-        BannerShown=v.shown;
-        if(!v.shown)return;
-        float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118;
-        var old=GUI.color;
-        UiGuild.Field(new Rect(x,y,width,44),.7f,.94f);
-        UiGuild.Text(x+width*.5f+48,y+1,UiGuild.Fit(v.title,16,true,width-228),16,UiGuild.Bone,true,0);
-        // Phase marks: one lit for the armoured king, both once he is unbound.
-        for(int i=0;i<2;i++)
-        {
-            GUI.color=i<v.stage?(v.stage==2?new Color(.4f,.78f,1):new Color(.91f,.73f,.43f)):new Color(.25f,.25f,.28f);
-            GUI.DrawTexture(new(x+8+i*14,y+7,9,9),Texture2D.whiteTexture);
-        }
-        GUI.color=v.stage==2?new Color(.6f,.86f,1):new Color(.8f,.76f,.68f);
-        GUI.Label(new(x+40,y+1,150,20),v.stage==2?"II   UNBOUND":"I   ENTHRONED");
-        // Armour as a steel mark, not a word.
-        if(v.armored){GUI.color=new(.8f,.84f,.92f);GUI.DrawTexture(new(x+width-20,y+7,10,10),Texture2D.whiteTexture);}
-        UiGuild.Meter(new Rect(x+8,y+23,width-16,7),Mathf.Clamp01(v.health),UiGuild.Ember,.7f);
-        UiGuild.Meter(new Rect(x+8,y+33,width-16,5),Mathf.Clamp01(v.broken?1:v.posture),v.broken?UiGuild.Bone:v.posture>=.8f?UiGuild.Ember:UiGuild.Sun,.7f);
-        GUI.color=old;
-        if(!string.IsNullOrEmpty(v.hint))GUI.Box(new(x,y-32,width,29),v.hint);
-    }
+    // The bar itself is drawn by BossBar, for whoever stands in the hall.
+    public bool BannerShown=>BossBar.Showing;
 }
 
 public sealed partial class DungeonParty

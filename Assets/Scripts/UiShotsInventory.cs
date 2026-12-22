@@ -18,6 +18,7 @@ public sealed partial class UiShots
         if(script=="combatperf"){yield return CombatPerformance();yield break;}
         if(script=="advanced"){yield return AdvancedStates();yield break;}
         if(script=="hud"){yield return HudStates();yield break;}
+        if(script=="boss"){yield return BossBarStates();yield break;}
         if(script=="title"){yield return TitleStates();yield break;}
         if(script!="inventory"){Line("no script named "+script);yield break;}
         yield return new WaitForSecondsRealtime(4);
