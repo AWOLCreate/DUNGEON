@@ -53,6 +53,7 @@ public static class FirstPersonCheck
     public static void Moves()=>Begin("moves");
     public static void Rates()=>Begin("rates");
     public static void Life()=>Begin("life");
+    public static void Grips()=>Begin("grips");
     public static void Scenes()=>Begin("scenes");
     public static void Cost()=>Begin("cost");
     static void Begin(string mode)
@@ -93,7 +94,7 @@ public static class FirstPersonCheck
             Time.captureDeltaTime=1/60f;
             foreach(var _ in Meet())yield return null;
             string mode=SessionState.GetString(Key,"");
-            foreach(var (name,part) in new (string,Func<IEnumerator>)[]{("combat",CombatRun),("moves",MovesRun),("rates",RatesRun),("life",LifeRun),("scenes",ScenesRun),("cost",CostRun)})
+            foreach(var (name,part) in new (string,Func<IEnumerator>)[]{("combat",CombatRun),("moves",MovesRun),("rates",RatesRun),("life",LifeRun),("grips",GripsRun),("scenes",ScenesRun),("cost",CostRun)})
             {
                 if(!mode.Contains(name))continue;
                 int before=thrown.Count;var run=part();
@@ -608,6 +609,56 @@ public static class FirstPersonCheck
             Ok(bad.Count==0,$"{Named(k)}: both hands are where they are at 144 frames a second, at 60 and (give or take one frame) at 30, within {Cm(RateMost)} cm (worst {Cm(here)}: {hereAt}; at the very same instant {Cm(exact)})"+(bad.Count>0?": "+string.Join("; ",bad):""));
         }
         Note($"frame rates: furthest apart {Cm(most)} cm ({mostAt})");
+    }
+
+    // ---- the fingers on the handle -------------------------------------------------------------------------------------------------------
+    // How far the skin of a finger's last two parts is from what the hand holds, at their nearest (below 0: into it).
+    static float Off(FirstPersonArms.Side a,int d,Transform copy,FirstPersonGrip g)
+    {
+        float half=new[]{.0118f,.0127f,.0137f,.0132f,.0114f}[d],close=1;var q=copy.localRotation;
+        var from=view.Arms.Bones[a.joint[d,1]].localPosition;var mid=view.Arms.Bones[a.joint[d,2]].localPosition;var end=view.Arms.Point(a.joint[d,2],a.tip[d]);
+        foreach(var s in g.Surface)
+        {
+            var x=copy.localPosition+q*s;if((x-mid).sqrMagnitude>.01f)continue;
+            foreach(var (u,v) in new[]{(Vector3.Lerp(from,mid,.5f),mid),(mid,end)}){var way=v-u;float k=Mathf.Clamp01(Vector3.Dot(x-u,way)/way.sqrMagnitude);close=Mathf.Min(close,(x-u-way*k).sqrMagnitude);}
+        }
+        return Mathf.Sqrt(close)-half;
+    }
+    static IEnumerator GripsRun()
+    {
+        string[] names={"thumb","first","middle","ring","little"};
+        foreach(var k in Chosen())
+        {
+            foreach(var _ in Kit(k))yield return null;foreach(var _ in Wait(.8f))yield return null;
+            var model=c.Contact?.Model;var copy=model?Copy(view,model):null;string n=Named(k);
+            if(!copy){Note(n+": nothing in the hand");continue;}
+            var g=Grip(c.Weapon,model);if(!g.handle){Note(n+": no handle");continue;}
+            var h=view.Held;var most=new float[2,5];var at=new string[2,5];for(int i=0;i<10;i++)most[i/5,i%5]=-1;
+            void Look(string when)
+            {
+                for(int side=h.joined && !h.bow?0:1;side<2;side++)for(int d=0;d<5;d++)
+                {
+                    float o=Off(view.Arms.Of(side),d,copy,g);if(o>most[side,d]){most[side,d]=o;at[side,d]=when;}
+                }
+            }
+            Look("ready");var b=view.Arms;
+            for(int side=h.joined && !h.bow?0:1;side<2;side++)
+            {
+                var a=b.Of(side);string s="";for(int d=0;d<5;d++)s+=$" {names[d]} {Off(a,d,copy,g)*1000:0} ({a.bend[d,0]:0} {a.bend[d,1]:0} {a.bend[d,2]:0})";s+=$" cup {a.cup:0.0}";
+                Note($"{n} {(side==0?"left":"right")} thick {g.radius*2000:0} mm, off by mm (bends):{s}");
+            }
+            if(!h.bow)foreach(var (name,atk) in Of(c.Style).Take(3))
+            {
+                if(!Real(atk))continue;foreach(var _ in Free())yield return null;foreach(var _ in Wait(.2f))yield return null;
+                if(Force(atk))for(int i=0;c.Attack==atk;i++){if(i%3==0)Look($"{atk.clip} {c.PoseProgress:0.00}");yield return null;}
+                Home();
+            }
+            for(int side=h.joined && !h.bow?0:1;side<2;side++)
+            {
+                float worst=0;string s="";for(int d=1;d<5;d++){worst=Mathf.Max(worst,most[side,d]);s+=$" {names[d]} {most[side,d]*1000:0} at {at[side,d]};";}
+                Ok(worst<.004f,$"{n}: every finger of the {(side==0?"left":"right")} hand lies on the handle, within 4 mm:{s}");
+            }
+        }
     }
 
     // ---- what it costs --------------------------------------------------------------------------------------------------------------------

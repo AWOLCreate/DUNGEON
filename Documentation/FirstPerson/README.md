@@ -36,7 +36,7 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 - **New gloves or sleeves**: a model on the arms' bones in `Resources/FirstPerson/Gear`, named for the worn model without "Model".
 - **Settings**: field of view and arms view (Controls), weapon sway and arm bob (Accessibility). The camera itself never moves for effect.
 - **What is worn on the fist** (cestus, gauntlet, claws) is a piece on the arms, `Gear/Fist_<Name>_Right`, not a copy of the weapon.
-- **The hands** are the same as the body's: same proportions, same plain skin, at three quarters of the size. Measured, they lie 1.3 mm apart on average. How they are made is in `Art/FirstPerson/STATUS.md`. `FirstPersonArms.FistHalf` and `Broad` are what the code knows of their size. A little finger that a slanted handle runs out from under closes beside the ring finger.
+- **The hands** are the same as the body's: same proportions, same plain skin, at three quarters of the size. Measured, they lie 1.3 mm apart on average. How they are made is in `Art/FirstPerson/STATUS.md`. `FirstPersonArms.FistHalf` and `Broad` are what the code knows of their size. A finger that would close past the handle looks for the bend that lays it on (`Lay`); the little finger's knuckle also comes in under the palm (`Cup`) and bends no further than 78 degrees, past which a ridge of skin stands on the back of the hand. Where no handle is left under it, it closes beside the ring finger.
 - **The string hand** hooks the string in the last joint of its first two fingers (`InHook`), with the arrow between them.
 - **Torch flames** are carried along with the torch's head, whatever moves it (`Cord`).
 - **The wrist** has a bone of its own between forearm and hand (`WristHelp`) that takes half the bend, so the skin goes round it in a curve.
@@ -48,13 +48,15 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 `FirstPersonSheet.Run` takes pictures of any weapon in any state (`-only`, `-group key|all`, `-states idle walk sprint crouch guard light
 light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts dodge suits special hurt`, `-armour`, `-outside` (with `-close`: at every moment, close about both hands), `-fov`, `-size`,
 `-outside`, `-measure`, `-singles`). `FirstPersonCheck` measures: `Combat` (the fight is the same with the view on, off and absent),
-`Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`.
+`Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`, `Grips` (how far each finger is from the handle, through three blows).
 
 ## Known limits
 
 - The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`). A frame or two of a few fast cuts still reach
   76 to 84 degrees (they were up to 108, in over 400 frames of the check). In the spear's running cut it may go round either way,
   depending on the frame rate; both are sound grips.
+- The little finger still stands off the rapier (14 mm), the wand (7 mm) and the one-handed spear (5 mm). On the two-handed spear the left
+  thumb sinks into the shaft at rest in some moments, so only a sliver of it shows; opening it at the root and a cost for depth did not help.
 - At 30 frames a second a hand may be a few centimetres (up to 7 in a running greatsword cut) from where it is at 144: the arm follows
   its elbow of the frame before.
 - Taking up a weapon for the first time from empty hands closes the hand on it in one frame, about 20 ms on a busy machine.
@@ -64,4 +66,4 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 - Not tried in a built game, and not with two players.
 - Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 124 of 136 (the
   frames above, an arm's reach 1 to 6 cm past its limit with the spear, staff and fists, one or two frames at the end of a few cuts),
-  `Cost` 4 of 6 (first use of a weapon, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).
+  `Grips` 20 of 23 (the three above), `Cost` 3 of 6 (first use of a weapon 26 ms, a first change of weapon 16.7 ms, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).
