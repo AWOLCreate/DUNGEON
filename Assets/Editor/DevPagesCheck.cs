@@ -61,7 +61,7 @@ public static class DevPagesCheck
     {
         foreach(var _ in TrialWait.RealUntil(()=>!(!KistaWorld.Live || !DungeonParty.Local<PlayerAttack>()),90f))yield return null;
         foreach(var _ in Wait(3))yield return null;
-        Ok(DevConsole.Live && DevPages.All.Length==4,"the developer console carries four more pages");
+        Ok(DevConsole.Live && DevPages.All.Length==5,"the developer console carries five more pages");
         Ok(KistaWorld.Live.plan.destination=="hollowdeep","in the Hollowdeep Mines");
         // ---- Biome (187): the console's Dungeon page ----
         string biome=DevConsole.DungeonText(KistaWorld.Live);

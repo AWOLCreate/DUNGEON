@@ -359,6 +359,7 @@ public sealed partial class AbilityCaster
                 slab.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
                 var obstacle=slab.AddComponent<UnityEngine.AI.NavMeshObstacle>();obstacle.carving=true;obstacle.shape=UnityEngine.AI.NavMeshObstacleShape.Box;obstacle.size=Vector3.one;
                 Destroy(slab,Lasting(a));
+                FxCast.Stand(a.id,slab.transform.position,0,Lasting(a),a.tint,slab.transform,new Vector2(a.radius,.26f));
                 SpellVisual.Burst(at+Vector3.up,a.tint,a.radius,.5f);
                 Cue(a.impactCue,at,Bus.Attacks,.55f);
                 Outcome=a.displayName;
@@ -444,6 +445,7 @@ public sealed partial class AbilityCaster
                 var target=HealTarget(a);
                 if(!target || target.IsDead){Fail("Lost the target");return true;}
                 if(target.TryGetComponent<CombatController>(out var guarded))guarded.Shelter(a.amount,Lasting(a));
+                FxCast.Hold(a.id,target.transform,Lasting(a),a.tint);
                 SpellVisual.Pillar(target.transform.position,a.tint,.7f,2.6f,1);
                 HuntCue.Burst(target.transform.position+Vector3.up*1.2f,a.tint,14,Vector3.up);
                 Cue(a.impactCue,target.transform.position+Vector3.up,Bus.Combat,.5f);
@@ -521,6 +523,7 @@ public sealed partial class AbilityCaster
             case "smoke_veil":
             {
                 veils.Add((transform.position,a.radius,Time.time+Lasting(a)));
+                FxCast.Stand(a.id,transform.position,a.radius,Lasting(a),a.tint);
                 var cloud=Own(SpellVisual.Zone(transform.position,a.tint,a.radius));
                 if(cloud)StartCoroutine(Fade(cloud,Lasting(a)));
                 for(int i=0;i<6;i++)HuntCue.Burst(transform.position+Random.insideUnitSphere*a.radius*.6f+Vector3.up,a.tint,10,Vector3.up);
@@ -642,6 +645,7 @@ SpellVisual.Wave(transform.position+Vector3.up*.05f,a.tint,3.2f,.5f);
         if(stone){StatusZone.Kindle(at,a.radius,transform);SpellVisual.Wave(at,a.tint,a.radius,.6f);}
         else{SpellEffect.Arc(a,new List<Vector3>{at+Vector3.up*12,at+Vector3.up*6+Random.insideUnitSphere,at});SpellVisual.Pillar(at,a.tint,.5f,8,.35f);}
         SpellEffect.Flash(a,at+Vector3.up*.5f,a.radius*3,.35f);
+        FxCast.Hit(a,at+Vector3.up*.35f,Vector3.down);
         Cue(a.impactCue,at,Bus.Attacks,.8f);
         Stimulus.Emit(at,transform,NoiseKind.Magic);
         LastStruck=n;

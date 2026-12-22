@@ -50,7 +50,7 @@ public sealed partial class KistaWorld
         var sh=ps.shape;sh.shapeType=ParticleSystemShapeType.Cone;sh.radius=.15f;sh.angle=8;
         var grow=ps.sizeOverLifetime;grow.enabled=true;grow.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,.6f,1,1.6f));
         if(!soot){var b=Resources.Load<Material>("ExpeditionUnlit");soot=b?new Material(b):null;if(soot)soot.color=new Color(.25f,.24f,.23f,.5f);}
-        if(soot)ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=soot;
+        if(!FxFire.Cloud(ps) && soot)ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=soot;
         ps.Play();
     }
 }

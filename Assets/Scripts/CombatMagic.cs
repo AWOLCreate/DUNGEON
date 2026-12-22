@@ -124,7 +124,7 @@ public sealed partial class CombatController
             int soak=Mathf.Min(taken,Mathf.CeilToInt(Barrier));
             Barrier-=soak;taken-=soak;
             if(AbilityMastery.Mine(this))AbilityMastery.Prevented("divine_barrier",soak);
-            HuntCue.Burst(transform.position+Vector3.up*1.2f,new Color(1,.93f,.6f),6);
+            FxBody.Warded(this);
         }
         return taken;
     }

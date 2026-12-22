@@ -180,7 +180,7 @@ public sealed class Minecart : Interactable
                 float next=Mathf.Clamp(railS+rollVelocity*dt,half.z+.25f,track.Length-half.z-.25f);
                 if(Blocked(track.At(next)-track.At(railS)))next=railS;
                 if(Mathf.Approximately(next,railS) && Mathf.Abs(rollVelocity)>.01f){if(Mathf.Abs(rollVelocity)>1.2f)AudioCuePlayer.Play("CartBump",transform.position,Bus.World,.4f,false,60);rollVelocity=0;}
-                Speed=Mathf.Abs(next-railS)/dt;railS=next;
+                Speed=Mathf.Abs(next-railS)/dt;railS=next;FxWorks.Cart(this,transform,Speed);
                 var p=track.At(railS);p.y=transform.position.y;
                 transform.SetPositionAndRotation(p,Quaternion.LookRotation(axis*(Vector3.Dot(transform.forward,axis)>=0?1:-1)));
             }

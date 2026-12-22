@@ -224,8 +224,11 @@ public sealed partial class KistaWorld : MonoBehaviour
         float k=Mathf.Log(.45f)/Mathf.Log(g);
         return new Color(c.r,c.r*Mathf.Pow(g,k),c.r*Mathf.Pow(c.b/c.r,k),c.a);
     }
-    public static Material Heat(ParticleSystem ps,Color color,Material reuse=null)
+    public static Material Heat(ParticleSystem ps,Color color,Material reuse=null,bool sparks=false)
     {
+        // Tongues of baked flame with embers and smoke (FxFire); the spheres below only when the effect kit is missing.
+        // sparks: this emitter only throws the few sparks of a fire that is drawn otherwise (KistaFlames, ThroneHall): left as it is.
+        if(!sparks && FxFire.Dress(ps,color) is Material dressed)return dressed;
         var burn=ps.colorOverLifetime;burn.enabled=true;
         color=Deeper(color);
         var heat=new Gradient();
@@ -271,7 +274,7 @@ public sealed partial class KistaWorld : MonoBehaviour
         main.startRotation=new ParticleSystem.MinMaxCurve(-.4f,.4f);
         source.transform.localRotation=Quaternion.Euler(-90,0,0);
         var size=ps.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,0));
-        sparks[hue]=Heat(ps,lamp.color,sparks[hue]);
+        sparks[hue]=Heat(ps,lamp.color,sparks[hue],string.IsNullOrEmpty(biome.architecture) && ThroneHallKit.Live && ThroneHallKit.Live.flame);
         ps.GetComponent<Renderer>().sharedMaterial=sparks[hue];
         // A Forsaken expedition: many ordinary fires are cold. Which ones follows from where they stand, so a fire never relights.
         // Few fires burn even on an ordinary expedition (WorldMood.FireShare): light is something you find.

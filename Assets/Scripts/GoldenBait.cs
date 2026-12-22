@@ -164,7 +164,8 @@ public sealed class GoldenBait : MonoBehaviour
         var em=ps.emission;em.rateOverTime=2.2f;
         var sh=ps.shape;sh.shapeType=ParticleSystemShapeType.Sphere;sh.radius=.18f;
         var b=Resources.Load<Material>("ExpeditionUnlit");
-        if(b){var m=new Material(b);m.color=new Color(1,.9f,.55f)*2;ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
+        if(FxFire.Glints(ps,new Color(1,.9f,.55f))){}
+        else if(b){var m=new Material(b);m.color=new Color(1,.9f,.55f)*2;ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
         ps.Play();
     }
 

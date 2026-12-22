@@ -14,6 +14,7 @@ public sealed class SpellEffect : MonoBehaviour
     LineRenderer line;
     SpellVisual look;
     Light glow;
+    float shed;
     static readonly Dictionary<Color,Material> inks=new();
     readonly RaycastHit[] hits=new RaycastHit[16];
     // What a thing in flight is, for whoever may bend its path (section 14: OrbSteer). Only the heading can be set.
@@ -64,6 +65,7 @@ public sealed class SpellEffect : MonoBehaviour
         var trail=e.gameObject.AddComponent<TrailRenderer>();
         trail.time=.18f;trail.startWidth=a.radius>0?.28f:.14f;trail.endWidth=0;trail.sharedMaterial=Ink(a.tint);
         trail.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        FxMagic.Dress(trail,a.tint,a.radius>0);
     }
     public static void Area(AbilityCaster by,AbilityDefinition a,Vector3 at)
     {
@@ -71,7 +73,7 @@ public sealed class SpellEffect : MonoBehaviour
         e.look=SpellVisual.Zone(at,a.tint,a.radius,a.id=="gravity_well" || a.id=="singularity");
         e.ends=Time.time+(by?by.Lasting(a):a.duration);
         e.line=e.gameObject.AddComponent<LineRenderer>();
-        e.line.loop=true;e.line.positionCount=40;e.line.useWorldSpace=true;e.line.widthMultiplier=.06f;
+        e.line.loop=true;e.line.positionCount=40;e.line.useWorldSpace=true;e.line.widthMultiplier=Fx.On?.025f:.06f;   // the burning rim shows the edge; the line only fixes it
         e.line.sharedMaterial=Ink(a.tint);e.line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         for(int i=0;i<40;i++)
         {
@@ -83,6 +85,8 @@ public sealed class SpellEffect : MonoBehaviour
     {
         var e=Make(a.displayName,null,a,points[0],Mode.Arc,0);
         e.ends=Time.time+.16f;
+        // Lightning that forks, or a living thread (FxBolt); the straight bar only when the kit is missing.
+        if(FxBolt.Strike(points,a.tint,.16f))return;
         e.line=e.gameObject.AddComponent<LineRenderer>();
         e.line.positionCount=points.Count;e.line.useWorldSpace=true;e.line.widthMultiplier=.07f;
         e.line.sharedMaterial=Ink(a.tint);e.line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -152,12 +156,14 @@ public sealed class SpellEffect : MonoBehaviour
         if(mode==Mode.Projectile){Fly();return;}
         if(glow && mode==Mode.Arc)glow.intensity=Mathf.Max(0,glow.intensity-Time.deltaTime*9);
         if(Time.time>=ends){Destroy(gameObject);return;}
+        if(mode==Mode.Area)FxCast.Area(this,ability.id,transform.position,ability.radius,ability.tint);
         if(mode!=Mode.Area || !caster || Time.time<nextTick)return;
         nextTick=Time.time+AbilityCaster.TickEvery(ability);
         caster.AreaTick(ability,power,transform.position);
     }
     void OnDestroy()
     {
+        Fx.Forget(this);
         // A standing zone outlives this object for the moment it takes to dissolve; an orb goes with its bolt.
         if(look && (mode==Mode.Area || mode==Mode.Arc)){look.transform.SetParent(null);look.End();}
     }
@@ -181,6 +187,7 @@ public sealed class SpellEffect : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        FxMagic.Tail(transform.position,transform.position+direction*step,ability.tint,ability.radius>0?1:.6f,ref shed,ability.id);
         transform.position+=direction*step;
         travelled+=step;
         if(travelled>=ability.range*power.Range || !caster)
