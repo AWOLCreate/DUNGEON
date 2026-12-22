@@ -17,16 +17,28 @@ MOON=(0.,90.,48.2);AIM=(0.,-1.0,0.)                # where the beam starts and w
 CONE=15.                                           # its full angle, degrees
 LIGHTS=[(0.,1.55,9.6,17.4,21.),(-4.7,1.22,9.6,15.,18.),(4.7,1.22,9.6,15.,18.)]
 GLASS=dict(North=1.,South=.16,Arcade=.16,Wall=.10) # how bright each window is beside the end windows
-GRAY=dict(Stone=.36,Slab=.28,Basalt=.055,Bronze=.26,Velvet=.035,Glass=.06,Iron=.05,Coal=.03,Thread=.45,Banner=.04)
-def gather():
-    """All pieces in their places, as one mesh; where the points of each begin."""
+GRAY=dict(Stone=.36,Carved=.36,Web=.34,Slab=.28,Basalt=.055,Bronze=.26,Velvet=.035,Glass=.06,Iron=.05,Coal=.03,Thread=.45,Banner=.04)
+SLIDE=4.1                                          # how far a door leaf runs into the wall (KistaWorld.Portal)
+def gather(open_=False):
+    """All pieces in their places, as one mesh, with the great doors shut or open; where the points of each begin."""
     made=hall.make();big=Yard('Hall');at=[]
     for n,p,t,f in hall.PLACES:
         if n not in made:continue
-        s=big.n;big.take(made[n],p,t,flip=f);k=len(big.M)-1;m=np.asarray(big.M[k]).copy()
+        s=big.n;big.take(made[n],(p[0]+math.copysign(SLIDE,p[0]),p[1],p[2]) if open_ and n=='Leaf' else p,t,flip=f);m=np.asarray(big.M[-1]).copy()
         if n in GLASS:m[m==MATS.index('Glass')]=100+list(GLASS).index(n)
-        big.M[k]=m;at.append((n,s,big.n))
+        big.M[-1]=m;at.append((n,s,big.n))
     return made,big,at
+def gather_apart():
+    """The same in four lots: the hall, the great leaves shut, the same leaves open, and what lies behind them. Which lot each
+    piece is in, and where its points begin there."""
+    made=hall.make();lots={k:Yard(k) for k in('Hall','Shut','Open','Behind')};at=[]
+    for n,p,t,f in hall.PLACES:
+        if n not in made:continue
+        k={'Leaf':'Shut','Doorway':'Behind'}.get(n,'Hall');big=lots[k];s=big.n;big.take(made[n],p,t,flip=f);m=np.asarray(big.M[-1]).copy()
+        if n in GLASS:m[m==MATS.index('Glass')]=100+list(GLASS).index(n)
+        big.M[-1]=m;at.append((n,k,s,big.n))
+        if n=='Leaf':lots['Open'].take(made[n],(p[0]+math.copysign(SLIDE,p[0]),p[1],p[2]),t,flip=f)
+    return made,lots,at
 def candles():
     """Where the small flames burn: (x, y, z, how many). The kings' candles stand in two groups each, so a group is one lamp;
     of an iron crown's twelve, every third still burns."""
@@ -67,9 +79,21 @@ def device():
             for x in p.devices:x.use=x==best
             return best.name
     return None
-def bake(o,kind,samples,**k):
-    s=bpy.context.scene;s.cycles.samples=samples;me=o.data;a=me.color_attributes.new('Got','FLOAT_COLOR','POINT');me.color_attributes.active_color=a;o.select_set(True);bpy.context.view_layer.objects.active=o;t=time.time();bpy.ops.object.bake(type=kind,target='VERTEX_COLORS',**k)
-    v=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['Got'].data.foreach_get('color',v);me.color_attributes.remove(me.color_attributes['Got']);v=v.reshape(-1,4)[:,0];bad=~np.isfinite(v);v[bad]=0;print('BAKE %-16s %d samples %.0f s, mean %.4f, %d not measured'%(kind+str(sorted(k.get('pass_filter',[]))),samples,time.time()-t,v.mean(),bad.sum()),flush=True);return v
+def bake(O,at,kind,samples,**k):
+    """One measurement of every point, in the order of the places: the hall with its doors shut; the threshold and the wall behind
+    the leaves with the doors open, and so the edge at which the leaves meet, for only then is it seen."""
+    t=time.time();got={}
+    for lot,open_ in(('Hall',0),('Shut',0),('Open',1),('Behind',1)):
+        O['Shut'].hide_render=bool(open_);O['Open'].hide_render=not open_;got[lot]=bake_one(O[lot],kind,samples,**k)
+    O['Shut'].hide_render=False;O['Open'].hide_render=True;q=O['Shut'].data;P=np.empty(len(q.vertices)*3,np.float32);q.vertices.foreach_get('co',P);P=P.reshape(-1,3);N=O['Shut']['turned'];meet=(np.abs(P[:,0])<.02)&(np.abs(np.asarray(N).reshape(-1,3)[:,0])>.7);got['Shut']=np.where(meet,got['Open'],got['Shut'])
+    v=np.concatenate([got[l][i:j] for _,l,i,j in at]);print('BAKE %-16s %d samples %.0f s, mean %.4f'%(kind+str(sorted(k.get('pass_filter',[]))),samples,time.time()-t,v.mean()),flush=True);return v
+def bake_one(o,kind,samples,**k):
+    s=bpy.context.scene;s.cycles.samples=samples;me=o.data;a=me.color_attributes.new('Got','FLOAT_COLOR','POINT');me.color_attributes.active_color=a
+    for x in s.objects:x.select_set(x==o)
+    bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type=kind,target='VERTEX_COLORS',**k)
+    v=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['Got'].data.foreach_get('color',v);me.color_attributes.remove(me.color_attributes['Got']);v=v.reshape(-1,4)[:,0];bad=~np.isfinite(v);v[bad]=0
+    if bad.any():print('BAKE',o.name,int(bad.sum()),'points not measured')
+    return v
 def blocker():
     """The outer face of the end wall with only the three windows open: nothing else lets the moon in."""
     q=[rect(-24,24,-2,30)]
@@ -104,35 +128,36 @@ def main():
     for o in list(bpy.data.objects):bpy.data.objects.remove(o)
     s=bpy.context.scene;s.render.engine='CYCLES';c=s.cycles;d=device();c.device='GPU' if d else 'CPU';print('DEVICE',d);c.use_denoising=False;c.max_bounces=6;c.diffuse_bounces=6;c.transparent_max_bounces=8;c.caustics_reflective=c.caustics_refractive=False;c.sample_clamp_indirect=0;s.render.bake.margin=0;s.render.bake.use_selected_to_active=False
     w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[1].default_value=0
-    made,big,at=gather();o,used,P,N=mesh(big);me=o.data;print('HALL %d points, %d faces'%(len(P),len(me.polygons)),flush=True)
+    made,lots,at=gather_apart();got={k:mesh(y) for k,y in lots.items()};O={k:x[0] for k,x in got.items()};o,used=got['Hall'][:2];me=o.data;P,N=(np.concatenate([got[l][c][i:j] for _,l,i,j in at]) for c in(2,3));O['Shut']['turned']=got['Shut'][3].astype(float).ravel().tolist();O['Open'].hide_render=True;ends_=np.cumsum([j-i for _,_,i,j in at]);spans=[(b-(j-i),b) for (_,_,i,j),b in zip(at,ends_)]
+    print('HALL %d points, %d faces'%(len(P),sum(len(x.data.polygons) for k,x in O.items() if k!='Open')),flush=True)
     dark=[me.materials[i] for i in range(len(used))];R={}
     # Openness.
-    w.light_settings.distance=2.0;R['wide']=bake(o,'AO',S//4);w.light_settings.distance=.10;R['near']=bake(o,'AO',S//4)
+    w.light_settings.distance=2.0;R['wide']=bake(O,at,'AO',S//4);w.light_settings.distance=.10;R['near']=bake(O,at,'AO',S//4)
     # The fires.
     L=[]
     for x,y,z in hall.FIRES:
         for k in(-1,1):
             l=bpy.data.lights.new('f','POINT');l.energy=1000;l.shadow_soft_size=.27;q=bpy.data.objects.new('f',l);s.collection.objects.link(q);q.location=(k*x,y,z+FLAME);L.append(q)
-    R['fire']=bake(o,'DIFFUSE',S//2,pass_filter={'DIRECT'});R['fired']=bake(o,'DIFFUSE',S*2,pass_filter={'INDIRECT'});R['at']=A([list(q.location) for q in L])
+    R['fire']=bake(O,at,'DIFFUSE',S//2,pass_filter={'DIRECT'});R['fired']=bake(O,at,'DIFFUSE',S*2,pass_filter={'INDIRECT'});R['at']=A([list(q.location) for q in L])
     pano(out+'/round_fire.exr',S)
     for q in L:bpy.data.objects.remove(q)
     # The small flames.
     for x,y,z,k in candles():
         l=bpy.data.lights.new('c','POINT');l.energy=1000*k/5;l.shadow_soft_size=.05;q=bpy.data.objects.new('c',l);s.collection.objects.link(q);q.location=(x,y,z)
-    R['candle']=bake(o,'DIFFUSE',S*2,pass_filter={'DIRECT','INDIRECT'})
+    R['candle']=bake(O,at,'DIFFUSE',S*2,pass_filter={'DIRECT','INDIRECT'})
     for q in [x for x in s.objects if x.name.startswith('c') and x.type=='LIGHT']:bpy.data.objects.remove(q)
     # The windows.
     for i,m in enumerate(used):
         if m>=100:me.materials[i]=paint('g%d'%m,glow(list(GLASS.values())[m-100]))
-    R['sky']=bake(o,'DIFFUSE',S*2,pass_filter={'DIRECT','INDIRECT'});pano(out+'/round_sky.exr',S)
+    R['sky']=bake(O,at,'DIFFUSE',S*2,pass_filter={'DIRECT','INDIRECT'});pano(out+'/round_sky.exr',S)
     # The beam.
     for i,m in enumerate(used):
         if m>=100:me.materials[i]=paint('c%d'%m,clear) if m==100 else dark[i]
     b=blocker();l=bpy.data.lights.new('m','SPOT');l.energy=1e6;l.shadow_soft_size=.35;l.spot_size=math.radians(CONE);l.spot_blend=.1;q=bpy.data.objects.new('m',l);s.collection.objects.link(q);q.location=MOON
     from mathutils import Vector as V
     q.rotation_euler=(V(AIM)-V(MOON)).to_track_quat('-Z','Y').to_euler()
-    R['beam']=bake(o,'DIFFUSE',S//2,pass_filter={'DIRECT'});R['beamed']=bake(o,'DIFFUSE',S*2,pass_filter={'INDIRECT'});pano(out+'/round_beam.exr',S)
-    np.savez(out+'/raw.npz',names=np.array([x[0] for x in at]),spans=np.array([x[1:] for x in at]),P=P.astype(np.float32),N=N.astype(np.float32),**{k:v.astype(np.float32) for k,v in R.items()})
+    R['beam']=bake(O,at,'DIFFUSE',S//2,pass_filter={'DIRECT'});R['beamed']=bake(O,at,'DIFFUSE',S*2,pass_filter={'INDIRECT'});pano(out+'/round_beam.exr',S)
+    np.savez(out+'/raw.npz',names=np.array([x[0] for x in at]),spans=np.array(spans),P=P.astype(np.float32),N=N.astype(np.float32),**{k:v.astype(np.float32) for k,v in R.items()})
     stencil(out,o,b,q,used)
 def pano(path,S):
     """The hall all round, from the middle of its floor, at the height of a man's eyes."""

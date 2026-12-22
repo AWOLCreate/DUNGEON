@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+// The Last Sovereign's hall. It stands on the measurements of the old one (KistaWorld.GrandHall sets the solids), but every
+// piece is its own work and carries light that was measured in place. This keeps the measured light in step with the fires,
+// which flicker in play, flare when he rises and sink when he falls, and holds the moon behind the end windows.
+public sealed class ThroneHall : MonoBehaviour
+{
+    public static ThroneHall Live {get;private set;}
+    // Rendering layers that tell the hall's shaders what a lamp is: a brazier, whose shadows are measured (RoyalStone.shader),
+    // or the moon (HallBeam.shader looks for it).
+    public const uint Brazier=1u<<5,Moon=1u<<4;
+    public static readonly Color Azure=new(.26f,.62f,1),Moonlight=new(.80f,.88f,1);
+    // The braziers of so large a hall are larger fires than a corridor's: how much brighter, and how far each one reaches
+    // (metres; export.py RANGE: what lies beyond comes from the measurement).
+    public const float Power=1.7f,Reach=16;
+    // The stone is paler than the one the light was measured on, so it gives more of it back.
+    const float Pale=2.1f;
+    // Where the moon was when the light was measured (Art/ThroneHall/light.py), and how strongly it lights a stone it meets
+    // squarely.
+    static readonly Vector3 MoonAt=new(0,48.2f,90),MoonAim=new(0,0,-1);
+    public const float Cone=15,Beam=1.2f,FlameHeight=1.95f;
+    public readonly List<Light> lamps=new();
+    public readonly List<Transform> leaves=new();
+    public Light moon {get;private set;}
+    Mesh cards,shaft;Material[] own;float fire=5;
+    static readonly int X=Shader.PropertyToID("_HallX"),Y=Shader.PropertyToID("_HallY"),Z=Shader.PropertyToID("_HallZ"),Fire=Shader.PropertyToID("_HallFire"),
+        FlameInk=Shader.PropertyToID("_HallFlame"),MoonInk=Shader.PropertyToID("_HallMoon"),CandleInk=Shader.PropertyToID("_HallCandle");
+    // What the rest of the game knows the pieces by.
+    static string Known(string piece)=>piece switch{"Leaf"=>"Seal","Brazier"=>"FireCup","Throne"=>"Seat","Rib"=>"Crown","Ward" or "Judge" or "Broken"=>"Saint","Dais"=>"Dais","Floor"=>"Paving",_=>piece};
+    // These stand in the moonlight and must throw a shadow; everything else is only ever behind it.
+    static bool Shades(string piece)=>piece is "Throne" or "Judge" or "Brazier";
+    // Sets every piece in its place under the room, with its lamps.
+    public static ThroneHall Raise(Transform room)
+    {
+        var kit=ThroneHallKit.Live;var hall=room.gameObject.AddComponent<ThroneHall>();
+        for(int i=0;i<kit.places.Length;i++)
+        {
+            var p=kit.places[i];string piece=kit.names[p.piece];
+            var o=new GameObject(Known(piece)+(piece is "Leaf" or "Brazier" or "Throne"?"":" "+piece));o.transform.SetParent(room,false);
+            o.transform.localPosition=p.at;o.transform.localRotation=Quaternion.Euler(0,p.turn,0);if(p.mirrored)o.transform.localScale=new Vector3(-1,1,1);
+            o.AddComponent<MeshFilter>().sharedMesh=kit.meshes[p.piece];
+            var r=o.AddComponent<MeshRenderer>();r.sharedMaterial=kit.stone;r.shadowCastingMode=Shades(piece)?ShadowCastingMode.On:ShadowCastingMode.Off;
+            r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;r.motionVectorGenerationMode=MotionVectorGenerationMode.Camera;
+            r.SetShaderUserValue((uint)p.light);
+            if(piece=="Leaf")hall.leaves.Add(o.transform);
+            if(piece=="Brazier")hall.Kindle(o.transform);
+            if(piece=="Pier")Shade(o.transform,kit.stone);
+        }
+        hall.Cards(kit);hall.Moonrise(kit);hall.LateUpdate();
+        return hall;
+    }
+    // What a pier hides from a brazier is measured for the stones. For whoever walks behind it a plain drum inside the pier throws
+    // the shadow: too deep in to touch the shafts' own light, and a few faces instead of thousands.
+    static void Shade(Transform pier,Material ink)
+    {
+        var o=GameObject.CreatePrimitive(PrimitiveType.Cylinder);o.name="Pier's shade";DestroyImmediate(o.GetComponent<Collider>());o.transform.SetParent(pier,false);o.transform.localPosition=Vector3.up*5;o.transform.localScale=new Vector3(2.1f,5,2.1f);
+        var r=o.GetComponent<MeshRenderer>();r.sharedMaterial=ink;r.shadowCastingMode=ShadowCastingMode.ShadowsOnly;r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;
+    }
+    void Kindle(Transform cup)
+    {
+        var source=new GameObject("Embers");source.transform.SetParent(cup,false);source.transform.localPosition=Vector3.up*FlameHeight;
+        var lamp=source.AddComponent<Light>();lamp.type=LightType.Point;lamp.color=Azure;lamp.range=Reach;lamp.intensity=5*Power;lamp.shadows=LightShadows.None;
+        source.AddComponent<UniversalAdditionalLightData>().renderingLayers=1u|Brazier;LightLife.Skip.Add(lamp);lamps.Add(lamp);
+    }
+    // One card for every fire and every candle that burns, all in one mesh.
+    void Cards(ThroneHallKit kit)
+    {
+        var at=new List<Vector3>();var corner=new List<Vector2>();var make=new List<Vector4>();var tris=new List<int>();var dice=new System.Random(7);
+        void Card(Vector3 foot,float wide,float tall,float candle)
+        {
+            int k=at.Count;var m=new Vector4(wide,tall,(float)dice.NextDouble(),candle);
+            for(int c=0;c<4;c++){at.Add(foot);corner.Add(new Vector2(c&1,c>>1));make.Add(m);}
+            tris.AddRange(new[]{k,k+2,k+1,k+1,k+2,k+3});
+        }
+        foreach(var f in kit.fires){Card(f+Vector3.up*1.40f,1.24f,2.2f,0);Card(f+new Vector3(.15f,1.40f,.09f),1.08f,1.6f,0);Card(f+new Vector3(-.14f,1.40f,-.08f),1.0f,1.35f,0);}
+        foreach(var c in kit.candles)Card(c-Vector3.up*.085f,.34f,.34f,1);
+        cards=new Mesh{name="Flames"};cards.SetVertices(at);cards.SetUVs(0,corner);cards.SetUVs(1,make);cards.SetTriangles(tris,0);cards.bounds=new Bounds(new Vector3(0,9,0),new Vector3(40,18,60));
+        Show("Flames",cards,kit.flame);
+    }
+    GameObject Show(string name,Mesh mesh,Material ink)
+    {
+        var o=new GameObject(name);o.transform.SetParent(transform,false);o.AddComponent<MeshFilter>().sharedMesh=mesh;var r=o.AddComponent<MeshRenderer>();r.sharedMaterial=ink;r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
+        r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;return o;
+    }
+    void Moonrise(ThroneHallKit kit)
+    {
+        var o=new GameObject("High window");o.transform.SetParent(transform,false);o.transform.localPosition=MoonAt;o.transform.localRotation=Quaternion.LookRotation(MoonAim-MoonAt);
+        moon=o.AddComponent<Light>();moon.type=LightType.Spot;moon.color=Moonlight;moon.spotAngle=Cone;moon.innerSpotAngle=Cone-.3f;moon.range=420;moon.intensity=Beam*(MoonAim-MoonAt).sqrMagnitude;
+        moon.shadows=LightShadows.Soft;moon.shadowNearPlane=40;moon.shadowBias=.06f;moon.shadowNormalBias=.35f;moon.cookie=kit.cookie;LightLife.Skip.Add(moon);ShadowBudget.Key.Add(moon);
+        var more=o.AddComponent<UniversalAdditionalLightData>();more.renderingLayers=1u|Moon;
+        // It ends at the floor: there are other rooms below.
+        var under=GameObject.CreatePrimitive(PrimitiveType.Cube);under.name="Under the floor";DestroyImmediate(under.GetComponent<Collider>());under.transform.SetParent(transform,false);under.transform.localPosition=new Vector3(0,-.75f,0);under.transform.localScale=new Vector3(90,.5f,110);
+        var r=under.GetComponent<MeshRenderer>();r.sharedMaterial=kit.stone;r.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
+        // The air it falls through.
+        shaft=Shafts();beam=Show("Moonbeam",shaft,kit.beam);
+    }
+    GameObject beam;
+    // The three lights of the end wall drawn out along the moon's rays, down to the floor. HallBeam.shader finds how much of the
+    // lit air lies along each line of sight.
+    static Mesh Shafts()
+    {
+        var at=new List<Vector3>();var which=new List<Vector4>();var tris=new List<int>();var ray=(MoonAim-MoonAt).normalized;
+        foreach(var (x,half,sill,spring,apex) in new[]{(0f,1.55f,9.6f,17.4f,21f),(-4.7f,1.22f,9.6f,15f,18f),(4.7f,1.22f,9.6f,15f,18f)})
+        {
+            int k=at.Count;var w=new Vector4(x,half,sill,apex);
+            // A box round it, sheared along the ray: eight corners.
+            foreach(float s in new[]{-1f,1f})foreach(float y in new[]{sill,apex})
+            {
+                var a=new Vector3(x+s*(half+.25f),y+(y>sill?.25f:-.25f),29.2f);at.Add(a);which.Add(w);
+                float t=(a.y+.05f)/-ray.y;at.Add(a+ray*t);which.Add(w);
+            }
+            void Quad(int a,int b,int c,int d)=>tris.AddRange(new[]{k+a,k+b,k+c,k+a,k+c,k+d});
+            Quad(0,1,3,2);Quad(4,6,7,5);Quad(0,4,5,1);Quad(2,3,7,6);Quad(0,2,6,4);Quad(1,5,7,3);
+        }
+        var m=new Mesh{name="Moonbeam"};m.SetVertices(at);m.SetUVs(0,which);m.SetTriangles(tris,0);m.RecalculateBounds();return m;
+    }
+    void OnEnable(){Live=this;}
+    void LateUpdate()
+    {
+        var m=transform.worldToLocalMatrix;Shader.SetGlobalVector(X,m.GetRow(0));Shader.SetGlobalVector(Y,m.GetRow(1));Shader.SetGlobalVector(Z,m.GetRow(2));
+        float sum=0;int n=0;foreach(var l in lamps)if(l){sum+=l.intensity;n++;}
+        float now=n>0?sum/n/Power:5;fire=Application.isPlaying?Mathf.Lerp(fire,now,1-Mathf.Exp(-Time.deltaTime*9)):now;
+        // With the moon's colour goes how far the great doors stand open: so far the fires of the passage shine in.
+        Vector4 pale=Moonlight.linear;pale.w=leaves.Count>0 && leaves[0]?Mathf.Clamp01((leaves[0].localPosition.x-2)/4.1f):0;
+        Shader.SetGlobalVector(Fire,new Vector4(fire,KistaWorld.RoyalSurge,Pale,Power));Shader.SetGlobalVector(FlameInk,(Vector4)Azure.linear);Shader.SetGlobalVector(MoonInk,pale);
+        // Somebody still lights candles for the dead kings: the only warm light in the hall.
+        float t=Application.isPlaying?Time.time:0;Shader.SetGlobalVector(CandleInk,new Vector4(1,.43f,.115f,0)*(.55f*(1+.10f*Mathf.Sin(t*3.1f)+.06f*Mathf.Sin(t*7.7f+1))));
+        // The moon shines for the hall alone, not into the rooms that lie under it or beyond.
+        var cam=Camera.main;bool here=!cam || Within(m.MultiplyPoint3x4(cam.transform.position));
+        if(moon && moon.enabled!=here)moon.enabled=here;
+        if(beam){bool show=here && VolumetricTuning.Live.Tier>=2;if(beam.activeSelf!=show)beam.SetActive(show);}
+    }
+    static bool Within(Vector3 p)=>Mathf.Abs(p.x)<24 && p.z>-52 && p.z<34 && p.y>-2.5f && p.y<30;
+    void OnDestroy(){if(cards)DestroyImmediate(cards);if(shaft)DestroyImmediate(shaft);if(Live==this)Live=null;}
+}

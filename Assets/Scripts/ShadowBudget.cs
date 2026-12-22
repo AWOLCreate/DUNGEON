@@ -13,6 +13,10 @@ public sealed class ShadowBudget : MonoBehaviour
     public static readonly int[] Atlas={1024,1024,2048,4096};
     public static int Allowed=>Lights[Mathf.Clamp(GameSettings.Shadows,0,3)];
     public static int Casting {get;private set;}
+    // A light that makes the place it shines on (the moon in the throne hall stands far outside it) and comes before any torch
+    // while the camera is there. The place is the light's parent.
+    public static readonly HashSet<Light> Key=new();
+    static float Far(Light l,Vector3 at)=>Key.Contains(l) && l.transform.parent?Mathf.Max(0,(l.transform.parent.position-at).magnitude-40)*Mathf.Max(0,(l.transform.parent.position-at).magnitude-40):(l.transform.position-at).sqrMagnitude;
     static readonly HashSet<Light> casters=new();
     static readonly List<Light> live=new();
     static readonly List<(float d,Light l)> order=new();
@@ -20,7 +24,7 @@ public sealed class ShadowBudget : MonoBehaviour
     public static bool TierSet=>Tier!=null;
     float nextScan,nextSort;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Boot(){var go=new GameObject("Shadow budget");DontDestroyOnLoad(go);go.AddComponent<ShadowBudget>();SceneManager.sceneLoaded+=(s,m)=>{casters.Clear();};}
+    static void Boot(){var go=new GameObject("Shadow budget");DontDestroyOnLoad(go);go.AddComponent<ShadowBudget>();SceneManager.sceneLoaded+=(s,m)=>{casters.Clear();Key.RemoveWhere(l=>!l);};}
     void Update()
     {
         if(Time.unscaledTime>=nextScan)
@@ -43,7 +47,7 @@ public sealed class ShadowBudget : MonoBehaviour
         nextSort=Time.unscaledTime+.25f;
         var cam=Camera.main;Vector3 at=cam?cam.transform.position:Vector3.zero;
         order.Clear();
-        foreach(var l in live)if(l)order.Add((l.isActiveAndEnabled?(l.transform.position-at).sqrMagnitude:float.MaxValue,l));
+        foreach(var l in live)if(l)order.Add((l.isActiveAndEnabled?Far(l,at):float.MaxValue,l));
         order.Sort((a,b)=>a.d.CompareTo(b.d));
         int allowed=Allowed;Casting=0;
         for(int i=0;i<order.Count;i++)

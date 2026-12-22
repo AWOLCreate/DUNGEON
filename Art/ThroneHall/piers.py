@@ -4,7 +4,7 @@ import numpy as np,math
 from masonry import *
 SPRING=10.2;SHAFTS=[(.94,k*90,.43) for k in range(4)]+[(1.02,45+k*90,.27) for k in range(4)]+[(1.03,k*45+22.5,.10) for k in range(8)]
 def octagon(a,turn=0.):t=np.radians(22.5+45*np.arange(8)+turn);r=a/math.cos(PI/8);return np.stack([r*np.cos(t),r*np.sin(t)],1)
-BASE=[(.25,0),(.25,.05)]+arc((.205,.115),.085,-40,140,5)+[(.13,.195)]+arc((.17,.262),.062,225,135,3)+[(.12,.33)]+arc((.075,.378),.045,-55,100,4)+[(.03,.43),(.03,.46),(0,.475)]
+BASE=[(.25,0),(.25,.05)]+arc((.205,.115),.085,-40,140,5)+[(.13,.195)]+arc((.17,.262),.062,225,135,3)+[(.12,.33)]+arc((.075,.378),.045,-55,100,4)+[(.03,.43),(.03,.46),(0,.475),(-.08,.478)]
 def capital(y,arcs,z0,h,top,mat='Stone'):
     """Bell and leaves: from the plan of the shafts to eight sides."""
     n=6;t=np.linspace(0,1,n);f=.05*t+.95*t**2.6;tone=.55;h0,_=y.home();run=0
@@ -23,14 +23,17 @@ def make(broken=False):
     y=Yard('Pier',21);arcs=cluster(.90,SHAFTS,.075);o=v3(0,0,0);SQ=1.68
     # Plinth: two steps, the lower with its corners cut.
     c=.52;foot=A([(-SQ+c,-SQ),(SQ-c,-SQ),(SQ,-SQ+c),(SQ,SQ-c),(SQ-c,SQ),(-SQ+c,SQ),(-SQ,SQ-c),(-SQ,-SQ+c)])
-    skirt(y,foot,[(0,0),(0,.345)]+arc((-.03,.345),.03,0,90,3)+[(-.30,.375)],blocks=1.3,bevel=.018,wear=.9)
+    skirt(y,foot,[(0,0),(0,.345)]+arc((-.03,.345),.03,0,90,3)+[(-.60,.378)],blocks=1.3,bevel=.018,wear=.9)
     skirt(y,octagon(1.50),[(.02,.36),(.02,.62),(-.015,.66)]+[(-.05,.70),(-.05,.74)]+arc((-.09,.775),.04,-40,90,4)+[(-.22,.815),(-.60,.82)],blocks=1.3,bevel=.014,wear=.8)
     ringed(y,o,cluster(.90,SHAFTS,.065),BASE,.815,wear=.8)
     zs=[1.29]+[1.29+(4.86-1.29)*i/5 for i in range(1,6)];drums(y,o,arcs,zs)
     # Bronze at half height: two rolls and a plain band with studs.
-    ringed(y,o,arcs,[(.0,0),(.035,.0)]+arc((.045,.045),.045,-90,90,4)+[(.030,.09),(.030,.27)]+arc((.045,.315),.045,-90,90,4)+[(.0,.36)],4.86,'Bronze',wear=1,tone=.5)
+    ringed(y,o,arcs,[(-.06,-.001),(.0,0),(.035,.0)]+arc((.045,.045),.045,-90,90,4)+[(.030,.09),(.030,.27)]+arc((.045,.315),.045,-90,90,4)+[(.0,.36),(-.06,.361)],4.86,'Bronze',wear=1,tone=.5)
     zs=[5.22]+[5.22+(8.98-5.22)*i/5 for i in range(1,6)];drums(y,o,arcs,zs)
-    ringed(y,o,arcs,[(0,0),(.03,.01)]+arc((.04,.06),.05,-80,80,6)+[(.03,.11),(0,.12)],8.98,wear=.8)
+    ringed(y,o,arcs,[(-.06,-.001),(0,0),(.03,.01)]+arc((.04,.06),.05,-80,80,6)+[(.03,.11),(0,.12),(-.06,.121)],8.98,wear=.8)
     capital(y,arcs,9.08,.80,1.50)
     skirt(y,octagon(1.50),[(-.30,9.86),(.02,9.86),(.02,9.90)]+[(.09,9.93),(.13,9.99)]+[(.13,10.01)]+[(.22,10.01),(.22,10.12)]+arc((.19,10.12),.03,0,80,3)+[(-.5,10.15)],blocks=1.4,bevel=.012,wear=.8)
     return y
+def make_pierend():
+    """Half a pier, where the arcade meets the end of the hall. The other half would stand outside."""
+    y=make();y.name='PierEnd';return y.keep(lambda P:P[:,1]>.22)
