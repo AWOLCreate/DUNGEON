@@ -126,7 +126,9 @@ public sealed class ThroneHall : MonoBehaviour
     public static readonly Color[] Lent=new Color[3];
     public static bool Lends=>Live && Live.here;
     bool here;
-    public static Color Lend(Color own,int side)=>Lends?new(Mathf.Max(own.r,Lent[side].r),Mathf.Max(own.g,Lent[side].g),Mathf.Max(own.b,Lent[side].b)):own;
+    // How much of the light here is the hall's own: none at the far end of the way to its doors, all of it past them.
+    public static float Share {get;private set;}
+    public static Color Lend(Color own,int side)=>Lends?Color.Lerp(own,new(Mathf.Max(own.r,Lent[side].r),Mathf.Max(own.g,Lent[side].g),Mathf.Max(own.b,Lent[side].b)),Share):own;
     void OnEnable(){Live=this;}
     // The same with its direction: how bright the fires and the windows look from the middle of the hall, four ways to each side
     // of a cube, in the hall's own axes (ShadowCheck.Around reads them from the measured picture). The windows are at +z.
@@ -156,6 +158,7 @@ public sealed class ThroneHall : MonoBehaviour
         // The moon shines for the hall alone, not into the rooms that lie under it or beyond.
         for(int i=0;i<3;i++){var c=Azure.linear*(Round[i].x*fire*Power*Pale)+Moonlight.linear*(Round[i].y*Pale*1.45f);c.a=1;Lent[i]=c.gamma;}
         var cam=Camera.main;here=!cam || Within(m.MultiplyPoint3x4(cam.transform.position));
+        Share=!here?0:!cam?1:Mathf.SmoothStep(0,1,Mathf.InverseLerp(-52,-29,m.MultiplyPoint3x4(cam.transform.position).z));
         if(moon && moon.enabled!=here)moon.enabled=here;
         if(here)Stand(m);else Shader.SetGlobalFloat(BodyCount,0);
         if(beam){bool show=here && VolumetricTuning.Live.Tier>=2;if(beam.activeSelf!=show)beam.SetActive(show);}

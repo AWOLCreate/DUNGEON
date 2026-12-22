@@ -160,7 +160,7 @@ public sealed class ClueLights : MonoBehaviour
             light.transform.position=at;
             light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
             // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
-            light.intensity=1.12f*t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
+            light.intensity=1.2f*t.clueIntensity*k/Mathf.Max(1,s.size*1.5f);
             light.enabled=true;
         }
         for(int i=n;i<pool.Count;i++)if(pool[i].enabled)pool[i].enabled=false;

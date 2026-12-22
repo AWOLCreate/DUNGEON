@@ -57,7 +57,7 @@ public static class ThroneHallLook
         }
         var cam=new GameObject("Camera").AddComponent<Camera>();cam.nearClipPlane=.1f;cam.farClipPlane=200;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Has("-holes")?Color.magenta:Color.black;cam.GetUniversalAdditionalCameraData().renderPostProcessing=!Has("-plain");
         // The faint sight at the player's own eyes (WorldMood.Near).
-        var near=new GameObject("NearSight").AddComponent<Light>();near.transform.SetParent(cam.transform,false);near.transform.localPosition=new Vector3(0,.2f,.1f);near.type=LightType.Spot;near.spotAngle=140;near.innerSpotAngle=70;near.color=new Color(.62f,.66f,.78f);near.range=5.5f;near.intensity=1.3f*Mathf.Lerp(.18f,.45f,bright);ShadowBudget.Fill.Add(near);
+        var near=new GameObject("NearSight").AddComponent<Light>();near.transform.SetParent(cam.transform,false);near.transform.localPosition=new Vector3(0,.2f,.1f);near.type=LightType.Spot;near.spotAngle=164;near.innerSpotAngle=90;near.color=new Color(.62f,.66f,.78f);near.range=5.5f;near.intensity=1.3f*Mathf.Lerp(.18f,.45f,bright);ShadowBudget.Fill.Add(near);
         // As in play: the light from all round with its direction (WorldMood.Apply), and the nearest lamps throwing shadows.
         if(!Has("-unlent")){RenderSettings.ambientMode=AmbientMode.Custom;RenderSettings.ambientProbe=hall.Around();}
         int wide=int.Parse(Arg("-wide","1600")),tall=int.Parse(Arg("-tall","900"));

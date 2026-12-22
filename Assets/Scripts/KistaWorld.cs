@@ -512,7 +512,9 @@ public sealed partial class KistaWorld : MonoBehaviour
     void OnDestroy()
     {
         foreach(var m in generated)Destroy(m);
-        foreach(var m in sparks)if(m)Destroy(m);
+        // The effect kit shares its inks between places (Fx.Ink, DontSave): the camp's fire already burns with this one while
+        // the dungeon is being torn down, and turned to a purple square when it went.
+        foreach(var m in sparks)if(m && m.hideFlags!=HideFlags.DontSave)Destroy(m);
         if(Live==this)Live=null;
     }
 }

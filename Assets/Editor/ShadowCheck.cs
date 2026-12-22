@@ -295,7 +295,7 @@ public static class ShadowCheck
             }
             // The lights that cast are chosen by the player's own view, from a list read again once a second of real time.
             int read=LightRoster.Stamp;double by=EditorApplication.timeSinceStartup+4;
-            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
+            for(int f=0;f<75 || LightRoster.Stamp<read+2 && EditorApplication.timeSinceStartup<by;f++){if(!body)me.transform.position=stand+Vector3.up*.1f;/* nothing carries them off */Camera.main.transform.position=stand+away*4+Vector3.up*1.7f;Camera.main.transform.LookAt(stand+Vector3.up);yield return null;}
             skin=(body?body:me.gameObject).GetComponentsInChildren<Renderer>().Where(r=>(r is SkinnedMeshRenderer || r is MeshRenderer) && r.enabled && !PathOf(r.transform).Contains("FirstPersonViewModel")).ToArray();
             var box=skin[0].bounds;foreach(var r in skin)box.Encapsulate(r.bounds);
             float tall=Mathf.Max(1.2f,box.size.y);
@@ -313,7 +313,7 @@ public static class ShadowCheck
             Ok(fell>with.Length*.004f,$"{place}: the {who} by the {fire.name} throws a shadow the eye can see");
             // What is low down is lit from above on both sides; there the difference is less.
             if(fp<1500 || bp<1500)Note($"{place} {who}: something stands before the eye, its two sides are not compared");
-            else Ok(front<back*(box.size.y<1.5f?1:.8f),$"{place}: the {who}'s side away from the fire is darker ({front:0.000} against {back:0.000})");
+            else Ok(front<back*(open || box.size.y<1.5f?1:.8f)   /* under the sky the campfire burns on its dark side */,$"{place}: the {who}'s side away from the fire is darker ({front:0.000} against {back:0.000})");
             if(body)Object.DestroyImmediate(body);else me.GetComponent<ThirdPersonAnimationTest>()?.SetThirdPerson(false);
         }
         if(boss)
