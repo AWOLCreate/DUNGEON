@@ -166,7 +166,7 @@ public sealed partial class KistaWorld
         if(plan==null || plan.boss<0 || plan.boss>=rooms.Count)return;
         var me=DungeonParty.Local<PlayerAttack>();
         if(!me)return;
-        float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=Screen.height-118-64;
+        float width=Mathf.Min(Screen.width*.6f,540),x=(Screen.width-width)/2,y=BossBar.Above(Screen.height-118-64,29);
         FallNotice(x,y,width);
         if(!HallSealed)return;
         bool atBars=!InHall(me.transform.position,1.3f) && InHall(me.transform.position,-2.5f);

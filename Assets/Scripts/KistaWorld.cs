@@ -494,7 +494,6 @@ public sealed partial class KistaWorld : MonoBehaviour
     void OnGUI()
     {
         SealNotice();
-        Banner();
         if(debug)GUI.Box(new(15,Screen.height-139,456,30),$"{cue}  {sourceTone} to {listenerTone}  wall {blocked}  F12 dry {Dry}");
         if(debug)GUI.Box(new(15,Screen.height-108,456,70),$"Kista   {plan.seed} / {plan.day}   {rooms.Count} rooms   {plan.ways.Count} links\n{plan.cells.Count} volumes   {plan.rejected} rejected   {Unreachable} unreachable\nThrone {plan.boss}   Active {plan.awake}   Fallen {plan.defeated}");
     }

@@ -234,22 +234,6 @@ public sealed partial class IronColossus : MonoBehaviour
         Turned++;
         if(who.TryGetComponent<CombatController>(out var c))c.Notice("The foundry is sealed");
     }
-    // ---- The boss bar, shown to whoever is in the fight ----
-    void OnGUI()
-    {
-        if(Now is not (Phase.Rising or Phase.Fighting or Phase.Breaching or Phase.Uncontained) || !World)return;
-        var me=DungeonParty.Local<PlayerAttack>();
-        if(!me || !World.InHall(me.transform.position,-2))return;
-        float width=Mathf.Min(Screen.width*.56f,620),x=(Screen.width-width)/2,y=22;
-        float fill=Now==Phase.Rising?Mathf.Clamp01((Time.time-RoseAt)/rise):Brain.Life.HealthPercent;
-        GUI.color=new Color(1,.9f,.75f);
-        // His name alone until he has started again: the subtitle would give it away.
-        bool named=Now==Phase.Uncontained || BreachTime>=6.8f;
-        GUI.Label(new Rect(x,y,width,20),Title.ToUpperInvariant()+(named?"    /    "+Subtitle:""));
-        GUI.color=new Color(.08f,.06f,.05f,.9f);GUI.DrawTexture(new Rect(x,y+22,width,12),Texture2D.whiteTexture);
-        GUI.color=new Color(1,.5f,.15f);GUI.DrawTexture(new Rect(x+2,y+24,(width-4)*fill,8),Texture2D.whiteTexture);
-        GUI.color=Color.white;
-    }
 }
 
 public sealed partial class KistaWorld
