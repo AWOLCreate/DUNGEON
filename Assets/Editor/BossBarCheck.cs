@@ -98,7 +98,7 @@ public static class BossBarCheck
         yield return Film(2);
         for(int i=0;i<60 && !his.IsDead;i++){Hit(i<3?.13f:1);yield return Film(i<3?1.1f:.1f);}
         yield return Film(2.6f);
-        Ok(!BossBar.Showing, filmed {reel} frames");
+        Ok(!BossBar.Showing,$"the bar is gone after the fall; filmed {reel} frames");
     }
     static void Shot(string name,int W=1920,int H=1080)
     {
