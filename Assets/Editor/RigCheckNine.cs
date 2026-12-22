@@ -394,7 +394,7 @@ public static partial class RigCheck
             for(int i=2;i<n-2;i++)
             {
                 float near=Mathf.Max(Mathf.Max(sb[i-2],sb[i-1]),Mathf.Max(sb[i],Mathf.Max(sb[i+1],sb[i+2])));
-                if(near<.1f*topB && se[i]>Mathf.Max(.3f*topE,.008f))row.alone++;
+                if(near<.1f*topB && se[i]>Mathf.Max(.3f*topE,.008f)){row.alone++;Note($"eye {k.name}: the view's hand moves alone at frame {i}: body {near*100:F2} cm of {topB*100:F1}, eye {se[i]*100:F2} of {topE*100:F1}");}
                 if(se[i]>Mathf.Max(.6f*topE,.015f)){row.fast++;if(Mathf.Max(sb[i-1],Mathf.Max(sb[i],sb[i+1]))<.2f*topB)row.fastAlone++;}
             }
             // Extent: how much of the body's hand's path the eye's hand covers, and how often it sits still while

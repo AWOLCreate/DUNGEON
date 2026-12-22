@@ -161,6 +161,12 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     // Where a shield guard holds the shield hand in the view, as fractions of the view (x of its half width, y of its half
     // height) at a depth in metres: up and in toward the middle, so the raised shield is seen covering the lower left.
     public static Vector3 ShieldGuardAt=new(-.36f,-.36f,.55f);
+    // ...and where a carried one is (it was held out where a torch is, at the end of a straight arm), and how far the forearm behind it
+    // is brought up from under it, so the arm is seen bent at the elbow as the body's is.
+    public static Vector3 ShieldCarryAt=new(-.52f,-.33f,.5f);
+    public static float ShieldBend=.85f;
+    // The way from that elbow back to the shoulder.
+    public static Vector3 ShieldElbow=new(-.9f,.05f,-.4f);
     // Reframe only the owner's presentation bones. Use the knuckle plane rather
     // than assuming either mirrored wrist has a particular local roll axis.
     void Frame(Arm arm,Quaternion basis,float ready,float action,float fov,float run)
@@ -195,16 +201,25 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         var posed=new Vector3(local.x*Mathf.Lerp(.7f,.9f,schoolShown),local.y*Mathf.Lerp(.44f,.62f,schoolShown)-.045f,.31f+local.z*Mathf.Lerp(.5f,.7f,schoolShown));
         if(combat.Weapon && s<0)posed=Vector3.Lerp(relaxed,posed,Mathf.Max(action*.8f,carry));
         // A carried light sits low and to the side so its flame stays inside the view and out of the middle of it.
-        float depth=Mathf.Clamp(posed.z,Mathf.Lerp(.36f,.3f,schoolShown),.74f);
+        // A staff in one hand stands close to the body's side; shown that close, its hand rested where a cast gathers it, and the
+        // gathering and the release could not be seen.
+        bool staff=s>0 && twoHeld<=0 && combat.Weapon && combat.Style && combat.Style.name=="MovesStaff";
+        if(staff)posed.x*=Mathf.Lerp(1.2f,1,schoolShown);
+        // A blow has more room than a guard (below), and is shown a little wider.
+        float blow=s>0?action*(1-schoolShown):0;
+        posed.x*=1+.24f*blow;
+        float depth=Mathf.Clamp(posed.z,Mathf.Lerp(staff?.44f:Mathf.Lerp(.36f,.3f,blow),.3f,schoolShown),.74f);
         // A school's gesture is wider than a guard: held to a guard's frame, the hand sat still in the lower corner
         // while the body's swept, drew back or rose (a fifth of the body's path was seen, RigCheck.Nine). While a
         // school's arms are at work the frame opens: the hand may go out to nine tenths of the way to the side edge,
         // down out of the picture as it is drawn back behind the body, and up beside the aim (never over it: that is
         // kept clear by Aside), higher the further out to the side it is.
         float wide=schoolShown;
-        float width=Mathf.Min(Mathf.Lerp(.29f,.5f,wide),depth*fov*view.aspect*Mathf.Lerp(.64f,.9f,wide));
+        // A blow has more room above and to the side than a guard: held to a guard's, the hand reached the edge halfway through a
+        // wind-up and waited there while the body's still drew back, and so was ahead of it when the blow landed.
+        float width=Mathf.Min(Mathf.Lerp(Mathf.Lerp(.29f,.42f,blow),.5f,wide),depth*fov*view.aspect*Mathf.Lerp(staff?.76f:.64f,.9f,wide));
         posed.x=Mathf.Clamp(posed.x,-width,width);
-        float top=Mathf.Lerp(.19f,Mathf.Lerp(.19f,.62f,Mathf.Clamp01(Mathf.Abs(posed.x)/Mathf.Max(.01f,width))),wide);
+        float top=Mathf.Lerp(.19f,Mathf.Lerp(.19f,.62f,Mathf.Clamp01(Mathf.Abs(posed.x)/Mathf.Max(.01f,width))),Mathf.Max(wide,blow));
         posed.y=Mathf.Clamp(posed.y,-depth*fov*Mathf.Lerp(.64f,1.2f,wide),depth*fov*top);
         posed.z=depth;
         if(carry>0)
@@ -215,6 +230,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             float reach=Mathf.Clamp(.3f/fov,.46f,.8f);
             bool hangs=combat.Contact.Carried==LightKind.Lantern;
             var grip=new Vector3(-(hangs?.5f:.56f)*reach*edge,(hangs?.12f:-.62f)*reach*fov,reach);
+            if(combat.Contact.Shielding)grip=new Vector3(ShieldCarryAt.x*ShieldCarryAt.z*edge,ShieldCarryAt.y*ShieldCarryAt.z*fov,ShieldCarryAt.z);
             posed=Vector3.Lerp(posed,grip,carry);
         }
         // A shield guard (2026-12-21): the shield hand is brought up and in from where a carried shield is held, as the
@@ -269,8 +285,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         if(combat.Braced && carried)
         {
             var shape=Shape(carried);
-            // Centre at 45% of the way to the left edge and half way down, 0.6 m out: the middle of the view stays clear.
-            var aim=new Vector3(-.45f*.6f*edge,-.5f*.6f*fov,.6f);
+            // Centre at 45% of the way to the left edge and a third of the way down, 0.6 m out: the middle of the view stays clear.
+            var aim=new Vector3(-.45f*.6f*edge,-.34f*.6f*fov,.6f);
             if(s<0)
             {
                 arm.palmRotation=Quaternion.Slerp(arm.palmRotation,basis,ready);
@@ -300,6 +316,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float own=.28f*action;
         if(s>0?combat.Weapon:combat.Contact!=null && combat.Contact.OffModel || WeaponHold.Joined(combat))own=Mathf.Max(own,.85f*ready);
         lift=Vector3.Slerp(lift,(basis*limb).normalized,own);
+        if(s<0 && combat.Contact!=null && combat.Contact.Shielding)lift=Vector3.Slerp(lift,new Vector3(.3f,.88f,.36f).normalized,ShieldBend*ready);
         lift=new Vector3(lift.x,Mathf.Max(lift.y,Mathf.Lerp(-1.1f,-.3f,ready)),Mathf.Max(lift.z,Mathf.Lerp(-1,.1f,ready))).normalized;
         // The lens cuts off whatever comes nearer than its near plane (0.2 m), and a forearm laid as the body's is could bring the
         // elbow there in the middle of the picture: a hollow arm. The elbow is kept beyond it.
@@ -318,10 +335,18 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         float down=arm.fore.y+near*fov+Clear,aside=near*edge+Clear-s*arm.fore.x;
         float seen=trails?Mathf.SmoothStep(0,1,Mathf.Min(down,aside)/.06f)*(1-idle):0;
         if(seen>0)back=Vector3.Slerp(back,new Vector3(s*.2f,-Mathf.Max(.32f,down/Mathf.Max(.02f,arm.fore.z-near-Clear*.8f)),-1).normalized,seen);
+        float shielded=s<0 && combat.Contact!=null && combat.Contact.Shielding?ready:0;
+        if(shielded>0)back=Vector3.Slerp(back,ShieldElbow.normalized,shielded);
         // The mesh ends at the shoulder. Keep that opening behind the near plane
         // even at maximum extension, without displacing the grip or finger bones.
         arm.upper=new Vector3(arm.fore.x+s*.135f,Mathf.Min(-.38f,arm.fore.y-.155f),-.135f);
         arm.upper=Vector3.Lerp(arm.upper,new Vector3(arm.fore.x+s*.08f,-.6f,near+Clear),seen);
+        if(shielded>0)
+        {
+            // ...from behind the shield it leaves by the side of the picture.
+            var way=ShieldElbow.normalized;float off=Mathf.Max(.12f,(arm.fore.x+arm.fore.z*edge+.12f)/Mathf.Max(.2f,-way.x+way.z*edge));
+            arm.upper=Vector3.Lerp(arm.upper,arm.fore+way*off,shielded);
+        }
         // Hanging, the upper arm runs from a shoulder beside the neck down to the elbow.
         var socket=toView*new Vector3(s*.21f,-.2f,-.16f);
         arm.upper=Vector3.Lerp(arm.upper,socket,idle);

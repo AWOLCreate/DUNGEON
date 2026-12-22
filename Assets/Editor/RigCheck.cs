@@ -652,7 +652,8 @@ public static partial class RigCheck
     sealed class ViewLog
     {
         public readonly List<string> rows=new(){"t,pitch,yaw,roll,fx,fy,fz,bodyYaw,chestYaw,chestPitch,px,py,pz"};
-        public float pitchSpan,yawSpan,roll,eyeShift,chest,travel;
+        public float pitchSpan,yawSpan,roll,eyeShift,chest,travel,pitchLeft,pitchPace;
+        float lastPitch,lastTime;
         float p0,y0;Vector3 eye0,start;bool begun;
         public void Add(Camera cam)
         {
@@ -665,6 +666,10 @@ public static partial class RigCheck
             float chestPitch=Torso().x;
             if(!begun){begun=true;p0=pitch;y0=yaw;eye0=eye;start=p.transform.position;}
             pitchSpan=Mathf.Max(pitchSpan,Mathf.Abs(Mathf.DeltaAngle(p0,pitch)));
+            // How far the view still is from where it began, and the fastest it was moved (degrees a second).
+            pitchLeft=Mathf.Abs(Mathf.DeltaAngle(p0,pitch));
+            if(lastTime>0 && Time.time>lastTime)pitchPace=Mathf.Max(pitchPace,Mathf.Abs(Mathf.DeltaAngle(lastPitch,pitch))/(Time.time-lastTime));
+            lastPitch=pitch;lastTime=Time.time;
             yawSpan=Mathf.Max(yawSpan,Mathf.Abs(Mathf.DeltaAngle(y0,yaw)));
             this.roll=Mathf.Max(this.roll,Mathf.Abs(roll));
             eyeShift=Mathf.Max(eyeShift,(eye-eye0).magnitude);
@@ -773,7 +778,7 @@ public static partial class RigCheck
             Place();
             yield return null;
             var log=new ViewLog();
-            bool begun=c.Execute();bool shot=false;
+            bool begun=c.Execute();bool shot=false;float lookDown=c.Form.lookDown;
             var move=c.Attack;
             float t0=Time.time;
             while(Time.time<t0+2f)
@@ -785,7 +790,10 @@ public static partial class RigCheck
             log.Save("View_Execution");
             Note($"view execution: begun {begun} ({(move!=null?move.id:"-")}), creature dead {prey.Life.IsDead}, executions {c.Executions}; "+log.Text);
             Ok(begun && prey.Life.IsDead && c.Executions>=1,"the execution is the real one: it begins, connects and ends the creature");
-            Ok(log.pitchSpan<.01f && log.yawSpan<.01f && log.roll<.01f && log.eyeShift<.002f,"execution: no forced look, cut, roll or shake ("+log.Text+")");
+            // The person's brief of 2026-12-21 asks for the view to be guided softly to the execution point with a slight dip, and given
+            // back: that lean and dip are allowed, no more, never as a cut, and nothing of them may be left.
+            float allowed=8+lookDown+ExecutionRules.Live.viewDip;
+            Ok(log.pitchSpan<=allowed && log.pitchLeft<.05f && log.pitchPace<60 && log.yawSpan<.01f && log.roll<.01f && log.eyeShift<.002f,$"execution: the view leans toward the body and is given back whole ({log.pitchSpan:F1} degrees at most, {log.pitchLeft:F3} left, {log.pitchPace:F0} degrees a second at most), no cut, roll or shake ("+log.Text+")");
             if(prey)Object.Destroy(prey.gameObject);
         }
         foreach(var _ in Rest())yield return null;

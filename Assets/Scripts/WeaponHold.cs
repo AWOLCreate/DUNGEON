@@ -308,7 +308,7 @@ public sealed class WeaponHold : MonoBehaviour
             Open(false,1,1);
             model.rotation=handR.rotation*Quaternion.AngleAxis(180,Vector3.up)*sits.turn;model.position=handR.position+handR.rotation*OnPalm-model.rotation*core;
         }
-        else{model.rotation=keep;model.position=handR.position+handR.rotation*off-keep*core;Open(false,sits.right);}
+        else{model.rotation=keep;model.position=handR.position+handR.rotation*off-keep*core;Open(false,sits.right,w);}
         // The free hand of a small conduit guards the face as a bare one does.
         if(small && guardMix>0 && carry>0 && c.Style && c.Style.name=="Boxing" && !c.Contact.OffModel)Bring(false,Boxed.leftGuard,Mathf.SmoothStep(0,1,carry*guardMix),Frame());
     }
@@ -375,7 +375,7 @@ public sealed class WeaponHold : MonoBehaviour
         var bar=turn*Vector3.right;if(Vector3.Dot(bar,across)>=0)bar=-bar;
         if(GripSeat.Of(item).upright)bar=turn*Vector3.up;
         float bent=Bent;Bent=0;
-        Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);
+        Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);Open(true,0,item);
         ShieldBent=Bent;Bent=bent;
         // A little clear of the fist, so no knuckle comes through its face; round an upright handle the thumb lies ahead and wants more.
         GripSeat.Set(shield,item,handL.position+handL.rotation*FistL+turn*Vector3.forward*(GripSeat.Of(item).upright?.036f:.012f),turn);
@@ -384,28 +384,53 @@ public sealed class WeaponHold : MonoBehaviour
     public static void OpenLeft(CombatController c,ItemDefinition held)
     {
         float r=GripSeat.Of(held).right;
-        if(!c || r<=0)return;
+        if(!c || r<=0 && GripFingers.Of(held,true)==null)return;
         var hold=c.GetComponent<WeaponHold>();
         if(!hold)hold=c.gameObject.AddComponent<WeaponHold>();
-        if(hold.Bind(c))hold.Open(true,r);
+        if(!hold.Bind(c))return;
+        if(held.conduit!=ConduitKind.None && held.light==LightKind.None)hold.Staid(c);
+        hold.Open(true,r,held);
     }
-    void Open(bool left,float r)
+    // A staff or symbol carried in the off hand is kept where it was through a blow of the other hand: the turn of the shoulders swung it
+    // further than the hand that struck.
+    float staid;Vector3 staidAt;
+    void Staid(CombatController c)
     {
-        if(r<=0)return;
-        var share=GripSeat.Opening(r);Open(left,share.x,share.y);
+        bool blow=c.Attack!=null && !c.HeldTwoHanded;var frame=Frame();
+        var grip=handL.position+handL.rotation*FistL;
+        if(!blow && staid<=0)staidAt=Quaternion.Inverse(frame)*(grip-hips.position);
+        staid=Mathf.MoveTowards(staid,blow?1:0,Time.deltaTime*7);
+        if(staid<=0)return;
+        float bent=Bent;
+        Meet(false,Vector3.Lerp(grip,hips.position+frame*staidAt,.6f*Mathf.SmoothStep(0,1,staid)),handL.rotation*Haft,handL.rotation,FistL,Free);
+        Bent=bent;
+    }
+    // For FingerFit: leaves the hands as their poses close them.
+    public static bool Shut;
+    public static Vector3 FistRight=>Fist;
+    public static Vector3 FistLeft=>FistL;
+    public static Vector3 HaftLine=>Haft;
+    // Each finger closes on the handle it is on: by the measured shares of this model where there are any (GripFingers), else all four
+    // alike by the haft's thickness.
+    void Open(bool left,float r,ItemDefinition w)
+    {
+        if(Shut)return;
+        var each=GripFingers.Of(w,left,combat && combat.HeldTwoHanded);
+        if(each==null && r<=0)return;
+        var share=GripSeat.Opening(r);Open(left,share.x,share.y,each);
     }
     // Lets a hand open a share of the way to the hand as it was modelled, from the turn its pose gives each joint. A joint nothing has
     // posed since (time stopped, or asked twice in a frame) opens from what it was opened from before, so it never creeps.
-    void Open(bool left,float finger,float thumb)
+    void Open(bool left,float finger,float thumb,float[] each=null)
     {
         foreach(var j in Fingers(left))
         {
             if(!j.done || !j.set.Equals(j.joint.localRotation))j.from=j.joint.localRotation;
-            j.joint.localRotation=Quaternion.Slerp(j.from,j.rest,j.thumb?thumb:finger);
+            j.joint.localRotation=Quaternion.SlerpUnclamped(j.from,j.rest,j.thumb?thumb:each!=null && j.part>=0?each[j.part]:finger);
             j.set=j.joint.localRotation;j.done=true;
         }
     }
-    sealed class Joint{public Transform joint;public Quaternion rest,from,set;public bool thumb,done;}
+    sealed class Joint{public Transform joint;public Quaternion rest,from,set;public bool thumb,done;public int part;}
     // Each hand's finger joints and their turns as the body was modelled: an open hand.
     List<Joint> fingersR,fingersL;
     List<Joint> Fingers(bool left)
@@ -421,7 +446,7 @@ public sealed class WeaponHold : MonoBehaviour
             {
                 if(!bones[i] || bones[i]==hand || !bones[i].IsChildOf(hand))continue;
                 int up=System.Array.IndexOf(bones,bones[i].parent);
-                if(up>=0)list.Add(new Joint{joint=bones[i],rest=bind[up].rotation*Quaternion.Inverse(bind[i].rotation),thumb=bones[i].name.Contains("Thumb")});
+                if(up>=0)list.Add(new Joint{joint=bones[i],rest=bind[up].rotation*Quaternion.Inverse(bind[i].rotation),thumb=bones[i].name.Contains("Thumb"),part=GripFingers.Part(bones[i].name)});
             }
             break;
         }
@@ -508,7 +533,7 @@ public sealed class WeaponHold : MonoBehaviour
         float miss=Meet(true,grip,dir,seat,offR,round);
         var fist=handR.position+handR.rotation*offR;
         model.rotation=keep;model.position=fist+dir*g.slide-keep*heart;
-        Open(false,sits.right);if(g.kind!=Kind.Bow)Open(true,sits.left);
+        Open(false,sits.right,c.Weapon);if(g.kind!=Kind.Bow)Open(true,sits.left,c.Weapon);
         if(g.kind==Kind.TwoHands)
         {
             var off=Probe(c.Weapon);
@@ -585,7 +610,7 @@ public sealed class WeaponHold : MonoBehaviour
     };
     // Where the book's own origin (the foot of its spine edge) lies in the hand.
     static readonly Vector3 OnPalm=new Vector3(-.076f,-.012f,.032f);
-    static readonly (Key stance,Key guard,bool open) Staved=(K(0,.287f,.16f,.256f,-.095f,.946f,.31f,14),K(0,.162f,.24f,.322f,-.363f,.922f,.134f,-1),false);
+    static readonly (Key stance,Key guard,bool open) Staved=(K(0,.27f,.19f,.3f,-.095f,.946f,.31f,14),K(0,.162f,.24f,.322f,-.363f,.922f,.134f,-1),false);
     // Bare or gloved fists, and claws, between blows: both hands out ahead of the face, the claws low and pointing at the foe.
     static readonly (Key right,Key rightGuard,Key left,Key leftGuard) Boxed=(K(0,.132f,.484f,.375f,.382f,.8f,-.463f,-27),K(0,.129f,.578f,.4f,.3f,.682f,-.667f,-23),
         K(0,-.148f,.468f,.42f,-.197f,.782f,-.591f,0,21),K(0,-.124f,.563f,.418f,-.171f,.627f,-.76f,0,19));
@@ -785,6 +810,39 @@ public sealed class WeaponHold : MonoBehaviour
     }
 }
 
+// How far each finger joint opens from its closed pose round each model's own handle (Assets/Resources/GripFingers.txt, measured by
+// FingerFit on the player's body): 0 as the pose closes it, 1 the open hand, under 0 closed further. The handle lies slanted across the
+// hand, so with one share for all four fingers the index sank into it and the little finger stood off it.
+public static class GripFingers
+{
+    static readonly string[] Digits={"Index","Middle","Ring","Little"};
+    static Dictionary<string,float[]> table;
+    // Which of the twelve shares a finger bone takes: index, middle, ring and little, each knuckle to tip; -1 for none of them.
+    public static int Part(string bone)
+    {
+        for(int d=0;d<4;d++)if(bone.Contains(Digits[d]))return d*3+Mathf.Clamp(bone[^1]-'1',0,2);
+        return -1;
+    }
+    // two: held in both hands, which puts the right one at another place on the handle.
+    public static float[] Of(ItemDefinition w,bool left,bool two=false)
+    {
+        if(!w || !w.equippedModel)return null;
+        if(table==null)
+        {
+            table=new();
+            var text=Resources.Load<TextAsset>("GripFingers");
+            if(text)foreach(var line in text.text.Split('\n'))
+            {
+                var p=line.Trim().Split(' ');if(p.Length!=14)continue;
+                var v=new float[12];for(int i=0;i<12;i++)v[i]=float.Parse(p[i+2],System.Globalization.CultureInfo.InvariantCulture);
+                table[p[0]+" "+p[1]]=v;
+            }
+        }
+        if(two && !left && table.TryGetValue(w.equippedModel.name+" R2",out var b))return b;
+        return table.TryGetValue(w.equippedModel.name+(left?" L":" R"),out var s)?s:null;
+    }
+}
+
 // How each model sits in the hand, by its own measures (the 49 remade weapons, conduits and shields of 2026-12-21). An item's
 // gripOffset, gripEuler and gripRoll say where a fist closes and which way a haft runs in it, the same for nearly every weapon; this
 // says what the model itself needs on top of that: which point of it is held, a turn of its own, and how thick it is there. A model
@@ -813,7 +871,7 @@ public static class GripSeat
     // By half-thickness: how far a haft lies out of the palm (x, toward the back of the fingers' curl; y, toward the fingertips), and
     // how far the fingers and the thumb open round it. Fitted against this body's own hand: the skin rests on the haft.
     static readonly float[] Thick={.010f,.014f,.018f,.022f,.026f,.030f,.034f,.038f,.044f,.050f},
-        Out={0,-.0004f,-.0037f,-.0078f,-.0130f,-.0155f,-.0196f,-.0236f,-.0277f,-.0313f},Along={.0105f,.009f,.0104f,.0104f,.0124f,.0133f,.0142f,.0143f,.0152f,.0175f},
+        Out={-.001f,-.005f,-.009f,-.013f,-.017f,-.021f,-.025f,-.028f,-.033f,-.037f},Along={.016f,.018f,.019f,.019f,.020f,.020f,.020f,.020f,.020f,.022f},
         Finger={.16f,.22f,.32f,.40f,.48f,.55f,.61f,.65f,.71f,.79f},Thumb={.50f,.50f,.52f,.74f,.86f,.95f,1,1,1,1};
     static float At(float r,float[] v)
     {
@@ -836,11 +894,16 @@ public static class GripSeat
         var s=Of(w);var turn=hold*s.turn;
         m.localRotation=turn;m.localPosition=Point(w,left)-turn*s.core;
     }
-    public static Quaternion Right(ItemDefinition w)=>Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
+    // The items' own angles lay a haft slanted across this hand: at the index inside the fingers, at the little finger out of its reach.
+    // Laid nearer the knuckle row, all four close on it about alike (FingerFit -line). In the hand: rolled about its length, then leaned
+    // across the palm.
+    public static float Roll=10,Lean=-12;
+    static Quaternion Row(ItemDefinition w,bool left)=>Of(w).right<=0?Quaternion.identity:Quaternion.AngleAxis(left?-Roll:Roll,Vector3.up)*Quaternion.AngleAxis(Lean,Vector3.right);
+    public static Quaternion Right(ItemDefinition w)=>Row(w,false)*Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
     // Mirrored across the body, for what the off hand holds.
-    public static Quaternion Left(ItemDefinition w)=>Quaternion.Euler(w.gripEuler.x,-w.gripEuler.y,-w.gripEuler.z)*Quaternion.Euler(0,w.gripRoll,0);
+    public static Quaternion Left(ItemDefinition w)=>Row(w,true)*Quaternion.Euler(w.gripEuler.x,-w.gripEuler.y,-w.gripEuler.z)*Quaternion.Euler(0,w.gripRoll,0);
     // The second blade of a pair, which is the first one's twin.
-    public static Quaternion Twin(ItemDefinition w)=>Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+    public static Quaternion Twin(ItemDefinition w)=>Row(w,true)*Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
     // The held point at a place and the item's own turn, both in the world.
     public static void Set(Transform m,ItemDefinition w,Vector3 at,Quaternion hold)
     {
@@ -893,6 +956,10 @@ public static class GripSeat
         ["StaffModel"]=new(.001f,0,0, 0,0,0, .028f,.028f, 0),
         ["SymbolModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
         ["WarhammerModel"]=new(-.001f,0,-.001f, 0,0,0, .0315f,.043f, .08f),
+        ["LongbowModel"]=new(0,0,0, 0,0,0, .022f,.022f, 0),
+        ["WoodenBowModel"]=new(0,0,0, 0,0,0, .022f,.022f, 0),
+        ["HeavyCrossbowModel"]=new(0,0,0, 0,0,0, .023f,.024f, 0),
+        ["Wayfarer"]=new(0,0,0, 0,0,0, .027f,.038f, 0),
         ["ZweihanderModel"]=new(-.001f,0,.001f, 0,0,0, .036f,.043f, .11f),
         ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .03f,.03f, 0),
         ["GreatshieldModel"]=new(.0884f,0,.0214f, 0,5.4f,0, 0,0, 0),
