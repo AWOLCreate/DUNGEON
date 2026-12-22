@@ -165,6 +165,7 @@ public class Health : MonoBehaviour
 
         bool wasDead = isDead;
         isDead = false;
+        FxBody.Healed(this,Mathf.Min(amount,maxHealth-currentHealth),StatusBearer.Of(this,false) is StatusBearer sb && sb.Has(StatusKind.Regeneration));
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         hasInitializedState = true;
 
@@ -201,6 +202,7 @@ public class Health : MonoBehaviour
         float clampedPercent = Mathf.Clamp01(healthPercent);
         currentHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * clampedPercent));
         hasInitializedState = true;
+        FxBody.Revived(this);
         Revived?.Invoke();
     }
 
@@ -208,6 +210,7 @@ public class Health : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+        FxBody.Fallen(this);
 
         if(Debug.isDebugBuild)Debug.Log(gameObject.name + " died");
 
@@ -323,17 +326,23 @@ public class Health : MonoBehaviour
 
     private IEnumerator DamageFlashRoutine()
     {
-        SetRenderersToColor(damageFlashColor);
-        yield return new WaitForSeconds(damageFlashDuration);
+        // The hit shows as a flush that dies away in three steps over the same time. A body painted one flat red for the whole
+        // of it hid its shape, and the blood, sparks and chips that now fly from it.
+        BlendRenderersToward(damageFlashColor,.62f);
+        yield return new WaitForSeconds(damageFlashDuration*.35f);
+        BlendRenderersToward(damageFlashColor,.34f);
+        yield return new WaitForSeconds(damageFlashDuration*.3f);
+        BlendRenderersToward(damageFlashColor,.14f);
+        yield return new WaitForSeconds(damageFlashDuration*.35f);
         RestoreRendererColors();
         damageFlashRoutine = null;
     }
 
-    private void SetRenderersToColor(Color color)
+    private void BlendRenderersToward(Color color, float share)
     {
         for (int rendererIndex = 0; rendererIndex < cachedRenderers.Length; rendererIndex++)
         {
-            if (cachedRenderers[rendererIndex] == null)
+            if (cachedRenderers[rendererIndex] == null || rendererIndex >= originalColors.Length)
             {
                 continue;
             }
@@ -342,7 +351,10 @@ public class Health : MonoBehaviour
 
             for (int materialIndex = 0; materialIndex < materials.Length; materialIndex++)
             {
-                SetMaterialColor(materials[materialIndex], color);
+                if (materialIndex < originalColors[rendererIndex].Length)
+                {
+                    SetMaterialColor(materials[materialIndex], Color.Lerp(originalColors[rendererIndex][materialIndex], color, share));
+                }
             }
         }
     }

@@ -89,6 +89,7 @@ public sealed class ThiefTools : MonoBehaviour
         if(Physics.Raycast(at+Vector3.up*.5f,Vector3.down,out var floor,6,~0,QueryTriggerInteraction.Ignore))at=floor.point;
         AbilityCaster.Veil(at,SmokeRadius,SmokeSeconds);
         SmokeCloud(at,SmokeRadius,SmokeSeconds);
+        FxCast.Stand("smoke_veil",at,SmokeRadius,SmokeSeconds,new Color(.55f,.5f,.62f));
         AudioCuePlayer.Play("Draft",at);
         Stimulus.Emit(at,me.transform,NoiseKind.Drop,18);
         message="Smoke.";

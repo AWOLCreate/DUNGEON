@@ -80,5 +80,6 @@ public class DungeonDoorInteractable : MonoBehaviour
         }
 
         AudioCuePlayer.Play("Door",teleportTarget,Bus.Environment);
+        FxWorks.Travelled(teleportTarget,flattenedFacing.normalized);
     }
 }

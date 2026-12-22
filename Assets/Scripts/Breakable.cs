@@ -133,7 +133,7 @@ public sealed class Breakable:MonoBehaviour
         }
         Spawned=pieces.Length;
         AudioCuePlayer.Play(clay?"ClayBreak":"WoodBreak",centre,Bus.Combat,.8f,false,30);
-        HuntCue.Burst(centre,clay?new Color(.78f,.52f,.38f):new Color(.62f,.46f,.32f),clay?14:10,Vector3.up);
+        if(!FxWorks.Broke(name,centre,clay,push))HuntCue.Burst(centre,clay?new Color(.78f,.52f,.38f):new Color(.62f,.46f,.32f),clay?14:10,Vector3.up);
         Stimulus.Emit(centre,transform,NoiseKind.Drop,40);
         if(Random.value<lootChance)Drop(centre,push);
         // Gone from the room for good: its own renderer and hull cannot be switched back on by anything that shows the room.

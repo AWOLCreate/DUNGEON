@@ -198,6 +198,7 @@ public sealed class DungeonEvents : MonoBehaviour
             if(out_==0)continue;
             e.room=room;e.subject=out_+" braziers";
             AudioCuePlayer.Play("Draft",rooms[room].position+Vector3.up*2,Bus.Environment,.7f);
+            FxWorks.Event(DungeonEventKind.Blackout,rooms[room].position+Vector3.up*2);
             // What shuns the light comes to see: up to two idle creatures next door walk in. Nothing appears; they come on foot.
             int drawn=0;
             foreach(var b in FindObjectsByType<MonsterBrain>(FindObjectsInactive.Exclude))
@@ -232,6 +233,7 @@ public sealed class DungeonEvents : MonoBehaviour
         e.room=DungeonDirector.RoomOf(world,rooms,pick.transform.position);e.subject=pick.id;
         // Stone grinding somewhere: loud enough to turn a head, and creatures hear it as well.
         AudioCuePlayer.Play("Portcullis",pick.transform.position+Vector3.up,Bus.Environment,1);
+        FxWorks.Event(DungeonEventKind.Passage,pick.transform.position+Vector3.up*.1f);
         Stimulus.Emit(pick.transform.position+Vector3.up,pick.transform,NoiseKind.Mechanism);
         return true;
     }
@@ -254,7 +256,7 @@ public sealed class DungeonEvents : MonoBehaviour
         }
         if(!best)return false;
         e.hunter=best;e.subject=best.data.tribe.ToString();e.room=DungeonDirector.RoomOf(world,rooms,best.Origin);
-        best.Bay();
+        best.Bay();FxWorks.Omen();
         e.nextStep=Time.time;
         return true;
     }
@@ -391,7 +393,7 @@ public sealed class DungeonEvents : MonoBehaviour
             var at=root.transform.position+Vector3.up*1.5f;
             AudioCuePlayer.Play("Smash",at,Bus.Environment,1);
             AudioCuePlayer.Play("Heavy",at,Bus.Environment,.9f);
-            HuntCue.Burst(at,new Color(.55f,.5f,.45f),40,Vector3.up);
+            if(!FxWorks.Falls(at))HuntCue.Burst(at,new Color(.55f,.5f,.45f),40,Vector3.up);
             Stimulus.Emit(at,root.transform,NoiseKind.Mechanism);
         }
         return root;
@@ -409,7 +411,7 @@ public sealed class DungeonEvents : MonoBehaviour
         var better=shrine.kind==ShrineKind.Fortune?SkillShards.Pick(rng):null;
         if(!shrine.Awaken(better && better.worldPrefab?better:null))return false;
         e.room=DungeonDirector.RoomOf(world,rooms,shrine.transform.position);e.subject=shrine.id;
-        HuntCue.Burst(shrine.transform.position+Vector3.up*1.2f,shrine.glow?shrine.glow.color:Color.white,24,Vector3.up);
+        FxWorks.Woke(shrine.transform,shrine.glow?shrine.glow.color:Color.white);
         return true;
     }
 }

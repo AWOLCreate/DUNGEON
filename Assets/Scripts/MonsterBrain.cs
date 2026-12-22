@@ -102,6 +102,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             {
                 float gain=data.Body==Tribe.Brute?.56f:data.Body==Tribe.Hound?.29f:.23f;
                 AudioCuePlayer.Play(footKey,foot,Bus.Footfalls,gain,false,164);
+                FxBeast.Foot(this,foot);
                 nextFoot=Time.time+(feet.Length>2?.09f:.135f);
             }
             lastHeight[i]=height;trend[i]=dy;
@@ -145,6 +146,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         nextVoice=Time.time+2+Mathf.Repeat(GetInstanceID()*.73f,5);
         motion=new MonsterMotion(visual,data);
         gameObject.AddComponent<MonsterVolumes>().Bind(this,motion);
+        FxBeast.Watch(this);
         side=Random.value<.5f?-1:1;
         if(Life.IsDead){Die();return;}
         Enter(HuntState.Idle);
@@ -179,6 +181,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         Enter(HuntState.Dead);
         Target=null;knock=Vector3.zero;
         shape.height=Size*2;shape.center=Vector3.up*Size;
+        // The body comes down and the floor's dust answers it.
+        if(Application.isPlaying)Fx.After(.55f,"fall",transform.position+Vector3.up*.08f,new Color(.60f,.56f,.50f),Mathf.Clamp(Size*1.6f,.6f,2.4f));
     }
     // How far the blow being thrown is drawn back, 0 to 1; -1 when none is. The bar over the creature shows it.
     public float WindUp=>Strike!=null && (State==HuntState.Prepare || State==HuntState.Active)?Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup)):-1;

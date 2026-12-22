@@ -128,6 +128,7 @@ public static class CharacterSkills
         for(int i=0;i<Slots;i++)if(Data.loadout[i]==null){Data.loadout[i]=id;break;}
         Save();
         message="Learned "+a.displayName+".";
+        FxBody.Learned(a);
         return true;
     }
     public static bool Purchase(string id,Inventory bag,out string message)

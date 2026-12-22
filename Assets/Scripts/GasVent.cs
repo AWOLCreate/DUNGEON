@@ -29,7 +29,7 @@ public sealed class GasVent : TrapVariant
         cloud=o.AddComponent<ParticleSystem>();cloud.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=cloud.main;main.startLifetime=4;main.startSpeed=.4f;main.startSize=1.4f;main.maxParticles=200;main.playOnAwake=false;main.startColor=new Color(.62f,.7f,.3f,.35f);
         var em=cloud.emission;em.rateOverTime=40;var sh=cloud.shape;sh.shapeType=ParticleSystemShapeType.Sphere;sh.radius=data.radius*.6f;
-        var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;
+        if(!FxFire.Cloud(cloud,.7f)){var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
         plug=Handle(vent,new Vector3(0,.2f,.5f),"plug","Plug the vent",2);
     }
     protected override void Update()
