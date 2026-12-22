@@ -14,6 +14,8 @@ public sealed class MonsterMotion
     readonly MonsterPoseBank poses;
     readonly Transform[] channels;
     internal string Clip=>playing;
+    // Whether it moves by a baked bank, the only thing a player build can pose it from.
+    internal bool Baked=>channels!=null;
     internal float Sample {get;private set;}
     string playing;
     float fade,cycle,blend=.1f;
@@ -97,7 +99,7 @@ sealed class MonsterPoseBank
     public static MonsterPoseBank Load(MonsterDefinition def)
     {
         string key=null;TextAsset data=null;
-        string called=def.borrowed?def.frame.ToString():def.name;
+        string called=def.motion.Length>0?def.motion:def.borrowed?def.frame.ToString():def.name;
         foreach(var folder in Folders){key=folder+called+"Motion";if(cache.TryGetValue(key,out var known))return known;data=Resources.Load<TextAsset>(key);if(data)break;}
         if(!data)return null;
         return cache[key]=new MonsterPoseBank(data.bytes);

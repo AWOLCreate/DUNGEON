@@ -17,6 +17,7 @@ public sealed class ThirdPersonAnimationTest : MonoBehaviour
     float standingPivot;
     bool brainWasEnabled;
     float shoulder,since;bool hidden;
+    CampfireSeat seat;
     SkinnedMeshRenderer[] skins=new SkinnedMeshRenderer[0];
     // Camera feel pass: the view sits over the right shoulder (centred behind the body, the body covered the aim),
     // can look up as well as down, and the body is hidden while a wall has pushed the camera into the head.
@@ -44,7 +45,7 @@ public sealed class ThirdPersonAnimationTest : MonoBehaviour
             if(cameraBrain)cameraBrain.enabled=false;
         }
         else if(cameraBrain)cameraBrain.enabled=brainWasEnabled;
-        IsThirdPerson=value;since=Time.unscaledTime;shoulder=0;
+        IsThirdPerson=value;since=Time.unscaledTime;shoulder=0;OwnView.Outside=value;
         var ownedVisual=transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");
         skins=ownedVisual?ownedVisual.GetComponentsInChildren<SkinnedMeshRenderer>():new SkinnedMeshRenderer[0];hidden=false;
         foreach(var skin in skins)
@@ -96,6 +97,9 @@ public sealed class ThirdPersonAnimationTest : MonoBehaviour
         view.transform.SetPositionAndRotation(pivot+direction*boom,look);
         // Pressed into the head by a wall, the camera would look out through the inside of the face.
         bool inside=boom<.75f;
+        // The helm, the hair and the hat are seen from out here (at the fire the seat takes the camera back into the head).
+        if(!seat)TryGetComponent(out seat);
+        OwnView.Outside=!inside && !(seat && seat.Seat);
         if(inside!=hidden){hidden=inside;foreach(var skin in skins)if(skin)skin.shadowCastingMode=inside?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
     }
     void OnDisable(){SetThirdPerson(false);}

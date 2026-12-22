@@ -5,12 +5,15 @@ using UnityEngine.Rendering;
 // What a player's own first-person camera does not draw of their body and gear (the held weapon, a helm, the face and hair) while
 // it still casts its shadow. Hidden as that camera begins, shown again as it ends, so nothing else ever finds a part half hidden.
 // A part that casts no shadow of its own (a bow's string, the frame of a carried light) is simply not drawn.
+// Seen from outside (the third-person view uses the same camera) nothing is hidden: the helm and the hair are on the head.
 public static class OwnView
 {
     static readonly Dictionary<Renderer,ShadowCastingMode> was=new();
+    // Set each frame by the third-person view.
+    public static bool Outside;
     public static void Hide(Renderer r,bool hidden,bool casts=true)
     {
-        if(!r)return;
+        if(!r || hidden && Outside)return;
         if(hidden)
         {
             if(was.ContainsKey(r))return;
@@ -24,5 +27,5 @@ public static class OwnView
         }
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Clear()=>was.Clear();
+    static void Clear(){was.Clear();Outside=false;}
 }
