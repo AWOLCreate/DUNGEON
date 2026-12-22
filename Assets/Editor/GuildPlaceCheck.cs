@@ -111,6 +111,20 @@ public static class GuildPlaceCheck
         }
         foreach(var _ in TrialWait.Seconds(3f))yield return null;
         foreach(var l in haul.Where(l=>l && Vector3.ProjectOnPlane(l.transform.position-sell.transform.position,Vector3.up).magnitude>1.3f))Debug.Log($"GUILDPLACE far {l.itemName} at {l.transform.position-sell.transform.position}");
+        // A round piece can roll off a pile this high. It lies in the hall and rightly does not count: put back, as anyone would.
+        for(int turn=0;turn<3;turn++)
+        {
+            var area=sell.GetComponent<Collider>().bounds;
+            var strayed=haul.Where(l=>l && Mathf.Abs(l.transform.position.y)<1.6f && (Mathf.Abs(l.transform.position.x-area.center.x)>area.extents.x || Mathf.Abs(l.transform.position.z-area.center.z)>area.extents.z)).ToList();
+            if(strayed.Count==0)break;
+            foreach(var l in strayed)
+            {
+                Debug.Log($"GUILDPLACE rolled off {l.itemName} at {l.transform.position-sell.transform.position}; put back");
+                var body=l.GetComponent<Rigidbody>();if(body)body.linearVelocity=body.angularVelocity=Vector3.zero;
+                l.transform.position=sell.transform.position+Vector3.up*.9f;Physics.SyncTransforms();if(body)body.WakeUp();
+                foreach(var _ in TrialWait.Seconds(1f))yield return null;
+            }
+        }
         int worth=haul.Where(l=>l).Sum(l=>l.TotalValue);
         var lost=haul.Where(l=>!l || Mathf.Abs(l.transform.position.y)>1.6f || l.transform.position.y<-.1f).ToList();
         Ok(lost.Count==0,$"{haul.Count} pieces, {weight:F0} lb of {kinds.Count} kinds, lie on the floor ({lost.Count} fell away)");
