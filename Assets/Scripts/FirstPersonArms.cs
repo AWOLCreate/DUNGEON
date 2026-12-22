@@ -1,0 +1,266 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The player's own arms as the player sees them: a model of their own (Resources/FirstPerson/Arms), at a grown fighter's size, with
+// real joints. Nothing is copied from the body's arms. Each frame the view says where a hand is and how it is turned; the arm is
+// solved back from there to a shoulder beside and below the eye: the elbow swings about the line from shoulder to wrist to the place
+// that keeps the wrist straightest, the forearm takes the hand's roll along its length, and the fingers bend at their own joints.
+// All positions are metres in the view's own space: x right, y up, z ahead, the eye at zero.
+// The model's rest pose: arms straight ahead, palms down. Everything else (joint centres, lengths, which way a finger bends) is
+// measured from the model's bind poses, so a better mesh on the same bones needs no change here.
+public sealed class FirstPersonArms
+{
+    public const string Path="FirstPerson/Arms";
+    public static readonly string[] Digits={"Thumb","Index","Middle","Ring","Little"};
+    static readonly string[] Parts={"Proximal","Intermediate","Distal"};
+
+    public sealed class Side
+    {
+        public float s;                                    // -1 left, 1 right
+        public int upper=-1,help=-1,lower=-1,twist=-1,hand=-1;
+        public readonly int[,] joint=new int[5,3];
+        public readonly Vector3[] tip=new Vector3[5];
+        // The hand at rest: along the fingers, toward the thumb, out of the back of the hand; the middle of the knuckle row.
+        public Vector3 fingers,thumb,back,knuckles;
+        public Vector3 shoulder,elbow,wrist;
+        public float upperLength,foreLength,palm=.0135f;
+        public readonly Vector3[,] axis=new Vector3[5,3];  // the way each joint bends (degrees positive: into the palm)
+        // Bends asked for and shown, degrees.
+        public readonly float[,] want=new float[5,3],bend=new float[5,3];
+        public readonly float[] spread=new float[5];
+        public float swivel;public bool settled;
+        // Results, for whoever hangs something on the arm and for trials.
+        public Vector3 elbowAt,wristAt,shoulderAt;public Quaternion handTurn=Quaternion.identity,foreTurn=Quaternion.identity,upperTurn=Quaternion.identity;
+        public float wristBent,short_;
+    }
+    public readonly Side Left=new(){s=-1},Right=new(){s=1};
+    public Side Of(int i)=>i==0?Left:Right;
+    public readonly SkinnedMeshRenderer Skin;
+    public readonly Transform[] Bones;
+    readonly Vector3[] restAt,restSize;readonly Quaternion[] restTurn;
+    readonly Dictionary<string,int> index=new();
+    public int Index(string bone)=>index.TryGetValue(bone,out int i)?i:-1;
+    public bool Valid {get;}
+
+    public FirstPersonArms(Transform root)
+    {
+        var source=Resources.Load<GameObject>(Path);
+        var skin=source?source.GetComponentInChildren<SkinnedMeshRenderer>():null;
+        if(!skin || !skin.sharedMesh)return;
+        // Bind poses to the model's own root: its axes are the view's.
+        var place=source.transform.worldToLocalMatrix*skin.transform.localToWorldMatrix;
+        var binds=skin.sharedMesh.bindposes;int n=skin.bones.Length;
+        Bones=new Transform[n];restAt=new Vector3[n];restTurn=new Quaternion[n];restSize=new Vector3[n];
+        for(int i=0;i<n;i++)
+        {
+            var m=place*binds[i].inverse;string name=skin.bones[i].name;
+            restAt[i]=m.GetColumn(3);restTurn[i]=Quaternion.LookRotation(m.GetColumn(2),m.GetColumn(1));restSize[i]=m.lossyScale;
+            // Every bone hangs from the view itself, so the view's own squash (its lens) reaches them all alike.
+            var t=new GameObject(name).transform;t.SetParent(root,false);
+            t.localPosition=restAt[i];t.localRotation=restTurn[i];t.localScale=restSize[i];
+            Bones[i]=t;index[name]=i;
+        }
+        Skin=root.gameObject.AddComponent<SkinnedMeshRenderer>();
+        Skin.sharedMesh=skin.sharedMesh;Skin.bones=Bones;Skin.rootBone=root;Skin.sharedMaterials=skin.sharedMaterials;
+        Skin.updateWhenOffscreen=true;Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        Valid=Measure(Left,"Left") && Measure(Right,"Right");
+    }
+    bool Measure(Side a,string s)
+    {
+        a.upper=Index(s+"UpperArm");a.lower=Index(s+"LowerArm");a.hand=Index(s+"Hand");a.help=Index(s+"ElbowHelp");a.twist=Index(s+"ForearmTwist");
+        if(a.upper<0 || a.lower<0 || a.hand<0)return false;
+        for(int d=0;d<5;d++)for(int j=0;j<3;j++)
+        {
+            a.joint[d,j]=Index(s+Digits[d]+Parts[j]);
+            if(a.joint[d,j]<0)return false;
+        }
+        a.shoulder=restAt[a.upper];a.elbow=restAt[a.lower];a.wrist=restAt[a.hand];
+        a.upperLength=(a.elbow-a.shoulder).magnitude;a.foreLength=(a.wrist-a.elbow).magnitude;
+        Vector3 I=restAt[a.joint[1,0]],M=restAt[a.joint[2,0]],R=restAt[a.joint[3,0]],L=restAt[a.joint[4,0]];
+        a.knuckles=(I+M+R+L)*.25f;
+        a.fingers=(a.knuckles-a.wrist).normalized;
+        a.thumb=Vector3.ProjectOnPlane(I-L,a.fingers).normalized;
+        a.back=Vector3.Cross(a.fingers,a.thumb)*a.s;            // right hand palm down: ahead x left = up
+        if(a.back.y<0)a.back=-a.back;
+        for(int d=0;d<5;d++)
+        {
+            for(int j=0;j<3;j++)
+            {
+                var from=restAt[a.joint[d,j]];var to=j<2?restAt[a.joint[d,j+1]]:from+(from-restAt[a.joint[d,1]]);
+                if(j==2){int t=Index(s+Digits[d]+"Tip");to=t>=0?restAt[t]:from+(from-restAt[a.joint[d,1]]).normalized*.024f;a.tip[d]=to;}
+                var along=(to-from).normalized;
+                // A finger folds straight into the palm. The thumb comes across it, toward the little finger's side and under.
+                var into=d>0?-a.back:j==0?(-a.back*.85f-a.thumb*.5f).normalized:(-a.thumb*.8f-a.back*.55f+a.fingers*.1f).normalized;
+                a.axis[d,j]=Vector3.Cross(along,into).normalized;
+            }
+        }
+        return true;
+    }
+    // ---- What a hand holds ------------------------------------------------------------------------------------------------
+    // A round handle of this half-thickness in the closed hand, in the model's rest space: a point of its middle line and its way
+    // toward the thumb. It lies across the palm just short of the knuckles, slanting from under the index finger to the heel.
+    public static void Handle(Side a,float r,float slant,out Vector3 at,out Vector3 line)
+    {
+        line=(a.thumb*Mathf.Cos(slant*Mathf.Deg2Rad)+a.fingers*Mathf.Sin(slant*Mathf.Deg2Rad)).normalized;
+        at=a.knuckles-a.fingers*Mathf.Lerp(.004f,.014f,Mathf.InverseLerp(.008f,.03f,r))-a.back*(a.palm+r);
+    }
+    // The turn of a hand that has the handle's line along up and its knuckles toward edge (rolled round the handle by roll degrees),
+    // and where its wrist then is when the handle's point is at grip.
+    public static Quaternion Seat(Side a,float r,float slant,Vector3 grip,Vector3 up,Vector3 edge,float roll,out Vector3 wrist)
+    {
+        Handle(a,r,slant,out var at,out var line);
+        var front=Vector3.ProjectOnPlane(a.fingers,line).normalized;
+        var to=Quaternion.AngleAxis(roll,up)*Vector3.ProjectOnPlane(edge,up).normalized;
+        if(to.sqrMagnitude<.5f)to=Vector3.ProjectOnPlane(Vector3.forward,up).normalized;
+        var turn=Quaternion.LookRotation(to,up)*Quaternion.Inverse(Quaternion.LookRotation(front,line));
+        wrist=grip-turn*(at-a.wrist);
+        return turn;
+    }
+    // ---- The arm --------------------------------------------------------------------------------------------------------------
+    static readonly float[] tries=MakeTries();
+    static float[] MakeTries(){var t=new float[25];for(int i=0;i<25;i++)t[i]=-84+7*i;return t;}
+    // Lays an arm so its hand is at wrist, turned so. pole: where the elbow hangs when nothing else matters. low: how much the elbow is kept
+    // out of the picture (0 to 1), half: the tangents of half the view.
+    public void Lay(Side a,Vector3 shoulder,Vector3 wrist,Quaternion hand,Vector3 pole,Vector2 half,float dt)
+    {
+        float la=a.upperLength,lb=a.foreLength;
+        // The shoulder gives before the arm is quite straight: a body leans into a long reach, and away from a hand held close.
+        var to=wrist-shoulder;float far=to.magnitude,most=(la+lb)*.965f,least=.17f;
+        a.short_=Mathf.Max(0,far-most);
+        if(far>most)shoulder+=to*((far-most)/far);
+        else if(far<least)shoulder-=to*((least-far)/Mathf.Max(.02f,far));
+        to=wrist-shoulder;far=to.magnitude;
+        var u=to/far;float cos=Mathf.Clamp((la*la+far*far-lb*lb)/(2*la*far),-1,1),ring=la*Mathf.Sqrt(1-cos*cos);
+        var centre=shoulder+u*(la*cos);
+        var down=Vector3.ProjectOnPlane(pole,u);if(down.sqrMagnitude<1e-4f)down=Vector3.ProjectOnPlane(Vector3.down,u);down.Normalize();
+        var line=hand*a.fingers;
+        float best=float.MaxValue,pick=0;
+        foreach(float w in tries)
+        {
+            var elbow=centre+Quaternion.AngleAxis(w,u)*down*ring;var fore=(wrist-elbow)/lb;
+            float bent=Vector3.Angle(fore,line),cost=bent*bent/900+w*w/2600;
+            // Past what a wrist can do it is no longer a matter of taste.
+            if(bent>55)cost+=(bent-55)*.35f;
+            // An elbow in the picture is an arm across the picture.
+            if(elbow.z>.05f){float up=elbow.y/(elbow.z*half.y)+1.25f;if(up>0)cost+=up*up*14;}
+            // Nor may a forearm lie flat across the foot of it: the elbow hangs below the hand.
+            float flat=.15f-(wrist.y-elbow.y);if(flat>0)cost+=flat*flat*650;
+            float roll=Roll(a,fore,elbow,shoulder,hand);
+            if(Mathf.Abs(roll)>95)cost+=(Mathf.Abs(roll)-95)*.06f;
+            if(cost<best){best=cost;pick=w;}
+        }
+        a.swivel=a.settled?Mathf.Lerp(a.swivel,pick,1-Mathf.Exp(-13*dt)):pick;a.settled=true;
+        var at=centre+Quaternion.AngleAxis(a.swivel,u)*down*ring;
+        Vector3 upper=(at-shoulder)/la,lower=(wrist-at)/lb;
+        var crease=-(at-centre);if(crease.sqrMagnitude<1e-6f)crease=-down;
+        a.upperTurn=Quaternion.LookRotation(upper,crease);
+        var plain=Quaternion.LookRotation(lower,crease);
+        float turn=Roll(a,lower,at,shoulder,hand)+Middle(a);
+        a.foreTurn=plain*Quaternion.AngleAxis(turn*.16f,Vector3.forward);
+        a.elbowAt=at;a.wristAt=wrist;a.shoulderAt=shoulder;a.handTurn=hand;a.wristBent=Vector3.Angle(lower,line);
+        Put(a.upper,a.upperTurn,shoulder);
+        Put(a.lower,a.foreTurn,at);
+        if(a.help>=0)Put(a.help,Quaternion.Slerp(a.upperTurn,a.foreTurn,.5f),at);
+        if(a.twist>=0)Put(a.twist,plain*Quaternion.AngleAxis(turn*.6f,Vector3.forward),at+lower*(restAt[a.twist]-a.elbow).magnitude);
+        Put(a.hand,hand,wrist);
+        for(int d=0;d<5;d++)
+        {
+            var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]-a.wrist);
+            for(int j=0;j<3;j++)
+            {
+                r*=Quaternion.AngleAxis(a.bend[d,j],a.axis[d,j]);
+                if(j==0 && a.spread[d]!=0)r=r*Quaternion.AngleAxis(a.spread[d]*a.s,a.back);
+                Put(a.joint[d,j],r,p);
+                if(j<2)p+=r*(restAt[a.joint[d,j+1]]-restAt[a.joint[d,j]]);
+            }
+        }
+    }
+    // Palm down is the end of the forearm's turn; its middle is the thumb upward.
+    static float Middle(Side a)=>-80*a.s;
+    // How far the hand is rolled on the forearm from the middle of its range, degrees.
+    static float Roll(Side a,Vector3 fore,Vector3 elbow,Vector3 shoulder,Quaternion hand)
+    {
+        var crease=Vector3.ProjectOnPlane(shoulder-elbow,fore);if(crease.sqrMagnitude<1e-6f)return 0;
+        var q=Quaternion.Inverse(Quaternion.LookRotation(fore,crease))*hand;
+        q=Quaternion.Inverse(Quaternion.FromToRotation(Vector3.forward,q*Vector3.forward))*q;
+        var y=q*Vector3.up;
+        return Mathf.DeltaAngle(Middle(a),Mathf.Atan2(-y.x,y.y)*Mathf.Rad2Deg);
+    }
+    void Put(int bone,Quaternion turn,Vector3 at)
+    {
+        Bones[bone].localPosition=at;Bones[bone].localRotation=turn*restTurn[bone];
+    }
+    // Where a point of a bone's rest pose is now (view space), for what is worn or hung on the arm.
+    public Vector3 Point(int bone,Vector3 rest)=>Bones[bone].localPosition+Bones[bone].localRotation*Quaternion.Inverse(restTurn[bone])*(rest-restAt[bone]);
+    public Vector3 RestAt(int bone)=>restAt[bone];
+
+    // ---- Fingers ----------------------------------------------------------------------------------------------------------------
+    // Set shapes of the hand: bends of knuckle, middle and end joint for the thumb and the four fingers.
+    public static readonly float[] Fist={24,38,42, 82,98,58, 84,100,60, 86,100,60, 88,98,58};
+    public static readonly float[] Loose={6,10,12, 22,26,14, 28,32,18, 33,36,20, 37,38,22};
+    public static readonly float[] Flat={-4,2,2, 3,5,3, 2,5,3, 3,6,3, 5,8,4};
+    public static readonly float[] Spell={-12,8,14, 8,24,16, 24,34,20, 38,42,24, 46,46,28};
+    public static readonly float[] Point_={26,34,36, 2,6,4, 78,96,56, 84,98,58, 86,98,58};
+    public static readonly float[] Hook={24,28,22, 34,82,56, 36,84,58, 40,84,58, 52,84,56};
+    public static readonly float[] Palm={-8,6,8, 12,16,10, 13,17,10, 16,20,12, 20,24,14};
+    public static void Shape(Side a,float[] shape,float share=1)
+    {
+        for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.want[d,j]=Mathf.Lerp(a.want[d,j],shape[d*3+j],share);
+    }
+    public static void Ease(Side a,float rate,float dt)
+    {
+        float k=1-Mathf.Exp(-rate*dt);
+        for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
+    }
+    // Closes a hand on a real handle: each joint in turn bends until the finger it moves lies on the surface. points: the handle's surface
+    // about the held place, in this hand's rest space. The answer is a shape like those above.
+    public float[] Close(Side a,List<Vector3> points,float r)
+    {
+        var shape=new float[15];
+        float[] half={.0098f,.0083f,.0083f,.0080f,.0070f},limitK={48,92,94,96,98},limitM={58,108,110,110,108},limitE={70,66,66,66,64};
+        // A finger closes in one plane: only the points beside that plane can stop it. (The thumb comes round, and is tried on all.)
+        var beside=new List<Vector3>();
+        for(int d=0;d<5;d++)
+        {
+            float t=half[d]*.92f;var turn=Quaternion.identity;var p=restAt[a.joint[d,0]];
+            if(d>0){beside.Clear();var out_=a.axis[d,0].normalized;foreach(var x in points)if(Mathf.Abs(Vector3.Dot(x-p,out_))<half[d]+.009f)beside.Add(x);}
+            var near=d>0 && beside.Count>8?beside:points;
+            if(d==0)
+            {
+                // The thumb first comes round to the far side of the handle, then folds onto it.
+                shape[0]=Touch(a,near,d,0,p,turn,t,limitK[0],0);
+            }
+            else shape[d*3]=Touch(a,near,d,0,p,turn,t,limitK[d],10);
+            turn=Quaternion.AngleAxis(shape[d*3],a.axis[d,0]);p+=turn*(restAt[a.joint[d,1]]-restAt[a.joint[d,0]]);
+            shape[d*3+1]=Touch(a,near,d,1,p,turn,t*.96f,limitM[d],d==0?6:24);
+            turn*=Quaternion.AngleAxis(shape[d*3+1],a.axis[d,1]);p+=turn*(restAt[a.joint[d,2]]-restAt[a.joint[d,1]]);
+            shape[d*3+2]=Mathf.Min(Touch(a,near,d,2,p,turn,t*.88f,limitE[d],d==0?4:12),shape[d*3+1]*.85f+12);
+        }
+        return shape;
+    }
+    // The furthest a joint bends before the part beyond it (and what hangs on from it, held as it is) comes onto the points.
+    float Touch(Side a,List<Vector3> points,int d,int j,Vector3 pivot,Quaternion turn,float thick,float limit,float least)
+    {
+        var from=restAt[a.joint[d,j]];var to=j<2?restAt[a.joint[d,j+1]]:a.tip[d];
+        // How far into the surface it lies at this bend, metres.
+        float Deep(float deg)
+        {
+            var q=turn*Quaternion.AngleAxis(deg,a.axis[d,j]);
+            var end=pivot+q*(to-from);var way=end-pivot;float len=way.sqrMagnitude;
+            float close=1;
+            foreach(var x in points)
+            {
+                float k=Mathf.Clamp(Vector3.Dot(x-pivot,way)/len,.12f,1);
+                close=Mathf.Min(close,(x-pivot-way*k).sqrMagnitude);
+            }
+            return thick-Mathf.Sqrt(close);
+        }
+        // A joint that already lies on the handle still folds round it, as long as it goes no deeper than flesh gives.
+        float at=least,give=Mathf.Clamp(Deep(least),0,.005f)+.0010f;bool Meets(float deg)=>Deep(deg)>give;
+        if(Meets(at))return at;
+        for(float next=at+4;next<=limit;next+=4){if(Meets(next))break;at=next;}
+        if(at+4>limit)return limit;
+        for(float step=2;step>.4f;step*=.5f)if(!Meets(at+step))at+=step;
+        return at;
+    }
+}

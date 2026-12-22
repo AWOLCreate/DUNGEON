@@ -410,8 +410,6 @@ public sealed partial class CampfireSeat : MonoBehaviour
 public sealed class SeatView : MonoBehaviour
 {
     CampfireSeat seat;Camera eye;
-    SkinnedMeshRenderer arms;Transform[] from;
-    public static Vector3 FromBelow=new(.3f,-.8f,-.5f);
     Transform book,quill,srcBook,srcQuill,moved;
     Transform[] mineAll,srcAll;int version;
     Renderer[] mine;
@@ -453,9 +451,7 @@ public sealed class SeatView : MonoBehaviour
         // The arms go down out of the picture with what they hold, and come up again with the book; the same the other way.
         moved=model;model.localPosition=Vector3.down*(.5f*seat.Drop);
         if(!seat.Out){Clear();return;}
-        if(!arms){arms=model.GetComponent<SkinnedMeshRenderer>();from=null;}
-        if(!arms || !seat.MapToView(eye.transform,out var at,out var turn))return;
-        if(from==null)from=GetComponentInChildren<LiveCharacterAnimation>().transform.Find("CharacterGroundOffset/AnimatedCharacterVisual").GetComponentInChildren<SkinnedMeshRenderer>().bones;
+        if(!seat.MapToView(eye.transform,out var at,out var turn))return;
         if(book && version!=seat.Version){Destroy(book.gameObject);Destroy(quill.gameObject);book=null;}
         if(!book)
         {
@@ -474,30 +470,7 @@ public sealed class SeatView : MonoBehaviour
             dst.localPosition=turn*(src.position-at)*CampfireSeat.ViewScale+CampfireSeat.ViewShift;
             dst.localRotation=turn*src.rotation;dst.localScale=src.lossyScale*CampfireSeat.ViewScale;
         }
-        var to=arms.bones;
-        for(int i=0;i<from.Length;i++)if(from[i] && to[i])Put(from[i],to[i]);
-        // The rest of the body goes well below the frame, or skin shared by arm and chest is drawn out across it.
-        for(int i=0;i<from.Length;i++)
-            if(from[i] && to[i] && !from[i].IsChildOf(seat.ArmOf(0).upper) && !from[i].IsChildOf(seat.ArmOf(1).upper))to[i].localPosition+=new Vector3(0,-1.2f,-.6f);
-        // The hands stay on the book; the forearms come up to them from below the frame, so the arm's cut end is never seen.
-        for(int s=0;s<2;s++)
-        {
-            var (upper,lower,hand)=seat.ArmOf(s);
-            Vector3 V(Transform t)=>turn*(t.position-at)*CampfireSeat.ViewScale+CampfireSeat.ViewShift;
-            Vector3 u=V(upper),e=V(lower),w=V(hand);
-            var way=Vector3.Scale(FromBelow,new Vector3(s==0?-1:1,1,1)).normalized;
-            var fore=Quaternion.FromToRotation(e-w,way);
-            var elbow=w+way*(e-w).magnitude;
-            var rear=Quaternion.FromToRotation(u-e,way);
-            for(int i=0;i<from.Length;i++)
-            {
-                var b=from[i];
-                if(!b || !to[i] || !b.IsChildOf(upper) || b.IsChildOf(hand))continue;
-                bool f=b.IsChildOf(lower);
-                to[i].localPosition=f?w+fore*(to[i].localPosition-w):elbow+rear*(to[i].localPosition-e);
-                to[i].localRotation=(f?fore:rear)*to[i].localRotation;
-            }
-        }
+        if(model.TryGetComponent<FirstPersonViewModel>(out var view))view.Borrow(at,turn,CampfireSeat.ViewScale,CampfireSeat.ViewShift);
         Put(srcBook,book);Put(srcQuill,quill);
         // Cover, page and ink move in the hand's book as they do in the one on the lap.
         for(int i=1;i<srcAll.Length && i<mineAll.Length;i++)

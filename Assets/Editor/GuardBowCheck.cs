@@ -148,9 +148,11 @@ public static class GuardBowCheck
         fov0=p.playerCamera.fieldOfView;
         foreach(var _ in Shots("bow_idle",false))yield return null;
         Check(!arts.Aiming && arts.AimShown==0,$"letting go of right mouse stops aiming (fov {fov0:0.0})");
+        // The world's field of view is a setting now (GameSettings.WorldView), and the arms' own view keeps the camera at it.
+        Check(Mathf.Abs(fov0-GameSettings.WorldView)<.01f,$"with no aim the world is seen at the player's own field of view ({fov0:0.0}, set to {GameSettings.WorldView:0.0})");
         ControlBindings.SimPress(ControlAction.Aim);foreach(var _ in Seconds(.5f))yield return null;
         float fovAim=p.playerCamera.fieldOfView;
-        Check(arts.Aiming && fovAim<fov0*.8f,$"aiming narrows the view ({fov0:0.0} -> {fovAim:0.0} degrees)");
+        Check(arts.Aiming && fovAim<fov0*.8f && Mathf.Abs(fovAim-fov0*BowTuning.Live.aimZoom)<.05f,$"aiming narrows the view ({fov0:0.0} -> {fovAim:0.0} degrees, {BowTuning.Live.aimZoom:0.00} of it)");
         foreach(var _ in Shots("bow_aim",false))yield return null;
         // Draw time sets the force: a short draw and a full draw (the attack button, which is the draw by default).
         int loosed=arts.Loosed;

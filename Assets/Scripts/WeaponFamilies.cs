@@ -134,7 +134,8 @@ public sealed class WeaponArts : MonoBehaviour
         pull=mid-new Vector3(belly.x,mid.y,belly.z);
         Brace=pull.magnitude;pull=pull.normalized;
         stave=bow;rest=bow.localRotation;
-        cord=bow.gameObject.AddComponent<LineRenderer>();
+        // A bow put away and taken out again within a frame or two is the same model, with its string still on it.
+        cord=bow.TryGetComponent<LineRenderer>(out var strung)?strung:bow.gameObject.AddComponent<LineRenderer>();
         cord.useWorldSpace=false;cord.positionCount=3;cord.widthMultiplier=.006f;
         cord.material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){color=new Color(.85f,.8f,.68f)};
         cord.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;

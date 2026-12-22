@@ -186,7 +186,8 @@ public static partial class SuperCheck
         if(fpv)
         {
             var arms=fpv.GetComponent<SkinnedMeshRenderer>();
-            var proxy=fpv.Find(hl.name);var proxyR=fpv.Find(hr.name);
+            // The view has arms of its own: their bones hang from it under fixed names, whatever the body's are called.
+            var proxy=fpv.Find("LeftHand");var proxyR=fpv.Find("RightHand");
             vis+=$" fpArms {(arms?(arms.enabled?"on":"off"):"none")}";
             if(proxy){var vp=first.WorldToViewportPoint(proxy.position);vis+=$" fpLeftVP {V(vp)}";}
             if(proxyR){var vp=first.WorldToViewportPoint(proxyR.position);vis+=$" fpRightVP {V(vp)}";}
@@ -315,8 +316,9 @@ public static partial class SuperCheck
             Data(HandReport($"{d.name} first rest",null,fcam));
             ViewShot($"Hands-{d.name}-first",fcam);
             var fpv=fcam.transform.Find("FirstPersonViewModel");
-            var lp=fpv?fpv.Find(B(HumanBodyBones.LeftHand).name):null;
-            var rp=fpv?fpv.Find(B(HumanBodyBones.RightHand).name):null;
+            var lp=fpv?fpv.Find("LeftHand"):null;
+            var rp=fpv?fpv.Find("RightHand"):null;
+            Ok(lp && rp && rp.position!=fcam.transform.position,$"{d.name}: the first-person view has both hands");
             if(lp && rp)
             {
                 var lv=fcam.WorldToViewportPoint(lp.position);var rv=fcam.WorldToViewportPoint(rp.position);

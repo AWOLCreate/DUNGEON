@@ -25,7 +25,15 @@ public sealed class WornArmor : MonoBehaviour
         if(own)Unseen(camera==own);
     }
     void Show(ScriptableRenderContext context,Camera camera)=>Unseen(false);
-    void Unseen(bool hidden){if(Worn.TryGetValue(GearSlot.Head,out var h))OwnView.Hide(h,hidden);}
+    // In first person the body itself is not drawn for its owner (LiveCharacterAnimation), who sees arms and gear of their own
+    // (FirstPersonViewModel): its plates would hang in the air there. They still throw their shadows. Dead or seen from outside, only the helm is hidden.
+    ThirdPersonAnimationTest outside;Health life;
+    void Unseen(bool hidden)
+    {
+        if(hidden){if(!life)life=GetComponent<Health>();if(!outside)outside=GetComponentInChildren<ThirdPersonAnimationTest>();}
+        bool whole=!hidden || !(life && life.IsDead) && !(outside && outside.IsThirdPerson);
+        foreach(var w in Worn)if(whole || w.Key==GearSlot.Head)OwnView.Hide(w.Value,hidden);
+    }
     // A piece's model, if the item has one made for the body.
     public static ArmorPiece Piece(ItemDefinition def)=>def && def.equippedModel?def.equippedModel.GetComponent<ArmorPiece>():null;
 

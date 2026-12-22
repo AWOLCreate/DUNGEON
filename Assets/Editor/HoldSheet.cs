@@ -117,7 +117,8 @@ public static class HoldSheet
                     var x=Shoot(own,large);File.WriteAllBytes($"Logs/HoldSheet/Arms_{d.name}_{shot}.png",x.EncodeToPNG());UnityEngine.Object.Destroy(x);
                     var arms=UnityEngine.Object.FindAnyObjectByType<FirstPersonViewModel>().GetComponent<SkinnedMeshRenderer>();
                     var m=arms.sharedMesh;var v=m.vertices;var bw=m.boneWeights;var bind=m.bindposes;var tr=m.triangles;
-                    var mats=arms.bones.Select((b,i)=>own.transform.worldToLocalMatrix*b.localToWorldMatrix*bind[i]).ToArray();
+                    // In the view's own metres: its lens (the squash of its transform) is left out.
+                    var mats=arms.bones.Select((b,i)=>arms.transform.worldToLocalMatrix*b.localToWorldMatrix*bind[i]).ToArray();
                     Vector3 On(int i){var w=bw[i];return mats[w.boneIndex0].MultiplyPoint3x4(v[i])*w.weight0+mats[w.boneIndex1].MultiplyPoint3x4(v[i])*w.weight1+mats[w.boneIndex2].MultiplyPoint3x4(v[i])*w.weight2+mats[w.boneIndex3].MultiplyPoint3x4(v[i])*w.weight3;}
                     var edges=new Dictionary<(Vector3,Vector3),(int n,int a,int b)>();
                     for(int i=0;i<tr.Length;i+=3)for(int j=0;j<3;j++)

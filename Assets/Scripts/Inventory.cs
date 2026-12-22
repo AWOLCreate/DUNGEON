@@ -404,6 +404,7 @@ public class Inventory : MonoBehaviour
         {
             var aim=TryGetComponent<PlayerAttack>(out var body) && body.playerCamera?body.playerCamera.transform.forward:transform.forward;
             rb.linearVelocity=aim*7.5f+Vector3.up*2;
+            FirstPersonViewModel.Of(this)?.Act("Throw");
         }
         AudioCuePlayer.Play("Drop",position);
         // Heavy things land loudly; a coin does not.

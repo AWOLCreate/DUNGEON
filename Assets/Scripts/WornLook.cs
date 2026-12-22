@@ -67,9 +67,7 @@ public sealed class WornLook : MonoBehaviour
         // Skin: every tone, the default included, is painted (Appearance.Skins).
         var body=Skin.material;
         Paint(body,Appearance.Skins[look.skin].colour);
-        foreach(var arms in FindObjectsByType<FirstPersonViewModel>())
-            if(arms.TryGetComponent<SkinnedMeshRenderer>(out var a) && a.sharedMesh)
-                a.sharedMaterial=body;
+        foreach(var arms in FindObjectsByType<FirstPersonViewModel>())arms.Paint(Appearance.Skins[look.skin].colour);
         EyeActor.Wear(this,look);
         Dressed++;
         // Shows one cut of each piece. A body that wears armour has this done again by WornArmor, a moment later in the same frame.

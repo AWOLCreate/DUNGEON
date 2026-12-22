@@ -77,7 +77,7 @@ public sealed class ThiefTools : MonoBehaviour
         int gold=Mathf.RoundToInt(Random.Range(6,15)*(1+ThiefArts.Rank("fingers")/3f)*Mathf.Max(1,mark.Life.BaseMaxHealth/60f));
         bag.AddGold(gold);
         ThiefLedger.Deed("pick");
-        message=$"Lifted {gold} gold.";Say(me,message);
+        message=$"Lifted {gold} gold.";Say(me,message);FirstPersonViewModel.Of(me)?.Act("Grab");
         return true;
     }
     public static bool ThrowSmoke(PlayerAttack me,out string message)
@@ -92,7 +92,7 @@ public sealed class ThiefTools : MonoBehaviour
         FxCast.Stand("smoke_veil",at,SmokeRadius,SmokeSeconds,new Color(.55f,.5f,.62f));
         AudioCuePlayer.Play("Draft",at);
         Stimulus.Emit(at,me.transform,NoiseKind.Drop,18);
-        message="Smoke.";
+        message="Smoke.";FirstPersonViewModel.Of(me)?.Act("Throw");
         return true;
     }
     public static bool SetTrap(PlayerAttack me,out string message)
@@ -102,7 +102,7 @@ public sealed class ThiefTools : MonoBehaviour
         var at=me.transform.position;
         traps.Add((at,Time.time+TrapSeconds));setters.Add(me.transform);
         Scatter(at);
-        message="Caltrops scattered.";Say(me,message);
+        message="Caltrops scattered.";Say(me,message);FirstPersonViewModel.Of(me)?.Act("Pickup");
         return true;
     }
     // Trapper (R51D.3): Shift+Z sets a jaw trap from the pack a stride ahead, on the floor; it is the setter's.
@@ -116,7 +116,7 @@ public sealed class ThiefTools : MonoBehaviour
         {message="No level floor there for the trap.";Say(me,message);return false;}
         if(!Spend(bag,BearTrap.JawTrapItem)){message="No jaw trap.";Say(me,message);return false;}
         BearTrap.SetBy(me,floor.point,Quaternion.LookRotation(ahead));
-        message="Jaw trap set.";Say(me,message);
+        message="Jaw trap set.";Say(me,message);FirstPersonViewModel.Of(me)?.Act("Pickup");
         return true;
     }
     // Locks: a Thief with picks may try what wants a key. Returns true when the lock gives.

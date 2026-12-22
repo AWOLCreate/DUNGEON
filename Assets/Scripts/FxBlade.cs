@@ -30,7 +30,10 @@ public sealed class FxBlade : MonoBehaviour
         if(cutting)
         {
             if(count==most){for(int i=1;i<most;i++){tip[i-1]=tip[i];root[i-1]=root[i];when[i-1]=when[i];first[i-1]=first[i];}count--;}
-            tip[count]=given?givenTip:transform.TransformPoint(Vector3.up*to);root[count]=given?givenRoot:transform.TransformPoint(Vector3.up*from);when[count]=Time.time;first[count]=!was;count++;
+            var end=transform.TransformPoint(Vector3.up*to);var start=transform.TransformPoint(Vector3.up*from);
+            // The player's own blade is drawn from the one in their own view.
+            if(!given && FirstPersonViewModel.OnBlade(transform,to,out var seenTip) && FirstPersonViewModel.OnBlade(transform,from,out var seenRoot)){end=seenTip;start=seenRoot;}
+            tip[count]=given?givenTip:end;root[count]=given?givenRoot:start;when[count]=Time.time;first[count]=!was;count++;
         }
         was=cutting;cutting=false;
         int gone=0;while(gone<count && Time.time-when[gone]>life)gone++;

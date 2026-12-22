@@ -171,6 +171,7 @@ public sealed class SpellVisual : MonoBehaviour
         var halo=e.Disc(.34f,.12f,tint,.8f,.25f,0,0);
         Put(halo,"_Scale",4,4);Put(halo,"_Ring",.7f,.3f,1);e.Set(halo,"_Swirl",3);e.Set(halo,"_Spin",-6);e.Set(halo,"_CutStart",.05f);e.Set(halo,"_CutEnd",.8f);e.Set(halo,"_Additive",.85f);
         e.layers[^1].shape.localRotation=e.layers[^1].rest=Quaternion.Euler(90,0,0);
+        if(!owner)FirstPersonViewModel.Ride(e,worldPoint);
         return e;
     }
     // A bolt in flight: a churning ball with a looser skin around it. Held until End().

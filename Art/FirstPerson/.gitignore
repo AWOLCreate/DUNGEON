@@ -1,0 +1,6 @@
+__pycache__/
+*.blend1
+*_next.fbx
+Review/
+Gear/_cache/
+dbg.py
