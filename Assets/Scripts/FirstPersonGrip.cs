@@ -169,6 +169,7 @@ public sealed class FirstPersonGrip
     readonly Dictionary<(int,int,int,int),float[]> closed=new();
     public float[] Fingers(FirstPersonArms arms,FirstPersonArms.Side a,float y,float slant,float roll,bool mirror=false)
     {
+        roll=Mathf.DeltaAngle(0,roll);
         var key=((int)a.s*(mirror?2:1),Mathf.RoundToInt(y*50),Mathf.RoundToInt(slant/6),Mathf.RoundToInt(roll/12));
         if(closed.TryGetValue(key,out var shape))return shape;
         // One new shape a frame at the most: until its turn comes the hand keeps the nearest one it knows.

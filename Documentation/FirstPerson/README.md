@@ -37,6 +37,8 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 - **Settings**: field of view and arms view (Controls), weapon sway and arm bob (Accessibility). The camera itself never moves for effect.
 - **What is worn on the fist** (cestus, gauntlet, claws) is a piece on the arms, `Gear/Fist_<Name>_Right`, not a copy of the weapon.
 - **The hands** are the same as the body's: same proportions, same plain skin, at three quarters of the size. Measured, they lie 1.3 mm apart on average. How they are made is in `Art/FirstPerson/STATUS.md`. `FirstPersonArms.FistHalf` and `Broad` are what the code knows of their size. A little finger that a slanted handle runs out from under closes beside the ring finger.
+- **The string hand** hooks the string in the last joint of its first two fingers (`InHook`), with the arrow between them.
+- **Torch flames** are carried along with the torch's head, whatever moves it (`Cord`).
 - **The wrist** has a bone of its own between forearm and hand (`WristHelp`) that takes half the bend, so the skin goes round it in a curve.
 - **A cut runs out** with the edge turning down again (`ease` in `FirstPersonMove`). Held sideways to the end, the hand folds double.
 - **A full glove hides the hand under it.** The glove's own mesh must be readable, or it is taken for a fingerless one.
@@ -50,14 +52,16 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 
 ## Known limits
 
-- The left wrist of a two-handed weapon bends further than a real one for a moment during low sweeps and returning cuts.
-- At 30 frames a second a hand may be a few centimetres from where it is at 60: the arm follows its elbow of the frame before.
+- The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`). A frame or two of a few fast cuts still reach
+  76 to 84 degrees (they were up to 108, in over 400 frames of the check). In the spear's running cut it may go round either way,
+  depending on the frame rate; both are sound grips.
+- At 30 frames a second a hand may be a few centimetres (up to 7 in a running greatsword cut) from where it is at 144: the arm follows
+  its elbow of the frame before.
 - Taking up a weapon for the first time from empty hands closes the hand on it in one frame, about 20 ms on a busy machine.
 - Fist weapons are shown on the right hand only, as the body wears them.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Not tried in a built game, and not with two players.
-- Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 122 of 136 (the
-  two-handed left wrists, an arm's reach 1 to 5 cm past its limit with the spear, staff and fists, one or two frames at the end of a few
-  cuts), `Cost` 4 of 6 (first use of a weapon, and up to two small pieces of garbage a frame during blows), `Rates` 5 of 10 (run
-  before the last tuning).
+- Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 124 of 136 (the
+  frames above, an arm's reach 1 to 6 cm past its limit with the spear, staff and fists, one or two frames at the end of a few cuts),
+  `Cost` 4 of 6 (first use of a weapon, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).

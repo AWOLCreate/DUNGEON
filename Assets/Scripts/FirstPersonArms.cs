@@ -35,6 +35,8 @@ public sealed class FirstPersonArms
         // Results, for whoever hangs something on the arm and for trials.
         public Vector3 elbowAt,wristAt,shoulderAt;public Quaternion handTurn=Quaternion.identity,foreTurn=Quaternion.identity,upperTurn=Quaternion.identity;
         public float wristBent,short_;
+        // Where a hand slipping round a handle was the frame before.
+        public int slipFrame=-9;public Quaternion slipTurn=Quaternion.identity;public Vector3 slipGrip,slipElbow;
     }
     public readonly Side Left=new(){s=-1},Right=new(){s=1};
     public Side Of(int i)=>i==0?Left:Right;
@@ -207,7 +209,21 @@ public sealed class FirstPersonArms
     public static readonly float[] Flat={-4,2,2, 3,5,3, 2,5,3, 3,6,3, 5,8,4};
     public static readonly float[] Spell={-12,8,14, 8,24,16, 24,34,20, 38,42,24, 46,46,28};
     public static readonly float[] Point_={26,34,36, 2,6,4, 78,96,56, 84,98,58, 86,98,58};
-    public static readonly float[] Hook={24,28,22, 34,82,56, 36,84,58, 40,84,58, 52,84,56};
+    // Three fingers on a string: nearly straight at the knuckles, bent at the next two joints. The thumb and the little finger keep out of it.
+    public static readonly float[] Hook={30,34,30, 22,78,44, 22,82,46, 26,80,46, 62,96,58};
+    // Where a string lies in those fingers, in the hand's rest space: in the bend of the last joint of the first two, on the palm's side. The
+    // arrow's end is between them.
+    public Vector3 InHook(Side a,float[] shape)
+    {
+        var sum=Vector3.zero;
+        for(int d=1;d<3;d++)
+        {
+            var q=Quaternion.identity;var p=restAt[a.joint[d,0]];
+            for(int j=0;j<2;j++){q*=Quaternion.AngleAxis(shape[d*3+j],a.axis[d,j]);p+=q*(restAt[a.joint[d,j+1]]-restAt[a.joint[d,j]]);}
+            q*=Quaternion.AngleAxis(shape[d*3+2]*.5f,a.axis[d,2]);sum+=p-q*a.back*.0125f;
+        }
+        return sum*.5f;
+    }
     public static readonly float[] Palm={-8,6,8, 12,16,10, 13,17,10, 16,20,12, 20,24,14};
     public static void Shape(Side a,float[] shape,float share=1)
     {
