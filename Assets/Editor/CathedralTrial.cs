@@ -331,10 +331,14 @@ public static class CathedralTrial
         {var to=At(0,-half+2)-crab.transform.position;Put(Ground(crab.transform.position+to.normalized*Mathf.Min(to.magnitude,11.5f)),crab.transform.position);}foreach(var _ in Until(()=>crab.Hiding,9))yield return null;
         bool hid=crab.Hiding;Shot("Life4-Vessel",crab.transform,new Vector3(.8f,.7f,1.5f),new Vector3(0,.3f,0));Ok(hid && crab.Hides>0,"a Relicback nobody has noticed is a piece of plate");
         Put(Ground(crab.transform.position+Vector3.forward*1.3f,1),crab.transform.position);foreach(var _ in Until(()=>crab.Sprung>0,3))yield return null;Ok(crab.Sprung>0 && !crab.Hiding,"until somebody bends down to it");
-        Put(At(0,-plan.rooms[dry].length*.5f+2));crab.Smash();var glass=Resources.Load<ItemDefinition>(SeaBishop.Folder+"RelicCup");var bait=Object.Instantiate(glass.worldPrefab,Ground(crab.transform.position+crab.transform.right*2.5f)+Vector3.up*.3f,Quaternion.identity,world.transform);bait.GetComponent<LootItem>().SetData(glass.Create());
-        foreach(var _ in Until(()=>crab.Rehoused>0,22))yield return null;Ok(crab.Rehoused>0 && !crab.Bare && !bait,"out of its shell it moves into the next thing of value it finds");
+        Put(At(0,-plan.rooms[dry].length*.5f+2));crab.Smash();foreach(var l in Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None))if((l.transform.position-crab.transform.position).magnitude<20)Object.Destroy(l.gameObject);   // it would take whichever is nearest
+        var glass=Resources.Load<ItemDefinition>(SeaBishop.Folder+"RelicCup");var bait=Object.Instantiate(glass.worldPrefab,Ground(crab.transform.position+crab.transform.right*2.5f)+Vector3.up*.3f,Quaternion.identity,world.transform);bait.GetComponent<LootItem>().SetData(glass.Create());
+        foreach(var _ in Until(()=>crab.Rehoused>0,22))yield return null;Ok(crab.Rehoused>0 && !crab.Bare && !bait,$"out of its shell it moves into the next thing of value it finds (moved in {crab.Rehoused} times, bare {crab.Bare}, {(bait?(bait.transform.position-crab.transform.position).magnitude:0):0.0} m from it, {crab.GetComponent<MonsterBrain>().State}, target {crab.GetComponent<MonsterBrain>().Target})");
+        // Struck while it poses, the shell breaks and nothing is left of it: leave it alone until it goes about again.
+        Put(Ground(world.Rooms[0].position));foreach(var _ in Until(()=>!crab.Hiding,6))yield return null;
         crab.GetComponent<Health>().ReceiveHit(Blow(crab.transform.position+Vector3.up*.3f,9999));foreach(var _ in Wait(.6f))yield return null;
-        Ok(Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Any(l=>l.GetData()?.definition==glass && (l.transform.position-crab.transform.position).magnitude<3),"and drops it when it dies");Clear();
+        var cups=Object.FindObjectsByType<LootItem>(FindObjectsSortMode.None).Where(l=>l.GetData()?.definition==glass).Select(l=>l.transform.position-crab.transform.position).OrderBy(v=>v.magnitude).ToArray();
+        Ok(cups.Length>0 && cups[0].magnitude<3,$"and drops it when it dies (dead {crab.GetComponent<Health>().IsDead}, shell broken {crab.Bare}, posing {crab.Hiding}, cups lie at {string.Join(" ",cups)})");Clear();
 
         // The Sluice Eel and the Votive, in a basin of their own.
         Tide(0);var deep=Deep(basin);var walk=Ground(basin.sluice.transform.position+basin.sluice.transform.forward*1.2f);Put(walk,deep);

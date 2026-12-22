@@ -145,3 +145,5 @@ the sluice that fails, and the procession that goes from hall to hall (`DungeonE
 - The Relicback hides at 13 m, further than it can see; at 9 it had always noticed you first.
 - Spray, mist and drips take their light from what is near (`Shaders/SeaMist`); the trapped window glows less and has splinters under it; the back of the Penitent's hood is closed.
 - New trials: `CathedralTrial.Growth -seeds N`, `BossBarCheck.Run -boss bishop`, `FiveFixesCheck.Run -fix way -boss bishop`, `ShadowCheck.Run -place cathedral`, `BossResumeCheck.Quit -destination cathedral`.
+- The statue's stone keeps its `_EMISSION` keyword only with a glow just above black and the RealtimeEmissive flag (`CathedralSaints.Cold`); without them Unity strips it and the cracks stay dark as it breaks.
+- Open: in 1 of 7 late runs of `CathedralTrial.Beasts` a Relicback killed after moving house left no cup within 3 m. Not reproduced since the check prints why.

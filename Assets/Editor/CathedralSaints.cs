@@ -38,7 +38,8 @@ public static partial class CathedralBestiary
         Cold(m);return m;
     }
     // The gold is cold until something heats it (SaintFigure.Warm); the shader has to be the one that can glow all the same.
-    static void Cold(Material m){m.SetColor("_EmissionColor",Color.black);m.EnableKeyword("_EMISSION");m.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;EditorUtility.SetDirty(m);}
+    // Not quite black, and marked as giving light: Unity takes the keyword off any other, and then its cracks can never light up.
+    static void Cold(Material m){m.SetColor("_EmissionColor",new Color(.002f,.001f,.0005f));m.EnableKeyword("_EMISSION");m.globalIlluminationFlags=MaterialGlobalIlluminationFlags.RealtimeEmissive;EditorUtility.SetDirty(m);}
     static Material Paint(string sheet,string pose){if(sheet=="Saint_Stone")return Stone(pose);var m=Skin(sheet);if(m && sheet=="Saint_Head")Cold(m);return m;}
     static Material Lava()
     {
