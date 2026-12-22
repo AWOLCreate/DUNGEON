@@ -1,0 +1,452 @@
+{
+ "clips": [
+  {
+   "name": "Idle",
+   "length": 4.0,
+   "loop": true,
+   "root": []
+  },
+  {
+   "name": "Walk",
+   "length": 2.4,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.5,
+     "end": 1.2,
+     "forward": 2.0,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    },
+    {
+     "start": 1.45,
+     "end": 2.2,
+     "forward": 1.5,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "Rise",
+   "length": 5.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusHammer",
+   "length": 3.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusSweep",
+   "length": 2.7,
+   "loop": false,
+   "root": [
+    {
+     "start": 1.3,
+     "end": 1.75,
+     "forward": 0,
+     "right": 0,
+     "yaw": -70,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "ColossusRake",
+   "length": 2.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusRakeJam",
+   "length": 1.2,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusStompL",
+   "length": 2.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusStompR",
+   "length": 2.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusFaultline",
+   "length": 3.2,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusAdvance",
+   "length": 3.4,
+   "loop": false,
+   "root": [
+    {
+     "start": 0.55,
+     "end": 1.0,
+     "forward": 1.8,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    },
+    {
+     "start": 1.1,
+     "end": 1.65,
+     "forward": 3.0,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    },
+    {
+     "start": 1.62,
+     "end": 2.05,
+     "forward": 1.6,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "Breach",
+   "length": 8.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "BreachIdle",
+   "length": 2.0,
+   "loop": true,
+   "root": []
+  },
+  {
+   "name": "BreachWalk",
+   "length": 2.0,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.06,
+     "end": 0.72,
+     "forward": 1.8,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    },
+    {
+     "start": 1.06,
+     "end": 1.72,
+     "forward": 1.8,
+     "right": 0,
+     "yaw": 0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "ColossusCharge",
+   "length": 1.9,
+   "loop": false,
+   "root": [
+    {
+     "start": 0.85,
+     "end": 1.45,
+     "forward": 7.3,
+     "right": 0,
+     "yaw": 0,
+     "curve": 1
+    },
+    {
+     "start": 1.45,
+     "end": 1.89,
+     "forward": 3.0,
+     "right": 0,
+     "yaw": 0,
+     "curve": 2
+    }
+   ]
+  },
+  {
+   "name": "ColossusHook",
+   "length": 1.7,
+   "loop": false,
+   "root": [
+    {
+     "start": 0.7,
+     "end": 1.65,
+     "forward": 0,
+     "right": 0,
+     "yaw": 100,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "ColossusPiston",
+   "length": 3.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusCrosscutStep",
+   "length": 1.1666666666666667,
+   "loop": false,
+   "root": [
+    {
+     "start": 0.7,
+     "end": 1.15,
+     "forward": 0,
+     "right": 5.0,
+     "yaw": 0,
+     "curve": 3
+    }
+   ]
+  },
+  {
+   "name": "ColossusCrosscut",
+   "length": 1.2,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusVault",
+   "length": 4.033333333333333,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "ColossusBackdraft",
+   "length": 1.2,
+   "loop": false,
+   "root": [
+    {
+     "start": 0.75,
+     "end": 1.15,
+     "forward": -4.5,
+     "right": 0,
+     "yaw": 0,
+     "curve": 3
+    }
+   ]
+  },
+  {
+   "name": "Vent",
+   "length": 2.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Jam",
+   "length": 2.1,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Knock",
+   "length": 0.4666666666666667,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Stunned",
+   "length": 1.6,
+   "loop": true,
+   "root": []
+  },
+  {
+   "name": "TurnRight",
+   "length": 1.5,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.05,
+     "end": 0.36,
+     "forward": 0,
+     "right": 0,
+     "yaw": 20.0,
+     "curve": 0
+    },
+    {
+     "start": 0.55,
+     "end": 0.86,
+     "forward": 0,
+     "right": 0,
+     "yaw": 20.0,
+     "curve": 0
+    },
+    {
+     "start": 1.05,
+     "end": 1.3599999999999999,
+     "forward": 0,
+     "right": 0,
+     "yaw": 20.0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "TurnLeft",
+   "length": 1.5,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.05,
+     "end": 0.36,
+     "forward": 0,
+     "right": 0,
+     "yaw": -20.0,
+     "curve": 0
+    },
+    {
+     "start": 0.55,
+     "end": 0.86,
+     "forward": 0,
+     "right": 0,
+     "yaw": -20.0,
+     "curve": 0
+    },
+    {
+     "start": 1.05,
+     "end": 1.3599999999999999,
+     "forward": 0,
+     "right": 0,
+     "yaw": -20.0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "BreachTurnRight",
+   "length": 0.8,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.08000000000000002,
+     "end": 0.34,
+     "forward": 0,
+     "right": 0,
+     "yaw": 30.0,
+     "curve": 0
+    },
+    {
+     "start": 0.48000000000000004,
+     "end": 0.74,
+     "forward": 0,
+     "right": 0,
+     "yaw": 30.0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "BreachTurnLeft",
+   "length": 0.8,
+   "loop": true,
+   "root": [
+    {
+     "start": 0.08000000000000002,
+     "end": 0.34,
+     "forward": 0,
+     "right": 0,
+     "yaw": -30.0,
+     "curve": 0
+    },
+    {
+     "start": 0.48000000000000004,
+     "end": 0.74,
+     "forward": 0,
+     "right": 0,
+     "yaw": -30.0,
+     "curve": 0
+    }
+   ]
+  },
+  {
+   "name": "Recover",
+   "length": 1.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "BreachRecover",
+   "length": 1.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Recoil",
+   "length": 0.5333333333333333,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "BreachRecoil",
+   "length": 0.5333333333333333,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Flinch",
+   "length": 0.4,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "BreachFlinch",
+   "length": 0.4,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "HeavyHit",
+   "length": 0.6,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "BreachHeavyHit",
+   "length": 0.6,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Dormant",
+   "length": 2.0,
+   "loop": true,
+   "root": []
+  },
+  {
+   "name": "Stir",
+   "length": 2.4,
+   "loop": true,
+   "root": []
+  },
+  {
+   "name": "Listen",
+   "length": 1.5,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Death",
+   "length": 4.0,
+   "loop": false,
+   "root": []
+  },
+  {
+   "name": "Dead",
+   "length": 0.06666666666666667,
+   "loop": false,
+   "root": []
+  }
+ ]
+}

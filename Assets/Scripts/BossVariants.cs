@@ -191,7 +191,7 @@ public sealed class BossVariant:MonoBehaviour
             }
             if(colossus)
             {
-                if(v.id=="overheated"){colossus.breachAt=.65f;colossus.coreBonus=.8f;colossus.hazardLimit+=4;colossus.poolSeconds*=1.4f;}
+                if(v.id=="overheated"){colossus.breachAt=.65f;colossus.coreBonus=.8f;}
             }
             if(v.id=="crystal")Grow();
             if(w)w.HallFoe=v.name;
@@ -288,7 +288,7 @@ public sealed class BossVariant:MonoBehaviour
                 break;
             case "overheated":
                 nextHazard=Time.time+.5f;
-                if(colossus && (colossus.Exhausted || colossus.ChargeSpent || colossus.Brain.State==HuntState.Recovery))
+                if(colossus && colossus.Now==IronColossus.Phase.Uncontained && (colossus.Exhausted || colossus.ChargeSpent || colossus.Brain.State==HuntState.Recovery))
                 {
                     nextHazard=Time.time+3;Vents++;
                     Mark(transform.position,4.2f,.6f,.5f,18,StatusKind.Burning,true,new Color(1,.4f,.1f),"vent");

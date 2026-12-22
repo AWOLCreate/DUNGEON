@@ -493,7 +493,8 @@ public static partial class PhaseIIITest
             Ex(!king.Open,"and he cannot be finished outside a posture break (throne, rise, awakening)");
             Object.DestroyImmediate(holder);
             var colossus=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Colossus");
-            Ex(colossus && !colossus.executable,"the Iron Colossus keeps its existing rule: never finishable");
+            // How far a finishing blow may take it, and that it opens only on a break, are met in a live fight by ColossusTrial (restart, breaks).
+            Ex(colossus && colossus.executable && !colossus.finishUnarmed,"the Iron Colossus can be finished when its posture breaks, and never bare-handed");
         }
 
         // --- 7. Opening expiry and the skull ------------------------------------------------------------------

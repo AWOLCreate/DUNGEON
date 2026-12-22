@@ -90,7 +90,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Steps()
     {
         if(State==HuntState.Idle && Time.time>nextVoice)Voice("Idle",.17f);
-        if(Committed || Life.IsDead || Velocity.sqrMagnitude<.09f)return;
+        if(Owned || Committed || Life.IsDead || Velocity.sqrMagnitude<.09f)return;
         for(int i=0;i<feet.Length;i++)
         {
             // A creature without this foot (the Deepcrawler's legs are named otherwise) has no step from it.
@@ -186,8 +186,11 @@ public sealed partial class MonsterBrain : MonoBehaviour
     {
         if(move!=Strike || State!=HuntState.Active)return;
         parries++;
+        // An owner may say that this blow is only slowed by a perfect guard, or that one is worth more.
+        var answer=Answer!=null?Answer(move):(stops:true,worth:1f);
+        bool broke=posture.Press(posture.parry*answer.worth,Eye);
+        if(!broke && !answer.stops)return;
         parried=true;
-        bool broke=posture.Press(posture.parry,Eye);
         if(broke)BrokeBy(BreakCause.Parry);
         resume=broke?posture.Until:Time.time+move.opening;
         immune=resume+.55f;
@@ -671,7 +674,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
             long g0=Mark();TemperTick();g0=Mark(0,g0);
             Desired=Vector3.zero;
             poise=Mathf.Max(0,poise-Time.deltaTime*data.poiseDecay);
-            Step(knock);g0=Mark(1,g0);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
+            if(Owned)OwnedUpdate();
+            else{Step(knock);g0=Mark(1,g0);knock=Vector3.MoveTowards(knock,Vector3.zero,Time.deltaTime*10);
             if(Committed)Attack();
             else if(State==HuntState.Flinch || State==HuntState.Stagger)
             {
@@ -683,6 +687,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
                 }
             }
             else if(!Distant()){g0=Mark(2,g0);Hunt();g0=Mark(3,g0);}
+            }
         }
         Velocity=Flat(Pos-prior)/Mathf.Max(Time.deltaTime,.0001f);prior=Pos;
         long g1=Mark();Pose();g1=Mark(4,g1);
@@ -690,6 +695,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Pose()
     {
+        if(Owned && State!=HuntState.Dead)return;
         if(Committed)
         {
             motion.Play(Strike.id,AttackTime/Strike.Duration);

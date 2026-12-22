@@ -11,11 +11,12 @@ public static partial class PhaseIIITest
 {
     public static void Enemies()=>Begin("enemies",CombatLabBuild.Scene);
     // Blows whose animation cannot reach a standing player. Reported on every run, never counted as passing.
-    static readonly HashSet<string> AnimationGaps=new(){"ColossusSweep","ColossusHammer"};
+    static readonly HashSet<string> AnimationGaps=new();
 
     static readonly string[] Roster={"Hunt/Hound","Hunt/Brute","Hunt/Scavenger","Mimic/Mimic",
         "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel",
-        "World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus"};
+        "World/Hollowdeep/Creatures/Deepcrawler"};
+    // The Iron Colossus only fights in its own hall: ColossusTrial meets its blows and turns them there.
 
     static IEnumerator EnemiesRun()
     {
@@ -90,7 +91,7 @@ public static partial class PhaseIIITest
                 float began=Time.time-m.AttackTime;
                 if(s!=last || Mathf.Abs(began-lastBegan)>.05f)
                 {
-                    int shocks=m.TryGetComponent<IronColossus>(out var one)?one.ShockHits:0;
+                    int shocks=m.TryGetComponent<IronColossus>(out var one)?one.RingHits:0;
                     if(last!=null && m.contacts==strikeContacts && shocks==strikeShocks && lastRange<=last.reach && AnimationGaps.Contains(last.id))Debug.Log($"III gap {name} {last.id}: known animation gap, its arm passes over a standing player");
                     else if(last!=null && m.contacts==strikeContacts && shocks==strikeShocks && lastRange<=last.reach){whiffs.Add(last.id);Debug.Log($"III trace {name} {last.id} fell short: thrown at {lastRange:F2} m (reach {last.reach:F2}, minimum {last.minimum:F2}), its edge came within {gapMin:F2} m of the body");}
                     gapMin=99;
@@ -167,7 +168,7 @@ public static partial class PhaseIIITest
         {
             var reuseField=typeof(MonsterBrain).GetField("reuse",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
             var failed=new List<string>();int forced=0;
-            // The Colossus is left out: its blows run through its phase scripts, and PhaseXColossusOne and Two meet each of them.
+            // The Colossus is left out: its blows run through its phase scripts, and ColossusTrial meets each of them.
             foreach(var s in d.attacks.Where(a=>a.blockable && a.Eligible(true) && !a.flank && d.tribe!=Tribe.Colossus))
             {
                 if(m.Life.IsDead)break;

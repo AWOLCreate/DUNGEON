@@ -37,6 +37,7 @@ public sealed partial class CombatController
     bool queued,holding,mayCharge,rewarded;
     int morphsUsed;
 
+    public bool GroundedNow=>Grounded;
     bool Grounded=>!Airborne && !BodyLow && !BodySliding;
     // Cancellation windows. A flag says a strike may be left this way; the window says when.
     bool Open(Interrupt flag)

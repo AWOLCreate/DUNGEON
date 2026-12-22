@@ -4,8 +4,10 @@ using UnityEngine;
 // during his throne, rise, awakening or death, and a finishing blow in his first stage cannot carry him past the
 // awakening threshold: the blow takes him to it and the awakening happens as it always does. If ordinary blows had already
 // carried him past it, while the awakening still waited for the break to end, the finish may take most of what is left.
-public sealed partial class KistaSovereign : IExecutable
+public sealed partial class KistaSovereign : IExecutable, IHazardOwner
 {
+    string IHazardOwner.HazardKind=>"Sovereign";
+    void IHazardOwner.Waved(Health who)=>Waved(who);
     float kingHeldFrom,kingHeldBreak=-1,kingSpent=-1;
     bool kingHolding;
     float pierced=-1;

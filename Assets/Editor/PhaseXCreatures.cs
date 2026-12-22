@@ -6,7 +6,7 @@ using UnityEngine;
 
 // Phase X milestones 10-13: imports the Hollowdeep creatures from Art/PhaseX/Hollowdeep/Creatures into
 // Resources/World/Hollowdeep/Creatures as playable MonsterDefinitions, with their spoils.   xw run PhaseXCreatures.Build
-public static class PhaseXCreatures
+public static partial class PhaseXCreatures
 {
     const string Dir="Assets/Resources/World/Hollowdeep/Creatures/";
     const string Art="Art/PhaseX/Hollowdeep/Creatures/";
@@ -246,45 +246,27 @@ public static class PhaseXCreatures
         var path=Copy("Colossus/Colossus.fbx");
         var importer=(ModelImporter)AssetImporter.GetAtPath(path);
         importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;
-        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=1;importer.useFileScale=true;
+        // Built 8.82 m tall; the fight was laid out at .84 of that.
+        importer.importAnimation=true;importer.resampleCurves=true;importer.globalScale=ColossusScale;importer.useFileScale=true;
+        // Half a degree lost at the shoulder is nine centimetres at the drum: keep the keys exact, so what is planted stays planted.
+        importer.animationCompression=ModelImporterAnimationCompression.KeyframeReduction;importer.animationRotationError=.03f;importer.animationPositionError=.03f;importer.animationScaleError=.5f;
+        importer.materialImportMode=ModelImporterMaterialImportMode.ImportViaMaterialDescription;
         importer.SaveAndReimport();
         var d=Asset<MonsterDefinition>(Dir+"Colossus.asset");
         // Enormous and deliberate: slow to turn, very hard to stagger, sees the whole hall.
-        d.tribe=Tribe.Colossus;d.title=IronColossus.Title;d.hp=2600;d.speed=2.4f;d.radius=1.6f;d.height=6.5f;d.poise=520;d.poiseDecay=14;d.resist=.9f;d.carveSeconds=6;
-        d.sight=34;d.fov=220;d.memory=40;d.leash=48;d.patrol=0;d.turnSpeed=55;d.hearing=1.4f;d.darkSight=1;d.peripheral=60;d.reachOut=1.6f;
+        d.tribe=Tribe.Colossus;d.title=IronColossus.Title;d.hp=2600;d.speed=1.45f;d.radius=1.6f;d.height=6.5f;d.poise=520;d.poiseDecay=14;d.resist=.9f;d.carveSeconds=6;
+        d.sight=34;d.fov=220;d.memory=40;d.leash=48;d.patrol=0;d.turnSpeed=40;d.hearing=1.4f;d.darkSight=1;d.peripheral=60;d.reachOut=1.6f;
         d.groundSense=0;d.fleeAt=0;d.fleeSeconds=0;d.territory=0;d.warnSeconds=0;d.warnRange=0;d.caution=0;d.fickle=0;
-        d.finishGap=1.4f;d.finishUnarmed=false;d.executable=false;d.showHealth=false;d.concurrent=2;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
+        d.finishGap=1.4f;d.finishUnarmed=false;d.executable=true;d.showHealth=false;d.concurrent=2;d.callRange=0;d.thief=false;d.stalk=0;d.ambush=0;
         d.parts=CreatureAnatomy.ColossusParts;
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
         var names=d.clips.Select(c=>c.name.Split('|')[^1]).ToHashSet();
         string[] needed={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead",
-            "Dormant","Stir","Rise","Breach","BreachIdle","BreachWalk","BreachRun","ColossusBarrage","ColossusEruption","ColossusCharge","ColossusRuin","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
+            "Dormant","Stir","Listen","Rise","Breach","BreachIdle","BreachWalk","BreachRun","Recoil","BreachTurnLeft","BreachTurnRight","BreachRecover","BreachRecoil","BreachFlinch","BreachHeavyHit",
+            "ColossusRake","ColossusRakeJam","ColossusStompL","ColossusStompR","ColossusHook","ColossusPiston","ColossusCrosscutStep","ColossusCrosscut","ColossusVault","ColossusBackdraft","Vent","Jam","Knock","ColossusBarrage","ColossusEruption","ColossusCharge","ColossusRuin","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"};
         Ok(needed.All(names.Contains),$"the Colossus has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!names.Contains(n)))})");
-        d.attacks=new[]{
-            Move("ColossusHammer","HammerTip",42,4.4f,1.75f,.25f,1.0f,1.5f,1.2f,Defense.Either,0,0,60,5),
-            Move("ColossusSweep","ClawTip",30,5.2f,1.25f,.45f,1.0f,1.3f,1.1f,Defense.Either,0,0,40,5),
-            Move("ColossusAdvance","ClawTip",34,10,2.6f,.4f,.6f,1.3f,.8f,Defense.Either,6,4.5f,60,10),
-            Move("ColossusFaultline","HammerTip",36,7.5f,1.6f,.35f,1.0f,2.2f,.8f,Defense.None,0,2.5f,50,9),
-            Move("ColossusAssembly","HammerTip",30,4.6f,3.5f,.35f,1.15f,1.6f,.7f,Defense.Either,0,0,40,12),
-            Move("ColossusArmor","PlateC",6,3.2f,.6f,1.6f,.6f,2f,.5f,Defense.Either,0,0,95,10)};
-        d.attacks[5].armorFrom=0;d.attacks[5].push=3;
-        // The hammer throws whoever it lands on; once the advance is under way it barely turns (section 53).
-        d.attacks[0].push=6;d.attacks[2].turn=6;
-        // Phase II, "The Uncontained Furnace" (sections 59-67): held back (weight 0) until the Furnace Breach brings them out.
-        // Each blow's defences: thermal hazards (barrage, eruption, discharge, the Last Furnace) cannot be blocked or
-        // parried and are dodged or outrun; the physical ones (charge, ruin, overdrive) can be blocked and parried. All
-        // carry hyperarmour against light blows. Their hazards are dealt by IronColossus, not by these contacts.
-        var two=new[]{
-            Move("ColossusBarrage","Core",1,22,1.0f,1.9f,.7f,.05f,1,Defense.None,0,4,70,8),
-            Move("ColossusEruption","Core",1,9,2.35f,.5f,.75f,.05f,1,Defense.None,0,0,90,9),
-            Move("ColossusCharge","ClawTip",40,16,.9f,1.4f,1.1f,1.4f,1,Defense.Either,14,6,80,9),
-            Move("ColossusRuin","HammerTip",34,5.5f,1.85f,.3f,1.05f,1.6f,1,Defense.Either,0,0,60,10),
-            Move("ColossusDischarge","Core",1,20,1.9f,1.4f,.9f,.05f,1,Defense.None,0,5,80,10),
-            Move("ColossusOverdrive","ClawTip",30,4.6f,3.3f,.25f,2.45f,1.6f,1,Defense.Either,0,0,50,12),
-            Move("ColossusLastFurnace","HammerTip",50,24,6.4f,.3f,1.3f,2,1,Defense.None,0,0,120,40)};
-        foreach(var m in two){m.weight=0;m.armorFrom=0;}
-        two[2].turn=4;two[2].push=7;two[6].turn=0;
-        d.attacks=d.attacks.Concat(two).ToArray();
+        d.attacks=ColossusStrikes();
+        ColossusBook(d);
         d.harvest=new[]{
             new Harvest{item=spoils["ColossusCore"],min=1,max=1,chance=1,guaranteed=true},
             new Harvest{item=spoils["FurnaceHeart"],min=1,max=1,chance=1,guaranteed=true},
@@ -297,17 +279,18 @@ public static class PhaseXCreatures
         var visual=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path),root.transform);
         PrefabUtility.UnpackPrefabInstance(visual,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
         visual.name="Body";
-        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(Paint).ToArray();
+        foreach(var r in visual.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(ColossusSkin).ToArray();
         var all=visual.GetComponentsInChildren<Transform>();
         var bones=all.Select(t=>t.name).ToHashSet();
         Ok(d.attacks.All(a=>bones.Contains(a.socket)) && new[]{"PlateC","PlateL","PlateR","PlateB","Core","StackL","StackR"}.All(bones.Contains),"every strike socket, plate, stack and the furnace core are bones");
         Vector3 B(string n)=>all.First(t=>t.name==n).position;
-        float tall=B("Head").y,reach=Mathf.Abs(B("HammerTip").x-B("ClawTip").x);
-        Ok(tall>5 && tall<6.2f && reach>3.4f && B("PlateC").z>B("Core").z && B("PlateB").z<B("Core").z,$"a towering construct facing forward: cab {tall:0.00} m up, hammer and claw {reach:0.00} m apart");
-        // The furnace light: banked while it sleeps, roaring once it wakes.
+        float tall=B("StackL").y,reach=Mathf.Abs(B("HammerTip").x-B("ClawTip").x);
+        Ok(tall>5 && tall<7.4f && Mathf.Abs(B("FootL").y-1.64f)<.1f && reach>3.4f && B("PlateC").z>B("Core").z && B("PlateB").z<B("Core").z && B("HandR").x>0 && B("HandL").x<0,
+            $"a towering construct facing forward: {tall:0.00} m to the foot of the stacks, collars {B("FootL").y:0.00} m up, hammer (right) and claw (left) {reach:0.00} m apart");
+        // The furnace light: dark until the restart.
         var lamp=new GameObject("Furnace light").AddComponent<Light>();
         lamp.transform.SetParent(all.First(t=>t.name=="Core"),false);lamp.transform.localPosition=Vector3.zero;
-        lamp.type=LightType.Point;lamp.color=new Color(1,.5f,.18f);lamp.range=12;lamp.intensity=.5f;lamp.shadows=LightShadows.None;
+        lamp.type=LightType.Point;lamp.color=new Color(1,.5f,.18f);lamp.range=12;lamp.intensity=0;lamp.shadows=LightShadows.None;
         var brain=root.AddComponent<MonsterBrain>();brain.data=d;brain.visual=visual;
         root.GetComponent<Health>().maxHealth=d.hp;
         var cap=root.GetComponent<CapsuleCollider>();cap.radius=d.radius;cap.height=d.height;cap.center=Vector3.up*d.height*.5f;
@@ -320,7 +303,8 @@ public static class PhaseXCreatures
         var biome=Resources.Load<BiomeDefinition>("World/HollowdeepBiome");
         biome.boss=d;EditorUtility.SetDirty(biome);
         Ok(biome.boss==d && biome.flames.Length>=3,"the Hollowdeep raises the Colossus as its boss");
-        string[] cues={"ColossusIdle","ColossusAlert","ColossusHurt","ColossusStun","ColossusDeath","ColossusStep","ColossusWake","ColossusStir","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor","ColossusPlateBreak","FoundryRumble","ColossusBreach","ColossusBreachIdle","ColossusBarrage","MoltenSplash","ColossusEruption","ColossusCharge","ColossusRuin","DebrisFall","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","FurnaceWarning"};
+        string[] cues={"ColossusIdle","ColossusAlert","ColossusHurt","ColossusStun","ColossusDeath","ColossusStep","ColossusWake","ColossusStir","ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor","ColossusPlateBreak","FoundryRumble","ColossusBreach","ColossusBreachIdle","ColossusBarrage","MoltenSplash","ColossusEruption","ColossusCharge","ColossusRuin","DebrisFall","ColossusDischarge","ColossusOverdrive","ColossusLastFurnace","FurnaceWarning",
+            "ColossusGather","ColossusClunk","ColossusScrape","ColossusClick","ColossusChain","ColossusSlap","ColossusImpact","ColossusSnap","ColossusWhine","ColossusShutter","ColossusSlam","ColossusIgnite","ColossusKnock","ColossusSpark","ColossusSteam"};
         var clips=Resources.LoadAll<AudioClip>("Resonance").Select(c=>System.Text.RegularExpressions.Regex.Replace(c.name,"_\\d+$","")).ToHashSet();
         Ok(cues.All(clips.Contains),"its voice, tread, waking, stirring, plates, every attack and the foundry's rumble have their own sounds ("+string.Join(",",cues.Where(c=>!clips.Contains(c)))+" missing)");
     }

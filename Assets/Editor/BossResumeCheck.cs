@@ -108,6 +108,8 @@ public static class BossResumeCheck
         Ok(w.plan.day==2 && w.plan.boss>=0 && Body(w),$"day {w.plan.day}: the boss is there ({(Body(w)?Body(w).name:"none")}, {w.plan.destination})");
         if(!Body(w))yield break;
         Put(Hall(w));
+        // The Colossus only listens to someone who has come in; the next footfall wakes it.
+        if(w.Colossus){foreach(var _ in Wait(1))yield return null;Put(Hall(w)+(w.Colossus.transform.position-Hall(w)).normalized);}
         for(int i=0;i<900 && !(w.Colossus?w.Colossus.Now==IronColossus.Phase.Fighting:w.King.Phase!="Throne" && w.King.Phase!="Rise");i++)yield return null;
         var life=Life(w);
         Ok(w.HallSealed,$"walking in wakes him and seals the hall ({Phase(w)})");

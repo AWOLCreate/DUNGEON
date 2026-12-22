@@ -9,6 +9,10 @@ using UnityEngine.AI;
 // crescents in flight, spectral swords, rings of light, the charge of his guard and the breaking floor. Each is a
 // short-lived object that shows where it will hurt before it does, hurts each player at most once, and then goes away.
 // None are creatures: no health, no targeting, no colliders. Damage is decided on the host only. All are pooled.
+// Whoever a hazard belongs to: where its blows come from, what they are called, and who hears that a wave struck.
+public interface IHazardOwner { Transform transform {get;} string HazardKind {get;} void Waved(Health who); }
+// What it is made of: the King's azure, plain broken stone, or the crimson of a blow no guard will stop.
+public enum HazardTone { Azure, Stone, Crimson }
 public abstract class RoyalHazard : MonoBehaviour
 {
     public static readonly List<RoyalHazard> Live=new();
@@ -18,7 +22,9 @@ public abstract class RoyalHazard : MonoBehaviour
     // Holds ground (blades, knights, panels) rather than passing over it.
     public virtual bool Occupies=>true;
     public static bool Dangerous=>Live.Any(h=>h.Armed);
-    protected KistaSovereign king;
+    protected IHazardOwner king;
+    protected bool Owned=>king is UnityEngine.Object o && o;
+    protected HazardTone tone;
     protected MonsterStrike strike;
     protected float born;
     protected float Age=>Time.time-born;
@@ -31,7 +37,7 @@ public abstract class RoyalHazard : MonoBehaviour
     // ---- The pool: one stack for each kind.
     static readonly Dictionary<Type,Stack<RoyalHazard>> spare=new();
     public static int Built {get;private set;}
-    protected static T Rent<T>(KistaSovereign by,MonsterStrike s,Vector3 at,Quaternion turn) where T:RoyalHazard
+    protected static T Rent<T>(IHazardOwner by,MonsterStrike s,Vector3 at,Quaternion turn) where T:RoyalHazard
     {
         T h=null;
         if(spare.TryGetValue(typeof(T),out var stack))while(stack.Count>0 && !h)h=stack.Pop() as T;
@@ -41,7 +47,7 @@ public abstract class RoyalHazard : MonoBehaviour
             h=o.AddComponent<T>();h.own=h.struck;h.Make();Built++;
         }
         h.transform.SetPositionAndRotation(at,turn);
-        h.king=by;h.strike=s;h.born=Time.time;h.Hits=0;h.struck=h.own;h.own.Clear();
+        h.king=by;h.tone=HazardTone.Azure;h.strike=s;h.born=Time.time;h.Hits=0;h.struck=h.own;h.own.Clear();
         h.gameObject.SetActive(true);
         return h;
     }
@@ -84,6 +90,7 @@ public abstract class RoyalHazard : MonoBehaviour
         var p=new Vector3(G(2),G(3),G(4));
         var def=Resources.Load<MonsterDefinition>("Kista/Regent");
         var strike=def?Array.Find(def.attacks,a=>a.id==s[1]):null;
+        if(strike==null && s[1].StartsWith("Colossus")){def=Resources.Load<MonsterDefinition>("World/Hollowdeep/Creatures/Colossus");strike=def?Array.Find(def.attacks,a=>a.id==s[1]):null;}
         Replayed++;
         switch(s[0])
         {
@@ -92,9 +99,9 @@ public abstract class RoyalHazard : MonoBehaviour
             case "ring":if(strike!=null)CoronationRing.Release(null,strike,p,G(5),G(6),G(7),G(8));break;
             case "echo":if(strike!=null)KnightEcho.Summon(null,strike,p,new Vector3(G(5),0,G(6)),G(7),G(8),G(9),null);break;
             case "erupt":if(strike!=null)ThroneEruption.Mark(null,strike,p,Quaternion.Euler(0,G(5),0),G(6),G(7));break;
-            case "landing":LandingMark.Show(null,strike,p,G(5),G(6),G(7));break;
+            case "landing":LandingMark.Show(null,strike,p,G(5),G(6),G(7),(HazardTone)(int)G(8));break;
             case "shock":if(strike!=null)ShockRing.Spread(null,strike,p,G(5),G(6),null,G(7)>.5f);break;
-            case "fracture":if(strike!=null)ThroneFracture.Run(null,strike,p,new Vector3(G(5),0,G(6)),G(7),G(8));break;
+            case "fracture":if(strike!=null)ThroneFracture.Run(null,strike,p,new Vector3(G(5),0,G(6)),G(7),G(8),(HazardTone)(int)G(9));break;
             case "shell":{var z=SpellVisual.Zone(p+Vector3.up*.03f,new Color(.09f,.22f,.42f),2.1f);if(z)Destroy(z.gameObject,G(5));break;}
             case "surge":KistaWorld.RoyalSurge=G(5);break;
             case "clear":foreach(var h in Live.ToArray())if(h)h.Retire();break;
@@ -103,9 +110,9 @@ public abstract class RoyalHazard : MonoBehaviour
     // One hit per player per hazard. Evasion, guards and armour are the target's own business.
     protected bool Hurt(Health h,Vector3 at,Vector3 travel,float push=1)
     {
-        if(!Host || !h || h.IsDead || !king || !struck.Add(h))return false;
+        if(!Host || !h || h.IsDead || !Owned || !struck.Add(h))return false;
         Hits++;
-        h.ReceiveHit(new CombatImpact(king.transform,at,strike.id,"Sovereign",strike.damage,strike.stagger,strike.push*push,strike,travel));
+        h.ReceiveHit(new CombatImpact(king.transform,at,strike.id,king.HazardKind,strike.damage,strike.stagger,strike.push*push,strike,travel));
         return true;
     }
     protected static Vector3 Flat(Vector3 v)=>Vector3.ProjectOnPlane(v,Vector3.up);
@@ -251,11 +258,12 @@ public sealed class LandingMark:RoyalHazard
     public override bool Occupies=>false;
     MeshRenderer disc,cross;LineRenderer rim,closing,outer;float reach,wave,wait;
     public float Remaining=>wait-Age;
-    public static LandingMark Show(KistaSovereign by,MonsterStrike s,Vector3 at,float reach,float wave,float wait)
+    public static LandingMark Show(IHazardOwner by,MonsterStrike s,Vector3 at,float reach,float wave,float wait,HazardTone tone=HazardTone.Azure)
     {
         var m=Rent<LandingMark>(by,s,at+Vector3.up*.05f,Quaternion.identity);
-        m.reach=reach;m.wave=wave;m.wait=Mathf.Max(.05f,wait);
-        Share("landing",s!=null?s.id:"",at,reach,wave,wait);
+        m.reach=reach;m.wave=wave;m.wait=Mathf.Max(.05f,wait);m.tone=tone;
+        if(tone==HazardTone.Azure)Share("landing",s!=null?s.id:"",at,reach,wave,wait);
+        else Share("landing",s!=null?s.id:"",at,reach,wave,wait,(int)tone);
         m.disc.transform.localScale=Vector3.one*reach;m.cross.transform.localScale=Vector3.one*reach*.45f;
         Arc(m.rim,reach);m.outer.enabled=wave>reach;if(wave>reach)Arc(m.outer,wave);
         m.Update();
@@ -271,9 +279,16 @@ public sealed class LandingMark:RoyalHazard
         float u=Mathf.Clamp01(Age/wait);
         Tint(disc,new Color(.16f,.4f,.9f)*(.25f+.55f*u*u));Tint(cross,new Color(.4f,.75f,1)*(.35f+.65f*u));
         Arc(closing,Mathf.Lerp(reach*1.9f,reach*.1f,u));
-        Color dim=new Color(.35f,.75f,1)*(.35f+.3f*u);Tint(outer,dim);
+        Color dim=new Color(.35f,.75f,1)*(.35f+.3f*u);
+        if(tone!=HazardTone.Azure)
+        {
+            var hot=tone==HazardTone.Crimson?new Color(1,.1f,.08f):new Color(.7f,.64f,.55f);
+            Tint(disc,hot*(.2f+.5f*u*u));Tint(cross,hot*(.35f+.65f*u));Tint(rim,hot*1.6f);Tint(closing,hot*1.6f);dim=hot*(.35f+.3f*u);
+        }
+        else{rim.SetPropertyBlock(null);closing.SetPropertyBlock(null);}
+        Tint(outer,dim);
         // A guest's copy ends by itself.
-        if(Age>wait+.05f && !king)Retire();
+        if(Age>wait+.05f && !Owned)Retire();
     }
 }
 
@@ -285,7 +300,7 @@ public sealed class ShockRing:RoyalHazard
     public override bool Occupies=>false;
     float radius,start,speed,dust;bool azure;LineRenderer ring,crest;
     public float Radius=>radius;
-    public static ShockRing Spread(KistaSovereign by,MonsterStrike s,Vector3 centre,float from,float speed,HashSet<Health> spared,bool azure)
+    public static ShockRing Spread(IHazardOwner by,MonsterStrike s,Vector3 centre,float from,float speed,HashSet<Health> spared,bool azure)
     {
         var r=Rent<ShockRing>(by,s,centre,Quaternion.identity);
         r.radius=r.start=from*.55f;r.speed=speed;r.azure=azure;r.dust=0;
@@ -334,12 +349,14 @@ public sealed class ThroneFracture:RoyalHazard
     public float Front=>front;
     public Vector3 Heading=>heading;
     public Vector3 Origin=>transform.position;
-    public static ThroneFracture Run(KistaSovereign by,MonsterStrike s,Vector3 origin,Vector3 heading,float speed,float lead)
+    public static ThroneFracture Run(IHazardOwner by,MonsterStrike s,Vector3 origin,Vector3 heading,float speed,float lead,HazardTone tone=HazardTone.Azure)
     {
         heading=Flat(heading).normalized;
         var f=Rent<ThroneFracture>(by,s,origin,Quaternion.LookRotation(heading));
-        f.speed=speed;f.lead=lead;f.heading=heading;f.seam=f.front=0;f.broken=f.lit=0;f.gone=0;
-        Share("fracture",s.id,origin,heading.x,heading.z,speed,lead);
+        f.speed=speed;f.lead=lead;f.heading=heading;f.seam=f.front=0;f.broken=f.lit=0;f.gone=0;f.tone=tone;
+        if(tone==HazardTone.Azure)f.line.SetPropertyBlock(null);else Tint(f.line,new Color(.62f,.56f,.48f)*.8f);
+        if(tone==HazardTone.Azure)Share("fracture",s.id,origin,heading.x,heading.z,speed,lead);
+        else Share("fracture",s.id,origin,heading.x,heading.z,speed,lead,(int)tone);
         f.Survey();
         return f;
     }
@@ -516,7 +533,7 @@ public sealed class FallenBlade:RoyalHazard
             return;
         }
         // Standing: whoever walks into the blade itself is stung, only while it is still whole.
-        if(gone<=0 && Age>=tick && Host && king)
+        if(gone<=0 && Age>=tick && Host && Owned)
         {
             tick=Age+.7f;
             foreach(var h in Party())

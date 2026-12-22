@@ -2,12 +2,17 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Phase X milestone 14 (sections 45-49): the Iron Colossus, "The Furnace That Never Died", in the Eternal Foundry.
-// It is found dormant: knelt before the great furnace, banked low, the machinery inside still turning over now and
-// then. A party may look in from the doorway for as long as it likes. Walking in is the commitment: the hall seals,
-// the furnace lights, and the Colossus repositions its limbs one by one and rises into its stance before it fights.
+// The Iron Colossus, "The Furnace That Never Died", in the Eternal Foundry.
+// It is found dormant and cold, slumped over its hammer before the great furnace. A party may look in from the doorway,
+// and one of them may even step inside: a chain jumps, then the claw touches the floor and it listens. Leaving is still
+// free. The next footfall is the commitment: the hall seals and it gets up, without a light on it anywhere.
+// In the first half he carries the hammer: dead weight, one deliberate blow at a time. At half health he stops, dies and
+// starts again (IronColossusRestart.cs), and from there the hammer carries him.
+//   IronColossusActs.cs     choosing an action and playing its beats, and every contact
+//   IronColossusMotor.cs    the only code that moves him
+//   IronColossusFurnace.cs  what burns: visor, gates, stacks, jet, and the eight shutters that are his fuel
+//   IronColossusArmour.cs   the four plates
 // The camera is never taken. When it falls the furnace gutters, the hall opens and the boss is gone for good.
-// Its Phase I and II fighting (armour, director, Furnace Breach) is built on top of this in milestones 15 and 16.
 [RequireComponent(typeof(MonsterBrain))]
 public sealed partial class IronColossus : MonoBehaviour
 {
@@ -50,29 +55,28 @@ public sealed partial class IronColossus : MonoBehaviour
         // Its own fire, not one of the hall's torches: the deep's darkness must never choose it to be cold.
         if(furnace)LightLife.Skip.Add(furnace);
         Live=this;
-        PhaseOneAwake();
-        PhaseTwoAwake();
+        ArmourAwake();
+        if(furnace)furnace.intensity=0;
     }
-    void OnDestroy(){if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
+    void OnDestroy(){RoyalHazard.ClearAll();Restore();if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
     public void Bind(KistaWorld world,Transform hall)
     {
         World=world;Hall=hall;facing=transform.rotation;
         world.HallFoe="the Colossus";world.FallLine="THE IRON COLOSSUS HAS FALLEN";
         if(world.plan.defeated){Now=Phase.Fallen;Brain.enabled=false;gameObject.SetActive(false);return;}
         // It goes to sleep once its brain has set itself up (Update), so its motion and senses exist.
-        if(furnace)furnace.intensity=.5f;
     }
     void Sleep()
     {
         Now=Phase.Dormant;Brain.enabled=false;
         nextStir=Time.time+Random.Range(4f,7f);
-        if(furnace)furnace.intensity=.5f;
     }
     void Update()
     {
         if(Brain.Motion==null || !World)return;
-        if(!ready){ready=true;PhaseOneReady();if(Now==Phase.Dormant)Sleep();}
+        if(!ready){ready=true;ArmourReady();ActsReady();FurnaceReady();if(Now==Phase.Dormant)Sleep();}
         if(Brain.Life.IsDead && Now!=Phase.Fallen){Fall();return;}
+        moved=Vector3.zero;
         switch(Now)
         {
             case Phase.Dormant:Dormant();break;
@@ -82,13 +86,49 @@ public sealed partial class IronColossus : MonoBehaviour
             case Phase.Uncontained:Uncontained();break;
             case Phase.Fallen:Fallen();break;
         }
-        if(Now is Phase.Rising or Phase.Fighting or Phase.Breaching or Phase.Uncontained)Seal();
+        spent=Exhausted || ChargeSpent;
+        Speed=Time.deltaTime>0?moved/Time.deltaTime:Vector3.zero;
+        if(Now is Phase.Rising or Phase.Fighting or Phase.Breaching or Phase.Uncontained)
+        {
+            if(beat==null)Boots(null,0);
+            Pulls();Seal();
+        }
     }
     IEnumerable<Health> Party()=>RoyalHazard.Party();
+    // ---- Asleep: three thresholds, and the third is the commitment ----
+    // Who has set the chain jumping, and who it is listening to, from where they were standing.
+    bool chained;float heardAt=-1;Health heard;Vector3 heardFrom;
+    public bool Chained=>chained;
+    public bool Listening=>Now==Phase.Dormant && heard;
     void Dormant()
     {
         transform.rotation=facing;
-        // The machinery inside still turns over: a shift of the shoulders, a twitch of the claw, a breath of the furnace.
+        var inside=Party().Where(h=>h.GetComponent<PlayerAttack>() && World.InHall(h.transform.position,0)).ToList();
+        // 1. The first of them through the doorway: a loose chain jumps on the floor. Nothing else happens.
+        if(!chained && inside.Count>0)
+        {
+            chained=true;
+            var at=transform.position+transform.forward*2+transform.right*1.2f;
+            AudioCuePlayer.Play("ColossusChain",at,Bus.World,.55f,false,60);
+            HuntCue.Burst(at+Vector3.up*.1f,new Color(.55f,.5f,.44f),6,Vector3.up*1.2f);
+        }
+        if(inside.Count==0)chained=false;
+        // 2. Within the hall: the claw touches the stone and goes still. Going back out is free.
+        if(!heard || !World.InHall(heard.transform.position,sealMargin) || heard.IsDead)
+        {
+            var next=inside.FirstOrDefault(h=>World.InHall(h.transform.position,sealMargin));
+            if(next!=heard && next){heardAt=Time.time;heardFrom=next.transform.position;AudioCuePlayer.Play("ColossusSlap",Brain.Motion.Point("ClawTip"),Bus.World,.35f,false,60);}
+            heard=next;
+        }
+        if(heard)
+        {
+            Brain.Motion.Play("Listen",Mathf.Clamp01((Time.time-heardAt)/Brain.Motion.Length("Listen")),1,.25f);
+            stirUntil=-1;nextStir=Time.time+Random.Range(4f,7f);
+            // 3. The next footfall.
+            if(Flat(heard.transform.position-heardFrom).magnitude>=.6f)Wake(heard);
+            return;
+        }
+        // The machinery inside still turns over now and then: a shift of the shoulders, a twitch of the claw.
         if(Time.time>=nextStir && stirUntil<0)
         {
             stirUntil=Time.time+Brain.Motion.Length("Stir");Stirs++;
@@ -97,57 +137,58 @@ public sealed partial class IronColossus : MonoBehaviour
         if(stirUntil>0)
         {
             Brain.Motion.Play("Stir",1-(stirUntil-Time.time)/Brain.Motion.Length("Stir"));
-            if(furnace)furnace.intensity=.5f+.5f*Mathf.Sin(Mathf.Clamp01(1-(stirUntil-Time.time)/Brain.Motion.Length("Stir"))*Mathf.PI);
             if(Time.time>=stirUntil){stirUntil=-1;nextStir=Time.time+Random.Range(6f,10f);}
         }
         else Brain.Motion.Play("Dormant",-1);
-        Smoke(.3f);
-        // Walking in is the challenge.
-        foreach(var h in Party())
-            if(World.InHall(h.transform.position,sealMargin) && h.GetComponent<PlayerAttack>()){Wake(h);break;}
     }
     public void Wake(Health by)
     {
         if(Now!=Phase.Dormant)return;
-        Now=Phase.Rising;RoseAt=Time.time;stirUntil=-1;
+        Now=Phase.Rising;RoseAt=Time.time;stirUntil=-1;heard=null;
         World.plan.awake=true;
         if(by)bound.Add(by);
-        AudioCuePlayer.Play("ColossusWake",transform.position+Vector3.up*3,Bus.Combat,.9f,false,30);
+        AudioCuePlayer.Play("ColossusScrape",Brain.Motion.Point("HammerTip"),Bus.Combat,.8f,false,30);
         Stimulus.Emit(transform.position,transform,NoiseKind.Mechanism,60);
     }
+    // A cold wake: the claw takes his weight, the shoulder heaves, and the drum grinds round until he stands on it.
     void Rising()
     {
-        float t=Mathf.Clamp01((Time.time-RoseAt)/rise);
+        float at=Time.time-RoseAt,was=at-Time.deltaTime,t=Mathf.Clamp01(at/rise);
         transform.rotation=facing;
-        Brain.Motion.Play("Rise",t);
-        if(furnace)furnace.intensity=Mathf.Lerp(.5f,4,Mathf.SmoothStep(0,1,t));
-        Smoke(.6f);
-        if(t>.72f && t-Time.deltaTime/rise<=.72f)HuntCue.Burst(transform.position+Vector3.up*5.5f-transform.forward*.2f,new Color(.85f,.85f,.85f),24,Vector3.up*3);
+        Brain.Motion.Play("Rise",t,1,.3f);
+        bool Past(float s)=>at>=s && was<s;
+        if(Past(.8f))AudioCuePlayer.Play("ColossusSlap",Brain.Motion.Point("ClawTip"),Bus.Combat,.6f,false,40);
+        if(Past(1.8f) || Past(2.9f)){AudioCuePlayer.Play("ColossusScrape",Brain.Motion.Point("HammerTip"),Bus.Combat,.7f,false,40);AudioCuePlayer.Play("ColossusChain",Brain.Motion.Point("Chest"),Bus.Combat,.4f,false,60);}
+        if(Past(4f))Thud("FootL",.8f);
+        if(Past(4.5f))Thud("FootR",1);
         if(t<1)return;
         Now=Phase.Fighting;FightAt=Time.time;
         Tremor.Emit(transform.position,40,transform);
+        Brain.data.speed=book.speedCold;Brain.data.turnSpeed=book.turnCold;
+        gait="Idle";gaitAt=0;restUntil=Time.time+book.rest;
         Brain.enabled=true;
-        var prey=Party().Where(h=>World.InHall(h.transform.position,0)).OrderBy(h=>(h.transform.position-transform.position).sqrMagnitude).FirstOrDefault();
-        if(prey)Brain.Quarry(prey,prey.transform.position);
+        Watching();
     }
     void Fighting()
     {
-        if(furnace)furnace.intensity=3.6f+.6f*Mathf.Sin(Time.time*5)+flare;
-        Smoke(.9f);
-        PhaseOne();
-        if(Brain.Life.HealthPercent<=breachAt)BeginBreach();
-        // Nobody left inside: it waits where it is, burning.
-        if(!Brain.Target)
-        {
-            var prey=Party().Where(h=>World.InHall(h.transform.position,0)).OrderBy(h=>(h.transform.position-transform.position).sqrMagnitude).FirstOrDefault();
-            if(prey)Brain.Quarry(prey,prey.transform.position);
-        }
+        if(furnace)furnace.intensity=0;
+        if(Breaches==0 && !Brain.Life.IsDead && Brain.Life.HealthPercent<=breachAt)due=true;
+        // Whatever is under way is played out first: his own blow, a break he was brought to, a finishing strike.
+        if(due && Settled){BeginBreach();return;}
+        Fight();
+    }
+    void Uncontained()
+    {
+        flare=Mathf.MoveTowards(flare,0,Time.deltaTime*6);
+        if(furnace)furnace.intensity=7.5f+1.2f*Mathf.Sin(Time.time*9)+flare+(Burning?1.5f:0);
+        Smoke(1.2f);
+        Fight();
     }
     void Fall()
     {
+        beat=null;strike=null;Act=null;line.Clear();index=-1;Burning=false;snapped=false;due=false;reeling=false;coast=Vector3.zero;Brain.KeepTarget=false;
         ClearHazards();Brain.Life.Invulnerable=false;
-        for(int i=0;i<(hallLights?.Length??0);i++)if(hallLights[i])hallLights[i].intensity=hallBase[i];
-        if(rumble)rumble.pitch=1;
+        Restore();
         Now=Phase.Fallen;FellAt=Time.time;
         World.plan.defeated=true;World.plan.awake=false;bound.Clear();
         AudioCuePlayer.Play("ColossusDeath",transform.position+Vector3.up*3,Bus.Combat,.95f,false,20);
@@ -155,15 +196,16 @@ public sealed partial class IronColossus : MonoBehaviour
     }
     void Fallen()
     {
-        if(furnace)furnace.intensity=Mathf.MoveTowards(furnace.intensity,0,Time.deltaTime*.9f);
-        if(Time.time-FellAt>2.4f && Time.time-FellAt<2.4f+Time.deltaTime*1.5f)HuntCue.Burst(transform.position+Vector3.up*1.5f,new Color(.5f,.48f,.45f),40,Vector3.up*1.5f);
+        float t=Time.time-FellAt;
+        Gutter(t);
+        if(t>2.4f && t<2.4f+Time.deltaTime*1.5f)HuntCue.Burst(transform.position+Vector3.up*1.5f,new Color(.5f,.48f,.45f),40,Vector3.up*1.5f);
     }
     void Smoke(float rate)
     {
         if(Time.time<nextSmoke || Brain.Motion==null)return;
         nextSmoke=Time.time+1.6f/Mathf.Max(.1f,rate);
         foreach(var k in new[]{"StackL","StackR"})
-            if(Brain.Motion.Joint(k) is Transform stack)HuntCue.Burst(stack.position+stack.up*.6f,new Color(.3f,.29f,.28f),4,Vector3.up*1.5f);
+            if(Brain.Motion.Joint(k) is Transform stack)HuntCue.Burst(stack.position+stack.up*2.2f,new Color(.3f,.29f,.28f),3,Vector3.up*1.5f);
     }
     // ---- The sealed hall: whoever has stood inside stays until it falls, unless they spend a Passage Stone ----
     void Seal()
@@ -209,7 +251,9 @@ public sealed partial class IronColossus : MonoBehaviour
         float width=Mathf.Min(Screen.width*.56f,620),x=(Screen.width-width)/2,y=22;
         float fill=Now==Phase.Rising?Mathf.Clamp01((Time.time-RoseAt)/rise):Brain.Life.HealthPercent;
         GUI.color=new Color(1,.9f,.75f);
-        GUI.Label(new Rect(x,y,width,20),Title.ToUpperInvariant()+"    /    "+(Now is Phase.Breaching or Phase.Uncontained?PhaseTwoTitle:Subtitle));
+        // His name alone until he has started again: the subtitle would give it away.
+        bool named=Now==Phase.Uncontained || BreachTime>=6.8f;
+        GUI.Label(new Rect(x,y,width,20),Title.ToUpperInvariant()+(named?"    /    "+Subtitle:""));
         GUI.color=new Color(.08f,.06f,.05f,.9f);GUI.DrawTexture(new Rect(x,y+22,width,12),Texture2D.whiteTexture);
         GUI.color=new Color(1,.5f,.15f);GUI.DrawTexture(new Rect(x+2,y+24,(width-4)*fill,8),Texture2D.whiteTexture);
         GUI.color=Color.white;

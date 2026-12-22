@@ -376,10 +376,12 @@ public sealed partial class KistaWorld
             Piece("Pier",at,0,2.1f,4,2.1f);
             Box(at+Vector3.up*12,new(3.2f,24,3.2f)).gameObject.name="Pillar";
             taken.Add((new Vector2(at.x,at.z),2.2f));
+            WorkLamp(at+new Vector3(-s*1.72f,8.2f,0),s,wrought);
             // Chains hanging from the roof beside each pillar.
             Chain(at+new Vector3(-s*2.6f,roomHeight,1.5f),roomHeight-7-k*1.5f,wrought);
         }
-        Chain(new(-4,roomHeight,-2),roomHeight-9,wrought);Chain(new(4,roomHeight,6),roomHeight-11,wrought);Chain(new(0,roomHeight,14),roomHeight-8,wrought);
+        // Three more hang free over the open floor, ended above the reach of a raised hammer.
+        foreach(var at in new Vector3[]{new(-4,0,-2),new(4,0,6),new(0,0,14)})Chain(at+Vector3.up*roomHeight,roomHeight-14,wrought);
         // Raised walkways on both long walls, five metres up, with stairs at the entrance end.
         const float deck=5,inner=15.4f;
         foreach(int s in new[]{-1,1})
@@ -474,6 +476,22 @@ public sealed partial class KistaWorld
         }
     }
     // A chain of iron links hanging straight down from a point under the roof.
+    // A caged lamp on a pillar's inner face, lighting the open floor. The Colossus has no light of his own until he starts
+    // again, and what he is about to do has to be read off his body from its feet.
+    void WorkLamp(Vector3 at,int side,Material iron)
+    {
+        GameObject Part(PrimitiveType shape,Vector3 off,Vector3 size,Material m)
+        {
+            var g=GameObject.CreatePrimitive(shape);ColliderStrip.Strip(g);g.name="Work lamp";g.transform.SetParent(group,false);
+            g.transform.localPosition=at+off;g.transform.localScale=size;if(m)g.GetComponent<Renderer>().sharedMaterial=m;return g;
+        }
+        Part(PrimitiveType.Cube,new(side*.05f,.32f,0),new(.5f,.1f,.6f),iron);
+        Part(PrimitiveType.Cube,new(side*.12f,-.3f,0),new(.12f,.7f,.12f),iron);
+        Part(PrimitiveType.Sphere,Vector3.zero,Vector3.one*.42f,Resources.Load<Material>("World/Hollowdeep/LampGlow"));
+        var o=new GameObject("Work lamp light");o.transform.SetParent(group,false);o.transform.localPosition=at+new Vector3(-side*.8f,-.2f,0);
+        var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=new Color(1,.8f,.56f);l.range=24;l.intensity=26;l.shadows=LightShadows.None;
+        LightLife.Skip.Add(l);
+    }
     void Chain(Vector3 top,float length,Material m)
     {
         var root=new GameObject("Chain").transform;root.SetParent(group,false);root.localPosition=top;

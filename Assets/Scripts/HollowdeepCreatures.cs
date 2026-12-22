@@ -216,25 +216,31 @@ public static class CreatureAnatomy
         }
         if(brain.data.Body==Tribe.Colossus)
         {
-            // Seven metres of machine: the cab, the cage, the plates over it, limbs, and the knees and elbows between.
-            v.Span("Neck","Head",.7f,.5f,BodyPart.Head);
-            v.Track("PlateC",()=>P("PlateC")+body.forward*.1f,.8f,BodyPart.Plate);
-            v.Track("PlateB",()=>P("PlateB"),.7f,BodyPart.Plate);
-            v.Track("PlateL",()=>P("PlateL")+body.up*.15f,.7f,BodyPart.Plate);
-            v.Track("PlateR",()=>P("PlateR")+body.up*.15f,.7f,BodyPart.Plate);
-            v.Span("Chest","Neck",.4f,1.1f,BodyPart.Body);
-            v.Span("Pelvis","Chest",.5f,.85f,BodyPart.Body);
+            // Seven metres of machine on two bell boots. What a sword reaches is low: the collars of the boots and the wrists
+            // are his joints; the knees are three metres up.
+            v.reach=9;
+            v.Span("Neck","Head",.6f,.55f,BodyPart.Head);
+            v.Track("PlateC",()=>P("PlateC")+body.forward*.1f,.85f,BodyPart.Plate);
+            v.Track("PlateB",()=>P("PlateB"),.75f,BodyPart.Plate);
+            v.Track("PlateL",()=>P("PlateL")+body.up*.15f,.75f,BodyPart.Plate);
+            v.Track("PlateR",()=>P("PlateR")+body.up*.15f,.75f,BodyPart.Plate);
+            v.Span("Chest","Neck",.4f,1.15f,BodyPart.Body);
+            v.Span("Pelvis","Chest",.4f,.9f,BodyPart.Body);
             foreach(var s in new[]{"L","R"})
             {
-                v.Span("Shoulder"+s,"Fore"+s,.5f,.38f,BodyPart.Limb);
-                v.Track("Elbow"+s,()=>P("Fore"+s),.38f,BodyPart.Joint);
-                v.Span("Fore"+s,"Hand"+s,.5f,.42f,BodyPart.Limb);
-                v.Span("Thigh"+s,"Shin"+s,.5f,.45f,BodyPart.Limb);
-                v.Track("Knee"+s,()=>P("Shin"+s),.38f,BodyPart.Joint);
-                v.Span("Shin"+s,"Foot"+s,.5f,.45f,BodyPart.Limb);
+                v.Span("Shoulder"+s,"Fore"+s,.5f,.45f,BodyPart.Limb);
+                v.Span("Fore"+s,"Hand"+s,.45f,.45f,BodyPart.Limb);
+                v.Track("Wrist"+s,()=>P("Hand"+s),.7f,BodyPart.Joint);
+                v.Span("Thigh"+s,"Shin"+s,.5f,.5f,BodyPart.Limb);
+                v.Span("Shin"+s,"Foot"+s,.45f,.5f,BodyPart.Limb);
+                v.Track("Collar"+s,()=>P("Foot"+s),.75f,BodyPart.Joint);
+                // The bell of the boot, down to the floor: iron that rings and gives little.
+                v.Track("Boot"+s,()=>{var p=P("Foot"+s);p.y=body.position.y+.6f;return p;},1.25f,BodyPart.Plate);
             }
-            v.Span("HandL","HammerTip",.4f,.6f,BodyPart.Limb);
-            v.Span("HandR","ClawTip",.5f,.4f,BodyPart.Limb);
+            // The hammer in the right fist, the claw at the end of the left.
+            v.Span("Hammer","HammerTip",.5f,.35f,BodyPart.Limb);
+            v.Span("HammerJet","HammerTip",.5f,.95f,BodyPart.Limb);
+            v.Span("HandL","ClawTip",.55f,.55f,BodyPart.Limb);
             return true;
         }
         if(brain.data.Body==Tribe.Sentinel)

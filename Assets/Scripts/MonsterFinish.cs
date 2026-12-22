@@ -12,8 +12,12 @@ public sealed partial class MonsterBrain : IExecutable
     public bool Open=>data && data.executable && Life && !Life.IsDead && !Life.Invulnerable && posture.Broken && posture.Until!=spentBreak && gameObject.activeInHierarchy;
     public float OpenUntil=>posture.Until;
     public bool Finishable(CombatController by)=>Open && ExecutionLedger.FreeFor(this,by);
-    public float Radius=>data.radius;
-    public float Height=>data.height;
+    // The Colossus folds forward until his furnace is in reach: he is measured from there.
+    IronColossus colossus;bool askedColossus;
+    IronColossus Iron{get{if(!askedColossus){askedColossus=true;TryGetComponent(out colossus);}return colossus;}}
+    public Vector2 FinishShare=>Iron?ColossusMoves.Live.finishShare:default;
+    public float Radius=>Iron && posture.Broken?Mathf.Max(1.2f,Flat(Core-transform.position).magnitude+.35f):data.radius;
+    public float Height=>Iron && posture.Broken?2.6f:data.height;
     public float Gap=>data.finishGap;
     public bool BareHanded=>data.finishUnarmed;
     // By the body it wears (data.Body: a Crypt Skeleton or Grave Knight wears the Scavenger frame, the Brood Mother the
@@ -24,13 +28,15 @@ public sealed partial class MonsterBrain : IExecutable
     {
         get
         {
+            if(Iron && motion!=null)return motion.Point("Core");
             var j=motion!=null?motion.Joint("Chest")??motion.Joint("Withers")??motion.Joint("Spine"):null;
             if(j)return j.position;
             float share=Physique switch{ExecutionShape.Low=>.55f,ExecutionShape.Quadruped=>.6f,ExecutionShape.Large=>.6f,ExecutionShape.Flier=>.5f,_=>.66f};
             return transform.position+Vector3.up*(data.aloft+data.height*share);
         }
     }
-    public bool InSight(Vector3 from,Transform viewer)=>Clear(from,viewer);
+    // The Colossus's furnace cannot be reached through his back.
+    public bool InSight(Vector3 from,Transform viewer)=>Clear(from,viewer) && (!Iron || Vector3.Angle(transform.forward,Flat(from-transform.position))<=100);
     // Once per break: keep the opening until the blow can land, and no longer than the rule allows.
     public void Hold(float seconds)
     {
@@ -75,9 +81,11 @@ public sealed partial class MonsterBrain : IExecutable
     // Boss phase rule: a body with a phase threshold is not carried past it by one blow; the phase change happens as usual.
     public int Cap(int amount)
     {
-        if(TryGetComponent<IronColossus>(out var colossus) && colossus.Now==IronColossus.Phase.Fighting)
+        if(Iron && Iron.Now==IronColossus.Phase.Fighting)
         {
-            int floor=Mathf.FloorToInt(Life.maxHealth*colossus.breachAt);
+            int floor=Mathf.FloorToInt(Life.maxHealth*Iron.breachAt);
+            // Ordinary blows had already carried him past it and the restart only waits for this break to end.
+            if(Life.CurrentHealth<=floor)floor=Mathf.Max(1,Mathf.FloorToInt(Life.maxHealth*.15f));
             return Mathf.Clamp(Life.CurrentHealth-floor,0,amount);
         }
         return amount;

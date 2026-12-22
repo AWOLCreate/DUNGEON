@@ -1,0 +1,1023 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2cd5f2c8bb1f854a979595a6a453b97, type: 3}
+  m_Name: ColossusMoves
+  m_EditorClassIdentifier: Assembly-CSharp::ColossusMoves
+  clips:
+  - name: Idle
+    length: 4
+    loop: 1
+    root: []
+  - name: Walk
+    length: 2.4
+    loop: 1
+    root:
+    - start: 0.5
+      end: 1.2
+      forward: 2
+      right: 0
+      yaw: 0
+      curve: 0
+    - start: 1.45
+      end: 2.2
+      forward: 1.5
+      right: 0
+      yaw: 0
+      curve: 0
+  - name: Rise
+    length: 5
+    loop: 0
+    root: []
+  - name: ColossusHammer
+    length: 3
+    loop: 0
+    root: []
+  - name: ColossusSweep
+    length: 2.7
+    loop: 0
+    root:
+    - start: 1.3
+      end: 1.75
+      forward: 0
+      right: 0
+      yaw: -70
+      curve: 0
+  - name: ColossusRake
+    length: 2
+    loop: 0
+    root: []
+  - name: ColossusRakeJam
+    length: 1.2
+    loop: 0
+    root: []
+  - name: ColossusStompL
+    length: 2
+    loop: 0
+    root: []
+  - name: ColossusStompR
+    length: 2
+    loop: 0
+    root: []
+  - name: ColossusFaultline
+    length: 3.2
+    loop: 0
+    root: []
+  - name: ColossusAdvance
+    length: 3.4
+    loop: 0
+    root:
+    - start: 0.55
+      end: 1
+      forward: 1.8
+      right: 0
+      yaw: 0
+      curve: 0
+    - start: 1.1
+      end: 1.65
+      forward: 3
+      right: 0
+      yaw: 0
+      curve: 0
+    - start: 1.62
+      end: 2.05
+      forward: 1.6
+      right: 0
+      yaw: 0
+      curve: 0
+  - name: Breach
+    length: 8
+    loop: 0
+    root: []
+  - name: BreachIdle
+    length: 2
+    loop: 1
+    root: []
+  - name: BreachWalk
+    length: 2
+    loop: 1
+    root:
+    - start: 0.06
+      end: 0.72
+      forward: 1.8
+      right: 0
+      yaw: 0
+      curve: 0
+    - start: 1.06
+      end: 1.72
+      forward: 1.8
+      right: 0
+      yaw: 0
+      curve: 0
+  - name: ColossusCharge
+    length: 1.9
+    loop: 0
+    root:
+    - start: 0.85
+      end: 1.45
+      forward: 7.3
+      right: 0
+      yaw: 0
+      curve: 1
+    - start: 1.45
+      end: 1.89
+      forward: 3
+      right: 0
+      yaw: 0
+      curve: 2
+  - name: ColossusHook
+    length: 1.7
+    loop: 0
+    root:
+    - start: 0.7
+      end: 1.65
+      forward: 0
+      right: 0
+      yaw: 100
+      curve: 0
+  - name: ColossusPiston
+    length: 3
+    loop: 0
+    root: []
+  - name: ColossusCrosscutStep
+    length: 1.1666666
+    loop: 0
+    root:
+    - start: 0.7
+      end: 1.15
+      forward: 0
+      right: 5
+      yaw: 0
+      curve: 3
+  - name: ColossusCrosscut
+    length: 1.2
+    loop: 0
+    root: []
+  - name: ColossusVault
+    length: 4.0333333
+    loop: 0
+    root: []
+  - name: ColossusBackdraft
+    length: 1.2
+    loop: 0
+    root:
+    - start: 0.75
+      end: 1.15
+      forward: -4.5
+      right: 0
+      yaw: 0
+      curve: 3
+  - name: Vent
+    length: 2
+    loop: 0
+    root: []
+  - name: Jam
+    length: 2.1
+    loop: 0
+    root: []
+  - name: Knock
+    length: 0.46666667
+    loop: 0
+    root: []
+  - name: Stunned
+    length: 1.6
+    loop: 1
+    root: []
+  - name: TurnRight
+    length: 1.5
+    loop: 1
+    root:
+    - start: 0.05
+      end: 0.36
+      forward: 0
+      right: 0
+      yaw: 20
+      curve: 0
+    - start: 0.55
+      end: 0.86
+      forward: 0
+      right: 0
+      yaw: 20
+      curve: 0
+    - start: 1.05
+      end: 1.36
+      forward: 0
+      right: 0
+      yaw: 20
+      curve: 0
+  - name: TurnLeft
+    length: 1.5
+    loop: 1
+    root:
+    - start: 0.05
+      end: 0.36
+      forward: 0
+      right: 0
+      yaw: -20
+      curve: 0
+    - start: 0.55
+      end: 0.86
+      forward: 0
+      right: 0
+      yaw: -20
+      curve: 0
+    - start: 1.05
+      end: 1.36
+      forward: 0
+      right: 0
+      yaw: -20
+      curve: 0
+  - name: BreachTurnRight
+    length: 0.8
+    loop: 1
+    root:
+    - start: 0.08
+      end: 0.34
+      forward: 0
+      right: 0
+      yaw: 30
+      curve: 0
+    - start: 0.48
+      end: 0.74
+      forward: 0
+      right: 0
+      yaw: 30
+      curve: 0
+  - name: BreachTurnLeft
+    length: 0.8
+    loop: 1
+    root:
+    - start: 0.08
+      end: 0.34
+      forward: 0
+      right: 0
+      yaw: -30
+      curve: 0
+    - start: 0.48
+      end: 0.74
+      forward: 0
+      right: 0
+      yaw: -30
+      curve: 0
+  - name: Recover
+    length: 1
+    loop: 0
+    root: []
+  - name: BreachRecover
+    length: 1
+    loop: 0
+    root: []
+  - name: Recoil
+    length: 0.53333336
+    loop: 0
+    root: []
+  - name: BreachRecoil
+    length: 0.53333336
+    loop: 0
+    root: []
+  - name: Flinch
+    length: 0.4
+    loop: 0
+    root: []
+  - name: BreachFlinch
+    length: 0.4
+    loop: 0
+    root: []
+  - name: HeavyHit
+    length: 0.6
+    loop: 0
+    root: []
+  - name: BreachHeavyHit
+    length: 0.6
+    loop: 0
+    root: []
+  - name: Dormant
+    length: 2
+    loop: 1
+    root: []
+  - name: Stir
+    length: 2.4
+    loop: 1
+    root: []
+  - name: Listen
+    length: 1.5
+    loop: 0
+    root: []
+  - name: Death
+    length: 4
+    loop: 0
+    root: []
+  - name: Dead
+    length: 0.06666667
+    loop: 0
+    root: []
+  actions:
+  - id: Hammer
+    title: Dead Weight
+    phase: 1
+    near: 2.8
+    far: 5
+    cooldown: 5
+    weight: 1.3
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusHammer
+      strike: ColossusHammer
+      work: 1
+      track: 40
+      lockAt: 0.8
+      aim: 0.62
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.65
+  - id: Sweep
+    title: Rail Sweep
+    phase: 1
+    near: 3.6
+    far: 6.2
+    cooldown: 5
+    weight: 1.1
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusSweep
+      strike: ColossusSweep
+      work: 2
+      track: 40
+      lockAt: 0.7
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.1
+  - id: Rake
+    title: Ore Rake
+    phase: 1
+    near: 2.5
+    far: 6.5
+    cooldown: 4
+    weight: 1
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusRake
+      strike: ColossusRake
+      work: 3
+      track: 40
+      lockAt: 0.4
+      aim: -1.75
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 0.95
+  - id: Stomp
+    title: Seized Joint
+    phase: 1
+    near: 0
+    far: 3.5
+    cooldown: 4
+    weight: 1.4
+    below: 0
+    ultimate: 0
+    angle: 180
+    burns: 0
+    beats:
+    - clip: ColossusStompL
+      strike: ColossusStompL
+      work: 4
+      track: 40
+      lockAt: 0.5
+      aim: -1.83
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1
+    - clip: ColossusStompR
+      strike: ColossusStompR
+      work: 4
+      track: 40
+      lockAt: 0.5
+      aim: 1.65
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1
+  - id: Fault
+    title: Fault Line
+    phase: 1
+    near: 5
+    far: 13
+    cooldown: 9
+    weight: 1
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusFaultline
+      strike: ColossusFaultline
+      work: 5
+      track: 40
+      lockAt: 0.8
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 0.78
+  - id: Haul
+    title: Broken Haul
+    phase: 1
+    near: 6.5
+    far: 9.5
+    cooldown: 10
+    weight: 1.6
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusAdvance
+      strike: ColossusAdvance
+      work: 6
+      track: 40
+      lockAt: 1
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns: []
+      stops: 0
+      pressure: 1
+      opening: 1.35
+  - id: Slump
+    title: against a wall
+    phase: 1
+    near: 0
+    far: 99
+    cooldown: 0
+    weight: 0
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: ColossusAdvance
+      strike: 
+      work: 17
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 2
+      from: 2.05
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 2
+  - id: Rush
+    title: Foundry Rush
+    phase: 2
+    near: 6.5
+    far: 14
+    cooldown: 6
+    weight: 1.4
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 1
+    beats:
+    - clip: ColossusCharge
+      strike: ColossusCharge
+      work: 7
+      track: 75
+      lockAt: 0.55
+      aim: 2.14
+      inset: 0
+      snapAt: 0.55
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.85
+        end: 1.45
+        spends: 4
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: Vent
+      strike: 
+      work: 14
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 1.7
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.7
+  - id: Hook
+    title: Hook Turn
+    phase: 2
+    near: 2.5
+    far: 7.6
+    cooldown: 0
+    weight: 0
+    below: 0
+    ultimate: 0
+    angle: 180
+    burns: 1
+    beats:
+    - clip: ColossusHook
+      strike: ColossusHook
+      work: 8
+      track: 75
+      lockAt: 0.3
+      aim: 0
+      inset: 0
+      snapAt: 0.45
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.7
+        end: 1.5
+        spends: 4
+      stops: 1
+      pressure: 2
+      opening: 0
+    - clip: Vent
+      strike: 
+      work: 14
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 1.7
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.7
+  - id: Piston
+    title: Piston Drop
+    phase: 2
+    near: 2.8
+    far: 5.5
+    cooldown: 7
+    weight: 1.2
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 1
+    beats:
+    - clip: ColossusPiston
+      strike: ColossusPiston
+      work: 9
+      track: 75
+      lockAt: 0.8
+      aim: 0.63
+      inset: 0
+      snapAt: 0.8
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 1.1
+        end: 1.2
+        spends: 4
+      stops: 1
+      pressure: 1
+      opening: 1.7
+  - id: Crosscut
+    title: Crosscut
+    phase: 2
+    near: 3.5
+    far: 8
+    cooldown: 9
+    weight: 1
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 2
+    beats:
+    - clip: ColossusCrosscutStep
+      strike: 
+      work: 10
+      track: 75
+      lockAt: 0.7
+      aim: 0
+      inset: 0
+      snapAt: 0.5
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.7
+        end: 1.1
+        spends: 4
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: ColossusCrosscut
+      strike: ColossusCrosscut
+      work: 11
+      track: 150
+      lockAt: 0.3
+      aim: 0
+      inset: 0
+      snapAt: 0.3
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.5
+        end: 1.05
+        spends: 4
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: Vent
+      strike: 
+      work: 14
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 1.7
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.7
+  - id: Vault
+    title: Furnace Vault
+    phase: 2
+    near: 8
+    far: 14
+    cooldown: 12
+    weight: 1
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 2
+    beats:
+    - clip: ColossusVault
+      strike: ColossusVault
+      work: 12
+      track: 75
+      lockAt: 1.05
+      aim: 0.28
+      inset: 0
+      snapAt: 0.75
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 1.05
+        end: 1.2
+        spends: 4
+      - start: 1.8
+        end: 2
+        spends: 4
+      stops: 1
+      pressure: 1
+      opening: 1.9
+  - id: Backdraft
+    title: Backdraft
+    phase: 2
+    near: 0
+    far: 3.5
+    cooldown: 7
+    weight: 1.6
+    below: 0
+    ultimate: 0
+    angle: 40
+    burns: 1
+    beats:
+    - clip: ColossusBackdraft
+      strike: ColossusBackdraft
+      work: 13
+      track: 75
+      lockAt: 0.5
+      aim: -0.9
+      inset: 0
+      snapAt: 0.5
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.75
+        end: 1.1
+        spends: 4
+      stops: 0
+      pressure: 1
+      opening: 0
+    - clip: Vent
+      strike: 
+      work: 14
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 1.7
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 1.7
+  - id: LastShift
+    title: Last Shift
+    phase: 2
+    near: 6.5
+    far: 14
+    cooldown: 30
+    weight: 2.5
+    below: 0.25
+    ultimate: 1
+    angle: 20
+    burns: 3
+    beats:
+    - clip: Knock
+      strike: 
+      work: 16
+      track: 75
+      lockAt: 0.45
+      aim: 2.14
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0.45
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: Knock
+      strike: 
+      work: 16
+      track: 75
+      lockAt: 0.45
+      aim: 2.14
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0.45
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: Knock
+      strike: 
+      work: 16
+      track: 75
+      lockAt: 0.45
+      aim: 2.14
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0.45
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: ColossusCharge
+      strike: ColossusCharge
+      work: 7
+      track: 75
+      lockAt: 0.55
+      aim: 2.14
+      inset: 0
+      snapAt: 0.55
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.85
+        end: 1.45
+        spends: 3
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: ColossusHook
+      strike: ColossusHook
+      work: 8
+      track: 75
+      lockAt: 0.3
+      aim: 0
+      inset: 0
+      snapAt: 0.45
+      holdAt: 0
+      hold: 0
+      length: 0
+      from: 0
+      cut: 0
+      burns:
+      - start: 0.7
+        end: 1.5
+        spends: 3
+      stops: 1
+      pressure: 2
+      opening: 0
+    - clip: ColossusPiston
+      strike: ColossusPiston
+      work: 9
+      track: 75
+      lockAt: 0.8
+      aim: 0.63
+      inset: 0
+      snapAt: 0.8
+      holdAt: 0.7
+      hold: 0.1
+      length: 0
+      from: 0
+      cut: 1.75
+      burns:
+      - start: 1.1
+        end: 1.2
+        spends: 2
+      stops: 1
+      pressure: 1
+      opening: 0
+    - clip: Vent
+      strike: 
+      work: 14
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 2.6
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 2.6
+  - id: Jam
+    title: crumpled into his own arm
+    phase: 2
+    near: 0
+    far: 99
+    cooldown: 0
+    weight: 0
+    below: 0
+    ultimate: 0
+    angle: 20
+    burns: 0
+    beats:
+    - clip: Jam
+      strike: 
+      work: 15
+      track: 0
+      lockAt: 0
+      aim: 0
+      inset: 0
+      snapAt: -1
+      holdAt: 0
+      hold: 0
+      length: 2.1
+      from: 0
+      cut: 0
+      burns: []
+      stops: 1
+      pressure: 1
+      opening: 2.1
+  turnCold: 40
+  turnHot: 75
+  speedCold: 1.45
+  speedHot: 1.8
+  rest: 0.9
+  breath: 1.7
+  reposition: {x: 0.3, y: 0.5}
+  farFrom: 7
+  farFor: 0.6
+  farLean: 3
+  firstHold: 0.45
+  body: 0.35
+  bootRadius: 1.5
+  bootPush: 6
+  dragBy: 1.5
+  throwBy: 3
+  wallSlump: 2
+  ringFrom: 1.5
+  ringSpeed: 9
+  seamSpeed: 15
+  seamLead: 0.65
+  seamAt: 1.1
+  vaultShort: 5.36
+  vaultMark: 1.3
+  behindFor: 2.5
+  slideBack: 1.2
+  backdraftClear: 5
+  dashGap: 5
+  finishShare: {x: 0.13, y: 0.24}

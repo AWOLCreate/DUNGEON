@@ -64,7 +64,7 @@ The full list is in game under **K**, then the Controls tab. Every key marked *r
    - Mining copper, iron, azure, deepstone and hollowsteel with a pickaxe, then using the ore at the forge and caravan.
    - Collapses and machinery puzzles.
    - Creatures: Crystalbacks, Burrowers, Sentinels and Deepcrawlers, which hunt by vibration, so try sneaking.
-   - The Iron Colossus in the Eternal Foundry: break its armour, and watch the Furnace Breach phase.
+   - The Iron Colossus in the Eternal Foundry: break its armour, and watch it go dark at half health and start again.
 5. **Several nights in one expedition:** sleep, and the dungeon grows overnight without being regenerated. Depleted seams stay depleted.
 6. **Abilities:**
    - 50 abilities in ten disciplines, bought at the guild or found as Skill Shards.
@@ -92,26 +92,18 @@ Written 2026-12-21. These are the things no automated test can judge: every boss
 
 Reach the throne hall at the end of a Kista expedition. In a development build, the **Boss** page of the F5 console can help you get there. Walking into the hall wakes him and seals it.
 
-- [ ] **The wake-up:** does the rise from the throne read as a boss arriving? Too slow, too fast, anything clipping? ______
-- [ ] **Guard or dodge:** before each blow lands, can you tell whether to guard it or get out of the way? Which blows fooled you? ______
-- [ ] **Ground marks:** are the marked landing spots (his leap, the falling blades, the rings) visible in time and in the right place? ______
-- [ ] **Phase change:** does the move into phase II read as a change, and is it clear when you can act again? ______
-- [ ] **Fairness:** did any hit feel like it came from nowhere, or hurt far more than it should? ______
-- [ ] **The look (item 139):** do he and his greatsword look right up close and from the doorway? Does the hall feel too empty during the fight? ______
-- [ ] **Breakage:** did anything freeze, stutter, clip through a wall or pillar, or leave you stuck? ______
-- [ ] **Result:** did you win, after how many tries, and roughly how long was each fight? ______
-
-### Part 2: the Iron Colossus (Eternal Foundry, Hollowdeep)
-
-Start the build with `-destination hollowdeep` (or press F6 at the expedition table) to skip the rank requirement, then find the Eternal Foundry.
-
-- [ ] **The wake-up:** does it rise and seal the hall in a way that reads, with the white-hot bars clear? ______
-- [ ] **Guard or dodge:** are the fiery blows you cannot guard easy to tell apart from the physical ones you can? ______
-- [ ] **Armour:** when you hit a plate, can you tell it is wearing down, cracking and breaking off? Is it clear where the bared weak point is? ______
-- [ ] **Floor marks:** are the Faultline drawn on the floor and the debris marks easy to read in the foundry's light? ______
-- [ ] **Furnace Breach (half health):** does the 6-second breach read as a phase change, and is it clear you cannot hurt it during it? ______
-- [ ] **Phase II:** are the molten pools, the eruption rings and the core beam readable, and is there always somewhere safe to stand? ______
-- [ ] **Breakage:** any freezes, stutters, clipping through pillars or walkways, or getting stuck on the ramps? ______
+- [ ] **The wake-up:** walk in and stand still. Does the chain jumping, and the claw going still, tell you it has heard you? Can you still back out? Does your next step waking it feel fair? ______
+- [ ] **First half, he carries the hammer:** does he read as old, heavy and lame? Can you see each blow coming from his body (the knee giving way, the head grinding back, the boot hanging)? ______
+- [ ] **Under the arms:** does stepping in close, by his left boot, feel like a real answer to the big blows, and do the rake and the stomp stop you living there? ______
+- [ ] **Guard or dodge:** he glows with a thin crimson rim for blows you cannot guard. Easy to tell from the ones you can? ______
+- [ ] **Armour:** when you hit a plate, can you tell it is cracking and breaking off? ______
+- [ ] **The restart (half health):** he dies, the hall goes quiet, and the furnace lights. Did you think he was dead? Is it clear you cannot hurt him, and that he cannot hurt you, while it lasts? ______
+- [ ] **Second half, the hammer carries him:** does he look dragged by the jet instead of flying? Is the snap of the shutters enough warning to dodge the Rush? ______
+- [ ] **Spent:** after each string he vents with the furnace open. Is that long enough to get blows in or use a bandage? ______
+- [ ] **Pillars:** can you make him ram one, and does the opening feel like a reward? ______
+- [ ] **The Last Shift (under a quarter health):** three knocks, then three burns. Did you notice the knocks? ______
+- [ ] **Finishing him:** when his posture breaks, is the finishing blow offered, and does it look right on something this big? ______
+- [ ] **Breakage:** any freezes, stutters, clipping through pillars or walkways, or him standing about doing nothing? ______
 - [ ] **Result:** did you win, after how many tries, and roughly how long was each fight? Could you carve it afterwards? ______
 
 ### Part 3: sound
@@ -135,7 +127,7 @@ Mark each line **fine**, **too loud**, **too quiet**, **wrong** (it does not fit
 | Burrowers | Calls, digging | |
 | Deepcrawlers | The hiss before the drop, calls | |
 | Sentinels | Waking, calls, hits on iron | |
-| Iron Colossus | Steps, hammer, plates breaking, Furnace Breach, foundry rumble | |
+| Iron Colossus | Limp and hammer scrape, plates breaking, the silence before the restart, shutters snapping, the jet, foundry rumble | |
 | Traps | Tripwires, false floors, spikes | |
 | Mine works | Pickaxe, levers, lifts, minecarts, collapses | |
 | Doors and items | Doors, picking up, dropping, opening the pack, equipping | |

@@ -122,9 +122,14 @@ public static class PhaseXColossus
             Ok(glowAsleep<1.2f,$"its furnace is banked low ({glowAsleep:0.0})");
             Put(Ground(world.HallDoor(0,-7)));
             return true;},2));
+        steps.Enqueue(("heard",()=>frames>30*3,30*4));
+        steps.Enqueue(("listening",()=>{
+            Ok(boss.Now==IronColossus.Phase.Dormant && boss.Chained && boss.Listening && !world.HallSealed,"someone standing still in the hall is only listened to: the chain has jumped, the claw is on the stone, the way out is open");
+            Put(Ground(world.HallDoor(0,-8.5f)));
+            return true;},2));
         steps.Enqueue(("rising",()=>boss.Now==IronColossus.Phase.Rising && frames>3,30*2));
         steps.Enqueue(("sealed",()=>{
-            Ok(world.plan.awake && world.HallSealed && world.SealBars>0,"walking in is the commitment: the hall seals");
+            Ok(world.plan.awake && world.HallSealed && world.SealBars>0,"the next step is the commitment: the hall seals");
             var bar=hall.GetComponentsInChildren<Renderer>().FirstOrDefault(r=>r.name=="Bar");
             Ok(bar && bar.sharedMaterial.color.b<bar.sharedMaterial.color.r,"its bars burn white-hot, not Kista's azure");
             Ok(!boss.Brain.enabled && boss.Bound(life),"it rises before it fights, and the one who walked in is held");
@@ -132,7 +137,7 @@ public static class PhaseXColossus
         steps.Enqueue(("rise",()=>boss.Now==IronColossus.Phase.Fighting,30*8));
         steps.Enqueue(("risen",()=>{
             Ok(boss.FightAt-boss.RoseAt>=4.5f,$"the rise is a deliberate sequence ({boss.FightAt-boss.RoseAt:0.0} s)");
-            Ok(boss.FurnaceGlow>3 && boss.FurnaceGlow>glowAsleep*3,$"its furnace lights ({glowAsleep:0.0} to {boss.FurnaceGlow:0.0})");
+            Ok(boss.FurnaceGlow<.5f && !boss.Hot,$"it wakes cold: no fire in the furnace yet ({boss.FurnaceGlow:0.0})");
             Ok(boss.Brain.enabled && boss.Brain.Target==life,"then it fights, and goes for whoever is in the hall");
             Shot("Foundry4-Risen",new Vector3(0,2.2f,-4),new Vector3(0,4,18));
             // Try to leave.
@@ -149,7 +154,8 @@ public static class PhaseXColossus
             return moves.Count>=3 && !boss.Brain.Committed;},30*120));
         steps.Enqueue(("fought",()=>{
             Ok(moves.Count>=3,$"it fights with its own blows ({string.Join(", ",moves)})");
-            Ok(boss.Brain.data.attacks.Select(a=>a.id).Intersect(new[]{"ColossusHammer","ColossusSweep","ColossusAdvance","ColossusFaultline","ColossusAssembly","ColossusArmor"}).Count()==6,"hammer, sweep, advance, faultline, assembly and armoured stance are all in its library");
+            var cold=new[]{"ColossusHammer","ColossusSweep","ColossusRake","ColossusStompL","ColossusStompR","ColossusFaultline","ColossusAdvance"};
+            Ok(moves.All(cold.Contains),"and only with the cold half's: hammer, sweep, rake, either boot, fault line and haul");
             // The molten channels burn.
             var ch=MoltenChannel.All.First(c=>c.transform.IsChildOf(hall));
             Put(ch.transform.position+Vector3.down*.55f);

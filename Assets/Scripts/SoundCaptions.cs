@@ -7,7 +7,7 @@ public static class SoundCaptions
 {
     static readonly (string key,string text)[] Named=
     {
-        ("FurnaceWarning","The furnace builds"),("DeepcrawlerWarn","Something stirs overhead"),("ColossusWake","The Colossus wakes"),
+        ("FurnaceWarning","The furnace builds"),("DeepcrawlerWarn","Something stirs overhead"),("ColossusSnap","The hammer's shutters snap open"),("ColossusKnock","A knock from inside the furnace"),("ColossusChain","A chain jumps"),("ColossusScrape","Iron grinds on stone"),
         ("SentinelWake","A sentinel wakes"),("MimicReveal","A chest bares its teeth"),("MimicCreak","A chest creaks"),
         ("Warning","Warning"),("Collapse","Rock giving way"),("Quake","The ground shakes"),("Growl","A growl"),("Roar","A roar"),
         ("Screech","A screech"),("Burrow","Digging in the rock"),("Alarm","An alarm"),

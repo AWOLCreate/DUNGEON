@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: Colossus
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
   tribe: 8
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  pitch: 1
+  voice: 
   title: The Iron Colossus
   prefab: {fileID: 256204190288189472, guid: 4e972c7dea2e0df47b9eb918a3679947, type: 3}
   clips:
@@ -52,11 +57,32 @@ MonoBehaviour:
   - {fileID: -315209460805757711, guid: 79b791e12e112f047b5097a68064600a, type: 3}
   - {fileID: -192858967908568869, guid: 79b791e12e112f047b5097a68064600a, type: 3}
   - {fileID: -7264356326966739861, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: -4220248152741766042, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: -3798022925880790494, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: -2958245410175196389, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: -1782687159201521396, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: -836930575778843314, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 230311398602454262, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 809725952400164467, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 900097379483257750, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 1918856909414505491, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 2792807720966576302, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 3802980947101397942, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 4705180972852959106, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 4992366814611494139, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 6204630061064626682, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 6561108862488509847, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 7837339458924405075, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 7858625756948103821, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 7967198712291127488, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 8013897676011939522, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 8586347288689849428, guid: 79b791e12e112f047b5097a68064600a, type: 3}
+  - {fileID: 8864987362950634016, guid: 79b791e12e112f047b5097a68064600a, type: 3}
   hp: 2600
   concurrent: 2
   height: 6.5
   radius: 1.6
-  speed: 2.4
+  speed: 1.45
   poise: 520
   poiseDecay: 14
   resist: 0.9
@@ -66,7 +92,7 @@ MonoBehaviour:
   memory: 40
   leash: 48
   patrol: 0
-  turnSpeed: 55
+  turnSpeed: 40
   hearing: 1.4
   darkSight: 1
   groundSense: 0
@@ -93,7 +119,7 @@ MonoBehaviour:
   caution: 0
   fickle: 0
   preyOnWounded: 0
-  executable: 0
+  executable: 1
   parts:
   - part: 1
     health: 1.3
@@ -125,250 +151,178 @@ MonoBehaviour:
     socket: HammerTip
     damage: 42
     minimum: 0
-    reach: 4.4
-    startup: 1.75
-    active: 0.25
-    recovery: 1
-    cooldown: 5
+    reach: 5
+    startup: 1.15
+    active: 0.2
+    recovery: 1.65
+    cooldown: 0
     advance: 0
-    turn: 35
-    radius: 1.5
+    turn: 0
+    radius: 0.84
     stagger: 1
     push: 6
     opening: 1.2
-    weight: 1.2
-    clash: 1.4
+    weight: 0
+    clash: 0
     armor: 60
-    armorFrom: 0.35
+    armorFrom: 0
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    defense: 0
-    blockable: 1
-    cue: {fileID: 0}
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
     effect: {fileID: 0}
   - id: ColossusSweep
-    socket: ClawTip
+    socket: HammerTip
     damage: 30
     minimum: 0
-    reach: 5.2
-    startup: 1.25
-    active: 0.45
-    recovery: 1
-    cooldown: 5
+    reach: 6.2
+    startup: 0.95
+    active: 0.65
+    recovery: 1.1
+    cooldown: 0
     advance: 0
-    turn: 35
-    radius: 1.3
+    turn: 0
+    radius: 0.84
     stagger: 1
-    push: 2.1
+    push: 5
     opening: 1.2
-    weight: 1.1
+    weight: 0
     clash: 1.4
     armor: 40
-    armorFrom: 0.35
+    armorFrom: 0
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
     defense: 0
     blockable: 1
-    cue: {fileID: 0}
+    flank: 0
+    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
     effect: {fileID: 0}
-  - id: ColossusAdvance
+  - id: ColossusRake
     socket: ClawTip
-    damage: 34
-    minimum: 4.5
-    reach: 10
-    startup: 2.6
+    damage: 22
+    minimum: 0
+    reach: 6.5
+    startup: 0.65
     active: 0.4
-    recovery: 0.6
-    cooldown: 10
-    advance: 6
-    turn: 6
-    radius: 1.3
+    recovery: 0.95
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.85
     stagger: 1
-    push: 2.38
+    push: 0
     opening: 1.2
-    weight: 0.8
+    weight: 0
     clash: 1.4
-    armor: 60
-    armorFrom: 0.35
+    armor: 40
+    armorFrom: 0
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
     defense: 0
     blockable: 1
-    cue: {fileID: 0}
+    flank: 0
+    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusStompL
+    socket: FootL
+    damage: 30
+    minimum: 0
+    reach: 3.5
+    startup: 0.85
+    active: 0.15
+    recovery: 1
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.5
+    stagger: 1
+    push: 4
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 60
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusStompR
+    socket: FootR
+    damage: 30
+    minimum: 0
+    reach: 3.5
+    startup: 0.85
+    active: 0.15
+    recovery: 1
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.5
+    stagger: 1
+    push: 4
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 60
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
     effect: {fileID: 0}
   - id: ColossusFaultline
     socket: HammerTip
-    damage: 36
-    minimum: 2.5
-    reach: 7.5
-    startup: 1.6
-    active: 0.35
-    recovery: 1
-    cooldown: 9
-    advance: 0
-    turn: 35
-    radius: 2.2
-    stagger: 1
-    push: 2.52
-    opening: 1.2
-    weight: 0.8
-    clash: 0
-    armor: 50
-    armorFrom: 0.35
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 3
-    blockable: 0
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusAssembly
-    socket: HammerTip
     damage: 30
     minimum: 0
-    reach: 4.6
-    startup: 3.5
-    active: 0.35
-    recovery: 1.15
-    cooldown: 12
+    reach: 10
+    startup: 1.75
+    active: 0.67
+    recovery: 0.78
+    cooldown: 0
     advance: 0
-    turn: 35
-    radius: 1.6
+    turn: 0
+    radius: 0.65
     stagger: 1
-    push: 2.1
-    opening: 1.2
-    weight: 0.7
-    clash: 1.4
-    armor: 40
-    armorFrom: 0.35
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 0
-    blockable: 1
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusArmor
-    socket: PlateC
-    damage: 6
-    minimum: 0
-    reach: 3.2
-    startup: 0.6
-    active: 1.6
-    recovery: 0.6
-    cooldown: 10
-    advance: 0
-    turn: 35
-    radius: 2
-    stagger: 0.4
-    push: 3
-    opening: 1.2
-    weight: 0.5
-    clash: 1.4
-    armor: 95
-    armorFrom: 0
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 0
-    blockable: 1
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusBarrage
-    socket: Core
-    damage: 1
-    minimum: 4
-    reach: 22
-    startup: 1
-    active: 1.9
-    recovery: 0.7
-    cooldown: 8
-    advance: 0
-    turn: 35
-    radius: 0.05
-    stagger: 0.4
-    push: 0.07
+    push: 4
     opening: 1.2
     weight: 0
     clash: 0
-    armor: 70
+    armor: 50
     armorFrom: 0
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
     defense: 3
     blockable: 0
-    cue: {fileID: 0}
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
     effect: {fileID: 0}
-  - id: ColossusEruption
-    socket: Core
-    damage: 1
-    minimum: 0
-    reach: 9
-    startup: 2.35
-    active: 0.5
-    recovery: 0.75
-    cooldown: 9
-    advance: 0
-    turn: 35
-    radius: 0.05
-    stagger: 0.4
-    push: 0.07
-    opening: 1.2
-    weight: 0
-    clash: 0
-    armor: 90
-    armorFrom: 0
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 3
-    blockable: 0
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusCharge
-    socket: ClawTip
-    damage: 40
-    minimum: 6
-    reach: 16
-    startup: 0.9
-    active: 1.4
-    recovery: 1.1
-    cooldown: 9
-    advance: 14
-    turn: 4
-    radius: 1.4
-    stagger: 1
-    push: 7
-    opening: 1.2
-    weight: 0
-    clash: 1.4
-    armor: 80
-    armorFrom: 0
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 0
-    blockable: 1
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusRuin
-    socket: HammerTip
+  - id: ColossusAdvance
+    socket: ForeL
     damage: 34
     minimum: 0
-    reach: 5.5
-    startup: 1.85
-    active: 0.3
-    recovery: 1.05
-    cooldown: 10
+    reach: 9.5
+    startup: 1.3
+    active: 0.75
+    recovery: 1.35
+    cooldown: 0
     advance: 0
-    turn: 35
-    radius: 1.6
+    turn: 0
+    radius: 0.8
     stagger: 1
-    push: 2.38
+    push: 3
     opening: 1.2
     weight: 0
     clash: 1.4
@@ -379,74 +333,23 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 0
     blockable: 1
-    cue: {fileID: 0}
+    flank: 0
+    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
     effect: {fileID: 0}
-  - id: ColossusDischarge
-    socket: Core
-    damage: 1
-    minimum: 5
-    reach: 20
-    startup: 1.9
-    active: 1.4
-    recovery: 0.9
-    cooldown: 10
-    advance: 0
-    turn: 35
-    radius: 0.05
-    stagger: 0.4
-    push: 0.07
-    opening: 1.2
-    weight: 0
-    clash: 0
-    armor: 80
-    armorFrom: 0
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 3
-    blockable: 0
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusOverdrive
-    socket: ClawTip
-    damage: 30
-    minimum: 0
-    reach: 4.6
-    startup: 3.3
-    active: 0.25
-    recovery: 2.45
-    cooldown: 12
-    advance: 0
-    turn: 35
-    radius: 1.6
-    stagger: 1
-    push: 2.1
-    opening: 1.2
-    weight: 0
-    clash: 1.4
-    armor: 50
-    armorFrom: 0
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    defense: 0
-    blockable: 1
-    cue: {fileID: 0}
-    effect: {fileID: 0}
-  - id: ColossusLastFurnace
+  - id: ColossusCharge
     socket: HammerTip
-    damage: 50
+    damage: 44
     minimum: 0
-    reach: 24
-    startup: 6.4
-    active: 0.3
-    recovery: 1.3
-    cooldown: 40
+    reach: 14
+    startup: 0.85
+    active: 0.75
+    recovery: 0.3
+    cooldown: 0
     advance: 0
     turn: 0
-    radius: 2
+    radius: 0.84
     stagger: 1
-    push: 3.5
+    push: 7
     opening: 1.2
     weight: 0
     clash: 0
@@ -457,6 +360,412 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 3
     blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusBoots
+    socket: FootL
+    damage: 12
+    minimum: 0
+    reach: 14
+    startup: 0.85
+    active: 0.75
+    recovery: 0.3
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.5
+    stagger: 1
+    push: 4
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 120
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusHook
+    socket: HammerTip
+    damage: 34
+    minimum: 0
+    reach: 7.4
+    startup: 0.8
+    active: 0.8
+    recovery: 0.1
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.84
+    stagger: 1
+    push: 6
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 80
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusPiston
+    socket: HammerTip
+    damage: 46
+    minimum: 0
+    reach: 5.5
+    startup: 1.1
+    active: 0.2
+    recovery: 1.7
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.84
+    stagger: 1
+    push: 6
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 90
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusRing
+    socket: HammerTip
+    damage: 16
+    minimum: 0
+    reach: 5.5
+    startup: 1.2
+    active: 0.45
+    recovery: 0
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.5
+    stagger: 1
+    push: 3
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 90
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusCrosscut
+    socket: HammerTip
+    damage: 32
+    minimum: 0
+    reach: 8
+    startup: 0.6
+    active: 0.5
+    recovery: 0.1
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.84
+    stagger: 1
+    push: 5
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 70
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusVault
+    socket: HammerTip
+    damage: 46
+    minimum: 0
+    reach: 14
+    startup: 2
+    active: 0.12
+    recovery: 1.9
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.84
+    stagger: 1
+    push: 6
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 100
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusBackdraft
+    socket: ClawTip
+    damage: 20
+    minimum: 0
+    reach: 3.5
+    startup: 0.75
+    active: 0.4
+    recovery: 0.05
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.05
+    stagger: 1
+    push: 2
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 50
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    effect: {fileID: 0}
+  - id: ColossusAssembly
+    socket: HammerTip
+    damage: 30
+    minimum: 0
+    reach: 4.6
+    startup: 3.5
+    active: 0.35
+    recovery: 1.15
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.6
+    stagger: 1
+    push: 2.1
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 40
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusArmor
+    socket: PlateC
+    damage: 6
+    minimum: 0
+    reach: 3.2
+    startup: 0.6
+    active: 1.6
+    recovery: 0.6
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 2
+    stagger: 0.4
+    push: 0.42000002
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 95
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusBarrage
+    socket: Core
+    damage: 1
+    minimum: 0
+    reach: 22
+    startup: 1
+    active: 1.9
+    recovery: 0.7
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 70
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusEruption
+    socket: Core
+    damage: 1
+    minimum: 0
+    reach: 9
+    startup: 2.35
+    active: 0.5
+    recovery: 0.75
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 90
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusRuin
+    socket: HammerTip
+    damage: 34
+    minimum: 0
+    reach: 5.5
+    startup: 1.85
+    active: 0.3
+    recovery: 1.05
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.6
+    stagger: 1
+    push: 2.38
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 60
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusDischarge
+    socket: Core
+    damage: 1
+    minimum: 0
+    reach: 20
+    startup: 1.9
+    active: 1.4
+    recovery: 0.9
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 80
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusOverdrive
+    socket: ClawTip
+    damage: 30
+    minimum: 0
+    reach: 4.6
+    startup: 3.3
+    active: 0.25
+    recovery: 2.45
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 1.6
+    stagger: 1
+    push: 2.1
+    opening: 1.2
+    weight: 0
+    clash: 1.4
+    armor: 50
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: ColossusLastFurnace
+    socket: HammerTip
+    damage: 50
+    minimum: 0
+    reach: 24
+    startup: 6.4
+    active: 0.3
+    recovery: 1.3
+    cooldown: 0
+    advance: 0
+    turn: 0
+    radius: 2
+    stagger: 1
+    push: 3.5
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 120
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
     cue: {fileID: 0}
     effect: {fileID: 0}
   harvest:

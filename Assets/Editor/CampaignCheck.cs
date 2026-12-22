@@ -135,7 +135,7 @@ public static class CampaignCheck
         Ok(world.plan.rooms.Count>=roomsBefore && (world.Rooms[0].position-first).sqrMagnitude<.01f,$"the mines grow overnight and what was explored stays ({roomsBefore} to {world.plan.rooms.Count} rooms)");
         var same=MineralDeposit.Deposits.FirstOrDefault(d=>d && (d.transform.position-depositAt).sqrMagnitude<.01f);
         Ok(deposit==null || (same && same.remaining==left),$"deposits keep what was taken from them ({left} left)");
-        Note("the Iron Colossus fight, armour breaks, transition and rewards: PhaseXColossus, PhaseXColossusOne, PhaseXColossusTwo, BossVariantCheck");
+        Note("the Iron Colossus fight, armour breaks, transition and rewards: PhaseXColossus, ColossusTrial, BossVariantCheck");
 
         // ---- 46-51: extraction, the recap and the guild. ----
         int rep=GuildStanding.Reputation;
