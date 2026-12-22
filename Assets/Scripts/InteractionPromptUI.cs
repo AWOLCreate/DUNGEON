@@ -162,6 +162,8 @@ public class InteractionPromptUI : MonoBehaviour
                 : $"{ControlBindings.Label(ControlAction.PickUp)}  Pick Up  {loot.itemName} x{loot.quantity}  {loot.TotalValue}g  {loot.weight*loot.quantity:0.#} wt";
         }
 
+        if(BodyPanel.Prompt(targetCollider,owner) is string search)return search;
+
         Carvable carvable = targetCollider.GetComponent<Carvable>();
 
         if (carvable != null && carvable.CanCarve)

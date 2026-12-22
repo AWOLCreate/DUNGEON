@@ -269,6 +269,26 @@ public class Inventory : MonoBehaviour
         bool drawn=Commit(hand.sheathed?"Sheathe":"Draw");if(drawn)FxArms.Drawn(GetComponent<CombatController>(),hand.sheathed);
         return drawn;
     }
+    // Takes from a fallen player (FallenBody): as much of the stack as this pack can hold, worn things included. One step on
+    // the host, so a thing is always in exactly one of the two packs. Returns how many came over.
+    public int TakeFrom(Inventory body,int index,int count)
+    {
+        if(DungeonParty.Guest || !body || body==this || !body.Valid(index) || count<1)return 0;
+        var item=body.items[index];
+        var part=item.Clone();
+        part.equipped=part.sheathed=part.offHand=part.twoHands=part.gripSet=part.hasLocalTransform=false;
+        for(part.quantity=Mathf.Min(count,item.quantity);part.quantity>0 && !CanAddItem(part);)part.quantity--;
+        if(part.quantity<1 || !AddItem(part))return 0;
+        item.quantity-=part.quantity;
+        if(item.quantity<1)
+        {
+            bool held=item.equipped;
+            body.items.RemoveAt(index);
+            if(held)body.Regrip();
+        }
+        body.Commit();
+        return part.quantity;
+    }
     public bool Remove(int index,int count)
     {
         if(!Valid(index)||count<1||items[index].quantity<count||items[index].equipped)return false;

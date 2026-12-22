@@ -113,7 +113,7 @@ public class PlayerDeathHandler : MonoBehaviour
         {
             // Alone, the expedition ends: the death screen (DeathScreen) takes over. In a party, the others can carry you home.
             if (RunManager.Solo) { RunManager.Instance.BeginSoloDeath(); DeathScreen.Show(); }
-            else RunManager.Instance.PostNotice("You are down. If the party returns to camp with you, you revive at full health but lose purchased stat bonuses.");
+            else RunManager.Instance.PostNotice("You are down. Your party can take items from your body. If the party returns to camp with you, you revive at full health but lose purchased stat bonuses.");
         }
     }
 
