@@ -151,6 +151,7 @@ public sealed partial class DungeonParty : MonoBehaviour
             p.levels=p.pawn.levels;
             p.hp=p.pawn.life.CurrentHealth;p.max=p.pawn.life.maxHealth;
             if(destination!=Camp || live.scene!=Dungeon)continue;
+            CostGuest(p.pawn,(StartingPreset)p.preset,p.pack);      // DeathReturn.cs
             if(p.hp<=0){p.hp=p.max=100;p.bonus=0;p.levels=new int[5];}
             else p.hp=Math.Min(p.max,p.hp+Mathf.RoundToInt(p.max*RunManager.Instance.GetCampReturnHealPercent()/100f));
         }

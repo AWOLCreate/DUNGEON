@@ -107,6 +107,47 @@ public static class StartingArmory
     // Development and test only.
     public static void Forget(){PlayerPrefs.DeleteKey(Key);PlayerPrefs.DeleteKey(CharacterSkills.StorageKey+".ArmoryLegacy");PlayerPrefs.Save();}
 
+    // ---- The first day's gear, handed out again after a death in the dungeon (DeathRules.startingGear). ----
+    // Exactly the kit this character took, new and worn as it was handed over; for a character from before the Armory, the
+    // preset's own. Nothing while the kit is still waiting to be chosen. The guild pays nothing for a kit handed out again,
+    // or dying over and over would be a way to pay a quota.
+    public static List<LootItemData> DayOneGear()
+    {
+        if(Enabled && !Claimed)return new List<LootItemData>();
+        var kit=ClaimedKit;
+        if(PlayerPrefs.HasKey(Key) && kit!=null)
+        {
+            var list=kit.Items.Select(d=>(d,Bundle(d))).ToList();
+            if(Quiver(kit) is ItemDefinition arrows)list.Add((arrows,10));
+            return Handed(list);
+        }
+        return PresetGear(CharacterSkills.Preset);
+    }
+    public static List<LootItemData> PresetGear(StartingPreset preset)=>Handed(CharacterSkills.StartingGear(preset)
+        .Select(p=>Resources.Load<ItemDefinition>(p)).Where(d=>d).Select(d=>(d,d.stackLimit>1?Mathf.Min(d.stackLimit,3):1)));
+    // Worn as Claim puts it on: the first weapon in the hand and the second carried, then the off hand and the armour.
+    static List<LootItemData> Handed(IEnumerable<(ItemDefinition d,int count)> gear)
+    {
+        var list=new List<LootItemData>();var full=new HashSet<GearSlot>();bool both=false;
+        foreach(var (d,count) in gear)
+        {
+            var item=d.Create(count);item.value=0;list.Add(item);
+            if(d.slot==GearSlot.None || count!=1 || full.Contains(d.slot))continue;
+            bool main=d.slot==GearSlot.MainHand;
+            if(main && (d.category!=ItemKind.Weapon || !d.moveset || !d.moveset.Valid || !d.equippedModel))continue;
+            if(!main && d.category!=ItemKind.Armor && !(d.slot==GearSlot.OffHand && d.light!=LightKind.None && d.equippedModel))continue;
+            if(d.slot==GearSlot.OffHand && both)continue;
+            item.equipped=true;full.Add(d.slot);both|=main && d.twoHanded;
+        }
+        return list;
+    }
+    // A bow comes with a quiver of its arrows when none were bought (section 61: ranged weapons start with ammunition).
+    static ItemDefinition Quiver(Kit kit)
+    {
+        var bow=kit.Items.FirstOrDefault(d=>d.weapon==WeaponClass.Bow && !string.IsNullOrEmpty(d.ammo));
+        return bow && !kit.Items.Any(d=>d.id==bow.ammo)?Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d.id==bow.ammo):null;
+    }
+
     // Section 53: validate, grant only what was chosen, equip it, learn the chosen skill, save. Once per character.
     public static bool Claim(Kit kit,Inventory bag,out string message)
     {
@@ -133,9 +174,7 @@ public static class StartingArmory
             if(d.slot==GearSlot.MainHand && bag.Gear(GearSlot.MainHand)!=null)continue;
             if(d.slot!=GearSlot.None)bag.Outfit(at);
         }
-        // A bow comes with a quiver of its arrows when none were bought (section 61: ranged weapons start with ammunition).
-        var bow=kit.Items.FirstOrDefault(d=>d.weapon==WeaponClass.Bow && !string.IsNullOrEmpty(d.ammo));
-        if(bow && !kit.Items.Any(d=>d.id==bow.ammo) && Resources.LoadAll<ItemDefinition>("Loadout").FirstOrDefault(d=>d.id==bow.ammo) is ItemDefinition quiver && bag.AddItem(quiver.Create(10)))got.Add(quiver.displayName+" x10 (with the bow)");
+        if(Quiver(kit) is ItemDefinition quiver && bag.AddItem(quiver.Create(10)))got.Add(quiver.displayName+" x10 (with the bow)");
         var off=kit.OffHand;int oi=off?bag.items.FindLastIndex(i=>i.definition==off && !i.equipped):-1;
         if(oi>=0)bag.Equip(oi,GearSlot.OffHand);
         string learned="";

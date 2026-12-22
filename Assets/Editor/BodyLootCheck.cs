@@ -163,7 +163,7 @@ public static class BodyLootCheck
         Ok(!panel.IsOpen && !combat.MenuOpen && !mate.life.IsDead,"getting up closes it");
         Ok(their.items.Count==1 && their.items[0].itemName==Mail && their.items[0].equipped && All(bag,their)==total,"the one who got up has what was left on them");
         var trip=their.CreateSnapshot();DeathRules.Reset();DeathRules.Apply(trip);
-        Ok(trip.Count==1,"and the camp return neither gives back nor takes more");
+        Ok(trip.Count==0,"and the camp return takes what was left, as from anyone who fell");
 
         // ---- the host's side of a guest's order: a second stand-in takes from the player's body ------------------------------------
         var guest=Join(2,me,stood+me.transform.right*.9f);

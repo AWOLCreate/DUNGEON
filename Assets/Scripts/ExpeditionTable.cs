@@ -99,7 +99,7 @@ public sealed class ExpeditionTable : MonoBehaviour
         }
         if(Debug.isDebugBuild)GUI.Label(new(24,410,320,22),"Developer: F6 "+(DestinationDefinition.IgnoreRank?"rank ignored":"to ignore guild rank"),small);
         // Build queue item 1: high stakes, for this expedition only (solo). Off unless chosen here.
-        if(RunManager.Solo && RunManager.Instance)
+        if(RunManager.Solo && RunManager.Instance && RunManager.HighStakesOffered)
         {
             var rm=RunManager.Instance;bool on=rm.HighStakesChosen;
             if(GUI.Button(new(24,444,310,40),on?"High stakes: ON (click to cancel)":"High stakes: off (click to wager)"))rm.HighStakesChosen=!on;

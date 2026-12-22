@@ -19,15 +19,16 @@ public static partial class PhaseIIITest
     }
     static IEnumerator PersistSteps()
     {
-        // Death rules: the defaults are the game's rules as they stood.
+        // Death rules: the rule in force, then each kind by itself from the older one.
         DeathRules.Reset();
-        Check(DeathRules.purchasedBonuses==OnDeath.Lost && DeathRules.equipment==OnDeath.Kept && DeathRules.carriedLoot==OnDeath.Kept &&
+        Check(DeathRules.purchasedBonuses==OnDeath.Lost && DeathRules.equipment==OnDeath.Lost && DeathRules.carriedLoot==OnDeath.Lost && DeathRules.caravanCargo==OnDeath.Lost && DeathRules.gold==OnDeath.Kept &&
               new[]{DeathRules.attributes,DeathRules.skills,DeathRules.talents,DeathRules.masteries,DeathRules.crafting,DeathRules.identified,DeathRules.professions}.All(r=>r==OnDeath.Kept),
-              "by default a death costs the purchased bonuses and nothing else");
+              "by default a death costs everything worn, carried and loaded, and the purchased bonuses, never gold or what was learned");
+        DeathRules.everything=false;DeathRules.Reset();
         var sword=Resources.Load<ItemDefinition>("Armory/ArmoryIronSword");var ore=Resources.Load<ItemDefinition>("Loadout/Ore");
         List<LootItemData> Pack(){var a=sword.Create();a.equipped=true;return new List<LootItemData>{a,ore.Create(5)};}
         var pack=Pack();
-        Check(DeathRules.Apply(pack)=="" && pack.Count==2,"with the defaults a death takes no items");
+        Check(DeathRules.Apply(pack)=="" && pack.Count==2,"by the older rule a death takes no items");
         DeathRules.equipment=OnDeath.Lost;pack=Pack();string lost=DeathRules.Apply(pack);
         Check(pack.Count==1 && pack[0].definition==ore && lost.Contains("equipment"),$"set to lose equipment, a death takes the worn gear only ({lost})");
         DeathRules.Reset();DeathRules.carriedLoot=OnDeath.Lost;pack=Pack();lost=DeathRules.Apply(pack);
@@ -64,6 +65,10 @@ public static partial class PhaseIIITest
         held.wear=held.definition.durability*.5f;
         Check(WeaponScaling.Brief(held,bag).Contains($"Durability {held.definition.durability/2}/"),"worn gear shows its condition");
 
+        // What a death hands back: the kit as it was taken, worn, whole and worth nothing to the guild.
+        var again=StartingArmory.DayOneGear();
+        Check(again.Count==3 && again.Any(i=>i.definition.name=="ArmoryIronSword" && i.equipped) && again.Any(i=>i.definition.name=="ArmoryWoodenBow" && !i.equipped) && again.Any(i=>i.definition.id=="dungeon.Arrow" && i.quantity==10) && again.All(i=>i.value==0 && i.wear==0),"after a death the same kit comes back: "+string.Join(", ",again.Select(i=>i.itemName+(i.equipped?" (worn)":"")+" x"+i.quantity)));
+
         // A death, whatever it costs, never opens the Armory again.
         DeathRules.equipment=OnDeath.Lost;
         var saved=bag.items.Select(i=>i.Clone()).ToList();DeathRules.Apply(saved);
@@ -72,6 +77,7 @@ public static partial class PhaseIIITest
         Check(still && !StartingArmory.Claim(new StartingArmory.Kit{items=new(){"ArmoryIronSword"}},bag,out refused),$"after a death the starting kit cannot be taken again ({refused})");
         // The death branch on the way back to camp reads the rules (RunManager).
         var run=System.IO.File.ReadAllText("Assets/Scripts/RunManager.cs");
-        Check(run.Contains("DeathRules.Apply(savedItems)") && run.Contains("DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses"),"the return to camp after a death applies the rules");
+        DeathRules.everything=true;DeathRules.Reset();
+        Check(run.Contains("TakeDeathCosts(") && System.IO.File.ReadAllText("Assets/Scripts/DeathReturn.cs").Contains("DeathRules.Apply(savedItems)") && run.Contains("DeathRules.purchasedBonuses == OnDeath.Lost) ResetPersistentStatBonuses"),"the return to camp after a death applies the rules");
     }
 }

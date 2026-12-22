@@ -11,6 +11,8 @@ public sealed class NetworkTraveller : MonoBehaviour
     readonly System.Collections.Generic.List<string> answers=new();
     [System.NonSerialized] public int saidCount;
     [System.NonSerialized] public bool kitted;
+    // Host: this body has fallen in this scene, raised again or not (DeathRules counts either).
+    [System.NonSerialized] public bool fell;
     public string said=>string.Join("\n",answers);
     public void Say(string text)
     {
@@ -70,6 +72,7 @@ public sealed class NetworkTraveller : MonoBehaviour
     }
     void Update()
     {
+        fell|=life.IsDead;
         if(!DungeonParty.Guest || life.IsDead)return;
         float t=1-Mathf.Exp(-20*Time.deltaTime);
         transform.position=(transform.position-goal).sqrMagnitude>9?goal:Vector3.Lerp(transform.position,goal,t);

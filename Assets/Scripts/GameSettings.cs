@@ -208,10 +208,12 @@ public sealed class SettingsMenu:MonoBehaviour
     static string AbandonNotice()
     {
         var rm=RunManager.Instance;string lost=rm?rm.DeathLossPreview():"";
-        // By the same rules the return to camp applies: a high-stakes expedition also takes the pack.
+        // By the same rules the return to camp applies (DeathRules).
         var bag=DungeonParty.Local<Inventory>();int carried=0;
         if(bag && DeathRules.carriedLoot==OnDeath.Lost)foreach(var i in bag.items)if(i!=null && !i.equipped)carried+=Mathf.Max(1,i.quantity);
         if(carried>0)lost+=(lost!=""?", ":"")+"your whole pack ("+carried+(carried==1?" item)":" items)");
+        if(bag && DeathRules.equipment==OnDeath.Lost)lost+=(lost!=""?", ":"")+"what you wear";
+        if(DeathRules.caravanCargo==OnDeath.Lost)lost+=(lost!=""?", ":"")+"the caravan's cargo";
         return "Abandoning ends this expedition as a fall in the dungeon: you wake at camp and the day is spent"+(lost!=""?". Lost: "+lost:"")+". Press again to confirm.";
     }
     // The Abandon Expedition button: the first press asks (AbandonWarning says what it costs), the second does it.
