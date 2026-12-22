@@ -20,6 +20,7 @@ public static partial class RigCheck
         foreach(var a in AbilityLibrary.All)if(a.unavailable==null)CharacterSkills.Learn(a.id,out _);
         AbilityCaster.AnyScene=true;
         {var run=WritersRun();while(run.MoveNext())yield return null;}
+        {var run=JointRun();while(run.MoveNext())yield return null;}
         {var run=UnreachableRun();while(run.MoveNext())yield return null;}
         {var run=JoinedCastRun();while(run.MoveNext())yield return null;}
         {var run=EyeRun();while(run.MoveNext())yield return null;}
@@ -45,6 +46,9 @@ public static partial class RigCheck
             have=true;
         };
         DungeonGait.PoseFinished+=hook;
+        // JointFollow (order 10910) turns the collarbones with the arms and sets its helper bones after every pose. It is a declared
+        // layer with a trial of its own (JointRun), so it is held still here: this trial is about everything else.
+        JointFollow.Still=true;
         var late=new Dictionary<string,Dictionary<string,float>>();
         var counted=new Dictionary<string,int>();
         var posture=p.GetComponentInChildren<InjuryPosture>();
@@ -108,7 +112,7 @@ public static partial class RigCheck
             hp.RestoreFullHealth();state.Settle();hp.Invulnerable=was;
             foreach(var _ in Seconds(1))yield return null;
         }
-        finally{DungeonGait.PoseFinished-=hook;}
+        finally{DungeonGait.PoseFinished-=hook;JointFollow.Still=false;}
         // The bones InjuryPosture declares as its own layer: the torso it pitches and rolls, the shoulders it lifts, and
         // the arms it carries with a blow.
         bool Declared(string n)=>n.Contains("Spine") || n.Contains("Chest") || n.Contains("Shoulder") || n.EndsWith("UpperArm") || n.EndsWith("LowerArm") || n.EndsWith("Hand");
@@ -121,6 +125,39 @@ public static partial class RigCheck
         Ok(most==1 && frames>300,$"the body's pose is finished once a frame, never twice ({frames} frames through {late.Count} actions; most in one frame {most})");
         Ok(quietFrames>100 && quietLate==0,$"one writer per bone (R2.11): in {quietFrames} frames with no injured carriage or blow laid over, nothing writes a bone after the pose is finished ({quietLate} frames with a late write{(quietLate>0?$", up to {quiet:F0} bones":"")})");
         Ok(stray.Count==0,$"what is written after the pose is the injured carriage alone, on the torso, shoulders and arms it declares, and no finger, leg, hip, neck or head ({(stray.Count==0?"no other bone":string.Join("; ",stray.Take(8)))})");
+    }
+
+    // ---- the joints' own layer -----------------------------------------------------------------------------------
+    // JointFollow lifts the collarbones with the arms and turns the helper bones at the shoulders, elbows, hips and knees.
+    // What it must not do is move a hand: a grip, an aim or a contact worked out before it must still hold after it.
+    static IEnumerator JointRun()
+    {
+        var follow=visual.GetComponent<JointFollow>();
+        Ok(follow && follow.Helpers==10,$"the body carries the layer that keeps its joints full, with {(follow?follow.Helpers:0)} of its 10 helper bones");
+        if(!follow)yield break;
+        float shift=0,turn=0,lift=0;int frames=0;
+        IEnumerable While(Func<bool> live,float most=4)
+        {
+            for(float end=Time.time+most;Time.time<end && live();)
+            {
+                yield return null;frames++;
+                shift=Mathf.Max(shift,follow.HandShift);turn=Mathf.Max(turn,follow.HandTurn);lift=Mathf.Max(lift,follow.Lifted);
+            }
+        }
+        Place();
+        foreach(var path in new[]{"Loadout/Wayfarer","Loadout/Greatsword","Loadout/Staff"})
+        {
+            foreach(var _ in Wield(path,null))yield return null;
+            foreach(var heavy in new[]{false,true})
+            {
+                if(c.Request(heavy)){yield return null;foreach(var _ in While(()=>c.Attack!=null))yield return null;}
+                foreach(var _ in Rest())yield return null;
+            }
+            c.SetGuardInput(true);foreach(var _ in While(()=>true,.8f))yield return null;c.SetGuardInput(false);
+            foreach(var _ in Rest())yield return null;
+        }
+        foreach(var _ in Wield(null,null))yield return null;
+        Ok(frames>60 && lift>4 && shift<.001f && turn<.2f,$"through strikes and guards with three weapons ({frames} frames) the collarbones go with the arms (up to {lift:F1} degrees) and no hand is moved by it ({shift*1000:F2} mm, {turn:F2} degrees at most)");
     }
 
     // ---- R2.12 ---------------------------------------------------------------------------------------------------
@@ -143,7 +180,7 @@ public static partial class RigCheck
         var stanceWas=g.stance;var guardWas=g.guard;
         foreach(var (label,push) in new[]{("ahead",new Vector3(0,0,1.6f)),("overhead",new Vector3(0,1.5f,.3f)),("out to the side",new Vector3(1.5f,0,.2f))})
         {
-            var far=stanceWas.Select(k=>new WeaponHold.Key(k.t,k.mid.x+push.x,k.mid.y+push.y,k.mid.z+push.z,k.dir.x,k.dir.y,k.dir.z)).ToArray();
+            var far=stanceWas.Select(k=>new WeaponHold.Key(k.t,k.mid.x+push.x,k.mid.y+push.y,k.mid.z+push.z,k.dir.x,k.dir.y,k.dir.z,k.r,k.l)).ToArray();
             float most=0,wanted=0,stretch=0,shift=0,gap=0,straight=0,miss=0;
             try
             {
@@ -357,7 +394,7 @@ public static partial class RigCheck
             for(int i=2;i<n-2;i++)
             {
                 float near=Mathf.Max(Mathf.Max(sb[i-2],sb[i-1]),Mathf.Max(sb[i],Mathf.Max(sb[i+1],sb[i+2])));
-                if(near<.1f*topB && se[i]>Mathf.Max(.3f*topE,.008f))row.alone++;
+                if(near<.1f*topB && se[i]>Mathf.Max(.3f*topE,.008f)){row.alone++;Note($"eye {k.name}: the view's hand moves alone at frame {i}: body {near*100:F2} cm of {topB*100:F1}, eye {se[i]*100:F2} of {topE*100:F1}");}
                 if(se[i]>Mathf.Max(.6f*topE,.015f)){row.fast++;if(Mathf.Max(sb[i-1],Mathf.Max(sb[i],sb[i+1]))<.2f*topB)row.fastAlone++;}
             }
             // Extent: how much of the body's hand's path the eye's hand covers, and how often it sits still while

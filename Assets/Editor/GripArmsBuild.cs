@@ -207,10 +207,12 @@ public static partial class GripArmsBuild
                 break;
             case "Gauntlet":
                 m=new GameObject();
-                Part(m,PrimitiveType.Cube,new(0,.01f,0),new(.1f,.12f,.11f),Vector3.zero,"Iron");
-                Part(m,PrimitiveType.Cube,new(0,.08f,0),new(.11f,.035f,.12f),Vector3.zero,"Iron");
-                Part(m,PrimitiveType.Cube,new(0,.02f,.057f),new(.09f,.014f,.004f),Vector3.zero,"Ember");
-                Part(m,PrimitiveType.Cube,new(0,.05f,.057f),new(.09f,.014f,.004f),Vector3.zero,"Ember");
+                // A round cuff at the wrist and a plate on the back of the hand, its runes facing out (+X is the back of the right hand, Z
+                // runs across the knuckles).
+                Part(m,PrimitiveType.Cylinder,new(.003f,0,.006f),new(.124f,.066f,.16f),Vector3.zero,"Iron");
+                Part(m,PrimitiveType.Cube,new(.04f,.088f,.012f),new(.022f,.06f,.15f),Vector3.zero,"Iron");
+                Part(m,PrimitiveType.Cube,new(.052f,.075f,.012f),new(.004f,.012f,.12f),Vector3.zero,"Ember");
+                Part(m,PrimitiveType.Cube,new(.052f,.1f,.012f),new(.004f,.012f,.12f),Vector3.zero,"Ember");
                 break;
             case "StormSpear":
                 m=From("SpearModel",Vector3.one);

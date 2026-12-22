@@ -47,6 +47,9 @@ public static class DungeonMotionImport
             int influences=mesh.GetBonesPerVertex().Max(v=>(int)v);
             if (!anim.runtimeAnimatorController || !skin.sharedMaterial || influences>4 || error>.0001f) throw new Exception("Bad skin or dependencies");
             Debug.Log($"MOTION Avatar: {human.Length} mapped, {mesh.vertexCount} vertices, {influences} weights, max error {error}");
+            // Keeps the joints full: turns the helper bones each frame and lets the collarbones go with the arms.
+            if(!skin.bones.Any(b=>b && b.name=="LeftElbowHelp")) throw new Exception("The body has no helper bones: this is not the converted model");
+            model.AddComponent<JointFollow>();
             model.name="DungeonAnimatedCharacter";
             PrefabUtility.SaveAsPrefabAsset(model,"Assets/Resources/DungeonAnimatedCharacter.prefab",out bool ok);
             if(!ok) throw new Exception("Failed to save resource");

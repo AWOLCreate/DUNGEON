@@ -1,0 +1,850 @@
+{
+ "Hair_Crop": {
+  "tris": 2436,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crop_Brim": {
+  "tris": 1332,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crop_Kettle": {
+  "tris": 632,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crop_Band": {
+  "tris": 692,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Topknot": {
+  "tris": 3104,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Topknot_Brim": {
+  "tris": 1384,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Topknot_Kettle": {
+  "tris": 658,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Topknot_Band": {
+  "tris": 616,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Long": {
+  "tris": 6080,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Long_Brim": {
+  "tris": 3728,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Long_Kettle": {
+  "tris": 2620,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Long_Band": {
+  "tris": 2766,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Braid": {
+  "tris": 4620,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Braid_Brim": {
+  "tris": 3542,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Braid_Kettle": {
+  "tris": 2802,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Braid_Band": {
+  "tris": 3669,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "*"
+ },
+ "Hair_Spikes": {
+  "tris": 4452,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Spikes_Brim": {
+  "tris": 2454,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Spikes_Kettle": {
+  "tris": 1036,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Spikes_Band": {
+  "tris": 908,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Bob": {
+  "tris": 3552,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Bob_Brim": {
+  "tris": 2118,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Bob_Kettle": {
+  "tris": 1316,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Bob_Band": {
+  "tris": 1366,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Curls": {
+  "tris": 5876,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Curls_Brim": {
+  "tris": 3948,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Curls_Kettle": {
+  "tris": 1835,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Curls_Band": {
+  "tris": 1303,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crest": {
+  "tris": 2464,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crest_Brim": {
+  "tris": 1365,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crest_Kettle": {
+  "tris": 697,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Crest_Band": {
+  "tris": 508,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Swept": {
+  "tris": 2940,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Swept_Brim": {
+  "tris": 1810,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Swept_Kettle": {
+  "tris": 818,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Hair_Swept_Band": {
+  "tris": 676,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Short": {
+  "tris": 2208,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Short_Hood": {
+  "tris": 450,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Full": {
+  "tris": 2560,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Full_Hood": {
+  "tris": 494,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Braided": {
+  "tris": 3968,
+  "materials": [
+   "Trim",
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Braided_Hood": {
+  "tris": 518,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Goatee": {
+  "tris": 1000,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Goatee_Hood": {
+  "tris": 438,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Moustache": {
+  "tris": 448,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Beard_Moustache_Hood": {
+  "tris": 180,
+  "materials": [
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Face_Eyes": {
+  "tris": 696,
+  "materials": [
+   "Ink",
+   "EyeWhite"
+  ],
+  "bone": "Head"
+ },
+ "Face_Brows": {
+  "tris": 904,
+  "materials": [
+   "Ink",
+   "EyeWhite",
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Face_Beard": {
+  "tris": 3256,
+  "materials": [
+   "Ink",
+   "EyeWhite",
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Face_Beard_Hood": {
+  "tris": 1190,
+  "materials": [
+   "Ink",
+   "EyeWhite",
+   "Hair"
+  ],
+  "bone": "Head"
+ },
+ "Wear_Spectacles": {
+  "tris": 1802,
+  "materials": [
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Wear_Eyepatch": {
+  "tris": 1920,
+  "materials": [
+   "Leather"
+  ],
+  "bone": "Head"
+ },
+ "Wear_Kerchief": {
+  "tris": 4060,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hood_Cowl": {
+  "tris": 7208,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Hood_Peaked": {
+  "tris": 11172,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Helm_Kettle": {
+  "tris": 4632,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Helm_Nasal": {
+  "tris": 13204,
+  "materials": [
+   "Metal",
+   "Trim",
+   "Ink"
+  ],
+  "bone": "Head"
+ },
+ "Helm_Crested": {
+  "tris": 6034,
+  "materials": [
+   "Cloth",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hat_Pointed": {
+  "tris": 3972,
+  "materials": [
+   "Cloth",
+   "Leather",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hat_Wide": {
+  "tris": 3536,
+  "materials": [
+   "Cloth",
+   "Leather",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hat_Bandana": {
+  "tris": 2940,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hat_Crown": {
+  "tris": 2768,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Hood_Cowl_In": {
+  "tris": 5472,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Hood_Peaked_In": {
+  "tris": 9436,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Short": {
+  "tris": 7424,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Long": {
+  "tris": 9664,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Mantle": {
+  "tris": 14088,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Ragged": {
+  "tris": 8036,
+  "materials": [
+   "Cloth",
+   "Leather",
+   "Ink"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Fur": {
+  "tris": 15104,
+  "materials": [
+   "Cloth",
+   "Fur",
+   "Leather",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Short_Hood": {
+  "tris": 4692,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Long_Hood": {
+  "tris": 6956,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Mantle_Hood": {
+  "tris": 13568,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Ragged_Hood": {
+  "tris": 5724,
+  "materials": [
+   "Cloth",
+   "Leather",
+   "Ink"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Fur_Hood": {
+  "tris": 13456,
+  "materials": [
+   "Cloth",
+   "Fur"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Short_Plate": {
+  "tris": 7100,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Long_Plate": {
+  "tris": 9340,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Mantle_Plate": {
+  "tris": 9492,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Ragged_Plate": {
+  "tris": 7936,
+  "materials": [
+   "Cloth",
+   "Leather",
+   "Trim",
+   "Ink"
+  ],
+  "bone": "*"
+ },
+ "Cloak_Fur_Plate": {
+  "tris": 15032,
+  "materials": [
+   "Cloth",
+   "Fur",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Scarf": {
+  "tris": 3168,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Pouch": {
+  "tris": 2252,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Pauldron": {
+  "tris": 6272,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Satchel": {
+  "tris": 1756,
+  "materials": [
+   "Linen",
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Scarf_Plate": {
+  "tris": 3168,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Pouch_Hung": {
+  "tris": 1536,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "Hips"
+ },
+ "Acc_Satchel_Hung": {
+  "tris": 928,
+  "materials": [
+   "Linen",
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "Hips"
+ },
+ "Acc_Pauldron_Cloak": {
+  "tris": 6272,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Pauldron_Mantle": {
+  "tris": 6272,
+  "materials": [
+   "Leather",
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Acc_Pauldron_Robe": {
+  "tris": 5476,
+  "materials": [
+   "Metal",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Wear_Kerchief_Hood": {
+  "tris": 458,
+  "materials": [
+   "Cloth"
+  ],
+  "bone": "Head"
+ },
+ "Wear_Kerchief_Helm": {
+  "tris": 2296,
+  "materials": [
+   "Cloth",
+   "Trim"
+  ],
+  "bone": "Head"
+ },
+ "Outfit_Tunic_Top": {
+  "tris": 13968,
+  "materials": [
+   "Wear",
+   "Leather",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Tunic_Short": {
+  "tris": 12712,
+  "materials": [
+   "Wear",
+   "Leather",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Tunic_Legs": {
+  "tris": 6934,
+  "materials": [
+   "Wool"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Tunic_Feet": {
+  "tris": 2360,
+  "materials": [
+   "Leather",
+   "LeatherDark"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Shirt_Top": {
+  "tris": 18336,
+  "materials": [
+   "Wear",
+   "Linen",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Shirt_Legs": {
+  "tris": 5688,
+  "materials": [
+   "Wool"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Shirt_Feet": {
+  "tris": 4752,
+  "materials": [
+   "Leather",
+   "LeatherDark",
+   "Metal"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Wraps_Top": {
+  "tris": 2680,
+  "materials": [
+   "Linen"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Wraps_Arms": {
+  "tris": 2008,
+  "materials": [
+   "Linen"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Wraps_Legs": {
+  "tris": 6880,
+  "materials": [
+   "Cloth",
+   "Wear"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Wraps_Slim": {
+  "tris": 5400,
+  "materials": [
+   "Wear"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Wraps_Feet": {
+  "tris": 5356,
+  "materials": [
+   "Linen"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Doublet_Top": {
+  "tris": 18832,
+  "materials": [
+   "Wear",
+   "Linen",
+   "LeatherDark",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Doublet_Arms": {
+  "tris": 2976,
+  "materials": [
+   "Wear",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Doublet_Legs": {
+  "tris": 13244,
+  "materials": [
+   "Wear",
+   "Linen",
+   "Wool",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Doublet_Slim": {
+  "tris": 11492,
+  "materials": [
+   "Wear",
+   "Wool",
+   "Trim"
+  ],
+  "bone": "*"
+ },
+ "Outfit_Doublet_Feet": {
+  "tris": 2144,
+  "materials": [
+   "LeatherDark",
+   "Trim"
+  ],
+  "bone": "*"
+ }
+}

@@ -54,6 +54,13 @@ public static class EquipmentSetCheck
         }
     }
 
+    // The middle of a worn piece where its bones have it now (BakeMesh gave a place 3.5 m off in a running game on this body).
+    static Vector3 Middle(SkinnedMeshRenderer s)
+    {
+        var m=s.sharedMesh;var v=m.vertices;var w=m.boneWeights;var at=s.bones.Select((b,i)=>b.localToWorldMatrix*m.bindposes[i]).ToArray();
+        Vector3 On(int i)=>at[w[i].boneIndex0].MultiplyPoint3x4(v[i])*w[i].weight0+at[w[i].boneIndex1].MultiplyPoint3x4(v[i])*w[i].weight1+at[w[i].boneIndex2].MultiplyPoint3x4(v[i])*w[i].weight2+at[w[i].boneIndex3].MultiplyPoint3x4(v[i])*w[i].weight3;
+        var b=new Bounds(On(0),Vector3.zero);for(int i=1;i<v.Length;i++)b.Encapsulate(On(i));return b.center;
+    }
     static IEnumerator Body()
     {
         while(!DungeonParty.Local<PlayerAttack>() || !RunManager.Instance)yield return null;
@@ -73,7 +80,7 @@ public static class EquipmentSetCheck
             && pieces.All(d=>d.category==ItemKind.Armor && d.equippedModel && d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.defense>0 && d.durability>0 && d.worldPrefab.GetComponent<LootItem>());
         Ok(built,$"twelve pieces, helm, chest, gloves and boots for each set, each armour with a worn model, pickup and icon ({string.Join(", ",pieces.Select(d=>d.displayName))})");
         // Each set has its own materials: the Sovereign's azure, the Hollowdeep's crystal, the hunter's bone and hide.
-        string Mats(string set)=>string.Join(",",EquipmentSets.Pieces(EquipmentSets.For(set)).SelectMany(d=>d.equippedModel.GetComponentsInChildren<Renderer>()).Select(r=>r.sharedMaterial.name).Distinct().OrderBy(n=>n));
+        string Mats(string set)=>string.Join(",",EquipmentSets.Pieces(EquipmentSets.For(set)).SelectMany(d=>d.equippedModel.GetComponentsInChildren<Renderer>()).SelectMany(r=>r.sharedMaterials).Select(m=>m.name).Distinct().OrderBy(n=>n));
         Ok(Mats("sovereign").Contains("SetAzure") && Mats("hollowdeep").Contains("SetCrystal") && Mats("hollowhunter").Contains("SetBone") && !Mats("hollowhunter").Contains("Steel"),
             $"each set reads by its own materials: {Mats("sovereign")} / {Mats("hollowdeep")} / {Mats("hollowhunter")}");
         // Wearing a set is never required: its pieces protect no more than the ordinary armour of their weight.
@@ -174,10 +181,12 @@ public static class EquipmentSetCheck
         // The worn look: a helm sits on the head, the chest piece on the torso.
         Dress(bag,Piece("sovereign",GearSlot.Head),Piece("sovereign",GearSlot.Chest));
         foreach(var _ in Wait(.5f))yield return null;
-        var worn=me.GetComponent<WornGear>();
-        var anim=me.GetComponentInChildren<Animator>();var headBone=anim?anim.GetBoneTransform(HumanBodyBones.Head):null;
-        float lift=worn && worn.Helm && headBone?Vector3.Distance(worn.Helm.position,headBone.position):99;
-        Ok(worn && worn.Helm && worn.HelmWorn==Piece("sovereign",GearSlot.Head) && worn.Piece && worn.Worn==cuirass && lift<.05f,$"the Sovereign helm rides the head ({lift:0.000} m from the head bone) and the cuirass the torso");
+        // Both are fitted to the body and skinned to its own bones; the helm sits round the head, above the head bone.
+        var worn=me.GetComponent<WornArmor>();
+        // The body that is seen: the player also carries the old scene figure, whose animator is found first.
+        var headBone=worn && worn.Skin?worn.Skin.bones.First(b=>b.name=="Head"):null;
+        var lift=worn && headBone && worn.Worn.TryGetValue(GearSlot.Head,out var helm) && helm?Middle(helm)-headBone.position:Vector3.one*99;
+        Ok(worn && worn.Wearing(GearSlot.Head)==Piece("sovereign",GearSlot.Head) && worn.Wearing(GearSlot.Chest)==cuirass && lift.y>.1f && lift.magnitude<.5f,$"the Sovereign helm sits on the head (its middle {lift.y:0.000} m above the head bone, {lift.magnitude:0.000} m from it; worn: {worn?.Wearing(GearSlot.Head)?.name}, {worn?.Wearing(GearSlot.Chest)?.name}) and the cuirass on the torso");
 
         // Drops: secret caches hold Hollowdeep pieces in the mines and Hollow Hunter pieces elsewhere; the Sovereign of Kista
         // drops a Sovereign piece about half the time; no other boss drops one. Each source keeps its own dice.

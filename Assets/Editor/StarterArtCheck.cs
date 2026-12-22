@@ -10,18 +10,22 @@ using StarterAssets;
 
 // Progression spec section 40: every starter armour set worn on the player through idle, walk, sprint, crouch, a
 // crouched walk, guard, light and heavy strikes, a dodge and a hit taken. At each pose the worn pieces and the body are
-// baked as drawn and measured:
-//  - skin through armour: no body vertex may stand outside a piece's inner face where the piece covers it by more than
-//    Tol (the piece's own inner surface vertices are tested against the nearest body skin and its normal);
-//  - floating: no vertex of a piece fitted to the skin may be further than Float from the skin (skirts excepted);
-//  - mixing: a mixed set (iron helm, leather chest, chain legs, traveler's boots) is worn too.
+// baked as drawn and measured (ArmourSight has the geometry):
+//  - skin through armour: of the skin the set hides as modelled, no more than SkinLimit cm2 may be seen from any of eight sides, whether a
+//    limb comes through a plate, two plates part or a sleeve slides off;
+//  - floating: no more than half a percent of a piece may stand more than Float further from the skin than as modelled (skirts, flaps and
+//    tassets hang free and are left out);
+//  - skirts: the legs stay inside them;
+//  - mixing: a mixed set (iron helm, leather chest, padded sleeves, chain legs, traveler's boots) is worn too.
+// Until the body became a light mesh of its own (some 3,800 points where there were 76,600) every point of a piece was tied to the nearest body
+// point instead; those now lie up to 40 mm apart, so that measure called pieces that fit faulty and is gone.
 // Pictures from four sides at each pose: Art/PhaseXII/Armour/<Set>.jpg. A failure is any piece over the limits.
 //   -executeMethod StarterArtCheck.Run   (ARMOUR_SETS=Leather,IronPlate limits the sets)
 [InitializeOnLoad]
 public static class StarterArtCheck
 {
     const string Key="Dungeon.StarterArtCheck";
-    const float Tol=.008f,Float=.04f,PlateFloat=.09f;
+    const float Tol=.008f,Float=.04f,SkinLimit=30;
     static IEnumerator job;static int fails,checks;
     static StarterArtCheck(){if(SessionState.GetBool(Key,false))EditorApplication.update+=Tick;}
     public static void Run()
@@ -100,6 +104,7 @@ public static class StarterArtCheck
             int expect=pieces.Count(x=>Resources.Load<GameObject>("Starter/"+x.Item1+"Model"));
             checks++;
             if(worn.Worn.Count!=expect){Debug.LogError($"ARMOUR {set}: {worn.Worn.Count} of {expect} pieces worn");fails++;}
+            Model();
             var rows=new List<string>();
             sheet=new Texture2D(T*4,T*3/2*11,TextureFormat.RGB24,false);
             var px=sheet.GetPixels32();for(int i=0;i<px.Length;i++)px[i]=new Color32(30,30,34,255);sheet.SetPixels32(px);
@@ -160,58 +165,52 @@ public static class StarterArtCheck
         UnityEngine.Object.Destroy(m);
         return (v,n);
     }
-    // Each piece vertex is anchored to the body vertex nearest it as modelled (both meshes share the body's space).
-    static readonly Dictionary<Mesh,(int[] anchor,float[] rest)> anchors=new();
-    static (int[],float[]) Anchor(Mesh piece,Mesh body)
+    // What the set worn now hides as modelled, and how far each point of each piece stands from the skin. Body and pieces share the body
+    // mesh's space, which the skin's own transform turns into metres.
+    static bool[] hidden;static readonly Dictionary<GearSlot,float[]> rest=new();
+    static void Model()
     {
-        if(anchors.TryGetValue(piece,out var a))return a;
-        var bv=body.vertices;var bn=body.normals;var av=piece.vertices;
-        float cell=body.bounds.size.magnitude/60;var grid=new Dictionary<Vector3Int,List<int>>();
-        for(int i=0;i<bv.Length;i++){var k=Vector3Int.FloorToInt(bv[i]/cell);if(!grid.TryGetValue(k,out var l))grid[k]=l=new List<int>();l.Add(i);}
-        var anchor=new int[av.Length];var rest=new float[av.Length];
-        for(int j=0;j<av.Length;j++)
-        {
-            var k=Vector3Int.FloorToInt(av[j]/cell);int best=-1;float bd=float.MaxValue;
-            for(int r=1;r<=4 && best<0;r++)
-                for(int x=-r;x<=r;x++)for(int y=-r;y<=r;y++)for(int z=-r;z<=r;z++)
-                    if(grid.TryGetValue(k+new Vector3Int(x,y,z),out var l))
-                        foreach(var i in l){float e=(bv[i]-av[j]).sqrMagnitude;if(e<bd){bd=e;best=i;}}
-            anchor[j]=Mathf.Max(0,best);rest[j]=best<0?0:Mathf.Sqrt(bd);
-        }
-        return anchors[piece]=(anchor,rest);
-    }
-    static bool Hanging(string bone)=>bone=="Hips" || bone.EndsWith("UpperLeg") || bone.EndsWith("LowerLeg");
-    // At each pose a piece must stay over the skin it was fitted to: no vertex more than Tol under that skin (skin
-    // through armour), and none drawn away from it by more than Float beyond its fitted distance (a piece floating
-    // off a bending limb). Skirts hang free and are only held to the first rule.
-    static void Measure(string set,string pose,List<string> rows)
-    {
-        var (bv,bn)=Baked(worn.Skin);
-        // The body's world scale, to turn modelled distances into metres.
-        float scale=worn.Skin.transform.lossyScale.x;
+        var m=worn.Skin.transform.localToWorldMatrix;var body=worn.Skin.sharedMesh;
+        Vector3[] Put(Mesh x)=>x.vertices.Select(v=>m.MultiplyPoint3x4(v)).ToArray();
+        var skin=Put(body);var pieces=new List<(Vector3[],int[])>();rest.Clear();
         foreach(var (slot,r) in worn.Worn)
         {
             if(!r)continue;
-            var (av,_)=Baked(r);
-            var (anchor,rest)=Anchor(r.sharedMesh,worn.Skin.sharedMesh);
+            var v=Put(r.sharedMesh);pieces.Add((v,r.sharedMesh.triangles));rest[slot]=ArmourSight.Near(skin,v);
+        }
+        hidden=ArmourSight.Hidden(skin,body.normals.Select(n=>m.MultiplyVector(n).normalized).ToArray(),body.triangles,pieces);
+    }
+    // The helper bones at the hips and knees (JointFollow) are read as the leg they belong to.
+    static string Leg(string bone)=>bone.Replace("HipHelp","UpperLeg").Replace("KneeHelp","LowerLeg");
+    static bool Hanging(string bone)=>bone=="Hips" || bone.EndsWith("UpperLeg") || bone.EndsWith("LowerLeg");
+    static void Measure(string set,string pose,List<string> rows)
+    {
+        var (bv,bn)=Baked(worn.Skin);
+        // A crouch or a sprint folds the thighs up against the belly: more of the legs may press past a skirt then.
+        bool deep=pose.Contains("crouch")||pose=="sprint";
+        var drawn=worn.Worn.Where(w=>w.Value).ToDictionary(w=>w.Key,w=>Baked(w.Value).v);
+        float seen=ArmourSight.Shows(hidden,bv,bn,worn.Skin.sharedMesh.triangles,drawn.Select(d=>(d.Value,worn.Worn[d.Key].sharedMesh.triangles)).ToList(),me.forward,Vector3.up,out int side);
+        checks++;
+        bool bare=seen>SkinLimit;if(bare)fails++;
+        string look=$"{pose}: hidden skin seen {seen:0.0} cm2 of {SkinLimit:0} (side {side*45} degrees){(bare?"  FAIL":"")}";
+        rows.Add("  "+look);if(bare)Debug.LogError("ARMOUR "+set+" "+look);
+        foreach(var (slot,r) in worn.Worn)
+        {
+            if(!r)continue;
+            var av=drawn[slot];
             bool skirted=slot==GearSlot.Chest && (r.sharedMesh.name.StartsWith("Apprentice")||r.sharedMesh.name.StartsWith("Padded")||r.sharedMesh.name.StartsWith("Chainmail"));
-            // Plate does not bend with the skin: it may stand further off a bending joint, never sink into it.
-            float lift=r.sharedMesh.name.StartsWith("IronPlate")?PlateFloat:Float;
-            int inside=0,far=0;float deepest=0,furthest=0;
+            int far=0;float furthest=0;
             var bw=r.sharedMesh.boneWeights;var byBone=new Dictionary<string,int>();
-            for(int i=0;i<av.Length;i++)
+            var now=ArmourSight.Near(bv,av);var was=rest[slot];
+            for(int i=0;i<av.Length && i<bw.Length;i++)
             {
-                int b=anchor[i];bool hit=false;
-                // A skirt hangs free of the skin it was fitted from: it is held to the test below instead.
-                if(skirted && i<bw.Length && Hanging(r.bones[bw[i].boneIndex0].name))continue;
-                float s=Vector3.Dot(av[i]-bv[b],bn[b]);
-                if(s<-Tol){inside++;deepest=Mathf.Max(deepest,-s);hit=true;}
-                float d=(av[i]-bv[b]).magnitude-rest[i]*scale;
-                if(d>lift && !skirted){far++;furthest=Mathf.Max(furthest,d);hit=true;}
-                if(hit && i<bw.Length){var n=r.bones[bw[i].boneIndex0].name+(s<-Tol?"<":">");byBone[n]=byBone.GetValueOrDefault(n)+1;}
+                // Skirts, flaps and tassets hang free of the skin; a skirt is held to the test below instead.
+                var bone=r.bones[bw[i].boneIndex0].name;var leg=Leg(bone);
+                if(slot==GearSlot.Chest && Hanging(leg) && (skirted || leg!="Hips"))continue;
+                float d=now[i]-was[i];
+                if(d<=Float)continue;
+                far++;furthest=Mathf.Max(furthest,d);byBone[bone]=byBone.GetValueOrDefault(bone)+1;
             }
-            // A few vertices at a fold may dip; more than 1% of a piece is a fault you can see.
-            float frac=inside/(float)Mathf.Max(1,av.Length);
             string skirtNote="";bool skirtBad=false;
             if(skirted)
             {
@@ -234,7 +233,7 @@ public static class StarterArtCheck
                     {"LeftLowerLeg",Seg(HumanBodyBones.LeftLowerLeg,HumanBodyBones.LeftFoot)},{"RightLowerLeg",Seg(HumanBodyBones.RightLowerLeg,HumanBodyBones.RightFoot)}};
                 for(int i=0;i<bv.Length;i++)
                 {
-                    var bone=worn.Skin.bones[sw[i].boneIndex0].name;
+                    var bone=Leg(worn.Skin.bones[sw[i].boneIndex0].name);
                     if(!Hanging(bone))continue;
                     float h=Vector3.Dot(bv[i]-hips.position,up);
                     Vector3 o;
@@ -255,15 +254,15 @@ public static class StarterArtCheck
                 float sf=out_/(float)Mathf.Max(1,tested);
                 skirtNote=$", legs out of the skirt {sf*100:0.00}% of {tested}, skirt seen by {reach} (furthest {worst*1000:0} mm) {string.Join(" ",where.OrderByDescending(x=>x.Value).Take(4).Select(x=>x.Key+x.Value))}";
                 // Known limit, reported rather than hidden: in a deep crouch the thighs fold up under a skirt that has
-                // no cloth simulation, and up to 5% of the leg (never more than 10 cm) presses past it at the slits and hem.
-                bool deep=pose.Contains("crouch")||pose=="sprint";
-                skirtBad=(deep?sf>.05f||worst>.1f:sf>.01f) || reach<tested/8;
-                if(deep && sf>.01f)skirtNote+=" (deep-crouch allowance)";
+                // no cloth simulation, and up to 7% of the leg (never more than 10 cm) presses past it at the slits and hem.
+                // (Shares of some 700 points of leg, where the body used to have 24,000: 1% is only seven points now.)
+                skirtBad=(deep?sf>.07f||worst>.1f:sf>.02f) || reach<tested/8;
+                if(deep && sf>.02f)skirtNote+=" (deep-crouch allowance)";
             }
             checks++;
-            bool bad=frac>.01f || far>av.Length*.005f || skirtBad;
+            bool bad=far>av.Length*.005f || skirtBad;
             if(bad)fails++;
-            string line=$"{pose}: {r.sharedMesh.name} skin through {frac*100:0.00}% (deepest {deepest*1000:0} mm), floating {far} verts (furthest {furthest*1000:0} mm){skirtNote}{(bad?"  FAIL "+string.Join(" ",byBone.OrderByDescending(x=>x.Value).Take(6).Select(x=>x.Key+x.Value)):"")}";
+            string line=$"{pose}: {r.sharedMesh.name} floating {far} of {av.Length} points (furthest {furthest*1000:0} mm){skirtNote}{(bad?"  FAIL "+string.Join(" ",byBone.OrderByDescending(x=>x.Value).Take(6).Select(x=>x.Key+x.Value)):"")}";
             rows.Add("  "+line);
             if(bad)Debug.LogError("ARMOUR "+set+" "+line);
         }

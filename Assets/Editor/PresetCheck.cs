@@ -70,8 +70,8 @@ public static partial class SkillsCheck
             bool again=CharacterSkills.ChoosePreset(e.preset,bag,out var refused),other=CharacterSkills.ChoosePreset(e.preset==StartingPreset.Knight?StartingPreset.Mage:StartingPreset.Knight,bag,out _);
             Ok(!again && !other && bag.items.Count(i=>i!=null && i.definition)==items && AbilityLibrary.All.Count(a=>CharacterSkills.Knows(a.id))==1,$"{e.preset}: choosing again gives nothing ({refused})");
             // Model and equipment work.
-            var worn=p.GetComponent<WornGear>();
-            Ok(worn && worn.Piece && worn.Worn==have[^1],$"{e.preset}: the {have[^1].displayName} is on the body");
+            var worn=p.GetComponent<WornArmor>();
+            Ok(worn && worn.Wearing(GearSlot.Chest)==have[^1],$"{e.preset}: the {have[^1].displayName} is on the body");
             if(!fight.Weapon)bag.ToggleDraw();
             foreach(var _ in TrialWait.Seconds(40/30f))yield return null; // the draw
             var weapon=bag.Gear(GearSlot.MainHand).definition;

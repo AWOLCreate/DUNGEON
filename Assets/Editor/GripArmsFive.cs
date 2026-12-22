@@ -126,9 +126,11 @@ public static partial class GripArmsBuild
         // --- One hand only: an individual claw and a fist weapon (section 7) ---
         {
             var m=new GameObject();
-            Part(m,PrimitiveType.Cube,new(0,.02f,0),new(.1f,.1f,.11f),Vector3.zero,"Leather");
-            Part(m,PrimitiveType.Cube,new(0,.075f,.01f),new(.105f,.03f,.1f),Vector3.zero,"Iron");
-            foreach(float x in new[]{-.032f,0,.032f})Part(m,PrimitiveType.Cube,new(x,.19f,.03f),new(.01f,.22f,.012f),new(0,0,x*-60),"Iron");
+            // In the right hand's own frame: +Y along the hand, +X out of its back, Z across the knuckles (the little finger at +Z). A round
+            // cuff at the wrist, a plate on the back of the hand and the blades side by side over the knuckles.
+            Part(m,PrimitiveType.Cylinder,new(.002f,.012f,.006f),new(.118f,.052f,.152f),Vector3.zero,"Leather");
+            Part(m,PrimitiveType.Cube,new(.036f,.085f,.012f),new(.024f,.05f,.14f),Vector3.zero,"Iron");
+            foreach(float z in new[]{-.034f,.012f,.058f})Part(m,PrimitiveType.Cube,new(.044f,.2f,z),new(.018f,.22f,.007f),new((z-.012f)*60,0,5),"Iron");
             var model=Save(m,Dir+"Fist/","Claws");
             var d=Like(Dir+"Fist/Claws.asset",gauntlet,model);
             d.id="dungeon.fist.claws";d.displayName="Iron Claws";d.handRule=HandRule.OneHanded;d.weapon=WeaponClass.None;d.twoHanded=d.paired=false;
@@ -139,9 +141,10 @@ public static partial class GripArmsBuild
         }
         {
             var m=new GameObject();
-            Part(m,PrimitiveType.Cube,new(0,.02f,0),new(.1f,.1f,.11f),Vector3.zero,"Leather");
-            Part(m,PrimitiveType.Cube,new(0,.07f,.04f),new(.105f,.035f,.04f),Vector3.zero,"Iron");
-            foreach(float x in new[]{-.035f,-.012f,.012f,.035f})Part(m,PrimitiveType.Sphere,new(x,.075f,.062f),new(.02f,.02f,.02f),Vector3.zero,"Brass");
+            // A round cuff at the wrist and a band across the knuckles, a stud before each (the hand's frame as for the claws).
+            Part(m,PrimitiveType.Cylinder,new(.002f,.012f,.006f),new(.118f,.052f,.152f),Vector3.zero,"Leather");
+            Part(m,PrimitiveType.Cube,new(.01f,.112f,.0125f),new(.064f,.046f,.178f),Vector3.zero,"Iron");
+            foreach(float z in new[]{-.05f,-.008f,.034f,.076f})Part(m,PrimitiveType.Sphere,new(.006f,.136f,z),new(.026f,.022f,.026f),Vector3.zero,"Brass");
             var model=Save(m,Dir+"Fist/","Cestus");
             var d=Like(Dir+"Fist/Cestus.asset",gauntlet,model);
             d.id="dungeon.fist.cestus";d.displayName="Iron Cestus";d.handRule=HandRule.OneHanded;d.weapon=WeaponClass.None;d.twoHanded=d.paired=false;
@@ -217,22 +220,23 @@ public static partial class GripArmsBuild
         }
         {
             var m=new GameObject();
-            // The prod first, across the shot and centred on the hand (WeaponArts reads the first mesh for its cord; a prod lying
-            // flat gives it none, so the crossbow carries its own spanned string).
-            // When spanned the model's +X is turned back toward the archer (WeaponArts.LateUpdate), so the stock runs along +X
-            // from the prod to the shoulder, with the butt at its end and a stirrup in front of the prod.
-            Part(m,PrimitiveType.Cube,Vector3.zero,new(.045f,.045f,.78f),Vector3.zero,"Iron");
-            Part(m,PrimitiveType.Cube,new(.22f,0,0),new(.46f,.07f,.06f),Vector3.zero,"DarkWood");
-            Part(m,PrimitiveType.Cube,new(.46f,-.02f,0),new(.12f,.12f,.07f),Vector3.zero,"DarkWood");
-            Part(m,PrimitiveType.Cube,new(-.05f,0,0),new(.012f,.1f,.08f),Vector3.zero,"Iron");
-            Part(m,PrimitiveType.Cube,new(.2f,.045f,0),new(.34f,.012f,.016f),Vector3.zero,"Iron");
+            // Laid like every other weapon: its length along +Y with the shot, the right hand's place at the origin, the prod across X and
+            // its top to +Z. The stock is slim enough for a hand to close on; the left hand goes under it behind the prod (WeaponHold).
+            // The prod first (WeaponArts reads the first mesh for its cord; a prod lying flat gives it none, so the crossbow
+            // carries its own spanned string).
+            Part(m,PrimitiveType.Cube,new(0,.33f,0),new(.78f,.045f,.045f),Vector3.zero,"Iron");
+            Part(m,PrimitiveType.Cube,new(0,.11f,0),new(.036f,.46f,.046f),Vector3.zero,"DarkWood");
+            Part(m,PrimitiveType.Cube,new(0,-.13f,-.02f),new(.05f,.12f,.12f),Vector3.zero,"DarkWood");
+            Part(m,PrimitiveType.Cube,new(0,.38f,0),new(.08f,.012f,.1f),Vector3.zero,"Iron");
+            Part(m,PrimitiveType.Cube,new(0,.195f,.026f),new(.016f,.27f,.012f),Vector3.zero,"Iron");
             // The string across the prod's tips, drawn back to the latch (a spanned crossbow holds it there).
-            Part(m,PrimitiveType.Cube,new(.09f,0,.2f),new(.008f,.008f,.42f),new(0,-25,0),"Rope");
-            Part(m,PrimitiveType.Cube,new(.09f,0,-.2f),new(.008f,.008f,.42f),new(0,25,0),"Rope");
+            Part(m,PrimitiveType.Cube,new(.2f,.24f,.018f),new(.42f,.008f,.008f),new(0,0,25),"Rope");
+            Part(m,PrimitiveType.Cube,new(-.2f,.24f,.018f),new(.42f,.008f,.008f),new(0,0,-25),"Rope");
             var model=Save(m,Dir+"Ranged/","HeavyCrossbow");
             var d=Like(Dir+"Ranged/HeavyCrossbow.asset",longbow,model);
             d.id="dungeon.crossbow.heavy";d.displayName="Heavy Crossbow";d.handRule=HandRule.TwoHanded;d.weapon=WeaponClass.Bow;d.twoHanded=true;
             d.description="A heavy crossbow spanned with a crank. Two hands only: slow to span, but it holds the bolt without effort and hits far harder than a bow. Shoots crossbow bolts. Strength 6 (5 is enough in both hands).";
+            d.gripOffset=new(-.029f,.082f,.003f);d.gripRoll=0; /* its top up when it points ahead */
             d.moveset=Load("MovesCrossbow");d.ammo=bolt.id;d.damage=40;d.speed=.45f;d.weight=7;d.durability=200;d.value=210;d.needStrength=6;d.starterCost=60;
             Done(d,Dir+"Ranged/","HeavyCrossbow",model);
         }

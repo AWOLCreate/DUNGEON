@@ -701,8 +701,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 758627487126601680}
   m_AABB:
-    m_Center: {x: 0.0049231844, y: 0.024994629, z: 0.0042476063}
-    m_Extent: {x: 0.015733153, y: 0.025236188, z: 0.015091484}
+    m_Center: {x: 0.004858494, y: 0.024994629, z: 0.0042476063}
+    m_Extent: {x: 0.015797842, y: 0.025236188, z: 0.015091484}
   m_DirtyAABB: 0
 --- !u!1 &2679944276656397847
 GameObject:
@@ -2977,6 +2977,7 @@ MonoBehaviour:
   train: 1.16
   sail: 1.7
   drag: 0.25
+  carried: 0
   gravity: 9.8
   draught: 1.1
   storm: 3

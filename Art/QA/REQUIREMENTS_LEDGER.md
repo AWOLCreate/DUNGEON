@@ -185,7 +185,7 @@ ecology (33-37, 49-50), traps (38-43), ambushes (44-48), qa (51).
 |---|---|---|---|---|---|
 | R2.1 | Inspect bone axes, bind pose, hierarchy, import settings, clips, procedural adjustments, IK in first person and external | rig | Done-verified | RA "The rig", "Who writes which bone"; RG06 "valid Humanoid avatar" | |
 | R2.2 | Capture neutral and grip poses before editing | rig | Done-verified | Art/Super/Rig/baseline (17 captures, committed) and RG02/RG03 numbers before editing (RIG_AUDIT corrective pass) |  |
-| R2.3 | Preserve proportions, bone lengths, joint positions | rig | Done-verified | RG06 "largest length change 0.0000 mm" in every case | |
+| R2.3 | Preserve proportions, bone lengths, joint positions | rig | Exception by the owner | RG06 "largest length change 0.0000 mm" in every case ; Halfway body (2026-12-22): the owner approved an elbow 4 cm lower, so upper arm and forearm lengths differ from the old body on purpose; not yet run in Unity | |
 | R2.4 | Preserve rigid palms, finger thickness, hand orientation | rig | Done-verified | RG11 HandWall 41714/0; RA "0 walls on both hands" | |
 | R2.5 | No bone scaling or limb stretching | rig | Done-verified | RG06 "scale change 0.000000" | |
 | R2.6 | No detached shoulders, wrist inversion, collapsed palms | rig | Done-verified | QC192 RigCheck.Run: "frame by frame through the sprint, the strike, the crouch and the blow no arm changes length (0.06 mm at most)"; "no bone was stretched or scaled" in every case; HandWall walls (QC206) | wrist inversion not named in a line |

@@ -1,7 +1,7 @@
 HoldTorch LeftShoulder -0.56986 0.4699 0.4699 0.48338
-HoldTorch LeftUpperArm -0.51753 0.56412 -0.32062 0.55779
-HoldTorch LeftLowerArm -0.80869 0.03584 1e-05 0.58715
-HoldTorch LeftHand -0.03426 0.06093 -0.00529 0.99754
+HoldTorch LeftUpperArm -0.58471 0.60726 -0.2351 0.48381
+HoldTorch LeftLowerArm -0.79193 0.04421 0.00403 0.609
+HoldTorch LeftHand 0.07642 0.0592 0.00031 0.99532
 HoldTorch LeftIndex1 0.09485 -0.11732 -0.62274 0.76775
 HoldTorch LeftIndex2 -0.20416 0.0481 -0.78891 0.5776
 HoldTorch LeftIndex3 -0.10619 0.19159 -0.69931 0.68043
@@ -18,9 +18,9 @@ HoldTorch LeftThumb1 -0.33229 0.23256 -0.06494 0.91175
 HoldTorch LeftThumb2 0.03904 -0.16857 0.37324 0.91146
 HoldTorch LeftThumb3 0.35866 -0.08987 0.26813 0.8896
 HoldLantern LeftShoulder -0.56986 0.4699 0.4699 0.48338
-HoldLantern LeftUpperArm -0.52307 0.59722 -0.27274 0.54345
-HoldLantern LeftLowerArm -0.53386 0.04324 -0.00602 0.84444
-HoldLantern LeftHand 0.01556 -0.62682 -0.01934 0.77877
+HoldLantern LeftUpperArm -0.55503 0.61467 -0.23286 0.5098
+HoldLantern LeftLowerArm -0.48865 -0.23851 0.1732 0.82118
+HoldLantern LeftHand 0.02798 -0.33196 -0.06504 0.94063
 HoldLantern LeftIndex1 0.09485 -0.11732 -0.62274 0.76775
 HoldLantern LeftIndex2 -0.20416 0.0481 -0.78891 0.5776
 HoldLantern LeftIndex3 -0.10619 0.19159 -0.69931 0.68043

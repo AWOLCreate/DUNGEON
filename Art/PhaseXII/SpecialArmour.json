@@ -1,0 +1,139 @@
+{
+ "Hauberk": {
+  "tris": 25382,
+  "materials": [
+   "GearSteel",
+   "GearBrass",
+   "GearHide",
+   "ArmourChain",
+   "ArmourPlateEdge",
+   "ArmourIron"
+  ]
+ },
+ "Robe": {
+  "tris": 19360,
+  "materials": [
+   "GearBrass",
+   "GearHide",
+   "GearCloth",
+   "GearAzure"
+  ]
+ },
+ "Vestment": {
+  "tris": 17122,
+  "materials": [
+   "GearBrass",
+   "GearLinen"
+  ]
+ },
+ "ThiefLeathers": {
+  "tris": 25392,
+  "materials": [
+   "GearSteel",
+   "GearBrass",
+   "GearHide",
+   "ThiefShade"
+  ]
+ },
+ "SovereignHead": {
+  "tris": 14206,
+  "materials": [
+   "SetBlackSteel",
+   "SetBrass",
+   "SetAzure"
+  ]
+ },
+ "SovereignChest": {
+  "tris": 36426,
+  "materials": [
+   "SetBlackSteel",
+   "SetBrass",
+   "SetAzure",
+   "SetIron"
+  ]
+ },
+ "SovereignHands": {
+  "tris": 14230,
+  "materials": [
+   "SetBlackSteel",
+   "SetBrass",
+   "SetIron",
+   "SetLeather"
+  ]
+ },
+ "SovereignFeet": {
+  "tris": 20020,
+  "materials": [
+   "SetBlackSteel",
+   "SetBrass",
+   "SetLeather"
+  ]
+ },
+ "HollowdeepHead": {
+  "tris": 9892,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetCrystal",
+   "SetHound"
+  ]
+ },
+ "HollowdeepChest": {
+  "tris": 23210,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetCrystal",
+   "SetHound"
+  ]
+ },
+ "HollowdeepHands": {
+  "tris": 12702,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetCrystal",
+   "SetHound"
+  ]
+ },
+ "HollowdeepFeet": {
+  "tris": 8764,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetCrystal",
+   "SetHound"
+  ]
+ },
+ "HollowHunterHead": {
+  "tris": 7824,
+  "materials": [
+   "SetHide",
+   "SetHound"
+  ]
+ },
+ "HollowHunterChest": {
+  "tris": 21104,
+  "materials": [
+   "SetHide",
+   "SetBone",
+   "SetHound"
+  ]
+ },
+ "HollowHunterHands": {
+  "tris": 7904,
+  "materials": [
+   "SetHide",
+   "SetBone",
+   "SetHound"
+  ]
+ },
+ "HollowHunterFeet": {
+  "tris": 6080,
+  "materials": [
+   "SetHide",
+   "SetBone",
+   "SetHound"
+  ]
+ }
+}

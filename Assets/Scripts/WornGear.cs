@@ -1,8 +1,9 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering;
 
-// Shows the chest piece and the helm a body has equipped. Each piece is rigid and rides the torso: its place and
-// facing are worked out from the shoulders, neck and chest each frame, so it needs no rest pose and no skinning.
+// Shows a chest piece or a helm that is not fitted to the body; every one the game has now is, and WornArmor wears those (this
+// starts it). A piece here is rigid and rides the torso: its place and facing are worked out from the shoulders, neck and
+// chest each frame, so it needs no rest pose and no skinning.
 // A helm sits on the head bone with the same facing. The wearer's own camera does not draw them (they would fill a
 // first-person view). Gloves and boots are not drawn on the body.
 [DefaultExecutionOrder(10900)]
@@ -17,19 +18,23 @@ public sealed class WornGear : MonoBehaviour
     Renderer[] parts,helmParts;
     Camera own;
     bool bound;
-    void OnEnable()=>RenderPipelineManager.beginCameraRendering+=Hide;
-    void OnDisable()=>RenderPipelineManager.beginCameraRendering-=Hide;
+    void OnEnable(){RenderPipelineManager.beginCameraRendering+=Hide;RenderPipelineManager.endCameraRendering+=Show;}
+    void OnDisable(){RenderPipelineManager.beginCameraRendering-=Hide;RenderPipelineManager.endCameraRendering-=Show;Unseen(false);}
     void Hide(ScriptableRenderContext context,Camera camera)
     {
-        if(!own)return;
-        if(parts!=null)foreach(var r in parts)if(r)r.forceRenderingOff=camera==own;
-        if(helmParts!=null)foreach(var r in helmParts)if(r)r.forceRenderingOff=camera==own;
+        if(own)Unseen(camera==own);
+    }
+    void Show(ScriptableRenderContext context,Camera camera)=>Unseen(false);
+    void Unseen(bool hidden)
+    {
+        if(parts!=null)foreach(var r in parts)OwnView.Hide(r,hidden);
+        if(helmParts!=null)foreach(var r in helmParts)OwnView.Hide(r,hidden);
     }
     bool Bind()
     {
         bag=GetComponent<Inventory>();
         if(!GetComponent<WornArmor>())gameObject.AddComponent<WornArmor>();
-        var a=GetComponentInChildren<Animator>();
+        var a=LiveCharacterAnimation.Seen(this);
         if(!bag || !a || !a.isHuman)return false;
         chest=a.GetBoneTransform(HumanBodyBones.Chest)??a.GetBoneTransform(HumanBodyBones.Spine);
         neck=a.GetBoneTransform(HumanBodyBones.Neck)??a.GetBoneTransform(HumanBodyBones.Head);

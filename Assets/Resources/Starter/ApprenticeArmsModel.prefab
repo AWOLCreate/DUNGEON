@@ -60,6 +60,7 @@ SkinnedMeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 9fb64ec2fa9b85b41890cc3fdd8fb942, type: 2}
   - {fileID: 2100000, guid: 26d5a5c6c3ee95f4dabd985a62125852, type: 2}
+  - {fileID: 2100000, guid: 0a97162d0ec267347ba3acb7af00ce85, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -133,6 +134,9 @@ MonoBehaviour:
   - LeftThumb1
   - LeftThumb2
   - LeftThumb3
+  - LeftArmTwist
+  - LeftElbowHelp
+  - LeftShoulderHelp
   - RightShoulder
   - RightUpperArm
   - RightLowerArm
@@ -152,11 +156,18 @@ MonoBehaviour:
   - RightThumb1
   - RightThumb2
   - RightThumb3
+  - RightArmTwist
+  - RightElbowHelp
+  - RightShoulderHelp
   - LeftUpperLeg
   - LeftLowerLeg
   - LeftFoot
   - LeftToes
+  - LeftKneeHelp
   - RightUpperLeg
   - RightLowerLeg
   - RightFoot
   - RightToes
+  - RightKneeHelp
+  - LeftHipHelp
+  - RightHipHelp

@@ -46,7 +46,7 @@ MonoBehaviour:
   clash: 0.4
   gripOffset: {x: -0.029, y: 0.082, z: 0.003}
   gripEuler: {x: 77, y: 180, z: 0}
-  gripRoll: 90
+  gripRoll: 270
   sweepStart: 0.1
   sweepEnd: 0.8
   light: 0
