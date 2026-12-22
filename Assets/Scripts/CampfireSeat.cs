@@ -368,7 +368,7 @@ public sealed class CampfireSeat : MonoBehaviour
     }
     // ---- the sitter's own view ---------------------------------------------------------------------------------------
     public static float ViewScale=.62f,ViewLift=46;
-    public static Vector3 ViewShift=new(0,-.075f,.24f);
+    public static Vector3 ViewShift=new(0,-.13f,.25f);
     // Called by SeatView once the view's own arms are placed: the seated arms, book and quill take their place.
     public (Transform upper,Transform lower,Transform hand) ArmOf(int side)=>(arms[side].a,arms[side].b,arms[side].c);
     public Transform[] Shown=>new[]{book,quill};

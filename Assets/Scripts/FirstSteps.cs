@@ -5,13 +5,19 @@ using UnityEngine.SceneManagement;
 // the mirror (appearance), then the starting kits (the presets, which only suggest), then the Starting Armory. After
 // that one line at the top of the screen names the next step of the first loop: choose a kit, set out from the
 // expedition table, carve and loot in Kista, extract, turn in at the guild. It hides after the first turn-in and can
-// be turned off in Settings (Accessibility). Progress is kept beside the character.
+// be turned off in Settings (Accessibility: Guidance). Three stops 6: the step is shown by a mark in the world
+// (Target, drawn by GuideMarker); the line of words is drawn only under "Markers and words". Progress is kept beside the character.
 public sealed class FirstSteps : MonoBehaviour
 {
     public enum Stage{Kit,Armory,SetOut,Carve,Extract,Guild,Done}
     static string Key=>CharacterSkills.StorageKey+".FirstSteps";
     public static Stage Reached {get=>(Stage)PlayerPrefs.GetInt(Key,0);private set{if(value<=Reached)return;PlayerPrefs.SetInt(Key,(int)value);PlayerPrefs.Save();}}
-    public static void Reset(){PlayerPrefs.DeleteKey(Key);setupDone=SettingUp=false;}
+    public static void Reset(){PlayerPrefs.DeleteKey(Key);PlayerPrefs.DeleteKey(Key+".Keys");setupDone=SettingUp=false;Still=Astray=0;}
+    // Which control reminders this character has already been shown (GuideMarker), one bit each. A character past the first
+    // turn-in needs none.
+    public static bool Teaching=>!DungeonParty.Guest && Reached<Stage.Done;
+    public static bool Taught(GuideMarker.Lesson l)=>(PlayerPrefs.GetInt(Key+".Keys",0)&1<<(int)l)!=0;
+    public static void Teach(GuideMarker.Lesson l){PlayerPrefs.SetInt(Key+".Keys",PlayerPrefs.GetInt(Key+".Keys",0)|1<<(int)l);PlayerPrefs.Save();}
     // Test runs skip the automatic setup unless a trial asks for it.
     public static bool ForceSetup;
     static bool setupDone;
@@ -63,6 +69,110 @@ public sealed class FirstSteps : MonoBehaviour
         };
     }
     public static bool Showing=>Objective()!="";
+    // ---- the marker ---------------------------------------------------------------------------------------------------------
+    // Where the next step is and the glyph that says what it is (GuideMarker draws it). glyph is null when there is none.
+    public readonly struct Aim
+    {
+        public readonly Vector3 at;public readonly string glyph;public readonly Transform on;
+        public Aim(Vector3 at,string glyph,Transform on){this.at=at;this.glyph=glyph;this.on=on;}
+    }
+    // Seconds spent standing about at camp or guild, and seconds spent under the ground no nearer to the way out.
+    public static float Still {get;set;}
+    public static float Astray {get;set;}
+    public const float StillFor=30,AstrayFor=45,BodyReach=12;
+    static Aim On(StopKind kind,string glyph)=>HubStop.Of(kind) is { } s && s?Over(s,glyph):default;
+    // The top of a thing: over its boxes, or over the thing itself.
+    static Aim Over(Component c,string glyph)
+    {
+        var at=c.transform.position;bool any=false;float top=0;
+        var mid=c is HubStop stop?stop.Centre:at;
+        foreach(var box in c.GetComponentsInChildren<Collider>())if(box.enabled){top=any?Mathf.Max(top,box.bounds.max.y):box.bounds.max.y;if(!any && c is not HubStop)mid=box.bounds.center;any=true;}
+        return new Aim(new Vector3(mid.x,any?top:mid.y,mid.z),glyph,c.transform);
+    }
+    // Pure: it reads the state of play and changes nothing.
+    public static Aim Target()
+    {
+        var run=RunManager.Instance;var me=DungeonParty.Local<Health>();
+        if(GameSettings.Guidance==GameSettings.Guide.Off || DungeonParty.Guest || !run || !me)return default;
+        string scene=SceneManager.GetActiveScene().name;
+        bool camp=scene=="CampScene",guild=scene=="GuildScene",dungeon=scene=="DungeonScene";
+        if(CharacterSkills.Preset==StartingPreset.None || StartingArmory.Enabled && !StartingArmory.Claimed)
+            return camp?On(StopKind.Fire,"glyph_journal"):default;
+        var stage=Reached;
+        if(stage<Stage.SetOut)
+        {
+            bool veteran=PlayerPrefs.GetInt(GuildStanding.StorageKey+".Reputation",0)>0 || run.cycleNumber>1;
+            stage=veteran?Stage.Done:Stage.SetOut;
+        }
+        bool due=run.currentDay>=run.maxDays && run.GetRemainingQuotaValue()>0 && !run.CycleResolved;
+        // After the first turn-in only a player who has come to a stand, or one whose last day is here with the quota owed.
+        if(stage==Stage.Done && !((camp || guild) && (due || Still>=StillFor)))return default;
+        if(dungeon)
+        {
+            if(stage==Stage.Carve)return Body(me) is { } b && b?Over(b,"glyph_carve"):default;
+            if(stage!=Stage.Extract && stage!=Stage.Guild)return default;
+            if(Underground(me.transform.position))return Astray>=AstrayFor && WayOut() is { } door && door?Over(door,"glyph_leave"):default;
+            var wagon=Object.FindAnyObjectByType<CaravanZone>();
+            if(wagon && wagon.IsPlayerInside(me.gameObject))return On(StopKind.Leave,"glyph_bell");
+            return wagon?Over(wagon,"glyph_caravan"):default;
+        }
+        var bag=me.GetComponent<Inventory>();
+        bool carries=bag && bag.items.Exists(i=>Sells(bag,i));
+        if(guild)
+        {
+            var floor=Object.FindAnyObjectByType<SellZone>();
+            if(!run.CycleResolved && floor)
+            {
+                if(floor.HasLoot())return On(StopKind.Counter,"glyph_pay");
+                if(carries)return new Aim(Low(floor),"glyph_deliver",floor.transform);
+            }
+            return default;
+        }
+        if(!camp)return default;
+        bool open=run.currentDay>1;
+        // Past the first loop the guild is only pointed at when it is wanted.
+        if(stage==Stage.Done && !due && !carries)open=false;
+        return stage==Stage.SetOut?On(StopKind.Table,"glyph_expedition"):On(StopKind.Table,open?"glyph_guild":"glyph_expedition");
+    }
+    static bool Sells(Inventory bag,LootItemData i)=>i!=null && i.value>0 && !i.equipped && !(i.definition && i.definition.category==ItemKind.Consumable);
+    static Vector3 Low(Component floor)=>floor.TryGetComponent<Collider>(out var c)?new Vector3(c.bounds.center.x,c.bounds.min.y+.4f,c.bounds.center.z):floor.transform.position;
+    public static bool Underground(Vector3 at)=>KistaWorld.Live && KistaWorld.Live.Indoors(at);
+    // The door that leads back outside: the one under the ground, nearest to its mouth.
+    static DungeonDoorInteractable WayOut()
+    {
+        foreach(var d in Object.FindObjectsByType<DungeonDoorInteractable>(FindObjectsSortMode.None))if(d.Out)return d;
+        return null;
+    }
+    static Carvable Body(Health me)
+    {
+        Carvable best=null;float near=BodyReach;var eye=me.transform.position+Vector3.up*1.5f;
+        foreach(var c in Object.FindObjectsByType<Carvable>(FindObjectsSortMode.None))
+        {
+            if(!c.CanCarve)continue;
+            float d=Vector3.Distance(me.transform.position,c.transform.position);
+            if(d>=near)continue;
+            var to=c.transform.position+Vector3.up*.5f;bool seen=true;
+            foreach(var h in Physics.RaycastAll(eye,to-eye,(to-eye).magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                if(!h.collider.transform.IsChildOf(c.transform) && !h.collider.transform.IsChildOf(me.transform) && !h.collider.GetComponentInParent<LootItem>() && !h.collider.GetComponentInParent<MonsterBrain>()){seen=false;break;}
+            if(seen){best=c;near=d;}
+        }
+        return best;
+    }
+    // Come to a stand: the same few steps, with no menu open. Astray: no three metres nearer to the way out.
+    Vector3 stood;float closest=float.PositiveInfinity;
+    void Clocks(string scene)
+    {
+        var me=DungeonParty.Local<CombatController>();
+        if(!me)return;
+        var at=me.transform.position;
+        bool hub=scene=="CampScene" || scene=="GuildScene";
+        if(!hub || me.MenuOpen || (at-stood).sqrMagnitude>2.25f){stood=at;Still=0;}else Still+=Time.deltaTime;
+        if(scene!="DungeonScene" || Reached!=Stage.Extract && Reached!=Stage.Guild || !Underground(at)){closest=float.PositiveInfinity;Astray=0;return;}
+        if(!way)way=WayOut();
+        float far=way?Vector3.Distance(at,way.transform.position):0;
+        if(far<closest-3){closest=far;if(Astray<AstrayFor)Astray=0;}else Astray+=Time.deltaTime;
+    }
+    DungeonDoorInteractable way;
     // RR-004: the controls the next step needs, under the objective, so a new player never has to open the controls list.
     public static string Hint()
     {
@@ -86,6 +196,9 @@ public sealed class FirstSteps : MonoBehaviour
     {
         if(DungeonParty.Guest)return;
         string scene=SceneManager.GetActiveScene().name;
+        Clocks(scene);
+        // The line of words used to move the first step on as it was drawn; with marks only, it is asked here.
+        if(Reached<Stage.SetOut && Time.frameCount%10==0)Objective();
         // In the dungeon, picking anything up counts as looting.
         if(scene=="DungeonScene" && Reached==Stage.Carve)
         {
@@ -112,8 +225,11 @@ public sealed class FirstSteps : MonoBehaviour
         mirrorShown=true;
         if(!skills.IsOpen && skills.OpenAt(0))setupDone=true;
     }
+    // The words: only for those who ask for them (Guidance: Markers and words).
+    public static int Boxes {get;private set;}
     void OnGUI()
     {
+        if(GameSettings.Guidance!=GameSettings.Guide.Words)return;
         if(GuildTravel.Active || GuildHud.Showing && GuildHud.Live.Said!="")return;
         string text=Objective();
         if(text=="")return;
@@ -121,6 +237,7 @@ public sealed class FirstSteps : MonoBehaviour
         if(me && me.MenuOpen)return;
         if(SettingsMenu.Live && SettingsMenu.Live.Open || DeathScreen.Showing)return;
         float s=GameSettings.Scale;
+        Boxes++;
         line??=new GUIStyle(GUI.skin.box){fontSize=15,alignment=TextAnchor.MiddleCenter,wordWrap=false,normal={textColor=new Color(.98f,.86f,.6f)}};
         line.fontSize=Mathf.RoundToInt(15*s);
         float w=line.CalcSize(new GUIContent(text)).x+40;

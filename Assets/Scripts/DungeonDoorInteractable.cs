@@ -11,6 +11,8 @@ public class DungeonDoorInteractable : MonoBehaviour
     private float nextUsableTime;
     private DungeonDoorInteractable linkedDoor;
 
+    // The door that leads back out into the day (its other side is outside the walls).
+    public bool Out => promptLabel == "Return Outside";
     public float HoldDuration => Mathf.Max(0.1f, holdDuration);
     public bool CanUse => Time.time >= nextUsableTime;
 

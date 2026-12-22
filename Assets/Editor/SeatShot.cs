@@ -49,10 +49,13 @@ public static class SeatShot
         var f=me.transform;
         void Look(string name,Vector3 at,Vector3 to,float fov=60){cam.fieldOfView=fov;cam.transform.position=f.TransformPoint(at);cam.transform.LookAt(f.TransformPoint(to));Picture(name,cam);}
         Picture("first",me.playerCamera);
-        foreach(var (n,lift,shift) in new[]{("firstB",46f,new Vector3(0,-.09f,.24f)),("firstC",42f,new Vector3(0,-.06f,.27f))})
+        var fire=HubStop.Of(StopKind.Fire).Centre;
+        foreach(var (n,lift,shift) in new[]{("fireA",CampfireSeat.ViewLift,CampfireSeat.ViewShift),("fireB",46f,new Vector3(0,-.13f,.25f)),("fireC",46f,new Vector3(0,-.16f,.27f)),("fireD",38f,new Vector3(0,-.15f,.27f))})
         {
+            // As it is when the fire is clicked: the eyes on it.
+            void Down()=>me.playerCamera.transform.rotation=Quaternion.LookRotation(fire-me.playerCamera.transform.position);
             var (l0,s0)=(CampfireSeat.ViewLift,CampfireSeat.ViewShift);
-            CampfireSeat.ViewLift=lift;CampfireSeat.ViewShift=shift;yield return null;yield return null;Picture(n,me.playerCamera);
+            CampfireSeat.ViewLift=lift;CampfireSeat.ViewShift=shift;yield return null;yield return null;Down();Picture(n,me.playerCamera);
             (CampfireSeat.ViewLift,CampfireSeat.ViewShift)=(l0,s0);
         }
         yield return null;yield return null;
