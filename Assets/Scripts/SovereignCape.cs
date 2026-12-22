@@ -44,6 +44,9 @@ public sealed class SovereignCape : MonoBehaviour
     NativeArray<quaternion> face;NativeArray<Solid> solid;
     // For the trials.
     public float Travel {get;private set;}
+    // Metres a second it moves on the whole: what it is heard by.
+    public float Speed {get;private set;}
+    float span;
     public float Worst {get;private set;}
     public Vector3 Hem=>laid?(Vector3)at[(down-1)*across+across/2]:transform.position;
     public Vector3 Point(int column,int row)=>at[row*across+column];
@@ -155,6 +158,7 @@ public sealed class SovereignCape : MonoBehaviour
         left=Mathf.Min(left+Time.deltaTime,.07f);
         int steps=Mathf.FloorToInt(left/Tick);left-=steps*Tick;
         if(steps==0)return;
+        span=steps*Tick;
         // The body moved in one jump since the last frame; its shoulders and its plates carry the cloth through the way between.
         Pose(moved);Run(steps);Show();
     }
@@ -202,7 +206,7 @@ public sealed class SovereignCape : MonoBehaviour
     {
         var fixedTo=bone.rotation*Quaternion.Inverse(hanger.rotation);int pins=across*held;
         for(int i=0;i<nodes.Length;i++)nodes[i].SetPositionAndRotation(at[i],i<pins?fixedTo*turn[i]:(Quaternion)face[i]);
-        Travel=told[0]/at.Length;Worst=told[1];
+        Travel=told[0]/at.Length;Worst=told[1];Speed=span>0?Travel/span:0;
     }
     // The way a piece of the sheet faces: along it, and up it. The importer lays its rest the same way.
     public static Quaternion Frame(Vector3 x,Vector3 y)

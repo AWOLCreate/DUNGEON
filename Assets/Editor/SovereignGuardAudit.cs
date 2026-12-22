@@ -40,8 +40,9 @@ public static partial class PhaseIIITest
         {
             var move=regent.attacks.FirstOrDefault(a=>a.id==id);
             if(move==null){Check(false,$"Sovereign: {id} is in his book of moves");continue;}
-            // Every blow he can be guarded against is drawn back with the Sweep cue (KistaSovereign.Command).
-            if(!AudioCuePlayer.Has(id) && !move.cue && !(move.blockable && AudioCuePlayer.Has("Sweep")))unheard.Add(id);
+            // A blow with time to draw back is heard in his plates, one that no guard stops has its horn, and the rest is in the cut itself
+            // (KistaSovereign.Sounding; SovereignTrials measures when). Needs the sound on (-AudioMuted).
+            if(!AudioCuePlayer.Has(!move.blockable?"KingWarnShort":move.startup>=.5f?"KingPlates":"KingSwing"))unheard.Add(id);
             {var s=Settle();while(s.MoveNext())yield return s.Current;}
             bool turned=false,broken=false;int turnedAt=0;float landedAfter=-1;
             for(int attempt=0;attempt<3 && !turned;attempt++)

@@ -90,22 +90,26 @@ public sealed partial class KistaSovereign
         used.Add(l);Last=l;Linked++;
         line.RemoveRange(Beat+1,line.Count-Beat-1);line.AddRange(l.beats);
         openUntil=0;settle=l.blend;
-        if(l.caught){Catches++;light.Catch();var tone=AudioCuePlayer.Play("Primed",motion.Point("Guard"),Bus.Attacks,.55f);if(tone)tone.pitch=.62f;}
+        if(l.caught){Catches++;light.Catch();}
         StartBeat(Beat+1);
+        // It takes light with the turn of the blade, not before it.
+        if(l.caught)Expect("KingCatch",.12f,.8f,Spot.Guard,Bus.Attacks,40);
     }
+    RoyalVoice grind;
     // The shoulder behind the locked blades: whoever is still standing against it is driven back.
     bool Shove()
     {
         light.Blade(0);
-        if(Moment(1,.02f)){AudioCuePlayer.Play("Steel",motion.Point("Guard"),Bus.Combat,.6f);HuntCue.Burst(motion.Point("Guard"),new(1,.75f,.4f),8);}
+        if(Moment(1,.02f)){grind=RoyalVoice.Say("KingAnswer",motion.Point("Guard"),.6f,Bus.Combat,40);HuntCue.Burst(motion.Point("Guard"),new(1,.75f,.4f),8);}
         if(Moment(2,Attack.startup*.45f))HuntCue.Burst(motion.Point("Guard"),new(1,.75f,.4f),5);
+        if(Moment(3,Attack.startup))grind.Leave(.2f);
         if(!Active)return true;
         var beat=Now;
         foreach(var body in RoyalHazard.Party().ToList())
         {
             var to=Flat(body.transform.position-transform.position);
             if(struck.Contains(body) || to.magnitude>book.shoveReach || Vector3.Angle(transform.forward,to)>58 || !Clear(body.transform.position+Vector3.up,body))continue;
-            struck.Add(body);Tread(.8f,.8f);
+            struck.Add(body);RoyalVoice.Say("KingArmor",body.transform.position+Vector3.up*1.2f,.85f,Bus.Combat,30);Dust(transform.position,6,.4f);
             Deal(body,body.transform.position+Vector3.up,transform.forward);
             if(Act==null || Now!=beat || Attack==null)return false;
         }
@@ -243,7 +247,7 @@ public sealed partial class KistaSovereign
         Sparks++;
         var tip=motion.Point("Tip");
         HuntCue.Burst(new Vector3(tip.x,transform.position.y+.05f,tip.z),new(1,.62f,.2f),count,Vector3.up*.6f-transform.forward*.8f);
-        if(Sparks==1)AudioCuePlayer.Play("Scrape",tip,Bus.Attacks,.6f);
+        if(Sparks==1)RoyalVoice.Say("KingTouch",tip,.55f,Bus.Attacks,50);
     }
     bool Rush()
     {
@@ -266,7 +270,7 @@ public sealed partial class KistaSovereign
     // ---- Royal Reprisal. The flat of the blade across the breastplate: the first true cut to his front is bound and answered.
     bool Stance()
     {
-        if(Moment(1,book.guardFrom)){AudioCuePlayer.Play("Brace",motion.Point("Guard"),Bus.Attacks,.8f);HuntCue.Burst(motion.Point("Guard"),new(.85f,.9f,1),5);}
+        if(Moment(1,book.guardFrom))HuntCue.Burst(motion.Point("Guard"),new(.85f,.9f,1),5);
         light.Glint(InStance?1.4f:0);
         openUntil=Age>book.guardTo?since+motion.Length("Reprisal")+.35f:0;
         return true;
@@ -277,8 +281,8 @@ public sealed partial class KistaSovereign
     {
         var by=hit.source.GetComponent<Health>();
         if(by){target=by;actor=hit.source.GetComponent<PlayerAttack>()??actor;}
-        Counters++;flurry=0;
-        AudioCuePlayer.Play("Steel",hit.point,Bus.Combat,.8f);
+        Counters++;flurry=0;spared=Time.time;
+        RoyalVoice.Say("KingAnswer",hit.point,1,Bus.Combat,12);
         HuntCue.Burst(motion.Point("Guard"),new(.75f,.88f,1),16);
         if(hit.source.TryGetComponent<CombatController>(out var fighter))fighter.Stop(.1f);
         var counter=book.Action("Counter");
@@ -291,7 +295,7 @@ public sealed partial class KistaSovereign
     {
         if(!Moment(1,Attack.startup))return;
         var tip=motion.Point("Tip");
-        AudioCuePlayer.Play("Break",tip,Bus.Attacks,.9f);
+        RoyalVoice.Say("KingPlant",tip,.95f,Bus.Attacks,14);
         Dust(new Vector3(tip.x,transform.position.y,tip.z),12,.7f);
         var origin=new Vector3(tip.x,transform.position.y,tip.z);
         Fracture=ThroneFracture.Run(this,Attack,origin,transform.forward,book.seamSpeed,book.seamLead);
@@ -345,7 +349,7 @@ public sealed partial class KistaSovereign
             var to=Flat(mark-launch);if(to.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(to);
             var wave=Wave();
             marked=LandingMark.Show(this,Attack,Landing,Attack.reach,wave!=null?wave.reach:0,Attack.startup-lift);
-            AudioCuePlayer.Play("SovereignLeap",launch,Bus.Attacks,.9f);
+            RoyalVoice.Say("KingLeap",launch,1,Bus.Attacks,30,.1f);RoyalVoice.Say("KingMark",Landing,.4f,Bus.Attacks,45);
             Dust(launch,16,.8f);
         }
         if(released==1)
@@ -371,8 +375,7 @@ public sealed partial class KistaSovereign
     void Land()
     {
         var blow=Attack;var wave=Wave();
-        AudioCuePlayer.Play("Break",Landing,Bus.Attacks,.95f);
-        AudioCuePlayer.Play("SovereignStep",Landing,Bus.Footfalls,1);
+        RoyalVoice.Say("KingLand",Landing,1,Bus.Attacks,10);if(wave!=null)RoyalVoice.Say("KingWave",Landing,.8f,Bus.Attacks,26);
         for(int i=0;i<6;i++)HuntCue.Burst(Landing+Quaternion.Euler(0,i*60,0)*Vector3.forward*.7f+Vector3.up*.1f,Grit,5,Quaternion.Euler(0,i*60,0)*Vector3.forward*1.6f+Vector3.up*.2f);
         SovereignDust.Land(Landing,Mathf.Max(2.4f,blow.reach*1.3f));
         // The point and the ground it breaks first; the wave after it, and never both on one body.

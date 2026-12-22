@@ -116,8 +116,8 @@ public sealed partial class KistaSovereign
         {
             if(force<Attack.armor)
             {
-                Shrugged++;
-                AudioCuePlayer.Play("Armor",hit.point,Bus.Combat,.5f,false,40);
+                Shrugged++;spared=Time.time;
+                RoyalVoice.Say("KingArmor",hit.point,.76f*Weight,Bus.Combat,40);
                 HuntCue.Burst(hit.point,new Color(.72f,.76f,.84f),7);
                 by.Notice("Armored");
                 return;
@@ -137,7 +137,7 @@ public sealed partial class KistaSovereign
         if(armorShown || !Armored)return;
         armorShown=true;ArmorShown++;
         var at=motion.Point("Guard");
-        AudioCuePlayer.Play("Armor",at,Bus.Attacks,.46f,false,26);
+        RoyalVoice.Say("KingArmor",at,.55f*Weight,Bus.Attacks,60);
         HuntCue.Burst(at,new Color(.72f,.76f,.84f),12,Vector3.up*.3f);
     }
 }

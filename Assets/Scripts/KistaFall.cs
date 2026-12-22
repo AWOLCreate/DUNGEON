@@ -32,8 +32,9 @@ public sealed partial class KistaSovereign
         if(!LightOut)light.Fade(1-Mathf.Clamp01(t/2.4f));
         if(t<length+1)
         {
-            if(Mark(.55f)){var tip=motion.Point("Tip");AudioCuePlayer.Play("Break",tip,Bus.Attacks,.6f);HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(1,.62f,.25f),10,Vector3.up);}
-            if(Mark(1.75f))Tread(1,1.8f);
+            // The point finds the floor, and then the knees. All that is heard of it is one piece (KingDeath), made to this clip.
+            if(Mark(1.15f)){var tip=motion.Point("Tip");HuntCue.Burst(new Vector3(tip.x,transform.position.y+.1f,tip.z),new(1,.62f,.25f),10,Vector3.up);}
+            if(Mark(2.12f))Dust(transform.position,14,.9f);
         }
         if(!LightOut && t>=2.45f)
         {
@@ -41,11 +42,10 @@ public sealed partial class KistaSovereign
             if(light.Unbound)
             {
                 HuntCue.Burst(Chest,new Color(.4f,.78f,1),30,Vector3.up*.5f);RoyalBloom.Run(transform.position+Vector3.up*.03f,.5f,7,1.4f,.8f,1);
-                AudioCuePlayer.Play("Fracture",transform.position,Bus.World,.6f);
             }
             light.Out();
         }
-        if(t<length+1 && Mark(3.1f))Tread(.8f,1.4f);
+        if(t<length+1 && Mark(3.1f))Dust(transform.position,11,.7f);
         if(t>length-.2f && !paid){paid=true;Reward();}
     }
     void Reward()
