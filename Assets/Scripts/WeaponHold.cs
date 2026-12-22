@@ -261,6 +261,15 @@ public sealed class WeaponHold : MonoBehaviour
         var y=(chest.position-hips.position).normalized;var x=Vector3.ProjectOnPlane(upR.position-upL.position,y).normalized;
         return grip-((right?upR:upL).position+x*(right?.1f:-.1f)-y*.24f-Vector3.Cross(x,y)*.02f);
     }
+    // Through a blow the weapon keeps the line its clip was made for, and the wrist gives instead: laid along the fingers (GripSeat.Lean)
+    // it stood straighter up from the fist and reached less far.
+    float blown;
+    Vector3 Struck(Vector3 dir,float thick,bool striking)
+    {
+        blown=Mathf.MoveTowards(blown,striking?1:0,Time.deltaTime*10);
+        if(thick<=0 || blown<=0)return dir;
+        return handR.rotation*Quaternion.Slerp(Quaternion.identity,Quaternion.Inverse(GripSeat.Lean(false)),Mathf.SmoothStep(0,1,blown))*Quaternion.Inverse(handR.rotation)*dir;
+    }
     // The weapon as the item says it sits in the hand, before anything below turns the hand on it.
     static void Settle(Transform model,ItemDefinition w)
     {
@@ -291,6 +300,8 @@ public sealed class WeaponHold : MonoBehaviour
         else if(c.Contact.OffModel && !c.Braced){want=c.Contact.Shielding?Beside:Apart;ask=c.Guarding && !busy?1:0;}
         else carry=0;
         carry=Mathf.MoveTowards(carry,ask,Time.deltaTime*6);
+        var blow=Struck(dir,sits.right,c.Attack!=null);
+        if(blow!=dir){var lay=Quaternion.FromToRotation(dir,blow);keep=lay*keep;seat=lay*seat;dir=blow;}
         if(carry>0)
         {
             float k=Mathf.SmoothStep(0,1,carry);
@@ -510,7 +521,7 @@ public sealed class WeaponHold : MonoBehaviour
         // The paths were set for thin hafts: a thick one is carried that much further off the thigh (a spear) or ahead of the hips.
         var clear=g.kind!=Kind.TwoHands || sits.right<=0?Vector3.zero:g.lead!=Vector3.zero?new Vector3(.012f+sits.right*.5f,0,0):new Vector3(0,0,Mathf.Max(0,Mathf.Max(sits.right,sits.left)-.018f));
         var wantGrip=origin+frame*(want.mid+clear)+wantDir*g.right;
-        var dir=Vector3.Slerp(poseDir,wantDir,weight).normalized;
+        var dir=Vector3.Slerp(Struck(poseDir,sits.right,a!=null),wantDir,weight).normalized;
         var grip=Vector3.Lerp(poseGrip,wantGrip,weight);
         WantedDir=wantDir;WantedGrip=wantGrip;
         float round=Mathf.Lerp(Free,Set,weight);
