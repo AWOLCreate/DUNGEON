@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 362289239100092174}
-  - component: {fileID: 1140896756852910133}
-  - component: {fileID: 56072473984844567}
+  - component: {fileID: 7574415707230401315}
+  - component: {fileID: 4087936000366681072}
   m_Layer: 0
   m_Name: RobeModel
   m_TagString: Untagged
@@ -33,16 +33,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &1140896756852910133
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4040201716582540548}
-  m_Mesh: {fileID: -6896512580399701304, guid: f00d2fdc4a0ff7c478f50d46a48a01cc, type: 3}
---- !u!23 &56072473984844567
-MeshRenderer:
+--- !u!137 &7574415707230401315
+SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -56,7 +48,7 @@ MeshRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
+  m_RayTracingMode: 3
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
@@ -66,9 +58,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: db8c66b1c7910884dbe252d08e6488c0, type: 2}
   - {fileID: 2100000, guid: 3ce8517d378043c4fb70bcaddbe8f962, type: 2}
   - {fileID: 2100000, guid: a2cd6200f79b06a4dad2435ceae8b4cc, type: 2}
+  - {fileID: 2100000, guid: db8c66b1c7910884dbe252d08e6488c0, type: 2}
   - {fileID: 2100000, guid: a7918dc15f4dd5c45aea168dd868d6de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -92,4 +84,91 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  serializedVersion: 2
+  m_Quality: 0
+  m_UpdateWhenOffscreen: 0
+  m_SkinnedMotionVectors: 1
+  m_Mesh: {fileID: -6896512580399701304, guid: 70a47c25de2e5934baa9a03c78429901, type: 3}
+  m_Bones: []
+  m_BlendShapeWeights: []
+  m_RootBone: {fileID: 0}
+  m_AABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_DirtyAABB: 1
+--- !u!114 &4087936000366681072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4040201716582540548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09fda3280ecf32342aa92946dd7bbbc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorPiece
+  slot: 4
+  bones:
+  - Root
+  - Hips
+  - Spine
+  - Chest
+  - Neck
+  - Head
+  - LeftShoulder
+  - LeftUpperArm
+  - LeftLowerArm
+  - LeftHand
+  - LeftIndex1
+  - LeftIndex2
+  - LeftIndex3
+  - LeftMiddle1
+  - LeftMiddle2
+  - LeftMiddle3
+  - LeftRing1
+  - LeftRing2
+  - LeftRing3
+  - LeftLittle1
+  - LeftLittle2
+  - LeftLittle3
+  - LeftThumb1
+  - LeftThumb2
+  - LeftThumb3
+  - LeftArmTwist
+  - LeftElbowHelp
+  - LeftShoulderHelp
+  - RightShoulder
+  - RightUpperArm
+  - RightLowerArm
+  - RightHand
+  - RightIndex1
+  - RightIndex2
+  - RightIndex3
+  - RightMiddle1
+  - RightMiddle2
+  - RightMiddle3
+  - RightRing1
+  - RightRing2
+  - RightRing3
+  - RightLittle1
+  - RightLittle2
+  - RightLittle3
+  - RightThumb1
+  - RightThumb2
+  - RightThumb3
+  - RightArmTwist
+  - RightElbowHelp
+  - RightShoulderHelp
+  - LeftUpperLeg
+  - LeftLowerLeg
+  - LeftFoot
+  - LeftToes
+  - LeftKneeHelp
+  - RightUpperLeg
+  - RightLowerLeg
+  - RightFoot
+  - RightToes
+  - RightKneeHelp
+  - LeftHipHelp
+  - RightHipHelp

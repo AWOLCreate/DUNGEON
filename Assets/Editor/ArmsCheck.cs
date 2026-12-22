@@ -178,8 +178,8 @@ public static class ArmsCheck
             steps.Enqueue(("sheet "+key,()=>{family=key;cell=0;rows.Clear();maxGap=0;worstAim=0;worstAt="";sheet=new Texture2D(W*Cols,H*6,TextureFormat.RGB24,false);
                 var px=sheet.GetPixels32();for(int i=0;i<px.Length;i++)px[i]=new Color32(30,30,34,255);sheet.SetPixels32(px);return true;},2));
             steps.Enqueue(("stance "+key,()=>{if(frames<20)return false;var h=me.GetComponent<WeaponHold>();
-                Ok(h && h.Path=="stance",$"{key}: held in a stance of its own ({(h?h.Path:"none")})");rows.Add("row 0: stance, guard"+(key=="Longbow"?", drawing, full draw":""));Measure("stance");Shot();return true;},40));
-            steps.Enqueue(("guard "+key,()=>{c.Guard(true);if(frames<12)return false;Measure("guard");Shot();c.Guard(false);return true;},30));
+                Ok(h && h.Path=="stance",$"{key}: held in a stance of its own ({(h?h.Path:"none")})");Ok(h && h.Bent<12,$"{key}: the hands run on from the forearms in the stance (bent {(h?h.Bent:0):0} degrees)");rows.Add("row 0: stance, guard"+(key=="Longbow"?", drawing, full draw":""));Measure("stance");Shot();return true;},40));
+            steps.Enqueue(("guard "+key,()=>{c.Guard(true);if(frames<12)return false;Measure("guard");{var h=me.GetComponent<WeaponHold>();Ok(h && h.Bent<12,$"{key}: ...and on guard (bent {(h?h.Bent:0):0} degrees)");}Shot();c.Guard(false);return true;},30));
             steps.Enqueue(("unguard "+key,()=>frames>12,15));
             if(key=="Longbow")
             {

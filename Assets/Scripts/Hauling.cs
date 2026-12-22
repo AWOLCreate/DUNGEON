@@ -70,7 +70,7 @@ public sealed class Hauling : MonoBehaviour
     {
         if(!Active){if(shown){Destroy(shown.gameObject);shown=null;}return;}
         if(!shown)shown=Show(Load.definition);
-        if(!chest){var a=GetComponentInChildren<Animator>();chest=a&&a.isHuman?a.GetBoneTransform(HumanBodyBones.Chest):transform;}
+        if(!chest){var a=LiveCharacterAnimation.Seen(this);chest=a&&a.isHuman?a.GetBoneTransform(HumanBodyBones.Chest):transform;}
         var f=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
         shown.SetPositionAndRotation(chest.position+f*.3f+Vector3.down*.12f,Quaternion.LookRotation(f,Vector3.up));
     }

@@ -115,8 +115,10 @@ public static class GuardBowCheck
         var live=p.GetComponentInChildren<LiveCharacterAnimation>();
         Debug.Log($"GUARDBOW note gait shield guard {(live!=null && live.Gait!=null?live.Gait.ShieldGuardShown:-1)} blend {c.Blend} anim {anim?.name} lHand {lHand?.name} {lHand.position} frame {Time.frameCount}");
         Check(offUp.y-offRest.y>.08f && offUp.z>=offRest.z-.02f,$"the shield hand comes up in front to guard (rise {offUp.y-offRest.y:0.00} m, forward {offUp.z-offRest.z:0.00} m)");
-        Check((mainUp-mainRest).magnitude<(swordUp-swordRest).magnitude*.5f,
-            $"the sword stays in its ready stance instead of blocking (sword hand moved {(mainUp-mainRest).magnitude:0.00} m, against {(swordUp-swordRest).magnitude:0.00} m for a sword guard)");
+        // Since the Halfway body the sword is drawn back to the side of the raised shield (its hilt stood in the board): it may go
+        // back and down, not up or forward as a guard does.
+        Check(mainUp.z<mainRest.z+.05f && mainUp.y<mainRest.y+.05f,
+            $"the sword stays in its ready stance instead of blocking (sword hand up {mainUp.y-mainRest.y:0.00} m, forward {mainUp.z-mainRest.z:0.00} m, against {(swordUp-swordRest).magnitude:0.00} m for a sword guard)");
         // The blow lands on the shield: the shield wears, the sword does not.
         var actor=new GameObject("GuardBow attacker").transform;
         actor.position=p.transform.position+p.transform.forward*2;

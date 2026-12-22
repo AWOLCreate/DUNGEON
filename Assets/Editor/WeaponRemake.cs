@@ -195,5 +195,52 @@ public static class WeaponRemake
         Debug.Log($"REMAKE {name}: {prefab} LOD0 {m0.triangles.Length/3} tris, LOD1 {m1.triangles.Length/3} tris");
         return true;
     }
-}
 
+    // What lies on the ground shows the model the hand holds. The remakes changed the held prefabs only, so a pickup built from
+    // the old meshes is given the held prefab itself, nested as the armory's pickups have it: a later change of model reaches both.
+    // The way it lies, its item and its weight stay as they were.
+    //   sp.ps1 ... -Method WeaponRemake.Drops
+    public static void Drops()
+    {
+        int checks=0,failures=0,changed=0;
+        void Ok(bool ok,string what){checks++;if(!ok)failures++;Debug.Log($"DROPS {(ok?"ok  ":"FAIL")} {what}");}
+        bool Remade(GameObject g)=>g.GetComponentsInChildren<MeshFilter>(true).Any(f=>f.sharedMesh && AssetDatabase.GetAssetPath(f.sharedMesh).StartsWith(Root+"/"));
+        foreach(var guid in AssetDatabase.FindAssets("t:ItemDefinition"))
+        {
+            var d=AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if(!d || !d.equippedModel || !d.worldPrefab || d.slot!=GearSlot.MainHand && d.slot!=GearSlot.OffHand || !Remade(d.equippedModel))continue;
+            string path=AssetDatabase.GetAssetPath(d.worldPrefab);
+            if(!AssetDatabase.GetDependencies(path,false).Contains(AssetDatabase.GetAssetPath(d.equippedModel)))
+            {
+                var root=PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var old=root.transform.Find("Model");
+                    // A plain parcel (the ward) has no model of its own: its boxes make way for one.
+                    var turn=old?old.localRotation:Quaternion.Euler(0,0,-90);int layer=root.layer;
+                    var gone=old?new List<GameObject>{old.gameObject}:root.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.gameObject!=root).Select(r=>r.gameObject).ToList();
+                    foreach(var g in gone)Object.DestroyImmediate(g);
+                    var show=(GameObject)PrefabUtility.InstantiatePrefab(d.equippedModel,root.transform);
+                    show.name="Model";show.layer=layer;
+                    show.transform.localPosition=Vector3.zero;show.transform.localRotation=turn;
+                    var seen=show.GetComponentsInChildren<MeshRenderer>().Where(r=>r.enabled && r.name!="LOD1").Select(r=>r.bounds).ToList();
+                    var all=seen[0];foreach(var b in seen)all.Encapsulate(b);
+                    show.transform.localPosition=root.transform.InverseTransformVector(root.transform.position-all.center);
+                    var box=root.GetComponent<BoxCollider>();
+                    if(box){box.center=Vector3.zero;box.size=Vector3.Max(all.size,new Vector3(.08f,.05f,.08f));}
+                    PrefabUtility.SaveAsPrefabAsset(root,path);changed++;
+                }
+                finally{PrefabUtility.UnloadPrefabContents(root);}
+            }
+            var now=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Ok(now && now==d.worldPrefab && now.GetComponent<LootItem>() && now.GetComponent<Rigidbody>() && now.GetComponent<Collider>(),$"{d.displayName}: still a pickup");
+            var shown=now.GetComponentsInChildren<MeshFilter>(true).Where(f=>f.GetComponent<MeshRenderer>() && f.GetComponent<MeshRenderer>().enabled).Select(f=>f.sharedMesh).ToHashSet();
+            var held=d.equippedModel.GetComponentsInChildren<MeshFilter>(true).Where(f=>f.GetComponent<MeshRenderer>() && f.GetComponent<MeshRenderer>().enabled).Select(f=>f.sharedMesh).ToHashSet();
+            Ok(shown.SetEquals(held),$"{d.displayName}: the ground shows the held model");
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log($"DROPS changed {changed} pickups");
+        Debug.Log($"DROPS results {checks} checks, {failures} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(failures>0?1:0);
+    }
+}

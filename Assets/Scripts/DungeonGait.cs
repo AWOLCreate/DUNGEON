@@ -433,6 +433,7 @@ public sealed class DungeonGait
         if(thinOff<=0)return;
         var grip=strikes.clips["Hand_GripX"].rotations;
         for(int i=arms[0][3]+1;i<joints.Length && fingers[i];i++)joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,grip[i],thinOff);
+        WeaponHold.OpenLeft(combat,carried);
     }
     // Both arms and hands as the two-handed hold left them, before any cast gesture is laid over (called between
     // WeaponHold.After and CombatController.AfterPose).
@@ -446,6 +447,8 @@ public sealed class DungeonGait
         var visual=animator.transform;
         var a=joints[arms[0][1]];var b=joints[arms[0][2]];var c=joints[arms[0][3]];
         float w=Mathf.SmoothStep(0,1,shieldGuardMix)*combat.Blend;
+        // The shield is taken up again where it is lifted to, by its own handle and with a straight wrist (WeaponHold.Bear).
+        if(WeaponHold.Lift(combat,visual.rotation*ShieldGuardRaise*w))return;
         var keep=c.rotation;
         WeaponHold.Reach(a,b,c,c.position+visual.rotation*ShieldGuardRaise*w,b.position-(a.position+c.position)*.5f);
         c.rotation=keep;

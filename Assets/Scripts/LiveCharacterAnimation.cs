@@ -25,6 +25,14 @@ public sealed class LiveCharacterAnimation : MonoBehaviour
     public bool IsRagdoll => dead;
     public int BodyCount => bodies.Count;
 
+    // The skeleton of the body that is seen. In some scenes the player also carries the older scene figure, undrawn and left standing
+    // where it was, and a plain search finds that one first: gear and holds would follow it instead of the body.
+    public static Animator Seen(Component on)
+    {
+        var owned=on.transform.Find("CharacterGroundOffset/AnimatedCharacterVisual");
+        var a=owned?owned.GetComponentInChildren<Animator>():null;
+        return a?a:on.GetComponentInChildren<Animator>();
+    }
     public static void Install(GameObject player)
     {
         if(player.GetComponent<LiveCharacterAnimation>())return;

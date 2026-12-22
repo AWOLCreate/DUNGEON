@@ -18,12 +18,13 @@ All in `LateUpdate`, after the Animator.
 |---|---|---|---|
 | 1 | Animator (interaction clips) | upper body only, blended in by `action` | pickup, carry, interact states |
 | 2 | `DungeonGait.Evaluate` (called by `LiveCharacterAnimation.LateUpdate`) | visual root yaw, pelvis position, every joint | always. Layers inside it, in order: locomotion, jump/land, stance, guard, strike (+aim, deep, charge), flinch/stagger, low posture and slide, whole-body strike, enter/leave blends, **free off-hand arm (new)**, **lean and cast body drive (new, replaces the old spine-only term)**, relaxed finger overlay, old-to-new hand shape carry, **relaxed fingers of a free off hand (new)**, finger limits including **the thumb-tip hinge (new)**, pelvis floor lift, planted-foot IK (`GroundedFeet`) |
-| 3 | `WeaponHold.After` | both arms | two-handed, paired and bow families only |
+| 3 | `WeaponHold.After` | both arms | every held weapon, bare fists and (called by `MeleeContact.Steady`) the shield arm |
 | 4 | `CombatController.AfterPose` | cast arm and fingers (`CastPose.Apply`), off-arm light carry and shield strap (`MeleeContact.Steady`) | casting; torch, lantern, shield |
 | 5 | `ClimbGesture.After` | arms | climbing |
 | 6 | `DungeonGait.LimitTips` (**new**, one call) | thumb tips only | always; holds the hinge after 4 and 5 |
 | later | `FirstPersonController.LateUpdate` | camera pitch and body yaw, from look input only | always |
 | 10900-10960 | `WornGear`, `WornLook`, `WornArmor` | worn items, not bones | always |
+| 10910 | `JointFollow` | both Shoulders, UpperArms and LowerArms, the Hands only to keep them in place, ten helper bones | always; helpers only when dead |
 | 11000 | `FirstPersonViewModel` | its own proxy arm bones (a copy placed against the camera) | first person |
 
 `HumanoidPoseDriver` is legacy and disabled. Death hands the body to the ragdoll.

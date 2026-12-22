@@ -42,7 +42,8 @@ public static partial class RigCheck
             float haftTilt=haft?Vector3.Angle(haft.up,Vector3.up):90;haftTilt=Mathf.Min(haftTilt,180-haftTilt);
             float offWrist=FromHips("LeftHand").y;
             Note($"more off-hand staff held: left fingers {lr.curlL:F0} closed, offWrist {offWrist:F2} m above the pelvis, haft {haftTilt:F0} degrees from upright; main hand fingers {lr.curlR:F0}");
-            Ok(haft && lr.curlL>115 && offWrist>.15f && haftTilt<40,$"a staff carried only in the off hand is held: closed hand ({lr.curlL:F0}), raised ({offWrist:F2} m above the pelvis), upright within {haftTilt:F0} degrees");
+            float asks=Closed(115,haft,staffDef,true);
+            Ok(haft && lr.curlL>asks && offWrist>.15f && haftTilt<40,$"a staff carried only in the off hand is held: closed hand ({lr.curlL:F0}; this haft asks {asks:F0} or more), raised ({offWrist:F2} m above the pelvis), upright within {haftTilt:F0} degrees");
             Ok(lr.curlR<=115,$"and the main hand beside it is free and relaxed (fingers {lr.curlR:F0} closed)");
             Shots("More_OffHandStaff");
             AbilityCaster.AnyScene=true;
@@ -62,7 +63,7 @@ public static partial class RigCheck
             if(c.Request(false))while(c.Attack!=null){blow=c.Attack.clip;mainReach=Mathf.Max(mainReach,(FromHips("RightHand")-mainRest).magnitude);offReach=Mathf.Max(offReach,(FromHips("LeftHand")-offRest).magnitude);offGrip=Mathf.Min(offGrip,Curl("Left"));yield return null;}
             // With the off hand holding something the bare-handed combination opens with the free main hand.
             Note($"more strike with an off-hand staff ({blow}): main hand travels {mainReach:F2} m, staff hand {offReach:F2} m, staff hand fingers never under {offGrip:F0}");
-            Ok(blow!="Jab" && mainReach>.2f && mainReach>offReach && offGrip>115,$"the first blow comes from the free main hand ({blow}: it travels {mainReach:F2} m, the staff hand {offReach:F2} m) and the off hand keeps its hold (fingers never under {offGrip:F0})");
+            Ok(blow!="Jab" && mainReach>.2f && mainReach>offReach && offGrip>asks,$"the first blow comes from the free main hand ({blow}: it travels {mainReach:F2} m, the staff hand {offReach:F2} m) and the off hand keeps its hold (fingers never under {offGrip:F0})");
             // And it goes on with the main hand: the second blow of the combination.
             string second="-";float secondReach=0,secondOff=0;
             if(c.Request(false))

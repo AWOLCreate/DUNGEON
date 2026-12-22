@@ -61,241 +61,232 @@
  ],
  "pieces": {
   "TravelerChest": {
-   "tris": 14180,
+   "tris": 10134,
    "materials": [
     "ArmourLinen",
     "ArmourWool",
+    "ArmourDarkLeather",
     "ArmourLeather",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
+    "ArmourIron"
+   ]
   },
   "TravelerArms": {
-   "tris": 13484,
+   "tris": 6512,
    "materials": [
     "ArmourLinen",
     "ArmourWool",
     "ArmourLeather",
     "ArmourDarkLeather"
-   ],
-   "rigid": false
+   ]
   },
   "TravelerLegs": {
-   "tris": 10648,
+   "tris": 6818,
    "materials": [
     "ArmourWool",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
-  },
-  "TravelerFeet": {
-   "tris": 8280,
-   "materials": [
     "ArmourLeather",
     "ArmourDarkLeather"
-   ],
-   "rigid": false
+   ]
+  },
+  "TravelerFeet": {
+   "tris": 4752,
+   "materials": [
+    "ArmourLeather",
+    "ArmourDarkLeather",
+    "ArmourIron"
+   ]
   },
   "ApprenticeChest": {
-   "tris": 17000,
+   "tris": 16484,
    "materials": [
     "ArmourRobe",
     "ArmourRobeTrim",
     "ArmourRope"
-   ],
-   "rigid": false
+   ]
   },
   "ApprenticeArms": {
-   "tris": 10564,
+   "tris": 5360,
    "materials": [
     "ArmourRobe",
-    "ArmourRobeTrim"
-   ],
-   "rigid": false
+    "ArmourRobeTrim",
+    "ArmourWool"
+   ]
   },
   "ApprenticeLegs": {
-   "tris": 10644,
+   "tris": 6538,
    "materials": [
-    "ArmourWool",
     "ArmourWool"
-   ],
-   "rigid": false
+   ]
   },
   "ApprenticeFeet": {
-   "tris": 7456,
+   "tris": 2684,
    "materials": [
-    "ArmourWool",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
+    "ArmourRobe",
+    "ArmourDarkLeather",
+    "ArmourRobeTrim"
+   ]
   },
   "LeatherHead": {
-   "tris": 6440,
+   "tris": 7796,
    "materials": [
     "ArmourLeather",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
+    "ArmourDarkLeather",
+    "ArmourIron"
+   ]
   },
   "LeatherChest": {
-   "tris": 14460,
+   "tris": 18454,
    "materials": [
     "ArmourLeather",
     "ArmourDarkLeather",
     "ArmourIron"
-   ],
-   "rigid": false
+   ]
   },
   "LeatherArms": {
-   "tris": 5344,
+   "tris": 7134,
    "materials": [
     "ArmourLeather",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
-  },
-  "LeatherLegs": {
-   "tris": 10740,
-   "materials": [
-    "ArmourLeather",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
-  },
-  "LeatherFeet": {
-   "tris": 9104,
-   "materials": [
     "ArmourDarkLeather",
     "ArmourIron"
-   ],
-   "rigid": false
+   ]
+  },
+  "LeatherLegs": {
+   "tris": 9596,
+   "materials": [
+    "ArmourLeather",
+    "ArmourDarkLeather"
+   ]
+  },
+  "LeatherFeet": {
+   "tris": 5740,
+   "materials": [
+    "ArmourDarkLeather",
+    "ArmourLeather",
+    "ArmourIron"
+   ]
   },
   "PaddedHead": {
-   "tris": 10976,
+   "tris": 8172,
    "materials": [
     "ArmourPadded",
     "ArmourPaddedSeam"
-   ],
-   "rigid": false
+   ]
   },
   "PaddedChest": {
-   "tris": 13624,
+   "tris": 19598,
    "materials": [
     "ArmourPadded",
-    "ArmourPaddedSeam"
-   ],
-   "rigid": false
+    "ArmourPaddedSeam",
+    "ArmourDarkLeather",
+    "ArmourIron"
+   ]
   },
   "PaddedArms": {
-   "tris": 10492,
+   "tris": 5106,
    "materials": [
     "ArmourPadded",
     "ArmourPaddedSeam"
-   ],
-   "rigid": false
+   ]
   },
   "PaddedLegs": {
-   "tris": 10504,
+   "tris": 9658,
    "materials": [
-    "ArmourPadded",
-    "ArmourPaddedSeam"
-   ],
-   "rigid": false
+    "ArmourPaddedSeam",
+    "ArmourPadded"
+   ]
   },
   "PaddedFeet": {
-   "tris": 8308,
+   "tris": 4160,
    "materials": [
     "ArmourDarkLeather",
     "ArmourLeather"
-   ],
-   "rigid": false
+   ]
   },
   "ChainmailHead": {
-   "tris": 11012,
-   "materials": [
-    "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": false
-  },
-  "ChainmailChest": {
-   "tris": 17032,
+   "tris": 9800,
    "materials": [
     "ArmourChain",
     "ArmourIron",
-    "ArmourDarkLeather"
-   ],
-   "rigid": false
+    "ArmourPlate"
+   ]
+  },
+  "ChainmailChest": {
+   "tris": 14428,
+   "materials": [
+    "ArmourChain",
+    "ArmourIron",
+    "ArmourDarkLeather",
+    "ArmourPlate"
+   ]
   },
   "ChainmailArms": {
-   "tris": 10400,
+   "tris": 6648,
    "materials": [
     "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": false
+    "ArmourIron",
+    "ArmourDarkLeather",
+    "ArmourLeather"
+   ]
   },
   "ChainmailLegs": {
-   "tris": 10656,
+   "tris": 10452,
    "materials": [
     "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": false
+    "ArmourIron",
+    "ArmourPlate",
+    "ArmourDarkLeather"
+   ]
   },
   "ChainmailFeet": {
-   "tris": 8268,
+   "tris": 8332,
    "materials": [
     "ArmourDarkLeather",
-    "ArmourIron"
-   ],
-   "rigid": false
+    "ArmourLeather",
+    "ArmourIron",
+    "ArmourPlate"
+   ]
   },
   "IronPlateHead": {
-   "tris": 7608,
+   "tris": 4328,
    "materials": [
     "ArmourPlate",
-    "ArmourPlateEdge"
-   ],
-   "rigid": true
+    "ArmourPlateEdge",
+    "ArmourDarkLeather",
+    "ArmourIron"
+   ]
   },
   "IronPlateChest": {
-   "tris": 44880,
+   "tris": 33738,
    "materials": [
-    "ArmourPlate",
-    "ArmourPlateEdge",
     "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": true
-  },
-  "IronPlateArms": {
-   "tris": 21746,
-   "materials": [
-    "ArmourPlate",
-    "ArmourPlateEdge",
-    "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": true
-  },
-  "IronPlateLegs": {
-   "tris": 32104,
-   "materials": [
-    "ArmourPlate",
-    "ArmourPlateEdge",
-    "ArmourChain",
-    "ArmourIron"
-   ],
-   "rigid": true
-  },
-  "IronPlateFeet": {
-   "tris": 9604,
-   "materials": [
     "ArmourPlate",
     "ArmourPlateEdge"
-   ],
-   "rigid": true
+   ]
+  },
+  "IronPlateArms": {
+   "tris": 14230,
+   "materials": [
+    "ArmourChain",
+    "ArmourPlate",
+    "ArmourPlateEdge",
+    "ArmourDarkLeather"
+   ]
+  },
+  "IronPlateLegs": {
+   "tris": 18930,
+   "materials": [
+    "ArmourChain",
+    "ArmourPlate",
+    "ArmourPlateEdge"
+   ]
+  },
+  "IronPlateFeet": {
+   "tris": 15412,
+   "materials": [
+    "ArmourDarkLeather",
+    "ArmourIron",
+    "ArmourPlate",
+    "ArmourPlateEdge"
+   ]
   }
  }
 }

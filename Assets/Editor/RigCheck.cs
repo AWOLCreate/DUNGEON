@@ -194,6 +194,9 @@ public static partial class RigCheck
         var swing=dev*Quaternion.Inverse(twist);
         return (2*Mathf.Atan2(Vector3.Dot(new Vector3(twist.x,twist.y,twist.z),h),twist.w)*Mathf.Rad2Deg,Quaternion.Angle(Quaternion.identity,swing));
     }
+    // How far a hand closes round a haft: what a thin one asks, less the share GripSeat opens the fingers by for a thick one
+    // (2026-12-22: the skin rests on the haft now; a fist closed as on a thin haft had its fingers inside the wood).
+    static float Closed(float thin,Transform model,ItemDefinition w,bool left)=>model && w?thin*(1-GripSeat.Opening(left?GripSeat.Of(w).left:GripSeat.Of(w).right).x):thin;
     // Mean over the four fingers of how far each is closed (knuckle + middle + tip joint, degrees).
     static float Curl(string side)
     {
@@ -339,12 +342,14 @@ public static partial class RigCheck
             ("SwordAfterGreatsword","Loadout/Wayfarer",null,true,1.2f),
         };
         var reads=new Dictionary<string,HandRead>();
+        float offAsks=120;
         foreach(var k in cases)
         {
             Place();
             foreach(var _ in Wield(k.main,k.off))yield return null;
             foreach(var _ in Seconds(k.wait))yield return null;
             var r=reads[k.name]=Read();
+            if(k.name=="Greatsword")offAsks=Closed(120,c.Contact?.Model,c.Weapon,true);
             Note($"hands {k.name} standing {r}");
             Shots("Hands_"+k.name);
             Intact("holding "+k.name);
@@ -403,7 +408,8 @@ public static partial class RigCheck
                 var o=CastingContext.HandsOf(c);
                 Ok(o.offFree && !o.off,$"{k.name}: the contract reports the off hand free ({o})");
                 Ok(r.curlL>=20 && r.curlL<=115,$"{k.name}: the empty off hand is relaxed and slightly curled, not gripping (fingers {r.curlL:F0} closed; a grip is about 150, relaxed 20-115)");
-                Ok(r.curlR>r.curlL+30,$"{k.name}: the weapon hand grips ({r.curlR:F0}) and the empty hand does not ({r.curlL:F0})");
+                float round=Closed(115,c.Contact?.Model,c.Weapon,false);
+                Ok(r.curlR>(round<115?round:r.curlL+30),$"{k.name}: the weapon hand grips ({r.curlR:F0}; this haft asks {round:F0} or more) and the empty hand does not ({r.curlL:F0})");
                 float swing=reads[k.name+".swing"].curlL,bare=reads["Unarmed.swing"].curlL;
                 Ok(swing>=bare*.5f,$"{k.name}: the empty off hand swings with the run ({swing:F3} m fore and aft; bare-handed {bare:F3} m)");
                 Ok(!InView(r.view),$"{k.name}: standing, the first-person view shows no empty fist held up (left wrist at ({r.view.x:F2},{r.view.y:F2}) of the screen)");
@@ -450,7 +456,7 @@ public static partial class RigCheck
         // Occupied off hands keep their hold.
         Ok(reads["SwordShield"].curlL>120,$"a shield is gripped (fingers {reads["SwordShield"].curlL:F0} closed)");
         Ok(reads["SwordTorch"].curlL>80,$"a torch is gripped (fingers {reads["SwordTorch"].curlL:F0} closed)");
-        Ok(reads["Greatsword"].curlL>120,$"the off hand grips a two-handed haft (fingers {reads["Greatsword"].curlL:F0} closed)");
+        Ok(reads["Greatsword"].curlL>offAsks,$"the off hand grips a two-handed haft (fingers {reads["Greatsword"].curlL:F0} closed; this haft asks {offAsks:F0} or more)");
         // A free-hand cast with a sword: the empty hand does the casting.
         Place();
         foreach(var _ in Wield("Loadout/Wayfarer",null))yield return null;
@@ -646,7 +652,8 @@ public static partial class RigCheck
     sealed class ViewLog
     {
         public readonly List<string> rows=new(){"t,pitch,yaw,roll,fx,fy,fz,bodyYaw,chestYaw,chestPitch,px,py,pz"};
-        public float pitchSpan,yawSpan,roll,eyeShift,chest,travel;
+        public float pitchSpan,yawSpan,roll,eyeShift,chest,travel,pitchLeft,pitchPace;
+        float lastPitch,lastTime;
         float p0,y0;Vector3 eye0,start;bool begun;
         public void Add(Camera cam)
         {
@@ -659,6 +666,10 @@ public static partial class RigCheck
             float chestPitch=Torso().x;
             if(!begun){begun=true;p0=pitch;y0=yaw;eye0=eye;start=p.transform.position;}
             pitchSpan=Mathf.Max(pitchSpan,Mathf.Abs(Mathf.DeltaAngle(p0,pitch)));
+            // How far the view still is from where it began, and the fastest it was moved (degrees a second).
+            pitchLeft=Mathf.Abs(Mathf.DeltaAngle(p0,pitch));
+            if(lastTime>0 && Time.time>lastTime)pitchPace=Mathf.Max(pitchPace,Mathf.Abs(Mathf.DeltaAngle(lastPitch,pitch))/(Time.time-lastTime));
+            lastPitch=pitch;lastTime=Time.time;
             yawSpan=Mathf.Max(yawSpan,Mathf.Abs(Mathf.DeltaAngle(y0,yaw)));
             this.roll=Mathf.Max(this.roll,Mathf.Abs(roll));
             eyeShift=Mathf.Max(eyeShift,(eye-eye0).magnitude);
@@ -767,7 +778,7 @@ public static partial class RigCheck
             Place();
             yield return null;
             var log=new ViewLog();
-            bool begun=c.Execute();bool shot=false;
+            bool begun=c.Execute();bool shot=false;float lookDown=c.Form.lookDown;
             var move=c.Attack;
             float t0=Time.time;
             while(Time.time<t0+2f)
@@ -779,7 +790,10 @@ public static partial class RigCheck
             log.Save("View_Execution");
             Note($"view execution: begun {begun} ({(move!=null?move.id:"-")}), creature dead {prey.Life.IsDead}, executions {c.Executions}; "+log.Text);
             Ok(begun && prey.Life.IsDead && c.Executions>=1,"the execution is the real one: it begins, connects and ends the creature");
-            Ok(log.pitchSpan<.01f && log.yawSpan<.01f && log.roll<.01f && log.eyeShift<.002f,"execution: no forced look, cut, roll or shake ("+log.Text+")");
+            // The person's brief of 2026-12-21 asks for the view to be guided softly to the execution point with a slight dip, and given
+            // back: that lean and dip are allowed, no more, never as a cut, and nothing of them may be left.
+            float allowed=8+lookDown+ExecutionRules.Live.viewDip;
+            Ok(log.pitchSpan<=allowed && log.pitchLeft<.05f && log.pitchPace<60 && log.yawSpan<.01f && log.roll<.01f && log.eyeShift<.002f,$"execution: the view leans toward the body and is given back whole ({log.pitchSpan:F1} degrees at most, {log.pitchLeft:F3} left, {log.pitchPace:F0} degrees a second at most), no cut, roll or shake ("+log.Text+")");
             if(prey)Object.Destroy(prey.gameObject);
         }
         foreach(var _ in Rest())yield return null;
