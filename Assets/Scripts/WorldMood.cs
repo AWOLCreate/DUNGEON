@@ -269,7 +269,8 @@ public sealed class WorldMood : MonoBehaviour
         RenderSettings.ambientMode=AmbientMode.Trilight;
         float dark=Mathf.Lerp(1,Darkness,shade);
         Color A(Color c)=>Color.Lerp(c,Floor(c,dark),shade);
-        RenderSettings.ambientSkyColor=A(m.sky);RenderSettings.ambientEquatorColor=A(m.equator);RenderSettings.ambientGroundColor=A(m.ground);
+        // In the throne hall the light among its stones is measured, and falls on whoever stands there too.
+        RenderSettings.ambientSkyColor=ThroneHall.Lend(A(m.sky),0);RenderSettings.ambientEquatorColor=ThroneHall.Lend(A(m.equator),1);RenderSettings.ambientGroundColor=ThroneHall.Lend(A(m.ground),2);
         RenderSettings.fog=m.fogDensity>0;RenderSettings.fogColor=Color.Lerp(m.fog,m.fog*dark*.8f,shade);RenderSettings.fogDensity=m.fogDensity*Mathf.Lerp(1,1.8f,shade);
         // Sky reflections would light the stone from nowhere underground.
         RenderSettings.reflectionIntensity=Mathf.Lerp(1,dark*.5f,shade);

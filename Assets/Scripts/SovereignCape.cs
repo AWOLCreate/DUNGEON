@@ -33,12 +33,13 @@ public sealed class SovereignCape : MonoBehaviour
     [Tooltip("How much longer than the model the lower half is, to trail on the floor behind him.")] [Range(1,1.5f)] public float train=1.16f;
     [Tooltip("How hard the air holds the sheet. Higher: slower, wider billows.")] [Range(0,12)] public float sail=1.7f;
     [Range(0,3)] public float drag=.25f;
+    [Tooltip("How much of his own way over the floor it is simply carried along: the rest it feels.")] [Range(0,1)] public float carried=0;
     public float gravity=9.8f;
     [Tooltip("Metres a second of moving air: at rest, and once he is unbound.")] public float draught=1.1f,storm=3.0f;
     [Range(1,12)] public int passes=5;
     const float Tick=1f/120;
     KistaSovereign king;Transform bone,root,neck;Transform[] limbs;
-    Transform[] nodes;float left,floorAt,clock,wind,size=1;Vector3 stood;Quaternion faced;bool laid;
+    Transform[] nodes;float left,floorAt,clock,wind,size=1;Vector3 stood,owed;Quaternion faced;bool laid;
     NativeArray<float3> at,was,push,pinWas,pinNow,webWas,webNow;NativeArray<int2> tie;NativeArray<float2> give;NativeArray<float> length,tether,room,floor,depth,told;
     NativeArray<quaternion> face;NativeArray<Solid> solid;
     // For the trials.
@@ -78,7 +79,7 @@ public sealed class SovereignCape : MonoBehaviour
             var p=form.Find(solids[i]);limbs[i]=m.Joint(solids[i]);
             // A heel is narrower than the weave is wide: the mantle keeps far enough off it not to be pierced between two points.
             bool blade=solids[i]=="Sword",heel=!fore && (solids[i].StartsWith("Foot") || solids[i].StartsWith("Shin"));
-            solid[i]=new Solid{min=p.min,cell=p.cell,n=p.n,from=p.from,more=blade?.05f:heel?.07f:0,most=blade?.03f:.07f};
+            solid[i]=new Solid{min=p.min,cell=p.cell,n=p.n,from=p.from,more=blade?.05f:heel?.07f:0,most=blade?.03f:fore?.10f:.07f};
         }
         Weave();
         var r=GetComponent<SkinnedMeshRenderer>();r.sharedMesh=live;r.bones=nodes;r.rootBone=root;r.updateWhenOffscreen=true;
@@ -102,6 +103,12 @@ public sealed class SovereignCape : MonoBehaviour
             int i=r*across+c,j=r2*across+c2;
             ties.Add(new int2(i,j));l.Add(Vector3.Distance(rest[i],rest[j])*size*(r==r2?1:Stretch(r2)));g.Add(new float2(pull,gather));
         }
+        // Two points that may come no nearer to each other than this share of their distance.
+        void Keep(int c,int r,int c2,int r2,float least)
+        {
+            if(c2<0 || c2>=across || r2>=down)return;
+            int i=r*across+c,j=r2*across+c2;ties.Add(new int2(i,j));l.Add(Vector3.Distance(rest[i],rest[j])*size*(r==r2?1:Stretch(r2))*least);g.Add(new float2(0,.45f));
+        }
         for(int r=0;r<down;r++)for(int c=0;c<across;c++)
         {
             // Down its length it gathers almost freely: when he drops to a knee it sinks with him, a stiff sheet would be thrown up behind him.
@@ -109,6 +116,9 @@ public sealed class SovereignCape : MonoBehaviour
             Tie(c,r,c+1,r+1,.30f,.12f);Tie(c,r,c-1,r+1,.30f,.12f);
             // Stiffness against folding: heavy velvet, a lining and a gold hem, not silk.
             Tie(c,r,c,r+2,.10f,.08f);Tie(c,r,c+2,r,.10f,.14f);
+            // The fall at his belt is brocade on canvas, as stiff as a carpet: it bends over a thigh, but it never folds in two or
+            // rolls itself up, however fast he drops.
+            if(fore){Keep(c,r,c,r+2,.93f);Keep(c,r,c,r+4,.80f);Keep(c,r,c,r+7,.66f);Keep(c,r,c+2,r,.93f);if(c==0)Keep(0,r,across-1,r,.84f);}
         }
         tie=new(ties.ToArray(),Allocator.Persistent);length=new(l.ToArray(),Allocator.Persistent);give=new(g.ToArray(),Allocator.Persistent);
         for(int c=0;c<across;c++)for(int r=1;r<down;r++)
@@ -120,7 +130,7 @@ public sealed class SovereignCape : MonoBehaviour
         if(nodes==null)return;
         var to=bone.localToWorldMatrix*hanger.inverse;
         for(int i=0;i<at.Length;i++)at[i]=was[i]=to.MultiplyPoint3x4(rest[i]);
-        stood=king.transform.position;faced=king.transform.rotation;floorAt=-1;laid=true;Ground();Pose(true);
+        stood=king.transform.position;owed=Vector3.zero;faced=king.transform.rotation;floorAt=-1;laid=true;Ground();Pose(true);
         for(int i=0;i<20;i++)Run(12);
         Show();
     }
@@ -135,6 +145,7 @@ public sealed class SovereignCape : MonoBehaviour
             for(int i=0;i<at.Length;i++){at[i]=here+spin*((Vector3)at[i]-stood);was[i]=here+spin*((Vector3)was[i]-stood);}
             floorAt=-1;
         }
+        else owed+=here-stood;
         stood=here;faced=king.transform.rotation;
         // Long fallen, or far from anyone: it lies still.
         if(king.Life.IsDead && king.Age>14)return;
@@ -167,10 +178,10 @@ public sealed class SovereignCape : MonoBehaviour
         new Weaving
         {
             across=across,down=down,held=across*held,steps=steps,passes=passes,tick=Tick,clock=clock,wind=wind,gravity=gravity,sail=sail,drag=drag,size=size,fore=fore,
-            ahead=fwd,side=Vector3.Cross(Vector3.up,fwd),hip=root.position,neck=root.position+line,seat=king.Phase=="Throne"?.62f:0,
+            carry=owed*((fore && king.Airborne?1:carried)/steps),ahead=fwd,side=Vector3.Cross(Vector3.up,fwd),hip=root.position,neck=root.position+line,seat=king.Phase=="Throne"?.62f:0,
             at=at,was=was,push=push,face=face,told=told,pinWas=pinWas,pinNow=pinNow,webWas=webWas,webNow=webNow,tie=tie,length=length,give=give,tether=tether,room=room,floor=floor,solid=solid,depth=depth
         }.Run();
-        clock+=steps*Tick;
+        clock+=steps*Tick;owed=Vector3.zero;
     }
     // The stone under each strip of the hem: he stands on stairs as well as on the floor.
     void Ground()
@@ -205,7 +216,7 @@ public sealed class SovereignCape : MonoBehaviour
     struct Weaving:IJob
     {
         public int across,down,held,steps,passes;public float tick,clock,wind,gravity,sail,drag,size,seat;public bool fore;
-        public float3 ahead,side,hip,neck;
+        public float3 ahead,side,hip,neck,carry;
         public NativeArray<float3> at,was,push;public NativeArray<quaternion> face;public NativeArray<float> told;
         [ReadOnly] public NativeArray<float3> pinWas,pinNow,webWas,webNow;[ReadOnly] public NativeArray<int2> tie;[ReadOnly] public NativeArray<float2> give;
         [ReadOnly] public NativeArray<float> length,tether,room,floor,depth;[ReadOnly] public NativeArray<Solid> solid;
@@ -215,6 +226,7 @@ public sealed class SovereignCape : MonoBehaviour
             for(int s=0;s<steps;s++)
             {
                 float part=(s+1f)/steps;clock+=tick;
+                if(math.any(carry!=0))for(int i=held;i<at.Length;i++){at[i]+=carry;was[i]+=carry;}
                 Air(up);
                 for(int i=held;i<at.Length;i++)
                 {
@@ -222,6 +234,13 @@ public sealed class SovereignCape : MonoBehaviour
                     at[i]=now+go*.9965f+push[i]*(tick*tick);was[i]=now;
                 }
                 for(int i=0;i<held;i++)at[i]=was[i]=math.lerp(pinWas[i],pinNow[i],part);
+                // The fall is heavy: whatever strikes it from below, it is soon back where it lies straight out from his belt, or on
+                // his thigh when that is higher.
+                if(fore)for(int i=held;i<at.Length;i++)
+                {
+                    var p=at[i];var belt=at[held-across+i%across];float drop=math.min(p.y-belt.y-.10f*math.length(p-belt),.045f*size);
+                    if(drop>0){p.y-=drop;at[i]=p;p=was[i];p.y=math.max(p.y-drop,at[i].y);was[i]=p;}
+                }
                 for(int k=0;k<passes;k++)
                 {
                     Pull((k&1)==0);
@@ -324,8 +343,6 @@ public sealed class SovereignCape : MonoBehaviour
                     // The fall stays before him and between his knees.
                     if(before<.16f*size)p+=ahead*(.16f*size-before);
                     if(math.abs(wide)>.62f*size)p-=side*(wide-math.sign(wide)*.62f*size);
-                    // It is heavy: whatever strikes it from below, it does not fly up over his belt.
-                    if(p.y>hip.y+.12f*size)p.y=hip.y+.12f*size;
                 }
                 else
                 {

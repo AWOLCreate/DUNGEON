@@ -11,6 +11,8 @@ Shader "Dungeon/Royal Flame"
         [NoScaleOffset] _Map("Clouds (green)",2D)="gray"{}
         _Shape("Tongues per metre, rise, bite, softness",Vector)=(1,1,1,.3)
         _Ends("Fades over the first and last metres of u",Vector)=(0,.1,3.3,3.4)
+        _Seed("Which fire it is; below nought: by where it stands",Float)=-1
+        _Near("Thin before the eye: from, to",Vector)=(.3,1.5,0,0)
     }
     SubShader
     {
@@ -29,15 +31,15 @@ Shader "Dungeon/Royal Flame"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_Map);SAMPLER(sampler_Map);
             CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor,_Core,_Body,_Rim;float4 _Shape,_Ends;
+                half4 _BaseColor,_Core,_Body,_Rim;float4 _Shape,_Ends,_Near;float _Seed;
             CBUFFER_END
             struct Input{float4 position:POSITION;float2 uv:TEXCOORD0;half4 paint:COLOR;UNITY_VERTEX_INPUT_INSTANCE_ID};
-            struct Vary{float4 clip:SV_POSITION;float2 uv:TEXCOORD0;half weight:TEXCOORD1;float fog:TEXCOORD2;float seed:TEXCOORD3;UNITY_VERTEX_OUTPUT_STEREO};
+            struct Vary{float4 clip:SV_POSITION;float2 uv:TEXCOORD0;half weight:TEXCOORD1;float fog:TEXCOORD2;float seed:TEXCOORD3;float3 at:TEXCOORD4;UNITY_VERTEX_OUTPUT_STEREO};
             Vary Vert(Input i)
             {
                 Vary o;UNITY_SETUP_INSTANCE_ID(i);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float3 w=TransformObjectToWorld(i.position.xyz);o.clip=TransformWorldToHClip(w);o.uv=i.uv;o.weight=i.paint.r;o.fog=ComputeFogFactor(o.clip.z);
-                float3 at=GetObjectToWorldMatrix()._m03_m13_m23;o.seed=frac(dot(at,float3(.37,.11,.53)));return o;
+                float3 w=TransformObjectToWorld(i.position.xyz);o.clip=TransformWorldToHClip(w);o.uv=i.uv;o.weight=i.paint.r;o.at=w;o.fog=ComputeFogFactor(o.clip.z);
+                float3 at=GetObjectToWorldMatrix()._m03_m13_m23;o.seed=_Seed<0?frac(dot(at,float3(.37,.11,.53))):_Seed;return o;
             }
             half4 Frag(Vary i):SV_Target
             {
@@ -54,7 +56,7 @@ Shader "Dungeon/Royal Flame"
                 half root=exp(-v*13);
                 half3 c=lerp(_Rim.rgb,_Body.rgb,fire*saturate(left*left*1.5))*fire*(.55+.9*saturate(.5+CLOUD(p*float2(4.6,.55)+float2(.8,-t*1.5))*1.6));c+=_Core.rgb*root*(.35+.65*saturate(high*1.4));
                 half ends=smoothstep(_Ends.x,_Ends.y,i.uv.x)*(1-smoothstep(_Ends.z,_Ends.w,i.uv.x));
-                c*=i.weight*ends*_BaseColor.rgb*_BaseColor.a;
+                c*=i.weight*ends*smoothstep(_Near.x,_Near.y,distance(i.at,GetCurrentViewPosition()))*_BaseColor.rgb*_BaseColor.a;
                 // Far off it is lost in the air of the hall like anything else.
                 return half4(MixFogColor(c,half3(0,0,0),i.fog),0);
             }

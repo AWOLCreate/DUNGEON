@@ -43,6 +43,11 @@ public static class ThroneHallLook
         look.Add<Tonemapping>(true).mode.Override(TonemappingMode.Neutral);var b=look.Add<Bloom>(true);b.intensity.Override(m.bloom);b.threshold.Override(1.05f);b.scatter.Override(.68f);
         var c=look.Add<ColorAdjustments>(true);c.contrast.Override(m.contrast);c.saturation.Override(m.saturation);c.colorFilter.Override(m.filter);c.postExposure.Override(m.exposure+(bright-.5f)*1.2f+float.Parse(Arg("-exposure","0")));var v=look.Add<Vignette>(true);v.intensity.Override(m.vignette);v.color.Override(m.vignetteTint);v.smoothness.Override(.42f);
         var room=new GameObject("Hall").transform;var watch=System.Diagnostics.Stopwatch.StartNew();var hall=ThroneHall.Raise(room);Debug.Log($"HALL raised in {watch.ElapsedMilliseconds} ms, {room.childCount} children, {hall.lamps.Count} lamps");
+        if(!Has("-unlent"))
+        {
+            RenderSettings.ambientSkyColor=ThroneHall.Lend(Dim(m.sky),0);RenderSettings.ambientEquatorColor=ThroneHall.Lend(Dim(m.equator),1);RenderSettings.ambientGroundColor=ThroneHall.Lend(Dim(m.ground),2);
+            var seen=new Color[3];RenderSettings.ambientProbe.Evaluate(new[]{Vector3.up,Vector3.right,Vector3.down},seen);Debug.Log($"HALL lends {ThroneHall.Lent[0].linear} {ThroneHall.Lent[1].linear} {ThroneHall.Lent[2].linear}, bodies take {seen[0]} {seen[1]} {seen[2]}");
+        }
         if(Arg("-king","")!="")
         {
             var king=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Kista/Armour.prefab"));king.transform.position=To(Arg("-king",""));king.transform.rotation=Quaternion.Euler(0,float.Parse(Arg("-turn","180")),0);

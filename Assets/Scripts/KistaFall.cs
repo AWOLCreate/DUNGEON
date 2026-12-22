@@ -40,7 +40,7 @@ public sealed partial class KistaSovereign
             LightOut=true;
             if(light.Unbound)
             {
-                HuntCue.Burst(Chest,new Color(.4f,.78f,1),30,Vector3.up*.5f);SpellVisual.Wave(transform.position,new Color(.4f,.78f,1),7,1.4f);
+                HuntCue.Burst(Chest,new Color(.4f,.78f,1),30,Vector3.up*.5f);RoyalBloom.Run(transform.position+Vector3.up*.03f,.5f,7,1.4f,.8f,1);
                 AudioCuePlayer.Play("Fracture",transform.position,Bus.World,.6f);
             }
             light.Out();
