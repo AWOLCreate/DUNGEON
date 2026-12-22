@@ -633,12 +633,13 @@ public static class FirstPersonCheck
             var model=c.Contact?.Model;var copy=model?Copy(view,model):null;string n=Named(k);
             if(!copy){Note(n+": nothing in the hand");continue;}
             var g=Grip(c.Weapon,model);if(!g.handle){Note(n+": no handle");continue;}
-            var h=view.Held;var most=new float[2,5];var at=new string[2,5];for(int i=0;i<10;i++)most[i/5,i%5]=-1;
+            var h=view.Held;var most=new float[2,5];var at=new string[2,5];var sunk=new float[]{1,1};var sunkAt=new string[2];for(int i=0;i<10;i++)most[i/5,i%5]=-1;
             void Look(string when)
             {
                 for(int side=h.joined && !h.bow?0:1;side<2;side++)for(int d=0;d<5;d++)
                 {
                     float o=Off(view.Arms.Of(side),d,copy,g);if(o>most[side,d]){most[side,d]=o;at[side,d]=when;}
+                    if(d==0 && o<sunk[side]){sunk[side]=o;sunkAt[side]=when;}
                 }
             }
             Look("ready");var b=view.Arms;
@@ -655,6 +656,7 @@ public static class FirstPersonCheck
             }
             for(int side=h.joined && !h.bow?0:1;side<2;side++)
             {
+                Note($"{n} {(side==0?"left":"right")} thumb at its deepest {sunk[side]*1000:0} mm at {sunkAt[side]}, furthest {most[side,0]*1000:0} at {at[side,0]}");
                 float worst=0;string s="";for(int d=1;d<5;d++){worst=Mathf.Max(worst,most[side,d]);s+=$" {names[d]} {most[side,d]*1000:0} at {at[side,d]};";}
                 Ok(worst<.004f,$"{n}: every finger of the {(side==0?"left":"right")} hand lies on the handle, within 4 mm:{s}");
             }

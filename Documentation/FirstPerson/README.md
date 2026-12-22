@@ -55,8 +55,9 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 - The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`). A frame or two of a few fast cuts still reach
   76 to 84 degrees (they were up to 108, in over 400 frames of the check). In the spear's running cut it may go round either way,
   depending on the frame rate; both are sound grips.
-- The little finger still stands off the rapier (14 mm), the wand (7 mm) and the one-handed spear (5 mm). On the two-handed spear the left
-  thumb sinks into the shaft at rest in some moments, so only a sliver of it shows; opening it at the root and a cost for depth did not help.
+- The little finger still stands off the rapier (14 mm), the wand (7 mm) and the one-handed spear (5 mm). The second hand's thumb
+  is kept from sinking into the handle by its distance from the middle line (`Sunk`); the surface points alone are too far apart to tell. It
+  still goes in as deep as before for moments of some blows.
 - At 30 frames a second a hand may be a few centimetres (up to 7 in a running greatsword cut) from where it is at 144: the arm follows
   its elbow of the frame before.
 - Taking up a weapon for the first time from empty hands closes the hand on it in one frame, about 20 ms on a busy machine.
@@ -66,4 +67,4 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 - Not tried in a built game, and not with two players.
 - Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 124 of 136 (the
   frames above, an arm's reach 1 to 6 cm past its limit with the spear, staff and fists, one or two frames at the end of a few cuts),
-  `Grips` 20 of 23 (the three above), `Cost` 3 of 6 (first use of a weapon 26 ms, a first change of weapon 16.7 ms, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).
+  `Grips` 20 of 23 (the three above), `Cost` 4 of 6 (first use of a weapon 28 ms, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).
