@@ -63,6 +63,21 @@ public sealed class BossBar:MonoBehaviour
             if(p.Broken)c.posture=Mathf.Clamp01((p.Until-Time.time)/Mathf.Max(.1f,p.duration));
             return c;
         }
+        if(w.Bishop)
+        {
+            var b=w.Bishop;c.who=b;c.look=BossLook.Bishop;
+            // The bar steps aside for the scene in which the shell opens, and comes back as his.
+            bool up=b.Now is SeaBishop.Phase.Rising or SeaBishop.Phase.Chapel or SeaBishop.Phase.Bishop;
+            c.here=inside && up && b.Life!=null;
+            if(!c.here)return c;
+            bool risen=b.Now==SeaBishop.Phase.Bishop;var v=VariantOf(b);
+            c.title=v?.name??(risen?SeaBishop.RisenTitle:SeaBishop.Title);
+            c.stage=risen?2:1;c.second=v?.title??(risen?SeaBishop.RisenSubtitle:SeaBishop.Subtitle);
+            c.health=b.Life.HealthPercent;
+            var p=b.Brain.posture;c.broken=p.Broken;c.posture=p.maximum>0?p.Value/p.maximum:0;
+            if(p.Broken)c.posture=Mathf.Clamp01((p.Until-Time.time)/Mathf.Max(.1f,p.duration));
+            return c;
+        }
         // The King, or a guest's copy of him.
         var k=w.Boss;
         c.who=w.King?w.King:w;c.look=BossLook.King;c.here=inside && k.shown;
@@ -327,8 +342,8 @@ public sealed class BossBar:MonoBehaviour
         var into=BossInk.Move.About(foot,0,scale);
         BossInk.Local=into;
         // The black around him first, so that no part's edge cuts across another.
-        foreach(var part in look.parts)if(part.mass && stage>=part.from && !(part.from>1 && Now==Moment.Falling))Lay(part,Black,4.5f*u);
-        foreach(var part in look.parts)if(stage>=part.from && !(part.from>1 && Now==Moment.Falling))Lay(part,Now==Moment.Falling && part.tone is BossLook.Tone.Glow or BossLook.Tone.Life?look.dark:look.Of(part.tone,stage,life),0);
+        foreach(var part in look.parts)if(part.mass && part.In(stage) && !(part.from>1 && !look.whole && Now==Moment.Falling))Lay(part,Black,4.5f*u);
+        foreach(var part in look.parts)if(part.In(stage) && !(part.from>1 && !look.whole && Now==Moment.Falling))Lay(part,Now==Moment.Falling && part.tone is BossLook.Tone.Glow or BossLook.Tone.Life?look.dark:look.Of(part.tone,stage,life),0);
         BossInk.Local=keep;BossInk.Alpha=alpha;
         void Lay(BossLook.Part part,Color c,float grow)
         {

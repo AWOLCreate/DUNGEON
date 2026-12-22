@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class BossLook
 {
     public enum Tone { Ink, Dark, Mid, Light, Trim, Glow, Life, Gold }
-    public sealed class Part{public Tone tone;public Vector2[] p;public Vector2 heart;public bool mass;public int from=1;}
+    public sealed class Part{public Tone tone;public Vector2[] p;public Vector2 heart;public bool mass;public int from=1,until=2;public bool In(int stage)=>(stage>1?2:1)>=from && (stage>1?2:1)<=until;}
     // Health, the colour beside it, and what burns in him: before and after his turn.
     public Color[] life,trim,glow;
     public Color dark,mid,light,gold;
@@ -16,6 +16,8 @@ public sealed class BossLook
     // Where the bar proper starts, and how it ends: king, a blade's point; colossus, an iron cap.
     public float from;
     public bool blade;
+    // Its second likeness is a body of its own, and falls with him; the others only lose what burned on them.
+    public bool whole;
     public Color Of(Tone t,int stage,Color hot)
     {
         int i=stage>1?1:0;
@@ -95,7 +97,57 @@ public sealed class BossLook
         foreach(float x in new[]{-73f,-62f,-51f,-40f})c.Add(Tone.Ink,false,x-1.8f,-15,x+1.8f,-15,x+1.8f,14,x-1.8f,14);
         return c;
     }
-    static BossLook king,colossus;
+    // The Drowned Cathedral's. First the Walking Chapel: a crab under half a rose window, claws up. Then who was in it: the
+    // Sea Bishop, a finned head in a drowned mitre. The bar is the water he keeps.
+    static BossLook MakeBishop()
+    {
+        const float m=-60;
+        var b=new BossLook{life=Two(0x12A594,0xF07A28),trim=Two(0xE2B04A,0x7FF0DC),glow=Two(0x8CFFE6,0x8CFFE6),gold=UiGuild.Hex(0xD9A23C),whole=true,
+            dark=UiGuild.Hex(0x33130F),mid=UiGuild.Hex(0x8E3A22),light=UiGuild.Hex(0xC9683A),from=10};
+        // The window on its back: a stone arch, and the panes in it.
+        b.Add(Tone.Light,true,-92,-40,-92,-78,-82,-100,-60,-112,-38,-100,-28,-78,-28,-40);
+        b.Add(Tone.Ink,false,-86,-40,-86,-76,-78,-94,-60,-104,-42,-94,-34,-76,-34,-40);
+        for(int i=0;i<5;i++)
+        {
+            float a=(-165+i*30)*Mathf.Deg2Rad,e=(-165+(i+1)*30)*Mathf.Deg2Rad-.09f;
+
+            b.Add(i%2==0?Tone.Life:Tone.Gold,false,m+Mathf.Cos(a)*9,-70+Mathf.Sin(a)*9,m+Mathf.Cos(a)*24,-70+Mathf.Sin(a)*29,m+Mathf.Cos(e)*24,-70+Mathf.Sin(e)*29,m+Mathf.Cos(e)*9,-70+Mathf.Sin(e)*9);
+        }
+        b.Add(Tone.Glow,false,-60,-76,-54,-70,-60,-64,-66,-70);
+        // Legs, claws, shell.
+        b.Both(m,Tone.Dark,true,-98,-6,-128,4,-134,20,-122,20,-118,11,-94,8);
+        b.Both(m,Tone.Mid,true,-88,-22,-112,-34,-120,-28,-116,-16,-90,-6);
+        b.Both(m,Tone.Mid,true,-114,-26,-130,-42,-128,-66,-117,-76,-119,-58,-112,-52,-106,-66,-100,-50,-104,-34);
+        b.Both(m,Tone.Light,false,-126,-44,-125,-62,-119,-69,-121,-56,-115,-46,-117,-36);
+        b.Add(Tone.Mid,true,-100,-12,-94,-32,-78,-44,-42,-44,-26,-32,-20,-12,-34,10,-60,19,-86,10);
+        b.Add(Tone.Light,false,-92,-28,-78,-41,-42,-41,-28,-28,-44,-34,-76,-34);
+        b.Add(Tone.Dark,false,-84,-6,-36,-6,-42,8,-60,14,-78,8);
+        foreach(float x in new[]{-76f,-66f,-54f,-44f})b.Add(Tone.Light,false,x-4,-6,x+4,-6,x,4);
+        b.Both(m,Tone.Glow,false,-83,-24,-73,-26,-71,-18,-79,-14);
+        foreach(var p in b.parts)p.until=1;
+        int second=b.parts.Count;
+        // The Sea Bishop: fins, face, mitre, collar.
+        b.Both(m,Tone.Life,true,-80,-44,-116,-66,-108,-48,-120,-38,-106,-30,-112,-14,-82,-22);
+        b.Both(m,Tone.Light,false,-82,-40,-106,-58,-96,-42,-82,-34);
+        b.Both(m,Tone.Mid,true,-60,19,-122,19,-116,-2,-84,-14,-60,-8);
+        b.Add(Tone.Gold,true,-90,-10,-60,2,-30,-10,-32,2,-60,17,-88,2);
+        b.Add(Tone.Light,true,-82,-56,-38,-56,-38,-30,-48,-8,-60,0,-72,-8,-82,-30);
+        b.Add(Tone.Mid,false,-60,-56,-38,-56,-38,-30,-48,-8,-60,0);
+        b.Both(m,Tone.Ink,false,-79,-42,-63,-36,-65,-27,-77,-31);
+        b.Both(m,Tone.Glow,false,-76,-38.5f,-66,-34,-67,-30,-75,-33);
+        b.Add(Tone.Ink,false,-69,-15,-51,-15,-54,-10,-66,-10);
+        b.Add(Tone.Dark,true,-86,-54,-90,-88,-60,-128,-30,-88,-34,-54);
+        b.Add(Tone.Gold,false,-82,-62,-85,-86,-60,-119,-60,-108,-77,-84,-75,-62);
+        b.Add(Tone.Gold,false,-38,-62,-35,-86,-60,-119,-60,-108,-43,-84,-45,-62);
+        b.Add(Tone.Gold,false,-63,-104,-57,-104,-57,-66,-63,-66);
+        b.Add(Tone.Gold,false,-71,-90,-49,-90,-49,-84,-71,-84);
+        b.Add(Tone.Gold,true,-88,-64,-32,-64,-34,-52,-86,-52);
+        b.Add(Tone.Glow,false,-60,-63,-54,-58,-60,-53,-66,-58);
+        for(int i=second;i<b.parts.Count;i++)b.parts[i].from=2;
+        return b;
+    }
+    static BossLook king,colossus,bishop;
+    public static BossLook Bishop=>bishop??=MakeBishop();
     public static BossLook King=>king??=MakeKing();
     public static BossLook Colossus=>colossus??=MakeColossus();
 }

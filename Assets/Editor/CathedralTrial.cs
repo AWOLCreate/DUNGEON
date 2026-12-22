@@ -23,9 +23,11 @@ public static class CathedralTrial
     [MenuItem("Dungeon/Drowned Cathedral/Try the boss")] public static void Boss()=>Begin("boss");
     [MenuItem("Dungeon/Drowned Cathedral/Try the creatures and traps")] public static void Beasts()=>Begin("beasts");
     public static void All()=>Begin("all");
+    // Many dungeons, each grown to its last night (-seeds N): every room must be reachable. A room that is not is drawn in the log.
+    public static void Growth()=>Begin("growth");
     static void Begin(string mode)
     {
-        SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",mode=="beasts"?-1:2);SessionState.SetString("Dungeon.Modifiers.Force","none");
+        SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",mode is "beasts" or "growth"?-1:2);SessionState.SetString("Dungeon.Modifiers.Force","none");
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -70,6 +72,7 @@ public static class CathedralTrial
     }
     static void Shot(string name,Transform of,Vector3 at,Vector3 look,float wide=58)
     {
+        System.IO.Directory.CreateDirectory("Logs/Combat/Cathedral");
         var cam=new GameObject("Observer").AddComponent<Camera>();cam.enabled=false;cam.fieldOfView=wide;cam.farClipPlane=200;
         cam.transform.SetPositionAndRotation(of.TransformPoint(at),Quaternion.LookRotation(of.TransformDirection(look-at)));
         CombatLabCheck.Capture(cam,"Cathedral/"+name,cam.transform.position,999,1);Object.DestroyImmediate(cam.gameObject);
@@ -80,11 +83,41 @@ public static class CathedralTrial
         var place=Resources.Load<DestinationDefinition>("World/Cathedral");
         Ok(place && place.Raisable && place.biome.boss && place.biome.boss.tribe==Tribe.SeaBishop,"the cathedral, its creatures and its boss have been imported (Import kit, Import creatures)");
         if(errors>0)yield break;
+        if(mode=="growth"){foreach(var _ in Growths())yield return null;yield break;}
         world=Raise();me=DungeonParty.Local<PlayerAttack>();life=me.GetComponent<Health>();life.Invulnerable=true;CathedralTide.Force=0;
         foreach(var _ in Wait(1))yield return null;
         if(mode!="beasts")foreach(var _ in Fight())yield return null;
         if(mode!="boss")foreach(var _ in Lives())yield return null;
         life.Invulnerable=false;
+    }
+
+    static IEnumerable Growths()
+    {
+        var args=Environment.GetCommandLineArgs();int k=Array.IndexOf(args,"-seeds"),seeds=k>=0?int.Parse(args[k+1]):24;
+        KistaWorld.CutOff=Draw;int whole=0;var bad=new List<string>();
+        for(int seed=1;seed<=seeds;seed++)
+        {
+            SessionState.SetInt("Kista.Seed",seed);world=Raise();yield return null;
+            while(world.plan.day<3){if(!world.Grow()){bad.Add($"{seed} after day {world.plan.day}");break;}yield return null;yield return null;}
+            if(world.plan.day>=3)whole++;
+        }
+        KistaWorld.CutOff=null;Ok(whole==seeds,$"{whole} of {seeds} dungeons grow to their last night, every room reachable ({string.Join(", ",bad)})");
+    }
+    // The floor from above, north up: '#' no floor to walk on, '.' reached from the entrance, 'x' not, lower case letters for a floor below the doors'.
+    static void Draw(KistaWorld w,int i,Vector3 home)
+    {
+        var r=w.plan.rooms[i];var at=w.Rooms[i];var text=new System.Text.StringBuilder($"CUT OFF seed {w.plan.seed} day {w.plan.day} r{i} {r.module} {r.width:0.0}x{r.length:0.0} yaw {r.yaw:0} azure {r.azure}\n");
+        for(float z=r.length*.5f+3;z>=-r.length*.5f-3;z-=.5f)
+        {
+            for(float x=-r.width*.5f-3;x<=r.width*.5f+3;x+=.5f)
+            {
+                if(!NavMesh.SamplePosition(at.TransformPoint(x,-.7f,z),out var hit,1.1f,NavMesh.AllAreas) || new Vector2(hit.position.x-at.TransformPoint(x,0,z).x,hit.position.z-at.TransformPoint(x,0,z).z).magnitude>.3f){text.Append('#');continue;}
+                var path=new NavMeshPath();bool come=NavMesh.CalculatePath(home,hit.position,NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete;
+                bool low=at.InverseTransformPoint(hit.position).y<-.1f;text.Append(come?low?'o':'.':low?'w':'x');
+            }
+            text.Append('\n');
+        }
+        Debug.LogWarning(text.ToString());
     }
 
     // ---- The High Altar ---------------------------------------------------------------------------------------------------------
@@ -210,7 +243,7 @@ public static class CathedralTrial
     }
     static IEnumerable Lives()
     {
-        CathedralTide.Force=0;while(world.plan.day<3){world.Grow();foreach(var _ in Wait(.7f))yield return null;}
+        CathedralTide.Force=0;for(int n=0;n<4 && world.plan.day<3;n++){world.Grow();foreach(var _ in Wait(.7f))yield return null;}
         foreach(var _ in Wait(2))yield return null;
         var plan=world.plan;var tide=CathedralTide.Live;
         // As it was laid out.

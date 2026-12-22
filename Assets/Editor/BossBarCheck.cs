@@ -11,7 +11,7 @@ using Object=UnityEngine.Object;
 // The boss bar (BossBar.cs) in each boss's real hall: it comes with the fight for whoever is inside, follows his health
 // and his turn, goes when the player leaves or dies, comes back with him, is cut when he falls, and keeps clear of the
 // rest of the HUD at common screen sizes.
-//   -executeMethod BossBarCheck.Run [-boss king|colossus] [-end player]    pictures to Logs/BossBar/<boss>_*.png
+//   -executeMethod BossBarCheck.Run [-boss king|colossus|bishop] [-end player]    pictures to Logs/BossBar/<boss>_*.png
 // Prints "BOSSBAR results N checks, M failures".
 [InitializeOnLoad]
 public static class BossBarCheck
@@ -29,10 +29,12 @@ public static class BossBarCheck
     static void Watch(){if(!EditorApplication.isPlaying || was==BossBar.Showing)return;was=!was;Debug.Log($"BOSSBAR {(was?"shown":"away")} {BossBar.Live.Title} defeated {KistaWorld.Live?.plan?.defeated}");}
     static string Arg(string name,string other){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:other;}
     static bool Iron=>Arg("-boss","king")=="colossus";
+    static bool Sea=>Arg("-boss","king")=="bishop";
+    static MonsterBrain Beast=>w.Colossus?w.Colossus.Brain:w.Bishop?w.Bishop.Brain:null;
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log("BOSSBAR "+(pass?"PASS ":"FAIL ")+what);}
     public static void Run()
     {
-        SessionState.SetBool(Key,true);SessionState.SetInt("Kista.Seed",Iron?7:212);SessionState.SetInt("Kista.Force",2);SessionState.SetString(BossVariants.Force,"standard");
+        SessionState.SetBool(Key,true);SessionState.SetInt("Kista.Seed",Iron || Sea?7:212);SessionState.SetInt("Kista.Force",2);SessionState.SetString(BossVariants.Force,"standard");
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -114,21 +116,21 @@ public static class BossBarCheck
         Object.DestroyImmediate(t);rt.Release();Object.DestroyImmediate(rt);
     }
     static void Hit(float share){his.ReceiveHit(new CombatImpact(me.transform,boss.position+Vector3.up*1.6f,"Cut","Strike",Mathf.CeilToInt(his.maxHealth*share),0,0,null,me.transform.forward,BodyPart.Body));}
-    static bool Settled=>w.Colossus?w.Colossus.Now is IronColossus.Phase.Fighting or IronColossus.Phase.Uncontained:w.King.Phase is not ("Throne" or "Rise" or "Kneel" or "Awaken");
+    static bool Settled=>w.Bishop?w.Bishop.Now is SeaBishop.Phase.Chapel or SeaBishop.Phase.Bishop:w.Colossus?w.Colossus.Now is IronColossus.Phase.Fighting or IronColossus.Phase.Uncontained:w.King.Phase is not ("Throne" or "Rise" or "Kneel" or "Awaken");
     static IEnumerator Play()
     {
         Time.captureFramerate=30;
         w=KistaWorld.Live;
-        if(Iron)
+        if(Iron || Sea)
         {
             var root=w.transform.parent;var at=w.transform.position;Object.DestroyImmediate(w.gameObject);
-            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>("World/Hollowdeep"));
+            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>(Sea?"World/Cathedral":"World/Hollowdeep"));
         }
         for(int i=0;i<300 && w.plan.boss<0;i++){if(w.plan.day<3 && i%20==5)w.Grow();yield return null;}
         yield return For(1);
         me=DungeonParty.Local<PlayerAttack>();life=me.GetComponent<Health>();hall=w.Rooms[w.plan.boss];
-        boss=w.Colossus?w.Colossus.transform:w.King.transform;his=w.Colossus?w.Colossus.Brain.Life:w.King.Life;
-        foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))if(!w.Colossus || m!=w.Colossus.Brain)Object.DestroyImmediate(m.gameObject);
+        boss=Beast?Beast.transform:w.King.transform;his=Beast?Beast.Life:w.King.Life;
+        foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))if(!Beast || m!=Beast)Object.DestroyImmediate(m.gameObject);
         foreach(var h in Object.FindObjectsByType<HuntSpawner>(FindObjectsSortMode.None))h.enabled=false;
         life.Invulnerable=true;NightProwlers.Enabled=false;
         CharacterSkills.UseStore(CharacterSkills.SandboxKey);CharacterSkills.ResetCharacter();
@@ -144,7 +146,7 @@ public static class BossBarCheck
         if(Environment.GetCommandLineArgs().Contains("-film")){yield return Reel(toward);yield break;}
         Shot("enter0");for(int i=1;i<=5;i++){yield return For(.1f);Shot("enter"+i);}
         yield return For(1);Ok(w.Colossus?!Bar.Naming:Bar.Naming,w.Colossus?"his second name is kept back":"his second name shows as he rises");Shot("named");
-        if(w.Colossus)w.Colossus.Puppet=true;else w.King.Puppet=true;
+        if(w.Colossus)w.Colossus.Puppet=true;else if(w.Bishop)w.Bishop.Only("CrabPincer");else w.King.Puppet=true;
         for(int i=0;i<900 && !Settled;i++)yield return null;
         yield return For(3);
         Ok(Mathf.Abs(Bar.Shown-his.HealthPercent)<.001f && !Bar.Naming,"a full bar, and quiet: name and health only");Shot("quiet");
@@ -154,7 +156,7 @@ public static class BossBarCheck
         Ok(Bar.Shown<1 && Mathf.Abs(Bar.Shown-his.HealthPercent)<.001f && Bar.Chip>Bar.Shown,$"a blow shows at once ({Bar.Shown:0.00}) and what was lost stays a moment ({Bar.Chip:0.00})");
         yield return For(.15f);Shot("hit");yield return For(2);
         Ok(Mathf.Abs(Bar.Chip-Bar.Shown)<.002f,"then it follows");
-        var posture=w.Colossus?w.Colossus.Brain.posture:w.King.posture;
+        var posture=Beast?Beast.posture:w.King.posture;
         posture.Clear();yield return For(.4f);Ok(Bar.Posture<=0,"no posture line when there is nothing to press");
         posture.Add(posture.maximum*.7f,boss.position);yield return For(.4f);Ok(Bar.Posture>=1,"the posture line comes when he is near breaking");Shot("posture");posture.Clear();
 

@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: ShepherdsTrident
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: cathedral.bishop.trident
+  displayName: The Shepherd's Trident
+  description: The horns of the Walking Chapel, which were never horns. It is handled
+    as a long spear is, and reaches further. It does not dry, and what it opens goes
+    on being cold.
+  rarity: Legendary
+  icon: {fileID: 2800000, guid: 49c97c5b94e38854eaad7be015070122, type: 3}
+  category: 2
+  slot: 1
+  worldPrefab: {fileID: 7220480817249586659, guid: eb307d56cf70c974dae0fe5b0393a1a7, type: 3}
+  equippedModel: {fileID: 5129960827504202707, guid: fb4c17fde11f6654db82b9433328f258, type: 3}
+  weight: 6
+  value: 520
+  stackLimit: 1
+  weapon: 5
+  twoHanded: 1
+  paired: 0
+  ammo: 
+  inflicts: 1
+  inflictChance: 0.18
+  moveset: {fileID: 11400000, guid: 6f82b02d7f6e6914dbdeae6ed6bad785, type: 2}
+  damage: 26
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 0.94
+  reach: 2.9
+  defense: 0
+  blockBonus: 0
+  durability: 260
+  clash: 1.1
+  gripOffset: {x: -0.029, y: 0.082, z: 0.003}
+  gripEuler: {x: 77, y: 180, z: 0}
+  gripRoll: 90
+  sweepStart: 1.05
+  sweepEnd: 1.6
+  light: 0
+  thrown: 0
+  teaches: 
+  set: 
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1.15
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 2
+  profilesAuthored: 1
+  oneHand:
+    supported: 1
+    damage: 0.89285713
+    strScale: 2
+    dexScale: 0
+    attackSpeed: 0.95238096
+    stamina: 1.0526316
+    posture: 0.8333333
+    guard: 0.8695652
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 11400000, guid: 0b6db627032e1aa4f836af74079b7592, type: 2}
+    animation: MovesSpearOne
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 2

@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Relicback
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 15
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  motion: 
+  pitch: 1
+  voice: Relicback
+  title: Relicback
+  prefab: {fileID: 1936358778518407361, guid: cca641716dadcce4c9410c0197579be0, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 8258680117737976322, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 5853113653780947187, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -7322089339177721069, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 532234448478737171, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -717810754512203155, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 711232249668257821, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -429512112410174799, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 7456477738032007237, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 4066770695162203370, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 5117807252053421178, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -4330683673539101116, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -5181486892397411127, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 3070409317834707196, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 5240965303524659051, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: 577985762338180775, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -315209460805757711, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -192858967908568869, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  - {fileID: -7264356326966739861, guid: e402e67f26e3a8d478e3de87981739d3, type: 3}
+  hp: 95
+  concurrent: 1
+  height: 0.95
+  radius: 0.42
+  speed: 2.6
+  poise: 22
+  poiseDecay: 9
+  resist: 0.35
+  carveSeconds: 1.8
+  sight: 10
+  fov: 170
+  memory: 5
+  leash: 24
+  patrol: 2
+  turnSpeed: 300
+  hearing: 1.1
+  darkSight: 0.9
+  groundSense: 0
+  peripheral: 50
+  reachOut: 1.3
+  thief: 1
+  greed: 12
+  callRange: 0
+  fleeAt: 0.2
+  fleeSeconds: 5
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  standoff: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.1
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0.3
+  fickle: 0.6
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.4
+    posture: 1.3
+    stagger: 1.4
+  - part: 4
+    health: 0.35
+    posture: 0.5
+    stagger: 0.35
+  - part: 2
+    health: 0.8
+    posture: 0.8
+    stagger: 0.8
+  - part: 0
+    health: 1.1
+    posture: 1
+    stagger: 1.1
+  - part: 7
+    health: 1.7
+    posture: 1.6
+    stagger: 1.6
+  nerve: 3
+  attacks:
+  - id: RelicPinch
+    socket: ClawTipR
+    damage: 11
+    minimum: 0
+    reach: 1.55
+    startup: 0.45
+    active: 0.16
+    recovery: 0.6
+    cooldown: 1.2
+    advance: 0.35
+    turn: 35
+    radius: 0.3
+    stagger: 0.4
+    push: 0.77
+    opening: 1.2
+    weight: 1.3
+    clash: 1.4
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: RelicRush
+    socket: Body
+    damage: 15
+    minimum: 1.7
+    reach: 4.4
+    startup: 0.62
+    active: 0.42
+    recovery: 0.85
+    cooldown: 5
+    advance: 3.4
+    turn: 35
+    radius: 0.42
+    stagger: 0.4
+    push: 3
+    opening: 1.2
+    weight: 0.8
+    clash: 1.4
+    armor: 14
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 57d7ab2b65c114c439455adbdf5aec6d, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 9de8b1007b8c4024f9d7ab10e6c15c65, type: 2}
+    min: 1
+    max: 1
+    chance: 0.22
+    firstCycle: 0
+    guaranteed: 0
+  - item: {fileID: 11400000, guid: 89eebc1fe87392a45ac52a2b38f16d2f, type: 2}
+    min: 1
+    max: 1
+    chance: 0.25
+    firstCycle: 0
+    guaranteed: 0

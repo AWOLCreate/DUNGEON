@@ -90,7 +90,7 @@ public static class CathedralBuild
         var place=PhaseXWorld.Cathedral();
         place.biome.kit=kit.OrderBy(k=>k.name).ToArray();EditorUtility.SetDirty(place.biome);AssetDatabase.SaveAssets();
         var have=kit.Select(k=>k.name).ToHashSet();
-        var want=Shell.Concat(CathedralRooms.Themes.SelectMany(t=>t).SelectMany(m=>new[]{(20,24),(34,34),(40,60)}.SelectMany(s=>CathedralRooms.Make(m,s.Item1,s.Item2,1).blocks)).Select(b=>b.key).Where(k=>k!="Wall")).Distinct().ToArray();
+        var want=Shell.Concat(CathedralRooms.Themes.SelectMany(t=>t).SelectMany(m=>new[]{(20,24),(34,34),(40,60)}.SelectMany(s=>CathedralRooms.Make(m,s.Item1,s.Item2,1).blocks)).Select(b=>b.key).Where(k=>k!="Wall" && !MarbleStatue.Is(k))).Distinct().ToArray();   // the marble saints come with the creatures
         Ok(want.All(have.Contains),$"the kit has every piece the rooms ask for ({kit.Count} pieces; missing {string.Join(",",want.Where(k=>!have.Contains(k)))})");
         Ok(kit.All(k=>k.GetComponent<MeshRenderer>().sharedMaterials.All(m=>m)),"every surface has a palette material");
         // Doorways, walls and floors keep Kista's footprint, because the generator lays them by it.

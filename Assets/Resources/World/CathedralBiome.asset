@@ -12,51 +12,105 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f1b0891754bdb1b8791ff79a4d6f57d, type: 3}
   m_Name: CathedralBiome
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
-  kit: []
-  spoils: []
-  residents: []
-  generation: {fileID: 0}
+  kit:
+  - {fileID: 7402686330066897, guid: 43ac1ddaa79273540a897bf6764f0070, type: 3}
+  - {fileID: 7339333102020726209, guid: 30fbbd66f96ad0d4986e3fe821890a75, type: 3}
+  - {fileID: 3182701735358583219, guid: 8adc168b67da409489c3f699415c8e46, type: 3}
+  - {fileID: 7679875804975957813, guid: 4eb6ea5119318a54293e67242b098b0a, type: 3}
+  - {fileID: 4560804191890855968, guid: 514ee08577c011e4bb2fa19fed4bbd0b, type: 3}
+  - {fileID: 5984104764964291229, guid: 839e1fdfef36df54fbc3da5d7818192b, type: 3}
+  - {fileID: 3773317613137174312, guid: 1c6a65a4e8fd982468f2601cffbffd9c, type: 3}
+  - {fileID: 161284388837077238, guid: 559fba807fc66aa468e0964f3847045b, type: 3}
+  - {fileID: 5500287461353584700, guid: 705a601c262d09f49b188f1194c665da, type: 3}
+  - {fileID: 3098325422540713898, guid: 1b3713a57249dcd4ca0fb98f714e0f1a, type: 3}
+  - {fileID: 6958133586289128325, guid: 1df11bcd19cf7aa44817b92d27ec649a, type: 3}
+  - {fileID: 4989972362362413034, guid: be8962ab0655fa545ba7be62dc9b6dbb, type: 3}
+  - {fileID: 6959635200997016213, guid: 6d9f6add52d5a1546b3fc1832fc1440a, type: 3}
+  - {fileID: 8207876650649068422, guid: a0e3222dc9a8ad74da406637c053f467, type: 3}
+  - {fileID: 3552177460897267378, guid: c3d73f53d5d26494696035e334677d0c, type: 3}
+  - {fileID: 4888726473195612789, guid: 577650e41ef86a54a96f0040f766649e, type: 3}
+  - {fileID: 139385950398839190, guid: 69c0ff16bd347c645b0834d10038cd7b, type: 3}
+  - {fileID: 5139217462436663876, guid: 36bdd0721eb90ea4cbc5d5bf6fd495a9, type: 3}
+  - {fileID: 1644035776614845639, guid: 29b7c13f25616eb4e852f6e821c4b014, type: 3}
+  - {fileID: 7298296757117675663, guid: 5203c4050b8678546afb309bfea62c18, type: 3}
+  - {fileID: 990601251960084633, guid: 23dade3ba1b902249a9b19e5bee47136, type: 3}
+  - {fileID: 8766690527875632238, guid: 61e5be7771f1f3c4486d0354ce063e48, type: 3}
+  - {fileID: 3298134544700608207, guid: 8ab3ebfa49374204894f2af6ad482106, type: 3}
+  - {fileID: 4277825785726567655, guid: 64d9876181a77a844a630c6691db1bc0, type: 3}
+  - {fileID: 4388120734619165708, guid: eafc1e75fb34d8248af935323af80d4d, type: 3}
+  - {fileID: 3461277346031862084, guid: e856d310302ff5f40bdd4be36a629a5c, type: 3}
+  - {fileID: 2077076660194195713, guid: b0eb6e0ea6dee104db616c18c790c890, type: 3}
+  - {fileID: 5342015914419875852, guid: 9c3c62d3c92440649b56dce573956a93, type: 3}
+  - {fileID: 5626082864520864310, guid: a21f134369476a04cad02800f283e057, type: 3}
+  - {fileID: 5719211336455072044, guid: d08f2ea2dd569e243971a03fac89187e, type: 3}
+  - {fileID: 1058834796716164947, guid: a6472601722bdf345af34ca4ea692ed1, type: 3}
+  - {fileID: 8812356565012512743, guid: ccd1a893841eb91429bc4eba706774f8, type: 3}
+  - {fileID: 8605359403589225555, guid: ac7ca94b6976dcd46ae2ac9fd3df85fd, type: 3}
+  - {fileID: 3332453131658511816, guid: 9d60f9e553abf2341adda597849782f8, type: 3}
+  - {fileID: 7256341004565589622, guid: 96598a175cf16f84ca446766a9387147, type: 3}
+  - {fileID: 1698394077210801244, guid: 7cde15d2e0fac4445accfbdbe8347fa9, type: 3}
+  - {fileID: 7109995841810415299, guid: 56ffe555c2da48b4b8de035ef63301a7, type: 3}
+  - {fileID: 287054841406808895, guid: bb8024dc2efa80c46861e36d5dd4378f, type: 3}
+  - {fileID: 5462359841576617977, guid: b526b58e331789f4f8a85c89a96d0f87, type: 3}
+  - {fileID: 1081698596677934340, guid: 2226b488f3c60ff44a9965866c6bb381, type: 3}
+  - {fileID: 1004203107414129638, guid: ec7d14f5642bf1440b4704cbedbbc013, type: 3}
+  - {fileID: 7920680819696019938, guid: f02dc1069875cec44a0fbdb4ff0d3922, type: 3}
+  - {fileID: 4213852027014766585, guid: 0a6fd6e336e87d84ab5346624d2e12f8, type: 3}
+  spoils:
+  - {fileID: 11400000, guid: 872d9894598037b4ba8cc4df687e6e65, type: 2}
+  - {fileID: 11400000, guid: 89eebc1fe87392a45ac52a2b38f16d2f, type: 2}
+  - {fileID: 11400000, guid: 1cec0bd2b5c7bfa42bc8eba9829b7d9c, type: 2}
+  - {fileID: 11400000, guid: 7e0dc6d45616e454c83d4863c5f3186e, type: 2}
+  - {fileID: 11400000, guid: a9803fb3de4705e4bbb2b507558445f4, type: 2}
+  - {fileID: 11400000, guid: 9de8b1007b8c4024f9d7ab10e6c15c65, type: 2}
+  residents:
+  - {fileID: 11400000, guid: 77b968bd630589a4b805127407ceffb3, type: 2}
+  - {fileID: 11400000, guid: 155f4087201331842882a56b0c4633ab, type: 2}
+  - {fileID: 11400000, guid: 76a854bbea5097e48a7da70683741a5a, type: 2}
+  - {fileID: 11400000, guid: ffd4a0927bb80dd46aa0af0d24f0b0b6, type: 2}
+  - {fileID: 11400000, guid: bed1abe4d86bc9843a4d62ea6265086e, type: 2}
+  generation: {fileID: 11400000, guid: 2de4374030c29d94899eeff1aec29c56, type: 2}
   responses:
   - decay: 0.12
     early: -4800
     tail: -5600
     damping: 0.5
     delay: 0.009
-  - decay: 0.36
-    early: -1840
-    tail: -2450
-    damping: 0.74
-    delay: 0.011
-  - decay: 0.53
-    early: -2210
-    tail: -2690
+  - decay: 1.1
+    early: -1750
+    tail: -2300
+    damping: 0.64
+    delay: 0.012
+  - decay: 2.4
+    early: -1850
+    tail: -1980
+    damping: 0.66
+    delay: 0.032
+  - decay: 2
+    early: -1750
+    tail: -2020
+    damping: 0.58
+    delay: 0.04
+  - decay: 2.9
+    early: -1750
+    tail: -1880
+    damping: 0.6
+    delay: 0.04
+  - decay: 1.8
+    early: -1850
+    tail: -2060
     damping: 0.55
-    delay: 0.021
-  - decay: 1.05
-    early: -1720
-    tail: -2210
-    damping: 0.57
-    delay: 0.044
-  - decay: 0.92
-    early: -1590
-    tail: -2080
-    damping: 0.79
-    delay: 0.025
-  - decay: 0.26
-    early: -2370
-    tail: -3020
-    damping: 0.46
-    delay: 0.013
-  - decay: 1.14
-    early: -1630
-    tail: -2100
-    damping: 0.72
-    delay: 0.033
-  - decay: 1.88
-    early: -1460
-    tail: -1910
-    damping: 0.78
-    delay: 0.06
+    delay: 0.026
+  - decay: 3.1
+    early: -1700
+    tail: -1820
+    damping: 0.62
+    delay: 0.045
+  - decay: 3.7
+    early: -1600
+    tail: -1720
+    damping: 0.66
+    delay: 0.065
   flames:
   - {r: 1, g: 0.39, b: 0.055, a: 1}
   - {r: 1, g: 0.048, b: 0.022, a: 1}
@@ -68,7 +122,13 @@ MonoBehaviour:
     identity: Entrance stairs and porches the tide still uncovers.
     fromBand: 0
     toBand: 1
-    themes: []
+    themes:
+    - Tide Porch
+    - Font Court
+    - Tidal Crossing
+    - Island Shrine
+    - Bellfall
+    - Drowned Library
     light: {r: 0.62352943, g: 0.8392157, b: 0.78431374, a: 1}
     tone: 0
     residents: []
@@ -78,8 +138,14 @@ MonoBehaviour:
     title: The Sunken Nave
     identity: Flooded aisles under intact glass.
     fromBand: 2
-    toBand: 3
-    themes: []
+    toBand: 4
+    themes:
+    - Sunken Nave
+    - Choir Stalls
+    - Chapter House
+    - Causeway
+    - Glass Maze
+    - Runnels
     light: {r: 0.30980393, g: 0.6901961, b: 0.7529412, a: 1}
     tone: 0
     residents: []
@@ -88,15 +154,23 @@ MonoBehaviour:
   - id: crypt
     title: The Reliquary Deep
     identity: Chambers that are only dry when the mechanisms say so.
-    fromBand: 4
+    fromBand: 5
     toBand: 5
-    themes: []
+    themes:
+    - Moat Hall
+    - Spiral Vault
+    - Tomb Rows
+    - Pillar Cistern
+    - Chapter House
+    - Causeway
+    - Procession
+    - High Altar
     light: {r: 0.49803922, g: 0.8784314, b: 1, a: 1}
     tone: 0
     residents: []
     treasure: []
     materials: []
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: b5a4b61b99e3f294287acc0ba4a3450a, type: 2}
   bossSignal: Bells sounding under water
   events:
   - Tide change

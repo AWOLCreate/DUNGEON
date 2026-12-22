@@ -160,7 +160,8 @@ public static class CathedralEcology
 // Walks a body whose brain is asleep: over the NavMesh to a place, feet on the floor. True when it is there.
 public sealed class SleepWalk
 {
-    readonly NavMeshPath path=new();readonly Vector3[] corners=new Vector3[32];int count,at;float next;Vector3 aim;
+    // Made on the first step: Unity allows no path in the constructor of a component, and a creature's own SleepWalk is made there.
+    NavMeshPath path;readonly Vector3[] corners=new Vector3[32];int count,at;float next;Vector3 aim;
     public Vector3 Heading {get;private set;}
     public bool Lost {get;private set;}
     public bool Go(Transform body,Vector3 goal,float speed,float turn,float close=.35f)
@@ -168,7 +169,7 @@ public sealed class SleepWalk
         var here=body.position;var flat=goal-here;flat.y=0;Heading=Vector3.zero;if(flat.magnitude<=close)return true;
         if(Time.time>=next || (goal-aim).sqrMagnitude>1)
         {
-            next=Time.time+.5f;aim=goal;count=0;at=1;Lost=true;
+            path??=new NavMeshPath();next=Time.time+.5f;aim=goal;count=0;at=1;Lost=true;
             if(NavMesh.SamplePosition(here,out var a,1.5f,NavMesh.AllAreas) && NavMesh.SamplePosition(goal,out var b,2,NavMesh.AllAreas) && NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path) && path.status!=NavMeshPathStatus.PathInvalid){count=path.GetCornersNonAlloc(corners);Lost=count<2;}
         }
         if(Lost)return false;

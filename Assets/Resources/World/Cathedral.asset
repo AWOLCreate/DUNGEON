@@ -21,10 +21,10 @@ MonoBehaviour:
   travelCost: 0
   days: 3
   unlocked: 1
-  preview: {fileID: 0}
+  preview: {fileID: 2800000, guid: b9485e8df05c6819536b9511f2ff7672, type: 3}
   biome: {fileID: 11400000, guid: e01d0eedadf9037419d66913136e7143, type: 2}
   order: 2
-  playable: 0
+  playable: 1
   difficultyMin: 3
   difficultyMax: 5
   requiredRank: 3
@@ -34,8 +34,14 @@ MonoBehaviour:
   mechanics:
   - Rising and falling water
   - Water-dependent routes
-  - Sacred mechanisms
-  - Possible underwater exploration
+  - Sluices, bells and floodgates
+  - Statues that move unwatched
+  - The drowned in procession
   - Aquatic creatures
   modifiers: []
-  contracts: []
+  contracts:
+  - Hunting
+  - Exploration
+  - Artifact Recovery
+  - Boss Contract
+  - Survival

@@ -270,21 +270,6 @@ public sealed partial class SeaBishop : MonoBehaviour
         if(who.TryGetComponent<NetworkTraveller>(out var n))n.teleport++;
     }
 
-    // ---- The boss bar, shown to whoever is in the fight ----
-    void OnGUI()
-    {
-        if(!InFight || Now==Phase.Molting || !World)return;
-        var me=DungeonParty.Local<PlayerAttack>();if(!me || !World.InHall(me.transform.position,-2))return;
-        float width=Mathf.Min(Screen.width*.56f,620),x=(Screen.width-width)/2,y=22;bool risen=Now==Phase.Bishop;
-        float fill=Now==Phase.Rising?Mathf.Clamp01((Time.time-RoseAt)/rise):Life.HealthPercent;
-        string name=Variant!=null?Variant.name:risen?RisenTitle:Title;
-        GUI.color=new Color(.80f,1,.96f);GUI.Label(new Rect(x,y,width,20),name.ToUpperInvariant()+"    /    "+(risen?RisenSubtitle:Subtitle));
-        GUI.color=new Color(.04f,.07f,.08f,.9f);GUI.DrawTexture(new Rect(x,y+22,width,12),Texture2D.whiteTexture);
-        GUI.color=risen?new Color(.95f,.48f,.16f):new Color(.16f,.70f,.62f);GUI.DrawTexture(new Rect(x+2,y+24,(width-4)*fill,8),Texture2D.whiteTexture);
-        // Where the shell opens.
-        if(!risen){GUI.color=new Color(1,1,1,.55f);GUI.DrawTexture(new Rect(x+2+(width-4)*moltAt-1,y+22,2,12),Texture2D.whiteTexture);}
-        GUI.color=Color.white;
-    }
     public BossVariants.Variant Variant=>TryGetComponent<BossVariant>(out var v)?v.Variant:null;
 }
 

@@ -41,6 +41,10 @@ public sealed partial class KistaWorld : MonoBehaviour
             v.x=(1-2*i)*(2+Mathf.SmoothStep(0,4.1f,slide));t.localPosition=v;
         }
     }
+#if UNITY_EDITOR
+    // A room the last growth could not reach, before it is taken away again: for a check to draw.
+    public static System.Action<KistaWorld,int,Vector3> CutOff;
+#endif
     NavMeshSurface surface;
     PlayerAttack player;
     float tick;
@@ -158,7 +162,12 @@ public sealed partial class KistaWorld : MonoBehaviour
             // DenSite's obstacle) does not cut the room off.
             Vector3 home=Nearest(rooms[0].position),there=Nearest(rooms[i].position);
             if(!Route(home,there) || !Route(there,home))
-            {Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");}
+            {
+                Unreachable++;Debug.LogWarning($"VI inaccessible seed {plan.seed} day {plan.day} {rooms[i].name} from {plan.rooms[plan.ways.First(w=>w.b==i).a].theme}");
+#if UNITY_EDITOR
+                CutOff?.Invoke(this,i,home);
+#endif
+            }
         }
         for(int i=wc;i<plan.ways.Count;i++)
         {

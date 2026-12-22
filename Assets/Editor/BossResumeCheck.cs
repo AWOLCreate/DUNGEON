@@ -42,7 +42,7 @@ public static class BossResumeCheck
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
         SessionState.SetString(Key,mode);
-        SessionState.SetInt("Kista.Seed",mode=="quit"?Arg("-destination","")=="hollowdeep"?7:212:900);
+        SessionState.SetInt("Kista.Seed",mode=="quit"?Arg("-destination","")==""?212:7:900);
         // The lottery is forced in both runs: the forced day is not part of a save (it does not exist in the game).
         SessionState.SetInt("Kista.Force",2);
         SessionState.SetString("Dungeon.Modifiers.Force","none");
@@ -87,9 +87,9 @@ public static class BossResumeCheck
         if(UnityEngine.AI.NavMesh.SamplePosition(at,out var g,4,UnityEngine.AI.NavMesh.AllAreas))at=g.position;
         var cc=p.GetComponent<CharacterController>();cc.enabled=false;p.transform.position=at+Vector3.up*.05f;cc.enabled=true;Physics.SyncTransforms();
     }
-    static GameObject Body(KistaWorld w)=>w.Colossus?w.Colossus.gameObject:w.King?w.King.gameObject:null;
-    static Health Life(KistaWorld w)=>w.Colossus?w.Colossus.Brain.Life:w.King?w.King.Life:null;
-    static string Phase(KistaWorld w)=>w.Colossus?w.Colossus.Now.ToString():w.King?w.King.Phase:"none";
+    static GameObject Body(KistaWorld w)=>w.Bishop?w.Bishop.gameObject:w.Colossus?w.Colossus.gameObject:w.King?w.King.gameObject:null;
+    static Health Life(KistaWorld w)=>w.Bishop?w.Bishop.Life:w.Colossus?w.Colossus.Brain.Life:w.King?w.King.Life:null;
+    static string Phase(KistaWorld w)=>w.Bishop?w.Bishop.Now.ToString():w.Colossus?w.Colossus.Now.ToString():w.King?w.King.Phase:"none";
     static string Tune(KistaWorld w)=>Object.FindObjectsByType<IronColossusMusic>(FindObjectsSortMode.None).Where(m=>m.Loudness>0 || m.Playing!="").Select(m=>m.Playing).FirstOrDefault()??(w.King && w.King.Music && w.King.Music.Loudness>0?w.King.Music.Playing:"");
     static Vector3 Hall(KistaWorld w)=>w.Rooms[w.plan.boss].position;
     // Everything lying in and around the hall.
@@ -111,7 +111,7 @@ public static class BossResumeCheck
         Put(Hall(w));
         // The Colossus only listens to someone who has come in; the next footfall wakes it.
         if(w.Colossus){foreach(var _ in Wait(1))yield return null;Put(Hall(w)+(w.Colossus.transform.position-Hall(w)).normalized);}
-        for(int i=0;i<900 && !(w.Colossus?w.Colossus.Now==IronColossus.Phase.Fighting:w.King.Phase!="Throne" && w.King.Phase!="Rise");i++)yield return null;
+        for(int i=0;i<900 && !(w.Bishop?w.Bishop.Now==SeaBishop.Phase.Chapel:w.Colossus?w.Colossus.Now==IronColossus.Phase.Fighting:w.King.Phase!="Throne" && w.King.Phase!="Rise");i++)yield return null;
         var life=Life(w);
         Ok(w.HallSealed,$"walking in wakes him and seals the hall ({Phase(w)})");
         void Strike(int amount){life.Invulnerable=false;life.ReceiveHit(new CombatImpact(p.transform,life.transform.position+Vector3.up*1.5f,"Cut","Strike",amount,0,0,null,p.transform.forward,BodyPart.Body,0));}
@@ -128,19 +128,19 @@ public static class BossResumeCheck
             typeof(Carvable).GetMethod("HarvestItems",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(carve,null);
             Body(w).GetComponent<HarvestRight>().granted=true;
             typeof(Carvable).GetField("canCarve",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(carve,false);
-            if(w.Colossus)Object.Destroy(w.Colossus.gameObject);
+            if(w.Colossus || w.Bishop)Object.Destroy(Body(w));
             foreach(var _ in Wait(1))yield return null;
         }
         // The guild's books look once a second.
         if(Case!="fight")foreach(var _ in Wait(Case=="falling"?.05f:1.5f))yield return null;
-        string key=w.plan.destination=="hollowdeep"?"colossus":"kista";
+        string key=w.plan.destination=="hollowdeep"?"colossus":w.plan.destination=="cathedral"?"cathedral":"kista";
         var seen=new Seen{which=w.plan.destination,expedition=w.plan.expedition,seed=w.plan.seed,day=w.plan.day,boss=w.plan.boss,fallen=w.plan.defeated,defeats=BossVariants.Records.Defeats(key),reputation=GuildStanding.Reputation,
             at=Body(w)?Body(w).transform.position:Vector3.zero,names=Spoils(w),canCarve=Body(w) && Body(w).GetComponent<Carvable>().CanCarve,health=life?life.CurrentHealth:0};
         seen.loot=seen.names.Count;
         var bv=Body(w)?Body(w).GetComponent<BossVariant>():null;seen.variant=bv && bv.Variant!=null?bv.Variant.id:"";
         SaveVault.Quit();PlayerPrefs.Save();
         var book=ExpeditionSave.Read();
-        Ok(book!=null && book.boss.known && book.boss.fallen==(Case!="fight") && (Case=="fight" || book.boss.paid==(Case!="falling" || w.Colossus)),$"closing writes the boss into the record: fallen {book?.boss.fallen}, rewards laid {book?.boss.paid}, carved {book?.boss.granted}; {seen.loot} thing(s) in the hall: {string.Join(", ",seen.names)}");
+        Ok(book!=null && book.boss.known && book.boss.fallen==(Case!="fight") && (Case=="fight" || book.boss.paid==(Case!="falling" || w.Colossus || w.Bishop)),$"closing writes the boss into the record: fallen {book?.boss.fallen}, rewards laid {book?.boss.paid}, carved {book?.boss.granted}; {seen.loot} thing(s) in the hall: {string.Join(", ",seen.names)}");
         File.WriteAllText(Path.Combine(Folder,"seen.json"),JsonUtility.ToJson(seen,true));
     }
     static IEnumerator<object> ResumeRun()
@@ -157,7 +157,7 @@ public static class BossResumeCheck
         var w=KistaWorld.Live;
         Ok(ExpeditionSave.Resumes==1 && w.plan.seed==seen.seed && w.plan.day==seen.day && w.plan.expedition==seen.expedition && w.plan.boss==seen.boss,$"the same expedition: {ExpeditionSave.LastResult}");
         foreach(var _ in Wait(3))yield return null;
-        string key=seen.which=="hollowdeep"?"colossus":"kista";
+        string key=seen.which=="hollowdeep"?"colossus":seen.which=="cathedral"?"cathedral":"kista";
         var life=Life(w);
         if(!seen.fallen)
         {
@@ -166,7 +166,7 @@ public static class BossResumeCheck
             Ok(Tune(w)=="" || Phase(w)=="Rise" && Tune(w)=="Rise",$"and no music of a fight plays before it does ({Tune(w)})");
             yield break;
         }
-        bool gone=Case=="carved" && seen.which=="hollowdeep";
+        bool gone=Case=="carved" && seen.which!="kista";
         Ok(w.plan.defeated && !w.plan.awake && !w.HallSealed && (gone?!Body(w) || !Body(w).activeInHierarchy:life && life.IsDead && Vector3.Distance(Body(w).transform.position,seen.at)<.6f),
             $"the boss is dead: {Phase(w)}, defeated {w.plan.defeated}, hall sealed {w.HallSealed}, body {(gone?"carved away":Body(w)?$"{Vector3.Distance(Body(w).transform.position,seen.at):0.00} m from where it fell":"missing")}");
         // Into the hall, right up to him, for a while.
@@ -174,7 +174,7 @@ public static class BossResumeCheck
         Ok(w.plan.defeated && !w.plan.awake && !w.HallSealed && (gone || life.IsDead && (Phase(w)=="Death" || Phase(w)=="Fallen")),$"walking into the hall wakes nothing ({Phase(w)})");
         Ok(Tune(w)=="",$"no music for a boss already dead ({Tune(w)})");
         var now=Spoils(w);
-        if(Case=="falling")Ok(now.Count>seen.loot || seen.which=="hollowdeep",$"rewards not yet laid when the game closed are laid now ({seen.loot} to {now.Count}: {string.Join(", ",now)})");
+        if(Case=="falling")Ok(now.Count>seen.loot || seen.which!="kista",$"rewards not yet laid when the game closed are laid now ({seen.loot} to {now.Count}: {string.Join(", ",now)})");
         else Ok(now.SequenceEqual(seen.names),$"his rewards lie there once, as they did ({now.Count} of {seen.loot}: {string.Join(", ",now)})");
         Ok(BossVariants.Records.Defeats(key)==Mathf.Max(1,seen.defeats) && (Case=="falling" || GuildStanding.Reputation==seen.reputation),$"the defeat is counted once (records {BossVariants.Records.Defeats(key)}, were {seen.defeats}; reputation {GuildStanding.Reputation}, was {seen.reputation})");
         var carve=!gone && Body(w)?Body(w).GetComponent<Carvable>():null;

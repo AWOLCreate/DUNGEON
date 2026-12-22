@@ -50,7 +50,7 @@ public static class CathedralCheck
         Ok(entrance,"every expedition starts at the Tide Porch");Ok(mine,"every room is one of the cathedral's own types");
         Ok(used.Count>=16,$"generation uses all sixteen ordinary types ({used.Count})");Ok(slabs,"every floor is laid whole");Ok(once,"the same seed raises the same cathedral");
         Ok(boss && (alive?altars>=20:altars==0),alive?$"the boss waits in the High Altar and nowhere else ({altars} of 60 expeditions find it)":"no boss site before the cathedral has a boss");
-        Ok(kept && wet && CathedralEcology.Kinds.All(beasts.ContainsKey),"every room has somebody in it, and eels only where there is water ("+string.Join(", ",beasts.Select(b=>$"{b.Key} {b.Value/60f:0.0}"))+" to an expedition)");
+        Ok(kept && wet && CathedralEcology.Kinds.Where(t=>t!=Tribe.Immured).All(beasts.ContainsKey),"every room has somebody in it, and eels only where there is water ("+string.Join(", ",beasts.Select(b=>$"{b.Key} {b.Value/60f:0.0}"))+" to an expedition)");
         Ok(CathedralSnares.Kinds.All(traps.ContainsKey),$"all five traps are laid ({snares/60f:0.0} to an expedition: {string.Join(", ",traps.Select(t=>$"{t.Key} {t.Value}"))})");
         bool dawn=true,bell=true,flood=true;
         for(int seed=0;seed<97;seed++)

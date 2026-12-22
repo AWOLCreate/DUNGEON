@@ -235,7 +235,7 @@ public static partial class CathedralBestiary
         // The box is kept in the measure of the bone it hangs on, and a rig out of Blender counts in centimetres.
         foreach(var s in visual.GetComponentsInChildren<SkinnedMeshRenderer>()){var b=s.localBounds;b.Expand(room*2/Mathf.Max(.0001f,(s.rootBone?s.rootBone:s.transform).lossyScale.x));s.localBounds=b;}
         var bones=new Dictionary<string,Transform>();foreach(var t in visual.GetComponentsInChildren<Transform>())bones[t.name]=t;
-        var lost=d.attacks.Select(a=>a.socket).Concat(new[]{"FootL","FootR"}.Where(_=>d.tribe!=Tribe.SeaBishop || key=="SeaBishop")).Where(n=>!bones.ContainsKey(n)).Distinct().ToArray();
+        var lost=d.attacks.Select(a=>a.socket).Concat((d.tribe==Tribe.Relicback || key=="Crab"?new[]{"Toe1L","Toe1R","Toe2L","Toe2R"}:new[]{"FootL","FootR"})).Where(n=>!bones.ContainsKey(n)).Distinct().ToArray();
         Ok(lost.Length==0,$"every socket of {d.title} is a bone ({bones.Count} bones{(lost.Length>0?"; missing "+string.Join(",",lost):"")})");
         int lines=bones.Keys.Count(n=>n.StartsWith("Sway_") && n.EndsWith("_0")),marks=Enumerable.Range(0,99).TakeWhile(i=>bones.ContainsKey($"Guard_{i}_a") && bones.ContainsKey($"Guard_{i}_b")).Count();
         if(lines>0){visual.AddComponent<TideSway>().guards=guards??new float[0];Ok((guards?.Length??0)==marks,$"{lines} lines hang from {d.title}, kept off {marks} places on its body");}
@@ -278,8 +278,11 @@ public static partial class CathedralBestiary
         d.harvest=new[]{Take(spoils,"PenitentCandle",1,1,1,true),Take(spoils,"KnottedCord",1,1,.45f)};
         Raise(d,"Penitent","Penitent",new[]{.095f,.095f,.095f,.095f,.085f,.085f,.135f,.135f},.6f,typeof(Penitent),(body,bone)=>
         {
-            Lamp(body.transform,bone("Flame"),Made(-.143f,-.987f,1.463f),new Color(1,.72f,.36f),6,1.35f);
-            Ok((body.transform.TransformPoint(Made(-.143f,-.987f,1.463f))-bone("Flame").position).magnitude<.25f,$"its candle is on its staff ({bone("Flame").position.y:0.00} m up, {bone("Flame").position.z:0.00} m ahead)");
+            // In the flame itself, a little up the staff from the wick; it throws its bearer's shadow, past the pan it stands on.
+            var wick=bone("Flame").position;var up=(wick-bone("Staff").position).normalized;
+            Lamp(body.transform,bone("Flame"),body.transform.InverseTransformPoint(wick+up*.035f),new Color(1,.72f,.36f),6,1.35f);
+            var candle=bone("Flame").GetComponentInChildren<Light>();candle.shadows=LightShadows.Soft;candle.shadowNearPlane=.22f;
+            Ok(up.y>.5f && wick.y>1.2f && wick.y<2.4f,$"its candle is on its staff ({bone("Flame").position.y:0.00} m up, {bone("Flame").position.z:0.00} m ahead)");
         });
         return d;
     }

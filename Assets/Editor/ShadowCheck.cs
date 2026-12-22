@@ -12,7 +12,7 @@ using Object=UnityEngine.Object;
 
 // Every solid thing takes part in the light: it throws a shadow, shadows fall on it, and its side away from the light is dark.
 //   -executeMethod ShadowCheck.Prefabs                                        every prefab the game loads (seconds, no play)
-//   -executeMethod ShadowCheck.Run -place kista,hollow,camp,guild,throne [-shadowShots <folder>] [-shadowCost]
+//   -executeMethod ShadowCheck.Run -place kista,hollow,cathedral,camp,guild,throne [-shadowShots <folder>] [-shadowCost]
 //        plays those places in turn: every renderer in it, the lights that cast, a body between a fire and the eye, and with
 //        -shadowCost the frame time by number of lights casting
 // Prints "SHADOW results N checks, M failures". A new solid thing that throws no shadow fails here by name; if it is truly
@@ -200,7 +200,7 @@ public static class ShadowCheck
         var places=Arg("-place","kista").Split(',');
         for(int i=0;i<places.Length;i++)
         {
-            SessionState.SetInt("Kista.Seed",places[i]=="hollow"?7:3);SessionState.SetInt("Kista.Force",places[i]=="hollow"?2:-1);
+            SessionState.SetInt("Kista.Seed",places[i] is "hollow" or "cathedral"?7:3);SessionState.SetInt("Kista.Force",places[i] is "hollow" or "cathedral"?2:-1);
             if(i>0){Time.captureFramerate=0;SceneManager.LoadScene(Scene(places[i]));foreach(var _ in TrialWait.Frames(10))yield return null;}
             var one=Place(places[i]);while(one.MoveNext())yield return null;
         }
@@ -208,15 +208,15 @@ public static class ShadowCheck
     static IEnumerator<object> Place(string place)
     {
         Time.captureFramerate=30;WorldMood.ForceHour=13;
-        bool dungeon=place is "kista" or "hollow";
+        bool dungeon=place is "kista" or "hollow" or "cathedral";
         foreach(var _ in TrialWait.RealUntil(()=>DungeonParty.Local<PlayerAttack>() && (!dungeon || KistaWorld.Live && KistaWorld.Live.Rooms.Length>0),120f))yield return null;
         var me=DungeonParty.Local<PlayerAttack>();
         Ok(me,"a player in "+place);if(!me)yield break;
         KistaWorld w=KistaWorld.Live;IronColossus boss=null;
-        if(place=="hollow")
+        if(place is "hollow" or "cathedral")
         {
             var root=w.transform.parent;var at=w.transform.position;Object.DestroyImmediate(w.gameObject);
-            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>("World/Hollowdeep"));
+            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>(place=="hollow"?"World/Hollowdeep":"World/Cathedral"));
             foreach(var _ in TrialWait.Frames(4))yield return null;
             for(int i=0;i<180 && w.plan.boss<0;i++){if(w.plan.day<3 && i%20==1)w.Grow();yield return null;}
             boss=w.Colossus;
@@ -267,7 +267,7 @@ public static class ShadowCheck
         Note($"{tried} fires tried: {asleep} out, {walled} without room, {outshone} spots with as much other light");
         if(dungeon)Ok(stands.Count>0,$"{stands.Count} fires with room to stand by");
         else foreach(var _ in Yard(place,me,cc))yield return null;
-        var kinds=place=="hollow"?new[]{"World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Crystalback"}:new[]{"Hunt/Brute","Hunt/Hound","Hunt/Scavenger"};
+        var kinds=place=="cathedral"?new[]{"World/Cathedral/Creatures/Penitent","World/Cathedral/Creatures/Relicback","World/Cathedral/Creatures/Immured"}:place=="hollow"?new[]{"World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Crystalback"}:new[]{"Hunt/Brute","Hunt/Hound","Hunt/Scavenger"};
         for(int n=0;n<stands.Count;n++)
         {
             var (fire,stand,away)=stands[n];

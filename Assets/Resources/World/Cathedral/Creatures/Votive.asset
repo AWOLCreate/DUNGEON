@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Votive
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 19
+  borrowed: 0
+  frame: 0
+  aloft: 1.25
+  motion: 
+  pitch: 1
+  voice: Votive
+  title: Votive
+  prefab: {fileID: 7645678786391084622, guid: d2f852fe903dcf64094d50f0ff56f912, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 8258680117737976322, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 5853113653780947187, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -7322089339177721069, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 532234448478737171, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -717810754512203155, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -429512112410174799, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 7456477738032007237, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 4066770695162203370, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -5181486892397411127, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 3070409317834707196, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 5240965303524659051, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: 577985762338180775, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -315209460805757711, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -192858967908568869, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -5111992434963349385, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  - {fileID: -7264356326966739861, guid: e0ac8d3e744ae524abec10411f89fb79, type: 3}
+  hp: 45
+  concurrent: 2
+  height: 0.7
+  radius: 0.34
+  speed: 1.5
+  poise: 8
+  poiseDecay: 8
+  resist: 0.1
+  carveSeconds: 1.2
+  sight: 12
+  fov: 300
+  memory: 3
+  leash: 16
+  patrol: 2.4
+  turnSpeed: 120
+  hearing: 0.3
+  darkSight: 1
+  groundSense: 0
+  peripheral: 60
+  reachOut: 1
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0
+  fleeSeconds: 5
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  standoff: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0.7
+  lightShy: 0
+  finishGap: 1
+  finishUnarmed: 0
+  showHealth: 1
+  caution: 0
+  fickle: 1
+  preyOnWounded: 0
+  executable: 0
+  parts:
+  - part: 1
+    health: 1.4
+    posture: 1
+    stagger: 1
+  - part: 2
+    health: 0.5
+    posture: 0.5
+    stagger: 0.5
+  - part: 0
+    health: 1
+    posture: 1
+    stagger: 1
+  nerve: 3
+  attacks:
+  - id: VotiveShock
+    socket: Lamp
+    damage: 9
+    minimum: 0
+    reach: 2
+    startup: 0.8
+    active: 0.3
+    recovery: 1
+    cooldown: 4.5
+    advance: 0
+    turn: 35
+    radius: 0.6
+    stagger: 0.4
+    push: 0.63
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 0
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: 1790cedc0c4a1b149b8910841021e153, type: 2}
+    min: 1
+    max: 3
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 43833d5bf068e8a479e7a6f14fb834c8, type: 2}
+    min: 1
+    max: 1
+    chance: 0.35
+    firstCycle: 0
+    guaranteed: 0

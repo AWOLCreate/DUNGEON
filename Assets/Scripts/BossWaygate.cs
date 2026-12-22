@@ -188,7 +188,7 @@ public sealed partial class KistaWorld
         var r=HallPlan;var hall=HallRoom;
         bool deep=r.length>=r.width;
         facing=hall.rotation*Quaternion.Euler(0,deep?0:90,0);
-        var body=Colossus?Colossus.transform:King?King.transform:null;
+        var body=Colossus?Colossus.transform:Bishop?Bishop.transform:King?King.transform:null;
         var loot=FindObjectsByType<LootItem>(FindObjectsSortMode.None);
         for(int ease=0;ease<4;ease++)
         {

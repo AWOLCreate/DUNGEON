@@ -1,0 +1,364 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Crab
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 14
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  motion: 
+  pitch: 1
+  voice: Crab
+  title: The Walking Chapel
+  prefab: {fileID: 5598030961601349230, guid: f3c18389d597ad54781f78f85fcb2ecf, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -3421079369727567620, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 6489188686233724434, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 1343886081479808024, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 4962463959373633345, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -7630332053679509403, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 4141200863693597305, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -4026541434379913028, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 6759394407520751339, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 8258680117737976322, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 5853113653780947187, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -3033454097994820399, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -7322089339177721069, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 532234448478737171, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -717810754512203155, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 5541226329985853498, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -2808508010422218943, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -3118642432647083444, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 260549123317382223, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -429512112410174799, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -5889851876074168182, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 7456477738032007237, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 4066770695162203370, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 2193158805387840080, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 7825796768227543485, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -5181486892397411127, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 3070409317834707196, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -8067275623937551000, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 5240965303524659051, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: 577985762338180775, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -8000018512740048499, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -3300250534087720058, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -315209460805757711, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -192858967908568869, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  - {fileID: -7264356326966739861, guid: 18699893281d49149bd922ac347a88c7, type: 3}
+  hp: 3000
+  concurrent: 2
+  height: 3.9
+  radius: 1.9
+  speed: 4.3
+  poise: 560
+  poiseDecay: 14
+  resist: 0.9
+  carveSeconds: 6
+  sight: 36
+  fov: 240
+  memory: 40
+  leash: 52
+  patrol: 0
+  turnSpeed: 70
+  hearing: 1.4
+  darkSight: 1
+  groundSense: 0
+  peripheral: 60
+  reachOut: 1.6
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0
+  fleeSeconds: 5
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  standoff: 4
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.4
+  finishUnarmed: 0
+  showHealth: 0
+  caution: 0
+  fickle: 0.3
+  preyOnWounded: 0
+  executable: 0
+  parts:
+  - part: 1
+    health: 0.9
+    posture: 0.9
+    stagger: 0.9
+  - part: 3
+    health: 1.3
+    posture: 1.2
+    stagger: 1.2
+  - part: 4
+    health: 0.42
+    posture: 0.5
+    stagger: 0.4
+  - part: 2
+    health: 0.8
+    posture: 0.8
+    stagger: 0.8
+  - part: 0
+    health: 0.7
+    posture: 0.7
+    stagger: 0.7
+  - part: 7
+    health: 1.9
+    posture: 1.7
+    stagger: 1.6
+  nerve: 3
+  attacks:
+  - id: CrabPincer
+    socket: ClawTipR
+    damage: 36
+    minimum: 0
+    reach: 5.2
+    startup: 1.05
+    active: 0.22
+    recovery: 0.85
+    cooldown: 3.5
+    advance: 0
+    turn: 35
+    radius: 1
+    stagger: 1
+    push: 5
+    opening: 1.2
+    weight: 1.3
+    clash: 1.4
+    armor: 45
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabShear
+    socket: ClawTipL
+    damage: 28
+    minimum: 0
+    reach: 4.6
+    startup: 1
+    active: 0.4
+    recovery: 0.9
+    cooldown: 5
+    advance: 0
+    turn: 35
+    radius: 1.05
+    stagger: 1
+    push: 1.96
+    opening: 1.2
+    weight: 1
+    clash: 1.4
+    armor: 40
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabScuttle
+    socket: Body
+    damage: 32
+    minimum: 5
+    reach: 13
+    startup: 0.95
+    active: 1.15
+    recovery: 1.1
+    cooldown: 9
+    advance: 11
+    turn: 5
+    radius: 1.9
+    stagger: 1
+    push: 8
+    opening: 1.2
+    weight: 0.9
+    clash: 0
+    armor: 80
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabSlam
+    socket: Body
+    damage: 44
+    minimum: 0
+    reach: 5.5
+    startup: 1.5
+    active: 0.2
+    recovery: 2.3
+    cooldown: 10
+    advance: 3
+    turn: 35
+    radius: 2.2
+    stagger: 1
+    push: 6
+    opening: 1.2
+    weight: 0.8
+    clash: 0
+    armor: 70
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabToll
+    socket: BellMouth
+    damage: 1
+    minimum: 0
+    reach: 30
+    startup: 2.6
+    active: 0.3
+    recovery: 1.1
+    cooldown: 20
+    advance: 0
+    turn: 35
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0.7
+    clash: 0
+    armor: 60
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 0
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabFroth
+    socket: Maw
+    damage: 1
+    minimum: 3.5
+    reach: 18
+    startup: 1.1
+    active: 1.5
+    recovery: 0.9
+    cooldown: 13
+    advance: 0
+    turn: 35
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0.8
+    clash: 0
+    armor: 30
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 0
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabShutter
+    socket: ClawTipR
+    damage: 26
+    minimum: 0
+    reach: 4.2
+    startup: 0.55
+    active: 2.2
+    recovery: 0.95
+    cooldown: 11
+    advance: 0
+    turn: 35
+    radius: 1.1
+    stagger: 1
+    push: 1.82
+    opening: 1.2
+    weight: 0.6
+    clash: 1.4
+    armor: 95
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 0
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: CrabBrood
+    socket: ClawTipL
+    damage: 1
+    minimum: 0
+    reach: 30
+    startup: 1
+    active: 1.2
+    recovery: 0.8
+    cooldown: 45
+    advance: 0
+    turn: 35
+    radius: 0.05
+    stagger: 0.4
+    push: 0.07
+    opening: 1.2
+    weight: 0
+    clash: 0
+    armor: 40
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 0
+    defense: 3
+    blockable: 0
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: c91e9bfce3d4b5943951706f96621932, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 95ccd29c85a5fb342afa17f781f75af1, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: a9803fb3de4705e4bbb2b507558445f4, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+    firstCycle: 0
+    guaranteed: 0

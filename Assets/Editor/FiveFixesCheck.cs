@@ -26,10 +26,12 @@ public static class FiveFixesCheck
     static string Arg(string name,string other){var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,name);return i>=0 && i+1<a.Length?a[i+1]:other;}
     static string Fix=>Arg("-fix","way");
     static bool Iron=>Arg("-boss","king")=="colossus";
+    static bool Sea=>Arg("-boss","king")=="bishop";
+    static MonsterBrain Beast=>w.Colossus?w.Colossus.Brain:w.Bishop?w.Bishop.Brain:null;
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log("FIVE "+(pass?"PASS ":"FAIL ")+what);}
     public static void Run()
     {
-        SessionState.SetBool(Key,true);SessionState.SetInt("Kista.Seed",Iron?7:212);SessionState.SetInt("Kista.Force",2);SessionState.SetString(BossVariants.Force,"standard");
+        SessionState.SetBool(Key,true);SessionState.SetInt("Kista.Seed",Iron || Sea?7:212);SessionState.SetInt("Kista.Force",2);SessionState.SetString(BossVariants.Force,"standard");
         EditorSceneManager.OpenScene(Fix=="menu"?"Assets/Scenes/CampScene.unity":"Assets/Scenes/DungeonScene.unity");EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -107,18 +109,18 @@ public static class FiveFixesCheck
     // ---- The arch ---------------------------------------------------------------------------------------------------------
     static IEnumerator Way()
     {
-        if(Iron)
+        if(Iron || Sea)
         {
             var root=w.transform.parent;var at=w.transform.position;Object.DestroyImmediate(w.gameObject);
-            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>("World/Hollowdeep"));
+            w=KistaWorld.Create(root,at,Resources.Load<DestinationDefinition>(Sea?"World/Cathedral":"World/Hollowdeep"));
         }
         for(int i=0;i<300 && w.plan.boss<0;i++){if(w.plan.day<3 && i%20==5)w.Grow();yield return null;}
         yield return For(1);Quiet();
-        foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))if(!w.Colossus || m!=w.Colossus.Brain)Object.DestroyImmediate(m.gameObject);
-        var hall=w.Rooms[w.plan.boss];var boss=w.Colossus?w.Colossus.transform:w.King.transform;var his=w.Colossus?w.Colossus.Brain.Life:w.King.Life;
+        foreach(var m in Object.FindObjectsByType<MonsterBrain>(FindObjectsSortMode.None))if(!Beast || m!=Beast)Object.DestroyImmediate(m.gameObject);
+        var hall=w.Rooms[w.plan.boss];var boss=Beast?Beast.transform:w.King.transform;var his=Beast?Beast.Life:w.King.Life;
         var toward=Vector3.ProjectOnPlane(boss.position-hall.position,Vector3.up).normalized;
         Put(hall.position-toward*2);yield return For(1);if(w.Colossus)Put(hall.position-toward*.8f);
-        for(int i=0;i<900 && !(w.Colossus?w.Colossus.Now==IronColossus.Phase.Fighting:w.King.Phase!="Throne" && w.King.Phase!="Rise");i++)yield return null;
+        for(int i=0;i<900 && !(w.Bishop?w.Bishop.Now==SeaBishop.Phase.Chapel:w.Colossus?w.Colossus.Now==IronColossus.Phase.Fighting:w.King.Phase!="Throne" && w.King.Phase!="Rise");i++)yield return null;
         Ok(w.HallSealed && !w.Waygate,"the fight is on, the hall is sealed and there is no arch");
         for(int i=0;i<1200 && !w.plan.defeated;i++)
         {
@@ -162,7 +164,7 @@ public static class FiveFixesCheck
     }
     static IEnumerator Sweep(int seeds)
     {
-        var route=Resources.Load<DestinationDefinition>(Iron?"World/Hollowdeep":"World/Kista");
+        var route=Resources.Load<DestinationDefinition>(Iron?"World/Hollowdeep":Sea?"World/Cathedral":"World/Kista");
         if(!route)route=DestinationDefinition.Active;
         var root=w.transform.parent;var origin=w.transform.position;
         for(int s=0;s<seeds;s++)

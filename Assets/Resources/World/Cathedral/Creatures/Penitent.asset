@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: Penitent
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 16
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  motion: 
+  pitch: 1
+  voice: Penitent
+  title: Drowned Penitent
+  prefab: {fileID: 3021217693945818956, guid: 954b52a7e6ae60d49a9e346354ad4d09, type: 3}
+  clips:
+  - {fileID: -9090699793748994662, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 8258680117737976322, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 5853113653780947187, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -7322089339177721069, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 532234448478737171, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -717810754512203155, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -429512112410174799, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -6005409568926080035, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 7456477738032007237, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -377565873170480250, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -1277383270270067727, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 1382505228454914564, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 4066770695162203370, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -5181486892397411127, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 8128239553857300664, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 3070409317834707196, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 5240965303524659051, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: 577985762338180775, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -315209460805757711, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -192858967908568869, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  - {fileID: -7264356326966739861, guid: 5b5234db8b3af0f47b852e34350e48de, type: 3}
+  hp: 110
+  concurrent: 2
+  height: 1.75
+  radius: 0.36
+  speed: 2.8
+  poise: 24
+  poiseDecay: 7
+  resist: 0.2
+  carveSeconds: 2.2
+  sight: 11
+  fov: 120
+  memory: 5
+  leash: 26
+  patrol: 0
+  turnSpeed: 180
+  hearing: 1
+  darkSight: 0.8
+  groundSense: 0
+  peripheral: 25
+  reachOut: 1
+  thief: 0
+  greed: 9
+  callRange: 14
+  fleeAt: 0
+  fleeSeconds: 5
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  standoff: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1
+  finishUnarmed: 1
+  showHealth: 1
+  caution: 0
+  fickle: 0.4
+  preyOnWounded: 0
+  executable: 1
+  parts:
+  - part: 1
+    health: 1.5
+    posture: 1.4
+    stagger: 1.5
+  - part: 2
+    health: 0.75
+    posture: 0.8
+    stagger: 0.8
+  - part: 0
+    health: 1
+    posture: 1
+    stagger: 1
+  nerve: 3
+  attacks:
+  - id: PenitentClutch
+    socket: HandL
+    damage: 13
+    minimum: 0
+    reach: 1.75
+    startup: 0.7
+    active: 0.3
+    recovery: 0.85
+    cooldown: 1.6
+    advance: 0.5
+    turn: 35
+    radius: 0.3
+    stagger: 0.4
+    push: 0.91
+    opening: 1.2
+    weight: 1.2
+    clash: 1.4
+    armor: 4
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: PenitentStaff
+    socket: Flame
+    damage: 20
+    minimum: 0
+    reach: 2.5
+    startup: 0.95
+    active: 0.24
+    recovery: 1.05
+    cooldown: 4
+    advance: 0.4
+    turn: 35
+    radius: 0.34
+    stagger: 1
+    push: 2
+    opening: 1.2
+    weight: 0.9
+    clash: 1.4
+    armor: 14
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest:
+  - item: {fileID: 11400000, guid: e858562bf383e064da93ffb590747afa, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    firstCycle: 0
+    guaranteed: 1
+  - item: {fileID: 11400000, guid: 132ce8092e9ad244fbd7c07dc549bc30, type: 2}
+    min: 1
+    max: 1
+    chance: 0.45
+    firstCycle: 0
+    guaranteed: 0

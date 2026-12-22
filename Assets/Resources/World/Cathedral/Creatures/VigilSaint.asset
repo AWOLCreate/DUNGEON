@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49891c112e7d2ef6b569fcea229a5b87, type: 3}
+  m_Name: VigilSaint
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  tribe: 18
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  motion: 
+  pitch: 1
+  voice: VigilSaint
+  title: Vigil Saint
+  prefab: {fileID: 3391969989347502276, guid: 3fb14b2db11d32e45ab4b8dd847a9bef, type: 3}
+  clips:
+  - {fileID: -429512112410174799, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: 113499894284663198, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: 6096833998114740224, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: 4097492963860686363, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -5973609343716407385, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -5582873264043673179, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -2546068969843817697, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -6937466471764523755, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: 6373013372568692379, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -5944463011559661709, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  - {fileID: -8643595275769662447, guid: 7f3deb3e8a8a0d944a140d2b44f4cffe, type: 3}
+  hp: 230
+  concurrent: 1
+  height: 2.1
+  radius: 0.42
+  speed: 5.4
+  poise: 95
+  poiseDecay: 5
+  resist: 0.9
+  carveSeconds: 3
+  sight: 16
+  fov: 160
+  memory: 8
+  leash: 30
+  patrol: 0
+  turnSpeed: 170
+  hearing: 0.8
+  darkSight: 1
+  groundSense: 0
+  peripheral: 40
+  reachOut: 1
+  thief: 0
+  greed: 9
+  callRange: 0
+  fleeAt: 0
+  fleeSeconds: 5
+  stalk: 0
+  stalkSeconds: 5
+  territory: 0
+  warnSeconds: 2.5
+  warnRange: 7
+  standoff: 0
+  ambush: 0
+  ambushSeconds: 10
+  opensDoors: 0
+  lightCuriosity: 0
+  lightShy: 0
+  finishGap: 1.2
+  finishUnarmed: 0
+  showHealth: 1
+  caution: 0
+  fickle: 0
+  preyOnWounded: 0
+  executable: 0
+  parts:
+  - part: 1
+    health: 0.5
+    posture: 0.8
+    stagger: 0.6
+  - part: 4
+    health: 0.22
+    posture: 0.4
+    stagger: 0.3
+  - part: 2
+    health: 0.3
+    posture: 0.5
+    stagger: 0.4
+  - part: 0
+    health: 0.3
+    posture: 0.5
+    stagger: 0.4
+  - part: 7
+    health: 2.4
+    posture: 2.2
+    stagger: 2
+  nerve: 3
+  attacks:
+  - id: SaintSmite
+    socket: HandR
+    damage: 34
+    minimum: 0
+    reach: 2.3
+    startup: 0.62
+    active: 0.2
+    recovery: 1.1
+    cooldown: 2.5
+    advance: 0.5
+    turn: 35
+    radius: 0.45
+    stagger: 1
+    push: 5
+    opening: 1.2
+    weight: 1.2
+    clash: 1.4
+    armor: 60
+    armorFrom: 0
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    cue: {fileID: 0}
+    effect: {fileID: 0}
+  harvest: []
