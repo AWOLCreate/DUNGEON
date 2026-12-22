@@ -189,7 +189,7 @@ public sealed class WeaponHold : MonoBehaviour
     // haft: the elbow goes to the nearest place to it the arm can reach, and what is left of the bend is taken by the fist
     // turning round the haft and, a little, slanting on it. There is no search and no memory of the frame before: the same
     // pose always gives the same arm, and a smooth move a smooth one.
-    float Meet(bool right,Vector3 grip,Vector3 dir,Quaternion seat,Vector3 off,float round)
+    float Meet(bool right,Vector3 grip,Vector3 dir,Quaternion seat,Vector3 off,float round,float slack=Slant)
     {
         Transform up=right?upR:upL,lo=right?loR:loL,hand=right?handR:handL;
         float s=right?1:-1;
@@ -227,7 +227,7 @@ public sealed class WeaponHold : MonoBehaviour
             var side=Vector3.Cross(dir,line);float arm=side.magnitude;
             float slanting=Vector3.Dot(turned,Quaternion.AngleAxis(roll,dir)*across);
             roll=Mathf.Clamp(roll+Vector3.Dot(Vector3.Cross(turned,line),side/Mathf.Max(arm,1e-6f))/Mathf.Max(arm,.3f)*Give*Mathf.Rad2Deg,-round,round);
-            slant=Mathf.Clamp(slant+slanting*Give*Mathf.Rad2Deg,-Slant,Slant);
+            slant=Mathf.Clamp(slant+slanting*Give*Mathf.Rad2Deg,-slack,slack);
         }
         // The elbow is a hinge: both bones are laid so that it folds about its own axis, whatever way the clip had them turned.
         var span=wrist-from;var hinge=right?HingeR:HingeL;
@@ -376,7 +376,7 @@ public sealed class WeaponHold : MonoBehaviour
         var seat=GripSeat.Of(item);var line=Haft;var fist=FistL;
         if(seat.upright){bar=turn*Vector3.up;line=GripSeat.Lean(true)*Haft;fist+=GripSeat.Push(seat.left,true);}
         float bent=Bent;Bent=0;
-        Meet(false,at,bar,Seat(bar,easy,line),fist,Set);Open(true,seat.left,item);
+        Meet(false,at,bar,Seat(bar,easy,line),fist,Set,seat.upright?4:Slant);Open(true,seat.left,item);
         ShieldBent=Bent;Bent=bent;
         // With its bar in the closed fist; one with no bar is held a little clear, so no knuckle comes through its face.
         GripSeat.Set(shield,item,handL.position+handL.rotation*fist+turn*Vector3.forward*(seat.upright?0:.012f),turn);
@@ -967,7 +967,7 @@ public static class GripSeat
         // Every shield has an upright bar on its back (2026-12-22): its middle, and half its thickness.
         ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
         ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
-        ["WoodenShieldModel"]=new(.0015f,0,.016f, 0,0,0, 0,.010f, 0,upright:true),
+        ["WoodenShieldModel"]=new(.0015f,.010f,-.013f, 0,0,0, 0,.010f, 0,upright:true),
         ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.015f, 0,upright:true),
         ["MirroredBucklerModel"]=new(-.001f,0,.017f, 0,0,0, 0,.012f, 0,upright:true),
         ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),

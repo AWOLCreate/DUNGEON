@@ -322,7 +322,7 @@ public static class FingerFit
                             if(!there.Any(x=>x))continue;
                             var got=hands[left].Select(f=>Close(f,o,left)).ToArray();
                             // A finger past the end of the handle goes with its neighbour.
-                            for(int i=0;i<4;i++)if(!there[i]){int near=Enumerable.Range(0,4).Where(k=>there[k]).OrderBy(k=>Mathf.Abs(k-i)).First();got[i]=got[near].Select(x=>Mathf.Min(x,.6f)).ToArray();}
+                            for(int i=0;i<4;i++)if(!there[i]){int near=Enumerable.Range(0,4).Where(k=>there[k]).OrderBy(k=>Mathf.Abs(k-i)).First();got[i]=got[near].Select(x=>shield?x*.4f:Mathf.Min(x,.6f)).ToArray();}
                             table[key]=string.Join(" ",got.SelectMany(x=>x).Select(x=>x.ToString("0.00#",CultureInfo.InvariantCulture)));
                         }
                     }

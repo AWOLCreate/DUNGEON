@@ -24,7 +24,7 @@ public sealed class FirstPersonViewModel : MonoBehaviour
     LightSource lampFlame;
     Mesh crop;
     readonly Arm[] sides=new Arm[2];
-    LiveCharacterAnimation live;float schoolShown;
+    LiveCharacterAnimation live;float schoolShown,lowered;
     Arm[] side;
     sealed class Arm
     {
@@ -317,7 +317,10 @@ public sealed class FirstPersonViewModel : MonoBehaviour
         if(s>0?combat.Weapon:combat.Contact!=null && combat.Contact.OffModel || WeaponHold.Joined(combat))own=Mathf.Max(own,.85f*ready);
         lift=Vector3.Slerp(lift,(basis*limb).normalized,own);
         if(s<0 && combat.Contact!=null && combat.Contact.Shielding)lift=Vector3.Slerp(lift,new Vector3(.3f,.88f,.36f).normalized,ShieldBend*ready);
-        lift=new Vector3(lift.x,Mathf.Max(lift.y,Mathf.Lerp(-1.1f,-.3f,ready)),Mathf.Max(lift.z,Mathf.Lerp(-1,.1f,ready))).normalized;
+        // Beside a raised shield the body draws the other elbow up and back, right in front of the lens: there it is kept below the hand.
+        float low=s>0 && combat.Attack==null && combat.Contact!=null && combat.Contact.Shielding?1:0;
+        lowered=Mathf.MoveTowards(lowered,low,s>0?Time.deltaTime*6:0);
+        lift=new Vector3(lift.x,Mathf.Max(lift.y,Mathf.Lerp(-1.1f,Mathf.Lerp(-.3f,.42f,s>0?lowered:0),ready)),Mathf.Max(lift.z,Mathf.Lerp(-1,.1f,ready))).normalized;
         // The lens cuts off whatever comes nearer than its near plane (0.2 m), and a forearm laid as the body's is could bring the
         // elbow there in the middle of the picture: a hollow arm. The elbow is kept beyond it.
         float near=view.nearClipPlane,len=limb.magnitude*Scale,deep=(arm.palm.z-near-Clear)/len;
