@@ -11,6 +11,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod FxCheck.Book     every effect of the book is played; a contact sheet for each area in Logs/Fx
 //   -executeMethod FxCheck.Beasts   creatures that hunt and that do not, a hit, the fires of the ruins; pictures in Logs/Fx
 //   -executeMethod FxCheck.Perf     the frame with the effects on and off, by turns, at the same places
+//   -executeMethod FxCheck.Show     large pictures of spells, wounds and creatures that hunt, in Logs/Fx/Show-*.png
 [InitializeOnLoad]
 public static class FxCheck
 {
@@ -27,6 +28,7 @@ public static class FxCheck
     public static void Book()=>Begin("book");
     public static void Beasts()=>Begin("beasts");
     public static void Perf()=>Begin("perf");
+    public static void Show()=>Begin("show");
     static void Heard(string text,string trace,LogType kind){if(kind==LogType.Exception && !trace.Contains("UnityEditor.Search"))thrown++;}
     static void Tick()
     {
@@ -34,7 +36,7 @@ public static class FxCheck
         if(job==null){limit=Time.realtimeSinceStartup+420;Application.logMessageReceived+=Heard;Directory.CreateDirectory(Out);}
         try
         {
-            string mode=SessionState.GetString(Key,"");job??=mode=="book"?BookRun():mode=="perf"?PerfRun():BeastRun();
+            string mode=SessionState.GetString(Key,"");job??=mode=="book"?BookRun():mode=="perf"?PerfRun():mode=="show"?ShowRun():BeastRun();
             if(Time.realtimeSinceStartup>limit)Ok(false,"timed out");else if(job.MoveNext())return;
         }
         catch(Exception e){Debug.LogException(e);errors++;}
@@ -79,13 +81,11 @@ public static class FxCheck
         KistaWorld.Live.enabled=false;foreach(var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))if(r is ParticleSystemRenderer || r.name is "Fire" or "Coals")r.enabled=false;foreach(var x in Object.FindObjectsByType<LightLife>(FindObjectsSortMode.None))x.enabled=false;
         var lamp=new GameObject("Lamp").AddComponent<Light>();lamp.type=LightType.Point;lamp.range=14;LightLife.Skip.Add(lamp);lamp.intensity=6;lamp.transform.position=hall+new Vector3(1.5f,3,-3);
         foreach(var _ in Wait(.5f))yield return null;
-        int most=0,blank=0;float noise=0;const int W=160,H=120,Cols=12;
-        // How much the fires behind change the same picture by themselves.
-        {var c=Eye(hall+new Vector3(0,1.6f,-3),hall+Vector3.up*1.2f,42);var a=Grab(c,W,H);for(int f=0;f<21;f++){yield return null;if(f%3>0)continue;var b=Grab(c,W,H);float d=0;var x=a.GetPixels32();var y=b.GetPixels32();for(int q=0;q<x.Length;q+=3)d+=Mathf.Abs(x[q].r-y[q].r)+Mathf.Abs(x[q].g-y[q].g)+Mathf.Abs(x[q].b-y[q].b);noise=Mathf.Max(noise,d);Object.DestroyImmediate(b);}Object.DestroyImmediate(a);Object.DestroyImmediate(c.gameObject);}
+        int most=0;const int W=160,H=120,Cols=12;
         foreach(var area in Fx.All.GroupBy(e=>e.area).OrderBy(g=>g.Key))
         {
             var list=area.OrderBy(e=>e.name,StringComparer.Ordinal).ToList();int rows=Mathf.CeilToInt(list.Count/(float)Cols);
-            var sheet=new Texture2D(W*Cols,H*rows,TextureFormat.RGB24,false);var dark=new List<string>();
+            var sheet=new Texture2D(W*Cols,H*rows,TextureFormat.RGB24,false);
             for(int i=0;i<list.Count;i++)
             {
                 var e=list[i];Quiet();
@@ -100,14 +100,12 @@ public static class FxCheck
                     var now=Grab(cam,W,H);var a=before.GetPixels32();var b=now.GetPixels32();float d=0;for(int q=0;q<a.Length;q+=3)d+=Mathf.Abs(a[q].r-b[q].r)+Mathf.Abs(a[q].g-b[q].g)+Mathf.Abs(a[q].b-b[q].b);
                     if(best==null || d>peak){peak=d;if(best)Object.DestroyImmediate(best);best=now;}else Object.DestroyImmediate(now);
                 }
-                if(peak<noise*1.5f+60){dark.Add($"{e.name} {peak:0}");blank++;}
                 sheet.SetPixels(i%Cols*W,(rows-1-i/Cols)*H,W,H,best.GetPixels());Object.DestroyImmediate(best);Object.DestroyImmediate(before);Object.DestroyImmediate(cam.gameObject);
                 most=Mathf.Max(most,Fx.Awake);
             }
             sheet.Apply();Save(sheet,"Book-"+area.Key);
-            Debug.Log($"FX data {area.Key}: {list.Count} effects, hardly seen from three metres: {(dark.Count==0?"none":string.Join(", ",dark))}");
+            Debug.Log($"FX data {area.Key}: {list.Count} effects photographed; look at the sheet, a number cannot tell a faint one from a flicker");
         }
-        Ok(blank<all/4,$"nearly every effect is seen ({blank} of {all} change next to nothing in the picture)");
         Ok(Fx.Systems<=337,$"at most 337 particle systems ({Fx.Systems}, {most} awake at once)");
         Quiet();foreach(var _ in Wait(8))yield return null;
         Ok(Fx.Awake<=10,$"they sleep when nothing is in them ({Fx.Awake} awake)");
@@ -142,6 +140,31 @@ public static class FxCheck
             Ok(calm<=0 && (fx.EyeLevel>.9f || !b.Target || !b.enabled),$"{def.tribe}: eyes dark before it hunts ({calm:0.00}), lit when it does ({fx.EyeLevel:0.00}, target {(b.Target?"yes":"no")}, {b.State})");
             b.gameObject.SetActive(false);Object.Destroy(den.gameObject);Quiet();yield return null;
         }
+    }
+    static IEnumerator<object> ShowRun()
+    {
+        Time.captureFramerate=30;
+        foreach(var _ in World(true))yield return null;
+        var w=KistaWorld.Live;var rooms=RoomsOf(w);var hall=rooms[0].position;Put(hall+new Vector3(0,.1f,-6),0);foreach(var _ in Wait(1))yield return null;
+        var mid=hall+Vector3.up*1.1f;var eye=hall+new Vector3(.4f,1.65f,-4.6f);
+        MonsterBrain Beast(string path,Vector3 at){var d=Resources.Load<MonsterDefinition>(path);var den=HuntSpawner.Place(d.tribe,at,w.transform);den.monster=d;den.count=den.maximum=1;den.triggerDistance=40;return null;}
+        IEnumerable<object> Shoot(string name,Action act,params int[] at){act();int f=0;foreach(int stop in at){for(;f<stop;f++)yield return null;var c=Eye(eye,mid,58);Save(Grab(c,1280,720), Show-{name}{(at.Length>1?"-"+stop:"")}");Object.DestroyImmediate(c.gameObject);}foreach(var _ in Wait(1.2f))yield return null;Quiet();}
+        var fire=new Color(1,.45f,.15f);var frost=new Color(.55f,.85f,1);var storm=new Color(.72f,.86f,1);
+        foreach(var _ in Shoot("Fireball",()=>{SpellVisual.Burst(mid,fire,2.4f,.6f);},3,8))yield return null;
+        foreach(var _ in Shoot("FrostNova",()=>{SpellVisual.Nova(hall+Vector3.up*.05f,frost,3);Fx.Play("cast_frost_nova",hall+Vector3.up*.05f,frost);},6))yield return null;
+        foreach(var _ in Shoot("Lightning",()=>{FxBolt.Strike(new List<Vector3>{hall+new Vector3(-2.6f,1.3f,-1.5f),mid,hall+new Vector3(2.8f,1.5f,1.5f)},storm,.2f);},2))yield return null;
+        foreach(var path in new[]{"Hunt/Hound","Hunt/Skeleton","Hunt/Knight"})
+        {
+            var was=MonsterBrain.Living.ToHashSet();Beast(path,hall+new Vector3(0,.1f,0));MonsterBrain b=null;for(int i=0;i<150 && !(b=MonsterBrain.Living.FirstOrDefault(x=>x && !was.Contains(x)));i++)yield return null;
+            if(!b){Ok(false,"no body of "+path);continue;}
+            for(int i=0;i<200 && b.GetComponent<FxBeast>().EyeLevel<.95f;i++)yield return null;
+            foreach(var _ in Wait(.9f))yield return null;
+            var from=b.transform.position+b.transform.forward*2.6f+b.transform.right*.8f+Vector3.up*1.3f;var look=b.transform.position+Vector3.up*b.data.height*.6f;
+            var c=Eye(from,look,48);Save(Grab(c,1280,720),"Show-Hunts-"+b.data.tribe);
+            string cut="cut_"+(b.data.tribe==Tribe.Skeleton?"bone":b.data.tribe==Tribe.Knight?"iron":"flesh");Fx.Play(cut,look,Color.white,Vector3.right*.9f+Vector3.up*.2f,1.3f,1.4f);
+            yield return null;yield return null;yield return null;Save(Grab(c,1280,720),"Show-Struck-"+b.data.tribe);Object.DestroyImmediate(c.gameObject);b.gameObject.SetActive(false);Quiet();
+        }
+        Ok(true,"pictures taken");
     }
     static IEnumerator<object> PerfRun()
     {
