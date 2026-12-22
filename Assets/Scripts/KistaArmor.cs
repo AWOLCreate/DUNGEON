@@ -42,18 +42,18 @@ public sealed partial class KistaSovereign
         foreach(var r in anatomy)if(r.part==part)return r;
         return PartRule.Even;
     }
-    // Regions follow the bones of the Sovereign rig (Art/Sovereign/rig.py). At rest the hips stand at 2.7 m, the chest
-    // at 3.6 m and the helm at 4.4 m, so a man on foot reaches the legs, the tassets, the forearms and the low sweep of
+    // Regions follow the bones of the Sovereign rig (Art/Sovereign/joints.py). At rest the hips stand at 2.9 m, the breast
+    // at 4.1 m and the helm at 5.1 m, so a man on foot reaches the legs, the tassets, the forearms and the low sweep of
     // his arms; the chest and helm come down to him when he kneels, plants the sword, or is broken.
     void Shape()
     {
         Volumes=gameObject.AddComponent<MonsterVolumes>();
         Volumes.Bind(Life,motion,Rule);
-        Volumes.Span("Mask","Crown",.35f,.42f,BodyPart.Head);
-        Volumes.Span("Chest","Mask",.78f,.24f,BodyPart.Joint);
-        Volumes.Span("Chest","Mask",.25f,.66f,BodyPart.Plate);
+        Volumes.Span("Mask","Crown",.70f,.42f,BodyPart.Head);
+        Volumes.Span("Chest","Mask",.94f,.24f,BodyPart.Joint);
+        Volumes.Span("Chest","Mask",.48f,.66f,BodyPart.Plate);
         Volumes.Span("Spine","Chest",.4f,.6f,BodyPart.Plate);
-        Volumes.Span("Root","Spine",0,.56f,BodyPart.Body);
+        Volumes.Span("Root","Spine",.25f,.58f,BodyPart.Body);
         // The mail skirt and the tabard hang between his thighs almost to the knee: a cut there meets cloth and mail, not
         // the air between his legs.
         foreach(float down in new[]{.35f,.8f,1.2f})

@@ -1,298 +1,8 @@
 {
- "materials": [
-  {
-   "name": "05 | Antique gold",
-   "color": [
-    0.6592,
-    0.3112,
-    0.0619
-   ],
-   "metallic": 0.7900000214576721,
-   "smoothness": 0.6100000143051147,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Gilt.png",
-   "normal": "Forged.png",
-   "bump": 0.7599999904632568
-  },
-  {
-   "name": "Worn trim",
-   "color": [
-    0.586,
-    0.3636,
-    0.145
-   ],
-   "metallic": 0.7799999713897705,
-   "smoothness": 0.6299999952316284,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "Oxidation",
-   "color": [
-    0.1361,
-    0.0564,
-    0.0199
-   ],
-   "metallic": 0.6499999761581421,
-   "smoothness": 0.5,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "02 | Blackened steel",
-   "color": [
-    0.005,
-    0.0078,
-    0.0199
-   ],
-   "metallic": 0.6399999856948853,
-   "smoothness": 0.4599999785423279,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Carbon.png",
-   "normal": "Forged.png",
-   "bump": 0.7599999904632568
-  },
-  {
-   "name": "14 | Sapphire",
-   "color": [
-    0.0014,
-    0.0127,
-    0.0528
-   ],
-   "metallic": 0.5,
-   "smoothness": 0.7400000095367432,
-   "emission": [
-    0.0001,
-    0.0005,
-    0.0021
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "15 | Azure facets",
-   "color": [
-    0.029,
-    0.0869,
-    0.231
-   ],
-   "metallic": 0.46000000834465027,
-   "smoothness": 0.7699999958276749,
-   "emission": [
-    0.0038,
-    0.0113,
-    0.03
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "08 | Visor",
-   "color": [
-    0.0004,
-    0.0006,
-    0.0037
-   ],
-   "metallic": 0.03999999910593033,
-   "smoothness": 0.2799999713897705,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "01 | Midnight steel",
-   "color": [
-    0.0254,
-    0.037,
-    0.0781
-   ],
-   "metallic": 0.7699999809265137,
-   "smoothness": 0.5949999988079071,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Steel.png",
-   "normal": "Forged.png",
-   "bump": 0.7599999904632568
-  },
-  {
-   "name": "19 | Ring mail",
-   "color": [
-    0.0356,
-    0.0316,
-    0.0329
-   ],
-   "metallic": 0.6499999761581421,
-   "smoothness": 0.5399999916553497,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Mail.png",
-   "normal": "Rings.png",
-   "bump": 0.9599999785423279
-  },
-  {
-   "name": "09 | Leather",
-   "color": [
-    0.017,
-    0.0084,
-    0.0135
-   ],
-   "metallic": 0.14000000059604645,
-   "smoothness": 0.4100000262260437,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "11 | Crimson velvet",
-   "color": [
-    0.2388,
-    0.0097,
-    0.0199
-   ],
-   "metallic": 0.03999999910593033,
-   "smoothness": 0.24000000953674316,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Velvet.png",
-   "normal": "Brocade.png",
-   "bump": 0.6399999856948853
-  },
-  {
-   "name": "Frayed brocade",
-   "color": [
-    0.3158,
-    0.1511,
-    0.0478
-   ],
-   "metallic": 0.3700000047683716,
-   "smoothness": 0.4100000262260437,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "10 | Oxblood",
-   "color": [
-    0.0759,
-    0.0135,
-    0.0143
-   ],
-   "metallic": 0.14000000059604645,
-   "smoothness": 0.4300000071525574,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "17 | Blade",
-   "color": [
-    0.3686,
-    0.4647,
-    0.6055
-   ],
-   "metallic": 0.8100000023841858,
-   "smoothness": 0.6660000085830688,
-   "emission": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "texture": "Silver.png",
-   "normal": "Forged.png",
-   "bump": 0.7599999904632568
-  },
-  {
-   "name": "20 | Fracture",
-   "color": [
-    0.259,
-    0.5605,
-    0.9574
-   ],
-   "metallic": 0.20000000298023224,
-   "smoothness": 0.7299999892711639,
-   "emission": [
-    0.3885,
-    0.8407,
-    1.4361
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  },
-  {
-   "name": "16 | Spectral gaze",
-   "color": [
-    0.3112,
-    0.632,
-    1.0
-   ],
-   "metallic": 0.15000000596046448,
-   "smoothness": 0.7699999958276749,
-   "emission": [
-    2.645,
-    5.3724,
-    8.5
-   ],
-   "texture": "",
-   "normal": "",
-   "bump": 0
-  }
- ],
  "clips": [
   {
    "name": "Idle",
-   "length": 4.0,
+   "length": 8.0,
    "loop": true,
    "startup": 0,
    "active": 0,
@@ -828,12 +538,35 @@
    "steps": [
     {
      "start": 0.27299999999999996,
-     "end": 0.48360000000000003,
+     "end": 0.5928,
      "forward": 0.4,
      "right": 0
     },
     {
-     "start": 0.48360000000000003,
+     "start": 0.5928,
+     "end": 0.88,
+     "forward": 1.5,
+     "right": 0
+    }
+   ]
+  },
+  {
+   "name": "TearUp",
+   "length": 2.088888888888889,
+   "loop": false,
+   "startup": 0.78,
+   "active": 0.22,
+   "recovery": 1.08,
+   "lift": 0,
+   "steps": [
+    {
+     "start": 0.27299999999999996,
+     "end": 0.5928,
+     "forward": 0.4,
+     "right": 0
+    },
+    {
+     "start": 0.5928,
      "end": 0.88,
      "forward": 1.5,
      "right": 0

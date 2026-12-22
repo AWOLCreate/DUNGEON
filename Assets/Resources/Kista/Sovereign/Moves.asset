@@ -384,6 +384,27 @@ MonoBehaviour:
       stretch: 1.8
       retarget: 0
       punish: 2
+  - after: TearUp
+    on: 1
+    phase: 2
+    at: 1.2
+    near: 0
+    far: 5
+    weight: 0.9
+    blend: 0.38
+    caught: 0
+    beats:
+    - strike: Judge
+      clip: Judge
+      motion: 0
+      track: 120
+      trackFrom: 0
+      lockAt: 1.08
+      parried: 0
+      pressure: 1
+      stretch: 1.8
+      retarget: 0
+      punish: 2
   - after: Execute
     on: 1
     phase: 1
@@ -836,7 +857,7 @@ MonoBehaviour:
     caught: 1
     beats:
     - strike: Tear
-      clip: Tear
+      clip: TearUp
       motion: 0
       track: 190
       trackFrom: 0
@@ -1203,6 +1224,27 @@ MonoBehaviour:
       stretch: 1.6
       retarget: 0
       punish: 0.7
+  - after: TearUp
+    on: 3
+    phase: 0
+    at: 0
+    near: 0
+    far: 3.6
+    weight: 0.65
+    blend: 0.26
+    caught: 0
+    beats:
+    - strike: Shove
+      clip: Shove
+      motion: 9
+      track: 120
+      trackFrom: 0
+      lockAt: 0.55
+      parried: 2
+      pressure: 1
+      stretch: 1.6
+      retarget: 0
+      punish: 0.7
   - after: Return
     on: 4
     phase: 0
@@ -1392,6 +1434,27 @@ MonoBehaviour:
       stretch: 1.7
       retarget: 0
       punish: 1.1
+  - after: TearUp
+    on: 4
+    phase: 0
+    at: 0
+    near: 0
+    far: 5
+    weight: 0.8
+    blend: 0.28
+    caught: 0
+    beats:
+    - strike: Riposte
+      clip: Riposte
+      motion: 0
+      track: 130
+      trackFrom: 0
+      lockAt: 0.95
+      parried: 0
+      pressure: 1.4
+      stretch: 1.7
+      retarget: 0
+      punish: 1.1
   - after: StumbleCut
     on: 4
     phase: 0
@@ -1497,7 +1560,7 @@ MonoBehaviour:
       stretch: 1.7
       retarget: 0
       punish: 1.1
-  laid: 6
+  laid: 7
   actions:
   - id: Decree
     title: Royal Decree
@@ -2049,7 +2112,7 @@ MonoBehaviour:
       punish: 1.8
   clips:
   - name: Idle
-    length: 4
+    length: 8
     startup: 0
     active: 0
     recovery: 0
@@ -2145,7 +2208,7 @@ MonoBehaviour:
       end: 0.92
       forward: 0.55
       right: -0.1
-    plant: {x: 3.4572878, y: 1.221159, z: -2.371409}
+    plant: {x: 3.4749103, y: 1.2033787, z: -2.3528028}
   - name: Return
     length: 1.5111111
     startup: 0.16
@@ -2158,7 +2221,7 @@ MonoBehaviour:
       end: 0.45
       forward: 0.42
       right: 0
-    plant: {x: -3.6466289, y: 1.7331971, z: -0.049170017}
+    plant: {x: -3.6608484, y: 1.7432928, z: -0.032286525}
   - name: Rewind
     length: 0.7111111
     startup: 0
@@ -2202,7 +2265,7 @@ MonoBehaviour:
       end: 0.46
       forward: 1.1
       right: 0
-    plant: {x: 4.146449, y: 0.1452122, z: -0.64452046}
+    plant: {x: 4.22079, y: 0.029114842, z: -0.6807763}
   - name: Thronebreaker
     length: 3.911111
     startup: 1.1
@@ -2211,7 +2274,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 0.111216, y: -0.39184332, z: 2.3287516}
+    plant: {x: 0.019036645, y: -0.76752555, z: 1.9693639}
   - name: Reprisal
     length: 1.6888889
     startup: 0
@@ -2233,7 +2296,7 @@ MonoBehaviour:
       end: 1
       forward: 0.35
       right: 0
-    plant: {x: 4.1256547, y: 5.183041, z: -0.35840225}
+    plant: {x: 3.9805696, y: 5.8140626, z: 0.16555738}
   - name: Crownfall1
     length: 1.1111112
     startup: 0.7
@@ -2246,7 +2309,7 @@ MonoBehaviour:
       end: 0.92
       forward: 0.77
       right: 0
-    plant: {x: 3.3918197, y: 6.291845, z: -0.5771737}
+    plant: {x: 3.761252, y: 6.4705434, z: -0.39139748}
   - name: Crownfall2
     length: 0.7777778
     startup: 0.36
@@ -2263,7 +2326,7 @@ MonoBehaviour:
       end: 0.54
       forward: 0.2
       right: 0
-    plant: {x: -3.332183, y: 1.367415, z: -0.32508397}
+    plant: {x: -3.3964434, y: 1.3390939, z: -0.30126202}
   - name: Crownfall3
     length: 3.3111112
     startup: 1.45
@@ -2276,7 +2339,7 @@ MonoBehaviour:
       end: 1.57
       forward: 0.7
       right: 0
-    plant: {x: 0.22507004, y: 8.150424, z: -0.04424858}
+    plant: {x: 0.18882693, y: 8.043903, z: 0.44929504}
   - name: Descent
     length: 4.288889
     startup: 1.81
@@ -2285,7 +2348,7 @@ MonoBehaviour:
     lift: 0.66
     loop: 0
     steps: []
-    plant: {x: 0.085261635, y: -0.37995934, z: 4.0632424}
+    plant: {x: 0.09897242, y: -0.3714857, z: 4.4175644}
   - name: Reverse
     length: 1.6888889
     startup: 0.56
@@ -2298,7 +2361,7 @@ MonoBehaviour:
       end: 0.66
       forward: 0.92
       right: 0.16
-    plant: {x: -2.8693516, y: 0.7386787, z: 2.0553637}
+    plant: {x: -3.383637, y: 0.36548066, z: 1.6116254}
   - name: Execute
     length: 3.6222222
     startup: 1.12
@@ -2311,7 +2374,7 @@ MonoBehaviour:
       end: 1.24
       forward: 0.7
       right: 0
-    plant: {x: 0.1829981, y: 8.100577, z: -0.086548805}
+    plant: {x: 0.20956066, y: 8.021621, z: 0.4966221}
   - name: Backhand
     length: 2.2
     startup: 0.92
@@ -2328,7 +2391,7 @@ MonoBehaviour:
       end: 1.12
       forward: -0.48783907
       right: -0.54797286
-    plant: {x: 3.5021548, y: 0.40094638, z: 3.2894475}
+    plant: {x: 3.5266466, y: 0.41282225, z: 3.281539}
   - name: Shove
     length: 1.6666666
     startup: 0.72
@@ -2341,7 +2404,7 @@ MonoBehaviour:
       end: 0.88
       forward: 1.1
       right: 0
-    plant: {x: 3.4729342, y: 2.4309144, z: -2.0220056}
+    plant: {x: 3.1110044, y: 1.8089199, z: -2.9837918}
   - name: Riposte
     length: 2.4444444
     startup: 1.08
@@ -2354,7 +2417,7 @@ MonoBehaviour:
       end: 1.26
       forward: 1.15
       right: 0
-    plant: {x: 2.7429726, y: 1.4466863, z: -3.0202036}
+    plant: {x: 2.7343044, y: 1.462104, z: -3.0312364}
   - name: RiposteL
     length: 2.4444444
     startup: 1.08
@@ -2367,7 +2430,7 @@ MonoBehaviour:
       end: 1.26
       forward: 1.05
       right: 0
-    plant: {x: -3.021226, y: 1.717293, z: -0.7846463}
+    plant: {x: -3.1935492, y: 1.6242337, z: -0.7115693}
   - name: Recoil
     length: 1
     startup: 0
@@ -2465,7 +2528,7 @@ MonoBehaviour:
       end: 1.16
       forward: 1.5
       right: 0
-    plant: {x: 4.040733, y: 0.2418834, z: -1.0286279}
+    plant: {x: 4.0863276, y: 0.090117335, z: -1.064829}
   - name: Judge
     length: 3.8444445
     startup: 1.34
@@ -2478,7 +2541,7 @@ MonoBehaviour:
       end: 1.46
       forward: 0.7
       right: 0
-    plant: {x: 0.18296726, y: 8.109485, z: -0.14533901}
+    plant: {x: 0.2052837, y: 8.030077, z: 0.44161797}
   - name: Tear
     length: 2.088889
     startup: 0.78
@@ -2488,14 +2551,31 @@ MonoBehaviour:
     loop: 0
     steps:
     - start: 0.273
-      end: 0.4836
+      end: 0.5928
       forward: 0.4
       right: 0
-    - start: 0.4836
+    - start: 0.5928
       end: 0.88
       forward: 1.5
       right: 0
-    plant: {x: 3.8981535, y: 0.22877288, z: -1.3465755}
+    plant: {x: 3.948835, y: 0.06107819, z: -1.3951921}
+  - name: TearUp
+    length: 2.088889
+    startup: 0.78
+    active: 0.22
+    recovery: 1.08
+    lift: 0
+    loop: 0
+    steps:
+    - start: 0.273
+      end: 0.5928
+      forward: 0.4
+      right: 0
+    - start: 0.5928
+      end: 0.88
+      forward: 1.5
+      right: 0
+    plant: {x: 3.9488575, y: 0.061069727, z: -1.3952615}
   - name: FloatCut
     length: 1.8
     startup: 0.74
@@ -2508,7 +2588,7 @@ MonoBehaviour:
       end: 0.86
       forward: 0.82
       right: -0.14
-    plant: {x: -3.3633795, y: 2.0956726, z: 0.7948873}
+    plant: {x: -3.6622636, y: 1.8519945, z: 0.9894128}
   - name: FloatFall
     length: 1.8888888
     startup: 0.78
@@ -2521,7 +2601,7 @@ MonoBehaviour:
       end: 0.92
       forward: 1.05
       right: 0.12
-    plant: {x: 3.8535345, y: 5.7762833, z: -0.1343193}
+    plant: {x: 4.109804, y: 5.948434, z: -0.13977146}
   - name: FalseCrown
     length: 2.3111112
     startup: 1.12
@@ -2534,7 +2614,7 @@ MonoBehaviour:
       end: 1.3
       forward: 0.8
       right: 0
-    plant: {x: 3.8532145, y: 0.8430044, z: -1.7730536}
+    plant: {x: 3.881722, y: 0.79462934, z: -1.8260446}
   - name: Beckon
     length: 1.9555556
     startup: 0.7
@@ -2543,7 +2623,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 4.059934, y: 0.06070341, z: -0.1988772}
+    plant: {x: 4.053397, y: 0.017412752, z: -0.17448768}
   - name: BeckonR
     length: 1.9555556
     startup: 0.7
@@ -2552,7 +2632,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 3.9423726, y: 0.07927376, z: -0.77017313}
+    plant: {x: 3.9465244, y: 0.08060557, z: -0.7925149}
   - name: FallA
     length: 1.9777777
     startup: 1.08
@@ -2561,7 +2641,7 @@ MonoBehaviour:
     lift: 0.46
     loop: 0
     steps: []
-    plant: {x: 0.11706442, y: -0.41037416, z: 4.033977}
+    plant: {x: 0.09942254, y: -0.37256098, z: 4.416722}
   - name: FallB
     length: 1.9777777
     startup: 1.08
@@ -2570,7 +2650,7 @@ MonoBehaviour:
     lift: 0.46
     loop: 0
     steps: []
-    plant: {x: 0.11706442, y: -0.41037416, z: 4.033977}
+    plant: {x: 0.09942254, y: -0.37256098, z: 4.416722}
   - name: FallC
     length: 4.8444443
     startup: 1.97
@@ -2579,7 +2659,7 @@ MonoBehaviour:
     lift: 0.62
     loop: 0
     steps: []
-    plant: {x: 0.11766333, y: -0.4102385, z: 4.0343027}
+    plant: {x: 0.09922383, y: -0.37230968, z: 4.417015}
   - name: WaveHigh
     length: 2.1555555
     startup: 0.95
@@ -2588,7 +2668,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: -3.5769038, y: 3.0482855, z: 1.1264633}
+    plant: {x: -3.5807827, y: 3.0308743, z: 1.1318225}
   - name: WaveLow
     length: 2.1555555
     startup: 0.95
@@ -2597,7 +2677,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 4.2949557, y: 0.043601513, z: -0.52644145}
+    plant: {x: 4.312368, y: 0.004651785, z: -0.5653286}
   - name: WaveRise
     length: 2.1555555
     startup: 0.95
@@ -2606,7 +2686,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 3.9180896, y: 5.807516, z: 0.22005701}
+    plant: {x: 4.253518, y: 5.958741, z: 0.39461803}
   - name: Summon
     length: 3.511111
     startup: 1
@@ -2615,7 +2695,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 3.0424476, y: 0.89889383, z: -2.895309}
+    plant: {x: 3.098641, y: 0.7555032, z: -2.9349644}
   - name: Salute
     length: 5.0444446
     startup: 1
@@ -2624,7 +2704,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 0.44137394, y: 6.6240005, z: 1.0220375}
+    plant: {x: 0.2980316, y: 7.393486, z: 1.1417856}
   - name: Procession1
     length: 1.3333334
     startup: 0.78
@@ -2637,7 +2717,7 @@ MonoBehaviour:
       end: 0.86
       forward: 2.7
       right: 0
-    plant: {x: 4.067197, y: 0.9409294, z: 2.3138947}
+    plant: {x: 4.079815, y: 0.9603143, z: 2.3004193}
   - name: Procession2
     length: 0.7111111
     startup: 0.3
@@ -2650,7 +2730,7 @@ MonoBehaviour:
       end: 0.5
       forward: 1.6
       right: 0
-    plant: {x: -0.6930305, y: 2.638835, z: 4.1609526}
+    plant: {x: -0.67389494, y: 2.6305442, z: 4.1794796}
   - name: Procession3
     length: 2.3555555
     startup: 0.8
@@ -2663,7 +2743,7 @@ MonoBehaviour:
       end: 0.92
       forward: 1.9
       right: 0
-    plant: {x: 0.42949924, y: 1.6489916, z: 4.1046133}
+    plant: {x: 0.36589232, y: 1.6987929, z: 4.1032577}
   - name: StumbleCut
     length: 2.288889
     startup: 0.98
@@ -2680,7 +2760,7 @@ MonoBehaviour:
       end: 1.16
       forward: -1.6962107
       right: 0.5282449
-    plant: {x: 4.8771877, y: 0.43854314, z: -0.10442659}
+    plant: {x: 4.884949, y: 0.44167003, z: -0.1250692}
   - name: Channel
     length: 8.2
     startup: 1.7
@@ -2689,7 +2769,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 0.1814131, y: 8.676733, z: 0.28154945}
+    plant: {x: 0.09922844, y: 8.798441, z: 0.62025356}
   - name: Shatter
     length: 6.2
     startup: 1.2
@@ -2698,7 +2778,7 @@ MonoBehaviour:
     lift: 0
     loop: 0
     steps: []
-    plant: {x: 0.14421432, y: -0.74710727, z: 2.488725}
+    plant: {x: 0.03859552, y: -1.1506723, z: 2.029422}
   - name: Death
     length: 4
     startup: 0

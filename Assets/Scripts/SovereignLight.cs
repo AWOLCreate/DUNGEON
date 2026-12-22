@@ -2,15 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Everything that glows on the Sovereign, on the king himself and on a guest's copy of him: the two lights behind the
-// visor, the cracked sapphire, and after the awakening the open socket, the flames in the joints of his armour, the longer
-// spectral edge over the steel and the broken sapphire's pieces that follow the blade. Looks only: it decides nothing.
+// visor, the sapphire as it cracks, and after the awakening what is left of it burning in its mount, the flames in the joints
+// of his armour, the azure fire along the blade with the signs in its steel, and the splinters that follow it. Looks only: it
+// decides nothing.
 public sealed class SovereignLight : MonoBehaviour
 {
     static readonly Color Azure=new(.3f,.66f,1);
-    static readonly int Emission=Shader.PropertyToID("_EmissionColor"),Base=Shader.PropertyToID("_BaseColor");
+    static readonly int Emission=Shader.PropertyToID("_EmissionColor"),Base=Shader.PropertyToID("_BaseColor"),Awake=Shader.PropertyToID("_Lit");
     readonly Dictionary<string,Renderer> parts=new();
     readonly Dictionary<string,Transform> bones=new();
-    Material gaze,ember,edge;Color gazeLit;
+    Material gaze,stone,ember,fire,signs;Color gazeLit,emberLit;
     Light heart,eyes,presence,steel;
     GameObject aura;
     readonly List<ParticleSystem> vents=new();
@@ -41,10 +42,11 @@ public sealed class SovereignLight : MonoBehaviour
             bones[t.name]=t;
             if(t.TryGetComponent<Renderer>(out var r))parts[t.name]=r;
         }
-        gaze=parts["Gaze"].material;ember=parts["Ember"].material;edge=parts["Edge"].material;
-        gazeLit=gaze.GetColor(Emission);
+        gaze=parts["Gaze"].material;stone=parts["Sapphire"].material;ember=parts["Ember"].material;
+        foreach(var m in parts["Edge"].materials)if(m.HasProperty(Emission))signs=m;else fire=m;
+        gazeLit=gaze.GetColor(Emission);emberLit=ember.GetColor(Emission);
         Look();
-        eyes=Lamp("Visor light","Visor",2.2f);heart=Lamp("Heart light","Core",6);
+        eyes=Lamp("Visor light","Visor",2.2f);heart=Lamp("Heart light","Core",6);heart.transform.position+=transform.forward*.35f;
         heart.enabled=false;
         // A cold sheen from above and before him, so that the armour, the arms and the blade are read in a hall this dark; and a
         // little of it on the blade itself, more as it is drawn back.
@@ -104,45 +106,44 @@ public sealed class SovereignLight : MonoBehaviour
     public void Glint(float level)=>glint=Mathf.Clamp01(level);
     public void Tick(KistaSovereign king){if(king.Phase!="Throne" && king.Phase!="Rise")Eyes=1;}
 
-    // Before the shattering: a line of light from the crack, out along the gilded ribs.
-    static readonly Vector2[][] ribs=
+    // Before the shattering the stone lights up from within, and a line of it runs out along each gilded blade of the breast,
+    // up to the throat and down to the belt. Across, up and out from the stone, measured on the breastplate itself.
+    static readonly Vector3[][] ribs=
     {
-        new Vector2[]{new(0,0),new(.12f,.10f),new(.30f,.14f),new(.48f,.10f),new(.60f,.0f)},
-        new Vector2[]{new(0,0),new(-.10f,.12f),new(-.28f,.15f),new(-.47f,.12f),new(-.60f,.02f)},
-        new Vector2[]{new(0,0),new(.10f,-.12f),new(.27f,-.20f),new(.44f,-.22f),new(.55f,-.32f)},
-        new Vector2[]{new(0,0),new(-.12f,-.10f),new(-.28f,-.19f),new(-.45f,-.21f),new(-.56f,-.30f)},
-        new Vector2[]{new(0,0),new(.03f,.20f),new(-.02f,.34f),new(.02f,.50f)},
-        new Vector2[]{new(0,0),new(-.03f,-.18f),new(.03f,-.34f),new(0,-.55f)},
+        new Vector3[]{new(0,0,.02f),new(.059f,.176f,-.036f),new(.159f,.188f,-.067f),new(.244f,.217f,-.098f),new(.318f,.259f,-.139f),new(.380f,.302f,-.189f),new(.428f,.345f,-.239f)},
+        new Vector3[]{new(0,0,.02f),new(.111f,.077f,-.021f),new(.210f,.076f,-.045f),new(.302f,.091f,-.066f),new(.388f,.125f,-.100f),new(.461f,.168f,-.147f),new(.525f,.214f,-.204f)},
+        new Vector3[]{new(0,0,.02f),new(.122f,-.036f,-.020f),new(.213f,-.049f,-.047f),new(.298f,-.052f,-.069f),new(.380f,-.037f,-.092f),new(.454f,-.001f,-.116f),new(.523f,.047f,-.154f)},
+        new Vector3[]{new(0,0,.02f),new(0,.303f,-.101f),new(0,.364f,-.152f),new(0,.448f,-.238f),new(0,.524f,-.310f)},
+        new Vector3[]{new(0,0,.02f),new(0,-.295f,-.038f),new(0,-.375f,-.060f),new(0,-.476f,-.094f),new(0,-.591f,-.122f)},
     };
     public void Crawl(float share)
     {
+        stone.SetFloat(Awake,share*share);
         if(veins.Count==0)
-            foreach(var path in ribs)
+            for(int i=0;i<8;i++)
             {
-                var o=new GameObject("Vein").AddComponent<LineRenderer>();o.transform.SetParent(bones["Core"],false);
-                o.useWorldSpace=true;o.widthMultiplier=.035f;o.numCapVertices=2;o.sharedMaterial=Bright;o.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                // The stone's own frame is the breastplate's: across him, up, and out of his breast.
+                var o=new GameObject("Vein").AddComponent<LineRenderer>();o.transform.SetParent(parts["Sapphire"].transform,false);
+                o.useWorldSpace=false;o.widthMultiplier=.019f;o.widthCurve=new AnimationCurve(new Keyframe(0,1),new Keyframe(.7f,.7f),new Keyframe(1,.12f));o.numCapVertices=2;o.sharedMaterial=Vein;o.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 veins.Add(o);
             }
-        var core=bones["Core"];var chest=core.parent;
-        // The breastplate's own frame, whichever way he is bent: from the core up to the crown, and across the shoulders.
-        var up=(bones["Mask"].position-chest.position).normalized;
-        var across=Vector3.ProjectOnPlane(bones["PauldR"].position-bones["PauldL"].position,up).normalized;
-        var front=Vector3.Cross(across,up);
-        if(Vector3.Dot(front,core.position-chest.position)<0)front=-front;
         for(int i=0;i<veins.Count;i++)
         {
-            var path=ribs[i];int n=path.Length;float reach=share*(n-1);
+            // The three on each side, then the one that climbs and the one that falls.
+            var path=ribs[i<6?i/2:i-3];int n=path.Length;float reach=share*(n-1),side=i%2==0?1:-1;
             int shown=Mathf.Max(2,Mathf.CeilToInt(reach)+1);
             veins[i].positionCount=Mathf.Min(n,shown);
             for(int k=0;k<veins[i].positionCount;k++)
             {
                 float u=Mathf.Min(k,reach);int a=Mathf.Min(n-2,(int)u);
-                var p=Vector2.Lerp(path[a],path[a+1],u-a);
-                veins[i].SetPosition(k,core.position+across*p.x+up*p.y+front*(.09f-.30f*p.x*p.x));
+                var p=Vector3.Lerp(path[a],path[a+1],u-a);
+                veins[i].SetPosition(k,new Vector3(p.x*side,p.y,p.z));
             }
         }
         heart.enabled=true;heart.intensity=2.4f*share;
     }
+    static Material vein;
+    static Material Vein=>vein?vein:vein=new Material(Bright){name="Royal vein",color=new Color(.16f,.62f,1.9f)*1.5f,hideFlags=HideFlags.DontSave};
     static Material bright;
     public static Material Bright
     {
@@ -219,6 +220,7 @@ public sealed class SovereignLight : MonoBehaviour
         foreach(var v in veins)if(v)Destroy(v.gameObject);
         veins.Clear();
         if(heart)heart.enabled=false;
+        if(stone)stone.SetFloat(Awake,0);
         Look();
     }
     void LateUpdate()
@@ -236,9 +238,10 @@ public sealed class SovereignLight : MonoBehaviour
         steel.transform.position=Vector3.Lerp(bones["Guard"].position,bones["Tip"].position,.55f)+Vector3.up*.7f+transform.forward*.3f;
         if(glint>0){eyes.intensity+=glint;}
         if(!lit)return;
-        ember.SetColor(Emission,gazeLit*(dead?.04f:.8f*flicker));
+        // Dead, it is only a broken stone again.
+        ember.SetFloat(Awake,dead?0:1);ember.SetColor(Emission,emberLit*flicker);
         if(dead)return;
-        edge.SetColor(Base,new Color(.2f,.5f,1,1)*(.42f+.75f*bladeShown+1.6f*caught)*flicker);
+        fire.SetColor(Base,Color.white*((.55f+.75f*bladeShown+1.5f*caught)*flicker));signs.SetColor(Emission,gazeLit*((.35f+.5f*bladeShown+caught)*flicker));
         if(heart.enabled)heart.intensity=(2.5f+Mathf.PingPong(Time.time*1.5f,1.1f));
         foreach(var v in vents)if(v && bones.TryGetValue(v.name.Substring(5),out var b))v.transform.position=b.position+(v.name=="Vent Core"?transform.forward*.12f:v.name=="Vent Visor"?transform.forward*.18f:Vector3.zero);
         scatter=Mathf.MoveTowards(scatter,0,Time.deltaTime*.95f);

@@ -38,6 +38,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
 
     MonsterDefinition data;
     public SovereignCape Cape {get;private set;}
+    SovereignCape[] cloth;
     public SovereignMusic Music {get;private set;}
     SovereignMoves book;
     MonsterMotion motion;
@@ -72,7 +73,7 @@ public sealed partial class KistaSovereign:MonoBehaviour
         light=SovereignLight.On(figure);
         Remains(d);
         Shape();
-        Cape=figure.GetComponentInChildren<SovereignCape>();
+        cloth=figure.GetComponentsInChildren<SovereignCape>();Cape=System.Array.Find(cloth,c=>!c.fore);
         // The hull only keeps bodies apart: narrower than his legs, so blows reach the real regions (Shape).
         Music=SovereignMusic.Under(this);
         hull=gameObject.AddComponent<CapsuleCollider>();hull.height=4.9f;hull.radius=.38f;hull.center=Vector3.up*2.45f;
@@ -82,7 +83,8 @@ public sealed partial class KistaSovereign:MonoBehaviour
         // Already beaten in this plan (a reload): he lies where he sat, with nothing more to give.
         if(w.plan.defeated){paid=true;Fallen=true;light.Out();}
         Seat();
-        if(Cape)Cape.Bind(this,motion);
+        foreach(var c in cloth)c.Bind(this,motion);
+        Gaze=SovereignGaze.On(this,motion);
         if(!w.plan.defeated)BossVariants.Attach(gameObject,"kista",w,variant).Wrap();
     }
     void Enter(string name)
@@ -226,6 +228,9 @@ public sealed partial class KistaSovereign:MonoBehaviour
         var to=Flat(target.transform.position-transform.position);
         if(to.sqrMagnitude>.04f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(to),speed*Time.deltaTime);
     }
+    // Whom he has chosen, and the turn of his helm after them.
+    public Health Watched=>target;
+    public SovereignGaze Gaze {get;private set;}
     float stillUntil;
     void Still(float seconds)=>stillUntil=Mathf.Max(stillUntil,Time.time+seconds);
 
