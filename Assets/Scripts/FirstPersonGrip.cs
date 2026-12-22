@@ -15,6 +15,7 @@ public sealed class FirstPersonGrip
     public bool handle;             // false: nothing to close a fist round (a book, an orb)
     public float wide;              // how far the head or guard stands out, for keeping it off the eye
     readonly List<Vector3> surface=new();
+    public IReadOnlyList<Vector3> Surface=>surface;
     static long Cell(Vector3 p,float per)=>((long)Mathf.RoundToInt(p.x*per)&0xFFFFF)<<40|((long)Mathf.RoundToInt(p.y*per)&0xFFFFF)<<20|((long)Mathf.RoundToInt(p.z*per)&0xFFFFF);
     public Vector3 On(float y)=>new(core.x,y,core.z);
 
@@ -196,7 +197,7 @@ public sealed class FirstPersonGrip
         var cells=new HashSet<long>();var few=new List<Vector3>();
         foreach(var p in here)if(cells.Add(Cell(p,200)))few.Add(p);
         if(few.Count<12)few=Round(at,line,radius);
-        return closed[key]=arms.Close(a,few,radius);
+        return closed[key]=arms.Close(a,few,radius,at,line);
     }
     // A plain round handle, for what has no readable mesh, and for a fist round nothing in particular.
     public static List<Vector3> Round(Vector3 at,Vector3 line,float r)
