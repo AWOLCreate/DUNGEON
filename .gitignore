@@ -22,3 +22,9 @@
 *.mp4
 *.bak
 /.QAMirror/
+
+# Playable builds stay on the PC; they are remade from the project (PhaseXBuild.Release, UiCheck.Build)
+/Art/PhaseX/Release/
+/Dungeon-polish/CodexUI/
+/Dungeon-polish/GuildPreview/
+/Dungeon-polish/GuildRelease/
