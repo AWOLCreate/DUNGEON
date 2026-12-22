@@ -1,0 +1,808 @@
+{
+ "units": "metres, Unity axes, front is -z",
+ "load": "Resources.Load<GameObject>(\"Core/Models/<model>\")",
+ "models": [
+  {
+   "model": "CaravanWagon",
+   "min": [
+    -2.545,
+    -0.015,
+    -1.825
+   ],
+   "max": [
+    4.353,
+    3.03,
+    1.825
+   ],
+   "tris": 9560,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Iron",
+    "BlueLeather",
+    "Brass",
+    "Rope"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "CaravanCanopy",
+   "min": [
+    -2.12,
+    1.94,
+    -1.578
+   ],
+   "max": [
+    2.144,
+    3.115,
+    1.578
+   ],
+   "tris": 1003,
+   "materials": [
+    "Canvas",
+    "RedCloth",
+    "Rope",
+    "BlueLeather",
+    "Brass"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "CaravanLantern",
+   "min": [
+    -0.11,
+    -0.382,
+    -0.107
+   ],
+   "max": [
+    0.11,
+    0.002,
+    0.107
+   ],
+   "tris": 376,
+   "materials": [
+    "Iron",
+    "Parchment",
+    "FlameCore"
+   ],
+   "note": "origin at the hook"
+  },
+  {
+   "model": "TravelPost",
+   "min": [
+    -0.12,
+    -0.0,
+    -0.165
+   ],
+   "max": [
+    0.12,
+    0.909,
+    0.165
+   ],
+   "tris": 452,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Iron",
+    "Brass"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "LeaveStand",
+   "min": [
+    -0.605,
+    -0.0,
+    -0.46
+   ],
+   "max": [
+    0.605,
+    1.871,
+    0.46
+   ],
+   "tris": 892,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Iron",
+    "Brass"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "TurnInFloor",
+   "min": [
+    -1.6,
+    -0.0,
+    -1.15
+   ],
+   "max": [
+    1.6,
+    0.062,
+    1.15
+   ],
+   "tris": 732,
+   "materials": [
+    "Brass",
+    "Wood",
+    "DarkWood",
+    "RedCloth",
+    "BlueLeather"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "GuildShop",
+   "min": [
+    -6.6,
+    -0.056,
+    -6.1
+   ],
+   "max": [
+    6.6,
+    5.077,
+    5.495
+   ],
+   "tris": 5090,
+   "materials": [
+    "Wood",
+    "Stone",
+    "CarvedStone",
+    "Canvas",
+    "DarkWood",
+    "FlameCore",
+    "Iron",
+    "Brass",
+    "RedCloth"
+   ],
+   "note": "origin on the floor at the room centre; door in the -z wall"
+  },
+  {
+   "model": "ShopLamp",
+   "min": [
+    -0.4,
+    -0.645,
+    -0.37
+   ],
+   "max": [
+    0.4,
+    -0.0,
+    0.37
+   ],
+   "tris": 1028,
+   "materials": [
+    "Iron",
+    "Brass",
+    "Parchment",
+    "FlameCore"
+   ],
+   "note": "origin at the ceiling hook"
+  },
+  {
+   "model": "FigureGuildmaster",
+   "min": [
+    -0.429,
+    -0.0,
+    -0.553
+   ],
+   "max": [
+    0.429,
+    1.889,
+    0.274
+   ],
+   "tris": 2402,
+   "materials": [
+    "RedCloth",
+    "Ash",
+    "Brass",
+    "FlameCore",
+    "DarkWood",
+    "Leather",
+    "Parchment"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "FigureSmith",
+   "min": [
+    -0.489,
+    -0.0,
+    -0.46
+   ],
+   "max": [
+    0.509,
+    1.837,
+    0.272
+   ],
+   "tris": 1990,
+   "materials": [
+    "DarkWood",
+    "Ash",
+    "Iron",
+    "FlameCore",
+    "Leather",
+    "Brass",
+    "Wood"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "FigureMystic",
+   "min": [
+    -0.401,
+    -0.0,
+    -0.415
+   ],
+   "max": [
+    0.401,
+    1.803,
+    0.271
+   ],
+   "tris": 2026,
+   "materials": [
+    "BlueLeather",
+    "Ash",
+    "Brass",
+    "FlameCore",
+    "Leather",
+    "Crystal"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "GuildCounter",
+   "min": [
+    -1.9,
+    -0.0,
+    -0.48
+   ],
+   "max": [
+    1.9,
+    2.39,
+    1.75
+   ],
+   "tris": 4464,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Brass",
+    "RedCloth",
+    "Canvas",
+    "Parchment",
+    "FlameCore",
+    "Ash"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "QuotaChest",
+   "min": [
+    -0.9,
+    -0.0,
+    -0.575
+   ],
+   "max": [
+    1.29,
+    2.457,
+    0.626
+   ],
+   "tris": 1540,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Iron",
+    "Brass",
+    "Parchment",
+    "Ash",
+    "RedCloth",
+    "BlueLeather"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "QuotaCoins",
+   "min": [
+    -0.775,
+    0.562,
+    -0.45
+   ],
+   "max": [
+    0.775,
+    0.8,
+    0.45
+   ],
+   "tris": 3564,
+   "materials": [
+    "Brass",
+    "Crystal",
+    "RedCloth"
+   ],
+   "note": "origin on the chest inner floor; scale y .05 to 1"
+  },
+  {
+   "model": "QuotaMarker",
+   "min": [
+    -0.075,
+    -0.32,
+    0.025
+   ],
+   "max": [
+    0.62,
+    0.06,
+    0.175
+   ],
+   "tris": 65,
+   "materials": [
+    "Brass",
+    "RedCloth"
+   ],
+   "note": "origin where it grips the post; slides in y"
+  },
+  {
+   "model": "SmithSet",
+   "min": [
+    -2.019,
+    -0.0,
+    -0.779
+   ],
+   "max": [
+    2.0,
+    3.225,
+    1.168
+   ],
+   "tris": 4606,
+   "materials": [
+    "Stone",
+    "CarvedStone",
+    "Ash",
+    "Ember",
+    "Leather",
+    "Iron",
+    "DarkWood",
+    "Wood",
+    "Canvas",
+    "Rope",
+    "Crystal",
+    "RedCloth",
+    "Brass",
+    "BlueLeather"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "MysticSet",
+   "min": [
+    -1.95,
+    -0.0,
+    -0.97
+   ],
+   "max": [
+    1.95,
+    2.73,
+    0.8
+   ],
+   "tris": 4621,
+   "materials": [
+    "DarkWood",
+    "BlueLeather",
+    "Canvas",
+    "RedCloth",
+    "Brass",
+    "Crystal",
+    "Parchment",
+    "FlameCore",
+    "Ash",
+    "Leather",
+    "Wood"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "Guillotine",
+   "min": [
+    -0.75,
+    -0.0,
+    -1.22
+   ],
+   "max": [
+    0.75,
+    3.419,
+    1.295
+   ],
+   "tris": 1200,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Iron",
+    "Brass",
+    "Ash",
+    "Rope"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "GuillotineBlade",
+   "min": [
+    -0.27,
+    -0.66,
+    -0.055
+   ],
+   "max": [
+    0.27,
+    0.0,
+    0.055
+   ],
+   "tris": 56,
+   "materials": [
+    "DarkWood",
+    "Iron"
+   ],
+   "note": "origin at top middle"
+  },
+  {
+   "model": "CampBoard",
+   "min": [
+    -1.375,
+    -0.0,
+    -0.392
+   ],
+   "max": [
+    1.375,
+    2.449,
+    0.279
+   ],
+   "tris": 1188,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Ash",
+    "Parchment",
+    "RedCloth",
+    "BlueLeather",
+    "Iron",
+    "Brass",
+    "Rope"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "LogSeat1",
+   "min": [
+    -0.412,
+    -0.0,
+    -0.22
+   ],
+   "max": [
+    0.412,
+    0.465,
+    0.22
+   ],
+   "tris": 316,
+   "materials": [
+    "Bark",
+    "Wood",
+    "DarkWood",
+    "RedCloth"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "JournalLeft",
+   "min": [
+    -0.18,
+    -0.004,
+    -0.125
+   ],
+   "max": [
+    0.0,
+    0.031,
+    0.125
+   ],
+   "tris": 288,
+   "materials": [
+    "Leather",
+    "Brass",
+    "Parchment",
+    "Ash"
+   ],
+   "note": "hinge along z at the spine; 0 open, 180 shut"
+  },
+  {
+   "model": "JournalRight",
+   "min": [
+    -0.011,
+    -0.003,
+    -0.15
+   ],
+   "max": [
+    0.18,
+    0.033,
+    0.125
+   ],
+   "tris": 192,
+   "materials": [
+    "Leather",
+    "Brass",
+    "Parchment",
+    "RedCloth"
+   ],
+   "note": "spine at origin"
+  },
+  {
+   "model": "JournalPage",
+   "min": [
+    0.0,
+    -0.0,
+    -0.114
+   ],
+   "max": [
+    0.155,
+    0.001,
+    0.114
+   ],
+   "tris": 4,
+   "materials": [
+    "Parchment"
+   ],
+   "note": "hinge along z; 0 on the right, 180 on the left"
+  },
+  {
+   "model": "Quill",
+   "min": [
+    -0.03,
+    -0.0,
+    -0.002
+   ],
+   "max": [
+    0.034,
+    0.245,
+    0.002
+   ],
+   "tris": 47,
+   "materials": [
+    "Brass",
+    "Parchment",
+    "Canvas"
+   ],
+   "note": "origin at the nib, shaft along +y"
+  },
+  {
+   "model": "InkPot",
+   "min": [
+    -0.036,
+    -0.0,
+    -0.036
+   ],
+   "max": [
+    0.036,
+    0.052,
+    0.036
+   ],
+   "tris": 268,
+   "materials": [
+    "Crystal",
+    "Ash"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "CaravanStores",
+   "min": [
+    -0.96,
+    -0.0,
+    -0.34
+   ],
+   "max": [
+    0.98,
+    1.81,
+    0.377
+   ],
+   "tris": 1136,
+   "materials": [
+    "Wood",
+    "Ash",
+    "Iron",
+    "Brass",
+    "RedCloth",
+    "BlueLeather",
+    "DarkWood",
+    "Leather"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpMedical",
+   "min": [
+    -0.311,
+    -0.005,
+    -0.185
+   ],
+   "max": [
+    0.775,
+    0.925,
+    0.354
+   ],
+   "tris": 820,
+   "materials": [
+    "DarkWood",
+    "Iron",
+    "Straw",
+    "Parchment",
+    "RedCloth",
+    "Wood"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpLaboratory",
+   "min": [
+    -0.35,
+    -0.03,
+    -0.379
+   ],
+   "max": [
+    0.385,
+    0.72,
+    0.361
+   ],
+   "tris": 260,
+   "materials": [
+    "Crystal",
+    "Stone"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpWarehouse",
+   "min": [
+    -0.324,
+    -0.0,
+    -0.324
+   ],
+   "max": [
+    0.324,
+    1.339,
+    0.324
+   ],
+   "tris": 1324,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Canvas",
+    "Rope"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpMaps",
+   "min": [
+    -0.48,
+    -0.0,
+    -0.16
+   ],
+   "max": [
+    0.48,
+    1.44,
+    0.115
+   ],
+   "tris": 1244,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Parchment",
+    "RedCloth",
+    "BlueLeather",
+    "Leather"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpTrophies",
+   "min": [
+    -0.75,
+    -0.475,
+    -0.3
+   ],
+   "max": [
+    0.75,
+    0.475,
+    0.0
+   ],
+   "tris": 728,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Parchment",
+    "Ash",
+    "Brass"
+   ],
+   "note": "hangs; origin at its middle, back at z 0"
+  },
+  {
+   "model": "UpWorkshop",
+   "min": [
+    -0.475,
+    -0.0,
+    -0.25
+   ],
+   "max": [
+    0.475,
+    1.55,
+    0.25
+   ],
+   "tris": 890,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "RedCloth",
+    "BlueLeather",
+    "Straw",
+    "Canvas"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "UpTraining",
+   "min": [
+    -0.555,
+    -0.0,
+    -0.2
+   ],
+   "max": [
+    0.555,
+    1.68,
+    0.2
+   ],
+   "tris": 508,
+   "materials": [
+    "Wood",
+    "DarkWood",
+    "Iron"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "PenGate",
+   "min": [
+    -1.358,
+    -0.05,
+    -0.134
+   ],
+   "max": [
+    1.131,
+    2.61,
+    1.728
+   ],
+   "tris": 746,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Rope"
+   ],
+   "note": "origin on the ground, front -z"
+  },
+  {
+   "model": "CampGate",
+   "min": [
+    -3.28,
+    -0.05,
+    -0.33
+   ],
+   "max": [
+    3.28,
+    4.52,
+    0.358
+   ],
+   "tris": 2496,
+   "materials": [
+    "DarkWood",
+    "Wood",
+    "Iron",
+    "RedCloth",
+    "Brass",
+    "BlueLeather"
+   ],
+   "note": "origin on the ground, front -z"
+  }
+ ]
+}
