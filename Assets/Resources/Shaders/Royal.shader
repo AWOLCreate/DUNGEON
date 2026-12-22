@@ -163,6 +163,8 @@ Shader "Dungeon/Royal"
                     base=lerp(base,_WornColor.rgb,edge);smooth=lerp(smooth,_WornSmooth,edge);
                     base=lerp(base,_WornColor.rgb,line_*.55);smooth-=line_*.22;
                     base=lerp(base,_TarnishColor.rgb,hollow);smooth=lerp(smooth,.30,hollow);metal=lerp(metal,metal*.45,hollow);
+                    // The inside of a plate was never polished: as the hammer left it, and dark.
+                    if(!front){base=lerp(half3(.034,.038,.050),_BaseColor.rgb*.22,_Warm)*(.8+.4*m.b);smooth=.40;metal=.9*_Metallic;shade*=.55;}
                 #elif defined(_ROYAL_MAIL)
                     half ring=m.r;base=lerp(half3(.006,.007,.010),base*(.62+.76*m.b),ring)*lerp(.25,1,m.g);metal=ring*_Metallic;smooth=lerp(.10,_Smoothness+(m.b-.5)*.12,ring);shade*=m.g;
                     n=normalize(lerp(plain,n,.92));
@@ -216,7 +218,7 @@ Shader "Dungeon/Royal"
                 smooth=Settle(saturate(smooth),n);
                 s.albedo=base*lerp(1,near,.45);s.metallic=metal;s.smoothness=smooth;s.occlusion=shade;
                 #if defined(_ROYAL_METAL)
-                    s.clearCoatMask=_Coat*(1-mud);s.clearCoatSmoothness=.86;
+                    s.clearCoatMask=front?_Coat*(1-mud):0;s.clearCoatSmoothness=.86;
                 #endif
                 s.emission=glow;
 
@@ -314,12 +316,13 @@ Shader "Dungeon/Royal"
             struct Input{float4 position:POSITION;float3 normal:NORMAL;UNITY_VERTEX_INPUT_INSTANCE_ID};
             struct Vary{float4 clip:SV_POSITION;half3 normal:TEXCOORD0;};
             Vary Vert(Input i){Vary o;UNITY_SETUP_INSTANCE_ID(i);o.clip=TransformObjectToHClip(i.position.xyz);o.normal=TransformObjectToWorldNormal(i.normal);return o;}
-            void Frag(Vary i,out half4 normal:SV_Target0
+            void Frag(Vary i,bool front:SV_IsFrontFace,out half4 normal:SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 ,out uint layers:SV_Target1
             #endif
             )
             {
+                if(!front)i.normal=-i.normal;
                 #if defined(_GBUFFER_NORMALS_OCT)
                     float2 q=saturate(PackNormalOctQuadEncode(normalize(i.normal))*.5+.5);normal=half4(PackFloat2To888(q),0);
                 #else
