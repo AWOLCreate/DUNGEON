@@ -8,12 +8,15 @@ using UnityEngine;
 public sealed partial class IronColossus
 {
     [Range(0,1),Tooltip("How loud the machine runs under everything else.")] public float engineLevel=.62f;
+    [Range(0,1),Tooltip("What is left of the fast engine and the fire while he gives warning, so that the warning is heard.")] public float drawnIn=.5f;
     AudioSource engineCold,engineHot,fireLoop,jetLoop,weightLoop;
     float missAt,missUntil,soundWas=-1;int ventsHeard;bool soundHeld;
     public IronColossusMusic Music {get;private set;}
     // For the trials: how loud each of the five is now.
     public float[] Running=>new[]{engineCold,engineHot,fireLoop,jetLoop,weightLoop}.Length==0 || !engineCold?new float[5]:new[]{engineCold.volume,engineHot.volume,fireLoop.volume,jetLoop.volume,weightLoop.volume};
     public int Misses {get;private set;}
+    // How often the engine had to be put back on the count.
+    public int Jumps {get;private set;}
     static AnimationCurve carry;
     static AnimationCurve Carry()
     {
@@ -59,19 +62,20 @@ public sealed partial class IronColossus
         {
             missAt=Time.time+R(.75f,1.25f)*Mathf.Lerp(9,3.2f,worn);missUntil=Time.time+.34f;Misses++;Heard("ColossusCough","Core",.55f+.25f*worn);
         }
-        float work=spent?.5f:1;
+        float work=spent?.5f:1,room=Music?Mathf.Lerp(1,drawnIn,Music.Warned):1;
         Run(engineCold,cold?engineLevel*work:0,Now==Phase.Rising?2.5f:.5f,.35f);
-        Run(engineHot,hot?engineLevel*(Time.time<missUntil?.12f:work*(1+.25f*worn)):0,.25f,alive?.12f:1.1f);
-        Run(fireLoop,Lit?Mathf.Clamp01(lit[1])*(.34f+.30f*Mathf.Max(kick,release)+.12f*pressure):0,.2f,.7f);
+        Run(engineHot,hot?room*engineLevel*(Time.time<missUntil?.12f:work*(1+.25f*worn)):0,.25f,alive?.12f:1.1f);
+        Run(fireLoop,Lit?room*Mathf.Clamp01(lit[1])*(.34f+.30f*Mathf.Max(kick,release)+.12f*pressure):0,.2f,room<1?.12f:.7f);
         Run(jetLoop,JetReach>.02f?.95f*JetReach:0,.05f,.16f);
         Run(weightLoop,alive && (cold || hot)?.05f+.13f*Mathf.InverseLerp(60,620,governorSpeed):0,.6f,.6f);
         weightLoop.pitch=Mathf.Clamp(governorSpeed/330,.55f,1.9f);
-        // One count for the engine and the music over it.
-        var tune=Music?Music.Beat(Lit):null;var engine=Lit?engineHot:engineCold;
-        if(tune && engine.clip && engine.isPlaying)
+        // One count for the engine and the music over it, from the start of this half: a new stage of the music may come in on
+        // any bar, and the engine does not notice.
+        double beat=Music?Music.Clock:-1;var engine=Lit?engineHot:engineCold;
+        if(beat>=0 && engine.clip && engine.isPlaying)
         {
-            int n=engine.clip.samples,want=tune.timeSamples%n,off=Mathf.Abs(want-engine.timeSamples);
-            if(Mathf.Min(off,n-off)>2900)engine.timeSamples=want;
+            int n=engine.clip.samples,want=(int)(beat*engine.clip.frequency%n),off=Mathf.Abs(want-engine.timeSamples);
+            if(Mathf.Min(off,n-off)>2900){engine.timeSamples=want;Jumps++;}
         }
         if(Releases!=ventsHeard){ventsHeard=Releases;Heard("ColossusVent","Core",.75f,30);}
     }
