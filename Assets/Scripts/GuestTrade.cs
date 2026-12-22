@@ -65,10 +65,11 @@ public sealed partial class DungeonParty
         if(text.StartsWith("#learn:")){good=CharacterSkills.Learn(text.Substring(7),out text);}
         else if(text.StartsWith("#redeem:")){good=CharacterSkills.Learn(text.Substring(8),out text);if(good)text="The shard dissolves. "+text;}
         else if(text=="#respec"){good=CharacterSkills.RespecPaid(out text);}
-        else good=text.StartsWith("Bought") || text.StartsWith("Sold") || text.StartsWith("Received");
+        else good=text.StartsWith("Bought") || text.StartsWith("Sold") || text.StartsWith("Received") || text.StartsWith("Took");
         LastHeardResult=text;
         if(!local)return;
-        if(local.TryGetComponent<SkillsPanel>(out var skills) && skills.IsOpen)skills.Hear(text,good);
+        if(local.TryGetComponent<BodyPanel>(out var search) && search.IsOpen)search.Hear(text,good);
+        else if(local.TryGetComponent<SkillsPanel>(out var skills) && skills.IsOpen)skills.Hear(text,good);
         else if(local.TryGetComponent<GearShopPanel>(out var shop) && shop.IsOpen)shop.Hear(text);
         else if(local.TryGetComponent<AbilityCaster>(out var caster))caster.Report(text,!good);
     }

@@ -67,7 +67,11 @@ public sealed class RoyalClip
     public bool loop;
     public RoyalStep[] steps={};
     [Tooltip("Where the point of the sword is as the blow lands, in his own space.")] public Vector3 plant;
+    [Tooltip("What is heard of it, measured from the clip by the importer.")] public RoyalHeard[] heard={};
 }
+// A moment of a clip that makes a sound of its own: the blade at its fastest (force: metres a second; thrust: how much of it
+// is along the blade), or its point meeting the floor.
+[System.Serializable] public sealed class RoyalHeard { public float at,force,thrust; public bool floor; }
 [System.Serializable] public sealed class RoyalStep { public float start,end,forward,right; }
 
 [CreateAssetMenu(menuName="Dungeon/Sovereign moves")]

@@ -69,8 +69,10 @@ public sealed partial class KistaSovereign:MonoBehaviour
         figure=Instantiate(d.prefab,transform,false);
         motion=new MonsterMotion(figure,d);
         Life=gameObject.AddComponent<Health>();Life.ConfigureState(d.hp,d.hp,false);
+        // Polished steel is not painted red where it is struck: it flashes there (SovereignLight.Struck). And there is no man in it to cry out.
+        Life.Flashes=false;Life.Cry=null;
         Life.Died+=Die;Life.Impact+=React;
-        light=SovereignLight.On(figure);
+        light=SovereignLight.On(figure);Life.Impact+=i=>light.Struck(i.point,i.damage);
         Remains(d);
         Shape();
         cloth=figure.GetComponentsInChildren<SovereignCape>();Cape=System.Array.Find(cloth,c=>!c.fore);

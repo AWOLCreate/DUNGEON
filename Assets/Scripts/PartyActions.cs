@@ -8,7 +8,7 @@ public sealed partial class DungeonParty
     [Serializable] class Command
     {
         public string action;
-        public int a,b,revision;
+        public int a,b,c,d,revision;
     }
     [Serializable] class InputFrame
     {
@@ -24,10 +24,10 @@ public sealed partial class DungeonParty
     readonly List<Command> commands=new();
     int teleport,revision;
 
-    public static bool Order(string key,int a=0,int b=0)
+    public static bool Order(string key,int a=0,int b=0,int c=0,int d=0)
     {
         if(!Guest || live.commands.Count>=10 || live.frozen)return false;
-        live.commands.Add(new Command{action=key,a=a,b=b,revision=live.revision});
+        live.commands.Add(new Command{action=key,a=a,b=b,c=c,d=d,revision=live.revision});
         return true;
     }
     public static void Controls(PlayerAttack player)
@@ -48,7 +48,7 @@ public sealed partial class DungeonParty
         if(ControlBindings.Down(ControlAction.Feint) && winding)Order("feint");
         else if(ControlBindings.Down(ControlAction.Draw) && !(ControlBindings.FeintSharesDraw && ControlBindings.DrawWaits(combat.Phase,9)))Order("draw");
         if(ControlBindings.Down(ControlAction.Drop))Order("last");
-        if(ControlBindings.Down(ControlAction.Use))Order("use");
+        if(ControlBindings.Down(ControlAction.Use) && !BodyPanel.TryOpen(player))Order("use");
         if(ControlBindings.Down(ControlAction.PickUp) && player.TryGetCenterHit(out var hit))
         {
             var item=hit.collider.GetComponentInParent<LootItem>();
@@ -242,6 +242,7 @@ public sealed partial class DungeonParty
             else if(KistaWorld.Live && KistaWorld.Live.King)KistaWorld.Live.King.Invite(p.GetComponent<PlayerAttack>());
             return;
         }
+        if(op.action=="loot"){TakeFromBody(p,op);return;}
         if(op.action=="take")
         {
             var hit=Aim(p);

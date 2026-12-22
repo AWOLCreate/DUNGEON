@@ -291,6 +291,23 @@ if 'onebow' in force or 'onebowneg' in force:
     new.data.update()
     lowv = co[co[:, 2] < zg]
     print('FIT onebow: removed %d vertices below z %.3f; gx %.3f gr %.3f; below guard x %.3f..%.3f y %.3f..%.3f' % (len(cut), zg, gx, gr, lowv[:, 0].min(), lowv[:, 0].max(), lowv[:, 1].min(), lowv[:, 1].max()))
+if 'thinboard' in force:
+    # image-to-3D makes a shield board about three times too thick and flat: bring the face back toward the back
+    # surface (which keeps the grip and strap where they are) to a believable board, and give it a gentle curve
+    co = np.array([v.co[:] for v in new.data.vertices])
+    mid = (np.abs(co[:, 0]) < np.ptp(co[:, 0]) * .3) & (np.abs(co[:, 2] - np.median(co[:, 2])) > np.ptp(co[:, 2]) * .2)
+    front = np.percentile(co[mid, 1], 3)
+    ys = np.sort(co[mid, 1])
+    g = int(np.argmax(np.diff(ys)))           # the board is solid: no vertices between its face and its back
+    front, back = np.percentile(ys[:g + 1], 50), ys[g + 1]
+    keep = .5 if 'thin' not in [f.split('=')[0] for f in force] else float([f for f in force if f.startswith('thin=')][0][5:])
+    board = co[:, 1] < back
+    co[board, 1] = back - (back - co[board, 1]) * keep
+    hw = np.abs(co[:, 0]).max()
+    co[:, 1] += .03 * (co[:, 0] / hw) ** 2          # edges sweep back toward the bearer, 3 cm at the rim
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT thinboard: face %.3f back %.3f -> board %.3f m thick, curved 0.03' % (front, back, (back - front) * keep))
 if 'flatall' in force:
     # a pole that came out as a loop or double shell through Y: press each slice onto its own centre, down to the
     # pole's thickness seen from the side (X)

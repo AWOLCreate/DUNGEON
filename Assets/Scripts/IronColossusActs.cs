@@ -337,7 +337,7 @@ public sealed partial class IronColossus : IHazardOwner
         Burning=false;
         foreach(var burn in b.burns)
         {
-            if(Past(burn.start-.3f))AudioCuePlayer.Play("ColossusWhine",Brain.Motion.Point("HammerJet"),Bus.Attacks,.5f,false,30);
+            if(Past(burn.start-.3f))AudioCuePlayer.Play("ColossusWhine",Brain.Motion.Point("HammerJet"),Bus.Attacks,.85f,false,30);
             if(Past(burn.start)){Fire(burn);}
             if(c>=burn.start && c<burn.end && !freed)Burning=true;
             if(Past(burn.end) && !freed)Spend(burn);

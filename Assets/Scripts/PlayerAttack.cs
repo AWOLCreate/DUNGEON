@@ -206,6 +206,7 @@ public class PlayerAttack : MonoBehaviour
 
     void TryCarve()
     {
+        if(BodyPanel.TryOpen(this))return;
         if (TryGetCenterHit(out var hit))
         {
             if(Debug.isDebugBuild)Debug.Log("Carve hit: " + hit.collider.name);
