@@ -1,4 +1,4 @@
-"""Builds both arms with their skeleton and writes Assets/Resources/FirstPerson/Arms.fbx.
+"""The hands are the player body's own (body.py). Builds both arms with their skeleton and writes Assets/Resources/FirstPerson/Arms.fbx.
 blender -b -P build.py            (mesh, skin, UVs, blend, fbx)
 The data is kept in the FBX file's own axes (y up, z forward, x = minus Unity's x) and the objects carry the inverse of the
 exporter's axis change, so Unity gets identity rotation and scale 1 on the root."""
@@ -7,6 +7,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from armlib import *
+import body as HAND
 from bpy_extras.io_utils import axis_conversion
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'Assets', 'Resources', 'FirstPerson'))
 SHOULDER_X, WRIST_Z = .18, .54
@@ -25,7 +26,7 @@ def build(uv=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene; sc.unit_settings.scale_length = 1.0
     G = axis_conversion(to_forward='-Z', to_up='Y').to_4x4()
-    arm = Arm(); V, F, tags, V0 = build_calm(arm); names, W = weights(arm, V, tags)
+    old, arm, F, tags, Vo, V, V0 = HAND.pair(); names, W = weights(old, Vo, tags)      # the weights go with the points, so gloves made for the old hand bend as the skin does
     n = len(V)
     # Unity right arm is wound one way, the FBX mirror and the left arm's mirror each turn it over
     R = fbx(unity(V, 1)); L = fbx(unity(V, -1))
@@ -59,7 +60,7 @@ def build(uv=True):
             for k in nz: vg.add([int(k) + off], float(w[k]), 'REPLACE')
     ob.parent = ao; md = ob.modifiers.new('Rig', 'ARMATURE'); md.object = ao
     ob.matrix_world = G.inverted()
-    if uv: unwrap(ob, F, FR, FL, V0, tags, arm, n)
+    if uv: unwrap(ob, F, FR, FL, V0, tags, old, n)
     import bmesh
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='SHORT_EDGE'); bm.to_mesh(me); bm.free()   # baked and exported with the same diagonals
     return arm, V, F, tags, ob, ao

@@ -19,7 +19,7 @@ using UnityEngine.Rendering.Universal;
 //     -only A,B      items whose name contains one of these        -group key   the short representative list (default: everything)
 //     -states a,b    idle walk sprint crouch guard light light2 light3 heavy charge air parry draw aim sheathe lookdown lookup
 //     -armour Set    wear that set (IronPlate, Leather, Chainmail) -fov N       the camera's field of view
-//     -size WxH      the picture (1280x720)                        -outside     the view's own arms from outside, for grips and anatomy
+//     -size WxH      the picture (1280x720)                        -outside     the view's own arms from outside, for grips and anatomy (-close: at every moment, close about both hands)
 //     -measure       log screen share, middle share and tip        -singles     also each picture on its own, full size
 // Sheets: Logs/FirstPerson/<tag>_<group>_<n>.png, cells labelled. FirstPersonSheet.Attacks writes the attack tables (below).
 [InitializeOnLoad]
@@ -336,7 +336,7 @@ public static class FirstPersonSheet
         }
         Add(Label(Read(cell),(strip?"":name+" ")+what),strip?"strip "+what.Split(' ')[0]:"one");
         if(measure)Measure(name,what);
-        if(outside && showOutside)Outside(name,what);
+        if(outside && (showOutside || Flag("-close")))Outside(name,what);
     }
     static string last;
     static void Add(Texture2D t,string kind)
@@ -455,7 +455,7 @@ public static class FirstPersonSheet
         RenderPipelineManager.beginCameraRendering+=ShowOutside;var row=new List<Texture2D>();around.Add(row);
         try{Alone(parts,()=>
         {
-            foreach(var (n,dir,at,far) in new[]{("left",new Vector3(-1,.12f,.1f),middle,1.7f),("front right",new Vector3(.75f,.25f,1),middle,1.7f),("above",new Vector3(.02f,1,-.12f),middle,1.7f),("hand",new Vector3(-.55f,.35f,.8f),right,.62f)})
+            foreach(var (n,dir,at,far) in new[]{("left",new Vector3(-1,.12f,.1f),middle,1.7f),("front right",new Vector3(.75f,.25f,1),middle,1.7f),("above",new Vector3(.02f,1,-.12f),middle,1.7f),("hand",new Vector3(-.55f,.35f,.8f),right,.62f)}.Select(v=>Flag("-close")?(v.Item1,v.Item2,middle,.5f):v))
             {
                 eye.transform.position=at+basis*dir.normalized*far;eye.transform.LookAt(at,n=="above"?basis*Vector3.forward:Vector3.up);
                 var rt=RenderTexture.GetTemporary(Cw,Ch,24,RenderTextureFormat.Default,RenderTextureReadWrite.Default,4);eye.targetTexture=rt;eye.Render();eye.targetTexture=null;

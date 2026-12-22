@@ -1,5 +1,14 @@
 # First-person arms: status
 
+**The hands are the body's own (2026-12-22, asked for by the person: "make the first person hands match the third person hands").** `body.py` (`BodyArm`) is the shape: the player body's hand and forearm at 3/4 of their size, broad palm, short round fingers, no nails, creases or tendons. It lies 1.3 mm from the body's surface on average, 7 mm at worst (in the web of the thumb). `sh b.sh build.py` builds it. Topology, weights and the cut of the skin are still `armlib.py`'s, so everything below about bones holds.
+
+- `Skin.mat` is plain, like the body's `CharacterClay.mat`: skin colour, smoothness .5, no maps. The three `Skin_*.png` and `texture.py`'s output are no longer used. It carries the keyword `_SURFACE_TYPE_TRANSPARENT` on an opaque material on purpose: with it URP's screen-space occlusion leaves the skin alone, which this close is only grain. If the material is edited in the Inspector, Unity may take the keyword off: put it back.
+- Gloves and fist weapons are still made on `armlib`'s hand and carried over by `Gear/piece.py: carry()` (`body.Warp`, then kept clear of the skin). `sh Gear/run.sh <name> nomaps` re-exports one without repainting it.
+- `body_look.py` measures the hand against the body and pictures both. `Art/PhaseX/Hands/hand_points.py` makes its input from `DungeonMotion.fbx`.
+- `Art/PhaseX/Hands/little_tip.py` took the spike of skin off the body's little fingers: six stray points a hand.
+
+What follows was written for the hand before it; sizes and textures in it are the old ones.
+
 **All three milestones are in place (2026-12-22).** `Assets/Resources/FirstPerson/`: `Arms.fbx`, `Skin.mat`, `Skin_Albedo.png`, `Skin_Normal.png`, `Skin_Mask.png`, with metas (Read/Write on, `Skin` remapped to `Skin.mat`). The mesh and the three textures belong together: replace them together.
 
 - Root, `Rig` and mesh nodes: identity rotation, scale 1. Generic rig, no animation. 24,256 triangles for both arms, 52 bones.

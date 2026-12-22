@@ -37,7 +37,7 @@ class Piece:
             if len(f): g = np.cross(s.V[f[:, 2]] - s.V[f[:, 0]], s.V[f[:, k - 1]] - s.V[f[:, 1]]) if k == 4 else np.cross(s.V[f[:, 1]] - s.V[f[:, 0]], s.V[f[:, 2]] - s.V[f[:, 0]]); [np.add.at(fn, f[:, i], g) for i in range(k)]
         key = {}; m = np.zeros(n, int)
         for i, v in enumerate(np.round(s.V / 2e-3).astype(np.int64)): m[i] = key.setdefault(tuple(v), len(key))
-        q = np.zeros((len(key), 3)); np.add.at(q, m, fn); s.N = nrm(q[m]); s.tris = sum(len(f) - 2 for f in F); return s
+        q = np.zeros((len(key), 3)); np.add.at(q, m, fn); s.N = nrm(q[m]); s.weld = m; s.tris = sum(len(f) - 2 for f in F); return s
     # ---- UV
     def pack(s):
         first = {}; use = []
@@ -139,20 +139,41 @@ class Piece:
             if old: old.name = 'old'
             m = bpy.data.materials.new(q); assert m.name == q; me.materials.append(m)
         me.update(); me.normals_split_custom_set_from_vertices([tuple(x) for x in Q]); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); s.slotnames = slots; return o
+    # ---- onto the hand the game shows. Everything is made on armlib's hand; body.py takes it to the body's.
+    def carry(s):
+        import body as HAND
+        global _W
+        if '_W' not in globals(): 
+            from mathutils.bvhtree import BVHTree
+            old, new, F, tags, Vo, Vn, V0 = HAND.pair(); f = [tuple(map(int, q)) for q in F]; _W = (HAND.Warp(Vo, Vn), HAND.bones(new), BVHTree.FromPolygons(Vo.tolist(), f), BVHTree.FromPolygons(Vn.tolist(), f))
+        s.V0, s.N0 = s.V, s.N; w = _W[0]; s.V = w.far(s.V); e = .4; J = np.stack([(w.far(s.V0 + d) - w.far(s.V0 - d)) / (2 * e) for d in np.eye(3) * e], 2)      # columns: where each axis goes
+        s.N = nrm(np.linalg.solve(np.swapaxes(J, 1, 2) + np.eye(3) * 1e-6, s.N0[..., None])[..., 0]); s.N *= np.sign(np.linalg.det(J))[:, None]; s.bones = _W[1]
+        # What lay close over the old skin lies as far over the new: in the web of the thumb the carrying alone lets skin through.
+        def off(tree, p):
+            c, n, i, d = tree.find_nearest(p, 12); return (None, 0) if c is None else (n, float(np.dot(np.subtract(p, c), n)))
+        out = np.sign(off(_W[2], tuple(s.V0[np.argmax(s.V0[:, 1])]))[1]) or 1.; pushed = 0; low = 0.
+        for i in range(len(s.V)):
+            a = off(_W[2], s.V0[i])[1] * out
+            if not 0 < a < 5: continue
+            n, b = off(_W[3], s.V[i]); b *= out; want = max(min(a, 3.), .9)
+            if n is not None and b < want: s.V[i] += np.array(n) * out * min(want - b, 4.); pushed += 1; low = min(low, b)
+        print('kept clear of the skin: %d of %d points, the worst %.1f mm under it' % (pushed, len(s.V), low))
+        print('carried: moved %.1f mm at most, squeezed to %.2f at worst' % (np.linalg.norm(s.V - s.V0, axis=1).max(), np.linalg.det(J).min())); return s
     # ---- files
     def export(s, tint=None, scale=None, side=None):
         """tint: slot -> (hex colour) for materials whose map is neutral and takes the outfit's dye"""
         import build as AB
         os.makedirs(MAPS, exist_ok=True); sc = bpy.context.scene; tint = tint or {}
         half = lambda a: a if a.shape[0] <= 1024 else (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
-        for k, a in s.maps.items():
+        if not hasattr(s, 'bones'): s.carry()
+        for k, a in getattr(s, 'maps', {}).items():
             if side: break
             a = half(a) if k != 'Normal' else a; f = os.path.join(MAPS, '%s_%s.png' % (s.name, k)); image(s.name + k, a, f, k != 'Color'); texture_meta(f, k)
         o = s.object(s.name, side=side); G = axis_conversion(to_forward='-Z', to_up='Y').to_4x4(); ad = bpy.data.armatures.new('Rig'); ao = bpy.data.objects.new('Rig', ad); sc.collection.objects.link(ao); ao.matrix_world = G.inverted()
         for q in bpy.context.selected_objects: q.select_set(False)
         bpy.context.view_layer.objects.active = ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
         for pre, sd in (('Right', 1), ('Left', -1)):
-            for nme, (h, t, up, par) in s.base.B.items():
+            for nme, (h, t, up, par) in s.bones.items():
                 e = ad.edit_bones.new(pre + nme); e.head = Vector(AB.fbx(AB.unity(h, sd))); e.tail = Vector(AB.fbx(AB.unity(t, sd))); e.align_roll(Vector(AB.fbx(np.array(up, float) * np.array([sd, 1, 1]))).cross(e.tail - e.head))
                 if par: e.parent = ad.edit_bones[pre + par]
         bpy.ops.object.mode_set(mode='OBJECT'); n = len(s.V)
